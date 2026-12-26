@@ -6,7 +6,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t01",
-      "name_zh": "$Av=\\lambda v$ 几何共线（保直线）本质与特征向量必须非零（$v\\neq 0$）铁律",
+      "name_zh": "特征向量的非零条件与实特征值的几何意义",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -32,7 +32,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_zero_accepted",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -52,7 +53,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t01",
-      "name_zh": "检验给定非零向量是否为 $A$ 的特征向量并读取对应 $\\lambda$",
+      "name_zh": "从给定向量求候选特征值并逐分量核验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -77,7 +78,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_zero_accepted",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -86,7 +88,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":1},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":1,"title_zh":"用像与原向量逐分量比较，核对候选特征值"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.eigen_invariant_dir"
       },
@@ -97,7 +99,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t01",
-      "name_zh": "$0$ 是 $A$ 的特征值 $\\iff \\lvert A\\rvert=0$（$A$ 不可逆），破除“有 0 特征值不可对角化”",
+      "name_zh": "零特征值与可逆性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -123,7 +125,8 @@
       ],
       "misconception_codes": [
         "ul_eigen_zero_rank_confusion",
-        "ul_cramer_det_zero_case"
+        "ul_cramer_det_zero_case",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -131,10 +134,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"shear_defective","k_iter":2,"angle":106},
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":1,"d":1,"title_zh":"把一个特征值调为零，检查相应非零方向的像"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -143,7 +146,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t02",
-      "name_zh": "迹与行列式双验记忆锚点：$\\sum\\lambda_i=\\mathrm{tr}(A)$ 且 $\\prod\\lambda_i=\\det(A)$",
+      "name_zh": "按重数用迹与行列式核对特征值",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -170,7 +173,8 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -179,9 +183,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":1,"angle":2},
+        "default_params": {"preset":"oblique","k_iter":1,"angle":2,"title_zh":"让两个特征值重合，用迹和行列式检查重数"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -190,7 +194,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t02",
-      "name_zh": "用因式分解技巧解 2×2 / 3×3 特征方程 $\\lvert \\lambda E-A\\rvert=0$ 并做迹/行列式双验",
+      "name_zh": "二阶和三阶特征方程的分解与验根",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -225,9 +229,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":3},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":3,"title_zh":"先在特征基下展开三阶特征多项式，再核验三个根"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -236,7 +240,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t02",
-      "name_zh": "三角阵、分块三角阵与秩 1 矩阵 $\\alpha\\beta^T$ 特征值秒算",
+      "name_zh": "三角阵、分块三角阵和秩一矩阵的特征值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -263,7 +267,8 @@
       ],
       "misconception_codes": [
         "ul_eigen_zero_rank_confusion",
-        "ul_rank1_power_trace_err"
+        "ul_rank1_power_trace_err",
+        "ul_eigen_char_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -272,9 +277,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":90},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":90,"title_zh":"在对角阵中寻找产生零特征值的条件"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -283,7 +288,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t02",
-      "name_zh": "由迹与行列式反求未知特征值或矩阵未知对角元（含行和相等矩阵特征值）",
+      "name_zh": "用行和、迹和行列式反求未知量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -308,7 +313,8 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_char_poly_det_expand_err"
+        "ul_char_poly_det_expand_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -317,9 +323,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":4,"angle":3},
+        "default_params": {"preset":"oblique","k_iter":4,"angle":3,"title_zh":"用迹推回第二特征值，再从行列式核对"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -328,7 +334,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t03",
-      "name_zh": "解齐次方程 $(\\lambda_i E-A)x=0$ 基础解系求全部特征向量（含 $k\\neq 0$ 标注）",
+      "name_zh": "从特征空间的一组基写出全部特征向量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -354,7 +360,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_zero_accepted",
-        "ul_pivot_var_sign_flip_miss"
+        "ul_pivot_var_sign_flip_miss",
+        "ul_free_var_unit_basis_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -363,9 +370,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":0},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":0,"title_zh":"若两个特征值重合，对应的特征向量是否只有两条方向"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -399,7 +406,8 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_eigvec_zero_accepted"
+        "ul_eigvec_zero_accepted",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -408,9 +416,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":4,"angle":0},
+        "default_params": {"preset":"oblique","k_iter":4,"angle":0,"title_zh":"从第二个基向量的像反推参数"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -419,7 +427,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t03",
-      "name_zh": "理解特征子空间 $V_\\lambda=\\ker(\\lambda E-A)$ 包含零向量但特征向量不含零",
+      "name_zh": "特征空间与非零特征向量的区别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -444,7 +452,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_zero_accepted",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -453,7 +462,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":3,"angle":46},
+        "default_params": {"preset":"oblique","k_iter":3,"angle":46,"title_zh":"区分特征空间中的零向量与这里的非零输入"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.eigen_invariant_dir"
       },
@@ -464,7 +473,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t04",
-      "name_zh": "不同特征值对应特征向量必线性无关定理及归纳证明思想",
+      "name_zh": "异特征值的特征向量为何线性无关",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -490,7 +499,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_eigvec_zero_accepted"
+        "ul_eigvec_zero_accepted",
+        "ul_eigen_char_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -499,9 +509,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":204},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":204,"title_zh":"三个特征值互异时，三个非零特征向量为何能组成基"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -510,7 +520,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t04",
-      "name_zh": "同特征值特征向量非零组合仍为特征向量 vs 异特征值之和绝非特征向量",
+      "name_zh": "同一与不同特征值下的向量组合",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -535,7 +545,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_sum_diff_eigval",
-        "ul_eigvec_zero_accepted"
+        "ul_eigvec_zero_accepted",
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -544,9 +555,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":138},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":138,"title_zh":"将两个特征值调成一致后，观察线性组合仍是特征向量的条件"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -555,7 +566,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t04",
-      "name_zh": "不同特征值各自线性无关特征向量合并后整体仍线性无关推论",
+      "name_zh": "合并不同特征空间中的无关组",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -580,7 +591,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_sum_diff_eigval",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -589,9 +601,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":233},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":233,"title_zh":"从不同特征空间中选出的基如何合成一组独立向量"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -600,7 +612,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t05",
-      "name_zh": "相似矩阵 $P^{-1}AP=B$ 六大不变量（特征多项式/特征值/迹/行列式/秩/几何重数）",
+      "name_zh": "相似矩阵及其六类不变量",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -617,6 +629,7 @@
       ],
       "prerequisite_ids": [
         "u_linalg.u07.t02.s1",
+        "u_linalg.u07.t03.s3",
         "u_linalg.u03.t07.s3"
       ],
       "soft_reference_ids": [],
@@ -626,7 +639,8 @@
       ],
       "misconception_codes": [
         "ul_sim_mat_order_inv",
-        "ul_eigen_char_sign"
+        "ul_eigen_char_sign",
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -646,7 +660,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t05",
-      "name_zh": "特征值相同并非相似充分条件（反例辨析与 $r(\\lambda E-A)=r(\\lambda E-B)$ 核查）",
+      "name_zh": "同谱矩阵的秩检验与反例",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -671,7 +685,8 @@
       ],
       "misconception_codes": [
         "ul_sim_mat_order_inv",
-        "ul_rank_minor_partial_check"
+        "ul_rank_minor_partial_check",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -680,7 +695,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":122},
+        "default_params": {"preset":"shear_defective","angle":45,"k_iter":3,"title_zh":"比较有完整特征基的重根例子与缺陷矩阵"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
@@ -691,7 +706,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t05",
-      "name_zh": "相似变换下特征向量的对应规律 $v_B=P^{-1}v_A$ 与相似不变量反求未知参",
+      "name_zh": "相似变换下的特征向量与参数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -717,7 +732,8 @@
       ],
       "misconception_codes": [
         "ul_sim_mat_order_inv",
-        "ul_mat_eq_side_swap"
+        "ul_mat_eq_side_swap",
+        "ul_eigen_char_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -737,7 +753,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t06",
-      "name_zh": "$A$ 可相似对角化 $\\iff$ 存在 $n$ 个线性无关特征向量（$n$ 异根为充分非必要）",
+      "name_zh": "可对角化的数域与特征向量基判据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -763,7 +779,8 @@
       ],
       "misconception_codes": [
         "ul_sim_mat_order_inv",
-        "ul_eigen_zero_rank_confusion"
+        "ul_eigen_zero_rank_confusion",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -783,7 +800,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t06",
-      "name_zh": "构造 $P=(\\xi_1,\\dots,\\xi_n)$ 与 $\\Lambda=\\mathrm{diag}(\\lambda_1,\\dots,\\lambda_n)$ 使 $P^{-1}AP=\\Lambda$（列严格对齐）",
+      "name_zh": "对齐特征向量列与对角元并乘回",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -810,7 +827,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_col_lambda_misalign",
-        "ul_mat_eq_side_swap"
+        "ul_mat_eq_side_swap",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -830,7 +848,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t06",
-      "name_zh": "识别对角化自由度（特征向量列任意置换与非零缩放均合法）",
+      "name_zh": "对角化中的换列、缩放与重根换基",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -855,7 +873,8 @@
       ],
       "misconception_codes": [
         "ul_eigvec_col_lambda_misalign",
-        "ul_eigvec_zero_accepted"
+        "ul_eigvec_zero_accepted",
+        "ul_matmul_commute_assume"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -875,7 +894,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t07",
-      "name_zh": "代数重数 $m_a(\\lambda)$ 与几何重数 $m_g(\\lambda)=n-r(\\lambda E-A)$ 严格定义与 $1\\le m_g\\le m_a$",
+      "name_zh": "代数重数和几何重数及其大小关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -901,7 +920,8 @@
       ],
       "misconception_codes": [
         "ul_diag_geom_mult_miss",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -910,7 +930,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":259},
+        "default_params": {"preset":"shear_defective","angle":90,"k_iter":4,"title_zh":"调出二重根，检查它是否有两个线性无关的特征向量"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
@@ -921,7 +941,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t07",
-      "name_zh": "含重根 3×3 矩阵检验 $n-r(\\lambda E-A)=m_a(\\lambda)$ 判定能否相似对角化",
+      "name_zh": "三阶矩阵有重根时如何判断对角化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -967,7 +987,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t07",
-      "name_zh": "识别不可对角化缺陷矩阵（Jordan 块剪切几何）与 $A^2=A$ 必可对角化特例",
+      "name_zh": "剪切矩阵的缺陷与幂等矩阵的对角化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -983,16 +1003,20 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_linalg.u07.t07.s2"
+        "u_linalg.u07.t07.s2",
+        "u_linalg.u02.t05.s1"
       ],
-      "soft_reference_ids": [],
+      "soft_reference_ids": [
+        "u_linalg.u03.t11.s3"
+      ],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [
         "u_linalg.m7.k5"
       ],
       "misconception_codes": [
         "ul_diag_geom_mult_miss",
-        "ul_eigen_zero_rank_confusion"
+        "ul_eigen_zero_rank_confusion",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1001,7 +1025,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"shear_defective","k_iter":3,"angle":46},
+        "default_params": {"preset":"shear_defective","angle":1,"k_iter":5,"title_zh":"从完整特征基出发，对照只有一条特征线的二阶剪切"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
@@ -1012,7 +1036,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t07",
-      "name_zh": "对重特征值且满足 $m_g=m_a$ 的 3×3 矩阵完成完整相似对角化 $(P,\\Lambda)$",
+      "name_zh": "三阶矩阵二重特征空间的选基与对角化",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1038,7 +1062,8 @@
       ],
       "misconception_codes": [
         "ul_diag_geom_mult_miss",
-        "ul_eigvec_col_lambda_misalign"
+        "ul_eigvec_col_lambda_misalign",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1058,7 +1083,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t08",
-      "name_zh": "含单参/双参 3×3 矩阵按重根秩条件 $r(\\lambda E-A)=n-m_a$ 求可对角化参数",
+      "name_zh": "含参矩阵根合并时的秩条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1084,7 +1109,8 @@
       ],
       "misconception_codes": [
         "ul_diag_geom_mult_miss",
-        "ul_param_row_div_zero_branch"
+        "ul_param_row_div_zero_branch",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1104,7 +1130,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t08",
-      "name_zh": "已知 $A$ 相似于对角阵 $\\Lambda$ 求未知矩阵元与过渡矩阵 $P$",
+      "name_zh": "从给定相似对角阵反求矩阵元和换基阵",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1130,7 +1156,8 @@
       ],
       "misconception_codes": [
         "ul_sim_mat_order_inv",
-        "ul_diag_geom_mult_miss"
+        "ul_eigvec_col_lambda_misalign",
+        "ul_mat_eq_side_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1139,7 +1166,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":4,"angle":1},
+        "default_params": {"preset":"oblique","k_iter":4,"angle":1,"title_zh":"给定特征基后，如何按列恢复原矩阵的作用"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
@@ -1150,7 +1177,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t08",
-      "name_zh": "构造满足指定特征值却不可对角化（或满足指定几何重数）的矩阵反例",
+      "name_zh": "构造同谱而不可对角化的反例",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1176,7 +1203,8 @@
       ],
       "misconception_codes": [
         "ul_diag_geom_mult_miss",
-        "ul_sim_mat_order_inv"
+        "ul_sim_mat_order_inv",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1185,7 +1213,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"shear_defective","k_iter":6,"angle":2},
+        "default_params": {"preset":"shear_defective","angle":30,"k_iter":3,"title_zh":"用有完整特征基的重根矩阵对照同谱的缺陷矩阵"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
@@ -1196,7 +1224,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t09",
-      "name_zh": "实对称矩阵谱定理四大核心结论记忆锚点（全实、异根正交、必可正交对角化、$m_g=m_a$）",
+      "name_zh": "实对称矩阵谱定理与特征空间的正交分解",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -1223,7 +1251,8 @@
       ],
       "misconception_codes": [
         "ul_symm_orthog_eigvec",
-        "ul_orthog_sim_symmetric_only"
+        "ul_orthog_sim_symmetric_only",
+        "ul_diag_geom_mult_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1243,7 +1272,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t09",
-      "name_zh": "证明实对称阵不同特征值特征向量必正交（共轭转置消去法）",
+      "name_zh": "实对称阵的实根与异根正交性证明",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1268,7 +1297,8 @@
       ],
       "misconception_codes": [
         "ul_symm_orthog_eigvec",
-        "ul_eigvec_sum_diff_eigval"
+        "ul_eigvec_sum_diff_eigval",
+        "ul_inv_trans_order_keep"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1288,7 +1318,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t09",
-      "name_zh": "实对称阵重特征值空间内部未必天然正交（必须手工施密特正交化）警示",
+      "name_zh": "重特征空间内选取标准正交特征向量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1314,7 +1344,8 @@
       ],
       "misconception_codes": [
         "ul_symm_orthog_eigvec",
-        "ul_gram_schmidt_proj_err"
+        "ul_gram_schmidt_proj_err",
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1323,7 +1354,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"shear_defective","k_iter":2,"angle":165},
+        "default_params": {"preset":"shear_defective","k_iter":2,"angle":165,"title_zh":"若前两个特征值相同，转动这对单位向量能否保持原矩阵"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sym_spectral_ortho"
       },
@@ -1334,7 +1365,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t10",
-      "name_zh": "三异根实对称矩阵快速构造正交矩阵 $Q$（免施密特直接单位化）",
+      "name_zh": "三个互异根下的正交特征向量阵",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1361,7 +1392,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_eigvec_col_lambda_misalign"
+        "ul_eigvec_col_lambda_misalign",
+        "ul_orthog_sim_symmetric_only"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1381,7 +1413,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t10",
-      "name_zh": "含二重根 3×3 实对称阵正交相似对角化全流程（求解→重根施密特→全体单位化→验 $Q^TAQ=\\Lambda$）",
+      "name_zh": "实对称三阶阵的二重根与正交对角化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1418,7 +1450,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"sym_ortho","k_iter":2,"angle":3},
+        "default_params": {"preset":"sym_ortho","k_iter":2,"angle":3,"title_zh":"对比互异根实例，考虑前两列改配同一特征值的情形"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.sym_spectral_ortho"
       },
@@ -1429,7 +1461,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t10",
-      "name_zh": "利用异根正交性秒求实对称阵另一特征向量（免展开特征多项式）",
+      "name_zh": "用异根正交性补出另一特征方向",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1455,6 +1487,7 @@
       ],
       "misconception_codes": [
         "ul_symm_orthog_eigvec",
+        "ul_eigvec_sum_diff_eigval",
         "ul_eigen_char_sign"
       ],
       "verifier_binding": {
@@ -1475,7 +1508,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t10",
-      "name_zh": "实对称矩阵谱分解 $A=\\sum\\lambda_i q_i q_i^T$（正交投影矩阵加权和）",
+      "name_zh": "实对称矩阵的谱分解与投影",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1501,7 +1534,8 @@
       ],
       "misconception_codes": [
         "ul_symm_orthog_eigvec",
-        "ul_rank1_power_trace_err"
+        "ul_rank1_power_trace_err",
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1521,7 +1555,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t11",
-      "name_zh": "抽象矩阵 $f(A), A^{-1}, A^*$ 特征值变换规律（特征向量同保留）与 $A^T$",
+      "name_zh": "多项式、逆阵、经典伴随阵和转置的特征性质",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1542,14 +1576,17 @@
         "u_linalg.u02.t07.s3",
         "u_linalg.u02.t05.s1"
       ],
-      "soft_reference_ids": [],
+      "soft_reference_ids": [
+        "u_linalg.u03.t11.s2"
+      ],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [
         "u_linalg.m7.k3"
       ],
       "misconception_codes": [
         "ul_abstract_eigval_adj_inv_mix",
-        "ul_eigen_char_sign"
+        "ul_eigen_char_sign",
+        "ul_mat_poly_identity_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1558,9 +1595,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":6},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":6,"title_zh":"在对角形中逐个检查矩阵多项式、逆与伴随的特征值"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.matrix_power_markov"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1569,7 +1606,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t11",
-      "name_zh": "结合多项式零化条件 $f(A)=O$ 锁定抽象矩阵可能特征值与求 $\\lvert g(A)\\rvert$",
+      "name_zh": "从零化多项式筛选特征值与求行列式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1594,8 +1631,9 @@
         "u_linalg.m7.k3"
       ],
       "misconception_codes": [
-        "ul_abstract_eigval_adj_inv_mix",
-        "ul_mat_poly_identity_drop"
+        "ul_mat_poly_identity_drop",
+        "ul_eigen_char_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1604,9 +1642,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":7},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":7,"title_zh":"若三个特征值都能使多项式为零，原矩阵代入后会怎样"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.matrix_power_markov"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1615,7 +1653,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t11",
-      "name_zh": "破除误区：$A+B$ 特征值不等于 $\\lambda_A+\\lambda_B$（仅同基/同特征向量时可加）",
+      "name_zh": "矩阵和的特征值与共同特征向量给出的充分条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1640,7 +1678,8 @@
       ],
       "misconception_codes": [
         "ul_eigval_sum_mat_add_trap",
-        "ul_eigvec_sum_diff_eigval"
+        "ul_eigvec_sum_diff_eigval",
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1649,9 +1688,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":3,"angle":1},
+        "default_params": {"preset":"oblique","k_iter":3,"angle":1,"title_zh":"让两组对角系数共用同一组正交列，再比较矩阵和"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.matrix_power_markov"
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1660,7 +1699,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t12",
-      "name_zh": "$AP=P\\Lambda \\Rightarrow A=P\\Lambda P^{-1} \\Rightarrow A^k=P\\Lambda^k P^{-1}$ 左右顺序铁律",
+      "name_zh": "由对角化求幂时的因子次序",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1688,7 +1727,8 @@
       ],
       "misconception_codes": [
         "ul_mat_power_diag_order",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "ul_mat_eq_side_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1697,7 +1737,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":135},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":135,"title_zh":"将初始分布拆成均匀列与零和列，分别计算幂的作用"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.matrix_power_markov"
       },
@@ -1708,7 +1748,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t12",
-      "name_zh": "利用相似对角化精确计算 2×2 / 3×3 矩阵高次幂 $A^n$ 与矩阵多项式 $f(A)$",
+      "name_zh": "小型矩阵的高次幂与矩阵多项式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1732,6 +1772,7 @@
         "u_linalg.m7.k7"
       ],
       "misconception_codes": [
+        "ul_matmul_hadamard_entrywise",
         "ul_mat_power_diag_order",
         "ul_eigvec_col_lambda_misalign"
       ],
@@ -1742,7 +1783,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":2,"angle":8},
+        "default_params": {"preset":"oblique","k_iter":2,"angle":8,"title_zh":"从一步平均推算三次迭代，并与实际读数比较"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.matrix_power_markov"
       },
@@ -1753,7 +1794,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t12",
-      "name_zh": "用对角化求递推数列通项（斐波那契型 $x_{k+1}=Ax_k$）",
+      "name_zh": "由向量递推和对角化求数列通项",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1778,7 +1819,8 @@
       ],
       "misconception_codes": [
         "ul_mat_power_diag_order",
-        "ul_eigen_char_sign"
+        "ul_eigen_char_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1787,7 +1829,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"oblique","k_iter":6,"angle":47},
+        "default_params": {"preset":"oblique","k_iter":6,"angle":47,"title_zh":"先把首分量与平稳值的偏差写成递推数列"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u07.matrix_power_markov"
       },
@@ -1798,7 +1840,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t13",
-      "name_zh": "逆向反求原矩阵：已知特征值与对应特征向量（或正交阵 $Q$）还原 $A=P\\Lambda P^{-1}$",
+      "name_zh": "从一组特征向量基及其特征值还原原阵",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1834,9 +1876,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"sym_ortho","k_iter":4,"angle":2},
+        "default_params": {"preset":"sym_ortho","k_iter":4,"angle":2,"title_zh":"给三个特征向量分别指定伸缩量，检查原映射的唯一性"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.matrix_power_markov"
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1845,7 +1887,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t13",
-      "name_zh": "仅知实对称阵部分特征值与特征向量（借异根正交性补全）反求原矩阵 $A$",
+      "name_zh": "从部分特征数据还原实对称阵的条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1871,7 +1913,8 @@
       ],
       "misconception_codes": [
         "ul_symm_orthog_eigvec",
-        "ul_mat_power_diag_order"
+        "ul_mat_power_diag_order",
+        "ul_eigvec_col_lambda_misalign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1880,9 +1923,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_eigen_power_iter_v1",
-        "default_params": {"preset":"sym_ortho","k_iter":6,"angle":3},
+        "default_params": {"preset":"sym_ortho","k_iter":6,"angle":3,"title_zh":"固定一个特征方向后，剩余正交方向能否转动"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u07.matrix_power_markov"
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1891,7 +1934,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t13",
-      "name_zh": "矩阵对角化高次幂极限建模：概率转移阵（马尔可夫链，$\\lambda_1=1$）稳态分布",
+      "name_zh": "列随机转移矩阵的稳态与幂极限",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1916,7 +1959,8 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_mat_power_diag_order"
+        "ul_mat_power_diag_order",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

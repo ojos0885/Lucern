@@ -3,14 +3,17 @@
   "provenance": "lucern_original_apache2",
   "subject_id": "u_linalg",
   "edition_id": "kaoyan_linalg",
-  "edition_name_zh": "考研线性代数核心模块（数一/二/三）",
-  "edition_name_en": "Kaoyan Linear Algebra View",
-  "publisher_zh": "全国硕士研究生招生考试大纲",
+  "edition_name_zh": "考研数学复习分轨（含课程拓展）",
+  "edition_name_en": "Kaoyan Review Tracks and Enrichment",
+  "publisher_zh": "Lucern 课程编排",
   "is_default": false,
   "aliases": [
     "考研线代",
     "考研大纲",
-    "考研线性代数"
+    "考研线性代数",
+    "考研数一",
+    "考研数二",
+    "考研数三"
   ],
   "volumes": [
     {
@@ -23,7 +26,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 二、三阶行列式与面积/体积几何直觉",
+              "title_zh": "数一、二、三 · 二、三阶行列式与面积/体积几何直觉",
               "topic_ids": [
                 "u_linalg.u01.t01"
               ],
@@ -35,7 +38,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 全排列、逆序数与对换奇偶性",
+              "title_zh": "数一、二、三 · 全排列、逆序数与对换奇偶性",
               "topic_ids": [
                 "u_linalg.u01.t02"
               ],
@@ -47,7 +50,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 $n$ 阶行列式定义与三角/副对角线行列式",
+              "title_zh": "数一、二、三 · $n$ 阶行列式定义与三角/副对角线行列式",
               "topic_ids": [
                 "u_linalg.u01.t03"
               ],
@@ -59,7 +62,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 行列式六大性质与化三角形计算",
+              "title_zh": "数一、二、三 · 行列式的性质与三角化计算",
               "topic_ids": [
                 "u_linalg.u01.t04"
               ],
@@ -72,7 +75,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 余子式、代数余子式与按行（列）降阶展开",
+              "title_zh": "数一、二、三 · 余子式、代数余子式与按行（列）降阶展开",
               "topic_ids": [
                 "u_linalg.u01.t05"
               ],
@@ -85,7 +88,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 异行代数余子式线性组合与替换行重构法",
+              "title_zh": "数一、二、三 · 异行代数余子式线性组合与替换行重构法",
               "topic_ids": [
                 "u_linalg.u01.t06"
               ],
@@ -97,7 +100,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 标量数乘 $\\det(kA)=k^n\\det(A)$、转置不变与按行/列分拆计算",
+              "title_zh": "数一、二、三 · 整体数乘 $\\det(kA)=k^n\\det(A)$、转置不变与按行或列分拆",
               "topic_ids": [
                 "u_linalg.u01.t07"
               ],
@@ -109,7 +112,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "1.8 特殊结构行列式（行和相等、爪形、三对角递推）",
+              "title_zh": "数一、二、三 · 特殊结构行列式（行和相等、爪形、三对角递推）",
               "topic_ids": [
                 "u_linalg.u01.t08"
               ],
@@ -121,7 +124,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "1.9 范德蒙德行列式与拉普拉斯分块三角/副对角展开",
+              "title_zh": "数一、二、三 · 范德蒙德行列式与拉普拉斯分块三角/副对角展开",
               "topic_ids": [
                 "u_linalg.u01.t09"
               ],
@@ -133,7 +136,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "1.10 克拉默法则与齐次方阵方程非零解判别",
+              "title_zh": "数一、二、三 · 克拉默法则与方阵齐次方程组的非零解判别",
               "topic_ids": [
                 "u_linalg.u01.t10"
               ],
@@ -146,7 +149,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "1.11 矩阵概念、线性运算与特殊矩阵族",
+              "title_zh": "数一、二、三 · 矩阵概念、线性运算与特殊矩阵族",
               "topic_ids": [
                 "u_linalg.u02.t01"
               ],
@@ -158,7 +161,7 @@
             },
             {
               "section_id": "s12",
-              "title_zh": "1.12 转置运算、对称矩阵与反对称矩阵性质",
+              "title_zh": "数一、二、三 · 转置运算、对称矩阵与反对称矩阵性质",
               "topic_ids": [
                 "u_linalg.u02.t02"
               ],
@@ -170,7 +173,7 @@
             },
             {
               "section_id": "s13",
-              "title_zh": "1.13 矩阵乘法维度规则与 Strang 四视角理解",
+              "title_zh": "数一、二、三 · 矩阵乘法的维度匹配与四种计算视角",
               "topic_ids": [
                 "u_linalg.u02.t03"
               ],
@@ -183,7 +186,7 @@
             },
             {
               "section_id": "s14",
-              "title_zh": "1.14 矩阵乘法非交换性、零因子与方阵乘积行列式 $\\det(AB)$",
+              "title_zh": "数一、二、三 · 矩阵乘法非交换性、零因子与方阵乘积行列式 $\\det(AB)$",
               "topic_ids": [
                 "u_linalg.u02.t04"
               ],
@@ -196,7 +199,7 @@
             },
             {
               "section_id": "s15",
-              "title_zh": "1.15 矩阵多项式与特殊矩阵高次幂 $A^n$（外积方阵 $\\alpha\\beta^T$ / 幂零阵）",
+              "title_zh": "数一、二、三 · 矩阵多项式与特殊矩阵高次幂 $A^n$（外积方阵 $\\alpha\\beta^T$ / 幂零阵）",
               "topic_ids": [
                 "u_linalg.u02.t05"
               ],
@@ -208,7 +211,7 @@
             },
             {
               "section_id": "s16",
-              "title_zh": "1.16 逆矩阵定义、唯一性与可逆充要条件",
+              "title_zh": "数一、二、三 · 逆矩阵定义、唯一性与可逆充要条件",
               "topic_ids": [
                 "u_linalg.u02.t06"
               ],
@@ -220,7 +223,7 @@
             },
             {
               "section_id": "s17",
-              "title_zh": "1.17 伴随矩阵 $A^*$ 构造、恒等式 $AA^*=\\lvert A\\rvert E$ 与复合公式",
+              "title_zh": "数一、二、三 · 伴随矩阵 $A^*$ 构造、恒等式 $AA^*=\\lvert A\\rvert E$ 与复合公式",
               "topic_ids": [
                 "u_linalg.u02.t07"
               ],
@@ -233,7 +236,7 @@
             },
             {
               "section_id": "s18",
-              "title_zh": "1.18 穿脱反序律 $(AB)^{-1}=B^{-1}A^{-1}$ 与多项式凑因子求逆",
+              "title_zh": "数一、二、三 · 可逆方阵乘积的求逆次序 $(AB)^{-1}=B^{-1}A^{-1}$ 与多项式求逆",
               "topic_ids": [
                 "u_linalg.u02.t08"
               ],
@@ -245,7 +248,7 @@
             },
             {
               "section_id": "s19",
-              "title_zh": "1.19 矩阵方程 $AX=B$ / $XA=B$ / $AXB=C$ 规范求解",
+              "title_zh": "数一、二、三 · 矩阵方程 $AX=B$ / $XA=B$ / $AXB=C$ 规范求解",
               "topic_ids": [
                 "u_linalg.u02.t09"
               ],
@@ -258,7 +261,7 @@
             },
             {
               "section_id": "s20",
-              "title_zh": "1.20 分块矩阵加法、转置与合法分块乘法",
+              "title_zh": "数一、二、三 · 分块矩阵加法、转置与合法分块乘法",
               "topic_ids": [
                 "u_linalg.u02.t10"
               ],
@@ -270,7 +273,7 @@
             },
             {
               "section_id": "s21",
-              "title_zh": "1.21 分块对角、分块副对角与分块三角矩阵求逆",
+              "title_zh": "数一、二、三 · 分块对角、分块副对角与分块三角矩阵求逆",
               "topic_ids": [
                 "u_linalg.u02.t11"
               ],
@@ -282,7 +285,7 @@
             },
             {
               "section_id": "s22",
-              "title_zh": "1.22 按行按列分块视角与综合矩阵恒等变形",
+              "title_zh": "数一、二、三 · 按行按列分块视角与综合矩阵恒等变形",
               "topic_ids": [
                 "u_linalg.u02.t12"
               ],
@@ -300,7 +303,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 三种初等变换定义与可逆性",
+              "title_zh": "数一、二、三 · 三种初等变换定义与可逆性",
               "topic_ids": [
                 "u_linalg.u03.t01"
               ],
@@ -312,7 +315,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 三种初等矩阵、“左行右列”定理与初等矩阵求逆",
+              "title_zh": "数一、二、三 · 三种初等矩阵、“左行右列”定理与初等矩阵求逆",
               "topic_ids": [
                 "u_linalg.u03.t02"
               ],
@@ -325,7 +328,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 行阶梯形（REF）与行最简形（RREF）判定规范",
+              "title_zh": "数一、二、三 · 行阶梯形（REF）与行最简形（RREF）判定规范",
               "topic_ids": [
                 "u_linalg.u03.t03"
               ],
@@ -337,7 +340,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 高斯-约当消元法精确有理数化 RREF",
+              "title_zh": "数一、二、三 · 高斯-约当消元法精确有理数化 RREF",
               "topic_ids": [
                 "u_linalg.u03.t04"
               ],
@@ -350,7 +353,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 增广矩阵只行不列铁律与 $XA=B$ 列变换/转置对照",
+              "title_zh": "数一、二、三 · 增广矩阵的行变换、变量跟踪与 $XA=B$ 的转置或列变换解法",
               "topic_ids": [
                 "u_linalg.u03.t05"
               ],
@@ -362,7 +365,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 初等行变换 $[A\\mid E]\\to[E\\mid A^{-1}]$ 求逆与 $[A\\mid B]$ 解方程",
+              "title_zh": "数一、二、三 · 可逆方阵的增广法求逆与矩阵方程的行化简求解",
               "topic_ids": [
                 "u_linalg.u03.t06"
               ],
@@ -374,7 +377,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "2.7 矩阵秩 $r(A)$ 的 $k$ 阶子式定义与不变量性质",
+              "title_zh": "数一、二、三 · 矩阵秩 $r(A)$ 的 $k$ 阶子式定义与不变量性质",
               "topic_ids": [
                 "u_linalg.u03.t07"
               ],
@@ -386,7 +389,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "2.8 初等行变换求具体与含参矩阵的秩",
+              "title_zh": "数一、二、三 · 初等行变换求具体与含参矩阵的秩",
               "topic_ids": [
                 "u_linalg.u03.t08"
               ],
@@ -398,7 +401,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "2.9 矩阵等价标准形 $PAQ=\\begin{pmatrix}E_r&O\\\\O&O\\end{pmatrix}$ 与满秩分解",
+              "title_zh": "数一、二、三 · 矩阵等价标准形 $PAQ=\\begin{pmatrix}E_r&O\\\\O&O\\end{pmatrix}$ 与满秩分解",
               "topic_ids": [
                 "u_linalg.u03.t09"
               ],
@@ -410,7 +413,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "2.10 矩阵秩的核心不等式（乘积、和、分块、$A^TA$）",
+              "title_zh": "数一、二、三 · 矩阵秩的估计与恒等式（乘积、和、分块与实矩阵的 $A^TA$）",
               "topic_ids": [
                 "u_linalg.u03.t10"
               ],
@@ -423,7 +426,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "2.11 Sylvester 秩不等式、$AB=O$ 与伴随阵秩三分律",
+              "title_zh": "数一、二、三 · Sylvester 秩不等式、$AB=O$ 与伴随阵秩三分律",
               "topic_ids": [
                 "u_linalg.u03.t11"
               ],
@@ -435,7 +438,7 @@
             },
             {
               "section_id": "s12",
-              "title_zh": "2.12 齐次线性方程组 $Ax=0$ 仅零解与有非零解充要条件",
+              "title_zh": "数一、二、三 · 齐次线性方程组 $Ax=0$ 仅零解与有非零解充要条件",
               "topic_ids": [
                 "u_linalg.u05.t01"
               ],
@@ -447,7 +450,7 @@
             },
             {
               "section_id": "s13",
-              "title_zh": "2.13 齐次解空间封闭性与基础解系三条定义",
+              "title_zh": "数一、二、三 · 齐次解空间的封闭性与基础解系的判定",
               "topic_ids": [
                 "u_linalg.u05.t02"
               ],
@@ -459,7 +462,7 @@
             },
             {
               "section_id": "s14",
-              "title_zh": "2.14 RREF 选取自由未知量与基础解系标准构造",
+              "title_zh": "数一、二、三 · RREF 选取自由未知量与基础解系标准构造",
               "topic_ids": [
                 "u_linalg.u05.t03"
               ],
@@ -472,7 +475,7 @@
             },
             {
               "section_id": "s15",
-              "title_zh": "2.15 任意合法自由变量选法与解空间等价性（反求方程组 $Ax=0$）",
+              "title_zh": "数一、二、三 · 任意合法自由变量选法与解空间等价性（反求方程组 $Ax=0$）",
               "topic_ids": [
                 "u_linalg.u05.t04"
               ],
@@ -484,7 +487,7 @@
             },
             {
               "section_id": "s16",
-              "title_zh": "2.16 秩-零化度定理 $\\dim\\ker(A)=n-r(A)$ 与 $AB=O$ 列空间嵌套",
+              "title_zh": "数一、二、三 · 秩-零化度定理 $\\dim\\ker(A)=n-r(A)$ 与 $AB=O$ 列空间嵌套",
               "topic_ids": [
                 "u_linalg.u05.t05"
               ],
@@ -496,7 +499,7 @@
             },
             {
               "section_id": "s17",
-              "title_zh": "2.17 非齐次 $Ax=b$ 相容性定理（Rouché-Capelli）三态判别",
+              "title_zh": "数一、二、三 · 非齐次 $Ax=b$ 相容性定理（Rouché-Capelli）三态判别",
               "topic_ids": [
                 "u_linalg.u05.t06"
               ],
@@ -508,7 +511,7 @@
             },
             {
               "section_id": "s18",
-              "title_zh": "2.18 含双参数 $(a,b)$ 非齐次方程组解的完整分类讨论",
+              "title_zh": "数一、二、三 · 含双参数 $(a,b)$ 非齐次方程组解的完整分类讨论",
               "topic_ids": [
                 "u_linalg.u05.t07"
               ],
@@ -521,7 +524,7 @@
             },
             {
               "section_id": "s19",
-              "title_zh": "2.19 非齐次通解结构 $x=\\eta^*+k_1\\xi_1+\\dots+k_t\\xi_t$ 与仿射平面",
+              "title_zh": "数一、二、三 · 相容方程组的通解结构 $x=\\eta^*+\\sum_{i=1}^t k_i\\xi_i$ 与仿射子空间",
               "topic_ids": [
                 "u_linalg.u05.t08"
               ],
@@ -534,7 +537,7 @@
             },
             {
               "section_id": "s20",
-              "title_zh": "2.20 非齐次特解线性组合系数律（$\\sum c_i=1$ vs $\\sum c_i=0$）",
+              "title_zh": "数一、二、三 · 同一非齐次方程组的解作线性组合时的系数和",
               "topic_ids": [
                 "u_linalg.u05.t09"
               ],
@@ -546,7 +549,7 @@
             },
             {
               "section_id": "s21",
-              "title_zh": "2.21 两线性方程组同解充要条件与公共解求解",
+              "title_zh": "数一、二、三 · 齐次与非齐次方程组的同解条件及公共解",
               "topic_ids": [
                 "u_linalg.u05.t10"
               ],
@@ -558,7 +561,7 @@
             },
             {
               "section_id": "s22",
-              "title_zh": "2.22 一般矩阵方程 $AX=B$（$A$ 不可逆）相容性与通解构造",
+              "title_zh": "数一、二、三 · 一般矩阵方程 $AX=B$ 的相容性与通解（含长方阵和奇异阵）",
               "topic_ids": [
                 "u_linalg.u05.t11"
               ],
@@ -572,11 +575,11 @@
         },
         {
           "chapter_id": "m03",
-          "title_zh": "模块三 向量组相关性与维数基变换",
+          "title_zh": "模块三 向量组与秩（含数一的向量空间专题）",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 $n$ 维向量、线性组合与向量-矩阵乘法翻译",
+              "title_zh": "数一、二、三 · $n$ 维向量、线性组合与向量-矩阵乘法翻译",
               "topic_ids": [
                 "u_linalg.u04.t01"
               ],
@@ -588,7 +591,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 单个向量可由向量组线性表出的存在性与唯一性",
+              "title_zh": "数一、二、三 · 单个向量可由向量组线性表出的存在性与唯一性",
               "topic_ids": [
                 "u_linalg.u04.t02"
               ],
@@ -600,7 +603,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 线性相关与线性无关定义及其齐次方程组等价性",
+              "title_zh": "数一、二、三 · 线性相关与线性无关定义及其齐次方程组等价性",
               "topic_ids": [
                 "u_linalg.u04.t03"
               ],
@@ -613,7 +616,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 相关性核心判别定理（零向量、部分与整体、维数上界）",
+              "title_zh": "数一、二、三 · 相关性核心判别定理（零向量、部分与整体、维数上界）",
               "topic_ids": [
                 "u_linalg.u04.t04"
               ],
@@ -625,7 +628,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 接长无关/截短相关与“以少表多必相关”定理",
+              "title_zh": "数一、二、三 · 接长无关/截短相关与“以少表多必相关”定理",
               "topic_ids": [
                 "u_linalg.u04.t05"
               ],
@@ -637,7 +640,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "3.6 向量组的秩、极大线性无关组与行变换保列关系法则",
+              "title_zh": "数一、二、三 · 向量组的秩、极大线性无关组与行变换保列关系法则",
               "topic_ids": [
                 "u_linalg.u04.t06"
               ],
@@ -650,7 +653,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 一次 RREF 同时求极大无关组与其余向量的线性表示",
+              "title_zh": "数一、二、三 · 一次 RREF 同时求极大无关组与其余向量的线性表示",
               "topic_ids": [
                 "u_linalg.u04.t07"
               ],
@@ -662,7 +665,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "3.8 向量组互表判别（$A=BC$ 与三秩关系）",
+              "title_zh": "数一、二、三 · 向量组互表判别（$A=BC$ 与三秩关系）",
               "topic_ids": [
                 "u_linalg.u04.t08"
               ],
@@ -674,7 +677,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "3.9 向量组等价充要条件与行秩=列秩=矩阵秩",
+              "title_zh": "数一、二、三 · 向量组等价充要条件与行秩=列秩=矩阵秩",
               "topic_ids": [
                 "u_linalg.u04.t09"
               ],
@@ -687,7 +690,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "3.10 基底扩张与维数定理",
+              "title_zh": "数一 · 向量空间的基、基的扩张与子空间维数公式",
               "topic_ids": [
                 "u_linalg.u04.t10"
               ],
@@ -699,7 +702,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "3.11 $\\mathbb{R}^n$ 基变换、过渡矩阵 $P$ 构造与坐标反变公式 $X=PY$",
+              "title_zh": "数一 · 实坐标空间换基与坐标关系（新基用旧基表示为 $P$，旧坐标 $X=PY$）",
               "topic_ids": [
                 "u_linalg.u04.t11"
               ],
@@ -712,7 +715,7 @@
             },
             {
               "section_id": "s12",
-              "title_zh": "3.12 抽象向量组线性相关性判定与反证法证明专题",
+              "title_zh": "数一、二、三 · 抽象向量组线性相关性判定与反证法证明专题",
               "topic_ids": [
                 "u_linalg.u04.t12"
               ],
@@ -728,15 +731,15 @@
     },
     {
       "volume_id": "ky_adv",
-      "title_zh": "高频大题篇：特征值、二次型与综合判别",
+      "title_zh": "综合篇  特征值、二次型、矩阵关系与拓展专题",
       "chapters": [
         {
           "chapter_id": "m04",
-          "title_zh": "模块四 特征值、相似对角化与正交化",
+          "title_zh": "模块四 特征值、对角化与正交化（含工程拓展）",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 特征值与非零特征向量定义 $Av=\\lambda v$ 及几何共线（保直线）直觉",
+              "title_zh": "数一、二、三 · 特征值、非零特征向量 $Av=\\lambda v$ 与一维不变子空间",
               "topic_ids": [
                 "u_linalg.u07.t01"
               ],
@@ -748,7 +751,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 特征多项式 $\\lvert \\lambda E-A\\rvert=0$ 求解技巧与迹/行列式双验铁律",
+              "title_zh": "数一、二、三 · 特征方程 $\\det(\\lambda E-A)=0$ 与迹、行列式校验",
               "topic_ids": [
                 "u_linalg.u07.t02"
               ],
@@ -761,7 +764,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 解齐次方程 $(\\lambda_i E-A)x=0$ 求特征子空间基（非零向量规范）",
+              "title_zh": "数一、二、三 · 解齐次方程 $(\\lambda_i E-A)x=0$ 求特征子空间基（非零向量规范）",
               "topic_ids": [
                 "u_linalg.u07.t03"
               ],
@@ -773,7 +776,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 不同特征值特征向量线性无关证明与同/异特征值线性组合边界",
+              "title_zh": "数一、二、三 · 不同特征值特征向量线性无关证明与同/异特征值线性组合边界",
               "topic_ids": [
                 "u_linalg.u07.t04"
               ],
@@ -785,7 +788,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 相似矩阵定义 $P^{-1}AP=B$ 与六大相似不变量（必要非充分警示）",
+              "title_zh": "数一、二、三 · 相似矩阵 $P^{-1}AP=B$ 及相似不变量的判别限度",
               "topic_ids": [
                 "u_linalg.u07.t05"
               ],
@@ -797,7 +800,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 相似对角化充要条件与构造可逆阵 $P$、$\\Lambda$（列次序严格对齐）",
+              "title_zh": "数一、二、三 · 相似对角化充要条件与构造可逆阵 $P$、$\\Lambda$（列次序严格对齐）",
               "topic_ids": [
                 "u_linalg.u07.t06"
               ],
@@ -809,7 +812,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 重特征值几何重数 $n-r(\\lambda E-A)$ 判定可对角化与不可对角化缺陷阵",
+              "title_zh": "数一、二、三 · 几何重数 $n-r(\\lambda E-A)$、代数重数与可对角化条件",
               "topic_ids": [
                 "u_linalg.u07.t07"
               ],
@@ -822,7 +825,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "1.8 含参矩阵可对角化参数求解与边界反例设计",
+              "title_zh": "数一、二、三 · 含参矩阵可对角化参数求解与边界反例设计",
               "topic_ids": [
                 "u_linalg.u07.t08"
               ],
@@ -834,7 +837,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "1.9 实对称矩阵谱定理（特征值全实、不同特征值特征向量天然正交）",
+              "title_zh": "数一、二、三 · 实对称矩阵谱定理（特征值全实、不同特征值特征向量天然正交）",
               "topic_ids": [
                 "u_linalg.u07.t09"
               ],
@@ -846,7 +849,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "1.10 实对称阵正交相似对角化 $Q^TAQ=\\Lambda$ 完整流程（含重根施密特）",
+              "title_zh": "数一、二、三 · 实对称阵正交对角化 $Q^TAQ=\\Lambda$ 与重根特征子空间选基",
               "topic_ids": [
                 "u_linalg.u07.t10"
               ],
@@ -859,7 +862,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "1.11 抽象矩阵特征值推演（$f(A), A^{-1}, A^*, P^{-1}AP, A^T$ 与秩 1 矩阵）",
+              "title_zh": "数一、二、三 · 矩阵多项式、逆矩阵（可逆时）、伴随矩阵、相似矩阵、转置及秩一方阵的特征值",
               "topic_ids": [
                 "u_linalg.u07.t11"
               ],
@@ -871,7 +874,7 @@
             },
             {
               "section_id": "s12",
-              "title_zh": "1.12 利用相似对角化求矩阵高次幂 $A^k=P\\Lambda^k P^{-1}$ 与多项式 $f(A)$",
+              "title_zh": "数一、二、三 · 利用相似对角化求矩阵高次幂 $A^k=P\\Lambda^k P^{-1}$ 与多项式 $f(A)$",
               "topic_ids": [
                 "u_linalg.u07.t12"
               ],
@@ -883,7 +886,7 @@
             },
             {
               "section_id": "s13",
-              "title_zh": "1.13 逆问题（由特征值/特征向量反求原矩阵 $A$）与马尔可夫链稳态建模",
+              "title_zh": "数一、二、三 · 逆问题（由特征值/特征向量反求原矩阵 $A$）与马尔可夫链稳态建模",
               "topic_ids": [
                 "u_linalg.u07.t13"
               ],
@@ -895,7 +898,7 @@
             },
             {
               "section_id": "s14",
-              "title_zh": "1.14 欧氏内积四条公理、向量长度（范数）与夹角余弦",
+              "title_zh": "数一、二、三 · 欧氏内积四条公理、向量长度（范数）与夹角余弦",
               "topic_ids": [
                 "u_linalg.u06.t01"
               ],
@@ -907,7 +910,7 @@
             },
             {
               "section_id": "s15",
-              "title_zh": "1.15 柯西-施瓦茨不等式、三角不等式与勾股定理",
+              "title_zh": "数一、二、三 · 柯西-施瓦茨不等式、三角不等式与勾股定理",
               "topic_ids": [
                 "u_linalg.u06.t02"
               ],
@@ -919,7 +922,7 @@
             },
             {
               "section_id": "s16",
-              "title_zh": "1.16 正交向量组线性无关定理与标准正交基坐标速算",
+              "title_zh": "数一、二、三 · 非零两两正交向量的线性无关性与标准正交基下的坐标",
               "topic_ids": [
                 "u_linalg.u06.t03"
               ],
@@ -931,7 +934,7 @@
             },
             {
               "section_id": "s17",
-              "title_zh": "1.17 施密特（Gram-Schmidt）正交化投影原理与三步手算",
+              "title_zh": "数一、二、三 · 施密特正交化中的投影与消去",
               "topic_ids": [
                 "u_linalg.u06.t04"
               ],
@@ -944,7 +947,7 @@
             },
             {
               "section_id": "s18",
-              "title_zh": "1.18 施密特规范单位化、整数放大技巧与高维防错验证",
+              "title_zh": "数一、二、三 · 施密特规范单位化、整数放大技巧与高维防错验证",
               "topic_ids": [
                 "u_linalg.u06.t05"
               ],
@@ -956,7 +959,7 @@
             },
             {
               "section_id": "s19",
-              "title_zh": "1.19 正交矩阵 $Q^TQ=I$ 性质、$\\det(Q)=\\pm 1$ 与正交列补全",
+              "title_zh": "数一、二、三 · 正交矩阵 $Q^TQ=I$ 性质、$\\det(Q)=\\pm 1$ 与正交列补全",
               "topic_ids": [
                 "u_linalg.u06.t06"
               ],
@@ -969,7 +972,7 @@
             },
             {
               "section_id": "s20",
-              "title_zh": "1.20 施密特矩阵化与 $QR$ 分解（$A=QR$）直觉及精确计算",
+              "title_zh": "工程拓展 · 施密特矩阵化与 $QR$ 分解（$A=QR$）直觉及精确计算",
               "topic_ids": [
                 "u_linalg.u06.t07"
               ],
@@ -981,7 +984,7 @@
             },
             {
               "section_id": "s21",
-              "title_zh": "1.21 向量向子空间正交投影与幂等投影矩阵 $P=A(A^TA)^{-1}A^T$",
+              "title_zh": "工程拓展 · 子空间正交投影与列满秩时的投影矩阵 $P=A(A^TA)^{-1}A^T$",
               "topic_ids": [
                 "u_linalg.u06.t08"
               ],
@@ -993,7 +996,7 @@
             },
             {
               "section_id": "s22",
-              "title_zh": "1.22 最小二乘法正规方程 $A^TA\\hat{x}=A^Tb$ 与残差正交本质",
+              "title_zh": "工程拓展 · 最小二乘法正规方程 $A^TA\\hat{x}=A^Tb$ 与残差正交本质",
               "topic_ids": [
                 "u_linalg.u06.t09"
               ],
@@ -1006,7 +1009,7 @@
             },
             {
               "section_id": "s23",
-              "title_zh": "1.23 最小二乘直线/曲线拟合数据建模与 $A$ 列不满秩警示",
+              "title_zh": "工程拓展 · 最小二乘直线/曲线拟合数据建模与 $A$ 列不满秩警示",
               "topic_ids": [
                 "u_linalg.u06.t10"
               ],
@@ -1018,7 +1021,7 @@
             },
             {
               "section_id": "s24",
-              "title_zh": "1.24 Strang 四大基本子空间正交补全图与 $x=x_r+x_n$ 分解",
+              "title_zh": "工程拓展 · 四个基本子空间的正交补关系与分解 $x=x_r+x_n$",
               "topic_ids": [
                 "u_linalg.u06.t11"
               ],
@@ -1036,7 +1039,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 二次型定义、实对称矩阵唯一表示（交叉项必除以 2）与二次型秩",
+              "title_zh": "数一、二、三 · 二次型定义、实对称矩阵唯一表示（交叉项必除以 2）与二次型秩",
               "topic_ids": [
                 "u_linalg.u08.t01"
               ],
@@ -1048,7 +1051,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 二次型矩阵双向互转与含参二次型秩判定",
+              "title_zh": "数一、二、三 · 二次型矩阵双向互转与含参二次型秩判定",
               "topic_ids": [
                 "u_linalg.u08.t02"
               ],
@@ -1060,7 +1063,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 可逆线性替换 $x=Cy$ 与矩阵合同关系 $B=C^TAC$ 本质",
+              "title_zh": "数一、二、三 · 可逆线性替换 $x=Cy$ 与矩阵合同关系 $B=C^TAC$ 本质",
               "topic_ids": [
                 "u_linalg.u08.t03"
               ],
@@ -1072,7 +1075,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 正交变换法 $x=Qy$ 化二次型为标准形（同时相似与合同）",
+              "title_zh": "数一、二、三 · 正交变换法 $x=Qy$ 化二次型为标准形（同时相似与合同）",
               "topic_ids": [
                 "u_linalg.u08.t04"
               ],
@@ -1085,7 +1088,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 拉格朗日配方法（含平方项）与可逆合同阵 $C$ 构造",
+              "title_zh": "数一、二、三 · 拉格朗日配方法（含平方项）与可逆合同阵 $C$ 构造",
               "topic_ids": [
                 "u_linalg.u08.t05"
               ],
@@ -1097,7 +1100,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 拉格朗日配方法（无平方项处理）与初等合同变换法",
+              "title_zh": "数一、二、三 · 拉格朗日配方法（无平方项处理）与初等合同变换法",
               "topic_ids": [
                 "u_linalg.u08.t06"
               ],
@@ -1109,7 +1112,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "2.7 惯性定理、正负惯性指数 $(p,q)$、规范形与实对称矩阵合同判别",
+              "title_zh": "数一、二、三 · 惯性定理、正负惯性指数 $(p,q)$、规范形与实对称矩阵合同判别",
               "topic_ids": [
                 "u_linalg.u08.t07"
               ],
@@ -1122,7 +1125,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "2.8 正定二次型定义与五大等价充要条件（特征值/惯性指数/合同于 $E$/$A=D^TD$）",
+              "title_zh": "数一、二、三 · 实正定二次型与等价条件（含 $A=D^TD$ 且 $D$ 列满秩）",
               "topic_ids": [
                 "u_linalg.u08.t08"
               ],
@@ -1134,7 +1137,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "2.9 赫尔维茨顺序主子式判据（$\\Delta_k>0$）与含参正定范围求解",
+              "title_zh": "数一、二、三 · 西尔维斯特顺序主子式判据 $\\Delta_k>0$ 与含参正定范围",
               "topic_ids": [
                 "u_linalg.u08.t09"
               ],
@@ -1146,7 +1149,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "2.10 负定（交错变号）、半正定（全主子式 $\\ge 0$）与不定二次型系统区分",
+              "title_zh": "数一、二、三 · 实对称阵的负定性、半正定性（所有主子式非负）及不定性",
               "topic_ids": [
                 "u_linalg.u08.t10"
               ],
@@ -1158,7 +1161,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "2.11 单位球面约束最值（瑞利商 $\\lambda_{\\min}\\le x^TAx\\le\\lambda_{\\max}$）与二次曲面主轴化简",
+              "title_zh": "数一、二、三 · 单位球面约束最值（瑞利商 $\\lambda_{\\min}\\le x^TAx\\le\\lambda_{\\max}$）与二次曲面主轴化简",
               "topic_ids": [
                 "u_linalg.u08.t11"
               ],
@@ -1170,7 +1173,7 @@
             },
             {
               "section_id": "s12",
-              "title_zh": "2.12 二次型在多元函数极值 Hessian 矩阵二阶判定中的应用",
+              "title_zh": "数一、二、三 · 驻点的海森矩阵二阶判定与退化情形",
               "topic_ids": [
                 "u_linalg.u08.t12"
               ],
@@ -1182,7 +1185,7 @@
             },
             {
               "section_id": "s13",
-              "title_zh": "2.13 $n$ 阶方阵可逆 10 大等价命题全景网（U01–U08 螺旋贯通）",
+              "title_zh": "数一、二、三 · 方阵可逆的十个等价表述与长方阵情形的区别",
               "topic_ids": [
                 "u_linalg.u09.t01"
               ],
@@ -1194,7 +1197,7 @@
             },
             {
               "section_id": "s14",
-              "title_zh": "2.14 等价、相似、合同与正交相似四关系不变量对照矩阵",
+              "title_zh": "数一、二、三 · 矩阵等价、相似、合同与正交相似的不变量",
               "topic_ids": [
                 "u_linalg.u09.t02"
               ],
@@ -1206,7 +1209,7 @@
             },
             {
               "section_id": "s15",
-              "title_zh": "2.15 具体与含参矩阵三关系一站式综合判别流程",
+              "title_zh": "数一、二、三 · 具体与含参矩阵的等价、相似和合同判别",
               "topic_ids": [
                 "u_linalg.u09.t03"
               ],
@@ -1219,7 +1222,7 @@
             },
             {
               "section_id": "s16",
-              "title_zh": "2.16 三关系经典反例库构造（相似不合同 / 合同不相似 / 等价不相似）",
+              "title_zh": "数一、二、三 · 三关系经典反例库构造（相似不合同 / 合同不相似 / 等价不相似）",
               "topic_ids": [
                 "u_linalg.u09.t04"
               ],
@@ -1231,7 +1234,7 @@
             },
             {
               "section_id": "s17",
-              "title_zh": "2.17 抽象矩阵综合推导（多项式方程→可逆性→秩→特征值→正定性链）",
+              "title_zh": "数一、二、三 · 从矩阵多项式等式推导可逆性、可能的特征值与正定条件",
               "topic_ids": [
                 "u_linalg.u09.t05"
               ],
@@ -1243,7 +1246,7 @@
             },
             {
               "section_id": "s18",
-              "title_zh": "2.18 $A^TA$ 与 $AA^T$ 深度对账（秩、非零特征值、半正定/正定与投影）",
+              "title_zh": "数一、二、三 · 实矩阵的 $A^TA$ 与 $AA^T$ 的秩、非零谱及正定性",
               "topic_ids": [
                 "u_linalg.u09.t06"
               ],
@@ -1255,7 +1258,7 @@
             },
             {
               "section_id": "s19",
-              "title_zh": "2.19 考研压轴专题：同时相似对角化与双二次型同时合同对角化",
+              "title_zh": "数一、二、三 · 同时相似对角化与双二次型的同时合同对角化",
               "topic_ids": [
                 "u_linalg.u09.t07"
               ],
@@ -1269,11 +1272,11 @@
         },
         {
           "chapter_id": "m06",
-          "title_zh": "模块六 线性空间、线性变换与拓展",
+          "title_zh": "模块六 线性空间、线性变换与奇异值分解（数一专题及工程拓展）",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 线性空间八条公理与子空间三步快检法（零元/加法/数乘）",
+              "title_zh": "数一 · 线性空间八条公理与子空间三步快检法（零元/加法/数乘）",
               "topic_ids": [
                 "u_linalg.u10.t01"
               ],
@@ -1285,7 +1288,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 多项式空间 $P_n[x]$、矩阵空间 $M_{m\\times n}$ 与非标准运算空间辨析",
+              "title_zh": "工程拓展 · 多项式空间 $P_n[x]$、矩阵空间 $M_{m\\times n}$ 与非标准运算空间辨析",
               "topic_ids": [
                 "u_linalg.u10.t02"
               ],
@@ -1297,7 +1300,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 抽象线性空间的维数、基、坐标与同构 $V \\cong \\mathbb{R}^n$",
+              "title_zh": "工程拓展 · 有限维实线性空间的维数、基、坐标与同构 $V\\cong\\mathbb{R}^n$",
               "topic_ids": [
                 "u_linalg.u10.t03"
               ],
@@ -1309,7 +1312,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 线性变换定义（区分仿射平移）与常见几何/微分算子",
+              "title_zh": "工程拓展 · 线性变换定义（区分仿射平移）与常见几何/微分算子",
               "topic_ids": [
                 "u_linalg.u10.t04"
               ],
@@ -1321,7 +1324,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 线性变换在指定基下的矩阵表示 $T(\\alpha_1,\\dots,\\alpha_n)=(\\alpha_1,\\dots,\\alpha_n)A$",
+              "title_zh": "工程拓展 · 线性变换在指定基下的矩阵表示 $T(\\alpha_1,\\dots,\\alpha_n)=(\\alpha_1,\\dots,\\alpha_n)A$",
               "topic_ids": [
                 "u_linalg.u10.t05"
               ],
@@ -1333,7 +1336,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "3.6 核空间 $\\ker(T)$ 与值域 $\\mathrm{Im}(T)$ 维数公式及非直和反例",
+              "title_zh": "工程拓展 · 核空间 $\\ker(T)$ 与值域 $\\mathrm{Im}(T)$ 维数公式及非直和反例",
               "topic_ids": [
                 "u_linalg.u10.t06"
               ],
@@ -1345,7 +1348,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 同一线性变换在不同基下矩阵的相似关系 $B=P^{-1}AP$ 几何统一",
+              "title_zh": "工程拓展 · 同一空间上的线性变换在换基后的矩阵 $B=P^{-1}AP$",
               "topic_ids": [
                 "u_linalg.u10.t07"
               ],
@@ -1357,7 +1360,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "3.8 不变子空间、特征子空间与分块上三角化几何直觉",
+              "title_zh": "工程拓展 · 不变子空间、特征子空间与分块上三角化几何直觉",
               "topic_ids": [
                 "u_linalg.u10.t08"
               ],
@@ -1369,7 +1372,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "3.9 SVD 奇异值分解几何直觉：任意矩阵 = 旋转 × 拉伸 × 旋转",
+              "title_zh": "工程拓展 · 实矩阵的奇异值分解与几何意义（正交变换、轴向缩放与正交变换）",
               "topic_ids": [
                 "u_linalg.u10.t09"
               ],
@@ -1381,7 +1384,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "3.10 SVD 代数构造手算：由 $A^TA$ 谱分解求 $\\sigma_i, V, U$（$2\\times 2 / 2\\times 3$）",
+              "title_zh": "工程拓展 · 由实矩阵的 $A^TA$ 谱分解计算奇异值和左右奇异向量",
               "topic_ids": [
                 "u_linalg.u10.t10"
               ],
@@ -1393,7 +1396,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "3.11 SVD 秩-1 展开、低秩逼近（Eckart-Young）与 PCA/图像压缩直觉",
+              "title_zh": "工程拓展 · 秩一展开、截断奇异值分解、PCA 与图像压缩",
               "topic_ids": [
                 "u_linalg.u10.t11"
               ],

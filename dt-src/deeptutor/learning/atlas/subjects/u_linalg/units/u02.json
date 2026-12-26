@@ -6,7 +6,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t01",
-      "name_zh": "同型矩阵加法数乘前提与单位/对角/数量阵区分",
+      "name_zh": "同型相加、数乘与特殊对角阵",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -29,7 +29,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_mat_scalar_entry_partial"
+        "ul_mat_scalar_entry_partial",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -37,8 +38,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"diag_inv","step":2}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":0.5,"b":0,"c":0,"d":1,"subtitle_zh":"将对角阵的第一列和第二列分别乘二，再观察两列同时乘二的效果。乘法如何逐项反映在矩阵元素上？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -72,7 +73,8 @@
       ],
       "misconception_codes": [
         "ul_mat_scalar_entry_partial",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -80,8 +82,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":2}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":0,"c":2,"d":1,"subtitle_zh":"先把两列各乘一半，再逐项加回原矩阵的一半，比较图中的两列与初始状态。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -116,7 +118,8 @@
       ],
       "misconception_codes": [
         "ul_det_scalar_power_drop",
-        "ul_mat_scalar_entry_partial"
+        "ul_mat_scalar_entry_partial",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -124,8 +127,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":0,"d":1,"subtitle_zh":"把四个矩阵元同时翻倍，再与只将一列翻倍对照。行列式的变化倍率为什么不同？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -134,7 +137,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t02",
-      "name_zh": "对称阵 ($A^T=A$) 与反对称阵 ($A^T=-A$, 主对角全 $0$) 定义",
+      "name_zh": "对称与反对称矩阵的定义和对角元",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -159,7 +162,8 @@
       ],
       "misconception_codes": [
         "ul_skew_sym_diag_nonzero",
-        "ul_mat_transpose_entry_err"
+        "ul_mat_transpose_entry_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -167,8 +171,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"diag_inv","step":1}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":0,"b":1,"c":-1,"d":0,"subtitle_zh":"先看反对称矩阵的两列。令两非对角元相同得到对称阵。实反对称阵的对角元为何只能为零？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -202,7 +206,8 @@
       ],
       "misconception_codes": [
         "ul_skew_sym_diag_nonzero",
-        "ul_mat_transpose_entry_err"
+        "ul_mat_transpose_entry_err",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -210,8 +215,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":4}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":2,"c":0,"d":1,"subtitle_zh":"把图中矩阵与它的转置分别作半和、半差。逐项输入两个结果，验证对称性和反对称性。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -220,7 +225,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t02",
-      "name_zh": "奇数阶反对称阵行列式必为零、$A^TA$ 必对称与 $A^TA=O\\Rightarrow A=O$ 证明",
+      "name_zh": "奇数阶反对称阵与实矩阵的列内积矩阵",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -239,14 +244,18 @@
         "u_linalg.u02.t02.s1",
         "u_linalg.u01.t07.s2"
       ],
-      "soft_reference_ids": [],
+      "soft_reference_ids": [
+        "u_linalg.u02.t03.s2",
+        "u_linalg.u02.t03.s4"
+      ],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [
         "u_linalg.m2.k1"
       ],
       "misconception_codes": [
         "ul_skew_sym_diag_nonzero",
-        "ul_det_scalar_power_drop"
+        "ul_det_scalar_power_drop",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -254,8 +263,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":1}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":2,"c":0,"d":0,"subtitle_zh":"用两列的内积构造格拉姆矩阵，检验对称性与秩。另由转置怎样证明奇数阶实反对称阵行列式为零？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -264,7 +273,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t03",
-      "name_zh": "矩阵相乘 $(m\\times k)(k\\times n)\\to m\\times n$ 内维匹配判别",
+      "name_zh": "矩阵乘法的内维条件与结果尺寸",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -289,7 +298,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_matmul_hadamard_entrywise"
+        "ul_matmul_hadamard_entrywise",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -297,8 +307,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"b":0.5}
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":1,"subtitle_zh":"若 A 是二行三列，X 必须有几行？由 AX 与 BZ 的可加性，能限定 B 与 Z 的哪些维度？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -332,7 +342,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_hadamard_entrywise",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -340,8 +351,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"c":1.0,"b":2.0}
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":2,"subtitle_zh":"对照右上角的积，固定左方块行，逐个找出右因子第二块列的贡献。乘法次序能否交换？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -350,7 +361,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t03",
-      "name_zh": "行向量乘列向量（$1\\times 1$ 标量）vs 列向量乘行向量（外积方阵 $\\alpha\\beta^T$）",
+      "name_zh": "列向量的内积、外积与秩一矩阵的幂",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -375,7 +386,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_rank1_power_trace_err"
+        "ul_rank1_power_trace_err",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -384,7 +396,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"d":-1.5}
+        "default_params": {"mode":"2d_det","a":1,"b":2,"c":0,"d":0,"subtitle_zh":"把两列写成同一非零列向量的倍数，读出秩。再把外积平方，用中间的内积说明平方结果。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -393,7 +405,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t03",
-      "name_zh": "转置反序律 $(AB)^T=B^TA^T$ 抽象验证与维度追踪",
+      "name_zh": "乘积转置的次序与维数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -419,7 +431,8 @@
       ],
       "misconception_codes": [
         "ul_inv_trans_order_keep",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "ul_mat_transpose_entry_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -437,7 +450,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t04",
-      "name_zh": "矩阵非交换律与 $(A+B)^2\\neq A^2+2AB+B^2$ 展开校验",
+      "name_zh": "非交换乘法与矩阵和的平方",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -462,6 +475,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
+        "formula_misapplied",
         "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
@@ -505,7 +519,8 @@
       ],
       "misconception_codes": [
         "ul_zero_divisor_cancel",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -514,7 +529,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"ab_ba","a":2.0,"b":2.0}
+        "default_params": {"mode":"2d_det","a":1,"b":0,"c":0,"d":0,"subtitle_zh":"用图中被压到原点的基向量构造一个非零右因子，使乘积为零。再讨论能否消去左因子。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -523,7 +538,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t04",
-      "name_zh": "可交换矩阵条件判定（含与 $A$ 可交换矩阵通式求解）",
+      "name_zh": "可交换条件与未知矩阵的求解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -548,7 +563,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "ul_matmul_dim_mismatch"
+        "formula_misapplied",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -557,7 +573,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"ab_ba","a":2.0,"b":-1.0,"c":-2.0}
+        "default_params": {"mode":"ab_ba","a":2,"b":1,"c":1,"d":2,"subtitle_zh":"先检查两种复合对第一基向量的作用，再只改变 b。A 与坐标交换矩阵可交换时，四个元素应满足哪些关系？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -566,7 +582,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t04",
-      "name_zh": "方阵乘积行列式 $\\det(AB)=\\det(A)\\det(B)$ 与复合式 $\\det(kA^TB)$ 精确求值",
+      "name_zh": "乘积行列式与转置、数乘的组合",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -603,7 +619,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"ab_ba","a":2.0,"c":1.0,"b":2.0}
+        "default_params": {"mode":"ab_ba","a":2,"b":1,"c":0,"d":1.5,"subtitle_zh":"左乘交换阵 B 换行，右乘 B 换列。即使两个积不同，它们的行列式是否相等？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -637,7 +653,8 @@
       ],
       "misconception_codes": [
         "ul_mat_poly_identity_drop",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -645,8 +662,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":2,"title_zh":"矩阵多项式 f(A) 常数项补 E 与提公因式规范"}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":0,"b":1,"c":0,"d":0,"subtitle_zh":"先求 A 的平方，再输入 A² + A + 2E。常数项只改变哪些位置？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -655,7 +672,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t05",
-      "name_zh": "外积方阵 $A=\\alpha\\beta^T$ 高次幂 $A^n=(\\beta^T\\alpha)^{n-1}A$",
+      "name_zh": "外积方阵幂次中的内积因子",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -681,7 +698,8 @@
       ],
       "misconception_codes": [
         "ul_rank1_power_trace_err",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "ul_matmul_hadamard_entrywise"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -689,8 +707,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":4,"title_zh":"外积方阵 A=αβT 高次幂 An=(βTα)n-1A"}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":1,"d":1,"subtitle_zh":"将全一矩阵写成外积，先用行列式和非零元检查秩，再用内积计算连续乘方的倍率。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -699,7 +717,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t05",
-      "name_zh": "拆分为 $kE+N$（$N$ 幂零）用二项式定理求高次幂 $A^n$",
+      "name_zh": "数量阵与幂零阵之和的二项展开",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -725,7 +743,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "ul_mat_poly_identity_drop"
+        "ul_mat_poly_identity_drop",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -733,8 +752,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":3,"title_zh":"拆分为 kE+N（N 幂零）用二项式定理求高次幂 An"}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2,"b":1,"c":0,"d":2,"subtitle_zh":"拆成数量阵和严格上三角阵。后者的平方为零，二项展开的哪些项可以保留？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -743,7 +762,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t06",
-      "name_zh": "逆矩阵定义、唯一性及单侧乘积 $AB=E\\Rightarrow BA=E$（方阵）",
+      "name_zh": "逆矩阵的唯一性和单侧逆",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -769,7 +788,8 @@
       ],
       "misconception_codes": [
         "ul_zero_divisor_cancel",
-        "ul_invertible_chain_non_square"
+        "ul_invertible_chain_non_square",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -777,8 +797,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"ab_ba","a":2.0,"d":1.5}
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"inv_ae","step":4,"subtitle_zh":"检查左右两块相同的行变换，取出右块再分别从左、右乘回原矩阵。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -787,7 +807,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t06",
-      "name_zh": "二阶矩阵逆口诀“主对调、副变号、除以行列式”速算",
+      "name_zh": "二阶方阵求逆与乘回检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -812,7 +832,8 @@
       ],
       "misconception_codes": [
         "ul_det_perm_inv_sign",
-        "ul_invertible_chain_non_square"
+        "ul_invertible_chain_non_square",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -820,8 +841,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":1.0,"b":-1.0,"c":-2.0}
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"inv_ae","step":0,"subtitle_zh":"用二阶求逆公式先在纸上写出候选逆，再逐步行化简，比较最后的右半块。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -830,7 +851,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t06",
-      "name_zh": "逆矩阵运算误区辨析：$(A+B)^{-1}\\neq A^{-1}+B^{-1}$",
+      "name_zh": "矩阵和的可逆性与求逆运算",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -855,7 +876,8 @@
       ],
       "misconception_codes": [
         "ul_mat_sum_inv_split",
-        "ul_det_sum_linear_split"
+        "ul_det_sum_linear_split",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -864,7 +886,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":1.2,"b":0.7,"d":0.0}
+        "default_params": {"mode":"2d_det","a":1,"b":0,"c":0,"d":1,"subtitle_zh":"将单位阵与其相反数分别输入，比较两个行列式，再输入它们的和。可逆矩阵之和一定可逆吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -873,7 +895,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t07",
-      "name_zh": "伴随矩阵 $A^*=(A_{ji})$ 必须转置与核心恒等式 $AA^*=\\lvert A\\rvert E$",
+      "name_zh": "伴随矩阵的转置位置与乘积恒等式",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -899,7 +921,8 @@
       ],
       "misconception_codes": [
         "ul_adjugate_trans_err",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "ul_det_other_row_cofactor_nonzero"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -917,7 +940,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t07",
-      "name_zh": "用伴随矩阵求三阶可逆矩阵逆 $A^{-1}=\\frac{1}{\\lvert A\\rvert}A^*$",
+      "name_zh": "由三阶伴随矩阵求逆",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -943,7 +966,8 @@
       ],
       "misconception_codes": [
         "ul_adjugate_trans_err",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -951,8 +975,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"adj","step":3}
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":1,"c":1.5,"row":1,"subtitle_zh":"切换展开行，依次记录九个代数余子式。组装逆阵时要不要转置？用其中一行乘回检查。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -961,7 +985,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t07",
-      "name_zh": "伴随矩阵复合公式 $\\lvert A^*\\rvert=\\lvert A\\rvert^{n-1}$, $(kA)^*=k^{n-1}A^*$, $(A^*)^{-1}$",
+      "name_zh": "伴随矩阵的数乘、行列式和逆",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -987,7 +1011,8 @@
       ],
       "misconception_codes": [
         "ul_adjugate_scalar_pow_err",
-        "ul_det_scalar_power_drop"
+        "ul_det_scalar_power_drop",
+        "ul_adjugate_trans_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1005,7 +1030,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t07",
-      "name_zh": "不可逆矩阵伴随恒等式与 $(A^*)^*=\\lvert A\\rvert^{n-2}A$ 高阶推导",
+      "name_zh": "奇异矩阵的伴随与二次伴随",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1030,7 +1055,8 @@
       ],
       "misconception_codes": [
         "ul_adjugate_scalar_pow_err",
-        "ul_zero_divisor_cancel"
+        "ul_zero_divisor_cancel",
+        "ul_adjugate_trans_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1038,8 +1064,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"adj","step":2}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":2,"c":0,"d":0,"subtitle_zh":"对比此秩一矩阵与零矩阵。分别按二阶公式写出经典伴随阵，其秩是否相同？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1048,7 +1074,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t08",
-      "name_zh": "穿脱反序律 $(AB)^{-1}=B^{-1}A^{-1}$ 与 $(A^T)^{-1}=(A^{-1})^T$",
+      "name_zh": "乘积的逆与逆矩阵的转置",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1074,7 +1100,8 @@
       ],
       "misconception_codes": [
         "ul_inv_trans_order_keep",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_invertible_chain_non_square"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1083,7 +1110,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"ab_ba","a":2.0,"c":-0.5}
+        "default_params": {"mode":"ab_ba","a":1,"b":2,"c":0,"d":2,"subtitle_zh":"交换矩阵的逆等于自身。若先交换坐标再作用 A，恢复输入时先做哪个逆变换？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1092,7 +1119,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t08",
-      "name_zh": "多层复合逆与转置表达式展开验证（含 $(kA^TB)^{-1}$）",
+      "name_zh": "数乘、转置与求逆的复合运算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1117,7 +1144,7 @@
       ],
       "misconception_codes": [
         "ul_inv_trans_order_keep",
-        "ul_det_scalar_power_drop",
+        "formula_misapplied",
         "ul_matmul_commute_assume"
       ],
       "verifier_binding": {
@@ -1126,8 +1153,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"b":-1.0}
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"inv_ae","step":5,"subtitle_zh":"读出右半块，求原阵转置后再乘二所得矩阵的逆。把候选逆与新矩阵相乘验算。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1136,7 +1163,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t08",
-      "name_zh": "抽象矩阵多项式 $A^2+aA+bE=O$ 凑因子证明可逆并求逆",
+      "name_zh": "用矩阵多项式构造逆矩阵",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1162,7 +1189,8 @@
       ],
       "misconception_codes": [
         "ul_mat_poly_identity_drop",
-        "ul_zero_divisor_cancel"
+        "ul_zero_divisor_cancel",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1171,7 +1199,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":-1.5,"b":0.3,"c":-2.0}
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":0,"d":1,"subtitle_zh":"由 A − E 的平方为零，把 A 的逆写成 A 的一次多项式，再检查两列是否复原。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1180,7 +1208,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t09",
-      "name_zh": "$AX=B$ 左乘 $A^{-1}$ 与 $XA=B$ 右乘 $A^{-1}$ 方向辨析",
+      "name_zh": "矩阵方程中左乘与右乘的选择",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1205,7 +1233,8 @@
       ],
       "misconception_codes": [
         "ul_mat_eq_side_swap",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1214,7 +1243,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"c":-2.0}
+        "default_params": {"mode":"ab_ba","a":2,"b":1,"c":0,"d":1,"subtitle_zh":"左乘与右乘交换阵时，哪一种交换行？用这一点区分矩阵方程中未知量的位置。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1223,7 +1252,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t09",
-      "name_zh": "求解标准矩阵方程 $AX=B$, $XA=B$ 与 $AXB=C$",
+      "name_zh": "单侧与双侧矩阵方程的求解",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1249,7 +1278,8 @@
       ],
       "misconception_codes": [
         "ul_mat_eq_side_swap",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1257,8 +1287,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"b":2.0,"c":2.0}
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"inv_ae","step":3,"subtitle_zh":"若系数阵位于未知矩阵左侧，可用拼接行变换。若在右侧，先转置时因子如何排序？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1267,7 +1297,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t09",
-      "name_zh": "移项提公因式解 $AX+B=X+C$（补写 $E$ 并区分左右提）",
+      "name_zh": "移项、单位阵与矩阵因子的位置",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1293,7 +1323,8 @@
       ],
       "misconception_codes": [
         "ul_mat_poly_identity_drop",
-        "ul_mat_eq_side_swap"
+        "ul_mat_eq_side_swap",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1301,8 +1332,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.0,"d":0.0,"b":2.0}
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":3,"subtitle_zh":"观察左下块中的两个乘积。要提取公因子，应怎样辨别它出现在等式的左边还是右边？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1311,7 +1342,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t09",
-      "name_zh": "含伴随矩阵的矩阵方程（如 $A^*X=A^{-1}+2X$）恒等化简求解",
+      "name_zh": "含伴随矩阵的方程与新系数的可逆性",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1337,7 +1368,8 @@
       ],
       "misconception_codes": [
         "ul_adjugate_trans_err",
-        "ul_mat_eq_side_swap"
+        "ul_mat_eq_side_swap",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1345,8 +1377,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_transform_det_v1",
-        "default_params": {"mode":"2d_det","a":2.2,"b":0.3,"c":-2.0}
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"adj","step":1,"subtitle_zh":"用经典伴随恒等式把含伴随阵的系数化为数量阵。若原阵奇异，这一步还能除以行列式吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1380,7 +1412,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_matmul_hadamard_entrywise"
+        "ul_matmul_hadamard_entrywise",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1398,7 +1431,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t10",
-      "name_zh": "分块矩阵乘法计算与分块转置（子块位置与内部双转置）",
+      "name_zh": "分块乘法与块内外的转置",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1423,8 +1456,9 @@
         "u_linalg.m2.k6"
       ],
       "misconception_codes": [
+        "ul_matmul_dim_mismatch",
         "ul_inv_trans_order_keep",
-        "ul_matmul_dim_mismatch"
+        "ul_mat_transpose_entry_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1433,7 +1467,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":1,"title_zh":"分块矩阵乘法计算与分块转置（子块位置与内部双转置）"}
+        "default_params": {"mode":"mul","step":1,"title_zh":"分块乘法与块内外的转置"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1467,7 +1501,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1485,7 +1520,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t11",
-      "name_zh": "主对角分块矩阵求逆与副对角分块求逆交换位置对比",
+      "name_zh": "主对角与副对角分块矩阵的逆",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -1511,7 +1546,8 @@
       ],
       "misconception_codes": [
         "ul_block_inv_diag_err",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1554,7 +1590,8 @@
       ],
       "misconception_codes": [
         "ul_block_inv_diag_err",
-        "ul_adjugate_trans_err"
+        "ul_adjugate_trans_err",
+        "ul_det_block_antidiag_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1572,7 +1609,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t11",
-      "name_zh": "分块上三角阵 $\\begin{pmatrix}A&C\\\\O&B\\end{pmatrix}^{-1}=\\begin{pmatrix}A^{-1}&-A^{-1}CB^{-1}\\\\O&B^{-1}\\end{pmatrix}$ 推导",
+      "name_zh": "分块上三角阵求逆的块方程",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1597,8 +1634,9 @@
         "u_linalg.m2.k6"
       ],
       "misconception_codes": [
+        "ul_block_inv_diag_err",
         "ul_mat_eq_side_swap",
-        "ul_block_inv_diag_err"
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1607,7 +1645,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":4,"title_zh":"分块上三角阵 [[A, C], [O, B]]⁻¹ = [[A⁻¹, -A⁻¹CB⁻¹], [O, B⁻¹]] 推导"}
+        "default_params": {"mode":"mul","step":4,"title_zh":"分块上三角阵求逆的块方程"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1616,7 +1654,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t12",
-      "name_zh": "按列分块 $AB=(A\\beta_1,\\dots,A\\beta_n)$ 与按行分块视角",
+      "name_zh": "按列、按行与按内维分块计算乘积",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1642,7 +1680,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_matmul_hadamard_entrywise"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1651,7 +1690,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":3,"title_zh":"按列分块 AB=(Aβ₁, …, Aβₙ) 与按行分块视角"}
+        "default_params": {"mode":"mul","step":3,"title_zh":"按列、按行与按内维分块计算乘积"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1660,7 +1699,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t12",
-      "name_zh": "$A^TA=O\\Rightarrow A=O$ 与迹恒等式 $\\mathrm{tr}(AB)=\\mathrm{tr}(BA)$",
+      "name_zh": "实矩阵的平方和与乘积迹的循环性",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1686,7 +1725,8 @@
       ],
       "misconception_codes": [
         "ul_zero_divisor_cancel",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1695,7 +1735,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":4,"title_zh":"ATA=O⇒ A=O 与迹恒等式 tr(AB)=tr(BA)"}
+        "default_params": {"mode":"mul","step":4,"title_zh":"实矩阵的平方和与乘积迹的循环性"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1704,7 +1744,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t12",
-      "name_zh": "分块 Schur 补思想化简复杂 4 阶行列式与矩阵方程",
+      "name_zh": "舒尔补消元法与分块行列式",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1729,8 +1769,9 @@
         "u_linalg.m2.k6"
       ],
       "misconception_codes": [
+        "ul_mat_eq_side_swap",
         "ul_det_block_antidiag_sign",
-        "ul_block_inv_diag_err"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1739,7 +1780,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_block_matrix_inverse_v1",
-        "default_params": {"mode":"mul","step":1,"title_zh":"分块 Schur 补思想化简复杂 4 阶行列式与矩阵方程"}
+        "default_params": {"mode":"mul","step":1,"title_zh":"舒尔补消元法与分块行列式"}
       },
       "template_quality": "dedicated_verified"
     }

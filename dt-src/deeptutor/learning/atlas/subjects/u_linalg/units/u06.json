@@ -6,7 +6,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t01",
-      "name_zh": "欧氏内积 $[\\alpha,\\beta]=\\alpha^T\\beta$ 四公理与正交判据 $[\\alpha,\\beta]=0$",
+      "name_zh": "欧氏内积的性质与正交判据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -43,7 +43,8 @@
       ],
       "misconception_codes": [
         "ul_inner_prod_vec_vs_scalar",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -63,7 +64,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t01",
-      "name_zh": "计算高维向量内积、范数 $\\lVert \\alpha\\rVert$、单位化向量与夹角余弦",
+      "name_zh": "长度、单位方向与夹角余弦",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -88,6 +89,7 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
+        "ul_inner_prod_vec_vs_scalar",
         "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
@@ -108,7 +110,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t01",
-      "name_zh": "由内积正交条件反求未知参数（含正交于给定子空间的齐次解）",
+      "name_zh": "由正交约束反求参数和方向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -134,7 +136,8 @@
       ],
       "misconception_codes": [
         "ul_rank_nullity_miss",
-        "ul_orthog_vec_norm_not_unit"
+        "ul_orthog_vec_norm_not_unit",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -154,7 +157,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t02",
-      "name_zh": "柯西-施瓦茨不等式 $\\lvert [\\alpha,\\beta]\\rvert\\le\\lVert \\alpha\\rVert\\lVert \\beta\\rVert$ 及取等条件（线性相关）",
+      "name_zh": "柯西–施瓦茨不等式及其等号条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -179,7 +182,8 @@
       ],
       "misconception_codes": [
         "ul_cauchy_schwarz_eq_cond",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -199,7 +203,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t02",
-      "name_zh": "$\\lVert \\alpha+\\beta\\rVert^2=\\lVert \\alpha\\rVert^2+2[\\alpha,\\beta]+\\lVert \\beta\\rVert^2$ 与正交勾股定理边界",
+      "name_zh": "平方范数展开、勾股等式与三角不等式",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -224,7 +228,8 @@
       ],
       "misconception_codes": [
         "ul_norm_triangle_sq_drop",
-        "ul_cauchy_schwarz_eq_cond"
+        "ul_cauchy_schwarz_eq_cond",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -244,7 +249,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t02",
-      "name_zh": "利用柯西-施瓦茨不等式求代数和最值与向量夹角极值",
+      "name_zh": "用内积界求最值并验证取等方向",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -269,7 +274,8 @@
       ],
       "misconception_codes": [
         "ul_cauchy_schwarz_eq_cond",
-        "ul_norm_triangle_sq_drop"
+        "ul_norm_triangle_sq_drop",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -278,7 +284,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":80,"step":2},
+        "default_params": {"mode":"gs","theta":80,"step":2,"title_zh":"两端都能取等，哪一端使带符号的内积最大"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.ul_cauchy_schwarz_eq_cond"
       },
@@ -289,7 +295,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t03",
-      "name_zh": "非零两两正交向量组必线性无关证明（含零向量排除前提）",
+      "name_zh": "非零正交向量组的无关性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -315,7 +321,8 @@
       ],
       "misconception_codes": [
         "ul_single_zero_vec_indep",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -324,7 +331,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":21,"step":2},
+        "default_params": {"mode":"gs","theta":21,"step":2,"title_zh":"转到直角位置，检验两条非零正交向量的独立性"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.inner_prod_ortho"
       },
@@ -335,7 +342,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t03",
-      "name_zh": "标准正交基下坐标免解方程速算 $c_i=[\\alpha,e_i]$",
+      "name_zh": "标准正交基下的坐标与乘回验证",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -361,7 +368,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_vec_rep_unique_vs_exist"
+        "ul_basis_coord_row_col_mix",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -370,9 +378,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":20,"step":3},
+        "default_params": {"mode":"gs","theta":20,"step":3,"title_zh":"先单位化，再将第二列沿标准正交基分解"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u06.inner_prod_ortho"
+        "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
       "template_quality": "dedicated_verified"
     },
@@ -381,7 +389,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t03",
-      "name_zh": "仅正交但未单位化基下坐标公式 $c_i=\\frac{[\\alpha,\\beta_i]}{[\\beta_i,\\beta_i]}$ 分母校验",
+      "name_zh": "未单位化的正交基下怎样求坐标",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -406,7 +414,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_vec_rep_unique_vs_exist"
+        "ul_vec_rep_unique_vs_exist",
+        "ul_norm_triangle_sq_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -415,9 +424,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":80,"step":3},
+        "default_params": {"mode":"gs","theta":80,"step":3,"title_zh":"未单位化时如何从内积恢复投影系数"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u06.inner_prod_ortho"
+        "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
       "template_quality": "dedicated_verified"
     },
@@ -426,7 +435,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t04",
-      "name_zh": "施密特正交化几何实质：依次减去在已正交 $\\beta_1,\\dots,\\beta_{k-1}$ 上投影",
+      "name_zh": "施密特正交化的投影原理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -442,7 +451,7 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_linalg.u06.t03.s2",
+        "u_linalg.u06.t03.s3",
         "u_linalg.u06.t01.s2"
       ],
       "soft_reference_ids": [],
@@ -452,7 +461,8 @@
       ],
       "misconception_codes": [
         "ul_gs_proj_onto_raw_alpha",
-        "ul_gram_schmidt_proj_err"
+        "ul_gram_schmidt_proj_err",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -472,7 +482,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t04",
-      "name_zh": "三维线性无关向量组施密特正交化精确有理数分步手算",
+      "name_zh": "三维向量的施密特正交化与分数验算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -518,7 +528,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t04",
-      "name_zh": "施密特第三步 $\\beta_3$ 双投影项完整减去与两两内积为零复核",
+      "name_zh": "第三个正交余量的两项投影与检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -543,7 +553,8 @@
       ],
       "misconception_codes": [
         "ul_gram_schmidt_proj_err",
-        "ul_gs_proj_onto_raw_alpha"
+        "ul_gs_proj_onto_raw_alpha",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -552,7 +563,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"lstsq","theta":52,"step":3,"by":1.36},
+        "default_params": {"mode":"lstsq","theta":52,"step":3,"by":1.36,"title_zh":"检查第三列与前两列的两个投影分量"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -563,7 +574,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t04",
-      "name_zh": "诊断施密特常见错解（漏除分母 / 误投 $\\alpha_i$ / 对相关组硬算得零）",
+      "name_zh": "从分母、投影方向和零余量定位错误",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -598,7 +609,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":65,"step":1},
+        "default_params": {"mode":"gs","theta":65,"step":1,"title_zh":"比较投影前后的模，检查分母是否取自投影方向"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -609,7 +620,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t05",
-      "name_zh": "正交化中途乘非零整数消分母（不改张成方向）再统一单位化",
+      "name_zh": "施密特正交化中途非零缩放与单位化方向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -634,7 +645,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_gram_schmidt_proj_err"
+        "ul_gram_schmidt_proj_err",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -643,7 +655,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":22,"step":3},
+        "default_params": {"mode":"gs","theta":22,"step":3,"title_zh":"放大第一列能改变第二列的正交余量吗"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -654,7 +666,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t05",
-      "name_zh": "将齐次方程组 $Ax=0$ 的基础解系转化为标准正交基",
+      "name_zh": "将基础解系化为核的标准正交基",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -680,7 +692,8 @@
       ],
       "misconception_codes": [
         "ul_gram_schmidt_proj_err",
-        "ul_orthog_vec_norm_not_unit"
+        "ul_orthog_vec_norm_not_unit",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -689,7 +702,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":22,"step":2},
+        "default_params": {"mode":"gs","theta":22,"step":2,"title_zh":"把前两列看作某个齐次系统的基，检验正交化保持张成"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -700,7 +713,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t05",
-      "name_zh": "四维子空间三向量施密特规范正交化综合计算",
+      "name_zh": "四维空间的正交余量与后续投影",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -725,7 +738,8 @@
       ],
       "misconception_codes": [
         "ul_gram_schmidt_proj_err",
-        "ul_gs_proj_onto_raw_alpha"
+        "ul_gs_proj_onto_raw_alpha",
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -734,7 +748,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":80,"step":1},
+        "default_params": {"mode":"gs","theta":80,"step":1,"title_zh":"先在三维比较连续两次投影，再推到四维"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -745,7 +759,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t06",
-      "name_zh": "正交矩阵定义 $Q^TQ=I$、等价命题（列/行均为标准正交基、$Q^{-1}=Q^T$）",
+      "name_zh": "正交矩阵与行列的标准正交条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -781,8 +795,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":20,"step":1},
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":0,"c":0,"d":1,"title_zh":"检查归一后的各列能否组成正交阵"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -793,7 +807,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t06",
-      "name_zh": "正交矩阵性质：$\\det(Q)=\\pm 1$（旋转 vs 反射）、乘积封闭与保内积/保长",
+      "name_zh": "正交变换的内积与定向",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -819,7 +833,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_det_only_plus1",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -827,10 +842,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":23,"step":3},
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":0,"b":1,"c":1,"d":0,"title_zh":"长度和夹角都不变能否保证定向不变"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
+        "scene_id": "u_linalg.u06.inner_prod_ortho"
       },
       "template_quality": "dedicated_verified"
     },
@@ -839,7 +854,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t06",
-      "name_zh": "含参正交矩阵利用列单位正交条件反求未知元素",
+      "name_zh": "由列的长度和正交关系反求未知元素",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -864,7 +879,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_orthog_det_only_plus1"
+        "ul_orthog_det_only_plus1",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -873,7 +889,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":23,"step":2},
+        "default_params": {"mode":"gs","theta":23,"step":2,"title_zh":"由正交性确定应从第二列减去的第一方向分量"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -884,7 +900,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t06",
-      "name_zh": "已知正交阵前 $k$ 列，求解正交补齐次方程并单位化补全 $n$ 阶正交阵",
+      "name_zh": "给定部分标准正交列如何补全正交阵",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -910,7 +926,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_orthog_det_only_plus1"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -919,7 +936,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":24,"step":3},
+        "default_params": {"mode":"gs","theta":24,"step":3,"title_zh":"用竖直轴的两个单位方向补全一对标准正交列"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -930,7 +947,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t07",
-      "name_zh": "施密特过程的矩阵形式：$A=QR$（$Q$ 列标准正交，$R$ 上三角）",
+      "name_zh": "薄 QR 分解中的正交列和上三角系数",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -954,7 +971,8 @@
       ],
       "misconception_codes": [
         "ul_gram_schmidt_proj_err",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -974,7 +992,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t07",
-      "name_zh": "对 $3\\times 2$ 或 $3\\times 3$ 列满秩矩阵计算精确 $QR$ 分解",
+      "name_zh": "三行矩阵的精确 QR 分解与乘回",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -997,7 +1015,8 @@
       ],
       "misconception_codes": [
         "ul_gram_schmidt_proj_err",
-        "ul_orthog_vec_norm_not_unit"
+        "ul_orthog_vec_norm_not_unit",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1017,7 +1036,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t07",
-      "name_zh": "$QR$ 分解唯一性（$R$ 对角全正）与 Householder 镜面反射正交化直觉",
+      "name_zh": "薄 QR 分解的唯一性与豪斯霍尔德反射",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -1041,7 +1060,8 @@
       ],
       "misconception_codes": [
         "ul_orthog_det_only_plus1",
-        "ul_orthog_vec_norm_not_unit"
+        "ul_orthog_vec_norm_not_unit",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1050,7 +1070,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":21,"step":1},
+        "default_params": {"mode":"gs","theta":21,"step":1,"title_zh":"给一列与对应的系数行同时变号，乘积如何变化"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.gram_schmidt_qr_3d"
       },
@@ -1061,7 +1081,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t08",
-      "name_zh": "向量 $b$ 向直线与列空间正交投影 $p$ 及残差 $e=b-p\\perp\\mathrm{Col}(A)$",
+      "name_zh": "正交投影与残差的双重判据",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1096,7 +1116,8 @@
       ],
       "misconception_codes": [
         "ul_gram_schmidt_proj_err",
-        "ul_orthog_vec_norm_not_unit"
+        "ul_orthog_vec_norm_not_unit",
+        "ul_inner_prod_vec_vs_scalar"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1116,7 +1137,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t08",
-      "name_zh": "投影矩阵 $P=A(A^TA)^{-1}A^T$ 构造与对称幂等性（$P^2=P=P^T$）",
+      "name_zh": "列空间投影矩阵的构造、对称性与幂等性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1131,7 +1152,8 @@
       ],
       "prerequisite_ids": [
         "u_linalg.u06.t08.s1",
-        "u_linalg.u02.t08.s1"
+        "u_linalg.u02.t08.s1",
+        "u_linalg.u03.t10.s3"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -1140,7 +1162,8 @@
       ],
       "misconception_codes": [
         "ul_proj_matrix_idempotent_err",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1160,7 +1183,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t08",
-      "name_zh": "严防投影矩阵误约分为 $I$（仅当 $A$ 可逆方阵时 $P=I$）",
+      "name_zh": "列空间投影何时等于单位阵",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1183,7 +1206,8 @@
       ],
       "misconception_codes": [
         "ul_proj_matrix_idempotent_err",
-        "ul_invertible_chain_non_square"
+        "ul_invertible_chain_non_square",
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1203,7 +1227,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t09",
-      "name_zh": "无解方程组 $Ax\\approx b$ 由 $A^T(b-A\\hat{x})=0$ 推导正规方程 $A^TA\\hat{x}=A^Tb$",
+      "name_zh": "由残差正交推出最小二乘正规方程",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1227,7 +1251,8 @@
       ],
       "misconception_codes": [
         "ul_least_squares_norm_eq",
-        "ul_nonhomog_compat_rank"
+        "ul_nonhomog_compat_rank",
+        "ul_norm_triangle_sq_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1247,7 +1272,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t09",
-      "name_zh": "求解超定无解方程组的最小二乘解 $\\hat{x}$、投影 $p=A\\hat{x}$ 与最小误差 $\\lVert e\\rVert$",
+      "name_zh": "超定系统的最小二乘解、拟合值与误差",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1270,7 +1295,8 @@
       ],
       "misconception_codes": [
         "ul_least_squares_norm_eq",
-        "ul_proj_matrix_idempotent_err"
+        "ul_proj_matrix_idempotent_err",
+        "ul_norm_triangle_sq_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1290,7 +1316,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t09",
-      "name_zh": "$A$ 列满秩 $\\iff A^TA$ 可逆（唯一最小二乘解）与列不满秩无穷解辨析",
+      "name_zh": "最小二乘系数的唯一性与格拉姆矩阵",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1314,7 +1340,8 @@
       ],
       "misconception_codes": [
         "ul_normal_eq_invert_req_miss",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1334,7 +1361,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t09",
-      "name_zh": "用 $QR$ 分解化简最小二乘 $R\\hat{x}=Q^Tb$ 避免病态条件数",
+      "name_zh": "用薄 QR 分解求最小二乘系数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1358,6 +1385,7 @@
       ],
       "misconception_codes": [
         "ul_least_squares_norm_eq",
+        "ul_normal_eq_invert_req_miss",
         "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
@@ -1378,7 +1406,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t10",
-      "name_zh": "散点数据最小二乘拟合直线 $y=c+dt$ 构造设计矩阵 $A$ 与法方程",
+      "name_zh": "带截距的直线拟合与设计矩阵",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1401,7 +1429,8 @@
       ],
       "misconception_codes": [
         "ul_least_squares_norm_eq",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "ul_nonhomog_compat_rank"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1410,7 +1439,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"lstsq","theta":80,"step":3,"by":0.08},
+        "default_params": {"mode":"lstsq","theta":80,"step":3,"by":0.08,"title_zh":"从残差垂直于设计矩阵各列推看含截距拟合"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.least_squares_proj"
       },
@@ -1421,7 +1450,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t10",
-      "name_zh": "二次多项式 / 多元线性回归最小二乘建模与残差正交检验",
+      "name_zh": "多项式与多元线性拟合的列秩检验",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1444,7 +1473,8 @@
       ],
       "misconception_codes": [
         "ul_least_squares_norm_eq",
-        "ul_normal_eq_invert_req_miss"
+        "ul_normal_eq_invert_req_miss",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1453,7 +1483,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"lstsq","theta":110,"step":3,"by":0.4},
+        "default_params": {"mode":"lstsq","theta":110,"step":3,"by":0.4,"title_zh":"将平面看成设计矩阵的列空间，区分拟合值与系数的唯一性"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.least_squares_proj"
       },
@@ -1464,7 +1494,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t10",
-      "name_zh": "正交基下的最优逼近与傅里叶最小二乘投影思想衔接",
+      "name_zh": "正交基下的最优逼近与有限项傅里叶展开",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -1479,7 +1509,9 @@
       ],
       "prerequisite_ids": [
         "u_linalg.u06.t08.s1",
-        "u_linalg.u06.t03.s2"
+        "u_linalg.u06.t03.s2",
+        "u_linalg.u06.t03.s3",
+        "u_linalg.u06.t09.s1"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -1488,7 +1520,8 @@
       ],
       "misconception_codes": [
         "ul_least_squares_norm_eq",
-        "ul_gram_schmidt_proj_err"
+        "ul_gram_schmidt_proj_err",
+        "ul_norm_triangle_sq_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1497,7 +1530,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"lstsq","theta":80,"by":1.0,"step":3},
+        "default_params": {"mode":"lstsq","theta":80,"by":1.0,"step":3,"title_zh":"用有限维投影理解正交展开截断后的误差"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.least_squares_proj"
       },
@@ -1508,7 +1541,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t11",
-      "name_zh": "Strang 四大基本子空间维数与正交补配对（$\\mathrm{Row}(A)\\perp\\mathrm{Null}(A)$， $\\mathrm{Col}(A)\\perp\\mathrm{Null}(A^T)$）",
+      "name_zh": "四个基本子空间的维数与正交补",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1532,7 +1565,8 @@
       ],
       "misconception_codes": [
         "ul_four_subspace_orth_pair_swap",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1540,8 +1574,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":25,"step":3},
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":2,"r":2,"title_zh":"由平面和垂线读出列空间与左核维数"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.least_squares_proj"
       },
@@ -1552,7 +1586,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t11",
-      "name_zh": "给定具体 $m\\times n$ 矩阵求全部四大基本子空间的一组基并验正交补",
+      "name_zh": "为四个基本子空间选基并验证正交补",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1576,7 +1610,8 @@
       ],
       "misconception_codes": [
         "ul_four_subspace_orth_pair_swap",
-        "ul_max_indep_pick_rref_rows"
+        "ul_max_indep_pick_rref_rows",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1584,8 +1619,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":26,"step":3},
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":2,"r":2,"title_zh":"用两个水平基向量与竖直方向检验正交补"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.least_squares_proj"
       },
@@ -1596,7 +1631,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u06",
       "topic_id": "u_linalg.u06.t11",
-      "name_zh": "任意向量唯一正交分解 $x=x_r+x_n$ 与弗雷德霍姆择一定理 $b\\perp\\mathrm{Null}(A^T)$",
+      "name_zh": "正交分解与弗雷德霍姆择一条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1620,7 +1655,8 @@
       ],
       "misconception_codes": [
         "ul_four_subspace_orth_pair_swap",
-        "ul_nonhomog_compat_rank"
+        "ul_nonhomog_compat_rank",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1628,8 +1664,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_gram_schmidt_proj_v1",
-        "default_params": {"mode":"gs","theta":110,"step":3},
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"利用左核中的向量给出无解的证据"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u06.least_squares_proj"
       },
