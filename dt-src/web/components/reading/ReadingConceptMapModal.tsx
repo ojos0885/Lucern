@@ -110,8 +110,10 @@ export function ReadingConceptMapModal({
   const [bilinks, setBilinks] = useState<UnifiedBilinksResponse | null>(null);
   const [stagedNodeIds, setStagedNodeIds] = useState<Record<string, boolean>>({});
   const [stagingNodeId, setStagingNodeId] = useState<string | null>(null);
+  const [failedNodeId, setFailedNodeId] = useState<string | null>(null);
   const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
+  const sheetMode = viewMode === "sheet";
   useEffect(() => {
     if (open) {
       setViewMode(initialViewMode);
@@ -119,7 +121,7 @@ export function ReadingConceptMapModal({
   }, [open, initialViewMode]);
 
   useEffect(() => {
-    if (!open || !materialId || viewMode === "sheet") return;
+    if (!open || !materialId || sheetMode) return;
     let active = true;
     void fetchUnifiedBilinks({
       material_id: materialId,
@@ -135,11 +137,12 @@ export function ReadingConceptMapModal({
     return () => {
       active = false;
     };
-  }, [open, materialId, materialTitle, currentLocator, viewMode]);
+  }, [open, materialId, materialTitle, currentLocator, sheetMode]);
 
   async function handleStageOutlineCard(node: ConceptMapNode) {
     if (stagingNodeId) return;
     setStagingNodeId(node.id);
+    setFailedNodeId(null);
     try {
       await stageOutlineNodeToCard({
         heading: node.label,
@@ -151,14 +154,14 @@ export function ReadingConceptMapModal({
       });
       setStagedNodeIds((prev) => ({ ...prev, [node.id]: true }));
     } catch {
-      // Keep retryable
+      setFailedNodeId(node.id);
     } finally {
       setStagingNodeId(null);
     }
   }
 
   useEffect(() => {
-    if (!open || !materialId || viewMode === "sheet") return;
+    if (!open || !materialId || sheetMode) return;
     let active = true;
     setLoading(true);
     setError("");
@@ -179,10 +182,9 @@ export function ReadingConceptMapModal({
     return () => {
       active = false;
     };
-  }, [open, materialId, lang, examDate, viewMode]);
+  }, [open, materialId, lang, examDate, sheetMode]);
 
   const { root, depth } = useOverlayFocus<HTMLDivElement>(open, onClose, true);
-  const sheetMode = viewMode === "sheet";
 
   const filteredNodes = useMemo(() => {
     let nodes = data?.nodes ?? [];
@@ -219,11 +221,28 @@ export function ReadingConceptMapModal({
       list.push(node);
       byParent.set(parentKey, list);
     }
-    const roots = byParent.get("root") ?? [];
-    return roots.map((root) => ({
-      root,
-      children: byParent.get(root.id) ?? [],
-    }));
+    // Keep sibling order. Include deeper headings even when their parent was
+    // filtered out, and cut malformed cycles instead of losing the entire group.
+    type Descendant = { node: ConceptMapNode; depth: number };
+    const groups: { root: ConceptMapNode; children: Descendant[] }[] = [];
+    const seen = new Set<string>();
+    for (const root of [...(byParent.get("root") ?? []), ...filteredNodes]) {
+      if (seen.has(root.id)) continue;
+      const children: Descendant[] = [];
+      const stack: Descendant[] = [{ node: root, depth: 0 }];
+      while (stack.length) {
+        const entry = stack.pop()!;
+        if (seen.has(entry.node.id)) continue;
+        seen.add(entry.node.id);
+        if (entry.depth > 0) children.push(entry);
+        const next = byParent.get(entry.node.id) ?? [];
+        for (let i = next.length - 1; i >= 0; i--) {
+          stack.push({ node: next[i], depth: entry.depth + 1 });
+        }
+      }
+      groups.push({ root, children });
+    }
+    return groups;
   }, [filteredNodes]);
 
   if (!open) return null;
@@ -298,6 +317,28 @@ export function ReadingConceptMapModal({
     );
     onClose();
   };
+
+  const treeView = viewMode === "tree";
+  const unreviewed = data?.heatmap_summary?.unreviewed_nodes ?? 0;
+  const noReviewData = unreviewed > 0 && unreviewed === data?.nodes.length;
+
+  function renderNode(node: ConceptMapNode, compact = false) {
+    return (
+      <ConceptNodeCard
+        node={node}
+        annotations={annotations}
+        compact={compact}
+        isCurrentPage={node.locator === currentLocator}
+        onJump={handleJump}
+        onAsk={handleAskNode}
+        onMakeCard={handleStageOutlineCard}
+        cardStaged={Boolean(stagedNodeIds[node.id])}
+        cardBusy={stagingNodeId === node.id}
+        cardDisabled={stagingNodeId !== null}
+        cardFailed={failedNodeId === node.id}
+      />
+    );
+  }
 
   return (
     <OverlayDepth.Provider value={depth}>
@@ -444,7 +485,7 @@ export function ReadingConceptMapModal({
                 </button>
               )}
             </label>
-            {examDate && (
+            {examDate && !loading && !!data?.exam_risk_summary?.at_risk_entry_ids.length && (
               <button
                 type="button"
                 data-testid="concept-map-cram-audio-btn"
@@ -547,6 +588,11 @@ export function ReadingConceptMapModal({
                     defaultValue: `稳固 ${data.heatmap_summary.mastered_nodes}`,
                   })}
                 </span>
+                {unreviewed > 0 && (
+                  <span data-testid="concept-map-unreviewed" className="text-[var(--muted-foreground)]">
+                    {t("concept_map_heat_unreviewed", { count: unreviewed })}
+                  </span>
+                )}
                 {data.heatmap_summary.occlusion_alert_nodes > 0 && (
                   <span className="inline-flex items-center gap-1 text-[var(--warning-foreground)]">
                     <Layers size={11} aria-hidden="true" />
@@ -562,11 +608,12 @@ export function ReadingConceptMapModal({
                     className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 font-semibold text-warning-foreground"
                   >
                     <CalendarClock size={11} aria-hidden="true" />
-                    {t("concept_map_exam_days_badge", {
-                      days: data.exam_days_left,
-                      risk: data.exam_risk_summary.high_risk_nodes,
-                      defaultValue: `距考试 ${data.exam_days_left} 天 · ${data.exam_risk_summary.high_risk_nodes} 个高危节点`,
-                    })}
+                    {noReviewData
+                      ? t("concept_map_exam_insufficient", { days: data.exam_days_left })
+                      : t("concept_map_exam_days_badge", {
+                          days: data.exam_days_left,
+                          risk: data.exam_risk_summary.high_risk_nodes,
+                        })}
                   </span>
                 )}
               </div>
@@ -642,88 +689,33 @@ export function ReadingConceptMapModal({
             <p className="py-10 text-center text-xs text-[var(--muted-foreground)]">
               {t("concept_map_empty", { defaultValue: "暂无匹配的概念节点，可尝试点击右上角「AI 深度提炼」。" })}
             </p>
-          ) : viewMode === "tree" ? (
-            <div data-testid="concept-map-auto-tree" className="space-y-4">
+          ) : (
+            <div data-testid={treeView ? "concept-map-auto-tree" : undefined} className="space-y-4">
               {treeGroups.map(({ root, children }) => (
                 <div
                   key={root.id}
-                  className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 md:grid-cols-[minmax(220px,0.9fr)_minmax(0,1.4fr)] md:items-start"
+                  className={`grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 ${
+                    treeView && children.length
+                      ? "md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.4fr)] md:items-start"
+                      : "grid-cols-1"
+                  }`}
                 >
-                  <ConceptNodeCard
-                    node={root}
-                    annotations={annotations}
-                    isCurrentPage={root.locator === currentLocator}
-                    onJump={handleJump}
-                    onAsk={handleAskNode}
-                    onMakeCard={handleStageOutlineCard}
-                    cardStaged={Boolean(stagedNodeIds[root.id])}
-                    cardBusy={stagingNodeId === root.id}
-                  />
-                  {children.length > 0 ? (
-                    <div className="relative space-y-2 border-l-2 border-[color-mix(in_srgb,var(--primary)_32%,var(--border))] pl-4">
-                      {children.map((child) => (
-                        <div key={child.id} className="relative">
+                  {renderNode(root)}
+                  {children.length > 0 && (
+                    <div className="min-w-0 space-y-2 border-l-2 border-[color-mix(in_srgb,var(--primary)_32%,var(--border))] pl-4">
+                      {children.map(({ node, depth }) => (
+                        <div
+                          key={node.id}
+                          className="relative min-w-0"
+                          style={{ marginInlineStart: Math.min(depth - 1, 3) * 16 }}
+                        >
                           <span
                             aria-hidden="true"
                             className="absolute -left-4 top-4 h-0.5 w-3.5 bg-[color-mix(in_srgb,var(--primary)_32%,var(--border))]"
                           />
-                          <ConceptNodeCard
-                            node={child}
-                            annotations={annotations}
-                            compact
-                            isCurrentPage={child.locator === currentLocator}
-                            onJump={handleJump}
-                            onAsk={handleAskNode}
-                            onMakeCard={handleStageOutlineCard}
-                            cardStaged={Boolean(stagedNodeIds[child.id])}
-                            cardBusy={stagingNodeId === child.id}
-                          />
+                          {renderNode(node, true)}
                         </div>
                       ))}
-                    </div>
-                  ) : (
-                    <div className="hidden items-center text-[11px] text-[var(--muted-foreground)] md:flex">
-                      {t("concept_map_leaf_hint", { defaultValue: "当前章节无细分小节" })}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {treeGroups.map(({ root, children }) => (
-                <div
-                  key={root.id}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5"
-                >
-                  <ConceptNodeCard
-                    node={root}
-                    annotations={annotations}
-                    isCurrentPage={root.locator === currentLocator}
-                    onJump={handleJump}
-                    onAsk={handleAskNode}
-                    onMakeCard={handleStageOutlineCard}
-                    cardStaged={Boolean(stagedNodeIds[root.id])}
-                    cardBusy={stagingNodeId === root.id}
-                  />
-                  {children.length > 0 && (
-                    <div className="mt-2.5 ml-3 border-l-2 border-[color-mix(in_srgb,var(--primary)_28%,var(--border))] pl-4">
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {children.map((child) => (
-                          <ConceptNodeCard
-                            key={child.id}
-                            node={child}
-                            annotations={annotations}
-                            compact
-                            isCurrentPage={child.locator === currentLocator}
-                            onJump={handleJump}
-                            onAsk={handleAskNode}
-                            onMakeCard={handleStageOutlineCard}
-                            cardStaged={Boolean(stagedNodeIds[child.id])}
-                            cardBusy={stagingNodeId === child.id}
-                          />
-                        ))}
-                      </div>
                     </div>
                   )}
                 </div>
@@ -760,6 +752,8 @@ function ConceptNodeCard({
   onMakeCard,
   cardStaged = false,
   cardBusy = false,
+  cardDisabled = false,
+  cardFailed = false,
 }: {
   node: ConceptMapNode;
   annotations?: readonly AnnotationItem[];
@@ -770,6 +764,8 @@ function ConceptNodeCard({
   onMakeCard?: (node: ConceptMapNode) => void;
   cardStaged?: boolean;
   cardBusy?: boolean;
+  cardDisabled?: boolean;
+  cardFailed?: boolean;
 }) {
   const { t } = useTranslation();
   const semanticColor = resolveNodeSemanticColor({
@@ -801,15 +797,15 @@ function ConceptNodeCard({
         borderLeftWidth: "3px",
         borderLeftColor: semanticAccent.borderColor,
       }}
-      className={`group rounded-xl border p-2.5 transition ${heatClass}`}
+      className={`group min-w-0 rounded-xl border p-2.5 transition ${heatClass}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
         <button
           type="button"
           data-testid={`concept-node-jump-${node.id}`}
           data-semantic-color={semanticColor}
           onClick={() => onJump(node.locator, semanticColor, node.label)}
-          className="min-w-0 flex-1 text-left"
+          className="min-w-0 flex-[1_1_12rem] text-left [overflow-wrap:anywhere]"
         >
           <div className="flex flex-wrap items-center gap-1.5">
             <span
@@ -901,7 +897,7 @@ function ConceptNodeCard({
           )}
         </button>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex max-w-full flex-wrap items-center gap-1">
           <button
             type="button"
             data-testid={`concept-node-ask-${node.id}`}
@@ -924,7 +920,7 @@ function ConceptNodeCard({
             <button
               type="button"
               data-testid={`concept-node-card-${node.id}`}
-              disabled={cardBusy || cardStaged}
+              disabled={cardDisabled || cardStaged}
               onClick={() => onMakeCard(node)}
               className="inline-flex items-center gap-1 rounded-lg border border-success/35 bg-success/[0.06] px-2 py-1 text-[11px] font-medium text-success-foreground transition hover:bg-success/15 disabled:opacity-60"
             >
@@ -944,6 +940,11 @@ function ConceptNodeCard({
           )}
         </div>
       </div>
+      {cardFailed && (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {t("concept_map_card_failed")}
+        </p>
+      )}
     </div>
   );
 }
