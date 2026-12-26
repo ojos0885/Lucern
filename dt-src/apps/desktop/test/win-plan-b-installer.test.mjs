@@ -261,6 +261,42 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
   }
 });
 
+test('LZMA2 packaging leaves the already archived portable payload unchanged', {
+  skip: process.platform !== 'win32',
+}, async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-payload-clean-'));
+  const sourceDir = path.join(root, 'built');
+  const cache = path.join(sourceDir, 'resources/runtime/python/cache');
+  const oldCache = process.env.PYTHONPYCACHEPREFIX;
+  const oldWrite = process.env.PYTHONDONTWRITEBYTECODE;
+  try {
+    await mkdir(path.dirname(cache), { recursive: true });
+    await writeFile(path.join(sourceDir, 'Lucern.exe'), 'sample');
+    // Emulate the packaged interpreter writing into the source tree, even
+    // when the developer's environment normally suppresses bytecode.
+    process.env.PYTHONPYCACHEPREFIX = cache;
+    delete process.env.PYTHONDONTWRITEBYTECODE;
+    await buildPlanBInstaller({
+      sourceDir,
+      outFile: path.join(root, 'Setup.exe'),
+      iconPath: path.join(desktopRoot, 'assets/icon.ico'),
+      markPath: path.join(desktopRoot, 'assets/mark.png'),
+      version: '1.4.5',
+      fileVersion: '1.4.5.0',
+      signUninstaller: false,
+      compression: 'lzma2',
+      lzma2Workers: 1,
+    });
+    assert.equal(await pathExists(cache), false, 'Python wrote caches after the portable ZIP was sealed');
+  } finally {
+    if (oldCache === undefined) delete process.env.PYTHONPYCACHEPREFIX;
+    else process.env.PYTHONPYCACHEPREFIX = oldCache;
+    if (oldWrite === undefined) delete process.env.PYTHONDONTWRITEBYTECODE;
+    else process.env.PYTHONDONTWRITEBYTECODE = oldWrite;
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompressible chunks, RLE, empty files, tamper rejection, and beats LUCSFX01 ZIP', {
   skip: process.platform !== 'win32',
 }, async () => {

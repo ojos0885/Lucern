@@ -161,7 +161,8 @@ function resolvePythonWithLzma(sourceDir) {
   ].filter(Boolean);
   for (const candidate of candidates) {
     try {
-      execFileSync(candidate, ['-c', 'import lzma'], { stdio: 'ignore', windowsHide: true });
+      // The bundled interpreter lives inside the already zipped payload.
+      execFileSync(candidate, ['-B', '-c', 'import lzma'], { stdio: 'ignore', windowsHide: true });
       return candidate;
     } catch {
       /* try next */
@@ -186,6 +187,7 @@ async function createLzma2Payload({
   }
   const metaPath = path.join(tmpDir, 'lzma2-meta.json');
   const cliArgs = [
+    '-B', // Do not add bytecode to Setup that is absent from Portable.
     path.join(__dirname, 'pack-lzma2-payload.py'),
     '--source-dir', sourceDir,
     '--out-file', outPath,
