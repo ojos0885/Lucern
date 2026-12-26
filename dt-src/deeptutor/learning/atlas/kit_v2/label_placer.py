@@ -266,10 +266,17 @@ def place_labels(
             rx = cx - w * 0.5
             ry = cy - h * 0.5
             cos_delta = max(-1.0, min(1.0, ux * ox + uy * oy))
-            oob = _out_of_bounds_penalty(rx, ry, w, h, bx0, by0, bx1, by1)
-
-            seg_pen = _segment_penalty(rx, ry, w, h, segments)
+            # All remaining penalties are nonnegative and ties go to the
+            # earlier candidate. Stop pricing a position that cannot win.
+            base_cost = 0.4 * r + 6.0 * (1.0 - cos_delta)
+            if base_cost >= best_cost:
+                continue
+            base_cost += 1e5 * _out_of_bounds_penalty(rx, ry, w, h, bx0, by0, bx1, by1)
+            if base_cost >= best_cost:
+                continue
             geom_pen = _geom_overlap_penalty(rx, ry, w, h, geom_bboxes)
+            if base_cost + geom_pen >= best_cost:
+                continue
 
             ov_pen = 0.0
             for prev in boxes:
@@ -277,7 +284,11 @@ def place_labels(
                 if ov > 0.0:
                     ov_pen += 500.0 + 20.0 * ov
 
-            cost = 0.4 * r + 6.0 * (1.0 - cos_delta) + 1e5 * oob + seg_pen + geom_pen + ov_pen
+            if base_cost + geom_pen + ov_pen >= best_cost:
+                continue
+            seg_pen = _segment_penalty(rx, ry, w, h, segments)
+            # Keep the original order of floating-point additions.
+            cost = base_cost + seg_pen + geom_pen + ov_pen
             if cost < best_cost:
                 best_cost = cost
                 best_pos = (rx, ry)
