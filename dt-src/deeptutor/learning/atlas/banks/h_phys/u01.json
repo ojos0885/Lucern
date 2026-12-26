@@ -740,7 +740,7 @@
             "D": "方向与所取正方向相反"
           },
           "distractor_misconceptions": {
-            "A": "hp_vector_sign_unassigned",
+            "A": "hp_accel_dir_vel_dir_mix",
             "B": "hp_disp_vs_dist_scalar_err",
             "C": "hp_vector_sign_unassigned"
           },
@@ -789,9 +789,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_vector_sign_unassigned",
-            "B": "hp_disp_vs_dist_scalar_err",
-            "C": "hp_vector_sign_unassigned"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
@@ -828,19 +828,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_disp_vs_dist_scalar_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": true,
@@ -939,8 +939,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_vector_sign_unassigned",
-              "B": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_vector_sign_unassigned"
+              "B": "hp_accel_dir_vel_dir_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -977,7 +977,7 @@
           {
             "key": "B",
             "text": "速度变化量为零",
-            "misconception_code": "hp_disp_vs_dist_scalar_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "C",
@@ -987,7 +987,7 @@
           {
             "key": "D",
             "text": "只知速度不能确定",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -1039,17 +1039,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_disp_vs_dist_scalar_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "D",
@@ -8973,8 +8973,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
-            "B": "hp_xt_vt_slope_area_mix",
-            "D": "hp_vector_sign_unassigned"
+            "B": "formula_misapplied",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -9023,7 +9023,7 @@
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
             "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_vector_sign_unassigned"
+            "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -9074,7 +9074,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ],
       "unseen_transfer": {
@@ -9117,9 +9117,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_vector_sign_unassigned"
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "hp_derived_unit_decomp_err",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -9167,7 +9167,7 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_xt_vt_slope_area_mix",
+              "C": "hp_derived_unit_decomp_err",
               "D": "hp_vector_sign_unassigned"
             },
             "hints": [
@@ -9210,7 +9210,7 @@
           {
             "key": "C",
             "text": "不能，所得量的单位为米秒",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_derived_unit_decomp_err"
           },
           {
             "key": "D",
@@ -9283,7 +9283,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ]
     },

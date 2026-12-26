@@ -1499,7 +1499,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_vernier_est_read_err",
             "{s1_w2}": "hp_vernier_est_read_err",
-            "{s1_w3}": "hp_vernier_est_read_err"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -1605,7 +1605,7 @@
             "expected_answer": "16.26",
             "distractor_misconceptions": {
               "16.13": "hp_vernier_est_read_err",
-              "16.22": "hp_vernier_est_read_err"
+              "16.22": "formula_misapplied"
             },
             "hints": [
               {
@@ -1647,8 +1647,8 @@
             "expected_answer": "16.22",
             "distractor_misconceptions": {
               "16.26": "hp_vernier_est_read_err",
-              "16.3": "hp_vernier_est_read_err",
-              "16.18": "hp_vernier_est_read_err"
+              "16.3": "sign_inversion",
+              "16.18": "formula_misapplied"
             },
             "hints": [
               {
@@ -1685,7 +1685,7 @@
           {
             "key": "B",
             "text": "16.3 mm",
-            "misconception_code": "hp_vernier_est_read_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
@@ -1695,7 +1695,7 @@
           {
             "key": "D",
             "text": "16.18 mm",
-            "misconception_code": "hp_vernier_est_read_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -9799,7 +9799,8 @@
           "w_u_e": "6",
           "wR": "6",
           "w_nor": "3",
-          "w_both": "3/5"
+          "w_both": "3/5",
+          "w_mul": "18"
         },
         {
           "E_v": "9",
@@ -9816,7 +9817,8 @@
           "w_u_e": "9",
           "wR": "6",
           "w_nor": "9/2",
-          "w_both": "9/10"
+          "w_both": "9/10",
+          "w_mul": "27"
         },
         {
           "E_v": "12",
@@ -9833,7 +9835,8 @@
           "w_u_e": "12",
           "wR": "6",
           "w_nor": "6",
-          "w_both": "6/5"
+          "w_both": "6/5",
+          "w_mul": "36"
         },
         {
           "E_v": "8",
@@ -9850,7 +9853,8 @@
           "w_u_e": "8",
           "wR": "6",
           "w_nor": "4",
-          "w_both": "8/11"
+          "w_both": "8/11",
+          "w_mul": "32"
         },
         {
           "E_v": "12",
@@ -9867,7 +9871,8 @@
           "w_u_e": "12",
           "wR": "6",
           "w_nor": "6",
-          "w_both": "12/11"
+          "w_both": "12/11",
+          "w_mul": "48"
         },
         {
           "E_v": "16",
@@ -9884,7 +9889,8 @@
           "w_u_e": "16",
           "wR": "6",
           "w_nor": "8",
-          "w_both": "16/11"
+          "w_both": "16/11",
+          "w_mul": "64"
         },
         {
           "E_v": "8",
@@ -9901,7 +9907,8 @@
           "w_u_e": "8",
           "wR": "12",
           "w_nor": "8/3",
-          "w_both": "8/17"
+          "w_both": "8/17",
+          "w_mul": "32"
         },
         {
           "E_v": "12",
@@ -9918,7 +9925,8 @@
           "w_u_e": "12",
           "wR": "12",
           "w_nor": "4",
-          "w_both": "12/17"
+          "w_both": "12/17",
+          "w_mul": "48"
         },
         {
           "E_v": "16",
@@ -9935,7 +9943,8 @@
           "w_u_e": "16",
           "wR": "12",
           "w_nor": "16/3",
-          "w_both": "16/17"
+          "w_both": "16/17",
+          "w_mul": "64"
         },
         {
           "E_v": "10",
@@ -9952,7 +9961,8 @@
           "w_u_e": "10",
           "wR": "12",
           "w_nor": "10/3",
-          "w_both": "5/9"
+          "w_both": "5/9",
+          "w_mul": "50"
         },
         {
           "E_v": "15",
@@ -9969,7 +9979,8 @@
           "w_u_e": "15",
           "wR": "12",
           "w_nor": "5",
-          "w_both": "5/6"
+          "w_both": "5/6",
+          "w_mul": "75"
         },
         {
           "E_v": "20",
@@ -9986,7 +9997,8 @@
           "w_u_e": "20",
           "wR": "12",
           "w_nor": "20/3",
-          "w_both": "10/9"
+          "w_both": "10/9",
+          "w_mul": "100"
         },
         {
           "E_v": "8",
@@ -10003,7 +10015,8 @@
           "w_u_e": "8",
           "wR": "6",
           "w_nor": "8/3",
-          "w_both": "8/13"
+          "w_both": "8/13",
+          "w_mul": "32"
         },
         {
           "E_v": "12",
@@ -10020,7 +10033,8 @@
           "w_u_e": "12",
           "wR": "6",
           "w_nor": "4",
-          "w_both": "12/13"
+          "w_both": "12/13",
+          "w_mul": "48"
         },
         {
           "E_v": "16",
@@ -10037,7 +10051,8 @@
           "w_u_e": "16",
           "wR": "6",
           "w_nor": "16/3",
-          "w_both": "16/13"
+          "w_both": "16/13",
+          "w_mul": "64"
         },
         {
           "E_v": "10",
@@ -10054,7 +10069,8 @@
           "w_u_e": "10",
           "wR": "6",
           "w_nor": "10/3",
-          "w_both": "5/7"
+          "w_both": "5/7",
+          "w_mul": "50"
         },
         {
           "E_v": "15",
@@ -10071,7 +10087,8 @@
           "w_u_e": "15",
           "wR": "6",
           "w_nor": "5",
-          "w_both": "15/14"
+          "w_both": "15/14",
+          "w_mul": "75"
         },
         {
           "E_v": "20",
@@ -10088,7 +10105,8 @@
           "w_u_e": "20",
           "wR": "6",
           "w_nor": "20/3",
-          "w_both": "10/7"
+          "w_both": "10/7",
+          "w_mul": "100"
         },
         {
           "E_v": "12",
@@ -10105,7 +10123,8 @@
           "w_u_e": "12",
           "wR": "10",
           "w_nor": "12/5",
-          "w_both": "4/7"
+          "w_both": "4/7",
+          "w_mul": "72"
         },
         {
           "E_v": "18",
@@ -10122,7 +10141,8 @@
           "w_u_e": "18",
           "wR": "10",
           "w_nor": "18/5",
-          "w_both": "6/7"
+          "w_both": "6/7",
+          "w_mul": "108"
         },
         {
           "E_v": "24",
@@ -10139,7 +10159,8 @@
           "w_u_e": "24",
           "wR": "10",
           "w_nor": "24/5",
-          "w_both": "8/7"
+          "w_both": "8/7",
+          "w_mul": "144"
         },
         {
           "E_v": "14",
@@ -10156,7 +10177,8 @@
           "w_u_e": "14",
           "wR": "10",
           "w_nor": "14/5",
-          "w_both": "7/11"
+          "w_both": "7/11",
+          "w_mul": "98"
         },
         {
           "E_v": "21",
@@ -10173,7 +10195,8 @@
           "w_u_e": "21",
           "wR": "10",
           "w_nor": "21/5",
-          "w_both": "21/22"
+          "w_both": "21/22",
+          "w_mul": "147"
         },
         {
           "E_v": "28",
@@ -10190,7 +10213,8 @@
           "w_u_e": "28",
           "wR": "10",
           "w_nor": "28/5",
-          "w_both": "14/11"
+          "w_both": "14/11",
+          "w_mul": "196"
         },
         {
           "E_v": "10",
@@ -10207,7 +10231,8 @@
           "w_u_e": "10",
           "wR": "12",
           "w_nor": "5/2",
-          "w_both": "10/19"
+          "w_both": "10/19",
+          "w_mul": "50"
         },
         {
           "E_v": "15",
@@ -10224,7 +10249,8 @@
           "w_u_e": "15",
           "wR": "12",
           "w_nor": "15/4",
-          "w_both": "15/19"
+          "w_both": "15/19",
+          "w_mul": "75"
         },
         {
           "E_v": "20",
@@ -10241,7 +10267,8 @@
           "w_u_e": "20",
           "wR": "12",
           "w_nor": "5",
-          "w_both": "20/19"
+          "w_both": "20/19",
+          "w_mul": "100"
         },
         {
           "E_v": "12",
@@ -10258,7 +10285,8 @@
           "w_u_e": "12",
           "wR": "12",
           "w_nor": "3",
-          "w_both": "3/5"
+          "w_both": "3/5",
+          "w_mul": "72"
         },
         {
           "E_v": "18",
@@ -10275,7 +10303,8 @@
           "w_u_e": "18",
           "wR": "12",
           "w_nor": "9/2",
-          "w_both": "9/10"
+          "w_both": "9/10",
+          "w_mul": "108"
         },
         {
           "E_v": "24",
@@ -10292,7 +10321,8 @@
           "w_u_e": "24",
           "wR": "12",
           "w_nor": "6",
-          "w_both": "6/5"
+          "w_both": "6/5",
+          "w_mul": "144"
         }
       ],
       "stem_zh_template": "电源电动势 {E_v} V，内阻 {r_v} Ω。将 {R1_v} Ω 和 {R2_v} Ω 两个定值电阻并联后跨接在电源两极。根据外电路等效电阻求干路电流。",
@@ -10311,7 +10341,7 @@
           "distractor_misconceptions": {
             "{r_series}": "hp_circuit_series_parallel_eq_err",
             "{wR}": "hp_circuit_series_parallel_eq_err",
-            "0": "hp_circuit_series_parallel_eq_err"
+            "0": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10353,7 +10383,8 @@
           "checker": "check_closed_circuit_r",
           "distractor_misconceptions": {
             "{w_nor}": "hp_internal_res_omitted",
-            "{w_both}": "hp_circuit_series_parallel_eq_err"
+            "{w_both}": "hp_circuit_series_parallel_eq_err",
+            "{w_mul}": "formula_misapplied"
           },
           "hints": [
             {
@@ -10457,7 +10488,7 @@
             "distractor_misconceptions": {
               "2": "hp_internal_res_omitted",
               "3": "hp_circuit_series_parallel_eq_err",
-              "1": "hp_circuit_series_parallel_eq_err"
+              "1": "formula_misapplied"
             },
             "hints": [
               {

@@ -4291,7 +4291,7 @@
           "expected_answer": "{n}",
           "distractor_misconceptions": {
             "1": "hp_dim_homogeneity_exp_err",
-            "3": "hp_dim_homogeneity_exp_err",
+            "3": "hp_derived_unit_decomp_err",
             "4": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -4334,8 +4334,8 @@
           "expected_answer": "{F}",
           "distractor_misconceptions": {
             "{w1}": "hp_dim_homogeneity_exp_err",
-            "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "hp_dim_homogeneity_exp_err"
+            "{w2}": "hp_derived_unit_decomp_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4397,8 +4397,8 @@
             "unit_suffix": "kg/s",
             "expected_answer": "2",
             "distractor_misconceptions": {
-              "18": "hp_dim_homogeneity_exp_err",
-              "0.5": "hp_dim_homogeneity_exp_err"
+              "18": "hp_derived_unit_decomp_err",
+              "0.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -4439,8 +4439,8 @@
             "unit_suffix": "N",
             "expected_answer": "10",
             "distractor_misconceptions": {
-              "6": "hp_dim_homogeneity_exp_err",
-              "30": "hp_dim_homogeneity_exp_err",
+              "6": "domain_boundary_omitted",
+              "30": "formula_misapplied",
               "50": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
@@ -5115,8 +5115,8 @@
             "unit_suffix": "m/s^2",
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "4": "hp_incline_sin_cos_swap",
-              "2": "hp_incline_sin_cos_swap"
+              "4": "hp_fbd_missing_force",
+              "2": "hp_fric_dir_vs_motion_dir"
             },
             "hints": [
               {
@@ -5159,7 +5159,7 @@
             "distractor_misconceptions": {
               "0.2": "hp_incline_sin_cos_swap",
               "0.5": "hp_static_vs_kinetic_fric",
-              "0.75": "hp_incline_sin_cos_swap"
+              "0.75": "formula_misapplied"
             },
             "hints": [
               {
@@ -5206,7 +5206,7 @@
           {
             "key": "D",
             "text": "0.75",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(round((au-ad)/sqrt(4*g**2-(au+ad)**2), 2))",
@@ -6464,7 +6464,7 @@
           "expected_answer": "{F_net}",
           "distractor_misconceptions": {
             "{w2}": "hp_fbd_missing_force",
-            "{N_val}": "hp_over_under_weight_v_a",
+            "{N_val}": "hp_fbd_missing_force",
             "{w1}": "hp_over_under_weight_v_a"
           },
           "hints": [
@@ -6508,7 +6508,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_over_under_weight_v_a",
             "{w2}": "hp_fbd_missing_force",
-            "{w3}": "hp_over_under_weight_v_a"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7476,7 +7476,7 @@
         "constraint": "m1 > 0 and m2 > 0 and F>0",
         "derived": {
           "F_int": "m1*F/(m1+m2)",
-          "w1": "m2*F/(m1+m2) if m1!=m2 else -F/2",
+          "w1": "m2*F/(m1+m2) if m1!=m2 else (m1+m2)*F/m1",
           "w2": "round(F, 4)",
           "w3": "F/2 if m1!=m2 else F/4"
         }
@@ -7489,7 +7489,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t07.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "用 m1、m2 和 F 写出绳张力的表达式，乘法用 *。",
+          "prompt_zh": "用 m1、m2 和 F 写出适用于任意两正质量的绳张力通式，先不代入数值，乘法用 *。",
           "action_zh": "整体加速度 $a = \\frac{F}{m_1+m_2} - g\\sin\\theta - \\mu g\\cos\\theta$，隔离 $m_1$ 消去倾角与摩擦得 $F_{\\text{内}} = \\frac{m_1}{m_1 + m_2} F$。",
           "why_zh": "两块均向上滑时，每单位质量的重力沿坡分量及滑动摩擦力分别相同。相减消去这些项，得到张力分配关系。",
           "checker": "check_symbolic_formula",
@@ -7500,7 +7500,8 @@
           "distractor_misconceptions": {
             "(m2/(m1+m2))*F": "hp_fbd_missing_force",
             "F": "hp_fbd_missing_force",
-            "F/2": "hp_newton_action_pair"
+            "F/2": "formula_misapplied",
+            "0": "hp_newton_action_pair"
           },
           "hints": [
             {
@@ -7543,7 +7544,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_fbd_missing_force",
             "{w2}": "hp_fbd_missing_force",
-            "{w3}": "hp_newton_action_pair"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7606,7 +7607,7 @@
             "expected_answer": "2",
             "distractor_misconceptions": {
               "3": "hp_fbd_missing_force",
-              "4": "hp_fbd_missing_force"
+              "4": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -7648,8 +7649,8 @@
             "expected_answer": "9",
             "distractor_misconceptions": {
               "6": "hp_fbd_missing_force",
-              "4": "hp_newton_action_pair",
-              "10": "hp_fbd_missing_force"
+              "4": "hp_fbd_missing_force",
+              "10": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -9100,7 +9101,7 @@
             "distractor_misconceptions": {
               "0": "hp_spring_vs_rope_cut",
               "10": "hp_fbd_missing_force",
-              "5": "hp_spring_vs_rope_cut"
+              "5": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -9147,7 +9148,7 @@
           {
             "key": "D",
             "text": "5 m/s²",
-            "misconception_code": "hp_spring_vs_rope_cut"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "reference_solver": "ast:str(int(round(g*(1+m/M)))) + ' m/s²'",
@@ -10422,8 +10423,8 @@
           "unit_suffix": "s",
           "expected_answer": "{t}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_conveyor_crit_fric_err",
-            "{s1_w2}": "hp_conveyor_crit_fric_err",
+            "{s1_w1}": "formula_misapplied",
+            "{s1_w2}": "hp_kinematics_avg_v_err",
             "{s1_w3}": "hp_conveyor_crit_fric_err"
           },
           "hints": [
@@ -10467,7 +10468,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_conveyor_scratch_vs_disp",
             "{w2}": "hp_conveyor_scratch_vs_disp",
-            "{w3}": "hp_conveyor_scratch_vs_disp"
+            "{w3}": "hp_kinematics_avg_v_err"
           },
           "hints": [
             {
@@ -10573,7 +10574,7 @@
             "distractor_misconceptions": {
               "8": "hp_conveyor_scratch_vs_disp",
               "12": "hp_conveyor_scratch_vs_disp",
-              "2": "hp_conveyor_scratch_vs_disp"
+              "2": "hp_kinematics_avg_v_err"
             },
             "hints": [
               {
@@ -11840,8 +11841,8 @@
           "unit_suffix": "m/s^2",
           "expected_answer": "{ac}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_plank_block_rel_slip_crit",
-            "{s1_w2}": "hp_plank_block_rel_slip_crit",
+            "{s1_w1}": "formula_misapplied",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_plank_block_rel_slip_crit"
           },
           "hints": [
@@ -11885,7 +11886,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_plank_block_rel_slip_crit",
             "{w2}": "hp_fbd_missing_force",
-            "{w3}": "hp_plank_block_rel_slip_crit"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -11948,7 +11949,7 @@
             "expected_answer": "1.33333333333",
             "distractor_misconceptions": {
               "4": "hp_plank_block_rel_slip_crit",
-              "1": "hp_plank_block_rel_slip_crit"
+              "1": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -11990,8 +11991,8 @@
             "expected_answer": "10.6666666667",
             "distractor_misconceptions": {
               "8": "hp_plank_block_rel_slip_crit",
-              "32": "hp_plank_block_rel_slip_crit",
-              "4": "hp_plank_block_rel_slip_crit"
+              "32": "hp_static_vs_kinetic_fric",
+              "4": "formula_misapplied"
             },
             "hints": [
               {

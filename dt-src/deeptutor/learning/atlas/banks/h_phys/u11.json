@@ -5093,7 +5093,7 @@
           "s1_w3": "0",
           "w1": "round(I2 + I3, 4)",
           "w2": "round((U2 * I2) / U1, 4)",
-          "w3": "U3*I3/U1 if U3*I3!=U2*I2 else 0"
+          "w3": "2*(U2*I2+U3*I3)/U1"
         }
       },
       "stem_zh_template": "理想变压器原边电压 {U1} V。两个独立副绕组同时接纯电阻，第一组电压 {U2} V、电流 {I2} A，第二组电压 {U3} V、电流 {I3} A。各量均为正弦交流有效值。由总输出功率求原边电流有效值。",
@@ -5115,7 +5115,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_trans_dc_or_causal_order",
             "{s1_w2}": "hp_trans_dc_or_causal_order",
-            "{s1_w3}": "hp_trans_dc_or_causal_order"
+            "{s1_w3}": "hp_ac_four_values_heat_charge"
           },
           "hints": [
             {
@@ -5156,9 +5156,9 @@
           "unit_suffix": "A",
           "expected_answer": "{I1}",
           "distractor_misconceptions": {
-            "{w1}": "hp_trans_dc_or_causal_order",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_trans_dc_or_causal_order",
-            "{w3}": "hp_trans_dc_or_causal_order"
+            "{w3}": "hp_ac_four_values_heat_charge"
           },
           "hints": [
             {
@@ -5263,8 +5263,8 @@
             "expected_answer": "0.4",
             "distractor_misconceptions": {
               "1": "hp_trans_dc_or_causal_order",
-              "0.6": "hp_trans_dc_or_causal_order",
-              "0": "hp_trans_dc_or_causal_order"
+              "0.6": "formula_misapplied",
+              "0": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -5306,12 +5306,12 @@
           {
             "key": "C",
             "text": "0.6 A",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "0 A",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           }
         ],
         "reference_solver": "ast:str(round(P/U, 1)) + ' A'",

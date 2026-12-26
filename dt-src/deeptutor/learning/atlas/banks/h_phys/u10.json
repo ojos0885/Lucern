@@ -13201,7 +13201,7 @@
             "expected_answer": "3",
             "distractor_misconceptions": {
               "0.15": "hp_faraday_turns_n_drop",
-              "0.6": "hp_rod_charge_q_avg_vs_inst"
+              "0.6": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -13243,7 +13243,7 @@
             "expected_answer": "0.15",
             "distractor_misconceptions": {
               "0.75": "hp_rod_charge_q_avg_vs_inst",
-              "3": "hp_rod_charge_q_avg_vs_inst",
+              "3": "hp_dim_homogeneity_exp_err",
               "0.0075": "hp_faraday_turns_n_drop"
             },
             "hints": [
@@ -13281,7 +13281,7 @@
           {
             "key": "B",
             "text": "3 C",
-            "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",

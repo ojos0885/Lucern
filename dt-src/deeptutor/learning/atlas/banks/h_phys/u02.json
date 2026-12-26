@@ -8984,7 +8984,7 @@
             "expected_answer": "8",
             "distractor_misconceptions": {
               "0": "hp_static_vs_kinetic_fric",
-              "20": "hp_static_vs_kinetic_fric",
+              "20": "formula_misapplied",
               "50": "hp_fbd_missing_force"
             },
             "hints": [

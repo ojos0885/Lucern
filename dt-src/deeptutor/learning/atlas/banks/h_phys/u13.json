@@ -6908,8 +6908,8 @@
           "unit_suffix": null,
           "expected_answer": "{x}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_nuclear_az_conserv_err",
-            "{s1_w2}": "hp_nuclear_ray_particle_err",
+            "{s1_w1}": "hp_nuclear_ray_particle_err",
+            "{s1_w2}": "hp_nuclear_az_conserv_err",
             "{s1_w3}": "hp_nuclear_az_conserv_err"
           },
           "hints": [
@@ -6952,8 +6952,8 @@
           "expected_answer": "{y}",
           "distractor_misconceptions": {
             "{w1}": "hp_nuclear_az_conserv_err",
-            "{w2}": "hp_nuclear_ray_particle_err",
-            "{w3}": "hp_nuclear_az_conserv_err"
+            "{w2}": "sign_inversion",
+            "{w3}": "hp_nuclear_ray_particle_err"
           },
           "hints": [
             {
@@ -7057,9 +7057,9 @@
             "unit_suffix": null,
             "expected_answer": "82",
             "distractor_misconceptions": {
-              "78": "hp_nuclear_az_conserv_err",
-              "80": "hp_nuclear_ray_particle_err",
-              "84": "hp_nuclear_az_conserv_err"
+              "78": "sign_inversion",
+              "80": "hp_nuclear_az_conserv_err",
+              "84": "hp_nuclear_ray_particle_err"
             },
             "hints": [
               {
@@ -7091,12 +7091,12 @@
           {
             "key": "A",
             "text": "78",
-            "misconception_code": "hp_nuclear_az_conserv_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "80",
-            "misconception_code": "hp_nuclear_ray_particle_err"
+            "misconception_code": "hp_nuclear_az_conserv_err"
           },
           {
             "key": "C",
@@ -7106,7 +7106,7 @@
           {
             "key": "D",
             "text": "84",
-            "misconception_code": "hp_nuclear_az_conserv_err"
+            "misconception_code": "hp_nuclear_ray_particle_err"
           }
         ],
         "reference_solver": "ast:str(int(round(Z-(2*x-y))))",

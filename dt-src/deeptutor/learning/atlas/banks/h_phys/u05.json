@@ -4588,8 +4588,8 @@
             "expected_answer": "12",
             "distractor_misconceptions": {
               "60": "hp_energy_conserv_noncons",
-              "48": "hp_energy_conserv_noncons",
-              "4": "hp_energy_conserv_noncons"
+              "48": "hp_work_angle_cos_omitted",
+              "4": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -4626,7 +4626,7 @@
           {
             "key": "B",
             "text": "48 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "C",
@@ -4636,7 +4636,7 @@
           {
             "key": "D",
             "text": "4 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "reference_solver": "ast:str(int(round(m*(g*h+(u**2-v**2)/2)))) + ' J'",

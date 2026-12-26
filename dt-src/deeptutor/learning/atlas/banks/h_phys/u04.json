@@ -11889,8 +11889,8 @@
             "expected_answer": "0.2",
             "distractor_misconceptions": {
               "2": "hp_si_base_unit_mix",
-              "0.002": "hp_gear_belt_v_omega_mix",
-              "20": "hp_si_base_unit_mix"
+              "0.002": "hp_dim_homogeneity_exp_err",
+              "20": "formula_misapplied"
             },
             "hints": [
               {
@@ -11927,12 +11927,12 @@
           {
             "key": "B",
             "text": "0.002 m/s²",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
             "text": "20 m/s²",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
