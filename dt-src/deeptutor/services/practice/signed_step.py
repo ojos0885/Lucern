@@ -1,6 +1,7 @@
 """Private arithmetic evidence for a learner checking one linear division step."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 import re
 
@@ -39,56 +40,154 @@ def _relations(text: str):
 # An explicit pair such as 3(x-2)=9 -> x-2=3 can be checked without
 # solving for x. Require exactly the same group, including variable case.
 _GROUP_PAIR = re.compile(
-    r"(?P<factor>[+-]?\d{1,9})\s*\(\s*(?P<var>[a-zA-Z])\s*"
+    r"(?P<factor>[+-]?\d{1,9})\s*\(\s*(?P<coef>\d{0,9})\s*(?P<var>[a-zA-Z])\s*"
     r"(?P<op>[-+])\s*(?P<n>\d{1,9})\s*\)\s*=\s*(?P<total>[+-]?\d{1,9})"
-    r"\s*\$?\s*(?:[，,]\s*)?(?:到|成|(?:改写|改|化简|化|变|写|简化)(?:为|成|作)了?|"
-    r"→|->|to|into|as)\s*\$?\s*"
-    r"(?P=var)\s*(?P=op)\s*(?P=n)\s*=\s*(?P<value>[+-]?\d{1,9})"
+    r"\s*\$?\s*(?:时?我?(?:在)?两边同时(?:减|加|乘|除以)了?\s*[+-]?\d{1,9}\s*)?"
+    r"(?:[，,]\s*)?(?:到|成|(?:改写|改|化简|化|变|写|简化)(?:为|成|作)了?|"
+    r"→|->|to|into|as|with)\s*\$?\s*"
+    r"(?P=coef)\s*(?P=var)\s*(?P=op)\s*(?P=n)\s*=\s*(?P<value>[+-]?\d{1,9})"
     r"(?=\s*\$?\s*(?:$|[，。？！；,!?;:]|\.(?!\d)|对吗|对不对|这样|了[，。]))"
 )
 
 
-def _group_review(text: str, language: str) -> str:
-    """Give the tutor a witness for this submission, never a corrected result."""
+def _compact_math(text: str) -> str:
+    math = text.replace("−", "-").replace(r"\times", "×").replace(r"\cdot", "×")
+    return re.sub(r"[\s{}$]", "", math)
+
+
+def _signed(n: int) -> str:
+    return f"({n})" if n < 0 else str(n)
+
+
+@dataclass(frozen=True)
+class GroupStep:
+    """A reversible check of the group, without solving for the unknown."""
+
+    factor: int
+    group: str
+    total: int
+    proposed: int
+
+    @property
+    def valid(self) -> bool:
+        return self.factor * self.proposed == self.total
+
+    @property
+    def witness(self) -> str:
+        return f"{_signed(self.factor)} × {_signed(self.proposed)} = {self.factor * self.proposed}"
+
+    def guidance(self, language: str, *, review: bool) -> str:
+        if language.startswith("zh"):
+            result = "与原式相符" if self.valid else f"与原式的 {self.total} 不符"
+            action = (
+                "学生保留了括号整体。只用这一个乘积说明判断，不推测中间算法，也不把验算归功于学生。"
+                if review
+                else "只问学生把自己写的数乘回原系数能否还原右边。不要估大小、改写等式或说出乘积。"
+            )
+            return f"教师核验（由你代回）：{self.witness}，{result}。{action}"
+        result = "matches" if self.valid else "is a mismatch with"
+        action = (
+            "The learner kept the group intact. Use this product as your sole reason. "
+            "Attribute the check to yourself and leave their unshown arithmetic open."
+            if review
+            else "Ask whether multiplying their value back by the outer factor restores "
+            "the right side. Give no estimate, rewritten equation or product."
+        )
+        return f"Tutor check: {self.witness}. This {result} the original {self.total}. {action}"
+
+    def _unsafe_equation(self, body: str) -> bool:
+        compact = _compact_math(body)
+        # For a one-step hint keep only the learner's two versions of this group.
+        eqs = re.findall(
+            r"([+-]?\d{1,10}\()?\(?" + re.escape(self.group) + r"\)?=([+-]?\d{1,18})", compact
+        )
+        for a, b in eqs:
+            if a:
+                if (int(a[:-1]), int(b)) != (self.factor, self.total):
+                    return True
+            elif int(b) != self.proposed:
+                return True
+        products = re.findall(r"(-?\d{1,10})\)?[×*]\(?(-?\d{1,10})\)?=(-?\d{1,18})", compact)
+        if any(int(a) * int(b) != int(c) for a, b, c in products):
+            return True
+        return bool(re.search(r"(?:÷|/|\\div)" + re.escape(_signed(self.factor)) + r"=", compact))
+
+    def checked_reply(
+        self, body: str, language: str, *, review: bool, incomplete: bool = False
+    ) -> str:
+        """Replace a risky comparison, wrong check or disclosed correction before streaming."""
+        if review and "\n\n" in body:
+            lead = body.split("\n\n", 1)[0].rstrip()
+            compact = _compact_math(lead)
+            # Keep the actual tutor's words when its first paragraph already
+            # gives the complete, verified reason.
+            if (
+                self.witness.replace(" ", "") in compact
+                and re.search(r"(?<!\d)" + re.escape(str(self.total)) + r"(?!\d)", compact)
+                and lead.endswith((".", "。", "!", "！"))
+            ):
+                body = lead
+        estimate = re.search(
+            r"大于|小于|比.{0,12}[大小高低多少]|[<>≈]|\b(?:larger|greater|smaller|bigger|less|more|higher|lower) than\b",
+            body,
+            re.I,
+        )
+        verdict = re.match(
+            r"[\s*]*(?:这一步|这步|改写|等式|结果|that step is |this is )?"
+            r"(?:(?P<bad>不对|不正确|不成立|有误|错了|no\b|incorrect\b|wrong\b|not (?:right|correct)\b)"
+            r"|正确|对的|对了|成立|没错|yes\b|correct\b|right\b)",
+            body,
+            re.I,
+        )
+        contradiction = verdict and bool(verdict["bad"]) == self.valid
+        # A verdict plus one reason is sufficient. A third instruction often
+        # supplies the correction the learner explicitly reserved for themselves.
+        continues = review and len(re.findall(r"[。？！]|[.!?](?=\s|$)", body)) > 2
+        if not (
+            incomplete or estimate or contradiction or continues or self._unsafe_equation(body)
+        ):
+            return body
+        if language.startswith("zh"):
+            if not review:
+                return f"把你写的 {self.proposed} 乘回 {_signed(self.factor)}，能得到原式右边的 {self.total} 吗？"
+            if self.valid:
+                return f"这一步正确。乘回去核对，{self.witness}，与原式右边相等。"
+            return f"你保留了括号整体。乘回去核对，{self.witness}，与原式右边的 {self.total} 不符。"
+        if not review:
+            return f"If you multiply your {self.proposed} by {_signed(self.factor)}, do you get the original {self.total}?"
+        if self.valid:
+            return f"Correct. You kept the group intact, and multiplying back gives {self.witness}."
+        return f"You kept the group intact. Multiplying back gives {self.witness}, which differs from the original {self.total}."
+
+
+def grouped_step(text: str) -> GroupStep | None:
     if text.count("=") != 2 or "(" not in text:
-        return ""
+        return None
     normalized = text.replace("−", "-")
     pair = _GROUP_PAIR.search(normalized)
     if not pair:
-        return ""
+        return None
     prefix = normalized[: pair.start()].rstrip("$")
     # A leading sign can belong to a larger sum, e.g. v -3(x-2)=9.
     if _LEAD.search(prefix) or re.search(r"(?:\b[a-zA-Z]|[)\]}])\s*$", prefix):
-        return ""
+        return None
     a, total, proposed = (int(pair[k]) for k in ("factor", "total", "value"))
-    if not a:
-        return ""
-    product = a * proposed
+    if not a or int(pair["coef"] or 1) == 0:
+        return None
+    group = "".join(pair[k] for k in ("coef", "var", "op", "n"))
+    return GroupStep(a, group, total, proposed)
 
-    def factor(n: int) -> str:
-        return f"({n})" if n < 0 else str(n)
 
-    witness = f"{factor(a)} × {factor(proposed)} = {product}"
-    if language.startswith("zh"):
-        result = "与原式相符" if product == total else f"与原式的 {total} 不符"
-        return (
-            f"教师核验（由你代回）：{witness}，{result}。"
-            "学生只写了改写式，保留了括号整体。用这一个乘积说明判断，"
-            "不推测中间算法，也不把验算归功于学生。"
-        )
-    result = "matches" if product == total else "is a mismatch with"
-    return (
-        f"Tutor check: {witness}. This {result} the original {total}. "
-        "The learner kept the group intact. Use this product as your sole reason. "
-        "Attribute the check to yourself and leave their unshown arithmetic open."
-    )
+def group_hint(text: str, language: str) -> str:
+    group = grouped_step(text)
+    return group.guidance(language, review=False) if group else ""
 
 
 def division_review(text: str, history: Sequence[Mapping], language: str) -> str:
     """Compare with one explicit user-authored source, never a model-generated claim."""
-    group_evidence = _group_review(text, language)
-    if group_evidence:
-        return group_evidence
+    group = grouped_step(text)
+    if group:
+        return group.guidance(language, review=True)
     current = list(_relations(text))
     if not current or len(current) > 2 or current[-1][0] is not None:
         return ""

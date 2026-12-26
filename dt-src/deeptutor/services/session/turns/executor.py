@@ -2887,18 +2887,17 @@ class TurnExecutor:
                         checks_own_step,
                         single_hint_goal,
                     )
-                    from deeptutor.services.practice.signed_step import division_review
+                    from deeptutor.services.practice.signed_step import division_review, group_hint
 
-                    if (
-                        _reply_scope == "hint"
-                        and not _strict_lock_problem_guard
-                        and checks_own_step(raw_user_content)
-                    ):
-                        reviewed = division_review(
-                            raw_user_content,
-                            history_result.conversation_history,
-                            turn_lang,
-                        )
+                    if _reply_scope == "hint" and not _strict_lock_problem_guard:
+                        if checks_own_step(raw_user_content):
+                            reviewed = division_review(
+                                raw_user_content,
+                                history_result.conversation_history,
+                                turn_lang,
+                            )
+                        else:
+                            reviewed = group_hint(raw_user_content, turn_lang)
                         if reviewed:
                             turn_pedagogy_parts.append(reviewed)
                     turn_pedagogy_parts.append(
@@ -3274,6 +3273,11 @@ class TurnExecutor:
                     "affective_state": _affective_state,
                     "plain_talk_mode": _plain_talk_mode,
                     "reply_scope": _reply_scope,
+                    "group_step_language": (
+                        turn_lang
+                        if _reply_scope == "hint" and not _strict_lock_problem_guard
+                        else ""
+                    ),
                     **(
                         {"feynman_origin_question": feynman_origin_question}
                         if feynman_origin_question

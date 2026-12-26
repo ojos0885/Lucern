@@ -908,6 +908,11 @@ def test_single_review_does_not_require_an_example_or_follow_up(language, text, 
         ("把 3(x−2)=9 化成 x−2=3。只检查这一步，对吗？", "zh", "3 × 3 = 9", True),
         ("From 7(a + 2) = 28 to a+2=21. Just check this step.", "en", "7 × 21 = 147", False),
         ("From -2(X − 3) = 8 to X-3=-4. Just check this step.", "en", "(-2) × (-4) = 8", True),
+        ("我把 4(2a−1)=28 改成 2a−1=24。只给一个提示。", "zh", "4 × 24 = 96", False),
+        ("I rewrote −3(2q+1)=18 as 2q+1=21. One hint?", "en", "(-3) × 21 = -63", False),
+        ("I turned 6(3b-1)=42 into 3b-1=36.", "en", "6 × 36 = 216", False),
+        ("从 −4(2t+1)=28 到 2t+1=−7。只核对这一步。", "zh", "(-4) × (-7) = 28", True),
+        ("5(12M-10)=40 -> 12M-10=8. Just check this step.", "en", "5 × 8 = 40", True),
     ],
 )
 def test_check_a_group_by_reinserting_the_submitted_value(text, lang, witness, correct):
@@ -926,6 +931,14 @@ def test_check_a_group_by_reinserting_the_submitted_value(text, lang, witness, c
 @pytest.mark.parametrize(
     "text",
     [
+        "3(2x-2)=9 to 4x-2=3.",
+        "3(2x-2)=9 to x-2=3.",
+        "2.3(2x-2)=9 to 2x-2=3.",
+        "3(0x-2)=9 to 0x-2=3.",
+        "3(2x-2)=9 to 2x-2=3m.",
+        "3(2x-2)=9 to 2x-2=3/2.",
+        "3(2x-2)=9 to 2x-2=3. Let a=1.",
+        "v -3(2x-2)=9 to 2x-2=3.",
         "3(x-2)=9 to x+2=3.",
         "3(x-2)=9 to X-2=3.",
         "3(x-2)=9 to x-2=3/4.",

@@ -90,7 +90,7 @@ _HELP = re.compile(
 )
 _SENTENCE_LIMIT = re.compile(
     r"(?:最多|只用|就用|用)([一二两三123])句(?:话)?|"
-    r"\b(?:in (?:at most )?|at most )(one|two|three|[123]) sentences?\b|"
+    r"\b(?:(?:in|use|using|keep it to) (?:at most )?|at most )(one|two|three|[123]) sentences?\b|"
     r"(?:^|[.?!]\s+)(one|two|three|[123]) sentences?(?=\s+(?:for|only|please)\b|[,!.?]|$)",
     re.IGNORECASE,
 )
@@ -270,15 +270,25 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
         word = next(value for value in match.groups() if value).casefold()
         limit = {"一": 1, "one": 1, "二": 2, "两": 2, "two": 2, "三": 3, "three": 3}.get(word, word)
         ceiling = bool(re.search(r"最多|at most", match[0], re.I))
+        slope = re.search(r"斜率|坡度|\b(?:slope|gradient)\b", text, re.I) or (
+            re.search(r"高[度差]|升高|上升|下降|\b(?:height|rise|elevation)\b", text, re.I)
+            and re.search(r"横向|距离|水平|前进|\b(?:horizontal|distance|run)\b", text, re.I)
+        )
         if zh:
             return (
                 f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
-                "直接用题里的量说清含义和必要条件。每句只用一个短句，不用分号串联。省去题外术语、引申和追问。"
+                "用题里的量和单位说明含义。每句只用一个短句，不用分号串联。省去题外术语、引申和追问。"
+                + ("用两端数据算出的是这段的平均变化率，不要求中间笔直或匀速。" if slope else "")
             )
         noun = "sentence" if str(limit) == "1" else "sentences"
         return (
             f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
-            "Use the given quantities, units and essential conditions. Skip extra terminology, side topics, and follow-up questions."
+            "Use the given quantities and units. Skip extra terminology, side topics and follow-up questions."
+            + (
+                "Rates from two endpoints are averages. Do not assume a straight path or a constant speed."
+                if slope
+                else ""
+            )
         )
     return (
         "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
@@ -378,6 +388,29 @@ def supplied_clues_only(text: str, question: str) -> bool:
     return len(labels) <= 120 and not _CLUE_LABEL.sub("", labels)
 
 
+def _literal_pair(text: str, question: str) -> str:
+    """Retain the model's two verified selections without its added labels or explanation."""
+    parts = _QUOTED_WORDS.findall(text)
+    if len(parts) != 2:
+        return text
+    # The spoiler gate checks completed sentences as soon as punctuation
+    # arrives. Use phrase-sized verbatim excerpts so a closing quote is not
+    # separated from the supplied words it authenticates.
+    marks = "。.!！?？"
+    if supplied_clues_only(text, question) and not any(p[-1] in marks for p in parts):
+        return text
+    sources = _SUPPLIED_PASSAGE.findall(question)
+    result = []
+    for part in parts:
+        part = part.rstrip(marks)
+        if len(part) < 2 or not any(part in source for source in sources):
+            return text
+        result.append(part)
+    if result[0] in result[1] or result[1] in result[0]:
+        return text
+    return "\n".join(f"- “{value}”" for value in result)
+
+
 class HintBodyStream:
     """End a single hint before an unsolicited, separately folded walkthrough.
 
@@ -450,7 +483,7 @@ class HintBodyStream:
     _LOOKAHEAD = max(map(len, _LINE_MOVES + _EXTRA_ACTIONS + _LATER_MATH))
     _BOUNDARY = re.compile(r"(?:\n+|[，,;；。！？.!?])[ \t>*#_-]{0,16}")
 
-    def __init__(self, question: str):
+    def __init__(self, question: str, *, group_language: str = ""):
         self._allow = bool(self._MARKUP.search(question))
         self._review = checks_own_step(question) and not _MORE_HELP.search(question)
         self._one_move = self._review or (
@@ -468,6 +501,12 @@ class HintBodyStream:
             and re.search(r"两(?:处|个|句|段)|\btwo\b", question, re.I)
             else ""
         )
+        self._group = None
+        self._group_language = group_language
+        if group_language and self._one_move and not self._allow and "(" in question:
+            from deeptutor.services.practice.signed_step import grouped_step
+
+            self._group = grouped_step(question)
         self.pending = ""
         self.ended = False
 
@@ -478,6 +517,31 @@ class HintBodyStream:
             return piece
         text = self.pending + piece
         self.pending = ""
+        # A late comparison can reverse a correct hint. Keep these short checks
+        # together until we can verify both the streamed and replayed answer.
+        if self._group or self._passage:
+            if not final and len(text) <= 4096:
+                self.pending = text
+                return ""
+            if not final and self._passage:
+                # An unusually long or unquoted discussion must not be cut mid-word.
+                self._passage = ""
+                return self._trim(text, published, final=False)
+            body = self._trim(text, published, final=True)
+            if self._group:
+                checked = self._group.checked_reply(
+                    body,
+                    self._group_language,
+                    review=self._review,
+                    incomplete=not final,
+                )
+            else:
+                checked = _literal_pair(body, self._passage)
+            self.ended = self.ended or checked != body or not final
+            return checked
+        return self._trim(text, published, final=final)
+
+    def _trim(self, text: str, published: list[str], *, final: bool) -> str:
         if self._one_move:
             for line in self._BOUNDARY.finditer(text):
                 sep = text[line.start()]
@@ -487,9 +551,10 @@ class HintBodyStream:
                     # only after both distinct quotations from the supplied text.
                     if prior.rstrip().endswith(("。", "!", "！", ".", "?", "？", "”", "」", '"')):
                         quoted = {
-                            value
+                            fragment
                             for value in _QUOTED_WORDS.findall(prior)
-                            if value.strip() and value in self._passage
+                            if len(fragment := value.rstrip("。.!！?？")) >= 2
+                            and fragment in self._passage
                         }
                         if len(quoted) == 2 and not (len(self._FENCE.findall(prior)) % 2):
                             self.ended = True

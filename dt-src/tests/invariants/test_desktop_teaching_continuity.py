@@ -528,3 +528,159 @@ def test_identifying_a_mistake_is_a_review_until_the_student_asks_for_more(revie
 )
 def test_nearby_phrases_do_not_turn_a_full_request_into_a_review(topic):
     assert turn_reply_scope(topic) != "hint"
+
+
+_GROUP_HINT = "My solution was 4(2a−1)=28 → 2a−1=24. Could I have one hint? Please do not give the right result yet."
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "Check what 28 becomes after the 4 is undone — a little larger than 24.",
+        r"The 4 in front of $(2a-1)=28$ should be undone.",
+        r"Try replacing the group: $4\times24=92$.",
+        r"Just use $2a-1=7$ now.",
+        "Yes, that step is correct.",
+    ],
+)
+def test_check_a_group_hint_before_any_chunk_becomes_visible(bad):
+    from deeptutor.services.cognition.response_scope import HintBodyStream
+
+    for i in range(len(bad) + 1):
+        stream = HintBodyStream(_GROUP_HINT, group_language="en")
+        assert not stream.feed(bad[:i], [])
+        assert not stream.feed(bad[i:], [])
+        hint = stream.feed("", [], final=True)
+        assert stream.ended and not stream.pending
+        assert hint.endswith("?") and all(n in hint for n in ("24", "4", "28"))
+        assert all(s not in hint for s in ("larger", "7", "92", "correct", "96"))
+
+
+def test_group_review_uses_signed_witness_and_honours_scope():
+    from deeptutor.services.cognition.response_scope import HintBodyStream
+    from deeptutor.services.practice.signed_step import group_hint
+
+    assert "4 × 24 = 96" in group_hint(_GROUP_HINT, "en")
+    assert "no estimate" in group_hint(_GROUP_HINT, "en").lower()
+    assert not group_hint("Give me a hint about x=3.", "en")
+    assert "−" not in group_hint("我把 −4(2t+1)=28 写成 2t+1=−7。提示一下。", "zh")
+
+    def render(q, answer, language="en"):
+        policy = HintBodyStream(q, group_language=language)
+        return policy.feed(answer, []) + policy.feed("", [], final=True)
+
+    true_answer = "What happens if you multiply your proposed 24 by 4 and compare it with 28?"
+    assert render(_GROUP_HINT, true_answer) == true_answer
+    assert (
+        render(_GROUP_HINT, r"Try checking $4\times24$ against 28.")
+        == r"Try checking $4\times24$ against 28."
+    )
+    reverse = "我把 −4(2t+1)=28 写成 2t+1=−7。只核对这一步。"
+    fixed = render(reverse, "这一步不对。", "zh-CN")
+    assert "正确" in fixed and "(-4) × (-7) = 28" in fixed
+    wrong = render(reverse.replace("−7", "7"), "这一步正确。", "zh")
+    assert "不符" in wrong and "(-4) × 7 = -28" in wrong
+    assert (
+        render(_GROUP_HINT.replace("2a−1=24", "3a−1=24"), "Yes, that step is correct.")
+        == "Yes, that step is correct."
+    )
+    # Strict tasks are not opted in by the session executor.
+    assert (
+        _stream_check(_GROUP_HINT, ["Yes, that step is correct."]) == "Yes, that step is correct."
+    )
+    full = "4(2a−1)=28 → 2a−1=24. Give me the full solution."
+    assert render(full, "The correct value is 7.") == "The correct value is 7."
+
+
+def test_keep_both_excerpts_when_the_tutor_supplies_punctuation_and_labels():
+    from deeptutor.services.cognition.response_scope import supplied_clues_only
+    from deeptutor.services.practice.tutor_guard import StreamingSpoilerGate
+
+    ask = "“他在信的第二页说不在意，却把退回的信封抚平了三次。”请只指出值得对比的两个细节，让我自己推断心情。"
+    body = "这两个细节可以并排放在一起看：\n\n- 他说：“他在信的第二页说不在意。”\n- 信封的状态：“却把退回的信封抚平了三次。”\n\n他说“不在意”，答案是他舍不得。"
+    for n in range(len(body) + 1):
+        clues = _stream_check(ask, [body[:n], body[n:]])
+        assert supplied_clues_only(clues, ask)
+        gate = StreamingSpoilerGate(
+            user_prompt=ask,
+            guidance_policy="guided_flexible",
+            requested_step=True,
+            language="zh",
+        )
+        assert gate.feed(clues) + gate.flush() == clues
+        assert gate.trip_offset is None
+        assert "第二页说不在意" in clues and "抚平了三次" in clues and "答案" not in clues
+    assert not supplied_clues_only(_stream_check(ask, [body.replace("三次", "四次")]), ask)
+    assert not supplied_clues_only(
+        _stream_check(ask, [body.replace("却把退回的信封抚平了三次", "他在信的第二页说不在意")]),
+        ask,
+    )
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "What does a slope of 0.12 mean? Use two sentences for a beginner.",
+        "Use at most 2 sentences to explain how sound travels.",
+        "Explain it using two sentences.",
+        "Can you keep it to two sentences?",
+    ],
+)
+def test_direct_english_sentence_limits_preempt_warmup(request_text):
+    from deeptutor.services.cognition.response_scope import brief_reply_goal
+
+    assert turn_reply_scope(request_text) == "brief"
+    assert "2 sentences" in brief_reply_goal(request_text, [], "en")
+    assert turn_reply_scope("What is the use of two sentences in this stanza?") != "brief"
+    assert turn_reply_scope("Explain the two sentences in this paragraph.") != "brief"
+
+
+def test_average_rate_is_not_a_uniformity_assumption():
+    from deeptutor.services.cognition.response_scope import brief_reply_goal, explain_only_goal
+
+    ask = "高度从 0 增到 1.5 米，横向相隔 2 米。我算的 1.5÷2 表示什么？只用两句话。"
+    assert "平均" in brief_reply_goal(ask, [], "zh")
+    assert "平均" in explain_only_goal(
+        "前进 8 米升高 20 厘米。2.5 表示什么？请用两句话，别出题。", "zh"
+    )
+    assert "average" in brief_reply_goal(
+        "Graph of height against distance. Explain the slope in two sentences.", [], "en"
+    )
+    assert "average" not in brief_reply_goal(
+        "What does altitude mean? Use two sentences.", [], "en"
+    )
+    assert "平均" not in brief_reply_goal("解释一下相对高度。用两句话。", [], "zh")
+
+
+def test_learner_reports_an_operation_between_the_equations():
+    from deeptutor.services.practice.signed_step import grouped_step
+
+    q = "我一看方程就慌。算 3(2n+1)=24 时我两边同时减了 3，写成 2n+1=21。先只帮我看这一步，别接着解。"
+    pair = grouped_step(q)
+    assert pair and pair.witness == "3 × 21 = 63"
+    assert not grouped_step(q.replace("同时减了 3", "同时减了 3x"))
+    assert not grouped_step(q.replace("同时减了 3", "又算了一道题"))
+    assert not grouped_step(q.replace("2n+1=21", "2n-1=21"))
+    assert not pair.valid
+    long = "你两边同时减 3 并不能撤掉乘法。把 21 代回，3×21=63。现在两边同时除以 3 就可以了。"
+    fixed = pair.checked_reply(long, "zh", review=True)
+    assert "63" in fixed and "24" in fixed and "同时除" not in fixed
+
+
+def test_preserve_the_verified_model_check_without_its_unasked_appendix():
+    from deeptutor.services.practice.signed_step import grouped_step
+
+    good = grouped_step("I turned 3(x−2)=9 into x−2=3. Please just check this step.")
+    answer = r"That step is correct. Checking gives $3\times 3=9$, and you kept the group intact."
+    assert (
+        good.checked_reply(
+            answer + "\n\nAfter a long stretch that takes real skill.", "en", review=True
+        )
+        == answer
+    )
+    wrong = grouped_step("我把 5(y+1)=20 改写成 y+1=15。只检查这一步。")
+    first = r"你保留了括号整体。代回去，$5\times 15=75$，和 20 不符。"
+    assert wrong.checked_reply(first + "\n\n订正后是 $y+1=4$。", "zh", review=True) == first
+    assert wrong.checked_reply(
+        "你保留了括号整体。代回去 5×15=75，和 20 不符。", "zh", review=True
+    ).startswith("你保留")

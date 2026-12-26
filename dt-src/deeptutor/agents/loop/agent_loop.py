@@ -1294,7 +1294,10 @@ class AgentLoop:
             if (self.context.metadata or {}).get("reply_scope") == "hint":
                 from deeptutor.services.cognition.response_scope import HintBodyStream
 
-                hint_body = HintBodyStream(str(self.context.user_message or ""))
+                hint_body = HintBodyStream(
+                    str(self.context.user_message or ""),
+                    group_language=self.context.metadata.get("group_step_language", ""),
+                )
 
             def _replay_text() -> str:
                 if hint_body is not None and (hint_body.ended or hint_body.pending):
