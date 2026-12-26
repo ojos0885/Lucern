@@ -235,7 +235,18 @@ def _collect_page_learning_telemetry(
                 sel_last = "NULL"
             sel_due = "prs.due_at" if "due_at" in prs_cols else ("prs.due" if "due" in prs_cols else "NULL")
             sel_lapses = "prs.lapses" if "lapses" in prs_cols else "0"
-            sel_is_mistake = "prs.is_mistake" if "is_mistake" in prs_cols else "0"
+            # Legacy mistake-only notebooks predate both judgment and review state.
+            # Current notebooks also hold newly accepted, ungraded reading cards.
+            if "is_mistake" in prs_cols:
+                sel_is_mistake = (
+                    "COALESCE(prs.is_mistake, ne.is_correct = 0)"
+                    if "is_correct" in cols
+                    else "prs.is_mistake"
+                )
+            elif "is_correct" in cols:
+                sel_is_mistake = "ne.is_correct = 0"
+            else:
+                sel_is_mistake = "0" if has_prs else "1"
             sel_suspended = "COALESCE(prs.suspended, 0)" if "suspended" in prs_cols else "0"
             join_prs = "LEFT JOIN practice_review_state prs ON prs.entry_id = ne.id" if has_prs else ""
 
@@ -284,7 +295,9 @@ def _collect_page_learning_telemetry(
                 )
                 eid = int(r["entry_id"])
                 entry_loc_map[str(eid)] = loc
-                counts[loc] = counts.get(loc, 0) + 1
+                mistake = bool(r["is_mistake"])
+                # Keep non-mistake page anchors for books without an outline.
+                counts[loc] = counts.get(loc, 0) + int(mistake)
                 kc = str(r["knowledge_point_id"] or "").strip()
                 if kc:
                     bucket = kc_by_page.setdefault(loc, [])
@@ -295,16 +308,22 @@ def _collect_page_learning_telemetry(
                 ret = _compute_fsrs_retrievability(stab_val, last_val, now, w20=active_w20)
                 if ret is not None:
                     ret_by_page.setdefault(loc, []).append(ret)
-                if exam_ts is not None and not int(r["suspended"] or 0):
-                    exam_ret = _compute_fsrs_retrievability(stab_val, last_val, exam_ts, w20=active_w20)
-                    if exam_ret is None:
-                        exam_ret = 0.35 if int(r["is_mistake"] or 0) else 0.45
+                # The exam planner's priority defaults are not measured recall.
+                active = not int(r["suspended"] or 0)
+                exam_ret = (
+                    _compute_fsrs_retrievability(stab_val, last_val, exam_ts, w20=active_w20)
+                    if exam_ts is not None and active
+                    else None
+                )
+                if exam_ret is not None:
                     exam_ret_by_page.setdefault(loc, []).append(exam_ret)
                     if exam_ret < EXAM_RISK_CRITICAL_THRESHOLD:
                         at_risk_entries_by_page.setdefault(loc, []).append(eid)
                         all_at_risk_scored.append((exam_ret, eid))
                 due_val = float(r["due_ts"]) if r["due_ts"] is not None else None
-                if due_val is not None and due_val <= now:
+                # New cards are immediately available in the review queue. Until
+                # first study this is not an overdue repetition or a warning.
+                if active and (last_val or mistake) and due_val is not None and due_val <= now:
                     due_by_page[loc] = due_by_page.get(loc, 0) + 1
                 lapses = int(r["lapses"] or 0)
                 if str(r["qtype"] or "").strip() == "image_occlusion" and lapses > 0:
