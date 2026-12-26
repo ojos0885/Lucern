@@ -214,3 +214,16 @@ def test_process_local_locks_are_not_the_only_write_guard(tmp_path, yaml_paths):
         "max_replans": 3,
     }
     assert json.loads((tmp_path / "interface.json").read_bytes()) == {"a": True, "b": True}
+
+
+def test_courses_with_same_clock_tick_keep_creation_order_after_rename(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr("deeptutor.services.courses.time", SimpleNamespace(time=lambda: 1234.0))
+    store = CourseService(tmp_path / "courses")
+    first = store.create(name="Zoology")
+    second = store.create(name="Algebra")
+    assert first.created_at == second.created_at
+    store.update(first.id, name="World history")
+    reopened = CourseService(tmp_path / "courses")
+    assert [course.id for course in reopened.list_courses()] == [first.id, second.id]

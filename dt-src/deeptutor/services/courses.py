@@ -339,9 +339,9 @@ class CourseService:
 
     def list_courses(self) -> list[StudyCourse]:
         with self._lock:
-            return sorted(
-                self._load(), key=lambda course: (course.created_at, course.name.casefold())
-            )
+            # The file preserves insertion order. Keep it for identical clock
+            # ticks, so renaming a course never moves it ahead of an older one.
+            return sorted(self._load(), key=lambda course: course.created_at)
 
     def get(self, course_id: str) -> StudyCourse:
         target = str(course_id or "").strip()
