@@ -217,6 +217,50 @@ describe("Phase 1 — IA De-duplication, 60s First-Run Wizard, and Minimalist Co
     expect(unifiedKeys).not.toContain("agents");
   });
 
+  it.each(["siliconflow", "zhipu"])("shows %s service scope before Apply and lets chat connect without any companion request", async provider => {
+    const onReady = vi.fn();
+    mocks.apiFetch.mockImplementation(async (url: string) =>
+      Response.json(url === "/api/settings/test-provider" ? { status: "connected" } : { ok: true }),
+    );
+    render(<FirstRunModelWizard onReady={onReady} initialTab="apikey" />);
+    await screen.findByTestId("wizard-apikey-input");
+    fireEvent.click(screen.getByTestId("wizard-preset-" + provider));
+    fireEvent.change(screen.getByTestId("wizard-apikey-input"), { target: { value: "fixture-key" } });
+    const include = screen.getByTestId("wizard-bind-extras");
+    expect(include.closest("details")).toBeNull();
+    expect(include).toBeChecked();
+    fireEvent.click(include);
+    fireEvent.click(screen.getByTestId("wizard-apply-apikey-btn"));
+    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
+    const writes = mocks.apiFetch.mock.calls.filter(([url]) => url === "/api/settings/apply/provider");
+    expect(writes).toHaveLength(1);
+    expect(JSON.parse(writes[0][1].body)).toMatchObject({
+      service: "llm", profile: { models: [{ id: "wizard-default-model" }] },
+    });
+    expect(mocks.apiFetch.mock.calls.some(([url]) =>
+      /document-parsing|rag-pipelines/.test(url))).toBe(false);
+  });
+
+  it.each(["http", "network", "rerank"])("keeps chat usable and surfaces an incomplete optional setup (%s)", async failure => {
+    const onReady = vi.fn();
+    mocks.apiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === "/api/settings/test-provider") return Response.json({ status: "connected" });
+      if (url.endsWith("/test-rerank")) return Response.json({ ok: failure !== "rerank" });
+      if (url === "/api/settings/apply/provider" && JSON.parse(String(init?.body)).service === "embedding") {
+        if (failure === "http") return new Response(null, { status: 503 });
+        if (failure === "network") throw new Error("offline");
+      }
+      return Response.json({ ok: true });
+    });
+    render(<FirstRunModelWizard onReady={onReady} initialTab="apikey" />);
+    await screen.findByTestId("wizard-apikey-input");
+    fireEvent.click(screen.getByTestId("wizard-preset-siliconflow"));
+    fireEvent.change(screen.getByTestId("wizard-apikey-input"), { target: { value: "fixture-key" } });
+    fireEvent.click(screen.getByTestId("wizard-apply-apikey-btn"));
+    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
+    expect(mocks.notify).toHaveBeenCalledWith("wizard.extrasIncomplete", expect.objectContaining({ tone: "info" }));
+  });
+
   it("opens explicit cloud setup without a trial request, binds Chat+Vision+Embedding in one click, and supports Zhipu 1-Key + DeepSeek /v1 normalization", async () => {
     expect(normalizeWizardBaseUrl("deepseek", "https://api.deepseek.com/v1/")).toBe(
       "https://api.deepseek.com",

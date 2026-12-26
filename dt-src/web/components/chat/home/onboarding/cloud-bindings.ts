@@ -73,8 +73,16 @@ export async function bindCloudProfiles(input: CloudBinding) {
     const message = typeof detail === 'string' ? detail : detail?.message
     throw new Error(typeof message === 'string' && message ? message : t('wizard.applyFailed'))
   }
+  // A working chat profile survives an optional service failure. Report only
+  // translated service names, never the provider response or its credentials.
+  const incomplete: string[] = []
+  const saveOptional = async (label: string, url: string, init: RequestInit) => {
+    if (signal.aborted) return
+    const saved = await apiFetch(url, init).then(response => response.ok, () => false)
+    if (!saved && !signal.aborted) incomplete.push(t(label))
+  }
   if (bindVision) {
-    await apiFetch(apiUrl('/api/settings/document-parsing'), {
+    await saveOptional('wizard.extrasVision', apiUrl('/api/settings/document-parsing'), {
       method: 'PUT',
       signal,
       headers: { 'Content-Type': 'application/json' },
@@ -84,14 +92,14 @@ export async function bindCloudProfiles(input: CloudBinding) {
           model_id: 'wizard-vision-model',
         },
       }),
-    }).catch(() => {})
+    })
   }
 
   // 1-Key All-in-One Embedding binding (SiliconFlow BGE-M3 1024d / Zhipu embedding-3 1024d / DeepSeek companion)
   if (bindAllInOne) {
     if (resolvedOfficialAllInOne && resolvedPreset.embedModel) {
       const embed = resolvedPreset.embedModel
-      await apiFetch(apiUrl('/api/settings/apply/provider'), {
+      await saveOptional('wizard.extrasEmbedding', apiUrl('/api/settings/apply/provider'), {
         method: 'POST',
         signal,
         headers: { 'Content-Type': 'application/json' },
@@ -118,9 +126,9 @@ export async function bindCloudProfiles(input: CloudBinding) {
             ],
           },
         }),
-      }).catch(() => {})
+      })
     } else if (resolvedPresetId === 'deepseek' && localEmbedAlive) {
-      await apiFetch(apiUrl('/api/settings/apply/provider'), {
+      await saveOptional('wizard.extrasEmbedding', apiUrl('/api/settings/apply/provider'), {
         method: 'POST',
         signal,
         headers: { 'Content-Type': 'application/json' },
@@ -145,9 +153,9 @@ export async function bindCloudProfiles(input: CloudBinding) {
             ],
           },
         }),
-      }).catch(() => {})
+      })
     } else if (resolvedPresetId === 'deepseek' && siliconEmbedKey.trim()) {
-      await apiFetch(apiUrl('/api/settings/apply/provider'), {
+      await saveOptional('wizard.extrasEmbedding', apiUrl('/api/settings/apply/provider'), {
         method: 'POST',
         signal,
         headers: { 'Content-Type': 'application/json' },
@@ -174,12 +182,12 @@ export async function bindCloudProfiles(input: CloudBinding) {
             ],
           },
         }),
-      }).catch(() => {})
+      })
     }
     // R78 Batch 78.3: 1-Key 4-in-1 STT binding (e.g. SiliconFlow SenseVoiceSmall for live lecture ASR)
     if (resolvedOfficialAllInOne && resolvedPreset.sttModel) {
       const stt = resolvedPreset.sttModel
-      await apiFetch(apiUrl('/api/settings/apply/provider'), {
+      await saveOptional('wizard.extrasStt', apiUrl('/api/settings/apply/provider'), {
         method: 'POST',
         signal,
         headers: { 'Content-Type': 'application/json' },
@@ -204,13 +212,13 @@ export async function bindCloudProfiles(input: CloudBinding) {
             ],
           },
         }),
-      }).catch(() => {})
+      })
     }
-    // R83 A1: 1-Key 5-in-1 Cloud Rerank auto-bind (official host only + silent 2.5s probe)
+    // Only probe the official endpoint when companion services are enabled.
     const rerankTarget = resolvedOfficialAllInOne
       ? resolveWizardRerankTarget(resolvedPreset, resolvedBase)
       : null
-    if (rerankTarget) {
+    if (rerankTarget && !signal.aborted) {
       try {
         const probeRes = await apiFetch(
           apiUrl('/api/knowledge-bases/rag-pipelines/llamaindex/test-rerank'),
@@ -230,7 +238,7 @@ export async function bindCloudProfiles(input: CloudBinding) {
           ? ((await probeRes.json().catch(() => null)) as { ok?: boolean } | null)
           : null
         if (probeData?.ok) {
-          await apiFetch(apiUrl('/api/knowledge-bases/rag-pipelines/llamaindex/config'), {
+          await saveOptional('wizard.extrasRerank', apiUrl('/api/knowledge-bases/rag-pipelines/llamaindex/config'), {
             method: 'PUT',
             signal,
             headers: { 'Content-Type': 'application/json' },
@@ -239,11 +247,14 @@ export async function bindCloudProfiles(input: CloudBinding) {
               reranker_api_url: rerankTarget.url,
               reranker_api_key: trimmedKey,
             }),
-          }).catch(() => {})
+          })
+        } else {
+          incomplete.push(t('wizard.extrasRerank'))
         }
       } catch {
-        // Non-fatal: onboarding always succeeds even if optional Cloud Rerank probe fails.
+        if (!signal.aborted) incomplete.push(t('wizard.extrasRerank'))
       }
     }
   }
+  return incomplete
 }

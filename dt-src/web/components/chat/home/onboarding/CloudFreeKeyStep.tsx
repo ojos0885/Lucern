@@ -455,6 +455,23 @@ export function CloudFreeKeyStep({
             )}
           </div>
         )}
+        {s.official && s.apiKey.trim() && (
+          <label className="flex cursor-pointer items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1 size-4 shrink-0 accent-primary"
+              data-testid="wizard-bind-extras"
+              checked={s.bindAllInOne}
+              onChange={event => s.setBindAllInOne(event.target.checked)}
+            />
+            <span>
+              {t(s.presetId === 'zhipu' ? 'wizard.zhipuAutoBindAllInOne' : 'wizard.siliconAutoBindAllInOne')}
+              <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                {t(s.activePreset.rerankModel ? 'wizard.extrasProbeHint' : 'wizard.extrasHint')}
+              </span>
+            </span>
+          </label>
+        )}
         <Button
           data-testid="wizard-apply-apikey-btn"
           loading={busy}

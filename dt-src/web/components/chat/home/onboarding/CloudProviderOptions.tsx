@@ -166,26 +166,17 @@ export function CloudProviderOptions({ selection: s }: { selection: CloudSelecti
             ]}
           />
         )}
-        {(s.official || s.presetId === 'deepseek') && (
-          <div
-            className="space-y-2"
-            data-testid={s.presetId === 'deepseek' ? 'wizard-deepseek-embed-helper' : undefined}
-          >
+        {s.presetId === 'deepseek' && (
+          <div className="space-y-2" data-testid="wizard-deepseek-embed-helper">
             <label className="flex items-start gap-2">
               <input
                 type="checkbox"
                 checked={s.bindAllInOne}
                 onChange={event => s.setBindAllInOne(event.target.checked)}
               />
-              {s.presetId === 'deepseek'
-                ? t(s.localEmbedAlive ? 'wizard.localEmbedDetected' : 'wizard.deepseekZeroEmbedHint')
-                : t(
-                    s.presetId === 'zhipu'
-                      ? 'wizard.zhipuAutoBindAllInOne'
-                      : 'wizard.siliconAutoBindAllInOne'
-                  )}
+              {t(s.localEmbedAlive ? 'wizard.localEmbedDetected' : 'wizard.deepseekZeroEmbedHint')}
             </label>
-            {s.presetId === 'deepseek' && !s.localEmbedAlive && s.bindAllInOne && (
+            {!s.localEmbedAlive && s.bindAllInOne && (
               <Field label={t('wizard.deepseekEmbedCompanion')}>
                 <input
                   className={inputClass}

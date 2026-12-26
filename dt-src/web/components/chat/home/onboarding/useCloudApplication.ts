@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { reportInternationalNetworkFailure } from '@/lib/network-reachability'
+import { notify } from '@/lib/notifications'
 import { apiFetch, apiUrl } from '@/lib/api'
 import { invalidateLLMOptionsCache } from '@/lib/llm-options'
 import { recordBetaEvent } from '@/lib/beta-telemetry'
@@ -151,7 +152,7 @@ export function useCloudApplication(
       }
 
       if (signal.aborted) return
-      await bindCloudProfiles({
+      const incomplete = await bindCloudProfiles({
         signal,
         resolvedPreset,
         resolvedBinding,
@@ -176,11 +177,16 @@ export function useCloudApplication(
         meta: {
           mode: 'byok',
           provider: resolvedPresetId,
-          all_in_one_bound: Boolean(resolvedPreset.oneKeyAllInOne && bindAllInOne),
+          all_in_one_bound: resolvedOfficialAllInOne && bindAllInOne && !incomplete.length,
           ui_language: lang,
         },
       })
 
+      if (incomplete.length) {
+        notify(t('wizard.extrasIncomplete', { services: incomplete.join(lang === 'zh' ? '、' : ', ') }), {
+          tone: 'info',
+        })
+      }
       invalidateLLMOptionsCache()
       setDoneMessage(t('wizard.readySuccess'))
       onReady()
