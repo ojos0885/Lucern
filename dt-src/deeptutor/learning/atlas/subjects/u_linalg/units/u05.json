@@ -6,7 +6,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t01",
-      "name_zh": "齐次 $Ax=0$ 必有零解；有非零解 $\\iff r(A)<n$（方程少于未知数必有非零解）",
+      "name_zh": "齐次方程有非零解的秩判据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -43,7 +43,8 @@
       ],
       "misconception_codes": [
         "ul_rank_nullity_miss",
-        "ul_cramer_det_zero_case"
+        "ul_cramer_det_zero_case",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -88,8 +89,9 @@
         "u_linalg.m5.k1"
       ],
       "misconception_codes": [
+        "ul_cramer_det_zero_case",
         "ul_param_row_div_zero_branch",
-        "ul_cramer_det_zero_case"
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -98,7 +100,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":4,"r":4},
+        "default_params": {"view":"strang","m":4,"n":4,"r":4,"title_zh":"出现自由方向为何意味着齐次系统有非零解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -109,7 +111,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t01",
-      "name_zh": "$Ax=0$ 与 $A^TAx=0$ 同解定理证明及推论",
+      "name_zh": "实矩阵正规方程的零空间与原齐次方程",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -135,7 +137,8 @@
       ],
       "misconception_codes": [
         "ul_rank_ineq_dir_err",
-        "ul_vec_equiv_rank_only_trap"
+        "ul_vec_equiv_rank_only_trap",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -144,7 +147,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"Ax=0 与 ATAx=0 同解定理证明及推论"},
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"从交线上的向量比较原方程与正规方程的核"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -155,7 +158,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t02",
-      "name_zh": "齐次解的线性组合仍为解与基础解系三条件（均解、无关、表出全部）",
+      "name_zh": "齐次解的封闭性和基础解系的检验条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -181,7 +184,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_cramer_det_zero_case"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -226,7 +230,8 @@
       ],
       "misconception_codes": [
         "ul_rank_nullity_miss",
-        "ul_free_var_unit_basis_err"
+        "ul_free_var_unit_basis_err",
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -235,7 +240,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":2,"n":2,"r":1},
+        "default_params": {"view":"span_3d","m":2,"n":2,"r":1,"title_zh":"交线上的任意非零向量能否单独构成一组基础解系"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -271,7 +276,8 @@
       ],
       "misconception_codes": [
         "ul_free_var_unit_basis_err",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -280,7 +286,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":2,"r":1},
+        "default_params": {"view":"span_3d","m":4,"n":2,"r":1,"title_zh":"根据交线维数判断两组成比例的解能否同时入基"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -291,7 +297,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t03",
-      "name_zh": "RREF 主元列与自由列识别及回写移项变号规则",
+      "name_zh": "按主元列选取自由变量并回写方程",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -317,7 +323,8 @@
       ],
       "misconception_codes": [
         "ul_pivot_var_sign_flip_miss",
-        "ul_rref_pivot_not_cleared"
+        "ul_rref_pivot_not_cleared",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -326,7 +333,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":1,"title_zh":"RREF 主元列与自由列识别及回写移项变号规则"},
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"把交线参数与消元中的自由变量对应起来"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -337,7 +344,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t03",
-      "name_zh": "对自由未知量轮流赋单位阵构造 $Ax=0$ 基础解系与通解",
+      "name_zh": "为自由变量依次赋值并写出齐次通解",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -372,7 +379,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":4,"title_zh":"对自由未知量轮流赋单位阵构造 Ax=0 基础解系与通解"},
+        "default_params": {"mode":"solve_ab","step":4,"title_zh":"只改变一个自由坐标，观察基础解方向"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -383,7 +390,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t03",
-      "name_zh": "高维 4×5 / 3×5 含分数齐次方程组规范化整数基础解系",
+      "name_zh": "五个未知数的有理齐次方程与整系数解向量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -408,7 +415,8 @@
       ],
       "misconception_codes": [
         "ul_pivot_var_sign_flip_miss",
-        "ul_row_col_ops_mixed"
+        "ul_row_col_ops_mixed",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -417,7 +425,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":3,"title_zh":"高维 4×5 / 3×5 含分数齐次方程组规范化整数基础解系"},
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"以一维核为例，试将有理方向放大成整数方向"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -453,7 +461,8 @@
       ],
       "misconception_codes": [
         "ul_free_var_unit_basis_err",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -462,7 +471,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":0,"title_zh":"基础解系自由变量赋值矩阵必须满秩的错误诊断"},
+        "default_params": {"mode":"solve_ab","step":0,"title_zh":"自由坐标全取零为何不能产生基础解系"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -499,7 +508,8 @@
       ],
       "misconception_codes": [
         "ul_free_var_unit_basis_err",
-        "ul_vec_equiv_rank_only_trap"
+        "ul_vec_equiv_rank_only_trap",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -508,7 +518,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":2,"n":4,"r":1},
+        "default_params": {"view":"span_3d","m":2,"n":4,"r":1,"title_zh":"把一个核基换成它的非零倍，比较生成的交线"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -519,7 +529,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t04",
-      "name_zh": "逆问题：已知基础解系反求齐次线性方程组 $Ax=0$（转置求解）",
+      "name_zh": "根据给定的基础解系构造同解方程",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -544,7 +554,8 @@
       ],
       "misconception_codes": [
         "ul_row_ops_row_vs_col_rel",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_inv_trans_order_keep"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -553,7 +564,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":4,"r":1},
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":1,"title_zh":"从坐标轴反推约束它的两个独立方程"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -564,7 +575,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t04",
-      "name_zh": "已知 $n$ 元齐次方程组 $n-1$ 个无关解反推全部系数比",
+      "name_zh": "由维数为 $n-1$ 的解空间反求同解方程的系数比",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -589,7 +600,8 @@
       ],
       "misconception_codes": [
         "ul_rank_nullity_miss",
-        "ul_pivot_var_sign_flip_miss"
+        "ul_pivot_var_sign_flip_miss",
+        "ul_cramer_det_zero_case"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -598,7 +610,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"已知 n 元齐次方程组 n-1 个无关解反推全部系数比"},
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"先只看一个平面，用法向量反推它的齐次方程"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -609,7 +621,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t05",
-      "name_zh": "秩-零化度定理 $r(A)+\\dim\\ker(A)=n$ 与列数 $n$ 锚定（非行数 $m$）",
+      "name_zh": "秩与零化度的和由列数确定",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -634,7 +646,8 @@
       ],
       "misconception_codes": [
         "ul_rank_nullity_miss",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -643,7 +656,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"秩-零化度定理 r(A)+(A)=n 与列数 n 锚定（非行数 m）"},
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"比较两个独立约束与剩余自由度"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -654,7 +667,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t05",
-      "name_zh": "由 $AB=O$ 识别 $B$ 的列向量是 $Ax=0$ 的解（反方向纠偏）",
+      "name_zh": "零积与右因子列空间的包含方向",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -680,7 +693,8 @@
       ],
       "misconception_codes": [
         "ul_ab_zero_null_col_swap",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -689,7 +703,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"由 AB=O 识别 B 的列向量是 Ax=0 的解（反方向纠偏）"},
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"从交线上选取多列，构造乘积为零的右因子"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -700,7 +714,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t05",
-      "name_zh": "结合 $AB=O$ 与 $r(A)+r(B)=n$ 由 $B$ 直接读取 $Ax=0$ 基础解系",
+      "name_zh": "从零积和秩等式选出基础解系",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -716,7 +730,8 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_linalg.u05.t05.s2"
+        "u_linalg.u05.t05.s2",
+        "u_linalg.u04.t06.s3"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -725,7 +740,8 @@
       ],
       "misconception_codes": [
         "ul_ab_zero_null_col_swap",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_zero_divisor_cancel"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -734,7 +750,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":4,"r":4},
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":4,"title_zh":"右因子的列都在交线上时，何时可以选出一组核基"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.nullspace_line_plane"
       },
@@ -745,7 +761,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t06",
-      "name_zh": "非齐次相容性定理 $r(A)=r(A\\mid b)$ 三态判别（无解/唯一/无穷）",
+      "name_zh": "由两秩与列数判断非齐次方程的解",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -781,7 +797,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":5,"title_zh":"非齐次相容性定理 r(A)=r(A b) 三态判别（无解/唯一/无穷）"},
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"由两秩与列数判断非齐次方程的解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -792,7 +808,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t06",
-      "name_zh": "增广矩阵行阶梯形末端 $[0\\dots 0 \\mid c\\neq 0]$ 无解即时诊断",
+      "name_zh": "增广阵中的矛盾行与全零行",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -817,7 +833,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_compat_rank",
-        "ul_row_col_ops_mixed"
+        "ul_row_col_ops_mixed",
+        "ul_vec_rep_unique_vs_exist"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -826,7 +843,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":3,"title_zh":"增广矩阵行阶梯形末端 [0 0 c≠ 0] 无解即时诊断"},
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"增广阵中的矛盾行与全零行"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -837,7 +854,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t06",
-      "name_zh": "几何直觉：三维空间三平面相交位置与 $r(A),r(A\\mid b)$ 对应",
+      "name_zh": "三个平面的公共部分与两秩",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -862,7 +879,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_compat_rank",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_cramer_det_zero_case"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -871,7 +889,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":1,"title_zh":"几何直觉：三维空间三平面相交位置与 r(A),r(A b) 对应"},
+        "default_params": {"mode":"solve_ab","step":1,"title_zh":"三个平面的公共部分与两秩"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -882,7 +900,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t07",
-      "name_zh": "含单参数非齐次方阵方程组先判 $\\lvert A\\rvert=0$ 再分枝代回",
+      "name_zh": "含单参数的方阵方程组如何分类",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -908,7 +926,8 @@
       ],
       "misconception_codes": [
         "ul_param_row_div_zero_branch",
-        "ul_cramer_det_zero_case"
+        "ul_cramer_det_zero_case",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -917,7 +936,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":1,"title_zh":"含单参数非齐次方阵方程组先判 | A|=0 再分枝代回"},
+        "default_params": {"mode":"solve_ab","step":1,"title_zh":"移动第三平面，按高差将参数分成相容与矛盾两类"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -928,7 +947,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t07",
-      "name_zh": "含双参数 $(a,b)$ 长方增广阵安全消元讨论无解/唯一/无穷解",
+      "name_zh": "双参数长方系数阵的相容性分类",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -954,7 +973,8 @@
       ],
       "misconception_codes": [
         "ul_param_row_div_zero_branch",
-        "ul_nonhomog_compat_rank"
+        "ul_nonhomog_compat_rank",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -963,7 +983,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":3,"title_zh":"含双参数 (a,b) 长方增广阵安全消元讨论无解/唯一/无穷解"},
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"先固定一个平面的高度，研究另一个平面的相容条件"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -974,7 +994,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t07",
-      "name_zh": "无穷多解分支参数回代后求含参基础解系与通解",
+      "name_zh": "在相容分支构造含参通解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -993,14 +1013,18 @@
         "u_linalg.u05.t07.s2",
         "u_linalg.u05.t03.s2"
       ],
-      "soft_reference_ids": [],
+      "soft_reference_ids": [
+        "u_linalg.u05.t08.s1",
+        "u_linalg.u05.t08.s2"
+      ],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [
         "u_linalg.m5.k4"
       ],
       "misconception_codes": [
         "ul_param_row_div_zero_branch",
-        "ul_pivot_var_sign_flip_miss"
+        "ul_pivot_var_sign_flip_miss",
+        "ul_nonhomog_compat_rank"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1009,7 +1033,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":4,"title_zh":"无穷多解分支参数回代后求含参基础解系与通解"},
+        "default_params": {"mode":"solve_ab","step":4,"title_zh":"在相容分支构造含参通解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -1020,7 +1044,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t07",
-      "name_zh": "三平面交于一条直线 / 平行无交点的含参几何反推设计",
+      "name_zh": "由三平面的位置关系反推参数",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1046,7 +1070,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_compat_rank",
-        "ul_param_row_div_zero_branch"
+        "ul_param_row_div_zero_branch",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1055,7 +1080,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":5,"title_zh":"三平面交于一条直线 / 平行无交点的含参几何反推设计"},
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"由三平面的位置关系反推参数"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.three_planes_compat"
       },
@@ -1066,7 +1091,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t08",
-      "name_zh": "非齐次通解 = 特解 $\\eta^*$ + 导出齐次通解（非子空间而是仿射平移）",
+      "name_zh": "从特解和齐次解构造全部非齐次解",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1092,7 +1117,8 @@
       ],
       "misconception_codes": [
         "ul_homog_sol_omit_particular",
-        "ul_nonhomog_compat_rank"
+        "ul_nonhomog_compat_rank",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1101,7 +1127,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"非齐次通解 = 特解 η* + 导出齐次通解（非子空间而是仿射平移）"},
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"从特解和齐次解构造全部非齐次解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.affine_solution_shift"
       },
@@ -1112,7 +1138,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t08",
-      "name_zh": "对 $[A\\mid b]$ 化 RREF 求一个特解与完整非齐次通解",
+      "name_zh": "从增广阵行最简形求特解和通解",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1147,7 +1173,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"对 [A b] 化 RREF 求一个特解与完整非齐次通解"},
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"从增广阵行最简形求特解和通解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.affine_solution_shift"
       },
@@ -1158,7 +1184,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t08",
-      "name_zh": "检验不同特解 $\\eta_1^*, \\eta_2^*$ 写的通解描述同一仿射解集",
+      "name_zh": "核对两种参数化是否给出同一仿射解集",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1183,7 +1209,8 @@
       ],
       "misconception_codes": [
         "ul_homog_sol_omit_particular",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_vec_equiv_rank_only_trap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1192,7 +1219,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"检验不同特解 η₁*, η₂* 写的通解描述同一仿射解集"},
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"沿同一条直线换特解或缩放方向会改变解集吗"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.affine_solution_shift"
       },
@@ -1203,7 +1230,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t08",
-      "name_zh": "已知增广阵 RREF 直接写出通解并验证 $Ax_p=b$ 与 $AV=O$",
+      "name_zh": "代回原方程并检查通解的完备性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1228,7 +1255,8 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_homog_sol_omit_particular"
+        "ul_homog_sol_omit_particular",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1248,7 +1276,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t09",
-      "name_zh": "两特解之差 $\\eta_1-\\eta_2$ 属齐次解；线性组合为非齐次解 $\\iff\\sum c_i=1$",
+      "name_zh": "非零右端下的解组合与系数和",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1273,7 +1301,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_sol_struct",
-        "ul_homog_sol_omit_particular"
+        "ul_homog_sol_omit_particular",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1282,7 +1311,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"两特解之差 η₁-η₂ 属齐次解；线性组合为非齐次解 ∑cᵢ=1"},
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"从两个解的共同高度判断线性组合何时仍是解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.affine_solution_shift"
       },
@@ -1293,7 +1322,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t09",
-      "name_zh": "已知 $Ax=b$ 的 $n-r+1$ 个线性无关特解直接构造完整通解",
+      "name_zh": "从足够多个独立的特解反求通解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1318,7 +1347,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_sol_struct",
-        "ul_rank_nullity_miss"
+        "ul_rank_nullity_miss",
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1327,7 +1357,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"已知 Ax=b 的 n-r+1 个线性无关特解直接构造完整通解"},
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"从足够多个独立的特解反求通解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.affine_solution_shift"
       },
@@ -1338,7 +1368,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t09",
-      "name_zh": "由特解和差线性无关性反推系数矩阵秩与未知参数",
+      "name_zh": "已知解的差向量与系数秩的界",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1363,7 +1393,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_sol_struct",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1372,7 +1403,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":2,"n":3,"r":2,"title_zh":"由特解和差线性无关性反推系数矩阵秩与未知参数"},
+        "default_params": {"view":"strang","m":2,"n":3,"r":2,"title_zh":"已知解的差向量与系数秩的界"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.affine_solution_shift"
       },
@@ -1383,7 +1414,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t10",
-      "name_zh": "两方程组“同解”（行等价且秩等）与“有非零公共解”本质区分",
+      "name_zh": "齐次方程组同解的判据与非零公共解",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1409,7 +1440,8 @@
       ],
       "misconception_codes": [
         "ul_common_sol_vs_equiv_sol",
-        "ul_vec_equiv_rank_only_trap"
+        "ul_vec_equiv_rank_only_trap",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1418,7 +1450,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"两方程组“同解”（行等价且秩等）与“有非零公共解”本质区分"},
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"齐次方程组同解的判据与非零公共解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.common_sol_intersection"
       },
@@ -1429,7 +1461,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t10",
-      "name_zh": "联立法 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$ 与通解代入法求两方程组公共解",
+      "name_zh": "用联立法和代入法求两组方程的公共解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1455,7 +1487,8 @@
       ],
       "misconception_codes": [
         "ul_common_sol_vs_equiv_sol",
-        "ul_param_row_div_zero_branch"
+        "ul_matmul_dim_mismatch",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1464,7 +1497,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"联立法 bmatrixA\\bmatrixx=0 与通解代入法求两方程组公共解"},
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"用联立法和代入法求两组方程的公共解"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.common_sol_intersection"
       },
@@ -1475,7 +1508,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t10",
-      "name_zh": "含参两方程组同解与有非零公共解参数求解设计",
+      "name_zh": "含参系统同解与非零公共解的分别判定",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1500,7 +1533,8 @@
       ],
       "misconception_codes": [
         "ul_common_sol_vs_equiv_sol",
-        "ul_param_row_div_zero_branch"
+        "ul_param_row_div_zero_branch",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1509,7 +1543,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":4,"r":3,"title_zh":"含参两方程组同解与有非零公共解参数求解设计"},
+        "default_params": {"view":"strang","m":4,"n":4,"r":3,"title_zh":"比较公共方向非零与两个平面完全相同"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u05.common_sol_intersection"
       },
@@ -1520,7 +1554,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t11",
-      "name_zh": "$A$ 不可逆时矩阵方程 $AX=B$ 有解充要条件 $r(A)=r(A,B)$",
+      "name_zh": "不预设可逆时矩阵方程的相容性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1546,7 +1580,8 @@
       ],
       "misconception_codes": [
         "ul_nonhomog_compat_rank",
-        "ul_mat_eq_side_swap"
+        "ul_mat_eq_side_swap",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1555,9 +1590,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":1,"title_zh":"A 不可逆时矩阵方程 AX=B 有解充要条件 r(A)=r(A,B)"},
+        "default_params": {"mode":"solve_ab","step":2,"title_zh":"把矩阵方程按右端逐列作相容性检查"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u05.common_sol_intersection"
+        "scene_id": "u_linalg.u05.three_planes_compat"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1566,7 +1601,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t11",
-      "name_zh": "按列拆解 $AX=B$ 为 $s$ 个方程组求一般矩阵方程通解",
+      "name_zh": "按列解矩阵方程并组合通解",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1592,7 +1627,8 @@
       ],
       "misconception_codes": [
         "ul_homog_sol_omit_particular",
-        "ul_row_inv_concat_dir_err"
+        "ul_row_inv_concat_dir_err",
+        "ul_mat_eq_side_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1601,9 +1637,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":3,"title_zh":"按列拆解 AX=B 为 s 个方程组求一般矩阵方程通解"},
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"将每列通解独立平移，比较自由参数能否共用"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u05.common_sol_intersection"
+        "scene_id": "u_linalg.u05.affine_solution_shift"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1612,7 +1648,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u05",
       "topic_id": "u_linalg.u05.t11",
-      "name_zh": "$XA=B$ 不可逆情形转置相容性判定与通解构造设计",
+      "name_zh": "用转置解未知矩阵在左侧的方程",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1638,7 +1674,8 @@
       ],
       "misconception_codes": [
         "ul_row_inv_concat_dir_err",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "ul_rank_nullity_miss"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1647,9 +1684,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_gauss_rref_stepper_v1",
-        "default_params": {"mode":"solve_ab","step":5,"title_zh":"XA=B 不可逆情形转置相容性判定与通解构造设计"},
+        "default_params": {"mode":"solve_ab","step":4,"title_zh":"转置后对每一列分别检查相容性"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u05.common_sol_intersection"
+        "scene_id": "u_linalg.u05.three_planes_compat"
       },
       "template_quality": "dedicated_verified"
     }

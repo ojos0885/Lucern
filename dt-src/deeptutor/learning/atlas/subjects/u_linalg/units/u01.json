@@ -50,8 +50,9 @@
         "u_linalg.m1.k1"
       ],
       "misconception_codes": [
-        "ul_det_sarrus_4x4_overuse",
-        "ul_det_perm_inv_sign"
+        "ul_det_perm_inv_sign",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -94,7 +95,8 @@
       ],
       "misconception_codes": [
         "ul_det_perm_inv_sign",
-        "ul_det_sarrus_4x4_overuse"
+        "ul_det_sarrus_4x4_overuse",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -103,7 +105,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.2,"c":1.64,"row":2}
+        "default_params": {"mode":"cofactor","k":1.2,"c":1.4,"row":1,"subtitle_zh":"用对角线法则计算右边的三阶行列式，再按第一行展开核对。两种算法中，含零元素的项分别有几个？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -112,7 +114,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t01",
-      "name_zh": "四阶行列式禁用沙路法则反例辨析",
+      "name_zh": "四阶行列式与斜线法则的适用边界",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -137,7 +139,8 @@
       ],
       "misconception_codes": [
         "ul_det_sarrus_4x4_overuse",
-        "ul_det_perm_inv_sign"
+        "ul_det_perm_inv_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -146,7 +149,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.5,"c":1.2,"row":1}
+        "default_params": {"mode":"cofactor","k":1,"c":1.5,"row":2,"subtitle_zh":"把右侧矩阵补成四阶，在右下角填一，新行新列其余处填零。先沿新增的行展开，再用图中的三阶结果核对。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -179,8 +182,9 @@
         "u_linalg.m1.k1"
       ],
       "misconception_codes": [
+        "ul_perm_inv_nonadj_miss",
         "ul_det_perm_inv_sign",
-        "ul_perm_inv_nonadj_miss"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -189,7 +193,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.0,"row":1}
+        "default_params": {"mode":"cofactor","k":1.5,"c":1,"row":1,"subtitle_zh":"在右图选取第一行第二列、第二行第一列、第三行第三列。把列号排成一行，逆序数如何决定这一项的符号？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -222,8 +226,9 @@
         "u_linalg.m1.k1"
       ],
       "misconception_codes": [
+        "ul_perm_inv_nonadj_miss",
         "ul_det_perm_inv_sign",
-        "ul_perm_inv_nonadj_miss"
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -231,8 +236,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-2.0,"row":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":1,"b":0,"c":0,"d":1,"subtitle_zh":"先读单位阵的列序，再用交换矩阵 B 对调两列。一次对换使逆序数的奇偶性和有向面积的符号怎样变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -265,8 +270,9 @@
         "u_linalg.m1.k1"
       ],
       "misconception_codes": [
+        "ul_perm_inv_nonadj_miss",
         "ul_det_perm_inv_sign",
-        "ul_perm_inv_nonadj_miss"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -275,7 +281,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.5,"c":0.8,"row":2}
+        "default_params": {"mode":"cofactor","k":2,"c":1,"row":3,"subtitle_zh":"若按行选取的前两个列号为 1、3，剩下的列号是什么？从逆序数判断该项符号，再用第三行展开核查。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -306,8 +312,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "ul_perm_inv_nonadj_miss",
         "ul_det_perm_inv_sign",
-        "ul_perm_inv_nonadj_miss"
+        "ul_det_sarrus_4x4_overuse"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -325,7 +332,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t03",
-      "name_zh": "上下三角行列式与副对角线 $(-1)^{n(n-1)/2}$ 计算",
+      "name_zh": "三角行列式与副对角线的定向因子",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -348,7 +355,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "ul_det_perm_inv_sign",
-        "ul_perm_inv_nonadj_miss"
+        "ul_perm_inv_nonadj_miss",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -356,8 +364,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.0,"row":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":0,"b":1,"c":2,"d":0,"subtitle_zh":"从副对角阵出发，把两列交换成对角阵，核对符号因子。再想一想三阶完全倒序需要几次相邻对换。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -388,8 +396,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "ul_perm_inv_nonadj_miss",
         "ul_det_perm_inv_sign",
-        "ul_perm_inv_nonadj_miss"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -398,7 +407,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-2.0,"c":0.8,"row":2}
+        "default_params": {"mode":"cofactor","k":1,"c":1.2,"row":1,"subtitle_zh":"把第一行的 k 看成未知量，利用对应的代数余子式预言行列式的变化率，再拨动 k 验算。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -432,7 +441,8 @@
       ],
       "misconception_codes": [
         "ul_det_perm_inv_sign",
-        "ul_det_row_add_scale_err"
+        "ul_det_row_add_scale_err",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -440,8 +450,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.2,"row":2}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":2,"c":0.5,"d":1,"subtitle_zh":"先将两列设为成比例，再把右下角改为 2 并交换两行。比较换行与转置对读数的不同影响。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -475,7 +485,8 @@
       ],
       "misconception_codes": [
         "ul_det_row_add_scale_err",
-        "ul_det_perm_inv_sign"
+        "ul_det_perm_inv_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -493,7 +504,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t04",
-      "name_zh": "单行线性可拆性与 $\\det(A+B)\\neq\\det(A)+\\det(B)$ 辨析",
+      "name_zh": "行列式的逐行线性与整体加法",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -518,7 +529,8 @@
       ],
       "misconception_codes": [
         "ul_det_sum_linear_split",
-        "ul_det_row_add_scale_err"
+        "ul_det_row_add_scale_err",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -526,8 +538,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.5,"c":1.2,"row":2}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":0.5,"d":1,"subtitle_zh":"固定第二行，分别以 (1, 0)、(0, 1) 和它们的和作为第一行。把观察结果与两行一起加倍时的面积倍率比较。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -560,9 +572,9 @@
         "u_linalg.m1.k2"
       ],
       "misconception_codes": [
-        "ul_det_row_add_scale_err",
         "ul_det_perm_inv_sign",
-        "ul_det_sum_linear_split"
+        "ul_det_row_add_scale_err",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -571,7 +583,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.93,"c":0.8,"row":2}
+        "default_params": {"mode":"shear","k":1.2,"c":1.5,"row":2,"subtitle_zh":"先改底长 c，再让顶边水平滑移。分别记录每一步的面积倍率，检验复合初等变换的乘法规则。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -580,7 +592,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t05",
-      "name_zh": "余子式 $M_{ij}$ 与代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$ 区分",
+      "name_zh": "余子式与代数余子式的区别",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -605,7 +617,8 @@
       ],
       "misconception_codes": [
         "ul_det_cofactor_sign",
-        "ul_det_perm_inv_sign"
+        "ul_det_perm_inv_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -649,7 +662,8 @@
       ],
       "misconception_codes": [
         "ul_det_cofactor_sign",
-        "ul_det_row_add_scale_err"
+        "ul_det_row_add_scale_err",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -692,7 +706,8 @@
       ],
       "misconception_codes": [
         "ul_det_cofactor_sign",
-        "ul_det_row_add_scale_err"
+        "ul_det_row_add_scale_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -701,7 +716,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":-1.5,"c":0.8,"row":1}
+        "default_params": {"mode":"cofactor","k":1,"c":1,"row":1,"subtitle_zh":"保持中间元 c 等于一，求使右侧行列式为零的 k，再改变它检查定向何时反转。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -735,7 +750,8 @@
       ],
       "misconception_codes": [
         "ul_det_cofactor_sign",
-        "ul_det_sum_linear_split"
+        "ul_det_sum_linear_split",
+        "ul_det_row_add_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -753,7 +769,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t06",
-      "name_zh": "异行元素与代数余子式乘积之和恒为零定理",
+      "name_zh": "异行展开式与重复行",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -778,7 +794,8 @@
       ],
       "misconception_codes": [
         "ul_det_other_row_cofactor_nonzero",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -787,7 +804,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":1.2,"c":0.74}
+        "default_params": {"mode":"cofactor","k":0.6,"c":1,"row":2,"subtitle_zh":"把右图第二行的代数余子式与第一行对应元素相乘求和。从含两个相同行的行列式解释结果。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -822,7 +839,8 @@
       ],
       "misconception_codes": [
         "ul_det_other_row_cofactor_nonzero",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -831,7 +849,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":-1.5,"c":0.8,"row":3}
+        "default_params": {"mode":"cofactor","k":1.4,"c":0.5,"row":2,"subtitle_zh":"保持首末两行，把中间一行换成 (1, 1, 1)。用图中第二行的三个代数余子式求新行列式。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -865,7 +883,8 @@
       ],
       "misconception_codes": [
         "ul_det_cofactor_sign",
-        "ul_det_other_row_cofactor_nonzero"
+        "ul_det_other_row_cofactor_nonzero",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -874,7 +893,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":-2.0,"c":0.8,"row":1}
+        "default_params": {"mode":"cofactor","k":1,"c":0.8,"row":2,"subtitle_zh":"先将第二行三个代数余子式还原为余子式。将它们直接相加，等价于把第二行换成哪三个数？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -883,7 +902,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t07",
-      "name_zh": "多线性视角理解 $\\det(kA)=k^n\\det(A)$ 阶数幂来源与行列式转置不变 $D^T=D$",
+      "name_zh": "行列式的数乘规则与转置不变性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -908,7 +927,8 @@
       ],
       "misconception_codes": [
         "ul_det_scalar_power_drop",
-        "ul_det_sum_linear_split"
+        "ul_det_sum_linear_split",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -916,8 +936,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.2,"c":1.1}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"3d_cube","a":1,"b":0.7,"c":0.3,"d":1,"subtitle_zh":"在纸上比较二阶 A 与三阶 M 整体乘二后的行列式。再对调 A 的两个非对角元，检验转置不变性。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -926,7 +946,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t07",
-      "name_zh": "含数乘 $kA$、转置 $D^T$ 与行/列换位倍加复合行列式精确求值",
+      "name_zh": "转置、数乘与初等变换对行列式的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -952,7 +972,7 @@
       "misconception_codes": [
         "ul_det_scalar_power_drop",
         "ul_det_perm_inv_sign",
-        "ul_det_sum_linear_split"
+        "ul_det_row_add_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -970,7 +990,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t07",
-      "name_zh": "按行/列线性分拆组合行列式（含 $\\det(\\alpha_1+\\alpha_2,\\dots)$ 与公因子提取混合）",
+      "name_zh": "多列线性分拆、重复列与公因子",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -996,7 +1016,8 @@
       ],
       "misconception_codes": [
         "ul_det_sum_linear_split",
-        "ul_det_scalar_power_drop"
+        "ul_det_scalar_power_drop",
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1004,8 +1025,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.5,"c":0.8,"row":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":2,"d":2,"subtitle_zh":"从两列相同的例子出发，分别拆分第二列并合并两次读数。两列一起数乘会提取几个因子？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1038,8 +1059,9 @@
         "u_linalg.m1.k5"
       ],
       "misconception_codes": [
+        "ul_det_scalar_power_drop",
         "ul_det_row_add_scale_err",
-        "ul_det_scalar_power_drop"
+        "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1047,8 +1069,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.5,"c":0.8,"row":1}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1.5,"b":0.5,"c":0.5,"d":1.5,"subtitle_zh":"把右列加到首列，核对行列式不变。各行的和相同时，新首列可以提出什么公因子？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1082,7 +1104,8 @@
       ],
       "misconception_codes": [
         "ul_det_row_add_scale_err",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1091,7 +1114,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-2.0,"c":0.8,"row":3}
+        "default_params": {"mode":"cofactor","k":1,"c":1.5,"row":2,"subtitle_zh":"右图的非对角元只分布在中间行或中间列。用首末两行同时消去中间行的两个边元，再检验对角元之积。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1100,7 +1123,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t08",
-      "name_zh": "三对角与加边法建立二阶递推关系求 $D_n$",
+      "name_zh": "三对角行列式的递推与初值",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1125,7 +1148,8 @@
       ],
       "misconception_codes": [
         "ul_det_cofactor_sign",
-        "ul_det_perm_inv_sign"
+        "ul_det_perm_inv_sign",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1134,7 +1158,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":2.0,"c":0.8,"row":2}
+        "default_params": {"mode":"cofactor","k":1,"c":1,"row":3,"subtitle_zh":"沿右图三对角阵的最后一行展开，找出与前两个顺序主子式的递推关系，核对行列式。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1143,7 +1167,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t09",
-      "name_zh": "范德蒙德行列式结构识别与乘积顺序 $x_j-x_i\\;(j>i)$",
+      "name_zh": "范德蒙德行列式的节点次序与符号",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -1168,7 +1192,8 @@
       ],
       "misconception_codes": [
         "ul_det_vandermonde_order_sign",
-        "ul_det_perm_inv_sign"
+        "ul_det_perm_inv_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1176,8 +1201,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":1.5,"c":1.2,"row":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":-1,"c":1,"d":2,"subtitle_zh":"用两行 (1, x) 表示二阶范德蒙德矩阵。先交换两个节点，再将它们调到重合，观察符号与可逆性。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1186,7 +1211,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t09",
-      "name_zh": "分块上/下三角与副对角 $(-1)^{mn}\\lvert A\\rvert\\lvert B\\rvert$ 展开",
+      "name_zh": "分块三角行列式、块交换与舒尔补",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1212,7 +1237,8 @@
       ],
       "misconception_codes": [
         "ul_det_block_antidiag_sign",
-        "ul_det_cofactor_sign"
+        "ul_det_cofactor_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1220,8 +1246,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":-2.0,"c":0.8,"row":3}
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":4,"subtitle_zh":"在纸上令左下块 C 为零，推算乘积的左下块。再令右因子也为分块上三角阵，检验乘积的结构。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1256,7 +1282,8 @@
       ],
       "misconception_codes": [
         "ul_det_vandermonde_order_sign",
-        "ul_det_block_antidiag_sign"
+        "ul_det_block_antidiag_sign",
+        "ul_det_cofactor_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1265,7 +1292,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":2.0,"c":0.8,"row":3}
+        "default_params": {"mode":"cofactor","k":0.5,"c":1.5,"row":3,"subtitle_zh":"把右下角的二视为待补的元素，按第三行拆出含该元素的项，思考如何从三阶式恢复指定的二阶子式。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1274,7 +1301,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t10",
-      "name_zh": "克拉默法则适用条件（方阵且 $\\lvert A\\rvert\\neq 0$）与 $\\lvert A\\rvert=0$ 退化边界",
+      "name_zh": "克拉默法则与奇异方阵的解",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1300,7 +1327,8 @@
       ],
       "misconception_codes": [
         "ul_cramer_det_zero_case",
-        "ul_cramer_col_replace_or_nonsq"
+        "ul_cramer_col_replace_or_nonsq",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1308,8 +1336,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":1.2,"c":0.38}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":2,"c":1,"d":2,"subtitle_zh":"首列与第二列共线。分别取首列和 (1, 0) 作右端，比较两组解的个数，说明不能直接用克拉默法则。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1343,6 +1371,7 @@
       ],
       "misconception_codes": [
         "ul_cramer_det_zero_case",
+        "ul_cramer_col_replace_or_nonsq",
         "ul_det_perm_inv_sign"
       ],
       "verifier_binding": {
@@ -1351,8 +1380,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.93,"row":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":0,"c":1,"d":2,"subtitle_zh":"求右端为 (2, 1) 时的第一未知量。先记下原行列式，再把首列换成右端，按正确的次序取比值。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1361,7 +1390,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t10",
-      "name_zh": "含参 $n$ 元方阵方程组在 $D=0$ 时可能无解或无穷多解（不可直接判无解）边界警告",
+      "name_zh": "参数临界点的相容性与解的个数",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1386,7 +1415,8 @@
       ],
       "misconception_codes": [
         "ul_cramer_det_zero_case",
-        "ul_cramer_col_replace_or_nonsq"
+        "ul_cramer_col_replace_or_nonsq",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1394,8 +1424,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"volume","k":-1.93,"c":0.8,"row":3}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":1,"c":1,"d":1,"subtitle_zh":"固定前三个元素，改变右下角。临界位置处，右端取 (1, 1) 和 (1, 2) 时的相容性是否相同？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1404,7 +1434,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u01",
       "topic_id": "u_linalg.u01.t10",
-      "name_zh": "多项式插值唯一性与范德蒙德克拉默法则跨题建模",
+      "name_zh": "多项式插值的唯一性与范德蒙德矩阵",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1430,7 +1460,8 @@
       ],
       "misconception_codes": [
         "ul_cramer_det_zero_case",
-        "ul_det_vandermonde_order_sign"
+        "ul_det_vandermonde_order_sign",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1438,8 +1469,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_det_cofactor_volume_v1",
-        "default_params": {"mode":"cofactor","k":2.0,"c":0.8,"row":2}
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1,"b":-2,"c":1,"d":0.5,"subtitle_zh":"把第二列看成两个插值节点的值。让它们逐渐靠近，何时一次插值的系数不再唯一？"}
       },
       "template_quality": "dedicated_verified"
     }

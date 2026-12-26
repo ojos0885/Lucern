@@ -6,7 +6,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t01",
-      "name_zh": "列向量组线性组合 $x_1\\alpha_1+\\dots+x_s\\alpha_s=Ax$ 双向翻译",
+      "name_zh": "列向量的线性组合与矩阵乘法",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -52,7 +52,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_basis_coord_row_col_mix"
+        "ul_basis_coord_row_col_mix",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -72,7 +73,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t01",
-      "name_zh": "给定线性组合系数求目标向量与矩阵列空间直觉",
+      "name_zh": "从给定系数求线性组合与列空间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -97,7 +98,8 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_basis_coord_row_col_mix"
+        "ul_basis_coord_row_col_mix",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -142,7 +144,8 @@
       ],
       "misconception_codes": [
         "ul_basis_coord_row_col_mix",
-        "ul_matmul_dim_mismatch"
+        "ul_matmul_dim_mismatch",
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -150,8 +153,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":3},
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":1,"b":2,"c":2,"d":0,"title_zh":"把行向量转置成列，观察两个系数分别乘到哪一列"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.span_linear_comb"
       },
@@ -162,7 +165,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t02",
-      "name_zh": "线性表出存在性 ($r(A)=r(A,\\beta)$) 与唯一性 ($=s$) 区分",
+      "name_zh": "单个向量能否表出与表出是否唯一",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -188,7 +191,8 @@
       ],
       "misconception_codes": [
         "ul_vec_rep_unique_vs_exist",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -197,7 +201,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":2,"n":3,"r":2},
+        "default_params": {"view":"strang","m":2,"n":3,"r":2,"title_zh":"用两列的独立性解释给定合向量的系数是否唯一"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.span_linear_comb"
       },
@@ -234,7 +238,8 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_vec_rep_unique_vs_exist"
+        "ul_vec_rep_unique_vs_exist",
+        "ul_basis_coord_row_col_mix"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -242,8 +247,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":2,"r":2},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":4,"title_zh":"线性表出等价于把目标向量放在增广阵右侧"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.span_linear_comb"
       },
@@ -254,7 +259,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t02",
-      "name_zh": "含参向量 $\\beta$ 可唯一表出 / 无穷表出 / 不能表出分类讨论",
+      "name_zh": "含参向量的表出分类",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -280,7 +285,8 @@
       ],
       "misconception_codes": [
         "ul_vec_rep_unique_vs_exist",
-        "ul_param_row_div_zero_branch"
+        "ul_param_row_div_zero_branch",
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -289,7 +295,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":2,"n":2,"r":2},
+        "default_params": {"view":"strang","m":2,"n":2,"r":2,"title_zh":"将一个系数取零，比较合向量与另一列的关系"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.span_linear_comb"
       },
@@ -300,7 +306,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t03",
-      "name_zh": "线性相关（存在不全为零）与无关（仅全零解）量词精准辨析",
+      "name_zh": "线性相关与无关的量词",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -325,7 +331,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_vec_rep_unique_vs_exist"
+        "ul_vec_rep_unique_vs_exist",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -345,7 +352,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t03",
-      "name_zh": "用矩阵秩 $r(A)=s$ vs $r(A)<s$ 判定具体向量组相关性",
+      "name_zh": "用列秩判定具体向量组的相关性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -371,7 +378,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -417,7 +425,8 @@
       ],
       "misconception_codes": [
         "ul_cramer_det_zero_case",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -437,7 +446,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t03",
-      "name_zh": "向量组线性相关 $\\iff$ 至少一个向量可由其余向量线性表出",
+      "name_zh": "向量组相关与组内线性表出",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -463,7 +472,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_vec_rep_unique_vs_exist"
+        "ul_vec_rep_unique_vs_exist",
+        "ul_param_row_div_zero_branch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -472,7 +482,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":3,"n":4,"r":3},
+        "default_params": {"view":"span_3d","m":3,"n":4,"r":3,"title_zh":"降到共面时，试将第三列写成前两列的组合"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
@@ -483,7 +493,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t04",
-      "name_zh": "含零向量必相关、单个非零向量必无关边界核验",
+      "name_zh": "零向量与单向量组的相关性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -508,7 +518,8 @@
       ],
       "misconception_codes": [
         "ul_single_zero_vec_indep",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -517,9 +528,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":2,"r":2},
+        "default_params": {"view":"strang","m":3,"n":2,"r":2,"title_zh":"把两个系数同时调成零，辨析零向量与零系数组合"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+        "scene_id": "u_linalg.u04.span_linear_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -528,7 +539,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t04",
-      "name_zh": "“部分相关则整体相关，整体无关则部分无关”推论",
+      "name_zh": "子组相关与全组无关的推论方向",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -553,7 +564,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_single_zero_vec_indep"
+        "ul_single_zero_vec_indep",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -562,7 +574,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":3,"r":1},
+        "default_params": {"view":"strang","m":4,"n":3,"r":1,"title_zh":"第三列落入前两列张成的平面会怎样影响全组"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
@@ -573,7 +585,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t04",
-      "name_zh": "向量个数大于维数 ($s>n$) 必相关与添加向量相关性突变",
+      "name_zh": "向量个数的维数上界与添加向量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -599,7 +611,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -608,7 +621,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":2,"n":3,"r":1},
+        "default_params": {"view":"strang","m":2,"n":3,"r":1,"title_zh":"两列张成的平面能容纳几个线性无关向量"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
@@ -619,7 +632,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t05",
-      "name_zh": "增维接长保无关、减维截短保相关方向判别",
+      "name_zh": "统一接长或截短向量后的相关性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -644,7 +657,8 @@
       ],
       "misconception_codes": [
         "ul_extend_shorten_dir_swap",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -653,7 +667,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":4,"r":3},
+        "default_params": {"view":"strang","m":4,"n":4,"r":3,"title_zh":"保留前两个分量再比较接长前后三列的相关性"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
@@ -664,7 +678,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t05",
-      "name_zh": "“以少表多必相关”定理及大小方向应用",
+      "name_zh": "以少表多的秩证明",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -689,7 +703,8 @@
       ],
       "misconception_codes": [
         "ul_replace_thm_size_dir_err",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -698,9 +713,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":3,"r":3},
+        "default_params": {"view":"strang","m":4,"n":3,"r":3,"title_zh":"三列能否改由两列生成取决于什么"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -735,7 +750,8 @@
       ],
       "misconception_codes": [
         "ul_extend_shorten_dir_swap",
-        "ul_replace_thm_size_dir_err"
+        "ul_replace_thm_size_dir_err",
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -744,7 +760,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":3,"r":3},
+        "default_params": {"view":"strang","m":3,"n":3,"r":3,"title_zh":"从投影到水平面的三列反看接长后的独立性"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
@@ -755,7 +771,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t06",
-      "name_zh": "极大线性无关组双定义（自身无关+添任一变相关）及不唯一性",
+      "name_zh": "极大线性无关组的判据与选择",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -772,7 +788,8 @@
       ],
       "prerequisite_ids": [
         "u_linalg.u04.t03.s2",
-        "u_linalg.u04.t04.s3"
+        "u_linalg.u04.t04.s3",
+        "u_linalg.u04.t05.s2"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -781,7 +798,8 @@
       ],
       "misconception_codes": [
         "ul_max_indep_pick_rref_rows",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -790,9 +808,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":2},
+        "default_params": {"view":"strang","m":3,"n":4,"r":2,"title_zh":"从三列的平面退化中选取极大无关组"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
       "template_quality": "dedicated_verified"
     },
@@ -801,7 +819,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t06",
-      "name_zh": "初等行变换保列向量组线性关系（严禁误取 RREF 列或混行组）",
+      "name_zh": "行变换下的列依赖关系与列空间",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -836,10 +854,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":3,"r":2},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"从两列的组合关系看可逆左乘保持哪些系数"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.span_linear_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -848,7 +866,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t06",
-      "name_zh": "给定列向量组求秩并选出一组极大线性无关组（允许任意合法选法）",
+      "name_zh": "求列向量组的秩与一组极大无关组",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -874,7 +892,8 @@
       ],
       "misconception_codes": [
         "ul_max_indep_pick_rref_rows",
-        "ul_rref_pivot_not_cleared"
+        "ul_rref_pivot_not_cleared",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -883,9 +902,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":2,"n":3,"r":2},
+        "default_params": {"view":"span_3d","m":2,"n":3,"r":2,"title_zh":"在行列式为零和非零时分别选取极大无关组"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
       "template_quality": "dedicated_verified"
     },
@@ -894,7 +913,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t06",
-      "name_zh": "行向量组求极大无关组为何必须先转置成列向量组（或只做列变换）",
+      "name_zh": "原行向量的选择与表示系数",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -919,7 +938,8 @@
       ],
       "misconception_codes": [
         "ul_row_ops_row_vs_col_rel",
-        "ul_row_col_ops_mixed"
+        "ul_row_col_ops_mixed",
+        "ul_basis_coord_row_col_mix"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -927,10 +947,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":4,"r":1},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":2,"title_zh":"转置后用列组合检验原行的表出关系"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.span_linear_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -939,7 +959,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t07",
-      "name_zh": "从 RREF 非主元列直接读取其余列由主元列的线性表出系数",
+      "name_zh": "从行最简形读出非主元列的表出系数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -964,7 +984,8 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_max_indep_pick_rref_rows"
+        "ul_max_indep_pick_rref_rows",
+        "ul_basis_coord_row_col_mix"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -972,10 +993,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":2,"r":2},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"把合向量添作第三列，从前两列读出它的坐标"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.span_linear_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -984,7 +1005,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t07",
-      "name_zh": "完整 4×5 向量组一次 RREF 求秩、极大无关组与全部表出式",
+      "name_zh": "从四行五列矩阵同时求秩、选基和读出坐标",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1009,7 +1030,8 @@
       ],
       "misconception_codes": [
         "ul_max_indep_pick_rref_rows",
-        "ul_row_ops_row_vs_col_rel"
+        "ul_row_ops_row_vs_col_rel",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1017,10 +1039,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":2,"n":2,"r":2},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"先在三维例子里观察主元列数与秩，再推广到四行五列"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1029,7 +1051,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t07",
-      "name_zh": "指定特定极大线性无关组（换列排序）反求其余向量表出式",
+      "name_zh": "指定候选列并求其余列的表出式",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1054,7 +1076,8 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_max_indep_pick_rref_rows"
+        "ul_max_indep_pick_rref_rows",
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1063,9 +1086,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":3,"n":3,"r":1},
+        "default_params": {"view":"strang","m":3,"n":3,"r":1,"title_zh":"先选两列作基，再检验第三列的坐标"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.span_linear_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1074,7 +1097,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t08",
-      "name_zh": "向量组 $B$ 可由 $A$ 表出 $\\iff \\exists C$ 使 $B=AC \\iff r(A)=r(A,B)$",
+      "name_zh": "列向量组间的线性表出与矩阵方程",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1100,7 +1123,8 @@
       ],
       "misconception_codes": [
         "ul_vec_rep_unique_vs_exist",
-        "ul_mat_eq_side_swap"
+        "ul_mat_eq_side_swap",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1109,9 +1133,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":3,"n":2,"r":2},
+        "default_params": {"view":"span_3d","m":3,"n":2,"r":2,"title_zh":"把三次线性组合并成一次矩阵乘法"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1120,7 +1144,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t08",
-      "name_zh": "利用 $[A\\mid B]$ 行变换同时判定表出性并求表出矩阵 $C$",
+      "name_zh": "拼接行化简求多个向量的表出矩阵",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1146,7 +1170,8 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_vec_rep_unique_vs_exist"
+        "ul_vec_rep_unique_vs_exist",
+        "ul_inv_trans_order_keep"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1154,10 +1179,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":4,"r":2},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"inv_ae","step":0,"title_zh":"用三个列方程拼出表出矩阵"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1166,7 +1191,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t08",
-      "name_zh": "矩阵乘积 $C=AB$ 的列空间含于 $A$、行空间含于 $B$ 推论",
+      "name_zh": "矩阵乘积的列空间与行空间包含关系",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -1191,7 +1216,8 @@
       ],
       "misconception_codes": [
         "ul_rank_ineq_dir_err",
-        "ul_row_ops_row_vs_col_rel"
+        "ul_row_ops_row_vs_col_rel",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1200,9 +1226,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":4,"r":3},
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":3,"title_zh":"右乘给出的新列能否跳出原列空间"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1211,7 +1237,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t09",
-      "name_zh": "向量组等价三秩判据 $r(A)=r(B)=r(A,B)$（破除“仅秩等即等价”）",
+      "name_zh": "向量组等价与三秩判据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1236,7 +1262,8 @@
       ],
       "misconception_codes": [
         "ul_vec_equiv_rank_only_trap",
-        "ul_row_ops_row_vs_col_rel"
+        "ul_row_ops_row_vs_col_rel",
+        "ul_rank_sum_ineq_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1245,9 +1272,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":3,"n":4,"r":2},
+        "default_params": {"view":"span_3d","m":3,"n":4,"r":2,"title_zh":"改变系数阵的秩，观察两组列何时等价"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1256,7 +1283,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t09",
-      "name_zh": "判定两具体/含参向量组是否等价（含同秩但不同张成空间反例）",
+      "name_zh": "具体向量组与含参向量组的等价判定",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1281,7 +1308,8 @@
       ],
       "misconception_codes": [
         "ul_vec_equiv_rank_only_trap",
-        "ul_param_row_div_zero_branch"
+        "ul_param_row_div_zero_branch",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1290,9 +1318,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":3,"r":1},
+        "default_params": {"view":"span_3d","m":4,"n":3,"r":1,"title_zh":"找出破坏列组等价的临界系数"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1301,7 +1329,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t09",
-      "name_zh": "矩阵行秩 = 列秩 = 矩阵秩的几何统一（与矩阵等价区分）",
+      "name_zh": "行秩、列秩与向量组等价",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1327,7 +1355,8 @@
       ],
       "misconception_codes": [
         "ul_vec_equiv_rank_only_trap",
-        "ul_row_ops_row_vs_col_rel"
+        "ul_row_ops_row_vs_col_rel",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1336,9 +1365,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":3,"n":3,"r":3},
+        "default_params": {"view":"span_3d","m":3,"n":3,"r":3,"title_zh":"比较系数阵的行秩与变换后列组的秩"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1347,7 +1376,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t09",
-      "name_zh": "利用向量组等价证明 $r(A^TA)=r(A)$ 与列空间不变性",
+      "name_zh": "格拉姆矩阵的核、秩及行列空间",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1373,7 +1402,8 @@
       ],
       "misconception_codes": [
         "ul_vec_equiv_rank_only_trap",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1381,10 +1411,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":4,"r":1},
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"lstsq","theta":90,"step":3,"by":0,"title_zh":"把三列组成矩阵，找出格拉姆矩阵奇异的条件"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.span_linear_comb"
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1393,7 +1423,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t10",
-      "name_zh": "$\\mathbb{R}^n$ 的基与维数定义（线性无关且个数 $=n$，不含正交要求）",
+      "name_zh": "实坐标空间的基、维数与线性组合",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1438,7 +1468,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_max_indep_pick_rref_rows"
+        "ul_max_indep_pick_rref_rows",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1447,7 +1478,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":3,"n":4,"r":1},
+        "default_params": {"view":"span_3d","m":3,"n":4,"r":1,"title_zh":"为什么换基没有改变空间的维数"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.basis_transition_r3"
       },
@@ -1458,7 +1489,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t10",
-      "name_zh": "基底扩张定理：将线性无关组补全为 $\\mathbb{R}^n$ 的一组基",
+      "name_zh": "将线性无关组补全为实坐标空间的基",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1482,7 +1513,8 @@
       ],
       "misconception_codes": [
         "ul_max_indep_pick_rref_rows",
-        "ul_lin_indep_comb_err"
+        "ul_lin_indep_comb_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1491,7 +1523,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":4,"n":3,"r":3},
+        "default_params": {"view":"span_3d","m":4,"n":3,"r":3,"title_zh":"转动平面内的两列，第三列能否仍将它们补成基"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.basis_transition_r3"
       },
@@ -1502,7 +1534,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t10",
-      "name_zh": "子空间维数公式与生成空间维数等于生成组秩",
+      "name_zh": "生成空间的维数与子空间和的维数公式",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -1525,7 +1557,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_single_zero_vec_indep"
+        "ul_single_zero_vec_indep",
+        "ul_rank_sum_ineq_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1534,9 +1567,9 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":2,"n":4,"r":1},
+        "default_params": {"view":"strang","m":2,"n":4,"r":1,"title_zh":"比较前两列与第三列分别张成的子空间之和"},
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "u_linalg.u04.basis_transition_r3"
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1545,7 +1578,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t11",
-      "name_zh": "过渡矩阵定义 $[\\beta]=[\\alpha]P$（$\\beta_j$ 坐标按列排列）",
+      "name_zh": "用新基向量的旧坐标构造过渡矩阵",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -1568,7 +1601,8 @@
       ],
       "misconception_codes": [
         "ul_basis_coord_row_col_mix",
-        "ul_basis_trans_mat_dir"
+        "ul_basis_trans_mat_dir",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1588,7 +1622,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t11",
-      "name_zh": "用 $[A\\mid B]\\xrightarrow{\\text{行}}[E\\mid A^{-1}B]$ 求基 $\\alpha$ 到基 $\\beta$ 的过渡矩阵 $P$",
+      "name_zh": "用拼接阵行化简求过渡矩阵",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1612,7 +1646,8 @@
       ],
       "misconception_codes": [
         "ul_basis_trans_mat_dir",
-        "ul_basis_coord_row_col_mix"
+        "ul_basis_coord_row_col_mix",
+        "ul_row_col_ops_mixed"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1620,8 +1655,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":2,"n":3,"r":1},
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"inv_ae","step":2,"title_zh":"从拼接行化简看新基的旧坐标如何排成列"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.basis_transition_r3"
       },
@@ -1656,7 +1691,8 @@
       ],
       "misconception_codes": [
         "ul_basis_trans_mat_dir",
-        "ul_inv_trans_order_keep"
+        "ul_inv_trans_order_keep",
+        "ul_matmul_commute_assume"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1664,8 +1700,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"span_3d","m":3,"n":3,"r":1},
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":1,"b":1,"c":0,"d":1,"title_zh":"用两个基变换的复合检查正向和反向的次序"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.basis_transition_r3"
       },
@@ -1676,7 +1712,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t11",
-      "name_zh": "坐标变换反变公式 $X=PY$ / $Y=P^{-1}X$ 推导与方向防反",
+      "name_zh": "同一向量在新旧基下的坐标",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1699,7 +1735,8 @@
       ],
       "misconception_codes": [
         "ul_basis_trans_mat_dir",
-        "ul_basis_coord_row_col_mix"
+        "ul_basis_coord_row_col_mix",
+        "ul_inv_trans_order_keep"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1708,7 +1745,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "linalg_four_subspaces_v1",
-        "default_params": {"view":"strang","m":4,"n":2,"r":1},
+        "default_params": {"view":"strang","m":4,"n":2,"r":1,"title_zh":"同一向量在两套坐标间往返应恢复原值"},
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "u_linalg.u04.basis_transition_r3"
       },
@@ -1719,7 +1756,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t12",
-      "name_zh": "由线性组合矩阵表达 $B=AC$ 化归抽象向量组相关性与秩判别",
+      "name_zh": "系数矩阵与新向量组的相关性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1745,7 +1782,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_rank_ineq_dir_err"
+        "ul_rank_ineq_dir_err",
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1764,7 +1802,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t12",
-      "name_zh": "抽象向量组 $(\\alpha_1+\\alpha_2,\\alpha_2+\\alpha_3,\\dots)$ 借系数矩阵行列式判无关",
+      "name_zh": "用方阵行列式判断组合出的向量组",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1789,8 +1827,9 @@
         "u_linalg.m4.k2"
       ],
       "misconception_codes": [
+        "ul_det_perm_inv_sign",
         "ul_lin_indep_comb_err",
-        "ul_det_perm_inv_sign"
+        "ul_det_cofactor_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1799,7 +1838,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"抽象向量组 (α₁+α₂, α₂+α₃, α₃+α₁) 借系数矩阵行列式判无关"},
+        "default_params": {"title_zh":"用行列式检验线性组合后的独立性","title_en":"Testing independence after taking linear combinations"},
         "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
@@ -1809,7 +1848,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t12",
-      "name_zh": "构造矩阵左乘/反证法证明抽象向量组线性无关综合设计",
+      "name_zh": "用统一左乘和反证法检验无关性",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1835,7 +1874,8 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_zero_divisor_cancel"
+        "ul_zero_divisor_cancel",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1844,7 +1884,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"构造矩阵左乘/反证法证明抽象向量组线性无关综合设计"},
+        "default_params": {"title_zh":"假设三个新向量相关，系数阵可逆时能推出什么","title_en":"If the three new vectors were dependent, what would invertibility of the coefficient matrix imply?"},
         "scene_id": "u_linalg.u04.abstract_matrix_comb"
       },
       "template_quality": "dedicated_verified"
