@@ -5010,7 +5010,7 @@
           "rho_gcm3": "round(rho_10 / 10, 1)",
           "rho_kgm3": "rho_10 * 100",
           "s1_w1": "rho_10 * 100",
-          "s1_w2": "round((int(rho_10 * v_ml / 10) + 10) / v_ml, 2)",
+          "s1_w2": "round(int(rho_10 * v_ml / 10) * v_ml, 2)",
           "s1_w3": "round(v_ml / int(rho_10 * v_ml / 10), 2)",
           "w1": "round(rho_10 / 10, 1)",
           "w2": "rho_10 * 10",
@@ -5035,8 +5035,8 @@
           "expected_answer": "{rho_gcm3}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_density_mass_unit_mix",
-            "{s1_w2}": "jp_density_exp_order_bias",
-            "{s1_w3}": "jp_density_exp_order_bias"
+            "{s1_w2}": "formula_misapplied",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5078,8 +5078,8 @@
           "expected_answer": "{rho_kgm3}",
           "distractor_misconceptions": {
             "{w1}": "jp_density_mass_unit_mix",
-            "{w2}": "jp_density_exp_order_bias",
-            "{w3}": "jp_density_exp_order_bias"
+            "{w2}": "formula_misapplied",
+            "{w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
@@ -5124,13 +5124,13 @@
           "is_correct": false,
           "text_zh": "{w2} kg/m^3",
           "answer_value": "C",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} kg/m^3",
           "answer_value": "D",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "unseen_transfer": {
@@ -5298,12 +5298,12 @@
         {
           "key": "C",
           "text": "{w2} kg/m^3",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3} kg/m^3",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ]
     },
@@ -8193,44 +8193,49 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "刚性钢瓶中的气体用去原来质量的一半，余气仍充满整个瓶子",
+          "sc": "刚性钢瓶中的氧气用去原来质量的一半，余气仍充满整个瓶子",
           "ok": "用去一半氧气后，钢瓶内氧气密度减半",
           "w1": "用去一半氧气后，钢瓶内氧气密度不变",
-          "w2": "用去一半氧气后，钢瓶内氧气质量不变",
-          "w3": "用去一半氧气后，钢瓶内氧气体积不变",
-          "p": "钢瓶"
+          "w2": "余气占据钢瓶原容积的一半，质量不变",
+          "w3": "氧气的质量减半，剩余气体的密度变为原来的两倍",
+          "p": "钢瓶",
+          "proof": "瓶内剩余氧气的质量减半，所占体积仍等于瓶的容积。"
         },
         {
-          "sc": "空调装在房间上方",
-          "ok": "空调制冷时，冷空气下沉，热空气上升，形成循环",
-          "w1": "空调制冷时，冷空气上升，热空气下沉，形成循环",
-          "w2": "空调制冷时，冷空气和热空气混合，温度均匀",
-          "w3": "空调制冷时，房间内空气密度不变",
-          "p": "空调"
+          "sc": "房间上部的制冷器使其附近的空气冷却",
+          "ok": "制冷器附近的空气密度变大而下沉，周围较热的空气上升补充",
+          "w1": "冷空气密度较小，因而上升",
+          "w2": "冷空气密度大，是因为每个空气分子的质量变大了",
+          "w3": "只要室内空气总质量不变，任何位置的空气密度就都不会变",
+          "p": "制冷",
+          "proof": "比较同样多的空气，气压近似不变时，受冷收缩，密度增大，易向下运动。"
         },
         {
-          "sc": "暖气装在房间下方",
+          "sc": "房间下部的暖气片加热其附近的空气",
           "ok": "暖气加热时，热空气上升，冷空气下沉，形成循环",
-          "w1": "暖气加热时，热空气下沉，冷空气上升，形成循环",
-          "w2": "暖气加热时，热空气和冷空气混合，温度均匀",
-          "w3": "暖气加热时，房间内空气密度不变",
-          "p": "暖气"
+          "w1": "受热的空气密度变大，因而下沉",
+          "w2": "热空气上升是因为每个空气分子的质量变小了",
+          "w3": "只要房间大小不变，暖气片附近的空气密度就一定不变",
+          "p": "暖气",
+          "proof": "比较同样多的空气，气压近似不变时，受热膨胀，密度减小，易向上运动。"
         },
         {
-          "sc": "风的形成",
-          "ok": "热空气上升，冷空气补充，形成风",
-          "w1": "热空气下沉，冷空气上升，形成风",
-          "w2": "热空气和冷空气混合，温度均匀，不形成风",
-          "w3": "热空气上升，冷空气密度不变，不形成风",
-          "p": "风"
+          "sc": "静风时一小片地面受热较快，使近地面空气局部升温。只考虑温差引起的自然对流",
+          "ok": "受热区域的空气密度减小而上升，周围较冷的空气从侧面补充",
+          "w1": "受热后空气密度增大，热空气下沉，冷空气上升",
+          "w2": "空气受热上升是因为部分空气分子失去了质量",
+          "w3": "各处气压近似相同就能判定各处温度和密度也相同",
+          "p": "局部受热",
+          "proof": "受热处空气膨胀，密度减小。周围较冷、较密的空气补充过来，产生水平气流。"
         },
         {
-          "sc": "将不漏气、容积不变的密封钢瓶从地球移到月球",
+          "sc": "将装有氧气且不漏气、容积不变的密封钢瓶从地球移到月球",
           "ok": "气体质量和所占体积均不变，所以密度不变",
-          "w1": "月球上的钢瓶氧气密度不变，但质量变小",
-          "w2": "月球上的钢瓶氧气密度变小，但质量不变",
-          "w3": "月球上的钢瓶氧气密度变小，质量变小",
-          "p": "月球"
+          "w1": "氧气重力减小，所以即使质量、体积都不变，密度也会变小",
+          "w2": "到达月球后，氧气的质量和密度都因重力减小而变小",
+          "w3": "只要瓶外接近真空，瓶内的氧气密度就降到零",
+          "p": "月球",
+          "proof": "物体所处位置改变，重力可能改变。密封瓶没漏气，容积也没变。"
         }
       ],
       "stem_zh_template": "{sc}。分析{p}涉及的气体密度变化。对流问题假定各处气压近似相同且没有强制送风。",
@@ -8251,8 +8256,8 @@
             "C": "$\\rho = m+V$"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
-            "C": "jp_density_mass_unit_mix"
+            "B": "formula_misapplied",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -8287,26 +8292,28 @@
           "step_id": "s2",
           "kc_id": "j_phys.u05.t08.s1",
           "answer_type": "choice",
-          "prompt_zh": "在「{sc}」的场景中，考虑「{p}」的影响，下列关于密度变化的说法正确的是？",
+          "prompt_zh": "结合题设，哪项判断有依据？",
           "action_zh": "{ok}",
-          "why_zh": "密度与质量、体积的变化有关。",
+          "why_zh": "{proof}",
           "checker": "check_closed_choice",
           "expected_answer": "A",
           "options": {
             "A": "{ok}",
             "B": "{w1}",
-            "C": "{w2}"
+            "C": "{w2}",
+            "D": "{w3}"
           },
           "distractor_misconceptions": {
             "B": "jp_formula_causal_reverse",
-            "C": "jp_density_mass_unit_mix"
+            "C": "jp_balance_scale_mass_err",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "先判断容器可用空间有没有跟着气体质量一起变。",
-              "prompt_zh": "先判断容器可用空间有没有跟着气体质量一起变。"
+              "text_zh": "先选取研究的那部分气体。它的质量是否改变？它能占据的空间会不会变？",
+              "prompt_zh": "先选取研究的那部分气体。它的质量是否改变？它能占据的空间会不会变？"
             },
             {
               "level": 2,
@@ -8324,8 +8331,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "密度与质量、体积的变化有关。逐项对照，可得“{ok}”。",
-              "prompt_zh": "密度与质量、体积的变化有关。逐项对照，可得“{ok}”。"
+              "text_zh": "{proof}因此，{ok}。",
+              "prompt_zh": "{proof}因此，{ok}。"
             }
           ],
           "step_index": 2
@@ -8348,13 +8355,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_balance_scale_mass_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -8555,7 +8562,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_balance_scale_mass_err"
+        },
+        {
+          "key": "D",
+          "text": "{w3}",
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },

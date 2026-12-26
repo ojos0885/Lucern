@@ -432,7 +432,8 @@
           "w_only_W2": "f_N * s_m",
           "w_cross": "G_N * s_m",
           "w_W1_add": "G_N + h_m",
-          "w_W1_div": "round(G_N / h_m, 2)"
+          "w_W1_div": "round(G_N / h_m, 2)",
+          "work_kj": "round(G_N * h_m / 1000, 4)"
         }
       },
       "stem_zh_template": "工人先用竖直向上的力将重 $G = {G_N}\\text{ N}$ 的木箱匀速抬高 $h = {h_m}\\text{ m}$，转移到同高度的水平平台后（不计转移过程），在粗糙平台上用 $F = {f_N}\\text{ N}$ 的水平推力推着同一木箱匀速前进了 $s = {s_m}\\text{ m}$。请先算竖直克服重力做的功 $W_1$，再算两阶段工人所做的总功 $W_{\\text{总}}$（单位：$\\text{J}$）。",
@@ -443,7 +444,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u08.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步计算工人竖直匀速抬高木箱时克服重力所做的功 $W_1 = Gh$（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "求竖直匀速抬高木箱时工人克服重力所做的功（单位为 J，填数值）。",
           "action_zh": "竖直克服重力做功 W1 = G · h",
           "why_zh": "匀速抬高时竖直拉力等于重力 $G$，沿力的方向移动高度 $h$，故 $W_1 = Gh$。",
           "checker": "physics.check_simple_machine_work_eff",
@@ -452,8 +453,9 @@
           "unit_suffix": "J",
           "expected_answer": "{W1}",
           "distractor_misconceptions": {
-            "{w_W1_add}": "jp_formula_causal_reverse",
-            "{w_W1_div}": "jp_formula_causal_reverse"
+            "{w_W1_add}": "formula_misapplied",
+            "{w_W1_div}": "formula_misapplied",
+            "{work_kj}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
@@ -485,7 +487,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步再算水平推力做功 $W_2 = Fs = {W2}\\text{ J}$，求两阶段工人所做的总功 $W_{\\text{总}} = W_1 + W_2$（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "再考虑水平移动这一段，求两阶段工人所做的总功（单位为 J，填数值）。",
           "action_zh": "分别用各阶段力乘同向距离再求和",
           "why_zh": "水平推动阶段重力不做功，仅水平推力做功 $W_2 = Fs$，总功为 $W_1 + W_2$。",
           "checker": "physics.check_simple_machine_work_eff",
@@ -496,7 +498,7 @@
           "distractor_misconceptions": {
             "{w_only_W1}": "jp_work_zero_perp_miss",
             "{w_only_W2}": "jp_work_zero_perp_miss",
-            "{w_cross}": "jp_formula_causal_reverse"
+            "{w_cross}": "jp_work_zero_perp_miss"
           },
           "hints": [
             {
@@ -547,7 +549,7 @@
           "is_correct": false,
           "text_zh": "{w_cross} J",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_work_zero_perp_miss"
         }
       ],
       "unseen_transfer": {
@@ -730,7 +732,7 @@
         {
           "key": "D",
           "text": "{w_cross} J",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_work_zero_perp_miss"
         }
       ]
     },
@@ -7268,8 +7270,8 @@
           "unit_suffix": "N*cm",
           "expected_answer": "{M1}",
           "distractor_misconceptions": {
-            "{w_M_add}": "jp_lever_balance_torque_err",
-            "{w_M_div}": "jp_lever_balance_torque_err"
+            "{w_M_add}": "formula_misapplied",
+            "{w_M_div}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7301,7 +7303,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $F_2 = \\frac{F_1 l_1}{l_2}$ 计算阻力 $F_2$（单位：$\\text{N}$，填数值）。",
+          "prompt_zh": "根据两侧力臂与杠杆平衡条件，求阻力的大小（单位为 N，填数值）。",
           "action_zh": "用 F1 l1 除以阻力臂 l2 求 F2",
           "why_zh": "注意两力臂单位统一用 cm 即可直接消去，无需强行换算为 m。",
           "checker": "physics.check_lever_arm_perp",
@@ -7310,9 +7312,9 @@
           "unit_suffix": "N",
           "expected_answer": "{F2}",
           "distractor_misconceptions": {
-            "{w_inv}": "jp_lever_arm_rod_len",
-            "{w_eq}": "jp_lever_balance_torque_err",
-            "{w_add}": "jp_lever_balance_torque_err"
+            "{w_inv}": "jp_lever_balance_torque_err",
+            "{w_eq}": "jp_lever_arm_rod_len",
+            "{w_add}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7351,19 +7353,19 @@
           "is_correct": false,
           "text_zh": "{w_inv} N",
           "answer_value": "B",
-          "misconception_code": "jp_lever_arm_rod_len"
+          "misconception_code": "jp_lever_balance_torque_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w_eq} N",
           "answer_value": "C",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "jp_lever_arm_rod_len"
         },
         {
           "is_correct": false,
           "text_zh": "{w_add} N",
           "answer_value": "D",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -7541,17 +7543,17 @@
         {
           "key": "B",
           "text": "{w_inv} N",
-          "misconception_code": "jp_lever_arm_rod_len"
+          "misconception_code": "jp_lever_balance_torque_err"
         },
         {
           "key": "C",
           "text": "{w_eq} N",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "jp_lever_arm_rod_len"
         },
         {
           "key": "D",
           "text": "{w_add} N",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -11181,8 +11183,8 @@
           "F_N": "round((G_N + Gd_N) / n, 2)",
           "eta_pct": "round((G_N / (G_N + Gd_N)) * 100, 2)",
           "w_inv": "round(((G_N + Gd_N) / G_N) * 100, 2)",
-          "w_gd": "round((Gd_N / (G_N + Gd_N)) * 100, 2)",
-          "w_no_n": "round((G_N / ((G_N + Gd_N) / n)) * 10, 2)",
+          "w_gd": "round((Gd_N / G_N) * 100, 2)",
+          "w_no_n": "round((G_N / ((G_N + Gd_N) / n)) * 100, 2)",
           "w_F_no_gd": "round(G_N / n, 2)",
           "w_F_tot": "G_N + Gd_N"
         }
@@ -11195,7 +11197,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u08.t10.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由不计绳重摩擦时的 $F = \\frac{G + G_{\\text{动}}}{n}$ 计算自由端拉力 $F$（单位：$\\text{N}$，填数值）。",
+          "prompt_zh": "不计绳重和摩擦，求自由端拉力的大小（单位为 N，填数值）。",
           "action_zh": "计算自由端拉力 F = (G + G动) / n",
           "why_zh": "不计绳重和摩擦时 $nF = G + G_{\\text{动}}$，因此两种效率公式 $\\frac{G}{nF}$ 与 $\\frac{G}{G+G_{\\text{动}}}$ 严格相等。",
           "checker": "physics.check_pulley_n",
@@ -11237,7 +11239,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t10.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $\\eta = \\frac{G}{nF} \\times 100\\% = \\frac{G}{G + G_{\\text{动}}} \\times 100\\%$ 计算机械效率（单位：$\\%$，填百分号前数值）。",
+          "prompt_zh": "比较本次提升的有用功与总功，计算机械效率（填百分号前的数值）。",
           "action_zh": "代入 G / (G + G动) × 100% 求机械效率",
           "why_zh": "$\\eta = \\frac{Gh}{Fs} = \\frac{G}{nF} = \\frac{G}{G+G_{\\text{动}}}$，由此可见增大物重 $G$ 或减轻动滑轮重 $G_{\\text{动}}$ 可提高效率，与绳段数 $n$ 和提升高度 $h$ 无关。",
           "checker": "physics.check_mech_eff",
@@ -11246,7 +11248,7 @@
           "unit_suffix": "%",
           "expected_answer": "{eta_pct}",
           "distractor_misconceptions": {
-            "{w_inv}": "jp_mech_efficiency_err",
+            "{w_inv}": "formula_misapplied",
             "{w_gd}": "jp_mech_efficiency_err",
             "{w_no_n}": "jp_pulley_rope_n_count"
           },
@@ -11287,7 +11289,7 @@
           "is_correct": false,
           "text_zh": "{w_inv}%",
           "answer_value": "B",
-          "misconception_code": "jp_mech_efficiency_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -11466,7 +11468,7 @@
         {
           "key": "B",
           "text": "{w_inv}%",
-          "misconception_code": "jp_mech_efficiency_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",

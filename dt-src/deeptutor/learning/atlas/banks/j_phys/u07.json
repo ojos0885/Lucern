@@ -426,7 +426,8 @@
           "w_100": "round(F_N / (S_cm2 * 1e-2), 2)",
           "w_1000": "round(F_N / (S_cm2 * 1e-3), 2)",
           "w_s100": "round(S_cm2 * 1e-2, 4)",
-          "w_s1000": "round(S_cm2 * 1e-3, 4)"
+          "w_s1000": "round(S_cm2 * 1e-3, 4)",
+          "inv_area": "round(10000 / S_cm2, 4)"
         }
       },
       "stem_zh_template": "某实心物块对水平桌面施加的压力为 $F = {F_N}\\text{ N}$，与桌面的有效接触面积为 $S = {S_cm2}\\text{ cm}^2$。请先将面积换算为国际单位 $\\text{m}^2$，再计算物块对桌面的压强 $p$（单位：$\\text{Pa}$）。",
@@ -447,7 +448,8 @@
           "expected_answer": "{S_m2}",
           "distractor_misconceptions": {
             "{w_s100}": "jp_si_area_vol_unit_err",
-            "{w_s1000}": "jp_si_area_vol_unit_err"
+            "{w_s1000}": "jp_si_area_vol_unit_err",
+            "{inv_area}": "formula_misapplied"
           },
           "hints": [
             {
@@ -479,7 +481,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $p = \\frac{F}{S}$ 计算压强 $p$（单位：$\\text{Pa}$，填数值）。",
+          "prompt_zh": "利用给出的压力和换算后的受力面积求压强（单位为 Pa，填数值）。",
           "action_zh": "压力除以平方米面积得帕斯卡压强",
           "why_zh": "压力单位为 N、面积单位为 m² 时，商的单位为 Pa（$\\text{N/m}^2$）。",
           "checker": "physics.check_solid_pressure",
@@ -6132,7 +6134,7 @@
           "s1_ok": "抽气后球内气压远小于球外大气压，外界大气压把两半球紧紧压在一起",
           "s1_w1": "半球内部真空产生了巨大的“吸力”把两半球吸住",
           "s1_w2": "马德堡半球实验第一次精确测出了大气压的具体数值",
-          "s1_w3": "两个铜半球靠万有引力紧紧吸合在一起",
+          "s1_w3": "半球受到的重力指向球心，两半球靠重力相互压紧",
           "ok": "马德堡半球实验有力证明了大气压强的存在且大气压很大，但未测出其精确数值",
           "w1": "马德堡半球实验精确测出标准大气压为 $1.013\\times 10^5\\text{ Pa}$",
           "w2": "两半球难以拉开是因为真空产生了强大吸力",
@@ -6142,21 +6144,21 @@
           "sc": "用吸管从敞口饮料杯中喝饮料时，液态饮料沿吸管上升进入口中",
           "s1_ok": "吸气时先排出吸管内部分空气使管内气压减小，外界大气压作用在杯内液面上将饮料压入管中",
           "s1_w1": "人的口腔产生了直接向上拉饮料的“吸力”",
-          "s1_w2": "吸管变细后靠液体浮力把饮料顶入口中",
-          "s1_w3": "即使将饮料瓶完全密封隔绝大气压也能轻松吸出全部饮料",
-          "ok": "是外界大气压将饮料压入气压较低的吸管中，物理学中不存在真空或嘴的“吸力”",
-          "w1": "是嘴的“吸力”直接把饮料拉上来的，与大气压无关",
-          "w2": "饮料靠连通器原理自动流入口中",
+          "s1_w2": "仅凭吸管中的液面较高就能断定吸管内外气体压强相同",
+          "s1_w3": "饮料上升时受到的重力朝上",
+          "ok": "吸气使管内液面上方气压降低，外界大气压把饮料沿吸管压上来",
+          "w1": "只要使用吸管，即使管内外液面上方压强相同，饮料也会持续上升",
+          "w2": "人的嘴可以直接隔空把液体拉上来，与内外气压无关",
           "w3": "在完全真空的太空舱外也能用吸管喝敞口杯饮料"
         },
         {
-          "sc": "覆杯实验：玻璃杯装满水盖上硬纸片倒置后，纸片不掉落且水不流出",
-          "s1_ok": "大气向各个方向都有压强，纸片下方外界大气压向上的压力大于杯内水柱向下的压力",
+          "sc": "覆杯实验中，玻璃杯装满水，盖上硬纸片并倒置。杯口密封良好，纸片不掉，水不流出。忽略纸片和水之间的黏附力",
+          "s1_ok": "比较纸片上下两侧的压强，纸片下方的大气能对它施加向上的压力",
           "s1_w1": "水把硬纸片粘在杯口上，与大气压无关",
-          "s1_w2": "大气压只能竖直向下作用，不能向上托住纸片",
+          "s1_w2": "只要盖了纸片，即使杯底有孔通气，倒置后水也一定不会流出",
           "s1_w3": "纸片不掉说明水的重力消失了",
-          "ok": "外界大气压向上托住了纸片和水，证明大气压强存在且向各个方向都有压强",
-          "w1": "硬纸片靠水的粘性被拉住，与外界空气无关",
+          "ok": "杯口密封，纸片两侧的压强差使外界空气能够向上托住纸片",
+          "w1": "这说明无论水柱有多高，大气都能托住它",
           "w2": "只有杯口朝下时才存在大气压，侧放时大气压消失",
           "w3": "这是因为杯内真空产生了向上的吸力"
         },
@@ -6165,7 +6167,7 @@
           "s1_ok": "1 标准大气压等于 101325 Pa，按 $h = p_0 / (\\rho g)$ 估测水柱高",
           "s1_w1": "1 标准大气压等于 $1.013\\times 10^3\\text{ Pa}$",
           "s1_w2": "1 标准大气压大约只能托起 $0.76\\text{ m}$ 高的水柱",
-          "s1_w3": "1 标准大气压大约能托起 $100\\text{ m}$ 高的水柱",
+          "s1_w3": "水柱受重力方向向上，和大气对水柱底部的压力同向",
           "ok": "标准大气压约 $1.013\\times 10^5\\text{ Pa}$，约能支持 $10.3\\text{ m}$ 高的水柱或 $760\\text{ mm}$ 高的水银柱",
           "w1": "标准大气压约 $1.013\\times 10^5\\text{ Pa}$，只能支持 $0.76\\text{ m}$ 高的水柱",
           "w2": "标准大气压约 $1000\\text{ Pa}$，能支持 $10\\text{ m}$ 水柱",
@@ -6195,9 +6197,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_liquid_depth_from_bottom",
-            "C": "jp_atm_exist_suction_err",
-            "D": "jp_atm_exist_suction_err"
+            "B": "jp_atm_exist_suction_err",
+            "C": "jp_ctrl_var_uncontrolled",
+            "D": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -6244,7 +6246,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_liquid_depth_from_bottom",
+            "B": "jp_ctrl_var_uncontrolled",
             "C": "jp_atm_exist_suction_err",
             "D": "jp_atm_exist_suction_err"
           },
@@ -6285,7 +6287,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_liquid_depth_from_bottom"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -6302,7 +6304,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "吸盘挂钩压在光滑但有摩擦的竖直墙面，内部气压低于大气压，挂物后仍不下滑。哪种作用把吸盘压紧？哪种力平衡重力？",
+        "stem_zh": "吸盘挂钩压在平整且有摩擦的竖直瓷砖墙面，内部气压低于大气压，挂物后仍不下滑。哪种作用把吸盘压紧？哪种力平衡重力？",
         "expected_answer": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
         "final_answer": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
         "action_zh": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
@@ -6311,17 +6313,17 @@
           {
             "key": "A",
             "text": "外界大气压对吸盘竖直向上的压力",
-            "misconception_code": "jp_liquid_depth_from_bottom"
+            "misconception_code": "jp_atm_exist_suction_err"
           },
           {
             "key": "B",
             "text": "墙面对吸盘水平向外的支持力",
-            "misconception_code": "jp_atm_exist_suction_err"
+            "misconception_code": "jp_action_reaction_vs_balance"
           },
           {
             "key": "C",
-            "text": "吸盘受到的浮力",
-            "misconception_code": "jp_atm_exist_suction_err"
+            "text": "沿墙面向下的静摩擦力",
+            "misconception_code": "jp_friction_dir_motion"
           },
           {
             "key": "D",
@@ -6337,8 +6339,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "是什么力把吸盘紧紧压在光滑竖直墙面上？",
-            "action_zh": "外界大气压强对吸盘施加的水平大气压力",
+            "prompt_zh": "是什么力把吸盘紧紧压在竖直瓷砖墙面上？",
+            "action_zh": "吸盘内外气压差产生的水平压力差",
             "why_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6346,15 +6348,15 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "外界大气压强对吸盘施加的水平大气压力",
+              "A": "吸盘内外气压差产生的水平压力差",
               "B": "吸盘内部真空产生的吸引力",
               "C": "墙面对吸盘的重力",
               "D": "书包向下的拉力把吸盘压向墙面"
             },
             "distractor_misconceptions": {
-              "B": "jp_liquid_depth_from_bottom",
-              "C": "jp_atm_exist_suction_err",
-              "D": "jp_atm_exist_suction_err"
+              "B": "jp_atm_exist_suction_err",
+              "C": "jp_gravity_dir_mass_mix",
+              "D": "jp_action_reaction_vs_balance"
             },
             "hints": [
               {
@@ -6377,7 +6379,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。由此可得“外界大气压强对吸盘施加的水平大气压力”。"
+                "prompt_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。由此可得“吸盘内外气压差产生的水平压力差”。"
               }
             ]
           },
@@ -6397,13 +6399,13 @@
             "options": {
               "A": "外界大气压对吸盘竖直向上的压力",
               "B": "墙面对吸盘水平向外的支持力",
-              "C": "吸盘受到的浮力",
+              "C": "沿墙面向下的静摩擦力",
               "D": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力"
             },
             "distractor_misconceptions": {
-              "A": "jp_liquid_depth_from_bottom",
-              "B": "jp_atm_exist_suction_err",
-              "C": "jp_atm_exist_suction_err"
+              "A": "jp_atm_exist_suction_err",
+              "B": "jp_action_reaction_vs_balance",
+              "C": "jp_friction_dir_motion"
             },
             "hints": [
               {
@@ -6490,7 +6492,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_liquid_depth_from_bottom"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
@@ -10944,7 +10946,8 @@
           "w_no_conv": "round(rho_gcm3 * 10 * (v_cm3 * pct / 100), 2)",
           "w_unsub": "round(rho_gcm3 * 1000 * 10 * (v_cm3 * (100 - pct) / 100) * 1e-6, 3)",
           "w_v_full": "v_cm3",
-          "w_v_unsub": "round(v_cm3 * (100 - pct) / 100, 2)"
+          "w_v_unsub": "round(v_cm3 * (100 - pct) / 100, 2)",
+          "pct_integer": "v_cm3 * pct"
         }
       },
       "stem_zh_template": "将总体积为 $V_{\\text{物}} = {v_cm3}\\text{ cm}^3$ 的物体浸入密度为 $\\rho_{\\text{液}} = {rho_gcm3}\\text{ g/cm}^3$ 的液体中，静止时仅有总体积的 ${pct}\\%$ 浸在液面以下（取 $g = 10\\text{ N/kg}$）。请先求排开液体体积 $V_{\\text{排}}$（单位：$\\text{cm}^3$），再求物体受到的浮力 $F_{\\text{浮}}$（单位：$\\text{N}$）。",
@@ -10955,7 +10958,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t09.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步求排开液体的体积 $V_{\\text{排}}$（仅计算浸在液面以下的体积，单位：$\\text{cm}^3$，填数值）。",
+          "prompt_zh": "按浸入比例求排开液体的体积（单位为 cm³，填数值）。",
           "action_zh": "V排 = V物 × 浸入百分比",
           "why_zh": "阿基米德原理中的 $V_{\\text{排}}$ 是浸在液体中的体积，部分浸入时 $V_{\\text{排}} < V_{\\text{物}}$。",
           "checker": "physics.check_archimedes_vdisp",
@@ -10965,7 +10968,8 @@
           "expected_answer": "{v_disp_cm3}",
           "distractor_misconceptions": {
             "{w_v_full}": "jp_buoyancy_v_disp_mix",
-            "{w_v_unsub}": "jp_buoyancy_v_disp_mix"
+            "{w_v_unsub}": "jp_buoyancy_v_disp_mix",
+            "{pct_integer}": "formula_misapplied"
           },
           "hints": [
             {
@@ -10997,7 +11001,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t09.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步统一换算为国际单位（$\\text{kg/m}^3$ 和 $\\text{m}^3$），由 $F_{\\text{浮}} = \\rho_{\\text{液}} g V_{\\text{排}}$ 计算浮力（单位：$\\text{N}$，填数值）。",
+          "prompt_zh": "利用排开液体的体积计算浮力大小（单位为 N，填数值）。",
           "action_zh": "统一 SI 单位代入 F浮 = ρ液 g V排",
           "why_zh": "$1\\text{ g/cm}^3 = 10^3\\text{ kg/m}^3$，$1\\text{ cm}^3 = 10^{-6}\\text{ m}^3$。",
           "checker": "physics.check_archimedes_vdisp",
@@ -14511,7 +14515,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t12.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由漂浮条件 $F_{\\text{浮}} = G_{\\text{冰}}$ 得 $V_{\\text{排}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{盐}}}$，求熔化前排开溶液的体积（单位：$\\text{cm}^3$，填数值）。",
+          "prompt_zh": "利用熔化前的漂浮条件，求冰块排开溶液的体积（单位为 cm³，填数值）。",
           "action_zh": "由 ρ盐 V排 = m冰 求排开溶液体积",
           "why_zh": "冰块漂浮在溶液中，$\\rho_{\\text{盐}} g V_{\\text{排}} = m_{\\text{冰}} g \\Rightarrow V_{\\text{排}} = m_{\\text{冰}} / \\rho_{\\text{盐}}$。",
           "checker": "physics.check_buoyancy_float_sink",
@@ -14521,7 +14525,7 @@
           "expected_answer": "{v_disp}",
           "distractor_misconceptions": {
             "{v_water}": "jp_ice_melt_level_err",
-            "{w_disp_mul}": "jp_density_mass_unit_mix"
+            "{w_disp_mul}": "formula_misapplied"
           },
           "hints": [
             {
@@ -14553,7 +14557,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t12.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步冰块熔化成水后质量不变，化水体积 $V_{\\text{化水}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{水}}} = {v_water}\\text{ cm}^3$，求体积净增量 $\\Delta V = V_{\\text{化水}} - V_{\\text{排}}$（单位：$\\text{cm}^3$，填数值）。",
+          "prompt_zh": "冰熔化成水后，以化成水的体积减去刚才求出的排液体积，结果为多少立方厘米？",
           "action_zh": "ΔV = V化水 - V排 > 0，故液面上升",
           "why_zh": "因为 $\\rho_{\\text{盐}} > \\rho_{\\text{水}}$，所以 $V_{\\text{化水}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{水}}} > V_{\\text{排}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{盐}}}$，净增体积 $\\Delta V > 0$，液面上升。",
           "checker": "physics.check_buoyancy_float_sink",
@@ -14563,8 +14567,8 @@
           "expected_answer": "{dv}",
           "distractor_misconceptions": {
             "{w_zero}": "jp_ice_melt_level_err",
-            "{w_bad_sub}": "jp_density_mass_unit_mix",
-            "{w_only_disp}": "jp_ice_melt_level_err"
+            "{w_bad_sub}": "formula_misapplied",
+            "{w_only_disp}": "jp_buoyancy_v_disp_mix"
           },
           "hints": [
             {
@@ -14609,18 +14613,18 @@
           "is_correct": false,
           "text_zh": "{w_bad_sub} cm^3",
           "answer_value": "C",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_only_disp} cm^3",
           "answer_value": "D",
-          "misconception_code": "jp_ice_melt_level_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "三杯水中分别漂浮纯冰、冻着小木块的冰、冻着小石子的冰。冰熔化后木块仍漂浮、石子沉底，不计蒸发和溢水。分别判断三杯水面的变化。",
+        "stem_zh": "三杯水中分别漂浮纯冰、冻着小木块的冰、冻着小石子的冰。冰熔化后木块仍漂浮、石子完全没入水中并沉底。木块和石子都不吸水，忽略蒸发、溢水和温度对密度的影响。分别判断三杯水面的变化。",
         "expected_answer": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
         "final_answer": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
         "action_zh": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
@@ -14629,7 +14633,7 @@
           {
             "key": "A",
             "text": "水面上升",
-            "misconception_code": "jp_ice_melt_level_err"
+            "misconception_code": "jp_float_sink_density_err"
           },
           {
             "key": "B",
@@ -14643,8 +14647,8 @@
           },
           {
             "key": "D",
-            "text": "水面先上升后不变",
-            "misconception_code": "jp_float_sink_density_err"
+            "text": "水面下降，因为石子沉底后完全不再排开水",
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14664,15 +14668,15 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "两杯水面都下降",
-              "B": "①不变，②上升",
+              "A": "两杯水面都下降，因为水比冰更密",
+              "B": "①不变，②上升，因为木块露出水面的部分也要算入排水量",
               "C": "两杯水面都上升",
               "D": "两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮"
             },
             "distractor_misconceptions": {
               "A": "jp_ice_melt_level_err",
-              "B": "jp_ice_melt_level_err",
-              "C": "jp_float_sink_density_err"
+              "B": "jp_buoyancy_v_disp_mix",
+              "C": "jp_ice_melt_level_err"
             },
             "hints": [
               {
@@ -14704,7 +14708,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u07.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "对于③含小石子的冰块，冰完全熔化后小石子沉底，水面高度如何变化？",
+            "prompt_zh": "对于③含小石子的冰块，全部熔化后再和初态比较，关于水面的哪项判断及其依据成立？",
             "action_zh": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
             "why_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。",
             "checker": "choice.exact_with_misconception",
@@ -14716,12 +14720,12 @@
               "A": "水面上升",
               "B": "水面保持不变",
               "C": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
-              "D": "水面先上升后不变"
+              "D": "水面下降，因为石子沉底后完全不再排开水"
             },
             "distractor_misconceptions": {
-              "A": "jp_ice_melt_level_err",
+              "A": "jp_float_sink_density_err",
               "B": "jp_ice_melt_level_err",
-              "D": "jp_float_sink_density_err"
+              "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -14819,12 +14823,12 @@
         {
           "key": "C",
           "text": "{w_bad_sub} cm^3",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w_only_disp} cm^3",
-          "misconception_code": "jp_ice_melt_level_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         }
       ]
     },

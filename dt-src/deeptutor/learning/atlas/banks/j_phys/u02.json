@@ -4710,7 +4710,7 @@
           "s_total": "round(vsound * t_s, 2)",
           "s_m": "round(vsound * t_s / 2, 2)",
           "w_double": "round(vsound * t_s * 2, 2)",
-          "w_quarter": "round(vsound * t_s / 4, 2)"
+          "w_speed_kmh": "round(vsound * 3.6 * t_s / 2, 2)"
         }
       },
       "stem_zh_template": "人对着远处山崖大喊一声，经过 ${t_s}\\text{ s}$ 听到回声。已知声音在空气中传播速度为 ${vsound}\\text{ m/s}$，请分步计算人与山崖之间的单程距离（单位：$\\text{m}$）。",
@@ -4731,7 +4731,7 @@
           "expected_answer": "{s_total}",
           "distractor_misconceptions": {
             "{s_m}": "jp_echo_roundtrip_half_miss",
-            "{w_double}": "jp_speed_unit_unconverted"
+            "{w_double}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4763,7 +4763,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t05.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第二步将往返总路程除以 2，求人与山崖间的单程距离（单位：$\\text{m}$，填数值）。",
+          "prompt_zh": "从刚才求得的总路程推算人与山崖间的单程距离（单位为 m，填数值）。",
           "action_zh": "往返总路程除以 2 得单程距离",
           "why_zh": "静止声源测距中，障碍物距离等于声音往返总路程的一半。",
           "checker": "physics.check_acoustics_wave",
@@ -4773,8 +4773,8 @@
           "expected_answer": "{s_m}",
           "distractor_misconceptions": {
             "{s_total}": "jp_echo_roundtrip_half_miss",
-            "{w_double}": "jp_speed_unit_unconverted",
-            "{w_quarter}": "jp_echo_roundtrip_half_miss"
+            "{w_double}": "formula_misapplied",
+            "{w_speed_kmh}": "jp_speed_unit_unconverted"
           },
           "hints": [
             {
@@ -4819,13 +4819,13 @@
           "is_correct": false,
           "text_zh": "{w_double} m",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_quarter} m",
+          "text_zh": "{w_speed_kmh} m",
           "answer_value": "D",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ],
       "unseen_transfer": {
@@ -4995,12 +4995,12 @@
         {
           "key": "C",
           "text": "{w_double} m",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
-          "text": "{w_quarter} m",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "text": "{w_speed_kmh} m",
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ]
     },

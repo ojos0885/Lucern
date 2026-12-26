@@ -574,7 +574,7 @@
           {
             "key": "D",
             "text": "$16.35\\text{ cm}$",
-            "misconception_code": "jp_ruler_zero_offset_miss"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -651,7 +651,7 @@
             "distractor_misconceptions": {
               "A": "jp_ruler_zero_offset_miss",
               "C": "jp_reading_parallax_div_err",
-              "D": "jp_ruler_zero_offset_miss"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2261,7 +2261,7 @@
           "ok": "游船正与风同向等速航行，即向西以 $5\\text{ m/s}$ 的速度顺风航行，船与风相对静止",
           "w1": "游船正静止不动",
           "w2": "游船正以 $5\\text{ m/s}$ 向东航行",
-          "w3": "游船速度一定等于零"
+          "w3": "游船向西行驶，速率是风速的两倍"
         }
       ],
       "stem_zh_template": "{sc}。讨论旗帜时假定风速稳定、旗帜灵敏，风与运动在同一直线上。怎样从相对位置或相对气流判断运动？",

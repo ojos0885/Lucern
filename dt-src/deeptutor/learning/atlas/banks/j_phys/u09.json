@@ -1157,7 +1157,7 @@
       "angle": "internal_energy_temperature_heat",
       "variant_pool": [
         {
-          "sc": "某同学说：“$-20\\ ^\\circ\\text{C}$ 的冰块温度很低，所以它没有内能；而 $100\\ ^\\circ\\text{C}$ 的沸水含有很多热量。”",
+          "sc": "某同学说：“$-20\\ ^\\circ\\text{C}$ 的冰块温度很低，所以它没有内能；而 $100\\ ^\\circ\\text{C}$ 的沸水含有很多热量”",
           "s1_ok": "零摄氏度以下的冰仍有内能。热量描述热传递过程中转移的能量",
           "s1_w1": "温度低于 $0\\ ^\\circ\\text{C}$ 时物体内能归零",
           "s1_w2": "冰熔化时只要温度不变，就不可能吸热",
@@ -1165,7 +1165,7 @@
           "ok": "两句均错：$-20\\ ^\\circ\\text{C}$ 的冰块依然具有内能，且热量是过程量绝不能说物体“含有”或“具有”热量",
           "w1": "$-20\\ ^\\circ\\text{C}$ 的冰块没有内能，沸水含有很多热量",
           "w2": "冰有内能，但冰在熔化时吸收热量就必须一直升温",
-          "w3": "只有物体温度升高时才具有内能"
+          "w3": "只知道两块冰的温度，就能算出它们各自的内能"
         },
         {
           "sc": "将 $0\\ ^\\circ\\text{C}$ 的冰块缓慢加热熔化成同质量的 $0\\ ^\\circ\\text{C}$ 液态水",
@@ -1182,7 +1182,7 @@
           "sc": "常压下一杯水质量不变，未发生物态变化。分析温度升高、内能增加与吸热之间的关系",
           "s1_ok": "常压下这杯水的温度升高，分子平均动能增大，水的内能增加。做功和热传递都能改变内能",
           "s1_w1": "物体内能增加一定是因为吸收了热量",
-          "s1_w2": "物体温度升高，内能可能减小",
+          "s1_w2": "这杯水升温，说明它的内能肯定减小",
           "s1_w3": "水吸收热量时，外界一定同时对水做功",
           "ok": "水温升高时内能增加，但内能增加也可能是外界对水做功造成的",
           "w1": "内能增加一定是因为吸收了热量",
@@ -1275,7 +1275,7 @@
           "distractor_misconceptions": {
             "B": "jp_heat_contain_temp_mix",
             "C": "jp_crystal_melt_temp_rise",
-            "D": "jp_heat_contain_temp_mix"
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -1326,26 +1326,26 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "观察搓手后手掌发热的现象，再分析标准气压下正沸腾的纯水持续受热且仍有液态水时的情况。",
+        "stem_zh": "观察搓手后手掌发热的现象，再分析标准气压下正沸腾的纯水继续吸热、部分汽化的情况。将原来这份水连同它产生的水蒸气一起作为研究对象。",
         "expected_answer": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
         "final_answer": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
         "action_zh": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
-        "why_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。",
+        "why_zh": "恒压沸腾时液体和蒸气的温度不变。汽化过程中分子间距增大，这份水和所产生蒸气的总内能增加。",
         "final_options": [
           {
             "key": "A",
             "text": "物体吸热温度必定升高",
-            "misconception_code": "jp_heat_contain_temp_mix"
+            "misconception_code": "jp_boil_pressure_temp_mix"
           },
           {
             "key": "B",
             "text": "温度不变说明物体一定没有吸热",
-            "misconception_code": "jp_crystal_melt_temp_rise"
+            "misconception_code": "jp_phase_change_heat_dir"
           },
           {
             "key": "C",
@@ -1381,8 +1381,8 @@
               "D": "双手内能没有变化只是温度变了"
             },
             "distractor_misconceptions": {
-              "B": "jp_heat_contain_temp_mix",
-              "C": "jp_crystal_melt_temp_rise",
+              "B": "jp_heat_transfer_energy_dir",
+              "C": "jp_heat_contain_temp_mix",
               "D": "jp_heat_contain_temp_mix"
             },
             "hints": [
@@ -1415,9 +1415,9 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "正在沸腾的水持续吸热期间，温度与内能（不计汽化跑出的水质量损失，单看吸热效应）变化说明了什么？",
+            "prompt_zh": "水和它产生的水蒸气温度相同，在液态水仍有剩余时，能得出什么结论？",
             "action_zh": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
-            "why_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。",
+            "why_zh": "恒压沸腾时液体和蒸气的温度不变。汽化过程中分子间距增大，这份水和所产生蒸气的总内能增加。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1430,8 +1430,8 @@
               "D": "吸收热量时物体温度不一定升高，温度不变但内能可以增加"
             },
             "distractor_misconceptions": {
-              "A": "jp_heat_contain_temp_mix",
-              "B": "jp_crystal_melt_temp_rise",
+              "A": "jp_boil_pressure_temp_mix",
+              "B": "jp_phase_change_heat_dir",
               "C": "jp_heat_contain_temp_mix"
             },
             "hints": [
@@ -1455,7 +1455,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。由此可得“吸收热量时物体温度不一定升高，温度不变但内能可以增加”。"
+                "prompt_zh": "恒压沸腾时液体和蒸气的温度不变。汽化过程中分子间距增大，这份水和所产生蒸气的总内能增加。由此可得“吸收热量时物体温度不一定升高，温度不变但内能可以增加”。"
               }
             ]
           }
@@ -1546,7 +1546,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -3922,7 +3922,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t04.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第一步注意审清“升高到”指末温 $t$，求水的温度变化量 $\\Delta t = t - t_0$（单位：$^\\circ\\text{C}$，填数值）。",
+          "prompt_zh": "水温从初温升高到题给的末温，温度变化量是多少摄氏度？",
           "action_zh": "“升高到”需用末温减初温得 Δt，“升高了”才是 Δt",
           "why_zh": "“升高到 ${t_fin}\\ ^\\circ\\text{C}$”说明末温是 ${t_fin}\\ ^\\circ\\text{C}$，故 $\\Delta t = t - t_0 = {dt}\\ ^\\circ\\text{C}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -3932,7 +3932,7 @@
           "expected_answer": "{dt}",
           "distractor_misconceptions": {
             "{t_fin}": "jp_specific_heat_dt_err",
-            "{w_dt_sum}": "jp_specific_heat_dt_err"
+            "{w_dt_sum}": "formula_misapplied"
           },
           "hints": [
             {
@@ -3964,7 +3964,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t04.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由吸热公式 $Q_{\\text{吸}} = cm\\Delta t$ 计算水吸收的热量（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "求水在这一过程中吸收的热量（单位为 J，填数值）。",
           "action_zh": "代入 c=4200、m 和 Δt 求 Q吸",
           "why_zh": "$Q_{\\text{吸}} = 4200 \\times {m_kg} \\times {dt} = {Q_J}\\text{ J}$。",
           "checker": "physics.check_thermal_calorimetry",

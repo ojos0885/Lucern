@@ -8392,10 +8392,10 @@
           "P_W": "I_A * I_A * R_ohm",
           "Q_J": "I_A * I_A * R_ohm * t_s",
           "w_no_sq": "I_A * R_ohm * t_s",
-          "w_no_R": "I_A * I_A * t_s",
-          "w_half": "2 * I_A * I_A * R_ohm * t_s",
           "w_p_lin": "I_A * R_ohm",
-          "w_p_double": "2 * I_A * I_A * R_ohm"
+          "w_heat_instead_power": "I_A * I_A * R_ohm * t_s",
+          "w_power_instead_heat": "I_A * I_A * R_ohm",
+          "w_millijoule": "1000 * I_A * I_A * R_ohm * t_s"
         }
       },
       "stem_zh_template": "一根电炉丝的电阻为 $R = {R_ohm}\\ \\Omega$，通电工作时的电流为 $I = {I_A}\\text{ A}$，持续通电时间 $t = {t_s}\\text{ s}$。请先计算该电炉丝的发热功率 $P$，再由焦耳定律 $Q = I^2 R t$ 计算电炉丝产生的总热量 $Q$（单位：$\\text{J}$）。",
@@ -8406,7 +8406,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u11.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由 $P = I^2 R$ 计算电炉丝的发热功率 $P$（单位：$\\text{W}$，填整数）。",
+          "prompt_zh": "求电炉丝的发热功率（单位为 W，填整数）。",
           "action_zh": "P = I^2 * R",
           "why_zh": "$P = {I_A}^2 \\times {R_ohm} = {P_W}\\text{ W}$；注意电流必须平方。",
           "checker": "physics.check_heater_joule_power",
@@ -8416,7 +8416,7 @@
           "expected_answer": "{P_W}",
           "distractor_misconceptions": {
             "{w_p_lin}": "formula_misapplied",
-            "{w_p_double}": "formula_misapplied"
+            "{w_heat_instead_power}": "jp_power_vs_work_mix"
           },
           "hints": [
             {
@@ -8448,7 +8448,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u11.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由焦耳定律 $Q = I^2 R t = P t$ 计算通电 ${t_s}\\text{ s}$ 产生的热量 $Q$（单位：$\\text{J}$，填整数）。",
+          "prompt_zh": "求电炉丝通电 {t_s} s 产生的热量（单位为 J，填整数）。",
           "action_zh": "Q = P * t = I^2 * R * t",
           "why_zh": "$Q = {P_W} \\times {t_s} = {Q_J}\\text{ J}$。",
           "checker": "physics.check_heater_joule_power",
@@ -8458,14 +8458,14 @@
           "expected_answer": "{Q_J}",
           "distractor_misconceptions": {
             "{w_no_sq}": "formula_misapplied",
-            "{w_no_R}": "formula_misapplied",
-            "{w_half}": "formula_misapplied"
+            "{w_power_instead_heat}": "jp_power_vs_work_mix",
+            "{w_millijoule}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照各自的阻值，辨清同一条通路中的哪些量相同。"
+              "prompt_zh": "刚才求的是每秒发热的多少，还是整段时间的发热量？"
             },
             {
               "level": 2,
@@ -8502,15 +8502,15 @@
         },
         {
           "is_correct": false,
-          "text_zh": "{w_no_R} J",
+          "text_zh": "{w_power_instead_heat} J",
           "answer_value": "C",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "jp_power_vs_work_mix"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_half} J",
+          "text_zh": "{w_millijoule} J",
           "answer_value": "D",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "unseen_transfer": {
@@ -8680,13 +8680,13 @@
         },
         {
           "key": "C",
-          "text": "{w_no_R} J",
-          "misconception_code": "formula_misapplied"
+          "text": "{w_power_instead_heat} J",
+          "misconception_code": "jp_power_vs_work_mix"
         },
         {
           "key": "D",
-          "text": "{w_half} J",
-          "misconception_code": "formula_misapplied"
+          "text": "{w_millijoule} J",
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ]
     },
