@@ -227,7 +227,7 @@ export function ExamTriageAndLeechPanel({
         }),
         { tone: "success" },
       );
-      await handleAnalyzeTriage();
+      setReloadPlan((n) => n + 1);
       onChanged?.();
     } catch (err) {
       notify(err instanceof Error ? err.message : String(err), { tone: "error" });

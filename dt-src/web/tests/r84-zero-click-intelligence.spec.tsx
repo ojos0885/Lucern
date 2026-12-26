@@ -98,6 +98,32 @@ describe("R84.1 Exam Rescue & Cockpit Smart Next Action", () => {
     });
   });
 
+  it("reloads once after pausing new cards without starting a drill", async () => {
+    const onChanged = vi.fn();
+    const plan = {
+      exam_date: "2026-12-01",
+      total_active_cards: 12,
+      counts: { critical: 12, at_risk: 0, safe: 0, high_risk_total: 12 },
+      workload: { required_daily_minutes: 35, overload_ratio: 1.16, overloaded: true, focus_cram_limit: 12 },
+      actions: [],
+    };
+    fetchCardInboxOverviewMock.mockResolvedValue({ leech_count: 0, leeches: [] });
+    analyzeExamTriageMock.mockResolvedValueOnce(plan).mockResolvedValueOnce({
+      ...plan,
+      workload: { ...plan.workload, overloaded: false },
+    });
+    applyExamBleedingStopMock.mockResolvedValue({ recommended_desired_retention: 0.85 });
+    render(<ExamTriageAndLeechPanel initialExamDate={plan.exam_date} onChanged={onChanged} />);
+    fireEvent.click(screen.getByTestId("exam-triage-toggle"));
+    fireEvent.click(await screen.findByTestId("exam-triage-stop-bleeding-btn"));
+    await waitFor(() => expect(analyzeExamTriageMock).toHaveBeenCalledTimes(2));
+    expect(applyExamBleedingStopMock).toHaveBeenCalledTimes(1);
+    expect(buildExamCramQueueMock).not.toHaveBeenCalled();
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId("exam-triage-launch-cram-btn")).toBeVisible();
+    expect(screen.queryByTestId("exam-triage-stop-bleeding-btn")).toBeNull();
+  });
+
   it("CockpitSmartNextAction prioritizes imminent exam rescue over due reviews and reading resume", () => {
     const soon = new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10);
     updateRecoveryPrincipal({ enabled: true, authenticated: true, user_id: "learner-a" });
