@@ -7,6 +7,7 @@ from typing import Literal
 # A negated quiz verb is still a lexical match for the positive pattern.
 # Do not negate a later quiz just because the learner declined the answer.
 _QUIZ_DECLINED_RE = re.compile(
+    r"(?:^|[，,。；;！!？?\s])不出题(?=$|[，,。；;！!？?\s])|"
     r"(?:不要|别|不用|不想|不必|先不|无需)(?:再|继续)?(?:给我|让我|帮我)?"
     r"(?:追问|反问|提问|问我|考(?:考)?我|出(?:一|几|个|道|小|测验|练习|随堂){0,5}题|做小测|小测|测验|随堂测试)|"
     r"\b(?:do\s+not|don['’]?t|no|never|without)\s+(?:(?:give|ask|send|giving|asking|sending)\s+(?:me\s+)?)?"
@@ -63,15 +64,17 @@ _CHECK_ONLY = (
 _HELP = re.compile(
     r"(?P<hint>"
     rf"(?:{_CHECK_ONLY})|"
-    r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法)|"
+    r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法|解出)|"
     r"(?:^|[\s，,。;；！!？?]|请|先)不给(?:出|我)?(?:最终|完整|正确)?(?:答案|解答|结果)|"
-    r"(?<!别)(?<!不要)(?<!不用)(?:只要|只想要|只需|给|来)(?:我)?(?:一|个|步|条|点|句|简短的|小){0,4}提示|"
+    r"(?<!别)(?<!不)(?<!不要)(?<!不用)(?<!不必)(?<!无需)(?:只要|只想要|只需|我需要|我想要|给|来)(?:我)?"
+    r"(?:(?:一|个|步|条|点|句|简短的|小){0,4}|一[条个句点][^\n。！？，、；,.!?;]{1,16}的(?:小|简短)?)"
+    r"提示(?!词|信息|音|符)|"
     r"(?:^|[\s，,。;；！!？?]|请|只)提示(?:我)?一句|"
     r"\b(?:(?:don['’]t|do not|never|without)\s+(?:give|giving|tell|show|reveal)(?:\s+me)?|not|no)"
     r"\s+(?:the\s+)?(?:full\s+|final\s+)?(?:answer|solution)\b|"
     r"(?:只|仅|就)(?:给|告诉)(?:我)?(?:一[个条点步])?(?:能|可以|让|帮)[^？?，,。！!\n]{0,15}小?提示|"
     r"\b(?:(?:just|only|want|give me|offer|(?:can|could|may) I (?:have|get))\s+(?:a|one|a single)|one|a single)\s+(?:(?:small|short)\s+)?(?:hint|clue)\b"
-    r")|(?P<full>直接(?:给|告诉|算|解答)|完整(?:推导|解析|解答|答案)|告诉我答案|"
+    r")|(?P<full>直接(?:给|告诉|算|解答)|完整(?:推导|解析|解答|答案|解出)|告诉我答案|"
     r"\b(?:full (?:solution|answer|derivation)|give me the answer|direct answer)\b)",
     re.IGNORECASE,
 )
@@ -97,7 +100,13 @@ _DERIVATION_REQUEST = re.compile(
     r"\bhow (?:do (?:you|we) derive|is .{1,50} derived)\b",
     re.I,
 )
+_CHECK_REVISION = (
+    r"(?:这一步|这步|这样|这么写|这么改)(?:可以|行)吗|"
+    r"\b(?:is (?:this|that|my) (?:step|revision) (?:right|correct|valid)|"
+    r"does (?:this|that|my step) look (?:right|correct))\b"
+)
 _FOLLOW_UP = re.compile(
+    rf"(?:{_CHECK_REVISION})|"
     r"(?:^|[，,。！？!?;；])\s*(?:这样)?(?:对了?[吗么]|对不对|正确吗)[？?。!！]?\s*$|"
     r"(?:接下来|下一步|再提示|(?:这样|符号|检查|这一步|算|选|想)[^。！？?\n]{0,9}(?:对了?|正确)(?:吗|么|嘛)|然后呢|还有哪|哪里错|还要注意|下一条线索)|"
     r"(?:我(?:写|算|得|选|填)(?:的|出|到|了)?[^。！？?\n]{0,45}|^)(?:对|正确)(?:吗|么|嘛)|"
@@ -181,7 +190,7 @@ def turn_reply_scope(text: str, history: Sequence[Mapping] = ()) -> str:
 
 _CHECK_STEP = re.compile(
     rf"(?:{_CHECK_ONLY})|"
-    r"对不对|对了?[吗么]|正确吗|(?:这步|这样|这么写)可以吗|"
+    rf"对不对|对了?[吗么]|正确吗|(?:{_CHECK_REVISION})|"
     r"\b(?:is (?:it|that|this|my (?:step|answer|work))|am I) (?:right|correct)\b",
     re.I,
 )
@@ -221,10 +230,11 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
         word = (match[1] or match[2]).casefold()
         limit = {"一": 1, "one": 1, "二": 2, "两": 2, "two": 2, "三": 3, "three": 3}.get(word, word)
         return (
-            f"本轮只用 {limit} 句话，先直接回答，再在句数内说明理由。省去额外例子、追问和练习。"
+            f"本轮最多 {limit} 句话，写成一小段。把判断和理由连在一句里。"
+            "只保留问题要求的内容，省去单独的开场、重复总结和追问。"
             if zh
             else f"Use at most {limit} sentence{'' if str(limit) == '1' else 's'} in this reply. "
-            "Answer directly and fit the reason inside that limit. No extra examples, questions or exercises."
+            "Use one paragraph. Put the answer and the reason together. Skip any preamble, recap or question."
         )
     return (
         "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
@@ -233,20 +243,31 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
     )
 
 
+def explain_only_goal(text: str, language: str) -> str:
+    """A no-quiz request can still specify its own length."""
+    goal = (
+        "按要求解释后停下。省去互动提问、热身、复述要求和练习。"
+        if language.startswith("zh")
+        else "Explain as requested and stop. No questions, warmup, exercises or teach-back."
+    )
+    if _SENTENCE_LIMIT.search(text):
+        return goal + " " + brief_reply_goal(text, (), language)
+    return goal
+
+
 def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     """Select one job for this turn. A student checking a revision needs a verdict."""
     zh = language.startswith("zh")
     if checks_own_step(text):
         return (
-            "先判断这一步是否成立，再用简短依据说明哪里做对了或哪里要改，至多两句。"
-            "需要鼓励时，肯定学生写出的具体动作，说明它为什么有用。把你的验算说成自己的检查，不猜学生的理解、用时或担忧。"
-            "说清就停，省去订正后的算式、后续操作和追问。"
+            "用一句话判断这一步，理由只讲一个，落在学生写出的变化上。"
+            "需要鼓励时可再用一句话指出有用的选择。验算直接写依据，不猜思路、掌握程度、用时或情绪。"
+            "把订正和下一步留给学生，省去分节、追问和后续操作。"
             if zh
-            else "Give the verdict naturally in one short paragraph, at most two sentences. "
-            "Explain what makes the written step valid or where it first goes wrong. "
-            "When asked for encouragement, name a visible choice and its benefit. Own any check you perform. "
-            "Avoid labels, guesses about understanding, time spent or earlier worries. "
-            "Stop before a corrected equation, another operation or a follow-up question."
+            else "Combine the verdict and one reason about the written step in a single sentence. "
+            "For requested encouragement, a second sentence may identify a useful choice. "
+            "Show the evidence directly. Skip self-commentary and guesses about mastery, time spent or feelings. "
+            "Leave the correction and any further work to the learner."
         )
     start = (
         (
@@ -292,7 +313,7 @@ class HintBodyStream:
     )
     _FENCE = re.compile(r"^ {0,3}(?:```|~~~)", re.M)
 
-    # Only a separate, unsolicited continuation can end a step check. A hint,
+    # Only an unsolicited continuation can end a step check. A hint,
     # a requested next step, or a quoted example in a code block stays intact.
     _CONTINUATIONS = (
         "下一步",
@@ -304,11 +325,26 @@ class HintBodyStream:
         "next,",
         "now try ",
     )
-    _LINE = re.compile(r"\n[ \t>*#_-]{0,16}")
+    # Inside a sentence, match only an explicit direction, never a bare
+    # mention of the next term or step in an explanation.
+    _INLINE_MOVES = (
+        "后面只需",
+        "下一步，",
+        "接下来，",
+        "然后你可以",
+        "接下来你可以",
+        "now you can ",
+        "then you can ",
+        "your next step is to ",
+        "next, ",
+    )
+    _LINE_MOVES = _CONTINUATIONS + _INLINE_MOVES
+    _LOOKAHEAD = max(map(len, _LINE_MOVES))
+    _BOUNDARY = re.compile(r"(?:\n+|[;；。！？.!?])[ \t>*#_-]{0,16}")
 
     def __init__(self, question: str):
         self._allow = bool(self._MARKUP.search(question))
-        self._review = review_only(question)
+        self._review = checks_own_step(question) and not _MORE_HELP.search(question)
         self.pending = ""
         self.ended = False
 
@@ -320,19 +356,25 @@ class HintBodyStream:
         text = self.pending + piece
         self.pending = ""
         if self._review:
-            for line in self._LINE.finditer(text):
-                suffix = text[line.end() : line.end() + 20].casefold()
-                if not final and any(key.startswith(suffix) for key in self._CONTINUATIONS):
-                    self.pending = text[line.start() :]
-                    text = text[: line.start()]
-                    break
-                if not suffix.startswith(self._CONTINUATIONS):
+            for line in self._BOUNDARY.finditer(text):
+                sep = text[line.start()]
+                moves = self._LINE_MOVES if sep == "\n" else self._INLINE_MOVES
+                suffix = text[line.end() : line.end() + self._LOOKAHEAD].casefold()
+                if not suffix.startswith(moves):
+                    if not final and any(key.startswith(suffix) for key in moves):
+                        self.pending = text[line.start() :]
+                        text = text[: line.start()]
+                        break
                     continue
                 before = "".join(published) + text[: line.start()]
-                if before.strip() and len(self._FENCE.findall(before)) % 2 == 0:
-                    self.ended = True
-                    self.pending = ""
-                    return text[: line.start()].rstrip()
+                if not before.strip() or len(self._FENCE.findall(before)) % 2:
+                    continue
+                if before.rsplit("\n", 1)[-1].count("`") % 2:
+                    continue
+                self.ended = True
+                self.pending = ""
+                end = {";": ".", "；": "。", "\n": ""}.get(sep, sep)
+                return text[: line.start()].rstrip() + end
         for opening in self._OPEN.finditer(text):
             before = "".join(published) + text[: opening.start()]
             if not before.strip() or before.rsplit("\n", 1)[-1].strip():

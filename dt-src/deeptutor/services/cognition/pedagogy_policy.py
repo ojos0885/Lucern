@@ -164,12 +164,12 @@ def grounded_encouragement(language: str) -> str:
     """Feedback may use the current submission, never inferred study history."""
     if language.lower().startswith("zh"):
         return (
-            "先说提交的这一步是否成立。鼓励落在学生写出来的选择上，验算归实际做验算的人。"
+            "先说提交的这一步是否成立。鼓励落在学生写出来的选择上。验算直接给依据，省去自述。"
             "没有可肯定的步骤时，指出具体可改之处即可。不猜学习时长、作息和能力。"
         )
     return (
         "Give a verdict on the submitted step without false praise. Credit a choice the learner made, "
-        "without attributing your own verification to them or asking for correct work to be redone. "
+        "showing a check directly if useful. Skip claims about who verified it or instructions to redo correct work. "
         "Use only facts from this message. Avoid guesses about time spent, schedule or ability."
     )
 

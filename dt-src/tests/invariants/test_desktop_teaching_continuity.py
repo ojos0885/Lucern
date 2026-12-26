@@ -90,3 +90,104 @@ def test_padded_decimal_in_an_everyday_example_is_attributed_to_the_correct_oper
     note = decimal_comparison_note("Compare 0.68 and 0.7 in a real-life example.", [], "en")
     assert "0.7 as 0.70" in note and "example" in note
     assert not decimal_comparison_note("Compare 0.68 and 0.7 in feet.", [], "en")
+
+
+@pytest.mark.parametrize(
+    "first,check,expand",
+    [
+        ("我需要一个提示。", "我改过了，这一步可以吗？", "这一步可以吗？请完整解出未知数。"),
+        ("先不给答案。", "那我换个符号，这样行吗？", "请直接给出答案。"),
+        ("One small hint.", "Is this step valid?", "Now please give me the full solution."),
+        ("Just a hint.", "Does this look right?", "Can you give me the answer now?"),
+    ],
+)
+def test_verdict_only_follows_a_hint_but_not_a_change_of_task(first, check, expand):
+    from deeptutor.services.cognition.response_scope import checks_own_step
+
+    history = [{"role": "user", "content": first}]
+    assert turn_reply_scope(check, history) == "hint"
+    assert checks_own_step(check)
+    assert turn_reply_scope(check) != "hint"
+    assert turn_reply_scope(expand, history) != "hint"
+    assert turn_reply_scope("下周可以吗？", history) != "hint"
+    assert turn_reply_scope("Is this meeting valid?", history) != "hint"
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("请给我一条选证据的提示，不要代写。", True),
+        ("给一个关于反例的提示。", True),
+        ("给一条检查量纲的小提示。", True),
+        ("不要给一条选证据的提示。", False),
+        ("请给一条建议，省去详细的提示。", False),
+        ("请给一条完整的提示词。", False),
+        ("请给出问题的提示信息和错误码。", False),
+    ],
+)
+def test_a_hint_can_have_a_subject(text, expected):
+    assert (turn_reply_scope(text) == "hint") is expected
+
+
+def _stream_check(question, pieces):
+    from deeptutor.services.cognition.response_scope import HintBodyStream
+
+    policy = HintBodyStream(question)
+    published = []
+    for piece in pieces:
+        published.append(policy.feed(piece, published))
+    published.append(policy.feed("", published, final=True))
+    return "".join(published)
+
+
+@pytest.mark.parametrize(
+    "request_text,verdict,separator,continuation",
+    [
+        ("只核对这一步。", "括号里的项保留对了。", "；", "后面只需要两边除以 7。"),
+        ("只帮我检查这一步。", "这里加错了。", "。", "接下来，你可以先移项。"),
+        ("这一步可以吗？", "对，两边同乘了正数。", "。\n\n", "接下来，除去系数。"),
+        ("Just check this step.", "You're right.", ". ", "Now you can divide both sides by 3."),
+        ("Is this step valid?", "The sign is correct.", "; ", "then you can solve for it."),
+        ("Only check my step.", "It is valid.", ". ", "Your next step is to subtract 5."),
+    ],
+)
+def test_stop_at_follow_on_instructions_even_with_inline_punctuation(
+    request_text, verdict, separator, continuation
+):
+    given = verdict[:-1] + separator + continuation
+    for i in range(len(given) + 1):
+        assert _stream_check(request_text, [given[:i], given[i:]]) == verdict
+    assert _stream_check(request_text, list(given)) == verdict
+    compound = request_text + " Then give a hint for the next step."
+    assert _stream_check(compound, list(given)) == given
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Yes. The next term is 2.5 times the first.",
+        "保留原式。例如，横坐标 1.5 没有变化。",
+        "对。接下来的定义包含两个条件。",
+        "保留这句话中的引号。“接下来，你可以”是原文。",
+        "示例\n~~~txt\nA; then you can call f().\n~~~",
+        "Check the string " + chr(96) + "x; then you can" + chr(96) + " in the report.",
+    ],
+)
+def test_keep_feedback_prose_examples_and_code(text):
+    assert _stream_check("Only check my step.", list(text)) == text
+
+
+@pytest.mark.parametrize(
+    "text,lang,limit",
+    [
+        ("只用两句话解释，不出题。", "zh", "2 句话"),
+        ("不要出题，用一句话说明理由。", "zh", "1 句话"),
+        ("Explain in two sentences, no quiz.", "en", "2 sentences"),
+    ],
+)
+def test_no_quiz_keeps_the_requested_length(text, lang, limit):
+    from deeptutor.services.cognition.response_scope import explain_only_goal
+
+    assert turn_reply_scope(text) == "explain_only"
+    assert limit in explain_only_goal(text, lang)
+    assert turn_reply_scope("如果不出题会有什么影响？") != "explain_only"

@@ -2821,11 +2821,9 @@ class TurnExecutor:
                         else "Ask the requested question and wait. No clues or answer in the prose. Keep the solution in post-choice feedback only."
                     )
                 if _reply_scope == "explain_only":
-                    turn_pedagogy_parts.append(
-                        "只按用户指定的方式解释，讲清就停。不要反问、热身、出题、让用户复述或附加练习。"
-                        if turn_lang.startswith("zh")
-                        else "Explain as requested and stop. No questions, warmup, exercises or teach-back."
-                    )
+                    from deeptutor.services.cognition.response_scope import explain_only_goal
+
+                    turn_pedagogy_parts.append(explain_only_goal(raw_user_content, turn_lang))
                 if _reply_scope == "brief":
                     from deeptutor.services.cognition.response_scope import brief_reply_goal
 
