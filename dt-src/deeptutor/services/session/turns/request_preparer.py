@@ -81,6 +81,48 @@ def _normalize_reading_viewport(value: Any) -> dict[str, Any]:
     return _reading_viewport(sanitized)
 
 
+def _restore_breakdown_evidence(payload: dict, snapshot: dict) -> None:
+    """Replay a reader action against the original passage even after scrolling."""
+    config = snapshot.get("config")
+    if not isinstance(config, dict) or config.get("auto_reading_action") is not True:
+        return
+    kind = config.get("reading_breakdown")
+    if kind not in ("unit", "selection"):
+        return
+    material_id = _reading_material_id(snapshot.get("readingMaterialId"))
+    if (
+        not material_id
+        or _reading_material_id(payload.get("reading_material_id")) != material_id
+        or payload.get("reading_material_revision") != snapshot.get("readingMaterialRevision")
+        or payload.get("reading_workspace_id") != snapshot.get("readingWorkspaceId", "")
+    ):
+        # Do not apply a stored selection to a newly chosen document.
+        payload["attachments"] = []
+        if isinstance(payload.get("config"), dict):
+            payload["config"] = {
+                k: v
+                for k, v in payload["config"].items()
+                if k not in {"reading_breakdown", "auto_reading_action"}
+            }
+        return
+    payload["config"] = {
+        **(payload.get("config") or {}),
+        "auto_reading_action": True,
+        "reading_breakdown": kind,
+    }
+    view = _normalize_reading_viewport(snapshot.get("readingViewport"))
+    selection = snapshot.get("readingSelection")
+    if isinstance(selection, dict):
+        view = _normalize_reading_viewport(
+            {
+                "locator": selection.get("locator") or view.get("locator"),
+                "selection": selection.get("quote"),
+            }
+        )
+    if view:
+        payload["reading_viewport"] = view
+
+
 # Request snapshots use the browser's display keys. Only these saved turn
 # inputs are restored by Resend; runtime bookkeeping and message identity are
 # always assembled from the persisted message and current session instead.
@@ -1738,8 +1780,8 @@ class TurnRequestPreparer:
             or None,
             # Recovered from the original turn's snapshot so the regenerate runs
             # against the same document. An explicit override wins (the reader
-            # may have moved on), and the viewport is deliberately not restored —
-            # "where the user was looking" is stale by definition on a retry.
+            # may have moved on). Only an explicit exercise action is bound
+            # to a saved selection. Ordinary reading keeps the current view.
             "note_document_id": (
                 overrides.get("note_document_id")
                 if "note_document_id" in overrides
@@ -1811,6 +1853,7 @@ class TurnRequestPreparer:
                 if isinstance(payload.get("config"), dict):
                     payload["config"] = {**payload["config"], "data_saver_mode": resolved_ds}
 
+        _restore_breakdown_evidence(payload, snapshot)
         # Validate the complete replay request before removing the answer it
         # supersedes. A malformed stored snapshot or override must leave the
         # visible conversation intact so the learner can retry safely.

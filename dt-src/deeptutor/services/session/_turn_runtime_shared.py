@@ -983,6 +983,8 @@ def _request_snapshot_metadata(
     snapshot_config = dict(config)
     if payload.get("_auto_reading_action") is True:
         snapshot_config["auto_reading_action"] = True
+        if payload.get("_reading_breakdown") in ("unit", "selection"):
+            snapshot_config["reading_breakdown"] = payload["_reading_breakdown"]
     snapshot: dict[str, Any] = {
         "content": content,
         "capability": capability,

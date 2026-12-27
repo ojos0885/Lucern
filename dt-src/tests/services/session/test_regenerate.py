@@ -189,6 +189,45 @@ def _seed_session(
 
 
 class TestRegenerateLastTurn:
+    @pytest.mark.parametrize("replay", [True, False])
+    @pytest.mark.parametrize("kind", ["unit", "selection"])
+    def test_breakdown_retry_preserves_the_original_scope_and_evidence(self, store, replay, kind):
+        config = {"auto_reading_action": True, "reading_breakdown": kind}
+        snap = {
+            "config": config,
+            "readingMaterialId": "0123456789abcdef",
+            "readingViewport": {"locator": 4},
+            "readingSelection": {"locator": 4, "quote": "What is the derivative of x²?"},
+        }
+        sid, _, _ = _seed_session(store, user_metadata={"request_snapshot": snap})
+        runtime = TurnRuntimeManager(store=store)
+        recorder = _FakeStartTurnRecorder(store)
+        with patch.object(runtime, "start_turn", new=recorder):
+            asyncio.run(runtime.regenerate_last_turn(sid, overrides={"replay_snapshot": replay}))
+        payload = recorder.calls[0]
+        assert payload["config"] == config
+        assert payload["reading_viewport"] == {
+            "locator": 4,
+            "selection": "What is the derivative of x²?",
+        }
+        assert payload["reading_material_id"] == "0123456789abcdef"
+
+    def test_regeneration_never_carries_a_crop_to_another_document(self, store):
+        snap = {
+            "config": {"auto_reading_action": True, "reading_breakdown": "selection"},
+            "readingMaterialId": "abcdef0123456789",
+            "readingSelection": {"locator": 2, "quote": "private excerpt"},
+        }
+        sid, _, _ = _seed_session(store, user_metadata={"request_snapshot": snap})
+        runtime = TurnRuntimeManager(store=store)
+        recorder = _FakeStartTurnRecorder(store)
+        overrides = {"reading_material_id": "0123456789abcdef", "replay_snapshot": True}
+        with patch.object(runtime, "start_turn", new=recorder):
+            asyncio.run(runtime.regenerate_last_turn(sid, overrides=overrides))
+        assert not recorder.calls[0].get("reading_viewport")
+        assert not recorder.calls[0]["attachments"]
+        assert "reading_breakdown" not in recorder.calls[0]["config"]
+
     def test_assistant_tail_is_deleted_and_payload_replays_user(
         self, store: SQLiteSessionStore
     ) -> None:

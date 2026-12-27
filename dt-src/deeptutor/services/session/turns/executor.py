@@ -1271,6 +1271,7 @@ class TurnExecutor:
                 from deeptutor.services.storage import get_attachment_store
                 from deeptutor.utils.document_extractor import (
                     extract_documents_from_records,
+                    is_document_extension,
                 )
 
                 local_records: list[dict[str, Any]] = []
@@ -1329,8 +1330,21 @@ class TurnExecutor:
                 local_quotes = read_quotes(local_records)
                 quote_records = [r for r in local_records if is_quote(r)]
                 non_quote_records = [r for r in local_records if not is_quote(r)]
+                # Regenerated turns carry a file reference; extracted text
+                # never belongs on the client wire. Resolve it from the same
+                # stored user turn, never from a URL or a later submission.
+                saved_documents = ()
+                if is_regenerate and any(
+                    not r.get("base64") and is_document_extension(r["filename"])
+                    for r in non_quote_records
+                ):
+                    previous = await self.store.get_last_message(session_id, role="user")
+                    if previous and previous["id"] == payload.get("regenerated_from_message_id"):
+                        saved_documents = previous.get("attachments") or ()
                 local_doc_texts, extracted_records = await asyncio.to_thread(
-                    extract_documents_from_records, non_quote_records
+                    extract_documents_from_records,
+                    non_quote_records,
+                    saved_documents=saved_documents,
                 )
                 local_records = quote_records + extracted_records
 

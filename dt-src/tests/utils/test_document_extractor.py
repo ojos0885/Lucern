@@ -766,3 +766,20 @@ class TestExtractDocumentsFromRecords:
         assert "Reading Workspace" in doc_texts[1]
         assert updated[1]["truncated"] is True
         assert updated[1]["extracted_chars"] <= 10 + 160
+
+
+def test_resend_restores_only_text_from_the_same_saved_attachment(monkeypatch):
+    from deeptutor.utils import document_extractor as extractor
+
+    monkeypatch.setattr(extractor, "_current_limits", lambda: (200, 400, 10, 14))
+    file = {"id": "att1", "type": "file", "filename": "limit.md", "url": "/files/1", "base64": ""}
+    second = dict(file, id="att2", url="/files/2")
+    saved = [dict(file, extracted_text="first task"), dict(second, extracted_text="second task")]
+    texts, records = extractor.extract_documents_from_records([file, second], saved_documents=saved)
+    assert texts == ["[File: limit.md]\nfirst task", "[File: limit.md]\nseco"]
+    assert records[1]["truncated"] and records[1]["extracted_chars"] == 4
+    assert saved[1]["extracted_text"] == "second task"
+    for changed in ({"id": "other"}, {"url": "/files/3"}, {"filename": "other.md"}, {"id": ""}):
+        request = dict(file, **changed, extracted_text="untrusted")
+        assert not extractor.extract_documents_from_records([request], saved_documents=saved)[0]
+    assert not extractor.extract_documents_from_records([dict(file, extracted_text="untrusted")])[0]

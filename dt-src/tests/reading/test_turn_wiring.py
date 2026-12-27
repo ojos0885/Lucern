@@ -360,3 +360,14 @@ def test_auto_reading_action_is_preserved_in_request_snapshot_metadata() -> None
     assert snapshot_auto["config"].get("auto_reading_action") is True
     snapshot_plain = _snapshot({})
     assert "auto_reading_action" not in snapshot_plain["config"]
+
+
+@pytest.mark.parametrize("scope", ["unit", "selection"])
+def test_only_reader_actions_keep_a_valid_breakdown_scope_in_the_snapshot(scope):
+    auto = _snapshot({"_auto_reading_action": True, "_reading_breakdown": scope})
+    assert auto["config"] == {"auto_reading_action": True, "reading_breakdown": scope}
+    for invalid in (
+        {"_reading_breakdown": scope},
+        {"_auto_reading_action": True, "_reading_breakdown": "other"},
+    ):
+        assert "reading_breakdown" not in _snapshot(invalid)["config"]
