@@ -422,8 +422,12 @@ describe("MasteryTopicPage textbook edition integration & race hardening", () =>
     fireEvent.click(screen.getByTestId("calculus-heatmap"));
     expect(tree).toHaveAttribute("data-overlay", "off");
     expect(link.getAttribute("href")).toContain("track=M3");
-    fireEvent.change(await screen.findByTestId("calculus-edition"), { target: { value: "bnu_2019" } });
-    expect(await screen.findByTestId("mastery-edition-switcher")).toHaveValue("bnu_2019");
+    const selector = await screen.findByTestId("calculus-edition");
+    fireEvent.change(selector, { target: { value: "bnu_2019" } });
+    await waitFor(() => expect(selector).toHaveValue("bnu_2019"));
+    expect(screen.getByTestId("calculus-edition")).toBe(selector);
+    expect(screen.queryByTestId("mastery-edition-switcher")).not.toBeInTheDocument();
+    expect(link.getAttribute("href")).toContain("track=M3");
   });
 
   it("keeps graduate calculus controls off unrelated subjects", async () => {

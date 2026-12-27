@@ -1563,7 +1563,8 @@ export default function MasteryTopicPage() {
         {!needsRouteRepair && atlasSubjectId === "u_calc" && (
           <CalculusShortcuts
             workspaceId={topicWorkspaceId}
-            editions={mainTab === "outline" ? [] : availableEditions}
+            editions={availableEditions}
+            showingEdition={mainTab === "outline" && topicView === "edition"}
             selectedEdition={selectedEditionId}
             onSelectEdition={(id) => handleSelectEdition(id, { openOutline: true })}
             track={examTrack}
@@ -1684,7 +1685,9 @@ export default function MasteryTopicPage() {
           </div>
         )}
 
-        {!needsRouteRepair && mainTab === "outline" && (availableEditions.length > 0 || (atlasSubjectId && editionError)) ? (
+        {!needsRouteRepair && mainTab === "outline" && (
+          availableEditions.length > 0 ? atlasSubjectId !== "u_calc" : atlasSubjectId && editionError
+        ) ? (
           <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
             {availableEditions.length > 0 ? (() => {
               const activeEditionId =

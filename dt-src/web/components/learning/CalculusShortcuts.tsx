@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, FileText, Flame, PencilRuler } from "lucide-react";
+import { BookOpen, ChevronDown, FileText, Flame, PencilRuler } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { KaoyanTrack } from "@/features/exam-heatmap/transport/exam-heatmap-api";
@@ -15,6 +15,7 @@ interface CalculusShortcutsProps {
   workspaceId?: string;
   editions: AtlasEditionSummary[];
   selectedEdition: string;
+  showingEdition: boolean;
   onSelectEdition: (edition: string) => void;
   track: KaoyanTrack;
   onTrackChange: (next: KaoyanTrack) => void;
@@ -24,13 +25,14 @@ interface CalculusShortcutsProps {
 }
 
 export function CalculusShortcuts({
-  workspaceId, editions, selectedEdition, onSelectEdition, track, onTrackChange,
+  workspaceId, editions, selectedEdition, showingEdition, onSelectEdition, track, onTrackChange,
   heatmap, onToggleHeatmap, onOpenSheet,
 }: CalculusShortcutsProps) {
   const { t, i18n } = useTranslation();
   const editionName = (ed: AtlasEditionSummary) =>
     i18n.language?.startsWith("zh") ? ed.edition_name_zh : ed.edition_name_en || ed.edition_name_zh;
-  const current = editions.find((ed) => ed.edition_id === selectedEdition);
+  const current = editions.find((ed) => ed.edition_id === selectedEdition) ?? editions[0];
+  const title = current ? editionName(current) : t("Choose textbook");
   return (
     <nav
       aria-label={t("calculus.prep")}
@@ -50,20 +52,27 @@ export function CalculusShortcuts({
         {t("calculus.drill")}
       </Link>
       {editions.length > 0 && (
-        <label className="inline-flex min-w-0 items-center gap-1.5 pl-2">
+        <label className="relative inline-flex min-w-0 max-w-full items-center gap-1.5 pl-2">
           <BookOpen size={15} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
           <select
             data-testid="calculus-edition"
             aria-label={t("Choose textbook")}
-            className="h-8 max-w-52 cursor-pointer truncate rounded-lg border border-[var(--border)] bg-[var(--background)] px-2"
-            value=""
+            className="h-8 w-64 min-w-0 cursor-pointer appearance-none truncate rounded-lg border border-[var(--border)] bg-[var(--background)] pl-2 pr-7 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+            title={title}
+            value={showingEdition && current ? current.edition_id : ""}
             onChange={(event) => onSelectEdition(event.target.value)}
           >
-            <option value="" hidden>{current ? editionName(current) : t("Choose textbook")}</option>
+            {/* Selecting the displayed edition from the map also opens its outline. */}
+            <option value="" hidden>{title}</option>
             {editions.map((ed) => (
               <option key={ed.edition_id} value={ed.edition_id}>{editionName(ed)}</option>
             ))}
           </select>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2 text-[var(--muted-foreground)]"
+          />
         </label>
       )}
       <div
