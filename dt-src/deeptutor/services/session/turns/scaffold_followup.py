@@ -6,9 +6,7 @@ import json
 from typing import Any
 
 
-def scaffold_turn_message(
-    message: str, context: dict[str, Any] | None, language: str
-) -> str:
+def scaffold_turn_message(message: str, context: dict[str, Any] | None, language: str) -> str:
     """Keep the current problem at user level, out of durable system history."""
     question = str((context or {}).get("question") or "").strip()
     if not context or not question:

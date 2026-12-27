@@ -39,6 +39,7 @@ from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.atlas._svg_sanitize import (
     sanitize_diagram_svg as _sanitize_diagram_svg_impl,
 )
+from deeptutor.learning.atlas.calculus_variants import exponential_remainder
 from deeptutor.learning.atlas.choice_sanitizer import (
     _EXPLICIT_SPOILER_BLACKLIST_RE,
     normalize_spaced_inline_math,
@@ -2363,9 +2364,18 @@ class StepScaffoldRuntime:
         remix_available, recommended_remix_seed = self._compute_remix_info(
             state.atlas_kc_id, state.seed, kc=kc
         )
-        kaoyan_enrichment = _project_kaoyan_enrichment_summary(state.atlas_kc_id)
-        if kaoyan_enrichment is None and kc is not None and kc.atlas_kc_id != state.atlas_kc_id:
-            kaoyan_enrichment = _project_kaoyan_enrichment_summary(kc.atlas_kc_id)
+        kaoyan_enrichment = None
+        if state.mode != "L2" or state.completed:
+            if terms := exponential_remainder(spec):
+                kaoyan_enrichment = terms.enrichment(spec)
+            else:
+                kaoyan_enrichment = _project_kaoyan_enrichment_summary(state.atlas_kc_id)
+                if (
+                    kaoyan_enrichment is None
+                    and kc is not None
+                    and kc.atlas_kc_id != state.atlas_kc_id
+                ):
+                    kaoyan_enrichment = _project_kaoyan_enrichment_summary(kc.atlas_kc_id)
 
         return {
             "session_id": state.session_id,
@@ -3070,6 +3080,22 @@ class StepScaffoldRuntime:
         )
         bridge_zh = str((misc_meta or {}).get("bridge_zh") or "").strip()
         bridge_en = str((misc_meta or {}).get("bridge_en") or "").strip()
+        if not grade.is_correct and step.step_index == 1 and (terms := exponential_remainder(spec)):
+            a = terms.a
+            if grade.misconception_code == "chain_rule_missing_inner":
+                bridge_zh = (
+                    rf"你已经把 $-{a}x$ 求导成了 $-{a}$。再看 $e^{{{a}x}}$："
+                    rf"令 $u={a}x$，链式法则给出 $(e^u)'=e^u u'$。这里 $u'$ 是多少？"
+                )
+                bridge_en = (
+                    rf"You differentiated $-{a}x$ correctly. For $e^{{{a}x}}$, set $u={a}x$. "
+                    rf"The chain rule gives $(e^u)'=e^u u'$. What is $u'$?"
+                )
+            elif not grade.misconception_code:
+                bridge_zh = (
+                    rf"这一步只求分子的导数。分别写出 $e^{{{a}x}}$、$-1$、$-{a}x$ 的导数，再相加。"
+                )
+                bridge_en = rf"Only differentiate the numerator. Check $e^{{{a}x}}$, $-1$ and $-{a}x$ separately."
 
         if grade.is_correct:
             feedback_zh = "这一步验证通过，请继续。" if not state.completed else "全部步骤已完成！"

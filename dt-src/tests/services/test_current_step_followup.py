@@ -21,9 +21,7 @@ def test_followup_is_current_user_evidence_without_a_future_solution():
     assert "求导" in msg and "e^(4x)-4" in msg
     assert "hidden" not in msg and "stale question" not in msg
     assert msg.endswith("为什么不能拆开？")
-    other = scaffold_turn_message(
-        "Next?", {"question": "Next exercise", "step_id": "s2"}, "en"
-    )
+    other = scaffold_turn_message("Next?", {"question": "Next exercise", "step_id": "s2"}, "en")
     assert "Next exercise" in other and "求导" not in other
     assert "e^(4x)-4" not in other and other.endswith("Next?")
 

@@ -98,6 +98,58 @@ function makeL1Session(
 }
 
 describe("StepScaffoldCard", () => {
+  it("keeps related worked examples separate and identifies the actual stem", () => {
+    const session = makeL1Session();
+    session.kaoyan_enrichment = {
+      kc_id: session.atlas_kc_id,
+      step0_trees: [{
+        item_id: "other", stem_zh: "求余弦函数的导数",
+        step0_visual_signal_zh: "unrelated hint", chosen_route_zh: "trig",
+      }],
+      traps: [],
+      multi_method_cards: [{
+        card_id: "other-1", mini_example_stem_zh: "求余弦函数的导数",
+        standard_method_zh: "use the sine", fast_shortcut_zh: "differentiate",
+      }, {
+        card_id: "bad-kc", sub_kc_id: "foreign", mini_example_stem_zh: session.stem_zh,
+        standard_method_zh: "wrong topic", fast_shortcut_zh: "wrong topic",
+      }],
+      step0_count: 1, trap_count: 0, multi_method_count: 2,
+    };
+    render(<StepScaffoldCard pathId={session.path_id} session={session} />);
+    expect(screen.queryByText("unrelated hint")).toBeNull();
+    const toggle = screen.getByTestId("step-kaoyan-multi-method-toggle");
+    expect(toggle).toHaveTextContent(/related example/i);
+    fireEvent.click(toggle);
+    const panel = screen.getByTestId("step-kaoyan-multi-method-panel");
+    expect(panel).toHaveTextContent("求余弦函数的导数");
+    expect(panel).toHaveTextContent("use the sine");
+    expect(panel).not.toHaveTextContent("wrong topic");
+  });
+
+  it("prefers the matching method and keeps independent checks free of shortcuts", () => {
+    const session = makeL1Session();
+    session.kaoyan_enrichment = {
+      kc_id: session.atlas_kc_id,
+      step0_trees: [], traps: [],
+      multi_method_cards: [
+        { card_id: "other", mini_example_stem_zh: "Another problem",
+          standard_method_zh: "wrong example", fast_shortcut_zh: "no" },
+        { card_id: "target", mini_example_stem_zh: session.stem_zh,
+          standard_method_zh: "matching method", fast_shortcut_zh: "shortcut" },
+      ],
+      step0_count: 0, trap_count: 0, multi_method_count: 2,
+    };
+    const { rerender } = render(<StepScaffoldCard pathId={session.path_id} session={session} />);
+    fireEvent.click(screen.getByTestId("step-kaoyan-multi-method-toggle"));
+    const panel = screen.getByTestId("step-kaoyan-multi-method-panel");
+    expect(panel).toHaveTextContent("matching method");
+    expect(panel).not.toHaveTextContent("wrong example");
+    rerender(<StepScaffoldCard pathId={session.path_id}
+      session={{ ...session, session_id: "transfer", mode: "L2", can_use_hints: false }} />);
+    expect(screen.queryByTestId("step-kaoyan-multi-method-toggle")).toBeNull();
+  });
+
   it("sends only the visible problem, current step and its own submitted mistake", async () => {
     const { scaffoldFollowup } = await import("@/components/space/learning/scaffold-follow-up");
     const session = makeL1Session();

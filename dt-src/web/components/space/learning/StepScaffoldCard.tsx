@@ -1050,10 +1050,25 @@ export function StepScaffoldCard({
     () => extractHtmlTitle(localSession.visualizer_html),
     [localSession.visualizer_html],
   );
-  const kaoyanEnrichment = localSession.kaoyan_enrichment ?? null;
-  const kaoyanStep0 = kaoyanEnrichment?.step0_trees?.[0] ?? null;
-  const kaoyanTrap = kaoyanEnrichment?.traps?.[0] ?? null;
-  const kaoyanMultiCards = kaoyanEnrichment?.multi_method_cards ?? [];
+  // Offline packs group several examples by topic. A topic match alone
+  // cannot make another exercise's hint or worked solution the current one.
+  const enrichment = localSession.kaoyan_enrichment;
+  const kaoyanEnrichment =
+    enrichment?.kc_id === localSession.atlas_kc_id && (!isIndependentCheck || localSession.completed)
+      ? enrichment
+      : null;
+  const belongsToTopic = (item: { sub_kc_id?: string }) =>
+    !item.sub_kc_id || item.sub_kc_id === localSession.atlas_kc_id;
+  const matchesStem = (stem?: string) =>
+    !!stem?.trim() && stem.replace(/\s+/g, "") === localSession.stem_zh.replace(/\s+/g, "");
+  const matchesHint = (item: { sub_kc_id?: string; stem_zh?: string }) =>
+    belongsToTopic(item) && (!item.stem_zh?.trim() || matchesStem(item.stem_zh));
+  const kaoyanStep0 = kaoyanEnrichment?.step0_trees?.find(matchesHint);
+  const kaoyanTrap = kaoyanEnrichment?.traps?.find(matchesHint);
+  const examples = kaoyanEnrichment?.multi_method_cards?.filter(belongsToTopic) ?? [];
+  const sameProblem = examples.filter((card) => matchesStem(card.mini_example_stem_zh));
+  const relatedOnly = sameProblem.length === 0;
+  const kaoyanMultiCards = relatedOnly ? examples : sameProblem;
   const stageLabel = normalizeStageLabel(
     conceptLabName
       ? t("phase4_5.stepCard.conceptLabTitle", { title: conceptLabName })
@@ -1724,7 +1739,7 @@ export function StepScaffoldCard({
               ) : null}
             </div>
           ) : null}
-          {kaoyanMultiCards.length > 0 ? (
+          {kaoyanMultiCards.length > 0 && (!isStrictLock || localSession.completed) ? (
             <div
               data-testid="step-kaoyan-multi-method-drawer"
               className="overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)]"
@@ -1743,10 +1758,11 @@ export function StepScaffoldCard({
                     className="shrink-0 text-[var(--primary)]"
                   />
                   <span>
-                    {t("phase4_5.kaoyan.multiMethodToggle", {
-                      defaultValue:
-                        "Try a faster method (multi-method comparison)",
-                    })}
+                    {relatedOnly
+                      ? t("problemBreakdown.relatedMethod")
+                      : t("phase4_5.kaoyan.multiMethodToggle", {
+                          defaultValue: "Try a faster method (multi-method comparison)",
+                        })}
                   </span>
                 </span>
                 <ChevronDown
@@ -1767,6 +1783,11 @@ export function StepScaffoldCard({
                       key={card.card_id}
                       className="space-y-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] p-3"
                     >
+                      {relatedOnly && card.mini_example_stem_zh?.trim() ? (
+                        <p className="border-b border-[var(--border)] pb-2 font-medium">
+                          <InlineMathText text={card.mini_example_stem_zh} inlineDisplayMath />
+                        </p>
+                      ) : null}
                       {card.standard_method_zh?.trim() ? (
                         <div>
                           <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">

@@ -2426,6 +2426,11 @@ def verify_univ_calc_answer(
     zh = (language or "zh").startswith("zh")
     raw_bare, bare_checker = _resolve_calc_checker(checker, question=question, problem_context=problem_context)
     primary_code = _CHECKER_TO_PRIMARY_CODE.get(bare_checker) or _CHECKER_TO_PRIMARY_CODE.get(raw_bare) or "uc_indef_const_c_missing"
+    # This exact-equivalence checker is shared by intermediate derivatives and
+    # limits. A mismatch alone proves nothing about one-sided signs. Explicit
+    # distractors and the DNE branch below still supply evidence-based codes.
+    if bare_checker == "check_limit_exact":
+        primary_code = ""
     extra_meta = {"resolved_checker": bare_checker} if bare_checker else None
     calc_num_tol = 1e-7 if strictness_profile == "university" else (1e-3 if strictness_profile == "junior" else 1e-6)
 

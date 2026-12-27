@@ -2723,7 +2723,12 @@ class AtlasRegistry:
             payload["steps"] = norm_steps
 
         try:
-            return StepScaffoldProblemSpec.model_validate(payload)
+            spec = StepScaffoldProblemSpec.model_validate(payload)
+            if spec.subject_id == "u_calc":
+                from .calculus_variants import prepare_calculus_variant
+
+                prepare_calculus_variant(spec)
+            return spec
         except (ValidationError, ValueError, TypeError):
             return None
 
