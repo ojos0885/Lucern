@@ -260,6 +260,19 @@ def _format_step_display_text(text: str | None, *, is_chem: bool) -> str:
     return norm
 
 
+def _worked_scientific_number(value: str) -> str:
+    """Format only a complete numeric response; algebraic e can mean Euler's number."""
+    match = re.fullmatch(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+))[eE]([+-]?\d{1,4})", value)
+    if not match:
+        return ""
+    return rf"${match[1]}\times 10^{{{int(match[2])}}}$"
+
+
+def _same_worked_text(text: str, answer: str) -> bool:
+    """A terminal Chinese full stop alone does not make another explanation."""
+    return bool(answer) and text.strip().removesuffix("。") == answer.strip().removesuffix("。")
+
+
 def _format_step_options_display(
     options: list[str] | dict[str, str],
     *,
@@ -395,6 +408,10 @@ def _render_step_visualizer(
             else (dict(raw_default) if hasattr(raw_default, "items") else None)
         )
         problem_overrides = raw_overrides or None
+        if vis_tmpl == "phys_circuit_ohm_v1" and default_params and not problem_overrides:
+            from deeptutor.learning.atlas.kit_v2.subjects.h_phys_meters import legacy_circuit_lesson
+
+            vis_tmpl, default_params = legacy_circuit_lesson(str(resolved_kc_id or ""), default_params)
         merged_params, was_scaled = clamp_and_validate_params(
             vis_tmpl,
             None,
@@ -3621,12 +3638,17 @@ class StepScaffoldRuntime:
 
         is_chem_worked = _is_chemistry_context(state.subject_id, "")
         worked_steps: list[dict[str, Any]] = []
-        for s in spec.steps:
-            step_ans = str(s.expected_answer or "").strip()
-            if s.answer_type == "choice" and isinstance(s.options, dict) and step_ans in s.options:
-                step_ans = f"{step_ans}. {s.options[step_ans]}"
-            formatted_ans = ""
-            if step_ans:
+        final_text = str(spec.final_answer or "").strip()
+        final_answer_md = _format_step_display_text(final_text, is_chem=is_chem_worked)
+        for index, s in enumerate(spec.steps):
+            raw_answer = str(s.expected_answer or "").strip()
+            answer_text = raw_answer
+            step_ans = raw_answer
+            if s.answer_type == "choice" and isinstance(s.options, dict) and raw_answer in s.options:
+                answer_text = str(s.options[raw_answer]).strip()
+                step_ans = f"{raw_answer}. {answer_text}"
+            formatted_ans = _worked_scientific_number(raw_answer) if s.answer_type == "numeric" else ""
+            if step_ans and not formatted_ans:
                 if "$" in step_ans or "\\(" in step_ans or "\\[" in step_ans:
                     formatted_ans = _format_step_display_text(step_ans, is_chem=is_chem_worked)
                 elif (
@@ -3670,6 +3692,21 @@ class StepScaffoldRuntime:
                 else:
                     formatted_ans = _format_step_display_text(step_ans, is_chem=is_chem_worked)
             action_txt = _format_step_display_text(s.action_zh, is_chem=is_chem_worked)
+            # A choice may already be the entire action. Retain the shuffled
+            # letter with its answer and show any independent reasoning above it.
+            if s.answer_type == "choice" and _same_worked_text(action_txt, answer_text):
+                action_txt = ""
+            if index == len(spec.steps) - 1 and formatted_ans and final_text:
+                if _same_worked_text(final_text, answer_text) or _same_worked_text(final_text, step_ans):
+                    final_answer_md = formatted_ans
+                    formatted_ans = ""
+                elif (
+                    s.answer_type == "numeric"
+                    and s.unit_suffix
+                    and final_text == f"{raw_answer} {s.unit_suffix}"
+                ):
+                    final_answer_md = f"{formatted_ans} {s.unit_suffix}"
+                    formatted_ans = ""
             derivation_parts = [
                 part
                 for part in (
@@ -3689,9 +3726,8 @@ class StepScaffoldRuntime:
                 }
             )
 
-        final_answer_md = _format_step_display_text(spec.final_answer, is_chem=is_chem_worked) or (
-            worked_steps[-1]["derivation_markdown"] if worked_steps else ""
-        )
+        if not final_answer_md and worked_steps:
+            final_answer_md = worked_steps[-1]["derivation_markdown"]
         remix_available, recommended_remix_seed = self._compute_remix_info(
             state.atlas_kc_id, state.seed, kc=meta.get("kc")
         )

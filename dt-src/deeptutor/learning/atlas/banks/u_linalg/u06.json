@@ -512,17 +512,17 @@
               "prompt_zh": "两实向量的标准欧氏内积 $[\\alpha, \\beta] = \\alpha^T \\beta$ 的结果类型是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实数（标量）",
+                "实数",
                 "同维列向量"
               ],
-              "sub_expected": "实数（标量）",
+              "sub_expected": "实数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\|\\alpha\\| = \\sqrt{9\\cdot {a}^2} = 3\\cdot {a} = {norm_a}$。",
-              "prompt_zh": "$\\|\\alpha\\| = \\sqrt{9\\cdot {a}^2} = 3\\cdot {a} = {norm_a}$。"
+              "text_zh": "$\\|\\alpha\\| = \\sqrt{9\\cdot {a}^2} = 3\\cdot {a} = {norm_a}$。\n\n小问的理由　两个列向量按对应分量相乘再求和，得到一个实数。",
+              "prompt_zh": "$\\|\\alpha\\| = \\sqrt{9\\cdot {a}^2} = 3\\cdot {a} = {norm_a}$。\n\n小问的理由　两个列向量按对应分量相乘再求和，得到一个实数。"
             }
           ]
         },
@@ -682,17 +682,17 @@
                 "prompt_zh": "若 $\\alpha^T\\beta = 0$，两非零向量满足什么几何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互正交（夹角 $\\pi/2$）",
+                  "相互正交",
                   "相互平行"
                 ],
-                "sub_expected": "相互正交（夹角 $\\pi/2$）",
+                "sub_expected": "相互正交",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\frac{2}{2\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$（即夹角 $\\pi/4$）。",
-                "prompt_zh": "$\\frac{2}{2\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$（即夹角 $\\pi/4$）。"
+                "text_zh": "$\\frac{2}{2\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$（即夹角 $\\pi/4$）。\n\n小问的理由　两向量均非零，内积等于零表示夹角的余弦为零，即夹角是直角。",
+                "prompt_zh": "$\\frac{2}{2\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$（即夹角 $\\pi/4$）。\n\n小问的理由　两向量均非零，内积等于零表示夹角的余弦为零，即夹角是直角。"
               }
             ]
           }
@@ -2023,7 +2023,7 @@
           "kc_id": "u_linalg.u06.t02.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求线性函数的最大值。",
-          "action_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。",
+          "action_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\textstyle {norm_c}\\cdot{r}={maxv}$。",
           "why_zh": "内积的绝对值至多等于范数之积。要使带符号的内积最大，应让两个非零向量同向。",
           "checker": "check_gram_schmidt_step",
           "expected_answer": "{maxv}",
@@ -2055,8 +2055,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。",
-              "prompt_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。"
+              "text_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\textstyle {norm_c}\\cdot{r}={maxv}$。",
+              "prompt_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\textstyle {norm_c}\\cdot{r}={maxv}$。"
             }
           ]
         }
@@ -2130,17 +2130,17 @@
                 "prompt_zh": "半径约束 $x^2+y^2+z^2 = 9$ 对应的向量范数 $\\|\\beta\\|$ 是 $9$ 还是 $3$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3$（$\\sqrt{9}=3$，切忌直接乘 $9$）",
+                  "$3$",
                   "$9$"
                 ],
-                "sub_expected": "$3$（$\\sqrt{9}=3$，切忌直接乘 $9$）",
+                "sub_expected": "$3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\sqrt{1^2 + 2^2 + 2^2} = \\sqrt{9} = 3$。",
-                "prompt_zh": "$\\sqrt{1^2 + 2^2 + 2^2} = \\sqrt{9} = 3$。"
+                "text_zh": "$\\sqrt{1^2 + 2^2 + 2^2} = \\sqrt{9} = 3$。\n\n小问的理由　给定的 9 是范数的平方，取非负平方根得到 3。",
+                "prompt_zh": "$\\sqrt{1^2 + 2^2 + 2^2} = \\sqrt{9} = 3$。\n\n小问的理由　给定的 9 是范数的平方，取非负平方根得到 3。"
               }
             ]
           },
@@ -3098,17 +3098,17 @@
               "prompt_zh": "在标准正交基（既正交又单位化）下，坐标公式的分母 $[\\beta_i, \\beta_i]$ 恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（只有此时才简化为 $c_i = [\\alpha, \\beta_i]$）",
+                "$1$",
                 "$2$"
               ],
-              "sub_expected": "$1$（只有此时才简化为 $c_i = [\\alpha, \\beta_i]$）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$[\\alpha, \\beta_1] = {a}(1) + {b}(1) = {dot1}$，且 $[\\beta_1, \\beta_1] = 1^2 + 1^2 = 2$。",
-              "prompt_zh": "$[\\alpha, \\beta_1] = {a}(1) + {b}(1) = {dot1}$，且 $[\\beta_1, \\beta_1] = 1^2 + 1^2 = 2$。"
+              "text_zh": "$[\\alpha, \\beta_1] = {a}(1) + {b}(1) = {dot1}$，且 $[\\beta_1, \\beta_1] = 1^2 + 1^2 = 2$。\n\n小问的理由　标准正交基的每个基向量长度为 1，与自身的内积也为 1。于是坐标直接等于对应的内积。",
+              "prompt_zh": "$[\\alpha, \\beta_1] = {a}(1) + {b}(1) = {dot1}$，且 $[\\beta_1, \\beta_1] = 1^2 + 1^2 = 2$。\n\n小问的理由　标准正交基的每个基向量长度为 1，与自身的内积也为 1。于是坐标直接等于对应的内积。"
             }
           ]
         },
@@ -3141,17 +3141,17 @@
               "prompt_zh": "若忘了除以 $[\\beta_1, \\beta_1] = 2$ 而误答 $c_1 = {dot1}$，会造成坐标放大几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "放大了 $2$ 倍（即 $\\|\\beta_1\\|^2$ 倍）",
-                "不会有误差"
+                "是正确值的两倍",
+                "与正确值相同"
               ],
-              "sub_expected": "放大了 $2$ 倍（即 $\\|\\beta_1\\|^2$ 倍）",
+              "sub_expected": "是正确值的两倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$c_1 = \\frac{{dot1}}{2} = {c1}$。",
-              "prompt_zh": "$c_1 = \\frac{{dot1}}{2} = {c1}$。"
+              "text_zh": "$c_1 = \\frac{{dot1}}{2} = {c1}$。\n\n小问的理由　正确坐标等于内积除以 2。漏掉这一步，结果就成了正确值的两倍。",
+              "prompt_zh": "$c_1 = \\frac{{dot1}}{2} = {c1}$。\n\n小问的理由　正确坐标等于内积除以 2。漏掉这一步，结果就成了正确值的两倍。"
             }
           ]
         }
@@ -5941,17 +5941,17 @@
                 "prompt_zh": "施密特规范正交化会改变原向量组所张成的子空间 $\\operatorname{span}\\{\\alpha_1,\\alpha_2,\\alpha_3\\}$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
-                  "会缩小子空间维数"
+                  "张成的子空间不变",
+                  "张成的子空间维数变小"
                 ],
-                "sub_expected": "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
+                "sub_expected": "张成的子空间不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(0, 0, 1, 0)$。",
-                "prompt_zh": "$(0, 0, 1, 0)$。"
+                "text_zh": "$(0, 0, 1, 0)$。\n\n小问的理由　每一步都只减去已有方向的投影，再把非零向量单位化，张成的子空间保持不变。",
+                "prompt_zh": "$(0, 0, 1, 0)$。\n\n小问的理由　每一步都只减去已有方向的投影，再把非零向量单位化，张成的子空间保持不变。"
               }
             ]
           }
@@ -7333,26 +7333,26 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "已知三阶正交矩阵 $Q$ 的第 $1$ 列为 $q_1 = \\frac{1}{\\sqrt{6}}(1, 2, 1)^T$，在正交补平面 $x_1 + 2x_2 + x_3 = 0$ 中取第 $2$ 列 $q_2 = \\frac{1}{\\sqrt{2}}(1, 0, -1)^T$，写出合法的第 $3$ 列 $q_3$。",
-        "expected_answer": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
-        "final_answer": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
+        "expected_answer": "$\\pm\\frac{1}{\\sqrt{3}}(1,-1,1)^T$",
+        "final_answer": "$\\pm\\frac{1}{\\sqrt{3}}(1,-1,1)^T$",
         "action_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。",
         "why_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。",
         "final_options": [
           {
             "key": "A",
-            "text": "$\\frac1{\\sqrt3}(1,1,1)^T$",
+            "text": "$\\frac{1}{\\sqrt{3}}(1,1,1)^T$",
             "misconception_code": "ul_orthog_vec_norm_not_unit",
             "is_correct": "false"
           },
           {
             "key": "B",
-            "text": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
+            "text": "$\\pm\\frac{1}{\\sqrt{3}}(1,-1,1)^T$",
             "misconception_code": "",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "$\\frac1{\\sqrt2}(0,1,-1)^T$",
+            "text": "$\\frac{1}{\\sqrt{2}}(0,1,-1)^T$",
             "misconception_code": "ul_rank_nullity_miss",
             "is_correct": "false"
           },
@@ -7446,9 +7446,9 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$\\frac1{\\sqrt3}(1,1,1)^T$",
-              "B": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
-              "C": "$\\frac1{\\sqrt2}(0,1,-1)^T$",
+              "A": "$\\frac{1}{\\sqrt{3}}(1,1,1)^T$",
+              "B": "$\\pm\\frac{1}{\\sqrt{3}}(1,-1,1)^T$",
+              "C": "$\\frac{1}{\\sqrt{2}}(0,1,-1)^T$",
               "D": "$(1,-1,1)^T$"
             },
             "distractor_misconceptions": {
@@ -7477,7 +7477,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。 对应结论为“$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$”。"
+                "prompt_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。 对应结论为“$\\pm\\frac{1}{\\sqrt{3}}(1,-1,1)^T$”。"
               }
             ]
           }
@@ -11233,17 +11233,17 @@
               "prompt_zh": "正规方程 $A^T A\\hat{x} = A^T b$ 有唯一最小二乘解的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+                "$A$ 列满秩",
                 "$A$ 必须是方阵"
               ],
-              "sub_expected": "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+              "sub_expected": "$A$ 列满秩",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\hat{x}_1 = {a} - {x2} = {x1}$，故 $\\hat{x} = ({x1}, {x2})$。",
-              "prompt_zh": "$\\hat{x}_1 = {a} - {x2} = {x1}$，故 $\\hat{x} = ({x1}, {x2})$。"
+              "text_zh": "$\\hat{x}_1 = {a} - {x2} = {x1}$，故 $\\hat{x} = ({x1}, {x2})$。\n\n小问的理由　对任意非零向量 $x$，列满秩保证 $Ax\\ne0$。由 $x^TA^TAx=\\|Ax\\|^2$ 可知 $A^TA$ 正定。",
+              "prompt_zh": "$\\hat{x}_1 = {a} - {x2} = {x1}$，故 $\\hat{x} = ({x1}, {x2})$。\n\n小问的理由　对任意非零向量 $x$，列满秩保证 $Ax\\ne0$。由 $x^TA^TAx=\\|Ax\\|^2$ 可知 $A^TA$ 正定。"
             }
           ]
         }

@@ -162,7 +162,20 @@ def test_3992_banks_152_svgs_and_offline_pack_counts() -> None:
 
     # F4: all 15 trees have s3 + Audit Micro-Fix #2 on j_math.u11.t13.s4
     f4_ids = {kid for kid, tree in trees.items() if "s3" in tree["step_branch_index"]}
-    baseline(f4_ids, 379, "fdf007be23241d74ca7a622eed198baabb7246b4e4fb84765f7980d451a85ad2")
+    # v1.4.6 extended the offline explanations in three subjects. Preserve
+    # all v1.4.1 IDs, including the four junior physics lessons already present.
+    original_physics = {
+        "j_phys.u07.t02.s2",
+        "j_phys.u07.t08.s2",
+        "j_phys.u07.t12.s2",
+        "j_phys.u07.t13.s2",
+    }
+    legacy = {
+        kid for kid in f4_ids
+        if not kid.startswith(("h_phys.", "j_phys.", "u_linalg.")) or kid in original_physics
+    }
+    baseline(legacy, 379, "fdf007be23241d74ca7a622eed198baabb7246b4e4fb84765f7980d451a85ad2")
+    baseline(f4_ids, 774, "e37ec45491ec2ef7904231ff4af920888d4ffdd456fe20ad0592115ee9459723")
     check_patch("f4_drifted_15_trees_s3_patch.jsonl", "sub_kc_id", 15, f4_ids)
     assert set(trees) == set(bank_specs)
     for kid, spec in bank_specs.items():
@@ -172,7 +185,9 @@ def test_3992_banks_152_svgs_and_offline_pack_counts() -> None:
     for kid in f4_ids:
         s_ids = {b["step_id"] for b in trees[kid]["step_branches"]}
         assert "s3" in s_ids, f"Missing s3 on F4 KC {kid}"
-        assert "s3" in trees[kid]["step_branch_index"]
+        branch = trees[kid]["step_branch_index"]["s3"]
+        assert branch in trees[kid]["step_branches"], kid
+        assert branch["why_this_step_zh"].strip() and branch["everyday_analogy_zh"].strip(), kid
     f4_10_s3 = trees["j_math.u11.t13.s4"]["step_branch_index"]["s3"]
     assert "$riangle" not in f4_10_s3["why_this_step_zh"]
     assert r"$\triangle PBC$" in f4_10_s3["why_this_step_zh"]

@@ -522,7 +522,7 @@ def _ul_m6_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             r"$\{(x,y):x\ge0\}$",
         )
         return kc_spec(
-            stem_zh=r"在 $\mathbb R^2$ 中，哪个集合含零向量且对实数乘法封闭，却不对加法封闭？",
+            stem_zh=r"在 $\mathbb R^2$ 中，哪个集合含零向量，对数乘封闭，对加法却不封闭？",
             stem_en=r"Which subset of $\mathbb R^2$ contains zero and is closed under real scalar multiplication but not addition?",
             correct_zh=answers[0],
             correct_en=answers[0],
@@ -533,7 +533,7 @@ def _ul_m6_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 "ul_nonhomog_sol_struct",
                 "ul_sim_mat_order_inv",
             ),
-            explanation_zh="两条坐标轴的并对数乘封闭，但两个标准基向量的和不在轴上。",
+            explanation_zh="沿坐标轴缩放仍在这条轴上。把两条轴上的向量 $(1,0)$ 和 $(0,1)$ 相加，得到的 $(1,1)$ 却不在任何一条坐标轴上。",
             explanation_en="The union of the coordinate axes is closed under scaling, but the sum of the two standard basis vectors lies on neither axis.",
         )
     return kc_spec(
@@ -648,11 +648,11 @@ def _ul_m7_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         return kc_spec(
             stem_zh=rf"矩阵 $\begin{{pmatrix}}2&0&{a}\\0&2&0\\0&0&5\end{{pmatrix}}$ 能否相似对角化？请选择结论和理由都正确的一项。",
             stem_en=rf"Can $\begin{{pmatrix}}2&0&{a}\\0&2&0\\0&0&5\end{{pmatrix}}$ be diagonalized? Select the correct conclusion and reason.",
-            correct_zh="可以，根二的特征空间为二维",
+            correct_zh="可以，特征值 $2$ 对应的特征空间是二维的",
             correct_en="Yes, the eigenspace for two has dimension two",
             distractors_zh=[
                 "不可以，有重复特征值",
-                "不可以，因为它不对称",
+                "不可以，因为它不是对称矩阵",
                 "可以，因为任一可逆阵都能对角化",
             ],
             distractors_en=[

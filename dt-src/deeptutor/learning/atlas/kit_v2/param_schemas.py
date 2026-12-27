@@ -192,6 +192,9 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("mode", "enum", "incline", choices=("incline", "triangle")),
     ),
     "phys_circuit_ohm_v1": _schema(
+        _p("study", "enum", "dc", choices=("dc", "ac", "gauge")),
+        _p("ac_load", "enum", "sine", choices=("sine", "half", "open")),
+        _p("gauge_kind", "enum", "20", choices=("10", "20", "50", "screw")),
         _p("emf", "float", 12.0, 1.0, 50.0, unit_hint="V"),
         _p("r_int", "float", 1.0, 0.1, 10.0, unit_hint="ohm"),
         _p("r1", "float", 6.0, 1.0, 12.0, unit_hint="ohm"),
@@ -645,7 +648,13 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("n_upper", "int", 4, 2, 6),
     ),
     "phys_wheatstone_halfdeflect_v1": _schema(
-        _p("mode", "enum", "half_deflect", choices=("half_deflect", "wheatstone", "ohmmeter")),
+        _p(
+            "mode", "enum", "half_deflect",
+            choices=(
+                "half_deflect", "wheatstone", "ohmmeter", "range_v", "range_a", "va_outer",
+                "va_inner", "va_divider", "emf_ideal", "emf_source", "emf_load",
+            ),
+        ),
         _p("r_var", "float", 100.0, 10.0, 200.0, unit_hint="ohm"),
         _p("r_x", "float", 100.0, 10.0, 200.0, unit_hint="ohm"),
         _p("e_volt", "float", 3.0, 1.5, 6.0, unit_hint="V"),

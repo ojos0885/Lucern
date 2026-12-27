@@ -1529,6 +1529,82 @@ describe("Boost #6A: WhiteboardSubtitleBar + ChapterScrubberBar integration", ()
     expect(built[1].spokenText).not.toBe(built[2].spokenText);
   });
 
+  it("reuses the same voice when play starts as soon as the natural voice badge appears", async () => {
+    stubNeuralCapabilities();
+    let started = false;
+    const startWhenReady = () => {
+      // Exercise the first commit with a playable voice, before React flushes passive effects.
+      if (started || !screen.queryByTestId("wb-natural-voice-badge")) return;
+      started = true;
+      screen.getByTestId("wb-subtitle-play-btn").click();
+    };
+    render(
+      <React.Profiler id="voice-ready" onRender={startWhenReady}>
+        <WhiteboardSubtitleBar frameId="early" narration={makeMultiCueNarration(1)} language="zh" />
+      </React.Profiler>,
+    );
+    await waitFor(() => expect(FakeAudio.instances[0]?.play).toHaveBeenCalledTimes(1));
+    const play = screen.getByTestId("wb-subtitle-play-btn");
+    fireEvent.click(play);
+    fireEvent.click(play);
+    await waitFor(() => expect(FakeAudio.instances[0].play).toHaveBeenCalledTimes(2));
+    expect(mocks.fetch.mock.calls.filter(([url]) => url === "/api/voice/tts/cue")).toHaveLength(1);
+  });
+
+  it("never reuses the paused voice when the announced voice changes", async () => {
+    stubNeuralCapabilities();
+    const nextVoice = "Another local voice";
+    let switched = false;
+    const resumeOnSwitch = () => {
+      if (switched || screen.queryByTestId("wb-natural-voice-badge")?.title !== nextVoice) return;
+      switched = true;
+      screen.getByTestId("wb-subtitle-play-btn").click();
+    };
+    render(
+      <React.Profiler id="voice-change" onRender={resumeOnSwitch}>
+        <WhiteboardSubtitleBar frameId="switch" narration={makeMultiCueNarration(1)} language="zh" />
+      </React.Profiler>,
+    );
+    await screen.findByTitle("Kokoro Local ONNX");
+    const play = screen.getByTestId("wb-subtitle-play-btn");
+    fireEvent.click(play);
+    await waitFor(() => expect(FakeAudio.instances[0]?.play).toHaveBeenCalledTimes(1));
+    const previous = FakeAudio.instances[0].src;
+    fireEvent.click(play);
+    mocks.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ active_voice_quality: "local_neural", active_tts_label: nextVoice }),
+    });
+    act(() => {
+      window.dispatchEvent(new Event("lucern:voice-capabilities-changed"));
+    });
+    await waitFor(() => expect(FakeAudio.instances[0].play).toHaveBeenCalledTimes(2));
+    expect(FakeAudio.instances[0].src).not.toBe(previous);
+    expect(mocks.fetch.mock.calls.filter(([url]) => url === "/api/voice/tts/cue")).toHaveLength(2);
+  });
+
+  it("ignores a stale capability reply after the announced voice changes", async () => {
+    stubNeuralCapabilities();
+    let complete!: (reply: unknown) => void;
+    mocks.fetch.mockReturnValueOnce(
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+    );
+    render(<WhiteboardSubtitleBar frameId="late" narration={makeMultiCueNarration(1)} language="zh" />);
+    act(() => {
+      window.dispatchEvent(new Event("lucern:voice-capabilities-changed"));
+    });
+    await screen.findByTitle("Kokoro Local ONNX");
+    await act(async () => {
+      complete({
+        ok: true,
+        json: async () => ({ active_voice_quality: "local_neural", active_tts_label: "Stale voice" }),
+      });
+    });
+    expect(screen.getByTestId("wb-natural-voice-badge").title).toBe("Kokoro Local ONNX");
+  });
+
   it("immediately pauses prior Cue 0 audio on chapter-pill seek before Cue 2 resolves, aborts prefetches on same-cue drag, and protects non-zero seek offsets until loadedmetadata", async () => {
     const pendingFetches: Array<{
       cueId: string;

@@ -24,7 +24,7 @@ import {
   type MathLabPayloadV2,
 } from "@/lib/math-lab-eval";
 import type { LabLiveStore } from "@/features/lab/model/lab-live-store";
-import { formatLabLegendForInline } from "@/features/lab/model/lab-math-format";
+import { formatLabLegendForInline, formatTangentValue } from "@/features/lab/model/lab-math-format";
 import { SvgMathTspans } from "@/features/whiteboard/charts/WbChartHeader";
 import { SVG_MATH_TEXT_STYLE } from "@/features/whiteboard/lib/exportSvgAsset";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -1009,9 +1009,9 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
       derivativePolylines,
       secantLine,
       readout: t("lab.plot.tangentReadout", {
-        x0: tangentX.toFixed(2),
-        y0: y0.toFixed(2),
-        slope: slope.toFixed(2),
+        x0: formatTangentValue(tangentX),
+        y0: formatTangentValue(y0),
+        slope: formatTangentValue(slope),
       }),
     };
   }, [PAD_L, PAD_T, payload.tangent, compiledFunctions, evalEnv, plotH, plotW, samplePolyline, t, tangentX, toSvgX, toSvgY, xMax, xMin, xSpan]);
@@ -1847,7 +1847,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                             fontSize={11}
                             fontWeight={600}
                           >
-                            {`k = ${tangentOverlay.slope.toFixed(2)}`}
+                            {`k = ${formatTangentValue(tangentOverlay.slope)}`}
                           </text>
                         )}
                       </g>
@@ -1923,7 +1923,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                   aria-label={t("lab.plot.tangentAria")}
                   aria-valuemin={xMin}
                   aria-valuemax={xMax}
-                  aria-valuenow={Number(tangentX.toFixed(2))}
+                  aria-valuenow={tangentX}
                   onPointerDown={handleStartDrag}
                   onKeyDown={handleHandleKeyDown}
                   className="dt-lab-handle-focus cursor-grab active:cursor-grabbing"
@@ -1948,7 +1948,6 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                     strokeWidth={2}
                   />
                   {framelessWorkbench && (() => {
-                    const hx = clamp(tangentOverlay.px, PAD_L + 48, PAD_L + plotW - 48);
                     const aboveY = tangentOverlay.py - 24;
                     const belowY = tangentOverlay.py + 24;
                     const aboveFits = aboveY >= PAD_T + 14;
@@ -1957,8 +1956,10 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                       xAxisY !== null && Math.abs(aboveY - xAxisY) < 16;
                     const placeBelow = (!aboveFits || aboveHitsAxis) && belowFits;
                     const hy = placeBelow ? belowY : aboveY;
-                    const pillLabel = `(${tangentX.toFixed(2)}, ${tangentOverlay.y0.toFixed(2)})`;
+                    const pillLabel = `(${formatTangentValue(tangentX)}, ${formatTangentValue(tangentOverlay.y0)})`;
                     const pillW = Math.max(76, pillLabel.length * 6.4 + 14);
+                    const inset = pillW / 2 + 2;
+                    const hx = clamp(tangentOverlay.px, PAD_L + inset, PAD_L + plotW - inset);
                     return (
                       <g aria-hidden="true" pointerEvents="none">
                         <rect
