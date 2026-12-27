@@ -1604,6 +1604,35 @@ def get_experience_chapter_hooks(pack_id: str, language: str = "zh") -> list[dic
     return [dict(item) for item in (spec["quick_hooks_zh"] if zh else spec["quick_hooks_en"])]
 
 
+def experience_chapter_view(root: Path, material_id: str, original: Path) -> Path:
+    """Recover the display of empty chapter exports without changing content IDs or user files."""
+    # v1.4.7 built an accurate search index from the textbook but saved a
+    # metadata-only PDF. Only installed samples can use a bundled replacement.
+    from deeptutor.reading.store import content_hash
+
+    for record in _read_manifest(root).values():
+        if (
+            not isinstance(record, dict)
+            or record.get("source") != "open_experience_chapter"
+            or record.get("material_id") != material_id
+        ):
+            continue
+        spec = OPEN_EXPERIENCE_CHAPTERS.get(str(record.get("pack_id")))
+        if not spec:
+            continue
+        data = original.read_bytes()
+        if (
+            content_hash(data) != material_id
+            or b"/Producer (pypdf)" not in data
+            or b"/Count 0\n/Kids [ ]" not in data
+        ):
+            return original
+        asset = Path(__file__).parent / "assets" / "experience_chapters" / spec["asset_pdf"]
+        if asset.is_file():
+            return asset
+    return original
+
+
 def _render_experience_chapter_pdf(spec: dict[str, Any], *, zh: bool) -> tuple[bytes, Any, str]:
     """Load an authentic open-source textbook PDF excerpt for an open experience chapter."""
     from dataclasses import replace as _dc_replace

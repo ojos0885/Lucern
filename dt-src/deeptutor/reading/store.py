@@ -1566,12 +1566,17 @@ class ReadingStore:
             return changed
 
     def render_path(self, material_id: str) -> Path | None:
-        """Browser-ready EPUB archive; original bytes for all other formats."""
+        """Browser-ready archive, repaired built-in chapter, or original file."""
         manifest = self.manifest(material_id)
         if manifest.render_mode == "text":
             return None
         material_dir = self._dir(material_id)
-        return self._find_file_in_dir(material_dir / RENDER_DIR) or self._find_raw(material_dir)
+        path = self._find_file_in_dir(material_dir / RENDER_DIR) or self._find_raw(material_dir)
+        if manifest.render_mode == "pdf" and path is not None and path.stat().st_size <= 2048:
+            from deeptutor.services.practice.sample_packs import experience_chapter_view
+
+            return experience_chapter_view(self.root, material_id, path)
+        return path
 
     def _has_raw(self, material_id: str) -> bool:
         """Whether original bytes are already on disk, without loading them."""

@@ -3097,7 +3097,7 @@ async def get_raw(material_id: str) -> FileResponse:
     "/materials/{material_id}/render", response_class=WireResponse, responses=media_response("*/*")
 )
 async def get_render(material_id: str) -> FileResponse:
-    """Serve a browser-ready EPUB archive, or the original for other formats."""
+    """Serve the reader view, preserving the original file for downloads."""
     return await _material_file_response(material_id, browser_ready=True)
 
 

@@ -131,7 +131,7 @@ test.beforeEach(async ({ page }) => {
       return json([]);
     if (path === "/api/reading/materials") return json([material]);
     if (path === `/api/reading/materials/${MATERIAL_ID}`) return json(material);
-    if (path === `/api/reading/materials/${MATERIAL_ID}/raw`) {
+    if (path === `/api/reading/materials/${MATERIAL_ID}/render`) {
       return route.fulfill({ contentType: "application/pdf", body: pdfBytes });
     }
     if (path.endsWith("/position"))

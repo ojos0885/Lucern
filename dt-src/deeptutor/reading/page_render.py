@@ -52,7 +52,7 @@ def page_render_record(material_id: str, locator: int) -> dict | None:
         from deeptutor.reading import ReadingStore
         from deeptutor.services.pdf_backend import open_pdf
 
-        raw = ReadingStore().raw_path(material_id)
+        raw = ReadingStore().render_path(material_id)
         if raw is None or raw.suffix.lower() != ".pdf" or not raw.is_file():
             return None
         with open_pdf(raw) as doc:
@@ -89,7 +89,7 @@ def page_has_render(material_id: str, locator: int) -> bool:
         from deeptutor.reading import ReadingStore
         from deeptutor.services.pdf_backend import open_pdf
 
-        raw = ReadingStore().raw_path(material_id)
+        raw = ReadingStore().render_path(material_id)
         if raw is None or raw.suffix.lower() != ".pdf" or not raw.is_file():
             return False
         with open_pdf(raw) as doc:
@@ -123,7 +123,7 @@ def render_studio_region_png(
         from deeptutor.services.pdf_backend import PdfRect, open_pdf
 
         reading_store = store if store is not None else ReadingStore()
-        raw = reading_store.raw_path(material_id)
+        raw = reading_store.render_path(material_id)
         if raw is None or raw.suffix.lower() != ".pdf" or not raw.is_file():
             return None
 
