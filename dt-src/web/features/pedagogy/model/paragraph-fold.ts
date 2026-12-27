@@ -298,14 +298,37 @@ function summarizeStepLabel(
   return sliced ? `${prefix} · ${sliced}…` : prefix;
 }
 
+/** Short coaching turns often put the setup, warning and question in
+ * one paragraph. Only split complete sentences outside inline math. */
+function guidedSentences(text: string): string[] {
+  if (text.length > 720 || /[\x60\n]|\\\(|[\[\]]\(/.test(text)) return [text];
+  const result: string[] = [];
+  let inMath = false;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (text[i] === "$") inMath = !inMath;
+    if (inMath) continue;
+    if (/[。？！]/.test(text[i]) || (/[.!?]/.test(text[i]) && /\s/.test(text[i + 1] ?? ""))) {
+      result.push(text.slice(start, i + 1).trim());
+      start = i + 1;
+    }
+  }
+  if (start < text.length) result.push(text.slice(start).trim());
+  return !inMath && result.length >= 2 && result.every(part => part.length > 4) ? result : [text];
+}
+
 /**
- * Photomath-style client-side stepwise splitter.
+ * Client-side stepwise splitter.
  * Preserves atomic math/code blocks while splitting multi-step derivations
  * or structured multi-section explanations into progressive steps (0 LLM cost).
  */
 export function splitStepwiseBlocks(
   markdown: string,
-  options?: { language?: string; maxSteps?: number },
+  options?: { language?: string; maxSteps?: number; guided?: boolean },
 ): StepwiseSplitResult {
   const cleaned = stripInternalSurfaceLeakage(markdown || "");
   if (!cleaned) {
@@ -334,6 +357,13 @@ export function splitStepwiseBlocks(
       trimmed.includes("\\begin{");
 
     if (!hasFenceOrDisplay) {
+      if (options?.guided && atomicBlocks.length === 1) {
+        const sentences = guidedSentences(trimmed);
+        if (sentences.length > 1) {
+          expanded.push(...sentences);
+          continue;
+        }
+      }
       const lines = trimmed.split(/\r?\n/);
       const stepStarts: number[] = [];
       lines.forEach((line, idx) => {
@@ -407,7 +437,7 @@ export function splitStepwiseBlocks(
       steps.some((s) => s.isAtomicMath || s.body.includes("$")));
 
   return {
-    shouldDiscloseStepwise,
+    shouldDiscloseStepwise: shouldDiscloseStepwise || (options?.guided === true && steps.length >= 2),
     steps,
   };
 }

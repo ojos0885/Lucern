@@ -54,10 +54,58 @@ export function MarkdownFormulaTriggerBridge({
     const parent = anchor?.parentElement;
     if (!anchor || !parent) return;
 
+    const mathNodes = new Set<HTMLElement>();
+    const releaseMath = (node: HTMLElement) => {
+      node.removeAttribute("data-inspect-math");
+      node.removeAttribute("role");
+      node.removeAttribute("tabindex");
+      node.removeAttribute("aria-label");
+      mathNodes.delete(node);
+    };
+    const onFormula = (event: MouseEvent | KeyboardEvent) => {
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>("[data-inspect-math]");
+      if (!target || !mathNodes.has(target)) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event instanceof KeyboardEvent) {
+        if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
+      } else if (event.button !== 0 || window.getSelection()?.isCollapsed === false) {
+        return;
+      }
+      const tex = readTexFromDisplayHost(target.closest<HTMLElement>(".dt-math-display") ?? target);
+      if (!tex) return;
+      event.preventDefault();
+      event.stopPropagation();
+      dispatchOpenFormulaAnatomy({
+        latex: tex,
+        context: contextText.slice(0, 600),
+        source: "markdown_block",
+      });
+    };
+    parent.addEventListener("click", onFormula);
+    parent.addEventListener("keydown", onFormula);
     let active = true;
     const scan = () => {
       if (!active) return;
       const root = anchor.previousElementSibling as HTMLElement | null;
+      for (const node of mathNodes) {
+        if (!root?.contains(node)) releaseMath(node);
+      }
+      if (root && anchor.closest('[data-chat-message-role="assistant"]')) {
+        for (const formula of root.querySelectorAll<HTMLElement>(".katex")) {
+          if (mathNodes.has(formula) || formula.closest(INTERACTIVE_ANCESTOR_SELECTOR)) continue;
+          if (formula.matches("[role], [tabindex], [aria-label]") || formula.closest("pre, code, [contenteditable=true]")) continue;
+          const tex = readTexFromDisplayHost(formula.closest<HTMLElement>(".dt-math-display") ?? formula);
+          if (!tex) continue;
+          formula.dataset.inspectMath = "";
+          formula.setAttribute("role", "button");
+          formula.tabIndex = 0;
+          formula.setAttribute("aria-label", t("v130Formula.dissectFormulaAria", {
+            formula: tex.slice(0, 60),
+          }));
+          mathNodes.add(formula);
+        }
+      }
       if (!root) {
         setSlots((prev) => (prev.length ? [] : prev));
         return;
@@ -94,13 +142,8 @@ export function MarkdownFormulaTriggerBridge({
     };
 
     queueMicrotask(scan);
-    if (typeof MutationObserver === "undefined") {
-      return () => {
-        active = false;
-      };
-    }
-    const observer = new MutationObserver(scan);
-    observer.observe(parent, {
+    const observer = typeof MutationObserver === "undefined" ? null : new MutationObserver(scan);
+    observer?.observe(parent, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -108,9 +151,12 @@ export function MarkdownFormulaTriggerBridge({
     });
     return () => {
       active = false;
-      observer.disconnect();
+      observer?.disconnect();
+      parent.removeEventListener("click", onFormula);
+      parent.removeEventListener("keydown", onFormula);
+      for (const node of mathNodes) releaseMath(node);
     };
-  }, [enabled, isStreaming, contextText]);
+  }, [enabled, isStreaming, contextText, t]);
 
   const visibleSlots =
     enabled && !isStreaming
