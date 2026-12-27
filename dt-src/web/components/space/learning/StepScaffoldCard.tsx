@@ -867,6 +867,7 @@ export function StepScaffoldCard({
   const [hintLoading, setHintLoading] = useState(false);
   const [activeHint, setActiveHint] = useState<StepHintResponse | null>(null);
   const hintContent = activeHint ? hintText(activeHint, zh) : null;
+  const hintId = useId();
   const [subAnswer, setSubAnswer] = useState("");
   const [subChecking, setSubChecking] = useState(false);
   const stepRequestPending = submitting || hintLoading || subChecking;
@@ -2660,7 +2661,7 @@ export function StepScaffoldCard({
                         </span>
                       </div>
                       {hintContent.prompt ? (
-                        <p className="whitespace-pre-line">
+                        <p id={hintId} className="whitespace-pre-line">
                           <InlineMathText text={hintContent.prompt} />
                         </p>
                       ) : null}
@@ -2699,8 +2700,11 @@ export function StepScaffoldCard({
                               <input
                                 type="text"
                                 data-testid="step-sub-answer-input"
+                                aria-labelledby={hintContent.prompt ? hintId : undefined}
+                                aria-describedby={activeHint.unit_suffix ? hintId + "-unit" : undefined}
                                 value={subAnswer}
-                                disabled={stepRequestPending}
+                                disabled={submitting || hintLoading}
+                                readOnly={subChecking}
                                 onChange={(event) => editSubAnswer(event.target.value)}
                                 onKeyDown={(event) => {
                                   if (isImeComposing(event) || event.key !== "Enter") return;
@@ -2712,6 +2716,15 @@ export function StepScaffoldCard({
                                 )}
                                 className="min-h-[44px] min-w-[160px] flex-1 rounded-[var(--dt-radius-md)] border border-[var(--input)] bg-[var(--card)] px-3 text-[13px] text-[var(--foreground)]"
                               />
+                              {activeHint.unit_suffix ? (
+                                <span
+                                  id={hintId + "-unit"}
+                                  data-testid="step-sub-unit"
+                                  className="shrink-0 text-[13px] font-medium"
+                                >
+                                  <InlineMathText text={activeHint.unit_suffix} inlineDisplayMath />
+                                </span>
+                              ) : null}
                               <button
                                 type="button"
                                 data-testid="step-sub-verify-btn"

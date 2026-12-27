@@ -98,6 +98,49 @@ function makeL1Session(
 }
 
 describe("StepScaffoldCard", () => {
+  it.each(["m", "m²", "N", null])(
+    "uses the subquestion's own unit (%s) independently of the main step",
+    async (unit) => {
+      const session = makeL1Session();
+      session.steps[0].hint_level_used = 1;
+      session.steps[0].unit_suffix = "Pa";
+      const onRequestHint = async (req: StepHintRequest): Promise<StepHintResponse> => ({
+        session_id: req.session_id,
+        step_id: req.step_id,
+        step_index: 1,
+        level: 2,
+        kind: "sub_scaffold",
+        prompt_zh: "这次测量的读数是多少？",
+        prompt_en: "What value did you measure?",
+        sub_answer_type: "numeric",
+        sub_options: [],
+        quantity_kind: "default",
+        enforce_target_unit: unit !== null,
+        unit_suffix: unit,
+        sub_answer_checked: false,
+        sub_answer_correct: null,
+        worked_step: null,
+        why_zh: "",
+        hint_level_used: 2,
+        mastery_blocked: true,
+      });
+      render(
+        <StepScaffoldCard pathId="path_j_math" session={session} onRequestHint={onRequestHint} />,
+      );
+      fireEvent.click(screen.getByTestId("step-hint-btn"));
+      const form = await screen.findByTestId("step-hint-sub-scaffold");
+      const input = within(form).getByRole("textbox");
+      expect(form).not.toHaveTextContent("Pa");
+      if (unit) {
+        expect(within(form).getByText(unit)).toBeVisible();
+        expect(input).toHaveAccessibleDescription(unit);
+      } else {
+        expect(input).not.toHaveAttribute("aria-describedby");
+      }
+      expect(input).toHaveAccessibleName("What value did you measure?");
+    },
+  );
+
   it.each([
     {
       label: "one worked solution with a separate follow-up",
