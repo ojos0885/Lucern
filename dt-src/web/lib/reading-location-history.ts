@@ -1,6 +1,26 @@
 import type { UnitKind } from "@/lib/reading-api";
 import { browserStorage } from "@/shared/storage";
 
+/** Drop the sample tour's cover-page hint after progress is saved.
+ * Keep deliberate citation targets, route state, and links to other documents.
+ */
+export function sampleResumeHref(href: string, materialId: string): string | null {
+  const url = new URL(href);
+  const query = url.searchParams;
+  if (
+    !url.pathname.startsWith("/learning/reading/") ||
+    url.hash ||
+    !materialId ||
+    query.get("material") !== materialId ||
+    query.get("unit") !== "1" ||
+    query.getAll("material").length !== 1 ||
+    query.getAll("unit").length !== 1 ||
+    Array.from(query.keys()).some((key) => !["material", "unit", "dt_workspace"].includes(key))
+  ) return null;
+  query.delete("unit");
+  return url.pathname + url.search;
+}
+
 export const READING_HISTORY_LIMIT = 50;
 const STORAGE_PREFIX = "dt.reader.history.";
 

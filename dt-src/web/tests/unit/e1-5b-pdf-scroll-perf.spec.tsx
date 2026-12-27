@@ -691,6 +691,55 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
     expect(textLayer().childElementCount).toBe(0);
   });
 
+  it.each([
+    ["sample page two", "Lucern_Sample_Marginal_Decisions.pdf", "", 2, false],
+    ["ordinary PDF", "notes.pdf", "", 2, true],
+    ["citation", "Lucern_Sample_Marginal_Decisions.pdf", "&from=chat&quote=margin", 2, true],
+    ["failed write", "Lucern_Sample_Marginal_Decisions.pdf", "", 0, true],
+    ["later navigation", "Lucern_Sample_Marginal_Decisions.pdf", "", 2, true],
+    ["unconfirmed position", "Lucern_Sample_Marginal_Decisions.pdf", "", 1, true],
+  ] as const)("uses the confirmed reading position on reload and protects the target for %s", async (scenario, filename, extra, saved, keep) => {
+    vi.useFakeTimers();
+    const previousUrl = window.location.href;
+    const previousState = window.history.state;
+    const oldName = readerMocks.material.filename;
+    const start = "/learning/reading/rw_sample?material=rm_e15b_perf&dt_workspace=course&unit=1";
+    try {
+      window.history.replaceState({ reader: "active" }, "", start + extra);
+      Object.assign(readerMocks.material, { filename });
+      readerMocks.saveReadingPosition.mockResolvedValue({ locator: saved, source_anchor: "", percentage: saved / 12 });
+      if (saved === 0) readerMocks.saveReadingPosition.mockRejectedValueOnce(new Error("write failed"));
+      const destination = scenario === "later navigation" ? start.replace("course", "other") : start + extra;
+      render(
+        <ReaderPane
+          expectedMaterialId="rm_e15b_perf"
+          sessionId="sess_e15b"
+          onClose={vi.fn()}
+          externalJump={{ locator: 1, nonce: 1 }}
+        />,
+      );
+      await act(async () => { await Promise.resolve(); });
+      await act(async () => {
+        readerMocks.pdfVisibleLocator?.(1);
+        await Promise.resolve();
+        readerMocks.pdfVisibleLocator?.(2);
+        vi.advanceTimersByTime(400);
+        if (scenario === "later navigation") window.history.replaceState({ reader: "active" }, "", destination);
+        await Promise.resolve();
+      });
+      expect(readerMocks.saveReadingPosition).toHaveBeenCalled();
+      expect(window.history.state).toEqual({ reader: "active" });
+      const target = new URL(window.location.href);
+      expect(target.searchParams.get("material")).toBe("rm_e15b_perf");
+      expect(target.searchParams.get("dt_workspace")).toBe(scenario === "later navigation" ? "other" : "course");
+      expect(target.searchParams.get("unit")).toBe(keep ? "1" : null);
+      if (keep) expect(target.pathname + target.search).toBe(destination);
+    } finally {
+      Object.assign(readerMocks.material, { filename: oldName });
+      window.history.replaceState(previousState, "", previousUrl);
+    }
+  });
+
   it("debounces ReaderPane onLocatorChange by 200ms during cross-page scroll and flushes immediately on jump arrival", async () => {
     vi.useFakeTimers();
     const onLocatorChange = vi.fn();

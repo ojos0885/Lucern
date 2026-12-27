@@ -67,6 +67,26 @@ _CN_OEM_FORBIDDEN_TOKENS: tuple[str, ...] = (
 DistributionTier = Literal["open_core", "dual_license", "oem_reference", "custom_pack"]
 
 
+def read_bundled_pack_catalog(path: Path) -> dict[str, Any]:
+    """Read the local release descriptor, never a downloaded catalog or a user's cache."""
+    try:
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("packs"), list):
+        return {}
+    version = catalog.get("version")
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9][0-9A-Za-z._+-]{0,39}", version):
+        return {}
+    return catalog
+
+
+def bundled_pack_version() -> str:
+    # Only a missing or damaged installation needs the last known release.
+    catalog = read_bundled_pack_catalog(_ATLAS_ROOT / "atlas_catalog.json")
+    return catalog.get("version", "1.2.9")
+
+
 class PackPathError(ValueError):
     """Raised when a pack declares an unsafe, escaping, symlinked, or executable path."""
 
@@ -1016,7 +1036,9 @@ __all__ = [
     "PackOfflineAssetsEntry",
     "PackPathError",
     "PackSubjectEntry",
+    "bundled_pack_version",
     "discover_packs",
+    "read_bundled_pack_catalog",
     "load_pack_manifest",
     "validate_manifest_license_consistency",
     "validate_master_craft_pattern_file",

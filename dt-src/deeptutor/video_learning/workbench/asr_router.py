@@ -12,12 +12,13 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import queue
 from pathlib import Path
+import queue
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from typing import Any
 import uuid
 
@@ -142,11 +143,22 @@ class WhisperSidecarSupervisor:
                 logger.warning("Whisper worker did not exit after kill")
         finally:
             if wav is not None:
-                try:
-                    wav.unlink(missing_ok=True)
-                except OSError:
-                    pass
+                self._discard_wav(wav)
         return True
+
+    @staticmethod
+    def _discard_wav(wav: Path) -> None:
+        # A Windows reader may still be releasing its handle. Never wait under
+        # the state lock or replace the request error with a cleanup failure.
+        for delay in (0.01, 0.04, 0.1, 0):
+            try:
+                wav.unlink(missing_ok=True)
+                return
+            except OSError as exc:
+                if not delay or not isinstance(exc, PermissionError):
+                    logger.warning("Could not remove temporary Whisper audio (%s)", type(exc).__name__)
+                    return
+            time.sleep(delay)
 
     @staticmethod
     def _pump(proc: subprocess.Popen[str], lines: queue.Queue[str | None]) -> None:
@@ -239,10 +251,11 @@ class WhisperSidecarSupervisor:
                 with self._lock:
                     if generation != self._generation:
                         raise RuntimeError("Whisper worker stopped")
-                    self._wav = tmp_path
+                    # Hand cleanup to _stop until we claim the completed request.
+                    self._wav, tmp_path = tmp_path, None
                 req_id = uuid.uuid4().hex
                 payload = {
-                    "id": req_id, "wav_path": str(tmp_path),
+                    "id": req_id, "wav_path": tf.name,
                     "language": language, "initial_prompt": initial_prompt,
                 }
                 assert proc.stdin is not None
@@ -256,7 +269,7 @@ class WhisperSidecarSupervisor:
                 with self._lock:
                     if generation != self._generation:
                         raise RuntimeError("Whisper worker stopped")
-                    self._wav = None
+                    tmp_path, self._wav = self._wav, None
                     timer = threading.Timer(self._idle_timeout_s, lambda: self._stop(generation, timer))
                     timer.daemon = True
                     self._idle = timer
@@ -267,12 +280,7 @@ class WhisperSidecarSupervisor:
                 raise
             finally:
                 if tmp_path is not None:
-                    try:
-                        tmp_path.unlink(missing_ok=True)
-                    except PermissionError:
-                        # On Windows a concurrent shutdown may still be closing the WAV handle.
-                        if generation == self._generation:
-                            raise
+                    self._discard_wav(tmp_path)
 
 
 _WHISPER_SIDECAR = WhisperSidecarSupervisor()

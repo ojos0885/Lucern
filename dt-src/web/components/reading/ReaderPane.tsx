@@ -139,6 +139,7 @@ import {
   moveReadingHistory,
   pushReadingLocation,
   replaceCurrentReadingLocation,
+  sampleResumeHref,
   saveReadingHistory,
   selectReadingHistoryIndex,
   type ReadingLocationEntry,
@@ -1066,11 +1067,18 @@ export function ReaderPane({
           clearTimeout(positionSaveTimerRef.current);
         }
         positionSaveTimerRef.current = window.setTimeout(() => {
+          const entry = isSampleMaterial && material.render_mode === "pdf" && locator > 1
+            ? window.location.href
+            : null;
           void saveReadingPosition(materialId, {
             locator,
             source_anchor: "",
             percentage: total > 0 ? locator / total : 0,
-          }).then(() => {
+          }).then((saved) => {
+            if (entry && saved.locator === locator && window.location.href === entry) {
+              const resume = sampleResumeHref(entry, materialId);
+              if (resume) window.history.replaceState(window.history.state, "", resume);
+            }
             setPositionUnsaved(false);
           }).catch(() => {
             // Reading continues when a background progress write fails, but the
@@ -1080,7 +1088,7 @@ export function ReaderPane({
         }, 400);
       }
     },
-    [clearSettledTimer, commitLocationHistory, jump?.locator, material, onLocatorChange, reportViewport],
+    [clearSettledTimer, commitLocationHistory, isSampleMaterial, jump?.locator, material, onLocatorChange, reportViewport],
   );
 
   useEffect(() => {
