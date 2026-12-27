@@ -57,7 +57,10 @@ import {
 } from "@/lib/visual-state-store";
 import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 
+import type { ScaffoldFollowup } from "./scaffold-follow-up";
+
 export function MasteryComposer({
+  stepQuestion,
   placeholder,
   askHint,
   disabled,
@@ -70,6 +73,7 @@ export function MasteryComposer({
   onTriggerBtw,
   subjectId,
 }: {
+  stepQuestion?: ScaffoldFollowup;
   placeholder: string;
   /** A question the tutor suggests asking here; Tab takes it. "" for none. */
   askHint?: string;
@@ -161,6 +165,9 @@ export function MasteryComposer({
         const outgoingContent = observedVisual
           ? attachObservedVisualStateToPrompt(submission.content, observedVisual)
           : submission.content;
+        const config = stepQuestion && !submission.config?.followup_question_context
+          ? { ...submission.config, followup_question_context: stepQuestion }
+          : submission.config;
         sendMessage(
           outgoingContent,
           submission.attachments,
@@ -168,10 +175,10 @@ export function MasteryComposer({
           // Absent when no agent is picked, which is the ordinary case.
           submission.subagentBudget
             ? {
-                ...(submission.config ?? {}),
+                ...config,
                 subagent_consult_budget: submission.subagentBudget,
               }
-            : submission.config,
+            : config,
           submission.notebookReferences,
           submission.historyReferences,
           {
@@ -210,7 +217,7 @@ export function MasteryComposer({
       }
       sendAsNewMessage();
     },
-    [awaitingUserReply, disabled, sendMessage, state.sessionId, submitUserReply, replyInputRef, t],
+    [awaitingUserReply, disabled, sendMessage, state.sessionId, stepQuestion, submitUserReply, replyInputRef, t],
   );
 
   return (

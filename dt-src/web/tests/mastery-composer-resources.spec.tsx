@@ -8,7 +8,9 @@ import type { ComposerResourceCatalog } from "@/hooks/useComposerResources";
 initI18n("en");
 
 const captured = vi.hoisted(() => ({
+  sendMessage: vi.fn(),
   props: null as {
+    onSubmit?: (submission: { content: string; config?: Record<string, unknown> }) => void;
     resourceCatalog?: ComposerResourceCatalog;
     resourceSelection?: ResourceSelection;
     onResourceSelectionChange?: (selection: ResourceSelection) => void;
@@ -32,7 +34,7 @@ vi.mock("@/features/chat/ChatStateAdapter", () => ({
       workspaceId: "ws-1",
       isStreaming: false,
     },
-    sendMessage: vi.fn(),
+    sendMessage: captured.sendMessage,
     submitUserReply: vi.fn(),
     cancelStreamingTurn: () => undefined,
     setKBs: () => undefined,
@@ -80,7 +82,25 @@ const { MasteryComposer } = await import(
 describe("MasteryComposer resource wiring", () => {
   beforeEach(() => {
     captured.props = null;
+    captured.sendMessage.mockClear();
     captured.setResourceSelection.mockClear();
+  });
+
+  it("attaches step evidence without changing the visible message or the next free turn", () => {
+    const stepQuestion = {
+      question_type: "step_scaffold",
+      question: "Differentiate the numerator",
+      question_id: "variant", step_id: "derivative", atlas_kc_id: "u_calc.u03.t05.s2",
+    };
+    const first = render(<MasteryComposer placeholder="Ask" stepQuestion={stepQuestion} />);
+    captured.props?.onSubmit?.({ content: "Why?", config: { retained: 1 } });
+    expect(captured.sendMessage.mock.calls[0]?.[0]).toBe("Why?");
+    expect(captured.sendMessage.mock.calls[0]?.[2]).toEqual({
+      retained: 1, followup_question_context: stepQuestion,
+    });
+    first.rerender(<MasteryComposer placeholder="Ask" />);
+    captured.props?.onSubmit?.({ content: "Next" });
+    expect(captured.sendMessage.mock.calls[1]?.[2]).toBeUndefined();
   });
 
   it("passes catalog, selection, and the session setter through to the composer", () => {

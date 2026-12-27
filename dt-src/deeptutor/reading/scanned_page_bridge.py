@@ -476,7 +476,7 @@ async def bridge_scanned_reading_pages(
     """On-demand OCR/VLM bridge for empty/scanned pages in ``ReadingStore``."""
     try:
         manifest = await asyncio.to_thread(store.manifest, material_id)
-        raw_pdf = store.raw_path(material_id)
+        raw_pdf = store.render_path(material_id)
     except Exception:
         return ScannedBridgeResult()
 

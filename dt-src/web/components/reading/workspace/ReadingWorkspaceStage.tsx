@@ -55,6 +55,8 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
   onRefresh,
   documentJump,
   openCompare,
+  breakdownRequested,
+  breakdownBusy,
   onHeadingsChange,
   onActiveHeadingChange,
   onLocatorChange,
@@ -105,6 +107,8 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
     nonce: number;
   } | null;
   openCompare: boolean;
+  breakdownRequested?: boolean;
+  breakdownBusy?: boolean;
   onHeadingsChange: (headings: ReaderHeading[]) => void;
   onActiveHeadingChange: (id: string | null) => void;
   onLocatorChange: (locator: number) => void;
@@ -187,6 +191,8 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
             sessionId={sessionId}
             externalJump={documentJump}
             openCompare={openCompare}
+            breakdownRequested={breakdownRequested}
+            breakdownBusy={breakdownBusy}
             onHeadingsChange={onHeadingsChange}
             onActiveHeadingChange={onActiveHeadingChange}
             onLocatorChange={onLocatorChange}

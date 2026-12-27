@@ -99,9 +99,9 @@ import {
  * in, and what is in none of them" is the question this view exists to answer.
  */
 const GRID =
-  "grid grid-cols-[28px_minmax(0,1fr)_96px_28px] items-center gap-x-3 " +
-  "sm:grid-cols-[32px_minmax(0,1fr)_minmax(0,200px)_96px_28px] " +
-  "lg:grid-cols-[32px_minmax(0,1fr)_164px_minmax(0,220px)_96px_28px]";
+  "grid grid-cols-[28px_minmax(0,1fr)_96px_96px_28px] items-center gap-x-3 " +
+  "sm:grid-cols-[32px_minmax(0,1fr)_minmax(0,200px)_96px_96px_28px] " +
+  "lg:grid-cols-[32px_minmax(0,1fr)_164px_minmax(0,220px)_96px_96px_28px]";
 
 export type MaterialCategory = "all" | "textbook" | "exam" | "video";
 
@@ -163,7 +163,7 @@ export function MaterialLibraryPage() {
     setDropped([]);
     setShowUpload(false);
   }
-  async function openImported() {
+  async function openImported(action?: "breakdown") {
     if (!recent || openingMaterialId || recent.scope !== activeWorkspaceId()) return;
     setOpeningMaterialId(recent.material_id);
     try {
@@ -173,7 +173,7 @@ export function MaterialLibraryPage() {
       }, recent.scope);
       if (activeWorkspaceId() !== recent.scope) return;
       invalidateLearningLibraryCache();
-      router.push(readingMaterialRoute(workspace.workspace_id, recent.material_id, recent.scope));
+      router.push(readingMaterialRoute(workspace.workspace_id, recent.material_id, recent.scope, action));
     } catch {
       notify(t("library.openFailed"), { tone: "error" });
     } finally {
@@ -218,8 +218,9 @@ export function MaterialLibraryPage() {
   const [openingMaterialId, setOpeningMaterialId] = useState<string | null>(null);
 
   const openMaterialDirect = useCallback(
-    async (material: ReadingLibraryMaterial) => {
+    async (material: ReadingLibraryMaterial, action?: "breakdown") => {
       const scope = normalizeWorkspaceId(material.content_workspace_id);
+      const startedIn = activeWorkspaceId();
       const existingTarget = material.collections?.[0];
       if (existingTarget) {
         router.push(
@@ -227,6 +228,7 @@ export function MaterialLibraryPage() {
             existingTarget.workspace_id,
             material.material_id,
             scope,
+            action,
           ),
         );
         return;
@@ -240,6 +242,7 @@ export function MaterialLibraryPage() {
         const status = candidates.length
           ? await getSamplePacksStatus(undefined, scope).catch(() => null)
           : null;
+        if (activeWorkspaceId() !== startedIn) return;
         const sampleIds = new Set(
           status?.installed?.map((pack) => pack.workspace_id),
         );
@@ -253,12 +256,14 @@ export function MaterialLibraryPage() {
             true,
             scope,
           );
+          if (activeWorkspaceId() !== startedIn) return;
           invalidateLearningLibraryCache();
           router.push(
             readingMaterialRoute(
               fallbackCol.workspace_id,
               material.material_id,
               scope,
+              action,
             ),
           );
           return;
@@ -273,6 +278,7 @@ export function MaterialLibraryPage() {
           },
           scope,
         );
+        if (activeWorkspaceId() !== startedIn) return;
         if (createdWs?.workspace_id) {
           invalidateLearningLibraryCache();
           router.push(
@@ -280,6 +286,7 @@ export function MaterialLibraryPage() {
               createdWs.workspace_id,
               material.material_id,
               scope,
+              action,
             ),
           );
           return;
@@ -289,7 +296,9 @@ export function MaterialLibraryPage() {
       } finally {
         setOpeningMaterialId(null);
       }
-      setAssignFor(material);
+      if (activeWorkspaceId() !== startedIn) return;
+      if (action) notify(t("library.openFailed"), { tone: "error" });
+      else setAssignFor(material);
     },
     [collections, openingMaterialId, router, t],
   );
@@ -603,6 +612,11 @@ export function MaterialLibraryPage() {
       {recent && recent.scope === activeWorkspaceId() && (
         <div role="status" className="flex items-center gap-3 py-2 text-sm">
           <span className="min-w-0 truncate">{t("library.uploaded", { title: recent.title })}</span>
+          <button type="button" data-testid="uploaded-breakdown" disabled={Boolean(openingMaterialId)}
+            onClick={() => void openImported("breakdown")}
+            className="min-h-9 shrink-0 rounded-lg bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+            {t("problemBreakdown.action")}
+          </button>
           <button type="button" disabled={Boolean(openingMaterialId)} onClick={() => void openImported()}
             className="min-h-11 shrink-0 font-medium text-primary hover:underline">
             {t("materialsLibrary.actionRead")}
@@ -767,6 +781,7 @@ export function MaterialLibraryPage() {
           <span className="hidden min-w-0 sm:block">{t("In collections")}</span>
           <span className="text-right">{t("Added")}</span>
           <span />
+          <span />
         </div>
       )}
 
@@ -839,9 +854,9 @@ export function MaterialLibraryPage() {
                 setMenuFor(null);
                 setAssignFor(material);
               }}
-              onOpen={() => {
+              onOpen={(action) => {
                 setMenuFor(null);
-                void openMaterialDirect(material);
+                void openMaterialDirect(material, action);
               }}
               opening={openingMaterialId === material.material_id}
               onDelete={() => {
@@ -980,7 +995,7 @@ function MaterialRow({
   locale: string;
   menuOpen: boolean;
   onToggleMenu: () => void;
-  onOpen: () => void;
+  onOpen: (action?: "breakdown") => void;
   opening?: boolean;
   onAssign: () => void;
   onDelete: () => void;
@@ -1176,6 +1191,18 @@ function MaterialRow({
           )}
         </span>
 
+        {rowCategory === "textbook" && !failed && !preparing ? (
+          <button
+            type="button"
+            data-testid="material-breakdown"
+            aria-label={t("problemBreakdown.for", { title: material.title || material.filename })}
+            onClick={() => onOpen("breakdown")}
+            disabled={opening}
+            className="min-h-9 whitespace-nowrap rounded-md px-1.5 text-xs font-medium text-primary hover:bg-accent disabled:opacity-50"
+          >
+            {t("problemBreakdown.action")}
+          </button>
+        ) : <span />}
         <button
           type="button"
           data-material-row-menu="trigger"

@@ -557,7 +557,14 @@ def paper_digest_entry_sql(conn: sqlite3.Connection, *, alias: str = "n") -> str
     }
     if "origin_ref" in nb_cols:
         clauses.append(f"lower(COALESCE({alias}.origin_ref, '')) = 'paper_closed_loop'")
-    if "practice_staged_cards" in tables:
+    # The queue can read an older database before the first staged-card writer
+    # migrates it. Keep notebook, origin and KC exclusions active independently.
+    if (
+        "practice_staged_cards" in tables
+        and "id" in nb_cols
+        and {"committed_entry_id", "source_kind"}
+        <= {row[1] for row in conn.execute("PRAGMA table_info(practice_staged_cards)")}
+    ):
         clauses.append(
             f"EXISTS (SELECT 1 FROM practice_staged_cards psc "
             f"WHERE psc.committed_entry_id = {alias}.id AND lower(COALESCE(psc.source_kind, '')) = 'paper')"

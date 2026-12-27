@@ -37,7 +37,7 @@ for (const theme of ['glacier', 'study', 'light', 'dark', 'snow']) {
         if (path === '/api/reading/extensions' || path.endsWith('/annotations')) return json([]);
         if (path === '/api/reading/materials') return json([material()]);
         if (path === `/api/reading/materials/${mid}`) return json(material());
-        if (path.endsWith('/raw')) return route.fulfill({ contentType: 'application/pdf', body: pdf });
+        if (path.endsWith('/render')) return route.fulfill({ contentType: 'application/pdf', body: pdf });
         if (path.includes('/page-image/')) return route.fulfill({ contentType: 'image/png', body: png });
         if (path.includes('/page-repair-context/')) return json({ revision, text: revision === 1 ? original : corrected, view: { rotation: 0, crop: [0, 0, 1, 1] }, revisions: revision > 1 ? [1] : [], tasks: task ? [task] : [] });
         if (path.endsWith('/page-repairs') && route.request().method() === 'POST') {

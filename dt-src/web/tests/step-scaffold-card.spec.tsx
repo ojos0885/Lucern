@@ -98,6 +98,216 @@ function makeL1Session(
 }
 
 describe("StepScaffoldCard", () => {
+  it("keeps related worked examples separate and identifies the actual stem", () => {
+    const session = makeL1Session();
+    session.kaoyan_enrichment = {
+      kc_id: session.atlas_kc_id,
+      step0_trees: [{
+        item_id: "other", stem_zh: "求余弦函数的导数",
+        step0_visual_signal_zh: "unrelated hint", chosen_route_zh: "trig",
+      }],
+      traps: [],
+      multi_method_cards: [{
+        card_id: "other-1", mini_example_stem_zh: "求余弦函数的导数",
+        standard_method_zh: "use the sine", fast_shortcut_zh: "differentiate",
+      }, {
+        card_id: "bad-kc", sub_kc_id: "foreign", mini_example_stem_zh: session.stem_zh,
+        standard_method_zh: "wrong topic", fast_shortcut_zh: "wrong topic",
+      }],
+      step0_count: 1, trap_count: 0, multi_method_count: 2,
+    };
+    render(<StepScaffoldCard pathId={session.path_id} session={session} />);
+    expect(screen.queryByText("unrelated hint")).toBeNull();
+    const toggle = screen.getByTestId("step-kaoyan-multi-method-toggle");
+    expect(toggle).toHaveTextContent(/related example/i);
+    fireEvent.click(toggle);
+    const panel = screen.getByTestId("step-kaoyan-multi-method-panel");
+    expect(panel).toHaveTextContent("求余弦函数的导数");
+    expect(panel).toHaveTextContent("use the sine");
+    expect(panel).not.toHaveTextContent("wrong topic");
+  });
+
+  it("prefers the matching method and keeps independent checks free of shortcuts", () => {
+    const session = makeL1Session();
+    session.kaoyan_enrichment = {
+      kc_id: session.atlas_kc_id,
+      step0_trees: [], traps: [],
+      multi_method_cards: [
+        { card_id: "other", mini_example_stem_zh: "Another problem",
+          standard_method_zh: "wrong example", fast_shortcut_zh: "no" },
+        { card_id: "target", mini_example_stem_zh: session.stem_zh,
+          standard_method_zh: "matching method", fast_shortcut_zh: "shortcut" },
+      ],
+      step0_count: 0, trap_count: 0, multi_method_count: 2,
+    };
+    const { rerender } = render(<StepScaffoldCard pathId={session.path_id} session={session} />);
+    fireEvent.click(screen.getByTestId("step-kaoyan-multi-method-toggle"));
+    const panel = screen.getByTestId("step-kaoyan-multi-method-panel");
+    expect(panel).toHaveTextContent("matching method");
+    expect(panel).not.toHaveTextContent("wrong example");
+    rerender(<StepScaffoldCard pathId={session.path_id}
+      session={{ ...session, session_id: "transfer", mode: "L2", can_use_hints: false }} />);
+    expect(screen.queryByTestId("step-kaoyan-multi-method-toggle")).toBeNull();
+  });
+
+  it("sends only the visible problem, current step and its own submitted mistake", async () => {
+    const { scaffoldFollowup } = await import("@/components/space/learning/scaffold-follow-up");
+    const session = makeL1Session();
+    session.steps[0].worked_answer = "hidden-key";
+    session.steps[1].prompt_zh = "hidden-next-step";
+    const attempt = { session_id: session.session_id, step_id: "s1", answer: "10" };
+    const snapshot = (card = session, step = attempt) =>
+      scaffoldFollowup(card, "path_j_math", session.atlas_kc_id, "zh", step);
+    const current = snapshot();
+    expect(current?.question).toContain(session.stem_zh);
+    expect(current?.question).toContain(session.steps[0].prompt_zh);
+    expect(current).toMatchObject({ step_id: "s1", user_answer: "10", is_correct: false });
+    expect(JSON.stringify(current)).not.toMatch(/hidden-key|hidden-next-step|worked_answer/);
+    expect(snapshot({ ...session, path_id: "other" })).toBeUndefined();
+    expect(snapshot({ ...session, atlas_kc_id: "other" })).toBeUndefined();
+    expect(snapshot({ ...session, session_id: "remix" })?.user_answer).toBeUndefined();
+    expect(snapshot(session, { ...attempt, step_id: "s2" })?.user_answer).toBeUndefined();
+    session.steps[0].completed = true;
+    session.current_step_index = 1;
+    const next = snapshot();
+    expect(next?.step_id).toEqual("s2");
+    expect(next?.user_answer).toBeUndefined();
+    expect(next?.question).not.toContain(session.steps[0].prompt_zh);
+    expect(next?.question).toContain("hidden-next-step");
+    expect(scaffoldFollowup(session, session.path_id, session.atlas_kc_id, "en", null)?.question)
+      .toContain(session.stem_en);
+  });
+
+  it.each(["m", "m²", "N", null])(
+    "uses the subquestion's own unit (%s) independently of the main step",
+    async (unit) => {
+      const session = makeL1Session();
+      session.steps[0].hint_level_used = 1;
+      session.steps[0].unit_suffix = "Pa";
+      const onRequestHint = async (req: StepHintRequest): Promise<StepHintResponse> => ({
+        session_id: req.session_id,
+        step_id: req.step_id,
+        step_index: 1,
+        level: 2,
+        kind: "sub_scaffold",
+        prompt_zh: "这次测量的读数是多少？",
+        prompt_en: "What value did you measure?",
+        sub_answer_type: "numeric",
+        sub_options: [],
+        quantity_kind: "default",
+        enforce_target_unit: unit !== null,
+        unit_suffix: unit,
+        sub_answer_checked: false,
+        sub_answer_correct: null,
+        worked_step: null,
+        why_zh: "",
+        hint_level_used: 2,
+        mastery_blocked: true,
+      });
+      render(
+        <StepScaffoldCard pathId="path_j_math" session={session} onRequestHint={onRequestHint} />,
+      );
+      fireEvent.click(screen.getByTestId("step-hint-btn"));
+      const form = await screen.findByTestId("step-hint-sub-scaffold");
+      const input = within(form).getByRole("textbox");
+      expect(form).not.toHaveTextContent("Pa");
+      if (unit) {
+        expect(within(form).getByText(unit)).toBeVisible();
+        expect(input).toHaveAccessibleDescription(unit);
+      } else {
+        expect(input).not.toHaveAttribute("aria-describedby");
+      }
+      expect(input).toHaveAccessibleName("What value did you measure?");
+    },
+  );
+
+  it.each([
+    {
+      label: "an opening reason followed by a distinct result",
+      prompt: "先看单调性。 对应结论为“可逆”。",
+      work: "先看单调性。 对应结论为“可逆”。",
+      why: "先看单调性。",
+      unique: ["先看单调性。", "对应结论为“可逆”。"],
+      formulaCount: 0,
+    },
+    {
+      label: "a partial numerical match that must not suppress the reason",
+      prompt: "取值为 0.15 米。",
+      work: "取值为 0.15 米。",
+      why: "取值为 0.1 米时要重新计算。",
+      unique: ["取值为 0.15 米。", "取值为 0.1 米时要重新计算。"],
+      formulaCount: 0,
+    },
+    {
+      label: "one worked solution with a separate follow-up",
+      prompt: "先算 $7-3$。\n\n再看小问的理由。",
+      work: " 先算 $7-3$。\r\n\r\n再看小问的理由。 ",
+      why: "两边要减去同一个数。",
+      unique: ["先算", "再看小问的理由。", "两边要减去同一个数。"],
+      formulaCount: 1,
+    },
+    {
+      label: "a reason already included as a whole paragraph",
+      prompt: "移项。\n\n等式两边同减。",
+      work: "移项。\n\n等式两边同减。",
+      why: "等式两边同减。",
+      unique: ["移项。", "等式两边同减。"],
+      formulaCount: 0,
+    },
+    {
+      label: "distinct instructions, computation and justification",
+      prompt: "先算 $7-3$。",
+      english: "Subtract the same number from each side.",
+      work: "合并后 $2x=4$。",
+      why: "合并后 $2x=4$，再除以二。",
+      unique: ["Subtract the same number", "再除以二。"],
+      formulaCount: 2,
+    },
+    {
+      label: "a prompt-only solution with a reason",
+      prompt: "把未知数放到左边。",
+      work: null,
+      why: "保持等式成立。",
+      unique: ["把未知数放到左边。", "保持等式成立。"],
+      formulaCount: 0,
+    },
+  ])("shows $label without declaring completion", async (example) => {
+    const session = makeL1Session();
+    session.steps[0].hint_level_used = 2;
+    const onRequestHint = async (req: StepHintRequest): Promise<StepHintResponse> => ({
+      session_id: req.session_id,
+      step_id: req.step_id,
+      step_index: 1,
+      level: 3,
+      kind: "worked_step",
+      prompt_zh: example.prompt,
+      prompt_en: "english" in example ? example.english ?? "" : "",
+      sub_answer_type: "",
+      sub_options: [],
+      quantity_kind: "default",
+      enforce_target_unit: false,
+      unit_suffix: null,
+      sub_answer_checked: null,
+      sub_answer_correct: null,
+      worked_step: example.work,
+      why_zh: example.why,
+      hint_level_used: 3,
+      mastery_blocked: true,
+    });
+    render(
+      <StepScaffoldCard pathId="path_j_math" session={session} onRequestHint={onRequestHint} />,
+    );
+    fireEvent.click(screen.getByTestId("step-hint-btn"));
+    const panel = await screen.findByTestId("step-hint-panel-level-3");
+    for (const fragment of example.unique) {
+      expect((panel.textContent ?? "").split(fragment)).toHaveLength(2);
+    }
+    expect(panel.querySelectorAll(".katex")).toHaveLength(example.formulaCount);
+    expect(within(panel).getByTestId("step-hint-assisted-note")).toHaveTextContent(
+      "solve it on your own",
+    );
+  });
+
   it("renders 5-beat dots, 5-state mastery badge, reading-tier KaTeX stem, and zero internal terms", () => {
     const { container } = render(
       <StepScaffoldCard pathId="path_j_math" session={makeL1Session()} />,
@@ -280,12 +490,32 @@ describe("StepScaffoldCard", () => {
     });
     fireEvent.click(screen.getByTestId("step-sub-verify-btn"));
     expect(await screen.findByTestId("step-sub-feedback")).toHaveTextContent(
-      "Mini step looks good",
+      "That's right. Now try the step above.",
+    );
+
+    // Editing invalidates the old mark. IME confirmation is not a submit.
+    const subInput = screen.getByTestId("step-sub-answer-input");
+    fireEvent.change(subInput, { target: { value: "5" } });
+    expect(screen.queryByTestId("step-sub-feedback")).not.toBeInTheDocument();
+    const count = onRequestHint.mock.calls.length;
+    fireEvent.keyDown(subInput, { key: "Enter", isComposing: true });
+    expect(onRequestHint).toHaveBeenCalledTimes(count);
+    fireEvent.keyDown(subInput, { key: "Enter" });
+    expect(screen.getByTestId("step-hint-btn")).toBeDisabled();
+    fireEvent.keyDown(document, { key: "h" });
+    expect(onRequestHint).toHaveBeenCalledTimes(count + 1);
+    expect(onSubmitStep).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId("step-sub-feedback")).toHaveTextContent(
+      "Take another look",
     );
 
     // Hint 3 worked step + assisted mastery note
     fireEvent.click(screen.getByTestId("step-hint-btn"));
     expect(await screen.findByTestId("step-hint-assisted-note")).toBeInTheDocument();
+
+    const exhausted = onRequestHint.mock.calls.length;
+    fireEvent.keyDown(document, { key: "h" });
+    expect(onRequestHint).toHaveBeenCalledTimes(exhausted);
 
     // Correct step 1 submission collapses step 1 into green check row and advances to step 2
     expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(

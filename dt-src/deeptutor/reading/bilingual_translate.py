@@ -251,7 +251,7 @@ def _extract_reading_order_paragraphs(
 
     manifest = store.manifest(material_id)
     if manifest.render_mode == "pdf" and not page_edit_id(store, material_id, manifest, locator):
-        pdf_path = store.raw_path(material_id)
+        pdf_path = store.render_path(material_id)
         if pdf_path is not None and pdf_path.is_file():
             try:
                 from deeptutor.services.pdf_backend import open_pdf

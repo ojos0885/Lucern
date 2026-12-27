@@ -158210,7 +158210,7 @@
     },
     "/api/reading/materials/{material_id}/render": {
       "get": {
-        "description": "Serve a browser-ready EPUB archive, or the original for other formats.",
+        "description": "Serve the reader view, preserving the original file for downloads.",
         "operationId": "get_render_api_reading_materials__material_id__render_get",
         "parameters": [
           {

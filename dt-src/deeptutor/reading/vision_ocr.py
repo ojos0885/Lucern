@@ -464,7 +464,7 @@ async def _recognize_page_core(
     except Exception:
         is_paper = False
     render_dpi = PAPER_RENDER_DPI if is_paper else DEFAULT_RENDER_DPI
-    raw_pdf = store.raw_path(material_id)
+    raw_pdf = store.render_path(material_id)
     png_bytes = await asyncio.to_thread(
         render_pdf_page_png,
         raw_pdf,
@@ -907,7 +907,7 @@ async def _local_page(
 ) -> dict[str, Any]:
     base = await asyncio.to_thread(capture_ocr_base, store, material_id, loc)
     png_bytes = await asyncio.to_thread(
-        render_pdf_page_png, store.raw_path(material_id), loc, dpi=max(120, min(220, int(dpi)))
+        render_pdf_page_png, store.render_path(material_id), loc, dpi=max(120, min(220, int(dpi)))
     )
     key = {
         "content_id": base.source_hash or material_id, "page_no": loc,

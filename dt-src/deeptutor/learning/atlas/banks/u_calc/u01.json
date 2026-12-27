@@ -25,7 +25,18 @@
           "probe": "若 $f(1)=2$，$f(-1)=-2$，取绝对值后这两个点的纵坐标怎样？",
           "probe_a": "相同",
           "probe_b": "互为相反数且不为零",
-          "probe_answer": "相同"
+          "probe_answer": "相同",
+          "first_question": "取 $f(x)=x-1$，令 $g(x)=|f(x)|$。点 $x=-1$ 和 $x=1$ 对应的两个 $g$ 值依次是多少？",
+          "first_a": "$-2,0$",
+          "first_b": "$0,2$",
+          "first_c": "$2,0$",
+          "first_d": "$2,2$",
+          "first_work": "$f(-1)=-2$，$f(1)=0$。绝对值只改变负数的符号，所以 $g(-1)=2$，$g(1)=0$。",
+          "first_hint": "先把 $-1$ 代入 $x-1$，再对整个结果取绝对值。",
+          "first_probe": "$|-1-1|$ 等于多少？",
+          "first_yes": "$2$",
+          "first_no": "$0$",
+          "first_goal": "比较一对关于原点对称的自变量所对应的绝对值。"
         },
         {
           "sc": "若 $f(x)$ 在 $[a, c]$ 与 $[c, b]$ 上均单调且在 $x=c$ 处连续，判定 $f(x)$ 在 $[a, b]$ 上是否必单调",
@@ -38,7 +49,18 @@
           "probe": "一支笔在纸上先沿斜线下行，再不停笔地上行。两段相接处是否连续？",
           "probe_a": "不连续，因为方向变了",
           "probe_b": "连续，笔尖没有跳到别处",
-          "probe_answer": "连续，笔尖没有跳到别处"
+          "probe_answer": "连续，笔尖没有跳到别处",
+          "first_question": "先看 $g(x)=|x|$。当 $x$ 依次取 $-1,0,1$ 时，三个函数值按什么顺序出现？",
+          "first_a": "$-1,0,1$",
+          "first_b": "$1,0,-1$",
+          "first_c": "$1,0,1$",
+          "first_d": "$0,1,0$",
+          "first_work": "绝对值是到原点的距离。从 $-1$ 走到 $0$ 再走到 $1$，距离先从 $1$ 降到 $0$，又回到 $1$。",
+          "first_hint": "把三个点画在数轴上，量一量它们到 $0$ 的距离。",
+          "first_probe": "从 $-1$ 向右走到 $0$，到原点的距离怎样变？",
+          "first_yes": "变小",
+          "first_no": "变大",
+          "first_goal": "分别比较拼接点左、右两段的单调方向。"
         },
         {
           "sc": "判定周期函数 $f(x)$ 在其定义域上是否必然有界",
@@ -51,7 +73,18 @@
           "probe": "一段函数图像一直向上延伸，没有上界。把它向右平移一个周期后，这一段的高度会怎样？",
           "probe_a": "仍然没有上界",
           "probe_b": "会被削平",
-          "probe_answer": "仍然没有上界"
+          "probe_answer": "仍然没有上界",
+          "first_question": "在区间 $(-\\pi/2,\\pi/2)$ 内令 $x$ 从左侧靠近 $\\pi/2$。此时 $\\tan x=\\sin x/\\cos x$ 中的分母怎样变化？",
+          "first_a": "从负侧趋近于 $0$",
+          "first_b": "趋近于 $1$",
+          "first_c": "从正侧趋近于 $0$",
+          "first_d": "趋近于 $-1$",
+          "first_work": "在第一象限，单位圆上点的横坐标 $\\cos x$ 为正。越接近顶点，横坐标越接近 $0$，纵坐标 $\\sin x$ 越接近 $1$。",
+          "first_hint": "在单位圆上，从第一象限沿圆弧走向最高点。",
+          "first_probe": "单位圆上与角 $x$ 对应的点，哪一个坐标表示 $\\cos x$？",
+          "first_yes": "横坐标",
+          "first_no": "纵坐标",
+          "first_goal": "检查一个周期内的函数值能否被同一个常数限制住。"
         },
         {
           "sc": "已知外层 $f(u)$ 与内层 $u=g(x)$ 各自单调且可复合，判定复合函数 $f(g(x))$ 的单调性法则",
@@ -64,10 +97,21 @@
           "probe": "若内层把 $1,2$ 分别映到 $3,1$，外层是减函数，那么 $f(3)$ 和 $f(1)$ 谁更大？",
           "probe_a": "$f(3)$",
           "probe_b": "$f(1)$",
-          "probe_answer": "$f(1)$"
+          "probe_answer": "$f(1)$",
+          "first_question": "令 $g(x)=3-x$。若 $x_1<x_2$，两个内层函数值的大小关系怎样？",
+          "first_a": "$g(x_1)<g(x_2)$",
+          "first_b": "$g(x_1)=g(x_2)$",
+          "first_c": "$g(x_1)>g(x_2)$",
+          "first_d": "取决于两个自变量的正负",
+          "first_work": "$g(x_1)-g(x_2)=x_2-x_1>0$。较小的输入经过这一层后，变成了较大的输出。",
+          "first_hint": "把两个函数值相减，留意括号前面的负号。",
+          "first_probe": "在不等式两边同时乘 $-1$，不等号方向怎样变？",
+          "first_yes": "反转",
+          "first_no": "保持原方向",
+          "first_goal": "跟踪两个输入经过每一层后大小次序的变化。"
         }
       ],
-      "stem_zh_template": "先判断反函数的存在条件，再解决这个问题。{sc}。",
+      "stem_zh_template": "{sc}。下列哪一项给出了正确的判断和理由？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -75,19 +119,19 @@
           "step_index": 1,
           "kc_id": "u_calc.u01.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "先看反函数。已知 $f$ 在区间 $I$ 上连续，哪项条件能保证在 $f(I)$ 上定义单值反函数？",
-          "action_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。",
-          "why_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。",
+          "prompt_zh": "{first_question}",
+          "action_zh": "{first_work}",
+          "why_zh": "{first_work}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "$f$ 在 $I$ 上有界",
-            "B": "$f$ 在 $I$ 上非减",
-            "C": "$f$ 在 $I$ 上严格单调",
-            "D": "$f$ 在 $I$ 上处处可导"
+            "A": "{first_a}",
+            "B": "{first_b}",
+            "C": "{first_c}",
+            "D": "{first_d}"
           },
           "distractor_misconceptions": {
             "A": "uc_domain_comp_inv_miss",
@@ -98,24 +142,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把同一张函数表倒过来查。固定一个输出值，能找到几个输入值？"
+              "prompt_zh": "{first_hint}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "连续函数有一段水平线，还能在整个值域上唯一反解吗？",
+              "prompt_zh": "{first_probe}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，同一个值对应多个原像",
-                "能，连续性保证原像唯一"
+                "{first_yes}",
+                "{first_no}"
               ],
-              "sub_expected": "不能，同一个值对应多个原像",
+              "sub_expected": "{first_yes}",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。 对应结论为“$f$ 在 $I$ 上严格单调”。"
+              "prompt_zh": "{first_work}"
             }
           ]
         },
@@ -124,7 +168,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u01.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "回到题目。{sc}。下面哪项判断正确？",
+          "prompt_zh": "{sc}。哪项判断和理由都正确？",
           "action_zh": "{reason}",
           "why_zh": "{reason}",
           "checker": "choice.exact_with_misconception",
@@ -366,12 +410,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "连续函数有一段水平线，还能在整个值域上唯一反解吗？",
+          "point_zh": "{first_goal}",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "判断函数有界需要控制哪些自变量？",
+          "point_zh": "说明这个例子能否支持题目的判断，并给出理由。",
           "required": true
         }
       ],

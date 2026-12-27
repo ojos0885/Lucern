@@ -156,6 +156,46 @@ describe("v1.3.1 M5 · Historical StepBranchDrawer, Conceptual Anchors, Stepwise
     expect(screen.queryByTestId("step-branch-drawer")).toBeNull();
   });
 
+  it("shows local steps for short guided math even when follow-up suggestions are suppressed", () => {
+    const onSendFollowup = vi.fn();
+    const { rerender } = render(
+      <TurnPostActionBar
+        userPrompt="陪我拆题，先别给答案。"
+        assistantAnswer="先看 $x=0$ 时分子分母的值。别把 $0/0$ 当成零。第一次求导应该保留哪个系数？"
+        turnId="short-exercise"
+        isLastAssistant
+        turnPedagogyMeta={{ stage: "coach", suppress_followup_suggestions: true }}
+        onSendFollowup={onSendFollowup}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("stepwise-disclosure-trigger"));
+    expect(screen.getByTestId("stepwise-step-1")).toHaveTextContent("$x=0$");
+    expect(screen.queryByTestId("stepwise-step-2")).toBeNull();
+    fireEvent.click(screen.getByTestId("stepwise-next-btn"));
+    expect(screen.getByTestId("stepwise-step-2")).toHaveTextContent("$0/0$");
+    expect(screen.queryByTestId("step-branch-trigger")).toBeNull();
+    expect(onSendFollowup).not.toHaveBeenCalled();
+    rerender(
+      <TurnPostActionBar
+        userPrompt="只给一句提示"
+        assistantAnswer="只比较 $x$ 的次数。"
+        isLastAssistant
+        turnId="single"
+        turnPedagogyMeta={{ stage: "coach", suppress_followup_suggestions: true }}
+      />,
+    );
+    expect(screen.queryByTestId("stepwise-disclosure-trigger")).toBeNull();
+  });
+
+  it("keeps inline math, decimal values and code intact when splitting a guided start", () => {
+    const result = splitStepwiseBlocks("Check $f(1.2)$ first. Avoid dividing by zero. Which term vanishes?", { guided: true });
+    expect(result.steps.map(step => step.body)).toEqual([
+      "Check $f(1.2)$ first.", "Avoid dividing by zero.", "Which term vanishes?",
+    ]);
+    expect(splitStepwiseBlocks("先比较 $a。b$。再试一次。", { guided: true }).steps[0].body).toContain("$a。b$");
+    expect(splitStepwiseBlocks("~~~\nitem. text. point.\n~~~", { guided: true }).steps).toHaveLength(1);
+  });
+
   it("splits multi-step derivations atomically, strips CoT/internal KC IDs, and links StepwiseDisclosureCard to StepBranchDrawer", async () => {
     const dirtyInput = [
       "<think>Internal reasoning chain that must never surface</think>",

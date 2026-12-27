@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, type RefObject } from "react";
-import { READER_ASK_EVENT } from "@/components/reading/ReaderPane";
-import { focusReadingComposer } from "@/components/reading/reading-actions-context";
+import { buildSearchScopePayload } from "@/lib/search-scope";
+import { focusReadingComposer, READER_ASK_EVENT } from "@/components/reading/reading-actions-context";
 import { setReadingViewport } from "@/lib/reading-turn-state";
 import { workspaceActionNeedsConfiguration } from "@/lib/workspace-mode";
 import {
@@ -16,6 +16,8 @@ import type {
 import { publishSampleDemoAsk } from "./sample-demo-events";
 
 interface ReaderAskDetail {
+  breakdown?: boolean;
+  wholeUnit?: boolean;
   quote?: string;
   locator?: number;
   unit?: string;
@@ -95,7 +97,13 @@ export function useReadingAskActions({
         });
         return;
       }
-      if (sampleDemoActive && !videoTask) {
+      // An explicit breakdown belongs to this selection. A prewritten tour
+      // answer could concern another exercise, even on the very same page.
+      if (detail.breakdown && isStreaming) {
+        event.preventDefault();
+        return;
+      }
+      if (sampleDemoActive && !videoTask && !detail.breakdown) {
         const isFormulaSnip = Boolean(detail.attachments?.length || /^\[p\.\d+\]$/.test(quote));
         if (!isFormulaSnip) {
           publishSampleDemoAsk({ quote, prompt, locator, source: "auto" });
@@ -104,7 +112,13 @@ export function useReadingAskActions({
         window.dispatchEvent(new CustomEvent("dt:reader-ask-cleared"));
         return;
       }
-      if (!videoTask && requestModel?.()) {
+      if (!videoTask && (requestModel?.() || (sampleDemoActive && detail.breakdown))) {
+        if (detail.breakdown) {
+          // Leave the snip in place. Setting up a model never auto-submits it.
+          event.preventDefault();
+          if (quote && !detail.attachments?.length) setSelection({ quote, locator });
+          return;
+        }
         window.dispatchEvent(new CustomEvent("dt:reader-ask-cleared"));
         return;
       }
@@ -114,6 +128,15 @@ export function useReadingAskActions({
         !workspaceActionNeedsConfiguration(activeCapability)
       ) {
         setReadingViewport({ locator, selection: videoTask ? "" : quote });
+        const readingConfig: Record<string, unknown> = { auto_reading_action: true };
+        if (detail.breakdown) {
+          readingConfig.reading_breakdown = detail.wholeUnit ? "unit" : "selection";
+          if (locator > 0 && (detail.unit === "page" || detail.attachments?.length)) {
+            readingConfig.search_scope = buildSearchScopePayload("section", {
+              pageFrom: locator, pageTo: locator,
+            });
+          }
+        }
         const mergedPedagogyTurn: PedagogyTurnWithExplanationMove | undefined =
           detail.pedagogyTurn || detail.explanationMove
             ? {
@@ -126,7 +149,7 @@ export function useReadingAskActions({
         sendMessage(
           prompt,
           detail.attachments?.length ? detail.attachments : undefined,
-          videoTask ? { video_study_task: videoTask } : { auto_reading_action: true },
+          videoTask ? { video_study_task: videoTask } : readingConfig,
           undefined,
           linkedSessionIds,
           mergedPedagogyTurn ? { pedagogyTurn: mergedPedagogyTurn } : undefined,

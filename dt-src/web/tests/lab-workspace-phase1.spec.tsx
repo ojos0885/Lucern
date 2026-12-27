@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import InteractiveMathLab from "../components/visualize/InteractiveMathLab";
 import ReactiveNotebookLab from "../components/visualize/ReactiveNotebookLab";
 import { MathExprEditor } from "../features/lab/components/MathExprEditor";
+import { formatTangentEquation, formatTangentValue } from "../features/lab/model/lab-math-format";
 import { createLabLiveStore } from "../features/lab/model/lab-live-store";
 import { MATH_LAB_PRESETS } from "../features/lab/model/lab-presets";
 import type { MathLabPayloadV2 } from "../lib/math-lab-eval";
@@ -41,6 +42,43 @@ describe("ADR-LAB-2.0 Phase 1 UI, 60fps Store Isolation & Reactive DAG", () => {
     expect(clip).not.toBeNull();
     expect(clip?.getAttribute("id")).not.toBe("mathlab-plot-clip");
     expect(screen.getByRole("slider", { name: "a" })).toBeInTheDocument();
+  });
+
+  it.each([
+    [1.5, "-0.375", "0.50", "1.125"],
+    [2.5, "0.625", "1.50", "3.125"],
+  ] as const)("keeps the tangent point and equation consistent at x = %s", (x, y, slope, offset) => {
+    const { payload, id } = MATH_LAB_PRESETS[0];
+    const { container } = render(
+      <MathLabMode
+        payload={{ ...payload, tangent: { ...payload.tangent!, initial_x: x } }}
+        title="Tangent"
+        presetId={id}
+        embeddedInShell
+        onPayloadChange={vi.fn()}
+        onSelectPreset={vi.fn()}
+      />,
+    );
+    expect(container.querySelector(".dt-lab-point-pill-text")).toHaveTextContent(
+      `(${x.toFixed(2)}, ${y})`,
+    );
+    const rail = container.querySelector("aside.dt-lab-parameters")!;
+    expect(rail).toHaveTextContent(y);
+    const line = Array.from(rail.querySelectorAll("annotation")).map((n) => n.textContent);
+    expect(line).toContain(`y = ${slope}x - ${offset}`);
+    expect(Number(slope) * x - Number(offset)).toBe(Number(y));
+  });
+
+  it("marks genuinely rounded tangents and preserves small nonzero slopes", () => {
+    expect(formatTangentEquation({ x0: 3, y0: 1, slope: 1 / 3, intercept: 0 }))
+      .toBe("$y \\approx 0.333x$");
+    expect(formatTangentEquation({ x0: 0, y0: 2, slope: 0, intercept: 2 }))
+      .toBe("$y = 2.00$");
+    expect(formatTangentEquation({ x0: 0, y0: 1, slope: 0.0025, intercept: 1 }))
+      .toBe("$y = 0.0025x + 1.00$");
+    expect(formatTangentEquation({ x0: 0, y0: 0, slope: -2e-7, intercept: 0 }))
+      .toBe("$y = -2.0\\times 10^{-7}x$");
+    expect(formatTangentValue(-0)).toBe("0.00");
   });
 
   it("P1-15 keeps the mounted plot beside the editor and sliders in the parameter rail", () => {

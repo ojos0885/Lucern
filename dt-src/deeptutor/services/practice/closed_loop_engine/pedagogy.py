@@ -1318,6 +1318,7 @@ def ensure_closed_loop_tables(conn: sqlite3.Connection) -> None:
 
         CREATE TABLE IF NOT EXISTS practice_staged_cards (
             draft_id TEXT PRIMARY KEY,
+            source_kind TEXT NOT NULL DEFAULT 'chat',
             session_id TEXT NOT NULL DEFAULT '',
             turn_id TEXT NOT NULL DEFAULT '',
             material_id TEXT NOT NULL DEFAULT '',
@@ -1366,6 +1367,7 @@ def ensure_closed_loop_tables(conn: sqlite3.Connection) -> None:
     _add_column_if_missing(conn, "practice_transfer_challenges", "prompt_hint", "TEXT NOT NULL DEFAULT ''")
 
     _add_column_if_missing(conn, "practice_placement_sessions", "cascaded_saved", "INTEGER NOT NULL DEFAULT 0")
+    _add_column_if_missing(conn, "practice_staged_cards", "committed_entry_id", "INTEGER")
     _add_column_if_missing(conn, "practice_staged_cards", "source_kind", "TEXT NOT NULL DEFAULT 'chat'")
     _add_column_if_missing(conn, "practice_staged_cards", "quality_score", "INTEGER NOT NULL DEFAULT 80")
     _add_column_if_missing(conn, "practice_staged_cards", "quality_issues_json", "TEXT NOT NULL DEFAULT '[]'")

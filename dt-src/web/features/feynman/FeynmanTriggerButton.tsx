@@ -32,6 +32,7 @@ export function FeynmanTriggerButton({
       type="button"
       data-testid={testId}
       aria-label={label}
+      title={compact ? label : undefined}
       onClick={() => dispatchOpenFeynmanRubric(detail)}
       className={
         className ??
@@ -41,7 +42,7 @@ export function FeynmanTriggerButton({
       }
     >
       <Mic size={12} aria-hidden="true" className="shrink-0" />
-      <span>{label}</span>
+      <span className={compact ? "dt-feynman-compact-label" : undefined}>{label}</span>
     </button>
   );
 }

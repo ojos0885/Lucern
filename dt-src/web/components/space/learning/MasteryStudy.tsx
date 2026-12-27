@@ -39,6 +39,7 @@ import {
 } from "@/features/chat/ChatStateAdapter";
 import { useChatAutoScroll } from "@/hooks/useChatAutoScroll";
 import { useMasteryOpening } from "@/hooks/useMasteryOpening";
+import { scaffoldFollowup } from "./scaffold-follow-up";
 import { useMasteryStudySession } from "@/hooks/useMasteryStudySession";
 import { useMeasuredHeight } from "@/hooks/useMeasuredHeight";
 import { useResearchOutlineContinuation } from "@/hooks/useResearchOutlineContinuation";
@@ -52,6 +53,7 @@ import {
   type MapModule,
   type MasteryTopic,
   type StepScaffoldSessionResponse,
+  type StepSubmitRequest,
   type WeeklyPacingPlanResponse,
 } from "@/lib/learning-api";
 import { isImeComposing } from "@/lib/ime";
@@ -604,6 +606,7 @@ export function MasteryStudy({
   const [switchingSubject, setSwitchingSubject] = useState(false);
   const [stepScaffoldSession, setStepScaffoldSession] =
     useState<StepScaffoldSessionResponse | null>(null);
+  const [lastStepMistake, setLastStepMistake] = useState<StepSubmitRequest | null>(null);
   const [stepScaffoldLoading, setStepScaffoldLoading] = useState(false);
   const [stepScaffoldError, setStepScaffoldError] = useState<string | null>(null);
   const [selectedKcId, setSelectedKcId] = useState<string | null>(
@@ -1042,7 +1045,6 @@ export function MasteryStudy({
       : null;
   useEffect(() => {
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOutlineOpen(
         browserStorage.readRaw("local", OUTLINE_STORAGE_KEY) !== "0",
       );
@@ -1085,7 +1087,6 @@ export function MasteryStudy({
   // waiting on the topic and has nothing to type into.
   useEffect(() => {
     const pending = consumePendingPrompt("mastery_path");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (pending) setPendingPrompt(pending);
   }, []);
 
@@ -1311,9 +1312,10 @@ export function MasteryStudy({
   // on what the tutor just finished saying. The composer is fully usable
   // meanwhile — this only ever replaces a placeholder, so a slow or failed
   // call costs nothing but the offer.
+  const inPractice = sessionMode === "study" && learningStage === "practice" && !!lectureSubject;
   const [askHint, setAskHint] = useState("");
   useEffect(() => {
-    if (state.isStreaming || sessionLoading || sessionError) return;
+    if (inPractice || state.isStreaming || sessionLoading || sessionError) return;
     let cancelled = false;
     void fetchMasteryAskHint(
       pathId,
@@ -1331,6 +1333,7 @@ export function MasteryStudy({
       cancelled = true;
     };
   }, [
+    inPractice,
     pathId,
     sessionError,
     sessionLoading,
@@ -1774,8 +1777,12 @@ export function MasteryStudy({
     : displayName;
   const effectiveWorkspaceId =
     topic.content_workspace_id || state.workspaceId || undefined;
+  const stepQuestion = inPractice && !stepScaffoldLoading && !stepScaffoldError
+    ? scaffoldFollowup(stepScaffoldSession, pathId, activeKcId || "", uiLang, lastStepMistake)
+    : undefined;
   const activePointName =
     (previewId && preview?.name) ||
+    (uiLang === "zh" && stepQuestion && stepScaffoldSession?.kc_name_zh) ||
     (activeKcId && kcLabelMap[activeKcId]) ||
     (sessionMatchesPath && stepScaffoldSession?.atlas_kc_id === activeKcId
       ? stepScaffoldSession?.kc_name_zh
@@ -2621,7 +2628,12 @@ export function MasteryStudy({
                           pathId={pathId}
                           session={stepScaffoldSession}
                           activeKcId={activeKcId}
+                          key={stepScaffoldSession.session_id}
                           onSessionChange={setStepScaffoldSession}
+                          onStepSubmitted={(result, request) => {
+                            if (stepScaffoldSessionRef.current?.session_id !== request.session_id) return;
+                            setLastStepMistake(result.is_correct ? null : request);
+                          }}
                           onCompleted={() => {
                             setDiagnosisRefreshNonce((n) => n + 1);
                             void refreshTopic();
@@ -3012,10 +3024,11 @@ export function MasteryStudy({
                   <MasteryComposer
                     compact={isStemSubject}
                     placeholder={t("Ask your tutor about “{{waypoint}}”…", {
-                      waypoint: stripMathDelimitersToPlainText(waypoint.name),
+                      waypoint: stripMathDelimitersToPlainText(activePointName),
                     })}
-                    askHint={askHint}
-                    disabled={sessionLoading}
+                    askHint={inPractice ? "" : askHint}
+                    stepQuestion={stepQuestion}
+                    disabled={sessionLoading || Boolean(sessionError)}
                     prefillInputRef={prefillInputRef}
                     focusInputRef={focusComposerRef}
                     openTextbookRef={openTextbookRef}

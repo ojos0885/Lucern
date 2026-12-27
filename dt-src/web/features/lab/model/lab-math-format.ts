@@ -427,3 +427,37 @@ export function formatLabVarLatex(name: string): string {
   if (under) return `${under[1]}_{${under[2]}}`;
   return `\\mathrm{${trimmed.replace(/_/g, "\\_")}}`;
 }
+
+// Keep the plotted point, inspector and tutor context at the same precision.
+// For instance, f(2.5) = 0.625 and a tangent intercept of -3.125 must not
+// become 0.63 and -3.13 when the student substitutes x back into the line.
+export function formatTangentValue(value: number): string {
+  const magnitude = Math.abs(value);
+  if (magnitude === 0) return "0.00";
+  if (magnitude < 0.0001) return value.toExponential(1);
+  if (magnitude < 0.01) return value.toPrecision(2);
+  return value.toFixed(3).replace(/(\.\d{2})0$/, "$1");
+}
+
+export function formatTangentEquation(point: {
+  x0: number;
+  y0: number;
+  slope: number;
+  intercept: number;
+}): string {
+  const { x0, y0, slope, intercept } = point;
+  const m = formatTangentValue(slope);
+  // Ignore only cancellation at the precision of the numerical derivative.
+  const offset = Math.abs(intercept) < 1e-9 * Math.abs(y0) ? 0 : intercept;
+  const b = formatTangentValue(offset);
+  const discrepancy = Number(m) * Number(formatTangentValue(x0)) +
+    Number(b) - Number(formatTangentValue(y0));
+  // Allow numerical differentiation noise, but signal visible rounding.
+  const rounded = Math.abs(discrepancy) > 1e-8 ||
+    Math.abs(Number(m) - slope) > 1e-8 || Math.abs(Number(b) - intercept) > 1e-8;
+  const relation = rounded ? "\\approx" : "=";
+  const math = (v: string) => v.replace(/e\+?(-?\d+)$/i, "\\times 10^{$1}");
+  const term = Number(b) === 0 ? "" : ` ${intercept < 0 ? "-" : "+"} ${math(b.replace(/^-/, ""))}`;
+  const rhs = Number(m) === 0 ? math(b) : `${math(m)}x${term}`;
+  return `$y ${relation} ${rhs}$`;
+}

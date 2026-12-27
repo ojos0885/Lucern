@@ -484,6 +484,21 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   padding: 6px 8px;
 }
 /* Fine KaTeX typography, steady streaming math box, and pure-CSS scroll fade. */
+[data-inspect-math] {
+  cursor: pointer;
+  border-radius: 0.2em;
+}
+
+[data-inspect-math]:hover,
+[data-inspect-math]:focus-visible {
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+
+[data-inspect-math]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .md-renderer[data-md-variant] .dt-math-display {
   display: block;
   min-block-size: 46px;

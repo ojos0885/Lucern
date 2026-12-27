@@ -1194,7 +1194,7 @@ def run_stage0_precheck(
 
     raw_pdf: Path | None = None
     try:
-        raw_pdf = store.raw_path(mid)
+        raw_pdf = store.render_path(mid)
     except Exception:
         raw_pdf = None
     is_pdf = bool(manifest.render_mode == "pdf" and raw_pdf is not None and raw_pdf.is_file())
@@ -4019,7 +4019,7 @@ def apply_gate2_provenance(
                     if quote and (time.perf_counter() - bbox_started) < BBOX_GROUNDING_BUDGET_SECONDS:
                         try:
                             if anchor_mid not in pdf_paths:
-                                raw = store.raw_path(anchor_mid)
+                                raw = store.render_path(anchor_mid)
                                 pdf_paths[anchor_mid] = raw if raw and raw.suffix.lower() == ".pdf" else None
                             path = pdf_paths[anchor_mid]
                             if path is not None:

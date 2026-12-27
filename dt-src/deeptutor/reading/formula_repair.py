@@ -966,7 +966,7 @@ async def heal_page_formulas(
     eff_dpi = max(150, min(300, int(dpi)))
     bkey = f"heal:{dpi}:{_bbox_key(norm_bbox)}"
     content_id = manifest.source_hash or manifest.material_id
-    raw_pdf = store.raw_path(material_id)
+    raw_pdf = store.render_path(material_id)
     png_bytes = await asyncio.to_thread(
         render_pdf_page_png,
         raw_pdf,

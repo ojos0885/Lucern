@@ -40,6 +40,22 @@ function polarPoint(
   };
 }
 
+function axisLines(title: string, zh: boolean): string[] {
+  if (zh) {
+    if (title.length <= 7) return [title];
+    const split = title.indexOf("与");
+    const index = split > 1 ? split : Math.ceil(title.length / 2);
+    return [title.slice(0, index), title.slice(index)];
+  }
+  const lines: string[] = [];
+  for (const word of title.split(/\s+/)) {
+    const last = lines.length - 1;
+    if (last >= 0 && lines[last].length + word.length < 14) lines[last] += " " + word;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 export function CalcWeaknessRadar({
   track,
   onSelectLevel,
@@ -299,11 +315,9 @@ export function CalcWeaknessRadar({
                       : "middle";
                 const baseline =
                   Math.abs(sinA) < 0.22 ? "middle" : sinA > 0 ? "hanging" : "auto";
-                const rawLabel = zh ? dom.title_zh : dom.domain_id;
-                const displayLabel =
-                  zh && rawLabel.length > 7
-                    ? `${rawLabel.slice(0, 6)}…`
-                    : rawLabel;
+                const rawLabel = (zh ? dom.title_zh : dom.title_en) || dom.domain_id;
+                const lines = axisLines(rawLabel, zh);
+                const offset = baseline === "auto" ? 1 : baseline === "middle" ? 0.5 : 0;
                 return (
                   <g key={dom.domain_id}>
                     <line
@@ -316,14 +330,19 @@ export function CalcWeaknessRadar({
                     />
                     <text
                       x={lbl.x}
-                      y={lbl.y}
+                      y={lbl.y - offset * (lines.length - 1) * 15}
                       textAnchor={anchor}
                       dominantBaseline={baseline}
-                      fontSize={12}
+                      aria-label={rawLabel}
+                      fontSize={zh ? 12 : 11}
                       style={SVG_MATH_TEXT_STYLE}
                       fill="var(--muted-foreground)"
                     >
-                      <SvgMathTspans text={displayLabel} />
+                      {lines.map((line, i) => (
+                        <tspan key={i} x={lbl.x} dy={i ? 15 : 0}>
+                          <SvgMathTspans text={line} />
+                        </tspan>
+                      ))}
                     </text>
                   </g>
                 );

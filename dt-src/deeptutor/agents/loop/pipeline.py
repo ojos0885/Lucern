@@ -1282,11 +1282,34 @@ class AgenticLoopPipeline:
             if previous_snapshots.get(name) != snapshot:
                 messages.append({"role": "user", "content": snapshot, "_context_snapshot": name})
         companion_tail = str(metadata.get("companion_ephemeral_tail") or "").strip()
-        snip_constraints = (
-            (_SNIP_FAST_SOLVE_CONSTRAINTS_ZH if self.language == "zh" else _SNIP_FAST_SOLVE_CONSTRAINTS_EN)
-            if _is_generic_reading_snip_turn(context)
-            else ""
-        )
+        snip_constraints = ""
+        breakdown = metadata.get("reading_breakdown")
+        if breakdown in ("selection", "unit"):
+            selected = breakdown == "selection"
+            if self.language.startswith("zh"):
+                scope = "本次选区中的文字或截图" if selected else "本页或本节中的第一道题"
+                snip_constraints = (
+                    f"只看{scope}。题干不全只问缺哪一处，不从其他位置拼题。"
+                    "用两三句话说明第一步的依据和一个易错点，最后只问一个学生能动笔回答的问题。"
+                    "留给学生算，先不说答案。"
+                )
+            else:
+                scope = (
+                    "the selected text or crop"
+                    if selected
+                    else "the first problem on this page or in this section"
+                )
+                snip_constraints = (
+                    f"Use only {scope}. Ask for missing details instead of filling gaps from elsewhere. "
+                    "Explain a first move and a specific pitfall. End with one unanswered question. "
+                    "Leave the calculation and answer to the learner."
+                )
+        elif _is_generic_reading_snip_turn(context):
+            snip_constraints = (
+                _SNIP_FAST_SOLVE_CONSTRAINTS_ZH
+                if self.language == "zh"
+                else _SNIP_FAST_SOLVE_CONSTRAINTS_EN
+            )
         prefix_parts = [p for p in (companion_tail, snip_constraints) if p]
         effective_user_content = (
             f"{chr(10).join(prefix_parts)}\n\n{user_content}" if prefix_parts else user_content
@@ -1520,6 +1543,10 @@ class AgenticLoopPipeline:
             return False
 
     def _compose_enabled_tools(self, context: UnifiedContext) -> list[str]:
+        # The reader supplies the crop, selected text or current unit for
+        # this turn. Additional lookups could pull in a different exercise.
+        if (context.metadata or {}).get("reading_breakdown") in ("selection", "unit"):
+            return []
         is_partner = self._is_partner_turn(context)
         scientific = False
 

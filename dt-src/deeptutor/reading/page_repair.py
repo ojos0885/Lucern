@@ -55,7 +55,7 @@ def render_page(store, material_id, locator, view=None):
     if manifest.render_mode != "pdf" or not 1 <= locator <= manifest.unit_count:
         raise ReadingError("A PDF page is required")
     view = validate_view(page_view(store, material_id, locator) if view is None else view)
-    with open_pdf(store.raw_path(material_id)) as document:
+    with open_pdf(store.render_path(material_id)) as document:
         page = document[locator - 1]
         crop = unrotated_norm_to_visual_rect(PdfRect(*view["crop"]), page.rotation)
         clip = crop.in_page(page.rect)
@@ -249,7 +249,7 @@ class PageRepairService:
 
         if task["text"] is not None:
             return task["text"]
-        source = self.store.raw_path(material)
+        source = self.store.render_path(material)
         index = task["locator"] - 1
         crop = PdfRect(*task["view"]["crop"])
         with open_pdf(source) as document:

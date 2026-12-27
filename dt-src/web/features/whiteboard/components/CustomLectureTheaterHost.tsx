@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { READING_MATERIALS } from "@/lib/learning-routes";
@@ -11,12 +11,7 @@ import {
   type VerificationEngineType,
   type VerifiedQuantityItem,
 } from "@/shared/ui/DeterministicVerificationBadge";
-import {
-  CUSTOM_LECTURE_OPEN_EVENT,
-  consumePendingCustomLecture,
-  setCustomLectureHostActive,
-  type OpenCustomLectureDetail,
-} from "../model/custom-lecture-events";
+import type { OpenCustomLectureDetail } from "../model/custom-lecture-events";
 import type {
   CustomLectureLanguage,
   SolverDomain,
@@ -32,9 +27,10 @@ import { LectureQuickCheckOverlay } from "./LectureQuickCheckOverlay";
 import type { PdfReferenceJumpTarget } from "./WhiteboardPdfReferenceRail";
 import { WhiteboardSubtitleBar } from "./WhiteboardSubtitleBar";
 
-function resolveBadgeSubject(
+export function resolveBadgeSubject(
   subjectHint: string | undefined,
   domain: SolverDomain,
+  question = "",
 ): StemSubjectId {
   const hint = (subjectHint ?? "").trim() as StemSubjectId;
   if (hint && hint in TEN_SUBJECT_VERIFIER_META) {
@@ -50,6 +46,10 @@ function resolveBadgeSubject(
       return "u_calc";
     case "linear_algebra":
       return "u_linalg";
+    case "conceptual":
+      return /\\(?:lim|int)(?![a-zA-Z])|微积分|求极限|洛必达|变上限|定积分|不定积分|极限值|\b(?:calculus|integral|find the limit)\b/i.test(question)
+        ? "u_calc"
+        : "h_math";
     default:
       return "h_math";
   }
@@ -92,57 +92,36 @@ function buildFactQuantities(
   return items;
 }
 
-export default function CustomLectureTheaterHost() {
+export default function CustomLectureTheaterHost({
+  detail, open, onClose,
+}: {
+  detail: OpenCustomLectureDetail;
+  open: boolean;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
-  const [initialPending] = useState<OpenCustomLectureDetail | null>(() =>
-    consumePendingCustomLecture(),
-  );
-  const [open, setOpen] = useState(() => Boolean(initialPending));
-  const [detail, setDetail] = useState<OpenCustomLectureDetail | null>(
-    () => initialPending,
-  );
-
   const language: CustomLectureLanguage = (i18n.language || "zh")
     .toLowerCase()
     .startsWith("en")
     ? "en"
     : "zh";
 
-  useEffect(() => {
-    setCustomLectureHostActive(true);
-    const handleOpen = (event: Event) => {
-      const next = (event as CustomEvent<OpenCustomLectureDetail>).detail;
-      if (!next?.request) return;
-      setDetail({ ...next });
-      setOpen(true);
-    };
-    window.addEventListener(CUSTOM_LECTURE_OPEN_EVENT, handleOpen);
-    return () => {
-      window.removeEventListener(CUSTOM_LECTURE_OPEN_EVENT, handleOpen);
-      setCustomLectureHostActive(false);
-    };
-  }, []);
-
-  const handleClose = useCallback(() => {
-    setOpen(false);
-  }, []);
-
   const handleOpenInReader = useCallback(
     (target: PdfReferenceJumpTarget) => {
-      if (detail?.onOpenInReader) {
+      if (detail.onOpenInReader) {
         detail.onOpenInReader(target);
-        setOpen(false);
+        onClose();
         return;
       }
-      setOpen(false);
+      onClose();
       const params = new URLSearchParams();
       params.set("material", target.materialId);
       params.set("unit", String(Math.max(1, target.pageNumber)));
       if (target.quoteLocator) params.set("quote", target.quoteLocator);
       router.push(`${READING_MATERIALS}?${params.toString()}`);
     },
-    [detail, router],
+    [detail, onClose, router],
   );
 
   const renderSubtitleBar = useCallback((ctx: CustomLectureSubtitleSlotContext) => {
@@ -166,8 +145,9 @@ export default function CustomLectureTheaterHost() {
   const renderVerificationBadge = useCallback(
     (ctx: CustomLectureVerificationSlotContext) => {
       const subjectId = resolveBadgeSubject(
-        detail?.request.subject_hint,
+        detail.request.subject_hint,
         ctx.verifiedFacts.solver_domain,
+        detail.request.question_text,
       );
       const engineType = resolveBadgeEngine(
         subjectId,
@@ -203,17 +183,18 @@ export default function CustomLectureTheaterHost() {
         />
       );
     },
-    [detail?.request.subject_hint, t],
+    [detail.request.question_text, detail.request.subject_hint, t],
   );
 
   const renderClosureFooter = useCallback(
     (ctx: CustomLectureClosureSlotContext) => {
       const subjectId = resolveBadgeSubject(
-        detail?.request.subject_hint,
+        detail.request.subject_hint,
         ctx.verifiedFacts.solver_domain,
+        detail.request.question_text,
       );
       const question =
-        detail?.request.question_text?.trim() ||
+        detail.request.question_text?.trim() ||
         ctx.closureSeed.capture_title ||
         ctx.lecture.frames[0]?.keypoint_zh ||
         ctx.lecture.kp_id;
@@ -236,15 +217,13 @@ export default function CustomLectureTheaterHost() {
         />
       );
     },
-    [detail?.request.question_text, detail?.request.subject_hint],
+    [detail.request.question_text, detail.request.subject_hint],
   );
-
-  if (!detail) return null;
 
   return (
     <CustomLectureHostModal
       open={open}
-      onClose={handleClose}
+      onClose={onClose}
       request={detail.request}
       language={detail.request.language ?? language}
       workspaceId={detail.workspaceId}

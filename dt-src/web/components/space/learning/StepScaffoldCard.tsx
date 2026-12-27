@@ -60,7 +60,6 @@ import {
   type StepHintRequest,
   type StepHintResponse,
   type StepScaffoldSessionResponse,
-  type StepScaffoldStepView,
   type StepSubmitRequest,
   type StepSubmitResponse,
 } from "@/lib/learning-api";
@@ -71,6 +70,7 @@ import {
   isTierSGeometryOrSpatial,
 } from "@/lib/viz-kit";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { activeScaffoldStep } from "./scaffold-follow-up";
 import { SandboxedKitFrame } from "@/shared/ui/SandboxedKitFrame";
 
 const InterventionDualChoiceModal = dynamic(
@@ -380,7 +380,7 @@ export interface StepScaffoldCardProps {
   session: StepScaffoldSessionResponse;
   activeKcId?: string;
   onSessionChange?: (next: StepScaffoldSessionResponse) => void;
-  onStepSubmitted?: (res: StepSubmitResponse) => void;
+  onStepSubmitted?: (res: StepSubmitResponse, request: StepSubmitRequest) => void;
   onCompleted?: (res: StepSubmitResponse) => void;
   onStartMode?: (mode: "L0" | "L1" | "L2") => void;
   onStartPracticeMode?: () => void;
@@ -509,6 +509,43 @@ function stripActiveTitleFormulas(rawTitle: string): string {
     .replace(/^[\s·—\-:：,，、]+|[\s·—\-:：,，、]+$/g, "")
     .trim();
   return cleaned || original;
+}
+
+// Earlier worked examples used Chinese text in place of Markdown. Keep a
+// deliberate empty Markdown field, and tolerate steps that only have a note.
+function exampleMarkdown(current: unknown, legacy: unknown): string {
+  if (typeof current === "string") return current;
+  return typeof legacy === "string" ? legacy : "";
+}
+
+// Some lessons supply the same explanation as both a calculation and a note.
+// Match complete paragraphs or sentences only. A shared formula is not a match.
+function repeatsExplanation(text: string, note: string) {
+  const key = (value: string) => value.trim().replace(/\s+/g, " ");
+  const target = key(note);
+  if (!target) return false;
+  if (key(text) === target) return true;
+  return text.split(/\r?\n\s*\r?\n/).some((paragraph) => {
+    const line = key(paragraph);
+    if (line === target) return true;
+    if (!line.startsWith(target)) return false;
+    return /[。！？]$/.test(target) ||
+      (/[.!?]$/.test(target) && line[target.length] === " ");
+  });
+}
+
+function hintText(hint: StepHintResponse, zh: boolean) {
+  const prompt = (zh ? hint.prompt_zh : hint.prompt_en || hint.prompt_zh).trim();
+  if (hint.kind !== "worked_step") return { prompt, work: "", why: "" };
+
+  const work = hint.worked_step?.trim() ?? "";
+  const why = hint.why_zh?.trim() ?? "";
+  const instruction = repeatsExplanation(work, prompt) ? "" : prompt;
+  return {
+    prompt: instruction,
+    work: repeatsExplanation(instruction, work) ? "" : work,
+    why: repeatsExplanation(work, why) || repeatsExplanation(prompt, why) ? "" : why,
+  };
 }
 
 function normalizeOptions(
@@ -847,8 +884,11 @@ export function StepScaffoldCard({
   const [submitting, setSubmitting] = useState(false);
   const [hintLoading, setHintLoading] = useState(false);
   const [activeHint, setActiveHint] = useState<StepHintResponse | null>(null);
+  const hintContent = activeHint ? hintText(activeHint, zh) : null;
+  const hintId = useId();
   const [subAnswer, setSubAnswer] = useState("");
   const [subChecking, setSubChecking] = useState(false);
+  const stepRequestPending = submitting || hintLoading || subChecking;
   const [remediation, setRemediation] = useState<{
     tag: string;
     bridge: string;
@@ -939,29 +979,7 @@ export function StepScaffoldCard({
     };
   }, []);
 
-  const activeStep: StepScaffoldStepView | undefined = useMemo(() => {
-    const uncompleted = localSession.steps.filter((step) => !step.completed);
-    if (uncompleted.length > 0) {
-      return (
-        uncompleted.find(
-          (step) => step.step_index === localSession.current_step_index + 1,
-        ) ??
-        (localSession.steps[localSession.current_step_index] &&
-        !localSession.steps[localSession.current_step_index].completed
-          ? localSession.steps[localSession.current_step_index]
-          : undefined) ??
-        uncompleted[0]
-      );
-    }
-    if (!localSession.completed && localSession.steps.length > 0) {
-      const idx = Math.min(
-        localSession.steps.length - 1,
-        Math.max(0, localSession.current_step_index),
-      );
-      return localSession.steps[idx];
-    }
-    return localSession.steps[localSession.steps.length - 1];
-  }, [localSession]);
+  const activeStep = useMemo(() => activeScaffoldStep(localSession), [localSession]);
 
   useEffect(() => {
     const kcId = (localSession.atlas_kc_id || "").trim();
@@ -1032,10 +1050,25 @@ export function StepScaffoldCard({
     () => extractHtmlTitle(localSession.visualizer_html),
     [localSession.visualizer_html],
   );
-  const kaoyanEnrichment = localSession.kaoyan_enrichment ?? null;
-  const kaoyanStep0 = kaoyanEnrichment?.step0_trees?.[0] ?? null;
-  const kaoyanTrap = kaoyanEnrichment?.traps?.[0] ?? null;
-  const kaoyanMultiCards = kaoyanEnrichment?.multi_method_cards ?? [];
+  // Offline packs group several examples by topic. A topic match alone
+  // cannot make another exercise's hint or worked solution the current one.
+  const enrichment = localSession.kaoyan_enrichment;
+  const kaoyanEnrichment =
+    enrichment?.kc_id === localSession.atlas_kc_id && (!isIndependentCheck || localSession.completed)
+      ? enrichment
+      : null;
+  const belongsToTopic = (item: { sub_kc_id?: string }) =>
+    !item.sub_kc_id || item.sub_kc_id === localSession.atlas_kc_id;
+  const matchesStem = (stem?: string) =>
+    !!stem?.trim() && stem.replace(/\s+/g, "") === localSession.stem_zh.replace(/\s+/g, "");
+  const matchesHint = (item: { sub_kc_id?: string; stem_zh?: string }) =>
+    belongsToTopic(item) && (!item.stem_zh?.trim() || matchesStem(item.stem_zh));
+  const kaoyanStep0 = kaoyanEnrichment?.step0_trees?.find(matchesHint);
+  const kaoyanTrap = kaoyanEnrichment?.traps?.find(matchesHint);
+  const examples = kaoyanEnrichment?.multi_method_cards?.filter(belongsToTopic) ?? [];
+  const sameProblem = examples.filter((card) => matchesStem(card.mini_example_stem_zh));
+  const relatedOnly = sameProblem.length === 0;
+  const kaoyanMultiCards = relatedOnly ? examples : sameProblem;
   const stageLabel = normalizeStageLabel(
     conceptLabName
       ? t("phase4_5.stepCard.conceptLabTitle", { title: conceptLabName })
@@ -1072,8 +1105,8 @@ export function StepScaffoldCard({
   };
 
   const handleRequestHint = async () => {
-    if (!activeStep || hintLoading || submitting || isIndependentCheck) return;
-    if (!localSession.can_use_hints || activeStep.max_hints <= 0) return;
+    if (!activeStep || stepRequestPending || isIndependentCheck) return;
+    if (!localSession.can_use_hints || activeStep.hint_level_used >= activeStep.max_hints) return;
     const nextLevel = Math.min(3, (activeStep.hint_level_used || 0) + 1) as
       | 1
       | 2
@@ -1118,8 +1151,15 @@ export function StepScaffoldCard({
     }
   };
 
+  const editSubAnswer = (value: string) => {
+    setSubAnswer(value);
+    if (activeHint?.sub_answer_checked) {
+      setActiveHint({ ...activeHint, sub_answer_checked: false, sub_answer_correct: null });
+    }
+  };
+
   const handleVerifySubScaffold = async (overrideAnswer?: string) => {
-    if (!activeStep || !activeHint || subChecking) return;
+    if (!activeStep || !activeHint || stepRequestPending) return;
     const val = (overrideAnswer ?? subAnswer).trim();
     if (!val) return;
     setSubChecking(true);
@@ -1144,8 +1184,7 @@ export function StepScaffoldCard({
   };
 
   const handleSubmitStep = async () => {
-    if (!activeStep || submitting) return;
-    if (!answer.trim()) return;
+    if (!activeStep || stepRequestPending || !answer.trim()) return;
     if (isIndependentCheck && !confidence) return;
     setSubmitting(true);
     setError(null);
@@ -1167,7 +1206,7 @@ export function StepScaffoldCard({
             req,
             workspaceId,
           )) as StepSubmitWithInterventionResponse;
-      onStepSubmitted?.(res);
+      onStepSubmitted?.(res, req);
 
       if (res.is_correct) {
         const hasRemainingSteps = localSession.steps.some(
@@ -1700,7 +1739,7 @@ export function StepScaffoldCard({
               ) : null}
             </div>
           ) : null}
-          {kaoyanMultiCards.length > 0 ? (
+          {kaoyanMultiCards.length > 0 && (!isStrictLock || localSession.completed) ? (
             <div
               data-testid="step-kaoyan-multi-method-drawer"
               className="overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)]"
@@ -1719,10 +1758,11 @@ export function StepScaffoldCard({
                     className="shrink-0 text-[var(--primary)]"
                   />
                   <span>
-                    {t("phase4_5.kaoyan.multiMethodToggle", {
-                      defaultValue:
-                        "Try a faster method (multi-method comparison)",
-                    })}
+                    {relatedOnly
+                      ? t("problemBreakdown.relatedMethod")
+                      : t("phase4_5.kaoyan.multiMethodToggle", {
+                          defaultValue: "Try a faster method (multi-method comparison)",
+                        })}
                   </span>
                 </span>
                 <ChevronDown
@@ -1743,6 +1783,11 @@ export function StepScaffoldCard({
                       key={card.card_id}
                       className="space-y-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] p-3"
                     >
+                      {relatedOnly && card.mini_example_stem_zh?.trim() ? (
+                        <p className="border-b border-[var(--border)] pb-2 font-medium">
+                          <InlineMathText text={card.mini_example_stem_zh} inlineDisplayMath />
+                        </p>
+                      ) : null}
                       {card.standard_method_zh?.trim() ? (
                         <div>
                           <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
@@ -1850,6 +1895,10 @@ export function StepScaffoldCard({
 
       {workedExample ? (() => {
         const totalExampleSteps = workedExample.worked_example_steps.length;
+        const finalAnswer = exampleMarkdown(
+          workedExample.final_answer_markdown,
+          "final_answer_zh" in workedExample ? workedExample.final_answer_zh : undefined,
+        );
         const visibleExampleCount =
           totalExampleSteps <= 1
             ? totalExampleSteps
@@ -1926,6 +1975,10 @@ export function StepScaffoldCard({
                   </li>
                 );
               }
+              const derivation = exampleMarkdown(
+                exStep.derivation_markdown,
+                "body_zh" in exStep ? exStep.body_zh : undefined,
+              );
               return (
               <li
                 key={exStep.step_index}
@@ -1934,15 +1987,19 @@ export function StepScaffoldCard({
                 <div className="text-[13.5px] font-semibold text-[var(--foreground)] [&_.katex]:text-[1em]">
                   <InlineMathText text={exStep.title_zh} inlineDisplayMath />
                 </div>
-                <div className="mt-1 text-[13.5px] leading-[1.65] text-[var(--foreground)] [&_p]:text-[13.5px] [&_p]:leading-[1.65] [&_.katex]:text-[1em]">
-                  <Markdown content={exStep.derivation_markdown} allowHtml={false} variant="compact" />
-                </div>
+                {derivation.trim() && derivation.trim() !== exStep.title_zh.trim() ? (
+                  <div className="mt-1 text-[13.5px] leading-[1.65] text-[var(--foreground)] [&_p]:text-[13.5px] [&_p]:leading-[1.65] [&_.katex]:text-[1em]">
+                    <Markdown content={derivation} allowHtml={false} variant="compact" />
+                  </div>
+                ) : null}
                 {exStep.formula_latex ? (
                   <div className="mt-1.5 text-[13.5px] text-[var(--foreground)] [&_.katex]:text-[1em]">
                     <InlineMathText text={exStep.formula_latex} />
                   </div>
                 ) : null}
-                {exStep.pitfall_note_zh ? (
+                {exStep.pitfall_note_zh &&
+                !repeatsExplanation(derivation, exStep.pitfall_note_zh) &&
+                !repeatsExplanation(exStep.title_zh, exStep.pitfall_note_zh) ? (
                   <p className="mt-1.5 rounded-[var(--dt-radius-sm)] bg-[var(--warning-surface)] px-2.5 py-1 text-[13.5px] leading-[1.6] text-[var(--warning-foreground)] [&_.katex]:text-[1em]">
                     <InlineMathText text={exStep.pitfall_note_zh} inlineDisplayMath />
                   </p>
@@ -1968,13 +2025,13 @@ export function StepScaffoldCard({
               </button>
             </div>
           ) : null}
-          {allExampleStepsVisible && workedExample.final_answer_markdown ? (
+          {allExampleStepsVisible && finalAnswer ? (
             <div
               data-testid="step-worked-example-final-answer"
               className="rounded-[var(--dt-radius-md)] bg-[var(--success-surface)] px-3 py-2 text-sm text-[var(--success-foreground)]"
             >
               <Markdown
-                content={workedExample.final_answer_markdown}
+                content={finalAnswer}
                 allowHtml={false}
                 variant="compact"
               />
@@ -2160,7 +2217,8 @@ export function StepScaffoldCard({
                 <p className="mt-1 text-sm leading-6 text-[var(--foreground)]">
                   <InlineMathText text={step.action_zh || step.prompt_zh} />
                 </p>
-                {step.why_zh ? (
+                {step.why_zh &&
+                !repeatsExplanation(step.action_zh || step.prompt_zh, step.why_zh) ? (
                   <p className="mt-1 text-xs text-[var(--foreground-secondary)]">
                     <InlineMathText text={step.why_zh} />
                   </p>
@@ -2617,7 +2675,7 @@ export function StepScaffoldCard({
                     </div>
                   ) : null}
 
-                  {activeHint ? (
+                  {activeHint && hintContent ? (
                     <div
                       data-testid={`step-hint-panel-level-${activeHint.level}`}
                       className="space-y-2.5 rounded-[var(--dt-radius-md)] border border-[var(--info)] bg-[var(--info-surface)] p-3.5 text-[13px] leading-5 text-[var(--info-foreground)]"
@@ -2632,15 +2690,11 @@ export function StepScaffoldCard({
                               : t("phase1_ui.stepCard.hintLevel3Label")}
                         </span>
                       </div>
-                      <p>
-                        <InlineMathText
-                          text={
-                            zh
-                              ? activeHint.prompt_zh
-                              : activeHint.prompt_en || activeHint.prompt_zh
-                          }
-                        />
-                      </p>
+                      {hintContent.prompt ? (
+                        <p id={hintId} className="whitespace-pre-line">
+                          <InlineMathText text={hintContent.prompt} />
+                        </p>
+                      ) : null}
 
                       {activeHint.kind === "sub_scaffold" ? (
                         <div
@@ -2654,10 +2708,10 @@ export function StepScaffoldCard({
                                   <button
                                     key={subOpt.key}
                                     type="button"
-                                    disabled={subChecking}
+                                    disabled={stepRequestPending}
                                     data-testid={`step-sub-option-${subOpt.key}`}
                                     onClick={() => {
-                                      setSubAnswer(subOpt.key);
+                                      editSubAnswer(subOpt.key);
                                       void handleVerifySubScaffold(subOpt.key);
                                     }}
                                     className={`min-h-[44px] rounded-[var(--dt-radius-md)] border px-3 text-[13px] ${
@@ -2676,20 +2730,35 @@ export function StepScaffoldCard({
                               <input
                                 type="text"
                                 data-testid="step-sub-answer-input"
+                                aria-labelledby={hintContent.prompt ? hintId : undefined}
+                                aria-describedby={activeHint.unit_suffix ? hintId + "-unit" : undefined}
                                 value={subAnswer}
-                                disabled={subChecking}
-                                onChange={(event) =>
-                                  setSubAnswer(event.target.value)
-                                }
+                                disabled={submitting || hintLoading}
+                                readOnly={subChecking}
+                                onChange={(event) => editSubAnswer(event.target.value)}
+                                onKeyDown={(event) => {
+                                  if (isImeComposing(event) || event.key !== "Enter") return;
+                                  event.preventDefault();
+                                  void handleVerifySubScaffold();
+                                }}
                                 placeholder={t(
                                   "phase1_ui.stepCard.subAnswerPlaceholder",
                                 )}
                                 className="min-h-[44px] min-w-[160px] flex-1 rounded-[var(--dt-radius-md)] border border-[var(--input)] bg-[var(--card)] px-3 text-[13px] text-[var(--foreground)]"
                               />
+                              {activeHint.unit_suffix ? (
+                                <span
+                                  id={hintId + "-unit"}
+                                  data-testid="step-sub-unit"
+                                  className="shrink-0 text-[13px] font-medium"
+                                >
+                                  <InlineMathText text={activeHint.unit_suffix} inlineDisplayMath />
+                                </span>
+                              ) : null}
                               <button
                                 type="button"
                                 data-testid="step-sub-verify-btn"
-                                disabled={subChecking || !subAnswer.trim()}
+                                disabled={stepRequestPending || !subAnswer.trim()}
                                 onClick={() => void handleVerifySubScaffold()}
                                 className="inline-flex min-h-[44px] items-center rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3.5 text-[13px] font-medium text-[var(--primary-foreground)] disabled:opacity-50"
                               >
@@ -2701,6 +2770,7 @@ export function StepScaffoldCard({
                           {activeHint.sub_answer_checked ? (
                             <p
                               data-testid="step-sub-feedback"
+                              role="status"
                               className={`text-[12.5px] font-medium ${
                                 activeHint.sub_answer_correct
                                   ? "text-[var(--success)]"
@@ -2715,15 +2785,22 @@ export function StepScaffoldCard({
                         </div>
                       ) : null}
 
-                      {activeHint.kind === "worked_step" &&
-                      activeHint.worked_step ? (
-                        <div className="space-y-1 border-t border-[var(--border)] pt-2">
-                          <div className="font-semibold text-[var(--foreground)]">
-                            <InlineMathText text={activeHint.worked_step} />
-                          </div>
-                          {activeHint.why_zh ? (
-                            <p>
-                              <InlineMathText text={activeHint.why_zh} />
+                      {activeHint.kind === "worked_step" ? (
+                        <div
+                          className={
+                            hintContent.prompt
+                              ? "space-y-2 border-t border-[var(--border)] pt-2"
+                              : "space-y-2"
+                          }
+                        >
+                          {hintContent.work ? (
+                            <p className="whitespace-pre-line font-medium text-[var(--foreground)]">
+                              <InlineMathText text={hintContent.work} />
+                            </p>
+                          ) : null}
+                          {hintContent.why ? (
+                            <p className="whitespace-pre-line">
+                              <InlineMathText text={hintContent.why} />
                             </p>
                           ) : null}
                           {activeHint.mastery_blocked ? (
@@ -2767,7 +2844,7 @@ export function StepScaffoldCard({
                         data-tactile="commit"
                         data-testid="step-submit-btn"
                         disabled={
-                          submitting ||
+                          stepRequestPending ||
                           !answer.trim() ||
                           (Boolean(activeEmbeddedSpec) && !allEmbeddedFilled) ||
                           (isIndependentCheck && !confidence)
@@ -2795,7 +2872,7 @@ export function StepScaffoldCard({
                       <button
                         type="button"
                         data-testid="step-hint-btn"
-                        disabled={hintLoading || submitting || hintsExhausted}
+                        disabled={stepRequestPending || hintsExhausted}
                         onClick={() => void handleRequestHint()}
                         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
                       >

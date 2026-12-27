@@ -1014,6 +1014,15 @@ class TurnExecutor:
             followup_question_context = _extract_followup_question_context(
                 {"followup_question_context": payload.get("followup_question_context")}
             )
+            # An exercise can change on every turn of the same conversation.
+            # Never persist a card as the system prompt for the whole session.
+            step_question = None
+            if (
+                workspace_mode == WORKSPACE_MODE_MASTERY
+                and capability_name == "mastery_path"
+                and (followup_question_context or {}).get("question_type") == "step_scaffold"
+            ):
+                step_question, followup_question_context = followup_question_context, None
             raw_side_chat_context = _extract_side_chat_context(
                 {"selection_tutor_context": payload.get("selection_tutor_context")}
             )
@@ -1262,6 +1271,7 @@ class TurnExecutor:
                 from deeptutor.services.storage import get_attachment_store
                 from deeptutor.utils.document_extractor import (
                     extract_documents_from_records,
+                    is_document_extension,
                 )
 
                 local_records: list[dict[str, Any]] = []
@@ -1320,8 +1330,21 @@ class TurnExecutor:
                 local_quotes = read_quotes(local_records)
                 quote_records = [r for r in local_records if is_quote(r)]
                 non_quote_records = [r for r in local_records if not is_quote(r)]
+                # Regenerated turns carry a file reference; extracted text
+                # never belongs on the client wire. Resolve it from the same
+                # stored user turn, never from a URL or a later submission.
+                saved_documents = ()
+                if is_regenerate and any(
+                    not r.get("base64") and is_document_extension(r["filename"])
+                    for r in non_quote_records
+                ):
+                    previous = await self.store.get_last_message(session_id, role="user")
+                    if previous and previous["id"] == payload.get("regenerated_from_message_id"):
+                        saved_documents = previous.get("attachments") or ()
                 local_doc_texts, extracted_records = await asyncio.to_thread(
-                    extract_documents_from_records, non_quote_records
+                    extract_documents_from_records,
+                    non_quote_records,
+                    saved_documents=saved_documents,
                 )
                 local_records = quote_records + extracted_records
 
@@ -1379,7 +1402,10 @@ class TurnExecutor:
 
                 local_has_user_attachments = bool(local_records)
                 local_viewport_has_render = False
-                if workspace_mode == "immersive_reading":
+                if (
+                    workspace_mode == "immersive_reading"
+                    and payload.get("_reading_breakdown") != "selection"
+                ):
                     vp_parsed = _normalize_reading_viewport(payload.get("reading_viewport"))
                     include_page_render = (
                         _should_render_viewport_page(
@@ -1743,6 +1769,7 @@ class TurnExecutor:
                     reading_material_id=material_id,
                     user_text=raw_user_content,
                     language=turn_lang,
+                    has_current_attachment=has_user_attachments,
                 )
                 if no_kb_guard:
                     sidebar_system_context = (
@@ -2630,7 +2657,13 @@ class TurnExecutor:
                     ) or _reply_scope == "hint":
                         _is_problem_turn = True
                         _spoiler_gate = StreamingSpoilerGate(
-                            user_prompt=f"{raw_user_content}\n{_attachment_extracted_text}".strip(),
+                            # A file is exercise evidence. Only the learner sets the scope,
+                            # both here and when the turn is saved.
+                            user_prompt=(
+                                raw_user_content
+                                if _reply_scope == "hint"
+                                else f"{raw_user_content}\n{_attachment_extracted_text}".strip()
+                            ),
                             language=turn_lang,
                             hold_chars=40 if _is_step_scaffold_or_known else 48,
                             strip_think=True,
@@ -2905,6 +2938,12 @@ class TurnExecutor:
                             raw_user_content,
                             turn_lang,
                             self_doubt=_affective_state == "shame_or_self_doubt",
+                            exercise_text=(
+                                str(vp.get("selection") or "")
+                                or _attachment_extracted_text
+                                or (document_texts[0] if document_texts else "")
+                                or (str(quotes[0]) if quotes else "")
+                            ),
                         )
                     )
             mastery_topic_source_index: dict[str, str] = {}
@@ -3188,6 +3227,12 @@ class TurnExecutor:
                         a for a in attachments if str(getattr(a, "id", "") or "") not in ephemeral_vp_ids
                     ]
 
+            if step_question:
+                from .scaffold_followup import scaffold_turn_message
+
+                effective_user_message = scaffold_turn_message(
+                    effective_user_message, step_question, turn_lang
+                )
             context = UnifiedContext(
                 session_id=session_id,
                 user_message=effective_user_message,
@@ -3254,6 +3299,7 @@ class TurnExecutor:
                     "data_saver_mode": data_saver_mode,
                     "guidance_policy": effective_guidance_policy,
                     "auto_reading_action": bool(payload.get("_auto_reading_action")),
+                    "reading_breakdown": payload.get("_reading_breakdown"),
                     # The turn's retrieval window rides along so the agent
                     # loop's pre-seed search can honour it too. Without this the
                     # scope only reached explicit ``rag`` tool calls, and the

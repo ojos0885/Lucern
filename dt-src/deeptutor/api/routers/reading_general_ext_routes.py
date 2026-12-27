@@ -1133,7 +1133,7 @@ async def resolve_reading_anchor_endpoint(
         pdf_sha256 = str(payload.sha256 or payload.pdf_sha256 or "").strip()
         if mid:
             try:
-                pdf_path = store.raw_path(mid)
+                pdf_path = store.render_path(mid)
             except Exception:
                 pdf_path = None
             if not pdf_sha256:

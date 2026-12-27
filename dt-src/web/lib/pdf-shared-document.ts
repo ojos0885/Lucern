@@ -13,7 +13,7 @@ import {
   pdfjsWasmUrl,
   type PdfDocument,
 } from "./pdfjs-loader";
-import { rawMaterialUrl } from "./reading-api";
+import { renderMaterialUrl } from "./reading-api";
 import { pdfPageCache } from "./pdf-worker-pages";
 
 export interface SharedPdfHandle {
@@ -58,7 +58,7 @@ async function openFreshDocument(
     throw new Error("PDF load cancelled");
   }
   const loadingTask = pdfjs.getDocument({
-    url: rawMaterialUrl(materialId),
+    url: renderMaterialUrl(materialId),
     wasmUrl: options?.wasmUrl ?? pdfjsWasmUrl(),
     cMapUrl: options?.cMapUrl ?? pdfjsCMapUrl(),
     cMapPacked: options?.cMapPacked ?? true,

@@ -188,7 +188,7 @@ class ExamParseWorker:
             if raw_path is None and reading_store is not None:
                 try:
                     manifest = reading_store.manifest(mid)
-                    raw_path = reading_store.raw_path(mid)
+                    raw_path = reading_store.render_path(mid)
                 except Exception:
                     raw_path = None
             n_pages = 0
@@ -429,7 +429,7 @@ class ExamParseWorker:
         total_pages = 0
         for m in members:
             try:
-                raw_path = r_store.raw_path(m["material_id"])
+                raw_path = r_store.render_path(m["material_id"])
                 if raw_path is not None and raw_path.is_file():
                     with open_pdf(raw_path) as doc:
                         total_pages += len(doc)

@@ -1879,12 +1879,14 @@ function ChatComposer({
           )}
           {!scopeBook && contextTreeItems.length > 0 ? <SelectedResources items={contextTreeItems} /> : null}
           {attachmentProcessing.length > 0 ? <AttachmentProcessingStatus items={attachmentProcessing} /> : null}
-          {!hasContent && attachments.some((a) => !isQuoteAttachment(a)) ? (
+          {attachments.some((a) => !isQuoteAttachment(a)) ? (
             <BareDropActionChips
+              hasDraft={hasContent}
               attachments={attachments.filter((a) => !isQuoteAttachment(a))}
               disabled={streamingBlocksSend || inputDisabled}
               onTriggerPrompt={(prompt) => {
-                doSend(prompt);
+                const draft = inputHandleRef.current?.getValue().trim();
+                doSend(draft ? `${draft}\n\n${prompt}` : prompt);
               }}
             />
           ) : null}

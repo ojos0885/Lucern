@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Atom,
@@ -78,13 +79,16 @@ function computeSnipBarPosition(
   measuredWidth: number,
   measuredHeight: number,
   excludeBar?: Element | null,
-): { left: number; top: number; side: TooltipSide } {
+  pane?: DOMRect,
+): { left: number; top: number; side: TooltipSide; maxWidth: number } {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1024;
   const vh = typeof window !== "undefined" ? window.innerHeight : 768;
-  const width =
-    measuredWidth > 0
-      ? measuredWidth
-      : Math.min(FALLBACK_BAR_WIDTH, Math.max(240, vw - 24));
+  // The PDF shares its window with an outline and a companion. Keep the
+  // toolbar in the reader, including when translated labels wrap onto two rows.
+  const leftEdge = pane?.width ? Math.max(0, pane.left) : 0;
+  const rightEdge = pane?.width ? Math.min(vw, pane.right) : vw;
+  const maxWidth = Math.max(120, rightEdge - leftEdge - 24);
+  const width = Math.min(measuredWidth || FALLBACK_BAR_WIDTH, maxWidth);
   const height = measuredHeight > 0 ? measuredHeight : FALLBACK_BAR_HEIGHT;
   const anchor = toRectLike({
     left: screenRect.left,
@@ -102,7 +106,8 @@ function computeSnipBarPosition(
     margin: 12,
     avoidRects: collectProtectedSubmitRects(excludeBar),
   });
-  return { left: placed.left, top: placed.top, side: placed.side };
+  const left = Math.max(leftEdge + 12, Math.min(placed.left, rightEdge - width - 12));
+  return { left, top: placed.top, side: placed.side, maxWidth };
 }
 
 const ImageOcclusionModal = dynamic(
@@ -115,6 +120,7 @@ type Props = Pick<
   "materialId" | "materialTitle" | "materialKind" | "onExitSnipMode" | "onSaveExcerpt"
 > & {
   initialCapture: SnipCapture;
+  scrollRef?: PdfAreaSnipOverlayProps["scrollRef"];
   workspaceId?: string;
   onModalOpenChange?: (open: boolean) => void;
   onDismiss: () => void;
@@ -122,6 +128,7 @@ type Props = Pick<
 
 export function PdfSnipActions({
   initialCapture,
+  scrollRef,
   materialId,
   materialTitle = "",
   materialKind = "general",
@@ -137,9 +144,7 @@ export function PdfSnipActions({
     isZh ? zhText : enText;
   const [capture, setCapture] = useState<SnipCapture | null>(initialCapture);
   const barRef = useRef<HTMLDivElement>(null);
-  const [barPos, setBarPos] = useState<{ left: number; top: number; side: TooltipSide } | null>(
-    null,
-  );
+  const [barPos, setBarPos] = useState<ReturnType<typeof computeSnipBarPosition> | null>(null);
 
   const [occlusionCapture, setOcclusionCapture] = useState<SnipCapture | null>(
     null,
@@ -244,7 +249,7 @@ export function PdfSnipActions({
     onExitSnipMode?.();
   };
 
-  const handleAskCompanion = () => {
+  const handleAskCompanion = (breakdown = false) => {
     if (!capture) return;
     const base64 = extractBase64FromDataUrl(capture.dataUrl);
     const detectedSample = detectSampleMaterialKind(undefined, materialTitle);
@@ -255,12 +260,14 @@ export function PdfSnipActions({
         ts: Date.now(),
       });
     }
-    const prompt = t("snip_ask_prompt", {
-      page: capture.locator,
-    });
-    window.dispatchEvent(
+    const prompt = breakdown
+      ? t("problemBreakdown.selectedPrompt")
+      : t("snip_ask_prompt", { page: capture.locator });
+    const accepted = window.dispatchEvent(
       new CustomEvent(READER_ASK_EVENT, {
+        cancelable: breakdown,
         detail: {
+          ...(breakdown ? { breakdown } : {}),
           locator: capture.locator,
           quote: `[p.${capture.locator}]`,
           prompt,
@@ -275,6 +282,7 @@ export function PdfSnipActions({
         },
       }),
     );
+    if (!accepted) return;
     dismiss();
     onExitSnipMode?.();
   };
@@ -695,9 +703,11 @@ export function PdfSnipActions({
         el.offsetWidth || rect.width,
         el.offsetHeight || rect.height,
         el,
+        scrollRef?.current?.getBoundingClientRect(),
       );
       setBarPos((prev) =>
-        prev && prev.left === next.left && prev.top === next.top && prev.side === next.side
+        prev && prev.left === next.left && prev.top === next.top &&
+          prev.side === next.side && prev.maxWidth === next.maxWidth
           ? prev
           : next,
       );
@@ -709,13 +719,14 @@ export function PdfSnipActions({
         : undefined;
     if (observer && barRef.current) {
       observer.observe(barRef.current);
+      if (scrollRef?.current) observer.observe(scrollRef.current);
     }
     window.addEventListener("resize", updatePosition);
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", updatePosition);
     };
-  }, [capture, harvestPreview, visionRequired, ocrResult, materialKind, hasSaveExcerpt, i18n.language, followUpOpen]);
+  }, [capture, harvestPreview, visionRequired, ocrResult, materialKind, hasSaveExcerpt, i18n.language, followUpOpen, scrollRef]);
 
   const actionBtnClass =
     "inline-flex h-7 shrink-0 items-center gap-1 rounded-[7px] px-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50";
@@ -731,10 +742,19 @@ export function PdfSnipActions({
           data-snip-action-bar="true"
           data-side={resolvedBar.side}
           data-align="start"
-          style={{ left: resolvedBar.left, top: resolvedBar.top }}
+          style={{ left: resolvedBar.left, top: resolvedBar.top, maxWidth: resolvedBar.maxWidth }}
           className="fixed z-popover flex max-w-[calc(100vw-24px)] flex-col rounded-[10px] border border-border bg-popover/95 px-1.5 py-1 shadow-[var(--shadow-raised)] backdrop-blur-sm max-sm:!inset-x-3 max-sm:!bottom-3 max-sm:!top-auto max-sm:!left-3"
         >
           <div className="flex flex-wrap items-center justify-center gap-1 sm:justify-start max-sm:justify-center">
+          <button
+            type="button"
+            data-testid="snip-breakdown"
+            onClick={() => handleAskCompanion(true)}
+            disabled={harvesting || savingExcerpt || extractingOcr}
+            className="inline-flex min-h-8 shrink-0 items-center rounded-md border border-border px-2 text-xs font-medium text-primary hover:bg-accent disabled:opacity-50"
+          >
+            {t("problemBreakdown.action")}
+          </button>
           <QuickFollowUpTrigger
             expanded={followUpOpen}
             testId="snip-quick-followup-trigger"
@@ -743,7 +763,7 @@ export function PdfSnipActions({
           <button
             type="button"
             data-testid="snip-ask-companion"
-            onClick={handleAskCompanion}
+            onClick={() => handleAskCompanion()}
             disabled={harvesting || savingExcerpt}
             className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
@@ -1266,14 +1286,14 @@ export function PdfSnipActions({
             </p>
 
             <div className="flex flex-wrap items-center gap-2">
-              <a
+              <Link
                 href="/settings/document-parsing"
                 data-testid="snip-open-vision-settings"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-2.5 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
               >
                 <Settings size={12} />
                 {t("snip_configure_vision_cta")}
-              </a>
+              </Link>
             </div>
 
             <div className="space-y-2 border-t border-[var(--border)] pt-2.5">

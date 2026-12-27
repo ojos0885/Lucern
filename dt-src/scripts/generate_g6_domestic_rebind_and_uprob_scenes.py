@@ -737,7 +737,16 @@ def _target_kit_template(kc: dict[str, Any]) -> str | None:
             if uid == "h_phys.u13":
                 return "phys_modern_photoelectric_v1"
         elif cur_tpl == "phys_circuit_ohm_v1":
-            if tid_topic in ("h_phys.u07.t04", "h_phys.u07.t06", "h_phys.u07.t10", "h_phys.u07.t11", "h_phys.u11.t08"):
+            # Switch faults and sensor circuits still require the general DC panel.
+            if tid_topic in (
+                "h_phys.u07.t03",
+                "h_phys.u07.t04",
+                "h_phys.u07.t06",
+                "h_phys.u07.t10",
+            ) or kid in (
+                "h_phys.u07.t11.s1",
+                "h_phys.u07.t11.s2",
+            ):
                 return "phys_wheatstone_halfdeflect_v1"
 
     elif subj == "j_phys":
@@ -871,6 +880,11 @@ def _semantic_default_params(tid: str, kc: dict[str, Any], idx: int) -> dict[str
         metals = ("Cs", "Na", "Zn", "Pt")
         dp = {"mode": mode, "freq": round(4.5 + 0.5 * (idx % 12), 1), "metal": metals[idx % 4], "n_upper": 2 + (idx % 5)}
     elif tid == "phys_wheatstone_halfdeflect_v1":
+        from deeptutor.learning.atlas.kit_v2.subjects.h_phys_meters import meter_lesson
+
+        lesson = meter_lesson(str(kc.get("sub_kc_id") or ""))
+        if lesson is not None:
+            return lesson
         if "电桥" in name or "桥路" in name:
             mode = "wheatstone"
         elif "欧姆" in name or "多用电表" in name:
@@ -980,7 +994,11 @@ def _effective_dp_key(tid: str, dp: dict[str, Any]) -> tuple[tuple[str, Any], ..
 
 def _dedup_unit_topic_params(unit_data: dict[str, Any]) -> None:
     """Ensure 0 adjacent same-(unit_id, topic_id, template_id) duplicate non-decorative params."""
-    from deeptutor.learning.atlas.kit_v2.param_schemas import DECORATIVE_KEYS, PARAM_SCHEMAS, validate_params_strict
+    from deeptutor.learning.atlas.kit_v2.param_schemas import (
+        DECORATIVE_KEYS,
+        PARAM_SCHEMAS,
+        validate_params_strict,
+    )
 
     groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for kc in unit_data.get("sub_kcs", []):
@@ -1115,7 +1133,11 @@ def verify_all() -> int:
     from deeptutor.learning.atlas.kit_v2.geom_schema import validate_geom_scene
     from deeptutor.learning.atlas.kit_v2.geom_solver import solve_scene, verify_scene_invariants
     from deeptutor.learning.atlas.kit_v2.label_placer import LabelItem, place_labels
-    from deeptutor.learning.atlas.kit_v2.param_schemas import DECORATIVE_KEYS, PARAM_SCHEMAS, validate_params_strict
+    from deeptutor.learning.atlas.kit_v2.param_schemas import (
+        DECORATIVE_KEYS,
+        PARAM_SCHEMAS,
+        validate_params_strict,
+    )
     from deeptutor.learning.atlas.kit_v2.svg_compiler import compile_scene_to_svg
 
     uprob_pack = SCENES_V1_DIR / "u_prob.jsonl.gz"

@@ -2,20 +2,18 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
   Check,
   Copy,
-  FileText,
   Loader2,
   Network,
   Printer,
   Save,
   Sparkles,
   Target,
-  X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Markdown from "@/components/common/MarkdownRenderer";
@@ -459,6 +457,7 @@ export function ExamCheatsheetModal({
   courseFilter?: string;
 }) {
   const { t, i18n } = useTranslation();
+  const sheetRef = useRef<HTMLDivElement>(null);
   type CheatsheetMetric = {
     key: string;
     label: string;
@@ -602,6 +601,14 @@ export function ExamCheatsheetModal({
 
   if (!open) return null;
 
+  async function handlePrint() {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    // Complete KaTeX font loading before Chromium snapshots this window.
+    await document.fonts?.ready;
+    if (sheet.isConnected && sheetRef.current === sheet) window.print();
+  }
+
   async function handleOpenSheetUpgrade() {
     setSheetUpgradeOpen(true);
     if (materials.length > 0) {
@@ -672,101 +679,149 @@ export function ExamCheatsheetModal({
     <>
       <style>{`
         @media print {
-          @page {
-            size: A4 portrait;
-            margin: 14mm;
-          }
-          body * {
-            visibility: hidden !important;
-          }
-          [data-testid="exam-cheatsheet-modal"],
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-print-root,
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-print-root * {
-            visibility: visible !important;
-          }
-          [data-testid="exam-cheatsheet-modal"] {
-            position: static !important;
-            inset: auto !important;
-            background: transparent !important;
-            padding: 0 !important;
+          @page { size: A4 portrait; margin: 11mm; }
+          html, body, [data-testid="exam-cheatsheet-modal"],
+          .dt-cheatsheet-shell, .dt-cheatsheet-print-root {
             display: block !important;
-            backdrop-filter: none !important;
-          }
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-shell {
+            position: static !important;
+            width: auto !important;
+            height: auto !important;
+            min-height: 0 !important;
             max-height: none !important;
             max-width: none !important;
-            border: none !important;
-            box-shadow: none !important;
-            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
             color: #1e1b18 !important;
+            background: white !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            transform: none !important;
+            animation: none !important;
           }
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-no-print {
+          body > :not([data-testid="exam-cheatsheet-modal"]),
+          .dt-cheatsheet-shell > :is(header, footer), .dt-cheatsheet-no-print {
             display: none !important;
           }
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-print-header {
+          .dt-cheatsheet-print-header {
             display: flex !important;
             align-items: baseline;
             justify-content: space-between;
             border-bottom: 1.5pt solid #1e1b18;
-            padding-bottom: 6pt;
-            margin-bottom: 10pt;
+            padding-bottom: 4pt;
+            margin-bottom: 7pt;
           }
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-print-title {
-            font-family: var(--dt-font-serif), Lora, Georgia, serif;
-            font-size: 16pt;
-            font-weight: 600;
-            color: #1e1b18;
-          }
-          [data-testid="exam-cheatsheet-modal"] .dt-cheatsheet-print-meta {
-            font-family: var(--dt-font-ui), Geist, sans-serif;
-            font-size: 9.5pt;
-            color: #4c463f;
-          }
-          [data-testid="exam-cheatsheet-modal"] .cheatsheet-print-grid {
-            column-count: 2;
-            column-gap: 16pt;
-            font-family: var(--dt-font-ui), Geist, sans-serif;
-            font-size: 10.5pt;
-            line-height: 1.5;
-            color: #1e1b18;
-          }
-          [data-testid="exam-cheatsheet-modal"] .cheatsheet-print-grid :is(.katex-display, pre, blockquote, table, h2, h3) {
+          .dt-cheatsheet-print-title { font: 600 15pt/1.3 var(--dt-font-serif), Georgia, serif; }
+          .dt-cheatsheet-print-meta { font-size: 9pt; color: #4c463f; }
+          .cheatsheet-print-grid { display: block !important; font-size: 10pt; line-height: 1.45; }
+          .cheatsheet-print-grid.prose { column-count: 2; column-gap: 14pt; }
+          .cheatsheet-print-grid :is(pre, blockquote, table, .katex-display, li, .dt-formula-item) {
             break-inside: avoid;
-            page-break-inside: avoid;
           }
-          [data-testid="exam-cheatsheet-modal"] .cheatsheet-print-grid h1,
-          [data-testid="exam-cheatsheet-modal"] .cheatsheet-print-grid h2,
-          [data-testid="exam-cheatsheet-modal"] .cheatsheet-print-grid h3 {
-            font-family: var(--dt-font-serif), Lora, Georgia, serif;
+          .cheatsheet-print-grid [data-testid="cheatsheet-metrics-row"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5pt;
+            margin-bottom: 7pt;
           }
+          .cheatsheet-print-grid [data-testid="cheatsheet-metrics-row"] > div {
+            padding: 3pt 5pt;
+            gap: 2pt;
+          }
+          .dt-sheet-columns {
+            display: grid !important;
+            grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
+            gap: 8pt !important;
+            align-items: start;
+          }
+          .dt-sheet-columns > :only-child,
+          .dt-sheet-columns > :empty + section { grid-column: 1 / -1; }
+          .dt-sheet-columns > :empty { display: none; }
+          .dt-sheet-columns section { display: block; padding: 5pt; }
+          .dt-sheet-columns section > :first-child { margin-bottom: 4pt; break-after: avoid; }
+          .dt-sheet-columns :is(li, .dt-formula-item) {
+            padding: 4pt 5pt;
+            font-size: 9pt;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+          }
+          .dt-sheet-columns :is(li, .dt-formula-item) > div { line-height: 1.35; }
+          .dt-sheet-columns .dt-formula-list { display: block; }
+          .dt-formula-item + .dt-formula-item { margin-top: 4pt; }
+          .dt-sheet-columns .truncate { overflow: visible; white-space: normal; max-width: none; }
+          .dt-sheet-columns .katex { font-size: 1.03em; }
         }
       `}</style>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("closedLoop.cheatsheetBtn")}
-        data-testid="exam-cheatsheet-modal"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-sm"
-      >
-        <div className="dt-cheatsheet-shell flex max-h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-[#E5DED4] bg-[#FAF8F5] text-[#1E1B18] shadow-2xl">
-          <div className="dt-cheatsheet-no-print flex items-center justify-between gap-3 border-b border-[#E5DED4] px-5 py-3.5">
-            <div className="flex items-center gap-2">
-              <FileText size={16} className="text-[var(--primary)]" aria-hidden="true" />
-              <h2 className="font-serif text-base font-semibold text-[#1E1B18]">
-                {sheet?.title || t("closedLoop.cheatsheetBtn")}
-              </h2>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title={sheet?.title || t("closedLoop.cheatsheetBtn")}
+        closeLabel={t("Close")}
+        closeOnBackdrop={false}
+        layerTestId="exam-cheatsheet-modal"
+        size="xl"
+        className="dt-cheatsheet-shell max-w-4xl border-[#E5DED4] bg-[#FAF8F5] text-[#1E1B18]"
+        bodyClassName="dt-cheatsheet-print-root"
+        footer={
+          sheet && (
+            <div className="dt-cheatsheet-no-print flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                data-testid="cheatsheet-copy-btn"
+                onClick={() => void handleCopy()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                <span>{copied ? t("closedLoop.cheatsheetCopied") : t("closedLoop.cheatsheetCopy")}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="cheatsheet-upgrade-knowledge-sheet-btn"
+                onClick={() => void handleOpenSheetUpgrade()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground hover:opacity-90"
+              >
+                <Network size={13} aria-hidden="true" />
+                <span>
+                  {t("knowledgeSheet.upgradeFromCheatsheetBtn", {
+                    defaultValue: "升级为全景知识挂图",
+                  })}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-testid="cheatsheet-print-a4-btn"
+                onClick={() => void handlePrint()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                <Printer size={13} aria-hidden="true" />
+                <span>
+                  {t("b2b.cheatsheet.printA4", { defaultValue: "打印 A4 双栏速查表" })}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-testid="cheatsheet-save-outcome-btn"
+                disabled={saving || saved}
+                onClick={() => void handleSaveToOutcomes()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-55"
+              >
+                {saving ? (
+                  <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                ) : saved ? (
+                  <Check size={13} aria-hidden="true" />
+                ) : (
+                  <Save size={13} aria-hidden="true" />
+                )}
+                <span>
+                  {saved ? t("closedLoop.cheatsheetSaved") : t("closedLoop.cheatsheetSaveOutcome")}
+                </span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t("Close")}
-              className="rounded-lg p-1.5 text-[#6D655C] hover:bg-[#EFE9E0] hover:text-[#1E1B18]"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="dt-cheatsheet-print-root flex-1 overflow-y-auto px-5 py-4">
+          )
+        }
+      >
+          <div ref={sheetRef} tabIndex={-1} data-autofocus="" className="outline-none">
             {loading ? (
               <p
                 role="status"
@@ -865,7 +920,7 @@ export function ExamCheatsheetModal({
                         </div>
                       ) : null}
 
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="dt-sheet-columns grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div className="flex flex-col gap-3.5">
                           {redlines.length > 0 ? (
                             <section
@@ -1048,11 +1103,11 @@ export function ExamCheatsheetModal({
                                 {formulasAndMistakes.length}
                               </span>
                             </div>
-                            <div className="flex flex-col gap-2.5">
+                            <div className="dt-formula-list flex flex-col gap-2.5">
                               {formulasAndMistakes.map((item, idx) => (
                                 <div
                                   key={`${item.title}-${idx}`}
-                                  className="rounded-lg border border-[#E5DED4] bg-[#FAF8F5] px-3.5 py-2.5 text-[12.5px]"
+                                  className="dt-formula-item rounded-lg border border-[#E5DED4] bg-[#FAF8F5] px-3.5 py-2.5 text-[12.5px]"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                                     <div className="flex items-center gap-1.5 font-semibold text-[#1E1B18]">
@@ -1121,65 +1176,7 @@ export function ExamCheatsheetModal({
               </>
             ) : null}
           </div>
-
-          {sheet && (
-            <div className="dt-cheatsheet-no-print flex flex-wrap items-center justify-end gap-2 border-t border-[#E5DED4] px-5 py-3">
-              <button
-                type="button"
-                data-testid="cheatsheet-copy-btn"
-                onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
-              >
-                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                <span>{copied ? t("closedLoop.cheatsheetCopied") : t("closedLoop.cheatsheetCopy")}</span>
-              </button>
-              <button
-                type="button"
-                data-testid="cheatsheet-upgrade-knowledge-sheet-btn"
-                onClick={() => void handleOpenSheetUpgrade()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground hover:opacity-90"
-              >
-                <Network size={13} aria-hidden="true" />
-                <span>
-                  {t("knowledgeSheet.upgradeFromCheatsheetBtn", {
-                    defaultValue: "升级为全景知识挂图",
-                  })}
-                </span>
-              </button>
-              <button
-                type="button"
-                data-testid="cheatsheet-print-a4-btn"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
-              >
-                <Printer size={13} aria-hidden="true" />
-                <span>
-                  {t("b2b.cheatsheet.printA4", { defaultValue: "打印 A4 双栏速查表" })}
-                </span>
-              </button>
-              <button
-                type="button"
-                data-testid="cheatsheet-save-outcome-btn"
-                disabled={saving || saved}
-                onClick={() => void handleSaveToOutcomes()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-55"
-              >
-                {saving ? (
-                  <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-                ) : saved ? (
-                  <Check size={13} aria-hidden="true" />
-                ) : (
-                  <Save size={13} aria-hidden="true" />
-                )}
-                <span>
-                  {saved ? t("closedLoop.cheatsheetSaved") : t("closedLoop.cheatsheetSaveOutcome")}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-      {sheetUpgradeOpen ? (
+        {sheetUpgradeOpen ? (
         <Dialog
           open={sheetUpgradeOpen}
           onClose={() => {
@@ -1264,7 +1261,8 @@ export function ExamCheatsheetModal({
             </div>
           )}
         </Dialog>
-      ) : null}
+        ) : null}
+      </Dialog>
     </>
   );
 }

@@ -25,7 +25,7 @@ import {
 import { courseSessionConfiguration } from "@/lib/course-session-scope";
 import type { MasteryMode } from "@/lib/mastery-mode";
 import { consumePendingLLMSelection } from "@/lib/pending-llm-selection";
-import { rememberWorkspaceId } from "@/lib/workspace-scope";
+import { rememberWorkspaceId, workspaceIdOf } from "@/lib/workspace-scope";
 import { MASTERY_WORKSPACE_MODE } from "@/lib/workspace-mode";
 
 /**
@@ -102,7 +102,6 @@ export function useMasteryStudySession(
       // eslint-disable-next-line react-hooks/set-state-in-effect -- route-owned state reset on path change.
       setTopic(null);
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the route-owned request state before fetching.
     setTopicError(null);
     void fetchMasteryTopic(pathId, { cache: "no-store" })
       .then((result) => {
@@ -291,6 +290,8 @@ export function useMasteryStudySession(
     if (
       normalizedRouteSessionId ||
       !newSessionId ||
+      state.workspaceMode !== MASTERY_WORKSPACE_MODE ||
+      topic?.path_id !== pathId ||
       !isMasteryDraftSessionReady({
         guard: draftRouteGuardRef.current,
         routeKey: currentRouteKey,
@@ -308,21 +309,31 @@ export function useMasteryStudySession(
       ),
       window.location.origin,
     );
+    const current = new URL(window.location.href);
+    const base = destination.pathname.slice(0, destination.pathname.lastIndexOf("/"));
+    const pathname = current.pathname.replace(/\/$/, "");
+    const workspace = workspaceIdOf(current.searchParams);
+    if (
+      (pathname !== base && pathname !== `${base}/new`) ||
+      (workspace !== null && topic.content_workspace_id && workspace !== topic.content_workspace_id)
+    ) return;
+
     if (courseId) destination.searchParams.set("course", courseId);
-    const currentSearch =
-      typeof window !== "undefined"
-        ? new URLSearchParams(window.location.search)
-        : null;
-    for (const key of ["kc", "stage", "director", "item", "boss", "step0"]) {
-      const value = currentSearch?.get(key)?.trim();
-      if (value && !destination.searchParams.has(key)) {
+    const studyKeys = new Set(["kc", "stage", "director", "item", "boss", "step0", "mode"]);
+    for (const [key, raw] of current.searchParams) {
+      const value = raw.trim();
+      if (studyKeys.has(key) && value && !destination.searchParams.has(key)) {
         destination.searchParams.set(key, value);
       }
     }
-    router.replace(
-      `${destination.pathname}${destination.search}`,
-      { scroll: false },
-    );
+    // Switching App Router segments here would remount the card and reload
+    // the just-opened chat while its reply is streaming. Only update its URL.
+    const href = `${destination.pathname}${destination.search}${current.hash}`;
+    try {
+      window.history.replaceState(null, "", href);
+    } catch {
+      router.replace(href, { scroll: false });
+    }
   }, [
     courseId,
     currentRouteKey,
@@ -331,6 +342,8 @@ export function useMasteryStudySession(
     router,
     state.masteryPathId,
     state.sessionId,
+    state.workspaceMode,
+    topic?.path_id,
     topic?.content_workspace_id,
   ]);
 

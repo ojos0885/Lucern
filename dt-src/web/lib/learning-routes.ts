@@ -40,10 +40,12 @@ export function readingMaterialRoute(
   workspaceId: string,
   materialId: string,
   contentWorkspaceId = activeWorkspaceId(),
+  action?: "breakdown",
 ): string {
   const base = `${READING_HOME}/${segment(workspaceId)}`
   const cleanMaterial = materialId.trim()
-  const path = cleanMaterial ? `${base}?material=${encodeURIComponent(cleanMaterial)}` : base
+  const suffix = action === "breakdown" ? "&breakdown=1" : ""
+  const path = cleanMaterial ? `${base}?material=${encodeURIComponent(cleanMaterial)}${suffix}` : base
   return inWorkspace(path, contentWorkspaceId)
 }
 /** A collection seen as a folder: its files, its conversations, and the way into reading. */

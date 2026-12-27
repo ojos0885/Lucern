@@ -142,6 +142,48 @@
   border-bottom-color: color-mix(in srgb, var(--border) 72%, transparent);
 }
 
+/* The open rail and the portaled actions both change the usable line length.
+   Reserve a whole feature name. Let the chapter title handle truncation. */
+.dt-studio-header[data-workspace-section="learning"] {
+  container: study-header / inline-size;
+}
+
+.dt-studio-header[data-workspace-section="learning"] .dt-studio-location {
+  container: studio-location / inline-size;
+}
+
+.dt-studio-header[data-workspace-section="learning"] .dt-location-group {
+  flex: none;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+@container studio-location (max-width: 299px) {
+  .dt-location-group > a,
+  .dt-location-group > .dt-crumb-sep {
+    display: none;
+  }
+}
+
+@container studio-location (max-width: 148px) {
+  .dt-location-group:has(+ .dt-page-bar-instance:not(:empty)) {
+    display: none;
+  }
+}
+
+@container study-header (max-width: 880px) {
+  .dt-studio-feedback-name,
+  .dt-feynman-compact-label {
+    display: none;
+  }
+}
+
+@container study-header (max-width: 780px) {
+  .dt-studio-subject-name {
+    display: none;
+  }
+}
+
 /* Keep portaled page-header actions strictly single-row inside the 44px studio bar */
 .dt-studio-header .dt-page-bar-actions {
   display: flex;

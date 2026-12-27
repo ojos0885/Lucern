@@ -1999,7 +1999,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u07.t02.s3",
           "prompt_zh": "用 mm 写出螺旋测微器读数，保留三位小数。",
-          "action_zh": "${fixed}+{vdiv}\\times0.01={ans}$ mm。",
+          "action_zh": "$\\textstyle {fixed}+{vdiv}\\times0.01={ans}$ mm。",
           "why_zh": "每格0.01 mm，本题按给出的估读结果算到0.001 mm，末位为零也要保留。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
@@ -2029,7 +2029,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "${fixed}+{vdiv}\\times0.01={ans}$ mm。"
+              "prompt_zh": "$\\textstyle {fixed}+{vdiv}\\times0.01={ans}$ mm。"
             }
           ],
           "quantity_kind": "default",

@@ -960,7 +960,7 @@ async function installPhase2Routes(
     if (pathname === `/api/reading/materials/${READING_MAT_ID}`) {
       return okJson(pdfMaterial);
     }
-    if (pathname === `/api/reading/materials/${READING_MAT_ID}/raw`) {
+    if (pathname === `/api/reading/materials/${READING_MAT_ID}/render`) {
       return route.fulfill({ contentType: "application/pdf", body: PDF_BYTES });
     }
     if (pathname === `/api/reading/materials/${READING_MAT_ID}/units/1`) {

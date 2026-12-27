@@ -2002,7 +2002,7 @@
           "w3": "k-(n+1)"
         }
       },
-      "stem_zh_template": "记 $P_{{n}}[x]$ 为次数不超过 ${n}$ 的实多项式空间。求子空间 $S=\\{p\\in P_{{n}}[x]\\mid p(j)=0,\\ 1\\le j\\le {k},\\ j\\in\\mathbb Z\\}$ 的维数。",
+      "stem_zh_template": "记 $P_{{n}}[x]$ 为次数不超过 $\\textstyle {n}$ 的实多项式空间。求子空间 $S=\\{p\\in P_{{n}}[x]\\mid p(j)=0,\\ 1\\le j\\le {k},\\ j\\in\\mathbb Z\\}$ 的维数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2078,17 +2078,17 @@
               "prompt_zh": "这 $\\textstyle {k}$ 条零点约束 $p(1)=0, \\dots, p({k})=0$ 对应的系数矩阵由范德蒙德行组成，它的秩严格等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}$（互异节点保证 $\\textstyle {k}$ 行严格线性无关，每条独立齐次约束恰好使维数减 $1$）",
+                "$\\textstyle {k}$",
                 "$\\textstyle {k} - 1$"
               ],
-              "sub_expected": "$\\textstyle {k}$（互异节点保证 $\\textstyle {k}$ 行严格线性无关，每条独立齐次约束恰好使维数减 $1$）",
+              "sub_expected": "$\\textstyle {k}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\dim P_{{n}}[x] = {n} + 1 = {tot}$。",
-              "prompt_zh": "$\\dim P_{{n}}[x] = {n} + 1 = {tot}$。"
+              "text_zh": "$\\dim P_{{n}}[x] = {n} + 1 = {tot}$。\n\n小问的理由　节点互不相同，取前几列就能组成满秩的范德蒙德方阵。每个取值条件减少一个自由度。",
+              "prompt_zh": "$\\dim P_{{n}}[x] = {n} + 1 = {tot}$。\n\n小问的理由　节点互不相同，取前几列就能组成满秩的范德蒙德方阵。每个取值条件减少一个自由度。"
             }
           ]
         },
@@ -2099,7 +2099,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $\\dim S$。",
           "action_zh": "$\\dim S=({n}+1)-{k}={ans}$。",
-          "why_zh": "不同节点的取值条件独立，系数阵的前 ${k}$ 列构成可逆的范德蒙德阵。也可写 $p(x)=\\prod_{j=1}^{{k}}(x-j)\\,q(x)$，其中 $\\deg q\\le {n}-{k}$，另外还包括零多项式。 维数公式中要用定义域维数减秩。",
+          "why_zh": "不同节点的取值条件独立，系数阵的前 $\\textstyle {k}$ 列构成可逆的范德蒙德阵。也可写 $p(x)=\\prod_{j=1}^{{k}}(x-j)\\,q(x)$，其中 $\\deg q\\le {n}-{k}$，另外还包括零多项式。 维数公式中要用定义域维数减秩。",
           "checker": "check_lin_map_and_svd_equiv",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -2121,17 +2121,17 @@
               "prompt_zh": "如果把零点条件 $p(1) = 0$ 改成非齐次条件 $p(1) = 1$，所得集合还是子空间吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是。（不含零多项式 $p(x) \\equiv 0$）",
+                "不是子空间",
                 "仍是子空间"
               ],
-              "sub_expected": "不是。（不含零多项式 $p(x) \\equiv 0$）",
+              "sub_expected": "不是子空间",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\dim S=({n}+1)-{k}={ans}$。",
-              "prompt_zh": "$\\dim S=({n}+1)-{k}={ans}$。"
+              "text_zh": "$\\dim S=({n}+1)-{k}={ans}$。\n\n小问的理由　检验零多项式就够了。它在 1 处的取值为 0，不能满足新的条件。",
+              "prompt_zh": "$\\dim S=({n}+1)-{k}={ans}$。\n\n小问的理由　检验零多项式就够了。它在 1 处的取值为 0，不能满足新的条件。"
             }
           ]
         }
@@ -2248,17 +2248,17 @@
                 "prompt_zh": "若在 $P_2[x]$（维数 $3$）中施加同样的三条独立约束，子空间维数将退化为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3 - 3 = 0$（仅含零多项式 $p(x) \\equiv 0$）",
+                  "$0$",
                   "$1$"
                 ],
-                "sub_expected": "$3 - 3 = 0$（仅含零多项式 $p(x) \\equiv 0$）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\dim P_4[x]=5$，所以 $\\dim W=5-3=2$。",
-                "prompt_zh": "$\\dim P_4[x]=5$，所以 $\\dim W=5-3=2$。"
+                "text_zh": "$\\dim P_4[x]=5$，所以 $\\dim W=5-3=2$。\n\n小问的理由　三维空间受三条独立齐次约束，只剩零多项式，因此维数为 0。",
+                "prompt_zh": "$\\dim P_4[x]=5$，所以 $\\dim W=5-3=2$。\n\n小问的理由　三维空间受三条独立齐次约束，只剩零多项式，因此维数为 0。"
               }
             ]
           }
@@ -3303,17 +3303,17 @@
                 "prompt_zh": "次数不超过 $n$ 的实多项式空间 $P_n[x]$ 的维数是 $n$ 还是 $n + 1$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n + 1$（基为 $\\{1, x, x^2, \\dots, x^n\\}$，切勿漏掉常数基 $1$）",
+                  "$n + 1$",
                   "$n$"
                 ],
-                "sub_expected": "$n + 1$（基为 $\\{1, x, x^2, \\dots, x^n\\}$，切勿漏掉常数基 $1$）",
+                "sub_expected": "$n + 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$c_1 = 1^2 + 1 = 2$。",
-                "prompt_zh": "$c_1 = 1^2 + 1 = 2$。"
+                "text_zh": "$c_1 = 1^2 + 1 = 2$。\n\n小问的理由　从 $1$ 到 $x^n$，按指数 $0,1,\\dots,n$ 逐个数，共有 $n+1$ 个基向量。",
+                "prompt_zh": "$c_1 = 1^2 + 1 = 2$。\n\n小问的理由　从 $1$ 到 $x^n$，按指数 $0,1,\\dots,n$ 逐个数，共有 $n+1$ 个基向量。"
               }
             ]
           },
@@ -3346,17 +3346,17 @@
                 "prompt_zh": "若将基序反写为 $\\{(x-1)^2, x-1, 1\\}$，坐标将变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(1, 2, 2)$（坐标强烈依赖基的排列顺序）",
+                  "$(1, 2, 2)$",
                   "不变"
                 ],
-                "sub_expected": "$(1, 2, 2)$（坐标强烈依赖基的排列顺序）",
+                "sub_expected": "$(1, 2, 2)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(2, 2, 1)$。",
-                "prompt_zh": "$(2, 2, 1)$。"
+                "text_zh": "$(2, 2, 1)$。\n\n小问的理由　每个系数都应跟着自己的基向量移动。把基的顺序倒过来，坐标也要按相同次序重排。",
+                "prompt_zh": "$(2, 2, 1)$。\n\n小问的理由　每个系数都应跟着自己的基向量移动。把基的顺序倒过来，坐标也要按相同次序重排。"
               }
             ]
           }
@@ -3997,17 +3997,17 @@
                 "prompt_zh": "微分算子 $D: P_2[x] \\to P_2[x]$ 的核空间 $\\ker(D) = \\{p \\mid p' = 0\\}$ 的维数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$ 维（全体常数多项式 $\\operatorname{span}\\{1\\}$）",
+                  "$1$ 维",
                   "$0$ 维"
                 ],
-                "sub_expected": "$1$ 维（全体常数多项式 $\\operatorname{span}\\{1\\}$）",
+                "sub_expected": "$1$ 维",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$6x - 4$。",
-                "prompt_zh": "$6x - 4$。"
+                "text_zh": "$6x - 4$。\n\n小问的理由　导数恒为零的多项式恰好是常数多项式，它们由常数 1 张成。",
+                "prompt_zh": "$6x - 4$。\n\n小问的理由　导数恒为零的多项式恰好是常数多项式，它们由常数 1 张成。"
               }
             ]
           },
@@ -4040,17 +4040,17 @@
                 "prompt_zh": "依据秩-零度定理 $\\dim\\ker(D) + \\dim\\operatorname{Im}(D) = \\dim P_2[x] = 3$，像空间 $\\operatorname{Im}(D)$ 的维数是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$ 维（即 $P_1[x]$）",
+                  "$2$ 维",
                   "$3$ 维"
                 ],
-                "sub_expected": "$2$ 维（即 $P_1[x]$）",
+                "sub_expected": "$2$ 维",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$6(1) - 4 = 2$。",
-                "prompt_zh": "$6(1) - 4 = 2$。"
+                "text_zh": "$6(1) - 4 = 2$。\n\n小问的理由　原空间维数为 3，核维数为 1，像空间维数为 $3-1=2$。",
+                "prompt_zh": "$6(1) - 4 = 2$。\n\n小问的理由　原空间维数为 3，核维数为 1，像空间维数为 $3-1=2$。"
               }
             ]
           }
@@ -4926,17 +4926,17 @@
               "prompt_zh": "该 $4\\times 4$ 微分算子矩阵 $A$ 满足 $A^4 = O$，它的全部四个特征值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0, 0, 0, 0$（因为任何三次多项式求导四次恒为零）",
+                "$0, 0, 0, 0$",
                 "$\\textstyle {k}, 2\\cdot {k}, 3\\cdot {k}, 0$"
               ],
-              "sub_expected": "$0, 0, 0, 0$（因为任何三次多项式求导四次恒为零）",
+              "sub_expected": "$0, 0, 0, 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$a_{34} = 3\\cdot {k} = {m23}$（严格上三角幂零阵：超对角元为 $\\textstyle {k}, 2\\cdot {k}, 3\\cdot {k}$，其余全为 $0$）。",
-              "prompt_zh": "$a_{34} = 3\\cdot {k} = {m23}$（严格上三角幂零阵：超对角元为 $\\textstyle {k}, 2\\cdot {k}, 3\\cdot {k}$，其余全为 $0$）。"
+              "text_zh": "$a_{34} = 3\\cdot {k} = {m23}$（严格上三角幂零阵：超对角元为 $\\textstyle {k}, 2\\cdot {k}, 3\\cdot {k}$，其余全为 $0$）。\n\n小问的理由　任一特征值都满足 $\\lambda^4=0$，所以四个特征值都是零。",
+              "prompt_zh": "$a_{34} = 3\\cdot {k} = {m23}$（严格上三角幂零阵：超对角元为 $\\textstyle {k}, 2\\cdot {k}, 3\\cdot {k}$，其余全为 $0$）。\n\n小问的理由　任一特征值都满足 $\\lambda^4=0$，所以四个特征值都是零。"
             }
           ]
         }
@@ -5053,17 +5053,17 @@
                 "prompt_zh": "该实旋转矩阵 $R_{\\pi/2}$ 有实数特征值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有实数特征值（特征方程 $\\lambda^2 + 1 = 0$，旋转 $90^\\circ$ 无任何实非零向量保持共线）",
+                  "没有实数特征值",
                   "有两个实特征值 $\\pm 1$"
                 ],
-                "sub_expected": "没有实数特征值（特征方程 $\\lambda^2 + 1 = 0$，旋转 $90^\\circ$ 无任何实非零向量保持共线）",
+                "sub_expected": "没有实数特征值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$。\n\n小问的理由　旋转直角会使每个非零向量与其原方向垂直。特征方程 $\\lambda^2+1=0$ 也没有实根。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$。\n\n小问的理由　旋转直角会使每个非零向量与其原方向垂直。特征方程 $\\lambda^2+1=0$ 也没有实根。"
               }
             ]
           }
@@ -6046,7 +6046,7 @@
           "kc_id": "u_linalg.u10.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求像空间的维数，并找出可作基的原矩阵各列。本步只交维数。",
-          "action_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 ${im_d}$。",
+          "action_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 $\\textstyle {im_d}$。",
           "why_zh": "行变换保持列间的依赖关系，但可能改变列空间。保留原矩阵中的相应列。",
           "checker": "check_subspace_affine_equiv",
           "expected_answer": "{im_d}",
@@ -6074,8 +6074,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 ${im_d}$。",
-              "prompt_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 ${im_d}$。"
+              "text_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 $\\textstyle {im_d}$。",
+              "prompt_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 $\\textstyle {im_d}$。"
             }
           ]
         },
@@ -6085,7 +6085,7 @@
           "kc_id": "u_linalg.u10.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求 $\\dim\\ker T$。",
-          "action_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 ${ker_d}$。",
+          "action_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 $\\textstyle {ker_d}$。",
           "why_zh": "主元列和自由变量共用完四个坐标，不能用陪域维数作被减数，也不能把定义域与陪域的维数相加。",
           "checker": "check_subspace_affine_equiv",
           "expected_answer": "{ker_d}",
@@ -6108,17 +6108,17 @@
               "prompt_zh": "线性映射 $T: \\mathbb{R}^4 \\to \\mathbb{R}^3$ 有可能是单射（即 $\\ker(T) = \\{0\\}$）吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不可能。（因 $r(A) \\le 3$，必有 $\\dim\\ker(T) = 4 - r(A) \\ge 1$，从高维到低维的线性映射绝不可能是单射）",
-                "当行满秩时就是单射"
+                "不可能",
+                "行满秩时可以"
               ],
-              "sub_expected": "绝对不可能。（因 $r(A) \\le 3$，必有 $\\dim\\ker(T) = 4 - r(A) \\ge 1$，从高维到低维的线性映射绝不可能是单射）",
+              "sub_expected": "不可能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 ${ker_d}$。",
-              "prompt_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 ${ker_d}$。"
+              "text_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 $\\textstyle {ker_d}$。\n\n小问的理由　像空间的维数至多为 3。核的维数至少为 $4-3=1$，所以总有非零向量被映为零。",
+              "prompt_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 $\\textstyle {ker_d}$。\n\n小问的理由　像空间的维数至多为 3。核的维数至少为 $4-3=1$，所以总有非零向量被映为零。"
             }
           ]
         }
@@ -6161,7 +6161,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$3$",
+            "text": "由题给矩阵无法确定",
             "is_correct": "false",
             "misconception_code": "ul_four_subspace_orth_pair_swap"
           }
@@ -6235,17 +6235,17 @@
                 "prompt_zh": "方阵 $A$ 对应的线性变换满足直和分解 $\\mathbb{R}^n = \\ker(A) \\oplus \\operatorname{Im}(A)$ 的充要条件是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r(A^2) = r(A)$（例如一切实对称阵和幂等投影阵均满足，而幂零阵 $A^2=O, A\\neq O$ 不满足）",
+                  "$r(A^2) = r(A)$",
                   "所有方阵都自动满足"
                 ],
-                "sub_expected": "$r(A^2) = r(A)$（例如一切实对称阵和幂等投影阵均满足，而幂零阵 $A^2=O, A\\neq O$ 不满足）",
+                "sub_expected": "$r(A^2) = r(A)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "唯一非零列为 $e_1$，它在核中。交空间正是 $\\operatorname{span}\\{e_1\\}$，维数为 $1$，故不能构成直和。",
-                "prompt_zh": "唯一非零列为 $e_1$，它在核中。交空间正是 $\\operatorname{span}\\{e_1\\}$，维数为 $1$，故不能构成直和。"
+                "text_zh": "唯一非零列为 $e_1$，它在核中。交空间正是 $\\operatorname{span}\\{e_1\\}$，维数为 $1$，故不能构成直和。\n\n小问的理由　把映射限制在像空间上。秩保持不变意味着这个限制是单射，即像与核只有零向量这一个交点。",
+                "prompt_zh": "唯一非零列为 $e_1$，它在核中。交空间正是 $\\operatorname{span}\\{e_1\\}$，维数为 $1$，故不能构成直和。\n\n小问的理由　把映射限制在像空间上。秩保持不变意味着这个限制是单射，即像与核只有零向量这一个交点。"
               }
             ]
           }
@@ -7217,17 +7217,17 @@
               "prompt_zh": "同一线性变换 $T$ 在不同基下的矩阵 $A$ 与 $B$ 必满足什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必定相似（因此迹、行列式、秩、特征值都是线性变换自身的内在不变量）",
-                "必定相等"
+                "一定相似",
+                "一定相等"
               ],
-              "sub_expected": "必定相似（因此迹、行列式、秩、特征值都是线性变换自身的内在不变量）",
+              "sub_expected": "一定相似",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\begin{pmatrix}1&-{k}\\\\0&1\\end{pmatrix}\\begin{pmatrix}{a}&{a}\\cdot {k}\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{a}&{k}({a}-{b})\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{b00}&{b01}\\\\{b10}&{b11}\\end{pmatrix}$。",
-              "prompt_zh": "$\\begin{pmatrix}1&-{k}\\\\0&1\\end{pmatrix}\\begin{pmatrix}{a}&{a}\\cdot {k}\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{a}&{k}({a}-{b})\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{b00}&{b01}\\\\{b10}&{b11}\\end{pmatrix}$。"
+              "text_zh": "$\\begin{pmatrix}1&-{k}\\\\0&1\\end{pmatrix}\\begin{pmatrix}{a}&{a}\\cdot {k}\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{a}&{k}({a}-{b})\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{b00}&{b01}\\\\{b10}&{b11}\\end{pmatrix}$。\n\n小问的理由　换基得到 $B=P^{-1}AP$。例如迹和行列式不随基变，具体矩阵元素则可能变化。",
+              "prompt_zh": "$\\begin{pmatrix}1&-{k}\\\\0&1\\end{pmatrix}\\begin{pmatrix}{a}&{a}\\cdot {k}\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{a}&{k}({a}-{b})\\\\0&{b}\\end{pmatrix} = \\begin{pmatrix}{b00}&{b01}\\\\{b10}&{b11}\\end{pmatrix}$。\n\n小问的理由　换基得到 $B=P^{-1}AP$。例如迹和行列式不随基变，具体矩阵元素则可能变化。"
             }
           ]
         }
@@ -10397,17 +10397,17 @@
                 "prompt_zh": "矩阵 $A$ 的非零奇异值个数与矩阵的秩 $r(A)$ 有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格相等（非零奇异值个数 $= r(A^T A) = r(A)$）",
-                  "没有必然联系"
+                  "等于 $r(A)$",
+                  "总小于 $r(A)$"
                 ],
-                "sub_expected": "严格相等（非零奇异值个数 $= r(A^T A) = r(A)$）",
+                "sub_expected": "等于 $r(A)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 5 & 0 \\\\ 0 & 0 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 5 & 0 \\\\ 0 & 0 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 5 & 0 \\\\ 0 & 0 \\end{pmatrix}$。\n\n小问的理由　非零奇异值的个数是 $A^TA$ 的正特征值个数。它等于 $r(A^TA)=r(A)$。",
+                "prompt_zh": "$\\begin{pmatrix} 5 & 0 \\\\ 0 & 0 \\end{pmatrix}$。\n\n小问的理由　非零奇异值的个数是 $A^TA$ 的正特征值个数。它等于 $r(A^TA)=r(A)$。"
               }
             ]
           }

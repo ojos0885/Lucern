@@ -518,7 +518,13 @@ def scale_pdf_pages(src_path: Path, changes: Sequence[tuple[int, float]], dst_pa
 
 def copy_with_metadata(path: Path, metadata: dict[str, str]) -> bytes:
     """Copy a bundled document with localized metadata, preserving its page objects."""
-    with PdfWriter(clone_from=str(path)) as writer:
+    # PdfWriter.__enter__ reinitializes the writer in some releases. Clone
+    # inside the context, while the input stream is still open.
+    with path.open("rb") as original, PdfWriter() as writer:
+        source = PdfReader(original)
+        writer.clone_document_from_reader(source)
+        if not writer.pages or len(writer.pages) != len(source.pages):
+            raise PdfReadError("Unable to preserve the bundled document pages.")
         writer.add_metadata(metadata)
         buf = io.BytesIO()
         writer.write(buf)

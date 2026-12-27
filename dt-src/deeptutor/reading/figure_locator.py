@@ -1939,7 +1939,7 @@ async def locate_figures_for_page(
         sha = hashlib.sha256(mid.encode("utf-8")).hexdigest()[:16]
 
     try:
-        raw_pdf_path = store.raw_path(mid)
+        raw_pdf_path = store.render_path(mid)
     except Exception:
         raw_pdf_path = None
     is_pdf = bool(manifest.render_mode == "pdf" and raw_pdf_path is not None and raw_pdf_path.is_file())

@@ -215,7 +215,9 @@
      "r_int": 1,
      "r1": 2,
      "r2": 6,
-     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。",
+     "study": "gauge",
+     "gauge_kind": "10"
     }
    },
    "template_quality": "dedicated_verified"
@@ -260,7 +262,9 @@
      "r_int": 1,
      "r1": 4,
      "r2": 6,
-     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。",
+     "study": "gauge",
+     "gauge_kind": "20"
     }
    },
    "template_quality": "dedicated_verified"
@@ -305,7 +309,9 @@
      "r_int": 1,
      "r1": 6,
      "r2": 6,
-     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。",
+     "study": "gauge",
+     "gauge_kind": "screw"
     }
    },
    "template_quality": "dedicated_verified"
@@ -351,7 +357,9 @@
      "r_int": 1,
      "r1": 8,
      "r2": 6,
-     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+     "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。",
+     "study": "gauge",
+     "gauge_kind": "50"
     }
    },
    "template_quality": "dedicated_verified"
@@ -389,14 +397,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "ideal",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 4,
-     "r2": 2,
-     "subtitle_zh": "切换两电阻的串并联。把其中一个看作表头，另一个应怎样连接才能分流或分压？"
+     "mode": "range_v",
+     "r_var": 100,
+     "r_x": 100,
+     "e_volt": 1.5,
+     "subtitle_zh": "先用表头的满偏电流和内阻算出满偏电压。接入附加电阻后，哪一个量仍由表头本身决定？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -434,14 +441,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "ideal",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 4,
-     "r2": 6,
-     "subtitle_zh": "切换两电阻的串并联。把其中一个看作表头，另一个应怎样连接才能分流或分压？"
+     "mode": "range_a",
+     "r_var": 50,
+     "r_x": 100,
+     "e_volt": 3.0,
+     "subtitle_zh": "先估计有多少电流绕过表头。调小分流电阻，量程和表针读数分别怎样变？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -479,14 +485,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "ideal",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 4,
-     "r2": 12,
-     "subtitle_zh": "切换两电阻的串并联。把其中一个看作表头，另一个应怎样连接才能分流或分压？"
+     "mode": "range_v",
+     "r_var": 150,
+     "r_x": 50,
+     "e_volt": 1.5,
+     "subtitle_zh": "保持表头内阻不变，把电压量程从 2 V 改到 2.5 V。需要再串联多大的电阻？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -524,14 +529,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "outer",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 4,
-     "r2": 3,
-     "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+     "mode": "va_outer",
+     "r_var": 60,
+     "r_x": 100,
+     "e_volt": 3.0,
+     "subtitle_zh": "保持待测电阻不变，切换内接和外接。哪次电流表多测了一条支路的电流？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -569,14 +573,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "inner",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 4,
-     "r2": 3,
-     "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+     "mode": "va_inner",
+     "r_var": 90,
+     "r_x": 45,
+     "e_volt": 4.5,
+     "subtitle_zh": "从 45 Ω 附近开始，比较两种接法的相对误差。待测电阻变大，哪一种误差会减小？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -614,14 +617,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "ideal",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 6,
-     "r2": 6,
-     "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+     "mode": "va_divider",
+     "r_var": 120,
+     "r_x": 80,
+     "e_volt": 3.0,
+     "subtitle_zh": "改变滑片上方的电阻。负载接入后，实际分压与空载估计相比有什么变化？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -660,14 +662,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "outer",
-     "emf": 3,
-     "r_int": 1,
-     "r1": 12,
-     "r2": 12,
-     "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+     "mode": "va_outer",
+     "r_var": 100,
+     "r_x": 150,
+     "e_volt": 4.5,
+     "subtitle_zh": "已知电压表内阻，怎样从总电流里扣除流过电压表的部分？再用读数还原待测阻值。"
     }
    },
    "template_quality": "dedicated_verified"
@@ -1572,14 +1573,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "ideal",
-     "emf": 3,
-     "r_int": 2,
-     "r1": 6,
-     "r2": 6,
-     "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+     "mode": "emf_ideal",
+     "r_var": 120,
+     "r_x": 20,
+     "e_volt": 3.0,
+     "subtitle_zh": "先记下两组读数，用电压差和电流差求斜率。向左延长直线，纵轴截距表示什么？"
     }
    },
    "template_quality": "dedicated_verified"
@@ -1618,14 +1618,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "er_out",
-     "emf": 3,
-     "r_int": 2,
-     "r1": 6,
-     "r2": 6,
-     "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+     "mode": "emf_source",
+     "r_var": 80,
+     "r_x": 50,
+     "e_volt": 4.5,
+     "subtitle_zh": "电压表跨接电源时，电流表少测了哪一路电流？比较图线截距和电源电动势。"
     }
    },
    "template_quality": "dedicated_verified"
@@ -1663,14 +1662,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "er_in",
-     "emf": 3,
-     "r_int": 2,
-     "r1": 6,
-     "r2": 6,
-     "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+     "mode": "emf_load",
+     "r_var": 50,
+     "r_x": 10,
+     "e_volt": 3.0,
+     "subtitle_zh": "电压表只跨负载时，电流表内阻上的压降去了哪里？用图线斜率检查测得的内阻。"
     }
    },
    "template_quality": "dedicated_verified"
@@ -1708,14 +1706,13 @@
    },
    "visualizer_binding": {
     "engine": "html_kit_v2",
-    "template_id": "phys_circuit_ohm_v1",
+    "template_id": "phys_wheatstone_halfdeflect_v1",
     "default_params": {
-     "meter_mode": "er_out",
-     "emf": 3,
-     "r_int": 2,
-     "r1": 12,
-     "r2": 6,
-     "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+     "mode": "emf_ideal",
+     "r_var": 160,
+     "r_x": 40,
+     "e_volt": 6.0,
+     "subtitle_zh": "在理想表模式下改变负载，记录 R 和 1/I。用这条直线的斜率能求出电动势吗？"
     }
    },
    "template_quality": "dedicated_verified"

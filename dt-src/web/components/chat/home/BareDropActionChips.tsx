@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Loader2, Target } from "lucide-react";
+import { BookOpen, ListOrdered, Loader2, Target } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { PendingAttachment } from "@/features/chat/controllers/pending-attachments";
 import { uploadMaterial } from "@/lib/reading-api";
 import { openOrReuseReadingWorkspace } from "@/lib/reading-workspace-reuse";
 import { notify } from "@/lib/notifications";
-import { scopedUrl } from "@/lib/workspace-scope";
+import { activeWorkspaceId } from "@/lib/workspace-scope";
+import { readingMaterialRoute } from "@/lib/learning-routes";
 
 function attachmentToFile(att: PendingAttachment): File | null {
   if (att.rawFile) return att.rawFile;
@@ -27,17 +28,19 @@ function attachmentToFile(att: PendingAttachment): File | null {
 }
 
 /**
- * R73 P1-1 / R83 A2: Quiet 2-chip result launcher shown when the user drops
- * bare files without typing a prompt. Streams native File objects directly
+ * File actions shared by the home and continuing chat composers.
+ * The reader handoff streams native File objects directly
  * into `/api/reading/materials` + `/api/reading/workspaces` with zero Base64
  * round-trip overhead.
  */
 export function BareDropActionChips({
   attachments,
+  hasDraft = false,
   disabled,
   onTriggerPrompt,
 }: {
   attachments: PendingAttachment[];
+  hasDraft?: boolean;
   disabled?: boolean;
   onTriggerPrompt: (prompt: string) => void;
 }) {
@@ -53,7 +56,13 @@ export function BareDropActionChips({
   );
   const hasDoc = docAttachments.length > 0;
 
-  async function openInReadingWithMultipart() {
+  // Screenshots and short notes go through the ordinary send path. For a
+  // document, let the learner pick a page before any model call.
+  const pickPage = !hasDraft && hasDoc && docAttachments.length === attachments.length &&
+    docAttachments.some((file) => /\.(pdf|docx|epub|pptx)$/i.test(file.filename));
+
+  async function openInReadingWithMultipart(action?: "breakdown") {
+    const scope = activeWorkspaceId();
     if (uploading || disabled) return;
     if (!hasDoc) {
       onTriggerPrompt(t("Read this material and summarize the key concepts and steps."));
@@ -65,8 +74,14 @@ export function BareDropActionChips({
       let primaryTitle = "";
       for (const att of docAttachments) {
         const file = attachmentToFile(att);
-        if (!file) continue;
+        if (activeWorkspaceId() !== scope) return;
+        if (!file) {
+          if (action) throw new Error(t("problemBreakdown.importFailed"));
+          continue;
+        }
         const material = await uploadMaterial(file, { reuse: true });
+        if (activeWorkspaceId() !== scope) return;
+        if (action && !material?.material_id) throw new Error(t("problemBreakdown.importFailed"));
         if (material?.material_id) {
           uploadedIds.push(material.material_id);
           if (!primaryTitle) primaryTitle = material.title || file.name;
@@ -76,18 +91,20 @@ export function BareDropActionChips({
         const workspace = await openOrReuseReadingWorkspace({
           title: primaryTitle || t("Immersive reading"),
           material_ids: uploadedIds,
-        });
+        }, scope);
+        if (activeWorkspaceId() !== scope) return;
         if (workspace?.workspace_id) {
-          const firstMat = `?material=${encodeURIComponent(uploadedIds[0])}`;
-          router.push(
-            scopedUrl(
-              `/learning/reading/${encodeURIComponent(workspace.workspace_id)}${firstMat}`,
-            ),
-          );
+          router.push(readingMaterialRoute(workspace.workspace_id, uploadedIds[0], scope, action));
           return;
         }
       }
+      if (action) throw new Error(t("problemBreakdown.importFailed"));
     } catch (err) {
+      if (activeWorkspaceId() !== scope) return;
+      if (action) {
+        notify(t("problemBreakdown.importFailed"), { tone: "error" });
+        return;
+      }
       notify(
         err instanceof Error
           ? err.message
@@ -105,6 +122,21 @@ export function BareDropActionChips({
       data-testid="bare-drop-action-chips"
       className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1"
     >
+      <button
+        type="button"
+        data-testid="attachment-breakdown"
+        title={pickPage ? t("problemBreakdown.document") : t("problemBreakdown.direct")}
+        disabled={disabled || uploading}
+        onClick={() => {
+          if (pickPage) void openInReadingWithMultipart("breakdown");
+          else onTriggerPrompt(t("problemBreakdown.attachmentPrompt"));
+        }}
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+      >
+        <ListOrdered size={14} aria-hidden="true" />
+        {t("problemBreakdown.action")}
+      </button>
+      {!hasDraft && <>
       <button
         type="button"
         disabled={disabled || uploading}
@@ -131,6 +163,7 @@ export function BareDropActionChips({
         <Target size={13} className="text-[var(--primary)]" aria-hidden="true" />
         <span>{t("Turn into practice or study path")}</span>
       </button>
+      </>}
     </div>
   );
 }

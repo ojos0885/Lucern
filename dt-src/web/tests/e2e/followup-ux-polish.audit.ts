@@ -198,7 +198,7 @@ async function installReadingStudioRoutes(context: BrowserContext) {
     }
     if (pathname === "/api/reading/materials") return json([pdfMaterial]);
     if (pathname === `/api/reading/materials/${PDF_MATERIAL_ID}`) return json(pdfMaterial);
-    if (pathname === `/api/reading/materials/${PDF_MATERIAL_ID}/raw`) {
+    if (pathname === `/api/reading/materials/${PDF_MATERIAL_ID}/render`) {
       return route.fulfill({ contentType: "application/pdf", body: pdfBytes });
     }
     if (pathname === `/api/reading/materials/${PDF_MATERIAL_ID}/units/1`) {

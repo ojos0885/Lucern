@@ -215,9 +215,10 @@ export function TurnPostActionBar({
     .startsWith("en")
     ? "en"
     : "zh";
+  const guided = /拆题|拆解.{0,16}题|起手式|易错点|break down|work through|walk me through|guide me through/i.test(userPrompt ?? "");
   const stepwise = useMemo(
-    () => splitStepwiseBlocks(proseAnswer, { language: branchLang }),
-    [proseAnswer, branchLang],
+    () => splitStepwiseBlocks(proseAnswer, { language: branchLang, guided }),
+    [proseAnswer, branchLang, guided],
   );
   const offerKey = `${turnId ?? ""}:${turnPedagogyMeta?.pace_delta ?? ""}:${turnPedagogyMeta?.suggested_direction ?? ""}`;
   const [prevOfferKey, setPrevOfferKey] = useState(offerKey);
@@ -255,15 +256,17 @@ export function TurnPostActionBar({
   const branchCopy = STEP_BRANCH_COPY[branchLang];
 
   // Unlocked for both the latest turn AND historical assistant turns (derivations + long conceptual sections).
-  const showStepBranchEntry =
+  const allowStudyTools =
     !compactActions &&
     !hasMasteryQuestion &&
     capability !== "mastery_path" &&
     capability !== "video_lesson" &&
     turnPedagogyMeta?.stage !== "feynman_invite" &&
-    turnPedagogyMeta?.one_bite_has_more !== true &&
+    turnPedagogyMeta?.one_bite_has_more !== true;
+  const canBranch = allowStudyTools && !turnPedagogyMeta?.suppress_followup_suggestions &&
     ((stepBranchAnchors != null && stepBranchAnchors.length > 0) ||
       hasStepBranchableDerivation(proseAnswer));
+  const showStepBranchEntry = canBranch || (allowStudyTools && guided && stepwise.shouldDiscloseStepwise);
 
   const renderStepBranchEntry = (hasSiblingBar: boolean) => {
     if (!showStepBranchEntry) return null;
@@ -287,29 +290,31 @@ export function TurnPostActionBar({
               : "mt-2.5 flex flex-wrap items-center gap-1.5"
           }
         >
-          <Tooltip
-            label={triggerLabel}
-            description={branchCopy.triggerHint}
-            side="top"
-          >
-            <button
-              type="button"
-              data-testid="step-branch-trigger"
-              aria-expanded={branchOpen}
-              onClick={() => {
-                setBranchInitialStepIndex(null);
-                setBranchOpen(true);
-              }}
-              className={`inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${pillToneClass}`}
+          {canBranch && (
+            <Tooltip
+              label={triggerLabel}
+              description={branchCopy.triggerHint}
+              side="top"
             >
-              <GitBranch
-                size={12.5}
-                aria-hidden="true"
-                className="shrink-0 text-[var(--primary)]"
-              />
-              <span className="break-words">{triggerLabel}</span>
-            </button>
-          </Tooltip>
+              <button
+                type="button"
+                data-testid="step-branch-trigger"
+                aria-expanded={branchOpen}
+                onClick={() => {
+                  setBranchInitialStepIndex(null);
+                  setBranchOpen(true);
+                }}
+                className={`inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${pillToneClass}`}
+              >
+                <GitBranch
+                  size={12.5}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--primary)]"
+                />
+                <span className="break-words">{triggerLabel}</span>
+              </button>
+            </Tooltip>
+          )}
           {stepwise.shouldDiscloseStepwise ? (
             <Tooltip
               label={
@@ -346,13 +351,13 @@ export function TurnPostActionBar({
             steps={stepwise.steps}
             language={branchLang}
             onClose={() => setStepwiseOpen(false)}
-            onBranchStep={(stepIdx) => {
+            onBranchStep={canBranch ? (stepIdx) => {
               setBranchInitialStepIndex(stepIdx);
               setBranchOpen(true);
-            }}
+            } : undefined}
           />
         ) : null}
-        {branchOpen ? (
+        {branchOpen && canBranch ? (
           <StepBranchDrawer
             open={branchOpen}
             onClose={() => {
@@ -648,7 +653,9 @@ export function TurnPostActionBar({
     // Guided steps above retain their required controls. Respect an explicit
     // stopping point on both new and restored answers without hiding copy,
     // citations, feedback or the composer.
-    if (turnPedagogyMeta.suppress_followup_suggestions) return null;
+    // Progressive reading is local. No follow-up prompts or branch actions
+    // should be offered when the learner has asked to stop at a hint.
+    if (turnPedagogyMeta.suppress_followup_suggestions) return renderStepBranchEntry(false);
 
     const showMicroCheck =
       !compactActions &&

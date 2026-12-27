@@ -150,6 +150,8 @@ export interface ThreeColPrerequisiteTreeProps {
   onSelectKc?: (kc: KnowledgeMapSubKcNode) => void;
   embeddedInDetailHeader?: boolean;
   heatmapEnabled?: boolean;
+  heatmapTrack?: KaoyanTrack;
+  onHeatmapTrackChange?: (track: KaoyanTrack) => void;
   onHeatmapToggle?: (enabled: boolean) => void;
   m0DrawerOpen?: boolean;
   onM0DrawerOpenChange?: (open: boolean) => void;
@@ -280,6 +282,8 @@ export function ThreeColPrerequisiteTree({
   onSelectKc,
   embeddedInDetailHeader = false,
   heatmapEnabled: controlledHeatmapEnabled,
+  heatmapTrack: selectedTrack,
+  onHeatmapTrackChange,
   onHeatmapToggle,
   m0DrawerOpen: controlledM0DrawerOpen,
   onM0DrawerOpenChange,
@@ -349,7 +353,9 @@ export function ThreeColPrerequisiteTree({
     onHeatmapToggle?.(next);
   };
   const [heatmapMode, setHeatmapMode] = useState<ExamOverlayMode>("blended");
-  const [heatmapTrack, setHeatmapTrack] = useState<KaoyanTrack>("M1");
+  const [localTrack, setLocalTrack] = useState<KaoyanTrack>("M1");
+  const heatmapTrack = selectedTrack ?? localTrack;
+  const setHeatmapTrack = onHeatmapTrackChange ?? setLocalTrack;
   const [heatmapSetId, setHeatmapSetId] = useState<string | null>(null);
   const [heatmapOverlay, setHeatmapOverlay] =
     useState<ExamOverlayResponse | null>(null);
@@ -884,6 +890,7 @@ export function ThreeColPrerequisiteTree({
         <div className="border-b border-[var(--border)] px-4 py-2.5">
           <LazyExamHeatmapToggle
             controlsOnly
+            hideTrack={selectedTrack !== undefined}
             enabled={heatmapEnabled}
             onToggle={setHeatmapEnabled}
             mode={heatmapMode}

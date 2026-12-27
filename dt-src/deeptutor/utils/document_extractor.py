@@ -1920,6 +1920,8 @@ def _embedded_images_for_document(filename: str, data: bytes) -> tuple[EmbeddedI
 
 def extract_documents_from_records(
     records: Iterable[dict],
+    *,
+    saved_documents: Iterable[dict] = (),
 ) -> tuple[list[str], list[dict]]:
     """Process a list of attachment records from the WS payload.
 
@@ -1928,6 +1930,8 @@ def extract_documents_from_records(
     records:
         Raw attachment records as parsed by the turn runtime
         (``{"type", "url", "base64", "filename", "mime_type"}``).
+    saved_documents:
+        Trusted records read from the original user turn on regeneration.
 
     Returns
     -------
@@ -1956,6 +1960,17 @@ def extract_documents_from_records(
     embedded_images = 0
     embedded_image_bytes = 0
 
+    saved = {
+        (doc["id"], doc["filename"], doc.get("url") or ""): doc
+        for doc in saved_documents
+        if isinstance(doc, dict)
+        and doc.get("type") == "file"
+        and isinstance(doc.get("id"), str)
+        and doc["id"]
+        and isinstance(doc.get("filename"), str)
+        and isinstance(doc.get("url") or "", str)
+        and isinstance(doc.get("extracted_text"), str)
+    }
     for raw in records:
         record = dict(raw)
         filename = str(record.get("filename") or "")
@@ -1965,6 +1980,21 @@ def extract_documents_from_records(
 
         b64 = record.get("base64") or ""
         if not b64:
+            prior = saved.get((str(record.get("id") or ""), filename, str(record.get("url") or "")))
+            # PDF/EPUBs are parsed from the immutable attachment by their
+            # dedicated reader. Reuse only the previously extracted text of
+            # other documents, without duplicating their embedded images.
+            if prior and record.get("type") == "file" and _ext(filename) not in (".pdf", ".epub"):
+                cap = max(0, min(max_chars_per_doc, max_chars_total - total_chars))
+                original = prior["extracted_text"]
+                text = original[:cap]
+                if text:
+                    doc_texts.append(f"[File: {filename}]\n{text}")
+                    total_chars += len(text)
+                truncated = bool(prior.get("truncated")) or len(original) > cap
+                record.update(extracted_text=text, extracted_chars=len(text), truncated=truncated)
+                if truncated:
+                    record["truncation_hint"] = _READING_KB_TRUNCATION_HINT
             updated.append(record)
             continue
 

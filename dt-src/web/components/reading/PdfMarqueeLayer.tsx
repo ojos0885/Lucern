@@ -214,14 +214,16 @@ export function PdfMarqueeLayer({
   useEffect(() => {
     const root = scrollRef.current;
     if (!root) return;
+    // Invalidate pending crops before the scroll element changes or unmounts.
+    const invalidateCrop = () => { generation.current++; };
     const onScroll = () => {
       if (modalOpenRef.current) return;
-      generation.current++;
+      invalidateCrop();
       setCapture(null);
     };
     root.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      generation.current++;
+      invalidateCrop();
       root.removeEventListener("scroll", onScroll);
     };
   }, [scrollRef, materialId]);
@@ -466,6 +468,7 @@ export function PdfMarqueeLayer({
       {capture && (
         <PdfSnipActions
           initialCapture={capture}
+          scrollRef={scrollRef}
           materialId={materialId}
           materialTitle={materialTitle}
           materialKind={materialKind}

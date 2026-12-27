@@ -508,17 +508,17 @@
               "prompt_zh": "对于 $m\\times n$（非方阵）齐次方程组 $Ax = 0$，存在非零解的通用充要条件是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) < n$（系数矩阵的秩严格小于未知数个数 $n$）",
+                "$r(A) < n$",
                 "$r(A) = m$"
               ],
-              "sub_expected": "$r(A) < n$（系数矩阵的秩严格小于未知数个数 $n$）",
+              "sub_expected": "$r(A) < n$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$({a} - \\lambda - {b})({a} - \\lambda + {b}) = 0$，两解为 $\\textstyle {a} - {b}$ 与 $\\textstyle {a} + {b}$，较小解为 $\\textstyle {a} - {b} = {w1}$。",
-              "prompt_zh": "$({a} - \\lambda - {b})({a} - \\lambda + {b}) = 0$，两解为 $\\textstyle {a} - {b}$ 与 $\\textstyle {a} + {b}$，较小解为 $\\textstyle {a} - {b} = {w1}$。"
+              "text_zh": "$({a} - \\lambda - {b})({a} - \\lambda + {b}) = 0$，两解为 $\\textstyle {a} - {b}$ 与 $\\textstyle {a} + {b}$，较小解为 $\\textstyle {a} - {b} = {w1}$。\n\n小问的理由　每少一个主元就多一个自由变量。未知数有 $n$ 个，所以非零解存在恰好要求秩小于 $n$。",
+              "prompt_zh": "$({a} - \\lambda - {b})({a} - \\lambda + {b}) = 0$，两解为 $\\textstyle {a} - {b}$ 与 $\\textstyle {a} + {b}$，较小解为 $\\textstyle {a} - {b} = {w1}$。\n\n小问的理由　每少一个主元就多一个自由变量。未知数有 $n$ 个，所以非零解存在恰好要求秩小于 $n$。"
             }
           ]
         },
@@ -1581,7 +1581,7 @@
           "kc_id": "u_linalg.u05.t02.s2",
           "answer_type": "symbolic",
           "prompt_zh": "化为行最简形时，矩阵 $A$ 有多少个主元列？",
-          "action_zh": "$r(A)={r}$，所以有 ${r}$ 个主元列。",
+          "action_zh": "$r(A)={r}$，所以有 $\\textstyle {r}$ 个主元列。",
           "why_zh": "每个非零行恰有一个主元，主元列总数等于矩阵的秩。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{r}",
@@ -1600,17 +1600,17 @@
               "prompt_zh": "如果矩阵 $A$ 是 $3\\times 5$ 矩阵且 $r(A) = 2$，解空间维数是用行数 $3$ 减 $2$，还是用列数 $5$ 减 $2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "用列数（未知数个数）$5$ 减 $2$ 得 $3$（绝不是用行数 $m$ 减 $r$）",
-                "用行数 $3$ 减 $2$ 得 $1$"
+                "$5-2=3$",
+                "$3-2=1$"
               ],
-              "sub_expected": "用列数（未知数个数）$5$ 减 $2$ 得 $3$（绝不是用行数 $m$ 减 $r$）",
+              "sub_expected": "$5-2=3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$r(A)={r}$，所以有 ${r}$ 个主元列。",
-              "prompt_zh": "$r(A)={r}$，所以有 ${r}$ 个主元列。"
+              "text_zh": "$r(A)={r}$，所以有 $\\textstyle {r}$ 个主元列。\n\n小问的理由　未知数的个数是列数 5。有两个主元，就留下三个自由变量。",
+              "prompt_zh": "$r(A)={r}$，所以有 $\\textstyle {r}$ 个主元列。\n\n小问的理由　未知数的个数是列数 5。有两个主元，就留下三个自由变量。"
             }
           ]
         },
@@ -1620,7 +1620,7 @@
           "kc_id": "u_linalg.u05.t02.s2",
           "answer_type": "symbolic",
           "prompt_zh": "写出基础解系必须含有的向量个数 $s$。",
-          "action_zh": "未知数有 ${n}$ 个，故自由变量有 ${n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
+          "action_zh": "未知数有 $\\textstyle {n}$ 个，故自由变量有 $\\textstyle {n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
           "why_zh": "每一列对应一个未知数。解向量线性无关且个数达到解空间维数，才能构成一组基。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{dim}",
@@ -1643,17 +1643,17 @@
               "prompt_zh": "自由未知量在构造标准基础解系时通常依次赋值为什么向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$（自动保证线性无关）",
-                "全零向量"
+                "依次取各单位坐标向量",
+                "每次都取零向量"
               ],
-              "sub_expected": "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$（自动保证线性无关）",
+              "sub_expected": "依次取各单位坐标向量",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "未知数有 ${n}$ 个，故自由变量有 ${n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
-              "prompt_zh": "未知数有 ${n}$ 个，故自由变量有 ${n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。"
+              "text_zh": "未知数有 $\\textstyle {n}$ 个，故自由变量有 $\\textstyle {n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。\n\n小问的理由　把各个自由变量轮流设为 1，其余设为零。这样得到的解在自由变量部分已经线性无关。",
+              "prompt_zh": "未知数有 $\\textstyle {n}$ 个，故自由变量有 $\\textstyle {n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。\n\n小问的理由　把各个自由变量轮流设为 1，其余设为零。这样得到的解在自由变量部分已经线性无关。"
             }
           ]
         }
@@ -12012,17 +12012,17 @@
               "prompt_zh": "求两方程组 $Ax=0$ 与 $Bx=0$ 的公共解，与判断两方程组“同解”有什么区别？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$（解集交集）；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
-                "公共解与同解是同一概念"
+                "公共解取交集，同解要求两解集相等",
+                "存在公共解就能判定同解"
               ],
-              "sub_expected": "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$（解集交集）；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
+              "sub_expected": "公共解取交集，同解要求两解集相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\textstyle {a}c_1 + {b}(-{a}) = 0 \\Rightarrow c_1 = {b}$。",
-              "prompt_zh": "$\\textstyle {a}c_1 + {b}(-{a}) = 0 \\Rightarrow c_1 = {b}$。"
+              "text_zh": "$\\textstyle {a}c_1 + {b}(-{a}) = 0 \\Rightarrow c_1 = {b}$。\n\n小问的理由　把两个系数矩阵上下叠放，所得齐次方程组的解集是原解集的交集。只有两个原解集相等时才称同解。",
+              "prompt_zh": "$\\textstyle {a}c_1 + {b}(-{a}) = 0 \\Rightarrow c_1 = {b}$。\n\n小问的理由　把两个系数矩阵上下叠放，所得齐次方程组的解集是原解集的交集。只有两个原解集相等时才称同解。"
             }
           ]
         },
@@ -12182,17 +12182,17 @@
                 "prompt_zh": "这两个方程组是同解方程组吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是。（各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等）",
-                  "是的"
+                  "不是",
+                  "是"
                 ],
-                "sub_expected": "不是。（各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等）",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$x_2 = x_3 = 1$，公共解为 $(0, 1, 1)$。",
-                "prompt_zh": "$x_2 = x_3 = 1$，公共解为 $(0, 1, 1)$。"
+                "text_zh": "$x_2 = x_3 = 1$，公共解为 $(0, 1, 1)$。\n\n小问的理由　两个解空间各为二维，交集却只有一维，因而它们不相等。",
+                "prompt_zh": "$x_2 = x_3 = 1$，公共解为 $(0, 1, 1)$。\n\n小问的理由　两个解空间各为二维，交集却只有一维，因而它们不相等。"
               }
             ]
           }
@@ -13151,17 +13151,17 @@
               "prompt_zh": "若 $B$ 改为 $\\begin{pmatrix}{a}&{b}\\\\{two_a}&{two_b}+1\\end{pmatrix}$，矩阵方程 $AX = B$ 还有解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "无解。（第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$）",
+                "无解",
                 "仍有解"
               ],
-              "sub_expected": "无解。（第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$）",
+              "sub_expected": "无解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$X^* = \\begin{pmatrix} {a} & {b} \\\\ 0 & 0 \\end{pmatrix}$（一般通解为 $X^* + \\begin{pmatrix}-c_1 & -c_2 \\\\ c_1 & c_2\\end{pmatrix}$）。",
-              "prompt_zh": "$X^* = \\begin{pmatrix} {a} & {b} \\\\ 0 & 0 \\end{pmatrix}$（一般通解为 $X^* + \\begin{pmatrix}-c_1 & -c_2 \\\\ c_1 & c_2\\end{pmatrix}$）。"
+              "text_zh": "$X^* = \\begin{pmatrix} {a} & {b} \\\\ 0 & 0 \\end{pmatrix}$（一般通解为 $X^* + \\begin{pmatrix}-c_1 & -c_2 \\\\ c_1 & c_2\\end{pmatrix}$）。\n\n小问的理由　检查第二列对应的方程组。消元后出现 $0=1$，该列就无法求解。",
+              "prompt_zh": "$X^* = \\begin{pmatrix} {a} & {b} \\\\ 0 & 0 \\end{pmatrix}$（一般通解为 $X^* + \\begin{pmatrix}-c_1 & -c_2 \\\\ c_1 & c_2\\end{pmatrix}$）。\n\n小问的理由　检查第二列对应的方程组。消元后出现 $0=1$，该列就无法求解。"
             }
           ]
         }
@@ -13278,17 +13278,17 @@
                 "prompt_zh": "该奇异矩阵方程 $AX = B$ 共有几个解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无穷多个（$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数）",
-                  "仅有唯一解"
+                  "有无穷多个解",
+                  "只有一个解"
                 ],
-                "sub_expected": "无穷多个（$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数）",
+                "sub_expected": "有无穷多个解",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 1 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 1 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 1 \\end{pmatrix}$。\n\n小问的理由　两列分别含有自由参数，任意改变其中一个参数都能得到新的解。",
+                "prompt_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 1 \\end{pmatrix}$。\n\n小问的理由　两列分别含有自由参数，任意改变其中一个参数都能得到新的解。"
               }
             ]
           }

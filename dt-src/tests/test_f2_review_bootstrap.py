@@ -220,3 +220,28 @@ def test_workbench_bootstrap_openapi_browser_surface() -> None:
     op = schema["paths"]["/api/question-notebook/practice/workbench-bootstrap"]["get"]
     assert op.get("x-contract-surface") == "browser"
     assert op.get("operationId") == "get_practice_workbench_bootstrap"
+
+
+@pytest.mark.asyncio
+async def test_today_queue_reads_cards_while_legacy_staged_cards_await_migration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from deeptutor.services.practice.closed_loop_engine.pedagogy import ensure_closed_loop_tables
+
+    _setup_isolated_workspaces(tmp_path, monkeypatch)
+    db_path = Path(SQLiteSessionStore().db_path)
+    await _seed_sample_practice_data(db_path, time.time())
+    with sqlite3.connect(db_path) as conn:
+        ensure_closed_loop_tables(conn)
+        conn.execute("ALTER TABLE practice_staged_cards DROP COLUMN source_kind")
+    with _build_client() as client:
+        queue = client.get("/api/question-notebook/practice/today-queue?timezone=UTC")
+        assert queue.status_code == 200, queue.text
+        assert queue.json()["breakdown"]["practice"] >= 1
+        with sqlite3.connect(db_path) as conn:
+            ensure_closed_loop_tables(conn)
+            ensure_closed_loop_tables(conn)
+            assert "source_kind" in {
+                r[1] for r in conn.execute("PRAGMA table_info(practice_staged_cards)")
+            }
+        assert client.get("/api/question-notebook/practice/today-queue").status_code == 200

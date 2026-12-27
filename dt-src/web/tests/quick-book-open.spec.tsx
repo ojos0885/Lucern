@@ -26,8 +26,25 @@ it("P1-03 imports a book with its chosen subject and retries opening without reu
   const dest = new URL(mocks.push.mock.calls[0][0], "http://localhost");
   expect(dest.pathname).toBe("/learning/reading/shelf");
   expect(dest.searchParams.get("material")).toBe("book1");
+  expect(dest.searchParams.get("breakdown")).toBe("1");
   // A routine open must not replay a page-one citation on every refresh.
   expect(dest.searchParams.has("unit")).toBe(false);
   expect(dest.searchParams.has("page")).toBe(false);
   expect(onBusy).toHaveBeenLastCalledWith(false);
+});
+
+it("opens the breakdown controls on the very first PDF from the welcome desk", async () => {
+  mocks.push.mockClear();
+  mocks.ingest.mockResolvedValueOnce({ material_id: "calculus-notes" });
+  mocks.open.mockResolvedValueOnce({ workspace_id: "desk" });
+  const { container } = render(<QuickPdfDropEntry surface="chat" variant="desk" />);
+  const pdf = new File(["%PDF"], "Practice.pdf", { type: "application/pdf" });
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+  fireEvent.change(input, { target: { files: [pdf] } });
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledOnce());
+  const dest = new URL(mocks.push.mock.calls[0][0], "http://localhost");
+  expect(dest.pathname).toBe("/learning/reading/desk");
+  expect(dest.searchParams.get("material")).toBe("calculus-notes");
+  expect(dest.searchParams.get("breakdown")).toBe("1");
+  expect(dest.searchParams.has("page")).toBe(false);
 });

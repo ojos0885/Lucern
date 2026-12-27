@@ -113,6 +113,25 @@ def test_u_calc_parser_hardening() -> None:
     assert verify_univ_calc_answer("0", "1e-400") is None
 
 
+def test_desktop_shortcut_notation_and_numeric_equivalence() -> None:
+    for expected, typed in (
+        ("pi/4", "π/4"),
+        ("2*pi", "2π"),
+        ("exp(x)", "e^(x)"),
+        ("x**2", "(x)^2"),
+        ("sqrt(x)", "sqrt(x)"),
+        (r"+\infty", "∞"),
+    ):
+        result = verify_univ_calc_answer(expected, typed, checker="check_limit_exact")
+        assert result and result.passed, (expected, typed)
+    for expected, typed in (("pi/4", "-π/4"), ("pi", "2π"), (r"-\infty", "∞")):
+        result = verify_univ_calc_answer(expected, typed, checker="check_limit_exact")
+        assert result and not result.passed
+    for typed, correct in (("ln|x|+C", True), ("ln|x|", False), ("ln(x)+C", False)):
+        result = verify_univ_calc_answer("ln|x|+C", typed, checker="check_antideriv_const")
+        assert result and result.passed is correct
+
+
 def test_u_calc_additive_c_strip_log_abs_and_real_domain_probe() -> None:
     # Valid +C equivalents
     for exp_s, ans_s in (

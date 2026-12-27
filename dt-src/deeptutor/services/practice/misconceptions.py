@@ -1046,8 +1046,8 @@ MISCONCEPTION_TAXONOMY: dict[str, dict[str, Any]] = {
         "tag_en": "L'Hopital Applied to Non-Indeterminate Form",
         "reason_zh": "极限并非 $0/0$ 或 $\\infty/\\infty$ 未定式仍强行分子分母分别求导。",
         "reason_en": "Applied L'Hopital's rule when the ratio was not $0/0$ or $\\infty/\\infty$.",
-        "bridge_zh": "每次求导前必须先代极限点验明仍是 $0/0$ 或 $\\infty/\\infty$，否则须停止求导直接代入。",
-        "bridge_en": "Confirm the expression is $0/0$ or $\\infty/\\infty$ before each L'Hopital differentiation.",
+        "bridge_zh": "每次用洛必达前，先分别看分子、分母的极限。若不是 $0/0$ 或 $\\infty/\\infty$ 型，先判断商的极限或改写。若是，还要检查相应去心邻域内两函数可导且分母导数非零，导数比有极限才能据此下结论。",
+        "bridge_en": "Before each use of L'Hôpital, check for $0/0$ or $\\infty/\\infty$. Otherwise examine the quotient or rewrite it. Check differentiability and a nonzero denominator derivative in the punctured neighborhood, then verify that the ratio of derivatives has a limit.",
     },
     "uc_ibp_sign_or_uv_swap": {
         "track": "stem",

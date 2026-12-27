@@ -571,6 +571,66 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     window.removeEventListener(FORMULA_ANATOMY_OPEN_EVENT, onOpen);
   });
 
+  it.each(["inline", "display"])("opens the selected %s math on the first click, once", async kind => {
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
+    const opened = vi.fn();
+    window.addEventListener(FORMULA_ANATOMY_OPEN_EVENT, opened);
+    try {
+      const formula = String.raw`e^{4x} - 1`;
+      const content = kind === "inline" ? "Compare $" + formula + "$." : "Compare:\n\n$$\n" + formula + "\n$$";
+      const { container } = render(
+        <div data-chat-message-role="assistant">
+          <MarkdownRenderer content={content} enableMath />
+        </div>,
+      );
+      const math = await waitFor(() => {
+        const el = container.querySelector(".katex .katex-html");
+        expect(el).toBeTruthy();
+        return el!;
+      });
+      fireEvent.click(math);
+      expect(opened).toHaveBeenCalledOnce();
+      expect(opened.mock.calls[0][0].detail).toMatchObject({ latex: formula, source: "markdown_block" });
+      expect(await screen.findByTestId("formula-anatomy-card")).toBeInTheDocument();
+    } finally {
+      window.removeEventListener(FORMULA_ANATOMY_OPEN_EVENT, opened);
+    }
+  });
+
+  it("enables keyboard access after streaming without taking over choices or text selections", async () => {
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
+    const opened = vi.fn();
+    window.addEventListener(FORMULA_ANATOMY_OPEN_EVENT, opened);
+    const view = (streaming: boolean) => (
+      <div data-chat-message-role="assistant">
+        <div>
+          <span className="katex" data-tex="u+v" data-testid="free-math">u + v</span>
+          <button type="button"><span data-testid="bound-math" className="katex" data-tex="x">x</span></button>
+        </div>
+        <MarkdownFormulaTriggerBridge enabled isStreaming={streaming} />
+      </div>
+    );
+    try {
+      const { rerender } = render(view(true));
+      const el = screen.getByTestId("free-math");
+      fireEvent.click(el);
+      rerender(view(false));
+      await waitFor(() => expect(el).toHaveAttribute("tabindex", "0"));
+      fireEvent.click(screen.getByTestId("bound-math"));
+      window.getSelection()?.selectAllChildren(el);
+      fireEvent.click(el);
+      window.getSelection()?.removeAllRanges();
+      expect(opened).not.toHaveBeenCalled();
+      fireEvent.keyDown(el, { key: "Enter" });
+      expect(opened).toHaveBeenCalledOnce();
+      rerender(view(true));
+      expect(el).not.toHaveAttribute("tabindex");
+    } finally {
+      window.getSelection()?.removeAllRanges();
+      window.removeEventListener(FORMULA_ANATOMY_OPEN_EVENT, opened);
+    }
+  });
+
   it("wires Entry #2 (MarkdownRenderer block formula hover trigger) cleanly", async () => {
     vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
     const openEvents: CustomEvent[] = [];
