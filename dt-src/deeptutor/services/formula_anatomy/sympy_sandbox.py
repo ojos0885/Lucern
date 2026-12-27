@@ -215,6 +215,10 @@ def _check_si_dimensional_consistency(
     lhs_names = {n.id for n in ast.walk(lt) if isinstance(n, ast.Name)}
     rhs_names = {n.id for n in ast.walk(rt) if isinstance(n, ast.Name)}
     all_names = lhs_names | rhs_names
+    # Dummy variables and powers in calculus expressions do not carry SI
+    # units by name. Unit inference does not model the differential either.
+    if {"integrate", "diff"} & all_names:
+        return None
 
     # Special case: transfer function H(j*omega) = ... => RHS must be dimensionally consistent & dimensionless
     if lhs_py == "H_resp":
@@ -824,6 +828,22 @@ FORBIDDEN_NAMES = set(keyword.kwlist) | {
 def contains_pow(node):
     return any(isinstance(ch, ast.Pow) for ch in ast.walk(node))
 
+class IntegralNeedsConditions(Exception):
+    # No assumptions about parameters or endpoint convergence were given.
+    pass
+
+def checked_integral(body, bounds):
+    var, lo, hi = bounds
+    if lo == 0 and hi != 0:
+        _, dependent = body.as_independent(var, as_Add=False)
+        if (dependent.is_Pow and dependent.base == var
+                and dependent.exp.free_symbols and var not in dependent.exp.free_symbols):
+            raise IntegralNeedsConditions("power_at_zero")
+    value = sympy.integrate(body, bounds)
+    if value.has(sympy.Piecewise, sympy.Integral, sympy.Limit, sympy.ConditionSet):
+        raise IntegralNeedsConditions("conditional_integral")
+    return value
+
 def ast_to_sympy(node, pow_depth=0):
     if isinstance(node, ast.Expression):
         return ast_to_sympy(node.body, pow_depth)
@@ -875,6 +895,8 @@ def ast_to_sympy(node, pow_depth=0):
         if node.keywords or not isinstance(node.func, ast.Name) or node.func.id not in ALLOWED_CALLS:
             raise ValueError("forbidden_call")
         args = [ast_to_sympy(a, pow_depth) for a in node.args]
+        if node.func.id == "integrate":
+            return checked_integral(*args)
         return ALLOWED_CALLS[node.func.id](*args)
     raise ValueError("forbidden_node")
 
@@ -1022,10 +1044,8 @@ try:
             (not diff_expr.free_symbols and diff_expr.is_zero is False)
             or (diff_expr.is_positive is True)
             or (diff_expr.is_negative is True)
-            or (has_calculus_op and not is_lhs_def)
         ):
             # Proven impossible over R (e.g. x^2 = -1, x^2+y^2 = -1, sin^2+cos^2 = 2)
-            # or a non-definition calculus identity claim (diff/integrate) whose LHS - RHS != 0.
             out["identity_contradicted"] = True
             out["ok"] = True
         elif is_lhs_def:
@@ -1036,18 +1056,15 @@ try:
             out["identity_contradicted"] = True
             out["ok"] = True
         else:
-            # Multi-point numerical check when both sides share all symbols OR the equation
-            # involves a single variable (e.g. sin(x) = 2, x^2 = 2x, 2x+1 = 0):
-            # require 3 independent non-integer probe tuples so conditional/impossible
-            # equations are NEVER misclassified as identities!
-            if all_syms and (l_sym.free_symbols == r_sym.free_symbols or len(all_syms) == 1):
+            # A finite counterexample disproves an identity. Matching a few
+            # points does not prove one, nor does evaluating only the RHS.
+            if all_syms and (has_calculus_op or l_sym.free_symbols == r_sym.free_symbols or len(all_syms) == 1):
                 ordered_syms = sorted(all_syms, key=str)
                 probe_bases = (
                     sympy.Rational(7, 11),
                     sympy.Rational(17, 13),
                     sympy.Rational(29, 19),
                 )
-                matched_all = 0
                 contradicted_any = False
                 for p_idx, base_val in enumerate(probe_bases):
                     subs = {
@@ -1061,32 +1078,38 @@ try:
                             if abs(lv - rv) > 1e-5:
                                 contradicted_any = True
                                 break
-                            matched_all += 1
                     except Exception:
                         continue
                 if contradicted_any:
                     out["identity_contradicted"] = True
-                elif matched_all == len(probe_bases):
-                    out["identity_verified"] = True
             out["ok"] = True
 
-        # Numerical spot-check probe on RHS (or LHS if RHS is constant)
+        # A definition evaluates its RHS. An equality needs a comparison
+        # with exactly the same substitutions on both sides.
         target = r_sym if r_sym.free_symbols else l_sym
         free_list = sorted(target.free_symbols, key=str)
         if free_list:
             subs = {s: pick_probe_value(str(s), i) for i, s in enumerate(free_list[:6])}
-            val = target.subs(subs)
-            val_fmt = format_val(val)
-            assigns = ", ".join(f"{pretty_symbol_text(s)}={v}" for s, v in subs.items())
-            if isinstance(l_sym, sympy.Symbol):
+            if out["is_definition"]:
+                assigns = ", ".join(f"{pretty_symbol_text(s)}={v}" for s, v in subs.items())
+                val_fmt = format_val(target.subs(subs))
                 lhs_label = pretty_symbol_text(l_sym)
-            elif r_sym.free_symbols:
-                lhs_label = "RHS"
-            else:
-                lhs_label = "LHS"
-            out["probe_passed"] = not out["identity_contradicted"]
-            out["probe_summary_zh"] = f"代入 {assigns} ⇒ {lhs_label} ≈ {val_fmt}"
-            out["probe_summary_en"] = f"At {assigns} ⇒ {lhs_label} ≈ {val_fmt}"
+                out["probe_passed"] = True
+                out["probe_summary_zh"] = f"代入 {assigns} ⇒ {lhs_label} ≈ {val_fmt}"
+                out["probe_summary_en"] = f"At {assigns} ⇒ {lhs_label} ≈ {val_fmt}"
+            elif len(all_syms) <= 6:
+                sample = {s: pick_probe_value(str(s), i) for i, s in enumerate(sorted(all_syms, key=str))}
+                left, right = l_sym.subs(sample), r_sym.subs(sample)
+                if left.is_finite is True and right.is_finite is True:
+                    same = sympy.simplify(left - right).is_zero
+                    if same is not None and not (same and out["identity_contradicted"]):
+                        assigns = ", ".join(f"{pretty_symbol_text(s)}={v}" for s, v in sample.items())
+                        lv_fmt, rv_fmt = format_val(left), format_val(right)
+                        out["probe_passed"] = bool(same)
+                        out["probe_summary_zh"] = f"代入 {assigns} ⇒ 左端 ≈ {lv_fmt}，右端 ≈ {rv_fmt}"
+                        out["probe_summary_en"] = f"At {assigns} ⇒ LHS ≈ {lv_fmt}, RHS ≈ {rv_fmt}"
+                        if not same:
+                            out["identity_contradicted"] = True
             # Compute a deterministic first derivative wrt first variable if simple
             try:
                 first_var = free_list[0]
@@ -1125,6 +1148,9 @@ try:
             out["probe_passed"] = True
             out["probe_summary_zh"] = f"确定性数值结果 ≈ {val_fmt}"
             out["probe_summary_en"] = f"Deterministic value ≈ {val_fmt}"
+except IntegralNeedsConditions as exc:
+    out["ok"] = True
+    out["requires_conditions"] = str(exc)
 except Exception as exc:
     out["error"] = f"{type(exc).__name__}: {exc}"[:160]
 
@@ -1325,6 +1351,51 @@ def verify_formula_with_sympy(
         )
         return verification, _build_offline_derivation_steps(normalized, verification, None, locale=locale)
 
+    if reason := res.get("requires_conditions"):
+        if reason == "power_at_zero":
+            summary = (
+                "先检查下限 0。上限为正、系数非零时，实数幂次必须大于 −1，积分才收敛。"
+                "再对结果求导，检查能否还原被积函数。"
+                if is_zh
+                else "Check the lower endpoint first. For a positive upper limit and a nonzero "
+                "coefficient, the real exponent must be greater than −1 for convergence at zero. "
+                "Differentiate the proposed result to recover the integrand."
+            )
+            hint = (
+                "把下限暂时换成正数，再让它趋近于 0。"
+                if is_zh
+                else "Replace the lower limit with a positive number and let it approach zero."
+            )
+        else:
+            summary = (
+                "这个积分还需要核对参数范围或端点条件，暂时不能判断等式是否成立。"
+                if is_zh
+                else "Check the parameter range and endpoint conditions before deciding the equality."
+            )
+            hint = (
+                "先检查积分是否收敛，再单独讨论使分母为零的参数。"
+                if is_zh
+                else "Check convergence, then consider parameter values that make a denominator zero."
+            )
+        label = "先核对积分条件" if is_zh else "Check the integral conditions"
+        verification = FormulaSympyVerification(
+            sympy_verified=False,
+            status="partial",
+            summary=summary,
+            simplified_form=normalized,
+            checks=[SympyCheckDetail(kind="parse", passed=True, label=label, detail=summary)],
+            elapsed_ms=elapsed,
+        )
+        step = FormulaDerivationStep(
+            step_index=1,
+            title=label,
+            latex=normalized,
+            explanation=summary,
+            hint=hint,
+            is_key_transform=False,
+        )
+        return verification, [step]
+
     parsed_symbols = [str(s) for s in (res.get("parsed_symbols") or [])][:16]
     simplified_form = str(res.get("simplified_latex") or normalized)[:300]
 
@@ -1430,14 +1501,18 @@ def verify_formula_with_sympy(
             if is_zh
             else "SymPy flagged a non-identity or dimensional mismatch; inspect coefficients, solution conditions, and units."
         )
-    elif res.get("identity_verified") or res.get("is_definition") or res.get("probe_passed"):
+    elif (
+        res.get("identity_verified")
+        or res.get("is_definition")
+        or (len(sides) == 1 and res.get("probe_passed"))
+    ):
         status = "verified"
         sympy_verified = True
         if res.get("identity_verified"):
             summary = (
-                "SymPy 符号恒等校验通过（LHS − RHS = 0），并完成数值特例验证。"
+                "两边相减后化简为 0，等式在原式有定义的范围内成立。"
                 if is_zh
-                else "SymPy verified symbolic identity (LHS − RHS = 0) and numerical spot-check."
+                else "The difference simplifies to zero where the original expressions are defined."
             )
         else:
             summary = (
@@ -1449,9 +1524,9 @@ def verify_formula_with_sympy(
         status = "partial"
         sympy_verified = False
         summary = (
-            "SymPy 完成部分符号解析。"
+            "已解析原式。仅凭代入特例还不能确定等式是否恒成立。"
             if is_zh
-            else "SymPy completed partial symbolic parsing."
+            else "Parsed the expression. A few examples cannot establish an identity."
         )
 
     verification = FormulaSympyVerification(
