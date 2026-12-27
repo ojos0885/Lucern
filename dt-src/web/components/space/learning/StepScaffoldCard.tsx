@@ -511,6 +511,25 @@ function stripActiveTitleFormulas(rawTitle: string): string {
   return cleaned || original;
 }
 
+// Some packs repeat the worked solution in the prompt. Compare whole blocks
+// only, so a shared equation never hides the next line of reasoning.
+function hintText(hint: StepHintResponse, zh: boolean) {
+  const prompt = (zh ? hint.prompt_zh : hint.prompt_en || hint.prompt_zh).trim();
+  if (hint.kind !== "worked_step") return { prompt, work: "", why: "" };
+
+  const work = hint.worked_step?.trim() ?? "";
+  const why = hint.why_zh?.trim() ?? "";
+  const key = (text: string) => text.trim().replace(/\s+/g, " ");
+  const containsBlock = (text: string, block: string) =>
+    key(text) === key(block) ||
+    text.split(/\r?\n\s*\r?\n/).some((paragraph) => key(paragraph) === key(block));
+  return {
+    prompt: containsBlock(work, prompt) ? "" : prompt,
+    work,
+    why: containsBlock(work, why) || containsBlock(prompt, why) ? "" : why,
+  };
+}
+
 function normalizeOptions(
   options: string[] | Record<string, string>,
 ): Array<{ key: string; label: string }> {
@@ -847,8 +866,10 @@ export function StepScaffoldCard({
   const [submitting, setSubmitting] = useState(false);
   const [hintLoading, setHintLoading] = useState(false);
   const [activeHint, setActiveHint] = useState<StepHintResponse | null>(null);
+  const hintContent = activeHint ? hintText(activeHint, zh) : null;
   const [subAnswer, setSubAnswer] = useState("");
   const [subChecking, setSubChecking] = useState(false);
+  const stepRequestPending = submitting || hintLoading || subChecking;
   const [remediation, setRemediation] = useState<{
     tag: string;
     bridge: string;
@@ -1072,8 +1093,8 @@ export function StepScaffoldCard({
   };
 
   const handleRequestHint = async () => {
-    if (!activeStep || hintLoading || submitting || isIndependentCheck) return;
-    if (!localSession.can_use_hints || activeStep.max_hints <= 0) return;
+    if (!activeStep || stepRequestPending || isIndependentCheck) return;
+    if (!localSession.can_use_hints || activeStep.hint_level_used >= activeStep.max_hints) return;
     const nextLevel = Math.min(3, (activeStep.hint_level_used || 0) + 1) as
       | 1
       | 2
@@ -1118,8 +1139,15 @@ export function StepScaffoldCard({
     }
   };
 
+  const editSubAnswer = (value: string) => {
+    setSubAnswer(value);
+    if (activeHint?.sub_answer_checked) {
+      setActiveHint({ ...activeHint, sub_answer_checked: false, sub_answer_correct: null });
+    }
+  };
+
   const handleVerifySubScaffold = async (overrideAnswer?: string) => {
-    if (!activeStep || !activeHint || subChecking) return;
+    if (!activeStep || !activeHint || stepRequestPending) return;
     const val = (overrideAnswer ?? subAnswer).trim();
     if (!val) return;
     setSubChecking(true);
@@ -1144,8 +1172,7 @@ export function StepScaffoldCard({
   };
 
   const handleSubmitStep = async () => {
-    if (!activeStep || submitting) return;
-    if (!answer.trim()) return;
+    if (!activeStep || stepRequestPending || !answer.trim()) return;
     if (isIndependentCheck && !confidence) return;
     setSubmitting(true);
     setError(null);
@@ -2617,7 +2644,7 @@ export function StepScaffoldCard({
                     </div>
                   ) : null}
 
-                  {activeHint ? (
+                  {activeHint && hintContent ? (
                     <div
                       data-testid={`step-hint-panel-level-${activeHint.level}`}
                       className="space-y-2.5 rounded-[var(--dt-radius-md)] border border-[var(--info)] bg-[var(--info-surface)] p-3.5 text-[13px] leading-5 text-[var(--info-foreground)]"
@@ -2632,15 +2659,11 @@ export function StepScaffoldCard({
                               : t("phase1_ui.stepCard.hintLevel3Label")}
                         </span>
                       </div>
-                      <p>
-                        <InlineMathText
-                          text={
-                            zh
-                              ? activeHint.prompt_zh
-                              : activeHint.prompt_en || activeHint.prompt_zh
-                          }
-                        />
-                      </p>
+                      {hintContent.prompt ? (
+                        <p className="whitespace-pre-line">
+                          <InlineMathText text={hintContent.prompt} />
+                        </p>
+                      ) : null}
 
                       {activeHint.kind === "sub_scaffold" ? (
                         <div
@@ -2654,10 +2677,10 @@ export function StepScaffoldCard({
                                   <button
                                     key={subOpt.key}
                                     type="button"
-                                    disabled={subChecking}
+                                    disabled={stepRequestPending}
                                     data-testid={`step-sub-option-${subOpt.key}`}
                                     onClick={() => {
-                                      setSubAnswer(subOpt.key);
+                                      editSubAnswer(subOpt.key);
                                       void handleVerifySubScaffold(subOpt.key);
                                     }}
                                     className={`min-h-[44px] rounded-[var(--dt-radius-md)] border px-3 text-[13px] ${
@@ -2677,10 +2700,13 @@ export function StepScaffoldCard({
                                 type="text"
                                 data-testid="step-sub-answer-input"
                                 value={subAnswer}
-                                disabled={subChecking}
-                                onChange={(event) =>
-                                  setSubAnswer(event.target.value)
-                                }
+                                disabled={stepRequestPending}
+                                onChange={(event) => editSubAnswer(event.target.value)}
+                                onKeyDown={(event) => {
+                                  if (isImeComposing(event) || event.key !== "Enter") return;
+                                  event.preventDefault();
+                                  void handleVerifySubScaffold();
+                                }}
                                 placeholder={t(
                                   "phase1_ui.stepCard.subAnswerPlaceholder",
                                 )}
@@ -2689,7 +2715,7 @@ export function StepScaffoldCard({
                               <button
                                 type="button"
                                 data-testid="step-sub-verify-btn"
-                                disabled={subChecking || !subAnswer.trim()}
+                                disabled={stepRequestPending || !subAnswer.trim()}
                                 onClick={() => void handleVerifySubScaffold()}
                                 className="inline-flex min-h-[44px] items-center rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3.5 text-[13px] font-medium text-[var(--primary-foreground)] disabled:opacity-50"
                               >
@@ -2701,6 +2727,7 @@ export function StepScaffoldCard({
                           {activeHint.sub_answer_checked ? (
                             <p
                               data-testid="step-sub-feedback"
+                              role="status"
                               className={`text-[12.5px] font-medium ${
                                 activeHint.sub_answer_correct
                                   ? "text-[var(--success)]"
@@ -2715,15 +2742,22 @@ export function StepScaffoldCard({
                         </div>
                       ) : null}
 
-                      {activeHint.kind === "worked_step" &&
-                      activeHint.worked_step ? (
-                        <div className="space-y-1 border-t border-[var(--border)] pt-2">
-                          <div className="font-semibold text-[var(--foreground)]">
-                            <InlineMathText text={activeHint.worked_step} />
-                          </div>
-                          {activeHint.why_zh ? (
-                            <p>
-                              <InlineMathText text={activeHint.why_zh} />
+                      {activeHint.kind === "worked_step" ? (
+                        <div
+                          className={
+                            hintContent.prompt
+                              ? "space-y-2 border-t border-[var(--border)] pt-2"
+                              : "space-y-2"
+                          }
+                        >
+                          {hintContent.work ? (
+                            <p className="whitespace-pre-line font-medium text-[var(--foreground)]">
+                              <InlineMathText text={hintContent.work} />
+                            </p>
+                          ) : null}
+                          {hintContent.why ? (
+                            <p className="whitespace-pre-line">
+                              <InlineMathText text={hintContent.why} />
                             </p>
                           ) : null}
                           {activeHint.mastery_blocked ? (
@@ -2767,7 +2801,7 @@ export function StepScaffoldCard({
                         data-tactile="commit"
                         data-testid="step-submit-btn"
                         disabled={
-                          submitting ||
+                          stepRequestPending ||
                           !answer.trim() ||
                           (Boolean(activeEmbeddedSpec) && !allEmbeddedFilled) ||
                           (isIndependentCheck && !confidence)
@@ -2795,7 +2829,7 @@ export function StepScaffoldCard({
                       <button
                         type="button"
                         data-testid="step-hint-btn"
-                        disabled={hintLoading || submitting || hintsExhausted}
+                        disabled={stepRequestPending || hintsExhausted}
                         onClick={() => void handleRequestHint()}
                         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
                       >

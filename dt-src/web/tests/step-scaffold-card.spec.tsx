@@ -98,6 +98,77 @@ function makeL1Session(
 }
 
 describe("StepScaffoldCard", () => {
+  it.each([
+    {
+      label: "one worked solution with a separate follow-up",
+      prompt: "先算 $7-3$。\n\n再看小问的理由。",
+      work: " 先算 $7-3$。\r\n\r\n再看小问的理由。 ",
+      why: "两边要减去同一个数。",
+      unique: ["先算", "再看小问的理由。", "两边要减去同一个数。"],
+      formulaCount: 1,
+    },
+    {
+      label: "a reason already included as a whole paragraph",
+      prompt: "移项。\n\n等式两边同减。",
+      work: "移项。\n\n等式两边同减。",
+      why: "等式两边同减。",
+      unique: ["移项。", "等式两边同减。"],
+      formulaCount: 0,
+    },
+    {
+      label: "distinct instructions, computation and justification",
+      prompt: "先算 $7-3$。",
+      english: "Subtract the same number from each side.",
+      work: "合并后 $2x=4$。",
+      why: "合并后 $2x=4$，再除以二。",
+      unique: ["Subtract the same number", "再除以二。"],
+      formulaCount: 2,
+    },
+    {
+      label: "a prompt-only solution with a reason",
+      prompt: "把未知数放到左边。",
+      work: null,
+      why: "保持等式成立。",
+      unique: ["把未知数放到左边。", "保持等式成立。"],
+      formulaCount: 0,
+    },
+  ])("shows $label without declaring completion", async (example) => {
+    const session = makeL1Session();
+    session.steps[0].hint_level_used = 2;
+    const onRequestHint = async (req: StepHintRequest): Promise<StepHintResponse> => ({
+      session_id: req.session_id,
+      step_id: req.step_id,
+      step_index: 1,
+      level: 3,
+      kind: "worked_step",
+      prompt_zh: example.prompt,
+      prompt_en: "english" in example ? example.english ?? "" : "",
+      sub_answer_type: "",
+      sub_options: [],
+      quantity_kind: "default",
+      enforce_target_unit: false,
+      unit_suffix: null,
+      sub_answer_checked: null,
+      sub_answer_correct: null,
+      worked_step: example.work,
+      why_zh: example.why,
+      hint_level_used: 3,
+      mastery_blocked: true,
+    });
+    render(
+      <StepScaffoldCard pathId="path_j_math" session={session} onRequestHint={onRequestHint} />,
+    );
+    fireEvent.click(screen.getByTestId("step-hint-btn"));
+    const panel = await screen.findByTestId("step-hint-panel-level-3");
+    for (const fragment of example.unique) {
+      expect((panel.textContent ?? "").split(fragment)).toHaveLength(2);
+    }
+    expect(panel.querySelectorAll(".katex")).toHaveLength(example.formulaCount);
+    expect(within(panel).getByTestId("step-hint-assisted-note")).toHaveTextContent(
+      "solve it on your own",
+    );
+  });
+
   it("renders 5-beat dots, 5-state mastery badge, reading-tier KaTeX stem, and zero internal terms", () => {
     const { container } = render(
       <StepScaffoldCard pathId="path_j_math" session={makeL1Session()} />,
@@ -280,12 +351,32 @@ describe("StepScaffoldCard", () => {
     });
     fireEvent.click(screen.getByTestId("step-sub-verify-btn"));
     expect(await screen.findByTestId("step-sub-feedback")).toHaveTextContent(
-      "Mini step looks good",
+      "That's right. Now try the step above.",
+    );
+
+    // Editing invalidates the old mark. IME confirmation is not a submit.
+    const subInput = screen.getByTestId("step-sub-answer-input");
+    fireEvent.change(subInput, { target: { value: "5" } });
+    expect(screen.queryByTestId("step-sub-feedback")).not.toBeInTheDocument();
+    const count = onRequestHint.mock.calls.length;
+    fireEvent.keyDown(subInput, { key: "Enter", isComposing: true });
+    expect(onRequestHint).toHaveBeenCalledTimes(count);
+    fireEvent.keyDown(subInput, { key: "Enter" });
+    expect(screen.getByTestId("step-hint-btn")).toBeDisabled();
+    fireEvent.keyDown(document, { key: "h" });
+    expect(onRequestHint).toHaveBeenCalledTimes(count + 1);
+    expect(onSubmitStep).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId("step-sub-feedback")).toHaveTextContent(
+      "Take another look",
     );
 
     // Hint 3 worked step + assisted mastery note
     fireEvent.click(screen.getByTestId("step-hint-btn"));
     expect(await screen.findByTestId("step-hint-assisted-note")).toBeInTheDocument();
+
+    const exhausted = onRequestHint.mock.calls.length;
+    fireEvent.keyDown(document, { key: "h" });
+    expect(onRequestHint).toHaveBeenCalledTimes(exhausted);
 
     // Correct step 1 submission collapses step 1 into green check row and advances to step 2
     expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(
