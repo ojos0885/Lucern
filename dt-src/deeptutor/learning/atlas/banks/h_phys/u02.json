@@ -18,7 +18,7 @@
           "sc": "小球沿光滑圆弧轨道下滑",
           "ok": "重力仍竖直向下",
           "w1": "重力始终沿轨道切线",
-          "w2": "重力始终指向圆心",
+          "w2": "支持面光滑，重力和支持力可全都不画",
           "w3": "速度越大重力越大",
           "proof": "轨道法线会变而铅垂线不变。"
         },
@@ -26,24 +26,24 @@
           "sc": "物体静止在粗糙斜面上",
           "ok": "重力可分解为沿坡和垂直坡面的分量",
           "w1": "重力变为垂直斜面",
-          "w2": "重力被摩擦完全抵消且支持力为零",
-          "w3": "合力为零说明重力消失",
+          "w2": "物体静止，受力图中只需标出摩擦力",
+          "w3": "物体未运动，所受重力为零",
           "proof": "合力平衡不能消去任何真实相互作用。"
         },
         {
           "sc": "物体在水平面上匀速直行",
           "ok": "重力与匀速行驶前相同",
-          "w1": "重力大小变为零",
-          "w2": "重力沿速度方向",
-          "w3": "重力与水平牵引力是相互作用力",
+          "w1": "重力沿速度方向",
+          "w2": "匀速行驶，不必在受力图上画重力",
+          "w3": "运动得越快，重力越大",
           "proof": "速度不变只说明合力为零。"
         },
         {
           "sc": "轻绳牵小球在竖直平面内绕圆运动，球在最低点",
           "ok": "重力与指向圆心的方向相反",
-          "w1": "重力提供全部向心力",
-          "w2": "重力沿水平方向",
-          "w3": "重力变成绳子拉力",
+          "w1": "重力沿圆周切线",
+          "w2": "画了向心力，重力就不必再画",
+          "w3": "只要球的速率增大，重力也随之增大",
           "proof": "最低点的圆心在上方。"
         },
         {
@@ -51,7 +51,7 @@
           "ok": "重力沿坡分量与运动同向",
           "w1": "重力垂直斜面",
           "w2": "摩擦抵消了物体重量",
-          "w3": "重力因发热而减小",
+          "w3": "下滑得越快，重力越小",
           "proof": "重力有沿坡向下的投影。"
         }
       ],
@@ -75,7 +75,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_fbd_missing_force",
-            "C": "hp_vector_sign_unassigned",
+            "C": "hp_inertia_vel_depend_err",
             "D": "hp_normal_force_dir_err"
           },
           "hints": [
@@ -123,9 +123,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_fbd_missing_force",
-            "C": "hp_vector_sign_unassigned",
-            "D": "hp_normal_force_dir_err"
+            "A": "hp_vector_sign_unassigned",
+            "C": "hp_fbd_missing_force",
+            "D": "hp_inertia_vel_depend_err"
           },
           "hints": [
             {
@@ -162,7 +162,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -174,13 +174,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_inertia_vel_depend_err"
         }
       ],
       "unseen_transfer": {
@@ -223,9 +223,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_fbd_missing_force",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_normal_force_dir_err"
+              "A": "hp_inertia_vel_depend_err",
+              "C": "hp_particle_model_ref_err",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -272,9 +272,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_fbd_missing_force",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_normal_force_dir_err"
+              "B": "hp_particle_model_ref_err",
+              "C": "hp_particle_model_ref_err",
+              "D": "hp_inertia_vel_depend_err"
             },
             "hints": [
               {
@@ -285,13 +285,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重心必须在实体材料中吗？",
+                "prompt_zh": "如果给原本均匀的直杆两端各加等量的配重，左右分布还对称吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必",
-                  "必须"
+                  "不对称",
+                  "对称"
                 ],
-                "sub_expected": "不必",
+                "sub_expected": "对称",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -311,17 +311,17 @@
           {
             "key": "B",
             "text": "偏左",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "C",
             "text": "偏右",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "D",
             "text": "随平动速度而改变",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_inertia_vel_depend_err"
           }
         ],
         "concept_rubric": [
@@ -373,7 +373,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -383,12 +383,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_inertia_vel_depend_err"
         }
       ]
     },
@@ -404,11 +404,11 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "小球从静止沿右高左低的固定曲面下滑，考察释放瞬间，该处切线与水平成锐角",
+          "sc": "小球从静止沿右高左低的固定光滑曲面上表面下滑，考察释放瞬间，该处切线与水平成锐角",
           "ok": "非零，斜向左上",
           "w1": "非零，斜向右上",
           "w2": "为零",
-          "w3": "非零，竖直向上",
+          "w3": "非零，斜向右下",
           "proof": "重力使球压向曲面，曲面法线朝左上。"
         },
         {
@@ -416,31 +416,31 @@
           "ok": "为零",
           "w1": "非零，竖直向上",
           "w2": "非零，水平向右",
-          "w3": "非零，斜向左上",
+          "w3": "非零，水平向左",
           "proof": "移去杆仍能静止。"
         },
         {
           "sc": "小球静放在水平桌面上，不受其他支承",
           "ok": "非零，竖直向上",
           "w1": "非零，水平向右",
-          "w2": "非零，斜向左上",
-          "w3": "非零，斜向右上",
+          "w2": "为零",
+          "w3": "非零，竖直向下",
           "proof": "桌面对球的作用平衡重力。"
         },
         {
-          "sc": "小球放上左高右低的固定斜面，无外力牵拉",
+          "sc": "小球从静止沿左高右低的固定斜面下滑，只受重力与支持力，考察释放瞬间",
           "ok": "非零，斜向右上",
-          "w1": "为零",
-          "w2": "非零，竖直向上",
-          "w3": "非零，水平向右",
+          "w1": "非零，竖直向上",
+          "w2": "为零",
+          "w3": "非零，斜向左下",
           "proof": "法线垂直坡面指向右上。"
         },
         {
-          "sc": "小球通过凹面最低点，切线水平",
+          "sc": "小球沿竖直平面内的固定凹形轨道内侧通过最低点，切线水平",
           "ok": "非零，竖直向上",
           "w1": "非零，水平向右",
-          "w2": "非零，斜向左上",
-          "w3": "非零，斜向右上",
+          "w2": "为零",
+          "w3": "非零，竖直向下",
           "proof": "重力向下，曲率中心在上方。"
         }
       ],
@@ -463,9 +463,9 @@
             "D": "先假设支持力为零，检验是否会相互挤压"
           },
           "distractor_misconceptions": {
-            "A": "hp_normal_force_dir_err",
-            "B": "hp_fbd_missing_force",
-            "C": "hp_normal_force_dir_err"
+            "A": "hp_fbd_missing_force",
+            "B": "hp_normal_force_dir_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -514,7 +514,7 @@
           "distractor_misconceptions": {
             "A": "hp_normal_force_dir_err",
             "C": "hp_fbd_missing_force",
-            "D": "hp_normal_force_dir_err"
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -569,7 +569,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -612,9 +612,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_normal_force_dir_err",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_normal_force_dir_err"
+              "A": "domain_boundary_omitted",
+              "C": "hp_vector_sign_unassigned",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -625,13 +625,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "隔着空隙能传递普通接触弹力吗？",
+                "prompt_zh": "把法线正方向反过来，力的实际方向会跟着变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -661,7 +661,7 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_normal_force_dir_err",
+              "A": "domain_boundary_omitted",
               "B": "hp_fbd_missing_force",
               "D": "hp_normal_force_dir_err"
             },
@@ -674,11 +674,11 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支持力可以任意取负值吗？",
+                "prompt_zh": "若没有黏附，支持面的作用能像绳子那样拉住物体吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "可以"
+                  "能",
+                  "不能"
                 ],
                 "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
@@ -695,7 +695,7 @@
           {
             "key": "A",
             "text": "处于临界，支持力为零",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -777,7 +777,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -793,10 +793,10 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "桌面中央固定轻绳一端，另一端系球在光滑水平桌面做匀速圆周运动，绳水平。画绳对球的力",
+          "sc": "在桌面中央的固定点系住轻绳一端，另一端系球在光滑水平桌面做匀速圆周运动，绳水平。画绳对球的力",
           "ok": "水平指向桌面固定点",
-          "w1": "沿切线向前",
-          "w2": "竖直向上",
+          "w1": "沿球受重力的反方向竖直向上",
+          "w2": "沿切线向前",
           "w3": "水平背离固定点",
           "proof": "轻绳沿径向收紧。"
         },
@@ -804,8 +804,8 @@
           "sc": "球在光滑半球形碗内壁上做非零半径的水平匀速圆周运动，画碗对球的力",
           "ok": "沿球面法线指向碗的球心",
           "w1": "水平指向运动圆心",
-          "w2": "竖直向上",
-          "w3": "沿内壁切线",
+          "w2": "沿内壁切线",
+          "w3": "沿法线从碗的球心指向球",
           "proof": "法线还要有平衡重力的竖直分量。"
         },
         {
@@ -819,17 +819,17 @@
         {
           "sc": "物块在光滑固定斜面加速下滑，画斜面对物块的力",
           "ok": "垂直坡面向外",
-          "w1": "竖直向上",
+          "w1": "照搬重力的反方向竖直向上",
           "w2": "沿坡向上",
           "w3": "垂直坡面向内",
           "proof": "光滑面无切向摩擦。"
         },
         {
-          "sc": "球在竖直光滑墙右侧被绳斜向左上拉紧，静止。画墙对球的力",
+          "sc": "球在竖直光滑墙右侧被绳斜向左上拉紧，绳的作用线过球心，小球静止。画墙对球的力",
           "ok": "水平向右",
-          "w1": "水平向左",
+          "w1": "斜向右下，完全抵消绳的拉力",
           "w2": "竖直向上",
-          "w3": "斜向右上",
+          "w3": "水平向左",
           "proof": "墙面法线水平，方向从墙指向球。"
         }
       ],
@@ -905,9 +905,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_normal_force_dir_err",
-            "C": "hp_fbd_missing_force",
-            "D": "hp_normal_force_dir_err"
+            "B": "hp_fbd_missing_force",
+            "C": "hp_normal_force_dir_err",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -946,19 +946,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_normal_force_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -973,7 +973,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "水平面上的光滑小球左侧受竖直光滑挡板挤压，绷紧轻绳从球心方向斜向左上牵引。只标墙力和绳力，不画其余力。",
+        "stem_zh": "水平面上的光滑小球左侧受竖直光滑挡板挤压，绷紧轻绳沿过球心的直线斜向左上牵引小球。只标墙力和绳力，不画其余力。",
         "expected_answer": "墙力向右，绳力向左上",
         "final_answer": "墙力向右，绳力向左上",
         "action_zh": "墙力向右，绳力向左上。",
@@ -1001,9 +1001,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_normal_force_dir_err",
-              "B": "hp_fbd_missing_force",
-              "D": "hp_normal_force_dir_err"
+              "A": "hp_newton_action_pair",
+              "B": "hp_newton_action_pair",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -1050,8 +1050,8 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_normal_force_dir_err",
-              "B": "hp_fbd_missing_force",
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_normal_force_dir_err",
               "C": "hp_normal_force_dir_err"
             },
             "hints": [
@@ -1063,13 +1063,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绳与墙的作用方向能否由同一条切线给出？",
+                "prompt_zh": "将绳子改接到更高的位置而墙面不动，接触法线会跟着转动吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1084,12 +1084,12 @@
           {
             "key": "A",
             "text": "墙力向左，绳力向左上",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "墙力向右，绳力水平向左",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_normal_force_dir_err"
           },
           {
             "key": "C",
@@ -1157,17 +1157,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_normal_force_dir_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -1185,41 +1185,41 @@
         {
           "sc": "竖直放置，上端托住重物，静止时长20 cm",
           "ok": "压缩5 cm",
-          "w1": "无形变",
-          "w2": "伸长5 cm",
-          "w3": "伸长10 cm",
+          "w1": "伸长20 cm",
+          "w2": "压缩10 cm",
+          "w3": "伸长5 cm",
           "proof": "重物将它压短。"
         },
         {
           "sc": "水平放置，另一端自由，静止时长25 cm",
           "ok": "无形变",
-          "w1": "伸长5 cm",
-          "w2": "伸长10 cm",
-          "w3": "伸长15 cm",
+          "w1": "伸长25 cm",
+          "w2": "伸长50 cm",
+          "w3": "压缩5 cm",
           "proof": "无轴向载荷。"
         },
         {
           "sc": "在光滑水平面上连着受外力的滑块，长30 cm",
           "ok": "伸长5 cm",
-          "w1": "伸长10 cm",
-          "w2": "伸长15 cm",
+          "w1": "伸长30 cm",
+          "w2": "伸长10 cm",
           "w3": "压缩5 cm",
           "proof": "比原长多五厘米。"
         },
         {
           "sc": "沿光滑斜面向上拉住滑块，长35 cm",
           "ok": "伸长10 cm",
-          "w1": "伸长15 cm",
-          "w2": "压缩5 cm",
-          "w3": "无形变",
+          "w1": "伸长35 cm",
+          "w2": "伸长20 cm",
+          "w3": "压缩10 cm",
           "proof": "伸长了十分之一米。"
         },
         {
-          "sc": "水平拉住与弹簧相连的滑块，长40 cm",
+          "sc": "水平放置，另一端与滑块相连，保持总长40 cm",
           "ok": "伸长15 cm",
-          "w1": "压缩5 cm",
-          "w2": "无形变",
-          "w3": "伸长5 cm",
+          "w1": "伸长40 cm",
+          "w2": "伸长30 cm",
+          "w3": "压缩15 cm",
           "proof": "多出十五厘米。"
         }
       ],
@@ -1244,7 +1244,7 @@
           "distractor_misconceptions": {
             "A": "hp_hooke_x_len_swap",
             "B": "hp_hooke_x_len_swap",
-            "C": "hp_normal_force_dir_err"
+            "C": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -1292,8 +1292,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_hooke_x_len_swap",
-            "B": "hp_hooke_x_len_swap",
-            "D": "hp_normal_force_dir_err"
+            "B": "formula_misapplied",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -1336,7 +1336,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -1348,7 +1348,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -1376,7 +1376,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "对弹簧的自由端施加轴向拉力，画力随总长变化的直线，横轴截距是什么？",
+            "prompt_zh": "轻弹簧水平放置，沿轴线缓慢拉伸，画拉力随弹簧总长变化的直线，横轴截距表示什么？",
             "action_zh": "自然长度。",
             "why_zh": "轻弹簧在零外力时长度恢复原长，横轴截距有长度单位。",
             "checker": "check_dynamic_equilibrium",
@@ -1391,9 +1391,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_hooke_x_len_swap",
-              "C": "hp_hooke_x_len_swap",
-              "D": "hp_normal_force_dir_err"
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "hp_xt_vt_slope_area_mix",
+              "D": "hp_hooke_x_len_swap"
             },
             "hints": [
               {
@@ -1442,7 +1442,7 @@
             "distractor_misconceptions": {
               "A": "hp_hooke_x_len_swap",
               "C": "hp_hooke_x_len_swap",
-              "D": "hp_normal_force_dir_err"
+              "D": "hp_hooke_x_len_swap"
             },
             "hints": [
               {
@@ -1453,13 +1453,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "横轴截距能当作伸长量吗？",
+                "prompt_zh": "同一弹簧在线性范围内，从原长拉长和从原长压短相同的距离，弹力大小相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不同",
+                  "相同"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1489,7 +1489,7 @@
           {
             "key": "D",
             "text": "12 N",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_hooke_x_len_swap"
           }
         ],
         "concept_rubric": [
@@ -1547,7 +1547,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -1557,7 +1557,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -1603,7 +1603,7 @@
           "w3": "round(0.5 * k * (L - L0), 4)"
         }
       },
-      "stem_zh_template": "一根轻质弹簧原长 $L_0 = {L0}\\text{ m}$，劲度系数 $k = {k}\\text{ N/m}$，在弹性限度内将其拉伸至总长 $L = {L}\\text{ m}$。由弹簧的伸长量 $\\Delta x$ 求弹力大小 $F$（单位：$\\text{N}$）。",
+      "stem_zh_template": "一根轻质弹簧原长 $L_0 = {L0}\\text{ m}$，劲度系数 $k = {k}\\text{ N/m}$，在线性弹性范围内将其拉伸至总长 $L = {L}\\text{ m}$。由弹簧的伸长量 $\\Delta x$ 求弹力大小 $F$（单位：$\\text{N}$）。",
       "final_answer_template": "{F} N",
       "steps": [
         {
@@ -1621,8 +1621,8 @@
           "expected_answer": "{x}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_hooke_x_len_swap",
-            "{s1_w2}": "hp_hooke_x_len_swap",
-            "{s1_w3}": "hp_hooke_x_len_swap"
+            "{s1_w2}": "hp_vector_sign_unassigned",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -1664,8 +1664,8 @@
           "expected_answer": "{F}",
           "distractor_misconceptions": {
             "{w1}": "hp_hooke_x_len_swap",
-            "{w2}": "hp_hooke_x_len_swap",
-            "{w3}": "hp_hooke_x_len_swap"
+            "{w2}": "hp_vector_sign_unassigned",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -1842,7 +1842,8 @@
           "keq": 20,
           "ans": 4,
           "w1": 18,
-          "w2": 90
+          "w2": 90,
+          "double_tension": 8
         },
         {
           "vk1": 40,
@@ -1850,7 +1851,8 @@
           "keq": 30,
           "ans": 6,
           "w1": 32,
-          "w2": 160
+          "w2": 160,
+          "double_tension": 12
         },
         {
           "vk1": 60,
@@ -1858,7 +1860,8 @@
           "keq": 40,
           "ans": 8,
           "w1": 36,
-          "w2": 180
+          "w2": 180,
+          "double_tension": 16
         },
         {
           "vk1": 100,
@@ -1866,7 +1869,8 @@
           "keq": 60,
           "ans": 12,
           "w1": 50,
-          "w2": 250
+          "w2": 250,
+          "double_tension": 24
         },
         {
           "vk1": 120,
@@ -1874,7 +1878,8 @@
           "keq": 80,
           "ans": 16,
           "w1": 72,
-          "w2": 360
+          "w2": 360,
+          "double_tension": 32
         },
         {
           "vk1": 150,
@@ -1882,7 +1887,8 @@
           "keq": 100,
           "ans": 20,
           "w1": 90,
-          "w2": 450
+          "w2": 450,
+          "double_tension": 40
         },
         {
           "vk1": 200,
@@ -1890,7 +1896,8 @@
           "keq": 120,
           "ans": 24,
           "w1": 100,
-          "w2": 500
+          "w2": 500,
+          "double_tension": 48
         },
         {
           "vk1": 50,
@@ -1898,7 +1905,8 @@
           "keq": 25,
           "ans": 5,
           "w1": 20,
-          "w2": 100
+          "w2": 100,
+          "double_tension": 10
         }
       ],
       "stem_zh_template": "两轻弹簧的劲度系数为 {vk1} N/m 和 {vk2} N/m。把它们首尾串联，缓慢拉到总伸长为 0.20 m，均在线性范围内。先确定等效劲度系数，再求拉力。",
@@ -1915,7 +1923,7 @@
           "expected_answer": "{keq}",
           "checker": "check_hooke_law",
           "distractor_misconceptions": {
-            "{w2}": "hp_hooke_x_len_swap",
+            "{w2}": "formula_misapplied",
             "{vk1}": "hp_fbd_missing_force"
           },
           "hints": [
@@ -1952,13 +1960,14 @@
           "kc_id": "h_phys.u02.t02.s3",
           "prompt_zh": "求端部拉力大小（单位为 N）。",
           "action_zh": "$F = {keq} \\times 0.2 = {ans}\\text{ N}$。",
-          "why_zh": "等效弹簧遵循胡克定律正比于总形变量。",
+          "why_zh": "单端拉力大小等于等效劲度系数乘整个组合的伸长量。串联连接点两边的拉力作用在不同弹簧上，不能叠加成端部拉力。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_hooke_law",
           "distractor_misconceptions": {
-            "{w1}": "hp_hooke_x_len_swap",
-            "{keq}": "hp_fbd_missing_force"
+            "{w1}": "formula_misapplied",
+            "{keq}": "hp_derived_unit_decomp_err",
+            "{double_tension}": "hp_force_parallelogram_err"
           },
           "hints": [
             {
@@ -2060,9 +2069,9 @@
             "expected_answer": "12",
             "checker": "check_hooke_law",
             "distractor_misconceptions": {
-              "3": "hp_fbd_missing_force",
+              "3": "hp_force_parallelogram_err",
               "6": "hp_fbd_missing_force",
-              "24": "hp_hooke_x_len_swap"
+              "24": "hp_force_parallelogram_err"
             },
             "hints": [
               {
@@ -2119,17 +2128,17 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "钩码静止，弹簧自重可忽略，横轴为总长",
+          "sc": "钩码静止，弹簧自重可忽略，测得拉力与总长成一次函数关系",
           "ok": "直线斜率给劲度系数，零力处读原长",
           "w1": "直线必过原点",
           "w2": "用每个力除以总长",
-          "w3": "将纵截距当原长",
+          "w3": "直线越长就一定越难拉伸",
           "proof": "总长包含原长。"
         },
         {
           "sc": "用水平无载长度作原长，但竖直挂起后自重影响可见",
           "ok": "记录竖直空载长度作为附加载荷的基准",
-          "w1": "自重一定改变弹簧材质",
+          "w1": "横轴截距必为零",
           "w2": "每次都减去不同的原长",
           "w3": "任意舍去零载数据",
           "proof": "改基准可分离自重的恒定影响。"
@@ -2138,23 +2147,23 @@
           "sc": "图线末端向横轴方向弯曲",
           "ok": "保留全部数据，停止增载并另查偏离原因",
           "w1": "将弯曲段强行拉直",
-          "w2": "断定已经发生断裂",
-          "w3": "只用末端拟合原线性劲度",
+          "w2": "用末端拉力除以总长代替劲度系数",
+          "w3": "断定弹簧已经断裂",
           "proof": "偏离线性尚不足以判断能否完全恢复。"
         },
         {
-          "sc": "多组数据带少量随机波动",
+          "sc": "在已验证的线性范围内重复测量，多组数据带少量随机波动",
           "ok": "拟合整体线性趋势",
-          "w1": "连接全部相邻点代替拟合",
-          "w2": "只取最高点",
+          "w1": "将每对相邻点连起来作为唯一拟合结果",
+          "w2": "用最大载荷除以总长",
           "w3": "删除所有线下点",
           "proof": "斜率应代表整段趋势。"
         },
         {
-          "sc": "两根弹簧的力对伸长量直线画在同一坐标系中，甲更陡",
+          "sc": "画两根弹簧的外加拉力对伸长量的直线，两轴单位和比例相同，甲的正斜率更大",
           "ok": "甲劲度系数大",
-          "w1": "甲自然长度必更长",
-          "w2": "乙劲度系数大",
+          "w1": "乙劲度系数大",
+          "w2": "甲自然长度必更长",
           "w3": "甲的弹性限度必更高",
           "proof": "相同伸长量对应甲的力更大。"
         }
@@ -2182,7 +2191,7 @@
             "D": "把卸载后的残余形变记为零"
           },
           "distractor_misconceptions": {
-            "A": "hp_hooke_x_len_swap",
+            "A": "domain_boundary_omitted",
             "C": "hp_xt_vt_slope_area_mix",
             "D": "hp_hooke_x_len_swap"
           },
@@ -2231,9 +2240,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_hooke_x_len_swap",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_hooke_x_len_swap"
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "hp_hooke_x_len_swap",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2272,19 +2281,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_hooke_x_len_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2327,9 +2336,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_hooke_x_len_swap",
+              "A": "domain_boundary_omitted",
               "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_hooke_x_len_swap"
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2361,7 +2370,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "是否可继续使用原线性标定？",
+            "prompt_zh": "依据复测结果，哪种沿用原线性标定的范围判断与证据相符？",
             "action_zh": "可在整个测量范围继续。",
             "why_zh": "应同时核对回零、工作范围和斜率。斜率和基准均未改变。",
             "checker": "check_dynamic_equilibrium",
@@ -2369,16 +2378,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "不能继续照搬原标定",
+              "A": "没有一段经复测符合原标定",
               "B": "只可采用低载荷的线性部分",
-              "C": "只需更换坐标单位",
+              "C": "仅高载荷区符合原标定",
               "D": "可在整个测量范围继续"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_hooke_x_len_swap",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_hooke_x_len_swap"
+              "B": "domain_boundary_omitted",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -2389,13 +2398,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零点改变后仍然使用原基线合适吗？",
+                "prompt_zh": "改变绘图的长度单位，能使一段弯曲的图线变成直线吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "合适",
-                  "不合适"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不合适",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2409,18 +2418,18 @@
         "final_options": [
           {
             "key": "A",
-            "text": "不能继续照搬原标定",
+            "text": "没有一段经复测符合原标定",
             "misconception_code": "hp_hooke_x_len_swap"
           },
           {
             "key": "B",
             "text": "只可采用低载荷的线性部分",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "只需更换坐标单位",
-            "misconception_code": "hp_hooke_x_len_swap"
+            "text": "仅高载荷区符合原标定",
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "D",
@@ -2482,17 +2491,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_hooke_x_len_swap"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3039,7 +3048,7 @@
           "expected_answer": "{L-L0}",
           "distractor_misconceptions": {
             "{L}": "hp_hooke_x_len_swap",
-            "{L+L0}": "hp_hooke_x_len_swap"
+            "{L+L0}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -3072,15 +3081,15 @@
           "step_id": "s2",
           "kc_id": "h_phys.u02.t03.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求劲度系数（N/cm，若不能整除，保留六位有效数字）。",
-          "action_zh": "$k = \\frac{F}{x} = \\frac{F}{L-L0} = {k}\\text{ N/cm}$。",
+          "prompt_zh": "求劲度系数（单位为 N/cm，循环小数保留六位有效数字）。",
+          "action_zh": "$k = F/x = \\frac{{F}}{{L-L0}}\\text{ N/cm}$，结果写作 ${k}\\text{ N/cm}$。",
           "why_zh": "劲度系数 $k$ 是弹力 $F$ 除以形变量 $x$。",
           "checker": "check_hooke_law",
           "expected_answer": "{k}",
           "distractor_misconceptions": {
             "{w1}": "hp_hooke_x_len_swap",
-            "{w2}": "hp_xt_vt_slope_area_mix",
-            "{w3}": "hp_hooke_x_len_swap"
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -3103,7 +3112,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$k = \\frac{F}{x} = \\frac{F}{L-L0} = {k}\\text{ N/cm}$。"
+              "prompt_zh": "$k = F/x = \\frac{{F}}{{L-L0}}\\text{ N/cm}$，结果写作 ${k}\\text{ N/cm}$。"
             }
           ],
           "step_index": 2,
@@ -3127,13 +3136,13 @@
           "is_correct": false,
           "text_zh": "{w2} N/cm",
           "answer_value": "{w2} N/cm",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} N/cm",
           "answer_value": "{w3} N/cm",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -3305,46 +3314,46 @@
           "proof": "每处承担其下方部分的重量。"
         },
         {
-          "sc": "水平放在光滑桌上，两端不受力",
+          "sc": "水平直放在光滑桌面上，轴向不受拉压",
           "ok": "长度为自然长度",
-          "w1": "自重使整根轴向拉长",
-          "w2": "自重使整根缩短",
-          "w3": "长度为零",
+          "w1": "自重沿轴向使整根拉长",
+          "w2": "自重沿轴向使整根缩短",
+          "w3": "长度等于自重除以劲度系数",
           "proof": "桌面逐段支承。"
         },
         {
-          "sc": "从水平自由放置改为竖直空载，比较长度",
-          "ok": "长度增加",
-          "w1": "长度不变",
+          "sc": "从水平无载改为竖直悬挂且下端空载，判断主要变化",
+          "ok": "长度略有增加",
+          "w1": "两端拉力都增大到自重的大小",
           "w2": "长度减小",
-          "w3": "长度恰好加倍",
+          "w3": "长度至少翻倍",
           "proof": "自身有质量使上部被拉伸。"
         },
         {
-          "sc": "由水平拉伸改为竖挂拉伸，外力为纵坐标、总长为横坐标",
+          "sc": "由水平拉伸改为竖挂拉伸，均以下端或自由端的外加拉力为纵轴，总长为横轴",
           "ok": "直线右移，斜率不变",
-          "w1": "向左平移",
-          "w2": "斜率必增大",
+          "w1": "顶端和下端的力始终相等",
+          "w2": "向左平移",
           "w3": "斜率必减小",
           "proof": "相同外力下总长增加。"
         },
         {
-          "sc": "测力计在顶部测竖挂弹簧与钩码总重，欲得到下端载荷",
+          "sc": "测力计在顶部测竖挂弹簧与钩码的总重，钩码比弹簧重，欲得到下端载荷",
           "ok": "扣除弹簧自重",
-          "w1": "再加弹簧自重",
-          "w2": "直接使用总重",
+          "w1": "直接使用总重",
+          "w2": "再加弹簧自重",
           "w3": "只取自重",
           "proof": "顶端支承两个物体。"
         }
       ],
-      "stem_zh_template": "同一均匀弹簧在线性小形变范围内。{sc}。该记录反映什么？",
+      "stem_zh_template": "自重不可忽略的均匀弹簧，静止且在线性小形变范围内。{sc}。该记录反映什么？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u02.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "竖挂弹簧自重不可忽略，作外加拉力对总长的图，零外力时读到的是什么？",
+          "prompt_zh": "竖挂弹簧自重不可忽略，横轴为总长，纵轴为下端外加拉力。纵坐标为零时横轴读数是什么？",
           "action_zh": "竖挂空载长度。",
           "why_zh": "弹簧各段还承担下方部分的重量，空载仍有自重伸长。",
           "checker": "check_dynamic_equilibrium",
@@ -3405,9 +3414,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_hooke_x_len_swap",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_fbd_missing_force"
+            "B": "hp_fbd_missing_force",
+            "C": "hp_vector_sign_unassigned",
+            "D": "hp_hooke_x_len_swap"
           },
           "hints": [
             {
@@ -3450,19 +3459,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_hooke_x_len_swap"
         }
       ],
       "unseen_transfer": {
@@ -3506,8 +3515,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_hooke_x_len_swap",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_fbd_missing_force"
+              "C": "hp_fbd_missing_force",
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -3554,9 +3563,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_hooke_x_len_swap",
+              "A": "hp_vector_sign_unassigned",
               "B": "hp_xt_vt_slope_area_mix",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -3567,13 +3576,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "尺上长度差受零点平移影响吗？",
+                "prompt_zh": "一条直线沿横轴平移和把横坐标变为两倍，得到的两条线一定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不受",
-                  "受"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "不受",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3588,7 +3597,7 @@
           {
             "key": "A",
             "text": "右移，斜率不变",
-            "misconception_code": "hp_hooke_x_len_swap"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -3603,7 +3612,7 @@
           {
             "key": "D",
             "text": "斜率加倍",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           }
         ],
         "concept_rubric": [
@@ -3660,17 +3669,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_hooke_x_len_swap"
         }
       ]
     },
@@ -3696,9 +3705,9 @@
         {
           "sc": "货物随水平传送带向右匀速，忽略空气阻力，无其他水平力",
           "ok": "不需要摩擦力",
-          "w1": "向右提供维持速度的力",
-          "w2": "向左阻碍货物前进",
-          "w3": "恒为最大静摩擦力",
+          "w1": "向左阻碍货物前进",
+          "w2": "沿带向右且恒为最大静摩擦力",
+          "w3": "向右提供维持速度的力，大小由带速决定",
           "proof": "水平合力为零。"
         },
         {
@@ -3872,7 +3881,7 @@
           {
             "key": "D",
             "text": "竖直向上",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_normal_force_dir_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3883,7 +3892,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "判断滑动摩擦方向，先比较什么？",
+            "prompt_zh": "若接触处已经发生滑动，要判断此时的摩擦方向，应先比较什么？",
             "action_zh": "接触处两表面沿切向的相对速度。",
             "why_zh": "滑动摩擦反对接触面间的相对滑动。",
             "checker": "choice.exact_with_misconception",
@@ -3932,7 +3941,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "桌面对物块的摩擦方向如何？",
+            "prompt_zh": "此刻桌面对物块的摩擦情况怎样？",
             "action_zh": "水平向东。",
             "why_zh": "两者速度相减得相对速度，动摩擦方向与之相反。块相对桌面向西滑。",
             "checker": "choice.exact_with_misconception",
@@ -3949,7 +3958,7 @@
             "distractor_misconceptions": {
               "A": "hp_fric_dir_vs_motion_dir",
               "B": "hp_static_vs_kinetic_fric",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -4067,7 +4076,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "水平压紧静止在竖直板上的板擦，保持其他条件不变将压力加倍",
+          "sc": "板擦仅受重力、水平推力与竖直墙面作用，静止。将水平推力加倍，其他条件不变",
           "ok": "仍向上且等于板擦重力",
           "w1": "大小加倍",
           "w2": "转为向下",
@@ -4075,10 +4084,10 @@
           "proof": "竖直方向仍平衡。"
         },
         {
-          "sc": "竖直握住重5 N的杯子匀速向上提",
+          "sc": "用手指水平夹住竖直杯壁，仅靠静摩擦带动重5 N的杯子匀速向上运动，最大静摩擦力为8 N",
           "ok": "总静摩擦向上5 N",
-          "w1": "向下5 N",
-          "w2": "向上大于5 N",
+          "w1": "向上且必为静摩擦上限",
+          "w2": "向下5 N",
           "w3": "总摩擦为零",
           "proof": "速度不变。"
         },
@@ -4087,15 +4096,15 @@
           "ok": "向左12 N",
           "w1": "向左20 N",
           "w2": "向右12 N",
-          "w3": "向右8 N",
+          "w3": "水平合力为零，所以摩擦为零",
           "proof": "推力尚未达到上限。"
         },
         {
-          "sc": "乘客靠水平地板摩擦随车向右加速",
+          "sc": "乘客完全靠水平地板摩擦随车向右加速，加速度大小小于重力加速度，离打滑还有余量",
           "ok": "向右，大小等于质量乘加速度",
-          "w1": "向左，大小必为上限",
-          "w2": "向右，大小等于重力",
-          "w3": "向左且随速度增大",
+          "w1": "向右且必取上限",
+          "w2": "向左且随速度增大",
+          "w3": "向右，大小等于重力",
           "proof": "乘客的加速度向右。"
         }
       ],
@@ -4123,7 +4132,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_static_vs_kinetic_fric",
-            "C": "hp_fbd_missing_force",
+            "C": "hp_normal_force_dir_err",
             "D": "hp_fric_dir_vs_motion_dir"
           },
           "hints": [
@@ -4172,8 +4181,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_static_vs_kinetic_fric",
-            "C": "hp_fbd_missing_force",
-            "D": "hp_fric_dir_vs_motion_dir"
+            "C": "hp_fric_dir_vs_motion_dir",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -4218,13 +4227,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_fric_dir_vs_motion_dir"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fric_dir_vs_motion_dir"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ],
       "unseen_transfer": {
@@ -4238,7 +4247,7 @@
           {
             "key": "A",
             "text": "大于10 N",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "B",
@@ -4248,12 +4257,12 @@
           {
             "key": "C",
             "text": "小于10 N且为正",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "D",
             "text": "为零",
-            "misconception_code": "hp_fric_dir_vs_motion_dir"
+            "misconception_code": "hp_fbd_missing_force"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4281,7 +4290,7 @@
             "distractor_misconceptions": {
               "B": "hp_static_vs_kinetic_fric",
               "C": "hp_fbd_missing_force",
-              "D": "hp_fric_dir_vs_motion_dir"
+              "D": "hp_static_vs_kinetic_fric"
             },
             "hints": [
               {
@@ -4328,9 +4337,9 @@
               "D": "为零"
             },
             "distractor_misconceptions": {
-              "A": "hp_static_vs_kinetic_fric",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_fric_dir_vs_motion_dir"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "C": "hp_accel_dir_vel_dir_mix",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -4427,12 +4436,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_fric_dir_vs_motion_dir"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fric_dir_vs_motion_dir"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ]
     },
@@ -4452,7 +4461,7 @@
           "ok": "$\\mu G\\cos\\theta$",
           "w1": "$\\mu G\\sin\\theta$",
           "w2": "$\\mu G$",
-          "w3": "$G\\sin\\theta$",
+          "w3": "$G\\sin\\theta$，不必检查是否匀速",
           "proof": "法向无加速度。"
         },
         {
@@ -4460,7 +4469,7 @@
           "ok": "$\\mu(G-F\\sin\\theta)$",
           "w1": "$\\mu(G+F\\sin\\theta)$",
           "w2": "$\\mu G$",
-          "w3": "$\\mu F\\cos\\theta$",
+          "w3": "大小总等于 $F\\cos\\theta$，无须看加速度",
           "proof": "向上的分量分担支承。"
         },
         {
@@ -4475,12 +4484,12 @@
           "sc": "重 G 的块被水平力 F 压在竖直墙上匀速下滑",
           "ok": "$\\mu F=G$",
           "w1": "$\\mu G=F$ 对任意参数必成立",
-          "w2": "摩擦为零",
-          "w3": "摩擦沿墙向下",
+          "w2": "滑块受力平衡，摩擦必为零",
+          "w3": "摩擦的方向和重力方向相同",
           "proof": "水平方向墙力平衡F，竖直方向摩擦平衡重力。"
         }
       ],
-      "stem_zh_template": "物块已在粗糙面上滑动，动摩擦因数 μ 恒定，接触面固定，除重力与接触作用外只考虑题中给出的外力。{sc}。应如何求滑动摩擦力大小？",
+      "stem_zh_template": "物块已在粗糙面上滑动，动摩擦因数 μ 恒定，接触面固定，除重力与接触作用外只考虑题中给出的外力。{sc}。选出在给定条件下普遍成立的滑动摩擦结论。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -4505,7 +4514,7 @@
           "distractor_misconceptions": {
             "B": "hp_normal_force_dir_err",
             "C": "hp_static_vs_kinetic_fric",
-            "D": "hp_incline_sin_cos_swap"
+            "D": "hp_static_vs_kinetic_fric"
           },
           "hints": [
             {
@@ -4537,7 +4546,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u02.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "应如何求滑动摩擦力大小？",
+          "prompt_zh": "关于物块所受的滑动摩擦力，哪项在该情境下普遍成立？",
           "action_zh": "{ok}。",
           "why_zh": "用支持力大小乘动摩擦因数，注意支持力并不总与重力等大。{proof}",
           "checker": "choice.exact_with_misconception",
@@ -4554,7 +4563,7 @@
           "distractor_misconceptions": {
             "A": "hp_normal_force_dir_err",
             "B": "hp_static_vs_kinetic_fric",
-            "D": "hp_incline_sin_cos_swap"
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -4605,12 +4614,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "物体重30 N，受斜向上的拉力并在水平面向前运动。拉力竖直分量稳定为10 N。",
+        "stem_zh": "物体重30 N，起初在粗糙水平面向前滑动，随后受到斜向上的拉力，水平方向始终向前运动。拉力竖直分量稳定为10 N。",
         "expected_answer": "仍压紧，摩擦可非零",
         "final_answer": "仍压紧，摩擦可非零",
         "action_zh": "仍压紧，摩擦可非零。",
@@ -4619,7 +4628,7 @@
           {
             "key": "A",
             "text": "刚好卸载，摩擦为零",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -4629,12 +4638,12 @@
           {
             "key": "C",
             "text": "不能保持贴地，离面后无摩擦",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "支持力必等于重力",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_normal_force_dir_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4660,9 +4669,9 @@
               "D": "质量很小"
             },
             "distractor_misconceptions": {
-              "B": "hp_normal_force_dir_err",
+              "B": "hp_static_vs_kinetic_fric",
               "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_incline_sin_cos_swap"
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -4694,7 +4703,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "接触状态及滑动摩擦怎样？",
+            "prompt_zh": "在题给竖直分量达到或保持所述值时，接触状态和滑动摩擦怎样？",
             "action_zh": "仍压紧，摩擦可非零。",
             "why_zh": "无黏附地面只能提供非负支持力。仍需向上二十牛顿支承。",
             "checker": "choice.exact_with_misconception",
@@ -4709,9 +4718,9 @@
               "D": "支持力必等于重力"
             },
             "distractor_misconceptions": {
-              "A": "hp_normal_force_dir_err",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_incline_sin_cos_swap"
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -4814,7 +4823,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ]
     },
@@ -4830,43 +4839,43 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "传送带向右，箱子向右但比带慢，问箱子",
+          "sc": "水平传送带向右，箱子向右但比带慢，问箱子所受摩擦",
           "ok": "向右",
           "w1": "向左",
-          "w2": "沿坡向上",
-          "w3": "沿坡向下",
+          "w2": "箱子向右运动，摩擦为零",
+          "w3": "竖直向上",
           "proof": "箱子相对带向左滑。"
         },
         {
           "sc": "人脚向左蹬地未滑，问地面对脚",
           "ok": "向右",
           "w1": "向左",
-          "w2": "沿坡向上",
-          "w3": "沿坡向下",
+          "w2": "脚没有打滑，摩擦为零",
+          "w3": "竖直向上",
           "proof": "脚相对地面有左滑趋势。"
         },
         {
-          "sc": "两块沿坡叠放静止，问仅接触下块的上块",
+          "sc": "两块沿斜面叠放静止，叠放接触面平行斜面，上块只受重力和下块作用，问上块",
           "ok": "沿坡向上",
           "w1": "沿坡向下",
           "w2": "无摩擦",
-          "w3": "向右",
+          "w3": "垂直坡面向外",
           "proof": "重力有下坡分量。"
         },
         {
-          "sc": "水平叠块一同向左加速，上块只靠摩擦加速",
+          "sc": "水平叠块一同向左加速，上块只靠摩擦加速，问上块",
           "ok": "向左",
-          "w1": "沿坡向上",
-          "w2": "沿坡向下",
-          "w3": "无摩擦",
+          "w1": "向右",
+          "w2": "相对静止，摩擦为零",
+          "w3": "竖直向上",
           "proof": "上块需要向左合力。"
         },
         {
           "sc": "粗糙固定斜面上的物块正在向上滑",
           "ok": "沿坡向下",
-          "w1": "无摩擦",
-          "w2": "向右",
-          "w3": "向左",
+          "w1": "沿坡向上",
+          "w2": "滑动时不受摩擦",
+          "w3": "垂直坡面向外",
           "proof": "相对面沿坡向上。"
         }
       ],
@@ -4877,21 +4886,21 @@
           "step_id": "s1",
           "kc_id": "h_phys.u02.t04.s4",
           "answer_type": "choice",
-          "prompt_zh": "从静止接触过渡到滑动时，要区分什么？",
+          "prompt_zh": "从相对静止过渡到滑动时，分析摩擦力应注意什么？",
           "action_zh": "静摩擦上限与滑动摩擦大小。",
           "why_zh": "未滑时按需要求静摩擦，滑后按实际接触状态求滑动摩擦。",
           "checker": "check_friction_regime",
           "expected_answer": "C",
           "options": {
-            "A": "物体颜色与长度",
-            "B": "重力大小与路程",
+            "A": "只要相对静止就用最大静摩擦力",
+            "B": "只根据物体相对地面的运动方向判断",
             "C": "静摩擦上限与滑动摩擦大小",
-            "D": "相对静止与对地静止必定相同"
+            "D": "滑动后继续按维持静止所需的力来算"
           },
           "distractor_misconceptions": {
             "A": "hp_static_vs_kinetic_fric",
             "B": "hp_fric_dir_vs_motion_dir",
-            "D": "hp_fbd_missing_force"
+            "D": "hp_static_vs_kinetic_fric"
           },
           "hints": [
             {
@@ -4938,8 +4947,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_static_vs_kinetic_fric",
-            "C": "hp_fric_dir_vs_motion_dir",
+            "B": "hp_fric_dir_vs_motion_dir",
+            "C": "hp_static_vs_kinetic_fric",
             "D": "hp_fbd_missing_force"
           },
           "hints": [
@@ -4983,13 +4992,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_fric_dir_vs_motion_dir"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_fric_dir_vs_motion_dir"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "is_correct": false,
@@ -5010,11 +5019,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "光滑水平面上叠放等质量小块，靠静摩擦一起向右加速。上块受向右6 N，下块受向右2 N。",
+        "stem_zh": "光滑水平面上叠放等质量小块，两块保持相对静止，一起向右加速。除块间可能的摩擦力外，水平受力如下。上块受向右6 N，下块受向右2 N。",
         "expected_answer": "向左",
         "final_answer": "向左",
         "action_zh": "向左。",
-        "why_zh": "外加拉力超过上块应分担的部分时，摩擦需向左。上块所需净力只有四牛顿。",
+        "why_zh": "两块质量相同且加速度相同，各需向右四牛顿合力。上块所受外加力多出两牛顿，摩擦应补上反向作用。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -5023,7 +5032,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "两块叠放物体要一起运动，先对哪一个对象列式更容易找到界面摩擦？",
+            "prompt_zh": "要确定两块间的摩擦，怎样兼顾系统整体运动和单块的受力？",
             "action_zh": "先用整体求加速度，再隔离其中一块。",
             "why_zh": "整体法消去内部摩擦，需要隔离才能求其大小与方向。",
             "checker": "check_friction_regime",
@@ -5038,9 +5047,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_static_vs_kinetic_fric",
+              "A": "hp_fbd_missing_force",
               "B": "hp_fric_dir_vs_motion_dir",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -5074,7 +5083,7 @@
             "answer_type": "choice",
             "prompt_zh": "上块受摩擦如何？",
             "action_zh": "向左。",
-            "why_zh": "外加拉力超过上块应分担的部分时，摩擦需向左。上块所需净力只有四牛顿。",
+            "why_zh": "两块质量相同且加速度相同，各需向右四牛顿合力。上块所受外加力多出两牛顿，摩擦应补上反向作用。",
             "checker": "check_friction_regime",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5087,32 +5096,32 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_static_vs_kinetic_fric",
-              "C": "hp_fric_dir_vs_motion_dir",
-              "D": "hp_fbd_missing_force"
+              "B": "hp_fric_dir_vs_motion_dir",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_static_vs_kinetic_fric"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把总拉力平分到两块的合力。"
+                "prompt_zh": "比较两块的外加拉力与各自的合力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "共同加速度时两块所需合力一样大吗？",
+                "prompt_zh": "在光滑台面上若两物体质量不等而加速度相同，所受合力大小之比等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一样",
-                  "一样"
+                  "质量之比",
+                  "质量反比"
                 ],
-                "sub_expected": "一样",
+                "sub_expected": "质量之比",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "外加拉力超过上块应分担的部分时，摩擦需向左。上块所需净力只有四牛顿。据此可得“向左”。"
+                "prompt_zh": "两块质量相同且加速度相同，各需向右四牛顿合力。上块所受外加力多出两牛顿，摩擦应补上反向作用。由此得到“向左”。"
               }
             ]
           }
@@ -5126,17 +5135,17 @@
           {
             "key": "B",
             "text": "向右",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "hp_fric_dir_vs_motion_dir"
           },
           {
             "key": "C",
             "text": "为零",
-            "misconception_code": "hp_fric_dir_vs_motion_dir"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "D",
             "text": "一定在滑动",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_static_vs_kinetic_fric"
           }
         ],
         "concept_rubric": [
@@ -5193,12 +5202,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_fric_dir_vs_motion_dir"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_fric_dir_vs_motion_dir"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "key": "D",
@@ -5267,7 +5276,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u02.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "找一个力的反作用力时，哪两个角色需要交换？",
+          "prompt_zh": "要检验两个力是否为同一相互作用的两侧，应首先核对哪些对象？",
           "action_zh": "施力物体与受力物体。",
           "why_zh": "一对相互作用力来自同一相互作用，分别作用在两个物体上。",
           "checker": "check_closed_choice",
@@ -5276,15 +5285,15 @@
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "质量与速度",
+            "A": "只核对两个力是否能画在同一张单体受力图上",
             "B": "施力物体与受力物体",
-            "C": "重心与支点",
-            "D": "起点与终点"
+            "C": "只核对两物体是否在接触",
+            "D": "只核对这两个力的大小和方向"
           },
           "distractor_misconceptions": {
             "A": "hp_newton_action_pair",
-            "C": "hp_newton_action_pair",
-            "D": "hp_fbd_missing_force"
+            "C": "hp_fbd_missing_force",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -5332,8 +5341,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_newton_action_pair",
-            "B": "hp_newton_action_pair",
-            "D": "hp_fbd_missing_force"
+            "B": "hp_fbd_missing_force",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5372,7 +5381,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": true,
@@ -5384,7 +5393,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5428,8 +5437,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_newton_action_pair",
-              "C": "hp_newton_action_pair",
-              "D": "hp_fbd_missing_force"
+              "C": "converse_confusion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5461,7 +5470,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "甲与乙的加速度大小如何比较？",
+            "prompt_zh": "在相互推力非零时，怎样比较甲、乙两车的水平加速度？",
             "action_zh": "甲是乙的一半。",
             "why_zh": "两车水平合力大小相等，加速度大小之比为质量反比。甲较重。",
             "checker": "check_fbd_balance",
@@ -5476,9 +5485,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_newton_action_pair",
+              "A": "formula_misapplied",
               "C": "hp_newton_action_pair",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -5489,13 +5498,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质量越大，同样的力产生的加速度怎样？",
+                "prompt_zh": "如果速度方向与所受合力相反，加速度应当跟哪一项同向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "越小",
-                  "越大"
+                  "合力",
+                  "速度"
                 ],
-                "sub_expected": "越小",
+                "sub_expected": "合力",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5510,7 +5519,7 @@
           {
             "key": "A",
             "text": "甲是乙的两倍",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -5525,7 +5534,7 @@
           {
             "key": "D",
             "text": "两车加速度同向",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "concept_rubric": [
@@ -5583,7 +5592,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "C",
@@ -5593,7 +5602,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -5668,13 +5677,13 @@
           "options": {
             "A": "两个力是否作用在同一物体上",
             "B": "两力数值是否相同",
-            "C": "两箭头是否等长",
-            "D": "物体是否肉眼可见"
+            "C": "它们是不是竖直方向的力",
+            "D": "画出的两个箭头是否反向"
           },
           "distractor_misconceptions": {
             "B": "hp_newton_action_pair",
-            "C": "hp_fbd_missing_force",
-            "D": "hp_newton_action_pair"
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -5723,7 +5732,7 @@
           "distractor_misconceptions": {
             "A": "hp_newton_action_pair",
             "B": "hp_fbd_missing_force",
-            "D": "hp_newton_action_pair"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5774,7 +5783,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5802,7 +5811,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "分析拔河一队整体的水平运动，除绳的拉力还要关注什么？",
+            "prompt_zh": "把甲队全体成员看成一个系统，除绳的拉力外，哪一项应计入该系统的水平外力？",
             "action_zh": "地面对队员的水平作用。",
             "why_zh": "对这一队，脚与地面的相互作用是外力，合外力决定整体动量的变化。",
             "checker": "check_closed_choice",
@@ -5817,9 +5826,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_newton_action_pair",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_newton_action_pair"
+              "B": "hp_fbd_missing_force",
+              "C": "hp_newton_action_pair",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -5866,9 +5875,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_newton_action_pair",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_newton_action_pair"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_newton_action_pair",
+              "D": "hp_inertia_vel_depend_err"
             },
             "hints": [
               {
@@ -5879,13 +5888,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绳力的反作用力也作用在甲队吗？",
+                "prompt_zh": "另选乙队作研究对象时，可以把甲队受到的地面作用直接画在乙队的图上吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不",
-                  "是"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "不",
+                "sub_expected": "不可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5905,17 +5914,17 @@
           {
             "key": "B",
             "text": "向右",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "为零",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_newton_action_pair"
           },
           {
             "key": "D",
             "text": "仅由甲乙质量比决定",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_inertia_vel_depend_err"
           }
         ],
         "concept_rubric": [
@@ -5982,7 +5991,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6001,12 +6010,12 @@
           "sc": "在粗糙斜面上静止，倾角 θ",
           "ok": "$mg\\cos\\theta$",
           "w1": "$mg\\sin\\theta$",
-          "w2": "$mg$",
-          "w3": "零",
+          "w2": "零",
+          "w3": "$mg$",
           "proof": "法向重力分量被支持力抵消。"
         },
         {
-          "sc": "以非零速率 v 经过固定光滑竖直凹圆弧最低点，半径 R",
+          "sc": "以非零速率 v 作为质点经过固定光滑竖直凹圆弧最低点，半径 R",
           "ok": "$mg+mv^2/R$",
           "w1": "$mg-mv^2/R$",
           "w2": "$mv^2/R$",
@@ -6014,7 +6023,7 @@
           "proof": "法向合力向上。"
         },
         {
-          "sc": "在水平桌上静止，另受小于重力的竖直上拉力 F",
+          "sc": "在水平桌上静止，另受一个非零且小于重力的竖直上拉力 $F$",
           "ok": "$mg-F$",
           "w1": "$mg+F$",
           "w2": "$F$",
@@ -6030,7 +6039,7 @@
           "proof": "加速度沿坡面。"
         }
       ],
-      "stem_zh_template": "物体质量为 m，除重力、支承面作用和题述外力外不受其他力。{sc}。它对支持面的压力大小如何求？",
+      "stem_zh_template": "物体质量为 m，除重力、支承面作用和题述外力外不受其他力。{sc}。哪项能普遍表示该情境中物体对支承面的压力大小？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -6054,8 +6063,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_newton_action_pair",
-            "C": "hp_normal_force_dir_err",
-            "D": "hp_fbd_missing_force"
+            "C": "hp_fbd_missing_force",
+            "D": "hp_normal_force_dir_err"
           },
           "hints": [
             {
@@ -6087,7 +6096,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u02.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "它对支持面的压力大小如何求？",
+          "prompt_zh": "选出适用于该情境所有允许参数的压力大小表达式。",
           "action_zh": "{ok}。",
           "why_zh": "由法向运动确定支持力，再等大换成压力。{proof}",
           "checker": "choice.exact_with_misconception",
@@ -6102,9 +6111,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_newton_action_pair",
-            "C": "hp_normal_force_dir_err",
-            "D": "hp_fbd_missing_force"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_fbd_missing_force",
+            "D": "hp_normal_force_dir_err"
           },
           "hints": [
             {
@@ -6143,24 +6152,24 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_normal_force_dir_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "在升降平台上，货物始终压住平台。下降时减速。",
+        "stem_zh": "货物始终静置于升降平台的水平面上，只受重力与支持力。下降时减速。",
         "expected_answer": "比货物重力大",
         "final_answer": "比货物重力大",
         "action_zh": "比货物重力大。",
@@ -6169,17 +6178,17 @@
           {
             "key": "A",
             "text": "比货物重力小",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_over_under_weight_v_a"
           },
           {
             "key": "B",
             "text": "等于货物重力",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_over_under_weight_v_a"
           },
           {
             "key": "C",
             "text": "由平台面积决定",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_normal_force_dir_err"
           },
           {
             "key": "D",
@@ -6195,7 +6204,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "沿曲面运动时，如何确定支持力？",
+            "prompt_zh": "物体沿固定的光滑曲面运动且保持接触，求支持力的一般方法是什么？",
             "action_zh": "沿法线列合力与法向加速度关系。",
             "why_zh": "速度方向改变时法向合力可能不为零。",
             "checker": "choice.exact_with_misconception",
@@ -6210,9 +6219,9 @@
               "D": "直接取物重"
             },
             "distractor_misconceptions": {
-              "A": "hp_newton_action_pair",
-              "B": "hp_normal_force_dir_err",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "B": "hp_fbd_missing_force",
+              "D": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -6223,13 +6232,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "法向加速度朝哪边？",
+                "prompt_zh": "在圆弧上，速率不为零时法向加速度指向哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "沿切线",
-                  "朝曲率中心"
+                  "曲率中心",
+                  "背离曲率中心"
                 ],
-                "sub_expected": "朝曲率中心",
+                "sub_expected": "曲率中心",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6259,9 +6268,9 @@
               "D": "比货物重力大"
             },
             "distractor_misconceptions": {
-              "A": "hp_newton_action_pair",
-              "B": "hp_normal_force_dir_err",
-              "C": "hp_fbd_missing_force"
+              "A": "hp_over_under_weight_v_a",
+              "B": "hp_over_under_weight_v_a",
+              "C": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -6353,17 +6362,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_normal_force_dir_err"
         }
       ]
     },
@@ -6423,8 +6432,8 @@
           "expected_answer": "{F_min}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_force_parallelogram_err",
-            "{s1_w2}": "hp_force_parallelogram_err",
-            "{s1_w3}": "hp_force_parallelogram_err"
+            "{s1_w2}": "hp_fbd_missing_force",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6465,9 +6474,9 @@
           "unit_suffix": "N",
           "expected_answer": "{F_max}",
           "distractor_misconceptions": {
-            "{w1}": "hp_force_parallelogram_err",
+            "{w1}": "hp_vector_sign_unassigned",
             "{w2}": "hp_force_parallelogram_err",
-            "{w3}": "hp_force_parallelogram_err"
+            "{w3}": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -6530,7 +6539,7 @@
             "expected_answer": "12",
             "distractor_misconceptions": {
               "20": "hp_force_parallelogram_err",
-              "8": "hp_force_parallelogram_err"
+              "8": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -6571,8 +6580,8 @@
             "unit_suffix": "N",
             "expected_answer": "8",
             "distractor_misconceptions": {
-              "12": "hp_force_parallelogram_err",
-              "16": "hp_force_parallelogram_err",
+              "12": "hp_vector_sign_unassigned",
+              "16": "formula_misapplied",
               "4": "hp_force_parallelogram_err"
             },
             "hints": [
@@ -6584,13 +6593,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相减后保留了较小分力的几倍？",
+                "prompt_zh": "若把两个分力同时加上相同的大小并保持方向可调，它们的最小合力大小会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两倍",
-                  "一倍"
+                  "不变",
+                  "增大"
                 ],
-                "sub_expected": "两倍",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6686,15 +6695,15 @@
           "ok": "可非共线平衡",
           "w1": "只能共线平衡",
           "w2": "合力最小为1 N",
-          "w3": "不能平衡",
+          "w3": "只有最大的力恰等于其余二力之和时才可能平衡，本题无解",
           "proof": "七介于二与八之间。"
         },
         {
           "sc": "三个共点力的大小为2、4、8 N，方向可选",
           "ok": "最小合力为2 N",
           "w1": "可非共线平衡",
-          "w2": "能共线平衡",
-          "w3": "最小合力为4 N",
+          "w2": "假定三力同向，最小合力为14 N",
+          "w3": "必须让其中两力垂直，不能取共线状态",
           "proof": "最强一力仍超出另外两力之和。"
         },
         {
@@ -6729,9 +6738,9 @@
             "D": "先增后降"
           },
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
+            "A": "hp_vector_sign_unassigned",
             "C": "hp_force_parallelogram_err",
-            "D": "hp_fbd_missing_force"
+            "D": "hp_force_parallelogram_err"
           },
           "hints": [
             {
@@ -6779,8 +6788,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_force_parallelogram_err",
-            "B": "hp_force_parallelogram_err",
-            "D": "hp_fbd_missing_force"
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6791,13 +6800,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个等大力的合力沿夹角平分线吗？",
+              "prompt_zh": "两个非零等大力的夹角小于平角时，它们垂直于角平分线的分量能抵消吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "沿任一分力",
-                "非零时沿平分线"
+                "不能",
+                "能"
               ],
-              "sub_expected": "非零时沿平分线",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6819,7 +6828,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6831,7 +6840,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6875,8 +6884,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_force_parallelogram_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_fbd_missing_force"
+              "C": "hp_vector_sign_unassigned",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6908,7 +6917,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "第三力取多大才能平衡？",
+            "prompt_zh": "第三力方向可调，取多大才能使三力平衡？",
             "action_zh": "5 N。",
             "why_zh": "第三力大小等于前两力合力的模。角平分线投影各为一半。",
             "checker": "check_fbd_balance",
@@ -6924,8 +6933,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_force_parallelogram_err",
-              "B": "hp_force_parallelogram_err",
-              "C": "hp_fbd_missing_force"
+              "B": "formula_misapplied",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -6962,12 +6971,12 @@
           {
             "key": "B",
             "text": "$5\\sqrt2$ N",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "$5\\sqrt3$ N",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -7029,7 +7038,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -7039,7 +7048,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -7124,30 +7133,30 @@
           "kc_id": "h_phys.u02.t06.s3",
           "prompt_zh": "求两力夹角任意时合力的上限（单位为 N）。",
           "action_zh": "同向时合力最大：$F_{\\max} = {vf1} + {vf2} = {w1}\\text{ N}$，最小为 {w2} N。",
-          "why_zh": "合力范围界定可先判定多力平衡或分解条件是否有解。",
+          "why_zh": "给定两力大小时先判断合力能否达到目标。反过来若给定合力、第一分力方向和第二分力大小，需进一步数圆与正向射线的交点，不能只用合力范围。",
           "answer_type": "numeric",
           "expected_answer": "{w1}",
           "checker": "check_force_superpos",
           "distractor_misconceptions": {
             "{ans}": "hp_force_parallelogram_err",
-            "{w2}": "hp_force_parallelogram_err"
+            "{w2}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "设想一端固定的两根力矢量逐渐靠拢。"
+              "prompt_zh": "力的大小不变。让第一支沿固定射线，第二支转动，比较首尾相接后起点到终点的距离。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个非零力的大小固定，夹角从钝角变为锐角，合力大小如何变化？",
+              "prompt_zh": "反过来，若合力已知，第一分力沿给定射线且非零，第二分力大小已知，第一分力的末端还应落在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增大",
-                "减小"
+                "以合力起点为圆心、第二分力大小为半径的圆上",
+                "以合力末端为圆心、第二分力大小为半径的圆上"
               ],
-              "sub_expected": "增大",
+              "sub_expected": "以合力末端为圆心、第二分力大小为半径的圆上",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7166,13 +7175,14 @@
           "kc_id": "h_phys.u02.t06.s3",
           "prompt_zh": "求两力垂直时的合力大小（单位为 N）。",
           "action_zh": "$F = \\sqrt{ {vf1}^2 + {vf2}^2 } = {ans}\\text{ N}$。",
-          "why_zh": "互相垂直的平行四边形即矩形，对角线按勾股定理计算。",
+          "why_zh": "作首尾相接的力三角形，垂直时两分力为直角边。反向检查本例，固定这个合力和第一分力方向，以合力终点为圆心、第二分力大小为半径作圆，恰与射线相切，只有一种分解。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_force_superpos",
           "distractor_misconceptions": {
             "{w1}": "hp_force_parallelogram_err",
-            "{w2}": "hp_force_parallelogram_err"
+            "{w2}": "hp_vector_sign_unassigned",
+            "{vf2}": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -7183,19 +7193,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "矩形对角线与哪组长度满足勾股关系？",
+              "prompt_zh": "若合力终点在第一分力正向射线上的垂足不在原点，给定的第二分力大小小于该垂距，能否完成分解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两条邻边",
-                "两条对边"
+                "能",
+                "不能"
               ],
-              "sub_expected": "两条邻边",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$F = \\sqrt{ {vf1}^2 + {vf2}^2 } = {ans}\\text{ N}$。"
+              "prompt_zh": "$F = \\sqrt{ {vf1}^2 + {vf2}^2 } = {ans}\\text{ N}$。反向检查时，合力终点到第一分力射线的距离为 {vf2} N，恰等于圆半径。切点离起点 {vf1} N，是唯一的交点。"
             }
           ],
           "quantity_kind": "default",
@@ -7232,7 +7242,7 @@
             "expected_answer": "4",
             "checker": "check_force_superpos",
             "distractor_misconceptions": {
-              "4.8": "hp_force_parallelogram_err",
+              "4.8": "formula_misapplied",
               "8": "hp_force_parallelogram_err"
             },
             "hints": [
@@ -7274,9 +7284,9 @@
             "expected_answer": "8",
             "checker": "check_force_superpos",
             "distractor_misconceptions": {
-              "0": "hp_force_parallelogram_err",
+              "0": "hp_vector_sign_unassigned",
               "16": "hp_force_parallelogram_err",
-              "12": "hp_force_parallelogram_err"
+              "12": "formula_misapplied"
             },
             "hints": [
               {
@@ -7335,45 +7345,45 @@
         {
           "sc": "两测力计把结点拉到 O 点静止",
           "ok": "标出 O 并记录两拉力方向和读数",
-          "w1": "只记合力大小",
+          "w1": "只需在第二次记下测力计的量程",
           "w2": "拉到相同长度的任何位置都行",
           "w3": "只记两示数之和",
           "proof": "标记决定下一次复现的几何状态。"
         },
         {
-          "sc": "理论合力与单独测出的拉力有小偏角",
+          "sc": "理论作图得到的合力与单独测出的拉力有小偏角",
           "ok": "估计误差后比较",
-          "w1": "必须涂改方向使其重合",
-          "w2": "必然否定定则",
-          "w3": "只用较大示数",
+          "w1": "只要不重合就必然否定定则",
+          "w2": "必须转动箭头使两方向重合",
+          "w3": "只用较大示数代替合力",
           "proof": "标线也有不确定度。"
         },
         {
           "sc": "研究木板平面内的受力",
           "ok": "让测力计轴线与绳共线并平行板面",
-          "w1": "测力计外壳贴板摩擦",
-          "w2": "两拉力必须平行",
-          "w3": "一根绳离开板面",
+          "w1": "让测力计外壳蹭板以固定位置",
+          "w2": "允许一根绳翘离板面",
+          "w3": "两力必须相互垂直",
           "proof": "避免额外的出平面分量。"
         },
         {
           "sc": "改用单测力计复现 O 点",
           "ok": "拉力与橡皮条对结点的作用反向",
-          "w1": "拉力指向固定端",
-          "w2": "拉力任意偏转",
+          "w1": "只要示数一样，结点可以不在原位置",
+          "w2": "拉力指向固定端",
           "w3": "拉力等于两示数的算术和",
           "proof": "结点只受两力。"
         },
         {
           "sc": "在纸上记录绳方向",
           "ok": "沿绳取相距较远的两点",
-          "w1": "只标一个点",
-          "w2": "用指针方向代替绳方向",
-          "w3": "任意选画线起点",
+          "w1": "只在结点上作一个记号",
+          "w2": "用任意斜线代替绳方向",
+          "w3": "先把两分力大小相加再定方向",
           "proof": "较长基线使相同定位误差对应较小角误差。"
         }
       ],
-      "stem_zh_template": "验证力的平行四边形定则，忽略细绳质量。{sc}。哪项操作或解释有依据？",
+      "stem_zh_template": "验证力的平行四边形定则，细绳不共线，忽略绳与结点的重力及摩擦，橡皮条在可重复弹性范围内。{sc}。哪项操作或解释有依据？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -7381,7 +7391,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u02.t07.s1",
           "answer_type": "choice",
-          "prompt_zh": "用一个力等效替代两个拉力，怎样保证比较的是同一效果？",
+          "prompt_zh": "用一个力等效替代两个拉力，橡皮条在可重复弹性范围内。怎样保证两次的作用效果相同？",
           "action_zh": "同一橡皮条固定端不动，两次均使结点静止在同一点。",
           "why_zh": "相同的伸长与方向使橡皮条对结点的作用相同，平衡所需合力也相同。",
           "checker": "check_closed_choice",
@@ -7396,9 +7406,9 @@
             "D": "两次使橡皮条指向相反方向"
           },
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_force_parallelogram_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_force_parallelogram_err",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -7445,8 +7455,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
-            "C": "hp_fbd_missing_force",
+            "A": "domain_boundary_omitted",
+            "C": "hp_vector_sign_unassigned",
             "D": "hp_force_parallelogram_err"
           },
           "hints": [
@@ -7480,7 +7490,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7492,7 +7502,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
@@ -7513,7 +7523,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "复核力合成实验的单独拉力记录。大小和方向的差异都在不确定度内。",
+        "stem_zh": "在力的合成实验中，比较作图合力与实测单拉力，按给出的综合不确定度判断差异能否分辨。大小和方向的差异都在不确定度内。",
         "expected_answer": "在给定精度下相符",
         "final_answer": "在给定精度下相符",
         "action_zh": "在给定精度下相符。",
@@ -7541,9 +7551,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_force_parallelogram_err",
-              "B": "hp_fbd_missing_force",
-              "D": "hp_force_parallelogram_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_force_parallelogram_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7575,7 +7585,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "能否认定两矢量一致？",
+            "prompt_zh": "这次比较能得出什么结论？",
             "action_zh": "在给定精度下相符。",
             "why_zh": "大小和方向都在综合不确定度内才支持一致。没有可分辨的偏离。",
             "checker": "check_fbd_balance",
@@ -7590,9 +7600,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_force_parallelogram_err",
-              "B": "hp_fbd_missing_force",
-              "D": "hp_force_parallelogram_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_force_parallelogram_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7624,12 +7634,12 @@
           {
             "key": "A",
             "text": "不相符，方向有显著偏差",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "不相符，大小有显著偏差",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_force_parallelogram_err"
           },
           {
             "key": "C",
@@ -7639,7 +7649,7 @@
           {
             "key": "D",
             "text": "只能比较标度",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -7691,7 +7701,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -7701,7 +7711,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
@@ -7782,7 +7792,7 @@
           "w2": 4
         }
       ],
-      "stem_zh_template": "轻橡皮条一端固定在 A。两只测力计沿互相垂直的方向将另一端结点拉至 O 并保持静止，示数为 {vf1} N 和 {vf2} N。再用一只测力计单独把同一结点拉至 O。比较两次力的方向，求两力的理论合力大小。",
+      "stem_zh_template": "轻橡皮条一端固定在 A。两只测力计沿互相垂直的方向将另一端结点拉至 O 并保持静止，示数为 {vf1} N 和 {vf2} N。再用一只测力计单独把同一结点拉至 O 并保持静止。比较两次力的方向，求两力的理论合力大小。",
       "final_answer_template": "{ans} N",
       "steps": [
         {
@@ -7796,9 +7806,9 @@
           "expected_answer": "B",
           "checker": "check_fbd_balance",
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
-            "C": "hp_force_parallelogram_err",
-            "D": "hp_force_parallelogram_err"
+            "A": "hp_vector_sign_unassigned",
+            "C": "domain_boundary_omitted",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7840,13 +7850,14 @@
           "kc_id": "h_phys.u02.t07.s2",
           "prompt_zh": "求理论合力大小（单位为 N）。",
           "action_zh": "$F = \\sqrt{ {vf1}^2 + {vf2}^2 } = {ans}\\text{ N}$。",
-          "why_zh": "两垂直分力的平行四边形对角线长度即理论合力。",
+          "why_zh": "在统一标度下，两垂直拉力构成矩形的两条邻边。从共用起点引出的对角线长度乘每单位长度所代表的力才是理论合力大小。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_force_superpos",
           "distractor_misconceptions": {
             "{w1}": "hp_force_parallelogram_err",
-            "{w2}": "hp_force_parallelogram_err"
+            "{w2}": "hp_vector_sign_unassigned",
+            "{vf2}": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -7907,7 +7918,7 @@
             "checker": "check_force_superpos",
             "distractor_misconceptions": {
               "7": "hp_force_parallelogram_err",
-              "1": "hp_force_parallelogram_err"
+              "1": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -7948,9 +7959,9 @@
             "expected_answer": "0.2",
             "checker": "check_force_superpos",
             "distractor_misconceptions": {
-              "0": "hp_force_parallelogram_err",
-              "0.1": "hp_force_parallelogram_err",
-              "4.8": "hp_force_parallelogram_err"
+              "0": "domain_boundary_omitted",
+              "0.1": "formula_misapplied",
+              "4.8": "formula_misapplied"
             },
             "hints": [
               {
@@ -8012,39 +8023,39 @@
           "sc": "测力计水平空载时指针偏零",
           "ok": "按说明书调零或校正",
           "w1": "带着拉力调零",
-          "w2": "忽略偏差",
-          "w3": "用两次读数相加消除",
+          "w2": "空载时稳定就一定不存在零偏",
+          "w3": "把两只测力计的指针位置画成一条合力线",
           "proof": "同方向的固定偏差不会自行抵消。"
         },
         {
           "sc": "竖直板上作图，测力计翘离实验面",
           "ok": "调至轴线平行板面且外壳不蹭板",
-          "w1": "用水平投影替代原读数",
-          "w2": "让绳绕过板边",
-          "w3": "仅改变纸张颜色",
+          "w1": "让绳绕过板边",
+          "w2": "只要示数不变就说明力的方向未变",
+          "w3": "直接用离面拉力的全长作板面内的分力",
           "proof": "平面图应记录同一平面内的力。"
         },
         {
           "sc": "讨论夹角约60°至120°这一建议",
           "ok": "常有利于分辨方向和作图",
-          "w1": "定律只在该区间成立",
-          "w2": "仅90°可以合成",
-          "w3": "该区间测量无误差",
+          "w1": "把这个区间作为所有实验的硬性条件",
+          "w2": "能合成两个力就说明夹角必在这个区间",
+          "w3": "只有直角时对角线才是合力",
           "proof": "过小或接近平角的夹角易使作图或相对误差突出。"
         },
         {
           "sc": "力的箭头只画了几毫米，纸面充足",
           "ok": "统一调整标度并适当加长图示",
-          "w1": "缩短箭头",
-          "w2": "改变测得拉力",
-          "w3": "统一画成等长",
+          "w1": "按原标度进一步缩短箭头",
+          "w2": "能使箭头一样长就说明拉力相同",
+          "w3": "让两个力各用一个标度直接作图",
           "proof": "减少固定画线误差的相对影响。"
         },
         {
           "sc": "一个拉力已接近量程上限",
           "ok": "换合适量程或调整试验条件",
-          "w1": "继续拉到超量程",
-          "w2": "从刻度外推算",
+          "w1": "拉到量程之外再估读",
+          "w2": "只要指针能继续动就说明没有超量程",
           "w3": "强迫两示数相等",
           "proof": "防止过载。"
         }
@@ -8063,14 +8074,14 @@
           "expected_answer": "A",
           "options": {
             "A": "按使用姿态空载检查",
-            "B": "挂满量程后调零",
-            "C": "只看指针颜色",
-            "D": "读数后自动减去一半"
+            "B": "挂上钩码再按零点调整",
+            "C": "竖直调好后转动仪表，不复查",
+            "D": "直接取空载、带载两次读数的算术平均"
           },
           "distractor_misconceptions": {
-            "B": "hp_force_parallelogram_err",
-            "C": "hp_vernier_est_read_err",
-            "D": "hp_fbd_missing_force"
+            "B": "domain_boundary_omitted",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -8117,9 +8128,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
-            "C": "hp_vernier_est_read_err",
-            "D": "hp_fbd_missing_force"
+            "A": "domain_boundary_omitted",
+            "C": "converse_confusion",
+            "D": "hp_force_parallelogram_err"
           },
           "hints": [
             {
@@ -8156,7 +8167,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -8168,13 +8179,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_vernier_est_read_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_force_parallelogram_err"
         }
       ],
       "unseen_transfer": {
@@ -8202,47 +8213,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "记录细绳方向时，端点位置误差大致固定，如何减小方向相对偏差？",
-            "action_zh": "增大两标记点的间距。",
-            "why_zh": "相同横向偏移对应的角误差随基线增长而减小。",
+            "prompt_zh": "设计对照实验以评价一项改进，怎样取得能相互比较的记录？",
+            "action_zh": "只改变待检验的操作，保留各次测量记录和条件",
+            "why_zh": "隔离待考察的因素，将重复测量的分散和有规律的偏差分开评估。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "缩短标线至一个点",
-              "B": "提高零点读数",
-              "C": "改大两力之和",
-              "D": "增大两标记点的间距"
+              "A": "同时换掉全部仪器并改变测量姿态",
+              "B": "只改变待检验的操作，保留各次测量记录和条件",
+              "C": "只保留改进后最接近理论值的一次",
+              "D": "先把两次图中的合力调成一样再比较"
             },
-            "expected_answer": "D",
+            "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_force_parallelogram_err",
-              "B": "hp_vernier_est_read_err",
-              "C": "hp_fbd_missing_force"
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "想象一把长尺和一把短尺。"
+                "prompt_zh": "给每次记录列出仪表、姿态和操作。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方向需要几个不同位置的点确定？",
+                "prompt_zh": "只留下最符合预期的一次，能估计整组数据的分散程度吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个",
-                  "一个"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "两个",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相同横向偏移对应的角误差随基线增长而减小。据此可得“增大两标记点的间距”。"
+                "prompt_zh": "隔离待考察的因素，将重复测量的分散和有规律的偏差分开评估。据此可得，只改变待检验的操作，保留各次测量记录和条件。"
               }
             ]
           },
@@ -8261,14 +8272,14 @@
             "options": {
               "A": "随机读数波动对均值的影响",
               "B": "方向定位误差",
-              "C": "改变了真实合力",
+              "C": "橡皮条老化引起的拉力漂移",
               "D": "固定零点偏差"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_force_parallelogram_err",
-              "C": "hp_vernier_est_read_err",
-              "D": "hp_fbd_missing_force"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -8279,7 +8290,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重复测量能自动消除恒定零偏吗？",
+                "prompt_zh": "测力计读数正确，能否保证描在纸上的箭头也正确？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -8300,7 +8311,7 @@
           {
             "key": "A",
             "text": "随机读数波动对均值的影响",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -8309,13 +8320,13 @@
           },
           {
             "key": "C",
-            "text": "改变了真实合力",
-            "misconception_code": "hp_vernier_est_read_err"
+            "text": "橡皮条老化引起的拉力漂移",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "固定零点偏差",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "sign_inversion"
           }
         ],
         "concept_rubric": [
@@ -8367,7 +8378,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -8377,12 +8388,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_vernier_est_read_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_force_parallelogram_err"
         }
       ]
     },
@@ -8398,43 +8409,43 @@
       "angle": "core_application",
       "variant_pool": [
         {
-          "sc": "物块仅靠粗糙30°坡面静止，动摩擦因数0.8",
+          "sc": "物块只受重力和粗糙固定斜面的作用，静止在倾角30°的坡面上，动摩擦因数0.8",
           "ok": "重力、支持力和沿坡向上的静摩擦",
-          "w1": "另加下滑力",
-          "w2": "重力和滑动摩擦",
-          "w3": "只有重力和支持力",
+          "w1": "在三力外另加下滑力",
+          "w2": "再加物块对坡面的压力",
+          "w3": "重力、支持力和滑动摩擦力",
           "proof": "若无静摩擦则会下滑。"
         },
         {
-          "sc": "质量2 kg的块在地面向右滑，水平拉力10 N向右，动摩擦因数0.2，g 取10 m/s²",
+          "sc": "质量2 kg的块在水平地面向右滑，水平拉力10 N向右，动摩擦因数0.2，g 取10 m/s²",
           "ok": "重力、支持、拉力和向左4 N的摩擦",
-          "w1": "重力、支持、拉力和向右4 N的摩擦",
-          "w2": "在四个力外再画6 N的加速力",
-          "w3": "忽略摩擦只画三力",
+          "w1": "在四个力外再画6 N的加速力",
+          "w2": "将物块对地面的压力也画在物块上",
+          "w3": "物体滑动，不受摩擦",
           "proof": "滑动摩擦大小为二十乘零点二。"
         },
         {
-          "sc": "物块沿37°固定斜面匀速下滑，无其他作用，取倾角正弦0.6、余弦0.8",
+          "sc": "物块沿37°固定斜面匀速下滑，只受重力和斜面接触作用，取倾角正弦0.6、余弦0.8",
           "ok": "重力、支持和大小为重力六成的上坡摩擦",
-          "w1": "重力、拉力、下滑力",
-          "w2": "重力和沿坡向下的摩擦",
-          "w3": "只有两个平衡力",
+          "w1": "在三力外另画重力的下滑分量",
+          "w2": "还要画物块拉地球的力",
+          "w3": "匀速，所以摩擦为零",
           "proof": "摩擦平衡重力的沿坡分量。"
         },
         {
-          "sc": "2 kg物块受向右3 N的水平拉力仍静止，动摩擦因数0.2，g 取10 m/s²",
+          "sc": "2 kg物块在水平地面上受向右3 N的水平拉力仍静止，动摩擦因数0.2，g 取10 m/s²",
           "ok": "除重力、支持和拉力，还要画向左3 N的静摩擦",
-          "w1": "向左4 N的滑动摩擦",
-          "w2": "不画任何摩擦",
-          "w3": "再画向右的惯性力",
+          "w1": "再画向右的惯性力",
+          "w2": "再画物块给地面的压力",
+          "w3": "按滑动摩擦公式画向左4 N的力",
           "proof": "实际静摩擦正好抵消拉力。"
         },
         {
           "sc": "小球悬挂在竖直轻弹簧下静止",
           "ok": "重力和向上弹力",
-          "w1": "重力、弹力和球拉弹簧的力",
-          "w2": "重力和惯性",
-          "w3": "只有重力",
+          "w1": "重力、弹力和一支惯性力",
+          "w2": "重力、弹力和球拉弹簧的力",
+          "w3": "重力、弹力和静摩擦力",
           "proof": "球拉弹簧的力不作用在球上。"
         }
       ],
@@ -8461,9 +8472,9 @@
             "D": "物体有无初速度"
           },
           "distractor_misconceptions": {
-            "B": "hp_fbd_missing_force",
-            "C": "hp_newton_action_pair",
-            "D": "hp_static_vs_kinetic_fric"
+            "B": "hp_inertia_vel_depend_err",
+            "C": "hp_fbd_missing_force",
+            "D": "hp_inertia_vel_depend_err"
           },
           "hints": [
             {
@@ -8608,7 +8619,7 @@
             "distractor_misconceptions": {
               "B": "hp_fbd_missing_force",
               "C": "hp_newton_action_pair",
-              "D": "hp_static_vs_kinetic_fric"
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -8655,9 +8666,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_fbd_missing_force",
-              "B": "hp_newton_action_pair",
-              "C": "hp_static_vs_kinetic_fric"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_fbd_missing_force",
+              "C": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -8689,17 +8700,17 @@
           {
             "key": "A",
             "text": "竖直向上的外力",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "两块之间的内力",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "C",
             "text": "系统对外界的力",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "hp_newton_action_pair"
           },
           {
             "key": "D",
@@ -8825,8 +8836,8 @@
           "step_index": 1,
           "kc_id": "h_phys.u02.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求共同加速度（单位为 m/s²）。",
-          "action_zh": "整体法：$a = \\frac{ {F} }{ {m1}+{m2}} = {a}\\text{ m/s}^2$。",
+          "prompt_zh": "取向右为正，求共同加速度（单位为 m/s²，循环小数保留六位有效数字）。",
+          "action_zh": "整体法：$a = \\frac{ {F} }{ {m1}+{m2}} \\approx {a}\\text{ m/s}^2$。",
           "why_zh": "A、B 相对静止具有相同加速度，整体法可消去内力 $f$ 先求 $a$。",
           "checker": "check_fbd_balance",
           "enforce_target_unit": false,
@@ -8836,7 +8847,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_fbd_missing_force",
             "{s1_w2}": "hp_vector_sign_unassigned",
-            "{s1_w3}": "hp_fbd_missing_force"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8859,7 +8870,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "整体法：$a = \\frac{ {F} }{ {m1}+{m2}} = {a}\\text{ m/s}^2$。"
+              "prompt_zh": "整体法：$a = \\frac{ {F} }{ {m1}+{m2}} \\approx {a}\\text{ m/s}^2$。"
             }
           ]
         },
@@ -8868,7 +8879,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u02.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求A 所受静摩擦力大小（单位为 N）。",
+          "prompt_zh": "求 A 所受静摩擦力大小（单位为 N，循环小数保留六位有效数字）。",
           "action_zh": "$f=\\frac{ {m1}\\times {F} }{ {m1}+{m2} }\\approx{f}$ N。",
           "why_zh": "A 的水平加速度向右，唯一的水平力是向右的静摩擦力。用 B 验算，拉力减摩擦力应等于 B 的质量乘共同加速度。",
           "checker": "check_fbd_balance",
@@ -8879,7 +8890,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_vector_sign_unassigned",
             "{w2}": "hp_fbd_missing_force",
-            "{w3}": "hp_static_vs_kinetic_fric"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8984,7 +8995,7 @@
             "expected_answer": "8",
             "distractor_misconceptions": {
               "0": "hp_static_vs_kinetic_fric",
-              "20": "formula_misapplied",
+              "20": "hp_normal_force_dir_err",
               "50": "hp_fbd_missing_force"
             },
             "hints": [
@@ -9097,25 +9108,25 @@
         {
           "sc": "45°",
           "ok": "两者相等",
-          "w1": "还需知道动摩擦因数",
+          "w1": "沿坡较大",
           "w2": "沿坡较小",
-          "w3": "沿坡较大",
+          "w3": "还需知道动摩擦因数",
           "proof": "正弦和余弦相等。"
         },
         {
           "sc": "60°",
           "ok": "沿坡较大",
           "w1": "两者相等",
-          "w2": "还需知道动摩擦因数",
-          "w3": "沿坡较小",
+          "w2": "沿坡较小",
+          "w3": "还需知道动摩擦因数",
           "proof": "余弦为一半，小于正弦。"
         },
         {
           "sc": "75°",
           "ok": "沿坡较大",
           "w1": "两者相等",
-          "w2": "还需知道动摩擦因数",
-          "w3": "沿坡较小",
+          "w2": "沿坡较小",
+          "w3": "还需知道动摩擦因数",
           "proof": "倾角更接近直角。"
         }
       ],
@@ -9138,9 +9149,9 @@
             "D": "固定等于直角"
           },
           "distractor_misconceptions": {
-            "A": "hp_incline_sin_cos_swap",
-            "C": "hp_normal_force_dir_err",
-            "D": "hp_fbd_missing_force"
+            "A": "hp_normal_force_dir_err",
+            "C": "hp_incline_sin_cos_swap",
+            "D": "hp_normal_force_dir_err"
           },
           "hints": [
             {
@@ -9188,7 +9199,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_incline_sin_cos_swap",
-            "B": "hp_normal_force_dir_err",
+            "B": "hp_incline_sin_cos_swap",
             "D": "hp_fbd_missing_force"
           },
           "hints": [
@@ -9200,13 +9211,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "四十五度时两个直角边等长吗？",
+              "prompt_zh": "将坡面放平，沿面的轴与铅垂线垂直吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不等长",
-                "等长"
+                "垂直",
+                "平行"
               ],
-              "sub_expected": "等长",
+              "sub_expected": "垂直",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9232,7 +9243,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "is_correct": true,
@@ -9287,9 +9298,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_incline_sin_cos_swap",
+              "A": "hp_fbd_missing_force",
               "B": "hp_normal_force_dir_err",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_incline_sin_cos_swap"
             },
             "hints": [
               {
@@ -9337,8 +9348,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_incline_sin_cos_swap",
-              "C": "hp_normal_force_dir_err",
-              "D": "hp_fbd_missing_force"
+              "C": "hp_fbd_missing_force",
+              "D": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -9380,12 +9391,12 @@
           {
             "key": "C",
             "text": "12 N",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "D",
             "text": "16 N",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_normal_force_dir_err"
           }
         ],
         "concept_rubric": [
@@ -9443,7 +9454,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_normal_force_dir_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "key": "C",
@@ -9469,7 +9480,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "沿水平方向向右推力 F 抵住斜面上的物块",
+          "sc": "用水平向右的力 F 使粗糙斜面上的物块静止",
           "ok": "支持力为 $G\\cos\\theta+F\\sin\\theta$",
           "w1": "支持力为 $G\\cos\\theta-F\\sin\\theta$",
           "w2": "支持力必等于 G",
@@ -9477,11 +9488,11 @@
           "proof": "水平推压增加法向作用。"
         },
         {
-          "sc": "沿坡向上施加拉力 F 使物块恰好无需摩擦就能静止",
+          "sc": "沿坡向上施加拉力 F，使物块恰好无需摩擦就能静止",
           "ok": "$F=G\\sin\\theta$",
           "w1": "$F=G\\cos\\theta$",
           "w2": "$F=G$",
-          "w3": "$F=G\\tan\\theta$",
+          "w3": "静摩擦必须达到最大值",
           "proof": "只需抵消重力切向分量。"
         },
         {
@@ -9497,7 +9508,7 @@
           "ok": "支持力为 $G+F\\sin\\alpha$",
           "w1": "支持力为 $G-F\\sin\\alpha$",
           "w2": "支持力为 G",
-          "w3": "支持力与推力方向相同",
+          "w3": "滑动时不受摩擦",
           "proof": "竖直分量向下。"
         },
         {
@@ -9505,11 +9516,11 @@
           "ok": "$F=G\\tan\\theta$",
           "w1": "$F=G\\sin\\theta$",
           "w2": "$F=G\\cos\\theta$",
-          "w3": "$F=G$",
+          "w3": "还要用静摩擦因数才能确定拉力",
           "proof": "推力沿坡分量等于重力沿坡分量。"
         }
       ],
-      "stem_zh_template": "固定斜面向右升高，倾角 θ。水平面上拉力或推力与水平的夹角为 α。两角均为锐角，物重 G。{sc}。哪一关系正确？",
+      "stem_zh_template": "均只考虑重力、固定支承面的作用和题述外力，始终接触。斜面向右升高，倾角 θ。若在水平面上施加斜力，它与水平夹角为 α。两角均为锐角，物重 G。{sc}。哪一关系对所述情形普遍成立？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -9517,7 +9528,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u02.t08.s4",
           "answer_type": "choice",
-          "prompt_zh": "外力斜向作用于粗糙面上的物块，求平衡时的摩擦上限，首先算什么？",
+          "prompt_zh": "采用最大静摩擦力等于静摩擦因数乘正压力的模型。斜拉或斜推时，为了求静摩擦上限，需先由法向平衡求出哪个力？",
           "action_zh": "垂直接触面方向的支持力。",
           "why_zh": "上限取决于正压力，斜拉或推压会改变法向平衡。",
           "checker": "check_closed_choice",
@@ -9533,8 +9544,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_static_vs_kinetic_fric",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_fric_dir_vs_motion_dir"
+            "C": "hp_fric_dir_vs_motion_dir",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -9566,7 +9577,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u02.t08.s4",
           "answer_type": "choice",
-          "prompt_zh": "哪一关系正确？",
+          "prompt_zh": "哪一关系在符合题设的所有角度和力值下都正确？",
           "action_zh": "{ok}。",
           "why_zh": "分别列法向和切向平衡，摩擦方向由切向的平衡需求确定。{proof}",
           "checker": "check_incline_decomp",
@@ -9581,9 +9592,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_static_vs_kinetic_fric",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_fric_dir_vs_motion_dir"
+            "A": "hp_incline_sin_cos_swap",
+            "C": "hp_normal_force_dir_err",
+            "D": "hp_static_vs_kinetic_fric"
           },
           "hints": [
             {
@@ -9616,7 +9627,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "is_correct": true,
@@ -9628,13 +9639,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_normal_force_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fric_dir_vs_motion_dir"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         }
       ],
       "unseen_transfer": {
@@ -9649,7 +9660,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "物体静止在斜面上，已有水平外力使其恰不需要摩擦，仍有静摩擦余量。水平外力沿使物体上坡的方向。略减小水平外力。",
+        "stem_zh": "物体静止在斜面上，已有水平外力使其恰不需要摩擦，仍有静摩擦余量。该力在坡面上的投影沿坡向上，此外只受重力和接触力，调整后仍静止且未到临界。略减小水平外力。",
         "expected_answer": "转为沿坡向上",
         "final_answer": "转为沿坡向上",
         "action_zh": "转为沿坡向上。",
@@ -9719,16 +9730,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "转为沿坡向下",
+              "A": "沿坡向下",
               "B": "仍为零",
               "C": "转为沿坡向上",
               "D": "必达最大值"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_static_vs_kinetic_fric",
-              "B": "hp_incline_sin_cos_swap",
-              "D": "hp_fric_dir_vs_motion_dir"
+              "A": "hp_fric_dir_vs_motion_dir",
+              "B": "hp_static_vs_kinetic_fric",
+              "D": "hp_static_vs_kinetic_fric"
             },
             "hints": [
               {
@@ -9759,13 +9770,13 @@
         "final_options": [
           {
             "key": "A",
-            "text": "转为沿坡向下",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "text": "沿坡向下",
+            "misconception_code": "hp_fric_dir_vs_motion_dir"
           },
           {
             "key": "B",
             "text": "仍为零",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_static_vs_kinetic_fric"
           },
           {
             "key": "C",
@@ -9775,7 +9786,7 @@
           {
             "key": "D",
             "text": "必达最大值",
-            "misconception_code": "hp_fric_dir_vs_motion_dir"
+            "misconception_code": "hp_static_vs_kinetic_fric"
           }
         ],
         "concept_rubric": [
@@ -9827,7 +9838,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "key": "B",
@@ -9837,12 +9848,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_normal_force_dir_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fric_dir_vs_motion_dir"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         }
       ]
     },
@@ -9858,7 +9869,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "同一绳绕过光滑轻滑轮，两端各挂一物",
+          "sc": "同一轻绳绕过光滑轻滑轮，两端分别悬挂质量不同的物体，释放后运动",
           "ok": "必相等，由连续理想绳保证",
           "w1": "必相等，由静止结点的对称投影保证",
           "w2": "必不等，水平平衡要求不同张力",
@@ -9866,7 +9877,7 @@
           "proof": "滑轮只改变方向。"
         },
         {
-          "sc": "两根绳打死结并从结点引出第三根受力绳，未给角度",
+          "sc": "两根绳打死结，另从轻结点引出第三根受力绳，三绳平衡但未给角度",
           "ok": "信息不足以强制相等",
           "w1": "必相等，由连续理想绳保证",
           "w2": "必相等，由静止结点的对称投影保证",
@@ -9882,7 +9893,7 @@
           "proof": "固定端也承受相同张力。"
         },
         {
-          "sc": "两斜绳与竖直分别成30°和60°，在死结下竖挂重物且平衡",
+          "sc": "两根独立斜绳分居竖直线两侧，分别与竖直成30°和60°，在死结下竖挂重物且平衡",
           "ok": "必不等，水平平衡要求不同张力",
           "w1": "信息不足以强制相等",
           "w2": "必相等，由连续理想绳保证",
@@ -9890,7 +9901,7 @@
           "proof": "水平分量系数不同。"
         },
         {
-          "sc": "两绳固定在左右支架，与竖直均成30°，结点下挂重物静止",
+          "sc": "两根独立斜绳固定在左右支架，与竖直均成30°，在死结下竖挂重物且平衡",
           "ok": "必相等，由静止结点的对称投影保证",
           "w1": "必不等，水平平衡要求不同张力",
           "w2": "信息不足以强制相等",
@@ -9912,14 +9923,14 @@
           "expected_answer": "C",
           "options": {
             "A": "两根绳长度相等",
-            "B": "两根绳系在同一结点",
+            "B": "两根绳与第三根受力绳系在同一结点",
             "C": "同一连续轻绳绕过无摩擦轻滑轮",
-            "D": "两根绳颜色相同"
+            "D": "两段绳由同一种材料做成"
           },
           "distractor_misconceptions": {
             "A": "hp_live_vs_dead_knot_tension",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_live_vs_dead_knot_tension"
+            "B": "hp_live_vs_dead_knot_tension",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9968,7 +9979,7 @@
           "distractor_misconceptions": {
             "A": "hp_live_vs_dead_knot_tension",
             "B": "hp_fbd_missing_force",
-            "D": "hp_live_vs_dead_knot_tension"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10023,7 +10034,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_live_vs_dead_knot_tension"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -10038,7 +10049,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "结点下垂一重物，两根轻绳斜向左右上方，系统静止。左绳更接近竖直。",
+        "stem_zh": "一根竖直绳在轻结点下吊住重物，另两根独立的绷紧轻绳从该结点分别引向左上和右上，系统静止，三绳共面。左绳更接近竖直。",
         "expected_answer": "左侧",
         "final_answer": "左侧",
         "action_zh": "左侧。",
@@ -10051,7 +10062,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "三绳死结处静止，各段张力应满足什么？",
+            "prompt_zh": "三根轻绳系在同一静止轻结点，结点只受绳的拉力。三力应满足什么条件？",
             "action_zh": "三力矢量和为零。",
             "why_zh": "结点所受力按方向合成，分支约束与连续轻绳不同。",
             "checker": "check_dynamic_equilibrium",
@@ -10067,8 +10078,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_live_vs_dead_knot_tension",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_live_vs_dead_knot_tension"
+              "C": "hp_force_parallelogram_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10100,7 +10111,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "哪一侧张力较大？",
+            "prompt_zh": "比较两根斜绳的张力大小，结论是什么？",
             "action_zh": "左侧。",
             "why_zh": "两侧张力乘各自夹角的正弦相等。左侧需要更大张力。",
             "checker": "check_dynamic_equilibrium",
@@ -10115,9 +10126,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_live_vs_dead_knot_tension",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_live_vs_dead_knot_tension"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_live_vs_dead_knot_tension",
+              "D": "hp_force_parallelogram_err"
             },
             "hints": [
               {
@@ -10149,7 +10160,7 @@
           {
             "key": "A",
             "text": "右侧",
-            "misconception_code": "hp_live_vs_dead_knot_tension"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -10159,12 +10170,12 @@
           {
             "key": "C",
             "text": "两侧相等",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_live_vs_dead_knot_tension"
           },
           {
             "key": "D",
             "text": "必须知道重物质量",
-            "misconception_code": "hp_live_vs_dead_knot_tension"
+            "misconception_code": "hp_force_parallelogram_err"
           }
         ],
         "concept_rubric": [
@@ -10231,7 +10242,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_live_vs_dead_knot_tension"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -10247,7 +10258,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "只有两端铰接且无其他载荷的轻直杆",
+          "sc": "仅两端有无摩擦铰链且各受一个非零力的轻直杆，无其他载荷",
           "ok": "沿杆两端连线",
           "w1": "未必沿杆，需用实际平衡条件",
           "w2": "沿接触点法线",
@@ -10271,7 +10282,7 @@
           "proof": "无切向作用。"
         },
         {
-          "sc": "轻绳系在支架结点，画该绳作用在结点的力",
+          "sc": "绷紧轻绳系在支架结点，画该绳作用在结点的力",
           "ok": "沿绷紧绳向外拉",
           "w1": "沿杆两端连线",
           "w2": "未必沿杆，需用实际平衡条件",
@@ -10279,7 +10290,7 @@
           "proof": "结点处绳的切线定向。"
         },
         {
-          "sc": "支杆中点另系受拉轻绳，问杆在端点的力",
+          "sc": "支杆中点还受绳的横向拉力，问是否仍可直接确定端点力方向",
           "ok": "未必沿杆，需用实际平衡条件",
           "w1": "沿接触点法线",
           "w2": "沿绷紧绳向外拉",
@@ -10306,8 +10317,8 @@
             "D": "静止、仅两端受力的轻杆"
           },
           "distractor_misconceptions": {
-            "A": "hp_normal_force_dir_err",
-            "B": "hp_live_vs_dead_knot_tension",
+            "A": "hp_fbd_missing_force",
+            "B": "domain_boundary_omitted",
             "C": "hp_fbd_missing_force"
           },
           "hints": [
@@ -10357,7 +10368,7 @@
           "distractor_misconceptions": {
             "A": "hp_normal_force_dir_err",
             "B": "hp_live_vs_dead_knot_tension",
-            "D": "hp_fbd_missing_force"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10412,7 +10423,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -10427,7 +10438,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "支架右端的静止结点只受重力、悬绳拉力和水平轻杆作用，杆两端铰接，忽略铰链摩擦。绳从结点指向左上。",
+        "stem_zh": "水平轻杆左端固定在支架的铰链上，右端的静止结点只受重力、悬绳拉力和水平轻杆作用，两端均铰接，轻杆只在两端受力，忽略铰链摩擦。绳从结点指向左上。",
         "expected_answer": "受压",
         "final_answer": "受压",
         "action_zh": "受压。",
@@ -10455,9 +10466,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_normal_force_dir_err",
+              "B": "hp_live_vs_dead_knot_tension",
               "C": "hp_live_vs_dead_knot_tension",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -10504,9 +10515,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_normal_force_dir_err",
-              "B": "hp_live_vs_dead_knot_tension",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_fbd_missing_force",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10517,13 +10528,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在静止结点，水平杆要平衡斜绳拉力的哪个分量？",
+                "prompt_zh": "将杆对结点的力和结点对杆的力比较，非零时两者方向如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "竖直分量",
-                  "水平分量"
+                  "相同",
+                  "相反"
                 ],
-                "sub_expected": "水平分量",
+                "sub_expected": "相反",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10538,12 +10549,12 @@
           {
             "key": "A",
             "text": "受拉",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "不承受轴力",
-            "misconception_code": "hp_live_vs_dead_knot_tension"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "C",
@@ -10553,7 +10564,7 @@
           {
             "key": "D",
             "text": "一定向上弯曲",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -10620,7 +10631,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -10652,7 +10663,7 @@
           "proof": "投影和与总长都不变。"
         },
         {
-          "sc": "保持绳长逐渐增大两支架间距",
+          "sc": "保持绳长逐渐增大两支架的水平间距",
           "ok": "两侧张力都增大",
           "w1": "只有左侧变大",
           "w2": "张力不变",
@@ -10676,7 +10687,7 @@
           "proof": "滑轮只改方向，平衡方程整体同比放大。"
         }
       ],
-      "stem_zh_template": "讨论静止悬挂或缓慢调整，除特别说明采用同一条不可伸长轻绳与质量可忽略的光滑挂钩，两段都斜向上。{sc}。关于受力，哪项正确？",
+      "stem_zh_template": "讨论静止悬挂或缓慢调整，除特别说明采用同一条不可伸长轻绳与质量可忽略的光滑挂钩，挂钩只受两绳张力和竖直载荷，除指明载荷改变外保持负载不变，两股始终分别斜向左上和右上。{sc}。关于受力，哪项正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -10699,9 +10710,9 @@
             "D": "每段张力等于载荷一半"
           },
           "distractor_misconceptions": {
-            "B": "hp_live_vs_dead_knot_tension",
-            "C": "hp_force_parallelogram_err",
-            "D": "hp_dynamic_eq_tri_err"
+            "B": "hp_dynamic_eq_tri_err",
+            "C": "hp_dynamic_eq_tri_err",
+            "D": "hp_force_parallelogram_err"
           },
           "hints": [
             {
@@ -10749,8 +10760,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_live_vs_dead_knot_tension",
-            "C": "hp_force_parallelogram_err",
-            "D": "hp_dynamic_eq_tri_err"
+            "C": "hp_dynamic_eq_tri_err",
+            "D": "hp_force_parallelogram_err"
           },
           "hints": [
             {
@@ -10795,18 +10806,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_dynamic_eq_tri_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_dynamic_eq_tri_err"
+          "misconception_code": "hp_force_parallelogram_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "光滑轻挂钩悬挂在总长5 m的连续轻绳上，两端水平相隔3 m，两股均向上，负载重16 N。两端等高。",
+        "stem_zh": "光滑轻挂钩悬挂在总长5 m的连续轻绳上，两端水平相隔3 m，挂钩只受绳的张力和负载，两股分别向左上和右上，观察静止状态，负载重16 N。两端等高。",
         "expected_answer": "10 N",
         "final_answer": "10 N",
         "action_zh": "10 N。",
@@ -10815,7 +10826,7 @@
           {
             "key": "A",
             "text": "20 N",
-            "misconception_code": "hp_live_vs_dead_knot_tension"
+            "misconception_code": "hp_force_parallelogram_err"
           },
           {
             "key": "B",
@@ -10856,8 +10867,8 @@
               "D": "$d=L\\sin\\theta$"
             },
             "distractor_misconceptions": {
-              "A": "hp_live_vs_dead_knot_tension",
-              "B": "hp_force_parallelogram_err",
+              "A": "hp_incline_sin_cos_swap",
+              "B": "hp_dynamic_eq_tri_err",
               "C": "hp_dynamic_eq_tri_err"
             },
             "hints": [
@@ -10905,7 +10916,7 @@
               "D": "10 N"
             },
             "distractor_misconceptions": {
-              "A": "hp_live_vs_dead_knot_tension",
+              "A": "hp_force_parallelogram_err",
               "B": "hp_force_parallelogram_err",
               "C": "hp_dynamic_eq_tri_err"
             },
@@ -10913,18 +10924,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画三、四、五直角三角形。"
+                "prompt_zh": "把水平间距、总绳长与每股的倾角联系起来，再做竖直投影。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "投影到竖直方向应取哪条直角边？",
+                "prompt_zh": "若从竖直方向量起，绳越接近竖直，单位张力的向上分量怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三份",
-                  "四份"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "四份",
+                "sub_expected": "变大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11004,12 +11015,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_dynamic_eq_tri_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_dynamic_eq_tri_err"
+          "misconception_code": "hp_force_parallelogram_err"
         }
       ]
     },
@@ -11041,7 +11052,7 @@
           "proof": "可画出一边与一边方向固定的力三角形。"
         },
         {
-          "sc": "水平面内三根轻弹簧拉小环，竖直力抵消",
+          "sc": "三根非共线的轻弹簧在水平面内拉小环，除重力与支持力相互平衡外，小环仅受三弹力",
           "ok": "三弹力应闭合成力三角形",
           "w1": "三弹簧长度相同",
           "w2": "三伸长量相等",
@@ -11053,11 +11064,11 @@
           "ok": "第三力与前两力的合力等大反向",
           "w1": "第三力的方向任意",
           "w2": "第三力大小就是前两力之和",
-          "w3": "第三力只取决于两力之差",
+          "w3": "第三力的大小等于前两力大小之差的绝对值",
           "proof": "两已知矢量可以合成。"
         },
         {
-          "sc": "轻结点受三根铰接二力杆的作用",
+          "sc": "轻结点只受三根非共线的铰接二力杆作用，已另给其中一根的轴力和方向",
           "ok": "先标三根杆的轴线再判断拉压",
           "w1": "杆力一律指向结点",
           "w2": "杆力一律背离结点",
@@ -11065,7 +11076,7 @@
           "proof": "轴线给出作用线，方向还需求解。"
         }
       ],
-      "stem_zh_template": "对三力平衡模型寻找直接可用的几何信息。{sc}。从哪条正确关系起步？",
+      "stem_zh_template": "对静止或可近似视为静止的共点三力平衡模型寻找直接可用的几何信息。{sc}。从哪条正确关系起步？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -11084,9 +11095,9 @@
             "D": "三个力始终保持相同夹角"
           },
           "distractor_misconceptions": {
-            "A": "hp_dynamic_eq_tri_err",
-            "B": "hp_force_parallelogram_err",
-            "D": "hp_fbd_missing_force"
+            "A": "hp_force_parallelogram_err",
+            "B": "domain_boundary_omitted",
+            "D": "hp_dynamic_eq_tri_err"
           },
           "hints": [
             {
@@ -11135,7 +11146,7 @@
           "distractor_misconceptions": {
             "A": "hp_dynamic_eq_tri_err",
             "C": "hp_force_parallelogram_err",
-            "D": "hp_fbd_missing_force"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11190,7 +11201,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -11226,16 +11237,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "画出的所有线段等长",
-              "B": "重物质量为整数",
-              "C": "三个施力点在同一直线上",
+              "A": "三角形的所有边都要相等",
+              "B": "力的大小数值与边长数值逐一相等",
+              "C": "力三角形的面积与实物三角形的面积相同",
               "D": "力三角形的角与几何三角形对应相等"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_dynamic_eq_tri_err",
-              "B": "hp_force_parallelogram_err",
-              "C": "hp_fbd_missing_force"
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -11267,7 +11278,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "未知边对应的力是多少？",
+            "prompt_zh": "题中指定的几何边所对应的力多大？",
             "action_zh": "6 N。",
             "why_zh": "力与对应几何边成正比。每厘米两牛顿。",
             "checker": "check_dynamic_equilibrium",
@@ -11283,8 +11294,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_dynamic_eq_tri_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_fbd_missing_force"
+              "C": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -11326,12 +11337,12 @@
           {
             "key": "C",
             "text": "10 N",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "12 N",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -11398,7 +11409,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -11414,7 +11425,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "球的绳向右偏离竖直30°保持不变，右拉力从水平转向竖直向上，终点绳刚好无张力",
+          "sc": "轻绳悬球，绳由支点斜向右下且与竖直成30°。保持球的位置，施加的向右拉力从水平转至竖直向上，最后张力恰为零。考察外加拉力",
           "ok": "拉力先减小后增大",
           "w1": "拉力一直增大",
           "w2": "拉力始终不变",
@@ -11422,7 +11433,7 @@
           "proof": "拉力垂直绳时最小，对应仰角30°。"
         },
         {
-          "sc": "光滑球夹在竖直墙与光滑板之间，板与墙的开口角由30°增到80°",
+          "sc": "光滑球静止夹在竖直墙与光滑斜板之间，开口向上，夹角由30°增到80°",
           "ok": "板和墙的压力都减小",
           "w1": "板压力增大而墙压力减小",
           "w2": "板和墙压力都增大",
@@ -11438,12 +11449,12 @@
           "proof": "水平拉力与偏角的正切成正比，张力与余弦成反比。"
         },
         {
-          "sc": "动摩擦因数为正的水平地面上以仰角α匀速拉箱，求最小拉力",
+          "sc": "粗糙水平面上以仰角 α 匀速拉箱，动摩擦因数为正常数，箱子始终与地面压紧，求拉力最小的条件",
           "ok": "tan α 等于动摩擦因数",
           "w1": "sin α 等于动摩擦因数",
           "w2": "α 等于零",
           "w3": "α 趋于90°",
-          "proof": "余弦加动摩擦因数乘正弦的值最大时所需拉力最小。"
+          "proof": "拉力 $F$ 满足 $F(\\cos\\alpha+\\mu\\sin\\alpha)=\\mu G$，其中 $\\mu$ 为动摩擦因数，$G$ 为箱重。括号内的量最大时所需拉力最小。"
         }
       ],
       "stem_zh_template": "缓慢调整下列平衡装置。{sc}。所求力的变化或极值条件是什么？",
@@ -11470,8 +11481,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_dynamic_eq_tri_err",
-            "B": "hp_force_parallelogram_err",
-            "D": "hp_incline_sin_cos_swap"
+            "B": "domain_boundary_omitted",
+            "D": "hp_force_parallelogram_err"
           },
           "hints": [
             {
@@ -11585,7 +11596,7 @@
           {
             "key": "A",
             "text": "6 N",
-            "misconception_code": "hp_dynamic_eq_tri_err"
+            "misconception_code": "hp_incline_sin_cos_swap"
           },
           {
             "key": "B",
@@ -11595,12 +11606,12 @@
           {
             "key": "C",
             "text": "8 N",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_dynamic_eq_tri_err"
           },
           {
             "key": "D",
             "text": "10 N",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_force_parallelogram_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -11611,47 +11622,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "绷紧轻绳的方向固定，额外施加的微小力远小于原张力。只靠增减张力，不能补偿沿哪个方向的非零分量？",
-            "action_zh": "与绳垂直的分量。",
-            "why_zh": "张力沿绳，垂直绳的投影为零。",
+            "prompt_zh": "方向固定的绷紧轻绳张力增大时，以沿绳指向支点为一轴，另一轴与绳垂直，张力的两个分量怎样改变？",
+            "action_zh": "沿绳投影增大，垂直投影仍为零",
+            "why_zh": "张力的箭头始终沿绳指向支点，改变力的大小不会改变它与这两条坐标轴的夹角。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "与绳平行的分量",
-              "B": "沿绳指向支点的分量",
-              "C": "沿绳背离支点的分量",
-              "D": "与绳垂直的分量"
+              "A": "两个投影都增大",
+              "B": "沿绳投影增大，垂直投影仍为零",
+              "C": "沿绳投影减小，垂直投影不变",
+              "D": "沿绳投影不变，垂直投影增大"
             },
             "distractor_misconceptions": {
-              "A": "hp_dynamic_eq_tri_err",
-              "B": "hp_force_parallelogram_err",
-              "C": "hp_incline_sin_cos_swap"
+              "A": "domain_boundary_omitted",
+              "C": "hp_vector_sign_unassigned",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出绳的作用线。"
+                "prompt_zh": "把同方向、不同长度的箭头画在同一组坐标轴上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "转动拉力时投影一般会变吗？",
+                "prompt_zh": "改变坐标轴的方向会改变拉力本身吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "张力沿绳，垂直绳的投影为零。据此可得“与绳垂直的分量”。"
+                "prompt_zh": "张力的箭头始终沿绳指向支点，改变力的大小不会改变它与这两条坐标轴的夹角。据此可得，沿绳投影增大，垂直投影仍为零。"
               }
             ]
           },
@@ -11675,26 +11686,26 @@
               "D": "10 N"
             },
             "distractor_misconceptions": {
-              "A": "hp_dynamic_eq_tri_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_incline_sin_cos_swap"
+              "A": "hp_incline_sin_cos_swap",
+              "C": "hp_dynamic_eq_tri_err",
+              "D": "hp_force_parallelogram_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "投影物重再求平衡。"
+                "prompt_zh": "分别投影物重与另两个力，看看怎样简化平衡条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "拉力垂直于斜绳时，能直接取拉力大小等于物重吗？",
+                "prompt_zh": "若换成更重的球但几何关系不变，保持相同姿态的拉力会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可"
+                  "增大",
+                  "减小"
                 ],
-                "sub_expected": "不可",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11804,13 +11815,15 @@
           "H": [
             6,
             8,
-            10
+            10,
+            5
           ],
           "L": [
             4,
             5,
             6,
-            7
+            7,
+            3
           ],
           "G": [
             20,
@@ -11838,8 +11851,8 @@
           "step_index": 1,
           "kc_id": "h_phys.u02.t10.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求表面对 B 的支持力大小（单位为 N）。",
-          "action_zh": "支持力 $N = \\frac{R}{H}G = \\frac{ {R} }{ {H} }\\times{G} = {N_val}\\text{ N}$。",
+          "prompt_zh": "求表面对 B 的支持力大小（单位为 N，循环小数保留六位有效数字）。",
+          "action_zh": "支持力 $N = \\frac{R}{H}G = \\frac{ {R} }{ {H} }\\times{G} \\approx {N_val}\\text{ N}$。",
           "why_zh": "重力平行于 $OA$（长 $H$）、支持力沿半径 $OB$（长 $R$）、拉力沿绳 $AB$（长 $L$），三边严格对应成比例。",
           "checker": "check_dynamic_equilibrium",
           "enforce_target_unit": false,
@@ -11872,7 +11885,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "支持力 $N = \\frac{R}{H}G = \\frac{ {R} }{ {H} }\\times{G} = {N_val}\\text{ N}$。"
+              "prompt_zh": "支持力 $N = \\frac{R}{H}G = \\frac{ {R} }{ {H} }\\times{G} \\approx {N_val}\\text{ N}$。"
             }
           ]
         },
@@ -11881,7 +11894,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u02.t10.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求轻绳的张力大小（单位为 N）。",
+          "prompt_zh": "求轻绳的张力大小（单位为 N，循环小数保留六位有效数字）。",
           "action_zh": "$T=G L/H={G}\\times {L}/{H}\\approx{T}$ N。",
           "why_zh": "在 A、O 固定时，力三角形与 OBA 相似。比例因子由 G 和 H 确定，绳长对应拉力。",
           "checker": "check_dynamic_equilibrium",
@@ -11996,7 +12009,7 @@
             "unit_suffix": "N",
             "expected_answer": "16",
             "distractor_misconceptions": {
-              "12": "hp_dynamic_eq_tri_err",
+              "12": "hp_normal_force_dir_err",
               "20": "hp_fbd_missing_force",
               "25": "hp_dynamic_eq_tri_err"
             },
@@ -12059,7 +12072,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "两绳在竖直两侧夹120°，左绳从水平向上转60°，右绳同向转动，悬点为轻结点",
+          "sc": "左右两绳在轻结点处夹120°，分别位于竖直线两侧，共同悬吊同一重物。左绳从水平向左转至左上方仰角60°，右绳同向转过相同角度",
           "ok": "左绳张力一直增大",
           "w1": "左绳张力一直变小",
           "w2": "左绳张力先增大后减小",
@@ -12067,7 +12080,7 @@
           "proof": "右绳偏离竖直从30°增至90°，左绳张力正比于该偏角的正弦。"
         },
         {
-          "sc": "两绳垂直且向两侧悬物，允许端点之一张力为零，左绳从水平向上转至竖直，右绳同步转动",
+          "sc": "两条相互垂直的绳在轻结点处悬物，左绳从向左水平转至竖直向上，右绳同步转动，允许端点处有一股张力为零",
           "ok": "左绳张力从零增至物重",
           "w1": "左绳张力从物重减至零",
           "w2": "左绳张力始终为物重一半",
@@ -12083,7 +12096,7 @@
           "proof": "合接触力方向固定，最短边对应垂线。"
         },
         {
-          "sc": "光滑直角槽托球，原水平的甲壁转至竖直，乙壁转至水平，槽口始终朝上",
+          "sc": "竖直截面为直角的光滑槽托住球，原水平的甲壁绕槽棱缓慢转至竖直，乙壁转至水平，允许起止位置有一个支持力为零，槽口始终朝上",
           "ok": "甲壁支持力逐渐减小到零",
           "w1": "甲壁支持力始终等于重力",
           "w2": "两壁支持力一起增大",
@@ -12099,7 +12112,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u02.t10.s4",
           "answer_type": "choice",
-          "prompt_zh": "恒力与两个非共线变力平衡，两个变力的夹角不变。在闭合力三角形里能推出什么？",
+          "prompt_zh": "恒力与两个非零变力平衡，两个变力的夹角固定且不共线。在闭合力三角形里能推出什么？",
           "action_zh": "恒力对角和外接圆半径一定。",
           "why_zh": "恒力对角与两变力夹角互补，正弦定理给出相应定圆。",
           "checker": "choice.exact_with_misconception",
@@ -12115,8 +12128,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_dynamic_eq_tri_err",
-            "B": "hp_static_vs_kinetic_fric",
-            "D": "hp_force_parallelogram_err"
+            "B": "hp_force_parallelogram_err",
+            "D": "hp_dynamic_eq_tri_err"
           },
           "hints": [
             {
@@ -12164,8 +12177,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_dynamic_eq_tri_err",
-            "C": "hp_static_vs_kinetic_fric",
-            "D": "hp_force_parallelogram_err"
+            "C": "hp_force_parallelogram_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12210,13 +12223,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_force_parallelogram_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -12230,7 +12243,7 @@
           {
             "key": "A",
             "text": "0.4",
-            "misconception_code": "hp_dynamic_eq_tri_err"
+            "misconception_code": "hp_static_vs_kinetic_fric"
           },
           {
             "key": "B",
@@ -12240,12 +12253,12 @@
           {
             "key": "C",
             "text": "0.6",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "0.8",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_dynamic_eq_tri_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -12271,9 +12284,9 @@
               "D": "地面受到的压力大小"
             },
             "distractor_misconceptions": {
-              "B": "hp_dynamic_eq_tri_err",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_force_parallelogram_err"
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "hp_force_parallelogram_err",
+              "D": "hp_normal_force_dir_err"
             },
             "hints": [
               {
@@ -12320,9 +12333,9 @@
               "D": "0.8"
             },
             "distractor_misconceptions": {
-              "A": "hp_dynamic_eq_tri_err",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_force_parallelogram_err"
+              "A": "hp_static_vs_kinetic_fric",
+              "C": "formula_misapplied",
+              "D": "hp_dynamic_eq_tri_err"
             },
             "hints": [
               {
@@ -12333,13 +12346,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "切向力的大小要取非负值吗？",
+                "prompt_zh": "只看接触力与法线的夹角大小，把滑动方向反过来而保持动摩擦因数不变，角度大小会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要",
-                  "不要"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12419,12 +12432,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_force_parallelogram_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     }

@@ -19,15 +19,15 @@
           "ok": "可以，只需跟踪代表点的大尺度运动",
           "w1": "不可以，需要辨认转动或姿态",
           "w2": "不可以，首尾同时或先后的位置都重要",
-          "w3": "只要质量不小就无法简化",
+          "w3": "只要可以忽略车长，列车质量就一定很小，所以不能这样处理",
           "proof": "列车长度相对长途运行距离可以忽略。"
         },
         {
           "sc": "评判跳水运动员的空中翻腾动作",
           "ok": "不可以，需要辨认转动或姿态",
-          "w1": "不可以，首尾同时或先后的位置都重要",
-          "w2": "只要质量不小就无法简化",
-          "w3": "可以，只需跟踪代表点的大尺度运动",
+          "w1": "可以，只需跟踪重心的平移",
+          "w2": "不可以，因为只要经历腾空就一定要知道人体的体积",
+          "w3": "能保留质量就说明能还原翻腾姿态",
           "proof": "身体各部分的相对位置直接影响评分。"
         },
         {
@@ -35,23 +35,23 @@
           "ok": "可以，只需跟踪代表点的大尺度运动",
           "w1": "不可以，需要辨认转动或姿态",
           "w2": "不可以，首尾同时或先后的位置都重要",
-          "w3": "只要质量不小就无法简化",
+          "w3": "凡能忽略尺寸的物体质量都很小，因此地球不符合条件",
           "proof": "只需跟踪地心的公转。"
         },
         {
           "sc": "分辨乒乓球发球时的上旋和下旋",
           "ok": "不可以，需要辨认转动或姿态",
-          "w1": "不可以，首尾同时或先后的位置都重要",
-          "w2": "只要质量不小就无法简化",
-          "w3": "可以，只需跟踪代表点的大尺度运动",
+          "w1": "可以，只需观察球心是否平移",
+          "w2": "不可以，因为任何与发球有关的研究都不能简化",
+          "w3": "能确定球心的瞬时位置就一定能确定球的自转方向",
           "proof": "仅有球心轨迹不足以描述球的自转。"
         },
         {
           "sc": "确定长200 m的列车从车头上桥到车尾完全驶离长100 m大桥的时间",
           "ok": "不可以，首尾同时或先后的位置都重要",
-          "w1": "只要质量不小就无法简化",
-          "w2": "可以，只需跟踪代表点的大尺度运动",
-          "w3": "不可以，需要辨认转动或姿态",
+          "w1": "可以，只需跟踪车头抵达桥尾的时刻",
+          "w2": "不可以，因为必须辨认车轮的姿态",
+          "w3": "只要列车在移动，它的长度对所有计时任务都有同样重要的影响",
           "proof": "车头要走完桥长和车长之和。"
         },
         {
@@ -59,8 +59,8 @@
           "ok": "可以，只需跟踪代表点的大尺度运动",
           "w1": "不可以，需要辨认转动或姿态",
           "w2": "不可以，首尾同时或先后的位置都重要",
-          "w3": "只要质量不小就无法简化",
-          "proof": "航线图分辨率远大于船长。"
+          "w3": "凡能忽略尺寸的物体质量都很小，因此货轮不符合条件",
+          "proof": "航线图所需分辨的最小距离远大于船长。"
         }
       ],
       "stem_zh_template": "研究目标是{sc}。只保留一个代表点和质量，能否满足本次研究需要？",
@@ -80,9 +80,9 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "物体质量和称量范围",
-            "B": "运动时间和钟表量程",
-            "C": "物体密度与空气密度",
+            "A": "先比较物体质量与研究中其他物体的质量",
+            "B": "先看运动时间是否足够长，时间长就能简化",
+            "C": "先比较物体与日常物品的体积，体积小即可简化",
             "D": "尺寸和姿态对所求量的影响与允许误差"
           },
           "distractor_misconceptions": {
@@ -136,8 +136,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_particle_model_ref_err",
-            "C": "hp_particle_model_ref_err",
-            "D": "hp_particle_model_ref_err"
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -182,13 +182,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_particle_model_ref_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_particle_model_ref_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -207,7 +207,7 @@
           {
             "key": "B",
             "text": "乙相对甲向西，甲对地向东",
-            "misconception_code": "hp_particle_model_ref_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
@@ -217,7 +217,7 @@
           {
             "key": "D",
             "text": "乙相对甲向东，两车对地一定反向",
-            "misconception_code": "hp_particle_model_ref_err"
+            "misconception_code": "converse_confusion"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -238,9 +238,9 @@
             "expected_answer": "A",
             "options": {
               "A": "被观察对象相对选定参考物的位置变化",
-              "B": "窗外物体的真实长度",
-              "C": "两车各自的质量之比",
-              "D": "发动机声音的强弱"
+              "B": "只看两车窗框本身的长度差",
+              "C": "只比较两车相对地面的速率大小，不需要方向",
+              "D": "只比较两车的发动机功率"
             },
             "distractor_misconceptions": {
               "B": "hp_particle_model_ref_err",
@@ -293,25 +293,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_particle_model_ref_err",
-              "B": "hp_particle_model_ref_err",
-              "D": "hp_particle_model_ref_err"
+              "B": "hp_vector_sign_unassigned",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选一个与地面固定的标志。"
+                "prompt_zh": "把甲、乙和站台画在同一条方向轴上，标出哪些相对速度已经给出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只见邻车相对移动能否判断本车一定在动？",
+                "prompt_zh": "把两车对地速度同时加上同一个速度，两车的相对速度会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -391,12 +391,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_particle_model_ref_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_particle_model_ref_err"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -447,10 +447,10 @@
           "d": "abs(x2)",
           "s1_w1": "abs(x2)",
           "s1_w2": "2 * x1",
-          "s1_w3": "2 * x1 + abs(x2) + 10",
+          "s1_w3": "-(2*x1-x2)",
           "w1": "2 * x1 - x2",
           "w2": "2 * x1",
-          "w3": "2 * x1 + abs(x2) + 10"
+          "w3": "x2-x1"
         }
       },
       "stem_zh_template": "质点在直线上运动。它在 {t1} s 时从原点出发，{t2} s 时到坐标 {x1} m 处折返，{t3} s 时到坐标 {x2} m 处，全程仅折返一次。以总路程作对照，求全程位移的大小。",
@@ -471,7 +471,7 @@
           "expected_answer": "{s}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_disp_vs_dist_scalar_err",
-            "{s1_w2}": "hp_disp_vs_dist_scalar_err",
+            "{s1_w2}": "domain_boundary_omitted",
             "{s1_w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
@@ -483,13 +483,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "回程经过原点时，路程表会怎样？",
+              "prompt_zh": "如果回程经过原点，经过时的累计路程会自动清零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "继续累计",
-                "从零重计"
+                "会",
+                "不会"
               ],
-              "sub_expected": "继续累计",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -514,8 +514,8 @@
           "expected_answer": "{d}",
           "distractor_misconceptions": {
             "{w1}": "hp_disp_vs_dist_scalar_err",
-            "{w2}": "hp_vector_sign_unassigned",
-            "{w3}": "hp_disp_vs_dist_scalar_err"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -697,7 +697,7 @@
           "proof": "速度与重力加速度都向下。"
         },
         {
-          "sc": "向右为正，质点在竖直面内匀速绕圆，此刻在最右端",
+          "sc": "向右为正，质点在竖直面内匀速绕圆，此刻在最右端，速度沿竖直切线，加速度指向圆心",
           "ok": "速度零、加速度负",
           "w1": "速度负、加速度零",
           "w2": "速度负、加速度负",
@@ -705,7 +705,7 @@
           "proof": "速度沿竖直切线，加速度指向左侧圆心。"
         },
         {
-          "sc": "弹簧振子在平衡位置左侧继续向左运动，以向右为正",
+          "sc": "弹簧振子在平衡位置左侧继续向左运动，所受合力指向平衡位置，以向右为正",
           "ok": "速度负、加速度正",
           "w1": "速度正、加速度负",
           "w2": "速度零、加速度负",
@@ -741,8 +741,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_accel_dir_vel_dir_mix",
-            "B": "hp_disp_vs_dist_scalar_err",
-            "C": "hp_vector_sign_unassigned"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -802,13 +802,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "沿切向运动时能有法向加速度吗？",
+              "prompt_zh": "斜向运动时，速度在一条轴上的分量能反映整个速度矢量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "能",
                 "不能"
               ],
-              "sub_expected": "能",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -874,7 +874,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "在同一参考系中只将坐标轴的正方向反过来，哪些量的数值要变号？",
+            "prompt_zh": "在同一参考系中只反转一维坐标轴的正方向，哪类量的非零数值要变号？",
             "action_zh": "沿轴的各个有向分量。",
             "why_zh": "投影方向变了，固定的物理矢量没有被反转，标量不会因此变号。",
             "checker": "check_vector_sign",
@@ -889,7 +889,7 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_vector_sign_unassigned",
+              "B": "hp_disp_vs_dist_scalar_err",
               "C": "hp_disp_vs_dist_scalar_err",
               "D": "hp_vector_sign_unassigned"
             },
@@ -1070,43 +1070,43 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "物体在直线上单向做匀变速运动",
+          "sc": "物体沿直线单向做加速度恒定且非零的运动，考察时段内始终运动",
           "ok": "平均速度大小等于平均速率，且平均速度等于初速度与末速度的算术平均值",
           "w1": "匀变速直线运动中，中间时刻速度恒等于中间位置速度",
           "w2": "匀变速直线运动中，平均速率严格大于平均速度的大小",
-          "w3": "匀变速直线运动中，平均速度等于总路程除以总位移",
+          "w3": "只要初末速度不同，平均速度就一定等于较大的那个速度",
           "proof": "速度图是一条不穿过横轴的线段，梯形面积除以时间可求平均值。"
         },
         {
           "sc": "小球沿直线从 A 到 B 后折返至中点 C",
           "ok": "位移大小小于总路程，因此平均速度的大小小于平均速率",
-          "w1": "折返运动中平均速度的大小仍等于平均速率",
-          "w2": "折返运动中平均速度等于总路程除以总时间",
-          "w3": "折返运动中只要未回到起点，位移大小就等于总路程",
+          "w1": "折返前后两段的平均速度不论用时如何，取算术平均就能得到全程平均速度",
+          "w2": "由路程求平均速度，由位移大小求平均速率",
+          "w3": "只要起点和终点不同，平均速度的大小就一定等于平均速率",
           "proof": "折返的一段仅在算路程时继续相加。"
         },
         {
           "sc": "运动员沿400 m环形跑道完整跑一圈回到起点",
           "ok": "完整一圈总位移为零故平均速度为零，而平均速率等于 400 m 除以总时间",
-          "w1": "只要做圆周运动，无论经过多长时间平均速度都必为零",
-          "w2": "跑完一圈的平均速率也为零",
-          "w3": "跑完一圈的平均速度大小等于 400 m 除以总时间",
+          "w1": "把途中最大速率和最小速率平均，就能求得整圈平均速度的大小",
+          "w2": "跑完一圈的平均速度大小等于 400 m 除以总时间",
+          "w3": "只要做圆周运动，任意时段的平均速率都必为零",
           "proof": "用时非零，跑道里程不为零。"
         },
         {
-          "sc": "振幅为 A、周期为 T 的弹簧振子从平衡位置出发完成一次全振动",
+          "sc": "弹簧振子从平衡位置出发，依次到达距该处均为 A 的右、左端点，再回到平衡位置，完成周期为 T 的一次全振动",
           "ok": "经过整周期后位移为零故平均速度为零，而路程为 4A 故平均速率为 4A/T",
-          "w1": "简谐振动在任意四分之一周期内的平均速度均为零",
+          "w1": "取两端点处速度的算术平均，即可求得平均速率",
           "w2": "经过整周期后路程也为零，故平均速率为零",
-          "w3": "经过整周期后平均速度大小等于平均速率",
+          "w3": "经过一个周期，平均速度大小为 A/T",
           "proof": "振子两次到达端点，四段各走一个振幅。"
         },
         {
-          "sc": "汽车沿直线同向行驶，前后两段路程相等，各段速率 $v_1,v_2$ 恒定、为正且不同",
+          "sc": "汽车沿直线同向行驶，前后两段路程相等，各段速率 $v_1,v_2$ 恒定、为正且不同，变速时间忽略",
           "ok": "全程平均速度大小为 $\\frac{2v_1 v_2}{v_1 + v_2}$，一般不等于 $\\frac{v_1 + v_2}{2}$",
           "w1": "全程平均速度一定等于 $\\frac{v_1 + v_2}{2}$",
           "w2": "因两段速率不同，全程平均速率大于平均速度的大小",
-          "w3": "全程平均速度等于 $\\sqrt{v_1 v_2}$",
+          "w3": "两段同向运动时总可以取两段速率的几何平均作为全程平均速度的大小",
           "proof": "设每段长 L，总时间为 $L/v_1+L/v_2$。"
         }
       ],
@@ -1133,8 +1133,8 @@
             "D": "途中各瞬时速率之和"
           },
           "distractor_misconceptions": {
-            "A": "hp_kinematics_avg_v_err",
-            "B": "hp_disp_vs_dist_scalar_err",
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "formula_misapplied",
             "D": "hp_kinematics_avg_v_err"
           },
           "hints": [
@@ -1184,7 +1184,7 @@
           "distractor_misconceptions": {
             "A": "hp_kinematics_avg_v_err",
             "B": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_kinematics_avg_v_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1195,13 +1195,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "回到原处时箭头长度是多少？",
+              "prompt_zh": "只给出起点与终点的位置，能否确定途中所有折返的细节？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "为全程路程",
-                "为零"
+                "能全部确定",
+                "还需轨迹信息"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "还需轨迹信息",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1235,7 +1235,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -1254,7 +1254,7 @@
         "expected_answer": "恰等于该时刻速度",
         "final_answer": "恰等于该时刻速度",
         "action_zh": "恰等于该时刻速度。",
-        "why_zh": "线性速度图的平均高度等于中点高度，非线性情况要重新判断。前后两段的速度偏差恰好抵消。",
+        "why_zh": "线性速度图的平均高度等于中点高度，若目标不在区间中点，也可逐时比较速度高低。前后两段的速度偏差恰好抵消。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -1279,8 +1279,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_kinematics_avg_v_err",
-              "B": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_kinematics_avg_v_err"
+              "B": "hp_vector_sign_unassigned",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -1312,9 +1312,9 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "用记录区间的平均速度表示那一刻的速度，能下什么结论？",
+            "prompt_zh": "忽略测量误差，用所记区间的平均速度代替通过计时点时的速度，比较两者沿正方向的分量，可得什么结论？",
             "action_zh": "恰等于该时刻速度。",
-            "why_zh": "线性速度图的平均高度等于中点高度，非线性情况要重新判断。前后两段的速度偏差恰好抵消。",
+            "why_zh": "线性速度图的平均高度等于中点高度，若目标不在区间中点，也可逐时比较速度高低。前后两段的速度偏差恰好抵消。",
             "checker": "check_vector_sign",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1328,8 +1328,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_kinematics_avg_v_err",
-              "C": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_kinematics_avg_v_err"
+              "C": "hp_kinematics_avg_v_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1352,7 +1352,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "线性速度图的平均高度等于中点高度，非线性情况要重新判断。前后两段的速度偏差恰好抵消。据此可得“恰等于该时刻速度”。"
+                "prompt_zh": "线性速度图的平均高度等于中点高度，若目标不在区间中点，也可逐时比较速度高低。前后两段的速度偏差恰好抵消。由此得到“恰等于该时刻速度”。"
               }
             ]
           }
@@ -1371,12 +1371,12 @@
           {
             "key": "C",
             "text": "估计值偏小",
-            "misconception_code": "hp_disp_vs_dist_scalar_err"
+            "misconception_code": "hp_kinematics_avg_v_err"
           },
           {
             "key": "D",
             "text": "记录不足以判断偏差方向",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -1443,7 +1443,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -1459,19 +1459,19 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "汽车向前行驶，向前的加速度大小逐渐减小但仍为正",
+          "sc": "汽车向前行驶，取向前为正，加速度逐渐减小但仍为正",
           "ok": "加速度与速度同向，即使加速度减小，汽车速度仍在继续增大",
           "w1": "因为加速度在减小，汽车的速度一定随之减小",
-          "w2": "只要加速度变化，加速度方向就一定变为与速度反向",
-          "w3": "加速度减小意味着速度立即保持恒定不变",
+          "w2": "因为加速度在减小，速度每秒的变化量都是负值",
+          "w3": "只要有过正加速度，以后即使加速度反向，速率也一定增大",
           "proof": "每秒的正向增量仍为正。"
         },
         {
-          "sc": "跳伞者从静止竖直下落，开伞前向下的加速度逐渐减小，尚未减至零",
+          "sc": "跳伞者由静止竖直下落，考察开始下落后至开伞前的一段时间，取向下为正，加速度逐渐减小，尚未减至零",
           "ok": "加速度方向仍与速度方向相同，下落速度继续增大但增幅变慢",
-          "w1": "向下加速度一旦开始减小，运动员立即向上运动",
-          "w2": "向下加速度减小的过程中，运动员的速度随之减小",
-          "w3": "加速度减小到零瞬间，运动员的速度也必然减为零",
+          "w1": "向下的加速度越小，向下的速率就越快地增大",
+          "w2": "从静止开始下落，所以到任一时刻的速度变化量必定向上",
+          "w3": "落速在增加，说明加速度也在增加",
           "proof": "向下速度持续积累。"
         },
         {
@@ -1479,27 +1479,27 @@
           "ok": "速度与加速度均为负即方向相同，高铁沿负方向做加速运动",
           "w1": "因为加速度为负值，所以高铁一定在做减速运动",
           "w2": "速度为负值表示物体速度大小小于零",
-          "w3": "计算时可直接去掉所有负号按标量相加处理",
+          "w3": "既然列车在加速，便可断言其速度分量只能为正",
           "proof": "速度分量离零越来越远。"
         },
         {
-          "sc": "列车在未停下的制动阶段，净制动力反向且逐渐减小",
+          "sc": "列车沿直线制动，尚未停下。取前进方向为正，加速度向后且大小逐渐减小",
           "ok": "加速度与速度仍反向，列车继续减速但速度减小得越来越慢",
-          "w1": "制动力减小使加速度减小，列车立即转为加速运动",
-          "w2": "只要加速度大小不为零，列车速度就会一直反向增大",
-          "w3": "刹车时加速度与速度反向，改变了列车的运动方向而非速度大小",
+          "w1": "加速度大小减小，列车速率会立刻增加",
+          "w2": "这一段列车的速度变化量为正",
+          "w3": "速率正在减小，说明每秒减小的速率必定越来越大",
           "proof": "列车每秒减少的速率变小。"
         },
         {
           "sc": "赛车以恒定非零加速度从静止沿直道加速到40 m/s，考察启动后至达到该速率前",
           "ok": "加速度方向与速度方向一致且保持恒定，速度随时间均匀增大",
-          "w1": "匀加速阶段中间时刻速度等于中间位置速度",
-          "w2": "赛车速度增大说明其加速度必然同步增大",
-          "w3": "赛车刚启动初速度为零时，加速度也一定为零",
+          "w1": "每秒的速度增量恒定，因此速率也不变",
+          "w2": "取前进方向为正，末速度减初速度得到负值",
+          "w3": "由赛车速率在增大可知，加速度大小必定随之增大",
           "proof": "等时段内的速度增量相同。"
         }
       ],
-      "stem_zh_template": "直线运动中，{sc}。怎样判断这一阶段速率的变化？",
+      "stem_zh_template": "直线运动中，{sc}。比较速度变化量和原来速度的方向，哪项判断正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -1522,9 +1522,9 @@
             "D": "这段位移除以用时"
           },
           "distractor_misconceptions": {
-            "A": "hp_accel_dir_vel_dir_mix",
-            "B": "hp_vector_sign_unassigned",
-            "D": "hp_kinematics_avg_v_err"
+            "A": "hp_vector_sign_unassigned",
+            "B": "domain_boundary_omitted",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -1556,7 +1556,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u01.t02.s2",
           "answer_type": "choice",
-          "prompt_zh": "怎样判断这一阶段速率的变化？",
+          "prompt_zh": "比较速度变化量和原来速度的方向，判断速率怎样变化。",
           "action_zh": "{ok}。",
           "why_zh": "加速度方向决定速度分量的变化方向，还要和当前运动方向比较。{proof}",
           "checker": "check_vector_sign",
@@ -1573,7 +1573,7 @@
           "distractor_misconceptions": {
             "A": "hp_accel_dir_vel_dir_mix",
             "C": "hp_vector_sign_unassigned",
-            "D": "hp_kinematics_avg_v_err"
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -1624,7 +1624,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -1667,9 +1667,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_accel_dir_vel_dir_mix",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_kinematics_avg_v_err"
+              "B": "hp_particle_model_ref_err",
+              "C": "hp_particle_model_ref_err",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -1701,7 +1701,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "目标的对地平均加速度指向何方？",
+            "prompt_zh": "目标对地的平均加速度怎样？",
             "action_zh": "平均加速度向西。",
             "why_zh": "相对速度的末初差就是对地速度的末初差。末分量比初分量小。",
             "checker": "check_vector_sign",
@@ -1716,9 +1716,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_accel_dir_vel_dir_mix",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_kinematics_avg_v_err"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_accel_dir_vel_dir_mix",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -1729,13 +1729,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "观察车匀速直线运动，求另一辆车的速度增量时需要知道观察车的速率吗？",
+                "prompt_zh": "两次记录的速度相同时，期间必须一直匀速吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要",
-                  "不需要"
+                  "不必",
+                  "必须"
                 ],
-                "sub_expected": "不需要",
+                "sub_expected": "不必",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1755,17 +1755,17 @@
           {
             "key": "B",
             "text": "平均加速度向东",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "平均加速度为零",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "D",
             "text": "缺少观察车速，方向无法确定",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "hp_particle_model_ref_err"
           }
         ],
         "concept_rubric": [
@@ -1832,7 +1832,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -1907,9 +1907,9 @@
             "D": "速度和加速度同向且加速度非零"
           },
           "distractor_misconceptions": {
-            "A": "hp_accel_dir_vel_dir_mix",
-            "B": "hp_vector_sign_unassigned",
-            "C": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_accel_dir_vel_dir_mix",
+            "C": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -1958,7 +1958,7 @@
           "distractor_misconceptions": {
             "A": "hp_accel_dir_vel_dir_mix",
             "C": "hp_vector_sign_unassigned",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2013,7 +2013,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2041,23 +2041,23 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "速度分量连续过零且过零时加速度不为零，怎样分段？",
+            "prompt_zh": "从速度与加速度分析分段运动时，下面哪种做法适用？",
             "action_zh": "在变向前后分别比较速度和加速度方向。",
-            "why_zh": "速度换向后，原来使它减速的加速度可以使它反向加速。",
+            "why_zh": "速度为零时没有方向。比较不同阶段时，应分别画出各段的速度箭头和速度变化量箭头。",
             "checker": "check_vector_sign",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "按速度绝对值统一去掉所有方向",
+              "A": "把速度和加速度都换成绝对值再比较",
               "B": "在变向前后分别比较速度和加速度方向",
-              "C": "按位移符号变化来分",
-              "D": "只有加速度过零才分段"
+              "C": "以总位移的符号划分所有阶段",
+              "D": "只有加速度过零时才可能改变加速或减速的状态"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_accel_dir_vel_dir_mix",
-              "C": "hp_vector_sign_unassigned",
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_disp_vs_dist_scalar_err",
               "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
@@ -2081,7 +2081,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "速度换向后，原来使它减速的加速度可以使它反向加速。据此可得“在变向前后分别比较速度和加速度方向”。"
+                "prompt_zh": "速度为零时没有方向。比较不同阶段时，应分别画出各段的速度箭头和速度变化量箭头。由此得到“在变向前后分别比较速度和加速度方向”。"
               }
             ]
           },
@@ -2106,8 +2106,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_accel_dir_vel_dir_mix",
-              "B": "hp_vector_sign_unassigned",
-              "C": "hp_accel_dir_vel_dir_mix"
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2144,12 +2144,12 @@
           {
             "key": "B",
             "text": "始终增大",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "始终减小",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -2221,7 +2221,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2241,31 +2241,31 @@
           "ok": "相邻两计数点间包含 5 个打点间隔，时间间隔 $T = 5 \\times 0.02\\text{ s} = 0.1\\text{ s}$",
           "w1": "相邻两计数点间有 4 个点未画出，故时间间隔为 $4 \\times 0.02\\text{ s} = 0.08\\text{ s}$",
           "w2": "无论是否隔点取计数点，相邻计数点间隔恒为 $0.02\\text{ s}$",
-          "w3": "相邻两计数点间共有 6 个间隔，时间间隔为 $0.12\\text{ s}$",
+          "w3": "计数点的间隔取决于电压，知道频率和点数也算不出用时",
           "proof": "两端点之间共有五个基本间隔。"
         },
         {
           "sc": "甲为标有交流8 V的电磁式，乙为标有交流220 V的电火花式，只比较铭牌信息",
           "ok": "两种示例都用交流，额定电压不同",
-          "w1": "甲只用直流，乙只用交流",
-          "w2": "电压数值大的一定打点更快",
-          "w3": "二者只要频率相同就能互换供电",
+          "w1": "标称电压数值大的一定打点更快",
+          "w2": "铭牌上两个电压数值之比就是打点周期间隔之比",
+          "w3": "只要两种仪器在同一教室使用，就可忽略各自的供电规格",
           "proof": "电压规格和交流频率是两个不同指标，实际操作须由教师按铭牌和规程安排。"
         },
         {
           "sc": "实验中既要记录小车起步，又要避免计时器刚启动时的节拍波动",
           "ok": "应先接通打点计时器电源，待打点稳定后再释放小车拖动纸带",
-          "w1": "应先释放小车让纸带高速运动，再接通电源以减少纸带浪费",
-          "w2": "接通电源与释放纸带的先后顺序不影响纸带前段点的分布",
-          "w3": "小车到达轨道末端后仍应继续通电长时间空打纸带",
+          "w1": "应先释放小车，等达到最大速率再启动计时器",
+          "w2": "接通时刻不同不会影响从通电到释放的时长",
+          "w3": "无论有没有完全记录起步过程，事后都可从末段点迹唯一恢复起步过程",
           "proof": "先让计时器稳定，再开始运动。"
         },
         {
           "sc": "频率为50 Hz，两个计数点之间另有一个未选的原始点",
           "ok": "相邻两计数点间包含 2 个打点间隔，时间间隔 $T = 2 \\times 0.02\\text{ s} = 0.04\\text{ s}$",
           "w1": "每隔 1 个点取一个计数点即只含 1 个间隔，时间间隔为 $0.02\\text{ s}$",
-          "w2": "每隔 1 个点取一个计数点包含 3 个间隔，时间间隔为 $0.06\\text{ s}$",
-          "w3": "每隔 1 个点取一个计数点的时间间隔固定为 $0.1\\text{ s}$",
+          "w2": "两端点各对应一个完整周期，再加上中间的点共三周期",
+          "w3": "只要是纸带计数点，时间间隔就固定为 0.1 s",
           "proof": "两端之间跨了两段。"
         },
         {
@@ -2273,7 +2273,7 @@
           "ok": "从计数点 0 到计数点 5 共有 5 段位移，总经历时间为 $0.5\\text{ s}$",
           "w1": "共有 6 个计数点，因此从 0 到 5 共有 6 段位移、总时间为 $0.6\\text{ s}$",
           "w2": "第 3 个计数点对应的是第 3 段位移本身，而非某一时刻",
-          "w3": "纸带点迹越密集的区域说明小车在该处瞬时速度越大",
+          "w3": "仅凭计数点的编号就能在任意频率、任意选点间隔下得到相同的用时",
           "proof": "编号之差为五。"
         }
       ],
@@ -2350,8 +2350,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ticker_period_count_err",
-            "B": "hp_ticker_period_count_err",
-            "D": "hp_ticker_period_count_err"
+            "B": "hp_disp_vs_dist_scalar_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2390,7 +2390,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "is_correct": true,
@@ -2402,7 +2402,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2445,8 +2445,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_ticker_period_count_err",
-              "B": "hp_ticker_period_count_err",
+              "A": "hp_disp_vs_dist_scalar_err",
+              "B": "hp_disp_vs_dist_scalar_err",
               "D": "hp_ticker_period_count_err"
             },
             "hints": [
@@ -2458,13 +2458,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个点之间走过几段？",
+                "prompt_zh": "只移动时钟的零点会改变两个时刻之间的时间间隔吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一段",
-                  "两段"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "一段",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2479,7 +2479,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "还能否由现有记录直接确定准确用时？",
+            "prompt_zh": "能否仅凭现有记录确定纸带首末两点之间的用时？",
             "action_zh": "可以，用编号差除以打点频率。",
             "why_zh": "计时需要可靠的频率和间隔数，点距变化可能来自速度变化。序号仍能恢复跨过的段数。",
             "checker": "check_kinematic_multi_stage",
@@ -2494,8 +2494,8 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_ticker_period_count_err",
-              "C": "hp_ticker_period_count_err",
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
               "D": "hp_ticker_period_count_err"
             },
             "hints": [
@@ -2533,12 +2533,12 @@
           {
             "key": "B",
             "text": "可以，用编号差乘以打点频率",
-            "misconception_code": "hp_ticker_period_count_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "不可以，尚缺实际打点频率",
-            "misconception_code": "hp_ticker_period_count_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -2600,7 +2600,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "key": "C",
@@ -2610,7 +2610,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2672,9 +2672,9 @@
           "unit_suffix": "m",
           "expected_answer": "{x_sum}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_ticker_period_count_err",
-            "{s1_w2}": "hp_ticker_period_count_err",
-            "{s1_w3}": "hp_kinematics_avg_v_err"
+            "{s1_w1}": "hp_disp_vs_dist_scalar_err",
+            "{s1_w2}": "hp_disp_vs_dist_scalar_err",
+            "{s1_w3}": "hp_ticker_period_count_err"
           },
           "hints": [
             {
@@ -2685,13 +2685,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "每段位移的起点相同吗？",
+              "prompt_zh": "相邻两段位移的起点必定是同一位置吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "不同"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "不同",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2715,26 +2715,26 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_n}",
           "distractor_misconceptions": {
-            "{w1}": "hp_ticker_period_count_err",
-            "{w2}": "hp_kinematics_avg_v_err",
+            "{w1}": "hp_kinematics_avg_v_err",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_ticker_period_count_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将三次记录在速度与时间的图上用直线相连。"
+              "prompt_zh": "在速度随时间的草图上标记三个采样时刻。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两点之间的平均速度可由中间时刻速度精确给出，依据是什么？",
+              "prompt_zh": "匀变速直线运动的速度与时间图线有弯曲吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "速度随时间线性变化",
-                "速度随位置线性变化"
+                "没有",
+                "有"
               ],
-              "sub_expected": "速度随时间线性变化",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2895,33 +2895,33 @@
         {
           "sc": "纸带实际打点频率49 Hz，沿正向匀加速，按50 Hz用逐差法计算加速度",
           "ok": "加速度偏大",
-          "w1": "加速度偏小",
-          "w2": "加速度不变",
-          "w3": "加速度符号变负",
+          "w1": "实际隔时与所用隔时相等，加速度无误差",
+          "w2": "加速度偏小",
+          "w3": "这种频率偏差一定会让加速度的正负号反转",
           "proof": "按更高频率估时会使时间分母过小。"
         },
         {
           "sc": "纸带实际打点频率51 Hz，按50 Hz从对称等间隔位移估算正向匀加速运动的中间速度",
           "ok": "速度偏小",
-          "w1": "速度偏大",
-          "w2": "速度不变",
-          "w3": "速度方向算反",
+          "w1": "运动仍是匀加速，中点速度的估计不受影响",
+          "w2": "速度偏大",
+          "w3": "即使时间间隔仍为正，速度估计的方向也一定相反",
           "proof": "按较低频率估时令分母过大。"
         },
         {
           "sc": "气垫导轨上滑块沿正方向匀加速，速度在通过光电门期间显著变化",
           "ok": "门速等于遮光时间中点的速度",
           "w1": "门速等于遮光路程中点的速度",
-          "w2": "门速高于出门速度",
-          "w3": "门速低于入门速度",
+          "w2": "门速等于加速度乘以遮光时长，与入门速度无关",
+          "w3": "挡片宽度非零时不可能测得遮光期间任何一刻的速度",
           "proof": "线性速度图的平均高度落在时间中点。"
         },
         {
           "sc": "匀减速运动的宽挡片通过光电门，全程未停",
           "ok": "门速低于入门速率且高于出门速率",
           "w1": "门速高于入门速率",
-          "w2": "门速低于出门速率",
-          "w3": "门速等于出门速率",
+          "w2": "门速等于入门与出门速率之和",
+          "w3": "只要没停下，门速就等于出门速率",
           "proof": "平均速率介于两端速率之间。"
         }
       ],
@@ -2933,7 +2933,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "用光电门测直线运动，遮光片沿运动方向宽 d，完全通过窄光束用时 t。$d/t$ 直接给出什么？",
+          "prompt_zh": "窄光束与挡片运动方向垂直，刚性挡片沿直线单向平移，沿运动方向宽 d，遮光历时 t。d/t 直接给出什么？",
           "action_zh": "遮光时段的平均速率。",
           "why_zh": "窄光束和正对运动方向的刚性挡片给出了固定的测量长度。",
           "checker": "check_closed_choice",
@@ -2948,7 +2948,7 @@
             "D": "该时段速度的变化量"
           },
           "distractor_misconceptions": {
-            "A": "hp_ticker_period_count_err",
+            "A": "hp_kinematics_avg_v_err",
             "B": "hp_kinematics_avg_v_err",
             "D": "hp_accel_dir_vel_dir_mix"
           },
@@ -2997,9 +2997,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ticker_period_count_err",
-            "B": "hp_kinematics_avg_v_err",
-            "C": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_kinematics_avg_v_err",
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3032,19 +3032,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -3064,7 +3064,7 @@
           {
             "key": "A",
             "text": "示值偏大",
-            "misconception_code": "hp_ticker_period_count_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -3074,12 +3074,12 @@
           {
             "key": "C",
             "text": "两者一致",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "误差方向随速率改变",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3090,7 +3090,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "固定通过距离，计时读数的相对偏差很小时，如何判断速率偏差方向？",
+            "prompt_zh": "先单独考察计时偏差。通过距离记录正确时，过长的计时读数会怎样影响所测速率？",
             "action_zh": "时间在分母，估时偏长则速率偏小。",
             "why_zh": "用同一距离分别除以真实时间与测得时间再比较。",
             "checker": "choice.exact_with_misconception",
@@ -3105,26 +3105,26 @@
               "D": "速率与时间误差无关"
             },
             "distractor_misconceptions": {
-              "A": "hp_ticker_period_count_err",
-              "C": "hp_kinematics_avg_v_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "formula_misapplied",
+              "C": "hp_accel_dir_vel_dir_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出单位。"
+                "prompt_zh": "用同一段路程画出路程随时间变化的两条直线，一条用真实时间，另一条用计时器记录的时间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速度的时间单位在分子吗？",
+                "prompt_zh": "若甲乙都用秒计时，一台计时器总把时间读长一点，改用毫秒记录能消除这一偏差吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "在分子",
-                  "在分母"
+                  "能消除",
+                  "仍会有偏差"
                 ],
-                "sub_expected": "在分母",
+                "sub_expected": "仍会有偏差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3154,9 +3154,9 @@
               "D": "误差方向随速率改变"
             },
             "distractor_misconceptions": {
-              "A": "hp_ticker_period_count_err",
-              "C": "hp_kinematics_avg_v_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3167,13 +3167,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个量同时乘同一正数，商改变吗？",
+                "prompt_zh": "改变记录值后作比较，应使用同一组真实数据作基准吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "改变",
-                  "不变"
+                  "应该",
+                  "不应"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "应该",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3243,17 +3243,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -3330,7 +3330,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "沿固定直线检查连续几段位移差能否用于判断恒加速度，先确认什么？",
+          "prompt_zh": "直线运动中，要直接用相邻位移差是否恒定来检验恒加速度模型，需先确认什么？",
           "action_zh": "各段用时相同且使用同一正方向。",
           "why_zh": "连续等时段的中点也等间隔。恒加速度使各段平均速度成等差数列。",
           "checker": "check_closed_choice",
@@ -3345,9 +3345,9 @@
             "D": "各段用时相同且使用同一正方向"
           },
           "distractor_misconceptions": {
-            "A": "hp_diff_method_odd_drop",
-            "B": "hp_ticker_period_count_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "domain_boundary_omitted",
+            "C": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -3358,13 +3358,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "相同含义的点数和间隔数总相同吗？",
+              "prompt_zh": "若只记录各段路程，有方向改变时是否还缺信息？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "相差一"
+                "不缺",
+                "缺少"
               ],
-              "sub_expected": "相差一",
+              "sub_expected": "缺少",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3395,8 +3395,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_diff_method_odd_drop",
-            "B": "hp_ticker_period_count_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "B": "hp_vector_sign_unassigned",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3435,7 +3435,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -3447,7 +3447,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3477,7 +3477,7 @@
             "answer_type": "choice",
             "prompt_zh": "对有限精度的纸带，怎样对待各段位移增量的轻微差别？",
             "action_zh": "估计测量不确定性并查找系统趋势。",
-            "why_zh": "误差范围内近似相等支持模型，有限测量不能断言每一瞬间都严格满足。",
+            "why_zh": "确定检验条件、保留未经处理的原始数据，再把各次测量与同一模型的预测相比较。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3490,9 +3490,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_diff_method_odd_drop",
-              "C": "hp_ticker_period_count_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3515,7 +3515,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "误差范围内近似相等支持模型，有限测量不能断言每一瞬间都严格满足。据此可得“估计测量不确定性并查找系统趋势”。"
+                "prompt_zh": "确定检验条件、保留未经处理的原始数据，再把各次测量与同一模型的预测相比较。由此得到“估计测量不确定性并查找系统趋势”。"
               }
             ]
           },
@@ -3524,7 +3524,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "最妥当的判断是什么？",
+            "prompt_zh": "要检验加速度是否恒定，这份记录支持怎样的判断？",
             "action_zh": "数据支持恒加速度近似。",
             "why_zh": "相邻差判据只适用于等时段，并要结合误差范围。围绕两厘米的波动小于估计不确定度。",
             "checker": "check_kinematic_multi_stage",
@@ -3533,15 +3533,15 @@
             "unit_suffix": null,
             "options": {
               "A": "差异远超误差，应复核模型与测量",
-              "B": "不能直接套用等时差判据",
+              "B": "各段持续时间不同，不能直接套用等时差判据",
               "C": "应先把所有差改成均值",
               "D": "数据支持恒加速度近似"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_diff_method_odd_drop",
+              "A": "domain_boundary_omitted",
               "B": "hp_ticker_period_count_err",
-              "C": "hp_xt_vt_slope_area_mix"
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3573,17 +3573,17 @@
           {
             "key": "A",
             "text": "差异远超误差，应复核模型与测量",
-            "misconception_code": "hp_diff_method_odd_drop"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
-            "text": "不能直接套用等时差判据",
+            "text": "各段持续时间不同，不能直接套用等时差判据",
             "misconception_code": "hp_ticker_period_count_err"
           },
           {
             "key": "C",
             "text": "应先把所有差改成均值",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -3645,7 +3645,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
@@ -3655,7 +3655,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3701,7 +3701,7 @@
           "w3": "round(9 * dx / (3 * T * T), 4)"
         }
       },
-      "stem_zh_template": "匀变速直线运动的纸带上，相邻计数点的时间间隔为 {T} s。连续六段有向位移为 {x1}、{x2}、{x3}、{x4}、{x5}、{x6} m。用逐差法求加速度。",
+      "stem_zh_template": "匀变速直线运动的纸带上，已按时间标明每个点的顺序，相邻计数点的时间间隔为 {T} s。连续六段有向位移为 {x1}、{x2}、{x3}、{x4}、{x5}、{x6} m。用逐差法求加速度。",
       "final_answer_template": "{a} m/s^2",
       "steps": [
         {
@@ -3719,14 +3719,14 @@
           "expected_answer": "{diff_sum}",
           "distractor_misconceptions": {
             "{dx}": "hp_diff_method_odd_drop",
-            "{x6}": "hp_diff_method_odd_drop",
-            "{x3}": "hp_diff_method_odd_drop"
+            "{x6}": "hp_disp_vs_dist_scalar_err",
+            "{x3}": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对两个相减的位移组之间错开了几个采样间隔。"
+              "prompt_zh": "画两排等长时间格，让前一组和后一组相对应。"
             },
             {
               "level": 2,
@@ -3769,7 +3769,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出两组各自的时间中点。"
+              "prompt_zh": "用每一组的总位移和用时求出该组平均速度。"
             },
             {
               "level": 2,
@@ -4024,7 +4024,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_diff_method_odd_drop",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "hp_diff_method_odd_drop"
+            "{w3}": "hp_ticker_period_count_err"
           },
           "hints": [
             {
@@ -4035,7 +4035,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "第2段和第4段之间位移差含几个相邻增量？",
+              "prompt_zh": "两个时间段之间完整夹着一段，它们的中点相距几个采样周期？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "两个",
@@ -4194,40 +4194,40 @@
           "sc": "每0.02 s记录一次，散点在直线两侧小幅无规则分布",
           "ok": "用整体趋势拟合直线",
           "w1": "逐点用折线代替恒加速度拟合",
-          "w2": "把线下的点全部去掉",
-          "w3": "强制直线通过原点",
+          "w2": "只有两侧的点数恰好相同才可拟合",
+          "w3": "直线拟合能成功，就证明小车从静止起步",
           "proof": "小幅随机波动与测量误差相容。"
         },
         {
           "sc": "每0.04 s取样，核实某一坐标的小数点抄错，有原始记录",
           "ok": "保留订正痕迹，依原记录改正再拟合",
-          "w1": "维持已知错误",
+          "w1": "用速度轴截距代替误写的速度",
           "w2": "按拟合线填入替代读数",
-          "w3": "删去误写点所在的全部时段",
+          "w3": "既然发现一处误写，全部测量就一定无效",
           "proof": "有明确的抄录依据。"
         },
         {
           "sc": "每0.06 s取样，图线斜率为负且所有速度仍为正",
           "ok": "加速度为负，物体正在减速",
-          "w1": "加速度为正，物体正在减速",
-          "w2": "物体已经向负方向运动",
-          "w3": "图线面积为负",
+          "w1": "图线面积为负",
+          "w2": "只要速度为正，斜率就为正",
+          "w3": "速度正在减小就说明小车已反向",
           "proof": "速度的正数值在变小。"
         },
         {
           "sc": "每0.08 s取样，后半程各点持续偏向拟合线同一侧并呈弯曲趋势",
           "ok": "复查计时与恒加速度假设",
-          "w1": "删掉后半程全部数据",
-          "w2": "直接改成水平线",
-          "w3": "只由首点读出加速度",
+          "w1": "只由首点速度读出加速度",
+          "w2": "无须检查就删掉后半程所有数据",
+          "w3": "只要平滑连线后无折角就证明加速度恒定",
           "proof": "成片残差可能意味着模型失效。"
         },
         {
           "sc": "每0.10 s取样，记录开始时滑块已经运动",
           "ok": "允许拟合得到非零初速度",
-          "w1": "必须把速度零点移到第一个数据",
-          "w2": "让直线通过坐标原点",
-          "w3": "将第一点视为必然的坏点",
+          "w1": "第一点的纵坐标表示小车的加速度",
+          "w2": "无论何时开始计时都强制直线通过原点",
+          "w3": "只要初速度不为零就不能有恒定的加速度",
           "proof": "纵截距反映计时开始时的速度。"
         }
       ],
@@ -4251,8 +4251,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
-            "B": "hp_ticker_period_count_err",
-            "C": "hp_diff_method_odd_drop"
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4300,8 +4300,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_ticker_period_count_err",
-            "D": "hp_diff_method_odd_drop"
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -4350,13 +4350,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_diff_method_odd_drop"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -4399,9 +4399,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_ticker_period_count_err",
-              "D": "hp_diff_method_odd_drop"
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -4433,7 +4433,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "应采取哪项措施？",
+            "prompt_zh": "针对已查明的情况，哪项处理依据最充分？",
             "action_zh": "标明仪器失效区间，补测并保留原记录。",
             "why_zh": "用独立证据区分真实过程变化与数据质量问题。异常来自设备信号干扰。",
             "checker": "check_kinematic_multi_stage",
@@ -4443,14 +4443,14 @@
             "options": {
               "A": "按运动条件变化分段建模",
               "B": "标明仪器失效区间，补测并保留原记录",
-              "C": "报告不确定性，追加复测",
+              "C": "缺乏归因证据，报告不确定性，追加复测",
               "D": "用邻点均值覆盖偏离值"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "C": "hp_ticker_period_count_err",
-              "D": "hp_diff_method_odd_drop"
+              "A": "domain_boundary_omitted",
+              "C": "converse_confusion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4482,7 +4482,7 @@
           {
             "key": "A",
             "text": "按运动条件变化分段建模",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -4491,13 +4491,13 @@
           },
           {
             "key": "C",
-            "text": "报告不确定性，追加复测",
-            "misconception_code": "hp_ticker_period_count_err"
+            "text": "缺乏归因证据，报告不确定性，追加复测",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
             "text": "用邻点均值覆盖偏离值",
-            "misconception_code": "hp_diff_method_odd_drop"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -4559,12 +4559,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_diff_method_odd_drop"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -4582,41 +4582,41 @@
         {
           "sc": "已知初速度、加速度和历时，求末速度",
           "ok": "$v=u+at$",
-          "w1": "$x=ut+at^2/2$",
-          "w2": "$2x=(u+v)t$",
-          "w3": "$v^2=u^2+2ax$",
+          "w1": "$v^2=u^2+2ax$",
+          "w2": "$v=u+a/t$",
+          "w3": "$v=u+at/2$",
           "proof": "不需要位移。"
         },
         {
           "sc": "正向加速，已知初速度、加速度和历时，求位移",
           "ok": "$x=ut+at^2/2$",
           "w1": "$2x=(u+v)t$",
-          "w2": "$v^2=u^2+2ax$",
-          "w3": "$v=u+at$",
+          "w2": "$x=ut+a/2$",
+          "w3": "$x=ut+at^2$",
           "proof": "不必先求末速度。"
         },
         {
           "sc": "单向减速，已知初末速度和历时，求位移",
           "ok": "$2x=(u+v)t$",
           "w1": "$v^2=u^2+2ax$",
-          "w2": "$v=u+at$",
-          "w3": "$x=ut+at^2/2$",
+          "w2": "$x=(u+v)/t$",
+          "w3": "$2x=(v-u)t$",
           "proof": "直接用平均速度。"
         },
         {
           "sc": "匀速运动，已知非零速度 u 与历时 t，不另引入其他符号，求位移",
           "ok": "$x=ut$",
-          "w1": "$x=u/t$",
-          "w2": "$x=t/u$",
-          "w3": "$x=ut^2/2$",
+          "w1": "$x=at^2/2$，其中 a 为加速度",
+          "w2": "$x=u/t$",
+          "w3": "$x=ut/2$",
           "proof": "速度图为水平线。"
         },
         {
           "sc": "加速度非零且与初速度反向，已知初末速度与加速度，求位移",
           "ok": "$v^2=u^2+2ax$",
-          "w1": "$v=u+at$",
-          "w2": "$x=ut+at^2/2$",
-          "w3": "$2x=(u+v)t$",
+          "w1": "$x=ut+at^2/2$",
+          "w2": "$v^2-u^2=2a/x$",
+          "w3": "$(v-u)^2=ax$",
           "proof": "消去历时，注意加速度的符号。"
         }
       ],
@@ -4633,15 +4633,15 @@
           "checker": "check_kinematic_multi_stage",
           "expected_answer": "C",
           "options": {
-            "A": "物体全程没有回头",
-            "B": "路程一定等于位移大小",
+            "A": "各段路程必须相同",
+            "B": "加速度必须始终与速度同向",
             "C": "选定的时段内加速度恒定",
             "D": "物体必须从静止开始"
           },
           "distractor_misconceptions": {
-            "A": "hp_vector_sign_unassigned",
-            "B": "hp_kinematics_avg_v_err",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "hp_accel_dir_vel_dir_mix",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4688,9 +4688,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_vector_sign_unassigned",
-            "C": "hp_kinematics_avg_v_err",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "A": "domain_boundary_omitted",
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -4727,7 +4727,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -4739,13 +4739,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -4781,16 +4781,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "质点的真实体积",
+              "A": "测量线到坐标原点的绝对距离",
               "B": "末时刻运动方向",
-              "C": "出发处坐标的绝对值",
-              "D": "加速度与路程的乘积是否为正"
+              "C": "从抛出到落回的总路程是否为正",
+              "D": "速度平方的符号能否直接作为速度的方向"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_vector_sign_unassigned",
-              "C": "hp_kinematics_avg_v_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_particle_model_ref_err",
+              "C": "hp_disp_vs_dist_scalar_err",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -4838,8 +4838,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_vector_sign_unassigned",
-              "C": "hp_kinematics_avg_v_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "C": "hp_accel_dir_vel_dir_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4881,12 +4881,12 @@
           {
             "key": "C",
             "text": "等于零",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "D",
             "text": "缺少所处阶段，不能唯一确定",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -4938,7 +4938,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -4948,12 +4948,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -4981,7 +4981,7 @@
           "ok": "$ut-bt^2/2$",
           "w1": "$ut+bt^2/2$",
           "w2": "$ut-bt^2$",
-          "w3": "$bt^2/2$",
+          "w3": "$-bt^2/2$",
           "proof": "新增的速度分量为负。"
         },
         {
@@ -4995,8 +4995,8 @@
         {
           "sc": "给定不同的正速度 u、v 和恒定加速度分量 a，未给 t",
           "ok": "$(v^2-u^2)/(2a)$",
-          "w1": "$(v-u)^2/(2a)$",
-          "w2": "$(u^2-v^2)/(2a)$",
+          "w1": "$(u^2-v^2)/(2a)$",
+          "w2": "$(v-u)^2/(2a)$",
           "w3": "$(v^2-u^2)/a$",
           "proof": "速度平方之差等于两倍加速度乘位移。"
         }
@@ -5009,7 +5009,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t05.s2",
           "answer_type": "choice",
-          "prompt_zh": "在速度图上求恒加速度直线运动的位移，怎样处理初速度不为零这一条件？",
+          "prompt_zh": "沿直线运动，加速度恒定且非零，初速度不为零。怎样用速度图计算这段位移？",
           "action_zh": "把初速度对应的矩形与速度增量对应的有向三角形相加。",
           "why_zh": "把速度分成初值与随时间线性累积的增量，分别计算其有向面积。",
           "checker": "choice.exact_with_misconception",
@@ -5024,9 +5024,9 @@
             "D": "把初速度对应的矩形与速度增量对应的有向三角形相加"
           },
           "distractor_misconceptions": {
-            "A": "hp_vector_sign_unassigned",
-            "B": "hp_accel_dir_vel_dir_mix",
-            "C": "hp_kinematics_avg_v_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "hp_kinematics_avg_v_err",
+            "C": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
@@ -5074,8 +5074,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_vector_sign_unassigned",
-            "B": "hp_accel_dir_vel_dir_mix",
-            "D": "hp_kinematics_avg_v_err"
+            "B": "formula_misapplied",
+            "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -5114,7 +5114,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -5126,7 +5126,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ],
       "unseen_transfer": {
@@ -5145,12 +5145,12 @@
           {
             "key": "B",
             "text": "5 m",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "C",
             "text": "9 m",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "D",
@@ -5181,9 +5181,9 @@
               "D": "接续分界处的位置和速度"
             },
             "distractor_misconceptions": {
-              "A": "hp_vector_sign_unassigned",
-              "B": "hp_accel_dir_vel_dir_mix",
-              "C": "hp_kinematics_avg_v_err"
+              "A": "hp_disp_vs_dist_scalar_err",
+              "B": "domain_boundary_omitted",
+              "C": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -5231,8 +5231,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_vector_sign_unassigned",
-              "B": "hp_accel_dir_vel_dir_mix",
-              "C": "hp_kinematics_avg_v_err"
+              "B": "hp_xt_vt_slope_area_mix",
+              "C": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -5243,13 +5243,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分界点坐标与新增位移采用同一原点吗？",
+                "prompt_zh": "把坐标原点移到别处，新增位移会跟着变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "都必须从零算",
-                  "位移只看差值"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "位移只看差值",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5324,7 +5324,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -5334,7 +5334,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ]
     },
@@ -5378,7 +5378,7 @@
           "s1_w2": "v0*v0 + a*x",
           "s1_w3": "v0*v0",
           "w1": "round(sqrt(v0*v0 - 2*a*x), 4)",
-          "w2": "round(0.5 * sqrt(v0*v0 + 2*a*x), 4)",
+          "w2": "round(sqrt(v0*v0+a*x), 6)",
           "w3": "round(v0*v0 + 2*a*x, 4)"
         }
       },
@@ -5400,7 +5400,7 @@
           "expected_answer": "{v2}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_vector_sign_unassigned",
-            "{s1_w2}": "hp_accel_dir_vel_dir_mix",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
@@ -5412,7 +5412,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "减速阶段动能怎样变化？",
+              "prompt_zh": "在保持运动方向的减速阶段，速度平方会怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "增大",
@@ -5433,8 +5433,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u01.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求此时的速度（m/s，非整数时保留六位有效数字）。",
-          "action_zh": "开方取正值 $v = \\sqrt{ {v2} } = {v}\\text{ m/s}$。",
+          "prompt_zh": "求第一次到达该处时的速度分量（单位为 m/s，非整数保留六位有效数字）。",
+          "action_zh": "开方取正值 $v = \\sqrt{ {v2} }\\approx {v}\\text{ m/s}$。",
           "why_zh": "第一次到达时尚未停止，速度与初速度同向。",
           "checker": "check_uniform_accel",
           "enforce_target_unit": false,
@@ -5443,31 +5443,31 @@
           "expected_answer": "{v}",
           "distractor_misconceptions": {
             "{w1}": "hp_vector_sign_unassigned",
-            "{w2}": "hp_kinematics_avg_v_err",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先标出速度为零的位置，再判断经过目标点的先后次序。"
+              "prompt_zh": "检查题目规定的运动阶段与正方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一位置的两次通过可能有什么不同？",
+              "prompt_zh": "只知道一个非零数的平方，能唯一确定这个数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "运动方向",
-                "位置坐标"
+                "能",
+                "不能"
               ],
-              "sub_expected": "运动方向",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "开方取正值 $v = \\sqrt{ {v2} } = {v}\\text{ m/s}$。"
+              "prompt_zh": "开方取正值 $v = \\sqrt{ {v2} }\\approx {v}\\text{ m/s}$。"
             }
           ]
         }
@@ -5507,7 +5507,7 @@
             "expected_answer": "-4",
             "distractor_misconceptions": {
               "4": "hp_vector_sign_unassigned",
-              "-2": "hp_accel_dir_vel_dir_mix"
+              "-2": "formula_misapplied"
             },
             "hints": [
               {
@@ -5549,8 +5549,8 @@
             "expected_answer": "8",
             "distractor_misconceptions": {
               "18": "hp_brake_stop_overshoot",
-              "10": "hp_brake_stop_overshoot",
-              "4": "hp_accel_dir_vel_dir_mix"
+              "10": "hp_disp_vs_dist_scalar_err",
+              "4": "formula_misapplied"
             },
             "hints": [
               {
@@ -5668,7 +5668,7 @@
           "w3": "round(a1 * t1 * t1 + a1 * t1 * t2 + (a1 * t1)**2 / (2 * a3), 4)"
         }
       },
-      "stem_zh_template": "列车从静止沿直线以 {a1} m/s² 匀加速 {t1} s，匀速 {t2} s 后，以大小为 {a3} m/s² 的加速度匀减速至停。先确定最高速度，再求全程位移。",
+      "stem_zh_template": "在列车直线运动的理想化模拟中，取出发方向为正。列车从静止沿直线以 {a1} m/s² 匀加速 {t1} s，匀速 {t2} s 后，以大小为 {a3} m/s² 的加速度匀减速至停。先确定最高速度，再求全程位移。",
       "final_answer_template": "{x_tot} m",
       "steps": [
         {
@@ -5736,7 +5736,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将速度图分成两块三角形和一个矩形。"
+              "prompt_zh": "按各段的速度变化特征画图，比较图中各段的水平宽度。"
             },
             {
               "level": 2,
@@ -5792,8 +5792,8 @@
             "unit_suffix": "s",
             "expected_answer": "24",
             "distractor_misconceptions": {
-              "30": "hp_xt_vt_slope_area_mix",
-              "16": "hp_xt_vt_slope_area_mix"
+              "30": "hp_disp_vs_dist_scalar_err",
+              "16": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -5971,7 +5971,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "单向匀变速直线运动中，全程平均速度一定等于哪个瞬时速度？",
+          "prompt_zh": "加速度恒定的单向直线运动中，以下哪项总能给出全程平均速度？",
           "action_zh": "时间中点的速度。",
           "why_zh": "速度图是直线，时间中点的高度等于全段的平均高度。",
           "checker": "choice.exact_with_misconception",
@@ -5987,14 +5987,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_kinematics_avg_v_err",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_vector_sign_unassigned"
+            "C": "domain_boundary_omitted",
+            "D": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画一条不水平的速度直线。"
+              "prompt_zh": "比较直线型速度图上的时间和速度变化。"
             },
             {
               "level": 2,
@@ -6037,7 +6037,7 @@
           "distractor_misconceptions": {
             "B": "hp_kinematics_avg_v_err",
             "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_vector_sign_unassigned"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6088,12 +6088,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "一小车在直线上单向匀变速行驶，比较时间过半的速率与路程过半的速率。两次读数相等。",
+        "stem_zh": "一小车在直线上沿一个方向行驶，加速度恒定，允许为零，比较时间过半的速率与路程过半的速率。两次读数相等。",
         "expected_answer": "只能是匀速",
         "final_answer": "只能是匀速",
         "action_zh": "只能是匀速。",
@@ -6112,12 +6112,12 @@
           {
             "key": "C",
             "text": "与所述模型矛盾",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
             "text": "只能是匀加速",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6128,7 +6128,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "什么时候可以用速度平方在两个端点的平均值，求出位移中点的速率平方？",
+            "prompt_zh": "哪一条件能保证端点速率平方的平均值等于位移中点的速率平方？",
             "action_zh": "沿直线以恒定加速度单向通过全段。",
             "why_zh": "加速度恒定时速度平方随有向位移线性变化。",
             "checker": "choice.exact_with_misconception",
@@ -6143,9 +6143,9 @@
               "D": "沿直线以恒定加速度单向通过全段"
             },
             "distractor_misconceptions": {
-              "A": "hp_kinematics_avg_v_err",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_vector_sign_unassigned"
+              "A": "domain_boundary_omitted",
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6156,13 +6156,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "中点与两端的位移大小相同吗？",
+                "prompt_zh": "单向运动中把路程平分，每一段所用的时间一定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "不同"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6193,8 +6193,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_kinematics_avg_v_err",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_vector_sign_unassigned"
+              "C": "converse_confusion",
+              "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -6205,13 +6205,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "首末速率相同时算术平均与均方根相等吗？",
+                "prompt_zh": "将两种速率都平方后再比较，会反转它们的大小关系吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等",
-                  "相等"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "相等",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6296,7 +6296,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6345,16 +6345,16 @@
           "answer_type": "numeric",
           "prompt_zh": "求中间时刻的速度 $v_{t/2}$（单位为 m/s）。",
           "action_zh": "初速度 $v_0=0$，末速度 $v_t = aT$，故 $v_{t/2} = \\frac{1}{2}aT = {v_t2}\\text{ m/s}$。",
-          "why_zh": "匀变速直线运动中间时刻速度等于全程平均速度 $\\frac{v_0 + v_t}{2}$。",
+          "why_zh": "从静止匀加速时，速度随时间均匀增长，累计位移随时间的平方增长。两个等时段内位移之比为 1∶3。",
           "checker": "check_uniform_accel",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m/s",
           "expected_answer": "{v_t2}",
           "distractor_misconceptions": {
-            "{w1}": "hp_kinematics_avg_v_err",
+            "{w1}": "hp_accel_dir_vel_dir_mix",
             "{v_x2}": "hp_kinematics_avg_v_err",
-            "{w3}": "hp_accel_dir_vel_dir_mix"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6388,16 +6388,16 @@
           "answer_type": "numeric",
           "prompt_zh": "求中间位置的速度 $v_{x/2}$（m/s，保留六位有效数字）。",
           "action_zh": "$v=\\sqrt{a x}=\\sqrt{ {a}\\times{x_tot} }\\approx{v_x2}$ m/s，x 表示全程位移。",
-          "why_zh": "全程位移为 {x_tot} m。速度平方的增量与位移成正比，中间位置的速度平方等于末速度平方的一半。",
+          "why_zh": "全程位移为 {x_tot} m。速度平方的增量与位移成正比，中间位置的速度平方等于末速度平方的一半。由位移与时间平方成正比还可得，前后两个等位移段的用时之比为 1∶（√2−1）。",
           "checker": "check_uniform_accel",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m/s",
           "expected_answer": "{v_x2}",
           "distractor_misconceptions": {
-            "{w1}": "hp_kinematics_avg_v_err",
+            "{w1}": "hp_accel_dir_vel_dir_mix",
             "{w2}": "hp_kinematics_avg_v_err",
-            "{w3}": "hp_accel_dir_vel_dir_mix"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6503,7 +6503,7 @@
             "distractor_misconceptions": {
               "5": "hp_kinematics_avg_v_err",
               "6": "hp_kinematics_avg_v_err",
-              "8": "hp_kinematics_avg_v_err"
+              "8": "formula_misapplied"
             },
             "hints": [
               {
@@ -6565,41 +6565,41 @@
         {
           "sc": "汽车从10 m/s匀减速到静止，求停前一段的路程",
           "ok": "倒放，从停车端起算",
-          "w1": "正放，从起步端起算",
-          "w2": "从任意一端算，路程与时间成正比",
-          "w3": "倒放，从原来出发端起算",
+          "w1": "正放，把原来的制动当成从静止开始的加速",
+          "w2": "从任一端起算，路程都与经过的时间成正比",
+          "w3": "把速度大小变为两端平均值的时刻作为零速起点",
           "proof": "停车端才是零速端。"
         },
         {
           "sc": "物体从静止匀加速到20 m/s，求起步一段的路程",
           "ok": "正放，从起步端起算",
-          "w1": "从任意一端算，路程与时间成正比",
-          "w2": "倒放，从原来出发端起算",
-          "w3": "倒放，从停车端起算",
+          "w1": "倒放，认为速率随播放时间均匀增大且初值为零",
+          "w2": "从任一端起算，路程都与经过的时间成正比",
+          "w3": "把速度大小变为两端平均值的时刻作为零速起点",
           "proof": "起步端初速度为零。"
         },
         {
           "sc": "火车从静止匀加速到30 m/s，求启动阶段的路程",
           "ok": "正放，从起步端起算",
-          "w1": "从任意一端算，路程与时间成正比",
-          "w2": "倒放，从原来出发端起算",
-          "w3": "倒放，从停车端起算",
+          "w1": "倒放，认为速率随播放时间均匀增大且初值为零",
+          "w2": "从任一端起算，路程都与经过的时间成正比",
+          "w3": "把速度大小变为两端平均值的时刻作为零速起点",
           "proof": "不倒放即可利用平方关系。"
         },
         {
-          "sc": "汽车以40 m/s开始匀减速至停止，求停车前半秒路程",
+          "sc": "汽车以40 m/s开始匀减速，经过8 s停止，求停车前半秒路程",
           "ok": "倒放，从停车端起算",
-          "w1": "正放，从起步端起算",
-          "w2": "从任意一端算，路程与时间成正比",
-          "w3": "倒放，从原来出发端起算",
+          "w1": "正放，把原来的制动当成从静止开始的加速",
+          "w2": "从任一端起算，路程都与经过的时间成正比",
+          "w3": "把速度大小变为两端平均值的时刻作为零速起点",
           "proof": "末半秒倒过来看就是起步半秒。"
         },
         {
           "sc": "物体从50 m/s匀减速至静止，求末段速率与剩余路程关系",
           "ok": "倒放，从停车端起算",
-          "w1": "正放，从起步端起算",
-          "w2": "从任意一端算，路程与时间成正比",
-          "w3": "倒放，从原来出发端起算",
+          "w1": "正放，把原来的制动当成从静止开始的加速",
+          "w2": "从任一端起算，路程都与经过的时间成正比",
+          "w3": "把速度大小变为两端平均值的时刻作为零速起点",
           "proof": "从静止端倒推可消去初速。"
         }
       ],
@@ -6622,9 +6622,9 @@
             "D": "沿原方向从静止匀加速"
           },
           "distractor_misconceptions": {
-            "A": "hp_kinematics_avg_v_err",
-            "C": "hp_vector_sign_unassigned",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "C": "domain_boundary_omitted",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -6671,15 +6671,15 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_kinematics_avg_v_err",
-            "B": "hp_vector_sign_unassigned",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把零速度端作为计时端。"
+              "prompt_zh": "画出录像两端的速度箭头，想一想两种播放顺序。"
             },
             {
               "level": 2,
@@ -6710,13 +6710,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6728,7 +6728,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6756,7 +6756,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "对这段制动过程反向计时，倒放前 t 秒的路程等于什么？",
+            "prompt_zh": "以原速倒放。对任意短于制动总时长的正时间 t，倒放的前 t 秒路程总等于什么？",
             "action_zh": "正放停下前 t 秒的路程。",
             "why_zh": "正放与倒放配对的两个时段经过同一段轨迹，路程相等。",
             "checker": "check_kinematic_multi_stage",
@@ -6771,9 +6771,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_kinematics_avg_v_err",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_disp_vs_dist_scalar_err",
+              "C": "formula_misapplied",
+              "D": "hp_kinematics_avg_v_err"
             },
             "hints": [
               {
@@ -6821,8 +6821,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_kinematics_avg_v_err",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "C": "hp_disp_vs_dist_scalar_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -6833,13 +6833,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "路程关于倒计时的关系是一次还是二次？",
+                "prompt_zh": "把录像反放并从停车时刻开始，反放过程的初速如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一次",
-                  "二次"
+                  "由静止开始",
+                  "等于原始制动初速"
                 ],
-                "sub_expected": "二次",
+                "sub_expected": "由静止开始",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6864,12 +6864,12 @@
           {
             "key": "C",
             "text": "四分之三",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "D",
             "text": "四分之一",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -6921,12 +6921,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6936,7 +6936,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6974,7 +6974,7 @@
           "w3": "round(2 * v0 / a, 4)"
         }
       },
-      "stem_zh_template": "汽车在平直轨道上以 {v0} m/s 开始匀减速制动，加速度大小为 {a} m/s²，停下后保持静止。选出停时表达式并求出数值。",
+      "stem_zh_template": "汽车在平直轨道上以 {v0} m/s 开始匀减速制动，加速度大小为 {a} m/s²，停下后保持静止。求从开始制动到停下的时间。",
       "final_answer_template": "{tp} s",
       "steps": [
         {
@@ -6982,7 +6982,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t07.s1",
           "answer_type": "choice",
-          "prompt_zh": "记初速为 $v_0$、加速度大小为 $\\lvert a\\rvert$，怎样计算停时？",
+          "prompt_zh": "记初速为 $v_0$、加速度大小为 $\\lvert a\\rvert$，减速至停的时长由哪一式给出？",
           "action_zh": "$v_0/\\lvert a\\rvert$",
           "why_zh": "由速度从初值均匀降至零的变化量求时长，所得量纲必须为时间。",
           "checker": "check_closed_choice",
@@ -7041,7 +7041,7 @@
           "expected_answer": "{tp}",
           "distractor_misconceptions": {
             "{w1}": "hp_dim_homogeneity_exp_err",
-            "{w2}": "hp_brake_stop_overshoot",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_brake_stop_overshoot"
           },
           "hints": [
@@ -7146,9 +7146,9 @@
             "unit_suffix": "m",
             "expected_answer": "8",
             "distractor_misconceptions": {
-              "20": "hp_brake_stop_overshoot",
+              "20": "hp_kinematics_avg_v_err",
               "-10": "hp_brake_stop_overshoot",
-              "40": "hp_brake_stop_overshoot"
+              "40": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -7254,23 +7254,23 @@
           "ok": "24 m",
           "w1": "−30 m",
           "w2": "48 m",
-          "w3": "60 m",
+          "w3": "120 m",
           "proof": "四秒内匀减速，平均速度为六米每秒。"
         },
         {
           "sc": "初速8 m/s，加速度为−1 m/s²",
           "ok": "32 m",
           "w1": "30 m",
-          "w2": "40 m",
-          "w3": "64 m",
+          "w2": "64 m",
+          "w3": "80 m",
           "proof": "八秒后速度保持为零。"
         },
         {
           "sc": "初速15 m/s，加速度为−2.5 m/s²",
           "ok": "45 m",
           "w1": "25 m",
-          "w2": "75 m",
-          "w3": "90 m",
+          "w2": "90 m",
+          "w3": "150 m",
           "proof": "六秒内平均速度为每秒七点五米。"
         },
         {
@@ -7302,7 +7302,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_brake_stop_overshoot",
-            "C": "hp_accel_dir_vel_dir_mix",
+            "C": "hp_disp_vs_dist_scalar_err",
             "D": "hp_kinematics_avg_v_err"
           },
           "hints": [
@@ -7351,7 +7351,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_brake_stop_overshoot",
-            "C": "hp_accel_dir_vel_dir_mix",
+            "C": "hp_xt_vt_slope_area_mix",
             "D": "hp_kinematics_avg_v_err"
           },
           "hints": [
@@ -7401,7 +7401,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
@@ -7451,8 +7451,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_brake_stop_overshoot",
-              "C": "hp_accel_dir_vel_dir_mix",
-              "D": "hp_kinematics_avg_v_err"
+              "C": "hp_disp_vs_dist_scalar_err",
+              "D": "hp_brake_stop_overshoot"
             },
             "hints": [
               {
@@ -7499,9 +7499,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_brake_stop_overshoot",
-              "B": "hp_accel_dir_vel_dir_mix",
-              "D": "hp_kinematics_avg_v_err"
+              "A": "hp_kinematics_avg_v_err",
+              "B": "hp_xt_vt_slope_area_mix",
+              "D": "hp_brake_stop_overshoot"
             },
             "hints": [
               {
@@ -7512,13 +7512,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最后一秒末速度是多少？",
+                "prompt_zh": "能把开始刹车时的速度当作最后一秒的平均速度吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零",
-                  "等于最初速度"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "为零",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7533,12 +7533,12 @@
           {
             "key": "A",
             "text": "1.5 m",
-            "misconception_code": "hp_brake_stop_overshoot"
+            "misconception_code": "hp_kinematics_avg_v_err"
           },
           {
             "key": "B",
             "text": "2 m",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "C",
@@ -7548,7 +7548,7 @@
           {
             "key": "D",
             "text": "0 m",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "hp_brake_stop_overshoot"
           }
         ],
         "concept_rubric": [
@@ -7610,7 +7610,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
@@ -7641,9 +7641,10 @@
           "s1": 10,
           "s2": 10,
           "ans": 20,
-          "d1": 15,
+          "d1": 5.0,
           "w1": 10,
-          "w2": 12
+          "w2": 12,
+          "w3": 30
         },
         {
           "vv0": 20,
@@ -7652,9 +7653,10 @@
           "s1": 10,
           "s2": 40,
           "ans": 50,
-          "d1": 15,
+          "d1": 5.0,
           "w1": 40,
-          "w2": 14
+          "w2": 14,
+          "w3": 90
         },
         {
           "vv0": 20,
@@ -7663,9 +7665,10 @@
           "s1": 20,
           "s2": 50,
           "ans": 70,
-          "d1": 25,
+          "d1": 10.0,
           "w1": 50,
-          "w2": 25
+          "w2": 25,
+          "w3": 120
         },
         {
           "vv0": 30,
@@ -7674,9 +7677,10 @@
           "s1": 15,
           "s2": 90,
           "ans": 105,
-          "d1": 20,
+          "d1": 7.5,
           "w1": 90,
-          "w2": 21
+          "w2": 21,
+          "w3": 195
         },
         {
           "vv0": 20,
@@ -7685,9 +7689,10 @@
           "s1": 10,
           "s2": 50,
           "ans": 60,
-          "d1": 15,
+          "d1": 5.0,
           "w1": 50,
-          "w2": 15
+          "w2": 15,
+          "w3": 110
         },
         {
           "vv0": 10,
@@ -7696,9 +7701,10 @@
           "s1": 5,
           "s2": 25,
           "ans": 30,
-          "d1": 10,
+          "d1": 2.5,
           "w1": 25,
-          "w2": 10
+          "w2": 10,
+          "w3": 55
         },
         {
           "vv0": 24,
@@ -7707,9 +7713,10 @@
           "s1": 12,
           "s2": 48,
           "ans": 60,
-          "d1": 17,
+          "d1": 6.0,
           "w1": 48,
-          "w2": 16
+          "w2": 16,
+          "w3": 108
         },
         {
           "vv0": 30,
@@ -7718,9 +7725,10 @@
           "s1": 30,
           "s2": 90,
           "ans": 120,
-          "d1": 35,
+          "d1": 15.0,
           "w1": 90,
-          "w2": 36
+          "w2": 36,
+          "w3": 210
         }
       ],
       "stem_zh_template": "直线上一辆车以 {vv0} m/s 匀速行驶。发现静止障碍物后经 {vtr} s 才开始制动，反应期保持原速，随后以 {va} m/s² 的减速度匀减速至停。计入反应距离后，求模型中的总停车距离，不另计安全余量。",
@@ -7780,7 +7788,8 @@
           "checker": "check_brake_stop_time",
           "distractor_misconceptions": {
             "{w1}": "hp_brake_stop_overshoot",
-            "{w2}": "hp_kinematics_avg_v_err"
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "{w3}": "hp_kinematics_avg_v_err"
           },
           "hints": [
             {
@@ -7903,8 +7912,8 @@
             "checker": "check_brake_stop_time",
             "distractor_misconceptions": {
               "2.75": "hp_brake_stop_overshoot",
-              "1.5": "hp_brake_stop_overshoot",
-              "0.5": "hp_kinematics_avg_v_err"
+              "1.5": "hp_kinematics_avg_v_err",
+              "0.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -7983,8 +7992,8 @@
       "variant_pool": [
         {
           "sc": "小球从静止释放，不计空气阻力",
-          "ok": "落地前速度随时间均匀增加",
-          "w1": "下落越远重力加速度必越大",
+          "ok": "落地前速率随时间均匀增加",
+          "w1": "若取竖直向上为正，下落时速度分量一定为正",
           "w2": "速度与时间平方成正比",
           "w3": "越轻的球加速度越小",
           "proof": "重力加速度可视为常量。"
@@ -7992,37 +8001,37 @@
         {
           "sc": "讨论伽利略为什么利用斜面研究落体规律",
           "ok": "延长运动时间，方便检验距离与时间的关系",
-          "w1": "使沿斜面加速度大于重力加速度",
-          "w2": "使球完全不受重力",
+          "w1": "使小球沿斜面时与从相同高度竖直下落时的用时相同",
+          "w2": "使球的速度大小在下滑中保持不变",
           "w3": "直接读出任意时刻的瞬时速度",
           "proof": "较缓的运动降低了计时难度。"
         },
         {
           "sc": "实测物体下落过程中向下的加速度逐渐减小，变化远超读数误差",
           "ok": "应检查阻力等因素，不能直接采用恒定重力加速度模型",
-          "w1": "说明质量必在增加",
+          "w1": "说明此时一定只有重力作用",
           "w2": "说明向下速率必在减小",
-          "w3": "说明速度方向必向上",
+          "w3": "由加速度变小可以断定物体质量必在增加",
           "proof": "加速度趋势不符合所述恒定模型。"
         },
         {
           "sc": "在倾斜程度不同的斜面上检验由静止开始的匀加速规律",
           "ok": "比较同一斜面上位移与时间平方之比是否稳定",
           "w1": "强求所有斜面加速度都等于重力加速度",
-          "w2": "测出摩擦力就等于测出落体速度",
+          "w2": "测量小球速度是否与下滑时间的平方成正比",
           "w3": "只测一个起终点即可证实平方律",
           "proof": "不同斜面上的比例常数未必相同。"
         },
         {
           "sc": "小球与不旋转的吊舱同时由静止自由下落，初始相对静止，均忽略阻力",
           "ok": "在舱内看小球位置不变",
-          "w1": "舱内观察小球加速度一定向下且大小为 g",
-          "w2": "小球失去重力",
-          "w3": "小球比吊舱轻就会向上飘",
+          "w1": "舱内观察和在地面观察，测得的加速度必定相同",
+          "w2": "刚释放时两者的速度为零，之后一直保持静止不下落",
+          "w3": "若舱内小球位置不变，就能反推小球不受重力",
           "proof": "在地面系二者加速度相同。"
         }
       ],
-      "stem_zh_template": "在近地小范围内，{sc}。哪一项解释符合自由落体模型或实验逻辑？",
+      "stem_zh_template": "在近地小范围内，将重力场视为均匀，{sc}。哪一项解释符合自由落体模型或实验逻辑？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -8041,9 +8050,9 @@
             "D": "初速为零，随后只受重力"
           },
           "distractor_misconceptions": {
-            "A": "hp_accel_dir_vel_dir_mix",
-            "B": "hp_vector_sign_unassigned",
-            "C": "hp_particle_model_ref_err"
+            "A": "domain_boundary_omitted",
+            "B": "domain_boundary_omitted",
+            "C": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -8090,9 +8099,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_accel_dir_vel_dir_mix",
-            "B": "hp_vector_sign_unassigned",
-            "D": "hp_particle_model_ref_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_accel_dir_vel_dir_mix",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -8103,13 +8112,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一次实测能覆盖所有角度吗？",
+              "prompt_zh": "比较几次落体记录时，选择地面还是下落的吊舱作参考系，会影响记录的哪些信息？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "物体自身的质量",
+                "物体相对参考系的位置随时间的变化"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "物体相对参考系的位置随时间的变化",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8129,13 +8138,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": true,
@@ -8147,7 +8156,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_particle_model_ref_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -8162,7 +8171,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "等高同时静止释放形状不同的两个物体。在空气中落地有先后，抽气后该差距显著缩小。",
+        "stem_zh": "在同一地点从同一高度同时由静止释放质量和形状均不同的两个物体，均不接触管壁。在空气中落地有先后，抽气后该差距显著缩小。",
         "expected_answer": "支持阻力是原先差异的原因之一",
         "final_answer": "支持阻力是原先差异的原因之一",
         "action_zh": "支持阻力是原先差异的原因之一。",
@@ -8175,7 +8184,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "比较轻重物体的下落，怎样减少空气造成的混淆？",
+            "prompt_zh": "要比较不同质量的物体在重力作用下的运动，怎样减小其他因素造成的混淆？",
             "action_zh": "在同一近似真空环境等高同时静止释放。",
             "why_zh": "让初始条件一致，并尽可能排除空气阻力的差异，才能检验质量因素。",
             "checker": "check_kinematic_multi_stage",
@@ -8190,9 +8199,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_accel_dir_vel_dir_mix",
-              "B": "hp_vector_sign_unassigned",
-              "D": "hp_particle_model_ref_err"
+              "A": "domain_boundary_omitted",
+              "B": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8232,16 +8241,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "应复核释放同步性、初始状态和装置误差",
+              "A": "时差结果只能用释放不同步解释，复核其他因素没有意义",
               "B": "符合自由落体预期，不能据此判质量相等",
               "C": "能证明重物在任何环境都先落地",
               "D": "支持阻力是原先差异的原因之一"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_accel_dir_vel_dir_mix",
-              "B": "hp_vector_sign_unassigned",
-              "C": "hp_particle_model_ref_err"
+              "A": "domain_boundary_omitted",
+              "B": "converse_confusion",
+              "C": "converse_confusion"
             },
             "hints": [
               {
@@ -8272,18 +8281,18 @@
         "final_options": [
           {
             "key": "A",
-            "text": "应复核释放同步性、初始状态和装置误差",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "text": "时差结果只能用释放不同步解释，复核其他因素没有意义",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "符合自由落体预期，不能据此判质量相等",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "C",
             "text": "能证明重物在任何环境都先落地",
-            "misconception_code": "hp_particle_model_ref_err"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
@@ -8341,12 +8350,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "C",
@@ -8356,7 +8365,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_particle_model_ref_err"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -8430,6 +8439,13 @@
           "ans": 110,
           "w1": 55,
           "w2": 605
+        },
+        {
+          "vt": 10,
+          "vh": 500,
+          "ans": 100,
+          "w1": 50,
+          "w2": 500
         }
       ],
       "stem_zh_template": "物体从静止自由下落 {vt} s 后触地。不计空气阻力，g＝10 m/s²。根据下落高度求触地前瞬间的速率。",
@@ -8489,13 +8505,14 @@
           "checker": "check_kinematic_multi_stage",
           "distractor_misconceptions": {
             "{w1}": "hp_kinematics_avg_v_err",
-            "{w2}": "hp_accel_dir_vel_dir_mix"
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "0": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较速度图中三角形的高与等面积、等底矩形的高。"
+              "prompt_zh": "在速率与时间图上比较最后一点和整段的平均高度。"
             },
             {
               "level": 2,
@@ -8591,7 +8608,7 @@
             "expected_answer": "3",
             "checker": "check_kinematic_multi_stage",
             "distractor_misconceptions": {
-              "2": "hp_kinematics_avg_v_err",
+              "2": "hp_disp_vs_dist_scalar_err",
               "2.5": "hp_kinematics_avg_v_err",
               "4": "hp_accel_dir_vel_dir_mix"
             },
@@ -8675,7 +8692,7 @@
           "v": "round(v0 - g * t, 4)",
           "h_w1": "round(v0 * t + 0.5 * g * t * t, 4)",
           "h_w2": "round(v0 * t, 4)",
-          "h_w3": "round(2 * v0 * t, 4)",
+          "h_w3": "round(v0*t-0.25*g*t*t,4)",
           "w1": "round(v0 + g * t, 4)",
           "w2": "round(-g * t, 4)",
           "w3": "round(v0 - 0.5 * g * t, 4)"
@@ -8754,13 +8771,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在最高点瞬间什么量为零？",
+              "prompt_zh": "把正方向取反会改变物体达到最高点的时刻吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加速度",
-                "速度"
+                "会",
+                "不会"
               ],
-              "sub_expected": "速度",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8805,7 +8822,7 @@
             "unit_suffix": "s",
             "expected_answer": "3",
             "distractor_misconceptions": {
-              "6": "hp_accel_dir_vel_dir_mix",
+              "6": "hp_disp_vs_dist_scalar_err",
               "1.5": "hp_kinematics_avg_v_err"
             },
             "hints": [
@@ -8860,13 +8877,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "回到出发点时朝哪边运动？",
+                "prompt_zh": "运动方向相反时，速率相同的两次速度分量能记成同一个数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "下方",
-                  "上方"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "下方",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9130,13 +9147,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "条形面积的单位是两边单位的乘积吗？",
+                "prompt_zh": "用秒和毫秒分别标同一时段，时间轴的读数需要换算吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9179,13 +9196,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "位置乘以时间仍是长度吗？",
+                "prompt_zh": "两块图形的几何面积相同，它们的有向面积就一定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9311,7 +9328,8 @@
           "spos": 12,
           "sneg": 4,
           "disp": 8,
-          "ans": 16
+          "ans": 16,
+          "rectangles": 32
         },
         {
           "vt1": 4,
@@ -9322,7 +9340,8 @@
           "spos": 16,
           "sneg": 6,
           "disp": 10,
-          "ans": 22
+          "ans": 22,
+          "rectangles": 44
         },
         {
           "vt1": 6,
@@ -9333,7 +9352,8 @@
           "spos": 18,
           "sneg": 6,
           "disp": 12,
-          "ans": 24
+          "ans": 24,
+          "rectangles": 48
         },
         {
           "vt1": 6,
@@ -9344,7 +9364,8 @@
           "spos": 24,
           "sneg": 6,
           "disp": 18,
-          "ans": 30
+          "ans": 30,
+          "rectangles": 60
         },
         {
           "vt1": 4,
@@ -9355,7 +9376,8 @@
           "spos": 20,
           "sneg": 4,
           "disp": 16,
-          "ans": 24
+          "ans": 24,
+          "rectangles": 48
         },
         {
           "vt1": 6,
@@ -9366,7 +9388,8 @@
           "spos": 30,
           "sneg": 10,
           "disp": 20,
-          "ans": 40
+          "ans": 40,
+          "rectangles": 80
         },
         {
           "vt1": 8,
@@ -9377,7 +9400,8 @@
           "spos": 24,
           "sneg": 8,
           "disp": 16,
-          "ans": 32
+          "ans": 32,
+          "rectangles": 64
         },
         {
           "vt1": 4,
@@ -9388,10 +9412,35 @@
           "spos": 24,
           "sneg": 6,
           "disp": 18,
-          "ans": 30
+          "ans": 30,
+          "rectangles": 60
+        },
+        {
+          "vt1": 2,
+          "vt2": 3,
+          "vt_tot": 5,
+          "vv1": 6,
+          "vv2": 4,
+          "spos": 6,
+          "sneg": 6,
+          "disp": 0,
+          "ans": 12,
+          "rectangles": 24
+        },
+        {
+          "vt1": 2,
+          "vt2": 4,
+          "vt_tot": 6,
+          "vv1": 4,
+          "vv2": 6,
+          "spos": 4,
+          "sneg": 12,
+          "disp": -8,
+          "ans": 16,
+          "rectangles": 32
         }
       ],
-      "stem_zh_template": "沿直线运动的质点，速度图线由两条相接的线段组成。开始时为 +{vv1} m/s，第 {vt1} s 末为零，第 {vt_tot} s 末为 −{vv2} m/s。以位移为对照，求这段时间的路程。",
+      "stem_zh_template": "沿直线运动的质点，速度图线由在速度为零处相接的两条直线段组成。开始时为 +{vv1} m/s，第 {vt1} s 末为零，第 {vt_tot} s 末为 −{vv2} m/s。以位移为对照，求这段时间的路程。",
       "final_answer_template": "{ans} m",
       "steps": [
         {
@@ -9448,7 +9497,8 @@
           "checker": "check_kinematic_graphs",
           "distractor_misconceptions": {
             "{disp}": "hp_disp_vs_dist_scalar_err",
-            "{spos}": "hp_xt_vt_slope_area_mix"
+            "{spos}": "hp_xt_vt_slope_area_mix",
+            "{rectangles}": "hp_kinematics_avg_v_err"
           },
           "hints": [
             {
@@ -9509,7 +9559,7 @@
             "checker": "check_kinematic_graphs",
             "distractor_misconceptions": {
               "2": "hp_xt_vt_slope_area_mix",
-              "3": "hp_xt_vt_slope_area_mix"
+              "3": "hp_kinematics_avg_v_err"
             },
             "hints": [
               {
@@ -9552,7 +9602,7 @@
             "distractor_misconceptions": {
               "12": "hp_disp_vs_dist_scalar_err",
               "36": "hp_xt_vt_slope_area_mix",
-              "24": "hp_xt_vt_slope_area_mix"
+              "24": "hp_kinematics_avg_v_err"
             },
             "hints": [
               {
@@ -9563,13 +9613,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速度先正后负，求总路程时应怎样合并两段面积的大小？",
+                "prompt_zh": "在运动方向反转的瞬间，路程表需要清零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相减",
-                  "相加"
+                  "要",
+                  "不用"
                 ],
-                "sub_expected": "相加",
+                "sub_expected": "不用",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9616,7 +9666,11 @@
             1,
             2,
             3,
-            4
+            4,
+            -1,
+            -2,
+            -3,
+            -4
           ],
           "t1": [
             1,
@@ -9629,7 +9683,7 @@
             6
           ]
         },
-        "constraint": "t2 > t1 and a > 0",
+        "constraint": "t2 > t1",
         "derived": {
           "delta_v": "a*(t2-t1)",
           "w1": "a*t2",
@@ -9637,7 +9691,7 @@
           "w3": "a*(t1+t2)"
         }
       },
-      "stem_zh_template": "直线运动中，从 $t_1={t1}$ s 到 $t_2={t2}$ s，加速度 $a$ 恒为 {a} m/s²。先写出这段的速度变化量表达式，再求数值。",
+      "stem_zh_template": "取向右为正。直线运动中，从 $t_1={t1}$ s 到 $t_2={t2}$ s，加速度 $a$ 恒为 {a} m/s²。先写出这段的速度变化量表达式，再求数值。",
       "final_answer_template": "{delta_v} m/s",
       "steps": [
         {
@@ -9662,13 +9716,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "加速度图下有向面积的量纲是什么？",
+              "prompt_zh": "若反转正方向，图上同一时段的横向宽度会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "位移",
-                "速度"
+                "不会",
+                "会"
               ],
-              "sub_expected": "速度",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9691,7 +9745,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_xt_vt_slope_area_mix",
             "{w2}": "hp_vector_sign_unassigned",
-            "{w3}": "hp_xt_vt_slope_area_mix"
+            "{w3}": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -9744,7 +9798,7 @@
           "text_zh": "{w3} m/s",
           "is_correct": false,
           "answer_value": "{w3} m/s",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         }
       ],
       "unseen_transfer": {
@@ -9825,7 +9879,7 @@
             "distractor_misconceptions": {
               "-4": "hp_accel_dir_vel_dir_mix",
               "9": "hp_vector_sign_unassigned",
-              "-1": "hp_vector_sign_unassigned"
+              "-1": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -9872,7 +9926,7 @@
           {
             "key": "D",
             "text": "-1 m/s",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           }
         ],
         "reference_solver": "ast:str(int(round(v+a*t+s*b))) + ' m/s'",
@@ -9915,7 +9969,7 @@
         {
           "key": "D",
           "text": "{w3} m/s",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         }
       ]
     },
@@ -9941,8 +9995,8 @@
         {
           "sc": "纵轴为速度平方，横轴为 x",
           "ok": "$2a$",
-          "w1": "斜率等于加速度 $a$",
-          "w2": "$1/(2a)$",
+          "w1": "$a/2$",
+          "w2": "斜率等于加速度 $a$",
           "w3": "$2/a$",
           "proof": "速度平方的增量为两倍加速度乘位移。"
         },
@@ -9957,9 +10011,9 @@
         {
           "sc": "纵轴取 $2x/t$，横轴取正时间 t",
           "ok": "斜率等于加速度 $a$",
-          "w1": "$1/(2a)$",
-          "w2": "$2/a$",
-          "w3": "$a/2$",
+          "w1": "$a/2$",
+          "w2": "$2a$",
+          "w3": "$2/a$",
           "proof": "纵截距为初速度两倍。"
         },
         {
@@ -9979,7 +10033,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t09.s4",
           "answer_type": "choice",
-          "prompt_zh": "对非标准运动图求斜率，哪种方法稳妥？",
+          "prompt_zh": "对变换后呈直线的运动图，怎样从运动关系得到斜率？",
           "action_zh": "把纵轴量写成横轴量的一次函数，读取一次项系数。",
           "why_zh": "先把运动方程改写为与坐标轴一致的形式，再检查斜率单位。",
           "checker": "check_closed_choice",
@@ -9995,7 +10049,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_kinematics_avg_v_err",
+            "C": "hp_xt_vt_slope_area_mix",
             "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
@@ -10043,9 +10097,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_xt_vt_slope_area_mix",
-            "B": "hp_kinematics_avg_v_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "A": "formula_misapplied",
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -10078,19 +10132,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -10124,7 +10178,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "解释拟合直线在纵轴上的截距时需注意什么？",
+            "prompt_zh": "对不同纵坐标的直线图，关于纵截距的哪种提醒适用？",
             "action_zh": "数学外推点可能不在原式的定义域内。",
             "why_zh": "变换后可能含除法，截距可由趋势推出，但原表达式在对应点未必有定义。",
             "checker": "check_closed_choice",
@@ -10133,15 +10187,15 @@
             "unit_suffix": null,
             "options": {
               "A": "数学外推点可能不在原式的定义域内",
-              "B": "截距就是瞬时速度",
-              "C": "未测零点就不能计算截距",
-              "D": "任何图上的截距都等于零"
+              "B": "不论纵轴是什么，截距就是瞬时速度",
+              "C": "未记录零时刻就不能算任何截距",
+              "D": "任何运动图上的截距都等于零"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_kinematics_avg_v_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "B": "domain_boundary_omitted",
+              "C": "hp_xt_vt_slope_area_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10152,11 +10206,11 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "除式的分子分母都为零能直接取商吗？",
+                "prompt_zh": "只知道斜率，能确定一条直线在纵轴上的位置吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "能",
+                  "不能"
                 ],
                 "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
@@ -10188,15 +10242,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "B": "hp_kinematics_avg_v_err",
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
               "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分公式的原式和化简式。"
+                "prompt_zh": "先看纵轴究竟表示什么量，再检查起点能否取值。"
               },
               {
                 "level": 2,
@@ -10222,12 +10276,12 @@
           {
             "key": "A",
             "text": "外推为初速度的两倍，原式在零时刻无定义",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "外推为零",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -10289,17 +10343,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "D",
@@ -10360,14 +10414,14 @@
           "proof": "后者从落后更多转为追近。"
         }
       ],
-      "stem_zh_template": "在相遇前比较前后位置，{sc}。所述时刻前后，间距怎样变化？",
+      "stem_zh_template": "在尚未相遇的观测时段内，物体同向直行，取前进方向为正，{sc}。所述时刻前后，间距怎样变化？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u01.t10.s1",
           "answer_type": "choice",
-          "prompt_zh": "两车同向直行，未相遇，前车坐标减后车坐标为间距。间距对时间的瞬时变化率为负时一定有什么关系？",
+          "prompt_zh": "两车同向直行且尚未相遇，前车坐标减后车坐标为间距。间距对时间的瞬时变化率为负时一定有什么关系？",
           "action_zh": "后车速度超过前车。",
           "why_zh": "考察相同短时内前后两车各走多远，间距的变化率为前车速度减后车速度。",
           "checker": "check_kinematic_multi_stage",
@@ -10379,9 +10433,9 @@
             "D": "后车速度超过前车"
           },
           "distractor_misconceptions": {
-            "A": "hp_chase_equal_v_miss",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_vector_sign_unassigned"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "B": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
@@ -10428,9 +10482,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_chase_equal_v_miss",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_vector_sign_unassigned"
+            "A": "hp_vector_sign_unassigned",
+            "C": "hp_chase_equal_v_miss",
+            "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -10467,7 +10521,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_chase_equal_v_miss"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -10479,13 +10533,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_chase_equal_v_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ],
       "unseen_transfer": {
@@ -10513,7 +10567,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "在一段有限时间内寻找间距最大值，除内部转折点还应查哪里？",
+            "prompt_zh": "在有限时段内找间距的极值，除了内部转折点还要检查哪些位置？",
             "action_zh": "两端时刻及分段交界。",
             "why_zh": "单调变化的间距可能在边界取极值。内部光滑极值通常需要相对速度为零。",
             "checker": "check_kinematic_multi_stage",
@@ -10528,9 +10582,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_chase_equal_v_miss",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_vector_sign_unassigned"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "C": "hp_chase_equal_v_miss",
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -10577,9 +10631,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_chase_equal_v_miss",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_vector_sign_unassigned"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_chase_equal_v_miss",
+              "D": "hp_chase_equal_v_miss"
             },
             "hints": [
               {
@@ -10590,13 +10644,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负差持续时距离怎样？",
+                "prompt_zh": "间距一度变小就说明两车最终一定相遇吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大",
-                  "缩小"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "缩小",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10616,17 +10670,17 @@
           {
             "key": "B",
             "text": "在结束时刻",
-            "misconception_code": "hp_chase_equal_v_miss"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "只在内部共速时刻",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_chase_equal_v_miss"
           },
           {
             "key": "D",
             "text": "整段都取得",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_chase_equal_v_miss"
           }
         ],
         "concept_rubric": [
@@ -10678,7 +10732,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_chase_equal_v_miss"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -10688,12 +10742,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_chase_equal_v_miss"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ]
     },
@@ -10710,14 +10764,14 @@
       "variant_pool": [
         {
           "sc": "前者沿直线匀速行驶，后者从同地同时由静止匀加速追赶，考察再次相遇前的间距",
-          "ok": "共速时间距最大",
+          "ok": "共速时，间距最大",
           "w1": "共速时再次相遇",
-          "w2": "后者一直落后更多",
+          "w2": "后者一出发，两者间距就开始减小",
           "w3": "两者不可能再次相遇",
           "proof": "前者先领先，后者共速后才开始缩小差距。"
         },
         {
-          "sc": "后车较快，立即匀减速，前车匀速，考察后车减速到共速为止的最大追近量",
+          "sc": "后车较快，立即匀减速，前车匀速。把两车看作在平行轨道上运动的质点，求到共速为止的最大追近量",
           "ok": "查共速时累计追近量",
           "w1": "只查后车的全部制动距离",
           "w2": "共速前间距一直增加",
@@ -10749,7 +10803,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t10.s2",
           "answer_type": "choice",
-          "prompt_zh": "比较刹车前后会不会相遇，怎样把初始间距纳入计算？",
+          "prompt_zh": "两车沿直线同向运动，后车起初落后。怎样把初距纳入相遇判据？",
           "action_zh": "看后车比前车多走的最大距离能否达到初距。",
           "why_zh": "把两条速度曲线间的有向面积与起始间距比较，先确认有关时段都有效。",
           "checker": "choice.exact_with_misconception",
@@ -10764,9 +10818,9 @@
             "D": "看哪辆车先启动"
           },
           "distractor_misconceptions": {
-            "B": "hp_chase_equal_v_miss",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_brake_stop_overshoot"
+            "B": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_chase_equal_v_miss",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10814,8 +10868,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_chase_equal_v_miss",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_brake_stop_overshoot"
+            "C": "hp_vector_sign_unassigned",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10860,18 +10914,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_brake_stop_overshoot"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "平行导轨上两个质点位置可交叉，开始时有正间距，后者初速较大，随后速度差线性下降，穿过零点。初距等于共速前两速度图之间的面积。",
+        "stem_zh": "平行导轨上两个质点同时开始沿同一方向运动，沿轨道的位置坐标允许相等，开始时有正间距，后者初速较大，随后后方速度减前方速度所得的差线性下降，穿过零点。初距等于共速前两速度图之间的面积。",
         "expected_answer": "正好共速时",
         "final_answer": "正好共速时",
         "action_zh": "正好共速时。",
@@ -10885,7 +10939,7 @@
           {
             "key": "B",
             "text": "整个过程追不上",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_chase_equal_v_miss"
           },
           {
             "key": "C",
@@ -10895,7 +10949,7 @@
           {
             "key": "D",
             "text": "共速之前",
-            "misconception_code": "hp_brake_stop_overshoot"
+            "misconception_code": "hp_chase_equal_v_miss"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10906,47 +10960,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u01.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "两质点同向，初距为正，追及方先快后慢，仅一次共速。恰好接触的临界状态是什么？",
-            "action_zh": "共速时位置也相同。",
-            "why_zh": "相对位移达到峰值时刚好补足初距，间距的最小值为零。",
+            "prompt_zh": "规定追近速度为起初在后的质点速度减去起初在前的质点速度。如何从速度图读取一段内的累计追近量？",
+            "action_zh": "求两条图线间以这一速度差为高的有向面积",
+            "why_zh": "速度差乘以小段时间给出这一小段的相对位移。累积时，要保留相对速度的正负号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "共速时仍有正间隙",
-              "B": "后车刚启动时相遇",
-              "C": "后车刚开始制动时停止",
-              "D": "共速时位置也相同"
+              "A": "求各自速度图的斜率后相加",
+              "B": "直接读取两图交点的纵坐标",
+              "C": "只读后方质点的最大速度",
+              "D": "求两条图线间以这一速度差为高的有向面积"
             },
             "distractor_misconceptions": {
-              "A": "hp_chase_equal_v_miss",
+              "A": "hp_xt_vt_slope_area_mix",
               "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_brake_stop_overshoot"
+              "C": "hp_chase_equal_v_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看相对位移曲线峰顶。"
+                "prompt_zh": "在同一时刻画一小段竖线比较两条速度图。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "超过初距前是否已达到过初距？",
+                "prompt_zh": "速度相等时，位置也必然相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "没有"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相对位移达到峰值时刚好补足初距，间距的最小值为零。据此可得“共速时位置也相同”。"
+                "prompt_zh": "速度差乘以小段时间给出这一小段的相对位移。累积时，要保留相对速度的正负号。据此可得，求两条图线间以这一速度差为高的有向面积。"
               }
             ]
           },
@@ -10955,7 +11009,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "后者第一次达到前者位置发生在何时？",
+            "prompt_zh": "后方质点能否达到前方质点的纵向位置？若能，首次发生在何时？",
             "action_zh": "正好共速时。",
             "why_zh": "累计追近量在共速前单调增加，共速后减小。到达峰值才填满初距。",
             "checker": "choice.exact_with_misconception",
@@ -10971,8 +11025,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_chase_equal_v_miss",
-              "B": "hp_xt_vt_slope_area_mix",
-              "D": "hp_brake_stop_overshoot"
+              "B": "hp_chase_equal_v_miss",
+              "D": "hp_chase_equal_v_miss"
             },
             "hints": [
               {
@@ -11069,12 +11123,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_brake_stop_overshoot"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -11090,7 +11144,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "货车匀速经过静止巡检车，两车同地同时开始计时，巡检车从静止匀加速追赶",
+          "sc": "货车匀速经过静止巡检车，两车同地同时开始计时，巡检车从静止匀加速追赶，求再次到达同一纵向位置的时刻",
           "ok": "从位置相等方程中取非零正根",
           "w1": "取计时零点作为再次追上时间",
           "w2": "以共速时刻为相遇时刻",
@@ -11102,7 +11156,7 @@
           "ok": "先查共速前的追近面积",
           "w1": "把后车负速度用于停后的计算",
           "w2": "只要后车会停就不会碰到",
-          "w3": "只查后车停止后的间距",
+          "w3": "只比较两车的初速度大小，不必知道初距",
           "proof": "最大追近量在共速时取得。"
         },
         {
@@ -11116,7 +11170,7 @@
         {
           "sc": "后车匀速，前车从静止匀加速",
           "ok": "先看共速时后车最多能追近多少",
-          "w1": "共速后后车一定追上",
+          "w1": "共速以后后车相对前车的速度才由负变正",
           "w2": "只要初距有限就会相遇",
           "w3": "用前车总路程作为间距",
           "proof": "前车赶上后车速率后，后车不再缩小间距。"
@@ -11130,7 +11184,7 @@
           "proof": "两者位移相等才会回到相同位置。"
         }
       ],
-      "stem_zh_template": "判断沿直线同向行驶的两车位置是否相同，制动后不倒退。{sc}。怎样安排建模步骤？",
+      "stem_zh_template": "将车视为质点，比较同向直线运动时两车的纵向位置，制动后不倒退。{sc}。怎样安排建模步骤？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -11153,9 +11207,9 @@
             "D": "只比较两车初速之差"
           },
           "distractor_misconceptions": {
-            "A": "hp_chase_equal_v_miss",
+            "A": "hp_brake_stop_overshoot",
             "C": "hp_brake_stop_overshoot",
-            "D": "hp_xt_vt_slope_area_mix"
+            "D": "hp_chase_equal_v_miss"
           },
           "hints": [
             {
@@ -11202,8 +11256,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_chase_equal_v_miss",
-            "C": "hp_brake_stop_overshoot",
+            "B": "hp_brake_stop_overshoot",
+            "C": "hp_chase_equal_v_miss",
             "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
@@ -11243,13 +11297,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_chase_equal_v_miss"
+          "misconception_code": "hp_brake_stop_overshoot"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_brake_stop_overshoot"
+          "misconception_code": "hp_chase_equal_v_miss"
         },
         {
           "is_correct": false,
@@ -11270,10 +11324,10 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两条平行轨上小车都在制动，达到零速即静止。在最早的停车时刻前两车没有相遇。后车先停，前车还会继续行驶两秒。",
-        "expected_answer": "在首个停时，之后只会变大",
-        "final_answer": "在首个停时，之后只会变大",
-        "action_zh": "在首个停时，之后只会变大。",
+        "stem_zh": "两条平行轨上两车同向行驶并都在制动，达到零速即静止。在最早的停车时刻前两车纵向位置没有重合。后车先停，前车还会继续行驶两秒。",
+        "expected_answer": "仅在首个停时取得，随后先变大再保持不变",
+        "final_answer": "仅在首个停时取得，随后先变大再保持不变",
+        "action_zh": "仅在首个停时取得，随后先变大再保持不变。",
         "why_zh": "剩余阶段若只有一车运动，间距单调，若两车都静止则间距不变。后车坐标已固定。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
@@ -11298,9 +11352,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_chase_equal_v_miss",
-              "B": "hp_brake_stop_overshoot",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_brake_stop_overshoot",
+              "B": "hp_chase_equal_v_miss",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -11332,15 +11386,15 @@
             "step_index": 2,
             "kc_id": "h_phys.u01.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "后续最小间距在哪里取得？",
-            "action_zh": "在首个停时，之后只会变大。",
+            "prompt_zh": "从第一辆车停止时起，纵向间距在哪些时刻最小？",
+            "action_zh": "仅在首个停时取得，随后先变大再保持不变。",
             "why_zh": "剩余阶段若只有一车运动，间距单调，若两车都静止则间距不变。后车坐标已固定。",
             "checker": "check_brake_stop_time",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "在首个停时，之后只会变大",
+              "A": "仅在首个停时取得，随后先变大再保持不变",
               "B": "从第二个停时起最小",
               "C": "必定在两停时正中",
               "D": "从首个停时起一直相同"
@@ -11348,8 +11402,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_chase_equal_v_miss",
-              "C": "hp_brake_stop_overshoot",
-              "D": "hp_xt_vt_slope_area_mix"
+              "C": "hp_chase_equal_v_miss",
+              "D": "hp_brake_stop_overshoot"
             },
             "hints": [
               {
@@ -11360,19 +11414,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只有前车在继续向前走时间距会怎样？",
+                "prompt_zh": "两辆车都停止后，还需要继续沿用两段制动公式吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减小",
-                  "增大"
+                  "不需要",
+                  "需要"
                 ],
-                "sub_expected": "增大",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "剩余阶段若只有一车运动，间距单调，若两车都静止则间距不变。后车坐标已固定。据此可得“在首个停时，之后只会变大”。"
+                "prompt_zh": "剩余阶段若只有一车运动，间距单调，若两车都静止则间距不变。后车坐标已固定。据此可得“仅在首个停时取得，随后先变大再保持不变”。"
               }
             ]
           }
@@ -11380,7 +11434,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "在首个停时，之后只会变大",
+            "text": "仅在首个停时取得，随后先变大再保持不变",
             "is_correct": "true"
           },
           {
@@ -11391,12 +11445,12 @@
           {
             "key": "C",
             "text": "必定在两停时正中",
-            "misconception_code": "hp_brake_stop_overshoot"
+            "misconception_code": "hp_chase_equal_v_miss"
           },
           {
             "key": "D",
             "text": "从首个停时起一直相同",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_brake_stop_overshoot"
           }
         ],
         "concept_rubric": [
@@ -11453,12 +11507,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_chase_equal_v_miss"
+          "misconception_code": "hp_brake_stop_overshoot"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_brake_stop_overshoot"
+          "misconception_code": "hp_chase_equal_v_miss"
         },
         {
           "key": "D",

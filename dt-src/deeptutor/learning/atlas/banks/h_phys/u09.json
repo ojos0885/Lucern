@@ -34,12 +34,12 @@
           "sc": "水平弹簧振子离开平衡位置，向负向端点运动，尚未到端点",
           "ok": "加速度向正方向且越来越大，速率减小",
           "w1": "回复力与速度同向，振子做加速运动",
-          "w2": "位移增大但回复力保持恒定不变",
+          "w2": "位移大小增大而回复力大小保持不变",
           "w3": "到达最大负位移处时加速度变为零",
           "proof": "加速度与速度反向，位移绝对值增大。"
         },
         {
-          "sc": "竖直侧壁、截面均匀的柱体漂浮，小幅竖直振动，始终部分浸没，液面近似固定，忽略阻力和液体随动效应",
+          "sc": "竖直侧壁、横截面均匀的柱体在液体中漂浮，取向上为正。柱体小幅竖直振动，始终部分浸没，液面近似固定，忽略阻力和液体随动效应",
           "ok": "浮力减重力提供竖直回复作用",
           "w1": "另加独立回复力",
           "w2": "浮力不随浸入深度而变",
@@ -70,9 +70,9 @@
             "D": "沿振动方向使物体趋向平衡位置的作用效果"
           },
           "distractor_misconceptions": {
-            "A": "hp_shm_phase_quarter_t_err",
-            "B": "hp_fbd_missing_force",
-            "C": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_fbd_missing_force",
+            "B": "hp_accel_dir_vel_dir_mix",
+            "C": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -119,9 +119,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_shm_phase_quarter_t_err",
-            "C": "hp_fbd_missing_force",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "B": "hp_fbd_missing_force",
+            "C": "hp_accel_dir_vel_dir_mix",
+            "D": "hp_centripetal_extra_force"
           },
           "hints": [
             {
@@ -160,19 +160,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_centripetal_extra_force"
         }
       ],
       "unseen_transfer": {
@@ -186,17 +186,17 @@
           {
             "key": "A",
             "text": "径向非零，切向为零",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "hp_centripetal_extra_force"
           },
           {
             "key": "B",
             "text": "两者都非零",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "C",
             "text": "两者都为零",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "D",
@@ -212,22 +212,22 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "为什么小角度单摆经过最低点时切向加速度为零，却不能断定合力为零？",
-            "action_zh": "仍有沿绳指向悬点的向心加速度。",
-            "why_zh": "摆球沿圆弧运动，有速率就需要径向加速度，切向和径向须分开讨论。",
+            "prompt_zh": "理想单摆沿圆弧运动，要分别判断加速度的两个分量，应采用哪种方法？",
+            "action_zh": "沿切线分析速率变化，沿半径分析速度方向变化。",
+            "why_zh": "径向加速度的大小由速率和半径决定，切向加速度由重力的切向分量决定。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "此时摆球速度为零",
-              "B": "绳子不能提供拉力",
-              "C": "仍有沿绳指向悬点的向心加速度",
-              "D": "重力消失"
+              "A": "把绳的拉力直接当作径向合力",
+              "B": "额外添加一个始终指向悬点的独立外力",
+              "C": "沿切线分析速率变化，沿半径分析速度方向变化",
+              "D": "只看摆球的速度大小有没有增加"
             },
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
+              "A": "hp_centripetal_extra_force",
               "B": "hp_fbd_missing_force",
               "D": "hp_accel_dir_vel_dir_mix"
             },
@@ -235,24 +235,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "速度方向在最低点附近是否改变。"
+                "prompt_zh": "在当前位置画出轨迹的切线和绳的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿曲线运动时即使速率瞬时不变也会有加速度吗？",
+                "prompt_zh": "摆线拉力在轨迹切线上的分量是否为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "不为零",
+                  "为零"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "摆球沿圆弧运动，有速率就需要径向加速度，切向和径向须分开讨论。据此可得“仍有沿绳指向悬点的向心加速度”。"
+                "prompt_zh": "径向加速度的大小由速率和半径决定，切向加速度由重力的切向分量决定。据此可得“沿切线分析速率变化，沿半径分析速度方向变化”。"
               }
             ]
           },
@@ -261,7 +261,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u09.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "径向、切向加速度大小如何？",
+            "prompt_zh": "在题述位置，径向与切向加速度的大小各是否为零？",
             "action_zh": "径向为零，切向非零。",
             "why_zh": "径向加速度为速率平方除以摆长，切向分量取决于偏角正弦。只有切向分量。",
             "checker": "choice.exact_with_misconception",
@@ -276,9 +276,9 @@
               "D": "径向为零，切向非零"
             },
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
-              "B": "hp_fbd_missing_force",
-              "C": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_centripetal_extra_force",
+              "B": "hp_accel_dir_vel_dir_mix",
+              "C": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -289,13 +289,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "端点瞬时速率为零吗？",
+                "prompt_zh": "若把摆球速度方向反过来而速率不变，径向加速度大小会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "最大",
-                  "为零"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "为零",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -370,17 +370,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_centripetal_extra_force"
         }
       ]
     },
@@ -455,9 +455,9 @@
             "D": "看振动图下方的面积"
           },
           "distractor_misconceptions": {
-            "A": "hp_shm_phase_quarter_t_err",
-            "B": "hp_xt_vt_slope_area_mix",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "B": "domain_boundary_omitted",
+            "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -504,9 +504,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_shm_phase_quarter_t_err",
+            "A": "hp_accel_dir_vel_dir_mix",
             "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -517,13 +517,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "端点瞬时速度为零吗？",
+              "prompt_zh": "正弦曲线在横轴上方时，表示振子位于平衡位置的哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "速率最大",
-                "为零"
+                "右侧",
+                "左侧"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "右侧",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -543,7 +543,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": true,
@@ -561,7 +561,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -604,9 +604,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_dim_homogeneity_exp_err",
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -653,9 +653,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "B": "formula_misapplied",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -666,13 +666,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负端点到正端点需半个周期吗？",
+                "prompt_zh": "两次连续经过同一位置，是否一定沿同一方向运动？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要",
-                  "不用"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -687,17 +687,17 @@
           {
             "key": "A",
             "text": "6 s",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "B",
             "text": "9 s",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "12 s",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "D",
@@ -754,7 +754,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "B",
@@ -769,7 +769,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -793,56 +793,64 @@
           "vmg": 10,
           "ans": 20,
           "w1": 10,
-          "w2": 30
+          "w2": 30,
+          "w3": 0
         },
         {
           "vm": 2,
           "vmg": 20,
           "ans": 40,
           "w1": 20,
-          "w2": 60
+          "w2": 60,
+          "w3": 0
         },
         {
           "vm": 3,
           "vmg": 30,
           "ans": 60,
           "w1": 30,
-          "w2": 90
+          "w2": 90,
+          "w3": 0
         },
         {
           "vm": 4,
           "vmg": 40,
           "ans": 80,
           "w1": 40,
-          "w2": 120
+          "w2": 120,
+          "w3": 0
         },
         {
           "vm": 5,
           "vmg": 50,
           "ans": 100,
           "w1": 50,
-          "w2": 150
+          "w2": 150,
+          "w3": 0
         },
         {
           "vm": 6,
           "vmg": 60,
           "ans": 120,
           "w1": 60,
-          "w2": 180
+          "w2": 180,
+          "w3": 0
         },
         {
           "vm": 7,
           "vmg": 70,
           "ans": 140,
           "w1": 70,
-          "w2": 210
+          "w2": 210,
+          "w3": 0
         },
         {
           "vm": 8,
           "vmg": 80,
           "ans": 160,
           "w1": 80,
-          "w2": 240
+          "w2": 240,
+          "w3": 0
         }
       ],
       "stem_zh_template": "质量 {vm} kg 的物体挂在竖直理想轻弹簧下端，在弹性限度内做简谐运动。最高点时弹簧恰为原长。取 $g=10$ m/s²，由最低点处的加速度求该处弹簧弹力的大小。",
@@ -859,7 +867,7 @@
           "expected_answer": "B",
           "checker": "check_wave_optics_multi",
           "distractor_misconceptions": {
-            "A": "hp_shm_phase_quarter_t_err",
+            "A": "hp_vector_sign_unassigned",
             "C": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
@@ -906,8 +914,9 @@
           "expected_answer": "{ans}",
           "checker": "check_wave_optics_multi",
           "distractor_misconceptions": {
-            "{w1}": "hp_hooke_x_len_swap",
-            "{w2}": "hp_fbd_missing_force"
+            "{w1}": "hp_fbd_missing_force",
+            "{w2}": "hp_hooke_x_len_swap",
+            "{w3}": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
@@ -968,7 +977,7 @@
             "checker": "check_wave_optics_multi",
             "distractor_misconceptions": {
               "0.2": "hp_hooke_x_len_swap",
-              "0.01": "hp_hooke_x_len_swap"
+              "0.01": "formula_misapplied"
             },
             "hints": [
               {
@@ -1009,9 +1018,9 @@
             "expected_answer": "0.2",
             "checker": "check_wave_optics_multi",
             "distractor_misconceptions": {
-              "0.1": "hp_shm_phase_quarter_t_err",
-              "0.4": "hp_hooke_x_len_swap",
-              "0.05": "hp_shm_phase_quarter_t_err"
+              "0.1": "hp_hooke_x_len_swap",
+              "0.4": "formula_misapplied",
+              "0.05": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1071,33 +1080,33 @@
         {
           "sc": "从平衡位置出发经过四分之一周期",
           "ok": "振子恰好到达最大位移端点处，通过的路程为 $A$，位移大小也为 $A$",
-          "w1": "振子通过的路程为 $2A$，位移大小为 $0$",
-          "w2": "振子通过的路程为 $A$，位移大小为 $0$",
-          "w3": "振子通过的路程为 $0$，位移大小为 $A$",
+          "w1": "振子折返至平衡位置，通过的路程为 $2A$，位移为零",
+          "w2": "振子到达正向端点，通过的路程为 $A$，位移大小为零",
+          "w3": "振子刚走完半个振动周期，位移大小为 $A$",
           "proof": "恰走到一个端点。"
         },
         {
           "sc": "从正端点出发经过半周期",
           "ok": "振子恰好到达负向最大位移端点 $x = -A$，通过的路程为 $2A$，位移大小为 $2A$",
-          "w1": "振子回到平衡位置，位移大小为 $0$",
-          "w2": "振子通过的路程为 $2A$，位移大小为 $0$",
-          "w3": "振子通过的路程为 $A$，位移大小为 $A$",
+          "w1": "振子恰好到达平衡位置，通过的路程为 $A$，位移大小为零",
+          "w2": "振子折返回到正端点，通过的路程为 $2A$，位移为零",
+          "w3": "振子已到负向端点，通过的路程和位移大小均为 $A$",
           "proof": "单向走到另一端。"
         },
         {
           "sc": "从平衡位置出发经过半周期",
           "ok": "振子完成往返回到平衡位置 $x = 0$，通过的路程为 $2A$，位移大小为 $0$",
-          "w1": "振子通过的路程为 $2A$，位移大小为 $2A$",
-          "w2": "振子通过的路程为 $A$，位移大小为 $A$",
-          "w3": "振子通过的路程为 $4A$，位移大小为 $0$",
+          "w1": "振子到达负端点，通过的路程与位移大小均为 $2A$",
+          "w2": "振子恰好到达一个端点，路程和位移大小均为 $A$",
+          "w3": "振子已经经过两个端点返回平衡位置，路程为 $4A$，位移为零",
           "proof": "到端点再返回。"
         },
         {
           "sc": "从正向位移为半个振幅处向平衡位置出发，经过四分之一周期",
           "ok": "过平衡位置后到达负半轴，该段 $T/4$ 内振子通过的路程严格大于 $A$",
           "w1": "无论从何处出发，经 $T/4$ 通过的路程都严格等于 $A$",
-          "w2": "该段 $T/4$ 内振子通过的路程严格小于 $A$",
-          "w3": "振子经 $T/4$ 后一定停在平衡位置",
+          "w2": "振子先到正端点再返回，该段路程严格小于 $A$",
+          "w3": "此次过零恰在该段结束时，该段路程是 $A/2$",
           "proof": "相位由150°到240°，终点为$-\\sqrt{3}A/2$，途中没有折返。"
         }
       ],
@@ -1124,9 +1133,9 @@
             "D": "把起点到平衡位置的距离当作路程"
           },
           "distractor_misconceptions": {
-            "A": "hp_shm_phase_quarter_t_err",
-            "B": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_vector_sign_unassigned"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "hp_shm_phase_quarter_t_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1175,7 +1184,7 @@
           "distractor_misconceptions": {
             "A": "hp_shm_phase_quarter_t_err",
             "C": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_vector_sign_unassigned"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1226,7 +1235,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -1235,7 +1244,7 @@
         "expected_answer": "约6.34 cm",
         "final_answer": "约6.34 cm",
         "action_zh": "约6.34 cm。",
-        "why_zh": "初相30°或150°，相位增加90°，用中途折返点分段。到右端用5 cm，返回到右侧约8.66 cm处再走约1.34 cm。",
+        "why_zh": "初速度向右，取正弦式的初相30°。相位增加90°，中途须在折返点分段。到右端用5 cm，返回到右侧约8.66 cm处再走约1.34 cm。",
         "final_options": [
           {
             "key": "A",
@@ -1245,7 +1254,7 @@
           {
             "key": "B",
             "text": "约13.66 cm",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "C",
@@ -1255,7 +1264,7 @@
           {
             "key": "D",
             "text": "约8.66 cm",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -1282,8 +1291,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_shm_phase_quarter_t_err",
-              "C": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_vector_sign_unassigned"
+              "C": "domain_boundary_omitted",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -1317,7 +1326,7 @@
             "answer_type": "choice",
             "prompt_zh": "路程约为多少？",
             "action_zh": "约6.34 cm。",
-            "why_zh": "初相30°或150°，相位增加90°，用中途折返点分段。到右端用5 cm，返回到右侧约8.66 cm处再走约1.34 cm。",
+            "why_zh": "初速度向右，取正弦式的初相30°。相位增加90°，中途须在折返点分段。到右端用5 cm，返回到右侧约8.66 cm处再走约1.34 cm。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1330,9 +1339,9 @@
               "D": "约8.66 cm"
             },
             "distractor_misconceptions": {
-              "B": "hp_shm_phase_quarter_t_err",
+              "B": "hp_accel_dir_vel_dir_mix",
               "C": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_vector_sign_unassigned"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -1355,7 +1364,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "初相30°或150°，相位增加90°，用中途折返点分段。到右端用5 cm，返回到右侧约8.66 cm处再走约1.34 cm。据此可得“约6.34 cm”。"
+                "prompt_zh": "初速度向右，取正弦式的初相30°。相位增加90°，中途须在折返点分段。到右端用5 cm，返回到右侧约8.66 cm处再走约1.34 cm。据此可得“约6.34 cm”。"
               }
             ]
           }
@@ -1434,7 +1443,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -1451,18 +1460,18 @@
       "variant_pool": [
         {
           "sc": "光滑桌面，振子从右端向平衡位置运动，尚未到达平衡位置",
-          "ok": "振子位移大小减小，回复力和加速度大小均减小但方向仍向左，速率增大、弹性势能转化为动能",
-          "w1": "回复力和加速度随速度增大而同步增大",
+          "ok": "回复力向左且减小，速率增大，弹性势能转化为动能",
+          "w1": "回复力与加速度的大小均随着速率的增大而增大",
           "w2": "振子做匀加速直线运动直至平衡位置",
           "w3": "振子到达平衡位置时速度减为零、加速度最大",
           "proof": "位移绝对值减小，回复力做正功。"
         },
         {
           "sc": "光滑桌面，振子以非零速度通过平衡位置",
-          "ok": "位移 $x = 0$，回复力与加速度均为零，速率与动能达到最大值，弹性势能为零",
+          "ok": "回复力为零，速率与动能均最大，弹性势能为零",
           "w1": "回复力与加速度达到最大值，速度为零",
           "w2": "速度为零且加速度为零，振子将静止在平衡位置",
-          "w3": "动能与弹性势能同时达到最大值",
+          "w3": "形变最明显，动能与弹性势能同时达到各自最大值",
           "proof": "形变量为零，全部机械能为动能。"
         },
         {
@@ -1474,7 +1483,7 @@
           "proof": "加速度正比于有符号位移的相反数。"
         },
         {
-          "sc": "改为粗糙桌面，初始形变足够大，释放后滑动并多次折返",
+          "sc": "改为粗糙桌面，有恒定大小的滑动摩擦力，无外界供能。初始形变足够大，释放后滑动并多次折返",
           "ok": "振幅衰减，机械能逐步减小",
           "w1": "振幅不变",
           "w2": "摩擦是唯一回复力",
@@ -1505,9 +1514,9 @@
             "D": "半周期后位移和速度都反向，平方保持相同"
           },
           "distractor_misconceptions": {
-            "A": "hp_shm_phase_quarter_t_err",
-            "B": "hp_energy_conserv_noncons",
-            "C": "hp_elastic_pe_work_err"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "B": "hp_elastic_pe_work_err",
+            "C": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -1554,8 +1563,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_shm_phase_quarter_t_err",
-            "C": "hp_energy_conserv_noncons",
+            "B": "hp_accel_dir_vel_dir_mix",
+            "C": "formula_misapplied",
             "D": "hp_elastic_pe_work_err"
           },
           "hints": [
@@ -1595,13 +1604,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -1621,17 +1630,17 @@
           {
             "key": "A",
             "text": "16 J",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "4 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_elastic_pe_work_err"
           },
           {
             "key": "C",
             "text": "8 J",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -1647,7 +1656,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "从正向过零开始，求振子第一次到达某个给定位置的时刻，应怎样用参考圆？",
+            "prompt_zh": "在无耗散振动中，从经过平衡位置向正方向运动的瞬间开始，怎样求第一次到达振动范围内另一给定位置的时刻？",
             "action_zh": "先定该点的相位和所在象限，再按周角比例求时间。",
             "why_zh": "参考圆匀速转动，投影速度随位置改变。",
             "checker": "choice.exact_with_misconception",
@@ -1662,9 +1671,9 @@
               "D": "先定该点的相位和所在象限，再按周角比例求时间"
             },
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_elastic_pe_work_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -1711,26 +1720,26 @@
               "D": "12 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_elastic_pe_work_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_elastic_pe_work_err",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用弹性势能占比与位移占比的平方对应。"
+                "prompt_zh": "先比较该位置的形变量与端点的形变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "位移减半时势能变为几分之几？",
+                "prompt_zh": "形变量变为原来的两倍时，弹性势能也只变为两倍吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四分之一",
-                  "二分之一"
+                  "是",
+                  "不是"
                 ],
-                "sub_expected": "四分之一",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1805,12 +1814,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -1839,7 +1848,7 @@
           "proof": "外力决定重复周期。"
         },
         {
-          "sc": "几个小角度摆受同一弱周期驱动，耦合和阻尼相近",
+          "sc": "几只小角度摆受相同的微弱正弦驱动，响应的尺度与阻尼相近，只有一只摆的固有频率接近驱动频率，其余都远离共振区，比较稳态",
           "ok": "与驱动频率匹配的摆振幅突出",
           "w1": "质量最大的摆必定振幅最大",
           "w2": "最短的摆必定共振",
@@ -1855,7 +1864,7 @@
           "proof": "余振能量不断耗散。"
         },
         {
-          "sc": "弹簧系统已有正黏滞阻尼，保持驱动力幅值不变，在原共振附近增大阻尼",
+          "sc": "线性弹簧振子有正黏滞阻尼，保持质量、劲度系数及正弦驱动力幅值不变，稍增大阻尼，仍在弱阻尼范围，分别扫频",
           "ok": "共振峰会降低",
           "w1": "共振峰无限升高",
           "w2": "振幅完全不受影响",
@@ -1863,11 +1872,11 @@
           "proof": "同频驱动时阻尼增大抑制响应。"
         },
         {
-          "sc": "实际阻尼单摆的扫频测量",
+          "sc": "对受小幅正弦力驱动的弱阻尼单摆做等幅扫频，逐次测稳态振幅",
           "ok": "应用实测曲线确定振幅峰值，允许与无阻尼固有频率略有偏离",
-          "w1": "任何阻尼下峰值频率都严格不变",
-          "w2": "振幅与阻尼完全无关",
-          "w3": "峰值要求机械能没有损失",
+          "w1": "只需算出无阻尼固有频率，任何阻尼下峰值频率均与它严格相等",
+          "w2": "同一位置测得的稳态振幅与阻尼强弱完全无关",
+          "w3": "出现振幅峰值就证明每个周期中均没有机械能耗散",
           "proof": "教材等频条件为弱阻尼近似。"
         }
       ],
@@ -1890,9 +1899,9 @@
             "D": "由初始位移单独决定"
           },
           "distractor_misconceptions": {
-            "B": "hp_shm_phase_quarter_t_err",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_power_avg_vs_inst_mix"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1939,9 +1948,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_shm_phase_quarter_t_err",
+            "B": "domain_boundary_omitted",
             "C": "hp_energy_conserv_noncons",
-            "D": "hp_power_avg_vs_inst_mix"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -1984,7 +1993,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -1996,7 +2005,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_power_avg_vs_inst_mix"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -2039,9 +2048,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_shm_phase_quarter_t_err",
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_power_avg_vs_inst_mix"
+              "A": "hp_energy_conserv_noncons",
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -2088,9 +2097,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_shm_phase_quarter_t_err",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_power_avg_vs_inst_mix"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2101,13 +2110,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每转一周期时，两种频率相同吗？",
+                "prompt_zh": "若每转改为激励两次，转速不变，激励频率怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不变",
+                  "加倍"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "加倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2127,17 +2136,17 @@
           {
             "key": "B",
             "text": "10 Hz片",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "15 Hz片",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "20 Hz片",
-            "misconception_code": "hp_power_avg_vs_inst_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -2194,7 +2203,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -2204,7 +2213,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_power_avg_vs_inst_mix"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -2220,7 +2229,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "摆长为L，摆球质量为m，偏角为θ，向增大偏角方向为正",
+          "sc": "摆长为L，摆球质量为m，非零摆角为θ，沿偏角增大方向为正。先写切向回复力的精确表达式",
           "ok": "切向回复力为$-mg\\sin\\theta$",
           "w1": "切向回复力为$mg\\cos\\theta$",
           "w2": "由绳张力单独提供回复力",
@@ -2244,7 +2253,7 @@
           "proof": "切向动力学方程可约去质量。"
         },
         {
-          "sc": "细线到球顶长度为l，均匀小球半径r",
+          "sc": "悬点至球顶的细线长为l，均匀小球半径为r",
           "ok": "摆长取l加r",
           "w1": "摆长只取l",
           "w2": "摆长取l减r",
@@ -2252,11 +2261,11 @@
           "proof": "质心在球心。"
         },
         {
-          "sc": "从一次同向过零开始至第n次同向返回，历时t",
+          "sc": "从向右过平衡位置开始计时，之后第n次向右返回该位置时共用时t，n为正整数",
           "ok": "周期为t除以n",
           "w1": "周期为t除以2n",
           "w2": "周期为2t除以n",
-          "w3": "周期等于nt",
+          "w3": "周期为t除以(2n+1)",
           "proof": "相同方向过零间隔一个完整周期。"
         }
       ],
@@ -2279,9 +2288,9 @@
             "D": "把绳长看作摆球质量"
           },
           "distractor_misconceptions": {
-            "A": "hp_pendulum_len_bob_radius",
-            "B": "hp_incline_sin_cos_swap",
-            "D": "hp_shm_phase_quarter_t_err"
+            "A": "formula_misapplied",
+            "B": "hp_centripetal_extra_force",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -2330,7 +2339,7 @@
           "distractor_misconceptions": {
             "B": "hp_pendulum_len_bob_radius",
             "C": "hp_incline_sin_cos_swap",
-            "D": "hp_shm_phase_quarter_t_err"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -2385,7 +2394,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -2429,8 +2438,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_pendulum_len_bob_radius",
-              "B": "hp_incline_sin_cos_swap",
-              "D": "hp_shm_phase_quarter_t_err"
+              "B": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2478,8 +2487,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_pendulum_len_bob_radius",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_shm_phase_quarter_t_err"
+              "C": "formula_misapplied",
+              "D": "hp_ticker_period_count_err"
             },
             "hints": [
               {
@@ -2521,12 +2530,12 @@
           {
             "key": "C",
             "text": "1.8 s",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "2 s",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "hp_ticker_period_count_err"
           }
         ],
         "concept_rubric": [
@@ -2593,7 +2602,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -2621,7 +2630,8 @@
           "ans": 2.0,
           "w1": 2.051282051282051,
           "w2": 100,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 80
         },
         {
           "vl": 99,
@@ -2632,7 +2642,8 @@
           "ans": 2.0,
           "w1": 2.0408163265306123,
           "w2": 101,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 100
         },
         {
           "vl": 96,
@@ -2643,7 +2654,8 @@
           "ans": 2.0,
           "w1": 2.0689655172413794,
           "w2": 100,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 60
         },
         {
           "vl": 97,
@@ -2654,7 +2666,8 @@
           "ans": 2.0,
           "w1": 2.0833333333333335,
           "w2": 99,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 50
         },
         {
           "vl": 95,
@@ -2665,7 +2678,8 @@
           "ans": 2.0,
           "w1": 2.1052631578947367,
           "w2": 99,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 40
         },
         {
           "vl": 98,
@@ -2676,7 +2690,8 @@
           "ans": 2.0,
           "w1": 2.051282051282051,
           "w2": 102,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 80
         },
         {
           "vl": 94,
@@ -2687,7 +2702,8 @@
           "ans": 2.0,
           "w1": 2.0408163265306123,
           "w2": 96,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 100
         },
         {
           "vl": 90,
@@ -2698,7 +2714,8 @@
           "ans": 2.0,
           "w1": 2.0689655172413794,
           "w2": 94,
-          "whalf": 1.0
+          "whalf": 1.0,
+          "w3": 60
         },
         {
           "vl": 63,
@@ -2709,7 +2726,8 @@
           "ans": "1.6",
           "w1": "1.6552",
           "w2": 65,
-          "whalf": 0.8
+          "whalf": 0.8,
+          "w3": 48
         },
         {
           "vl": 35,
@@ -2720,7 +2738,8 @@
           "ans": "1.2",
           "w1": "1.2308",
           "w2": 37,
-          "whalf": 0.6
+          "whalf": 0.6,
+          "w3": 48
         },
         {
           "vl": 80,
@@ -2731,7 +2750,8 @@
           "ans": "1.8",
           "w1": "1.8367",
           "w2": 82,
-          "whalf": 0.9
+          "whalf": 0.9,
+          "w3": 90
         },
         {
           "vl": 98,
@@ -2742,7 +2762,8 @@
           "ans": "2.01",
           "w1": "2.1158",
           "w2": 102,
-          "whalf": 1.005
+          "whalf": 1.005,
+          "w3": 40.2
         },
         {
           "vl": 120,
@@ -2753,7 +2774,8 @@
           "ans": "2.2",
           "w1": "2.2564",
           "w2": 122,
-          "whalf": 1.1
+          "whalf": 1.1,
+          "w3": 88
         },
         {
           "vl": 142,
@@ -2764,7 +2786,8 @@
           "ans": "2.4",
           "w1": "2.4706",
           "w2": 146,
-          "whalf": 1.2
+          "whalf": 1.2,
+          "w3": 84
         },
         {
           "vl": 47,
@@ -2775,7 +2798,8 @@
           "ans": "1.4",
           "w1": "1.4359",
           "w2": 51,
-          "whalf": 0.7
+          "whalf": 0.7,
+          "w3": 56
         },
         {
           "vl": 79,
@@ -2786,7 +2810,8 @@
           "ans": "1.81",
           "w1": "1.9053",
           "w2": 83,
-          "whalf": 0.905
+          "whalf": 0.905,
+          "w3": 36.2
         }
       ],
       "stem_zh_template": "在小角度单摆实验中，悬点到均匀摆球顶端的细线长 {vl} cm，球直径 {vd} cm。摆球通过平衡位置时开始计时，完成 {vn} 次全振动共用 {vt} s。核对有效摆长后，根据实验记录求周期，不用理论周期替代实测值。",
@@ -2838,15 +2863,16 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_phys.u09.t03.s2",
-          "prompt_zh": "求实测周期（单位为 s）。",
+          "prompt_zh": "根据记录求实测周期（单位为 s，按题给记录值直接计算）。",
           "action_zh": "共经历 {vn} 个完整周期，故 $T={vt}/{vn}={ans}$ s。",
           "why_zh": "平衡位置附近速度大，位置判断的小偏差对应的时间偏差较小。多次全振动计时再取平均能减少起停误差对单次结果的影响，不能消除漏计次数或摆长的系统偏差。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_wave_optics_multi",
           "distractor_misconceptions": {
-            "{w1}": "hp_shm_phase_quarter_t_err",
-            "{whalf}": "hp_shm_phase_quarter_t_err"
+            "{w1}": "hp_ticker_period_count_err",
+            "{whalf}": "hp_pendulum_len_bob_radius",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2906,8 +2932,8 @@
             "expected_answer": "20",
             "checker": "check_wave_optics_multi",
             "distractor_misconceptions": {
-              "40": "hp_shm_phase_quarter_t_err",
-              "41": "hp_shm_phase_quarter_t_err"
+              "40": "hp_pendulum_len_bob_radius",
+              "41": "hp_ticker_period_count_err"
             },
             "hints": [
               {
@@ -2948,9 +2974,9 @@
             "expected_answer": "1.8",
             "checker": "check_wave_optics_multi",
             "distractor_misconceptions": {
-              "0.9": "hp_shm_phase_quarter_t_err",
-              "1": "hp_shm_phase_quarter_t_err",
-              "3.6": "hp_shm_phase_quarter_t_err"
+              "0.9": "hp_pendulum_len_bob_radius",
+              "1": "formula_misapplied",
+              "3.6": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3008,7 +3034,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "一组线长2.0 m，始终使用半径相同的小球",
+          "sc": "各组线长不同，其中包括2.0 m，始终使用半径相同的小球",
           "ok": "不计半径会有正截距，斜率仍可求g",
           "w1": "纵轴截距必为零",
           "w2": "斜率必低估",
@@ -3016,11 +3042,11 @@
           "proof": "遗漏长度为常数。"
         },
         {
-          "sc": "线长2.5 m时开始更换摆球，各测点未计入的半径随线长线性增大",
+          "sc": "从线长2.5 m起依次增大线长并更换摆球，所用半径随线长线性增大，拟合这一系列理想数据",
           "ok": "斜率偏大，推算的g偏小",
           "w1": "仍能精确消除全部半径误差",
           "w2": "斜率变小",
-          "w3": "半径只改变一个固定截距",
+          "w3": "横轴与纵轴的关系一定变为非线性",
           "proof": "真实摆长增量大于线长增量。"
         },
         {
@@ -3067,9 +3093,9 @@
             "D": "允许非零截距，从斜率求重力加速度"
           },
           "distractor_misconceptions": {
-            "A": "hp_pendulum_len_bob_radius",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_shm_phase_quarter_t_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "formula_misapplied",
+            "C": "hp_pendulum_len_bob_radius"
           },
           "hints": [
             {
@@ -3116,9 +3142,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_pendulum_len_bob_radius",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_shm_phase_quarter_t_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "C": "hp_pendulum_len_bob_radius",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3155,7 +3181,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_pendulum_len_bob_radius"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": true,
@@ -3167,13 +3193,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_pendulum_len_bob_radius"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3188,7 +3214,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "用同一摆球测量，斜率按两次周期平方之差除以线长之差计算。取$\\pi^2$约为9.87，真实重力加速度约9.87 m/s²。线长增加0.20 m，周期平方增加0.80 s²。",
+        "stem_zh": "在同一地点用同一摆球做小角度实验，实测时允许有误差。斜率按两次周期平方之差除以线长之差计算。取$\\pi^2$约为9.87，真实重力加速度约9.87 m/s²。线长增加0.20 m，周期平方增加0.80 s²。",
         "expected_answer": "约等于真值",
         "final_answer": "约等于真值",
         "action_zh": "约等于真值。",
@@ -3216,9 +3242,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_pendulum_len_bob_radius",
-              "B": "hp_xt_vt_slope_area_mix",
-              "D": "hp_shm_phase_quarter_t_err"
+              "A": "formula_misapplied",
+              "B": "hp_pendulum_len_bob_radius",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3265,9 +3291,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_pendulum_len_bob_radius",
+              "A": "hp_xt_vt_slope_area_mix",
               "B": "hp_xt_vt_slope_area_mix",
-              "D": "hp_shm_phase_quarter_t_err"
+              "D": "hp_pendulum_len_bob_radius"
             },
             "hints": [
               {
@@ -3278,13 +3304,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "斜率越大，反算的g会越大吗？",
+                "prompt_zh": "两组读数都遗漏同一段线长，会改变它们的横坐标差吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "越小",
-                  "越大"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "越小",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3299,7 +3325,7 @@
           {
             "key": "A",
             "text": "明显偏大",
-            "misconception_code": "hp_pendulum_len_bob_radius"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "B",
@@ -3314,7 +3340,7 @@
           {
             "key": "D",
             "text": "因未给半径无法比较",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "hp_pendulum_len_bob_radius"
           }
         ],
         "concept_rubric": [
@@ -3366,7 +3392,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_pendulum_len_bob_radius"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "B",
@@ -3376,12 +3402,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_pendulum_len_bob_radius"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3429,7 +3455,7 @@
           "proof": "球与舱共同自由下落，常规摆的周期定义不再适用。"
         }
       ],
-      "stem_zh_template": "各装置在相对平衡位置附近作小摆角实验，摆长均为L、球质量均为m，与地面上悬点固定的普通单摆比较。{sc}。哪项合理？",
+      "stem_zh_template": "以摆长L、球质量m的地面普通单摆为参照，各装置保持相同的球质量和摆长，考察是否有稳定平衡位置及其附近的小摆动。{sc}。哪项合理？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -3452,9 +3478,9 @@
             "D": "合成向下的重力场与向左的惯性加速度场"
           },
           "distractor_misconceptions": {
-            "A": "hp_pendulum_len_bob_radius",
-            "B": "hp_equiv_gravity_lowest_pt",
-            "C": "hp_incline_sin_cos_swap"
+            "A": "hp_over_under_weight_v_a",
+            "B": "hp_incline_sin_cos_swap",
+            "C": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -3501,9 +3527,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_pendulum_len_bob_radius",
-            "C": "hp_equiv_gravity_lowest_pt",
-            "D": "hp_incline_sin_cos_swap"
+            "A": "hp_incline_sin_cos_swap",
+            "C": "domain_boundary_omitted",
+            "D": "hp_over_under_weight_v_a"
           },
           "hints": [
             {
@@ -3536,7 +3562,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_pendulum_len_bob_radius"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "is_correct": true,
@@ -3548,13 +3574,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_equiv_gravity_lowest_pt"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_over_under_weight_v_a"
         }
       ],
       "unseen_transfer": {
@@ -3573,12 +3599,12 @@
           {
             "key": "B",
             "text": "3.5 s",
-            "misconception_code": "hp_equiv_gravity_lowest_pt"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "4 s",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -3610,19 +3636,19 @@
             },
             "distractor_misconceptions": {
               "A": "hp_pendulum_len_bob_radius",
-              "B": "hp_equiv_gravity_lowest_pt",
-              "C": "hp_incline_sin_cos_swap"
+              "B": "hp_pendulum_len_bob_radius",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看端点到最低点的历时。"
+                "prompt_zh": "从最低点出发，记录再次向同一方向经过最低点前的每一段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单侧这一段是该摆长对应周期的几分之几？",
+                "prompt_zh": "若只看从某侧端点到最低点的过程，约占该侧摆长对应周期的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "二分之一",
@@ -3659,8 +3685,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_pendulum_len_bob_radius",
-              "B": "hp_equiv_gravity_lowest_pt",
-              "C": "hp_incline_sin_cos_swap"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3671,13 +3697,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "长侧从最低点出发再回到最低点需多长？",
+                "prompt_zh": "改变一侧有效摆长，另一侧从最低点摆出再回到最低点的用时会明显变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "2 s",
-                  "4 s"
+                  "小角度下近似不变",
+                  "一定随之成比例改变"
                 ],
-                "sub_expected": "2 s",
+                "sub_expected": "小角度下近似不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3747,7 +3773,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_pendulum_len_bob_radius"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "key": "B",
@@ -3757,12 +3783,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_equiv_gravity_lowest_pt"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_over_under_weight_v_a"
         }
       ]
     },
@@ -3794,7 +3820,7 @@
           "proof": "界面振动频率一致，周期内前进距离增大。"
         },
         {
-          "sc": "逐渐抽去玻璃罩内空气，电铃保持工作且尽量隔绝支架传声",
+          "sc": "抽气实验中电铃保持振动，尽量隔绝支架传声，不考虑共振的影响。比较逐渐抽去玻璃罩内空气时传声的总体趋势",
           "ok": "经罩内气体传出的声音逐渐变弱",
           "w1": "声音会因趋近真空而无限增强",
           "w2": "完全真空更适合传播声音",
@@ -3802,7 +3828,7 @@
           "proof": "可传振动的气体介质减少，支架仍可能传声。"
         },
         {
-          "sc": "在无耗散、无色散的绳上，波源振幅加倍且仍属小振幅，频率和张力不变，比较稳定行波",
+          "sc": "在同一根无耗散、无色散的均匀绳上，波源振幅加倍且仍属小振幅，频率和张力不变，比较稳定行波",
           "ok": "质点最大振动速度大小加倍，波速与波长不变",
           "w1": "波的传播速度 $v$ 也随之增大为原来的 2 倍",
           "w2": "波长 $\\lambda$ 随之增大为原来的 2 倍",
@@ -3834,8 +3860,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_particle_drift_err",
-            "B": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_shm_phase_quarter_t_err"
+            "B": "domain_boundary_omitted",
+            "D": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
@@ -3883,8 +3909,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_particle_drift_err",
-            "B": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_shm_phase_quarter_t_err"
+            "B": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -3923,7 +3949,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_disp_vs_dist_scalar_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -3935,7 +3961,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -3949,7 +3975,7 @@
           {
             "key": "A",
             "text": "始终向右以声速运动",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "B",
@@ -3959,12 +3985,12 @@
           {
             "key": "C",
             "text": "向左且速率最大",
-            "misconception_code": "hp_disp_vs_dist_scalar_err"
+            "misconception_code": "hp_wave_particle_drift_err"
           },
           {
             "key": "D",
             "text": "向右且速率最大",
-            "misconception_code": "hp_shm_phase_quarter_t_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3991,8 +4017,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_wave_particle_drift_err",
-              "C": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_shm_phase_quarter_t_err"
+              "C": "hp_wave_particle_drift_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4024,7 +4050,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u09.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "微团此刻速度如何？",
+            "prompt_zh": "在题述时刻，空气微团的瞬时速度怎样？",
             "action_zh": "速率为零。",
             "why_zh": "以位移的变化方向确定速度方向，端点瞬时速度为零。即将折返。",
             "checker": "choice.exact_with_misconception",
@@ -4039,9 +4065,9 @@
               "D": "向右且速率最大"
             },
             "distractor_misconceptions": {
-              "A": "hp_wave_particle_drift_err",
-              "C": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_shm_phase_quarter_t_err"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "C": "hp_wave_particle_drift_err",
+              "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -4133,7 +4159,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_disp_vs_dist_scalar_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -4143,7 +4169,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_shm_phase_quarter_t_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -4206,7 +4232,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u09.t04.s2",
           "answer_type": "choice",
-          "prompt_zh": "一列周期性行波中，波长与周期的比值是哪种速度？",
+          "prompt_zh": "单色行波中，波长与周期的比值表示什么？",
           "action_zh": "等相位点沿传播方向前进的速率。",
           "why_zh": "波形在一个周期内平移一个波长，得到相速度。",
           "checker": "check_wave_optics_multi",
@@ -4219,14 +4245,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_particle_drift_err",
-            "C": "hp_dim_homogeneity_exp_err",
-            "D": "hp_si_base_unit_mix"
+            "C": "hp_wave_particle_drift_err",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较量纲。"
+              "prompt_zh": "想象波峰在一个周期内经过的距离。"
             },
             {
               "level": 2,
@@ -4267,9 +4293,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_particle_drift_err",
-            "C": "hp_dim_homogeneity_exp_err",
-            "D": "hp_si_base_unit_mix"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "hp_wave_particle_drift_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4306,7 +4332,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -4318,13 +4344,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "hp_wave_particle_drift_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4339,7 +4365,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "一声源经静止分界面向另一介质发出单色声波，透射频率不变，入射波长40 cm。透射声速为原来一半。",
+        "stem_zh": "单色声波从一种静止介质透入另一种静止介质，界面固定，按线性模型讨论，入射波长40 cm。透射声速为原来一半。",
         "expected_answer": "20 cm",
         "final_answer": "20 cm",
         "action_zh": "20 cm。",
@@ -4352,7 +4378,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "单色行波通过静止界面，只有一次透射而无变频过程。两侧的哪个量必须相同？",
+            "prompt_zh": "跨过这样的分界面，入射波与透射波的哪个物理量必须相同？",
             "action_zh": "频率。",
             "why_zh": "两侧在界面受同一周期驱动，速度和波长可随介质而变。",
             "checker": "check_wave_optics_multi",
@@ -4367,26 +4393,26 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_wave_particle_drift_err",
-              "C": "hp_dim_homogeneity_exp_err",
-              "D": "hp_si_base_unit_mix"
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "想象一秒内通过的完整波列。"
+                "prompt_zh": "考虑界面上同一小块介质先后两次完成一个振动的时间间隔。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个介质中周期相同能保证波长相同吗？",
+                "prompt_zh": "同一界面两侧的介质性质必须相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "必须",
+                  "不必"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不必",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4416,9 +4442,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_wave_particle_drift_err",
-              "C": "hp_dim_homogeneity_exp_err",
-              "D": "hp_si_base_unit_mix"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -4450,7 +4476,7 @@
           {
             "key": "A",
             "text": "60 cm",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -4460,12 +4486,12 @@
           {
             "key": "C",
             "text": "80 cm",
-            "misconception_code": "hp_dim_homogeneity_exp_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "16 cm",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -4517,7 +4543,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "B",
@@ -4527,12 +4553,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "hp_wave_particle_drift_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4558,17 +4584,17 @@
         {
           "sc": "波向左，此处从左至右经过零点下降",
           "ok": "向下振动",
-          "w1": "瞬时速度为零",
-          "w2": "沿绳向右运动",
-          "w3": "向上振动",
+          "w1": "向上振动",
+          "w2": "瞬时速度为零",
+          "w3": "沿绳向右运动",
           "proof": "右邻位移为负。"
         },
         {
           "sc": "波向右，此处从左至右经过零点上升",
           "ok": "向下振动",
-          "w1": "瞬时速度为零",
-          "w2": "沿绳向右运动",
-          "w3": "向上振动",
+          "w1": "向上振动",
+          "w2": "瞬时速度为零",
+          "w3": "沿绳向右运动",
           "proof": "左邻位移为负。"
         },
         {
@@ -4582,9 +4608,9 @@
         {
           "sc": "波向右，此处正好在波峰",
           "ok": "瞬时速度为零",
-          "w1": "沿绳向右运动",
-          "w2": "向上振动",
-          "w3": "向下振动",
+          "w1": "向上振动",
+          "w2": "向下振动",
+          "w3": "沿绳向右运动",
           "proof": "质点在正端点换向。"
         }
       ],
@@ -4608,8 +4634,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
-            "B": "hp_wave_particle_drift_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4646,7 +4672,7 @@
           "answer_type": "choice",
           "prompt_zh": "该处质点瞬时运动怎样？",
           "action_zh": "{ok}。",
-          "why_zh": "右行波的时间变化趋势与向右的空间趋势相反，左行波两者相同，峰谷速度为零。{proof}",
+          "why_zh": "右行波的时间变化趋势与向右的空间趋势相反，左行波两者相同，波峰和波谷处的质点瞬时速度为零。{proof}",
           "checker": "check_wave_optics_multi",
           "expected_answer": "D",
           "options": {
@@ -4657,8 +4683,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
-            "B": "hp_wave_particle_drift_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "B": "hp_accel_dir_vel_dir_mix",
+            "C": "hp_wave_particle_drift_err"
           },
           "hints": [
             {
@@ -4681,7 +4707,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "右行波的时间变化趋势与向右的空间趋势相反，左行波两者相同，峰谷速度为零。{proof}因此，{ok}。"
+              "prompt_zh": "右行波的时间变化趋势与向右的空间趋势相反，左行波两者相同，波峰和波谷处的质点瞬时速度为零。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,
@@ -4701,13 +4727,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_wave_particle_drift_err"
         },
         {
           "is_correct": true,
@@ -4757,8 +4783,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_wave_multi_sol_dir_err",
-              "C": "hp_wave_particle_drift_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "C": "hp_wave_multi_sol_dir_err",
+              "D": "hp_wave_particle_drift_err"
             },
             "hints": [
               {
@@ -4790,7 +4816,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u09.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "此时P的运动状态如何？",
+            "prompt_zh": "回到给定的右行波，经过题述时间以后质点P处于什么运动状态？",
             "action_zh": "在最高点瞬时静止。",
             "why_zh": "P初始向上，按正弦振动顺序跟踪。从中心上行至端点。",
             "checker": "check_wave_optics_multi",
@@ -4806,25 +4832,25 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_wave_multi_sol_dir_err",
-              "B": "hp_wave_particle_drift_err",
-              "C": "hp_xt_vt_slope_area_mix"
+              "B": "hp_accel_dir_vel_dir_mix",
+              "C": "hp_shm_phase_quarter_t_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看左邻高度。"
+                "prompt_zh": "画出P附近一小段波形，先判断P初始振动方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过零点的质点经过四分之一周期是否在端点？",
+                "prompt_zh": "质点经过平衡位置时，瞬时振动方向能与波的传播方向垂直吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4844,12 +4870,12 @@
           {
             "key": "B",
             "text": "在最低点瞬时静止",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "C",
             "text": "向上过零",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_shm_phase_quarter_t_err"
           },
           {
             "key": "D",
@@ -4911,12 +4937,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_wave_particle_drift_err"
         },
         {
           "key": "D",
@@ -4939,7 +4965,7 @@
         {
           "sc": "波向右，在0.5 s拍摄，两个相邻波峰在1 m与5 m",
           "ok": "波长4 m",
-          "w1": "波长2 m",
+          "w1": "波长8 m",
           "w2": "周期4 s",
           "w3": "周期2 s",
           "proof": "相邻峰相距4 m。"
@@ -4947,7 +4973,7 @@
         {
           "sc": "波向左，在1.0 s拍摄，一峰与紧邻波谷分处2 m和3 m",
           "ok": "波长2 m",
-          "w1": "周期4 s",
+          "w1": "波长1 m",
           "w2": "周期2 s",
           "w3": "周期1 s",
           "proof": "波长为两倍间隔。"
@@ -4955,9 +4981,9 @@
         {
           "sc": "波向右，固定点连续两次最高位移出现在1.5 s与5.5 s",
           "ok": "周期4 s",
-          "w1": "周期2 s",
-          "w2": "周期1 s",
-          "w3": "波长4 m",
+          "w1": "周期8 s",
+          "w2": "波长4 m",
+          "w3": "波长8 m",
           "proof": "同一质点两峰相隔4 s。"
         },
         {
@@ -4971,9 +4997,9 @@
         {
           "sc": "波向右，固定点连续两次向上过零在2.5 s与3.5 s",
           "ok": "周期1 s",
-          "w1": "波长4 m",
+          "w1": "周期0.5 s",
           "w2": "波长2 m",
-          "w3": "周期4 s",
+          "w3": "波长1 m",
           "proof": "完整振动用时1 s。"
         }
       ],
@@ -4996,9 +5022,9 @@
             "D": "横轴代表时间还是空间位置"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_multi_sol_dir_err",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_wave_particle_drift_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "domain_boundary_omitted",
+            "C": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -5045,9 +5071,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_multi_sol_dir_err",
+            "A": "hp_shm_phase_quarter_t_err",
             "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_wave_particle_drift_err"
+            "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -5084,7 +5110,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "hp_shm_phase_quarter_t_err"
         },
         {
           "is_correct": false,
@@ -5096,7 +5122,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -5130,7 +5156,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "同一单列简谐行波，分别拿到完整的空间快照和一个位置的时间记录。怎样计算传播速率？",
+            "prompt_zh": "为比较两种记录，先假设两张图的坐标信息都完整。怎样利用同一单列简谐行波的空间快照和一个位置的时间记录计算传播速率？",
             "action_zh": "相邻空间峰距除以相邻时间峰距。",
             "why_zh": "波长除以周期是波速，振幅从任一图可读。",
             "checker": "check_wave_optics_multi",
@@ -5145,15 +5171,15 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_wave_multi_sol_dir_err",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_wave_particle_drift_err"
+              "A": "hp_dim_homogeneity_exp_err",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "读空间峰距。"
+                "prompt_zh": "标出相邻同相点的间距和同一点两次同向过零的时间间隔。"
               },
               {
                 "level": 2,
@@ -5194,9 +5220,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_wave_multi_sol_dir_err",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_wave_particle_drift_err"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "domain_boundary_omitted",
+              "C": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -5228,17 +5254,17 @@
           {
             "key": "A",
             "text": "振动图",
-            "misconception_code": "hp_wave_multi_sol_dir_err"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "B",
             "text": "标注不足，不能区分",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "力随时间图",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
@@ -5296,7 +5322,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "hp_shm_phase_quarter_t_err"
         },
         {
           "key": "B",
@@ -5306,7 +5332,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "D",
@@ -5329,15 +5355,15 @@
         {
           "sc": "已知右行，固定点P处在峰顶",
           "ok": "P瞬时速度为零，加速度向下且大小最大",
-          "w1": "P沿绳向右运动",
-          "w2": "P向上速度最大",
-          "w3": "P加速度为零",
+          "w1": "P沿着绳向右运动，横向速率等于波速",
+          "w2": "P向上运动，速率最大且加速度为零",
+          "w3": "P瞬时静止且加速度也为零",
           "proof": "位移最大，对应简谐运动的正端点。"
         },
         {
           "sc": "右行波，Q处位移为零，空间图从左至右在Q处上升",
           "ok": "Q向下过零，速率最大",
-          "w1": "Q向上过零",
+          "w1": "Q向上经过平衡位置，速率最大",
           "w2": "Q处于波峰",
           "w3": "Q瞬时速度为零",
           "proof": "其左边相邻的位移为负。"
@@ -5382,8 +5408,8 @@
             "D": "两张图上振幅最大点的连线斜率"
           },
           "distractor_misconceptions": {
-            "B": "hp_wave_multi_sol_dir_err",
-            "C": "hp_wave_particle_drift_err",
+            "B": "domain_boundary_omitted",
+            "C": "hp_wave_multi_sol_dir_err",
             "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
@@ -5508,7 +5534,7 @@
           {
             "key": "C",
             "text": "3 m/s",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -5539,15 +5565,15 @@
               "D": "只量峰谷差"
             },
             "distractor_misconceptions": {
-              "A": "hp_wave_multi_sol_dir_err",
-              "C": "hp_wave_particle_drift_err",
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "hp_wave_multi_sol_dir_err",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把观察点从过零处移到位移的极值处。"
+                "prompt_zh": "只看极值点时，分别试着平移波形再比较。"
               },
               {
                 "level": 2,
@@ -5589,14 +5615,14 @@
             },
             "distractor_misconceptions": {
               "B": "hp_wave_multi_sol_dir_err",
-              "C": "hp_wave_particle_drift_err",
+              "C": "formula_misapplied",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "右行时空间和时间斜率异号。"
+                "prompt_zh": "先用波形平移解释振动方向，再比较每米和每秒的位移变化。"
               },
               {
                 "level": 2,
@@ -5717,10 +5743,10 @@
           "proof": "最近右移为2 m，也可再加8 m。"
         },
         {
-          "sc": "空气中单频声波的声压图，波长4 m，已知波向左，问与图样相容的波形平移量序列，不另给声速",
+          "sc": "单频声压图样，波长4 m，已知波向左。只依据快照与传播方向，不另给声速，求相容的平移量序列",
           "ok": "向左3 m再加非负整数个4 m",
           "w1": "只向右1 m",
-          "w2": "向左1 m再加整数个4 m",
+          "w2": "向左1 m再加非负整数个4 m",
           "w3": "声波没有空间周期",
           "proof": "压缩区具有同样的平移周期性。"
         },
@@ -5729,7 +5755,7 @@
           "ok": "可能速率为1或5 m/s",
           "w1": "可能速率仅为3 m/s",
           "w2": "布条必向右移动1 m",
-          "w3": "速率一定是8 m/s",
+          "w3": "速率一定等于给定的上限8 m/s",
           "proof": "向右可平移1 m或5 m。"
         },
         {
@@ -5766,7 +5792,7 @@
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
             "B": "hp_wave_particle_drift_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -5815,7 +5841,7 @@
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
             "B": "hp_wave_particle_drift_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5826,13 +5852,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向右四分之一波长等效向左多少波长？",
+              "prompt_zh": "将完整波形沿传播方向多移一个波长，图像上各点的纵坐标是否改变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "四分之三",
-                "四分之一"
+                "不变",
+                "全部反号"
               ],
-              "sub_expected": "四分之三",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5860,7 +5886,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -5885,12 +5911,12 @@
           {
             "key": "B",
             "text": "向右22 m/s",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "向左26 m/s",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_wave_multi_sol_dir_err"
           },
           {
             "key": "D",
@@ -5921,26 +5947,26 @@
               "D": "任一质点的质量"
             },
             "distractor_misconceptions": {
-              "A": "hp_wave_multi_sol_dir_err",
-              "B": "hp_wave_particle_drift_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "domain_boundary_omitted",
+              "B": "hp_dim_homogeneity_exp_err",
+              "D": "hp_wave_particle_drift_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若间隔极短，已知波最多前进半个波长。"
+                "prompt_zh": "先写出两帧间波形平移距离的可能值，再找筛选条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若已知波在观测时间内传播距离不超过半个波长，还应保留超过一整个波长的解吗？",
+                "prompt_zh": "若给了上限，所有大于上限的候选都要排除吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要",
-                  "需要"
+                  "要",
+                  "不要"
                 ],
-                "sub_expected": "不需要",
+                "sub_expected": "要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5971,8 +5997,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_wave_multi_sol_dir_err",
-              "B": "hp_wave_particle_drift_err",
-              "C": "hp_xt_vt_slope_area_mix"
+              "B": "domain_boundary_omitted",
+              "C": "hp_wave_multi_sol_dir_err"
             },
             "hints": [
               {
@@ -5983,13 +6009,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向左平移5 m与向右3 m效果一样吗？",
+                "prompt_zh": "在同一个方向上，相邻两种可能的平移距离相差多大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一样",
-                  "不同"
+                  "一个波长",
+                  "半个波长"
                 ],
-                "sub_expected": "一样",
+                "sub_expected": "一个波长",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6069,7 +6095,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -6127,7 +6153,7 @@
           "w1": "2 m/s",
           "w2": "4 m/s",
           "w3": "6 m/s",
-          "proof": "加速度向下过零对应位移向上过零。"
+          "proof": "简谐运动的加速度与位移符号相反。加速度从正到负过零时，位移向上过零，速度分量达到正的最大值。"
         }
       ],
       "stem_zh_template": "简谐波沿直线由P传向Q，周期2 s，竖直向上为正。传感器记录了两点的位移、速度或加速度，时间差均指同一对事件的最小正延迟。{sc}。可能的最大传播速率是多少？",
@@ -6150,8 +6176,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
-            "C": "hp_wave_particle_drift_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6199,8 +6225,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
-            "B": "hp_wave_particle_drift_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6243,7 +6269,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6255,7 +6281,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6298,9 +6324,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_wave_multi_sol_dir_err",
-              "B": "hp_wave_particle_drift_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "D": "hp_wave_multi_sol_dir_err"
             },
             "hints": [
               {
@@ -6311,13 +6337,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两峰的相位相差一个完整周角吗？",
+                "prompt_zh": "两个相邻波峰之间有没有另一个与它们同相的点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "有",
+                  "没有"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6348,8 +6374,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_wave_multi_sol_dir_err",
-              "C": "hp_wave_particle_drift_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6360,13 +6386,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿传播方向相邻同相点的间距称什么？",
+                "prompt_zh": "重复计算两个端点，会把间距中的完整波长数算多吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "振幅",
-                  "波长"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "波长",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6391,12 +6417,12 @@
           {
             "key": "C",
             "text": "4 m与2 m/s",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "3 m与1.5 m/s",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -6453,7 +6479,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6463,7 +6489,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6487,7 +6513,7 @@
           "proof": "缝宽小于波长。"
         },
         {
-          "sc": "两同偏振源间距1.5个波长，频率相同、相位差稳定且有重叠区",
+          "sc": "同一介质中两个同偏振的单色波源相距1.5个波长，频率相同、相位差稳定且有重叠区",
           "ok": "可形成稳定干涉",
           "w1": "间距不是整数个波长就不能干涉",
           "w2": "相位差必须为零",
@@ -6495,7 +6521,7 @@
           "proof": "源间距影响几何分布，不要求整数倍。"
         },
         {
-          "sc": "两源间距2个波长，但相位差持续随机变化，观察时间远长于相干时间",
+          "sc": "两光源间距为中心波长的两倍，但相位差持续随机变化，观察时间远长于相干时间",
           "ok": "难以观察到稳定条纹",
           "w1": "必有静止的明暗条纹",
           "w2": "所有位置都永久加强",
@@ -6538,8 +6564,8 @@
             "D": "任何条件下都完全不能绕射"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_interf_path_diff_err",
-            "C": "hp_wave_particle_drift_err",
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied",
             "D": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
@@ -6587,9 +6613,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_interf_path_diff_err",
-            "B": "hp_wave_particle_drift_err",
-            "D": "hp_optics_medium_ray_geom_err"
+            "A": "hp_optics_medium_ray_geom_err",
+            "B": "domain_boundary_omitted",
+            "D": "hp_wave_interf_path_diff_err"
           },
           "hints": [
             {
@@ -6626,13 +6652,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -6644,7 +6670,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_wave_interf_path_diff_err"
         }
       ],
       "unseen_transfer": {
@@ -6687,9 +6713,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_wave_interf_path_diff_err",
-              "C": "hp_wave_particle_drift_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "A": "domain_boundary_omitted",
+              "C": "hp_wave_interf_path_diff_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6737,8 +6763,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_wave_interf_path_diff_err",
-              "C": "hp_wave_particle_drift_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -6749,13 +6775,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "反相时能否完全抵消不同的振幅？",
+                "prompt_zh": "同频源初相相同，是否说明它们发出的波在任何位置都同时到达波峰？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6780,12 +6806,12 @@
           {
             "key": "C",
             "text": "0 mm",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "3 mm",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -6837,12 +6863,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -6852,7 +6878,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_wave_interf_path_diff_err"
         }
       ]
     },
@@ -6871,7 +6897,7 @@
           "sc": "同相源，波长2 m，测点波程差4 m",
           "ok": "加强，合振幅为两振幅之和",
           "w1": "减弱，合振幅为差",
-          "w2": "一定位移恒为零",
+          "w2": "两振幅不等也可能始终静止",
           "w3": "频率加倍",
           "proof": "传播相差两整周。"
         },
@@ -6879,16 +6905,16 @@
           "sc": "反相源，波长4 m，测点波程差8 m",
           "ok": "减弱，等幅时完全相消",
           "w1": "加强，振幅相加",
-          "w2": "一定不存在减弱点",
+          "w2": "只要两振幅相同便不会有减弱点",
           "w3": "任意振幅都完全相消",
           "proof": "两整周仍保留源的反相。"
         },
         {
           "sc": "反相源，波长6 m，测点波程差3 m",
-          "ok": "加强，两个半周差抵消",
+          "ok": "加强，两次半周变化合起来等于整周",
           "w1": "减弱，不可能加强",
           "w2": "振幅必为零",
-          "w3": "频率减半",
+          "w3": "两列同频波合成后频率减半",
           "proof": "传播引入的半周改变原反相。"
         },
         {
@@ -6929,7 +6955,7 @@
           "distractor_misconceptions": {
             "A": "hp_wave_interf_path_diff_err",
             "C": "hp_wave_multi_sol_dir_err",
-            "D": "hp_wave_particle_drift_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6977,8 +7003,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_interf_path_diff_err",
-            "B": "hp_wave_multi_sol_dir_err",
-            "C": "hp_wave_particle_drift_err"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -7021,13 +7047,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -7077,19 +7103,19 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_wave_interf_path_diff_err",
-              "C": "hp_wave_multi_sol_dir_err",
-              "D": "hp_wave_particle_drift_err"
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考虑一列振幅3、另一列振幅2。"
+                "prompt_zh": "先分别画出两列波在该点随时间变化的位移。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两列相干波单独在某点引起的振幅分别为3和2，反相叠加后振幅能降到零吗？",
+                "prompt_zh": "相位相差半周能保证两个波的峰值大小也一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "不能",
@@ -7126,8 +7152,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_wave_interf_path_diff_err",
-              "C": "hp_wave_multi_sol_dir_err",
-              "D": "hp_wave_particle_drift_err"
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7138,13 +7164,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若相差四分之一周期，正弦和余弦是否正交？",
+                "prompt_zh": "同一时刻两列波在该点分别引起的位移，是带符号相加还是先取绝对值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正交",
-                  "反相"
+                  "先取绝对值",
+                  "带符号相加"
                 ],
-                "sub_expected": "正交",
+                "sub_expected": "带符号相加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7169,12 +7195,12 @@
           {
             "key": "C",
             "text": "5 cm",
-            "misconception_code": "hp_wave_multi_sol_dir_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "3.5 cm",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -7231,12 +7257,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -7304,7 +7330,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u09.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "声源和听者沿同一直线运动，均为亚声速，静止空气中无风。多普勒效应直接改变哪一个观测量？",
+          "prompt_zh": "在静止空气中，若沿声线的相对运动引起了多普勒频移，哪个观测量直接反映这种频移？",
           "action_zh": "听者单位时间收到的波峰数。",
           "why_zh": "运动改变观察者与波峰的相遇间隔，声源振动频率可保持不变。",
           "checker": "check_wave_optics_multi",
@@ -7316,9 +7342,9 @@
             "D": "听者单位时间收到的波峰数"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_particle_drift_err",
+            "A": "hp_particle_model_ref_err",
             "B": "hp_wave_multi_sol_dir_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7365,9 +7391,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_particle_drift_err",
-            "B": "hp_wave_multi_sol_dir_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "hp_particle_model_ref_err",
+            "B": "hp_vector_sign_unassigned",
+            "D": "hp_wave_multi_sol_dir_err"
           },
           "hints": [
             {
@@ -7404,13 +7430,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -7422,7 +7448,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_wave_multi_sol_dir_err"
         }
       ],
       "unseen_transfer": {
@@ -7465,9 +7491,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_wave_particle_drift_err",
-              "C": "hp_wave_multi_sol_dir_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "B": "hp_particle_model_ref_err",
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -7514,9 +7540,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_wave_particle_drift_err",
-              "C": "hp_wave_multi_sol_dir_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "B": "hp_particle_model_ref_err",
+              "C": "hp_vector_sign_unassigned",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -7527,13 +7553,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向观察者接近时，从波前走的路程里要减去声源的位移大小吗？",
+                "prompt_zh": "从发出第一道波峰到发出下一道波峰，蜂鸣器是否还在原来的位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要",
-                  "要"
+                  "不在",
+                  "仍在"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "不在",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7553,17 +7579,17 @@
           {
             "key": "B",
             "text": "1.1 m",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "C",
             "text": "1.2 m",
-            "misconception_code": "hp_wave_multi_sol_dir_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "D",
             "text": "0.9 m",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -7615,12 +7641,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
@@ -7630,7 +7656,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_wave_multi_sol_dir_err"
         }
       ]
     },
@@ -7672,7 +7698,7 @@
         {
           "sc": "插针法从空气斜射入平行玻璃砖，画出内外光路，求玻璃折射率",
           "ok": "用入射角正弦除以第一面折射角正弦",
-          "w1": "用两角的度数直接相除",
+          "w1": "用第一面入射角的度数除以第一面折射角的度数",
           "w2": "用入射角除以出射角",
           "w3": "用光线与界面夹角的正弦相除",
           "proof": "内侧角须由第一界面的法线测量。"
@@ -7703,13 +7729,13 @@
           "distractor_misconceptions": {
             "A": "hp_refract_angle_interface_mix",
             "C": "hp_optics_medium_ray_geom_err",
-            "D": "hp_tir_dense_to_rare_invert"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "标出入射点的法线，再量角。"
+              "prompt_zh": "画出两条光线和界面，用垂直入射的情形检查角的定义。"
             },
             {
               "level": 2,
@@ -7752,7 +7778,7 @@
           "distractor_misconceptions": {
             "A": "hp_refract_angle_interface_mix",
             "B": "hp_optics_medium_ray_geom_err",
-            "C": "hp_tir_dense_to_rare_invert"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7797,7 +7823,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_tir_dense_to_rare_invert"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7822,17 +7848,17 @@
           {
             "key": "B",
             "text": "两者相同",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {
             "key": "C",
             "text": "由光强决定",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "红光折射率大",
-            "misconception_code": "hp_tir_dense_to_rare_invert"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7843,7 +7869,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "由空气射入另一透明介质，怎样通过不同颜色比较其折射率？",
+            "prompt_zh": "假设还可以从空气向该介质射光，怎样只用光路的方向比较两色的折射率？",
             "action_zh": "以相同非零入射角比较在介质内的折射角。",
             "why_zh": "相同入射侧与相同入射角下，折射角越小，对应介质折射率越大。",
             "checker": "choice.exact_with_misconception",
@@ -7858,15 +7884,15 @@
               "D": "比较两束光的横截面积"
             },
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "B": "hp_optics_medium_ray_geom_err",
-              "D": "hp_tir_dense_to_rare_invert"
+              "A": "domain_boundary_omitted",
+              "B": "hp_refract_angle_interface_mix",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "测偏折时需控制入射方向。"
+                "prompt_zh": "对两束光采用相同的测角约定，思考怎样消除无关变量。"
               },
               {
                 "level": 2,
@@ -7892,7 +7918,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u09.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "两色折射率谁大？",
+            "prompt_zh": "只依据题给的相速度数据，不预设色散规律，两色折射率有何大小关系？",
             "action_zh": "蓝光折射率大。",
             "why_zh": "相速度较小者折射率较大。蓝光更慢。",
             "checker": "choice.exact_with_misconception",
@@ -7907,15 +7933,15 @@
               "D": "红光折射率大"
             },
             "distractor_misconceptions": {
-              "B": "hp_refract_angle_interface_mix",
-              "C": "hp_optics_medium_ray_geom_err",
-              "D": "hp_tir_dense_to_rare_invert"
+              "B": "hp_optics_medium_ray_geom_err",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较同一个真空光速除以不同速度的结果。"
+                "prompt_zh": "先写出相速度与折射率的定义式，再代入实测数据。"
               },
               {
                 "level": 2,
@@ -8006,7 +8032,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_tir_dense_to_rare_invert"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -8067,7 +8093,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u09.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "光经过均匀平行玻璃砖两次折射，两侧都是空气，光线穿过两个平行面。为什么出射方向与入射方向平行？",
+          "prompt_zh": "光斜射穿过空气中的均匀平行玻璃砖，玻璃折射率大于空气。为什么从平行的另一面透出时，方向与入射方向平行？",
           "action_zh": "两面法线平行，第二次折射使光线恢复原角度。",
           "why_zh": "同一内角依次用于两个界面的折射定律，两次折射率之比互为倒数。",
           "checker": "choice.exact_with_misconception",
@@ -8082,9 +8108,9 @@
             "D": "入射和出射点必在同一法线上"
           },
           "distractor_misconceptions": {
-            "A": "hp_refract_angle_interface_mix",
-            "C": "hp_optics_medium_ray_geom_err",
-            "D": "hp_tir_dense_to_rare_invert"
+            "A": "hp_optics_medium_ray_geom_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_refract_angle_interface_mix"
           },
           "hints": [
             {
@@ -8198,7 +8224,7 @@
           {
             "key": "A",
             "text": "1 mm",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {
             "key": "B",
@@ -8208,12 +8234,12 @@
           {
             "key": "C",
             "text": "1.5 mm",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "2 mm",
-            "misconception_code": "hp_tir_dense_to_rare_invert"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8224,7 +8250,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "从空气接近法线方向观察透明介质内的物体，为什么常看到较浅的虚像？",
+            "prompt_zh": "从空气中沿接近法线的方向观察折射率大于空气的透明板内的物体，为什么会看到较浅的虚像？",
             "action_zh": "从介质到空气的折射光更偏离法线，反向延长交点更浅。",
             "why_zh": "小角度时由折射定律与三角形几何可求视深，视深约为真深除以介质相对折射率。",
             "checker": "choice.exact_with_misconception",
@@ -8239,9 +8265,9 @@
               "D": "进入空气后频率增加"
             },
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "B": "hp_optics_medium_ray_geom_err",
-              "D": "hp_tir_dense_to_rare_invert"
+              "A": "domain_boundary_omitted",
+              "B": "hp_refract_angle_interface_mix",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
@@ -8288,9 +8314,9 @@
               "D": "2 mm"
             },
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "C": "hp_optics_medium_ray_geom_err",
-              "D": "hp_tir_dense_to_rare_invert"
+              "A": "hp_optics_medium_ray_geom_err",
+              "C": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -8428,7 +8454,7 @@
           "ok": "应恢复原位或重新固定描边后重测",
           "w1": "原描边一定仍正确",
           "w2": "计算结果一定偏大",
-          "w3": "转动只会改变光的颜色",
+          "w3": "只要针距足够大，边界转动就没有影响",
           "proof": "重建交点失去依据，误差方向取决于几何。"
         },
         {
@@ -8441,7 +8467,7 @@
         },
         {
           "sc": "理想平行玻璃砖沿平行于两透光面的方向平移，界面所在直线未变，仍从两面透出",
-          "ok": "仅这种平移不改变理想光路",
+          "ok": "这种平移不改变理想光路",
           "w1": "所有平移必导致正偏差",
           "w2": "两界面法线必转动",
           "w3": "平移后折射率增大",
@@ -8467,15 +8493,15 @@
             "D": "让四个针孔围成正方形"
           },
           "distractor_misconceptions": {
-            "B": "hp_refract_angle_interface_mix",
+            "B": "domain_boundary_omitted",
             "C": "hp_optics_medium_ray_geom_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "D": "hp_refract_angle_interface_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "为减小连线角度误差。"
+              "prompt_zh": "先从观察者一侧画出视线方向，再考虑要记录几个点。"
             },
             {
               "level": 2,
@@ -8516,9 +8542,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_refract_angle_interface_mix",
-            "C": "hp_optics_medium_ray_geom_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "formula_misapplied",
+            "C": "hp_refract_angle_interface_mix",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8555,7 +8581,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -8567,13 +8593,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_refract_angle_interface_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8588,7 +8614,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两次作圆时半径不同，交点到法线的垂距除以各自半径得到正弦。空气入射侧半径50 mm、垂距30 mm。折射侧半径40 mm、垂距16 mm。",
+        "stem_zh": "玻璃折射率测量中，以入射点为圆心分别作圆，记录各光线与相应圆的交点到法线的垂距，空气折射率按1计。空气入射侧半径50 mm、垂距30 mm。折射侧半径40 mm、垂距16 mm。",
         "expected_answer": "1.50",
         "final_answer": "1.50",
         "action_zh": "1.50。",
@@ -8601,7 +8627,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "单位圆法比较入射角与折射角的正弦，哪两段长度可以相除？",
+            "prompt_zh": "若用同一个以入射点为圆心的圆，求入射角与折射角的正弦比，应选哪两段长度相除？",
             "action_zh": "同一圆上两光线交点到法线的垂距。",
             "why_zh": "以入射点为圆心，半径固定时，两段到法线的距离正比于对应角正弦。",
             "checker": "check_wave_optics_multi",
@@ -8616,9 +8642,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "B": "hp_optics_medium_ray_geom_err",
-              "C": "hp_xt_vt_slope_area_mix"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_refract_angle_interface_mix"
             },
             "hints": [
               {
@@ -8665,9 +8691,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "B": "hp_optics_medium_ray_geom_err",
-              "C": "hp_xt_vt_slope_area_mix"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_refract_angle_interface_mix"
             },
             "hints": [
               {
@@ -8699,17 +8725,17 @@
           {
             "key": "A",
             "text": "1.60",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "1.80",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "1.35",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_refract_angle_interface_mix"
           },
           {
             "key": "D",
@@ -8766,7 +8792,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -8776,12 +8802,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_refract_angle_interface_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8856,9 +8882,9 @@
             "D": "连接球心和入射点"
           },
           "distractor_misconceptions": {
-            "A": "hp_refract_angle_interface_mix",
+            "A": "domain_boundary_omitted",
             "B": "hp_optics_medium_ray_geom_err",
-            "C": "hp_tir_dense_to_rare_invert"
+            "C": "hp_refract_angle_interface_mix"
           },
           "hints": [
             {
@@ -8990,7 +9016,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "球内直光线沿非直径弦从A走向B，A、B都在球面上。如何比较弦与两端半径的锐夹角？",
+            "prompt_zh": "对球内任意一条非直径弦AB，弦与两端半径所成的锐角有何普遍关系？",
             "action_zh": "两角相等。",
             "why_zh": "球心与两端组成等腰三角形，底角相等，直径情形另看共线。",
             "checker": "check_wave_optics_multi",
@@ -9000,31 +9026,31 @@
             "options": {
               "A": "靠近入射端的一定较大",
               "B": "两角相等",
-              "C": "两角必互余",
+              "C": "两角之和恒为直角",
               "D": "只由光在玻璃中的速率决定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "C": "hp_optics_medium_ray_geom_err",
-              "D": "hp_tir_dense_to_rare_invert"
+              "A": "domain_boundary_omitted",
+              "C": "formula_misapplied",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看圆的半径。"
+                "prompt_zh": "把球心与入射点、出射点分别连接，研究截面中的三角形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球心到弦两端的长度怎样？",
+                "prompt_zh": "在通过弦和球心的截面中，弦的垂直平分线经过哪个点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等",
-                  "总有一长一短"
+                  "弦的一个端点",
+                  "球心"
                 ],
-                "sub_expected": "相等",
+                "sub_expected": "球心",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9054,9 +9080,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_refract_angle_interface_mix",
-              "B": "hp_optics_medium_ray_geom_err",
-              "D": "hp_tir_dense_to_rare_invert"
+              "A": "formula_misapplied",
+              "B": "hp_refract_angle_interface_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9088,12 +9114,12 @@
           {
             "key": "A",
             "text": "30°",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "45°",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "hp_refract_angle_interface_mix"
           },
           {
             "key": "C",
@@ -9103,7 +9129,7 @@
           {
             "key": "D",
             "text": "60°",
-            "misconception_code": "hp_tir_dense_to_rare_invert"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -9245,9 +9271,9 @@
             "D": "光必须由折射率较大侧射向较小侧"
           },
           "distractor_misconceptions": {
-            "A": "hp_tir_dense_to_rare_invert",
-            "B": "hp_refract_angle_interface_mix",
-            "C": "hp_optics_medium_ray_geom_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_optics_medium_ray_geom_err",
+            "C": "hp_tir_dense_to_rare_invert"
           },
           "hints": [
             {
@@ -9295,8 +9321,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_tir_dense_to_rare_invert",
-            "C": "hp_refract_angle_interface_mix",
-            "D": "hp_optics_medium_ray_geom_err"
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -9345,13 +9371,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -9379,7 +9405,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "非空气界面的临界角如何求？",
+            "prompt_zh": "从折射率较大的介质射向较小的介质，下面哪种求临界角的方法对任意这类界面都适用？",
             "action_zh": "用出射侧折射率除以入射侧折射率作为临界角的正弦。",
             "why_zh": "从光密射向光疏，临界状态的折射角为90°，将其正弦代入折射定律。",
             "checker": "check_wave_optics_multi",
@@ -9395,8 +9421,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_tir_dense_to_rare_invert",
-              "C": "hp_refract_angle_interface_mix",
-              "D": "hp_optics_medium_ray_geom_err"
+              "C": "formula_misapplied",
+              "D": "hp_refract_angle_interface_mix"
             },
             "hints": [
               {
@@ -9407,13 +9433,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分子应取较小值还是较大值？",
+                "prompt_zh": "临界状态下沿界面的是入射光线还是折射光线的极限方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "较大值",
-                  "较小值"
+                  "折射光线的极限方向",
+                  "入射光线"
                 ],
-                "sub_expected": "较小值",
+                "sub_expected": "折射光线的极限方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9443,9 +9469,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_tir_dense_to_rare_invert",
-              "B": "hp_refract_angle_interface_mix",
-              "D": "hp_optics_medium_ray_geom_err"
+              "A": "formula_misapplied",
+              "B": "hp_tir_dense_to_rare_invert",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9456,13 +9482,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "光在两种介质中的频率是否相同？",
+                "prompt_zh": "将求得的临界角正弦代回折射定律，算出的折射角正弦应取哪个极限值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "不同"
+                  "一",
+                  "零"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9477,12 +9503,12 @@
           {
             "key": "A",
             "text": "0.75",
-            "misconception_code": "hp_tir_dense_to_rare_invert"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "0.875",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "hp_tir_dense_to_rare_invert"
           },
           {
             "key": "C",
@@ -9492,7 +9518,7 @@
           {
             "key": "D",
             "text": "0.9375",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -9555,12 +9581,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -9589,18 +9615,18 @@
           "w1": "与轴夹角的上限为60°",
           "w2": "任何方向都被接收",
           "w3": "上限只由1.3的倒数决定",
-          "proof": "接收角正弦上限是两折射率平方差开方，等于0.5。"
+          "proof": "设芯内光线与轴夹角为β。临界时 $\\cos\\beta=1.2/1.3$。端面折射给出接收角正弦的上限 $1.3\\sin\\beta=\\sqrt{1.3^2-1.2^2}=0.5$。"
         },
         {
           "sc": "深度相同，液体折射率从1.4升至1.5",
           "ok": "直接透光圆面积减小",
-          "w1": "面积随折射率加倍",
+          "w1": "面积增加到原来的两倍",
           "w2": "半径不变",
           "w3": "临界角增大",
           "proof": "临界角正弦减小。"
         },
         {
-          "sc": "某材料红光折射率1.6，紫光折射率1.65，均从材料射向空气",
+          "sc": "某材料红光折射率1.6，紫光折射率1.65，均从材料射向空气，两色入射角一同从零增大",
           "ok": "紫光先达到全反射条件，临界角小",
           "w1": "红光临界角小",
           "w2": "两色临界角相等",
@@ -9636,8 +9662,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_tir_dense_to_rare_invert",
-            "C": "hp_refract_angle_interface_mix",
-            "D": "hp_optics_medium_ray_geom_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_refract_angle_interface_mix"
           },
           "hints": [
             {
@@ -9685,8 +9711,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_tir_dense_to_rare_invert",
-            "C": "hp_refract_angle_interface_mix",
-            "D": "hp_optics_medium_ray_geom_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_refract_angle_interface_mix"
           },
           "hints": [
             {
@@ -9735,13 +9761,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_refract_angle_interface_mix"
         }
       ],
       "unseen_transfer": {
@@ -9784,9 +9810,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_tir_dense_to_rare_invert",
-              "C": "hp_refract_angle_interface_mix",
-              "D": "hp_optics_medium_ray_geom_err"
+              "B": "hp_optics_medium_ray_geom_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_refract_angle_interface_mix"
             },
             "hints": [
               {
@@ -9833,9 +9859,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_tir_dense_to_rare_invert",
-              "B": "hp_refract_angle_interface_mix",
-              "C": "hp_optics_medium_ray_geom_err"
+              "A": "hp_refract_angle_interface_mix",
+              "B": "hp_tir_dense_to_rare_invert",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9867,17 +9893,17 @@
           {
             "key": "A",
             "text": "恰在临界",
-            "misconception_code": "hp_tir_dense_to_rare_invert"
+            "misconception_code": "hp_refract_angle_interface_mix"
           },
           {
             "key": "B",
             "text": "未达临界，有透射",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "hp_tir_dense_to_rare_invert"
           },
           {
             "key": "C",
             "text": "只由光强决定",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -9944,12 +9970,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_refract_angle_interface_mix"
         }
       ]
     },
@@ -9991,9 +10017,9 @@
         {
           "sc": "平静水面下深度h处有点光源，水折射率为n，求能向空气直接出射的区域边界",
           "ok": "透光圆边缘对应光线在水面恰好达到临界角 $C$，半径 $R = h\\tan C = \\frac{h}{\\sqrt{n^2 - 1}}$",
-          "w1": "透光圆半径只与光源发光功率有关，与水深 $h$ 无关",
-          "w2": "圆外区域是因为光从空气射向水面发生了全反射",
-          "w3": "改换折射率更大的液体后，同样深度下的透光圆半径反而增大",
+          "w1": "圆边界对应临界入射，半径 $R=h\\sin C=h/n$",
+          "w2": "圆边界对应空气射向水的临界入射，半径 $R=h\\tan C$",
+          "w3": "圆边界对应临界入射，半径 $R=h/\\tan C=h\\sqrt{n^2-1}$",
           "proof": "深度与水平半径组成直角三角形。"
         }
       ],
@@ -10022,7 +10048,7 @@
           "distractor_misconceptions": {
             "A": "hp_tir_dense_to_rare_invert",
             "B": "hp_refract_angle_interface_mix",
-            "C": "hp_optics_medium_ray_geom_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10070,7 +10096,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_tir_dense_to_rare_invert",
-            "C": "hp_refract_angle_interface_mix",
+            "C": "domain_boundary_omitted",
             "D": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
@@ -10116,7 +10142,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -10136,7 +10162,7 @@
           {
             "key": "A",
             "text": "同时到达",
-            "misconception_code": "hp_tir_dense_to_rare_invert"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {
             "key": "B",
@@ -10146,12 +10172,12 @@
           {
             "key": "C",
             "text": "更晚到达",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "取决于光强",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10177,9 +10203,9 @@
               "D": "将每段长度与相应折射率乘积相加，再除以真空光速"
             },
             "distractor_misconceptions": {
-              "A": "hp_tir_dense_to_rare_invert",
-              "B": "hp_refract_angle_interface_mix",
-              "C": "hp_optics_medium_ray_geom_err"
+              "A": "hp_optics_medium_ray_geom_err",
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10211,7 +10237,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u09.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "走测量通路会比参考通路怎样？",
+            "prompt_zh": "两光脉冲同时出发，走测量通路与走参考通路的到达时刻相比如何？",
             "action_zh": "更快到达。",
             "why_zh": "比较0.30 m乘材料折射率与0.40 m，光程大者耗时长。0.36 m小于0.40 m。",
             "checker": "choice.exact_with_misconception",
@@ -10226,9 +10252,9 @@
               "D": "取决于光强"
             },
             "distractor_misconceptions": {
-              "A": "hp_tir_dense_to_rare_invert",
-              "C": "hp_refract_angle_interface_mix",
-              "D": "hp_optics_medium_ray_geom_err"
+              "A": "hp_optics_medium_ray_geom_err",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10325,7 +10351,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -10348,7 +10374,7 @@
         {
           "sc": "两缝同相，真空中几何路程差为两个波长",
           "ok": "亮纹，传播相差两个周角",
-          "w1": "暗纹，因两个波长不同",
+          "w1": "暗纹，传播相差半周",
           "w2": "条纹不能稳定",
           "w3": "光在此处频率加倍",
           "proof": "整周不改变相位关系。"
@@ -10371,7 +10397,7 @@
         },
         {
           "sc": "两缝同相，两束通过相同介质到屏上距两缝等远的点",
-          "ok": "该点为亮纹，光频率过界不变",
+          "ok": "该点为亮纹，光频率保持不变",
           "w1": "该点必为暗纹",
           "w2": "光进入介质后频率减半",
           "w3": "光进入介质后传播速度必不变",
@@ -10393,7 +10419,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u09.t09.s1",
           "answer_type": "choice",
-          "prompt_zh": "理想杨氏双缝以同一束单色光照明，为什么能稳定地看到明暗条纹？",
+          "prompt_zh": "用同一单色光束照明理想杨氏双缝，为什么能得到稳定的明暗条纹？",
           "action_zh": "两缝相当于同频、相差稳定且有共同偏振分量的次级光源。",
           "why_zh": "来自同一波面的两路光在屏上重叠，相位差随空间位置变化且随时间稳定。",
           "checker": "check_wave_optics_multi",
@@ -10405,9 +10431,9 @@
             "D": "两缝相当于同频、相差稳定且有共同偏振分量的次级光源"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_interf_path_diff_err",
-            "B": "hp_optics_medium_ray_geom_err",
-            "C": "hp_wave_multi_sol_dir_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_wave_interf_path_diff_err",
+            "C": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
             {
@@ -10455,8 +10481,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_wave_interf_path_diff_err",
-            "B": "hp_optics_medium_ray_geom_err",
-            "D": "hp_wave_multi_sol_dir_err"
+            "B": "domain_boundary_omitted",
+            "D": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
             {
@@ -10499,7 +10525,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -10511,7 +10537,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         }
       ],
       "unseen_transfer": {
@@ -10539,7 +10565,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "只在双缝的一路加正入射透明薄片，为什么中央亮纹位置会移动？",
+            "prompt_zh": "若一路加入透明薄片，跟踪原来的零级亮纹，为什么它的位置会移动？",
             "action_zh": "引入额外光程差，等相位到达的位置改变。",
             "why_zh": "与同厚空气相比，薄片改变了传播相位，叠加时应计两臂的总光程。",
             "checker": "check_wave_optics_multi",
@@ -10554,9 +10580,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_wave_interf_path_diff_err",
+              "A": "domain_boundary_omitted",
               "C": "hp_optics_medium_ray_geom_err",
-              "D": "hp_wave_multi_sol_dir_err"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -10604,8 +10630,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_wave_interf_path_diff_err",
-              "C": "hp_optics_medium_ray_geom_err",
-              "D": "hp_wave_multi_sol_dir_err"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -10616,13 +10642,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "增加的光程是厚度乘折射率减一吗？",
+                "prompt_zh": "若将薄片换成同厚的空气层，相对于原光路还会有新增的相位差吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10647,12 +10673,12 @@
           {
             "key": "C",
             "text": "必失去相干性",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "相长",
-            "misconception_code": "hp_wave_multi_sol_dir_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -10709,7 +10735,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -10719,7 +10745,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         }
       ]
     },
@@ -10769,9 +10795,9 @@
         {
           "sc": "L用米，d和相邻亮纹间距都用毫米，计算以米表示的波长",
           "ok": "先把两个毫米量都转成米",
-          "w1": "两个毫米量可无条件直接当作米",
-          "w2": "最终单位是秒",
-          "w3": "光的波长单位是每米",
+          "w1": "将两个毫米量分别按厘米换算成米",
+          "w2": "只换算缝距，亮纹间距直接按米使用",
+          "w3": "两个毫米量相乘后，数值只需除以一千",
           "proof": "反算式中两个毫米量相乘再除以米，倍率需分别换算。"
         }
       ],
@@ -10795,8 +10821,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_double_slit_dx_count_err",
-            "C": "hp_wave_interf_path_diff_err",
-            "D": "hp_si_base_unit_mix"
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -10845,7 +10871,7 @@
           "distractor_misconceptions": {
             "A": "hp_double_slit_dx_count_err",
             "C": "hp_wave_interf_path_diff_err",
-            "D": "hp_si_base_unit_mix"
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -10900,7 +10926,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ],
       "unseen_transfer": {
@@ -10943,9 +10969,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_double_slit_dx_count_err",
+              "A": "hp_optics_medium_ray_geom_err",
               "C": "hp_wave_interf_path_diff_err",
-              "D": "hp_si_base_unit_mix"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -10994,7 +11020,7 @@
             "distractor_misconceptions": {
               "A": "hp_double_slit_dx_count_err",
               "B": "hp_wave_interf_path_diff_err",
-              "D": "hp_si_base_unit_mix"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -11005,13 +11031,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "半整数个波长差对应相消吗？",
+                "prompt_zh": "两色在同一测点的几何路程差是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同相源下对应",
-                  "不对应"
+                  "不同",
+                  "相同"
                 ],
-                "sub_expected": "同相源下对应",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11041,7 +11067,7 @@
           {
             "key": "D",
             "text": "相长，差1个波长",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -11108,7 +11134,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ]
     },
@@ -11132,56 +11158,64 @@
           "vn": 1.5,
           "ans": 1.0,
           "w1": 2.25,
-          "w2": 1.5
+          "w2": 1.5,
+          "w3": 0.5
         },
         {
           "vdx": 3.0,
           "vn": 1.5,
           "ans": 2.0,
           "w1": 4.5,
-          "w2": 3.0
+          "w2": 3.0,
+          "w3": 1.0
         },
         {
           "vdx": 4.5,
           "vn": 1.5,
           "ans": 3.0,
           "w1": 6.75,
-          "w2": 4.5
+          "w2": 4.5,
+          "w3": 1.5
         },
         {
           "vdx": 2.4,
           "vn": 1.2,
           "ans": 2.0,
           "w1": 2.88,
-          "w2": 2.4
+          "w2": 2.4,
+          "w3": 1.0
         },
         {
           "vdx": 3.6,
           "vn": 1.2,
           "ans": 3.0,
           "w1": 4.32,
-          "w2": 3.6
+          "w2": 3.6,
+          "w3": 1.5
         },
         {
           "vdx": 2.6,
           "vn": 1.3,
           "ans": 2.0,
           "w1": 3.38,
-          "w2": 2.6
+          "w2": 2.6,
+          "w3": 1.0
         },
         {
           "vdx": 3.9,
           "vn": 1.3,
           "ans": 3.0,
           "w1": 5.07,
-          "w2": 3.9
+          "w2": 3.9,
+          "w3": 1.5
         },
         {
           "vdx": 2.8,
           "vn": 1.4,
           "ans": 2.0,
           "w1": 3.92,
-          "w2": 2.8
+          "w2": 2.8,
+          "w3": 1.0
         }
       ],
       "stem_zh_template": "双缝实验中，单色光在空气中形成的相邻亮纹间距为 {vdx} mm。将整个光路浸入折射率为 {vn} 的均匀透明液体。保持光源频率、双缝间距及缝屏距离不变，近轴近似，空气折射率取一。判断光的频率和波长变化并求浸没后的条纹间距。",
@@ -11191,15 +11225,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u09.t09.s3",
-          "prompt_zh": "同一单色光从空气进入题中介质，频率与波长如何变化？",
+          "prompt_zh": "在光源振动状态不变、界面静止的条件下，同一单色光透入题中介质后，频率和波长怎样变化？",
           "action_zh": "频率不变，波长缩短",
           "why_zh": "介质中传播速率降为真空中的 $1/n$，而频率由光源决定，故波长随速率同比缩短。",
           "answer_type": "choice",
           "expected_answer": "A",
           "checker": "check_wave_optics_multi",
           "distractor_misconceptions": {
-            "B": "hp_wave_interf_path_diff_err",
-            "C": "hp_wave_interf_path_diff_err"
+            "B": "hp_optics_medium_ray_geom_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -11245,8 +11279,9 @@
           "expected_answer": "{ans}",
           "checker": "check_wave_optics_multi",
           "distractor_misconceptions": {
-            "{w1}": "hp_wave_interf_path_diff_err",
-            "{w2}": "hp_wave_interf_path_diff_err"
+            "{w1}": "formula_misapplied",
+            "{w2}": "hp_optics_medium_ray_geom_err",
+            "{w3}": "hp_double_slit_dx_count_err"
           },
           "hints": [
             {
@@ -11291,7 +11326,7 @@
         "supports_unseen_transfer": true,
         "difficulty_b": 0.0,
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "同一套双缝装置在空气中和某液体中相邻亮纹间距分别为2.4 mm、1.8 mm。空气折射率近似取一，真空波长600 nm，近轴条件下光源频率不变。依次求液体折射率和液体中的波长。",
+        "stem_zh": "以下为理想模型的给定值，按精确量计算。同一套双缝装置在空气中和某液体中相邻亮纹间距分别为2.4 mm、1.8 mm。空气折射率近似取一，真空波长600 nm，近轴条件下光源频率不变。依次求液体折射率和液体中的波长。",
         "final_answer": "450 nm",
         "expected_answer": "450 nm",
         "steps": [
@@ -11306,8 +11341,8 @@
             "expected_answer": "1.33333333333",
             "checker": "check_wave_optics_multi",
             "distractor_misconceptions": {
-              "0.75": "hp_wave_interf_path_diff_err",
-              "1.8": "hp_wave_interf_path_diff_err"
+              "0.75": "formula_misapplied",
+              "1.8": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -11348,9 +11383,9 @@
             "expected_answer": "450",
             "checker": "check_wave_optics_multi",
             "distractor_misconceptions": {
-              "600": "hp_wave_interf_path_diff_err",
-              "800": "hp_wave_interf_path_diff_err",
-              "300": "hp_wave_interf_path_diff_err"
+              "600": "hp_optics_medium_ray_geom_err",
+              "800": "formula_misapplied",
+              "300": "hp_double_slit_dx_count_err"
             },
             "hints": [
               {
@@ -11410,41 +11445,41 @@
         {
           "sc": "安装光源与聚光透镜",
           "ok": "使光集中照亮后续单缝",
-          "w1": "让透镜遮住全部出射光",
-          "w2": "把光源装到观察屏后",
-          "w3": "用光源代替狭缝",
+          "w1": "移动聚光透镜来代替滤光片选色",
+          "w2": "只使光聚在双缝中的一条上",
+          "w3": "以聚光透镜中心为缝屏距离的起点",
           "proof": "提供稳定且充足的照明。"
         },
         {
           "sc": "选择滤光片的位置和功能",
           "ok": "按教材放在单缝之前以选择窄波段",
-          "w1": "放在屏后直接增大双缝间距",
-          "w2": "用它测量屏距",
-          "w3": "用它将单缝分为两缝",
+          "w1": "用滤光片改变双缝的几何中心距",
+          "w2": "在一条缝后插入异色滤片以增强相干性",
+          "w3": "用滤光片直接代替单缝形成线光源",
           "proof": "筛选入射光颜色。"
         },
         {
           "sc": "安装单缝",
           "ok": "让单缝与双缝尽量平行并照亮两缝",
-          "w1": "将单缝紧贴目镜测位置",
-          "w2": "故意使缝方向正交",
-          "w3": "用不透光板封住单缝",
+          "w1": "在双缝与观察屏之间用单缝聚焦",
+          "w2": "故意使单缝与双缝相互垂直",
+          "w3": "将单缝宽度作为公式中的双缝中心距",
           "proof": "减少不同发光点干涉图样的错位。"
         },
         {
           "sc": "安装双缝",
           "ok": "放在单缝和观察屏之间并对准光束",
-          "w1": "放在光源背面",
-          "w2": "与光轴平行使光不穿过两缝",
-          "w3": "只留一缝透光",
+          "w1": "在目镜和观察屏之间安放双缝",
+          "w2": "使一缝处在另一缝的阴影中",
+          "w3": "将双缝中一条的宽度当作缝距",
           "proof": "两条窄缝形成两路光。"
         },
         {
           "sc": "安装毛玻璃观察屏",
           "ok": "位于双缝之后以显示干涉分布",
-          "w1": "把屏当作单缝",
-          "w2": "装在白光光源和透镜之间挡住光路",
-          "w3": "紧贴双缝前表面代替滤光片",
+          "w1": "用观察屏改变光源的发光频率",
+          "w2": "放在单缝与双缝之间记录两路光的叠加",
+          "w3": "紧贴双缝处，以此保证缝屏距远大于缝距",
           "proof": "测量头用来观察屏上条纹。"
         }
       ],
@@ -11467,9 +11502,9 @@
             "D": "得到能共同照亮双缝的窄线光源"
           },
           "distractor_misconceptions": {
-            "A": "hp_double_slit_dx_count_err",
+            "A": "hp_optics_medium_ray_geom_err",
             "B": "hp_wave_interf_path_diff_err",
-            "C": "hp_optics_medium_ray_geom_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11516,9 +11551,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_double_slit_dx_count_err",
+            "A": "hp_optics_medium_ray_geom_err",
             "C": "hp_wave_interf_path_diff_err",
-            "D": "hp_optics_medium_ray_geom_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11555,7 +11590,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_double_slit_dx_count_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "is_correct": true,
@@ -11573,7 +11608,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -11616,9 +11651,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_double_slit_dx_count_err",
-              "B": "hp_wave_interf_path_diff_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "A": "hp_optics_medium_ray_geom_err",
+              "B": "domain_boundary_omitted",
+              "D": "hp_wave_interf_path_diff_err"
             },
             "hints": [
               {
@@ -11666,14 +11701,14 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_double_slit_dx_count_err",
-              "B": "hp_wave_interf_path_diff_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看末读数与初读数之差，用序号差确定间隔。"
+                "prompt_zh": "把两次读数和所在条纹的序号成对标在数轴上。"
               },
               {
                 "level": 2,
@@ -11704,7 +11739,7 @@
           {
             "key": "B",
             "text": "0.90 mm",
-            "misconception_code": "hp_wave_interf_path_diff_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -11714,7 +11749,7 @@
           {
             "key": "D",
             "text": "1.20 mm",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -11766,7 +11801,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_double_slit_dx_count_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "key": "B",
@@ -11781,7 +11816,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -11809,7 +11844,8 @@
           "w1": "1.200",
           "w2": "1.375",
           "start": 7,
-          "last": 11
+          "last": 11,
+          "w3": "6.000"
         },
         {
           "vn": 6,
@@ -11820,7 +11856,8 @@
           "w1": "1.167",
           "w2": "1.300",
           "start": 8,
-          "last": 13
+          "last": 13,
+          "w3": "7.000"
         },
         {
           "vn": 7,
@@ -11831,7 +11868,8 @@
           "w1": "1.071",
           "w2": "1.167",
           "start": 9,
-          "last": 15
+          "last": 15,
+          "w3": "7.500"
         },
         {
           "vn": 5,
@@ -11842,7 +11880,8 @@
           "w1": "1.400",
           "w2": "1.625",
           "start": 7,
-          "last": 11
+          "last": 11,
+          "w3": "7.000"
         },
         {
           "vn": 9,
@@ -11853,7 +11892,8 @@
           "w1": "1.111",
           "w2": "1.188",
           "start": 11,
-          "last": 19
+          "last": 19,
+          "w3": "10.000"
         },
         {
           "vn": 6,
@@ -11864,7 +11904,8 @@
           "w1": "1.333",
           "w2": "1.500",
           "start": 8,
-          "last": 13
+          "last": 13,
+          "w3": "8.000"
         },
         {
           "vn": 5,
@@ -11875,7 +11916,8 @@
           "w1": "1.080",
           "w2": "1.225",
           "start": 7,
-          "last": 11
+          "last": 11,
+          "w3": "5.400"
         },
         {
           "vn": 7,
@@ -11886,7 +11928,8 @@
           "w1": "1.286",
           "w2": "1.417",
           "start": 9,
-          "last": 15
+          "last": 15,
+          "w3": "9.000"
         }
       ],
       "stem_zh_template": "双缝干涉实验用螺旋测微器测量头记录连续亮纹中心的位置，首条读数为 {vx1} mm，第 {vn} 条读数为 {vxn} mm。按毫米计算平均条纹间距，结果保留三位小数。",
@@ -11904,7 +11947,7 @@
           "checker": "check_wave_optics_multi",
           "distractor_misconceptions": {
             "{vn}": "hp_double_slit_dx_count_err",
-            "1": "hp_double_slit_dx_count_err"
+            "1": "formula_misapplied"
           },
           "hints": [
             {
@@ -11945,7 +11988,8 @@
           "checker": "check_instrument_reading",
           "distractor_misconceptions": {
             "{w1}": "hp_double_slit_dx_count_err",
-            "{w2}": "hp_micrometer_half_mm_miss"
+            "{w2}": "hp_micrometer_half_mm_miss",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -12006,7 +12050,7 @@
             "checker": "check_instrument_reading",
             "distractor_misconceptions": {
               "1.123": "hp_micrometer_half_mm_miss",
-              "1.5123": "hp_vernier_est_read_err"
+              "1.5123": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -12049,7 +12093,7 @@
             "distractor_misconceptions": {
               "1": "hp_double_slit_dx_count_err",
               "1.3": "hp_micrometer_half_mm_miss",
-              "6": "hp_double_slit_dx_count_err"
+              "6": "formula_misapplied"
             },
             "hints": [
               {
@@ -12110,41 +12154,41 @@
         {
           "sc": "单缝与双缝不平行，其他条件正常",
           "ok": "可能使条纹对比度降低",
-          "w1": "必然使入射光波长变大",
-          "w2": "只改变光束的频率",
-          "w3": "增大了双缝标定间距",
+          "w1": "使同样两端读数之间的间隔数必然减半",
+          "w2": "相当于在末读数上漏记了半毫米",
+          "w3": "使双缝的几何间距增大",
           "proof": "线光源不同部分的干涉图样错位叠加。"
         },
         {
           "sc": "记录从首条到第n条的中心距，却直接除以n，n大于1",
           "ok": "波长测值偏小",
           "w1": "波长测值偏大",
-          "w2": "完全没有影响",
-          "w3": "入射波长因此变长",
+          "w2": "等于首末读数各少记半毫米，结果不变",
+          "w3": "光源发出的波长也因此变短",
           "proof": "间隔实际只有n减一。"
         },
         {
           "sc": "将红色滤光片换为较短波长的绿色滤光片，几何条件不变",
           "ok": "条纹间距变小",
-          "w1": "条纹间距变大",
-          "w2": "条纹间距不变",
-          "w3": "所有亮纹均消失",
+          "w1": "红光与绿光相同序号差的跨度相同",
+          "w2": "与两次读数都少记半毫米的影响相同",
+          "w3": "条纹间距变大",
           "proof": "同一几何系数乘以更短波长。"
         },
         {
           "sc": "保持单色光不变，将屏移远，仍满足近轴条件",
           "ok": "条纹间距增大",
-          "w1": "条纹间距减小",
-          "w2": "测得的真实波长随之增大",
-          "w3": "缝间距自动增大",
+          "w1": "从第一条到第六条亮纹的间隔数增加",
+          "w2": "与两端同时漏记半毫米的影响相同",
+          "w3": "测得的真实波长随之增大",
           "proof": "缝屏距离增加。"
         },
         {
           "sc": "沿读数增大方向测量，末读数漏加0.5 mm，首读数准确",
           "ok": "实测跨度减小，结果偏低",
-          "w1": "实测跨度增大，结果偏高",
+          "w1": "从首条至末条的间隔数应再减一",
           "w2": "两次误差必然抵消",
-          "w3": "真实光波长变短",
+          "w3": "使光源发出的真实波长变短",
           "proof": "末读数的负偏差直接减小差值。"
         }
       ],
@@ -12167,26 +12211,26 @@
             "D": "两次读数都按相同比例放大"
           },
           "distractor_misconceptions": {
-            "A": "hp_double_slit_dx_count_err",
-            "B": "hp_wave_interf_path_diff_err",
-            "D": "hp_vernier_est_read_err"
+            "A": "hp_micrometer_half_mm_miss",
+            "B": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把两个读数都加同一个常数。"
+              "prompt_zh": "给两次实际读数各加一个待定误差，写出测得的跨度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个位置读数都加上同一个常数，二者之差会变吗？",
+              "prompt_zh": "末端读数增加而起点读数不变，二者之差会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "增大",
+                "减小"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "增大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12217,8 +12261,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_double_slit_dx_count_err",
-            "C": "hp_wave_interf_path_diff_err",
-            "D": "hp_vernier_est_read_err"
+            "C": "hp_micrometer_half_mm_miss",
+            "D": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
             {
@@ -12267,13 +12311,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "hp_micrometer_half_mm_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vernier_est_read_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         }
       ],
       "unseen_transfer": {
@@ -12288,7 +12332,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两套几何参数相同的双缝实验测同种单色光。正常装置读到的平均间距记作原值。从第1条量到第5条却除以5。",
+        "stem_zh": "两套几何参数相同的双缝实验测同种单色光。第一组用正确方法求得平均间距，记作原值。第二组的跨度测量准确，但间隔数用错了。从第1条量到第5条却除以5。",
         "expected_answer": "0.8倍",
         "final_answer": "0.8倍",
         "action_zh": "0.8倍。",
@@ -12316,9 +12360,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_double_slit_dx_count_err",
-              "B": "hp_wave_interf_path_diff_err",
-              "D": "hp_vernier_est_read_err"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -12366,8 +12410,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_double_slit_dx_count_err",
-              "B": "hp_wave_interf_path_diff_err",
-              "D": "hp_vernier_est_read_err"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -12404,7 +12448,7 @@
           {
             "key": "B",
             "text": "1.1倍",
-            "misconception_code": "hp_wave_interf_path_diff_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -12414,7 +12458,7 @@
           {
             "key": "D",
             "text": "1.25倍",
-            "misconception_code": "hp_vernier_est_read_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -12476,12 +12520,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "hp_micrometer_half_mm_miss"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vernier_est_read_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         }
       ]
     },
@@ -12502,7 +12546,7 @@
           "w1": "增透膜最小厚度为 $d = \\frac{\\lambda_0}{4}$，无需除以膜的折射率 $n$",
           "w2": "增透膜最小厚度为 $d = \\frac{\\lambda_0}{2n}$",
           "w3": "增透膜使所有颜色可见光的反射同时完全消除，故镜头表面呈纯黑色",
-          "proof": "两束相位相反也要振幅相等才会完全相消。"
+          "proof": "两面反射的相移相消后，最小厚度满足 $2nd=\\lambda_0/2$。两束光反相时，振幅还要相等才会完全相消。"
         },
         {
           "sc": "竖直肥皂膜同一高度厚度相同，自上而下厚度线性增加，观察反射干涉",
@@ -12513,7 +12557,7 @@
           "proof": "等光程差所对应的厚度差恒定。"
         },
         {
-          "sc": "标准平板在上，工件在下，空气劈尖条纹局部向较薄的棱边弯曲",
+          "sc": "固定的标准平板在上，工件在下，空气劈尖中同一级条纹局部向较薄的棱边弯曲",
           "ok": "工件该处凹陷，原位置的空气间隙增大",
           "w1": "条纹向棱边方向弯曲说明工件表面此处存在凸起",
           "w2": "空气劈尖的干涉条纹间距与劈尖倾角无关",
@@ -12552,9 +12596,9 @@
             "D": "把两束反射光的强度直接相减"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_interf_path_diff_err",
-            "C": "hp_optics_medium_ray_geom_err",
-            "D": "hp_refract_angle_interface_mix"
+            "A": "hp_optics_medium_ray_geom_err",
+            "C": "hp_wave_interf_path_diff_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -12601,9 +12645,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_wave_interf_path_diff_err",
-            "C": "hp_optics_medium_ray_geom_err",
-            "D": "hp_refract_angle_interface_mix"
+            "A": "hp_optics_medium_ray_geom_err",
+            "C": "hp_wave_interf_path_diff_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12636,7 +12680,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "is_correct": true,
@@ -12648,18 +12692,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_wave_interf_path_diff_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "透明样板在工件上方，空气劈尖由左至右逐渐变厚，反射条纹平直处作为基准。同一级条纹局部向右弯。",
+        "stem_zh": "固定的平整透明样板在工件上方，工件反射性质均匀，空气劈尖由左至右逐渐变厚，反射条纹平直处作为基准。同一级条纹局部向右弯。",
         "expected_answer": "局部凸起",
         "final_answer": "局部凸起",
         "action_zh": "局部凸起。",
@@ -12673,17 +12717,17 @@
           {
             "key": "B",
             "text": "局部凹陷",
-            "misconception_code": "hp_wave_interf_path_diff_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "高度与基准相同",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "hp_wave_interf_path_diff_err"
           },
           {
             "key": "D",
             "text": "必有裂缝",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "converse_confusion"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -12703,15 +12747,15 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "相同的玻璃总质量",
-              "B": "相同的表面温度",
-              "C": "相同的观察时间",
+              "A": "工件任意两处表面倾角相同",
+              "B": "样板内部各处的光速相同就足够",
+              "C": "厚度相差半个空气波长的点属于同一级",
               "D": "相同的局部空气层厚度"
             },
             "distractor_misconceptions": {
-              "A": "hp_wave_interf_path_diff_err",
+              "A": "domain_boundary_omitted",
               "B": "hp_optics_medium_ray_geom_err",
-              "C": "hp_refract_angle_interface_mix"
+              "C": "hp_wave_interf_path_diff_err"
             },
             "hints": [
               {
@@ -12722,13 +12766,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "参考平面不动，工件表面局部凹下时，原地的空气间隙如何变化？",
+                "prompt_zh": "若样板与工件的间距随位置连续改变，往返光程是否也在改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减小",
-                  "增大"
+                  "否",
+                  "是"
                 ],
-                "sub_expected": "增大",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12758,15 +12802,15 @@
               "D": "必有裂缝"
             },
             "distractor_misconceptions": {
-              "B": "hp_wave_interf_path_diff_err",
-              "C": "hp_optics_medium_ray_geom_err",
-              "D": "hp_refract_angle_interface_mix"
+              "B": "sign_inversion",
+              "C": "hp_wave_interf_path_diff_err",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一级条纹追踪的是固定厚度。"
+                "prompt_zh": "在截面图上分别标出直条纹的原位置和实际观察位置。"
               },
               {
                 "level": 2,
@@ -12847,7 +12891,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "key": "B",
@@ -12857,12 +12901,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_optics_medium_ray_geom_err"
+          "misconception_code": "hp_wave_interf_path_diff_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -12894,7 +12938,7 @@
           "proof": "首尾之间有五个间隔。"
         },
         {
-          "sc": "同相双缝照射时，考察光程差为整数个真空波长且不在单缝暗纹处的点",
+          "sc": "两缝同相，线偏振方向相同，考察光程差为整数个真空波长且不在单缝暗纹处的点",
           "ok": "两束同偏振光的场叠加加强，瞬时电场仍能为零",
           "w1": "合电场的瞬时值始终取正最大值",
           "w2": "光程差为整波长必相消",
@@ -12915,7 +12959,7 @@
           "w1": "狭缝变窄时中央亮纹宽度变窄，条纹间距与双缝干涉完全相同",
           "w2": "狭缝变窄时中央亮纹宽度不变，仅条纹数量减少",
           "w3": "单缝衍射所有明暗条纹宽度与亮度处处严格相等",
-          "proof": "两侧第一暗纹远离中心，透光量减少。"
+          "proof": "小角度下中央主峰宽度与缝宽成反比。中央各处贡献同相，入射强度不变时中央振幅随缝宽减小，峰值光强随之减小。"
         }
       ],
       "stem_zh_template": "单色光正入射，单缝和双缝取远场小角度条件，双缝两缝同相等强、偏振方向相同，除明确改变的量外其余条件固定。{sc}。哪项记录合理？",
@@ -12938,25 +12982,25 @@
           },
           "distractor_misconceptions": {
             "A": "hp_double_slit_dx_count_err",
-            "B": "hp_wave_interf_path_diff_err",
+            "B": "domain_boundary_omitted",
             "D": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中央亮纹两边。"
+              "prompt_zh": "先在屏上画出中央峰，找出能把它与旁峰区分开的特征。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "左右两个暗纹是否在中心同一侧？",
+              "prompt_zh": "只测量中心到一侧边界的距离，得到的是整个峰宽吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同一侧",
-                "分居两侧"
+                "不是",
+                "是"
               ],
-              "sub_expected": "分居两侧",
+              "sub_expected": "不是",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13086,9 +13130,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_double_slit_dx_count_err",
-              "C": "hp_wave_interf_path_diff_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "B": "hp_optics_medium_ray_geom_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_double_slit_dx_count_err"
             },
             "hints": [
               {
@@ -13136,14 +13180,14 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_double_slit_dx_count_err",
-              "B": "hp_wave_interf_path_diff_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "B": "formula_misapplied",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先统一长度单位，取两个序号的差。"
+                "prompt_zh": "分别标记两个读数所在的条纹，核对屏距、缝距与波长所用的单位。"
               },
               {
                 "level": 2,
@@ -13174,7 +13218,7 @@
           {
             "key": "B",
             "text": "12 mm",
-            "misconception_code": "hp_wave_interf_path_diff_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -13184,7 +13228,7 @@
           {
             "key": "D",
             "text": "14 mm",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -13276,7 +13320,7 @@
         },
         {
           "sc": "未知偏振状态的稳定激光通过一个固定检偏器后光强降低",
-          "ok": "还须转动检偏器作比较，不能据此断定原光线偏振",
+          "ok": "还须转动检偏器比较，单次变暗不足以判定入射光为线偏振光",
           "w1": "肯定是线偏振光",
           "w2": "肯定是自然光",
           "w3": "肯定是纵波",
@@ -13327,8 +13371,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_optics_medium_ray_geom_err",
-            "B": "hp_refract_angle_interface_mix",
-            "D": "hp_wave_interf_path_diff_err"
+            "B": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -13376,8 +13420,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_optics_medium_ray_geom_err",
-            "C": "hp_refract_angle_interface_mix",
-            "D": "hp_wave_interf_path_diff_err"
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -13426,13 +13470,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -13447,7 +13491,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "偏振测量台上，理想检偏器前的线偏振光强为8个单位。已知电场的透射振幅取透振轴上的投影，光强按振幅平方计算。两方向夹角为0°。",
+        "stem_zh": "偏振测量台上，理想检偏器前的线偏振光强为8个单位。光正入射，光强与振幅的平方成正比。入射光振动方向与透振轴的夹角为0°。",
         "expected_answer": "8",
         "final_answer": "8",
         "action_zh": "8。",
@@ -13460,7 +13504,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "理想检偏器正对一束线偏振光，连续旋转一周时，透射光由什么决定？",
+            "prompt_zh": "一束强度恒定的线偏振光正入射理想检偏器。转动检偏器，透射光的振幅由什么决定？",
             "action_zh": "电场在透振轴方向的投影。",
             "why_zh": "透振方向与入射电场方向的夹角决定通过的振幅，光强与振幅平方成正比。",
             "checker": "check_wave_optics_multi",
@@ -13468,33 +13512,33 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "偏振片到光源的距离本身",
-              "B": "光速与偏振片转速之比",
+              "A": "入射电场的全部振幅，与夹角无关",
+              "B": "入射振幅乘夹角余弦的平方",
               "C": "电场在透振轴方向的投影",
-              "D": "光线沿传播方向的长度"
+              "D": "电场垂直于透振轴的分量"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_optics_medium_ray_geom_err",
-              "B": "hp_refract_angle_interface_mix",
-              "D": "hp_wave_interf_path_diff_err"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "透振轴转过180°。"
+                "prompt_zh": "画出入射电场的振动方向和透振轴。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "透振轴代表同一方向吗？",
+                "prompt_zh": "透振轴旋转半周后，所选的振动方向与起初是否等效？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "不等效",
+                  "等效"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "等效",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13524,9 +13568,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_optics_medium_ray_geom_err",
-              "C": "hp_refract_angle_interface_mix",
-              "D": "hp_wave_interf_path_diff_err"
+              "A": "formula_misapplied",
+              "C": "hp_optics_medium_ray_geom_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -13558,7 +13602,7 @@
           {
             "key": "A",
             "text": "4",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -13568,12 +13612,12 @@
           {
             "key": "C",
             "text": "2",
-            "misconception_code": "hp_refract_angle_interface_mix"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {
             "key": "D",
             "text": "0",
-            "misconception_code": "hp_wave_interf_path_diff_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -13635,12 +13679,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_refract_angle_interface_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "converse_confusion"
         }
       ]
     }

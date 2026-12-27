@@ -15,7 +15,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "小球沿弯轨以5 m/s通过且正在加速",
+          "sc": "小球以5 m/s通过弯轨上曲率非零的一点，此刻速率的变化率为正",
           "ok": "内向且有顺切线分量",
           "w1": "内向且有逆切线分量",
           "w2": "只有顺切线分量",
@@ -25,25 +25,25 @@
         {
           "sc": "球沿水平光滑圆环以10 m/s匀速转动",
           "ok": "只有内向法向分量",
-          "w1": "内向且有顺切线分量",
-          "w2": "内向且有逆切线分量",
-          "w3": "只有顺切线分量",
+          "w1": "只有外向法向分量",
+          "w2": "只有顺切线分量",
+          "w3": "合力为零",
           "proof": "速率不变。"
         },
         {
-          "sc": "汽车以15 m/s转弯且正在减速",
+          "sc": "汽车以15 m/s转弯，此刻轨迹的曲率非零，速率的变化率为负",
           "ok": "内向且有逆切线分量",
-          "w1": "只有顺切线分量",
-          "w2": "只有内向法向分量",
-          "w3": "内向且有顺切线分量",
+          "w1": "内向且有顺切线分量",
+          "w2": "只有逆切线分量",
+          "w3": "只有内向法向分量",
           "proof": "切向分量反向。"
         },
         {
-          "sc": "物块沿直斜面以20 m/s加速下滑",
+          "sc": "物块沿直斜面以20 m/s匀加速下滑",
           "ok": "只有顺切线分量",
-          "w1": "只有内向法向分量",
-          "w2": "内向且有顺切线分量",
-          "w3": "内向且有逆切线分量",
+          "w1": "只有逆切线分量",
+          "w2": "只有内向法向分量",
+          "w3": "合力为零",
           "proof": "无曲率。"
         },
         {
@@ -62,7 +62,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u04.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "光滑曲线上速度非零，怎样确定瞬时速度方向？",
+          "prompt_zh": "在光滑连续的轨迹上，速度非零时怎样确定瞬时速度方向？",
           "action_zh": "沿该点切线的前进方向。",
           "why_zh": "极短时间内有向位移方向趋近切线方向。",
           "checker": "check_projectile_orbit",
@@ -74,26 +74,26 @@
             "D": "与合力总是同向"
           },
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
-            "C": "hp_accel_dir_vel_dir_mix",
-            "D": "hp_fbd_missing_force"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_centripetal_extra_force",
+            "D": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把前后两点逐渐靠近。"
+              "prompt_zh": "把同一质点前后两次的位置标在轨迹上。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "割线会趋近该点切线吗？",
+              "prompt_zh": "取越来越短的正时间间隔，位移除以时间间隔能否反映瞬时运动方向？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "可以",
+                "不能"
               ],
-              "sub_expected": "会",
+              "sub_expected": "可以",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -123,7 +123,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_force_parallelogram_err",
+            "A": "hp_vector_sign_unassigned",
             "C": "hp_accel_dir_vel_dir_mix",
             "D": "hp_fbd_missing_force"
           },
@@ -136,13 +136,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "加速过弯有切向加速度吗？",
+              "prompt_zh": "若合力在前进方向的投影改变符号，会影响速率怎样变化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有",
-                "没有"
+                "会",
+                "不会"
               ],
-              "sub_expected": "有",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -162,7 +162,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -223,7 +223,7 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_force_parallelogram_err",
+              "A": "hp_accel_dir_vel_dir_mix",
               "B": "hp_accel_dir_vel_dir_mix",
               "D": "hp_fbd_missing_force"
             },
@@ -231,18 +231,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考察速度方向的变化。"
+                "prompt_zh": "把相邻两时刻的速度箭头平移到同一个起点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只有方向改变也有加速度吗？",
+                "prompt_zh": "若两箭头等长但方向不同，箭头尖端还会重合吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有",
-                  "没有"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "有",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -272,15 +272,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_force_parallelogram_err",
-              "B": "hp_accel_dir_vel_dir_mix",
+              "A": "formula_misapplied",
+              "B": "hp_centripetal_extra_force",
               "C": "hp_fbd_missing_force"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用速率平方和半径估算。"
+                "prompt_zh": "先求运动方向变化对应的加速度，再考察合力。"
               },
               {
                 "level": 2,
@@ -306,12 +306,12 @@
           {
             "key": "A",
             "text": "8 N",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "16 N",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_centripetal_extra_force"
           },
           {
             "key": "C",
@@ -373,7 +373,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -457,15 +457,15 @@
           "checker": "check_projectile_orbit",
           "expected_answer": "B",
           "options": {
-            "A": "初位置到原点的距离",
+            "A": "初速度相对于另一个匀速运动参照物的大小",
             "B": "合初速度与合加速度是否非零且不共线",
-            "C": "两个分运动方向是否垂直",
-            "D": "质点质量大小"
+            "C": "两个方向是否都存在非零加速度分量",
+            "D": "运动中的质点具有多大惯性"
           },
           "distractor_misconceptions": {
-            "A": "hp_boat_river_time_vs_path",
-            "C": "hp_force_parallelogram_err",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "A": "hp_particle_model_ref_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_inertia_vel_depend_err"
           },
           "hints": [
             {
@@ -512,9 +512,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_boat_river_time_vs_path",
-            "B": "hp_force_parallelogram_err",
-            "C": "hp_accel_dir_vel_dir_mix"
+            "A": "domain_boundary_omitted",
+            "B": "hp_accel_dir_vel_dir_mix",
+            "C": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -551,19 +551,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_boat_river_time_vs_path"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "is_correct": true,
@@ -613,25 +613,25 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_boat_river_time_vs_path",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "C": "hp_boat_river_time_vs_path",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出同一段轨迹在两轴的投影。"
+                "prompt_zh": "标记启航与靠岸这两个事件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "投影长度一定相等吗？",
+                "prompt_zh": "同一事件分别投影在两个方向上，会变成先后发生的两件事吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "一定"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -662,14 +662,14 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_boat_river_time_vs_path",
-              "B": "hp_force_parallelogram_err",
-              "C": "hp_accel_dir_vel_dir_mix"
+              "B": "hp_particle_model_ref_err",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只保留垂直岸线的速度分量。"
+                "prompt_zh": "关注从出发点到对岸的最短距离，画出参与合成的速度。"
               },
               {
                 "level": 2,
@@ -700,12 +700,12 @@
           {
             "key": "B",
             "text": "15 s",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "C",
             "text": "20 s",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -762,17 +762,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_boat_river_time_vs_path"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "key": "D",
@@ -803,7 +803,8 @@
           "vperp": 4,
           "tmin": 12,
           "ans": 15,
-          "w1": 20
+          "w1": 20,
+          "w2": 30
         },
         {
           "vd": 120,
@@ -812,7 +813,8 @@
           "vperp": 4,
           "tmin": 24,
           "ans": 30,
-          "w1": 40
+          "w1": 40,
+          "w2": 60
         },
         {
           "vd": 96,
@@ -821,7 +823,8 @@
           "vperp": 8,
           "tmin": 9.6,
           "ans": 12,
-          "w1": 16
+          "w1": 16,
+          "w2": 24
         },
         {
           "vd": 120,
@@ -830,7 +833,8 @@
           "vperp": 12,
           "tmin": 9.23,
           "ans": 10,
-          "w1": 24
+          "w1": 24,
+          "w2": 20
         },
         {
           "vd": 160,
@@ -839,10 +843,11 @@
           "vperp": 8,
           "tmin": 16,
           "ans": 20,
-          "w1": 26.67
+          "w1": 26.67,
+          "w2": 40
         }
       ],
-      "stem_zh_template": "一条宽 $d = {vd}\\text{ m}$ 的平直河流，水流速度为 $v_{\\text{水}} = {vw}\\text{ m/s}$，小船在静水中的速度为 $v_{\\text{船}} = {vb}\\text{ m/s}$。求小船沿垂直河岸方向最短航程渡河所需的时间 $t$。",
+      "stem_zh_template": "一条宽 $d = {vd}\\text{ m}$ 的平直河流，均匀水流沿河岸，速率恒为 $v_{\\text{水}} = {vw}\\text{ m/s}$，小船在静水中的速度为 $v_{\\text{船}} = {vb}\\text{ m/s}$。保持航向和静水速率不变，求沿最短航程到达正对岸所需的时间 $t$。",
       "final_answer_template": "{ans} s",
       "steps": [
         {
@@ -857,24 +862,24 @@
           "checker": "check_projectile_orbit",
           "distractor_misconceptions": {
             "{vb}": "hp_boat_river_time_vs_path",
-            "{vw}": "hp_force_parallelogram_err"
+            "{vw}": "hp_particle_model_ref_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "沿岸分量要满足正对岸的落点要求。"
+              "prompt_zh": "从岸边观察，先画出规定的航线，再在图上标水流速度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在岸上看，船沿岸的合速度分量应如何？",
+              "prompt_zh": "水对岸速度和船相对于水的速度各自按什么法则叠加？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于水速",
-                "为零"
+                "矢量合成",
+                "只加大小"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "矢量合成",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -899,13 +904,14 @@
           "checker": "check_projectile_orbit",
           "distractor_misconceptions": {
             "{tmin}": "hp_boat_river_time_vs_path",
-            "{w1}": "hp_boat_river_time_vs_path"
+            "{w1}": "hp_particle_model_ref_err",
+            "{w2}": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较最短航程与用时最少对船头方向的要求。"
+              "prompt_zh": "把船相对水和相对岸的两条速度箭头分别标上。"
             },
             {
               "level": 2,
@@ -959,25 +965,25 @@
             "expected_answer": "30",
             "checker": "check_projectile_orbit",
             "distractor_misconceptions": {
-              "22.5": "hp_boat_river_time_vs_path",
-              "18": "hp_boat_river_time_vs_path"
+              "22.5": "hp_particle_model_ref_err",
+              "18": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只需让横渡速度分量最大。"
+                "prompt_zh": "先比较不同航向下船速在横渡方向的投影。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "需分一部分船速抵消水流吗？",
+                "prompt_zh": "渡河时间相同时，漂移距离越小就一定前进得越远吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要",
-                  "需要"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "不需要",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -996,14 +1002,14 @@
             "kc_id": "h_phys.u04.t01.s3",
             "prompt_zh": "渡河用时最短时，船沿河岸向下游漂移多少米？",
             "action_zh": "4×30 = 120 m。",
-            "why_zh": "此时船头垂直于河岸，沿岸漂移只来自水流，漂移距离等于水速乘横渡时间。",
+            "why_zh": "此时船头垂直于河岸，沿岸漂移只来自水流，漂移距离等于水速乘横渡时间。若静水船速恰与水速相等，完全逆流时对地静止，其他固定航向都会顺流偏移，不能直达正对岸。",
             "answer_type": "numeric",
             "expected_answer": "120",
             "checker": "check_projectile_orbit",
             "distractor_misconceptions": {
               "90": "hp_boat_river_time_vs_path",
-              "150": "hp_force_parallelogram_err",
-              "30": "hp_boat_river_time_vs_path"
+              "150": "formula_misapplied",
+              "30": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -1037,7 +1043,7 @@
         "audit_status": "verified",
         "reference_solver": "ast:str(int(round(d*w/u))) + ' m'",
         "action_zh": "90÷3 = 30 s。4×30 = 120 m。",
-        "why_zh": "水流没有横渡分量。把全部静水船速用于横渡，垂直河岸的速度达到最大，过河用时最短。此时船头垂直于河岸，沿岸漂移只来自水流，漂移距离等于水速乘横渡时间。",
+        "why_zh": "水流没有横渡分量。把全部静水船速用于横渡，垂直河岸的速度达到最大，过河用时最短。此时船头垂直于河岸，沿岸漂移只来自水流，漂移距离等于水速乘横渡时间。若静水船速恰与水速相等，完全逆流时对地静止，其他固定航向都会顺流偏移，不能直达正对岸。",
         "instantiated_params": {
           "d": 90.0,
           "w": 4.0,
@@ -1121,8 +1127,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_rope_proj_vel_decomp",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_force_parallelogram_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -1171,7 +1177,7 @@
           "distractor_misconceptions": {
             "A": "hp_rope_proj_vel_decomp",
             "C": "hp_incline_sin_cos_swap",
-            "D": "hp_force_parallelogram_err"
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -1226,7 +1232,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -1254,7 +1260,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t01.s4",
             "answer_type": "choice",
-            "prompt_zh": "固定光滑小滑轮两侧的直绳段的长度随端点移动而变化，但绳总长不变，如何关联两侧速度？",
+            "prompt_zh": "理想定滑轮半径可忽略，两段绳一直绷紧且总长不变。如何关联两端运动？",
             "action_zh": "一侧缩短率等于另一侧伸长率。",
             "why_zh": "各直段的长度变化率代数和为零。",
             "checker": "check_projectile_orbit",
@@ -1271,7 +1277,7 @@
             "distractor_misconceptions": {
               "A": "hp_rope_proj_vel_decomp",
               "C": "hp_incline_sin_cos_swap",
-              "D": "hp_force_parallelogram_err"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1303,7 +1309,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t01.s4",
             "answer_type": "choice",
-            "prompt_zh": "船速是多少？",
+            "prompt_zh": "忽略滑轮半径和绳的伸长，求这一刻船相对岸的水平速率。",
             "action_zh": "2 m/s。",
             "why_zh": "船速乘绳与水平夹角的余弦等于收绳速率。投影系数为0.5。",
             "checker": "check_projectile_orbit",
@@ -1318,9 +1324,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_rope_proj_vel_decomp",
-              "B": "hp_incline_sin_cos_swap",
-              "C": "hp_force_parallelogram_err"
+              "A": "formula_misapplied",
+              "B": "hp_rope_proj_vel_decomp",
+              "C": "hp_incline_sin_cos_swap"
             },
             "hints": [
               {
@@ -1331,13 +1337,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "船速会比斜绳收卷速度小吗？",
+                "prompt_zh": "若绳段几乎平行水面，船沿水平方向移动一小段，斜绳长度的改变量大小接近什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "零",
+                  "船的位移大小"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "船的位移大小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1352,17 +1358,17 @@
           {
             "key": "A",
             "text": "3 m/s",
-            "misconception_code": "hp_rope_proj_vel_decomp"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "0.5 m/s",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_rope_proj_vel_decomp"
           },
           {
             "key": "C",
             "text": "1 m/s",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_incline_sin_cos_swap"
           },
           {
             "key": "D",
@@ -1434,7 +1440,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -1474,7 +1480,7 @@
           "proof": "重垂线给出重力方向。"
         },
         {
-          "sc": "两球同高同时释放，一球水平飞出，另一球自由下落",
+          "sc": "两球球心同高且同时开始飞行，一球水平飞出，另一球自由下落，两球半径相同",
           "ok": "在同一水平地面上同时落地",
           "w1": "平抛球必先到",
           "w2": "自由落体球必先到",
@@ -1506,8 +1512,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_projectile_vx_vy_mix",
-            "C": "hp_fbd_missing_force",
-            "D": "hp_kinematics_avg_v_err"
+            "C": "hp_projectile_vx_vy_mix",
+            "D": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -1554,9 +1560,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_projectile_vx_vy_mix",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_kinematics_avg_v_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_projectile_vx_vy_mix",
+            "D": "hp_ticker_period_count_err"
           },
           "hints": [
             {
@@ -1589,13 +1595,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         },
         {
           "is_correct": true,
@@ -1607,7 +1613,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_ticker_period_count_err"
         }
       ],
       "unseen_transfer": {
@@ -1621,17 +1627,17 @@
           {
             "key": "A",
             "text": "甲是乙的一半",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "两者相同",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "甲是乙的四倍",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "hp_ticker_period_count_err"
           },
           {
             "key": "D",
@@ -1662,26 +1668,26 @@
               "D": "每次换一种球"
             },
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_kinematics_avg_v_err"
+              "A": "domain_boundary_omitted",
+              "C": "converse_confusion",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一斜槽上改变释放点。"
+                "prompt_zh": "把多次记录当成同一个球从出发到落地的一段过程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "到出口的速率会变化吗？",
+                "prompt_zh": "若初始位置不同，几组记录能直接在同一坐标纸上拼接吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1711,9 +1717,9 @@
               "D": "甲是乙的两倍"
             },
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "B": "hp_fbd_missing_force",
-              "C": "hp_kinematics_avg_v_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_ticker_period_count_err"
             },
             "hints": [
               {
@@ -1800,12 +1806,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         },
         {
           "key": "C",
@@ -1815,7 +1821,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_ticker_period_count_err"
         }
       ]
     },
@@ -1892,7 +1898,7 @@
           "distractor_misconceptions": {
             "A": "hp_projectile_vx_vy_mix",
             "B": "hp_diff_method_odd_drop",
-            "C": "hp_ticker_period_count_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1939,9 +1945,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_projectile_vx_vy_mix",
-            "B": "hp_diff_method_odd_drop",
-            "D": "hp_ticker_period_count_err"
+            "A": "hp_diff_method_odd_drop",
+            "B": "hp_ticker_period_count_err",
+            "D": "hp_projectile_vx_vy_mix"
           },
           "hints": [
             {
@@ -1978,13 +1984,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "hp_diff_method_odd_drop"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_diff_method_odd_drop"
+          "misconception_code": "hp_ticker_period_count_err"
         },
         {
           "is_correct": true,
@@ -1996,7 +2002,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         }
       ],
       "unseen_transfer": {
@@ -2011,7 +2017,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "研究一张平抛等时频闪照片，相邻帧间隔0.1 s，沿水平方向读取相邻标记的格数。连续记录三个间隔，均为4格，确认帧序完整。",
+        "stem_zh": "研究一张平抛等时频闪照片，相邻帧间隔0.1 s，忽略空气阻力和照片畸变，各帧水平运动方向相同。沿水平方向读取相邻标记的格数，第一段已知恰为一个帧间隔。连续记录三个间隔，均为4格，确认帧序完整。",
         "expected_answer": "与恒定水平速度相符且未漏标",
         "final_answer": "与恒定水平速度相符且未漏标",
         "action_zh": "与恒定水平速度相符且未漏标。",
@@ -2039,9 +2045,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "C": "hp_diff_method_odd_drop",
-              "D": "hp_ticker_period_count_err"
+              "A": "hp_disp_vs_dist_scalar_err",
+              "C": "hp_projectile_vx_vy_mix",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -2073,7 +2079,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "情况如何？",
+            "prompt_zh": "在以上假设下，哪项描述与各段数据相符？",
             "action_zh": "与恒定水平速度相符且未漏标。",
             "why_zh": "未漏标时水平格数应恒定，若恒速假设成立，可依格数比推断漏标。等时等位移。",
             "checker": "check_projectile_orbit",
@@ -2088,26 +2094,26 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "B": "hp_diff_method_odd_drop",
-              "D": "hp_ticker_period_count_err"
+              "A": "hp_ticker_period_count_err",
+              "B": "hp_ticker_period_count_err",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "仔细数两点间跨了几个间隔。"
+                "prompt_zh": "以第一段为参照比较各段的格数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "漏去一帧会使相邻标记相隔两个周期吗？",
+                "prompt_zh": "相同的帧间隔内，匀速运动走过的距离需要随时间加倍吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不需要",
+                  "需要"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2122,12 +2128,12 @@
           {
             "key": "A",
             "text": "中间一段可能少标了一帧",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_ticker_period_count_err"
           },
           {
             "key": "B",
             "text": "后段可能少标了两帧",
-            "misconception_code": "hp_diff_method_odd_drop"
+            "misconception_code": "hp_ticker_period_count_err"
           },
           {
             "key": "C",
@@ -2137,7 +2143,7 @@
           {
             "key": "D",
             "text": "水平速度必然增大",
-            "misconception_code": "hp_ticker_period_count_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
         "concept_rubric": [
@@ -2189,12 +2195,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "hp_diff_method_odd_drop"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_diff_method_odd_drop"
+          "misconception_code": "hp_ticker_period_count_err"
         },
         {
           "key": "C",
@@ -2204,7 +2210,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         }
       ]
     },
@@ -2236,7 +2242,7 @@
           "proof": "已飞0.2 s，竖直平均速度1 m/s。"
         },
         {
-          "sc": "向右平抛三点水平各走2格，竖直下降3格、5格",
+          "sc": "向右平抛，按时间顺序的三个点之间水平各走2格，竖直先后下降3格、5格，格距一致",
           "ok": "抛出点在中点左4格、上4格",
           "w1": "抛出点在中点左2格、上3格",
           "w2": "抛出点在中点左4格、上8格",
@@ -2275,9 +2281,9 @@
             "D": "总水平位移除以总时长"
           },
           "distractor_misconceptions": {
-            "A": "hp_projectile_vx_vy_mix",
-            "B": "hp_kinematics_avg_v_err",
-            "D": "hp_ticker_period_count_err"
+            "A": "hp_kinematics_avg_v_err",
+            "B": "hp_disp_vs_dist_scalar_err",
+            "D": "hp_projectile_vx_vy_mix"
           },
           "hints": [
             {
@@ -2324,9 +2330,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_projectile_vx_vy_mix",
-            "B": "hp_kinematics_avg_v_err",
-            "D": "hp_ticker_period_count_err"
+            "A": "hp_kinematics_avg_v_err",
+            "B": "hp_ticker_period_count_err",
+            "D": "hp_projectile_vx_vy_mix"
           },
           "hints": [
             {
@@ -2359,13 +2365,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_ticker_period_count_err"
         },
         {
           "is_correct": true,
@@ -2377,7 +2383,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         }
       ],
       "unseen_transfer": {
@@ -2391,12 +2397,12 @@
           {
             "key": "A",
             "text": "0.6 m",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_kinematics_avg_v_err"
           },
           {
             "key": "B",
             "text": "0.9 m",
-            "misconception_code": "hp_kinematics_avg_v_err"
+            "misconception_code": "hp_ticker_period_count_err"
           },
           {
             "key": "C",
@@ -2406,7 +2412,7 @@
           {
             "key": "D",
             "text": "1.2 m",
-            "misconception_code": "hp_ticker_period_count_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2433,8 +2439,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_projectile_vx_vy_mix",
-              "C": "hp_kinematics_avg_v_err",
-              "D": "hp_ticker_period_count_err"
+              "C": "hp_projectile_vx_vy_mix",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -2481,26 +2487,26 @@
               "D": "1.2 m"
             },
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "B": "hp_kinematics_avg_v_err",
-              "D": "hp_ticker_period_count_err"
+              "A": "hp_kinematics_avg_v_err",
+              "B": "hp_ticker_period_count_err",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找飞行时间。"
+                "prompt_zh": "先找到题给竖直分速度对应的时刻。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水平位移由水平分速度乘时长求出吗？",
+                "prompt_zh": "若已知两个方向的速度，能给这同一段运动分别指定不同的飞行时长吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2570,12 +2576,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_kinematics_avg_v_err"
+          "misconception_code": "hp_ticker_period_count_err"
         },
         {
           "key": "C",
@@ -2585,7 +2591,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         }
       ]
     },
@@ -2657,8 +2663,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_projectile_vx_vy_mix",
-            "C": "hp_vector_sign_unassigned",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "C": "hp_fbd_missing_force",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -2669,13 +2675,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "竖直运动受到水平初速影响吗？",
+              "prompt_zh": "若球落到更低的水平面，竖直初速度的取值也会随之改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "受到",
-                "不受"
+                "不会",
+                "会"
               ],
-              "sub_expected": "不受",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2706,7 +2712,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_projectile_vx_vy_mix",
-            "C": "hp_vector_sign_unassigned",
+            "C": "hp_kinematics_avg_v_err",
             "D": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
@@ -2752,7 +2758,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "is_correct": false,
@@ -2763,7 +2769,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "平抛一段时间后，位移偏角的正切已知。已知正切0.25。",
+        "stem_zh": "忽略空气阻力。平抛一段时间后，从初始水平方向向下量，位移偏角的正切为0.25。",
         "expected_answer": "0.5",
         "final_answer": "0.5",
         "action_zh": "0.5。",
@@ -2772,12 +2778,12 @@
           {
             "key": "A",
             "text": "1",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_kinematics_avg_v_err"
           },
           {
             "key": "B",
             "text": "0.125",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           },
           {
             "key": "C",
@@ -2787,7 +2793,7 @@
           {
             "key": "D",
             "text": "2",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2814,8 +2820,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_projectile_vx_vy_mix",
-              "B": "hp_vector_sign_unassigned",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "B": "hp_particle_model_ref_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2862,9 +2868,9 @@
               "D": "2"
             },
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "B": "hp_vector_sign_unassigned",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_kinematics_avg_v_err",
+              "B": "hp_projectile_vx_vy_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2961,7 +2967,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "key": "D",
@@ -2990,7 +2996,7 @@
           "proof": "两分速均为10 m/s。"
         },
         {
-          "sc": "初速15 m/s，2 s后落地，求末速，单位m/s",
+          "sc": "初速15 m/s，2 s后落地，求落地前瞬间速率，单位m/s",
           "ok": "25",
           "w1": "2",
           "w2": "0.4",
@@ -3022,7 +3028,7 @@
           "proof": "竖直分速15 m/s。"
         }
       ],
-      "stem_zh_template": "水平抛出小球，重力加速度取10 m/s²，不计阻力，速度与水平向前方向的夹角为锐角。{sc}。所求量的数值是多少？",
+      "stem_zh_template": "水平抛出小球，重力加速度取10 m/s²，不计阻力，速度偏角从水平初速度方向向下量。{sc}。所求量的数值是多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -3041,9 +3047,9 @@
             "D": "用两分量的平均值"
           },
           "distractor_misconceptions": {
-            "B": "hp_projectile_vx_vy_mix",
-            "C": "hp_force_parallelogram_err",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "B": "hp_force_parallelogram_err",
+            "C": "hp_vector_sign_unassigned",
+            "D": "hp_kinematics_avg_v_err"
           },
           "hints": [
             {
@@ -3054,13 +3060,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "合速度大小对应斜边吗？",
+              "prompt_zh": "若只改变坐标轴正方向，合速度的大小会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不对应",
-                "对应"
+                "会",
+                "不会"
               ],
-              "sub_expected": "对应",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3091,25 +3097,25 @@
           },
           "distractor_misconceptions": {
             "A": "hp_projectile_vx_vy_mix",
-            "B": "hp_force_parallelogram_err",
-            "C": "hp_accel_dir_vel_dir_mix"
+            "B": "hp_kinematics_avg_v_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用时间求竖直分速度。"
+              "prompt_zh": "先标出题中数据各自对应哪个方向、哪一时刻。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "速度偏角的正切对应竖直分速与水平分速之比吗？",
+              "prompt_zh": "竖直初速度为零，能否推出飞行全程竖直分速度为零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "否",
-                "是"
+                "能",
+                "不能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3135,13 +3141,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -3175,7 +3181,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "从照片记录的水平位移和下降距离能直接求哪个方向？",
+            "prompt_zh": "已知水平朝向，从照片上读取水平、竖直位移后，不另用运动方程能直接确定什么方向？",
             "action_zh": "从抛出点到该位置的位移方向。",
             "why_zh": "两坐标差给出弦的方向。",
             "checker": "check_projectile_orbit",
@@ -3190,9 +3196,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
@@ -3239,15 +3245,15 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_disp_vs_dist_scalar_err",
+              "C": "formula_misapplied",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两条直角边是什么量。"
+                "prompt_zh": "画出直角坐标轴和两个端点。"
               },
               {
                 "level": 2,
@@ -3273,7 +3279,7 @@
           {
             "key": "A",
             "text": "10 m",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "B",
@@ -3283,12 +3289,12 @@
           {
             "key": "C",
             "text": "13 m",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "15 m",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
         "concept_rubric": [
@@ -3346,12 +3352,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -3380,7 +3386,7 @@
           "proof": "位移偏角固定为坡角。"
         },
         {
-          "sc": "把某时刻速度反向延长至抛出点所在水平线",
+          "sc": "把抛出后一段时间的速度箭头反向延长至抛出点所在水平线",
           "ok": "交点在已走水平距离的中点",
           "w1": "交点在抛出点",
           "w2": "交点在抛出点左侧",
@@ -3396,7 +3402,7 @@
           "proof": "正切值加倍不代表角度加倍。"
         },
         {
-          "sc": "从坡顶抛出至落回斜面用时2 s，求离斜面最远时刻",
+          "sc": "球从坡顶抛出至落回斜面用时2 s，求球到坡面垂直距离最大的时刻",
           "ok": "抛出后1 s",
           "w1": "抛出后0.5 s",
           "w2": "抛出后2 s",
@@ -3429,24 +3435,24 @@
           "distractor_misconceptions": {
             "A": "hp_projectile_vx_vy_mix",
             "C": "hp_incline_sin_cos_swap",
-            "D": "hp_force_parallelogram_err"
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出两端坐标。"
+              "prompt_zh": "标出两个位置，另画落地时的切线。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "轨迹切线等于弦的方向吗？",
+              "prompt_zh": "在一条直线上选两点，改变其间的曲线路径会改变两点的连线吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不等",
-                "必然相等"
+                "不会",
+                "会"
               ],
-              "sub_expected": "一般不等",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3477,8 +3483,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_projectile_vx_vy_mix",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_force_parallelogram_err"
+            "C": "hp_kinematics_avg_v_err",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -3523,13 +3529,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ],
       "unseen_transfer": {
@@ -3543,7 +3549,7 @@
           {
             "key": "A",
             "text": "4 m",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -3553,12 +3559,12 @@
           {
             "key": "C",
             "text": "6 m",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_kinematics_avg_v_err"
           },
           {
             "key": "D",
             "text": "8 m",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3586,24 +3592,24 @@
             "distractor_misconceptions": {
               "B": "hp_projectile_vx_vy_mix",
               "C": "hp_incline_sin_cos_swap",
-              "D": "hp_force_parallelogram_err"
+              "D": "hp_incline_sin_cos_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把速度沿斜面和法线分解。"
+                "prompt_zh": "设想在这一时刻的前后各测一次到斜面的垂直距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "越过最远点后法向分量会反号吗？",
+                "prompt_zh": "若某分速度一直同向且非零，对应方向的坐标会在此刻出现极值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "不会",
                   "会"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3633,9 +3639,9 @@
               "D": "8 m"
             },
             "distractor_misconceptions": {
-              "A": "hp_projectile_vx_vy_mix",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_force_parallelogram_err"
+              "A": "formula_misapplied",
+              "C": "hp_kinematics_avg_v_err",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
@@ -3732,12 +3738,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_kinematics_avg_v_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ]
     },
@@ -3753,7 +3759,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "从竖直下半圆左端向右平抛，半径为R，以出发点为原点，求落点约束",
+          "sc": "在竖直平面内，从水平直径左端向右平抛，球落到半径为R的下半圆弧上，以出发点为原点，求落点坐标约束",
           "ok": "$(x-R)^2+y^2=R^2$",
           "w1": "$x^2+y^2=R^2$",
           "w2": "$(x+R)^2+y^2=R^2$",
@@ -3769,7 +3775,7 @@
           "proof": "法线垂直坡面。"
         },
         {
-          "sc": "从竖直下半圆左端沿水平直径向右抛出，讨论下方非端点正碰",
+          "sc": "在竖直平面内，从下半圆弧的左端沿水平直径向右抛出，讨论在下方非端点处能否垂直撞击圆弧",
           "ok": "不可能在下方圆弧正碰",
           "w1": "只在最低点正碰",
           "w2": "只在圆心左侧正碰",
@@ -3808,9 +3814,9 @@
             "D": "速率和圆弧长度"
           },
           "distractor_misconceptions": {
-            "B": "hp_projectile_vx_vy_mix",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_force_parallelogram_err"
+            "B": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_fbd_missing_force",
+            "D": "hp_projectile_vx_vy_mix"
           },
           "hints": [
             {
@@ -3857,9 +3863,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_projectile_vx_vy_mix",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_force_parallelogram_err"
+            "B": "hp_particle_model_ref_err",
+            "C": "hp_projectile_vx_vy_mix",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -3898,19 +3904,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ],
       "unseen_transfer": {
@@ -3929,17 +3935,17 @@
           {
             "key": "B",
             "text": "8 m",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_kinematics_avg_v_err"
           },
           {
             "key": "C",
             "text": "12 m",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "16 m",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3950,7 +3956,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "同一水平地面斜抛，初速固定，忽略阻力。为什么两个互余仰角射程相同？",
+            "prompt_zh": "同一水平地面斜抛，初速大小固定，忽略阻力。为什么两个不同的互余仰角对应的射程相同？",
             "action_zh": "初速度的两分量互换而乘积不变。",
             "why_zh": "射程是水平分速乘两倍竖直初分速再除以重力加速度。",
             "checker": "choice.exact_with_misconception",
@@ -3967,7 +3973,7 @@
             "distractor_misconceptions": {
               "A": "hp_projectile_vx_vy_mix",
               "C": "hp_incline_sin_cos_swap",
-              "D": "hp_force_parallelogram_err"
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
@@ -3978,13 +3984,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把锐角换成它的余角，正弦和余弦的数值会互换吗？",
+                "prompt_zh": "斜抛的上升时间与初速度的哪个分量直接相关？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "水平分量",
+                  "竖直分量"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "竖直分量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4014,26 +4020,26 @@
               "D": "16 m"
             },
             "distractor_misconceptions": {
-              "B": "hp_projectile_vx_vy_mix",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_force_parallelogram_err"
+              "B": "hp_kinematics_avg_v_err",
+              "C": "formula_misapplied",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求上升时间。"
+                "prompt_zh": "在竖直方向先标出开始和结束的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "回到原高度的下降时间与上升时间相同吗？",
+                "prompt_zh": "最高点的竖直分速度和落地前的竖直分速度相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同",
-                  "相同"
+                  "不相等",
+                  "相等"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "不相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4108,17 +4114,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_projectile_vx_vy_mix"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ]
     },
@@ -4154,8 +4160,8 @@
           "s1_w2": "round(omega * r * r, 4)",
           "s1_w3": "round(0.5 * omega * r, 4)",
           "w1": "round(omega * r, 4)",
-          "w2": "omega*omega/r if omega != r*r else omega**2/r**2",
-          "w3": "omega*r*r if omega!=r else omega**2*r*r"
+          "w2": "omega*omega/r",
+          "w3": "2*omega**2*r"
         }
       },
       "stem_zh_template": "一质点沿半径为 $r = {r}\\text{ m}$ 的圆周做匀速圆周运动，其角速度为 $\\omega = {omega}\\text{ rad/s}$。由线速度大小 $v$ 求向心加速度大小 $a_n$（单位：$\\text{m/s}^2$）。",
@@ -4176,7 +4182,7 @@
           "expected_answer": "{v}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_dim_homogeneity_exp_err",
-            "{s1_w2}": "hp_dim_homogeneity_exp_err",
+            "{s1_w2}": "hp_disp_vs_dist_scalar_err",
             "{s1_w3}": "hp_gear_belt_v_omega_mix"
           },
           "hints": [
@@ -4220,7 +4226,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_gear_belt_v_omega_mix",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "hp_dim_homogeneity_exp_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4271,7 +4277,7 @@
           "text_zh": "{w3} m/s²",
           "is_correct": false,
           "answer_value": "{w3} m/s²",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -4308,8 +4314,8 @@
             "unit_suffix": "rad/s",
             "expected_answer": "3",
             "distractor_misconceptions": {
-              "12": "hp_gear_belt_v_omega_mix",
-              "0.333": "hp_gear_belt_v_omega_mix"
+              "12": "hp_dim_homogeneity_exp_err",
+              "0.333": "formula_misapplied"
             },
             "hints": [
               {
@@ -4351,14 +4357,14 @@
             "expected_answer": "18",
             "distractor_misconceptions": {
               "3": "hp_gear_belt_v_omega_mix",
-              "12": "hp_gear_belt_v_omega_mix",
-              "36": "hp_gear_belt_v_omega_mix"
+              "12": "hp_dim_homogeneity_exp_err",
+              "36": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用速率的平方除以半径。"
+                "prompt_zh": "比较相邻两时刻的速度，除以对应的短时间。"
               },
               {
                 "level": 2,
@@ -4389,12 +4395,12 @@
           {
             "key": "B",
             "text": "12 m/s²",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
             "text": "36 m/s²",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -4472,7 +4478,7 @@
         {
           "key": "D",
           "text": "{w3} m/s²",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -4528,7 +4534,7 @@
           "answer_type": "numeric",
           "prompt_zh": "两点同轴转动，公共角速度大小是多少（单位为 rad/s）？",
           "action_zh": "角速度 $\\omega = \\frac{ {v1} }{ {r1} } = {omega}\\text{ rad/s}$。",
-          "why_zh": "共轴转动的刚体上所有点具有相同的角速度 $\\omega$，且 cm 与 cm/s 比值直接得 rad/s。",
+          "why_zh": "同一刚体绕固定轴转动，各处角速度相同。用以 cm/s 表示的速率除以用 cm 表示的半径，就得到以 rad/s 表示的角速度大小。",
           "checker": "check_projectile_orbit",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4537,7 +4543,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_dim_homogeneity_exp_err",
             "{s1_w2}": "hp_gear_belt_v_omega_mix",
-            "{s1_w3}": "hp_gear_belt_v_omega_mix"
+            "{s1_w3}": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -4571,16 +4577,16 @@
           "answer_type": "numeric",
           "prompt_zh": "同轴转动时，第二处的线速度大小是多少（单位为 cm/s）？",
           "action_zh": "B 点线速度 $v_2 = {omega} \\times {r2} = {v2}\\text{ cm/s}$。",
-          "why_zh": "同轴角速度相同，故线速度与半径成正比 $v_2 / v_1 = r_2 / r_1$，切勿将半径比写反。",
+          "why_zh": "两处与转轴刚性连接，角速度相同，故线速度与半径成正比 $v_2 / v_1 = r_2 / r_1$，切勿将半径比写反。",
           "checker": "check_projectile_orbit",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm/s",
           "expected_answer": "{v2}",
           "distractor_misconceptions": {
-            "{w1}": "hp_gear_belt_v_omega_mix",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_gear_belt_v_omega_mix",
-            "{w3}": "hp_gear_belt_v_omega_mix"
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -4591,13 +4597,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一刚体上的点离转轴越远，线速度大小如何？",
+              "prompt_zh": "如果两个半径不同的部位都转一周，它们的弧长相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "越小",
-                "越大"
+                "不相等",
+                "相等"
               ],
-              "sub_expected": "越大",
+              "sub_expected": "不相等",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4619,7 +4625,7 @@
           "is_correct": false,
           "text_zh": "{w1} cm/s",
           "answer_value": "{w1} cm/s",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -4631,7 +4637,7 @@
           "is_correct": false,
           "text_zh": "{w3} cm/s",
           "answer_value": "{w3} cm/s",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ],
       "unseen_transfer": {
@@ -4710,9 +4716,9 @@
             "unit_suffix": "cm",
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "4": "hp_gear_belt_v_omega_mix",
+              "4": "hp_disp_vs_dist_scalar_err",
               "10": "hp_gear_belt_v_omega_mix",
-              "8": "hp_gear_belt_v_omega_mix"
+              "8": "formula_misapplied"
             },
             "hints": [
               {
@@ -4744,7 +4750,7 @@
           {
             "key": "A",
             "text": "4 cm",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "B",
@@ -4759,7 +4765,7 @@
           {
             "key": "D",
             "text": "8 cm",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round(d/(u/v-1)))) + ' cm'",
@@ -4804,7 +4810,8 @@
           "w2": 5,
           "t2": 1.0,
           "t2_w1": 0.5,
-          "t2_w2": 10
+          "t2_w2": 10,
+          "w3": 0.5
         },
         {
           "vh": 20,
@@ -4813,7 +4820,8 @@
           "w2": 10,
           "t2": 4.0,
           "t2_w1": 2.0,
-          "t2_w2": 40
+          "t2_w2": 40,
+          "w3": 1.0
         },
         {
           "vh": 45,
@@ -4822,7 +4830,8 @@
           "w2": 15,
           "t2": 9.0,
           "t2_w1": 4.5,
-          "t2_w2": 90
+          "t2_w2": 90,
+          "w3": 1.5
         },
         {
           "vh": 80,
@@ -4831,7 +4840,8 @@
           "w2": 20,
           "t2": 16.0,
           "t2_w1": 8.0,
-          "t2_w2": 160
+          "t2_w2": 160,
+          "w3": 2.0
         },
         {
           "vh": 125,
@@ -4840,7 +4850,8 @@
           "w2": 25,
           "t2": 25.0,
           "t2_w1": 12.5,
-          "t2_w2": 250
+          "t2_w2": 250,
+          "w3": 2.5
         },
         {
           "vh": 180,
@@ -4849,7 +4860,8 @@
           "w2": 30,
           "t2": 36.0,
           "t2_w1": 18.0,
-          "t2_w2": 360
+          "t2_w2": 360,
+          "w3": 3.0
         },
         {
           "vh": 245,
@@ -4858,7 +4870,8 @@
           "w2": 35,
           "t2": 49.0,
           "t2_w1": 24.5,
-          "t2_w2": 490
+          "t2_w2": 490,
+          "w3": 3.5
         },
         {
           "vh": 320,
@@ -4867,7 +4880,8 @@
           "w2": 40,
           "t2": 64.0,
           "t2_w1": 32.0,
-          "t2_w2": 640
+          "t2_w2": 640,
+          "w3": 4.0
         }
       ],
       "stem_zh_template": "水平圆盘绕竖直中心轴匀速转动，角速度非零。小球从圆心正上方 {vh} m 处沿盘缘标记 A 初始所在半径的方向水平抛出，恰好落在 A 上。忽略阻力，g＝10 m/s²。根据飞行时间的平方求圆盘可能的最大周期。",
@@ -4879,13 +4893,13 @@
           "kc_id": "h_phys.u04.t04.s3",
           "prompt_zh": "求小球飞行时间的平方（单位为 s²）。",
           "action_zh": "$t^2 = \\frac{2h}{g} = \\frac{2\\times{vh}}{10} = {t2}\\text{ s}^2$。",
-          "why_zh": "平抛竖直下落时间只由高度决定，是圆周运动周期匹配的时间基准。",
+          "why_zh": "忽略阻力且重力加速度给定，平抛的竖直落差确定了到达盘面的时刻。",
           "answer_type": "numeric",
           "expected_answer": "{t2}",
           "checker": "check_projectile_orbit",
           "distractor_misconceptions": {
-            "{t2_w1}": "hp_projectile_vx_vy_mix",
-            "{t2_w2}": "hp_projectile_vx_vy_mix"
+            "{t2_w1}": "formula_misapplied",
+            "{t2_w2}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -4927,7 +4941,8 @@
           "checker": "check_projectile_orbit",
           "distractor_misconceptions": {
             "{w1}": "hp_gear_belt_v_omega_mix",
-            "{w2}": "hp_gear_belt_v_omega_mix"
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_ticker_period_count_err"
           },
           "hints": [
             {
@@ -4988,7 +5003,7 @@
             "checker": "check_projectile_orbit",
             "distractor_misconceptions": {
               "4": "hp_projectile_vx_vy_mix",
-              "1": "hp_projectile_vx_vy_mix"
+              "1": "hp_kinematics_avg_v_err"
             },
             "hints": [
               {
@@ -5030,8 +5045,8 @@
             "checker": "check_projectile_orbit",
             "distractor_misconceptions": {
               "2": "hp_gear_belt_v_omega_mix",
-              "1": "hp_gear_belt_v_omega_mix",
-              "8": "hp_gear_belt_v_omega_mix"
+              "1": "hp_ticker_period_count_err",
+              "8": "formula_misapplied"
             },
             "hints": [
               {
@@ -5104,7 +5119,7 @@
           "proof": "张力竖直分量平衡重力。"
         },
         {
-          "sc": "汽车匀速过水平弯道，忽略沿车速的阻力与驱动力，无侧滑",
+          "sc": "汽车在水平路面以恒定速率转弯，忽略沿车速的阻力与驱动力，无侧滑",
           "ok": "路面横向静摩擦",
           "w1": "车的重力",
           "w2": "地面竖直支持力",
@@ -5149,24 +5164,24 @@
           "distractor_misconceptions": {
             "A": "hp_centripetal_extra_force",
             "B": "hp_fbd_missing_force",
-            "D": "hp_newton_action_pair"
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐个标施力物体。"
+              "prompt_zh": "明确研究对象，在轨迹上标出圆心所在的一侧。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "指向圆外的力要参与径向求和吗？",
+              "prompt_zh": "同一对相互作用力应同时画在一个物体的受力图上吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不要",
-                "要"
+                "不应",
+                "应"
               ],
-              "sub_expected": "要",
+              "sub_expected": "不应",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5196,8 +5211,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "B": "hp_fbd_missing_force",
+            "A": "hp_fbd_missing_force",
+            "B": "hp_vector_sign_unassigned",
             "D": "hp_newton_action_pair"
           },
           "hints": [
@@ -5235,13 +5250,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -5296,9 +5311,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_newton_action_pair"
+              "B": "hp_inertia_vel_depend_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -5330,7 +5345,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "此后速率怎样变化？",
+            "prompt_zh": "紧接着，物体的速率怎样变化？",
             "action_zh": "增大。",
             "why_zh": "切向合力与速度同向则加快，反向则减慢。切向合力为正。",
             "checker": "check_centripetal_net",
@@ -5345,9 +5360,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_newton_action_pair"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_accel_dir_vel_dir_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5384,17 +5399,17 @@
           {
             "key": "B",
             "text": "减小",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "不变",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "D",
             "text": "取决于圆心位置",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -5447,12 +5462,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
@@ -5537,26 +5552,26 @@
             "D": "速率平方除以半径"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "B": "hp_gear_belt_v_omega_mix",
-            "C": "hp_fbd_missing_force"
+            "A": "hp_dim_homogeneity_exp_err",
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出单位。"
+              "prompt_zh": "先核对式子右边能否得到所需的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "速度平方除以长度具有加速度量纲吗？",
+              "prompt_zh": "将米每秒乘以米，能直接得到米每二次方秒吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不具有",
-                "具有"
+                "能",
+                "不能"
               ],
-              "sub_expected": "具有",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5586,9 +5601,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "B": "hp_gear_belt_v_omega_mix",
-            "D": "hp_fbd_missing_force"
+            "A": "hp_dim_homogeneity_exp_err",
+            "B": "formula_misapplied",
+            "D": "hp_gear_belt_v_omega_mix"
           },
           "hints": [
             {
@@ -5625,13 +5640,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -5643,7 +5658,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         }
       ],
       "unseen_transfer": {
@@ -5671,7 +5686,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "刚性转盘上的各点保持同一角速度，半径增大时向心加速度为何增大？",
+            "prompt_zh": "刚性圆盘以固定角速度转动，哪一项能说明不同半径处的向心加速度为何不同？",
             "action_zh": "线速度与半径同步增大。",
             "why_zh": "角速度平方乘半径给出向心加速度。",
             "checker": "check_centripetal_net",
@@ -5686,9 +5701,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
+              "A": "hp_gear_belt_v_omega_mix",
               "C": "hp_gear_belt_v_omega_mix",
-              "D": "hp_fbd_missing_force"
+              "D": "hp_inertia_vel_depend_err"
             },
             "hints": [
               {
@@ -5720,7 +5735,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "甲的向心加速度与乙的比值为多少？",
+            "prompt_zh": "甲、乙两点向心加速度大小之比是多少？",
             "action_zh": "3。",
             "why_zh": "角速度相同，加速度大小之比等于半径之比。半径比三比一。",
             "checker": "check_centripetal_net",
@@ -5735,9 +5750,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
-              "C": "hp_gear_belt_v_omega_mix",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_gear_belt_v_omega_mix",
+              "C": "formula_misapplied",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -5769,7 +5784,7 @@
           {
             "key": "A",
             "text": "0.5",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_gear_belt_v_omega_mix"
           },
           {
             "key": "B",
@@ -5779,12 +5794,12 @@
           {
             "key": "C",
             "text": "2",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "9",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -5837,12 +5852,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -5852,7 +5867,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         }
       ]
     },
@@ -5884,7 +5899,7 @@
           "proof": "竖直力平衡。"
         },
         {
-          "sc": "水平弹簧给球5 N向心作用，原圆仅需3 N",
+          "sc": "光滑水平面上，小球此刻只受水平弹簧提供的5 N径向拉力及平衡的竖直力，维持原圆只需3 N",
           "ok": "偏向原圆内侧",
           "w1": "当下恰好满足原圆径向条件",
           "w2": "无合力而沿切线飞出",
@@ -5892,7 +5907,7 @@
           "proof": "弯曲程度增大。"
         },
         {
-          "sc": "卫星绕地球做严格圆周运动",
+          "sc": "卫星只受地球中心引力，绕地球做严格的圆周运动",
           "ok": "当下恰好满足原圆径向条件",
           "w1": "无合力而沿切线飞出",
           "w2": "弯向内但偏出原圆",
@@ -5927,26 +5942,26 @@
             "D": "速度方向与半径方向是否平行"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "C": "hp_inertia_vel_depend_err",
-            "D": "hp_fbd_missing_force"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从惯性系观察轨迹的弯曲程度。"
+              "prompt_zh": "比较轨道弯曲程度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向内的力不足以维持原圆周运动时，偏离原圆还必须有新的向外力吗？",
+              "prompt_zh": "两条弧线能在同一点有相同切线而半径不同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须",
-                "不必"
+                "能",
+                "不能"
               ],
-              "sub_expected": "不必",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5964,7 +5979,7 @@
           "step_id": "s2",
           "kc_id": "h_phys.u04.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "质点将怎样运动？",
+          "prompt_zh": "相对原圆，下一瞬的运动趋势怎样？",
           "action_zh": "{ok}。",
           "why_zh": "实际内向力小于需求时向圆外偏离，大于需求时向圆内偏离，完全无合力时沿切线。{proof}",
           "checker": "check_centripetal_net",
@@ -5977,8 +5992,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_centripetal_extra_force",
-            "B": "hp_inertia_vel_depend_err",
-            "C": "hp_fbd_missing_force"
+            "B": "hp_fbd_missing_force",
+            "C": "hp_inertia_vel_depend_err"
           },
           "hints": [
             {
@@ -5989,13 +6004,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "条件不足时会偏离圆轨道吗？",
+              "prompt_zh": "只知道合力指向圆心，能否断定维持的恰好是原来的圆？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "不能",
+                "能"
               ],
-              "sub_expected": "会",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6021,13 +6036,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_inertia_vel_depend_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_inertia_vel_depend_err"
         },
         {
           "is_correct": true,
@@ -6076,9 +6091,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_inertia_vel_depend_err",
-              "D": "hp_fbd_missing_force"
+              "B": "hp_static_vs_kinetic_fric",
+              "C": "hp_hooke_x_len_swap",
+              "D": "hp_centripetal_extra_force"
             },
             "hints": [
               {
@@ -6110,7 +6125,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "初始飞出方向是？",
+            "prompt_zh": "约束解除后，初始飞出方向是？",
             "action_zh": "北。",
             "why_zh": "剪绳后保留原切向速度，沿逆时针方向读出切线。东端指向上方，图上北下南。",
             "checker": "check_centripetal_net",
@@ -6125,26 +6140,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
-              "B": "hp_inertia_vel_depend_err",
-              "C": "hp_fbd_missing_force"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_inertia_vel_depend_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按转向作切线。"
+                "prompt_zh": "在轨迹上用箭头标出解除约束前的运动方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速度方向垂直半径吗？",
+                "prompt_zh": "撤掉绳力的瞬间，是否有冲击使速度突然转过一个角度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "垂直",
-                  "平行"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "垂直",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6159,17 +6174,17 @@
           {
             "key": "A",
             "text": "西",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           },
           {
             "key": "B",
             "text": "南",
-            "misconception_code": "hp_inertia_vel_depend_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "东",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_inertia_vel_depend_err"
           },
           {
             "key": "D",
@@ -6231,12 +6246,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_inertia_vel_depend_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_inertia_vel_depend_err"
         },
         {
           "key": "D",
@@ -6312,9 +6327,9 @@
             "D": "只要两球周期相同"
           },
           "distractor_misconceptions": {
-            "A": "hp_gear_belt_v_omega_mix",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "A": "domain_boundary_omitted",
+            "B": "domain_boundary_omitted",
+            "D": "hp_gear_belt_v_omega_mix"
           },
           "hints": [
             {
@@ -6362,8 +6377,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_gear_belt_v_omega_mix",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "B": "formula_misapplied",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -6402,7 +6417,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6414,7 +6429,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         }
       ],
       "unseen_transfer": {
@@ -6438,12 +6453,12 @@
           {
             "key": "C",
             "text": "0.25倍",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "2倍",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6454,7 +6469,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "研究向心力与角速度关系，能直接比较哪一组数据？",
+            "prompt_zh": "只改变一个实验因素来检验向心力与角速度的关系，哪组数据最合适？",
             "action_zh": "同质量同半径且角速度不同。",
             "why_zh": "改变一个量才易分辨因果。",
             "checker": "choice.exact_with_misconception",
@@ -6469,26 +6484,26 @@
               "D": "同半径同角速度且质量不同"
             },
             "distractor_misconceptions": {
-              "A": "hp_gear_belt_v_omega_mix",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_force_parallelogram_err"
+              "A": "domain_boundary_omitted",
+              "B": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把角速度调成原来的两倍。"
+                "prompt_zh": "记录两次实验，标出发生变化的栏目。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "角速度变为原来的两倍，转一圈所用时间会减半吗？",
+                "prompt_zh": "若在第二次实验中同时改变球的质量和转速，两个因素的影响能直接分开吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6519,8 +6534,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_gear_belt_v_omega_mix",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_force_parallelogram_err"
+              "C": "formula_misapplied",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -6531,13 +6546,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "带轮越小角速度越大吗？",
+                "prompt_zh": "换用更大的带轮时，小球到轴的距离是否一定随之改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6612,7 +6627,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6622,7 +6637,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         }
       ]
     },
@@ -6663,7 +6678,7 @@
           "s1_w2": "(r1/r2)**2 if r1!=r2 else 2",
           "s1_w3": "round(r1 + r2, 4)",
           "w1": "w1_in*r2/r1 if r1!=r2 else w1_in/2",
-          "w2": "w1_in if r1!=r2 else -w1_in",
+          "w2": "w1_in if r1!=r2 else w1_in/4",
           "w3": "w1_in*(r1/r2)**2 if r1!=r2 else 2*w1_in"
         }
       },
@@ -6675,8 +6690,8 @@
           "step_index": 1,
           "kc_id": "h_phys.u04.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "皮带传动中主动轮在左，右轮与左轮的角速度大小之比是多少？",
-          "action_zh": "由皮带边缘线速度相等得 $\\frac{\\omega_2}{\\omega_1} = \\frac{r_1}{r_2} = \\frac{ {r1} }{ {r2} } = {ratio}$。",
+          "prompt_zh": "皮带传动中主动轮在左，右轮与左轮的角速度大小之比是多少？若结果为无限小数，至少保留六位有效数字。",
+          "action_zh": "设两塔轮角速度大小分别为 $\\omega_1,\\omega_2$，由 $r_1\\omega_1=r_2\\omega_2$ 得 $\\omega_2/\\omega_1={r1}/{r2}$，数值约为 {ratio}。",
           "why_zh": "皮带传动两塔轮角速度与半径成反比，而非与半径成正比。",
           "checker": "check_projectile_orbit",
           "enforce_target_unit": false,
@@ -6685,7 +6700,7 @@
           "expected_answer": "{ratio}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_gear_belt_v_omega_mix",
-            "{s1_w2}": "hp_gear_belt_v_omega_mix",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -6709,7 +6724,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "由皮带边缘线速度相等得 $\\frac{\\omega_2}{\\omega_1} = \\frac{r_1}{r_2} = \\frac{ {r1} }{ {r2} } = {ratio}$。"
+              "prompt_zh": "设两塔轮角速度大小分别为 $\\omega_1,\\omega_2$，由 $r_1\\omega_1=r_2\\omega_2$ 得 $\\omega_2/\\omega_1={r1}/{r2}$，数值约为 {ratio}。"
             }
           ]
         },
@@ -6718,8 +6733,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u04.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "皮带带动的右轮以多大的角速度转动（单位为 rad/s）？",
-          "action_zh": "$\\omega_2 = {w1_in} \\times \\frac{ {r1} }{ {r2} } = {omega2}\\text{ rad/s}$。",
+          "prompt_zh": "皮带带动的右轮以多大的角速度转动（单位为 rad/s）？若结果为无限小数，至少保留六位有效数字。",
+          "action_zh": "所以 $\\omega_2={w1_in}\\times{r1}/{r2}$ rad/s，数值约为 {omega2}。",
           "why_zh": "右塔轮半径越小，同等皮带线速度下其转动角速度越大。",
           "checker": "check_projectile_orbit",
           "enforce_target_unit": false,
@@ -6727,32 +6742,32 @@
           "unit_suffix": "rad/s",
           "expected_answer": "{omega2}",
           "distractor_misconceptions": {
-            "{w1}": "hp_gear_belt_v_omega_mix",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_gear_belt_v_omega_mix",
-            "{w3}": "hp_gear_belt_v_omega_mix"
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查较小的轮每圈对应的带长。"
+              "prompt_zh": "比较每个轮转动一圈所需要的带长。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两轮半径恰相同时，角速度大小如何？",
+              "prompt_zh": "若两只轮的半径恰好相同，皮带打滑时是否还一定同步？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "相差一倍"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "相同",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\omega_2 = {w1_in} \\times \\frac{ {r1} }{ {r2} } = {omega2}\\text{ rad/s}$。"
+              "prompt_zh": "所以 $\\omega_2={w1_in}\\times{r1}/{r2}$ rad/s，数值约为 {omega2}。"
             }
           ]
         }
@@ -6791,7 +6806,7 @@
             "unit_suffix": "rad/s",
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "1.5": "hp_gear_belt_v_omega_mix",
+              "1.5": "formula_misapplied",
               "3": "hp_gear_belt_v_omega_mix"
             },
             "hints": [
@@ -6834,8 +6849,8 @@
             "expected_answer": "60",
             "distractor_misconceptions": {
               "24": "hp_gear_belt_v_omega_mix",
-              "30": "hp_gear_belt_v_omega_mix",
-              "15": "hp_gear_belt_v_omega_mix"
+              "30": "hp_disp_vs_dist_scalar_err",
+              "15": "formula_misapplied"
             },
             "hints": [
               {
@@ -6872,12 +6887,12 @@
           {
             "key": "B",
             "text": "30 cm/s",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "C",
             "text": "15 cm/s",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -6965,7 +6980,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u04.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "光电门测匀速圆周运动小车的线速率，怎样减小测量偏差？",
+          "prompt_zh": "用窄光束光电门和遮光片近似测量小车通过时的瞬时速率，圆周弯曲会带来偏差，怎样减小这种偏差？",
           "action_zh": "沿切线使用短遮光片并记录遮光时间。",
           "why_zh": "短遮光片通过的距离近似其宽度，速度近似为片宽除以时间。",
           "checker": "check_centripetal_net",
@@ -6977,9 +6992,9 @@
             "D": "沿切线使用短遮光片并记录遮光时间"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "B": "hp_gear_belt_v_omega_mix",
-            "C": "hp_xt_vt_slope_area_mix"
+            "A": "hp_ticker_period_count_err",
+            "B": "domain_boundary_omitted",
+            "C": "hp_ticker_period_count_err"
           },
           "hints": [
             {
@@ -7026,9 +7041,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "B": "hp_gear_belt_v_omega_mix",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "hp_si_base_unit_mix",
+            "B": "hp_xt_vt_slope_area_mix",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -7065,13 +7080,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_si_base_unit_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": true,
@@ -7083,7 +7098,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -7126,9 +7141,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
-              "C": "hp_gear_belt_v_omega_mix",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7175,26 +7190,26 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
-              "C": "hp_gear_belt_v_omega_mix",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "formula_misapplied",
+              "D": "hp_si_base_unit_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用纵坐标差除以横坐标差。"
+                "prompt_zh": "画出题给的两个读数点并标出它们的坐标差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求差能消掉固定零偏吗？",
+                "prompt_zh": "给两个读数各加同样的数，它们之间的差是否改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "改变",
+                  "不改变"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7209,7 +7224,7 @@
           {
             "key": "A",
             "text": "0.5 kg",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "B",
@@ -7219,12 +7234,12 @@
           {
             "key": "C",
             "text": "1 kg",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "2 kg",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_si_base_unit_mix"
           }
         ],
         "concept_rubric": [
@@ -7276,12 +7291,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_si_base_unit_mix"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "C",
@@ -7291,7 +7306,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -7360,15 +7375,15 @@
           "checker": "check_centripetal_net",
           "expected_answer": "C",
           "options": {
-            "A": "一定在物体正上方",
-            "B": "位于重力作用线下方",
+            "A": "在物体正上方",
+            "B": "在物体正下方",
             "C": "等高且位于转轴上",
-            "D": "等于斜绳的固定端"
+            "D": "就是斜绳的固定端"
           },
           "distractor_misconceptions": {
             "A": "hp_centripetal_extra_force",
-            "B": "hp_incline_sin_cos_swap",
-            "D": "hp_normal_force_dir_err"
+            "B": "hp_fbd_missing_force",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -7415,8 +7430,8 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_extra_force",
-            "B": "hp_incline_sin_cos_swap",
+            "A": "hp_fbd_missing_force",
+            "B": "hp_centripetal_extra_force",
             "C": "hp_normal_force_dir_err"
           },
           "hints": [
@@ -7454,13 +7469,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_centripetal_extra_force"
         },
         {
           "is_correct": false,
@@ -7515,9 +7530,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_normal_force_dir_err"
+              "A": "hp_incline_sin_cos_swap",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_centripetal_extra_force"
             },
             "hints": [
               {
@@ -7564,9 +7579,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_extra_force",
-              "B": "hp_incline_sin_cos_swap",
-              "D": "hp_normal_force_dir_err"
+              "A": "hp_incline_sin_cos_swap",
+              "B": "hp_centripetal_extra_force",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -7577,13 +7592,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "张力竖直分量等于球重吗？",
+                "prompt_zh": "若张力的竖直分量持续大于重力，轨迹还会一直留在原来的水平面内吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "不是"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7598,12 +7613,12 @@
           {
             "key": "A",
             "text": "6 N",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_incline_sin_cos_swap"
           },
           {
             "key": "B",
             "text": "8 N",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_centripetal_extra_force"
           },
           {
             "key": "C",
@@ -7613,7 +7628,7 @@
           {
             "key": "D",
             "text": "10 N",
-            "misconception_code": "hp_normal_force_dir_err"
+            "misconception_code": "hp_fbd_missing_force"
           }
         ],
         "concept_rubric": [
@@ -7665,12 +7680,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_centripetal_extra_force"
         },
         {
           "key": "C",
@@ -7751,9 +7766,9 @@
             "D": "合力沿倾斜路面"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_turn_fric_dir",
-            "B": "hp_incline_sin_cos_swap",
-            "D": "hp_centripetal_extra_force"
+            "A": "hp_incline_sin_cos_swap",
+            "B": "hp_centripetal_extra_force",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -7801,8 +7816,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_centripetal_turn_fric_dir",
-            "B": "hp_incline_sin_cos_swap",
-            "D": "hp_centripetal_extra_force"
+            "B": "hp_centripetal_extra_force",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -7841,7 +7856,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_centripetal_extra_force"
         },
         {
           "is_correct": true,
@@ -7853,7 +7868,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ],
       "unseen_transfer": {
@@ -7862,7 +7877,7 @@
         "expected_answer": "12 m/s",
         "final_answer": "12 m/s",
         "action_zh": "12 m/s。",
-        "why_zh": "速率平方数值等于半径以米计的数值。144开平方。",
+        "why_zh": "无额外侧压时，设计速率的平方等于重力加速度、弯道半径与轨道倾角正切的乘积。这里前者与正切的乘积为1 m/s²。",
         "final_options": [
           {
             "key": "A",
@@ -7872,7 +7887,7 @@
           {
             "key": "B",
             "text": "24 m/s",
-            "misconception_code": "hp_centripetal_turn_fric_dir"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -7908,9 +7923,9 @@
               "D": "轮缘间距"
             },
             "distractor_misconceptions": {
-              "A": "hp_centripetal_turn_fric_dir",
-              "B": "hp_incline_sin_cos_swap",
-              "D": "hp_centripetal_extra_force"
+              "A": "hp_fbd_missing_force",
+              "B": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7942,9 +7957,9 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "设计速度是多少？",
+            "prompt_zh": "在无横向摩擦、无轮缘侧向挤压的条件下，求列车的设计速率。",
             "action_zh": "12 m/s。",
-            "why_zh": "速率平方数值等于半径以米计的数值。144开平方。",
+            "why_zh": "无额外侧压时，设计速率的平方等于重力加速度、弯道半径与轨道倾角正切的乘积。这里前者与正切的乘积为1 m/s²。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -7957,7 +7972,7 @@
               "D": "36 m/s"
             },
             "distractor_misconceptions": {
-              "B": "hp_centripetal_turn_fric_dir",
+              "B": "formula_misapplied",
               "C": "hp_incline_sin_cos_swap",
               "D": "hp_centripetal_extra_force"
             },
@@ -8051,7 +8066,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_centripetal_extra_force"
         },
         {
           "key": "C",
@@ -8061,7 +8076,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ]
     },
@@ -8137,7 +8152,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_centripetal_turn_fric_dir",
-            "C": "hp_static_vs_kinetic_fric",
+            "C": "hp_centripetal_extra_force",
             "D": "hp_centripetal_extra_force"
           },
           "hints": [
@@ -8173,9 +8188,9 @@
           "step_id": "s2",
           "kc_id": "h_phys.u04.t07.s3",
           "answer_type": "choice",
-          "prompt_zh": "受到的静摩擦力指向哪里？",
+          "prompt_zh": "物块是否受到静摩擦力？若受到，它指向哪里？",
           "action_zh": "{ok}。",
-          "why_zh": "非零角速度需要内向分量，速率变化还要相应的切向分量。{proof}",
+          "why_zh": "距轴非零且正在转动时需要向内的径向力，速率变化还需要切向力。{proof}",
           "checker": "check_centripetal_net",
           "expected_answer": "D",
           "options": {
@@ -8210,7 +8225,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "非零角速度需要内向分量，速率变化还要相应的切向分量。{proof}因此，{ok}。"
+              "prompt_zh": "距轴非零且正在转动时需要向内的径向力，速率变化还需要切向力。{proof}。由此得到“{ok}”。"
             }
           ],
           "step_index": 2,
@@ -8285,9 +8300,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_turn_fric_dir",
+              "A": "hp_centripetal_extra_force",
               "B": "hp_static_vs_kinetic_fric",
-              "C": "hp_centripetal_extra_force"
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8334,7 +8349,7 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_turn_fric_dir",
+              "A": "formula_misapplied",
               "C": "hp_static_vs_kinetic_fric",
               "D": "hp_centripetal_extra_force"
             },
@@ -8368,7 +8383,7 @@
           {
             "key": "A",
             "text": "0.25 m",
-            "misconception_code": "hp_centripetal_turn_fric_dir"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -8479,7 +8494,7 @@
           "w1": "1.8",
           "w2": "2",
           "w3": "2.25",
-          "proof": "两块质量乘半径均为3 kg·m，绳可单独满足任意相同需求。"
+          "proof": "两块质量和半径的乘积均为3 kg·m，只用相同张力就能同时满足两者的径向需求。本理想模型不限制绳强度或转盘转速。"
         },
         {
           "sc": "同侧，两块各4 kg",
@@ -8525,7 +8540,7 @@
             "D": "同一个非负张力能否同时满足两块的静摩擦限制"
           },
           "distractor_misconceptions": {
-            "A": "hp_centripetal_turn_fric_dir",
+            "A": "hp_fbd_missing_force",
             "B": "hp_static_vs_kinetic_fric",
             "C": "hp_centripetal_extra_force"
           },
@@ -8574,8 +8589,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_centripetal_turn_fric_dir",
-            "C": "hp_static_vs_kinetic_fric",
+            "B": "hp_static_vs_kinetic_fric",
+            "C": "hp_centripetal_turn_fric_dir",
             "D": "hp_centripetal_extra_force"
           },
           "hints": [
@@ -8619,13 +8634,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_turn_fric_dir"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_centripetal_turn_fric_dir"
         },
         {
           "is_correct": false,
@@ -8646,7 +8661,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两块分处轴两侧，由直绳相连做水平匀速圆周运动。考察其中一块，向心需求为5 N。张力4 N，支持力10 N。",
+        "stem_zh": "两物块分处水平匀速转盘同一直径上轴的两侧，水平轻绳伸直，除绳力和盘的摩擦外无其他水平力。考察其中一块，向心需求为5 N。张力4 N，支持力10 N。",
         "expected_answer": "0.1",
         "final_answer": "0.1",
         "action_zh": "0.1。",
@@ -8659,7 +8674,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "需要的向心力小于实际向内绳张力时，剩余静摩擦若能满足要求应朝哪里？",
+            "prompt_zh": "先单独考虑一种情形。若绳张力大于这块所需的向心力，静摩擦足够时应朝哪里？",
             "action_zh": "沿半径向外。",
             "why_zh": "向外的分量抵消多余张力，使合力恰等于向心需求。",
             "checker": "check_centripetal_net",
@@ -8675,7 +8690,7 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_centripetal_turn_fric_dir",
-              "B": "hp_static_vs_kinetic_fric",
+              "B": "hp_centripetal_extra_force",
               "D": "hp_centripetal_extra_force"
             },
             "hints": [
@@ -8708,7 +8723,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "该块能保持相对静止需多大的最小静摩擦因数？",
+            "prompt_zh": "回到题设数据，要求这块不滑动，静摩擦因数至少是多少？",
             "action_zh": "0.1。",
             "why_zh": "用5 N与张力之差的绝对值除以支持力。需要1 N向内。",
             "checker": "check_centripetal_net",
@@ -8723,15 +8738,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_centripetal_turn_fric_dir",
+              "A": "formula_misapplied",
               "B": "hp_static_vs_kinetic_fric",
-              "D": "hp_centripetal_extra_force"
+              "D": "hp_centripetal_turn_fric_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用所需摩擦大小与支持力作比。"
+                "prompt_zh": "先判断题给张力与向心需求的大小关系。"
               },
               {
                 "level": 2,
@@ -8757,7 +8772,7 @@
           {
             "key": "A",
             "text": "0.2",
-            "misconception_code": "hp_centripetal_turn_fric_dir"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -8772,7 +8787,7 @@
           {
             "key": "D",
             "text": "0.5",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_centripetal_turn_fric_dir"
           }
         ],
         "concept_rubric": [
@@ -8829,12 +8844,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_centripetal_turn_fric_dir"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_centripetal_turn_fric_dir"
         },
         {
           "key": "D",
@@ -8871,7 +8886,7 @@
           "proof": "杆可拉可推。"
         },
         {
-          "sc": "在凸形圆弧外侧，要求不脱离表面",
+          "sc": "在光滑凸形圆弧外侧，要求在该点有非负的支持力",
           "ok": "$v^2\\le gR$",
           "w1": "没有正的速度下限或有限上限",
           "w2": "只能满足$v^2=gR$",
@@ -8887,7 +8902,7 @@
           "proof": "可向上或向下施力。"
         }
       ],
-      "stem_zh_template": "只讨论竖直圆最高点的局部约束条件，取重力加速度为g，半径为R，速率为v。{sc}。哪种速度限制正确？",
+      "stem_zh_template": "在理想模型中，球只受重力和所述约束的作用。只讨论竖直圆最高点的局部约束条件，取重力加速度为g，半径为R，速率为v。{sc}。哪种速度限制正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -8910,7 +8925,7 @@
             "D": "约束只能拉、只能推还是能够双向施力"
           },
           "distractor_misconceptions": {
-            "A": "hp_vert_circ_rope_vs_rod",
+            "A": "domain_boundary_omitted",
             "B": "hp_centripetal_extra_force",
             "C": "hp_fbd_missing_force"
           },
@@ -8960,8 +8975,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_vert_circ_rope_vs_rod",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_fbd_missing_force"
+            "C": "domain_boundary_omitted",
+            "D": "hp_centripetal_extra_force"
           },
           "hints": [
             {
@@ -9006,13 +9021,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_centripetal_extra_force"
         }
       ],
       "unseen_transfer": {
@@ -9031,17 +9046,17 @@
           {
             "key": "B",
             "text": "3 m/s",
-            "misconception_code": "hp_vert_circ_rope_vs_rod"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "5 m/s",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
             "text": "6 m/s",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_vert_circ_rope_vs_rod"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -9067,9 +9082,9 @@
               "D": "零"
             },
             "distractor_misconceptions": {
-              "B": "hp_vert_circ_rope_vs_rod",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_fbd_missing_force"
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "formula_misapplied",
+              "D": "hp_vert_circ_rope_vs_rod"
             },
             "hints": [
               {
@@ -9116,9 +9131,9 @@
               "D": "6 m/s"
             },
             "distractor_misconceptions": {
-              "B": "hp_vert_circ_rope_vs_rod",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_fbd_missing_force"
+              "B": "formula_misapplied",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_vert_circ_rope_vs_rod"
             },
             "hints": [
               {
@@ -9215,12 +9230,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_centripetal_extra_force"
         }
       ]
     },
@@ -9245,7 +9260,8 @@
           "R": [
             1,
             2,
-            4
+            4,
+            10
           ],
           "v": [
             6,
@@ -9263,10 +9279,10 @@
           "s1_w3": "round(m * v / R, 4)",
           "w1": "round(m * v * v / R, 4)",
           "w2": "round(m * v * v / R + m * 10, 4)",
-          "w3": "round(m * 10, 4)"
+          "w3": "m * 10 if v*v != 10*R else m*v/R"
         }
       },
-      "stem_zh_template": "长 {R} m 的轻绳一端固定，另一端系质量 {m} kg 的小球，小球在竖直平面内做圆周运动。经过最高点时绳绷紧，速率 {v} m/s，g＝10 m/s²。先分析所需向心力，再求绳张力的大小。",
+      "stem_zh_template": "忽略空气阻力，只计重力和题中连接件或轨道的作用。长 {R} m 的轻绳一端固定，另一端系质量 {m} kg 的小球，小球在竖直平面内做圆周运动。经过最高点时绳伸直且未松弛（含临界），速率 {v} m/s，g＝10 m/s²。先分析所需向心力，再求绳张力的大小。",
       "final_answer_template": "{T} N",
       "steps": [
         {
@@ -9284,7 +9300,7 @@
           "expected_answer": "{Fn}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_centripetal_extra_force",
-            "{s1_w2}": "hp_centripetal_extra_force",
+            "{s1_w2}": "hp_vert_circ_rope_vs_rod",
             "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -9319,7 +9335,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求除重力外的约束力大小（单位为 N）。",
           "action_zh": "$F={Fn}-{m}\\times10={T}$ N。",
-          "why_zh": "重力与约束力均向下。用所需向心力减去重力，即得约束力大小。",
+          "why_zh": "最高点向下为正，重力已提供一部分或全部所需向心力。其余部分由绳或内壁提供，临界时约束力可为零。",
           "checker": "check_vertical_circle",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9351,7 +9367,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$F={Fn}-{m}\\times10={T}$ N。"
+              "prompt_zh": "$F={Fn}-{m}\\times10={T}$ N。结果非负，符合单向约束。"
             }
           ]
         }
@@ -9390,7 +9406,7 @@
             "unit_suffix": "N",
             "expected_answer": "72",
             "distractor_misconceptions": {
-              "62": "hp_centripetal_extra_force",
+              "62": "hp_vert_circ_rope_vs_rod",
               "82": "hp_centripetal_extra_force"
             },
             "hints": [
@@ -9547,49 +9563,57 @@
           "vR": 10,
           "ans": 10,
           "w1": 5,
-          "w2": 25
+          "w2": 25,
+          "w3": 100
         },
         {
           "vR": 40,
           "ans": 20,
           "w1": 10,
-          "w2": 35
+          "w2": 35,
+          "w3": 400
         },
         {
           "vR": 90,
           "ans": 30,
           "w1": 15,
-          "w2": 45
+          "w2": 45,
+          "w3": 900
         },
         {
           "vR": 160,
           "ans": 40,
           "w1": 20,
-          "w2": 55
+          "w2": 55,
+          "w3": 1600
         },
         {
           "vR": 250,
           "ans": 50,
           "w1": 25,
-          "w2": 65
+          "w2": 65,
+          "w3": 2500
         },
         {
           "vR": 360,
           "ans": 60,
           "w1": 30,
-          "w2": 75
+          "w2": 75,
+          "w3": 3600
         },
         {
           "vR": 490,
           "ans": 70,
           "w1": 35,
-          "w2": 85
+          "w2": 85,
+          "w3": 4900
         },
         {
           "vR": 640,
           "ans": 80,
           "w1": 40,
-          "w2": 95
+          "w2": 95,
+          "w3": 6400
         }
       ],
       "stem_zh_template": "把小车视作质点，驶过曲率半径 {vR} m 的凸形桥顶。忽略其他竖直作用，g＝10 m/s²。求恰好不脱离桥面的理论临界速率。",
@@ -9606,9 +9630,9 @@
           "expected_answer": "C",
           "checker": "check_projectile_orbit",
           "distractor_misconceptions": {
-            "A": "hp_vert_circ_rope_vs_rod",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_centripetal_extra_force"
+            "A": "hp_over_under_weight_v_a",
+            "B": "hp_vert_circ_rope_vs_rod",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -9656,7 +9680,8 @@
           "checker": "check_vertical_circle",
           "distractor_misconceptions": {
             "{w1}": "hp_vert_circ_rope_vs_rod",
-            "{w2}": "hp_dim_homogeneity_exp_err"
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -9716,7 +9741,7 @@
             "expected_answer": "1000",
             "checker": "check_vertical_circle",
             "distractor_misconceptions": {
-              "5000": "hp_centripetal_extra_force",
+              "5000": "hp_fbd_missing_force",
               "4000": "hp_centripetal_extra_force"
             },
             "hints": [
@@ -9848,7 +9873,7 @@
           "w1": "到最高点才脱轨",
           "w2": "一定能完成整周",
           "w3": "恰在水平半径处停止",
-          "proof": "以底为零高度，法向力在高度为半径的4/3倍时降至零，此时仍有速率。"
+          "proof": "以最低点为零高度，令 h 为上升高度。由能量守恒得速率平方为 $3gR-2gh$。向内列式，支持力为 $mg(4-3h/R)$。在 $h=4R/3$ 时它降至零，球仍斜向上运动。"
         }
       ],
       "stem_zh_template": "竖直圆半径R，重力加速度g，无阻力。{sc}。哪项判断正确？",
@@ -9874,9 +9899,9 @@
             "D": "令两个位置的绳力相等"
           },
           "distractor_misconceptions": {
-            "B": "hp_vert_circ_rope_vs_rod",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_projectile_vx_vy_mix"
+            "B": "hp_energy_conserv_noncons",
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "hp_centripetal_extra_force"
           },
           "hints": [
             {
@@ -9887,13 +9912,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "最高点比最低点高一个直径吗？",
+              "prompt_zh": "法向约束始终与速度垂直时，它会改变物体的动能吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "否",
-                "是"
+                "不会",
+                "会"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9910,7 +9935,7 @@
           "answer_type": "choice",
           "prompt_zh": "哪项判断正确？",
           "action_zh": "{ok}。",
-          "why_zh": "两端速率平方差为4gR，重力沿内向的投影符号相反，绳和内轨均不能给出向外的约束力。{proof}",
+          "why_zh": "在约束有效的弧段，能量守恒。能到达最高点时，上下两端速率平方相差 4gR。绳和光滑内轨只能施加指向圆心的力，因而还要检查是否提前脱离。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9948,7 +9973,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两端速率平方差为4gR，重力沿内向的投影符号相反，绳和内轨均不能给出向外的约束力。{proof}因此，{ok}。"
+              "prompt_zh": "在约束有效的弧段，能量守恒。能到达最高点时，上下两端速率平方相差 4gR。绳和光滑内轨只能施加指向圆心的力，因而还要检查是否提前脱离。{proof}。由此得到“{ok}”。"
             }
           ]
         }
@@ -9990,12 +10015,12 @@
           {
             "key": "A",
             "text": "竖直下抛",
-            "misconception_code": "hp_vert_circ_rope_vs_rod"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "斜上抛",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           },
           {
             "key": "C",
@@ -10005,7 +10030,7 @@
           {
             "key": "D",
             "text": "平抛",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_accel_dir_vel_dir_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10016,7 +10041,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "失去圆轨道约束后没有空气阻力，若只剩重力，位置和速度如何衔接？",
+            "prompt_zh": "无冲击地失去圆轨道约束，若只剩重力，位置和速度如何衔接？",
             "action_zh": "保留离轨瞬间位置和切向速度。",
             "why_zh": "无冲击解除约束，速度连续，加速度按新的受力确定。",
             "checker": "choice.exact_with_misconception",
@@ -10031,9 +10056,9 @@
               "D": "加速度继续指向原圆心"
             },
             "distractor_misconceptions": {
-              "B": "hp_vert_circ_rope_vs_rod",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_projectile_vx_vy_mix"
+              "B": "hp_centripetal_extra_force",
+              "C": "hp_inertia_vel_depend_err",
+              "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -10080,9 +10105,9 @@
               "D": "平抛"
             },
             "distractor_misconceptions": {
-              "A": "hp_vert_circ_rope_vs_rod",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_projectile_vx_vy_mix"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_projectile_vx_vy_mix",
+              "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -10208,7 +10233,7 @@
           "proof": "两端速度都垂直日心半径，距离小处速率大。"
         },
         {
-          "sc": "绕同一恒星，甲乙半长轴之比为1比4",
+          "sc": "甲、乙绕同一恒星，甲与乙半长轴之比为1比4，比较甲与乙的周期之比",
           "ok": "周期比1比8",
           "w1": "周期比1比4",
           "w2": "周期比1比2",
@@ -10251,9 +10276,9 @@
             "D": "长轴端点"
           },
           "distractor_misconceptions": {
-            "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "A": "hp_particle_model_ref_err",
+            "B": "domain_boundary_omitted",
+            "D": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -10301,8 +10326,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "B": "domain_boundary_omitted",
+            "D": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -10345,7 +10370,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -10357,7 +10382,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_particle_model_ref_err"
         }
       ],
       "unseen_transfer": {
@@ -10400,9 +10425,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_force_parallelogram_err"
+              "A": "hp_particle_model_ref_err",
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10449,9 +10474,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_force_parallelogram_err"
+              "A": "formula_misapplied",
+              "C": "hp_orbit_r_v_energy_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10483,7 +10508,7 @@
           {
             "key": "A",
             "text": "1比3",
-            "misconception_code": "hp_orbit_r_v_energy_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -10493,12 +10518,12 @@
           {
             "key": "C",
             "text": "2比1",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_orbit_r_v_energy_err"
           },
           {
             "key": "D",
             "text": "3比1",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -10555,7 +10580,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -10565,7 +10590,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_particle_model_ref_err"
         }
       ]
     },
@@ -10589,56 +10614,64 @@
           "vr": 2,
           "ans": 20,
           "w1": 40,
-          "w2": 80
+          "w2": 80,
+          "w3": 10
         },
         {
           "vm": 12,
           "vr": 2,
           "ans": 30,
           "w1": 60,
-          "w2": 120
+          "w2": 120,
+          "w3": 10
         },
         {
           "vm": 18,
           "vr": 3,
           "ans": 20,
           "w1": 60,
-          "w2": 180
+          "w2": 180,
+          "w3": 10
         },
         {
           "vm": 27,
           "vr": 3,
           "ans": 30,
           "w1": 90,
-          "w2": 270
+          "w2": 270,
+          "w3": 10
         },
         {
           "vm": 32,
           "vr": 4,
           "ans": 20,
           "w1": 80,
-          "w2": 320
+          "w2": 320,
+          "w3": 10
         },
         {
           "vm": 48,
           "vr": 4,
           "ans": 30,
           "w1": 120,
-          "w2": 480
+          "w2": 480,
+          "w3": 10
         },
         {
           "vm": 50,
           "vr": 5,
           "ans": 20,
           "w1": 100,
-          "w2": 500
+          "w2": 500,
+          "w3": 10
         },
         {
           "vm": 75,
           "vr": 5,
           "ans": 30,
           "w1": 150,
-          "w2": 750
+          "w2": 750,
+          "w3": 10
         }
       ],
       "stem_zh_template": "地球表面重力加速度按10 m/s²计。某行星质量为地球的 {vm} 倍，半径为地球的 {vr} 倍。两者均视作球对称天体并忽略自转。求该行星表面重力加速度。",
@@ -10648,15 +10681,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u04.t09.s2",
-          "prompt_zh": "已知表面重力加速度 g 和天体半径 R，哪个式子可反求天体质量？",
+          "prompt_zh": "球对称、不自转的孤立天体表面重力加速度为 g，半径为 R。哪个式子可反求天体质量？",
           "action_zh": "$gR^2/G$",
           "why_zh": "表面处取引力为重力，故 $GM=gR^2$。卡文迪什用扭秤研究微小引力，原实验据此测定地球平均密度。",
           "answer_type": "choice",
           "expected_answer": "A",
           "checker": "check_projectile_orbit",
           "distractor_misconceptions": {
-            "B": "hp_orbit_r_v_energy_err",
-            "C": "hp_derived_unit_decomp_err",
+            "B": "hp_dim_homogeneity_exp_err",
+            "C": "formula_misapplied",
             "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -10704,8 +10737,9 @@
           "expected_answer": "{ans}",
           "checker": "check_orbital_mechanics",
           "distractor_misconceptions": {
-            "{w1}": "hp_orbit_r_v_energy_err",
-            "{w2}": "hp_orbit_r_v_energy_err"
+            "{w1}": "hp_dim_homogeneity_exp_err",
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10765,8 +10799,8 @@
             "expected_answer": "6000",
             "checker": "check_orbital_mechanics",
             "distractor_misconceptions": {
-              "3000": "hp_orbit_r_v_energy_err",
-              "9000": "hp_orbit_r_v_energy_err"
+              "3000": "domain_boundary_omitted",
+              "9000": "formula_misapplied"
             },
             "hints": [
               {
@@ -10807,9 +10841,9 @@
             "expected_answer": "3",
             "checker": "check_orbital_mechanics",
             "distractor_misconceptions": {
-              "12": "hp_orbit_r_v_energy_err",
-              "6": "hp_orbit_r_v_energy_err",
-              "0": "hp_orbit_r_v_energy_err"
+              "12": "domain_boundary_omitted",
+              "6": "hp_dim_homogeneity_exp_err",
+              "0": "formula_misapplied"
             },
             "hints": [
               {
@@ -10926,9 +10960,9 @@
             "D": "天体半径等于轨道周长"
           },
           "distractor_misconceptions": {
-            "A": "hp_orbit_r_v_energy_err",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "A": "domain_boundary_omitted",
+            "C": "hp_particle_model_ref_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -10975,9 +11009,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_orbit_r_v_energy_err",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -11014,7 +11048,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -11026,13 +11060,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_particle_model_ref_err"
         }
       ],
       "unseen_transfer": {
@@ -11047,7 +11081,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "拓展，均匀实心球挖去小球形空腔。试探质点所受完整球及被挖部分的引力分别如下。完整球向右4 N，被挖部分向右1 N。",
+        "stem_zh": "拓展，均匀实心球挖去小球形空腔。试探质点在空腔内。假想填回原材料，完整球和所填部分各自对它的引力如下。完整球向右4 N，被挖部分向右1 N。",
         "expected_answer": "向右3 N",
         "final_answer": "向右3 N",
         "action_zh": "向右3 N。",
@@ -11075,9 +11109,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_force_parallelogram_err"
+              "A": "hp_particle_model_ref_err",
+              "B": "hp_fbd_missing_force",
+              "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -11109,7 +11143,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "剩余部分引力如何？",
+            "prompt_zh": "挖空后剩余部分对该质点的引力如何？",
             "action_zh": "向右3 N。",
             "why_zh": "沿同一直线规定向右为正，完整球的有向力减去被挖部分的有向力。四减一。",
             "checker": "check_projectile_orbit",
@@ -11124,9 +11158,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_force_parallelogram_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_force_parallelogram_err",
+              "C": "sign_inversion"
             },
             "hints": [
               {
@@ -11158,17 +11192,17 @@
           {
             "key": "A",
             "text": "向左3 N",
-            "misconception_code": "hp_orbit_r_v_energy_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "向右5 N",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_force_parallelogram_err"
           },
           {
             "key": "C",
             "text": "向左5 N",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -11225,7 +11259,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "B",
@@ -11235,12 +11269,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_particle_model_ref_err"
         }
       ]
     },
@@ -11327,8 +11361,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u04.t10.s1",
           "answer_type": "numeric",
-          "prompt_zh": "求卫星环绕速率（m/s，模型数据按给定值计算，非整数时保留六位有效数字）。",
-          "action_zh": "$v = \\sqrt{\\frac{4.0\\times 10^{14} }{ {r_m} }} = {v_ms}\\text{ m/s}$。",
+          "prompt_zh": "求绕行速率（单位为 m/s，模型数据按给定值计算，非整数时保留六位有效数字）。",
+          "action_zh": "$v = \\sqrt{\\frac{4.0\\times 10^{14} }{ {r_m} }} \\approx {v_ms}\\text{ m/s}$。",
           "why_zh": "由引力提供向心力，$v^2=GM/r$。二者量纲均为长度平方除以时间平方。",
           "checker": "check_orbital_mechanics",
           "enforce_target_unit": false,
@@ -11338,7 +11372,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_si_base_unit_mix",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "hp_orbit_r_v_energy_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -11361,7 +11395,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$v = \\sqrt{\\frac{4.0\\times 10^{14} }{ {r_m} }} = {v_ms}\\text{ m/s}$。"
+              "prompt_zh": "$v = \\sqrt{\\frac{4.0\\times 10^{14} }{ {r_m} }} \\approx {v_ms}\\text{ m/s}$。"
             }
           ]
         }
@@ -11389,7 +11423,7 @@
           "text_zh": "{w3} m/s",
           "is_correct": false,
           "answer_value": "{w3} m/s",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -11426,8 +11460,8 @@
             "unit_suffix": "km",
             "expected_answer": "8000",
             "distractor_misconceptions": {
-              "4000": "hp_orbit_r_v_energy_err",
-              "12000": "hp_orbit_r_v_energy_err"
+              "4000": "domain_boundary_omitted",
+              "12000": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -11438,13 +11472,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知卫星的离地高度，求地心距要再加上哪一段？",
+                "prompt_zh": "题中的卫星高度是从天体表面还是从球心量起？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "星体半径",
-                  "星体直径"
+                  "表面",
+                  "球心"
                 ],
-                "sub_expected": "星体半径",
+                "sub_expected": "表面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11469,7 +11503,7 @@
             "expected_answer": "4000",
             "distractor_misconceptions": {
               "8000": "hp_orbit_r_v_energy_err",
-              "2000": "hp_orbit_r_v_energy_err",
+              "2000": "formula_misapplied",
               "16": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
@@ -11512,7 +11546,7 @@
           {
             "key": "C",
             "text": "2000 m/s",
-            "misconception_code": "hp_orbit_r_v_energy_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -11591,7 +11625,7 @@
         {
           "key": "D",
           "text": "{w3} m/s",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -11615,7 +11649,7 @@
           "w1_v": "3",
           "w2_v": "36",
           "w3_v": "12",
-          "w1_o": "0.006",
+          "w1_o": "0.0000006",
           "w2_o": "0.06",
           "gm_val": 360000000000000.0,
           "radius_tex": "1.0 \\times 10^{7}",
@@ -11630,7 +11664,7 @@
           "w1_v": "6",
           "w2_v": "144",
           "w3_v": "24",
-          "w1_o": "0.048",
+          "w1_o": "0.0000048",
           "w2_o": "0.48",
           "gm_val": 360000000000000.0,
           "radius_tex": "2.5 \\times 10^{6}",
@@ -11645,7 +11679,7 @@
           "w1_v": "5",
           "w2_v": "100",
           "w3_v": "20",
-          "w1_o": "0.025",
+          "w1_o": "0.0000025",
           "w2_o": "0.25",
           "gm_val": 400000000000000.0,
           "radius_tex": "4.0 \\times 10^{6}",
@@ -11660,7 +11694,7 @@
           "w1_v": "2",
           "w2_v": "16",
           "w3_v": "8",
-          "w1_o": "0.0016",
+          "w1_o": "0.00000016",
           "w2_o": "0.016",
           "gm_val": 400000000000000.0,
           "radius_tex": "2.5 \\times 10^{7}",
@@ -11675,7 +11709,7 @@
           "w1_v": "2",
           "w2_v": "16",
           "w3_v": "8",
-          "w1_o": "0.001",
+          "w1_o": "0.0000001",
           "w2_o": "0.01",
           "gm_val": 640000000000000.0,
           "radius_tex": "4.0 \\times 10^{7}",
@@ -11690,28 +11724,28 @@
           "w1_v": "5",
           "w2_v": "100",
           "w3_v": "20",
-          "w1_o": "0.04",
+          "w1_o": "0.000004",
           "w2_o": "0.4",
           "gm_val": 250000000000000.0,
           "radius_tex": "2.5 \\times 10^{6}",
           "w3_o": "10"
         }
       ],
-      "stem_zh_template": "某卫星在中心天体外部做匀速圆周运动，轨道半径为 {r_km} km，引力参数 $GM={gm_tex}$ m³/s²。由线速度大小求角速度大小。",
+      "stem_zh_template": "在球对称中心天体外，只计中心天体的引力。某卫星在中心天体外部做匀速圆周运动，轨道半径为 {r_km} km，引力参数 $GM={gm_tex}$ m³/s²。由线速度大小求角速度大小。",
       "final_answer_template": "{omega} rad/s",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u04.t10.s2",
-          "prompt_zh": "求环绕速率（换算成千米每秒）（单位为 km/s）。",
+          "prompt_zh": "求环绕速率（单位为 km/s）。",
           "action_zh": "$r={radius_tex}$ m，$v=\\sqrt{\\frac{ {gm_tex} }{ {radius_tex} }}={v_ms}$ m/s，即 {v_kms} km/s。",
           "why_zh": "万有引力提供向心力，线速度大小的平方等于引力参数除以到中心的距离。",
           "answer_type": "numeric",
           "expected_answer": "{v_kms}",
           "checker": "check_orbital_mechanics",
           "distractor_misconceptions": {
-            "{w1_v}": "hp_si_base_unit_mix",
+            "{w1_v}": "formula_misapplied",
             "{w2_v}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -11754,7 +11788,7 @@
           "checker": "check_orbital_mechanics",
           "distractor_misconceptions": {
             "{w1_o}": "hp_si_base_unit_mix",
-            "{w2_o}": "hp_gear_belt_v_omega_mix",
+            "{w2_o}": "formula_misapplied",
             "{w3_o}": "hp_gear_belt_v_omega_mix"
           },
           "hints": [
@@ -11797,7 +11831,7 @@
           "text_zh": "{w2_o} rad/s",
           "is_correct": false,
           "answer_value": "{w2_o} rad/s",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text_zh": "{omega} rad/s",
@@ -11968,7 +12002,7 @@
         {
           "key": "B",
           "text": "{w2_o} rad/s",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -12039,7 +12073,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_vector_sign_unassigned",
             "{s1_w2}": "hp_chase_equal_v_miss",
-            "{s1_w3}": "hp_chase_equal_v_miss"
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12072,17 +12106,17 @@
           "kc_id": "h_phys.u04.t10.s3",
           "answer_type": "numeric",
           "prompt_zh": "求相邻两次相距最近的时间间隔（h，必要时保留六位有效数字）。",
-          "action_zh": "$t=1/\\Delta f\\approx{T_meet}$ h。",
-          "why_zh": "相对多转一圈时两者同方位。由最近到第一次最远则只需多转半圈。",
+          "action_zh": "$t=1/(1/{T1}-1/{T2})\\approx{T_meet}$ h。",
+          "why_zh": "相邻两次同方位之间，甲相对乙多转一圈。用未舍入的相对频率取倒数。",
           "checker": "check_orbital_mechanics",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "h",
           "expected_answer": "{T_meet}",
           "distractor_misconceptions": {
-            "{w1}": "hp_chase_equal_v_miss",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_chase_equal_v_miss",
-            "{w3}": "hp_chase_equal_v_miss"
+            "{w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -12105,7 +12139,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$t=1/\\Delta f\\approx{T_meet}$ h。"
+              "prompt_zh": "$t=1/(1/{T1}-1/{T2})\\approx{T_meet}$ h。"
             }
           ]
         }
@@ -12145,7 +12179,7 @@
             "expected_answer": "0.5",
             "distractor_misconceptions": {
               "0.1667": "hp_vector_sign_unassigned",
-              "3": "hp_chase_equal_v_miss"
+              "3": "formula_misapplied"
             },
             "hints": [
               {
@@ -12187,8 +12221,8 @@
             "expected_answer": "2",
             "distractor_misconceptions": {
               "6": "hp_chase_equal_v_miss",
-              "3": "hp_chase_equal_v_miss",
-              "1": "hp_chase_equal_v_miss"
+              "3": "formula_misapplied",
+              "1": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -12230,12 +12264,12 @@
           {
             "key": "C",
             "text": "3 h",
-            "misconception_code": "hp_chase_equal_v_miss"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "1 h",
-            "misconception_code": "hp_chase_equal_v_miss"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "reference_solver": "ast:str(int(round(T*P/(T+P)))) + ' h'",
@@ -12278,14 +12312,14 @@
         },
         {
           "sc": "约7.9 km/s在课内模型中的意义",
-          "ok": "地表附近最大圆轨道速率及单次水平发射的最低绕地速率",
+          "ok": "近地圆轨道速率，也是从地面一次水平发射的最低绕地速率",
           "w1": "所有航天器的最大速率",
           "w2": "脱离地球的临界速度",
           "w3": "脱离太阳的临界速度",
-          "proof": "近地圆轨道半径最小。"
+          "proof": "在球形地球表面沿切线给出初速度，至少要达到贴地圆轨道速率，否则轨迹将与地面相交。"
         },
         {
-          "sc": "椭圆轨道由近地点飞向远地点",
+          "sc": "只受地球引力，沿椭圆轨道由近地点飞向远地点",
           "ok": "速率减小，机械能守恒",
           "w1": "速率不变",
           "w2": "动能增加",
@@ -12293,7 +12327,7 @@
           "proof": "引力做负功。"
         },
         {
-          "sc": "从圆轨道使返回轨道近地点降低",
+          "sc": "在原圆轨道上作一次切向脉冲，使返回轨道近地点降低",
           "ok": "沿运动反向短时制动",
           "w1": "沿切线加速",
           "w2": "保持原速度不变",
@@ -12324,9 +12358,9 @@
             "D": "卫星在所有椭圆轨道上的最大速度"
           },
           "distractor_misconceptions": {
-            "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_centripetal_extra_force"
+            "A": "domain_boundary_omitted",
+            "B": "hp_particle_model_ref_err",
+            "D": "hp_orbit_r_v_energy_err"
           },
           "hints": [
             {
@@ -12374,8 +12408,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_si_base_unit_mix",
-            "C": "hp_centripetal_extra_force"
+            "B": "domain_boundary_omitted",
+            "C": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -12414,13 +12448,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": true,
@@ -12431,26 +12465,26 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "球形天体外，某半径的圆轨道速率已知，忽略其他天体。圆轨道速率2 km/s。",
+        "stem_zh": "球对称天体外，某半径的圆轨道速率已知，忽略其他天体。圆轨道速率2 km/s。",
         "expected_answer": "2.83 km/s",
         "final_answer": "2.83 km/s",
         "action_zh": "2.83 km/s。",
-        "why_zh": "逃逸速率为圆轨道速率的根号二倍。两倍根号二。",
+        "why_zh": "设中心距为 r、圆轨道速率为 v。临界时单位质量动能恰等于 $GM/r=v^2$，故最小逃逸速率为 $\\sqrt{2}v$。",
         "final_options": [
           {
             "key": "A",
             "text": "4.24 km/s",
-            "misconception_code": "hp_orbit_r_v_energy_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "5.66 km/s",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_orbit_r_v_energy_err"
           },
           {
             "key": "C",
             "text": "8.49 km/s",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -12481,9 +12515,9 @@
               "D": "速率低于圆轨道速度"
             },
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "C": "hp_si_base_unit_mix",
-              "D": "hp_centripetal_extra_force"
+              "A": "domain_boundary_omitted",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_orbit_r_v_energy_err"
             },
             "hints": [
               {
@@ -12515,9 +12549,9 @@
             "step_index": 2,
             "kc_id": "h_phys.u04.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "当地最小逃逸速率约为多少？",
+            "prompt_zh": "当地沿切线发射的最低逃逸速率约为多少（取三位有效数字）？",
             "action_zh": "2.83 km/s。",
-            "why_zh": "逃逸速率为圆轨道速率的根号二倍。两倍根号二。",
+            "why_zh": "设中心距为 r、圆轨道速率为 v。临界时单位质量动能恰等于 $GM/r=v^2$，故最小逃逸速率为 $\\sqrt{2}v$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -12530,15 +12564,15 @@
               "D": "2.83 km/s"
             },
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "B": "hp_si_base_unit_mix",
-              "C": "hp_centripetal_extra_force"
+              "A": "formula_misapplied",
+              "B": "hp_orbit_r_v_energy_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用机械能为零的边界。"
+                "prompt_zh": "用上一问的临界能量条件，代入圆轨道关系。"
               },
               {
                 "level": 2,
@@ -12555,7 +12589,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "逃逸速率为圆轨道速率的根号二倍。两倍根号二。据此可得“2.83 km/s”。"
+                "prompt_zh": "设中心距为 r、圆轨道速率为 v。临界时单位质量动能恰等于 $GM/r=v^2$，故最小逃逸速率为 $\\sqrt{2}v$。由此得到“2.83 km/s”。"
               }
             ]
           }
@@ -12624,12 +12658,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "D",
@@ -12682,7 +12716,7 @@
           "proof": "一个恒星日约23小时56分4秒，课堂可近似24小时。"
         }
       ],
-      "stem_zh_template": "球形地球模型中，比较理想低空近地圆轨道卫星、地球静止卫星和固定在赤道上的物体。{sc}。哪项正确？",
+      "stem_zh_template": "球形地球模型中，在地心惯性系中比较理想低空近地圆轨道卫星、地球静止卫星和固定在赤道上的物体。{sc}。哪项正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -12705,9 +12739,9 @@
             "D": "静止轨道在惯性系中速度为零"
           },
           "distractor_misconceptions": {
-            "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_gear_belt_v_omega_mix"
+            "A": "domain_boundary_omitted",
+            "B": "hp_orbit_r_v_energy_err",
+            "D": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -12754,9 +12788,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_orbit_r_v_energy_err",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_gear_belt_v_omega_mix"
+            "B": "hp_gear_belt_v_omega_mix",
+            "C": "hp_orbit_r_v_energy_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12795,24 +12829,24 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_orbit_r_v_energy_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "某行星上空真正静止的卫星轨道半径是行星半径的若干倍。轨道半径等于两个行星半径。",
+        "stem_zh": "某球对称行星匀速自转，有一颗相对地面静止的卫星。轨道半径等于两个行星半径。",
         "expected_answer": "2倍",
         "final_answer": "2倍",
         "action_zh": "2倍。",
@@ -12821,12 +12855,12 @@
           {
             "key": "A",
             "text": "3倍",
-            "misconception_code": "hp_orbit_r_v_energy_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "4倍",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -12847,47 +12881,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t11.s2",
             "answer_type": "choice",
-            "prompt_zh": "在随地球自转的坐标系中位置固定的赤道站与地球静止卫星，哪一运动量在地心惯性系中相同？",
-            "action_zh": "绕地轴的角速度。",
-            "why_zh": "保持在同一经线方向，转过同样角度历时相同。",
+            "prompt_zh": "在行星中心惯性系中，赤道地面站与这颗卫星的哪个量相同？",
+            "action_zh": "绕自转轴的角速度",
+            "why_zh": "卫星与赤道站的经度差固定，转过同角度用时相同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "绕地轴的角速度",
+              "A": "绕自转轴的角速度",
               "B": "线速度大小",
               "C": "向心加速度大小",
-              "D": "到地轴的距离"
+              "D": "到自转轴的距离"
             },
             "distractor_misconceptions": {
-              "B": "hp_orbit_r_v_energy_err",
+              "B": "hp_gear_belt_v_omega_mix",
               "C": "hp_centripetal_extra_force",
-              "D": "hp_gear_belt_v_omega_mix"
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "想象同一转轴上的长短指针。"
+                "prompt_zh": "想想地面上观测到的相对方位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "长短不同的两根指针固定在同一转轴上，末端线速率必然相同吗？",
+                "prompt_zh": "若两者每圈用时不同，能始终保持同一经度差吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "保持在同一经线方向，转过同样角度历时相同。据此可得“绕地轴的角速度”。"
+                "prompt_zh": "卫星与赤道站的经度差固定，转过同角度用时相同。据此可得，绕自转轴的角速度。"
               }
             ]
           },
@@ -12911,8 +12945,8 @@
               "D": "9倍"
             },
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "B": "hp_centripetal_extra_force",
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
               "D": "hp_gear_belt_v_omega_mix"
             },
             "hints": [
@@ -13005,17 +13039,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_orbit_r_v_energy_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -13057,13 +13091,13 @@
         {
           "sc": "在转移椭圆从近地点飞向远地点，分析无动力段能量变化",
           "ok": "机械能保持不变而速率减小",
-          "w1": "顺行加速",
-          "w2": "逆行减速",
-          "w3": "无需再点火即可保持当前轨道",
+          "w1": "动能增加而引力势能不变",
+          "w2": "势能减少而速率增大",
+          "w3": "引力做负功使总能量逐渐减少",
           "proof": "势能增加。"
         },
         {
-          "sc": "在远地点进入高圆轨道",
+          "sc": "将转移椭圆在远地点圆化，进入高圆轨道",
           "ok": "顺行加速",
           "w1": "逆行减速",
           "w2": "无需再点火即可保持当前轨道",
@@ -13091,8 +13125,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_kinetic_thm_frame_err"
+            "B": "hp_energy_conserv_noncons",
+            "D": "hp_gear_belt_v_omega_mix"
           },
           "hints": [
             {
@@ -13140,8 +13174,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_orbit_r_v_energy_err",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_kinetic_thm_frame_err"
+            "B": "domain_boundary_omitted",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -13184,7 +13218,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -13196,7 +13230,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ],
       "unseen_transfer": {
@@ -13215,7 +13249,7 @@
         "expected_answer": "增大",
         "final_answer": "增大",
         "action_zh": "增大。",
-        "why_zh": "比机械能变化等于比动能变化，速率不变时即使方向变了能量也不变。动能增加。",
+        "why_zh": "同一位置上单位质量机械能的增量等于末、初速率的平方差除以二。代入每秒千米数，得到每千克增加 7.5 MJ。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -13224,47 +13258,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "对卫星作顺行小脉冲并保持束缚，哪个量立即增加？",
-            "action_zh": "单位质量机械能。",
-            "why_zh": "脉冲中位置视为不变，速率增大使单位质量动能增加。",
+            "prompt_zh": "瞬时变轨时，要比较点火前后的单位质量机械能，哪条依据适用？",
+            "action_zh": "同一位置的单位质量引力势能相同",
+            "why_zh": "理想脉冲中位置连续，引力势能除以质量只取决于中心天体和所在位置。",
             "checker": "check_projectile_orbit",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "所在位置的引力势能",
-              "B": "单位质量机械能",
-              "C": "引力加速度",
-              "D": "距地心距离"
+              "A": "点火时卫星的机械能必然守恒",
+              "B": "同一位置的单位质量引力势能相同",
+              "C": "变轨时引力作用会突然消失",
+              "D": "单位质量动能只取决于所在高度"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_orbit_r_v_energy_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_kinetic_thm_frame_err"
+              "A": "hp_energy_conserv_noncons",
+              "C": "domain_boundary_omitted",
+              "D": "hp_orbit_r_v_energy_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "引力做功取决于位置改变。"
+                "prompt_zh": "分别写出动能和势能，考虑每一项由哪些量确定。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "理想瞬时点火时，卫星的引力势能会跳变吗？",
+                "prompt_zh": "速度方向改变时，速率也一定跟着变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "脉冲中位置视为不变，速率增大使单位质量动能增加。据此可得“单位质量机械能”。"
+                "prompt_zh": "理想脉冲中位置连续，引力势能除以质量只取决于中心天体和所在位置。据此可得，同一位置的单位质量引力势能相同。"
               }
             ]
           },
@@ -13275,7 +13309,7 @@
             "answer_type": "choice",
             "prompt_zh": "比较两侧无动力状态，单位质量机械能如何变化？",
             "action_zh": "增大。",
-            "why_zh": "比机械能变化等于比动能变化，速率不变时即使方向变了能量也不变。动能增加。",
+            "why_zh": "同一位置上单位质量机械能的增量等于末、初速率的平方差除以二。代入每秒千米数，得到每千克增加 7.5 MJ。",
             "checker": "check_projectile_orbit",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -13289,8 +13323,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_orbit_r_v_energy_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_kinetic_thm_frame_err"
+              "C": "hp_energy_conserv_noncons",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -13313,7 +13347,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比机械能变化等于比动能变化，速率不变时即使方向变了能量也不变。动能增加。据此可得“增大”。"
+                "prompt_zh": "同一位置上单位质量机械能的增量等于末、初速率的平方差除以二。代入每秒千米数，得到每千克增加 7.5 MJ。由此得到“增大”。"
               }
             ]
           }
@@ -13332,12 +13366,12 @@
           {
             "key": "C",
             "text": "不变",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "D",
             "text": "必须知道卫星质量",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -13394,7 +13428,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -13404,7 +13438,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ]
     },
@@ -13460,7 +13494,7 @@
           "proof": "半径反比于质量。"
         }
       ],
-      "stem_zh_template": "甲乙两星相距不变且绕共同质心做圆周运动。{sc}。可以得出什么结论？",
+      "stem_zh_template": "两星均视为质点，只考虑相互引力，半径均指轨道半径。甲乙两星相距不变且绕共同质心做圆周运动。{sc}。可以得出什么结论？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -13479,9 +13513,9 @@
             "D": "两星始终在质心两侧且同角速度"
           },
           "distractor_misconceptions": {
-            "A": "hp_double_star_radius_swap",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_newton_action_pair"
+            "A": "hp_newton_action_pair",
+            "B": "hp_double_star_radius_swap",
+            "C": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -13529,7 +13563,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_double_star_radius_swap",
-            "B": "hp_centripetal_extra_force",
+            "B": "hp_gear_belt_v_omega_mix",
             "D": "hp_newton_action_pair"
           },
           "hints": [
@@ -13573,7 +13607,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         },
         {
           "is_correct": true,
@@ -13600,7 +13634,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "双星绕共同质心做圆周运动，甲轨道半径已测。甲半径1个单位，质量为乙两倍。",
+        "stem_zh": "双星绕共同质心做圆周运动，两星只受彼此引力。甲的轨道半径为1个单位，质量为乙两倍。",
         "expected_answer": "3个单位",
         "final_answer": "3个单位",
         "action_zh": "3个单位。",
@@ -13621,16 +13655,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "等于大半径减小半径",
+              "A": "等于较大轨道半径与较小轨道半径的差",
               "B": "等于两个半径之和",
-              "C": "等于两半径的平均值",
-              "D": "等于较大半径"
+              "C": "等于两轨道半径的平均值",
+              "D": "等于较大轨道半径"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_double_star_radius_swap",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_newton_action_pair"
+              "C": "hp_double_star_radius_swap",
+              "D": "hp_double_star_radius_swap"
             },
             "hints": [
               {
@@ -13678,8 +13712,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_double_star_radius_swap",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_newton_action_pair"
+              "B": "formula_misapplied",
+              "D": "hp_gear_belt_v_omega_mix"
             },
             "hints": [
               {
@@ -13716,7 +13750,7 @@
           {
             "key": "B",
             "text": "6个单位",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -13726,7 +13760,7 @@
           {
             "key": "D",
             "text": "8个单位",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_gear_belt_v_omega_mix"
           }
         ],
         "concept_rubric": [
@@ -13783,7 +13817,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         },
         {
           "key": "C",
@@ -13825,7 +13859,7 @@
           "proof": "另一外星引力仅为F的四分之一。"
         }
       ],
-      "stem_zh_template": "三颗质量均为M的质点恒星，只受彼此引力，以固定形状做圆周运动，用F表示间距L的两星间引力大小。{sc}。指定星所受合力大小是多少？",
+      "stem_zh_template": "三颗质量均为M的质点恒星，只受彼此引力，所有星间距不变，整个构型在质心系内匀速转动，用F表示间距L的两星间引力大小。{sc}。指定星所受合力大小是多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -13848,9 +13882,9 @@
             "D": "把其他两星置于共同质心"
           },
           "distractor_misconceptions": {
-            "A": "hp_double_star_radius_swap",
-            "C": "hp_force_parallelogram_err",
-            "D": "hp_centripetal_extra_force"
+            "A": "hp_fbd_missing_force",
+            "C": "hp_vector_sign_unassigned",
+            "D": "hp_double_star_radius_swap"
           },
           "hints": [
             {
@@ -13893,7 +13927,7 @@
           "distractor_misconceptions": {
             "B": "hp_double_star_radius_swap",
             "C": "hp_force_parallelogram_err",
-            "D": "hp_centripetal_extra_force"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -13950,7 +13984,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -13965,7 +13999,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "比较两组同形等质量三星系统，三颗星各自的质量保持不变。等边边长增至4倍。",
+        "stem_zh": "比较两组同形等质量三星系统，每组只受相互引力并保持各自的星间距匀速转动，三颗星各自的质量保持不变。等边边长增至4倍。",
         "expected_answer": "8倍",
         "final_answer": "8倍",
         "action_zh": "8倍。",
@@ -13978,30 +14012,30 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "已算出外侧一颗星受到的合力，还需哪个几何量才能从质量和合力求角速度？",
+            "prompt_zh": "要用外侧一颗星的质量与合力求角速度，圆周运动方程中还应代入哪个长度？",
             "action_zh": "该星到转轴的距离。",
-            "why_zh": "向心力使用自身绕质心的半径。",
+            "why_zh": "半径从共同质心量起，不能对所有构型都取最长星间距的一半。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "三角形周长而无须考虑形状",
-              "B": "三颗星各自半径之积",
-              "C": "最远两星间距的一半作为通用值",
+              "A": "三颗星的半径之和",
+              "B": "三颗星的半径之积",
+              "C": "任意两颗星之间距离的算术平均值",
               "D": "该星到转轴的距离"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_double_star_radius_swap",
-              "B": "hp_force_parallelogram_err",
-              "C": "hp_centripetal_extra_force"
+              "B": "domain_boundary_omitted",
+              "C": "hp_double_star_radius_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看等边三角形的中心。"
+                "prompt_zh": "标出外侧星运动的圆心。"
               },
               {
                 "level": 2,
@@ -14018,7 +14052,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向心力使用自身绕质心的半径。据此可得“该星到转轴的距离”。"
+                "prompt_zh": "半径从共同质心量起，不能对所有构型都取最长星间距的一半。由此得到“该星到转轴的距离”。"
               }
             ]
           },
@@ -14042,9 +14076,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_double_star_radius_swap",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_centripetal_extra_force"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "hp_double_star_radius_swap"
             },
             "hints": [
               {
@@ -14081,17 +14115,17 @@
           {
             "key": "B",
             "text": "27倍",
-            "misconception_code": "hp_double_star_radius_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "0.125倍",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "4倍",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_double_star_radius_swap"
           }
         ],
         "concept_rubric": [
@@ -14158,7 +14192,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -14179,7 +14213,7 @@
           "w1": "卫星静止在L2点且两引力抵消",
           "w2": "只受月球作用且绝对静止",
           "w3": "卫星脱离了任何引力",
-          "proof": "晕轨道环绕L2点附近，地月作用都要考虑。"
+          "proof": "晕轨道环绕地月 L2 点附近。这个点在月球背离地球一侧，地球与月球在该点的引力同向，在地月共转系还需考虑惯性力。"
         },
         {
           "sc": "拓展，用牛顿逃逸速度等于光速来估计无电荷、无自转黑洞的视界半径",
@@ -14187,7 +14221,7 @@
           "w1": "这证明牛顿理论在视界处严格成立",
           "w2": "光子必须具有静止质量",
           "w3": "强场修正完全为零",
-          "proof": "形式吻合不能代替时空理论。"
+          "proof": "令牛顿模型中的逃逸速率等于 c 可形式上得到 $r=2GM/c^2$。这个巧合并没有给出光为何不能越过视界逃出的解释。"
         },
         {
           "sc": "地球、火星以圆轨道近似绕日，火星轨道半径较大",
@@ -14229,9 +14263,9 @@
             "D": "弱引力下低速运动的宏观物体"
           },
           "distractor_misconceptions": {
-            "A": "hp_inertia_vel_depend_err",
-            "B": "hp_orbit_r_v_energy_err",
-            "C": "hp_si_base_unit_mix"
+            "A": "domain_boundary_omitted",
+            "B": "domain_boundary_omitted",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -14278,9 +14312,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_inertia_vel_depend_err",
-            "B": "hp_orbit_r_v_energy_err",
-            "C": "hp_si_base_unit_mix"
+            "A": "domain_boundary_omitted",
+            "B": "hp_particle_model_ref_err",
+            "C": "hp_orbit_r_v_energy_err"
           },
           "hints": [
             {
@@ -14313,19 +14347,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_inertia_vel_depend_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_orbit_r_v_energy_err"
         },
         {
           "is_correct": true,
@@ -14345,17 +14379,17 @@
           {
             "key": "A",
             "text": "第一束更快",
-            "misconception_code": "hp_inertia_vel_depend_err"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "B",
             "text": "第二束更快",
-            "misconception_code": "hp_orbit_r_v_energy_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "需知道两束频率",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {
             "key": "D",
@@ -14371,7 +14405,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "狭义相对论描述不同惯性系时，哪条表述成立？",
+            "prompt_zh": "下面哪条是狭义相对论的基本假设？",
             "action_zh": "真空光速与惯性观察者的运动状态无关。",
             "why_zh": "真空光速不变与相对性原理共同约束时空测量。",
             "checker": "choice.exact_with_misconception",
@@ -14386,15 +14420,15 @@
               "D": "真空光速会随光源运动而增加"
             },
             "distractor_misconceptions": {
-              "A": "hp_inertia_vel_depend_err",
-              "C": "hp_orbit_r_v_energy_err",
-              "D": "hp_si_base_unit_mix"
+              "A": "hp_particle_model_ref_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确介质。"
+                "prompt_zh": "先区分真空与物质介质，明确采用惯性系。"
               },
               {
                 "level": 2,
@@ -14435,9 +14469,9 @@
               "D": "相同"
             },
             "distractor_misconceptions": {
-              "A": "hp_inertia_vel_depend_err",
-              "B": "hp_orbit_r_v_energy_err",
-              "C": "hp_si_base_unit_mix"
+              "A": "hp_particle_model_ref_err",
+              "B": "domain_boundary_omitted",
+              "C": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
@@ -14448,13 +14482,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "光源运动能改变测到的频率吗？",
+                "prompt_zh": "若真空中的测量改成在玻璃内部测量，还能不考虑介质性质吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能",
-                  "可能"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "可能",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14524,17 +14558,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_inertia_vel_depend_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_orbit_r_v_energy_err"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_orbit_r_v_energy_err"
         },
         {
           "key": "D",

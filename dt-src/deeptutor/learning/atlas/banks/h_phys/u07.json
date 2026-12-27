@@ -15,23 +15,23 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "两个定值电阻并联在非零电压下，甲电阻大于乙",
+          "sc": "两根均匀金属丝用作定值电阻，并联在同一非零电压下。甲电阻大于乙，两根导线的截面积、载流子种类和数密度均相同",
           "ok": "甲电流较小",
-          "w1": "甲电流较大",
+          "w1": "甲的漂移速率较大且电子漂移方向与电流方向相同",
           "w2": "两支路电流一定相等",
           "w3": "两端电压之比等于电阻比",
-          "proof": "并联等压，电流反比于电阻。"
+          "proof": "并联时两端电压相同，电阻较大的支路电流较小。由同一时间通过截面的电量还可判断甲的漂移速率较小。"
         },
         {
           "sc": "电子在金属导线内从右向左定向移动",
           "ok": "电流向右",
           "w1": "电流向左",
-          "w2": "净电流为零",
+          "w2": "定向移动与无规则运动相抵，净电流为零",
           "w3": "要知道电子数才能定方向",
           "proof": "电子带负电。"
         },
         {
-          "sc": "电解液中2 s内同一截面通过向右3 C正电荷与向左2 C负电荷",
+          "sc": "电解液中2 s内同一截面通过向右的正电荷3 C和向左的负电荷（电量绝对值2 C）",
           "ok": "电流向右2.5 A",
           "w1": "电流向右0.5 A",
           "w2": "电流向左2.5 A",
@@ -39,7 +39,7 @@
           "proof": "两者等效电量同向相加。"
         },
         {
-          "sc": "同种金属甲乙导线串联，载流子密度相同，截面积之比1比2，有电流",
+          "sc": "同种金属甲、乙导线串联，载流子数密度相同，甲与乙的截面积之比为1比2，均有稳恒的非零电流",
           "ok": "甲漂移速率是乙两倍",
           "w1": "两者漂移速率相同",
           "w2": "乙漂移速率是甲两倍",
@@ -55,7 +55,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u07.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "在稳恒电路中，如何规定通过截面的正电流方向？",
+          "prompt_zh": "按电流方向的物理约定，实际电流的方向由哪种电荷的等效定向运动来表示？",
           "action_zh": "按正电荷定向移动的方向。",
           "why_zh": "负电荷逆向通过时对电流的贡献与正电荷正向通过相同。",
           "checker": "choice.exact_with_misconception",
@@ -70,9 +70,9 @@
             "D": "按导线粗细变化方向"
           },
           "distractor_misconceptions": {
-            "A": "hp_si_base_unit_mix",
-            "B": "hp_derived_unit_decomp_err",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "A": "sign_inversion",
+            "B": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -119,9 +119,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_si_base_unit_mix",
-            "B": "hp_derived_unit_decomp_err",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "A": "sign_inversion",
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -154,19 +154,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -177,7 +177,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "同一截面积的两段导体中载流子均为电子，甲的电流大小是乙的两倍。两段数密度相同。",
+        "stem_zh": "横截面积相同、各自均匀的两段金属导体中载流子均为电子，甲的电流大小是乙的两倍。两段数密度相同。",
         "expected_answer": "2倍",
         "final_answer": "2倍",
         "action_zh": "2倍。",
@@ -186,12 +186,12 @@
           {
             "key": "A",
             "text": "0.5倍",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "约1.41倍",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -201,7 +201,7 @@
           {
             "key": "D",
             "text": "4倍",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -212,7 +212,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "金属导线中电流大小由载流子密度、电荷量、截面积和哪种速率共同决定？",
+            "prompt_zh": "金属导线静止。已知自由电子数密度、每个电子的电荷量和截面积，还要用哪个速度量求电流大小？",
             "action_zh": "沿导线的平均定向移动速率。",
             "why_zh": "一段时间内流过截面的净电量取决于有方向的漂移。",
             "checker": "choice.exact_with_misconception",
@@ -227,9 +227,9 @@
               "D": "导线整体移动速率"
             },
             "distractor_misconceptions": {
-              "A": "hp_si_base_unit_mix",
-              "C": "hp_derived_unit_decomp_err",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -276,9 +276,9 @@
               "D": "4倍"
             },
             "distractor_misconceptions": {
-              "A": "hp_si_base_unit_mix",
-              "B": "hp_derived_unit_decomp_err",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -365,17 +365,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -404,56 +404,64 @@
           "vn": 2,
           "ans": 8,
           "w1": 4,
-          "w2": 12
+          "w2": 16,
+          "w3": 2
         },
         {
           "vR0": 3,
           "vn": 2,
           "ans": 12,
           "w1": 6,
-          "w2": 16
+          "w2": 24,
+          "w3": 3
         },
         {
           "vR0": 4,
           "vn": 3,
           "ans": 36,
           "w1": 12,
-          "w2": 40
+          "w2": 108,
+          "w3": 4
         },
         {
           "vR0": 5,
           "vn": 2,
           "ans": 20,
           "w1": 10,
-          "w2": 24
+          "w2": 40,
+          "w3": 5
         },
         {
           "vR0": 2,
           "vn": 3,
           "ans": 18,
           "w1": 6,
-          "w2": 22
+          "w2": 54,
+          "w3": 2
         },
         {
           "vR0": 3,
           "vn": 3,
           "ans": 27,
           "w1": 9,
-          "w2": 31
+          "w2": 81,
+          "w3": 3
         },
         {
           "vR0": 5,
           "vn": 3,
           "ans": 45,
           "w1": 15,
-          "w2": 49
+          "w2": 135,
+          "w3": 5
         },
         {
           "vR0": 2,
           "vn": 4,
           "ans": 32,
           "w1": 8,
-          "w2": 36
+          "w2": 128,
+          "w3": 2
         }
       ],
       "stem_zh_template": "电阻为 {vR0} Ω 的金属丝被均匀拉长至原长的 {vn} 倍。假设体积和电阻率不变，根据横截面积的变化规律求新电阻。",
@@ -463,15 +471,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u07.t01.s2",
-          "prompt_zh": "原截面积为 S，长度变为原来的 n 倍。新横截面积是什么？",
+          "prompt_zh": "用 S 表示原截面积，n 表示题给的长度倍数。新横截面积如何表示？",
           "action_zh": "$S/n$",
           "why_zh": "拉长前后长度与横截面积之积相等。长度乘 n，横截面积就要除以 n。",
           "answer_type": "choice",
           "expected_answer": "D",
           "checker": "check_closed_circuit_r",
           "distractor_misconceptions": {
-            "A": "hp_derived_unit_decomp_err",
-            "B": "hp_derived_unit_decomp_err",
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
             "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -519,8 +527,9 @@
           "expected_answer": "{ans}",
           "checker": "check_closed_circuit_r",
           "distractor_misconceptions": {
-            "{w1}": "hp_derived_unit_decomp_err",
-            "{w2}": "hp_derived_unit_decomp_err"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -580,8 +589,8 @@
             "expected_answer": "3",
             "checker": "check_closed_circuit_r",
             "distractor_misconceptions": {
-              "9": "hp_derived_unit_decomp_err",
-              "2": "hp_derived_unit_decomp_err"
+              "9": "hp_dim_homogeneity_exp_err",
+              "2": "formula_misapplied"
             },
             "hints": [
               {
@@ -622,9 +631,9 @@
             "expected_answer": "0.333333333333",
             "checker": "check_closed_circuit_r",
             "distractor_misconceptions": {
-              "3": "hp_derived_unit_decomp_err",
-              "9": "hp_derived_unit_decomp_err",
-              "0.111": "hp_derived_unit_decomp_err"
+              "3": "formula_misapplied",
+              "9": "hp_dim_homogeneity_exp_err",
+              "0.111": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -689,23 +698,23 @@
           "proof": "电流与电压的比值下降。"
         },
         {
-          "sc": "某热敏元件工作电压升高，连线斜率由0.1 A/V增至0.2 A/V",
+          "sc": "某热敏元件的工作电压升高，原点与工作点的连线斜率由0.1 A/V增至0.2 A/V",
           "ok": "工作点电阻从10 Ω降至5 Ω",
           "w1": "从5 Ω升至10 Ω",
-          "w2": "始终为0.1 Ω",
-          "w3": "始终为0.2 Ω",
+          "w2": "电阻不随工作点变化",
+          "w3": "电阻从0.1 Ω增至0.2 Ω",
           "proof": "分别取倒数。"
         },
         {
           "sc": "二极管正向电压0.7 V，电流10 mA",
           "ok": "此工作点静态电阻70 Ω",
-          "w1": "静态电阻7 Ω",
+          "w1": "静态电阻为电流除以电压，约0.014 Ω",
           "w2": "所有电压下电阻均为70 Ω",
           "w3": "静态电阻0.07 Ω",
           "proof": "电流换为0.01 A。"
         },
         {
-          "sc": "实际电源外特性与灯泡曲线交在电压3 V、电流0.2 A处",
+          "sc": "有内阻的电源只接一盏灯，电源外特性曲线与灯的伏安曲线交在电压3 V、电流0.2 A处",
           "ok": "工作状态电阻15 Ω",
           "w1": "电源电动势必为3 V",
           "w2": "灯泡功率15 W",
@@ -721,7 +730,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u07.t01.s3",
           "answer_type": "choice",
-          "prompt_zh": "元件的电流为纵轴、电压为横轴，两者非零。在曲线上某工作点求静态电阻，应读什么？",
+          "prompt_zh": "先规定电流为纵轴、电压为横轴，工作点处的电流与电压均不为零。求这一工作点的静态电阻，普遍适用的是哪种读法？",
           "action_zh": "原点到该点连线斜率的倒数。",
           "why_zh": "工作点的电阻为电压除以电流，坐标次序决定是否取倒数。",
           "checker": "choice.exact_with_misconception",
@@ -736,9 +745,9 @@
             "D": "直接读电流坐标"
           },
           "distractor_misconceptions": {
-            "A": "hp_xt_vt_slope_area_mix",
-            "B": "hp_derived_unit_decomp_err",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "A": "hp_dim_homogeneity_exp_err",
+            "B": "hp_xt_vt_slope_area_mix",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -786,8 +795,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -832,13 +841,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ],
       "unseen_transfer": {
@@ -852,12 +861,12 @@
           {
             "key": "A",
             "text": "0.6 W",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "0.9 W",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_non_pure_r_ohm_misuse"
           },
           {
             "key": "C",
@@ -867,7 +876,7 @@
           {
             "key": "D",
             "text": "1.2 W",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_internal_res_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -878,7 +887,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "负载与有内阻的电源接成闭合电路，画在同一坐标系的两条特性线交点代表什么？",
+            "prompt_zh": "一只负载直接接到有内阻的电源上，两条伏安特性曲线画在同一坐标系里。交点表示什么？",
             "action_zh": "同时满足电源和负载关系的工作状态。",
             "why_zh": "闭合电路的端电压和电流必须同时满足两条关系。",
             "checker": "choice.exact_with_misconception",
@@ -893,8 +902,8 @@
               "D": "内阻一定等于负载电阻"
             },
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "C": "hp_derived_unit_decomp_err",
+              "A": "domain_boundary_omitted",
+              "C": "hp_internal_res_omitted",
               "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
@@ -942,9 +951,9 @@
               "D": "1.2 W"
             },
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "B": "hp_derived_unit_decomp_err",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "formula_misapplied",
+              "B": "hp_non_pure_r_ohm_misuse",
+              "D": "hp_internal_res_omitted"
             },
             "hints": [
               {
@@ -1041,12 +1050,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ]
     },
@@ -1062,44 +1071,44 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "10分度测金属棒，零线在32和33 mm间，第4线对齐",
+          "sc": "10分度测金属棒，零线在32和33 mm间，游标第4格末端与主尺刻线对齐",
           "ok": "32.4 mm",
           "w1": "32.04 mm",
           "w2": "32.8 mm",
           "w3": "33.4 mm",
-          "proof": "32加0.4。"
+          "proof": "以游标零线为起点计格。32加0.4。"
         },
         {
-          "sc": "20分度测薄片，零线在2和3 mm间，第3线对齐",
+          "sc": "20分度测薄片，零线在2和3 mm间，游标第3格末端与主尺刻线对齐",
           "ok": "2.15 mm",
           "w1": "2.30 mm",
           "w2": "2.03 mm",
           "w3": "3.15 mm",
-          "proof": "3乘0.05 mm。"
+          "proof": "以游标零线为起点计格。3乘0.05 mm。"
         },
         {
-          "sc": "50分度测细杆，零线在0和1 mm间，第26线对齐",
+          "sc": "50分度测细杆，零线在0和1 mm间，游标第26格末端与主尺刻线对齐",
           "ok": "0.52 mm",
           "w1": "0.26 mm",
           "w2": "0.62 mm",
           "w3": "1.52 mm",
-          "proof": "26乘0.02 mm。"
+          "proof": "以游标零线为起点计格。26乘0.02 mm。"
         },
         {
-          "sc": "10分度测圆柱，零线在15和16 mm间，第2线对齐",
+          "sc": "10分度测圆柱，零线在15和16 mm间，游标第2格末端与主尺刻线对齐",
           "ok": "15.2 mm",
           "w1": "15.02 mm",
           "w2": "15.4 mm",
           "w3": "16.2 mm",
-          "proof": "2乘0.1 mm。"
+          "proof": "以游标零线为起点计格。2乘0.1 mm。"
         },
         {
-          "sc": "20分度测薄板，零线在1和2 mm间，第7线对齐",
+          "sc": "20分度测薄板，零线在1和2 mm间，游标第7格末端与主尺刻线对齐",
           "ok": "1.35 mm",
           "w1": "1.70 mm",
           "w2": "1.07 mm",
           "w3": "2.35 mm",
-          "proof": "7乘0.05 mm。"
+          "proof": "以游标零线为起点计格。7乘0.05 mm。"
         }
       ],
       "stem_zh_template": "主尺最小分度1 mm，采用常用短一格式游标，闭合零位准确。{sc}。读数应记录为多少？",
@@ -1121,9 +1130,9 @@
             "D": "取游标整格长度"
           },
           "distractor_misconceptions": {
-            "A": "hp_vernier_est_read_err",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_micrometer_half_mm_miss"
+            "A": "formula_misapplied",
+            "B": "hp_vernier_est_read_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1134,13 +1143,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "误差为零时两尺零线能重合吗？",
+              "prompt_zh": "当游标比主尺同样格数的总长短一格时，每一格的长度差与总长度差一样大吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "一样",
+                "不一样"
               ],
-              "sub_expected": "能",
+              "sub_expected": "不一样",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1171,8 +1180,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_vernier_est_read_err",
-            "B": "hp_si_base_unit_mix",
-            "C": "hp_micrometer_half_mm_miss"
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1215,13 +1224,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_micrometer_half_mm_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -1255,7 +1264,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "游标卡尺合拢后有可重复的正零误差，怎样校正读数？",
+            "prompt_zh": "先考虑外测爪合拢后出现可重复的正零误差，怎样校正用这把卡尺测出的示值？",
             "action_zh": "从示值减去正零误差。",
             "why_zh": "正零误差使示值整体偏大，需按符号扣除。",
             "checker": "check_instrument_reading",
@@ -1270,9 +1279,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_vernier_est_read_err",
-              "B": "hp_si_base_unit_mix",
-              "D": "hp_micrometer_half_mm_miss"
+              "A": "sign_inversion",
+              "B": "domain_boundary_omitted",
+              "D": "hp_vernier_est_read_err"
             },
             "hints": [
               {
@@ -1283,13 +1292,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "示值为正就表明仪器多读了吗？",
+                "prompt_zh": "合拢时真实间距应是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "少读",
-                  "多读"
+                  "一个最小分度",
+                  "零"
                 ],
-                "sub_expected": "多读",
+                "sub_expected": "零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1319,9 +1328,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_vernier_est_read_err",
-              "C": "hp_si_base_unit_mix",
-              "D": "hp_micrometer_half_mm_miss"
+              "B": "sign_inversion",
+              "C": "hp_vernier_est_read_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -1358,17 +1367,17 @@
           {
             "key": "B",
             "text": "10.25 mm",
-            "misconception_code": "hp_vernier_est_read_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "10.10 mm",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_vernier_est_read_err"
           },
           {
             "key": "D",
             "text": "10.30 mm",
-            "misconception_code": "hp_micrometer_half_mm_miss"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -1425,12 +1434,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_micrometer_half_mm_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -1497,7 +1506,7 @@
           "unit_suffix": "mm",
           "expected_answer": "{ans_mm}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_vernier_est_read_err",
+            "{s1_w1}": "hp_si_base_unit_mix",
             "{s1_w2}": "hp_vernier_est_read_err",
             "{s1_w3}": "formula_misapplied"
           },
@@ -1540,8 +1549,8 @@
           "unit_suffix": "cm",
           "expected_answer": "{ans_cm}",
           "distractor_misconceptions": {
-            "{w1}": "hp_vernier_est_read_err",
-            "{w2}": "hp_si_base_unit_mix",
+            "{w1}": "hp_si_base_unit_mix",
+            "{w2}": "domain_boundary_omitted",
             "{w3}": "hp_vernier_est_read_err"
           },
           "hints": [
@@ -1556,10 +1565,10 @@
               "prompt_zh": "毫米改写为厘米，数值应怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "扩大十倍",
-                "缩小十倍"
+                "乘以十",
+                "除以十"
               ],
-              "sub_expected": "缩小十倍",
+              "sub_expected": "除以十",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1605,7 +1614,7 @@
             "expected_answer": "16.26",
             "distractor_misconceptions": {
               "16.13": "hp_vernier_est_read_err",
-              "16.22": "formula_misapplied"
+              "16.22": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1776,7 +1785,9 @@
           "seen": "已露出",
           "fixed": "2.5",
           "other": "2.0",
-          "nextline": "3.0"
+          "nextline": "3.0",
+          "div_read": "12.5",
+          "w3": "2.750"
         },
         {
           "vmm": 2,
@@ -1787,7 +1798,9 @@
           "seen": "尚未露出",
           "fixed": "2.0",
           "other": "2.5",
-          "nextline": "3.0"
+          "nextline": "3.0",
+          "div_read": "12.5",
+          "w3": "2.250"
         },
         {
           "vmm": 3,
@@ -1798,7 +1811,9 @@
           "seen": "已露出",
           "fixed": "3.5",
           "other": "3.0",
-          "nextline": "4.0"
+          "nextline": "4.0",
+          "div_read": "18.0",
+          "w3": "3.860"
         },
         {
           "vmm": 3,
@@ -1809,7 +1824,9 @@
           "seen": "尚未露出",
           "fixed": "3.0",
           "other": "3.5",
-          "nextline": "4.0"
+          "nextline": "4.0",
+          "div_read": "18.0",
+          "w3": "3.360"
         },
         {
           "vmm": 4,
@@ -1820,7 +1837,9 @@
           "seen": "已露出",
           "fixed": "4.5",
           "other": "4.0",
-          "nextline": "5.0"
+          "nextline": "5.0",
+          "div_read": "24.5",
+          "w3": "4.990"
         },
         {
           "vmm": 4,
@@ -1831,7 +1850,9 @@
           "seen": "尚未露出",
           "fixed": "4.0",
           "other": "4.5",
-          "nextline": "5.0"
+          "nextline": "5.0",
+          "div_read": "24.5",
+          "w3": "4.490"
         },
         {
           "vmm": 5,
@@ -1842,7 +1863,9 @@
           "seen": "已露出",
           "fixed": "5.5",
           "other": "5.0",
-          "nextline": "6.0"
+          "nextline": "6.0",
+          "div_read": "12.5",
+          "w3": "5.750"
         },
         {
           "vmm": 5,
@@ -1853,7 +1876,9 @@
           "seen": "尚未露出",
           "fixed": "5.0",
           "other": "5.5",
-          "nextline": "6.0"
+          "nextline": "6.0",
+          "div_read": "12.5",
+          "w3": "5.250"
         },
         {
           "vmm": 6,
@@ -1864,7 +1889,9 @@
           "seen": "已露出",
           "fixed": "6.5",
           "other": "6.0",
-          "nextline": "7.0"
+          "nextline": "7.0",
+          "div_read": "36.0",
+          "w3": "7.220"
         },
         {
           "vmm": 6,
@@ -1875,7 +1902,9 @@
           "seen": "尚未露出",
           "fixed": "6.0",
           "other": "6.5",
-          "nextline": "7.0"
+          "nextline": "7.0",
+          "div_read": "36.0",
+          "w3": "6.720"
         },
         {
           "vmm": 1,
@@ -1886,7 +1915,9 @@
           "seen": "已露出",
           "fixed": "1.5",
           "other": "1.0",
-          "nextline": "2.0"
+          "nextline": "2.0",
+          "div_read": "41.5",
+          "w3": "2.330"
         },
         {
           "vmm": 1,
@@ -1897,7 +1928,9 @@
           "seen": "尚未露出",
           "fixed": "1.0",
           "other": "1.5",
-          "nextline": "2.0"
+          "nextline": "2.0",
+          "div_read": "41.5",
+          "w3": "1.830"
         },
         {
           "vmm": 7,
@@ -1908,7 +1941,9 @@
           "seen": "已露出",
           "fixed": "7.5",
           "other": "7.0",
-          "nextline": "8.0"
+          "nextline": "8.0",
+          "div_read": "20.5",
+          "w3": "7.910"
         },
         {
           "vmm": 7,
@@ -1919,7 +1954,9 @@
           "seen": "尚未露出",
           "fixed": "7.0",
           "other": "7.5",
-          "nextline": "8.0"
+          "nextline": "8.0",
+          "div_read": "20.5",
+          "w3": "7.410"
         },
         {
           "vmm": 8,
@@ -1930,7 +1967,9 @@
           "seen": "已露出",
           "fixed": "8.5",
           "other": "8.0",
-          "nextline": "9.0"
+          "nextline": "9.0",
+          "div_read": "15.0",
+          "w3": "8.800"
         },
         {
           "vmm": 8,
@@ -1941,10 +1980,12 @@
           "seen": "尚未露出",
           "fixed": "8.0",
           "other": "8.5",
-          "nextline": "9.0"
+          "nextline": "9.0",
+          "div_read": "15.0",
+          "w3": "8.300"
         }
       ],
-      "stem_zh_template": "已校零的螺旋测微器每转一圈前进0.5 mm，可动刻度每圈50格。测金属丝直径时，固定刻度已露出 {vmm} mm 整刻线，该线后的半毫米线{seen}，再下一整毫米线未露出。基准线对应可动刻度 {vdiv} 格（含估读）。求直径。",
+      "stem_zh_template": "已校零的螺旋测微器每转一圈前进0.5 mm，可动刻度每圈50格。测金属丝直径时，固定刻度已露出 {vmm} mm 整刻线，该线后的半毫米线{seen}，再下一整毫米线未露出。基准线对应可动刻度 {div_read} 格（含估读）。求直径。",
       "final_answer_template": "{ans} mm",
       "steps": [
         {
@@ -1959,7 +2000,7 @@
           "checker": "check_instrument_reading",
           "distractor_misconceptions": {
             "B": "hp_micrometer_half_mm_miss",
-            "C": "hp_vernier_est_read_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1999,20 +2040,21 @@
           "step_index": 2,
           "kc_id": "h_phys.u07.t02.s3",
           "prompt_zh": "用 mm 写出螺旋测微器读数，保留三位小数。",
-          "action_zh": "${fixed}+{vdiv}\\times0.01={ans}$ mm。",
+          "action_zh": "${fixed}+{div_read}\\times0.01={ans}$ mm。",
           "why_zh": "每格0.01 mm，本题按给出的估读结果算到0.001 mm，末位为零也要保留。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_instrument_reading",
           "distractor_misconceptions": {
             "{w1}": "hp_micrometer_half_mm_miss",
-            "{w2}": "hp_vernier_est_read_err"
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认可动刻度的每一格对应多大长度。"
+              "prompt_zh": "从给定分度或螺距判断一格的长度，再将格数换算成毫米。"
             },
             {
               "level": 2,
@@ -2029,7 +2071,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "${fixed}+{vdiv}\\times0.01={ans}$ mm。"
+              "prompt_zh": "${fixed}+{div_read}\\times0.01={ans}$ mm。"
             }
           ],
           "quantity_kind": "default",
@@ -2067,7 +2109,7 @@
             "checker": "check_instrument_reading",
             "distractor_misconceptions": {
               "3.234": "hp_micrometer_half_mm_miss",
-              "3.746": "hp_vernier_est_read_err"
+              "3.746": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2108,8 +2150,8 @@
             "expected_answer": "3.722",
             "checker": "check_instrument_reading",
             "distractor_misconceptions": {
-              "3.746": "hp_vernier_est_read_err",
-              "3.734": "hp_vernier_est_read_err",
+              "3.746": "sign_inversion",
+              "3.734": "domain_boundary_omitted",
               "3.222": "hp_micrometer_half_mm_miss"
             },
             "hints": [
@@ -2193,7 +2235,7 @@
           "proof": "尺身端面贴紧孔口。"
         },
         {
-          "sc": "金属薄片厚度，要求0.01 mm分度，可用卡尺分度0.05 mm",
+          "sc": "约1 mm厚的金属薄片，要求分度值0.01 mm，可用卡尺的分度值为0.05 mm",
           "ok": "螺旋测微器外测面",
           "w1": "游标卡尺内量爪",
           "w2": "游标卡尺测深杆",
@@ -2201,7 +2243,7 @@
           "proof": "测微器需先检查零点。"
         },
         {
-          "sc": "60 mm长金属块，卡尺量程150 mm，测微器量程0至25 mm",
+          "sc": "测金属块约60 mm的长度，要求分度值不超过0.1 mm，卡尺量程150 mm、分度值0.02 mm",
           "ok": "游标卡尺外量爪",
           "w1": "螺旋测微器外测面",
           "w2": "游标卡尺内量爪",
@@ -2209,7 +2251,7 @@
           "proof": "量程覆盖且用外量爪夹持。"
         }
       ],
-      "stem_zh_template": "按精度、量程和被测面选择测量工具。测量任务及可用条件为{sc}。怎样测合适？",
+      "stem_zh_template": "有内外量爪及测深杆的游标卡尺和分度值0.01 mm、量程0至25 mm的外径螺旋测微器可用。按题设的分度值、量程和被测面选择测量工具，未特别说明时可接触且量程合适。{sc}。怎样测合适？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2228,9 +2270,9 @@
             "D": "用力夹扁到不再变化"
           },
           "distractor_misconceptions": {
-            "A": "hp_vernier_est_read_err",
-            "C": "hp_micrometer_half_mm_miss",
-            "D": "hp_si_base_unit_mix"
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "hp_micrometer_half_mm_miss"
           },
           "hints": [
             {
@@ -2279,7 +2321,7 @@
           "distractor_misconceptions": {
             "A": "hp_vernier_est_read_err",
             "B": "hp_micrometer_half_mm_miss",
-            "C": "hp_si_base_unit_mix"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2328,7 +2370,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -2349,7 +2391,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "用螺旋测微器测量，三个截面的直径按毫米记录，先取均值再减零误差。0.498、0.501、0.501，零误差为零。",
+        "stem_zh": "用螺旋测微器测量，三个截面的直径示值以毫米记录，仪器的零误差稳定。0.498、0.501、0.501，零误差为零。",
         "expected_answer": "0.500 mm",
         "final_answer": "0.500 mm",
         "action_zh": "0.500 mm。",
@@ -2377,9 +2419,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_vernier_est_read_err",
-              "B": "hp_micrometer_half_mm_miss",
-              "C": "hp_si_base_unit_mix"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_micrometer_half_mm_miss"
             },
             "hints": [
               {
@@ -2411,7 +2453,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "结果是多少？",
+            "prompt_zh": "用 mm 表示校正后的平均直径，按原记录精度保留三位小数。",
             "action_zh": "0.500 mm。",
             "why_zh": "示值总和除以三后扣一次有符号零偏。总和1.500 mm。",
             "checker": "check_instrument_reading",
@@ -2426,9 +2468,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_vernier_est_read_err",
-              "B": "hp_micrometer_half_mm_miss",
-              "D": "hp_si_base_unit_mix"
+              "A": "hp_micrometer_half_mm_miss",
+              "B": "sign_inversion",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2460,12 +2502,12 @@
           {
             "key": "A",
             "text": "0.510 mm",
-            "misconception_code": "hp_vernier_est_read_err"
+            "misconception_code": "hp_micrometer_half_mm_miss"
           },
           {
             "key": "B",
             "text": "0.520 mm",
-            "misconception_code": "hp_micrometer_half_mm_miss"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
@@ -2475,7 +2517,7 @@
           {
             "key": "D",
             "text": "0.490 mm",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -2537,7 +2579,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -2613,9 +2655,9 @@
             "D": "改装后任意电压表的量程"
           },
           "distractor_misconceptions": {
-            "B": "hp_meter_mod_shunt_series_swap",
-            "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_derived_unit_decomp_err"
+            "B": "hp_dim_homogeneity_exp_err",
+            "C": "formula_misapplied",
+            "D": "hp_meter_mod_shunt_series_swap"
           },
           "hints": [
             {
@@ -2664,7 +2706,7 @@
           "distractor_misconceptions": {
             "B": "hp_meter_mod_shunt_series_swap",
             "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_derived_unit_decomp_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2715,7 +2757,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2729,7 +2771,7 @@
           {
             "key": "A",
             "text": "4倍",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -2739,7 +2781,7 @@
           {
             "key": "C",
             "text": "9倍",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_meter_mod_shunt_series_swap"
           },
           {
             "key": "D",
@@ -2755,7 +2797,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "用一个小电阻与表头并联，为什么能扩大电流量程？",
+            "prompt_zh": "在量程允许范围内，给表头并联一个阻值有限的正电阻，为什么能扩大电流量程？",
             "action_zh": "额外电流由并联支路承担。",
             "why_zh": "并联同压，支路分流后总电流可大于表头满偏值。",
             "checker": "choice.exact_with_misconception",
@@ -2771,8 +2813,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_meter_mod_shunt_series_swap",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_derived_unit_decomp_err"
+              "C": "domain_boundary_omitted",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -2819,26 +2861,26 @@
               "D": "2倍"
             },
             "distractor_misconceptions": {
-              "A": "hp_meter_mod_shunt_series_swap",
+              "A": "formula_misapplied",
               "B": "hp_circuit_series_parallel_eq_err",
-              "C": "hp_derived_unit_decomp_err"
+              "C": "hp_meter_mod_shunt_series_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用电流比求分流份数。"
+                "prompt_zh": "先画出表头和分流电阻的接法，标出两支路各自的电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "总量程要加回表头电流吗？",
+                "prompt_zh": "分流电阻比表头内阻小时，哪一支路通过的电流更大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不用",
-                  "要"
+                  "表头",
+                  "分流电阻"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "分流电阻",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2924,7 +2966,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2947,49 +2989,57 @@
           "vU": 1,
           "ans": 900,
           "w1": 1000,
-          "w2": 1100
+          "w2": 1100,
+          "w3": 0.9
         },
         {
           "vU": 2,
           "ans": 1900,
           "w1": 2000,
-          "w2": 2100
+          "w2": 2100,
+          "w3": 1.9
         },
         {
           "vU": 3,
           "ans": 2900,
           "w1": 3000,
-          "w2": 3100
+          "w2": 3100,
+          "w3": 2.9
         },
         {
           "vU": 5,
           "ans": 4900,
           "w1": 5000,
-          "w2": 5100
+          "w2": 5100,
+          "w3": 4.9
         },
         {
           "vU": 6,
           "ans": 5900,
           "w1": 6000,
-          "w2": 6100
+          "w2": 6100,
+          "w3": 5.9
         },
         {
           "vU": 10,
           "ans": 9900,
           "w1": 10000,
-          "w2": 10100
+          "w2": 10100,
+          "w3": 9.9
         },
         {
           "vU": 12,
           "ans": 11900,
           "w1": 12000,
-          "w2": 12100
+          "w2": 12100,
+          "w3": 11.9
         },
         {
           "vU": 15,
           "ans": 14900,
           "w1": 15000,
-          "w2": 15100
+          "w2": 15100,
+          "w3": 14.9
         }
       ],
       "stem_zh_template": "电流计表头满偏电流为1 mA，内阻为100 Ω。要改装为量程 {vU} V 的直流电压表，选择电阻的接法并算出附加电阻值。",
@@ -3007,8 +3057,8 @@
           "checker": "check_circuit_experiment",
           "distractor_misconceptions": {
             "A": "hp_meter_mod_shunt_series_swap",
-            "C": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_meter_mod_shunt_series_swap"
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3019,13 +3069,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "串联电阻与表头中流过的电流如何？",
+              "prompt_zh": "把电阻与表头并联时，能让它们两端的电压不相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相等",
-                "按阻值分配"
+                "不能",
+                "能"
               ],
-              "sub_expected": "相等",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3056,7 +3106,8 @@
           "checker": "check_circuit_experiment",
           "distractor_misconceptions": {
             "{w1}": "hp_meter_mod_shunt_series_swap",
-            "{w2}": "hp_meter_mod_shunt_series_swap"
+            "{w2}": "hp_circuit_series_parallel_eq_err",
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -3117,7 +3168,7 @@
             "checker": "check_circuit_experiment",
             "distractor_misconceptions": {
               "0.5": "hp_meter_mod_shunt_series_swap",
-              "1": "hp_meter_mod_shunt_series_swap"
+              "1": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -3158,9 +3209,9 @@
             "expected_answer": "25",
             "checker": "check_circuit_experiment",
             "distractor_misconceptions": {
-              "20": "hp_meter_mod_shunt_series_swap",
+              "20": "hp_circuit_series_parallel_eq_err",
               "100": "hp_meter_mod_shunt_series_swap",
-              "400": "hp_meter_mod_shunt_series_swap"
+              "400": "formula_misapplied"
             },
             "hints": [
               {
@@ -3258,7 +3309,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u07.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "校准单量程改装表，如何让改装表和标准表示数可比较？",
+          "prompt_zh": "在不超量程的直流校准电路中，如何使改装表和同类型的标准表测量同一物理量？",
           "action_zh": "电压表并联同压，电流表串联同流。",
           "why_zh": "同时测同一物理量才可判读偏差。",
           "checker": "choice.exact_with_misconception",
@@ -3275,7 +3326,7 @@
           "distractor_misconceptions": {
             "A": "hp_meter_mod_shunt_series_swap",
             "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_volt_amp_in_out_bias"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3324,7 +3375,7 @@
           "distractor_misconceptions": {
             "A": "hp_meter_mod_shunt_series_swap",
             "B": "hp_circuit_series_parallel_eq_err",
-            "C": "hp_volt_amp_in_out_bias"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3369,7 +3420,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -3380,7 +3431,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "同一表头用两个独立分流器分别配成量程0.5 A和1 A的电流表，表头满偏电压为0.1 V。求小量程挡内阻。",
+        "stem_zh": "两只参数相同的表头各配一个独立分流器，分别改装成量程0.5 A和1 A的电流表，表头满偏电压为0.1 V。求小量程挡内阻。",
         "expected_answer": "0.2 Ω",
         "final_answer": "0.2 Ω",
         "action_zh": "0.2 Ω。",
@@ -3394,12 +3445,12 @@
           {
             "key": "B",
             "text": "0.3 Ω",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "0.05 Ω",
-            "misconception_code": "hp_volt_amp_in_out_bias"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "D",
@@ -3415,7 +3466,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "给定电流通过由表头与单独分流电阻构成的并联电流表，增大分流电阻会怎样？",
+            "prompt_zh": "先研究一只改装电流表。表头和一只分流电阻直接并联，总电流固定在安全范围内，增大分流电阻会怎样？",
             "action_zh": "表头分得的电流增大。",
             "why_zh": "并联支路电流按电阻反比分配，旁路越难通，表头分得越多。",
             "checker": "choice.exact_with_misconception",
@@ -3430,9 +3481,9 @@
               "D": "总内阻减小"
             },
             "distractor_misconceptions": {
-              "A": "hp_meter_mod_shunt_series_swap",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_volt_amp_in_out_bias"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "C": "hp_meter_mod_shunt_series_swap",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -3480,8 +3531,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_meter_mod_shunt_series_swap",
-              "B": "hp_circuit_series_parallel_eq_err",
-              "C": "hp_volt_amp_in_out_bias"
+              "B": "formula_misapplied",
+              "C": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -3578,7 +3629,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -3609,9 +3660,9 @@
         {
           "sc": "小电阻用电流表外接法",
           "ok": "偏小，计入并联分流",
-          "w1": "准确无偏",
-          "w2": "缺少接线信息",
-          "w3": "偏大，计入串联内阻",
+          "w1": "偏大，计入串联内阻",
+          "w2": "准确无偏",
+          "w3": "缺少接线信息",
           "proof": "读数之比为并联等效值。"
         },
         {
@@ -3625,9 +3676,9 @@
         {
           "sc": "电压表直接跨待测电阻，电流表在分支前",
           "ok": "偏小，计入并联分流",
-          "w1": "准确无偏",
-          "w2": "缺少接线信息",
-          "w3": "偏大，计入串联内阻",
+          "w1": "偏大，计入串联内阻",
+          "w2": "准确无偏",
+          "w3": "缺少接线信息",
           "proof": "电流偏大。"
         },
         {
@@ -3659,7 +3710,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_volt_amp_in_out_bias",
-            "B": "hp_meter_mod_shunt_series_swap",
+            "B": "hp_circuit_series_parallel_eq_err",
             "C": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
@@ -3708,8 +3759,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_volt_amp_in_out_bias",
-            "B": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3752,7 +3803,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": true,
@@ -3764,7 +3815,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3808,8 +3859,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_volt_amp_in_out_bias",
-              "C": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "C": "hp_circuit_series_parallel_eq_err",
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -3857,14 +3908,14 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_volt_amp_in_out_bias",
-              "C": "hp_meter_mod_shunt_series_swap",
+              "C": "sign_inversion",
               "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "算出电压表电流后从总电流扣除。"
+                "prompt_zh": "在图中分别标注电压表支路和待测支路的电流，先求其中一个。"
               },
               {
                 "level": 2,
@@ -3900,7 +3951,7 @@
           {
             "key": "C",
             "text": "8 mA",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -3962,7 +4013,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
@@ -3972,7 +4023,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4186,6 +4237,30 @@
           "w2": "偏差绝对值相同",
           "w3": "两种接法均无系统误差",
           "proof": "外接绝对偏差为1000000/1500 Ω，大于内接的500 Ω。"
+        },
+        {
+          "sc": "电流表内阻20 Ω，电压表内阻400 Ω，待测电阻90 Ω",
+          "ok": "外接较准",
+          "w1": "内接较准",
+          "w2": "两种接法均无系统误差",
+          "w3": "偏差绝对值相同",
+          "proof": "外接少计8100/490 Ω，不足20 Ω。此处若按几何平均数粗分会误判。"
+        },
+        {
+          "sc": "电流表内阻20 Ω，电压表内阻400 Ω，待测电阻100 Ω",
+          "ok": "偏差绝对值相同",
+          "w1": "内接较准",
+          "w2": "两种接法均无系统误差",
+          "w3": "外接较准",
+          "proof": "外接少计10000/500 Ω，内接多计20 Ω。"
+        },
+        {
+          "sc": "电流表内阻20 Ω，电压表内阻400 Ω，待测电阻110 Ω",
+          "ok": "内接较准",
+          "w1": "偏差绝对值相同",
+          "w2": "两种接法均无系统误差",
+          "w3": "外接较准",
+          "proof": "外接少计12100/510 Ω，超过20 Ω。"
         }
       ],
       "stem_zh_template": "在限流仿真中用伏安法选择电流表内外接，忽略读数及温度误差，仅比较电阻示值比对真值的绝对偏差。{sc}。不作小误差近似应选哪种？",
@@ -4208,8 +4283,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_volt_amp_in_out_bias",
-            "B": "hp_meter_mod_shunt_series_swap",
-            "C": "hp_derived_unit_decomp_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4256,9 +4331,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_volt_amp_in_out_bias",
-            "B": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_derived_unit_decomp_err"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "D": "hp_volt_amp_in_out_bias"
           },
           "hints": [
             {
@@ -4295,13 +4370,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -4313,7 +4388,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_volt_amp_in_out_bias"
         }
       ],
       "unseen_transfer": {
@@ -4356,9 +4431,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_volt_amp_in_out_bias",
-              "B": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_derived_unit_decomp_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_dim_homogeneity_exp_err",
+              "D": "hp_volt_amp_in_out_bias"
             },
             "hints": [
               {
@@ -4390,7 +4465,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "根据示值比偏离真值的程度，哪种接法更好？",
+            "prompt_zh": "根据电阻示值比与真值的绝对偏差，怎样比较这两次测量？",
             "action_zh": "选电流表内接。",
             "why_zh": "两次工作点可以不同，分别计算示值比与参考值之差的绝对值。内接101 Ω，外接96 Ω。",
             "checker": "check_circuit_experiment",
@@ -4406,8 +4481,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_volt_amp_in_out_bias",
-              "C": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_derived_unit_decomp_err"
+              "C": "formula_misapplied",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -4449,12 +4524,12 @@
           {
             "key": "C",
             "text": "两者绝对偏差相等",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "两种测法都偏大",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           }
         ],
         "concept_rubric": [
@@ -4506,12 +4581,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -4521,7 +4596,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_volt_amp_in_out_bias"
         }
       ]
     },
@@ -4542,7 +4617,7 @@
           "w1": "限流接法",
           "w2": "两种接法都不能达到目标",
           "w3": "还需知道调节要求",
-          "proof": "串联降压范围过窄。"
+          "proof": "串联时最低仍有电源电压的1000/1020。用滑片与固定端作为输出，滑片可移到该固定端。"
         },
         {
           "sc": "100 Ω负载，500 Ω变阻器，电源6 V，需20至40 mA且优先减少旁路损耗",
@@ -4582,10 +4657,10 @@
           "w1": "两种接法都不能达到目标",
           "w2": "还需知道调节要求",
           "w3": "分压接法",
-          "proof": "串联覆盖1至3 mA。"
+          "proof": "目标电流为1 mA和2 mA时分别需串入2000 Ω和500 Ω，均在范围内，不必另设并联分流路径。"
         }
       ],
-      "stem_zh_template": "在理想低压电源仿真中器件额定条件允许相应方案。分压时输出接滑片与一固定端。实验条件为{sc}。按调节目标如何选？",
+      "stem_zh_template": "在理想非零低压电源的仿真中，滑片可在有效行程内连续调节。各器件额定条件满足要求。实验条件为{sc}。按调节目标如何选？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -4605,8 +4680,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_divider_vs_limiter_choice",
-            "B": "hp_volt_amp_in_out_bias",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4654,8 +4729,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_divider_vs_limiter_choice",
-            "C": "hp_volt_amp_in_out_bias",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4666,13 +4741,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只用较小电阻串联很大的负载能大幅降压吗？",
+              "prompt_zh": "若将变阻器与负载串联，想使负载分压尽量小，变阻器应调到哪一端？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "接入阻值最小端",
+                "接入阻值最大端"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "接入阻值最大端",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4704,13 +4779,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4725,7 +4800,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "分压电路电源端电压恒为6 V，滑片把均匀电阻丝分成上、下两段，下段接负载。上下各100 Ω，负载100 Ω。",
+        "stem_zh": "分压电路电源端电压恒为6 V，均匀变阻丝的两固定端跨接电源，滑片将它分为上、下两段，负载与下段并联。上下各100 Ω，负载100 Ω。",
         "expected_answer": "2 V",
         "final_answer": "2 V",
         "action_zh": "2 V。",
@@ -4738,7 +4813,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "串联限流接法检查最小电流是否足够小时，应用哪个阻值？",
+            "prompt_zh": "先比较串联限流方案。检查最小负载电流能否足够小时，变阻器应用哪个接入阻值？",
             "action_zh": "变阻器接入的最大阻值。",
             "why_zh": "同一电压下串联总阻值越大电流越小。",
             "checker": "check_circuit_experiment",
@@ -4753,8 +4828,8 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_divider_vs_limiter_choice",
-              "C": "hp_volt_amp_in_out_bias",
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
               "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
@@ -4802,15 +4877,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_divider_vs_limiter_choice",
-              "B": "hp_volt_amp_in_out_bias",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "B": "hp_divider_vs_limiter_choice",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算下段与负载的并联值。"
+                "prompt_zh": "画出滑片处的分支点，检查接入负载前后下段两端的等效电阻。"
               },
               {
                 "level": 2,
@@ -4836,12 +4911,12 @@
           {
             "key": "A",
             "text": "3 V",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
             "text": "4 V",
-            "misconception_code": "hp_volt_amp_in_out_bias"
+            "misconception_code": "hp_divider_vs_limiter_choice"
           },
           {
             "key": "C",
@@ -4851,7 +4926,7 @@
           {
             "key": "D",
             "text": "1.5 V",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -4913,12 +4988,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4935,7 +5010,7 @@
       "variant_pool": [
         {
           "sc": "已知内阻的甲电流表并联在待测电阻上，乙电流表测总电流",
-          "ok": "用甲的电流乘内阻再除以乙甲电流之差",
+          "ok": "用甲的电流乘内阻再除以乙示数减甲示数所得的电流差",
           "w1": "用甲内阻直接作为测量值",
           "w2": "用表甲端电压除以乙总电流",
           "w3": "把两表电流相加作为被测电流",
@@ -4943,7 +5018,7 @@
         },
         {
           "sc": "已知内阻的甲电压表与待测电阻串联，乙电压表测串联总电压",
-          "ok": "用乙甲电压之差除以甲电压与其内阻之比",
+          "ok": "用乙示数减甲示数所得的电压差，除以甲示数与甲内阻之比",
           "w1": "把甲电压当被测电压",
           "w2": "两电压相加作被测电压",
           "w3": "用乙总电压除以甲内阻求支路电流",
@@ -4989,9 +5064,9 @@
             "D": "把电表两端电压设成零"
           },
           "distractor_misconceptions": {
-            "B": "hp_volt_amp_in_out_bias",
-            "C": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_divider_vs_limiter_choice"
+            "B": "domain_boundary_omitted",
+            "C": "hp_volt_amp_in_out_bias",
+            "D": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -5039,8 +5114,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_volt_amp_in_out_bias",
-            "C": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_divider_vs_limiter_choice"
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "sign_inversion"
           },
           "hints": [
             {
@@ -5051,13 +5126,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "并联电流要相加还是相减取决于所知的是哪一个量吗？",
+              "prompt_zh": "在并联支路中，干路电流已知时，只知道其中一条支路电流能算另一条吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是",
-                "是"
+                "两支路时也不能",
+                "两支路时能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "两支路时能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5085,18 +5160,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "sign_inversion"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "仪器甲由已知内阻的微安表构成，内阻1000 Ω，读数100 μA，与待测电阻并联，乙测总电流。乙读300 μA。",
+        "stem_zh": "低压限流仿真中，读数均在量程内。甲为已知内阻的微安表，内阻1000 Ω，读数100 μA，与待测电阻并联，乙测总电流。乙读300 μA。",
         "expected_answer": "500 Ω",
         "final_answer": "500 Ω",
         "action_zh": "500 Ω。",
@@ -5105,7 +5180,7 @@
           {
             "key": "A",
             "text": "250 Ω",
-            "misconception_code": "hp_volt_amp_in_out_bias"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
@@ -5115,12 +5190,12 @@
           {
             "key": "C",
             "text": "200 Ω",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "hp_volt_amp_in_out_bias"
           },
           {
             "key": "D",
             "text": "125 Ω",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5146,9 +5221,9 @@
               "D": "读数不确定度与内阻标定误差"
             },
             "distractor_misconceptions": {
-              "A": "hp_volt_amp_in_out_bias",
-              "B": "hp_meter_mod_shunt_series_swap",
-              "C": "hp_divider_vs_limiter_choice"
+              "A": "domain_boundary_omitted",
+              "B": "hp_volt_amp_in_out_bias",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5195,9 +5270,9 @@
               "D": "125 Ω"
             },
             "distractor_misconceptions": {
-              "A": "hp_volt_amp_in_out_bias",
-              "C": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_divider_vs_limiter_choice"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "C": "hp_volt_amp_in_out_bias",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -5294,12 +5369,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "sign_inversion"
         }
       ]
     },
@@ -5323,7 +5398,7 @@
           "proof": "小阻值使外接分流相对较小。"
         },
         {
-          "sc": "用已校零的测微器读直径，固定尺1 mm线刚过，1.5 mm线未露出，转筒读0.230 mm",
+          "sc": "用已校零的测微器读直径，固定尺1 mm线已露出，1.5 mm线未露出，转筒读数已换算为0.230 mm",
           "ok": "直径1.230 mm",
           "w1": "直径1.730 mm",
           "w2": "直径0.230 mm",
@@ -5339,7 +5414,7 @@
           "proof": "固定尺含半毫米，转筒0.250 mm。"
         },
         {
-          "sc": "内接法直接用电压和电流之比作丝段电阻，未扣电流表内阻",
+          "sc": "电流表内接，直接用电压和电流之比作丝段电阻，未扣电流表内阻",
           "ok": "电阻率偏大",
           "w1": "电阻率偏小",
           "w2": "一定无偏差",
@@ -5347,7 +5422,7 @@
           "proof": "多计串联内阻。"
         },
         {
-          "sc": "把测得的直径当成半径代入圆面积",
+          "sc": "其余计算正确，但把测得的直径当作半径代入圆面积公式",
           "ok": "电阻率为真值四倍",
           "w1": "电阻率为真值两倍",
           "w2": "电阻率为真值一半",
@@ -5355,14 +5430,14 @@
           "proof": "面积多算四倍。"
         }
       ],
-      "stem_zh_template": "在温度不变的实验中测圆柱金属丝电阻率。{sc}。哪项做法或判断正确？",
+      "stem_zh_template": "在温度恒定的实验中测均匀圆柱形金属丝电阻率。除特别指出的因素外，其余测量与处理正确，电表内阻为有限正值。{sc}。哪项做法或判断正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u07.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "用伏安法测均匀圆柱金属丝电阻率，需要电阻之外的哪些几何信息？",
+          "prompt_zh": "用伏安法测量均匀圆柱金属丝的电阻率，除了丝段电阻，还要测哪两个几何量？",
           "action_zh": "电压取样点间长度和横截面直径。",
           "why_zh": "电阻率等于电阻乘横截面积再除以有效长度。",
           "checker": "check_circuit_experiment",
@@ -5374,9 +5449,9 @@
             "D": "电源到电表的距离"
           },
           "distractor_misconceptions": {
-            "B": "hp_volt_amp_in_out_bias",
-            "C": "hp_micrometer_half_mm_miss",
-            "D": "hp_derived_unit_decomp_err"
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "D": "hp_volt_amp_in_out_bias"
           },
           "hints": [
             {
@@ -5425,7 +5500,7 @@
           "distractor_misconceptions": {
             "A": "hp_volt_amp_in_out_bias",
             "B": "hp_micrometer_half_mm_miss",
-            "C": "hp_derived_unit_decomp_err"
+            "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -5474,7 +5549,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -5495,7 +5570,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "有效长度1 m，外接法且电压表内阻1000 Ω，已知截面积为0.1 mm²，两端电压1 V。总电流101 mA。",
+        "stem_zh": "先独立判断接法，再分析以下测量。有效长度1 m，电流表在分流点前，电压表内阻1000 Ω，金属丝横截面积0.1 mm²，丝段两端电压1 V。总电流101 mA。",
         "expected_answer": "$1\\times10^{-6}\\,\\Omega\\cdot\\text{m}$",
         "final_answer": "$1\\times10^{-6}\\,\\Omega\\cdot\\text{m}$",
         "action_zh": "$1\\times10^{-6}\\,\\Omega\\cdot\\text{m}$。",
@@ -5508,7 +5583,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "金属丝阻值远小于电压表内阻且与电流表内阻相近，常选哪种接法？",
+            "prompt_zh": "若另有一根金属丝，阻值远小于电压表内阻且与电流表内阻相近，不作内阻校正时宜选哪种接法？",
             "action_zh": "电流表外接，电压表直接跨丝段。",
             "why_zh": "外接时分流比例小，内接会多计不可忽略的电流表压降。",
             "checker": "check_circuit_experiment",
@@ -5524,8 +5599,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_volt_amp_in_out_bias",
-              "B": "hp_micrometer_half_mm_miss",
-              "D": "hp_derived_unit_decomp_err"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5573,14 +5648,14 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_volt_amp_in_out_bias",
-              "B": "hp_micrometer_half_mm_miss",
-              "C": "hp_derived_unit_decomp_err"
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先扣掉电压表支路电流。"
+                "prompt_zh": "将电压表内阻画在被测金属丝两端，区分总电流和丝段电流。"
               },
               {
                 "level": 2,
@@ -5611,12 +5686,12 @@
           {
             "key": "B",
             "text": "$5\\times10^{-7}\\,\\Omega\\cdot\\text{m}$",
-            "misconception_code": "hp_micrometer_half_mm_miss"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
             "text": "$1\\times10^{-7}\\,\\Omega\\cdot\\text{m}$",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -5683,7 +5758,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "D",
@@ -5763,15 +5838,15 @@
             "D": "限制指针只能在正中一格"
           },
           "distractor_misconceptions": {
-            "A": "hp_divider_vs_limiter_choice",
-            "B": "hp_volt_amp_in_out_bias",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "A": "domain_boundary_omitted",
+            "B": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "限于低压教学实验。"
+              "prompt_zh": "先查量程的上限和器件的额定值，再考虑读数误差。"
             },
             {
               "level": 2,
@@ -5812,9 +5887,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_divider_vs_limiter_choice",
-            "C": "hp_volt_amp_in_out_bias",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "B": "domain_boundary_omitted",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -5857,19 +5932,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -5897,7 +5972,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "接通低压限流电路前要把变阻器调到什么状态？",
+            "prompt_zh": "串联限流接法中，为使初始电流尽可能小，接通前把变阻器调到什么状态？",
             "action_zh": "串联接入的有效阻值最大。",
             "why_zh": "要根据所用固定端判断，最大串联电阻可降低初始电流。",
             "checker": "check_circuit_experiment",
@@ -5913,8 +5988,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_divider_vs_limiter_choice",
-              "C": "hp_volt_amp_in_out_bias",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "C": "hp_divider_vs_limiter_choice",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5946,7 +6021,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "变阻器至少需接入多少？",
+            "prompt_zh": "按给定电流上限计算，变阻器接入阻值的理论下限是多少？",
             "action_zh": "20 Ω。",
             "why_zh": "总阻不得低于100 Ω，扣除已有电阻。一百减八十。",
             "checker": "check_circuit_experiment",
@@ -5961,9 +6036,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_divider_vs_limiter_choice",
-              "C": "hp_volt_amp_in_out_bias",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "formula_misapplied",
+              "C": "hp_circuit_series_parallel_eq_err",
+              "D": "hp_divider_vs_limiter_choice"
             },
             "hints": [
               {
@@ -5995,7 +6070,7 @@
           {
             "key": "A",
             "text": "40 Ω",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -6005,12 +6080,12 @@
           {
             "key": "C",
             "text": "60 Ω",
-            "misconception_code": "hp_volt_amp_in_out_bias"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "D",
             "text": "100 Ω",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_divider_vs_limiter_choice"
           }
         ],
         "concept_rubric": [
@@ -6067,17 +6142,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -6103,9 +6178,9 @@
         {
           "sc": "有效接入长度1 m，记录却用含两端余线的1.234 m",
           "ok": "偏低",
-          "w1": "不受影响",
-          "w2": "还缺误差方向",
-          "w3": "偏高",
+          "w1": "偏高",
+          "w2": "不受影响",
+          "w3": "还缺误差方向",
           "proof": "分母偏大。"
         },
         {
@@ -6119,13 +6194,13 @@
         {
           "sc": "外接法未扣有限内阻电压表的分流",
           "ok": "偏低",
-          "w1": "不受影响",
-          "w2": "还缺误差方向",
-          "w3": "偏高",
+          "w1": "偏高",
+          "w2": "不受影响",
+          "w3": "还缺误差方向",
           "proof": "示值比偏小。"
         },
         {
-          "sc": "只知直径示值有零漂，未给符号",
+          "sc": "本次测直径时存在未校正的非零零位偏差，未给符号",
           "ok": "还缺误差方向",
           "w1": "偏高",
           "w2": "偏低",
@@ -6152,9 +6227,9 @@
             "D": "横截面积正比于直径平方"
           },
           "distractor_misconceptions": {
-            "A": "hp_micrometer_half_mm_miss",
-            "B": "hp_volt_amp_in_out_bias",
-            "C": "hp_divider_vs_limiter_choice"
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
+            "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -6165,7 +6240,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "直径误差会进入平方项吗？",
+              "prompt_zh": "若先测半径再求面积，半径的读数偏差会影响面积吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不会",
@@ -6201,9 +6276,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_micrometer_half_mm_miss",
-            "C": "hp_volt_amp_in_out_bias",
-            "D": "hp_divider_vs_limiter_choice"
+            "B": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6246,19 +6321,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_micrometer_half_mm_miss"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6301,9 +6376,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_micrometer_half_mm_miss",
-              "B": "hp_volt_amp_in_out_bias",
-              "C": "hp_divider_vs_limiter_choice"
+              "A": "domain_boundary_omitted",
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6314,13 +6389,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电流加倍时发热会增加吗？",
+                "prompt_zh": "电流加倍时，同一电阻在相同时间内的发热量有什么变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "成为原来的四倍",
+                  "成为原来的两倍"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "成为原来的四倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6350,15 +6425,15 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_micrometer_half_mm_miss",
-              "C": "hp_volt_amp_in_out_bias",
-              "D": "hp_divider_vs_limiter_choice"
+              "A": "sign_inversion",
+              "C": "formula_misapplied",
+              "D": "hp_micrometer_half_mm_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "减去带符号零误差。"
+                "prompt_zh": "回想测砧恰好接触时，直径真值和仪器示值之间有什么差别。"
               },
               {
                 "level": 2,
@@ -6384,7 +6459,7 @@
           {
             "key": "A",
             "text": "0.505 mm",
-            "misconception_code": "hp_micrometer_half_mm_miss"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -6394,12 +6469,12 @@
           {
             "key": "C",
             "text": "0.490 mm",
-            "misconception_code": "hp_volt_amp_in_out_bias"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "0.510 mm",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "hp_micrometer_half_mm_miss"
           }
         ],
         "concept_rubric": [
@@ -6456,17 +6531,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_micrometer_half_mm_miss"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6522,7 +6597,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u07.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "使用教材常见指针式多用电表，表笔和挡位正确，直流电流挡正向读数时约定电流经过表的方向如何？",
+          "prompt_zh": "常见指针式多用电表置直流电流挡，红笔接正端、黑笔接公共端。正向偏转时，约定电流如何通过仪表？",
           "action_zh": "由红表笔进入，从黑表笔流出。",
           "why_zh": "直流测量需按仪表端子极性接线，不能照搬欧姆挡内部电池的极性。",
           "checker": "choice.exact_with_misconception",
@@ -6538,8 +6613,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ohmmeter_zero_recal_miss",
-            "B": "hp_meter_mod_shunt_series_swap",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6550,13 +6625,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电子漂移与电流方向相同吗？",
+              "prompt_zh": "金属中电子定向移动方向与约定电流方向相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "相同",
-                "相反"
+                "不同"
               ],
-              "sub_expected": "相反",
+              "sub_expected": "不同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6586,9 +6661,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_ohmmeter_zero_recal_miss",
-            "C": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_ohmmeter_zero_recal_miss"
           },
           "hints": [
             {
@@ -6627,19 +6702,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_ohmmeter_zero_recal_miss"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_ohmmeter_zero_recal_miss"
         }
       ],
       "unseen_transfer": {
@@ -6653,12 +6728,12 @@
           {
             "key": "A",
             "text": "15 V",
-            "misconception_code": "hp_ohmmeter_zero_recal_miss"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "3 mA",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
@@ -6668,7 +6743,7 @@
           {
             "key": "D",
             "text": "15 mA",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_ohmmeter_zero_recal_miss"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6695,8 +6770,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_ohmmeter_zero_recal_miss",
-              "B": "hp_meter_mod_shunt_series_swap",
-              "C": "hp_circuit_series_parallel_eq_err"
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6743,9 +6818,9 @@
               "D": "15 mA"
             },
             "distractor_misconceptions": {
-              "A": "hp_ohmmeter_zero_recal_miss",
-              "B": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "formula_misapplied",
+              "B": "hp_dim_homogeneity_exp_err",
+              "D": "hp_ohmmeter_zero_recal_miss"
             },
             "hints": [
               {
@@ -6837,17 +6912,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_ohmmeter_zero_recal_miss"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_ohmmeter_zero_recal_miss"
         }
       ]
     },
@@ -6863,7 +6938,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "×100挡指针很靠右",
+          "sc": "测同一有限正电阻时，×100挡指针很靠右，备有合适的较低倍率",
           "ok": "换较低倍率后重新调零",
           "w1": "换更高倍率后直接读",
           "w2": "调指针定位螺丝到中间",
@@ -6871,7 +6946,7 @@
           "proof": "阻值相对此挡中值过小。"
         },
         {
-          "sc": "×10挡几乎不偏，已确认接触良好且有更高倍率",
+          "sc": "测同一有限正电阻时，×10挡几乎不偏，接触良好且有合适的更高倍率",
           "ok": "换更高倍率再调零试测",
           "w1": "改用更低倍率",
           "w2": "直接断言短路",
@@ -6884,7 +6959,7 @@
           "w1": "测值偏小",
           "w2": "换电池前后一定无偏",
           "w3": "调零后中值电阻变大",
-          "proof": "调零后总内阻减小，同一电阻使偏转占比变小。"
+          "proof": "短接时电流不变而电动势下降，总内阻减小。同一非零电阻使偏转占比变小，按原刻度会高估阻值。"
         },
         {
           "sc": "内部电源1.5 V，短接调零时回路电流1 mA",
@@ -6918,9 +6993,9 @@
             "D": "前者校无电流位置，后者在欧姆挡短接表笔调满偏"
           },
           "distractor_misconceptions": {
-            "A": "hp_ohmmeter_zero_recal_miss",
-            "B": "hp_meter_mod_shunt_series_swap",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_ohmmeter_zero_recal_miss",
+            "C": "hp_ohmmeter_zero_recal_miss"
           },
           "hints": [
             {
@@ -6968,8 +7043,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ohmmeter_zero_recal_miss",
-            "B": "hp_meter_mod_shunt_series_swap",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -7008,7 +7083,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": true,
@@ -7020,7 +7095,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -7029,12 +7104,12 @@
         "expected_answer": "二分之一",
         "final_answer": "二分之一",
         "action_zh": "二分之一。",
-        "why_zh": "100 Ω除以100 Ω加上外接电阻的和。总阻200 Ω。",
+        "why_zh": "电流比等于100 Ω与接入外阻后回路总电阻的比值。总阻200 Ω。",
         "final_options": [
           {
             "key": "A",
             "text": "三分之一",
-            "misconception_code": "hp_ohmmeter_zero_recal_miss"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
@@ -7044,12 +7119,12 @@
           {
             "key": "C",
             "text": "四分之一",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "五分之一",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_ohmmeter_zero_recal_miss"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7060,7 +7135,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "指针式欧姆表调零后偏转过小，刻度靠近无穷大，为什么要提高倍率？",
+            "prompt_zh": "测量有限正电阻，已正确调零且接触良好，指针靠近无穷大端。改用合适的较高倍率并重调零，有何作用？",
             "action_zh": "让同一阻值对应较小的盘面刻度而移近中部。",
             "why_zh": "倍率变化会改变中值电阻，要重新短接调零后再读。",
             "checker": "choice.exact_with_misconception",
@@ -7075,9 +7150,9 @@
               "D": "消除电阻的温度系数"
             },
             "distractor_misconceptions": {
-              "A": "hp_ohmmeter_zero_recal_miss",
-              "B": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7111,7 +7186,7 @@
             "answer_type": "choice",
             "prompt_zh": "测量时的电流为满偏电流的几分之几？",
             "action_zh": "二分之一。",
-            "why_zh": "100 Ω除以100 Ω加上外接电阻的和。总阻200 Ω。",
+            "why_zh": "电流比等于100 Ω与接入外阻后回路总电阻的比值。总阻200 Ω。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -7124,15 +7199,15 @@
               "D": "五分之一"
             },
             "distractor_misconceptions": {
-              "A": "hp_ohmmeter_zero_recal_miss",
-              "C": "hp_meter_mod_shunt_series_swap",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "C": "formula_misapplied",
+              "D": "hp_ohmmeter_zero_recal_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较内外总阻和短接总阻。"
+                "prompt_zh": "以短接时的电流作分母，写出接入外阻后的电流与它的比。"
               },
               {
                 "level": 2,
@@ -7149,7 +7224,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "100 Ω除以100 Ω加上外接电阻的和。总阻200 Ω。据此可得“二分之一”。"
+                "prompt_zh": "电流比等于100 Ω与接入外阻后回路总电阻的比值。总阻200 Ω。由此得到“二分之一”。"
               }
             ]
           }
@@ -7218,7 +7293,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
@@ -7228,7 +7303,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -7266,12 +7341,12 @@
         "derived": {
           "I": "E/(R+r)",
           "U": "E*R/(R+r)",
-          "s1_w1": "round(E / R, 4)",
+          "s1_w1": "E/R",
           "s1_w2": "E/r if R!=r else E/(R+r)/2",
           "s1_w3": "E/(R+2*r)",
           "w1": "round(E, 4)",
-          "w2": "E*r/(R+r) if R!=r else 0",
-          "w3": "round(E * (R + r) / R, 4)"
+          "w2": "E*r/(R+r) if R!=r else E/4",
+          "w3": "E*(R+r)/R"
         }
       },
       "stem_zh_template": "串联式欧姆表的电源电动势为 {E} V。该挡已短接调零，中值刻度为 {r} kΩ。表笔接一只 {R} kΩ 的电阻，不接其他电路。先算表头电流，再求表笔间的电压大小。",
@@ -7293,13 +7368,13 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_internal_res_omitted",
             "{s1_w2}": "hp_ohmmeter_zero_recal_miss",
-            "{s1_w3}": "hp_ohmmeter_zero_recal_miss"
+            "{s1_w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "以表笔短接时的总内阻为基准，再接入被测电阻。"
+              "prompt_zh": "比较表笔短接、接入中值电阻、接入待测电阻三种状态，分别画出完整回路。"
             },
             {
               "level": 2,
@@ -7336,7 +7411,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_internal_res_omitted",
             "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_ohmmeter_zero_recal_miss"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7387,7 +7462,7 @@
           "text_zh": "{w3} V",
           "is_correct": false,
           "answer_value": "{w3} V",
-          "misconception_code": "hp_ohmmeter_zero_recal_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -7425,7 +7500,7 @@
             "expected_answer": "2.4",
             "distractor_misconceptions": {
               "3": "hp_ohmmeter_zero_recal_miss",
-              "0.6": "hp_ohmmeter_zero_recal_miss"
+              "0.6": "formula_misapplied"
             },
             "hints": [
               {
@@ -7468,7 +7543,7 @@
             "distractor_misconceptions": {
               "3": "hp_ohmmeter_zero_recal_miss",
               "4.8": "hp_internal_res_omitted",
-              "1.2": "hp_ohmmeter_zero_recal_miss"
+              "1.2": "formula_misapplied"
             },
             "hints": [
               {
@@ -7515,7 +7590,7 @@
           {
             "key": "D",
             "text": "1.2 kΩ",
-            "misconception_code": "hp_ohmmeter_zero_recal_miss"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(round(V/(i/2)-V/i, 1)) + ' kΩ'",
@@ -7556,7 +7631,7 @@
         {
           "key": "D",
           "text": "{w3} V",
-          "misconception_code": "hp_ohmmeter_zero_recal_miss"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -7572,7 +7647,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "正常二极管，黑接甲红接乙时低阻，对调时高阻",
+          "sc": "正常二极管，测试条件合适，黑接甲红接乙时低阻，对调时高阻",
           "ok": "甲是阳极",
           "w1": "乙是阳极",
           "w2": "两端等效短路",
@@ -7583,17 +7658,17 @@
           "sc": "用合适的低压欧姆挡测已放电的无极性大电容，充电效应明显",
           "ok": "表针先向右偏再回到高阻侧",
           "w1": "稳定保持满偏",
-          "w2": "从开始就稳定在零欧",
-          "w3": "充电结束后电流最大",
+          "w2": "表针始终停在无穷大处",
+          "w3": "表针向右匀速偏到盘面中点后停止",
           "proof": "充电电流随时间衰减。"
         },
         {
           "sc": "先用适当直流电压挡在未知黑箱端口测得明显稳定电压",
-          "ok": "停止测阻计划，查明内部电源",
+          "ok": "停止测阻计划，查明端口电压来源",
           "w1": "直接换欧姆挡判断内阻",
           "w2": "直接用电流挡跨接",
           "w3": "认定只有无源电阻",
-          "proof": "电压提示可能有内部电源。"
+          "proof": "稳定电压提示可能有内部电源或未释放的储能，不能判为单个无源电阻。"
         },
         {
           "sc": "已知无源黑箱只可能是单个正常电阻或正常二极管，测试电压适当，两向均为相同有限稳态阻值",
@@ -7629,7 +7704,7 @@
           "distractor_misconceptions": {
             "B": "hp_ohmmeter_zero_recal_miss",
             "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_meter_mod_shunt_series_swap"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7678,7 +7753,7 @@
           "distractor_misconceptions": {
             "B": "hp_ohmmeter_zero_recal_miss",
             "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_meter_mod_shunt_series_swap"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7729,7 +7804,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -7738,7 +7813,7 @@
         "expected_answer": "正向导通",
         "final_answer": "正向导通",
         "action_zh": "正向导通。",
-        "why_zh": "阳极电势高于阴极且达到正向导通条件时读出低阻。正端接阳极。",
+        "why_zh": "二极管阳极相对阴极有足够的正向电压时导通，低于反向击穿条件的反向偏置下近似截止。本题测试正端接阳极。",
         "final_options": [
           {
             "key": "A",
@@ -7753,12 +7828,12 @@
           {
             "key": "C",
             "text": "黑笔无论接哪端都导通",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "必须接外部电源才能判",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7784,15 +7859,15 @@
               "D": "用欧姆挡能自动消除黑箱电压"
             },
             "distractor_misconceptions": {
-              "B": "hp_ohmmeter_zero_recal_miss",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_meter_mod_shunt_series_swap"
+              "B": "domain_boundary_omitted",
+              "C": "hp_ohmmeter_zero_recal_miss",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "黑箱两端出现稳定电压。"
+                "prompt_zh": "考虑欧姆挡工作时仪表自身的供电和外部可能的电源。"
               },
               {
                 "level": 2,
@@ -7818,9 +7893,9 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "该接法对应什么状态？",
+            "prompt_zh": "按题设仪表的测试极性，这只二极管处于什么状态？",
             "action_zh": "正向导通。",
-            "why_zh": "阳极电势高于阴极且达到正向导通条件时读出低阻。正端接阳极。",
+            "why_zh": "二极管阳极相对阴极有足够的正向电压时导通，低于反向击穿条件的反向偏置下近似截止。本题测试正端接阳极。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -7834,8 +7909,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_ohmmeter_zero_recal_miss",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_meter_mod_shunt_series_swap"
+              "C": "domain_boundary_omitted",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -7858,7 +7933,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "阳极电势高于阴极且达到正向导通条件时读出低阻。正端接阳极。据此可得“正向导通”。"
+                "prompt_zh": "二极管阳极相对阴极有足够的正向电压时导通，低于反向击穿条件的反向偏置下近似截止。本题测试正端接阳极。由此得到“正向导通”。"
               }
             ]
           }
@@ -7937,7 +8012,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_meter_mod_shunt_series_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -7956,8 +8031,8 @@
           "sc": "电动机单独接恒压源，绕组电阻为r",
           "ok": "电流小于电源电压除以r",
           "w1": "电流必等于电源电压除以r",
-          "w2": "热功率等于全部输入",
-          "w3": "端电压为零",
+          "w2": "反电动势的大小超过电源电压",
+          "w3": "电机两端分得的电压为零",
           "proof": "转动时有反电动势。"
         },
         {
@@ -7971,24 +8046,24 @@
         {
           "sc": "电灯和电动机串联，灯电阻等于绕组电阻",
           "ok": "电机两端电压较大",
-          "w1": "电机分压较小",
-          "w2": "两者分压相等",
+          "w1": "两者分压相等",
+          "w2": "电机分压较小",
           "w3": "两者电流必不同",
           "proof": "同一电流产生相同电阻压降，电机还要克服反电动势。"
         },
         {
           "sc": "电灯和风扇并联，实测支路电流相等",
           "ok": "两者输入相等，风扇铜耗较小",
-          "w1": "风扇输入较大",
-          "w2": "风扇铜耗等于灯功率",
+          "w1": "风扇铜耗等于灯功率",
+          "w2": "风扇输入较大",
           "w3": "两者总输入等于零",
           "proof": "电压和电流均相等，风扇的输入有机械输出部分。"
         },
         {
           "sc": "电灯和风扇串联，实测两端分压相等",
           "ok": "风扇绕组电阻小于灯电阻",
-          "w1": "风扇绕组电阻较大",
-          "w2": "两电阻相同",
+          "w1": "两电阻相同",
+          "w2": "风扇绕组电阻较大",
           "w3": "风扇绕组无电流",
           "proof": "同一电流下风扇的电阻压降小于灯的分压。"
         }
@@ -8013,8 +8088,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_non_pure_r_ohm_misuse",
-            "B": "hp_circuit_series_parallel_eq_err",
-            "C": "hp_derived_unit_decomp_err"
+            "B": "sign_inversion",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8062,8 +8137,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_non_pure_r_ohm_misuse",
-            "B": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_derived_unit_decomp_err"
+            "B": "formula_misapplied",
+            "D": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -8106,7 +8181,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -8118,7 +8193,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         }
       ],
       "unseen_transfer": {
@@ -8162,8 +8237,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_non_pure_r_ohm_misuse",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_derived_unit_decomp_err"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -8174,13 +8249,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电机转子静止时，轴向外输出的机械功率有多大？",
+                "prompt_zh": "若要观察与转速有关的量，应比较同电压下的哪两种状态？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零",
-                  "等于电输入功率"
+                  "转动和堵转",
+                  "两次相同转速"
                 ],
-                "sub_expected": "为零",
+                "sub_expected": "转动和堵转",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8210,9 +8285,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_non_pure_r_ohm_misuse",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_derived_unit_decomp_err"
+              "B": "formula_misapplied",
+              "C": "hp_non_pure_r_ohm_misuse",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8249,17 +8324,17 @@
           {
             "key": "B",
             "text": "2 A",
-            "misconception_code": "hp_non_pure_r_ohm_misuse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "6 A",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_non_pure_r_ohm_misuse"
           },
           {
             "key": "D",
             "text": "0 A",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -8316,7 +8391,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -8326,7 +8401,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         }
       ]
     },
@@ -8344,42 +8419,42 @@
         {
           "sc": "输入100 W，铜耗20 W",
           "ok": "80 W，80%",
-          "w1": "120 W，80%",
-          "w2": "150 W，75%",
-          "w3": "225 W，90%",
-          "proof": "80除以100。"
+          "w1": "20 W，20%",
+          "w2": "80 W，20%",
+          "w3": "100 W，100%",
+          "proof": "轴端输出80 W，再除以输入100 W。"
         },
         {
           "sc": "输入150 W，铜耗30 W",
           "ok": "120 W，80%",
-          "w1": "150 W，75%",
-          "w2": "225 W，90%",
-          "w3": "240 W，80%",
-          "proof": "120除以150。"
+          "w1": "30 W，20%",
+          "w2": "120 W，20%",
+          "w3": "150 W，100%",
+          "proof": "轴端输出120 W，再除以输入150 W。"
         },
         {
           "sc": "输入200 W，铜耗50 W",
           "ok": "150 W，75%",
-          "w1": "225 W，90%",
-          "w2": "240 W，80%",
-          "w3": "80 W，80%",
-          "proof": "150除以200。"
+          "w1": "50 W，25%",
+          "w2": "150 W，25%",
+          "w3": "200 W，100%",
+          "proof": "轴端输出150 W，再除以输入200 W。"
         },
         {
           "sc": "输入250 W，铜耗25 W",
           "ok": "225 W，90%",
-          "w1": "240 W，80%",
-          "w2": "80 W，80%",
-          "w3": "120 W，80%",
-          "proof": "225除以250。"
+          "w1": "25 W，10%",
+          "w2": "225 W，10%",
+          "w3": "250 W，100%",
+          "proof": "轴端输出225 W，再除以输入250 W。"
         },
         {
           "sc": "输入300 W，铜耗60 W",
           "ok": "240 W，80%",
-          "w1": "80 W，80%",
-          "w2": "120 W，80%",
-          "w3": "150 W，75%",
-          "proof": "240除以300。"
+          "w1": "60 W，20%",
+          "w2": "240 W，20%",
+          "w3": "300 W，100%",
+          "proof": "轴端输出240 W，再除以输入300 W。"
         }
       ],
       "stem_zh_template": "稳态直流电动机只有铜耗和轴输出。{sc}。轴功率和效率分别是多少？",
@@ -8389,7 +8464,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u07.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "直流电动机稳定带载运转，测得端电压、电流与绕组电阻。只计铜耗时，怎样得到机械效率？",
+          "prompt_zh": "直流电动机稳定带载运转，测得端电压、电流与绕组电阻。只计铜耗时，怎样得到电机从电输入到轴输出的效率？",
           "action_zh": "用扣除铜耗后的功率除以输入功率。",
           "why_zh": "效率分子只取轴上有用输出，分母计总输入。",
           "checker": "check_closed_circuit_r",
@@ -8402,8 +8477,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_non_pure_r_ohm_misuse",
-            "B": "hp_derived_unit_decomp_err",
-            "D": "hp_power_avg_vs_inst_mix"
+            "B": "formula_misapplied",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -8451,8 +8526,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_non_pure_r_ohm_misuse",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_power_avg_vs_inst_mix"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8501,13 +8576,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_power_avg_vs_inst_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8550,8 +8625,8 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_non_pure_r_ohm_misuse",
-              "C": "hp_derived_unit_decomp_err",
+              "A": "domain_boundary_omitted",
+              "C": "hp_dim_homogeneity_exp_err",
               "D": "hp_power_avg_vs_inst_mix"
             },
             "hints": [
@@ -8584,7 +8659,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "效率为多少？",
+            "prompt_zh": "题目指定的这段能量传递过程，效率为多少？",
             "action_zh": "75%。",
             "why_zh": "输入400 W，轴端360 W，货物势能每秒增加300 J。300除以400。",
             "checker": "check_closed_circuit_r",
@@ -8599,8 +8674,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_non_pure_r_ohm_misuse",
-              "B": "hp_derived_unit_decomp_err",
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
               "D": "hp_power_avg_vs_inst_mix"
             },
             "hints": [
@@ -8633,12 +8708,12 @@
           {
             "key": "A",
             "text": "90%",
-            "misconception_code": "hp_non_pure_r_ohm_misuse"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "约83.3%",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8710,12 +8785,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_power_avg_vs_inst_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8754,9 +8829,9 @@
           "P_mech": "round(U * I - I * I * rM, 4)",
           "s1_w1": "round(U * I, 4)",
           "s1_w2": "round(U * U / rM, 4)",
-          "s1_w3": "I*I*rM/2 if U==2*I*rM else U*I-I*I*rM",
+          "s1_w3": "I*I*rM*2 if U!=2*I*rM else I*I*rM/2",
           "w1": "round(U * I, 4)",
-          "w2": "0 if U==2*I*rM else I*I*rM",
+          "w2": "U*I+I*I*rM if U==2*I*rM else I*I*rM",
           "w3": "round(U * U / rM, 4)"
         }
       },
@@ -8777,9 +8852,9 @@
           "unit_suffix": "W",
           "expected_answer": "{P_heat}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_non_pure_r_ohm_misuse",
+            "{s1_w1}": "domain_boundary_omitted",
             "{s1_w2}": "hp_non_pure_r_ohm_misuse",
-            "{s1_w3}": "hp_non_pure_r_ohm_misuse"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8820,8 +8895,8 @@
           "unit_suffix": "W",
           "expected_answer": "{P_mech}",
           "distractor_misconceptions": {
-            "{w1}": "hp_non_pure_r_ohm_misuse",
-            "{w2}": "hp_non_pure_r_ohm_misuse",
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_non_pure_r_ohm_misuse"
           },
           "hints": [
@@ -8884,8 +8959,8 @@
             "unit_suffix": "W",
             "expected_answer": "27",
             "distractor_misconceptions": {
-              "36": "hp_non_pure_r_ohm_misuse",
-              "9": "hp_non_pure_r_ohm_misuse"
+              "36": "domain_boundary_omitted",
+              "9": "formula_misapplied"
             },
             "hints": [
               {
@@ -8926,8 +9001,8 @@
             "unit_suffix": "%",
             "expected_answer": "75",
             "distractor_misconceptions": {
-              "25": "hp_non_pure_r_ohm_misuse",
-              "33.33": "hp_non_pure_r_ohm_misuse",
+              "25": "formula_misapplied",
+              "33.33": "domain_boundary_omitted",
               "90": "hp_non_pure_r_ohm_misuse"
             },
             "hints": [
@@ -8960,7 +9035,7 @@
           {
             "key": "A",
             "text": "25 %",
-            "misconception_code": "hp_non_pure_r_ohm_misuse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -8970,7 +9045,7 @@
           {
             "key": "C",
             "text": "33.33 %",
-            "misconception_code": "hp_non_pure_r_ohm_misuse"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -9022,11 +9097,11 @@
           "ok": "风的动能经叶轮传递到发电机，效率小于100%",
           "w1": "有损耗仍可将全部风能输出为电能",
           "w2": "风能来自发电机转子发热",
-          "w3": "只有电能产生而无其他变化",
+          "w3": "绕组焦耳热全部由外界无偿补入",
           "proof": "转动传能时存在摩擦和焦耳热。"
         },
         {
-          "sc": "电热壶和正常输出的风扇以相同输入功率工作同样长时间，壶中加热丝为纯电阻",
+          "sc": "电热壶和正常带载输出的电风扇以相同输入功率工作相同时间，壶的电能只供纯电阻加热丝，风扇只计绕组热损耗",
           "ok": "等量电能中，风扇绕组直接发热较少",
           "w1": "风扇输入较多",
           "w2": "两者绕组或加热丝发热必相同",
@@ -9034,7 +9109,7 @@
           "proof": "比较器件直接热效应，空气运动后还可耗散。"
         },
         {
-          "sc": "电池稳态充电，端电压U、电流I、内阻r，只计内阻热损失",
+          "sc": "蓄电池以非零直流电流充电，端电压U、电流I均取正值，内阻r为正，只计内阻热损失",
           "ok": "储能功率为$UI-I^2r$",
           "w1": "储能功率为$UI+I^2r$",
           "w2": "全部输入都储为化学能",
@@ -9059,15 +9134,15 @@
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "耗散部分从宇宙消失",
+            "A": "摩擦损失的机械能彻底消失",
             "B": "总能量守恒，散入环境的热量不能在不产生其他影响时全部变成功",
-            "C": "能量守恒意味着能源无需节约",
-            "D": "机械摩擦会使总能量变少"
+            "C": "耗散后仍能毫无代价地全部回收做功",
+            "D": "只要总能量守恒，机器的有用输出就等于输入"
           },
           "distractor_misconceptions": {
             "A": "hp_energy_conserv_noncons",
-            "C": "hp_non_pure_r_ohm_misuse",
-            "D": "hp_derived_unit_decomp_err"
+            "C": "hp_thermo_second_law_rev_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9114,9 +9189,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
+            "A": "formula_misapplied",
             "B": "hp_non_pure_r_ohm_misuse",
-            "D": "hp_derived_unit_decomp_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9149,7 +9224,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -9167,7 +9242,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -9181,17 +9256,17 @@
           {
             "key": "A",
             "text": "0 kg",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "1.6 kg",
-            "misconception_code": "hp_non_pure_r_ohm_misuse"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "2 kg",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
@@ -9216,15 +9291,15 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "只看设备颜色",
-              "B": "只比较铭牌电压",
+              "A": "只比较末端设备在工作地点的排放",
+              "B": "用同一个固定的排放因子代替所有能源来源",
               "C": "统计边界和各环节的能源来源",
-              "D": "只考虑输出功率的单位"
+              "D": "用两台机器的额定功率之差直接表示减排量"
             },
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "B": "hp_non_pure_r_ohm_misuse",
-              "D": "hp_derived_unit_decomp_err"
+              "A": "domain_boundary_omitted",
+              "B": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -9271,9 +9346,9 @@
               "D": "1 kg"
             },
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "B": "hp_non_pure_r_ohm_misuse",
-              "C": "hp_derived_unit_decomp_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -9360,7 +9435,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -9375,7 +9450,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -9393,41 +9468,41 @@
         {
           "sc": "电动势20 V，电流2 A",
           "ok": "18 V",
-          "w1": "9 V",
-          "w2": "12 V",
-          "w3": "4 V",
+          "w1": "20 V",
+          "w2": "22 V",
+          "w3": "2 V",
           "proof": "20减2。"
         },
         {
           "sc": "电动势10 V，电流1 A",
           "ok": "9 V",
-          "w1": "12 V",
-          "w2": "4 V",
-          "w3": "10 V",
+          "w1": "10 V",
+          "w2": "11 V",
+          "w3": "1 V",
           "proof": "10减1。"
         },
         {
           "sc": "电动势15 V，外阻4 Ω",
           "ok": "12 V",
-          "w1": "4 V",
-          "w2": "10 V",
-          "w3": "20 V",
+          "w1": "15 V",
+          "w2": "18 V",
+          "w3": "3 V",
           "proof": "电流3 A。"
         },
         {
           "sc": "电动势5 V，负载4 Ω",
           "ok": "4 V",
-          "w1": "10 V",
-          "w2": "20 V",
-          "w3": "18 V",
+          "w1": "5 V",
+          "w2": "6 V",
+          "w3": "1 V",
           "proof": "外电路分得五分之四。"
         },
         {
-          "sc": "电动势12 V，总电阻6 Ω",
+          "sc": "电动势12 V，含内阻的全电路总电阻6 Ω",
           "ok": "10 V",
-          "w1": "20 V",
-          "w2": "18 V",
-          "w3": "9 V",
+          "w1": "12 V",
+          "w2": "14 V",
+          "w3": "2 V",
           "proof": "电流2 A。"
         }
       ],
@@ -9450,9 +9525,9 @@
             "D": "非静电力的大小"
           },
           "distractor_misconceptions": {
-            "A": "hp_internal_res_omitted",
-            "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_derived_unit_decomp_err"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "formula_misapplied",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -9500,8 +9575,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_internal_res_omitted",
-            "B": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_derived_unit_decomp_err"
+            "B": "sign_inversion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -9544,7 +9619,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -9556,7 +9631,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -9600,8 +9675,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_internal_res_omitted",
-              "B": "hp_circuit_series_parallel_eq_err",
-              "C": "hp_derived_unit_decomp_err"
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9649,8 +9724,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_internal_res_omitted",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_derived_unit_decomp_err"
+              "C": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -9692,12 +9767,12 @@
           {
             "key": "C",
             "text": "5 V",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "6 V",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "sign_inversion"
           }
         ],
         "concept_rubric": [
@@ -9755,7 +9830,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -9765,7 +9840,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -10352,7 +10427,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个支路接在同一对节点上，它们一定相同的是哪个电学量？",
+              "prompt_zh": "两条纯电阻支路共用两个节点时，哪一量无论阻值如何都相等？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "电流",
@@ -10571,15 +10646,15 @@
         "derived": {
           "I": "E / (R1 + R2 + r)",
           "U": "E * (R1 + R2) / (R1 + R2 + r)",
-          "s1_w1": "round(E / (R1 + R2), 4)",
+          "s1_w1": "E/(R1+R2)",
           "s1_w2": "round(E / r, 4)",
           "s1_w3": "round(E / (R1 + r), 4)",
           "w1": "round(E, 4)",
-          "w2": "round(E * R1 / (R1 + R2 + r), 4)",
-          "w3": "E*r/(R1+R2+r) if r!=R1 else 0"
+          "w2": "E*R1/(R1+R2+r)",
+          "w3": "E+E*r/(R1+R2+r)"
         }
       },
-      "stem_zh_template": "闭合电路中电源电动势 $E = {E}\\text{ V}$、内阻 $r = {r}\\text{ }\\Omega$，外电路由两个串联定值电阻 $R_1 = {R1}\\text{ }\\Omega$ 与 $R_2 = {R2}\\text{ }\\Omega$ 组成。请先求干路电流 $I$，再求外电路的路端电压 $U$（单位：$\\text{V}$）。",
+      "stem_zh_template": "以向外供电的干路电流 $I$ 为横轴、端电压 $U$ 为纵轴。电源特性是纵截距为 ${E}\\text{ V}$、斜率为 $-{r}\\,\\Omega$ 的直线。负载由 ${R1}\\,\\Omega$ 与 ${R2}\\,\\Omega$ 两个定值电阻串联组成。求负载线与电源特性线交点的电流和电压。",
       "final_answer_template": "{U} V",
       "steps": [
         {
@@ -10587,9 +10662,9 @@
           "step_index": 1,
           "kc_id": "h_phys.u07.t08.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求闭合回路中的电流（单位为 A）。",
-          "action_zh": "$I = \\frac{ {E} }{ {R1} + {R2} + {r}} = {I}\\text{ A}$。",
-          "why_zh": "电流 $I$ 由电源电动势和全电路总电阻唯一决定。",
+          "prompt_zh": "求电源与负载工作点的电流（单位为 A，必要时保留六位有效数字）。",
+          "action_zh": "$I = \\frac{ {E} }{ {R1} + {R2} + {r}} \\approx {I}\\text{ A}$。",
+          "why_zh": "负载线的斜率是两外电阻之和，电源特性线斜率为内阻的相反数。交点处电压相同，故电动势等于干路电流与全电路总电阻之积。",
           "checker": "check_closed_circuit_r",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10597,31 +10672,31 @@
           "expected_answer": "{I}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_internal_res_omitted",
-            "{s1_w2}": "hp_circuit_series_parallel_eq_err",
+            "{s1_w2}": "hp_xt_vt_slope_area_mix",
             "{s1_w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从电源正极出发画一条通向负极的电流路径。"
+              "prompt_zh": "横轴取电流，纵轴取端电压。分别写出两条直线的方程。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "沿途两个电阻之间有分流节点吗？",
+              "prompt_zh": "负载线通过坐标原点吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "没有",
-                "有"
+                "通过",
+                "不通过"
               ],
-              "sub_expected": "没有",
+              "sub_expected": "通过",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$I = \\frac{ {E} }{ {R1} + {R2} + {r}} = {I}\\text{ A}$。"
+              "prompt_zh": "$I = \\frac{ {E} }{ {R1} + {R2} + {r}} \\approx {I}\\text{ A}$。"
             }
           ]
         },
@@ -10630,9 +10705,9 @@
           "step_index": 2,
           "kc_id": "h_phys.u07.t08.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求外电路的总电压（单位为 V）。",
-          "action_zh": "$U = {I} \\times ({R1} + {R2}) = {U}\\text{ V}$。",
-          "why_zh": "路端电压等于外电路全部电阻两端的总电压，也等于电动势减去内电压 $Ir$。",
+          "prompt_zh": "求工作点的路端电压（单位为 V，计算时保留中间精度，必要时保留六位有效数字）。",
+          "action_zh": "用未舍入的电流代入负载方程，$U=I\\times({R1}+{R2})\\approx {U}\\text{ V}$。",
+          "why_zh": "交点的纵坐标是路端电压。既可以沿负载线用串联总外阻求得，也可以由电源线的纵截距减去内电压求得。",
           "checker": "check_closed_circuit_r",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10641,7 +10716,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_internal_res_omitted",
             "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_circuit_series_parallel_eq_err"
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
@@ -10664,7 +10739,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$U = {I} \\times ({R1} + {R2}) = {U}\\text{ V}$。"
+              "prompt_zh": "用未舍入的电流代入负载方程，$U=I\\times({R1}+{R2})\\approx {U}\\text{ V}$。"
             }
           ]
         }
@@ -10692,7 +10767,7 @@
           "is_correct": false,
           "text_zh": "{w3} V",
           "answer_value": "{w3} V",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "unseen_transfer": {
@@ -10773,7 +10848,7 @@
             "distractor_misconceptions": {
               "24": "hp_internal_res_omitted",
               "12": "hp_circuit_series_parallel_eq_err",
-              "4": "hp_circuit_series_parallel_eq_err"
+              "4": "formula_misapplied"
             },
             "hints": [
               {
@@ -10820,7 +10895,7 @@
           {
             "key": "D",
             "text": "4 W",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round((A+B)*(E/(r+A+B))**2))) + ' W'",
@@ -10889,10 +10964,10 @@
           "s1_w3": "R2*R3/(R2+R3) if R1*(R2+R3)!=R2*R3 else R1+R2",
           "w1": "round(E, 4)",
           "w2": "round(E * (R1 + R2 + R3) / (R1 + R2 + R3 + r), 4)",
-          "w3": "round(E * r / (R1 + (R2 * R3) / (R2 + R3) + r), 4)"
+          "w3": "E*r/(R1+(R2*R3)/(R2+R3)+r)"
         }
       },
-      "stem_zh_template": "混联闭合电路中电源电动势 $E = {E}\\text{ V}$、内阻 $r = {r}\\text{ }\\Omega$；外电路由定值电阻 $R_1 = {R1}\\text{ }\\Omega$ 与并联支路（$R_2 = {R2}\\text{ }\\Omega$ 并联 $R_3 = {R3}\\text{ }\\Omega$）串联而成。根据外电路总电阻 $R_{\\text{外} }$ 求路端电压 $U$（单位：$\\text{V}$）。",
+      "stem_zh_template": "原先开路的电源接入下述混联负载。电源电动势 $E = {E}\\text{ V}$、内阻 $r = {r}\\text{ }\\Omega$；外电路由定值电阻 $R_1 = {R1}\\text{ }\\Omega$ 与并联支路（$R_2 = {R2}\\text{ }\\Omega$ 并联 $R_3 = {R3}\\text{ }\\Omega$）串联而成。求外电路总电阻 $R_{\\text{外} }$ ，再由电流相对开路时的变化量求路端电压 $U$（单位：$\\text{V}$）。",
       "final_answer_template": "{U} V",
       "steps": [
         {
@@ -10910,7 +10985,7 @@
           "expected_answer": "{R_ext}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_circuit_series_parallel_eq_err",
-            "{s1_w2}": "hp_circuit_series_parallel_eq_err",
+            "{s1_w2}": "domain_boundary_omitted",
             "{s1_w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
@@ -10945,7 +11020,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求路端电压（V，若除不尽请保留六位有效数字）。",
           "action_zh": "$U=E\\,R_{\\mathrm{ext}}/(R_{\\mathrm{ext}}+r)$，代入得约 {U} V。",
-          "why_zh": "外电路与内阻串联。用电动势减去内压降可复核分压结果。",
+          "why_zh": "从开路到接入负载，电流由零增大，路端电压随之降低。以电流从正端流出为正，两状态之间路端电压变化量除以总电流变化量等于内阻的相反数。",
           "checker": "check_closed_circuit_r",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10954,7 +11029,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_internal_res_omitted",
             "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_circuit_series_parallel_eq_err"
+            "{w3}": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -11005,7 +11080,7 @@
           "is_correct": false,
           "text_zh": "{w3} V",
           "answer_value": "{w3} V",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ],
       "unseen_transfer": {
@@ -11043,7 +11118,7 @@
             "expected_answer": "2",
             "distractor_misconceptions": {
               "1": "hp_circuit_series_parallel_eq_err",
-              "3": "hp_circuit_series_parallel_eq_err"
+              "3": "hp_internal_res_omitted"
             },
             "hints": [
               {
@@ -11085,8 +11160,8 @@
             "expected_answer": "6",
             "distractor_misconceptions": {
               "24": "hp_circuit_series_parallel_eq_err",
-              "12": "hp_circuit_series_parallel_eq_err",
-              "3": "hp_circuit_series_parallel_eq_err"
+              "12": "formula_misapplied",
+              "3": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -11128,12 +11203,12 @@
           {
             "key": "C",
             "text": "12 W",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "3 W",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "reference_solver": "ast:str(int(round(B*(E/(2*r+2*A+B))**2))) + ' W'",
@@ -11169,7 +11244,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "负载从很小调到很大，经过峰值",
+          "sc": "负载阻值R从很小的正值调到很大，经过负载功率峰值",
           "ok": "峰值在R等于r，效率为50%",
           "w1": "峰值在开路，效率为零",
           "w2": "峰值在短路，效率为100%",
@@ -11185,15 +11260,15 @@
           "proof": "超出匹配点后电流减小，负载分压比上升。"
         },
         {
-          "sc": "两个不同的正外阻接上后输出功率相等",
+          "sc": "两个不同的正外阻分别单独接上后输出功率相等",
           "ok": "两外阻之积等于内阻平方",
-          "w1": "两外阻之和等于内阻",
-          "w2": "大外阻的效率更低",
-          "w3": "两者电流相等",
+          "w1": "两者电流相等",
+          "w2": "两外阻之和等于内阻",
+          "w3": "大外阻的效率更低",
           "proof": "整理等功率方程并约去两电阻之差。"
         },
         {
-          "sc": "外电路改为定值电阻和可变电阻串联，只求后者最大功率且范围足够",
+          "sc": "改用阻值为正的定值电阻和可变电阻串联，只求后者最大功率且范围足够",
           "ok": "可变阻值应等于定值阻值加内阻",
           "w1": "外部总阻一定等于内阻",
           "w2": "可变阻值只取内阻一半",
@@ -11225,8 +11300,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_internal_res_omitted",
-            "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_non_pure_r_ohm_misuse"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11260,7 +11335,7 @@
           "answer_type": "choice",
           "prompt_zh": "以下哪一项成立？",
           "action_zh": "{ok}。",
-          "why_zh": "功率为$E^2R/(R+r)^2$，把分母按R约分后比较$R+r^2/R$。{proof}",
+          "why_zh": "对正电阻负载，$P=E^2/(R+2r+r^2/R)$，效率为 $R/(R+r)$。若只优化一个串联元件的功率，先把其余串联电阻合并。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -11274,8 +11349,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_internal_res_omitted",
-            "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_non_pure_r_ohm_misuse"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11298,7 +11373,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "功率为$E^2R/(R+r)^2$，把分母按R约分后比较$R+r^2/R$。{proof}因此，{ok}。"
+              "prompt_zh": "对正电阻负载，$P=E^2/(R+2r+r^2/R)$，效率为 $R/(R+r)$。若只优化一个串联元件的功率，先把其余串联电阻合并。{proof}。由此得到“{ok}”。"
             }
           ]
         }
@@ -11320,18 +11395,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_non_pure_r_ohm_misuse"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "仿真实验中电源内阻1 Ω，固定保护电阻与可变电阻串联，可变范围1至10 Ω。保护电阻1 Ω。",
+        "stem_zh": "仿真实验中电源电动势恒定且非零，内阻1 Ω，固定保护电阻与可变电阻串联，可变范围1至10 Ω。保护电阻1 Ω。",
         "expected_answer": "2 Ω",
         "final_answer": "2 Ω",
         "action_zh": "2 Ω。",
@@ -11340,7 +11415,7 @@
           {
             "key": "A",
             "text": "3 Ω",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
@@ -11350,12 +11425,12 @@
           {
             "key": "C",
             "text": "5 Ω",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "10 Ω",
-            "misconception_code": "hp_non_pure_r_ohm_misuse"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -11381,9 +11456,9 @@
               "D": "把定值电阻与负载按并联处理"
             },
             "distractor_misconceptions": {
-              "B": "hp_internal_res_omitted",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_non_pure_r_ohm_misuse"
+              "B": "domain_boundary_omitted",
+              "C": "hp_internal_res_omitted",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -11430,9 +11505,9 @@
               "D": "10 Ω"
             },
             "distractor_misconceptions": {
-              "A": "hp_internal_res_omitted",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_non_pure_r_ohm_misuse"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -11529,12 +11604,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_non_pure_r_ohm_misuse"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -11575,7 +11650,7 @@
           "s1_w2": "R0 if r!=R0 else 2*(r+R0)",
           "s1_w3": "0",
           "w1": "round(E * E / (4 * r), 4)",
-          "w2": "E**2/(r+R0) if R0!=3*r else E**2/(2*(r+R0))",
+          "w2": "E**2/(2*(r+R0)) if R0!=r else E**2/(r+R0)",
           "w3": "0"
         }
       },
@@ -11598,7 +11673,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_circuit_series_parallel_eq_err",
             "{s1_w2}": "hp_internal_res_omitted",
-            "{s1_w3}": "hp_circuit_series_parallel_eq_err"
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11631,7 +11706,7 @@
           "kc_id": "h_phys.u07.t09.s2",
           "answer_type": "numeric",
           "prompt_zh": "求可调电阻的最大功率（W，必要时保留六位有效数字）。",
-          "action_zh": "$P_{\\max} = \\frac{ {E}^2 }{4\\times({r}+{R0})} = {Pmax}\\text{ W}$。",
+          "action_zh": "$P_{\\max} = \\frac{ {E}^2 }{4\\times({r}+{R0})} \\approx {Pmax}\\text{ W}$。",
           "why_zh": "匹配时可调负载与固定串联部分消耗的功率相同。若匹配点不在可调区间内，需按功率的单调性选端点。",
           "checker": "check_closed_circuit_r",
           "enforce_target_unit": false,
@@ -11640,8 +11715,8 @@
           "expected_answer": "{Pmax}",
           "distractor_misconceptions": {
             "{w1}": "hp_circuit_series_parallel_eq_err",
-            "{w2}": "hp_internal_res_omitted",
-            "{w3}": "hp_internal_res_omitted"
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11664,7 +11739,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$P_{\\max} = \\frac{ {E}^2 }{4\\times({r}+{R0})} = {Pmax}\\text{ W}$。"
+              "prompt_zh": "$P_{\\max} = \\frac{ {E}^2 }{4\\times({r}+{R0})} \\approx {Pmax}\\text{ W}$。"
             }
           ]
         }
@@ -11703,7 +11778,7 @@
             "unit_suffix": "Ω",
             "expected_answer": "2",
             "distractor_misconceptions": {
-              "4": "hp_circuit_series_parallel_eq_err",
+              "4": "domain_boundary_omitted",
               "1": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
@@ -11745,9 +11820,9 @@
             "unit_suffix": "W",
             "expected_answer": "8",
             "distractor_misconceptions": {
-              "9": "hp_circuit_series_parallel_eq_err",
+              "9": "domain_boundary_omitted",
               "12": "hp_internal_res_omitted",
-              "36": "hp_internal_res_omitted"
+              "36": "formula_misapplied"
             },
             "hints": [
               {
@@ -11779,7 +11854,7 @@
           {
             "key": "A",
             "text": "9 W",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -11794,7 +11869,7 @@
           {
             "key": "D",
             "text": "36 W",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round(E**2*min(hi,max(r+R,lo))/(r+R+min(hi,max(r+R,lo)))**2))) + ' W'",
@@ -11859,7 +11934,7 @@
           "s1_w2": "round(E / (R1 + R2), 4)",
           "s1_w3": "round(E / R2, 4)",
           "w1": "E*R1/(R1+R2+r) if R1!=R2 else 0",
-          "w2": "round(E * (R1 + R2) / (R1 + R2 + r), 4)",
+          "w2": "E*(R1+R2)/(R1+R2+r)",
           "w3": "round(E, 4)"
         }
       },
@@ -11872,7 +11947,7 @@
           "kc_id": "h_phys.u07.t09.s3",
           "answer_type": "numeric",
           "prompt_zh": "求稳态干路电流（A，必要时保留六位有效数字）。",
-          "action_zh": "电容器与 $R_3$ 所在支路断路无电流，故 $I = \\frac{ {E} }{ {R1}+{R2}+{r}} = {I}\\text{ A}$。",
+          "action_zh": "直流稳态时电容器与5 Ω电阻所在支路等效开路，故 $I = \\frac{ {E} }{ {R1}+{R2}+{r}} \\approx {I}\\text{ A}$。",
           "why_zh": "稳态时电容支路电流为零，该支路中的电阻没有压降，电阻本身的阻值仍为有限值。",
           "checker": "check_closed_circuit_r",
           "enforce_target_unit": false,
@@ -11888,7 +11963,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先辨认哪个支路只在充电时有电流。"
+              "prompt_zh": "先辨认哪些电流是由电容器充放电形成的暂态电流。"
             },
             {
               "level": 2,
@@ -11905,7 +11980,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "电容器与 $R_3$ 所在支路断路无电流，故 $I = \\frac{ {E} }{ {R1}+{R2}+{r}} = {I}\\text{ A}$。"
+              "prompt_zh": "直流稳态时电容器与5 Ω电阻所在支路等效开路，故 $I = \\frac{ {E} }{ {R1}+{R2}+{r}} \\approx {I}\\text{ A}$。"
             }
           ]
         },
@@ -11915,7 +11990,7 @@
           "kc_id": "h_phys.u07.t09.s3",
           "answer_type": "numeric",
           "prompt_zh": "求稳态时电容电压的大小（V，必要时保留六位有效数字）。",
-          "action_zh": "$U_C = I R_2 = {I} \\times {R2} = {UC}\\text{ V}$。",
+          "action_zh": "按实际电阻分压，$U_C = I R_2 = \\frac{ {E}\\times {R2} }{ {R1}+{R2}+{r} }\\approx {UC}\\text{ V}$。",
           "why_zh": "第二只主路电阻两端的电压等于电容支路总电压。因限流电阻压降为零，该电压全落在电容上。",
           "checker": "check_capacitor_dynamic",
           "enforce_target_unit": false,
@@ -11924,7 +11999,7 @@
           "expected_answer": "{UC}",
           "distractor_misconceptions": {
             "{w1}": "hp_circuit_series_parallel_eq_err",
-            "{w2}": "hp_circuit_series_parallel_eq_err",
+            "{w2}": "hp_cap_const_q_vs_u",
             "{w3}": "hp_internal_res_omitted"
           },
           "hints": [
@@ -11948,7 +12023,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$U_C = I R_2 = {I} \\times {R2} = {UC}\\text{ V}$。"
+              "prompt_zh": "按实际电阻分压，$U_C = I R_2 = \\frac{ {E}\\times {R2} }{ {R1}+{R2}+{r} }\\approx {UC}\\text{ V}$。"
             }
           ]
         }
@@ -11987,14 +12062,14 @@
             "unit_suffix": "V",
             "expected_answer": "8",
             "distractor_misconceptions": {
-              "10": "hp_circuit_series_parallel_eq_err",
+              "10": "hp_cap_const_q_vs_u",
               "18": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "支路电流为零，支路端电压由并接的电阻决定。"
+                "prompt_zh": "沿两个并联节点之间的不同路径分别计算电势差。"
               },
               {
                 "level": 2,
@@ -12029,8 +12104,8 @@
             "unit_suffix": "μC",
             "expected_answer": "80",
             "distractor_misconceptions": {
-              "20": "hp_cap_const_q_vs_u",
-              "80.8": "hp_cap_const_q_vs_u",
+              "20": "formula_misapplied",
+              "80.8": "hp_dim_homogeneity_exp_err",
               "8": "hp_cap_const_q_vs_u"
             },
             "hints": [
@@ -12063,12 +12138,12 @@
           {
             "key": "A",
             "text": "20 μC",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "80.8 μC",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
@@ -12116,41 +12191,41 @@
         {
           "sc": "拟合线过(0.2,1.3)、(0.5,1.0)",
           "ok": "1.5 V，1 Ω",
-          "w1": "1.5 V，0.5 Ω",
-          "w2": "3 V，1 Ω",
-          "w3": "3 V，2 Ω",
+          "w1": "1.5 V，−1 Ω",
+          "w2": "1.3 V，1 Ω",
+          "w3": "1.5 V，2 Ω",
           "proof": "下降0.3 V对应0.3 A。"
         },
         {
           "sc": "纵轴从1.0 V起画，线过(0.2,1.4)、(0.6,1.2)",
           "ok": "1.5 V，0.5 Ω",
-          "w1": "3 V，1 Ω",
-          "w2": "3 V，2 Ω",
-          "w3": "3 V，5 Ω",
+          "w1": "1.5 V，−0.5 Ω",
+          "w2": "1.4 V，0.5 Ω",
+          "w3": "1.5 V，1 Ω",
           "proof": "下降0.2 V对应0.4 A。"
         },
         {
           "sc": "纵轴从零起，线过(1,2)、(2,1)",
           "ok": "3 V，1 Ω",
-          "w1": "3 V，2 Ω",
-          "w2": "3 V，5 Ω",
-          "w3": "1.5 V，1 Ω",
+          "w1": "3 V，−1 Ω",
+          "w2": "2 V，1 Ω",
+          "w3": "3 V，2 Ω",
           "proof": "每增加1 A下降1 V。"
         },
         {
           "sc": "纵轴从零起，线过(0.5,2)、(1,1)",
           "ok": "3 V，2 Ω",
-          "w1": "3 V，5 Ω",
-          "w2": "1.5 V，1 Ω",
-          "w3": "1.5 V，0.5 Ω",
+          "w1": "3 V，−2 Ω",
+          "w2": "2 V，2 Ω",
+          "w3": "3 V，4 Ω",
           "proof": "下降1 V对应0.5 A。"
         },
         {
           "sc": "纵轴从零起，线过(0.2,2)、(0.4,1)",
           "ok": "3 V，5 Ω",
-          "w1": "1.5 V，1 Ω",
-          "w2": "1.5 V，0.5 Ω",
-          "w3": "3 V，1 Ω",
+          "w1": "3 V，−5 Ω",
+          "w2": "2 V，5 Ω",
+          "w3": "3 V，10 Ω",
           "proof": "下降1 V对应0.2 A。"
         }
       ],
@@ -12173,9 +12248,9 @@
             "D": "把纵轴最低标值当电动势"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_er_sys_bias_dir",
-            "B": "hp_xt_vt_slope_area_mix",
-            "D": "hp_internal_res_omitted"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "hp_exp_er_sys_bias_dir",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12222,9 +12297,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_er_sys_bias_dir",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_internal_res_omitted"
+            "A": "sign_inversion",
+            "B": "hp_exp_er_sys_bias_dir",
+            "C": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -12261,19 +12336,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_exp_er_sys_bias_dir"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_exp_er_sys_bias_dir"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": true,
@@ -12322,9 +12397,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_exp_er_sys_bias_dir",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_internal_res_omitted"
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "hp_exp_er_sys_bias_dir",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -12371,15 +12446,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_exp_er_sys_bias_dir",
-              "B": "hp_xt_vt_slope_area_mix",
-              "D": "hp_internal_res_omitted"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "formula_misapplied",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将端电压方程改写成电流随电压变化的式子。"
+                "prompt_zh": "标出横、纵轴的物理量，分别写出两个方向上的坐标差及单位。"
               },
               {
                 "level": 2,
@@ -12405,12 +12480,12 @@
           {
             "key": "A",
             "text": "2 Ω",
-            "misconception_code": "hp_exp_er_sys_bias_dir"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "B",
             "text": "4 Ω",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -12420,7 +12495,7 @@
           {
             "key": "D",
             "text": "0.25 Ω",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -12473,17 +12548,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_exp_er_sys_bias_dir"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_exp_er_sys_bias_dir"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
@@ -12551,7 +12626,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u07.t10.s2",
           "answer_type": "choice",
-          "prompt_zh": "用两表示值做端电压对电流的拟合。若电压表直接跨电源两端，电流表只测负载支路，怎样写电源总电流？",
+          "prompt_zh": "先分析一个放电工况。有限正内阻的电压表直接跨电源两端，端电压非零，电流表只测有电流的负载支路。怎样写电源总电流？",
           "action_zh": "两表示值中电流读数加电压表分流。",
           "why_zh": "两并联支路在电源处分流，表内阻有限时也有电流。",
           "checker": "check_circuit_experiment",
@@ -12563,7 +12638,7 @@
             "D": "两表示值中电流读数加电压表分流"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_er_sys_bias_dir",
+            "A": "sign_inversion",
             "B": "hp_volt_amp_in_out_bias",
             "C": "hp_internal_res_omitted"
           },
@@ -12614,7 +12689,7 @@
           "distractor_misconceptions": {
             "B": "hp_exp_er_sys_bias_dir",
             "C": "hp_volt_amp_in_out_bias",
-            "D": "hp_internal_res_omitted"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12669,7 +12744,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -12697,7 +12772,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "电流表位于电源与外部并联支路之间，电压表只测电流表以后的支路。怎样还原实际路端电压？",
+            "prompt_zh": "正常放电时，已知正内阻的电流表位于电源与外部并联支路之间，电压表只跨接外部支路。怎样还原实际路端电压？",
             "action_zh": "在电压读数上加电流表压降。",
             "why_zh": "电流表和外部分路串联，电压表漏掉了前者的分压。",
             "checker": "check_circuit_experiment",
@@ -12712,8 +12787,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_exp_er_sys_bias_dir",
-              "B": "hp_volt_amp_in_out_bias",
+              "A": "sign_inversion",
+              "B": "domain_boundary_omitted",
               "D": "hp_internal_res_omitted"
             },
             "hints": [
@@ -12761,26 +12836,26 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_exp_er_sys_bias_dir",
+              "A": "formula_misapplied",
               "B": "hp_volt_amp_in_out_bias",
-              "D": "hp_internal_res_omitted"
+              "D": "hp_exp_er_sys_bias_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查两个电阻是否流过同一电流。"
+                "prompt_zh": "标出电流表和电源内阻的位置，分别列出随电流变化的电压降。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "测得的内阻包含电流表内阻吗？",
+                "prompt_zh": "表观值的单位来自哪两个坐标单位之比？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含",
-                  "不包含"
+                  "安除以伏",
+                  "伏除以安"
                 ],
-                "sub_expected": "包含",
+                "sub_expected": "伏除以安",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12795,7 +12870,7 @@
           {
             "key": "A",
             "text": "1.8 Ω",
-            "misconception_code": "hp_exp_er_sys_bias_dir"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -12810,7 +12885,7 @@
           {
             "key": "D",
             "text": "2.0 Ω",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_exp_er_sys_bias_dir"
           }
         ],
         "concept_rubric": [
@@ -12877,7 +12952,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -12901,56 +12976,64 @@
           "vRA": 0.5,
           "ans": 1.5,
           "w1": 1.0,
-          "w2": 0.5
+          "w2": 2.0,
+          "w3": 0.333333
         },
         {
           "vr": 1.5,
           "vRA": 0.5,
           "ans": 2.0,
           "w1": 1.5,
-          "w2": 1.0
+          "w2": 2.5,
+          "w3": 0.375
         },
         {
           "vr": 2.0,
           "vRA": 0.5,
           "ans": 2.5,
           "w1": 2.0,
-          "w2": 1.5
+          "w2": 3.0,
+          "w3": 0.4
         },
         {
           "vr": 1.0,
           "vRA": 1.0,
           "ans": 2.0,
           "w1": 1.0,
-          "w2": 3.0
+          "w2": 3.0,
+          "w3": 0.5
         },
         {
           "vr": 2.0,
           "vRA": 1.0,
           "ans": 3.0,
           "w1": 2.0,
-          "w2": 1.0
+          "w2": 4.0,
+          "w3": 0.666667
         },
         {
           "vr": 3.0,
           "vRA": 0.5,
           "ans": 3.5,
           "w1": 3.0,
-          "w2": 2.5
+          "w2": 4.0,
+          "w3": 0.428571
         },
         {
           "vr": 2.5,
           "vRA": 0.5,
           "ans": 3.0,
           "w1": 2.5,
-          "w2": 2.0
+          "w2": 3.5,
+          "w3": 0.416667
         },
         {
           "vr": 1.5,
           "vRA": 1.5,
           "ans": 3.0,
           "w1": 1.5,
-          "w2": 4.5
+          "w2": 4.5,
+          "w3": 0.75
         }
       ],
       "stem_zh_template": "用伏安法测电源电动势和内阻，电源的真实电动势为 3 V，内阻为 {vr} Ω。内阻为 {vRA} Ω 的电流表与电源、可调负载串联，理想电压表仅跨接在负载两端。以电压表示数为纵坐标、电流表示数为横坐标拟合直线。分析截距和斜率，并求忽略表内阻时由斜率得到的内阻值。",
@@ -12960,15 +13043,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u07.t10.s3",
-          "prompt_zh": "与理想表计时的电压对电流图线相比，这条直线有何变化？",
+          "prompt_zh": "与电压表、电流表均理想时的负载电压对总电流图线相比，这条直线有何变化？",
           "action_zh": "纵截距不变，斜率绝对值偏大",
           "why_zh": "由 $U=E-I(r+R_A)$，纵截距仍是电动势，电流表的内阻使直线下降更快。",
           "answer_type": "choice",
           "expected_answer": "B",
           "checker": "check_circuit_experiment",
           "distractor_misconceptions": {
-            "A": "hp_exp_er_sys_bias_dir",
-            "C": "hp_volt_amp_in_out_bias"
+            "A": "hp_volt_amp_in_out_bias",
+            "C": "hp_exp_er_sys_bias_dir"
           },
           "hints": [
             {
@@ -13015,7 +13098,8 @@
           "checker": "check_circuit_experiment",
           "distractor_misconceptions": {
             "{w1}": "hp_exp_er_sys_bias_dir",
-            "{w2}": "hp_volt_amp_in_out_bias"
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -13075,8 +13159,8 @@
             "expected_answer": "1.2",
             "checker": "check_circuit_experiment",
             "distractor_misconceptions": {
-              "0.6": "hp_exp_er_sys_bias_dir",
-              "0.3": "hp_exp_er_sys_bias_dir"
+              "0.6": "hp_xt_vt_slope_area_mix",
+              "0.3": "formula_misapplied"
             },
             "hints": [
               {
@@ -13117,9 +13201,9 @@
             "expected_answer": "1",
             "checker": "check_circuit_experiment",
             "distractor_misconceptions": {
-              "1.2": "hp_exp_er_sys_bias_dir",
-              "1.4": "hp_volt_amp_in_out_bias",
-              "0.2": "hp_exp_er_sys_bias_dir"
+              "1.2": "hp_volt_amp_in_out_bias",
+              "1.4": "sign_inversion",
+              "0.2": "hp_internal_res_omitted"
             },
             "hints": [
               {
@@ -13130,13 +13214,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "斜率绝对值包含电流表的内阻吗？",
+                "prompt_zh": "若电源电流增加一倍，定值电流表内阻上的压降是否也增大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不包含",
-                  "包含"
+                  "增大",
+                  "不变"
                 ],
-                "sub_expected": "包含",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13191,11 +13275,11 @@
           "ok": "斜率为r除以E，截距大于电动势倒数",
           "w1": "截距必等于电动势倒数",
           "w2": "斜率为E除以r",
-          "w3": "内阻只影响斜率",
+          "w3": "截距小于电动势倒数",
           "proof": "$1/U=(r/E)(1/R)+(1+r/R_V)/E$。"
         },
         {
-          "sc": "理想表测端电压对总电流，图框底边标1.0 V",
+          "sc": "理想表测端电压对总电流，图框底边标1.0 V，供电特性线与底边相交",
           "ok": "图线与底边交点不代表短路",
           "w1": "交点一定是短路电流",
           "w2": "斜率必改变",
@@ -13207,11 +13291,11 @@
           "ok": "从截距除斜率所得电阻中扣除表阻",
           "w1": "从斜率中扣除表阻",
           "w2": "把截距当电源内阻",
-          "w3": "测量无需考虑其他误差",
+          "w3": "扣除表阻后能保证所有其他误差都消失",
           "proof": "此修正仅消除给定表阻带来的偏差。"
         }
       ],
-      "stem_zh_template": "用国际单位制作线性拟合，k为斜率，b为纵轴截距，电源电动势E与内阻r均为恒定正值。{sc}。选择正确结论。",
+      "stem_zh_template": "按国际单位制选用相干单位作线性拟合，各倒数均在原量非零时取值，电源电动势E与内阻r均为恒定正值。{sc}。选择正确结论。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -13234,9 +13318,9 @@
             "D": "把所有截距都解释为电动势"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_er_sys_bias_dir",
-            "C": "hp_internal_res_omitted",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "domain_boundary_omitted",
+            "C": "hp_xt_vt_slope_area_mix",
+            "D": "hp_exp_er_sys_bias_dir"
           },
           "hints": [
             {
@@ -13284,8 +13368,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_exp_er_sys_bias_dir",
-            "C": "hp_internal_res_omitted",
-            "D": "hp_xt_vt_slope_area_mix"
+            "C": "hp_xt_vt_slope_area_mix",
+            "D": "hp_volt_amp_in_out_bias"
           },
           "hints": [
             {
@@ -13330,13 +13414,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_volt_amp_in_out_bias"
         }
       ],
       "unseen_transfer": {
@@ -13350,7 +13434,7 @@
           {
             "key": "A",
             "text": "10 Ω",
-            "misconception_code": "hp_exp_er_sys_bias_dir"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
@@ -13360,12 +13444,12 @@
           {
             "key": "C",
             "text": "40 Ω",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "5 Ω",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_exp_er_sys_bias_dir"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -13376,7 +13460,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t10.s4",
             "answer_type": "choice",
-            "prompt_zh": "电阻箱与电压表并联，电压表内阻有限。为什么用电压倒数对电阻箱阻值倒数作图仍为直线？",
+            "prompt_zh": "电阻箱与内阻恒定且有限的电压表并联，接在电动势和内阻均恒定的电源两端。为什么用电压倒数对箱值倒数作图仍是直线？",
             "action_zh": "电压表只额外提供恒定电导。",
             "why_zh": "内阻压降由两支路总电流决定，方程同除以端电压后总电导为两电导之和。",
             "checker": "choice.exact_with_misconception",
@@ -13391,15 +13475,15 @@
               "D": "电压表只额外提供恒定电导"
             },
             "distractor_misconceptions": {
-              "A": "hp_exp_er_sys_bias_dir",
+              "A": "hp_volt_amp_in_out_bias",
               "B": "hp_internal_res_omitted",
-              "C": "hp_xt_vt_slope_area_mix"
+              "C": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看横轴。"
+                "prompt_zh": "由并联两支路的电流得到总电流，再写出电源端电压方程。"
               },
               {
                 "level": 2,
@@ -13440,9 +13524,9 @@
               "D": "5 Ω"
             },
             "distractor_misconceptions": {
-              "A": "hp_exp_er_sys_bias_dir",
-              "C": "hp_internal_res_omitted",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "C": "formula_misapplied",
+              "D": "hp_exp_er_sys_bias_dir"
             },
             "hints": [
               {
@@ -13539,12 +13623,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_volt_amp_in_out_bias"
         }
       ]
     },
@@ -13576,15 +13660,15 @@
           "proof": "串联电阻箱分得的电压大于表头电压。"
         },
         {
-          "sc": "并联半偏法测电流表，在允许范围内选电源和限流器，要求原来能满偏",
+          "sc": "并联半偏法测电流表，在允许范围内选电源和限流器，要求初始能满偏并尽量减小系统误差",
           "ok": "让原串联总阻远大于表阻",
           "w1": "取零串联总阻",
           "w2": "去掉电源",
-          "w3": "让限流器电阻始终远小于表阻",
+          "w3": "让电源与限流器的串联电阻远小于表阻",
           "proof": "回路电流受局部阻值变化影响更小。"
         },
         {
-          "sc": "用偏小的表头内阻和准确满偏电流设计串联分压电阻，将表头改为电压表",
+          "sc": "用偏小的表头内阻估计值和准确满偏电流设计串联分压电阻，改装成电压表，用原设计量程标度测非零电压",
           "ok": "串联电阻偏大，改装表示值偏小",
           "w1": "串联电阻偏小，示值偏大",
           "w2": "串联电阻偏大，示值偏大",
@@ -13615,9 +13699,9 @@
             "D": "表头半偏意味着干路电流也减半"
           },
           "distractor_misconceptions": {
-            "A": "hp_meter_mod_shunt_series_swap",
-            "C": "hp_divider_vs_limiter_choice",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "A": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_meter_mod_shunt_series_swap"
           },
           "hints": [
             {
@@ -13665,8 +13749,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_meter_mod_shunt_series_swap",
-            "B": "hp_divider_vs_limiter_choice",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -13705,13 +13789,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -13731,7 +13815,7 @@
           {
             "key": "A",
             "text": "1.1 kΩ",
-            "misconception_code": "hp_meter_mod_shunt_series_swap"
+            "misconception_code": "hp_internal_res_omitted"
           },
           {
             "key": "B",
@@ -13741,12 +13825,12 @@
           {
             "key": "C",
             "text": "1.5 kΩ",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "D",
             "text": "2 kΩ",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -13757,7 +13841,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "分压器滑片固定，用串联半偏测电压表内阻。分压器等效输出内阻为正，串入电阻箱后总取电电流如何变化？",
+            "prompt_zh": "先比较另一套分压器装置。滑片固定，等效输出内阻为正，原先只接电压表，再串入正电阻箱使表半偏。输出端给这条支路的电流如何变化？",
             "action_zh": "减小，分压器输出端电压回升。",
             "why_zh": "电压表支路负载变轻，等效电源内阻上的损失减小。",
             "checker": "choice.exact_with_misconception",
@@ -13772,9 +13856,9 @@
               "D": "减小，输出电压降为零"
             },
             "distractor_misconceptions": {
-              "A": "hp_meter_mod_shunt_series_swap",
-              "B": "hp_divider_vs_limiter_choice",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "B": "domain_boundary_omitted",
+              "D": "hp_internal_res_omitted"
             },
             "hints": [
               {
@@ -13806,7 +13890,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "串入电阻箱使表半偏时，箱值为多少？",
+            "prompt_zh": "回到题干给定的等效电源，串入电阻箱使电压表半偏时，箱值为多少？",
             "action_zh": "1 kΩ。",
             "why_zh": "串入电阻应等于初始总阻，包括等效电源内阻。只有表阻。",
             "checker": "choice.exact_with_misconception",
@@ -13821,9 +13905,9 @@
               "D": "2 kΩ"
             },
             "distractor_misconceptions": {
-              "A": "hp_meter_mod_shunt_series_swap",
-              "C": "hp_divider_vs_limiter_choice",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_internal_res_omitted",
+              "C": "hp_circuit_series_parallel_eq_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -13834,11 +13918,11 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一恒压源供电，干路电流减半，整个回路的总电阻应变为原来的几倍？",
+                "prompt_zh": "等效电动势恒定而回路电流减半时，包含输出内阻的总电阻变为原来的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一半",
-                  "两倍"
+                  "两倍",
+                  "一半"
                 ],
                 "sub_expected": "两倍",
                 "sub_checker": "check_closed_choice"
@@ -13915,12 +13999,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -13988,7 +14072,7 @@
           "expected_answer": "{ratio}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_circuit_series_parallel_eq_err",
-            "{s1_w2}": "hp_circuit_series_parallel_eq_err",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -14023,7 +14107,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求右列下臂的阻值（单位为 Ω）。",
           "action_zh": "$R_4 = \\frac{ {R2} \\times {R3}}{ {R1} } = {R4}\\text{ }\\Omega$。",
-          "why_zh": "平衡点不依赖检流计的有限内阻。实际测量仍受标准电阻误差、引线电阻和检流计灵敏度等因素影响。",
+          "why_zh": "接线完好且供电非零时，平衡只要求两中点等势。右列下臂与上臂的比值应和左列相同，平衡点与检流计的有限内阻无关。实际测量仍受引线电阻、标准电阻误差和检流计灵敏度等因素影响。",
           "checker": "check_circuit_experiment",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -14031,8 +14115,8 @@
           "expected_answer": "{R4}",
           "distractor_misconceptions": {
             "{w1}": "hp_circuit_series_parallel_eq_err",
-            "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_circuit_series_parallel_eq_err"
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -14095,7 +14179,7 @@
             "expected_answer": "4",
             "distractor_misconceptions": {
               "2": "hp_circuit_series_parallel_eq_err",
-              "3": "hp_circuit_series_parallel_eq_err"
+              "3": "formula_misapplied"
             },
             "hints": [
               {
@@ -14136,9 +14220,9 @@
             "unit_suffix": "V",
             "expected_answer": "1",
             "distractor_misconceptions": {
-              "-1": "hp_vector_sign_unassigned",
-              "0": "hp_circuit_series_parallel_eq_err",
-              "7": "hp_circuit_series_parallel_eq_err"
+              "-1": "sign_inversion",
+              "0": "domain_boundary_omitted",
+              "7": "formula_misapplied"
             },
             "hints": [
               {
@@ -14149,13 +14233,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若中间支路没有电流，能否只据此断言此处电桥已经平衡？",
+                "prompt_zh": "两中点之间没有接入检流计，能据此判断两点等势吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，支路未接",
+                  "不能",
                   "能"
                 ],
-                "sub_expected": "不能，支路未接",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14170,17 +14254,17 @@
           {
             "key": "A",
             "text": "-1 V",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "0 V",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "7 V",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -14258,7 +14342,7 @@
           "ok": "甲两端0 V，乙两端大于10 V",
           "w1": "乙两端0 V",
           "w2": "电流仍为1 A",
-          "w3": "端电压为零",
+          "w3": "干路电流等于电源的短路电流",
           "proof": "乙分得12 V的七分之六。"
         }
       ],
@@ -14282,7 +14366,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_circuit_series_parallel_eq_err",
-            "B": "hp_internal_res_omitted",
+            "B": "domain_boundary_omitted",
             "D": "hp_volt_amp_in_out_bias"
           },
           "hints": [
@@ -14332,7 +14416,7 @@
           "distractor_misconceptions": {
             "A": "hp_circuit_series_parallel_eq_err",
             "B": "hp_internal_res_omitted",
-            "D": "hp_volt_amp_in_out_bias"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -14387,7 +14471,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -14402,7 +14486,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在低压仿真中，理想9 V电源正极接甲，甲接乙，乙回到负极。甲乙电阻比1比2，以负极为电势零点。两电阻都正常。",
+        "stem_zh": "在低压仿真中，理想9 V电源正极接甲，甲接乙，乙回到负极。甲乙完好时阻值比为1比2，以负极为电势零点。两电阻都正常。",
         "expected_answer": "6 V",
         "final_answer": "6 V",
         "action_zh": "6 V。",
@@ -14415,7 +14499,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "低压串联电路含两只正电阻和一只带内阻的电源，某电阻被理想导线旁路。与完好时比较端电压怎样？",
+            "prompt_zh": "作为对照，另有两只正电阻串联在具有恒定正电动势和正内阻的电源上。若其中一只被理想导线旁路，与完好时比较电源端电压怎样？",
             "action_zh": "降低。",
             "why_zh": "外阻变小后电流增大，内阻压降增大，仍有另一只正电阻分压。",
             "checker": "check_circuit_experiment",
@@ -14430,9 +14514,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_circuit_series_parallel_eq_err",
-              "B": "hp_internal_res_omitted",
-              "D": "hp_volt_amp_in_out_bias"
+              "A": "hp_internal_res_omitted",
+              "B": "domain_boundary_omitted",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -14464,7 +14548,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "连接甲乙的节点电势为多少？",
+            "prompt_zh": "在题干的理想电源仿真中，连接甲乙的节点电势为多少？",
             "action_zh": "6 V。",
             "why_zh": "该点电势等于乙上从中点到负极的电压。乙分得三分之二。",
             "checker": "check_circuit_experiment",
@@ -14480,8 +14564,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_circuit_series_parallel_eq_err",
-              "C": "hp_internal_res_omitted",
-              "D": "hp_volt_amp_in_out_bias"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -14523,12 +14607,12 @@
           {
             "key": "C",
             "text": "0 V",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "3 V",
-            "misconception_code": "hp_volt_amp_in_out_bias"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -14595,7 +14679,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_volt_amp_in_out_bias"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -14611,7 +14695,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "电流和导线长度非零，在未知匀强场中一种放置方向受力为零",
+          "sc": "电流和导线长度非零，用一种放置方向检验未知磁场，假定磁场若存在则均匀，安培力为零",
           "ok": "不能排除非零磁场",
           "w1": "磁场一定为零",
           "w2": "磁场必垂直导线且非零",
@@ -14620,7 +14704,7 @@
         },
         {
           "sc": "在非零匀强场中导线垂直磁场，电流加倍，其余不变",
-          "ok": "力加倍，外场强度不变",
+          "ok": "力加倍，外场的磁感应强度不变",
           "w1": "力不变，外场加倍",
           "w2": "两者都加倍",
           "w3": "力变为四倍",
@@ -14631,7 +14715,7 @@
           "ok": "磁场向东，力与东西方向垂直",
           "w1": "磁场向西",
           "w2": "力必向东",
-          "w3": "小磁针南极指示磁场正向",
+          "w3": "力只能沿竖直方向",
           "proof": "北极指示局部场向。"
         },
         {
@@ -14639,7 +14723,7 @@
           "ok": "$1\\,\\mathrm{kg/(A\\cdot s^2)}$",
           "w1": "$1\\,\\mathrm{kg/(A\\cdot s)}$",
           "w2": "$1\\,\\mathrm{kg\\cdot m/(A\\cdot s^2)}$",
-          "w3": "$1\\,\\mathrm{A\\cdot m/N}$",
+          "w3": "$1\\,\\mathrm{A\\cdot s^2/kg}$",
           "proof": "将牛顿展开并约去长度。"
         }
       ],
@@ -14651,7 +14735,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u07.t12.s1",
           "answer_type": "choice",
-          "prompt_zh": "用短直导线检验匀强磁场，怎样从安培力大小求磁感应强度？",
+          "prompt_zh": "在均匀外磁场中以非零电流通过短直导线。怎样用最大安培力求磁感应强度的大小？",
           "action_zh": "使电流方向垂直磁场，以力除以电流和有效长度的乘积。",
           "why_zh": "固定电流和长度时垂直放置使力达到最大，此时可用比值定义。",
           "checker": "choice.exact_with_misconception",
@@ -14666,9 +14750,9 @@
             "D": "将电流与长度的乘积作为磁感应强度"
           },
           "distractor_misconceptions": {
-            "B": "hp_ampere_lhr_angle_err",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_coulomb_field_dir_err"
+            "B": "domain_boundary_omitted",
+            "C": "hp_ampere_lhr_angle_err",
+            "D": "hp_derived_unit_decomp_err"
           },
           "hints": [
             {
@@ -14715,9 +14799,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_ampere_lhr_angle_err",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_coulomb_field_dir_err"
+            "B": "domain_boundary_omitted",
+            "C": "hp_ampere_lhr_angle_err",
+            "D": "hp_derived_unit_decomp_err"
           },
           "hints": [
             {
@@ -14756,19 +14840,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_derived_unit_decomp_err"
         }
       ],
       "unseen_transfer": {
@@ -14782,12 +14866,12 @@
           {
             "key": "A",
             "text": "垂直纸面向里",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "合场为零",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -14797,7 +14881,7 @@
           {
             "key": "D",
             "text": "沿纸面向右",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_ampere_lhr_angle_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14823,9 +14907,9 @@
               "D": "内部从南极返回北极形成闭合线"
             },
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_derived_unit_decomp_err",
-              "C": "hp_coulomb_field_dir_err"
+              "A": "domain_boundary_omitted",
+              "B": "sign_inversion",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -14857,7 +14941,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "中心磁场怎样？",
+            "prompt_zh": "按题设电流，从同一侧观察，判断圆心处的合磁场。",
             "action_zh": "垂直纸面向外。",
             "why_zh": "右手螺旋定则给出中心场方向，多个线圈产生的场作矢量叠加。拇指向观察者。",
             "checker": "choice.exact_with_misconception",
@@ -14872,9 +14956,9 @@
               "D": "沿纸面向右"
             },
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_derived_unit_decomp_err",
-              "D": "hp_coulomb_field_dir_err"
+              "A": "sign_inversion",
+              "B": "domain_boundary_omitted",
+              "D": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
@@ -14966,17 +15050,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_derived_unit_decomp_err"
         }
       ]
     },
@@ -14992,7 +15076,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "矩形框始终完全在恒定匀强磁场中，平面垂直磁场，保持姿态沿垂直磁场方向平移",
+          "sc": "矩形框始终完全在非零恒定匀强磁场中，平面垂直磁场，保持姿态沿垂直磁场方向平移",
           "ok": "没有感应电流",
           "w1": "有恒定非零电流",
           "w2": "电流周期变化",
@@ -15000,10 +15084,10 @@
           "proof": "各边的动生效应相抵，磁通量恒定。"
         },
         {
-          "sc": "矩形框在恒定匀强磁场中绕垂直磁场的框内对称轴匀速转动",
+          "sc": "矩形框完全处在非零恒定匀强磁场内，绕位于框面内且垂直磁场的对称轴匀速转动",
           "ok": "感应电流交变并有瞬时零点",
           "w1": "电流始终为零",
-          "w2": "磁通量恒定",
+          "w2": "每次磁通量过零时，感应电流也必为零",
           "w3": "电流只有一个方向",
           "proof": "正法向与磁场夹角变化。"
         },
@@ -15016,7 +15100,7 @@
           "proof": "位置变化方向相反。"
         },
         {
-          "sc": "矩形框与恒流长直导线共面且位于其一侧，沿垂直导线方向持续远离",
+          "sc": "刚性矩形框与通有非零恒定电流的无限长直导线共面且位于其一侧，保持姿态沿垂直导线方向以恒定速率远离",
           "ok": "有感应电流，磁通量绝对值减小",
           "w1": "无电流，因磁场不随时间变",
           "w2": "磁通量绝对值增大",
@@ -15047,9 +15131,9 @@
             "D": "取磁场在正法向上的有符号分量乘面积"
           },
           "distractor_misconceptions": {
-            "A": "hp_flux_area_proj_angle_err",
-            "B": "hp_lenz_induce_b_dir_err",
-            "C": "hp_vector_sign_unassigned"
+            "A": "domain_boundary_omitted",
+            "B": "hp_flux_area_proj_angle_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -15096,9 +15180,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_flux_area_proj_angle_err",
-            "C": "hp_lenz_induce_b_dir_err",
-            "D": "hp_vector_sign_unassigned"
+            "A": "hp_lenz_induce_b_dir_err",
+            "C": "hp_flux_area_proj_angle_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -15131,7 +15215,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "is_correct": true,
@@ -15143,13 +15227,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -15163,17 +15247,17 @@
           {
             "key": "A",
             "text": "0.1 A",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "0.2 A",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "0.6 A",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_lenz_induce_b_dir_err"
           },
           {
             "key": "D",
@@ -15205,8 +15289,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_flux_area_proj_angle_err",
-              "C": "hp_lenz_induce_b_dir_err",
-              "D": "hp_vector_sign_unassigned"
+              "C": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -15253,9 +15337,9 @@
               "D": "0 A"
             },
             "distractor_misconceptions": {
-              "A": "hp_flux_area_proj_angle_err",
-              "B": "hp_lenz_induce_b_dir_err",
-              "C": "hp_vector_sign_unassigned"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "C": "hp_lenz_induce_b_dir_err"
             },
             "hints": [
               {
@@ -15342,7 +15426,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "key": "B",
@@ -15352,12 +15436,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -15383,7 +15467,7 @@
         {
           "sc": "若微波频率变成原来的两倍",
           "ok": "单个光子能量加倍",
-          "w1": "单个光子能量减半",
+          "w1": "微波在真空中的传播速度加倍",
           "w2": "波长加倍",
           "w3": "普朗克常量加倍",
           "proof": "每个量子的能量与频率成正比。"
@@ -15401,7 +15485,7 @@
           "ok": "紫光单个光子能量更大",
           "w1": "红光单个光子能量更大",
           "w2": "亮度相同则波长一定相同",
-          "w3": "红光频率更高",
+          "w3": "两色光的单光子能量由光束功率唯一决定",
           "proof": "紫光波长更短。"
         },
         {
@@ -15432,9 +15516,9 @@
             "D": "不同颜色的光在真空中速度不同"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_hnu_err",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_si_base_unit_mix"
+            "A": "hp_optics_medium_ray_geom_err",
+            "C": "hp_photoelectric_hnu_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -15481,9 +15565,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_hnu_err",
-            "B": "hp_derived_unit_decomp_err",
-            "D": "hp_si_base_unit_mix"
+            "A": "hp_optics_medium_ray_geom_err",
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -15520,13 +15604,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -15538,7 +15622,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -15566,7 +15650,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "在同样时间内，两束单色光输送相同总能量。光子数如何比较？",
+            "prompt_zh": "两束单色光频率不同，在同样时间内输送相同的总能量。光子数如何比较？",
             "action_zh": "频率较高的光束包含较少光子。",
             "why_zh": "总能量为单光子能量乘光子数。",
             "checker": "check_thermo_modern",
@@ -15575,15 +15659,15 @@
             "unit_suffix": null,
             "options": {
               "A": "频率较高的光束包含较少光子",
-              "B": "频率较高就一定包含更多光子",
-              "C": "两束光子数一定相同",
-              "D": "每束只有一个光子"
+              "B": "频率较高的光束包含更多光子",
+              "C": "两束光子数必定相同",
+              "D": "离开各自光源的距离足以决定光子数之比"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_photoelectric_hnu_err",
-              "C": "hp_derived_unit_decomp_err",
-              "D": "hp_si_base_unit_mix"
+              "B": "formula_misapplied",
+              "C": "hp_photoelectric_hnu_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -15630,9 +15714,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "C": "hp_derived_unit_decomp_err",
-              "D": "hp_si_base_unit_mix"
+              "A": "formula_misapplied",
+              "C": "hp_photoelectric_hnu_err",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
@@ -15643,13 +15727,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能量固定时份数和每份能量成反比吗？",
+                "prompt_zh": "求一束单色光的总能量时，需要知道每个光子的能量和哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "光子数",
+                  "传播距离"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "光子数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15664,7 +15748,7 @@
           {
             "key": "A",
             "text": "1倍",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -15674,12 +15758,12 @@
           {
             "key": "C",
             "text": "1.5倍",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_photoelectric_hnu_err"
           },
           {
             "key": "D",
             "text": "2倍",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           }
         ],
         "concept_rubric": [
@@ -15731,12 +15815,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_optics_medium_ray_geom_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -15746,7 +15830,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     }
