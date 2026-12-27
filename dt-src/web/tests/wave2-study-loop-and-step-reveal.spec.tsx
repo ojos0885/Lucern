@@ -161,6 +161,35 @@ describe("Wave 2 Study Loop & Photomath-style Progressive Step Reveal", () => {
     );
   });
 
+  it("reads legacy worked steps and still withholds the answer until the last step", async () => {
+    mocks.revealWorkedExample.mockResolvedValueOnce({
+      session_id: "sess_l1_ex",
+      worked_example_steps: [
+        { step_index: 1, title_zh: "化简", body_zh: "等号两边减去三。" },
+        { step_index: 2, title_zh: "求解", pitfall_note_zh: "记得除以二。" },
+      ],
+      final_answer_zh: "解为二。",
+    });
+    const session = {
+      ...makeL0Session(),
+      session_id: "sess_l1_ex",
+      mode: "L1" as const,
+      phase: "p4_l1_scaffold" as const,
+      explicit_worked_example_mode: false,
+      can_use_hints: true,
+    };
+    render(<StepScaffoldCard pathId="path_h_math" session={session} />);
+    await waitFor(() => expect(mocks.fetchOfflineKcPack).toHaveBeenCalled());
+    fireEvent.click(await screen.findByTestId("step-reveal-worked-example-btn"));
+    const panel = await screen.findByTestId("step-worked-example-panel");
+    expect(panel).toHaveTextContent("等号两边减去三。");
+    expect(panel).not.toHaveTextContent("记得除以二。");
+    expect(panel).not.toHaveTextContent("解为二。");
+    fireEvent.click(screen.getByTestId("step-worked-example-next-btn"));
+    expect(panel).toHaveTextContent("记得除以二。");
+    expect(screen.getByTestId("step-worked-example-final-answer")).toHaveTextContent("解为二。");
+  });
+
   it("keeps the result and real cautions without restating a paragraph or sentence", async () => {
     const reason = "每个输出值只能对应一个输入值。";
     mocks.revealWorkedExample.mockResolvedValueOnce({
@@ -246,6 +275,7 @@ describe("Wave 2 Study Loop & Photomath-style Progressive Step Reveal", () => {
           step_index: 1,
           title_zh: "Step 1: Isolate 2x",
           derivation_markdown: "Subtract 3 from both sides.",
+          body_zh: "Stale legacy text",
           formula_latex: "2x = 4",
           pitfall_note_zh: "Flip the sign when moving +3.",
         },
@@ -258,6 +288,7 @@ describe("Wave 2 Study Loop & Photomath-style Progressive Step Reveal", () => {
         },
       ],
       final_answer_markdown: "Final Answer: x = 2",
+      final_answer_zh: "Stale legacy answer",
       remix_available: true,
       recommended_remix_seed: 7,
     });
@@ -281,7 +312,10 @@ describe("Wave 2 Study Loop & Photomath-style Progressive Step Reveal", () => {
     // Step forward reveals Step 2 and unlocks the final answer
     fireEvent.click(screen.getByTestId("step-worked-example-next-btn"));
     expect(screen.queryByTestId("step-worked-example-reveal-2")).toBeNull();
-    expect(screen.getByTestId("step-worked-example-final-answer")).toBeInTheDocument();
+    const panel = screen.getByTestId("step-worked-example-panel");
+    expect(panel).not.toHaveTextContent("Stale legacy");
+    expect(panel).toHaveTextContent("Subtract 3 from both sides.");
+    expect(screen.getByTestId("step-worked-example-final-answer")).toHaveTextContent("x = 2");
     await waitFor(() => expect(mocks.fetchOfflineKcPack).toHaveBeenCalled());
   });
 

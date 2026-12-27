@@ -511,6 +511,13 @@ function stripActiveTitleFormulas(rawTitle: string): string {
   return cleaned || original;
 }
 
+// Earlier worked examples used Chinese text in place of Markdown. Keep a
+// deliberate empty Markdown field, and tolerate steps that only have a note.
+function exampleMarkdown(current: unknown, legacy: unknown): string {
+  if (typeof current === "string") return current;
+  return typeof legacy === "string" ? legacy : "";
+}
+
 // Some lessons supply the same explanation as both a calculation and a note.
 // Match complete paragraphs or sentences only. A shared formula is not a match.
 function repeatsExplanation(text: string, note: string) {
@@ -1889,6 +1896,10 @@ export function StepScaffoldCard({
 
       {workedExample ? (() => {
         const totalExampleSteps = workedExample.worked_example_steps.length;
+        const finalAnswer = exampleMarkdown(
+          workedExample.final_answer_markdown,
+          "final_answer_zh" in workedExample ? workedExample.final_answer_zh : undefined,
+        );
         const visibleExampleCount =
           totalExampleSteps <= 1
             ? totalExampleSteps
@@ -1965,6 +1976,10 @@ export function StepScaffoldCard({
                   </li>
                 );
               }
+              const derivation = exampleMarkdown(
+                exStep.derivation_markdown,
+                "body_zh" in exStep ? exStep.body_zh : undefined,
+              );
               return (
               <li
                 key={exStep.step_index}
@@ -1973,9 +1988,9 @@ export function StepScaffoldCard({
                 <div className="text-[13.5px] font-semibold text-[var(--foreground)] [&_.katex]:text-[1em]">
                   <InlineMathText text={exStep.title_zh} inlineDisplayMath />
                 </div>
-                {exStep.derivation_markdown.trim() !== exStep.title_zh.trim() ? (
+                {derivation.trim() && derivation.trim() !== exStep.title_zh.trim() ? (
                   <div className="mt-1 text-[13.5px] leading-[1.65] text-[var(--foreground)] [&_p]:text-[13.5px] [&_p]:leading-[1.65] [&_.katex]:text-[1em]">
-                    <Markdown content={exStep.derivation_markdown} allowHtml={false} variant="compact" />
+                    <Markdown content={derivation} allowHtml={false} variant="compact" />
                   </div>
                 ) : null}
                 {exStep.formula_latex ? (
@@ -1984,7 +1999,7 @@ export function StepScaffoldCard({
                   </div>
                 ) : null}
                 {exStep.pitfall_note_zh &&
-                !repeatsExplanation(exStep.derivation_markdown, exStep.pitfall_note_zh) &&
+                !repeatsExplanation(derivation, exStep.pitfall_note_zh) &&
                 !repeatsExplanation(exStep.title_zh, exStep.pitfall_note_zh) ? (
                   <p className="mt-1.5 rounded-[var(--dt-radius-sm)] bg-[var(--warning-surface)] px-2.5 py-1 text-[13.5px] leading-[1.6] text-[var(--warning-foreground)] [&_.katex]:text-[1em]">
                     <InlineMathText text={exStep.pitfall_note_zh} inlineDisplayMath />
@@ -2011,13 +2026,13 @@ export function StepScaffoldCard({
               </button>
             </div>
           ) : null}
-          {allExampleStepsVisible && workedExample.final_answer_markdown ? (
+          {allExampleStepsVisible && finalAnswer ? (
             <div
               data-testid="step-worked-example-final-answer"
               className="rounded-[var(--dt-radius-md)] bg-[var(--success-surface)] px-3 py-2 text-sm text-[var(--success-foreground)]"
             >
               <Markdown
-                content={workedExample.final_answer_markdown}
+                content={finalAnswer}
                 allowHtml={false}
                 variant="compact"
               />
