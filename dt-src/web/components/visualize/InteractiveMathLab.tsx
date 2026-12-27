@@ -41,6 +41,8 @@ import { dispatchLabSocraticFollowup } from "@/features/lab/model/lab-followup";
 import {
   formatLabLegendForInline,
   formatLabSymbolForInline,
+  formatTangentEquation,
+  formatTangentValue,
 } from "@/features/lab/model/lab-math-format";
 import {
   MathLabPlotCard,
@@ -50,19 +52,6 @@ import { InlineMathText } from "@/shared/ui/InlineMathText";
 import Tooltip from "@/shared/ui/Tooltip";
 import { useTeachingTimeline } from "./useTeachingTimeline";
 import "@/features/lab/lab.css";
-
-function formatSignedConstant(val: number): string {
-  const abs = Math.abs(val);
-  if (abs < 0.005) return "";
-  return val > 0 ? ` + ${abs.toFixed(2)}` : ` - ${abs.toFixed(2)}`;
-}
-
-function formatLinearEquation(slope: number, intercept: number): string {
-  if (Math.abs(slope) < 0.005) {
-    return `$y = ${intercept.toFixed(2)}$`;
-  }
-  return `$y = ${slope.toFixed(2)}x${formatSignedConstant(intercept)}$`;
-}
 
 const LabInspectorReadouts = memo(function LabInspectorReadouts({
   payload,
@@ -325,7 +314,7 @@ const LabInspectorReadouts = memo(function LabInspectorReadouts({
                 <InlineMathText text="$x_0$" />
               </div>
               <div className="mt-0.5 font-mono text-[15px] font-semibold tracking-tight text-[var(--foreground)]">
-                {metrics.tangent.x0.toFixed(2)}
+                {formatTangentValue(metrics.tangent.x0)}
               </div>
             </div>
             <div className="px-2.5">
@@ -333,7 +322,7 @@ const LabInspectorReadouts = memo(function LabInspectorReadouts({
                 <InlineMathText text="$f(x_0)$" />
               </div>
               <div className="mt-0.5 font-mono text-[15px] font-semibold tracking-tight text-[var(--info)]">
-                {metrics.tangent.y0.toFixed(2)}
+                {formatTangentValue(metrics.tangent.y0)}
               </div>
             </div>
             <div className="pl-2.5">
@@ -341,19 +330,19 @@ const LabInspectorReadouts = memo(function LabInspectorReadouts({
                 <InlineMathText text="$f'(x_0)$" />
               </div>
               <div className="mt-0.5 font-mono text-[15px] font-semibold tracking-tight text-[var(--primary)]">
-                {metrics.tangent.slope.toFixed(2)}
+                {formatTangentValue(metrics.tangent.slope)}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-[var(--muted-foreground)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-[var(--muted-foreground)]">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block h-0 w-3 border-t-[1.5px] border-dashed border-[var(--primary)]" />
               <span>{t("lab.math.tangentLabel", { defaultValue: "Tangent" })}</span>
             </span>
             <span className="font-medium text-[var(--foreground)]">
               <InlineMathText
-                text={formatLinearEquation(metrics.tangent.slope, metrics.tangent.intercept)}
+                text={formatTangentEquation(metrics.tangent)}
                 inlineDisplayMath
               />
             </span>
@@ -781,9 +770,9 @@ export default function InteractiveMathLab({
           if (Number.isFinite(y0) && Number.isFinite(slope)) {
             parts.push(
               copy.tangentReadout(
-                snap.tangentX.toFixed(2),
-                y0.toFixed(2),
-                slope.toFixed(2),
+                formatTangentValue(snap.tangentX),
+                formatTangentValue(y0),
+                formatTangentValue(slope),
               ),
             );
           }
