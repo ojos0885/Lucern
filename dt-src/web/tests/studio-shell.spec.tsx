@@ -287,6 +287,25 @@ it("resolves unified 4D partner emblems in PartnerAvatar and preserves initial f
   expect(customView.container.textContent).toBe("A");
 });
 
+it.each(["/learning/practice", "/learning/mastery/path-u/sessions"])(
+  "fits the learning trail into the space left by the sidebar and actions at %s",
+  (pathname) => {
+    nav.pathname = pathname;
+    render(<PageChromeProvider><StudioWorkspaceHeader /></PageChromeProvider>);
+    const header = screen.getByRole("navigation", { name: "navigation.location" });
+    const location = header.querySelector(".dt-studio-location");
+    expect(header).toHaveAttribute("data-workspace-section", "learning");
+    expect(location?.querySelector('a[href="/learning"]')).toBeInTheDocument();
+    expect(location?.querySelector(".dt-location-group .is-feature")).toHaveTextContent(/\S/);
+    expect(location?.querySelector(".dt-page-bar-instance")).toBeInTheDocument();
+    expect(location?.querySelector("button.is-feature")).toBeNull();
+    const shell = fs.readFileSync(path.resolve(process.cwd(), "app/studio-shell.css"), "utf8");
+    expect(shell).toMatch(/\.dt-studio-location\s*\{[^}]*container:\s*studio-location \/ inline-size/);
+    expect(shell).toMatch(/\.dt-location-group\s*\{[^}]*white-space:\s*nowrap/);
+    expect(shell).toContain("@container studio-location");
+  },
+);
+
 it("keeps top-bar CSS safe against horizontal overlap and verifies partner route is stripped", () => {
   const css = fs.readFileSync(
     path.resolve(process.cwd(), "app/workspace-surfaces.css"),

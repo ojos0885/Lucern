@@ -188,6 +188,11 @@ export function StudioWorkspaceHeader() {
   const { subjectId, setSubjectId, clearSubject, isScoped } =
     useSubjectFocusScope({ workspaceId: active || undefined });
   const activeSubject = findStemAtlasSubject(subjectId);
+  const subjectName = activeSubject
+    ? zh
+      ? activeSubject.nameZh
+      : activeSubject.nameEn
+    : t("navigation.subjectFocusAll", { defaultValue: "All subjects" });
   const showSubjectFocus =
     !pathname.startsWith("/settings") && !pathname.startsWith("/help");
 
@@ -351,6 +356,7 @@ export function StudioWorkspaceHeader() {
       data-exact={exact || undefined}
       data-scrolled={scrolled ? "true" : undefined}
       data-header-layers="2"
+      data-workspace-section={located?.section.id}
       className="dt-page-bar dt-studio-header hidden md:flex"
     >
       {/* Layer 1: Primary Context Row (history + single-ws-aware switcher + breadcrumb + SubjectFocusScope) */}
@@ -388,7 +394,7 @@ export function StudioWorkspaceHeader() {
         )}
 
         <div
-          className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden"
+          className="dt-studio-location flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden"
         >
           {located && !isChat ? (
             <>
@@ -405,6 +411,7 @@ export function StudioWorkspaceHeader() {
           <div ref={subjectRef} className="relative ml-1 shrink-0">
             <Tooltip
               label={t("navigation.subjectFocusLabel", { defaultValue: "Subject focus" })}
+              description={subjectName}
               side="bottom"
               suppressed={subjectOpen}
             >
@@ -412,6 +419,7 @@ export function StudioWorkspaceHeader() {
                 data-no-drag="true"
                 type="button"
                 data-testid="header-subject-focus-trigger"
+                aria-label={subjectName}
                 aria-haspopup="menu"
                 aria-expanded={subjectOpen}
                 onClick={() => {
@@ -425,13 +433,7 @@ export function StudioWorkspaceHeader() {
                 }`}
               >
                 <BookOpen size={13.5} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
-                <span className="truncate">
-                  {activeSubject
-                    ? zh
-                      ? activeSubject.nameZh
-                      : activeSubject.nameEn
-                    : t("navigation.subjectFocusAll", { defaultValue: "All subjects" })}
-                </span>
+                <span className="dt-studio-subject-name truncate">{subjectName}</span>
                 <ChevronDown size={12} strokeWidth={1.8} className="shrink-0 opacity-60" aria-hidden="true" />
               </button>
             </Tooltip>
@@ -571,7 +573,7 @@ export function StudioWorkspaceHeader() {
             className="dt-studio-header-btn shrink-0 whitespace-nowrap border border-border/70 bg-secondary/50 px-2.5 text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
           >
             <MessageSquarePlus size={13.5} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-            <span className="hidden whitespace-nowrap sm:inline text-[12px] font-medium">
+            <span className="dt-studio-feedback-name hidden whitespace-nowrap sm:inline text-[12px] font-medium">
               {t("feedback.triggerLabel", { defaultValue: "反馈" })}
             </span>
           </button>

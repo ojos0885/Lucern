@@ -73,7 +73,7 @@ export function FeatureCrumb({ section, page }: { section: PageSection; page: Pa
   const moduleEntries = section.pages.filter(entry => entry.href !== '/learning/new')
 
   return (
-    <div ref={rootRef} className="relative flex min-w-0 shrink items-center gap-1">
+    <div ref={rootRef} className="dt-location-group relative flex min-w-0 shrink items-center gap-1">
       {showSectionContext && (
         <>
           {sectionHomeHref ? (
