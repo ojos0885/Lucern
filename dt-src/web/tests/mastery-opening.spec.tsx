@@ -154,6 +154,8 @@ describe("mastery opening binding", () => {
     const pending = deferred<ReturnType<typeof topic>>();
     mocks.topic.mockReturnValue(pending.promise);
     setPendingPrompt("Design my outline", MASTERY_OPENING_SCOPE);
+    const before = window.location.href;
+    window.history.replaceState(null, "", "/learning/mastery/topic_created/sessions");
     render(view("topic_created"));
     expect(starts()).toHaveLength(0);
     expect(screen.getByTestId("loading")).toHaveTextContent("true");
@@ -166,21 +168,81 @@ describe("mastery opening binding", () => {
       content: "Design my outline",
     });
     expect(screen.getByTestId("server-id")).toHaveTextContent("none");
-    await act(async () =>
-      mocks.emit?.({
-        type: "session",
-        metadata: { session_id: "unified_bound" },
-      }),
-    );
-    await waitFor(() =>
-      expect(mocks.replace).toHaveBeenCalledWith(
-        "/learning/mastery/topic_created/sessions/unified_bound",
-        {
-          scroll: false,
-        },
-      ),
-    );
+    const replaceState = vi.spyOn(window.history, "replaceState").mockImplementationOnce(() => {
+      throw new DOMException("History restricted", "SecurityError");
+    });
+    try {
+      await act(async () =>
+        mocks.emit?.({
+          type: "session",
+          metadata: { session_id: "unified_bound" },
+        }),
+      );
+      await waitFor(() =>
+        expect(mocks.replace).toHaveBeenCalledWith(
+          "/learning/mastery/topic_created/sessions/unified_bound",
+          { scroll: false },
+        ),
+      );
+    } finally {
+      replaceState.mockRestore();
+      window.history.replaceState(null, "", before);
+    }
     expect(starts()).toHaveLength(1);
+  });
+
+  it.each([
+    ["/learning/mastery/calculus/sessions", true],
+    ["/learning/mastery/calculus/sessions/new", true],
+    ["/learning/mastery/another/sessions", false],
+    ["/learning/mastery/calculus/sessions/already-open", false],
+    ["/chat", false],
+  ] as const)("keeps the live turn mounted on %s", async (pathname, owned) => {
+    const before = window.location.href;
+    const query = "?kc=u_calc.u03.t05&stage=practice&step0=1&director=d&item=4&boss=b#steps";
+    window.history.replaceState(null, "", pathname + query);
+    try {
+      mocks.topic.mockResolvedValue(topic("calculus"));
+      setPendingPrompt("Why does the factor disappear?", MASTERY_OPENING_SCOPE);
+      render(view("calculus"));
+      await waitFor(() => expect(starts()).toHaveLength(1));
+      await act(async () => mocks.emit?.({
+        type: "session",
+        metadata: { session_id: "first_reply" },
+      }));
+      expect(screen.getByTestId("server-id")).toHaveTextContent("first_reply");
+      expect(mocks.replace).not.toHaveBeenCalled();
+      expect(mocks.sessions).not.toHaveBeenCalled();
+      expect(mocks.getSession).not.toHaveBeenCalled();
+      expect(window.location.pathname).toBe(
+        owned ? "/learning/mastery/calculus/sessions/first_reply" : pathname,
+      );
+      expect(window.location.search + window.location.hash).toBe(query);
+      expect(starts()).toHaveLength(1);
+    } finally {
+      window.history.replaceState(null, "", before);
+    }
+  });
+
+  it("never promotes a reply into a different workspace", async () => {
+    const before = window.location.href;
+    const target = "/learning/mastery/calculus/sessions?dt_workspace=another";
+    try {
+      mocks.topic.mockResolvedValue({ ...topic("calculus"), content_workspace_id: "initial" });
+      setPendingPrompt("A first turn", MASTERY_OPENING_SCOPE);
+      window.history.replaceState(null, "", "/learning/mastery/calculus/sessions?dt_workspace=initial");
+      render(view("calculus"));
+      await waitFor(() => expect(starts()).toHaveLength(1));
+      window.history.replaceState(null, "", target);
+      await act(async () => mocks.emit?.({
+        type: "session",
+        metadata: { session_id: "delayed" },
+      }));
+      expect(window.location.pathname + window.location.search).toBe(target);
+      expect(mocks.replace).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, "", before);
+    }
   });
 
   it("ignores a delayed topic after switching paths", async () => {

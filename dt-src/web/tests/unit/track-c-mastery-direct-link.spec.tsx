@@ -332,9 +332,11 @@ describe("Track C: Direct-Link /sessions/new?kc=...&stage=practice Fix", () => {
     rerender();
 
     await waitFor(() => {
-      expect(mocks.routerReplace).toHaveBeenCalled();
+      expect(window.location.pathname).toBe("/learning/mastery/path_h_math/sessions/sess_persisted_1");
     });
-    const replaced = String(mocks.routerReplace.mock.calls[0]?.[0] ?? "");
+    expect(mocks.routerReplace).not.toHaveBeenCalled();
+    expect(mocks.loadSession).not.toHaveBeenCalled();
+    const replaced = window.location.pathname + window.location.search;
     expect(replaced).toContain("/learning/mastery/path_h_math/sessions/sess_persisted_1");
     expect(replaced).toContain("kc=h_math.u01.t01.s1");
     expect(replaced).toContain("stage=practice");
