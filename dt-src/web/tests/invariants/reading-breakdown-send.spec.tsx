@@ -53,6 +53,27 @@ describe("breakdown requests in the reader", () => {
     expect(tour).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [{ unit: "page" }, "selection"],
+    [{ attachments: [{ type: "image" }] }, "selection"],
+    [{ unit: "page", wholeUnit: true }, "unit"],
+  ])("restricts one-click breakdowns to the supplied page and selection", (detail, scope) => {
+    const { sendMessage } = setup();
+    ask(detail);
+    expect(sendMessage).toHaveBeenCalledWith(
+      expect.any(String),
+      "attachments" in detail ? detail.attachments : undefined,
+      {
+        auto_reading_action: true,
+        reading_breakdown: scope,
+        search_scope: { scope: "section", page_from: 4, page_to: 4 },
+      },
+      undefined,
+      expect.anything(),
+      undefined,
+    );
+  });
+
   it.each([false, true])("retains a snip and opens setup without a canned reply (sample %s)", (sample) => {
     const { sendMessage, requestModel, setSelection } = setup({ configured: false, sample });
     expect(ask({ attachments: [{ type: "image" }] }).defaultPrevented).toBe(true);

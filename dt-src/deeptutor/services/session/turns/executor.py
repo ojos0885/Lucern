@@ -1388,7 +1388,10 @@ class TurnExecutor:
 
                 local_has_user_attachments = bool(local_records)
                 local_viewport_has_render = False
-                if workspace_mode == "immersive_reading":
+                if (
+                    workspace_mode == "immersive_reading"
+                    and payload.get("_reading_breakdown") != "selection"
+                ):
                     vp_parsed = _normalize_reading_viewport(payload.get("reading_viewport"))
                     include_page_render = (
                         _should_render_viewport_page(
@@ -3270,6 +3273,7 @@ class TurnExecutor:
                     "data_saver_mode": data_saver_mode,
                     "guidance_policy": effective_guidance_policy,
                     "auto_reading_action": bool(payload.get("_auto_reading_action")),
+                    "reading_breakdown": payload.get("_reading_breakdown"),
                     # The turn's retrieval window rides along so the agent
                     # loop's pre-seed search can honour it too. Without this the
                     # scope only reached explicit ``rag`` tool calls, and the

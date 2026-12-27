@@ -53,7 +53,7 @@ export function QuestionBreakdownBar({
         ? t("problemBreakdown.pagePrompt", { page: locator })
         : t("problemBreakdown.sectionPrompt");
       window.dispatchEvent(new CustomEvent(READER_ASK_EVENT, {
-        detail: { prompt, locator, unit, quote, breakdown: true },
+        detail: { prompt, locator, unit, quote, breakdown: true, wholeUnit: true },
       }));
       setStatus("idle");
     } catch {

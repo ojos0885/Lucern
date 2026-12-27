@@ -1282,11 +1282,21 @@ class AgenticLoopPipeline:
             if previous_snapshots.get(name) != snapshot:
                 messages.append({"role": "user", "content": snapshot, "_context_snapshot": name})
         companion_tail = str(metadata.get("companion_ephemeral_tail") or "").strip()
-        snip_constraints = (
-            (_SNIP_FAST_SOLVE_CONSTRAINTS_ZH if self.language == "zh" else _SNIP_FAST_SOLVE_CONSTRAINTS_EN)
-            if _is_generic_reading_snip_turn(context)
-            else ""
-        )
+        snip_constraints = ""
+        if metadata.get("reading_breakdown") == "selection":
+            snip_constraints = (
+                "只用本次选区中的文字或截图。条件不全就问缺哪一处，不从别页拼题。"
+                "用两三句话说明第一步的依据和一个易错点，以学生还没算过的一步作结，留给学生回答。"
+                if self.language.startswith("zh")
+                else "Use only the selected text or crop. Ask for missing details instead of filling gaps "
+                "from other pages. Give a first move with a reason, a pitfall and one unanswered question."
+            )
+        elif _is_generic_reading_snip_turn(context):
+            snip_constraints = (
+                _SNIP_FAST_SOLVE_CONSTRAINTS_ZH
+                if self.language == "zh"
+                else _SNIP_FAST_SOLVE_CONSTRAINTS_EN
+            )
         prefix_parts = [p for p in (companion_tail, snip_constraints) if p]
         effective_user_content = (
             f"{chr(10).join(prefix_parts)}\n\n{user_content}" if prefix_parts else user_content

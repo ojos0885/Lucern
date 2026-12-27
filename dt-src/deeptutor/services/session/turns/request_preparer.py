@@ -325,6 +325,10 @@ class TurnRequestPreparer:
         auto_reading_action = _coerce_bool(
             raw_config.pop("auto_reading_action", None), False
         )
+        # One-shot reader scope is independent of translated button copy.
+        breakdown = raw_config.pop("reading_breakdown", None)
+        if not auto_reading_action or breakdown not in ("selection", "unit"):
+            breakdown = None
         raw_guidance_policy = raw_config.pop("guidance_policy", None)
         if not payload.get("guidance_policy") and raw_guidance_policy in (
             "direct_walkthrough",
@@ -567,6 +571,7 @@ class TurnRequestPreparer:
             "_reading_kb_inherit_dismissed": reading_kb_inherit_dismissed,
             "_default_kb_dismissed": default_kb_dismissed,
             "_auto_reading_action": auto_reading_action,
+            "_reading_breakdown": breakdown,
             "strict_answer_review": strict_answer_review,
             "data_saver_mode": data_saver_mode,
         }

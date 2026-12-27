@@ -125,6 +125,36 @@ async def test_reading_snip_fastpath_skips_kb_seed_and_injects_constraints(
     assert _SNIP_FAST_SOLVE_CONSTRAINTS_ZH in final_user_content
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("use_image", [True, False])
+async def test_breakdown_uses_only_the_supplied_crop_or_selection(monkeypatch, use_image):
+    from deeptutor.capabilities.reading.capability import ReadingCapability
+
+    ctx = _make_snip_context(message="拆解我选中的这道题。")
+    ctx.metadata["reading_breakdown"] = "selection"
+    ctx.metadata["reading_viewport"] = {"locator": 3, "selection": "[p.3]" if use_image else "f(x)"}
+    if not use_image:
+        ctx.attachments = []
+    cap = ReadingCapability()
+    assert cap.skip_kb_seed(ctx)
+    assert await cap.pre_loop(ctx, AsyncMock()) is None
+    pipeline = _dummy_pipeline()
+    pipeline._runtime_snapshots = {}
+    pipeline._prompts = {}
+    pipeline._prompt_assembler = SimpleNamespace(
+        user_message=lambda *, context, kb_seed="": context.user_message
+    )
+    monkeypatch.setattr(pipeline, "_build_system_prompt", lambda *_a, **_kw: "SYS")
+    monkeypatch.setattr(pipeline, "_prepare_messages_with_attachments", lambda msgs, _ctx: msgs)
+    messages = pipeline._build_loop_messages(context=ctx, enabled_tools=[], kb_seed="")
+    prompt = str([m for m in messages if m.get("role") == "user"][-1]["content"])
+    assert _SNIP_FAST_SOLVE_CONSTRAINTS_ZH not in prompt
+    assert "选区" in prompt and "第一步" in prompt
+    assert "3x + 2" not in prompt
+    ctx.metadata.pop("reading_breakdown")
+    assert not cap.skip_kb_seed(ctx)
+
+
 def test_tier0_audit_suppresses_low_confidence_for_read_pages_and_snip_image() -> None:
     claim_answer = (
         "根据式 (2.3) 的定义与矩阵相似对角化定理，任意 n 阶实对称矩阵 A 的特征多项式 "

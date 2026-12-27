@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, type RefObject } from "react";
+import { buildSearchScopePayload } from "@/lib/search-scope";
 import { focusReadingComposer, READER_ASK_EVENT } from "@/components/reading/reading-actions-context";
 import { setReadingViewport } from "@/lib/reading-turn-state";
 import { workspaceActionNeedsConfiguration } from "@/lib/workspace-mode";
@@ -16,6 +17,7 @@ import { publishSampleDemoAsk } from "./sample-demo-events";
 
 interface ReaderAskDetail {
   breakdown?: boolean;
+  wholeUnit?: boolean;
   quote?: string;
   locator?: number;
   unit?: string;
@@ -126,6 +128,15 @@ export function useReadingAskActions({
         !workspaceActionNeedsConfiguration(activeCapability)
       ) {
         setReadingViewport({ locator, selection: videoTask ? "" : quote });
+        const readingConfig: Record<string, unknown> = { auto_reading_action: true };
+        if (detail.breakdown) {
+          readingConfig.reading_breakdown = detail.wholeUnit ? "unit" : "selection";
+          if (locator > 0 && (detail.unit === "page" || detail.attachments?.length)) {
+            readingConfig.search_scope = buildSearchScopePayload("section", {
+              pageFrom: locator, pageTo: locator,
+            });
+          }
+        }
         const mergedPedagogyTurn: PedagogyTurnWithExplanationMove | undefined =
           detail.pedagogyTurn || detail.explanationMove
             ? {
@@ -138,7 +149,7 @@ export function useReadingAskActions({
         sendMessage(
           prompt,
           detail.attachments?.length ? detail.attachments : undefined,
-          videoTask ? { video_study_task: videoTask } : { auto_reading_action: true },
+          videoTask ? { video_study_task: videoTask } : readingConfig,
           undefined,
           linkedSessionIds,
           mergedPedagogyTurn ? { pedagogyTurn: mergedPedagogyTurn } : undefined,

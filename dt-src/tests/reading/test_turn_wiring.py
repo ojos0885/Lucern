@@ -338,12 +338,18 @@ async def test_start_turn_strips_auto_reading_action_before_strict_config_valida
                 "knowledge_bases": [],
                 "attachments": [],
                 "language": "zh",
-                "config": {**extra_config, "auto_reading_action": True},
+                "config": {
+                    **extra_config,
+                    "auto_reading_action": True,
+                    "reading_breakdown": "selection",
+                },
             }
         )
 
         prepared = runtime._executions[turn["id"]].payload
         assert prepared["_auto_reading_action"] is True
+        assert prepared["_reading_breakdown"] == "selection"
+        assert "reading_breakdown" not in prepared["config"]
         assert "auto_reading_action" not in prepared["config"]
     finally:
         PathService.reset_instance()
