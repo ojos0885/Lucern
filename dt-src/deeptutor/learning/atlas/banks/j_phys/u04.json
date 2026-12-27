@@ -7549,13 +7549,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "测焦距要量焦点到哪里的距离？",
+              "prompt_zh": "测量透镜焦距时应沿哪个方向摆放标尺？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "光心",
-                "光源"
+                "沿主光轴",
+                "沿透镜直径"
               ],
-              "sub_expected": "光心",
+              "sub_expected": "沿主光轴",
               "sub_checker": "check_closed_choice"
             },
             {

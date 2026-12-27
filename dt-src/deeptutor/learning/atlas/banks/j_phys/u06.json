@@ -1286,13 +1286,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "按同一比例画力时，箭头线段长度代表什么？",
+              "prompt_zh": "画图前，同一张图上各个力的箭头长度应按什么规则确定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "作用时间",
-                "大小"
+                "采用统一标度",
+                "按物体图形的长短确定"
               ],
-              "sub_expected": "大小",
+              "sub_expected": "采用统一标度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7422,13 +7422,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "研究作用线的影响时，两边钩码质量应怎样？",
+              "prompt_zh": "用滑轮悬挂钩码对卡片施加拉力，理想装置中拉力大小由什么决定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不相等",
-                "相等"
+                "所挂钩码的总重",
+                "卡片两孔的间距"
               ],
-              "sub_expected": "相等",
+              "sub_expected": "所挂钩码的总重",
               "sub_checker": "check_closed_choice"
             },
             {
