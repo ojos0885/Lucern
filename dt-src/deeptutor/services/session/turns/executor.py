@@ -109,6 +109,7 @@ def _normalize_reading_viewport(value: Any) -> dict[str, Any]:
         sanitized["locator"] = locator
     return _reading_viewport(sanitized)
 
+
 _VAGUE_STUDY_GOAL_RE = re.compile(
     r"(?:我要|我想|准备|打算|计划|帮我)?\s*(?:备考|准备考|考|学|自学|入门|复习|冲刺|系统学)\s*"
     r"(?:考研|数学[一二三]|高数|高等数学|线代|线性代数|概率论|英语[一二]|政治|408|公考|国考|省考|行测|申论|法考|教资|雅思|托福|GRE|GMAT|微积分|物理|化学|算法|数据结构|机器学习|深度学习|Python|C\+\+|编程|[A-Za-z\u4e00-\u9fff]{2,14})"
@@ -141,7 +142,11 @@ def _detect_vague_study_goal(
     if len(history) > 1:
         return False
     # Gate 3: Zero attachments/images/concrete problem solving intent.
-    if has_image or (extracted_text or "").strip() or turn_intent in ("problem_solving", "direct_escape"):
+    if (
+        has_image
+        or (extracted_text or "").strip()
+        or turn_intent in ("problem_solving", "direct_escape")
+    ):
         return False
     clean = (raw_user_content or "").strip()
     # Gate 4: Short broad request lacking explicit timeline/chapter/formula specifics.
@@ -256,8 +261,7 @@ def _compute_problem_guard_eligibility(
         and effective_pedagogy_for_guard in ("try_first", "coach", "scratchpad_check")
     )
     is_problem_turn = bool(
-        should_run_reference
-        or (guard_problem_intent and mm_mode == "scratchpad_check")
+        should_run_reference or (guard_problem_intent and mm_mode == "scratchpad_check")
     )
     return should_run_reference, is_problem_turn
 
@@ -867,16 +871,21 @@ class TurnExecutor:
             nonlocal assistant_commit_started
             assistant_commit_started = True
             kwargs = dict(
-                session_id=session_id, content=content, capability=capability_name,
-                attachments=generated_attachments or None, metadata=metadata,
+                session_id=session_id,
+                content=content,
+                capability=capability_name,
+                attachments=generated_attachments or None,
+                metadata=metadata,
                 parent_message_id=assistant_parent,
             )
             commit = getattr(self.store, "commit_turn_assistant", None)
             if callable(commit):
                 lease = execution.lease
                 return await commit(
-                    turn_id, owner_id=lease.owner_id if lease else "",
-                    fencing_token=lease.fencing_token if lease else 0, **kwargs,
+                    turn_id,
+                    owner_id=lease.owner_id if lease else "",
+                    fencing_token=lease.fencing_token if lease else 0,
+                    **kwargs,
                 )
             message_id = await self.store.add_message(role="assistant", events=[], **kwargs)
             await self.store.link_turn_message(turn_id, message_id)
@@ -1117,6 +1126,7 @@ class TurnExecutor:
                 from deeptutor.services.cognition.microcard_gating import (
                     has_explicit_quick_check_request,
                 )
+
                 from .fast_path import is_fast_path_eligible, try_entry3_offline_fast_path
 
                 _early_ped_raw = (
@@ -1222,9 +1232,7 @@ class TurnExecutor:
 
             current_user = get_current_user()
             _profile_workspace_id = str(
-                payload.get("_content_workspace_id")
-                or payload.get("workspace_id")
-                or "default"
+                payload.get("_content_workspace_id") or payload.get("workspace_id") or "default"
             )
 
             # ------------------------------------------------------------------
@@ -1252,16 +1260,18 @@ class TurnExecutor:
                         )
                 return resolved_side
 
-            async def _p0_attachments() -> tuple[
-                list[dict[str, Any]],
-                set[str],
-                list[dict[str, Any]],
-                list[str],
-                bool,
-                bool,
-                list[Attachment],
-                list[dict[str, Any]],
-            ]:
+            async def _p0_attachments() -> (
+                tuple[
+                    list[dict[str, Any]],
+                    set[str],
+                    list[dict[str, Any]],
+                    list[str],
+                    bool,
+                    bool,
+                    list[Attachment],
+                    list[dict[str, Any]],
+                ]
+            ):
                 import base64 as _b64
                 import uuid as _uuid
 
@@ -1354,16 +1364,12 @@ class TurnExecutor:
                     if str(record.get("filename") or "").lower().endswith(".pdf")
                 ]
                 pdf_names = {
-                    str(record.get("id") or ""): str(
-                        record.get("filename") or "PDF attachment"
-                    )
+                    str(record.get("id") or ""): str(record.get("filename") or "PDF attachment")
                     for record in pdf_records
                 }
                 loop = asyncio.get_running_loop()
 
-                def _attachment_progress(
-                    attachment_id: str, phase: str, message: str
-                ) -> None:
+                def _attachment_progress(attachment_id: str, phase: str, message: str) -> None:
                     loop.call_soon_threadsafe(
                         lambda: asyncio.create_task(
                             self._publish_live_event(
@@ -1375,9 +1381,7 @@ class TurnExecutor:
                                     content=message,
                                     metadata={
                                         "attachment_id": attachment_id,
-                                        "filename": pdf_names.get(
-                                            attachment_id, "PDF attachment"
-                                        ),
+                                        "filename": pdf_names.get(attachment_id, "PDF attachment"),
                                         "phase": phase,
                                     },
                                 ),
@@ -1416,7 +1420,9 @@ class TurnExecutor:
                         if material_id
                         else False
                     )
-                    if getattr(_reading_viewport_image_attachments, "_is_default_viewport_loader", False):
+                    if getattr(
+                        _reading_viewport_image_attachments, "_is_default_viewport_loader", False
+                    ):
                         vp_records = await asyncio.to_thread(
                             _reading_viewport_image_attachments,
                             material_id,
@@ -1560,24 +1566,18 @@ class TurnExecutor:
                 return locked_band, profile, get_pedagogy_mode()
 
             async def _p0_recent_pedagogy() -> list[dict[str, Any]]:
-                getter = getattr(
-                    self.store, "get_recent_branch_assistant_pedagogy_meta", None
-                )
+                getter = getattr(self.store, "get_recent_branch_assistant_pedagogy_meta", None)
                 if not callable(getter):
                     return []
                 with contextlib.suppress(Exception):
-                    rows = await getter(
-                        session_id, leaf_message_id=branch_parent_id, limit=6
-                    )
+                    rows = await getter(session_id, leaf_message_id=branch_parent_id, limit=6)
                     return list(rows or [])
                 return []
 
             async def _p0_session_prefs() -> dict[str, Any]:
                 with contextlib.suppress(Exception):
                     sess_row = await self.store.get_session(session_id)
-                    if isinstance(sess_row, dict) and isinstance(
-                        sess_row.get("preferences"), dict
-                    ):
+                    if isinstance(sess_row, dict) and isinstance(sess_row.get("preferences"), dict):
                         return dict(sess_row["preferences"])
                 return {}
 
@@ -1593,14 +1593,10 @@ class TurnExecutor:
                     try:
                         mission = get_learning_journal_store().stable_mission_text()
                     except (OSError, ValueError):
-                        logger.exception(
-                            "Unable to read the learning journal; preserving its file"
-                        )
+                        logger.exception("Unable to read the learning journal; preserving its file")
                         mission = ""
                     if memory_references or mission:
-                        return get_memory_store().read_l3_concat(
-                            memory_references, mission=mission
-                        )
+                        return get_memory_store().read_l3_concat(memory_references, mission=mission)
                     return ""
 
                 return await asyncio.to_thread(_read_mem_sync)
@@ -1617,14 +1613,16 @@ class TurnExecutor:
                 a_persona = requested_persona if p_ctx else ""
                 return p_ctx, a_persona, skill_manifest()
 
-            async def _p0_mastery() -> tuple[
-                dict[str, Any] | None,
-                dict[str, Any] | None,
-                dict[str, Any] | None,
-                str,
-                str,
-                tuple[str, ...],
-            ]:
+            async def _p0_mastery() -> (
+                tuple[
+                    dict[str, Any] | None,
+                    dict[str, Any] | None,
+                    dict[str, Any] | None,
+                    str,
+                    str,
+                    tuple[str, ...],
+                ]
+            ):
                 card_grade: dict[str, Any] | None = None
                 card_rejection: dict[str, Any] | None = None
                 card_skip: dict[str, Any] | None = None
@@ -1673,8 +1671,7 @@ class TurnExecutor:
                                 prereqs = tuple(
                                     str(x)
                                     for x in (
-                                        getattr(active_kp, "atlas_prerequisite_ids", ())
-                                        or ()
+                                        getattr(active_kp, "atlas_prerequisite_ids", ()) or ()
                                     )
                                     if x
                                 )
@@ -1952,9 +1949,7 @@ class TurnExecutor:
                 if _pace_pref_update is None:
                     return
                 with contextlib.suppress(Exception):
-                    await self.store.update_session_preferences(
-                        session_id, _pace_pref_update
-                    )
+                    await self.store.update_session_preferences(session_id, _pace_pref_update)
 
             async def _p1_sources() -> tuple[str, dict[str, str], list[str], str, str, str, str]:
                 nonlocal notebook_context, history_context, question_bank_context
@@ -2010,9 +2005,7 @@ class TurnExecutor:
                             notebook_references,
                         )
                         if referenced_records:
-                            analysis_agent = NotebookAnalysisAgent(
-                                language=turn_lang
-                            )
+                            analysis_agent = NotebookAnalysisAgent(language=turn_lang)
                             local_nb_ctx = await analysis_agent.analyze(
                                 user_question=raw_user_content,
                                 records=referenced_records,
@@ -2078,9 +2071,7 @@ class TurnExecutor:
                             )
 
                         if history_records:
-                            analysis_agent = NotebookAnalysisAgent(
-                                language=turn_lang
-                            )
+                            analysis_agent = NotebookAnalysisAgent(language=turn_lang)
                             local_hist_ctx = await analysis_agent.analyze(
                                 user_question=raw_user_content,
                                 records=history_records,
@@ -2094,7 +2085,9 @@ class TurnExecutor:
                                     output = record.get("output")
                                     if not output:
                                         continue
-                                    part = f"## Session: {record.get('title', 'Untitled')}\n{output}"
+                                    part = (
+                                        f"## Session: {record.get('title', 'Untitled')}\n{output}"
+                                    )
                                     if total + len(part) > MAX_FALLBACK_CHARS:
                                         remaining = MAX_FALLBACK_CHARS - total
                                         if remaining > 100:
@@ -2114,9 +2107,7 @@ class TurnExecutor:
                     if quotes:
                         context_parts.append(quote_block(quotes))
                     if document_texts:
-                        context_parts.append(
-                            "[Attached Documents]\n" + "\n\n".join(document_texts)
-                        )
+                        context_parts.append("[Attached Documents]\n" + "\n\n".join(document_texts))
                     if book_context:
                         context_parts.append(f"[Book Context]\n{book_context}")
                     if local_nb_ctx:
@@ -2223,10 +2214,9 @@ class TurnExecutor:
                     _tail_anchor_min_msgs = (_interval_turns - 1) * 2
             except Exception:  # noqa: BLE001
                 _tail_anchor_min_msgs = 4
-            _needs_tail_anchor = (
-                len(history_result.conversation_history) >= _tail_anchor_min_msgs
-                or bool((history_result.conversation_summary or "").strip())
-            )
+            _needs_tail_anchor = len(
+                history_result.conversation_history
+            ) >= _tail_anchor_min_msgs or bool((history_result.conversation_summary or "").strip())
 
             feynman_origin_question = _resolve_feynman_origin_question(
                 raw_user_content=raw_user_content,
@@ -2371,9 +2361,7 @@ class TurnExecutor:
 
                 vp = _normalize_reading_viewport(payload.get("reading_viewport"))
                 active_locator = int(
-                    (vp.get("locator") or vp.get("page") or 1)
-                    if isinstance(vp, dict)
-                    else 1
+                    (vp.get("locator") or vp.get("page") or 1) if isinstance(vp, dict) else 1
                 )
 
                 # Round 67 P0.2 (Q4): Extract image data URL + OCR text for multimodal problem & scratchpad routing
@@ -2462,7 +2450,10 @@ class TurnExecutor:
                 ):
                     effective_pedagogy = "scratchpad_check"
                     turn_intent = "problem_solving"
-                elif mm_mode == "blank_problem_image" and turn_intent not in ("direct_escape", "stuck_hint"):
+                elif mm_mode == "blank_problem_image" and turn_intent not in (
+                    "direct_escape",
+                    "stuck_hint",
+                ):
                     turn_intent = "problem_solving"
                     if effective_pedagogy == "direct":
                         effective_pedagogy = resolve_effective_pedagogy_mode(
@@ -2523,9 +2514,7 @@ class TurnExecutor:
                 _affective_state = str(_guard_controls.get("affective_state") or "none")
                 _plain_talk_mode = bool(_guard_controls.get("plain_talk_mode"))
                 _is_tired_farewell = bool(_guard_controls.get("tired_farewell"))
-                _skip_answer_review = bool(
-                    _skip_answer_review or fsm_decision.skip_answer_review
-                )
+                _skip_answer_review = bool(_skip_answer_review or fsm_decision.skip_answer_review)
                 _turn_pedagogy_meta = TurnPedagogyMeta(
                     stage=fsm_decision.stage,
                     feynman_skippable=fsm_decision.feynman_skippable,
@@ -2597,14 +2586,16 @@ class TurnExecutor:
                     # explicit `direct` mode or `direct_escape`). For explicit
                     # scratchpad checks under `direct` mode, record turn_guard
                     # metadata deterministically without spawning reference_task.
-                    _should_run_reference, _computed_problem_turn = _compute_problem_guard_eligibility(
-                        effective_guidance_policy=effective_guidance_policy,
-                        is_mastery_cap=is_mastery_cap,
-                        turn_intent=turn_intent,
-                        mm_mode=mm_mode,
-                        fsm_stage=fsm_decision.stage,
-                        enable_spoiler_gate=interaction_policy.enable_spoiler_gate,
-                        effective_pedagogy_for_guard=_effective_pedagogy_for_guard,
+                    _should_run_reference, _computed_problem_turn = (
+                        _compute_problem_guard_eligibility(
+                            effective_guidance_policy=effective_guidance_policy,
+                            is_mastery_cap=is_mastery_cap,
+                            turn_intent=turn_intent,
+                            mm_mode=mm_mode,
+                            fsm_stage=fsm_decision.stage,
+                            enable_spoiler_gate=interaction_policy.enable_spoiler_gate,
+                            effective_pedagogy_for_guard=_effective_pedagogy_for_guard,
+                        )
                     )
                     if _computed_problem_turn:
                         _is_problem_turn = True
@@ -2685,9 +2676,9 @@ class TurnExecutor:
                     )
                 elif fsm_decision.stage == "feynman_diagnose":
                     turn_pedagogy_parts.append(
-                        f"先自然回应学习者的直觉（肯定说对的点，温和点明偏差），接着用一两段通顺短文把第一个核心意思讲明白（正文约 200 字以内），顺口问一句是否清楚；文末附 `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"继续下一步\"}}>>`。"
+                        f'先自然回应学习者的直觉（肯定说对的点，温和点明偏差），接着用一两段通顺短文把第一个核心意思讲明白（正文约 200 字以内），顺口问一句是否清楚；文末附 `<<pace-meta {{"has_more": {str(fsm_decision.one_bite_has_more).lower()}, "next_label": "继续下一步"}}>>`。'
                         if turn_lang.startswith("zh")
-                        else f"Respond naturally to the learner's intuition (credit what fits, gently clarify what drifts), then unpack just the first core idea in 1–2 short conversational paragraphs (~150 words) with a quick check-in; end with `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"Continue\"}}>>`."
+                        else f'Respond naturally to the learner\'s intuition (credit what fits, gently clarify what drifts), then unpack just the first core idea in 1–2 short conversational paragraphs (~150 words) with a quick check-in; end with `<<pace-meta {{"has_more": {str(fsm_decision.one_bite_has_more).lower()}, "next_label": "Continue"}}>>`.'
                     )
                 elif fsm_decision.stage == "one_bite_step":
                     if fsm_decision.one_bite_step_index >= 12:
@@ -2719,9 +2710,7 @@ class TurnExecutor:
                             if (material_kind == "paper" and cognitive_lens == "steelman")
                             else ""
                         ),
-                        high_risk=detect_high_risk_domain(
-                            raw_user_content, lens_selection_excerpt
-                        ),
+                        high_risk=detect_high_risk_domain(raw_user_content, lens_selection_excerpt),
                     )
                     if lens_block:
                         turn_pedagogy_parts.append(lens_block)
@@ -2794,14 +2783,18 @@ class TurnExecutor:
                         fsm_decision.feynman_skipped
                         or feynman_action == "skip_direct"
                         or bool(feynman_origin_question)
-                        or bool(_ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match((raw_user_content or "").strip()))
+                        or bool(
+                            _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match(
+                                (raw_user_content or "").strip()
+                            )
+                        )
                     )
                 )
                 if fsm_decision.stage == "direct" and feynman_origin_question:
                     turn_pedagogy_parts.append(
                         f"【直接讲解主题锚定】学习者跳过了费曼热身，要求直接回答其上一轮原问题：「{feynman_origin_question[:320]}」。请严格围绕该原问题展开完整讲解，并逐一兑现其中提出的具体要求（如结合教材原文、配可交互图解、出随堂验真小题等）；切勿因本轮消息简短而跑题去讲当前页上的其他无关例题或小节。"
                         if turn_lang.startswith("zh")
-                        else f"[Direct-Explanation Topic Anchor] The learner skipped the warm-up and requested a direct answer to their previous question: \"{feynman_origin_question[:320]}\". Answer that exact original question thoroughly and fulfill every explicit request in it (such as textbook grounding, an interactive visual, or a quick check); do NOT drift to unrelated examples or sections on the same page."
+                        else f'[Direct-Explanation Topic Anchor] The learner skipped the warm-up and requested a direct answer to their previous question: "{feynman_origin_question[:320]}". Answer that exact original question thoroughly and fulfill every explicit request in it (such as textbook grounding, an interactive visual, or a quick check); do NOT drift to unrelated examples or sections on the same page.'
                     )
                 if _is_direct_skip_turn:
                     turn_pedagogy_parts.append(
@@ -2899,7 +2892,9 @@ class TurnExecutor:
                             )
                         )
                     else:
-                        turn_pedagogy_parts.append(interaction_policy.prompt_block.tail_anchor_compact)
+                        turn_pedagogy_parts.append(
+                            interaction_policy.prompt_block.tail_anchor_compact
+                        )
                 if not side_chat_context:
                     from deeptutor.services.cognition.memory_prompt import dynamic_cognition
 
@@ -3028,6 +3023,7 @@ class TurnExecutor:
             from deeptutor.services.cognition.microcard_gating import (
                 has_explicit_quick_check_request,
             )
+
             from .fast_path import is_fast_path_eligible, try_run_teaching_fast_path
 
             _prep_ms = max(0, int(round((time.perf_counter() - _turn_started_at) * 1000.0)))
@@ -3095,7 +3091,9 @@ class TurnExecutor:
                     branch_parent_id=branch_parent_id,
                     publish_event=self._publish_live_event,
                     flush_events=self._flush_buffered_events,
-                    transition_execution=lambda ex, st, err="": self._transition_execution(ex, st, err),
+                    transition_execution=lambda ex, st, err="": self._transition_execution(
+                        ex, st, err
+                    ),
                     turn_started_at=_turn_started_at,
                     prep_ms=_prep_ms,
                     followup_question_context=followup_question_context,
@@ -3224,7 +3222,9 @@ class TurnExecutor:
                 }
                 if ephemeral_vp_ids:
                     effective_attachments = [
-                        a for a in attachments if str(getattr(a, "id", "") or "") not in ephemeral_vp_ids
+                        a
+                        for a in attachments
+                        if str(getattr(a, "id", "") or "") not in ephemeral_vp_ids
                     ]
 
             if step_question:
@@ -3386,7 +3386,9 @@ class TurnExecutor:
                         payload.get("reading_workspace_id")
                     ),
                     "immersive_reading_mode": workspace_mode == WORKSPACE_MODE_READING,
-                    "reading_viewport": _normalize_reading_viewport(payload.get("reading_viewport")),
+                    "reading_viewport": _normalize_reading_viewport(
+                        payload.get("reading_viewport")
+                    ),
                     "book_context": book_context,
                     "book_context_warnings": book_context_result.warnings,
                     "question_bank_context": question_bank_context,
@@ -3432,7 +3434,11 @@ class TurnExecutor:
             _turn_first_token_at: float | None = None
             _turn_first_visible_token_at: float | None = None
             _turn_had_sources = bool(
-                active_mat_id or reading_references or book_references or explicit_kbs or inherited_kb
+                active_mat_id
+                or reading_references
+                or book_references
+                or explicit_kbs
+                or inherited_kb
             )
             _turn_source_locators = sum(
                 len(r.get("locators") or []) for r in reading_references if isinstance(r, dict)
@@ -3440,14 +3446,21 @@ class TurnExecutor:
             _seen_tool_locators: set[tuple[str, int]] = set()
             from deeptutor.core.stream_cleanup import owned_stream
 
-            async with local_foreground_scope(
-                binding=getattr(llm_config, "provider_name", None)
-                or getattr(llm_config, "binding", None),
-                base_url=getattr(llm_config, "effective_url", None)
-                or getattr(llm_config, "base_url", None),
-            ), owned_stream(self.turn_engine.execute(context)) as events:
+            async with (
+                local_foreground_scope(
+                    binding=getattr(llm_config, "provider_name", None)
+                    or getattr(llm_config, "binding", None),
+                    base_url=getattr(llm_config, "effective_url", None)
+                    or getattr(llm_config, "base_url", None),
+                ),
+                owned_stream(self.turn_engine.execute(context)) as events,
+            ):
                 async for event in events:
-                    if execution.cancel_requested or execution.shutdown_requested or execution.lease_lost:
+                    if (
+                        execution.cancel_requested
+                        or execution.shutdown_requested
+                        or execution.lease_lost
+                    ):
                         raise asyncio.CancelledError
                     if event.type == StreamEventType.SESSION:
                         continue
@@ -3470,7 +3483,9 @@ class TurnExecutor:
                     ):
                         # Stage-2 arbitration (e.g. brief_page_answer / page_lookup) downgraded
                         # effective_pedagogy to "direct" after pre_loop(): bypass spoiler gate.
-                        _flushed_held = _spoiler_gate._buffer.getvalue()[_spoiler_gate.emitted_len :]
+                        _flushed_held = _spoiler_gate._buffer.getvalue()[
+                            _spoiler_gate.emitted_len :
+                        ]
                         if _flushed_held:
                             _clean_held = _pace_meta_filter.feed(_flushed_held)
                             if _clean_held:
@@ -3478,7 +3493,8 @@ class TurnExecutor:
                                     type=StreamEventType.CONTENT,
                                     content=_clean_held,
                                     source=_last_content_source or capability_name,
-                                    metadata=_last_content_meta or {"call_kind": "llm_final_response"},
+                                    metadata=_last_content_meta
+                                    or {"call_kind": "llm_final_response"},
                                 )
                                 if _turn_first_visible_token_at is None and _clean_held.strip():
                                     _turn_first_visible_token_at = time.perf_counter()
@@ -3487,7 +3503,9 @@ class TurnExecutor:
                         _spoiler_gate = None
                         _effective_pedagogy_for_guard = "direct"
                         _is_problem_turn = False
-                    if event.type == StreamEventType.SOURCES and (event.metadata or {}).get("sources"):
+                    if event.type == StreamEventType.SOURCES and (event.metadata or {}).get(
+                        "sources"
+                    ):
                         from deeptutor.agents.loop.answer_review import (
                             extract_physical_page_from_source,
                         )
@@ -3521,7 +3539,11 @@ class TurnExecutor:
                         ):
                             _tm_mat = str(_tm.get("material_id") or active_mat_id or "")
                             for _loc in _tm["locators"]:
-                                if isinstance(_loc, int) and not isinstance(_loc, bool) and _loc >= 1:
+                                if (
+                                    isinstance(_loc, int)
+                                    and not isinstance(_loc, bool)
+                                    and _loc >= 1
+                                ):
                                     _turn_had_sources = True
                                     _key = (_tm_mat, _loc)
                                     if _key not in _seen_tool_locators:
@@ -3541,7 +3563,11 @@ class TurnExecutor:
                     _settle_answer_round(event, content_segments)
                     _capture_this = _should_capture_assistant_content(event)
                     _raw_ev_content = event.content
-                    if _capture_this and _turn_first_token_at is None and (_raw_ev_content or "").strip():
+                    if (
+                        _capture_this
+                        and _turn_first_token_at is None
+                        and (_raw_ev_content or "").strip()
+                    ):
                         _turn_first_token_at = time.perf_counter()
                     _raw_ev_call_id = (event.metadata or {}).get("call_id")
                     # Suppress raw reasoning/thinking tokens from live WS & public events while
@@ -3560,7 +3586,10 @@ class TurnExecutor:
                             and not reference_task.cancelled()
                             and reference_task.exception() is None
                         ):
-                            _live_exp = str((reference_task.result() or {}).get("final_answer") or "") or _local_sympy_final_answer
+                            _live_exp = (
+                                str((reference_task.result() or {}).get("final_answer") or "")
+                                or _local_sympy_final_answer
+                            )
                         _safe_chunk = _spoiler_gate.feed(_raw_ev_content, expected_answer=_live_exp)
                         if not _safe_chunk:
                             content_segments.append(
@@ -3610,7 +3639,9 @@ class TurnExecutor:
                             )
                     # Stamp the settled body boundary before publication: a
                     # coordinator or a full journal batch may persist it immediately.
-                    _stamp_content_offset({"type": event.type.value, "metadata": event.metadata}, _persisted_answer)
+                    _stamp_content_offset(
+                        {"type": event.type.value, "metadata": event.metadata}, _persisted_answer
+                    )
                     if (
                         event.type == StreamEventType.CONTENT
                         and _turn_first_visible_token_at is None
@@ -3638,7 +3669,10 @@ class TurnExecutor:
                     and not reference_task.cancelled()
                     and reference_task.exception() is None
                 ):
-                    _live_exp_end = str((reference_task.result() or {}).get("final_answer") or "") or _local_sympy_final_answer
+                    _live_exp_end = (
+                        str((reference_task.result() or {}).get("final_answer") or "")
+                        or _local_sympy_final_answer
+                    )
                 _spoiler_tail_chunk = _spoiler_gate.flush(expected_answer=_live_exp_end)
             _pace_tail_chunk = (
                 _pace_meta_filter.feed(_spoiler_tail_chunk) if _spoiler_tail_chunk else ""
@@ -3791,16 +3825,16 @@ class TurnExecutor:
             assistant_provider_metadata = {
                 **(assistant_provider_metadata or {}),
                 **(
-                    {"model_turn": context.runtime.model_turn}
-                    if context.runtime.model_turn
-                    else {}
+                    {"model_turn": context.runtime.model_turn} if context.runtime.model_turn else {}
                 ),
                 "turn_pedagogy_meta": finalized_turn_pedagogy_meta,
                 "trust_posture_meta": finalized_trust_posture_meta,
                 "turn_latency": _turn_latency,
             }
 
-            assistant_message_id = await _commit_assistant(assistant_content, assistant_provider_metadata)
+            assistant_message_id = await _commit_assistant(
+                assistant_content, assistant_provider_metadata
+            )
             turn_status, turn_error = _resolve_turn_outcome(
                 assistant_events,
                 pending_done_event,
@@ -3869,13 +3903,10 @@ class TurnExecutor:
                             await asyncio.wait_for(asyncio.shield(reference_task), timeout=0.9)
                         except Exception:  # noqa: BLE001
                             pass
-                    _ref_ready = (
-                        reference_task is None
-                        or (
-                            reference_task.done()
-                            and not reference_task.cancelled()
-                            and reference_task.exception() is None
-                        )
+                    _ref_ready = reference_task is None or (
+                        reference_task.done()
+                        and not reference_task.cancelled()
+                        and reference_task.exception() is None
                     )
                     if _ref_ready or (_spoiler_gate is not None and _spoiler_gate.tripped):
                         _inline_ref = (
@@ -3891,7 +3922,9 @@ class TurnExecutor:
                             Path(self.store.db_path),
                             turn_id=turn_id,
                             session_id=session_id,
-                            assistant_message_id=int(assistant_message_id) if assistant_message_id else None,
+                            assistant_message_id=int(assistant_message_id)
+                            if assistant_message_id
+                            else None,
                             user_prompt=raw_user_content,
                             assistant_answer=assistant_content,
                             pedagogy_mode=_effective_pedagogy_for_guard,
@@ -3910,10 +3943,14 @@ class TurnExecutor:
                         )
                         _inline_ref_sol = _inline_guard.get("reference_solution")
                         _guard_finalized_inline = _ref_ready
-                        _guard_consistency = str(_inline_guard.get("tutor_consistency") or "unchecked")
+                        _guard_consistency = str(
+                            _inline_guard.get("tutor_consistency") or "unchecked"
+                        )
                         _updated_trust = compute_trust_posture(
                             had_sources=_turn_had_sources,
-                            locator_count=int(finalized_trust_posture_meta.get("locator_count") or 0),
+                            locator_count=int(
+                                finalized_trust_posture_meta.get("locator_count") or 0
+                            ),
                             citation_coverage=finalized_trust_posture_meta.get("citation_coverage"),
                             active_lens=cognitive_lens,  # type: ignore[arg-type]
                             high_risk_domain=lens_high_risk_domain,
@@ -3948,7 +3985,9 @@ class TurnExecutor:
                             "turn_guard": {
                                 "turn_id": turn_id,
                                 "session_id": session_id,
-                                "assistant_message_id": int(assistant_message_id) if assistant_message_id else None,
+                                "assistant_message_id": int(assistant_message_id)
+                                if assistant_message_id
+                                else None,
                                 "pedagogy_mode": _inline_guard["pedagogy_mode"],
                                 "is_first_turn": _inline_guard["is_first_turn"],
                                 "student_tried_first": False,
@@ -3958,8 +3997,14 @@ class TurnExecutor:
                                 "tutor_consistency": _inline_guard["tutor_consistency"],
                                 "student_attempt_graded": False,
                                 "student_attempt_correct": None,
-                                "knowledge_point": str((_inline_ref_sol or {}).get("knowledge_point") or ""),
-                                **({"full_content": assistant_content} if _inline_guard["leaked"] else {}),
+                                "knowledge_point": str(
+                                    (_inline_ref_sol or {}).get("knowledge_point") or ""
+                                ),
+                                **(
+                                    {"full_content": assistant_content}
+                                    if _inline_guard["leaked"]
+                                    else {}
+                                ),
                             },
                         }
                 except Exception:  # noqa: BLE001
@@ -4005,7 +4050,12 @@ class TurnExecutor:
                         _visible_ttft_ms
                         if _visible_ttft_ms is not None
                         else (
-                            max(1, int(round((_turn_first_token_at - _turn_stream_started_at) * 1000.0)))
+                            max(
+                                1,
+                                int(
+                                    round((_turn_first_token_at - _turn_stream_started_at) * 1000.0)
+                                ),
+                            )
                             if _turn_first_token_at is not None
                             else None
                         )
@@ -4048,7 +4098,9 @@ class TurnExecutor:
                         if isinstance(_usd, (int, float)) and _usd >= 0:
                             _cost_cny_cents = max(0, int(round(float(_usd) * 725.0)))
                     _meta_tel: dict[str, Any] = {
-                        "surface": "reading" if workspace_mode == WORKSPACE_MODE_READING else "chat",
+                        "surface": "reading"
+                        if workspace_mode == WORKSPACE_MODE_READING
+                        else "chat",
                         "turn_llm_calls": _llm_calls,
                     }
                     if _ttft_ms is not None:
@@ -4103,9 +4155,21 @@ class TurnExecutor:
                 # Round 65 P0.3 + Round 66 P0.2 + Round 67 P0.2: Spawn post-turn guard/draft BEFORE
                 # awaiting session title generation so title LLM latency never delays learning state!
                 if (
-                    (capability_name or "") in {"", "chat", "immersive_reading", "deep_question", "video_lesson", "mastery_path"}
+                    (capability_name or "")
+                    in {
+                        "",
+                        "chat",
+                        "immersive_reading",
+                        "deep_question",
+                        "video_lesson",
+                        "mastery_path",
+                    }
                     and getattr(self.store, "db_path", None)
-                    and (_is_problem_turn or _can_check_followup or len(assistant_content.strip()) >= 120)
+                    and (
+                        _is_problem_turn
+                        or _can_check_followup
+                        or len(assistant_content.strip()) >= 120
+                    )
                 ):
                     try:
                         from deeptutor.services.practice.closed_loop_engine import (
@@ -4123,7 +4187,9 @@ class TurnExecutor:
                             else 0
                         )
                         _post_db = Path(self.store.db_path)
-                        _post_mat_id = str(_reading_material_id(payload.get("reading_material_id")) or "")
+                        _post_mat_id = str(
+                            _reading_material_id(payload.get("reading_material_id")) or ""
+                        )
                         _post_msg_id = int(assistant_message_id) if assistant_message_id else None
 
                         async def _run_post_turn_guard_and_draft() -> None:
@@ -4168,7 +4234,10 @@ class TurnExecutor:
                                                 allow_llm_judge=False,
                                                 forced_fold_offset=(
                                                     _spoiler_gate.trip_offset
-                                                    if (_spoiler_gate is not None and _spoiler_gate.tripped)
+                                                    if (
+                                                        _spoiler_gate is not None
+                                                        and _spoiler_gate.tripped
+                                                    )
                                                     else None
                                                 ),
                                                 guidance_policy=effective_guidance_policy,
@@ -4176,7 +4245,10 @@ class TurnExecutor:
                                             )
                                             ref_sol = guard_out.get("reference_solution")
                                         except Exception:  # noqa: BLE001
-                                            logger.debug("Post-turn runtime tutor guard failed", exc_info=True)
+                                            logger.debug(
+                                                "Post-turn runtime tutor guard failed",
+                                                exc_info=True,
+                                            )
                                     # WP-11 LLM Call Budget Gate: disable implicit per-turn
                                     # flashcard auto-drafting by default so ordinary chat
                                     # turns stay within 1-2 LLM calls. Users still draft
@@ -4185,7 +4257,10 @@ class TurnExecutor:
                                     _auto_draft_opt_in = os.getenv(
                                         "DEEPTUTOR_AUTO_DRAFT_PER_TURN", ""
                                     ).strip().lower() in {"1", "true", "yes", "on"}
-                                    if _auto_draft_opt_in and len((assistant_content or "").strip()) >= 120:
+                                    if (
+                                        _auto_draft_opt_in
+                                        and len((assistant_content or "").strip()) >= 120
+                                    ):
                                         try:
                                             await auto_draft_staged_cards_from_turn(
                                                 _post_db,
@@ -4199,7 +4274,10 @@ class TurnExecutor:
                                                 reference_solution=ref_sol,
                                             )
                                         except Exception:  # noqa: BLE001
-                                            logger.debug("Post-turn staged card auto-draft skipped", exc_info=True)
+                                            logger.debug(
+                                                "Post-turn staged card auto-draft skipped",
+                                                exc_info=True,
+                                            )
                                     if _can_check_followup and isinstance(new_user_message_id, int):
                                         try:
                                             await evaluate_student_followup_attempt(
@@ -4211,9 +4289,14 @@ class TurnExecutor:
                                                 language=turn_lang,
                                             )
                                         except Exception:  # noqa: BLE001
-                                            logger.debug("Student follow-up attempt grading skipped", exc_info=True)
+                                            logger.debug(
+                                                "Student follow-up attempt grading skipped",
+                                                exc_info=True,
+                                            )
                             except (MemoryCriticalError, TimeoutError, asyncio.TimeoutError):
-                                logger.debug("Post-turn guard/draft deferred due to local memory pressure or slot timeout")
+                                logger.debug(
+                                    "Post-turn guard/draft deferred due to local memory pressure or slot timeout"
+                                )
 
                         asyncio.create_task(_run_post_turn_guard_and_draft())
                         reference_handed_off = True
@@ -4309,8 +4392,10 @@ class TurnExecutor:
             # we are already unwinding a cancellation. Every step is
             # suppressed separately so the status update below always runs —
             # a turn left "running" gets mislabelled as a restart orphan.
-            if not stream_done_sent and assistant_message_id is None and (
-                partial_content or generated_attachments or assistant_events
+            if (
+                not stream_done_sent
+                and assistant_message_id is None
+                and (partial_content or generated_attachments or assistant_events)
             ):
                 with contextlib.suppress(Exception):
                     assistant_message_id = await asyncio.shield(
@@ -4369,7 +4454,10 @@ class TurnExecutor:
             terminal_error = failure_text(turn_lang, fields)
             logger.error(
                 "Turn %s failed (%s, code=%s, status=%s, done=%s)",
-                turn_id, type(exc).__name__, resolved_failure_code, fields.get("http_status"),
+                turn_id,
+                type(exc).__name__,
+                resolved_failure_code,
+                fields.get("http_status"),
                 stream_done_sent,
             )
             if stream_done_sent:

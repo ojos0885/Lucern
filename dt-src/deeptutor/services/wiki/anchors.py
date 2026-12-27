@@ -349,14 +349,11 @@ def resolve_anchor(
 
     eff_mid = str(material_id or (stored["material_id"] if stored else "") or "").strip()
     eff_page = max(1, int(page_1based or (stored["page_1based"] if stored else 1) or 1))
-    eff_quote = clamp_fallback_quote(
-        fallback_quote or (stored["fallback_quote"] if stored else "")
-    )
+    eff_quote = clamp_fallback_quote(fallback_quote or (stored["fallback_quote"] if stored else ""))
     eff_qhash = compute_quote_hash(eff_quote) or (stored["quote_hash"] if stored else "")
     raw_caller_ws = normalize_workspace_wire_id(content_workspace_id or reading_workspace_id)
     eff_ws_wire = normalize_workspace_wire_id(
-        raw_caller_ws
-        or (stored["content_workspace_id"] if stored else "")
+        raw_caller_ws or (stored["content_workspace_id"] if stored else "")
     )
     eff_collection = str(
         reading_collection_id or (stored["reading_collection_id"] if stored else "") or ""

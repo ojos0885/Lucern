@@ -81,7 +81,9 @@ DEFAULT_TABLE_PATCH_DPI = 220
 DEFAULT_REGION_REFINE_TIMEOUT_SEC = 25.0
 _LOCAL_OCR_FALLBACK_TIMEOUT_SEC = 4.0
 
-_TABLE_CAPTION_RE = re.compile(r"(?:\b(?:Table|Tab\.?)\s*\d*(?:[-–.]\d+)?|表\s*\d+(?:[-–.]\d+)?)", re.IGNORECASE)
+_TABLE_CAPTION_RE = re.compile(
+    r"(?:\b(?:Table|Tab\.?)\s*\d*(?:[-–.]\d+)?|表\s*\d+(?:[-–.]\d+)?)", re.IGNORECASE
+)
 _NON_TABLE_BOX_HEADER_RE = re.compile(
     r"(?:^|\b)(?:Abstract|Introduction|Algorithm\s+\d+|Theorem\s*\d*|Lemma\s*\d*|Proof\b|Corollary\s*\d*|Proposition\s*\d*|Definition\s*\d*|Listing\s+\d+|Appendix\b)",
     re.IGNORECASE,
@@ -91,9 +93,7 @@ _SECTION_OR_CAPTION_BREAK_RE = re.compile(
     r"(?:^\s*[（(][一二三四五六七八九十\d]+[）)]|\b(?:Table|Tab\.?)\s*\d+(?:[-–.]\d+)?|表\s*\d+(?:[-–.]\d+)?)",
     re.IGNORECASE,
 )
-_MD_TABLE_SEP_RE = re.compile(
-    r"(?m)^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$"
-)
+_MD_TABLE_SEP_RE = re.compile(r"(?m)^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$")
 _MARKER_START_TMPL = "<!-- lucern-region-patch:{patch_id} -->"
 _MARKER_END_TMPL = "<!-- /lucern-region-patch:{patch_id} -->"
 
@@ -947,9 +947,7 @@ def _same_column_or_overlap(
         return False
     a_center = 0.5 * (a[0] + a[2])
     b_center = 0.5 * (b[0] + b[2])
-    opposite_sides = (a_center < 0.48 and b_center > 0.52) or (
-        b_center < 0.48 and a_center > 0.52
-    )
+    opposite_sides = (a_center < 0.48 and b_center > 0.52) or (b_center < 0.48 and a_center > 0.52)
     if opposite_sides:
         spans_wide = (a[2] - a[0]) >= 0.45 or (b[2] - b[0]) >= 0.45
         if horiz_overlap <= 0.02 or not spans_wide:
@@ -1166,8 +1164,7 @@ def _detect_multicolumn_tables(
         caption_blocks = [
             (b_box, b_txt)
             for b_box, b_txt in all_norm_blocks
-            if _boxes_intersect(caption_band, b_box, tol=0.005)
-            and _TABLE_CAPTION_RE.search(b_txt)
+            if _boxes_intersect(caption_band, b_box, tol=0.005) and _TABLE_CAPTION_RE.search(b_txt)
         ]
         if caption_blocks:
             min_cap_y0 = min(b[0][1] for b in caption_blocks)
@@ -1516,9 +1513,7 @@ def _list_page_locked(store: Any, material_id: str, locator: int) -> dict[str, A
 # ---------------------------------------------------------------------------
 
 
-def _region_refine_prompts(
-    *, region_kind: RegionKind, language: str
-) -> tuple[str, str]:
+def _region_refine_prompts(*, region_kind: RegionKind, language: str) -> tuple[str, str]:
     zh = str(language or "zh").lower().startswith("zh")
     if region_kind == "table_multicolumn":
         if zh:
@@ -1573,7 +1568,11 @@ def _passes_region_quality_gate(
         return True, float(after_report.score), ""
 
     # formula / mixed
-    if before_corrupted and (after_report.score >= before_score or after_report.corrupted and after_report.score >= max(0.30, before_score)):
+    if before_corrupted and (
+        after_report.score >= before_score
+        or after_report.corrupted
+        and after_report.score >= max(0.30, before_score)
+    ):
         if after_report.score >= before_score:
             return False, float(after_report.score), "anomaly_score_not_reduced"
     if not before_corrupted and after_report.corrupted:
@@ -1654,12 +1653,18 @@ async def refine_region_patch(
             eff_kind = region_kind
             before_score = 0.0
             original_excerpt = ""
-        before_corrupted = before_score >= 0.30 or sniff_formula_anomalies(original_excerpt).corrupted
+        before_corrupted = (
+            before_score >= 0.30 or sniff_formula_anomalies(original_excerpt).corrupted
+        )
 
     eff_dpi = (
         int(dpi)
         if dpi is not None
-        else (DEFAULT_TABLE_PATCH_DPI if eff_kind == "table_multicolumn" else DEFAULT_FORMULA_PATCH_DPI)
+        else (
+            DEFAULT_TABLE_PATCH_DPI
+            if eff_kind == "table_multicolumn"
+            else DEFAULT_FORMULA_PATCH_DPI
+        )
     )
     eff_dpi = max(150, min(288, eff_dpi))
 
@@ -1763,7 +1768,9 @@ async def refine_region_patch(
                                     before_score=before_score,
                                 )
                                 if ok_gate:
-                                    return cand_md, str(onnx_res.get("engine") or "rapid_latex_onnx")
+                                    return cand_md, str(
+                                        onnx_res.get("engine") or "rapid_latex_onnx"
+                                    )
                         return "", ""
 
                     local_fallback_md, local_fallback_model = await asyncio.wait_for(

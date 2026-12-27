@@ -13828,7 +13828,9 @@ UNIVERSAL_MISCONCEPTION_CODES: frozenset[str] = frozenset(
 
 def get_stem_misconception_codes() -> tuple[str, ...]:
     """Return all canonical STEM misconception codes in taxonomy order."""
-    return tuple(code for code, meta in MISCONCEPTION_TAXONOMY.items() if meta.get("track") == "stem")
+    return tuple(
+        code for code, meta in MISCONCEPTION_TAXONOMY.items() if meta.get("track") == "stem"
+    )
 
 
 def get_misconception_meta(code: str) -> dict[str, Any] | None:
@@ -13869,9 +13871,14 @@ def ensure_misconception_tables(conn: sqlite3.Connection) -> None:
         ON practice_distractor_misconceptions(owner_kind, owner_id);
         """
     )
-    cols = {r[1] for r in conn.execute("PRAGMA table_info(practice_distractor_misconceptions)").fetchall()}
+    cols = {
+        r[1]
+        for r in conn.execute("PRAGMA table_info(practice_distractor_misconceptions)").fetchall()
+    }
     if "cleared_at" not in cols:
-        conn.execute("ALTER TABLE practice_distractor_misconceptions ADD COLUMN cleared_at REAL DEFAULT NULL")
+        conn.execute(
+            "ALTER TABLE practice_distractor_misconceptions ADD COLUMN cleared_at REAL DEFAULT NULL"
+        )
 
 
 def clear_entry_misconception(
@@ -14160,7 +14167,14 @@ def _is_stem_context(
     if profile is not None:
         if getattr(profile, "modality", "") == "stem_symbolic":
             return True
-        if getattr(profile, "domain", "") in {"math_stem", "stem", "math", "physics", "chemistry", "biology"}:
+        if getattr(profile, "domain", "") in {
+            "math_stem",
+            "stem",
+            "math",
+            "physics",
+            "chemistry",
+            "biology",
+        }:
             return True
     return False
 
@@ -14215,7 +14229,15 @@ def infer_distractor_misconception(
         if profile.domain == "verbal_analogy":
             if any(
                 k in option_probe
-                for k in ("顺序反", "顺序颠倒", "颠倒", "位置反", "前后反", "反置", "reversed order")
+                for k in (
+                    "顺序反",
+                    "顺序颠倒",
+                    "颠倒",
+                    "位置反",
+                    "前后反",
+                    "反置",
+                    "reversed order",
+                )
             ):
                 code = "analogy_order_reversal"
             else:
@@ -14232,10 +14254,23 @@ def infer_distractor_misconception(
         else:
             if any(
                 k in probe_non_stem
-                for k in ("条件", "前提", "定义", "主体", "确认", "原则", "分类", "区别", "definition", "condition")
+                for k in (
+                    "条件",
+                    "前提",
+                    "定义",
+                    "主体",
+                    "确认",
+                    "原则",
+                    "分类",
+                    "区别",
+                    "definition",
+                    "condition",
+                )
             ):
                 code = "concept_boundary_confusion"
-            elif any(k in probe_non_stem for k in ("范围", "过度", "扩大", "偷换", "程度", "scope")):
+            elif any(
+                k in probe_non_stem for k in ("范围", "过度", "扩大", "偷换", "程度", "scope")
+            ):
                 code = "distractor_scope_shift"
             else:
                 code = "option_comparison_oversight"
@@ -14277,9 +14312,8 @@ def infer_distractor_misconception(
     elif c_clean and w_clean and (w_clean == f"-{c_clean}" or c_clean == f"-{w_clean}"):
         code = "sign_inversion"
     # 2. Trig derivative kept original trig function (e.g., sin(3x) -> 3sin(3x) instead of 3cos(3x))
-    elif (
-        any(k in q_low for k in ("导数", "求导", "derivative", "f'("))
-        and (("cos" in c_clean and "sin" in w_clean) or ("sin" in c_clean and "cos" in w_clean))
+    elif any(k in q_low for k in ("导数", "求导", "derivative", "f'(")) and (
+        ("cos" in c_clean and "sin" in w_clean) or ("sin" in c_clean and "cos" in w_clean)
     ):
         code = "trig_function_swap"
     # 3. Chain rule missing inner derivative coefficient (e.g., 3cos(3x) vs cos(3x))
@@ -14297,21 +14331,42 @@ def infer_distractor_misconception(
     ):
         code = "chain_rule_missing_inner"
     # 4. Definite integral bounds not updated
-    elif any(k in q_low for k in ("定积分", "上下限", "换元", "区间", "bounds", "integral", "∫")) and (
-        "[" in w_clean or "]" in w_clean or "区间" in (wrong_text or "")
-    ):
+    elif any(
+        k in q_low for k in ("定积分", "上下限", "换元", "区间", "bounds", "integral", "∫")
+    ) and ("[" in w_clean or "]" in w_clean or "区间" in (wrong_text or "")):
         code = "integral_bounds_not_updated"
     # 5. Coefficient / scale factor dropped
-    elif c_clean and w_clean and (
-        (w_clean in c_clean and len(w_clean) >= 2)
-        or (c_clean in w_clean and len(c_clean) >= 2)
+    elif (
+        c_clean
+        and w_clean
+        and (
+            (w_clean in c_clean and len(w_clean) >= 2) or (c_clean in w_clean and len(c_clean) >= 2)
+        )
     ):
         code = "coefficient_dropped"
     # 6. Converse / necessary-sufficient confusion
-    elif any(k in q_low for k in ("充要", "充分", "必要", "逆命题", "一定", "necessary", "sufficient", "converse")):
+    elif any(
+        k in q_low
+        for k in ("充要", "充分", "必要", "逆命题", "一定", "necessary", "sufficient", "converse")
+    ):
         code = "converse_confusion"
     # 7. Domain / boundary / premise oversight
-    elif any(k in q_low for k in ("连续", "可导", "定义域", "边界", "前提", "端点", "洛必达", "continuous", "domain", "boundary", "premise")):
+    elif any(
+        k in q_low
+        for k in (
+            "连续",
+            "可导",
+            "定义域",
+            "边界",
+            "前提",
+            "端点",
+            "洛必达",
+            "continuous",
+            "domain",
+            "boundary",
+            "premise",
+        )
+    ):
         code = "domain_boundary_omitted"
 
     meta = MISCONCEPTION_TAXONOMY[code]

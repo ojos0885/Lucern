@@ -64,30 +64,30 @@ _DANGLING_SCRIPT_RE = re.compile(r"(?:[_^]\s*\{[^}]*$|(?:^|\s)[_^]\s*(?:\s|$))",
 _ORPHAN_MATH_OP_RE = re.compile(r"[∫∑∏√∂∇≈≠≤≥∞]")
 _RELATIONAL_MATH_OP_RE = re.compile(r"[=<>≤≥≈≠≡⇒⇔]")
 _PURE_MATH_OP_CHARS = "∫∑∏√∂∇≈≠≤≥∞±×÷∈∉⊂⊆∪∩∀∃⇒⇔→←"
-_CONSECUTIVE_MATH_OP_RE = re.compile(
-    rf"(?:[{re.escape(_PURE_MATH_OP_CHARS)}][ \t]*){{4,}}"
-)
+_CONSECUTIVE_MATH_OP_RE = re.compile(rf"(?:[{re.escape(_PURE_MATH_OP_CHARS)}][ \t]*){{4,}}")
 _SPACED_SINGLE_CJK_RE = re.compile(
     r"(?<![\u4e00-\u9fff])[\u4e00-\u9fff][ \t]+(?=[\u4e00-\u9fff](?![\u4e00-\u9fff]))"
 )
-_CURRENCY_DOLLAR_RE = re.compile(
-    r"^\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s|[.,;:!?\)\]]|$)"
-)
-_MATH_SYNTAX_OR_ENV_RE = re.compile(
-    r"(?<!\\)\$\$|\\[A-Za-z]+|[_^{}]|[=<>+]"
-)
+_CURRENCY_DOLLAR_RE = re.compile(r"^\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s|[.,;:!?\)\]]|$)")
+_MATH_SYNTAX_OR_ENV_RE = re.compile(r"(?<!\\)\$\$|\\[A-Za-z]+|[_^{}]|[=<>+]")
 _LATEX_STRUCTURAL_MARKUP_RE = re.compile(r"[\^_{}]|\\[A-Za-z]+")
 _LATEX_BEGIN_RE = re.compile(r"\\begin\{([a-zA-Z*]+)\}")
 _LATEX_END_RE = re.compile(r"\\end\{([a-zA-Z*]+)\}")
 _UNCLOSED_FRAC_RE = re.compile(r"\\(?:d|t)?frac\s*\{[^{}]*$")
 # Real-world Computer Modern / TeX Type1 font-encoding shift discovered on MIT Strang PDFs:
 # `(` -> `.`, `)` -> `/`, `=` -> `D`, `!=`/`>=`/`<=` -> `¤`/`¥`/`£` (e.g. `f .t/ D 3 - 2t`, `t ¤ 2`, `t ¥ 2`)
-_TYPE1_PAREN_SHIFT_RE = re.compile(r"(?<![A-Za-z])[a-zA-Z]\s*\.[a-zA-Z0-9,\s]{1,12}/(?![A-Za-z0-9/])")
+_TYPE1_PAREN_SHIFT_RE = re.compile(
+    r"(?<![A-Za-z])[a-zA-Z]\s*\.[a-zA-Z0-9,\s]{1,12}/(?![A-Za-z0-9/])"
+)
 _TYPE1_EQ_OR_REL_SHIFT_RE = re.compile(
     r"(?:(?<![A-Za-z])[a-zA-Z](?![A-Za-z])\s+D\s+[-+]?\d|(?<![A-Za-z])[a-zA-Z0-9)\]]\s*[¤¥£]\s*[-+]?[a-zA-Z0-9])"
 )
-_TYPE1_FN_PAREN_RE = re.compile(r"(?<![A-Za-z])([a-zA-Z])\s*\.([a-zA-Z0-9,\s+\-]{1,16})/(?![A-Za-z0-9/])")
-_TYPE1_GROUP_PAREN_RE = re.compile(r"(?<![a-zA-Z0-9:/])\.([a-zA-Z0-9][a-zA-Z0-9,\s+\-]{0,18})/(?![a-zA-Z0-9/])")
+_TYPE1_FN_PAREN_RE = re.compile(
+    r"(?<![A-Za-z])([a-zA-Z])\s*\.([a-zA-Z0-9,\s+\-]{1,16})/(?![A-Za-z0-9/])"
+)
+_TYPE1_GROUP_PAREN_RE = re.compile(
+    r"(?<![a-zA-Z0-9:/])\.([a-zA-Z0-9][a-zA-Z0-9,\s+\-]{0,18})/(?![a-zA-Z0-9/])"
+)
 # Prose-safe mathematical LHS/RHS guards: require standalone single-letter variable, number, or bracket;
 # never match multi-letter English prose such as "Section D 1", "Vitamin D 3", "point D to", or "in C language".
 _TYPE1_MATH_LHS = r"((?<![A-Za-z])[a-zA-Z](?![A-Za-z])|(?<![A-Za-z])\d+(?:\.\d+)?|[)\]])"
@@ -416,7 +416,10 @@ def classify_page_visual_need(
     clean = repaired.strip()
     sig = page_signals or {}
     eff_img_ratio = float(
-        sig.get("image_area_ratio", image_area_ratio if image_area_ratio > 0 else (0.15 if has_images else 0.0))
+        sig.get(
+            "image_area_ratio",
+            image_area_ratio if image_area_ratio > 0 else (0.15 if has_images else 0.0),
+        )
     )
     eff_drawings = int(sig.get("drawings_count", drawings_count))
     eff_has_images = bool(has_images or eff_img_ratio > 0.0)
@@ -533,7 +536,10 @@ def classify_page_visual_need(
                 and page_22d_spec.get("model_type") in {"ovr_shallow_gbdt", "ovr_shallow_gbdt_v2"}
             )
             or str(art.get("schema_version") or "").endswith(".v2")
-            or (isinstance(art.get("model"), Mapping) and art["model"].get("model_type") == "ovr_shallow_gbdt")
+            or (
+                isinstance(art.get("model"), Mapping)
+                and art["model"].get("model_type") == "ovr_shallow_gbdt"
+            )
         )
     )
     if is_v2_calibrator:
@@ -552,11 +558,7 @@ def classify_page_visual_need(
             isolated_cjk_safe = (
                 iso_cjk < 0.25
                 or cjk_char_count < 12.0
-                or (
-                    not eff_has_images
-                    and spaced_single_cjk_count == 0
-                    and iso_cjk < 0.50
-                )
+                or (not eff_has_images and spaced_single_cjk_count == 0 and iso_cjk < 0.50)
             )
             zero_corruption_signals = (
                 float(feats.get("pua_replacement_ratio", 0.0)) == 0.0
@@ -586,9 +588,8 @@ def classify_page_visual_need(
                     outside_cjk = len(re.findall(r"[\u4e00-\u9fff]", prose_outside))
                     outside_tokens = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9]", prose_outside))
                     if (
-                        (outside_tokens > 0 and (outside_cjk / outside_tokens) >= 0.50)
-                        or readable_word_ratio >= 0.30
-                    ):
+                        outside_tokens > 0 and (outside_cjk / outside_tokens) >= 0.50
+                    ) or readable_word_ratio >= 0.30:
                         clean_zh_stem_prose = True
                 elif (
                     cjk_char_count >= 8.0
@@ -597,21 +598,31 @@ def classify_page_visual_need(
                 ):
                     clean_zh_stem_prose = True
 
-            is_clean_prose_guard = zero_corruption_signals and (
-                (math_op_density < 0.10 and readable_word_ratio >= 0.40)
-                or (math_op_density == 0.0 and readable_word_ratio >= 0.30 and cjk_char_count >= 2.0)
-                or clean_zh_stem_prose
-            ) and not (
-                pure_math_op_count >= 5
-                and math_op_density >= 0.06
-                and not has_relational_op
-                and not has_balanced_dollar_math
+            is_clean_prose_guard = (
+                zero_corruption_signals
+                and (
+                    (math_op_density < 0.10 and readable_word_ratio >= 0.40)
+                    or (
+                        math_op_density == 0.0
+                        and readable_word_ratio >= 0.30
+                        and cjk_char_count >= 2.0
+                    )
+                    or clean_zh_stem_prose
+                )
+                and not (
+                    pure_math_op_count >= 5
+                    and math_op_density >= 0.06
+                    and not has_relational_op
+                    and not has_balanced_dollar_math
+                )
             )
             is_clean_standalone_math = (
                 0.0 < math_op_density < 0.35
                 and len(clean) <= 120
                 and (pure_math_op_count <= 4 or math_op_density < 0.12)
-                and not (readable_word_ratio < 0.15 and pure_math_op_count >= 4 and not has_relational_op)
+                and not (
+                    readable_word_ratio < 0.15 and pure_math_op_count >= 4 and not has_relational_op
+                )
                 and zero_corruption_signals
             )
             if p_formula >= thresholds.get("formula_review", 0.55):
@@ -629,18 +640,16 @@ def classify_page_visual_need(
                 ):
                     return "clean"
                 if is_clean_prose_guard or (is_clean_standalone_math and p_formula < 0.60):
-                    if (
-                        p_garbled < thresholds.get("garbled_text", 0.50)
-                        and p_scan < thresholds.get("scan_empty", 0.60)
+                    if p_garbled < thresholds.get("garbled_text", 0.50) and p_scan < thresholds.get(
+                        "scan_empty", 0.60
                     ):
                         return "clean"
                 else:
                     return "formula_review"
             if p_garbled >= thresholds.get("garbled_text", 0.50):
                 if (
-                    (is_clean_prose_guard or is_clean_standalone_math or benign_currency_prose)
-                    and p_scan < thresholds.get("scan_empty", 0.60)
-                ):
+                    is_clean_prose_guard or is_clean_standalone_math or benign_currency_prose
+                ) and p_scan < thresholds.get("scan_empty", 0.60):
                     return "clean"
                 if (
                     bucket == "clean"
@@ -780,7 +789,9 @@ def detect_anomalous_formula_bbox(
             for blk in blocks:
                 x0, y0, x1, y1 = blk.bbox.bounds
                 if sniff_formula_anomalies(blk.text).corrupted:
-                    bad_boxes.append((x0 / rect.width, y0 / rect.height, x1 / rect.width, y1 / rect.height))
+                    bad_boxes.append(
+                        (x0 / rect.width, y0 / rect.height, x1 / rect.width, y1 / rect.height)
+                    )
             if not bad_boxes:
                 return None
             pad = 0.025
@@ -796,8 +807,17 @@ def detect_anomalous_formula_bbox(
                 if len(clusters) >= 2:
                     best = max(clusters, key=lambda c: float(c.get("anomaly_score_before") or 0.0))
                     cb = best["bbox"]
-                    if (cb[3] - cb[1]) <= 0.72 and (cb[2] - cb[0]) >= 0.05 and (cb[3] - cb[1]) >= 0.03:
-                        return (round(float(cb[0]), 4), round(float(cb[1]), 4), round(float(cb[2]), 4), round(float(cb[3]), 4))
+                    if (
+                        (cb[3] - cb[1]) <= 0.72
+                        and (cb[2] - cb[0]) >= 0.05
+                        and (cb[3] - cb[1]) >= 0.03
+                    ):
+                        return (
+                            round(float(cb[0]), 4),
+                            round(float(cb[1]), 4),
+                            round(float(cb[2]), 4),
+                            round(float(cb[3]), 4),
+                        )
                 return None
             if (right - left) < 0.05 or (bottom - top) < 0.03:
                 return None
@@ -889,11 +909,7 @@ async def heal_page_formulas(
 
     norm_bbox = _normalize_bbox(bbox)
     # Tier 0: Zero-cost deterministic TeX Type1 CMap repair when full-page Type1 shift is detected.
-    if (
-        not force
-        and norm_bbox is None
-        and "type1_math_font_shift" in before_report.reasons
-    ):
+    if not force and norm_bbox is None and "type1_math_font_shift" in before_report.reasons:
         tier0_text, tier0_count = repair_type1_math_text(current_text)
         if tier0_count > 0:
             tier0_after = sniff_formula_anomalies(tier0_text)
@@ -933,7 +949,9 @@ async def heal_page_formulas(
                         )
                         glossary_entry_count = len(glossary.get("entries") or [])
                     except Exception:  # noqa: BLE001
-                        logger.debug("Post-tier0-heal Symbol Glossary refresh skipped", exc_info=True)
+                        logger.debug(
+                            "Post-tier0-heal Symbol Glossary refresh skipped", exc_info=True
+                        )
                     try:
                         from deeptutor.services.settings.beta_telemetry import record_beta_event
 
@@ -1066,7 +1084,11 @@ async def heal_page_formulas(
     after_report = sniff_formula_anomalies(markdown)
     # Safety check BEFORE writing cache: never persist a corrupted/rejected VLM output into
     # vision_ocr_cache.sqlite3 (prevents permanent cache poisoning).
-    if before_report.corrupted and after_report.corrupted and after_report.score >= before_report.score:
+    if (
+        before_report.corrupted
+        and after_report.corrupted
+        and after_report.score >= before_report.score
+    ):
         return {
             "ok": False,
             "healed": False,

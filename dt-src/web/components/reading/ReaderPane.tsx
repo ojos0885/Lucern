@@ -2898,18 +2898,19 @@ export function ReaderPane({
               />
             )}
             {canBreakDown && !showBreakdown && (
-              <button
-                type="button"
-                data-testid="reader-breakdown-toggle"
-                title={t("problemBreakdown.document")}
-                className="inline-flex min-h-8 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/5 px-2.5 text-xs font-medium text-primary hover:bg-primary/10"
-                onClick={() => {
-                  if (searchOpen) toggleSearchOpen();
-                  setBreakdownChoice({ id: material.material_id, open: true });
-                }}
-              >
-                {t("problemBreakdown.action")}
-              </button>
+              <Tooltip label={t("problemBreakdown.document")}>
+                <button
+                  type="button"
+                  data-testid="reader-breakdown-toggle"
+                  className="inline-flex min-h-8 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/5 px-2.5 text-xs font-medium text-primary hover:bg-primary/10"
+                  onClick={() => {
+                    if (searchOpen) toggleSearchOpen();
+                    setBreakdownChoice({ id: material.material_id, open: true });
+                  }}
+                >
+                  {t("problemBreakdown.action")}
+                </button>
+              </Tooltip>
             )}
             <HeaderButton
               icon={Search}

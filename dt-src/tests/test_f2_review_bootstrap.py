@@ -14,7 +14,10 @@ import pytest
 from deeptutor.api.contracts.responses.practice import ReviewWorkbenchBootstrapResponse
 from deeptutor.api.routers.practice import core_routes, review_workbench_routes
 from deeptutor.multi_user import paths as multi_paths
-from deeptutor.services.cognition.schema import ensure_cognition_schema, project_stem_atlas_to_cognition
+from deeptutor.services.cognition.schema import (
+    ensure_cognition_schema,
+    project_stem_atlas_to_cognition,
+)
 from deeptutor.services.path_service import PathService
 from deeptutor.services.practice import review_workbench as rw
 from deeptutor.services.session.sqlite_store import SQLiteSessionStore
@@ -36,12 +39,16 @@ def _setup_isolated_workspaces(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("deeptutor.services.session.sqlite_store._instances", {})
     fresh_svc = ws_service_mod.ContentWorkspaceService()
     monkeypatch.setattr(ws_service_mod, "_service", fresh_svc)
-    monkeypatch.setattr("deeptutor.services.workspace.get_content_workspace_service", lambda: fresh_svc)
+    monkeypatch.setattr(
+        "deeptutor.services.workspace.get_content_workspace_service", lambda: fresh_svc
+    )
     monkeypatch.setattr(
         "deeptutor.services.workspace.navigation.get_content_workspace_service",
         lambda: fresh_svc,
     )
-    monkeypatch.setattr("deeptutor.multi_user.learning_access.assigned_reading_material_ids", lambda: None)
+    monkeypatch.setattr(
+        "deeptutor.multi_user.learning_access.assigned_reading_material_ids", lambda: None
+    )
     rw.invalidate_review_workbench_cache()
     return fresh_svc
 
@@ -114,8 +121,12 @@ async def test_workbench_bootstrap_aggregates_five_endpoints_and_matches_contrac
     assert parsed.degraded_widgets == []
 
     # Verify parity with the 5 standalone endpoints
-    ov_resp = client.get("/api/question-notebook/practice/subjects/overview?timezone=UTC&all_workspaces=true")
-    sum_resp = client.get("/api/question-notebook/practice/summary?timezone=UTC&all_workspaces=true")
+    ov_resp = client.get(
+        "/api/question-notebook/practice/subjects/overview?timezone=UTC&all_workspaces=true"
+    )
+    sum_resp = client.get(
+        "/api/question-notebook/practice/summary?timezone=UTC&all_workspaces=true"
+    )
     staged_resp = client.get("/api/question-notebook/practice/staged-cards?limit=12")
     queue_resp = client.get("/api/question-notebook/practice/today-queue?timezone=UTC")
 

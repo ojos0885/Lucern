@@ -2,21 +2,28 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeoutError
 import json
 import logging
 from pathlib import Path
 import threading
 import time
-from typing import Any, Callable
+from typing import Any
 
 from deeptutor.runtime.memory_reclaim import release_unused_memory
-from deeptutor.runtime.resource_guard import CRITICAL, NORMAL, PRESSURE, SUSPENDED, get_resource_guard
+from deeptutor.runtime.resource_guard import (
+    CRITICAL,
+    NORMAL,
+    PRESSURE,
+    SUSPENDED,
+    get_resource_guard,
+)
 
 from .kc_mapper import map_question_to_kc
 from .models import SegmentedQuestion
 from .pdf_segmenter import PdfExamSegmenter, flush_open_question_state
-from .store import ExamHeatmapStore, ParseJobConflictError
+from .store import ExamHeatmapStore
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +53,9 @@ class ExamParseWorker:
                 self._cancel_events[job_id] = ev
             return ev
 
-    def cancel_job(self, job_id: str, *, store: ExamHeatmapStore | None = None) -> dict[str, Any] | None:
+    def cancel_job(
+        self, job_id: str, *, store: ExamHeatmapStore | None = None
+    ) -> dict[str, Any] | None:
         """Signal cooperative cancellation (<1s response) and update job state if not running."""
         st = store or ExamHeatmapStore()
         job = st.get_job(job_id, scoped=True)
@@ -236,7 +245,11 @@ class ExamParseWorker:
             for member, raw_path, manifest, n_pages in member_sources:
                 mid = str(member["material_id"])
                 filename = (
-                    str(getattr(manifest, "filename", "") or member.get("paper_label") or raw_path.name)
+                    str(
+                        getattr(manifest, "filename", "")
+                        or member.get("paper_label")
+                        or raw_path.name
+                    )
                     if raw_path is not None
                     else str(member.get("paper_label") or mid)
                 )
@@ -255,7 +268,9 @@ class ExamParseWorker:
                         try:
                             parsed_state = json.loads(raw_oq)
                             if isinstance(parsed_state, dict):
-                                if "state" in parsed_state and isinstance(parsed_state["state"], dict):
+                                if "state" in parsed_state and isinstance(
+                                    parsed_state["state"], dict
+                                ):
                                     state = parsed_state["state"]
                                 elif "question_no" in parsed_state:
                                     state = {"open_question": parsed_state}
@@ -314,7 +329,10 @@ class ExamParseWorker:
                                 page_1based=page_1based,
                                 page_status="failed",
                                 open_question_json=json.dumps(
-                                    {"state": state, "error": f"page_timeout_{self.per_page_timeout_s}s"},
+                                    {
+                                        "state": state,
+                                        "error": f"page_timeout_{self.per_page_timeout_s}s",
+                                    },
                                     ensure_ascii=False,
                                 ),
                             )

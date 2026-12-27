@@ -235,7 +235,11 @@ def _detect_table_zones(
                             and abs(pb[2] - tx1) <= 0.01
                             and abs(pb[3] - ty1) <= 0.01
                         )
-                        if not is_outer_box and float(np_item["pw"]) >= 0.025 and float(np_item["ph"]) >= 0.025:
+                        if (
+                            not is_outer_box
+                            and float(np_item["pw"]) >= 0.025
+                            and float(np_item["ph"]) >= 0.025
+                        ):
                             has_diag_inside = True
                             break
                 if has_diag_inside:
@@ -256,8 +260,12 @@ def _detect_table_zones(
                     continue
                 y_mids = sorted(0.5 * (ln["bbox"][1] + ln["bbox"][3]) for ln in inside_lines)
                 x_mids = sorted(0.5 * (ln["bbox"][0] + ln["bbox"][2]) for ln in inside_lines)
-                row_bands = 1 + sum(1 for k in range(1, len(y_mids)) if y_mids[k] - y_mids[k - 1] > 0.012)
-                col_bands = 1 + sum(1 for k in range(1, len(x_mids)) if x_mids[k] - x_mids[k - 1] > 0.03)
+                row_bands = 1 + sum(
+                    1 for k in range(1, len(y_mids)) if y_mids[k] - y_mids[k - 1] > 0.012
+                )
+                col_bands = 1 + sum(
+                    1 for k in range(1, len(x_mids)) if x_mids[k] - x_mids[k - 1] > 0.03
+                )
                 if row_bands < 2 and col_bands < 2:
                     continue
 
@@ -304,7 +312,9 @@ def _detect_table_zones(
             # Split separate tables separated by large vertical gap (> 0.45)
             sub_clusters: list[list[list[float]]] = [[dedup[0]]]
             for r in dedup[1:]:
-                if (0.5 * (r[1] + r[3])) - (0.5 * (sub_clusters[-1][-1][1] + sub_clusters[-1][-1][3])) > 0.45:
+                if (0.5 * (r[1] + r[3])) - (
+                    0.5 * (sub_clusters[-1][-1][1] + sub_clusters[-1][-1][3])
+                ) > 0.45:
                     sub_clusters.append([r])
                 else:
                     sub_clusters[-1].append(r)
@@ -356,7 +366,14 @@ def _norm_path_box(
         return None
     if rx1 == rx0 and ry1 > ry0:
         eps = 1e-4 * width
-        return clamp_fn((rx0 - eps, ry0, rx1 + eps, ry1), origin_x, origin_y, width, height, allow_zero_height=True)
+        return clamp_fn(
+            (rx0 - eps, ry0, rx1 + eps, ry1),
+            origin_x,
+            origin_y,
+            width,
+            height,
+            allow_zero_height=True,
+        )
     return None
 
 
@@ -414,7 +431,9 @@ def _node_anchor_y(node: Mapping[str, Any], page_1based: int) -> float | None:
     return None
 
 
-def _trim_crop_whitespace(png_bytes: bytes, *, margin_px: int = 4) -> tuple[float, float, float, float] | None:
+def _trim_crop_whitespace(
+    png_bytes: bytes, *, margin_px: int = 4
+) -> tuple[float, float, float, float] | None:
     """Compute tight relative [rx0, ry0, rx1, ry1] inside *png_bytes* with *margin_px* optical margin."""
     try:
         from PIL import Image, ImageChops
@@ -560,7 +579,9 @@ def _extract_tier0_candidates(
         if norm_box is None:
             # VisualAssetStore schema allows assetId without bboxNorm, keep full-unit sentinel internally
             norm_box = (0.0, 0.0, 1.0, 1.0)
-        labels = tuple(str(x).strip() for x in (record.get("figure_labels") or ()) if str(x).strip())
+        labels = tuple(
+            str(x).strip() for x in (record.get("figure_labels") or ()) if str(x).strip()
+        )
         caption = str(record.get("caption") or "").strip()
         fig_label = f"Fig {labels[0]}" if labels else ""
         out.append(
@@ -584,7 +605,9 @@ def _extract_tier0_candidates(
 # ---------------------------------------------------------------------------
 
 
-def _solve_max_weight_bipartite(scores: list[list[float]], min_score: float = 0.48) -> list[tuple[int, int, float]]:
+def _solve_max_weight_bipartite(
+    scores: list[list[float]], min_score: float = 0.48
+) -> list[tuple[int, int, float]]:
     """Global max-weight 1-to-1 assignment for M captions x N visual boxes."""
     m = len(scores)
     n = len(scores[0]) if m else 0
@@ -613,7 +636,11 @@ def _solve_max_weight_bipartite(scores: list[list[float]], min_score: float = 0.
                     best_pairs = list(cur_pairs)
                 return
             # Try matching row r with each eligible col
-            cands = [(scores[r][c], c) for c in range(n) if not used_cols[c] and scores[r][c] >= min_score]
+            cands = [
+                (scores[r][c], c)
+                for c in range(n)
+                if not used_cols[c] and scores[r][c] >= min_score
+            ]
             cands.sort(reverse=True)
             for sc, c in cands:
                 used_cols[c] = True
@@ -698,8 +725,12 @@ def _gutter(columns: Sequence[int]) -> float | None:
             continue
         gap = i - last - 1
         mid = (i + last + 1) / (2 * width)
-        if (0.30 < mid < 0.70 and gap >= width * 0.028 and gap > best
-                and min(seen, total - seen) >= width * 0.09):
+        if (
+            0.30 < mid < 0.70
+            and gap >= width * 0.028
+            and gap > best
+            and min(seen, total - seen) >= width * 0.09
+        ):
             best, split = gap, mid
         seen += 1
         last = i
@@ -724,7 +755,9 @@ def _column(box: Sequence[float], gutter: float | None) -> int:
 
 
 def _assess_frame(
-    candidate: FigureCandidate, gutter: float | None, lines: Sequence[Mapping[str, Any]],
+    candidate: FigureCandidate,
+    gutter: float | None,
+    lines: Sequence[Mapping[str, Any]],
     mask: Any,
 ) -> FigureCandidate:
     """Bound confidence separately from caption relevance, even for exact references."""
@@ -760,25 +793,41 @@ def _assess_frame(
         left, top = int(w * x0), int(h * y0)
         crop = mask.crop((left, top, math.ceil(w * x1), math.ceil(h * y1)))
         for a, b, c, d in body_boxes:
-            crop.paste(0, (int(w*a)-left, int(h*b)-top, math.ceil(w*c)-left, math.ceil(h*d)-top))
+            crop.paste(
+                0,
+                (
+                    int(w * a) - left,
+                    int(h * b) - top,
+                    math.ceil(w * c) - left,
+                    math.ceil(h * d) - top,
+                ),
+            )
         density = crop.tobytes().count(255) / max(1, crop.width * crop.height)
         if density < 0.006 or density > 0.975:
             issues.append("insufficient_graphics")
     reasons = tuple(dict.fromkeys(issues))
     integrity = max(0.48, 1.0 - 0.32 * len(reasons))
-    return replace(candidate, confidence=min(candidate.confidence, integrity),
-                   integrity=integrity, issues=reasons)
+    return replace(
+        candidate,
+        confidence=min(candidate.confidence, integrity),
+        integrity=integrity,
+        issues=reasons,
+    )
 
 
 def _geometry_mask(page: Any) -> Any:
     try:
         from PIL import Image
 
-        data = page.render_jpeg(dpi=45.0, quality=80, max_pixels=480_000, respect_backpressure=False)
+        data = page.render_jpeg(
+            dpi=45.0, quality=80, max_pixels=480_000, respect_backpressure=False
+        )
         with Image.open(io.BytesIO(data)) as raw:
             return raw.convert("L").point(_INK_LUT)
     except Exception:
         return None
+
+
 def _extract_track_a_and_a5(
     raw_pdf_path: Path,
     page_1based: int,
@@ -797,7 +846,14 @@ def _extract_track_a_and_a5(
 
     with open_pdf(raw_pdf_path) as doc:
         if page_1based < 1 or page_1based > doc.page_count:
-            return {"candidates": [], "fallback_reason": "invalid_page", "captions": [], "is_fullpage_scan": False, "scan_only": False, "page_size": (595.0, 842.0)}
+            return {
+                "candidates": [],
+                "fallback_reason": "invalid_page",
+                "captions": [],
+                "is_fullpage_scan": False,
+                "scan_only": False,
+                "page_size": (595.0, 842.0),
+            }
 
         page = doc[page_1based - 1]
         page_rect = page.rect
@@ -864,7 +920,9 @@ def _extract_track_a_and_a5(
         kept_bitmaps: list[dict[str, Any]] = []
         if pre_filtered_bitmaps and doc.page_count >= 2:
             n_pages = doc.page_count
-            sample_indices = sorted({0, n_pages // 4, n_pages // 2, (3 * n_pages) // 4, n_pages - 1})
+            sample_indices = sorted(
+                {0, n_pages // 4, n_pages // 2, (3 * n_pages) // 4, n_pages - 1}
+            )
             sig_counts: Counter[tuple[float, float, float, float, int, int]] = Counter()
             other_hashes: set[str] | None = None
             cur_hashes: set[str] | None = None
@@ -995,11 +1053,17 @@ def _extract_track_a_and_a5(
                     "font_size": float(getattr(ln, "max_font_size", 0.0) or median_font),
                 }
             )
-        gutter = _geometry_gutter([
-            *(ln["bbox"] for ln in norm_lines_raw), *(bm["bbox"] for bm in kept_bitmaps),
-            *(b for p in prims.get("paths", ()) or ()
-              if (b := _norm_path_box(p.get("bbox"), ox, oy, w_p, h_p, clamp_fn)) is not None),
-        ])
+        gutter = _geometry_gutter(
+            [
+                *(ln["bbox"] for ln in norm_lines_raw),
+                *(bm["bbox"] for bm in kept_bitmaps),
+                *(
+                    b
+                    for p in prims.get("paths", ()) or ()
+                    if (b := _norm_path_box(p.get("bbox"), ox, oy, w_p, h_p, clamp_fn)) is not None
+                ),
+            ]
+        )
         merged_lines = []
         for col in (-1, 0, 1):
             group_lines = [ln for ln in norm_lines_raw if _column(ln["bbox"], gutter) == col]
@@ -1025,7 +1089,9 @@ def _extract_track_a_and_a5(
             nxt = idx + 1
             while nxt < len(merged_lines):
                 n_ln = merged_lines[nxt]
-                if _caption_match(n_ln["text"]) or _column(n_ln["bbox"], gutter) != _column(cap_box, gutter):
+                if _caption_match(n_ln["text"]) or _column(n_ln["bbox"], gutter) != _column(
+                    cap_box, gutter
+                ):
                     break
                 dy = n_ln["bbox"][1] - cap_box[3]
                 dx0 = abs(n_ln["bbox"][0] - cap_box[0])
@@ -1058,8 +1124,7 @@ def _extract_track_a_and_a5(
             try:
                 tbs = page.text_blocks() or []
                 block_chars = sum(
-                    len("".join(str(getattr(tb, "text", "") or "").split()))
-                    for tb in tbs
+                    len("".join(str(getattr(tb, "text", "") or "").split())) for tb in tbs
                 )
                 layout_scan_only = block_chars < 12
             except Exception:
@@ -1104,7 +1169,9 @@ def _extract_track_a_and_a5(
             for ln in merged_lines:
                 nb = ln["bbox"]
                 txt = ln["text"]
-                if not is_furniture_fn(txt, nb) and is_eq_fn(txt, nb, fraction_bars, bar_pad_y=0.012):
+                if not is_furniture_fn(txt, nb) and is_eq_fn(
+                    txt, nb, fraction_bars, bar_pad_y=0.012
+                ):
                     eq_zones.append(nb)
 
         non_caption_lines = [
@@ -1183,8 +1250,9 @@ def _extract_track_a_and_a5(
             for i in range(len(items)):
                 ei = items[i]["exp"]
                 for j in range(i + 1, len(items)):
-                    if (_boxes_intersect(ei, items[j]["exp"])
-                            and _column(items[i]["bbox"], gutter) == _column(items[j]["bbox"], gutter)):
+                    if _boxes_intersect(ei, items[j]["exp"]) and _column(
+                        items[i]["bbox"], gutter
+                    ) == _column(items[j]["bbox"], gutter):
                         uf.union(i, j)
 
             comp_map: dict[int, list[dict[str, Any]]] = {}
@@ -1237,7 +1305,8 @@ def _extract_track_a_and_a5(
                     for ln in non_caption_lines:
                         if len(ln["text"].strip()) > 14:
                             long_cov += _overlap_ratio(ln["bbox"], c_box) * (
-                                ((ln["bbox"][2] - ln["bbox"][0]) * (ln["bbox"][3] - ln["bbox"][1])) / max(1e-9, area)
+                                ((ln["bbox"][2] - ln["bbox"][0]) * (ln["bbox"][3] - ln["bbox"][1]))
+                                / max(1e-9, area)
                             )
                     if long_cov >= 0.55:
                         continue
@@ -1298,14 +1367,24 @@ def _extract_track_a_and_a5(
                     if band_y1 > band_y0 + 0.002:
                         x_lo, x_hi = min(cx0, vx0), max(cx1, vx1)
                         for pb in prose_para_boxes:
-                            if pb[1] >= band_y0 - 0.002 and pb[3] <= band_y1 + 0.002 and pb[2] > x_lo and pb[0] < x_hi:
+                            if (
+                                pb[1] >= band_y0 - 0.002
+                                and pb[3] <= band_y1 + 0.002
+                                and pb[2] > x_lo
+                                and pb[0] < x_hi
+                            ):
                                 intervening = 1.0
                                 break
                         if intervening == 0.0:
                             for o_idx, ob in enumerate(all_cluster_boxes):
                                 if o_idx == cl_idx:
                                     continue
-                                if ob[1] >= band_y0 - 0.002 and ob[3] <= band_y1 + 0.002 and ob[2] > x_lo and ob[0] < x_hi:
+                                if (
+                                    ob[1] >= band_y0 - 0.002
+                                    and ob[3] <= band_y1 + 0.002
+                                    and ob[2] > x_lo
+                                    and ob[0] < x_hi
+                                ):
                                     intervening = 1.0
                                     break
 
@@ -1477,7 +1556,9 @@ def _run_track_a5_projection(
                     respect_backpressure=False,
                 )
             except Exception:
-                img_bytes = page.render_png(dpi=96.0, max_pixels=2_500_000, respect_backpressure=False)
+                img_bytes = page.render_png(
+                    dpi=96.0, max_pixels=2_500_000, respect_backpressure=False
+                )
         else:
             img_bytes = page.render_png(dpi=96.0, max_pixels=2_500_000, respect_backpressure=False)
         with Image.open(io.BytesIO(img_bytes)) as raw_img:
@@ -1498,7 +1579,7 @@ def _run_track_a5_projection(
         column = ink_mask.crop((left, 0, right, h))
         buf = column.tobytes()
         width = column.width
-        rows = [buf[y*width:(y+1)*width].count(255) / width for y in range(h)]
+        rows = [buf[y * width : (y + 1) * width].count(255) / width for y in range(h)]
         active = [y for y, value in enumerate(rows) if value >= 0.004]
         if not active:
             continue
@@ -1507,9 +1588,11 @@ def _run_track_a5_projection(
             if y - last > max(3, round(h * 0.012)):
                 end = last + 1
                 heights = rows[start:end]
-                if (0.055 * h <= end - start <= 0.50 * h
-                        and sum(heights) / len(heights) >= 0.005
-                        and _passes_non_prose_periodicity_check(heights)):
+                if (
+                    0.055 * h <= end - start <= 0.50 * h
+                    and sum(heights) / len(heights) >= 0.005
+                    and _passes_non_prose_periodicity_check(heights)
+                ):
                     region = column.crop((0, start, width, end))
                     bounds = region.getbbox()
                     if bounds and bounds[2] - bounds[0] > w * 0.09:
@@ -1517,35 +1600,50 @@ def _run_track_a5_projection(
                         stripes = region.transpose(Image.Transpose.TRANSPOSE)
                         data = stripes.tobytes()
                         step = stripes.width
-                        cols = [data[i:i+step].count(255) / step for i in range(0, len(data), step)]
+                        cols = [
+                            data[i : i + step].count(255) / step for i in range(0, len(data), step)
+                        ]
                         if _passes_non_prose_periodicity_check(cols):
-                            bands.append((
-                                max(left / w, (left + bounds[0]) / w - 0.007),
-                                max(0.0, start / h - 0.006),
-                                min(right / w, (left + bounds[2]) / w + 0.007),
-                                min(1.0, end / h + 0.006),
-                            ))
+                            bands.append(
+                                (
+                                    max(left / w, (left + bounds[0]) / w - 0.007),
+                                    max(0.0, start / h - 0.006),
+                                    min(right / w, (left + bounds[2]) / w + 0.007),
+                                    min(1.0, end / h + 0.006),
+                                )
+                            )
                 start = y
             last = y
 
     out = []
     for cap in captions[:4]:
         estimated = cap.get("_estimated_bbox")
-        valid = [b for b in bands if estimated or (
-            _column(b, gutter) * _column(cap["bbox"], gutter) >= 0
-            and -0.012 <= cap["bbox"][1] - b[3] <= 0.12
-        )]
+        valid = [
+            b
+            for b in bands
+            if estimated
+            or (
+                _column(b, gutter) * _column(cap["bbox"], gutter) >= 0
+                and -0.012 <= cap["bbox"][1] - b[3] <= 0.12
+            )
+        ]
         if not valid:
             continue
         box = min(valid, key=lambda b: abs(cap["bbox"][1] - b[3]))
         bands.remove(box)
         candidate = FigureCandidate(
-            locator=page_1based, bbox_norm=tuple(round(n, 6) for n in box),
-            track="zero_vlm", confidence=0.60, caption=cap["text"],
-            figure_label=cap["figure_label"], is_scan_candidate=True,
+            locator=page_1based,
+            bbox_norm=tuple(round(n, 6) for n in box),
+            track="zero_vlm",
+            confidence=0.60,
+            caption=cap["text"],
+            figure_label=cap["figure_label"],
+            is_scan_candidate=True,
         )
         out.append(_assess_frame(candidate, gutter, ocr_lines, ink_mask))
     return out
+
+
 async def _run_track_b_vlm(
     store: ReadingStore,
     material_id: str,
@@ -1560,6 +1658,7 @@ async def _run_track_b_vlm(
         return {}
     import asyncio
     import base64
+
     from deeptutor.reading.page_render import render_studio_region_png
     from deeptutor.reading.smart_toc import _encode_vlm_image
     from deeptutor.services.pdf_backend import open_pdf
@@ -1575,7 +1674,9 @@ async def _run_track_b_vlm(
     if not png_bytes:
         return {}
 
-    mime, img_bytes = await asyncio.to_thread(_encode_vlm_image, png_bytes, max_width=900, quality=68)
+    mime, img_bytes = await asyncio.to_thread(
+        _encode_vlm_image, png_bytes, max_width=900, quality=68
+    )
     b64 = base64.b64encode(img_bytes).decode("ascii")
     data_url = f"data:{mime};base64,{b64}"
 
@@ -1664,6 +1765,7 @@ async def _run_track_b_vlm(
 
     def _verify_proposals() -> dict[str, FigureCandidate]:
         from PIL import Image
+
         from deeptutor.services.pdf_backend import pdfium_engine as pe
 
         with Image.open(io.BytesIO(png_bytes)) as image:
@@ -1676,7 +1778,9 @@ async def _run_track_b_vlm(
                 bbox = pe._clamp_norm_box(line.bbox, rect.x0, rect.y0, rect.width, rect.height)
                 if bbox:
                     lines.append({"bbox": bbox, "text": line.text or ""})
-        gutter = _gutter(mask.getprojection()[0]) or _geometry_gutter([line["bbox"] for line in lines])
+        gutter = _gutter(mask.getprojection()[0]) or _geometry_gutter(
+            [line["bbox"] for line in lines]
+        )
         return {key: _assess_frame(value, gutter, lines, mask) for key, value in results.items()}
 
     return await asyncio.to_thread(_verify_proposals)
@@ -1737,7 +1841,11 @@ def _score_candidate_for_node(
 
 
 def _association_score(
-    cand: FigureCandidate, node: Mapping[str, Any], node_idx: int, total_nodes: int, page_1based: int,
+    cand: FigureCandidate,
+    node: Mapping[str, Any],
+    node_idx: int,
+    total_nodes: int,
+    page_1based: int,
 ) -> float:
     from deeptutor.services.rag.source_visuals import figure_labels, figure_references
 
@@ -1752,7 +1860,9 @@ def _association_score(
     cand_nums = set(figure_labels(f"{cand.figure_label} {cand.caption}")) | {
         lbl.lower() for lbl in cand.internal_labels if cand.track == "visual_asset"
     }
-    if cand_nums and (node_fig_nums & cand_nums or any(f"figure:{n}" in node_fig_refs for n in cand_nums)):
+    if cand_nums and (
+        node_fig_nums & cand_nums or any(f"figure:{n}" in node_fig_refs for n in cand_nums)
+    ):
         return max(cand.confidence, 0.90)
 
     # 2. If candidate has a caption, match caption tokens against node text
@@ -1770,12 +1880,21 @@ def _association_score(
 
     # 3. Captionless symbol Jaccard + vertical proximity mounting ([0.40, 0.82])
     if cand.track == "zero_vlm" and not cand.caption:
-        lbl_syms = {s.casefold() for lbl in cand.internal_labels for s in (_LATEX_SYMBOL_RE.findall(lbl) or [lbl.strip()]) if s.strip()}
+        lbl_syms = {
+            s.casefold()
+            for lbl in cand.internal_labels
+            for s in (_LATEX_SYMBOL_RE.findall(lbl) or [lbl.strip()])
+            if s.strip()
+        }
         node_syms: set[str] = set()
         for f in node.get("formulas") or ():
             if isinstance(f, Mapping):
-                node_syms.update(s.casefold() for s in _LATEX_SYMBOL_RE.findall(str(f.get("latex") or "")))
-        node_syms.update(s.casefold() for s in _LATEX_SYMBOL_RE.findall(str(node.get("title") or "")))
+                node_syms.update(
+                    s.casefold() for s in _LATEX_SYMBOL_RE.findall(str(f.get("latex") or ""))
+                )
+        node_syms.update(
+            s.casefold() for s in _LATEX_SYMBOL_RE.findall(str(node.get("title") or ""))
+        )
         node_toks = _tokens(node_text)
         lbl_toks = {t for lbl in cand.internal_labels for t in _tokens(lbl)}
 
@@ -1807,7 +1926,16 @@ def _cache_key(source: str, mid: str, revision: int, page: int, text: str) -> st
     from deeptutor.services.workspace.context import current_workspace_id
 
     # Localization always queries the whole page. Crop rendering has its own region key.
-    key = (current_account_id(), current_workspace_id(), mid, source, revision, page, _FULL_PAGE, text)
+    key = (
+        current_account_id(),
+        current_workspace_id(),
+        mid,
+        source,
+        revision,
+        page,
+        _FULL_PAGE,
+        text,
+    )
     return "geometry-v2:" + hashlib.sha256(json.dumps(key).encode()).hexdigest()
 
 
@@ -1880,7 +2008,9 @@ def _cand_from_cache_dict(d: Mapping[str, Any]) -> FigureCandidate | None:
 
 # Cache only immutable, book-local geometry. Never cache an ACL decision,
 # a bitmap, the OCR body or a cross-book asset in this process-wide LRU.
-_PAGE_GEOMETRY: OrderedDict[tuple[Any, ...], tuple[tuple[FigureCandidate, ...], tuple[float, float], bool]] = OrderedDict()
+_PAGE_GEOMETRY: OrderedDict[
+    tuple[Any, ...], tuple[tuple[FigureCandidate, ...], tuple[float, float], bool]
+] = OrderedDict()
 _GEOMETRY_LOCK = threading.Lock()
 
 
@@ -1890,8 +2020,17 @@ def _page_geometry(path: Path, mid: str, revision: int, page: int, text: str) ->
 
     stat = path.stat()
     key = (
-        current_account_id(), current_workspace_id(), mid, revision, page, _FULL_PAGE, path.resolve(),
-        stat.st_ino, stat.st_size, stat.st_mtime_ns, hashlib.sha256(text.encode("utf-8")).digest(),
+        current_account_id(),
+        current_workspace_id(),
+        mid,
+        revision,
+        page,
+        _FULL_PAGE,
+        path.resolve(),
+        stat.st_ino,
+        stat.st_size,
+        stat.st_mtime_ns,
+        hashlib.sha256(text.encode("utf-8")).digest(),
     )
     with _GEOMETRY_LOCK:
         cached = _PAGE_GEOMETRY.get(key)
@@ -1903,7 +2042,9 @@ def _page_geometry(path: Path, mid: str, revision: int, page: int, text: str) ->
     if result.get("candidates"):
         with _GEOMETRY_LOCK:
             _PAGE_GEOMETRY[key] = (
-                tuple(result["candidates"]), result["page_size"], result["is_fullpage_scan"],
+                tuple(result["candidates"]),
+                result["page_size"],
+                result["is_fullpage_scan"],
             )
             _PAGE_GEOMETRY.move_to_end(key)
             while len(_PAGE_GEOMETRY) > 16:
@@ -1942,7 +2083,9 @@ async def locate_figures_for_page(
         raw_pdf_path = store.render_path(mid)
     except Exception:
         raw_pdf_path = None
-    is_pdf = bool(manifest.render_mode == "pdf" and raw_pdf_path is not None and raw_pdf_path.is_file())
+    is_pdf = bool(
+        manifest.render_mode == "pdf" and raw_pdf_path is not None and raw_pdf_path.is_file()
+    )
 
     unit_txt = ""
     if is_pdf:
@@ -1960,9 +2103,14 @@ async def locate_figures_for_page(
     candidates: list[FigureCandidate] = []
     is_fullpage_scan = False
     # A disk cache containing KB references must be resolved against the current KB again.
-    if (isinstance(cached_entry, Mapping) and isinstance(cached_entry.get("candidates"), list)
-            and all(isinstance(c, Mapping) and not c.get("asset_id") and c.get("track") != "visual_asset"
-                    for c in cached_entry["candidates"])):
+    if (
+        isinstance(cached_entry, Mapping)
+        and isinstance(cached_entry.get("candidates"), list)
+        and all(
+            isinstance(c, Mapping) and not c.get("asset_id") and c.get("track") != "visual_asset"
+            for c in cached_entry["candidates"]
+        )
+    ):
         is_fullpage_scan = bool(cached_entry.get("is_fullpage_scan", False))
         for item in cached_entry["candidates"]:
             if isinstance(item, Mapping):
@@ -1970,6 +2118,7 @@ async def locate_figures_for_page(
                 if parsed_c is not None:
                     candidates.append(parsed_c)
     else:
+
         def _collect_local_sync() -> tuple[list[FigureCandidate], bool]:
             page_w, page_h = 595.0, 842.0
             track_a_res: dict[str, Any] = {"candidates": [], "is_fullpage_scan": False}
@@ -2007,7 +2156,9 @@ async def locate_figures_for_page(
 
         candidates, is_fullpage_scan = await asyncio.to_thread(_collect_local_sync)
 
-    eligible_nodes = [n for n in nodes if isinstance(n, Mapping) and n.get("id") and n.get("tier") != "root"]
+    eligible_nodes = [
+        n for n in nodes if isinstance(n, Mapping) and n.get("id") and n.get("tier") != "root"
+    ]
     if not eligible_nodes:
         return []
 
@@ -2048,7 +2199,11 @@ async def locate_figures_for_page(
                 nid = str(node["id"])
                 cur = node_matches.get(nid)
                 has_explicit_ref = bool(figure_references(_node_search_text(node)))
-                if is_fullpage_scan or (cur is None and has_explicit_ref) or (cur is not None and cur[1] < 0.78):
+                if (
+                    is_fullpage_scan
+                    or (cur is None and has_explicit_ref)
+                    or (cur is not None and cur[1] < 0.78)
+                ):
                     low_conf_nodes.append(node)
             if low_conf_nodes:
                 vlm_hits = await _run_track_b_vlm(
@@ -2077,7 +2232,9 @@ async def locate_figures_for_page(
             if alt_c is best_cand:
                 continue
             alt_sc = _score_candidate_for_node(alt_c, node, n_idx, len(eligible_nodes), page_1based)
-            alts.append(_candidate_to_alt(alt_c, min(alt_c.integrity, max(alt_sc, alt_c.confidence))))
+            alts.append(
+                _candidate_to_alt(alt_c, min(alt_c.integrity, max(alt_sc, alt_c.confidence)))
+            )
             if len(alts) >= 5:
                 break
         fig_ref = _candidate_to_figure_crop_ref(

@@ -39,6 +39,7 @@ def __getattr__(name: str) -> Any:
         return DiagnosticItem
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
+
 _DEFAULT_ATLAS_DIR = Path(__file__).parent
 _DEFAULT_ALIAS_MAP_PATH = _DEFAULT_ATLAS_DIR / "legacy_v1_alias_map.json"
 _DEFAULT_SYMBOL_BRIDGES_PATH = _DEFAULT_ATLAS_DIR / "default_symbol_bridges.json"
@@ -68,6 +69,7 @@ def _strip_internal_outline_markers(raw: Any) -> str:
         prev = s
         s = _INTERNAL_OUTLINE_META_RE.sub("", s).strip()
     return re.sub(r"\s{2,}", " ", s).strip()
+
 
 _SUBJECT_META_DEFAULTS: dict[str, dict[str, str]] = {
     "j_math": {
@@ -196,7 +198,9 @@ class AtlasKcSpec:
     placement_anchor: bool
     diagnostic_template_id: str
     ladder_template_id: str
-    template_quality: Literal["dedicated", "generic", "module_level", "dedicated_verified"] = "generic"
+    template_quality: Literal["dedicated", "generic", "module_level", "dedicated_verified"] = (
+        "generic"
+    )
     tier: KnowledgeTier = "A"
     unit_id: str = ""
     topic_id: str = ""
@@ -214,7 +218,9 @@ class AtlasKcSpec:
 def _default_feynman_check(kc_name: str) -> dict[str, Any]:
     return {
         "prompt_zh": f"用自己的话解释「{kc_name}」最关键的成立条件或易错边界是什么？",
-        "must_include_any": [["条件", "前提", "定义", "守恒", "方向", "范围", "配对", "比例", "符号"]],
+        "must_include_any": [
+            ["条件", "前提", "定义", "守恒", "方向", "范围", "配对", "比例", "符号"]
+        ],
         "trap_patterns": ["背口诀", "差不多", "书上写的"],
     }
 
@@ -453,7 +459,11 @@ def _eval_ast_node(node: ast.AST, env: dict[str, Any]) -> Any:
         key = _eval_ast_node(node.slice, env)
         return container[key]
     if isinstance(node, ast.Attribute):
-        if isinstance(node.value, ast.Name) and node.value.id == "math" and node.attr in _SAFE_MATH_ATTRS:
+        if (
+            isinstance(node.value, ast.Name)
+            and node.value.id == "math"
+            and node.attr in _SAFE_MATH_ATTRS
+        ):
             return _SAFE_MATH_ATTRS[node.attr]
         raise ValueError(f"Unsupported attribute access: {node.attr}")
     if isinstance(node, ast.Call):
@@ -697,7 +707,8 @@ class AtlasRegistry:
                     module_id=str(m["module_id"]),
                     order=int(m["order"]),
                     name_zh=_strip_internal_outline_markers(m["name_zh"]) or str(m["name_zh"]),
-                    objective_zh=_strip_internal_outline_markers(m["objective_zh"]) or str(m["objective_zh"]),
+                    objective_zh=_strip_internal_outline_markers(m["objective_zh"])
+                    or str(m["objective_zh"]),
                     kc_ids=[str(k) for k in m.get("kc_ids") or []],
                 )
                 for m in subj_raw.get("modules") or []
@@ -865,14 +876,20 @@ class AtlasRegistry:
 
         # Fast lazy path: when index is present and not overlaying a base file,
         # register lightweight subject metadata and defer curriculum_plan + units loading.
-        if not overlay and isinstance(self._v2_index, dict) and isinstance(self._v2_index.get("subjects"), dict):
+        if (
+            not overlay
+            and isinstance(self._v2_index, dict)
+            and isinstance(self._v2_index.get("subjects"), dict)
+        ):
             indexed_subjects = self._v2_index["subjects"]
             registered_any = False
             for raw_sid, meta in indexed_subjects.items():
                 sid = str(raw_sid or "").strip()
                 if not sid or not isinstance(meta, dict):
                     continue
-                plan_rel = str(meta.get("curriculum_plan") or f"subjects/{sid}/curriculum_plan.json")
+                plan_rel = str(
+                    meta.get("curriculum_plan") or f"subjects/{sid}/curriculum_plan.json"
+                )
                 plan_path = v2_dir / plan_rel
                 if not plan_path.is_file():
                     continue
@@ -881,10 +898,14 @@ class AtlasRegistry:
                 defaults = _SUBJECT_META_DEFAULTS.get(sid, {})
                 self._subjects[sid] = SubjectSpec(
                     subject_id=sid,
-                    grade_band=str(meta.get("grade_band") or defaults.get("grade_band") or "high_school"),
+                    grade_band=str(
+                        meta.get("grade_band") or defaults.get("grade_band") or "high_school"
+                    ),
                     name_zh=str(meta.get("name_zh") or defaults.get("name_zh") or sid),
                     name_en=str(meta.get("name_en") or defaults.get("name_en") or sid),
-                    symbol_preset=str(meta.get("symbol_preset") or defaults.get("symbol_preset") or "math_basic"),
+                    symbol_preset=str(
+                        meta.get("symbol_preset") or defaults.get("symbol_preset") or "math_basic"
+                    ),
                     default_verifier_plugin=str(
                         meta.get("default_verifier_plugin")
                         or defaults.get("default_verifier_plugin")
@@ -930,7 +951,9 @@ class AtlasRegistry:
                 if plan_path.is_file():
                     plan_raw = json.loads(plan_path.read_text(encoding="utf-8"))
                     sub_kcs_raw = self._load_subject_sub_kcs_payload(child, plan_raw)
-                    self._ingest_v2_plan_payload(plan_raw, sub_kcs_payload=sub_kcs_raw, overlay=overlay)
+                    self._ingest_v2_plan_payload(
+                        plan_raw, sub_kcs_payload=sub_kcs_raw, overlay=overlay
+                    )
                     loaded_dirs.add(resolved_child)
                     loaded_any = True
 
@@ -1001,7 +1024,10 @@ class AtlasRegistry:
         if isinstance(sub_kcs_payload, list):
             raw_list = [dict(x) for x in sub_kcs_payload]
         elif isinstance(sub_kcs_payload, dict):
-            raw_list = [dict(x) for x in (sub_kcs_payload.get("sub_kcs") or sub_kcs_payload.get("kcs") or [])]
+            raw_list = [
+                dict(x)
+                for x in (sub_kcs_payload.get("sub_kcs") or sub_kcs_payload.get("kcs") or [])
+            ]
 
         parsed_subs = [AtlasSubKcV2.model_validate(item) for item in raw_list]
         unit_module_map: dict[str, str] = {}
@@ -1035,7 +1061,9 @@ class AtlasRegistry:
             grade_band=str(plan.grade_band or defaults.get("grade_band", "high_school")),
             name_zh=str(plan_raw.get("name_zh") or defaults.get("name_zh") or sid),
             name_en=str(plan_raw.get("name_en") or defaults.get("name_en") or sid),
-            symbol_preset=str(plan_raw.get("symbol_preset") or defaults.get("symbol_preset") or "math_basic"),
+            symbol_preset=str(
+                plan_raw.get("symbol_preset") or defaults.get("symbol_preset") or "math_basic"
+            ),
             default_verifier_plugin=str(
                 plan_raw.get("default_verifier_plugin")
                 or defaults.get("default_verifier_plugin")
@@ -1064,7 +1092,9 @@ class AtlasRegistry:
                 if sub.course_phase is not None
                 else (unit.course_phase if unit else None)
             )
-            sem_order = sub.semester_order if sub.semester_order else (unit.semester_order if unit else 1)
+            sem_order = (
+                sub.semester_order if sub.semester_order else (unit.semester_order if unit else 1)
+            )
 
             kc_clean_name = _strip_internal_outline_markers(sub.name_zh) or sub.name_zh
             kc = AtlasKcSpec(
@@ -1083,7 +1113,9 @@ class AtlasRegistry:
                 verifier_binding=dict(sub.verifier_binding),
                 misconception_codes=list(sub.misconception_codes),
                 placement_anchor=bool(sub.is_placement_anchor),
-                diagnostic_template_id=str(raw_sub.get("diagnostic_template_id") or f"diag.{sub.sub_kc_id}"),
+                diagnostic_template_id=str(
+                    raw_sub.get("diagnostic_template_id") or f"diag.{sub.sub_kc_id}"
+                ),
                 ladder_template_id=str(raw_sub.get("ladder_template_id") or f"ldr.{sub.sub_kc_id}"),
                 template_quality=sub.template_quality,
                 tier=sub.tier,
@@ -1169,8 +1201,12 @@ class AtlasRegistry:
                 prerequisite_ids=[],
                 visualizer_binding=vb,
                 symbol_bridge=[],
-                feynman_check=dict(row.get("feynman_card") or _default_feynman_check(str(row.get("kc_zh") or kid))),
-                verifier_binding=dict(row.get("verifier_binding") or {"plugin": "univ_stem", "checker": ""}),
+                feynman_check=dict(
+                    row.get("feynman_card") or _default_feynman_check(str(row.get("kc_zh") or kid))
+                ),
+                verifier_binding=dict(
+                    row.get("verifier_binding") or {"plugin": "univ_stem", "checker": ""}
+                ),
                 misconception_codes=[],
                 placement_anchor=False,
                 diagnostic_template_id=f"diag.{kid}",
@@ -1200,7 +1236,9 @@ class AtlasRegistry:
             name_zh=existing_subj.name_zh if existing_subj else course_zh,
             name_en=existing_subj.name_en if existing_subj else course_en,
             symbol_preset=existing_subj.symbol_preset if existing_subj else "univ_calc",
-            default_verifier_plugin=existing_subj.default_verifier_plugin if existing_subj else "univ_stem",
+            default_verifier_plugin=existing_subj.default_verifier_plugin
+            if existing_subj
+            else "univ_stem",
             modules=modules,
         )
         self._subject_kcs[sid] = subj_kcs
@@ -1273,6 +1311,7 @@ class AtlasRegistry:
     def mount_pack(self, pack_dir: Path | str, *, eager: bool = False) -> CurriculumPackManifest:
         """Mount a declarative ``lucern.curriculum_pack.v1`` pack into this registry (hot-mount)."""
         import sys
+
         from . import edition_views, offline_tutor_store
         from .kit_v2 import scene_store
         from .pack_manifest import load_pack_manifest, validate_safe_relative_path
@@ -1431,11 +1470,15 @@ class AtlasRegistry:
                         self._loaded_subjects.discard(sid)
                         self._subjects[sid] = SubjectSpec(
                             subject_id=sid,
-                            grade_band=str(subj.grade_band or defaults.get("grade_band") or "high_school"),
+                            grade_band=str(
+                                subj.grade_band or defaults.get("grade_band") or "high_school"
+                            ),
                             name_zh=str(subj.title_zh or defaults.get("name_zh") or sid),
                             name_en=str(subj.title_en or defaults.get("name_en") or sid),
                             symbol_preset=str(defaults.get("symbol_preset") or "math_basic"),
-                            default_verifier_plugin=str(defaults.get("default_verifier_plugin") or "math_school"),
+                            default_verifier_plugin=str(
+                                defaults.get("default_verifier_plugin") or "math_school"
+                            ),
                             modules=[],
                         )
                         self._subject_kcs[sid] = []
@@ -1492,7 +1535,10 @@ class AtlasRegistry:
 
                     for d in newly_added_exam_dirs:
                         kaoyan_pack_loader.unregister_exam_pack_root(d)
-                if newly_added_banks_root is not None and newly_added_banks_root in self._mounted_banks_roots:
+                if (
+                    newly_added_banks_root is not None
+                    and newly_added_banks_root in self._mounted_banks_roots
+                ):
                     self._mounted_banks_roots.remove(newly_added_banks_root)
                 for subj in manifest.subjects:
                     self._purge_subject_runtime_state_locked(subj.subject_id)
@@ -1508,7 +1554,9 @@ class AtlasRegistry:
             self._kcs_version += 1
             get_atlas_kc_by_id_cf.cache_clear()
             rw_mod = sys.modules.get("deeptutor.services.practice.review_workbench")
-            clear_rw = getattr(rw_mod, "clear_static_atlas_caches", None) if rw_mod is not None else None
+            clear_rw = (
+                getattr(rw_mod, "clear_static_atlas_caches", None) if rw_mod is not None else None
+            )
             if callable(clear_rw):
                 clear_rw()
             return manifest
@@ -1557,7 +1605,9 @@ class AtlasRegistry:
             import sys
 
             rw_mod = sys.modules.get("deeptutor.services.practice.review_workbench")
-            clear_rw = getattr(rw_mod, "clear_static_atlas_caches", None) if rw_mod is not None else None
+            clear_rw = (
+                getattr(rw_mod, "clear_static_atlas_caches", None) if rw_mod is not None else None
+            )
             if callable(clear_rw):
                 clear_rw()
             return True
@@ -1568,12 +1618,18 @@ class AtlasRegistry:
         if not sid:
             return False
         with self._load_lock:
-            return sid in self._subjects or sid in self._subject_dirs or sid in self._intl_subject_packs
+            return (
+                sid in self._subjects
+                or sid in self._subject_dirs
+                or sid in self._intl_subject_packs
+            )
 
     def installed_subject_ids(self) -> list[str]:
         """Return sorted subject IDs currently available in this registry without loading units."""
         with self._load_lock:
-            return sorted(set(self._subjects) | set(self._subject_dirs) | set(self._intl_subject_packs))
+            return sorted(
+                set(self._subjects) | set(self._subject_dirs) | set(self._intl_subject_packs)
+            )
 
     @classmethod
     def from_pack(
@@ -1605,7 +1661,9 @@ class AtlasRegistry:
                 self._ingest_v2_plan_payload(plan_raw, sub_kcs_payload=sub_kcs_raw, overlay=False)
                 self._index_subject_edges_and_aliases(sid)
                 self._loaded_subjects.add(sid)
-                if len(self._loaded_subjects) >= len(self._subject_dirs) + len(self._intl_subject_packs):
+                if len(self._loaded_subjects) >= len(self._subject_dirs) + len(
+                    self._intl_subject_packs
+                ):
                     self._all_subjects_loaded = True
                 return True
 
@@ -1613,7 +1671,9 @@ class AtlasRegistry:
             if intl_pack is not None:
                 if self._ingest_intl_pack_subject(sid, intl_pack):
                     self._loaded_subjects.add(sid)
-                    if len(self._loaded_subjects) >= len(self._subject_dirs) + len(self._intl_subject_packs):
+                    if len(self._loaded_subjects) >= len(self._subject_dirs) + len(
+                        self._intl_subject_packs
+                    ):
                         self._all_subjects_loaded = True
                     return True
             return False
@@ -1678,7 +1738,11 @@ class AtlasRegistry:
                     v1_list.append(clean_v1)
 
     def is_v2(self) -> bool:
-        return bool(self._v2_plans) or self._v2_root is not None or self.schema_version.startswith("stem_atlas_v2")
+        return (
+            bool(self._v2_plans)
+            or self._v2_root is not None
+            or self.schema_version.startswith("stem_atlas_v2")
+        )
 
     def iter_subjects(self) -> list[SubjectSpec]:
         with self._load_lock:
@@ -1694,13 +1758,10 @@ class AtlasRegistry:
         """Return a thread-safe, cached casefold-keyed mapping of all Atlas KCs."""
         with self._load_lock:
             self._ensure_all_subjects_loaded()
-            if (
-                self._kc_by_id_cf_version != self._kcs_version
-                or len(self._kc_by_id_cf_cache) != len(self._kcs)
-            ):
-                self._kc_by_id_cf_cache = {
-                    kid.casefold(): kc for kid, kc in self._kcs.items()
-                }
+            if self._kc_by_id_cf_version != self._kcs_version or len(
+                self._kc_by_id_cf_cache
+            ) != len(self._kcs):
+                self._kc_by_id_cf_cache = {kid.casefold(): kc for kid, kc in self._kcs.items()}
                 self._kc_by_id_cf_version = self._kcs_version
             return self._kc_by_id_cf_cache
 
@@ -1710,9 +1771,7 @@ class AtlasRegistry:
             self._ensure_all_subjects_loaded()
             if self._module_map_version != self._kcs_version or not self._module_map_cache:
                 self._module_map_cache = {
-                    mod.module_id: mod
-                    for subj in self._subjects.values()
-                    for mod in subj.modules
+                    mod.module_id: mod for subj in self._subjects.values() for mod in subj.modules
                 }
                 self._module_map_version = self._kcs_version
             return self._module_map_cache
@@ -1795,7 +1854,8 @@ class AtlasRegistry:
                             parsed_mods.append(
                                 {
                                     "module_id": mod_id,
-                                    "name_zh": _strip_internal_outline_markers(unit.get("name_zh")) or mod_id,
+                                    "name_zh": _strip_internal_outline_markers(unit.get("name_zh"))
+                                    or mod_id,
                                     "order": int(unit.get("order") or 0),
                                     "total_kcs": int(mod_total),
                                 }
@@ -2075,7 +2135,9 @@ class AtlasRegistry:
             unit_bank=unit_bank,
         )
 
-    def render_worked_example_ladder(self, ladder_template_id: str, seed: int | str = 0) -> dict[str, Any]:
+    def render_worked_example_ladder(
+        self, ladder_template_id: str, seed: int | str = 0
+    ) -> dict[str, Any]:
         from .diagnostic_templates import (
             render_worked_example_ladder as _render_worked_example_ladder,
         )
@@ -2145,11 +2207,7 @@ class AtlasRegistry:
                 return {str(k): v for k, v in inner.items()}
 
         metadata_keys = {"schema_version", "subject_id", "unit_id", "generated_at", "metadata"}
-        return {
-            str(k): v
-            for k, v in raw_payload.items()
-            if str(k) not in metadata_keys
-        }
+        return {str(k): v for k, v in raw_payload.items() if str(k) not in metadata_keys}
 
     def load_unit_bank(self, subject_id: str, unit_id: str) -> dict[str, Any]:
         """Lazy on-demand loader for ``<banks_root>/<subject_id>/<unit_slug>.json[.gz]``."""
@@ -2212,8 +2270,7 @@ class AtlasRegistry:
                 warnings.simplefilter("ignore", SyntaxWarning)
                 tree = ast.parse(prepared, mode="eval")
             has_var = any(
-                isinstance(node, ast.Name) and node.id in raw_env
-                for node in ast.walk(tree)
+                isinstance(node, ast.Name) and node.id in raw_env for node in ast.walk(tree)
             )
             if not has_var:
                 return None
@@ -2364,7 +2421,9 @@ class AtlasRegistry:
                     before = cleaned[:i]
                     script_op = cls._unescaped_latex_script_op(before)
                     if script_op:
-                        rep = cls._resolve_latex_script_placeholder(script_op, before, inner, params)
+                        rep = cls._resolve_latex_script_placeholder(
+                            script_op, before, inner, params
+                        )
                         if rep is not None:
                             # Keep braces for multi-char or signed values (`e^{-0.4}`, `C_{12}`);
                             # emit single ASCII alphanumeric directly (`C_1`, `3^4`) for compatibility
@@ -2588,7 +2647,10 @@ class AtlasRegistry:
 
     @staticmethod
     def _is_quarantined_entry(entry: Any) -> bool:
-        return isinstance(entry, dict) and str(entry.get("audit_status") or "").strip().lower() == "quarantined"
+        return (
+            isinstance(entry, dict)
+            and str(entry.get("audit_status") or "").strip().lower() == "quarantined"
+        )
 
     def get_sub_kc_bank_spec(
         self,
@@ -2676,14 +2738,20 @@ class AtlasRegistry:
             if raw_env or params:
                 payload.setdefault("instantiated_params", dict(raw_env or params))
 
-        if "stem_zh" not in payload and ("stem_zh_template" in payload or "stem_zh_template" in params):
+        if "stem_zh" not in payload and (
+            "stem_zh_template" in payload or "stem_zh_template" in params
+        ):
             stem_tmpl = str(params.get("stem_zh_template") or payload.get("stem_zh_template") or "")
             payload["stem_zh"] = self._format_bank_template_text(stem_tmpl, params, raw_env)
         elif params and isinstance(payload.get("stem_zh"), str):
-            payload["stem_zh"] = self._format_bank_template_text(payload["stem_zh"], params, raw_env)
+            payload["stem_zh"] = self._format_bank_template_text(
+                payload["stem_zh"], params, raw_env
+            )
 
         if params and isinstance(payload.get("stem_en"), str):
-            payload["stem_en"] = self._format_bank_template_text(payload["stem_en"], params, raw_env)
+            payload["stem_en"] = self._format_bank_template_text(
+                payload["stem_en"], params, raw_env
+            )
 
         if "final_answer" not in payload and (
             "final_answer_template" in payload or "final_answer_template" in params
@@ -2700,7 +2768,9 @@ class AtlasRegistry:
         if params:
             for list_field in ("final_options", "concept_rubric"):
                 if isinstance(payload.get(list_field), list):
-                    payload[list_field] = self._format_bank_nested(payload[list_field], params, raw_env)
+                    payload[list_field] = self._format_bank_nested(
+                        payload[list_field], params, raw_env
+                    )
 
         raw_steps = payload.get("steps")
         if isinstance(raw_steps, list):

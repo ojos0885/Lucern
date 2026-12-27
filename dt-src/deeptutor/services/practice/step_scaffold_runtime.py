@@ -223,9 +223,7 @@ def _clamp_geom_overrides(
     if not isinstance(param_specs, list):
         return (dict(overrides) if overrides else None), False, set()
     by_name: dict[str, Mapping[str, Any]] = {
-        str(p.get("name")): p
-        for p in param_specs
-        if isinstance(p, Mapping) and p.get("name")
+        str(p.get("name")): p for p in param_specs if isinstance(p, Mapping) and p.get("name")
     }
     scene_param_names = set(by_name.keys())
     if not overrides:
@@ -282,10 +280,7 @@ def _format_step_options_display(
     if not is_chem:
         return options
     if isinstance(options, dict):
-        return {
-            str(k): _format_step_display_text(str(v), is_chem=True)
-            for k, v in options.items()
-        }
+        return {str(k): _format_step_display_text(str(v), is_chem=True) for k, v in options.items()}
     if isinstance(options, list):
         return [_format_step_display_text(str(v), is_chem=True) for v in options]
     return options
@@ -316,10 +311,7 @@ def _render_step_visualizer(
         spec=spec,
     )
 
-    if (
-        (vis_engine == "lucern_geom_v1" or opt_engine == "lucern_geom_v1")
-        and vis_scene_id
-    ):
+    if (vis_engine == "lucern_geom_v1" or opt_engine == "lucern_geom_v1") and vis_scene_id:
         try:
             from deeptutor.learning.atlas.html_templates import (
                 has_geom_scene,
@@ -498,9 +490,7 @@ def _clean_prose_text(text: str) -> str:
 
 
 _CHOICE_MATH_PAREN_RE = re.compile(r"\(([^()\n]+)\)")
-_CHOICE_MATH_INNER_RE = re.compile(
-    r"[-+0-9A-Za-z\\^_{}|,.;:=<>*/·∞πθλμσ√α-ωΑ-ΩΔΣΦΠ°′\s]+"
-)
+_CHOICE_MATH_INNER_RE = re.compile(r"[-+0-9A-Za-z\\^_{}|,.;:=<>*/·∞πθλμσ√α-ωΑ-ΩΔΣΦΠ°′\s]+")
 _CHOICE_MATH_WORDS: frozenset[str] = frozenset(
     {
         "infty",
@@ -568,7 +558,9 @@ def _sanitize_diagram_svg(raw_svg: str) -> str:
 
 def _cognition_grading_tier(raw_tier: str, answer_type: str) -> str:
     lower = str(raw_tier or "").strip().lower()
-    if "sympy" in lower or (answer_type in {"symbolic", "equation"} and lower.startswith("stem_math")):
+    if "sympy" in lower or (
+        answer_type in {"symbolic", "equation"} and lower.startswith("stem_math")
+    ):
         return "sympy"
     return "deterministic"
 
@@ -663,15 +655,17 @@ _LATEX_MATRIX_ENV_RE = re.compile(
     r"\\begin\{(?P<env>(?:b|p|v|B|V|small)?matrix)\}(?P<body>[\s\S]*?)\\end\{(?P=env)\}",
     re.IGNORECASE,
 )
-_FORMULA_LABEL_LHS_RE = re.compile(
-    r"^(?:[\u4e00-\u9fffA-Za-z0-9_'\s,.:：()\[\]|\\{}\^\-]+)$"
-)
+_FORMULA_LABEL_LHS_RE = re.compile(r"^(?:[\u4e00-\u9fffA-Za-z0-9_'\s,.:：()\[\]|\\{}\^\-]+)$")
 
 
 def _strip_outer_math_delims(raw: str) -> str:
     text = str(raw or "").strip()
     for prefix, suffix in (("$$", "$$"), ("$", "$"), ("\\(", "\\)"), ("\\[", "\\]")):
-        if text.startswith(prefix) and text.endswith(suffix) and len(text) >= len(prefix) + len(suffix):
+        if (
+            text.startswith(prefix)
+            and text.endswith(suffix)
+            and len(text) >= len(prefix) + len(suffix)
+        ):
             return text[len(prefix) : len(text) - len(suffix)].strip()
     return text
 
@@ -729,9 +723,7 @@ def _parse_matrix_entries(raw: str) -> tuple[str, list[list[str]]] | None:
         body = m.group("body").strip()
         if not body:
             return None
-        row_chunks = [
-            r.strip() for r in re.split(r"\\\\(?:\s*\[[^\]]*\])?", body) if r.strip()
-        ]
+        row_chunks = [r.strip() for r in re.split(r"\\\\(?:\s*\[[^\]]*\])?", body) if r.strip()]
         if not row_chunks:
             return None
         rows: list[list[str]] = []
@@ -959,7 +951,8 @@ def _grade_step_answer(
                         if (
                             d_lhs
                             and d_rhs
-                            and _fold(d_lhs, preserve_case=True) == _fold(exp_lhs, preserve_case=True)
+                            and _fold(d_lhs, preserve_case=True)
+                            == _fold(exp_lhs, preserve_case=True)
                             and d_rhs not in clean_dmap
                         ):
                             extra_dmap[d_rhs] = dv
@@ -967,7 +960,11 @@ def _grade_step_answer(
                         clean_dmap.update(extra_dmap)
                 if answer_type == "equation" and "=" not in exp_rhs and "=" not in ans_rhs:
                     answer_type = "symbolic"
-        elif answer_type != "equation" and "=" in str(user_answer or "") and "=" not in str(expected_answer or ""):
+        elif (
+            answer_type != "equation"
+            and "=" in str(user_answer or "")
+            and "=" not in str(expected_answer or "")
+        ):
             lhs_label, rhs_val = _split_safe_formula_prefix(user_answer)
             if lhs_label and rhs_val:
                 user_answer = rhs_val
@@ -1022,12 +1019,16 @@ def _grade_step_answer(
         ans_num = _parse_numeric_equivalent(ans_num_str)
         exp_num = _parse_numeric_equivalent(exp_num_str)
         if ans_num is not None and exp_num is not None:
-            return _StepGradeResult(is_correct=ans_num == exp_num, misconception_code="", grading_tier="deterministic")
+            return _StepGradeResult(
+                is_correct=ans_num == exp_num, misconception_code="", grading_tier="deterministic"
+            )
 
     if is_chem:
         ok = bool(ans_clean) and ans_clean == exp_clean
     else:
-        ok = bool(ans_clean) and _fold(ans_clean, preserve_case=True) == _fold(exp_clean, preserve_case=True)
+        ok = bool(ans_clean) and _fold(ans_clean, preserve_case=True) == _fold(
+            exp_clean, preserve_case=True
+        )
     return _StepGradeResult(is_correct=ok, misconception_code="", grading_tier="deterministic")
 
 
@@ -1077,9 +1078,7 @@ def _shuffle_choice_dict(
     }
     reverse_map = {orig_k: new_k for new_k, orig_k in choice_key_map.items()}
     reverse_upper = {orig_k.upper(): new_k for orig_k, new_k in reverse_map.items()}
-    new_options = {
-        new_k: text for new_k, (_, text) in zip(target_keys, entries, strict=True)
-    }
+    new_options = {new_k: text for new_k, (_, text) in zip(target_keys, entries, strict=True)}
 
     exp_raw = str(expected_answer or "").strip()
     if exp_raw in reverse_map:
@@ -1142,8 +1141,7 @@ def _shuffle_choice_list(
     rng.shuffle(indexed)
     new_items = [text for _, text in indexed]
     choice_key_map = {
-        chr(65 + new_idx): chr(65 + orig_idx)
-        for new_idx, (orig_idx, _) in enumerate(indexed)
+        chr(65 + new_idx): chr(65 + orig_idx) for new_idx, (orig_idx, _) in enumerate(indexed)
     }
     reverse_upper = {orig_k: new_k for new_k, orig_k in choice_key_map.items()}
 
@@ -1274,9 +1272,7 @@ def _prepare_problem_spec(
             cleaned_final_opts.append(
                 {
                     str(k): (
-                        str(v).strip()
-                        if str(k) == "key"
-                        else _sanitize_choice_option_text(str(v))
+                        str(v).strip() if str(k) == "key" else _sanitize_choice_option_text(str(v))
                     )
                     for k, v in item.items()
                 }
@@ -1410,8 +1406,7 @@ def _build_fallback_spec_from_kc_template(
     misc_first = next(iter(d_map.values()), "")
     misc_meta = get_misconception_meta(misc_first) if misc_first else None
     hint1_text = (
-        str((misc_meta or {}).get("bridge_zh") or "")
-        or "先核对已知条件、核心概念与符号边界。"
+        str((misc_meta or {}).get("bridge_zh") or "") or "先核对已知条件、核心概念与符号边界。"
     )
     steps: list[ProblemStepSpec] = [
         ProblemStepSpec(
@@ -1502,16 +1497,24 @@ def _build_fallback_spec_from_ladder(
         stem_en = str(independent.get("prompt_en") or diag.prompt_en)
         options = dict(independent.get("options") or diag.options)
         expected_letter = str(independent.get("correct_letter") or diag.correct_answer)
-        final_ans = str(independent.get("expected_answer") or options.get(expected_letter, expected_letter))
+        final_ans = str(
+            independent.get("expected_answer") or options.get(expected_letter, expected_letter)
+        )
     else:
         stem_zh = str(completion.get("prompt_zh") or diag.prompt_zh)
         stem_en = str(diag.prompt_en or "")
         options = dict(diag.options)
         expected_letter = str(diag.correct_answer)
-        final_ans = str(completion.get("expected_answer") or options.get(expected_letter, expected_letter))
+        final_ans = str(
+            completion.get("expected_answer") or options.get(expected_letter, expected_letter)
+        )
 
     action_zh = worked_steps[0] if worked_steps else "识别题干已知量与核心条件。"
-    why_zh = worked_steps[1] if len(worked_steps) > 1 else str(completion.get("missing_step_hint_zh") or "遵循守恒与边界规则。")
+    why_zh = (
+        worked_steps[1]
+        if len(worked_steps) > 1
+        else str(completion.get("missing_step_hint_zh") or "遵循守恒与边界规则。")
+    )
     hint_nudge = str(completion.get("missing_step_hint_zh") or why_zh)
 
     step = ProblemStepSpec(
@@ -1540,7 +1543,9 @@ def _build_fallback_spec_from_ladder(
             StepHintLevel(
                 level=3,
                 kind="worked_step",
-                prompt_zh="；".join(worked_steps) if worked_steps else f"{action_zh} 答案选 {expected_letter}。",
+                prompt_zh="；".join(worked_steps)
+                if worked_steps
+                else f"{action_zh} 答案选 {expected_letter}。",
             ),
         ],
     )
@@ -1634,7 +1639,9 @@ def _materialize_variant_row_spec(
     payload = dict(raw_spec)
     kid = str(payload.get("sub_kc_id") or payload.get("atlas_kc_id") or atlas_kc_id).strip()
     subject_id = str(
-        payload.get("subject_id") or variant_row.get("subject_id") or (kid.split(".", 1)[0] if "." in kid else "")
+        payload.get("subject_id")
+        or variant_row.get("subject_id")
+        or (kid.split(".", 1)[0] if "." in kid else "")
     ).strip()
     payload.setdefault("atlas_kc_id", kid)
     payload.setdefault("subject_id", subject_id)
@@ -1653,10 +1660,14 @@ def _materialize_variant_row_spec(
         stem_tmpl = str(params.get("stem_zh_template") or payload.get("stem_zh_template") or "")
         payload["stem_zh"] = AtlasRegistry._format_bank_template_text(stem_tmpl, params, raw_env)
     elif params and isinstance(payload.get("stem_zh"), str):
-        payload["stem_zh"] = AtlasRegistry._format_bank_template_text(payload["stem_zh"], params, raw_env)
+        payload["stem_zh"] = AtlasRegistry._format_bank_template_text(
+            payload["stem_zh"], params, raw_env
+        )
 
     if params and isinstance(payload.get("stem_en"), str):
-        payload["stem_en"] = AtlasRegistry._format_bank_template_text(payload["stem_en"], params, raw_env)
+        payload["stem_en"] = AtlasRegistry._format_bank_template_text(
+            payload["stem_en"], params, raw_env
+        )
 
     if "final_answer" not in payload and (
         "final_answer_template" in payload or "final_answer_template" in params
@@ -1664,7 +1675,9 @@ def _materialize_variant_row_spec(
         final_tmpl = str(
             params.get("final_answer_template") or payload.get("final_answer_template") or ""
         )
-        payload["final_answer"] = AtlasRegistry._format_bank_template_text(final_tmpl, params, raw_env)
+        payload["final_answer"] = AtlasRegistry._format_bank_template_text(
+            final_tmpl, params, raw_env
+        )
     elif params and isinstance(payload.get("final_answer"), str):
         payload["final_answer"] = AtlasRegistry._format_bank_template_text(
             payload["final_answer"], params, raw_env
@@ -1852,7 +1865,9 @@ class StepScaffoldRuntime:
         self._cognition_db_path = Path(cognition_db_path) if cognition_db_path else None
         self._user_id = user_id
         self._workspace_id = workspace_id
-        self._sessions: dict[str, tuple[StepScaffoldSessionState, StepScaffoldProblemSpec, dict[str, Any]]] = {}
+        self._sessions: dict[
+            str, tuple[StepScaffoldSessionState, StepScaffoldProblemSpec, dict[str, Any]]
+        ] = {}
         self._kc_bkt_state: dict[str, dict[str, Any]] = {}
         self._session_lock = threading.RLock()
 
@@ -1912,15 +1927,21 @@ class StepScaffoldRuntime:
                         seed=effective_seed,
                         variant_index=v_idx,
                     )
-                    if v_spec is not None and (not base_stem or v_spec.stem_zh.strip() != base_stem):
+                    if v_spec is not None and (
+                        not base_stem or v_spec.stem_zh.strip() != base_stem
+                    ):
                         spec = v_spec
                         break
         if mode == "L2" and spec is not None:
             l0_spec = self.registry.get_sub_kc_bank_spec(atlas_kc_id, seed=seed)
             if l0_spec is not None and spec.stem_zh.strip() == l0_spec.stem_zh.strip():
-                subject_id = spec.subject_id or (kc.subject_id if kc else atlas_kc_id.split(".", 1)[0])
-                unit_id = kc.unit_id or kc.module_id if kc else (
-                    atlas_kc_id.split(".")[1] if "." in atlas_kc_id else ""
+                subject_id = spec.subject_id or (
+                    kc.subject_id if kc else atlas_kc_id.split(".", 1)[0]
+                )
+                unit_id = (
+                    kc.unit_id or kc.module_id
+                    if kc
+                    else (atlas_kc_id.split(".")[1] if "." in atlas_kc_id else "")
                 )
                 unit_bank = self.registry.load_unit_bank(subject_id, unit_id) if unit_id else {}
                 raw_entry = unit_bank.get(atlas_kc_id) if isinstance(unit_bank, dict) else None
@@ -1928,18 +1949,24 @@ class StepScaffoldRuntime:
                     isinstance(raw_entry, dict)
                     and str(raw_entry.get("audit_status") or "").strip().lower() != "quarantined"
                     and isinstance(raw_entry.get("unseen_transfer"), dict)
-                    and str(raw_entry["unseen_transfer"].get("audit_status") or "").strip().lower() != "quarantined"
+                    and str(raw_entry["unseen_transfer"].get("audit_status") or "").strip().lower()
+                    != "quarantined"
                 ):
                     transfer_spec = _normalize_raw_transfer_entry(
                         raw_entry["unseen_transfer"],
                         atlas_kc_id=atlas_kc_id,
                         subject_id=subject_id,
                     )
-                    if transfer_spec is not None and transfer_spec.stem_zh.strip() != l0_spec.stem_zh.strip():
+                    if (
+                        transfer_spec is not None
+                        and transfer_spec.stem_zh.strip() != l0_spec.stem_zh.strip()
+                    ):
                         spec = transfer_spec
                 if spec.stem_zh.strip() == l0_spec.stem_zh.strip():
                     for idx in range(1, 6):
-                        alt = self.registry.get_sub_kc_bank_spec(atlas_kc_id, seed=f"{seed}:l2:alt{idx}")
+                        alt = self.registry.get_sub_kc_bank_spec(
+                            atlas_kc_id, seed=f"{seed}:l2:alt{idx}"
+                        )
                         if alt is not None and alt.stem_zh.strip() != l0_spec.stem_zh.strip():
                             spec = alt
                             break
@@ -1987,7 +2014,10 @@ class StepScaffoldRuntime:
                 candidates.append(k)
         for mod in progress.modules:
             for kp in mod.knowledge_points:
-                if kp.atlas_kc_id in {atlas_kc_id, canonical_kc_id} or kp.id in {atlas_kc_id, canonical_kc_id}:
+                if kp.atlas_kc_id in {atlas_kc_id, canonical_kc_id} or kp.id in {
+                    atlas_kc_id,
+                    canonical_kc_id,
+                }:
                     if kp.id in progress.lesson_phase_states and kp.id not in candidates:
                         candidates.append(kp.id)
         return candidates
@@ -2171,7 +2201,9 @@ class StepScaffoldRuntime:
                     digest = hashlib.sha256(raw_eid.encode("utf-8")).hexdigest()[:16]
                     raw_eid = f"step:{state.session_id}:{digest}:{attempt_number}"
 
-                answer_revealed = int(state.mode == "L0" or state.worked_example_revealed or hint_level_used >= 3)
+                answer_revealed = int(
+                    state.mode == "L0" or state.worked_example_revealed or hint_level_used >= 3
+                )
                 evidence_weight = 0.0 if assisted else 1.0
 
                 append_cognitive_evidence(
@@ -2185,7 +2217,9 @@ class StepScaffoldRuntime:
                         "source_ref_id": f"{spec.problem_id}:{step.step_id}",
                         "path_id": state.path_id,
                         "objective_id": canonical_obj_id,
-                        "event_kind": "transfer_challenge" if state.mode == "L2" else "quiz_attempt",
+                        "event_kind": "transfer_challenge"
+                        if state.mode == "L2"
+                        else "quiz_attempt",
                         "is_correct": 1 if is_correct else 0,
                         "score": 1.0 if (is_correct and evidence_weight > 0) else 0.0,
                         "grading_tier": _cognition_grading_tier(grading_tier, step.answer_type),
@@ -2242,7 +2276,11 @@ class StepScaffoldRuntime:
             state = loaded_progress.step_scaffold_sessions[session_id].model_copy(deep=True)
             if path_id and state.path_id != path_id:
                 raise KeyError("Step session belongs to another path")
-            if cached and cached[0].path_id == state.path_id and cached[0].problem_id == state.problem_id:
+            if (
+                cached
+                and cached[0].path_id == state.path_id
+                and cached[0].problem_id == state.problem_id
+            ):
                 self._sessions[session_id] = (state, cached[1], cached[2])
                 return self._sessions[session_id]
             spec, choice_maps = self._resolve_problem_spec(
@@ -2306,7 +2344,9 @@ class StepScaffoldRuntime:
                     "completed": is_step_done,
                     "hint_level_used": used_hint,
                     "max_hints": max_hints,
-                    "action_zh": _format_step_display_text(action_zh, is_chem=is_chem) if action_zh else "",
+                    "action_zh": _format_step_display_text(action_zh, is_chem=is_chem)
+                    if action_zh
+                    else "",
                     "why_zh": _format_step_display_text(why_zh, is_chem=is_chem) if why_zh else "",
                     "worked_answer": (
                         _format_step_display_text(worked_answer, is_chem=is_chem)
@@ -2329,8 +2369,10 @@ class StepScaffoldRuntime:
                 )
 
         bkt_entry = self._get_or_init_kc_bkt(state.atlas_kc_id, progress=progress)
-        unit_id = kc.unit_id or kc.module_id if kc else (
-            state.atlas_kc_id.split(".")[1] if "." in state.atlas_kc_id else ""
+        unit_id = (
+            kc.unit_id or kc.module_id
+            if kc
+            else (state.atlas_kc_id.split(".")[1] if "." in state.atlas_kc_id else "")
         )
         vis_engine = str((kc.visualizer_binding or {}).get("engine") or "") if kc else ""
         vis_tmpl = str((kc.visualizer_binding or {}).get("template_id") or "") if kc else ""
@@ -2348,16 +2390,12 @@ class StepScaffoldRuntime:
                 state.atlas_kc_id, require_visual_quality=True
             )
             if diag_rec:
-                safe_diagram_svg = _sanitize_diagram_svg(
-                    str(diag_rec.get("rendered_svg") or "")
-                )
+                safe_diagram_svg = _sanitize_diagram_svg(str(diag_rec.get("rendered_svg") or ""))
             if not safe_diagram_svg:
                 candidate_svg = _sanitize_diagram_svg(getattr(spec, "diagram_svg", ""))
                 if (
                     candidate_svg
-                    and offline_tutor_store.validate_diagram_v2_visual_quality(
-                        candidate_svg
-                    )[0]
+                    and offline_tutor_store.validate_diagram_v2_visual_quality(candidate_svg)[0]
                 ):
                     safe_diagram_svg = candidate_svg
         raw_kc_name = kc.name_zh if kc else state.atlas_kc_id
@@ -2431,10 +2469,14 @@ class StepScaffoldRuntime:
 
         has_variants = any(cid in KC_TEMPLATE_REGISTRY for cid in candidate_ids)
         if not has_variants:
-            has_variants = any(bool(offline_tutor_store.get_variant_specs(cid)) for cid in candidate_ids)
+            has_variants = any(
+                bool(offline_tutor_store.get_variant_specs(cid)) for cid in candidate_ids
+            )
         if not has_variants:
-            subject_id = kc_obj.subject_id if kc_obj is not None else (
-                atlas_kc_id.split(".", 1)[0] if "." in atlas_kc_id else ""
+            subject_id = (
+                kc_obj.subject_id
+                if kc_obj is not None
+                else (atlas_kc_id.split(".", 1)[0] if "." in atlas_kc_id else "")
             )
             unit_id = (
                 (kc_obj.unit_id or kc_obj.module_id)
@@ -2456,7 +2498,10 @@ class StepScaffoldRuntime:
                     has_variants = len(active_items) > 1 or any(
                         item.get("variant_pool") is not None for item in active_items
                     )
-                elif isinstance(entry, dict) and str(entry.get("audit_status") or "").strip().lower() != "quarantined":
+                elif (
+                    isinstance(entry, dict)
+                    and str(entry.get("audit_status") or "").strip().lower() != "quarantined"
+                ):
                     if entry.get("variant_pool") is not None:
                         has_variants = True
                     elif isinstance(entry.get("variants"), list):
@@ -2546,7 +2591,9 @@ class StepScaffoldRuntime:
             else ("p5_l2_transfer" if mode == "L2" else "p4_l1_scaffold")
         )
         sid = session_id or f"step_{uuid.uuid4().hex[:12]}"
-        if sid in self._sessions or (progress is not None and sid in progress.step_scaffold_sessions):
+        if sid in self._sessions or (
+            progress is not None and sid in progress.step_scaffold_sessions
+        ):
             raise ValueError("Start a new session to repeat this exercise.")
         now_ts = time.time()
         state = StepScaffoldSessionState(
@@ -2589,9 +2636,7 @@ class StepScaffoldRuntime:
         path_id: str = "",
         progress: LearningProgress | None = None,
     ) -> dict[str, Any]:
-        state, spec, meta = self._load_session_entry(
-            session_id, path_id=path_id, progress=progress
-        )
+        state, spec, meta = self._load_session_entry(session_id, path_id=path_id, progress=progress)
         return self._build_session_response(state, spec, meta.get("kc"), progress=progress)
 
     def get_active_ps2_anchor(
@@ -2672,9 +2717,7 @@ class StepScaffoldRuntime:
         path_id: str = "",
         progress: LearningProgress | None = None,
     ) -> dict[str, Any]:
-        state, spec, meta = self._load_session_entry(
-            session_id, path_id=path_id, progress=progress
-        )
+        state, spec, meta = self._load_session_entry(session_id, path_id=path_id, progress=progress)
         if state.mode == "L2" or state.phase == "p5_l2_transfer":
             raise HintForbiddenInIndependentModeError(
                 "Hints are disabled during L2 independent transfer (p5_l2_transfer)."
@@ -2773,7 +2816,9 @@ class StepScaffoldRuntime:
             "unit_suffix": hint.unit_suffix,
             "sub_answer_checked": sub_checked,
             "sub_answer_correct": sub_correct,
-            "worked_step": _format_step_display_text(worked_step, is_chem=is_chem_hint) if worked_step is not None else None,
+            "worked_step": _format_step_display_text(worked_step, is_chem=is_chem_hint)
+            if worked_step is not None
+            else None,
             "why_zh": _format_step_display_text(why_zh, is_chem=is_chem_hint) if why_zh else "",
             "hint_level_used": new_max_level,
             "mastery_blocked": True,
@@ -2829,29 +2874,42 @@ class StepScaffoldRuntime:
     ) -> dict[str, Any]:
         # Replaying a receipt never depends on regenerating the original bank/seed.
         saved = progress.step_scaffold_sessions.get(session_id) if progress is not None else None
-        if saved is not None and saved.path_id == path_id and step_id in saved.completed_step_results:
+        if (
+            saved is not None
+            and saved.path_id == path_id
+            and step_id in saved.completed_step_results
+        ):
             return _ReplayedStep(copy.deepcopy(saved.completed_step_results[step_id]))
 
-        state, spec, meta = self._load_session_entry(
-            session_id, path_id=path_id, progress=progress
-        )
+        state, spec, meta = self._load_session_entry(session_id, path_id=path_id, progress=progress)
         if step_id in state.completed_step_ids:
             receipt = state.completed_step_results.get(step_id)
             if receipt is not None:
                 return _ReplayedStep(copy.deepcopy(receipt))
             # Legacy snapshots lack full receipts. Acknowledge their saved success
             # without regrading or attributing new mastery or credit.
-            previous = next((a for a in state.attempts if a.step_id == step_id and a.is_correct), None)
+            previous = next(
+                (a for a in state.attempts if a.step_id == step_id and a.is_correct), None
+            )
             if previous is None:
                 raise ValueError("Completed step has no saved result. Start a new session.")
             return _ReplayedStep(
-                session_id=session_id, step_id=step_id, step_index=previous.step_index,
-                is_correct=True, next_step_index=state.current_step_index,
-                session_completed=state.completed, independent_pass=state.independent_pass,
-                assisted=_is_assisted(state, None), hint_level_used=previous.hint_level_used,
-                grading_tier=previous.grading_tier, confidence=previous.confidence,
-                mastery_updated=False, verified_attempts_incremented=False, phase=state.phase,
-                fire_credited_labels=[], fire_credited_kp_ids=[],
+                session_id=session_id,
+                step_id=step_id,
+                step_index=previous.step_index,
+                is_correct=True,
+                next_step_index=state.current_step_index,
+                session_completed=state.completed,
+                independent_pass=state.independent_pass,
+                assisted=_is_assisted(state, None),
+                hint_level_used=previous.hint_level_used,
+                grading_tier=previous.grading_tier,
+                confidence=previous.confidence,
+                mastery_updated=False,
+                verified_attempts_incremented=False,
+                phase=state.phase,
+                fire_credited_labels=[],
+                fire_credited_kp_ids=[],
             )
 
         step = next((s for s in spec.steps if s.step_id == step_id), None)
@@ -2946,9 +3004,7 @@ class StepScaffoldRuntime:
         bkt = self._get_or_init_kc_bkt(target_kc_id, progress=progress)
         p_before = float(bkt["p_known"])
         elapsed_days = (
-            max(0.0, (ts - float(bkt["last_ts"])) / 86400.0)
-            if bkt["last_ts"] is not None
-            else 0.0
+            max(0.0, (ts - float(bkt["last_ts"])) / 86400.0) if bkt["last_ts"] is not None else 0.0
         )
         stability_days = float(bkt.get("stability_days") or 1.0)
         is_gen = step.answer_type != "choice"
@@ -3059,19 +3115,15 @@ class StepScaffoldRuntime:
                 for lp_key in self._matching_lesson_phase_keys(
                     progress, state.atlas_kc_id, canonical_session_kc_id
                 ):
-                    progress.lesson_phase_states[lp_key] = (
-                        LessonPhaseMachine.rollback_from_l2(
-                            progress.lesson_phase_states[lp_key],
-                            misconception_code=grade.misconception_code,
-                            target_step_index=rollback_step_index,
-                            is_conceptual_root=is_root,
-                        )
+                    progress.lesson_phase_states[lp_key] = LessonPhaseMachine.rollback_from_l2(
+                        progress.lesson_phase_states[lp_key],
+                        misconception_code=grade.misconception_code,
+                        target_step_index=rollback_step_index,
+                        is_conceptual_root=is_root,
                     )
 
         misc_meta = (
-            get_misconception_meta(grade.misconception_code)
-            if grade.misconception_code
-            else None
+            get_misconception_meta(grade.misconception_code) if grade.misconception_code else None
         )
         misc_tag_zh = (
             humanize_misconception_tag(grade.misconception_code, language="zh")
@@ -3099,10 +3151,14 @@ class StepScaffoldRuntime:
 
         if grade.is_correct:
             feedback_zh = "这一步验证通过，请继续。" if not state.completed else "全部步骤已完成！"
-            feedback_en = "Step verified. Keep going." if not state.completed else "All steps completed!"
+            feedback_en = (
+                "Step verified. Keep going." if not state.completed else "All steps completed!"
+            )
         else:
             feedback_zh = bridge_zh or "这一步还有小偏差，请检查条件、符号或单位后再试一次。"
-            feedback_en = bridge_en or "Not quite right—recheck conditions, signs, or units and try again."
+            feedback_en = (
+                bridge_en or "Not quite right—recheck conditions, signs, or units and try again."
+            )
 
         fire_credited_kp_ids: list[str] = []
         fire_credited_labels: list[str] = []
@@ -3170,7 +3226,11 @@ class StepScaffoldRuntime:
 
                 is_en_lang = str(language or "zh").strip().lower().startswith("en")
                 variant_topic = (
-                    (str(getattr(kc, "name_en", "") or "").strip() if is_en_lang and kc is not None else "")
+                    (
+                        str(getattr(kc, "name_en", "") or "").strip()
+                        if is_en_lang and kc is not None
+                        else ""
+                    )
                     or (str(getattr(kc, "name_zh", "") or "").strip() if kc is not None else "")
                     or (str(spec.stem_en or "").strip() if is_en_lang else "")
                     or str(spec.stem_zh or "").strip()
@@ -3243,7 +3303,11 @@ class StepScaffoldRuntime:
                 ]
                 matched_pack: dict[str, Any] | None = None
                 for it in items:
-                    consumers = [str(c).strip() for c in (it.get("consumer_u_calc_kc_ids") or ()) if str(c).strip()]
+                    consumers = [
+                        str(c).strip()
+                        for c in (it.get("consumer_u_calc_kc_ids") or ())
+                        if str(c).strip()
+                    ]
                     if target_kc_id in consumers:
                         matched_pack = it
                         break
@@ -3334,9 +3398,7 @@ class StepScaffoldRuntime:
         def _direct_prereqs(node: KnowledgePoint) -> list[KnowledgePoint]:
             seen_ids: set[str] = set()
             out: list[KnowledgePoint] = []
-            cand_ids = list(node.prerequisite_ids or ()) + list(
-                node.atlas_prerequisite_ids or ()
-            )
+            cand_ids = list(node.prerequisite_ids or ()) + list(node.atlas_prerequisite_ids or ())
             atlas_node = self._get_kc_safe(node.atlas_kc_id or node.id)
             if atlas_node is not None:
                 cand_ids.extend(atlas_node.prerequisite_ids or ())
@@ -3367,7 +3429,9 @@ class StepScaffoldRuntime:
 
         credited_kp_ids: list[str] = []
         credited_labels: list[str] = []
-        applied_events: list[tuple[KnowledgePoint, LearningEvidence, float, float, float, int, int]] = []
+        applied_events: list[
+            tuple[KnowledgePoint, LearningEvidence, float, float, float, int, int]
+        ] = []
 
         for kp_id, (raw_w, min_hop) in weights_by_kp.items():
             w_eff = round(min(0.60, raw_w), 6)
@@ -3389,9 +3453,7 @@ class StepScaffoldRuntime:
             if int(progress.review_decay_warnings.get(kp_id, 0) or 0) >= 2:
                 continue
             rep_state = progress.repetition_states.get(kp_id) or (
-                progress.repetition_states.get(kp_u.atlas_kc_id)
-                if kp_u.atlas_kc_id
-                else None
+                progress.repetition_states.get(kp_u.atlas_kc_id) if kp_u.atlas_kc_id else None
             )
             if rep_state is None or rep_state.scheduled_after_failure:
                 continue
@@ -3441,7 +3503,11 @@ class StepScaffoldRuntime:
                     )
                 )
 
-        if applied_events and self._cognition_db_path is not None and self._cognition_db_path.is_file():
+        if (
+            applied_events
+            and self._cognition_db_path is not None
+            and self._cognition_db_path.is_file()
+        ):
             self._persist_fire_sqlite_events(
                 progress=progress,
                 state=state,
@@ -3458,7 +3524,9 @@ class StepScaffoldRuntime:
         progress: LearningProgress,
         state: StepScaffoldSessionState,
         source_kp: KnowledgePoint,
-        applied_events: list[tuple[KnowledgePoint, LearningEvidence, float, float, float, int, int]],
+        applied_events: list[
+            tuple[KnowledgePoint, LearningEvidence, float, float, float, int, int]
+        ],
         now: float,
     ) -> None:
         if self._cognition_db_path is None:
@@ -3640,9 +3708,7 @@ class StepScaffoldRuntime:
         now: float | None,
     ) -> dict[str, Any]:
         _ = language
-        state, spec, meta = self._load_session_entry(
-            session_id, path_id=path_id, progress=progress
-        )
+        state, spec, meta = self._load_session_entry(session_id, path_id=path_id, progress=progress)
         ts = float(now) if now is not None else time.time()
         if not state.completed:
             state.independent_pass = False
@@ -3707,10 +3773,29 @@ class StepScaffoldRuntime:
                                     for w in re.findall(r"[A-Za-z]{3,}", step_ans)
                                     if w.lower()
                                     not in {
-                                        "sin", "cos", "tan", "cot", "sec", "csc",
-                                        "log", "ln", "exp", "det", "rank", "mod",
-                                        "lim", "min", "max", "sup", "inf", "var",
-                                        "cov", "std", "sqrt", "frac", "pi",
+                                        "sin",
+                                        "cos",
+                                        "tan",
+                                        "cot",
+                                        "sec",
+                                        "csc",
+                                        "log",
+                                        "ln",
+                                        "exp",
+                                        "det",
+                                        "rank",
+                                        "mod",
+                                        "lim",
+                                        "min",
+                                        "max",
+                                        "sup",
+                                        "inf",
+                                        "var",
+                                        "cov",
+                                        "std",
+                                        "sqrt",
+                                        "frac",
+                                        "pi",
                                     }
                                 ]
                             )
@@ -3722,7 +3807,9 @@ class StepScaffoldRuntime:
                         )
                     )
                 ):
-                    formatted_ans = _format_step_display_text(f"${step_ans}$", is_chem=is_chem_worked)
+                    formatted_ans = _format_step_display_text(
+                        f"${step_ans}$", is_chem=is_chem_worked
+                    )
                 else:
                     formatted_ans = _format_step_display_text(step_ans, is_chem=is_chem_worked)
             action_txt = _format_step_display_text(s.action_zh, is_chem=is_chem_worked)
@@ -3751,14 +3838,18 @@ class StepScaffoldRuntime:
                 )
                 if part
             ]
-            title_zh = _format_step_display_text(s.prompt_zh, is_chem=is_chem_worked) or f"第 {s.step_index} 步"
+            title_zh = (
+                _format_step_display_text(s.prompt_zh, is_chem=is_chem_worked)
+                or f"第 {s.step_index} 步"
+            )
             worked_steps.append(
                 {
                     "step_index": s.step_index,
                     "title_zh": title_zh[:160],
                     "derivation_markdown": "\n\n".join(derivation_parts) or title_zh,
                     "formula_latex": None,
-                    "pitfall_note_zh": _format_step_display_text(s.why_zh, is_chem=is_chem_worked) or None,
+                    "pitfall_note_zh": _format_step_display_text(s.why_zh, is_chem=is_chem_worked)
+                    or None,
                 }
             )
 
@@ -3857,9 +3948,7 @@ class StepScaffoldRuntime:
 
         nxt = next_objective(progress)
         rec_id = str(nxt.knowledge_point_id or (first_kp.id if first_kp else "") or "")
-        rec_title = str(
-            nxt.knowledge_point_name or (first_kp.name if first_kp else "") or ""
-        )
+        rec_title = str(nxt.knowledge_point_name or (first_kp.name if first_kp else "") or "")
         rec_href = f"/learning/mastery/{path_id}" + (f"?kp={rec_id}" if rec_id else "")
         next_kst = not bool(progress.placement_completed) and bool(progress.atlas_subject_id)
         return {

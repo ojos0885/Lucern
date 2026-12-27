@@ -938,7 +938,9 @@ def validate_params_strict(template_id: str, params: Mapping[str, Any] | None) -
                 if not stripped or not _is_valid_str_param(stripped):
                     errors.append(f"{tid}.{raw_key}: invalid or empty metadata string {val!r}")
                 elif len(stripped) > _MAX_META_STR_LEN:
-                    errors.append(f"{tid}.{raw_key}: metadata length {len(stripped)} > {_MAX_META_STR_LEN}")
+                    errors.append(
+                        f"{tid}.{raw_key}: metadata length {len(stripped)} > {_MAX_META_STR_LEN}"
+                    )
             continue
         if raw_key not in alias_lookup:
             errors.append(f"{tid}: unknown parameter key {raw_key!r}")

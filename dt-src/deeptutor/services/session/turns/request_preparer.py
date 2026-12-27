@@ -358,15 +358,11 @@ class TurnRequestPreparer:
         )
         # L2: same contract problem, same fix — the learner's "stop attaching the
         # workspace default textbook" is UI state, carried privately.
-        default_kb_dismissed = _coerce_bool(
-            raw_config.pop("default_kb_dismissed", None), False
-        )
+        default_kb_dismissed = _coerce_bool(raw_config.pop("default_kb_dismissed", None), False)
         # Reading 1-click actions ("Ask AI", "Explain", "Translate", "Quiz this page")
         # mark the turn with `auto_reading_action` so the UI hides the synthetic
         # prompt bubble. Strip before strict capability validation (`extra="forbid"`).
-        auto_reading_action = _coerce_bool(
-            raw_config.pop("auto_reading_action", None), False
-        )
+        auto_reading_action = _coerce_bool(raw_config.pop("auto_reading_action", None), False)
         # One-shot reader scope is independent of translated button copy.
         breakdown = raw_config.pop("reading_breakdown", None)
         if not auto_reading_action or breakdown not in ("selection", "unit"):
@@ -416,7 +412,9 @@ class TurnRequestPreparer:
 
         account_language = str(payload.get("language") or "en")
         payload["language"] = resolve_reply_language(
-            account_language, str(payload.get("content") or ""), fixed=reply_language_override,
+            account_language,
+            str(payload.get("content") or ""),
+            fixed=reply_language_override,
         )
         payload["_reply_language_fixed"] = bool(reply_language_override)
 
@@ -1097,11 +1095,17 @@ class TurnRequestPreparer:
             # opened and must survive every later turn that does not restate it.
             if mastery_session_mode:
                 preference_update["mastery_session_mode"] = mastery_session_mode
-        if workspace_mode == WORKSPACE_MODE_READING and (reading_workspace_id or reading_material_id):
+        if workspace_mode == WORKSPACE_MODE_READING and (
+            reading_workspace_id or reading_material_id
+        ):
             preference_update.update(
                 {
                     "session_kind": "immersive_reading",
-                    **({"reading_workspace_id": reading_workspace_id} if reading_workspace_id else {}),
+                    **(
+                        {"reading_workspace_id": reading_workspace_id}
+                        if reading_workspace_id
+                        else {}
+                    ),
                     "reading_material_id": reading_material_id,
                 }
             )
@@ -1283,6 +1287,7 @@ class TurnRequestPreparer:
                 "",
                 "New conversation",
             ):
+
                 def _derive_mastery_session_title() -> str:
                     try:
                         from deeptutor.learning import policy as learning_policy
@@ -1293,9 +1298,7 @@ class TurnRequestPreparer:
                             return ""
                         topic_name = learning_policy.path_display_name(progress).strip()
                         nxt = learning_policy.next_objective(progress)
-                        obj_name = str(
-                            nxt.knowledge_point_name or nxt.module_name or ""
-                        ).strip()
+                        obj_name = str(nxt.knowledge_point_name or nxt.module_name or "").strip()
                         if topic_name and obj_name:
                             return f"{topic_name} · {obj_name}"[:80]
                         return (topic_name or obj_name)[:80]
@@ -1390,7 +1393,9 @@ class TurnRequestPreparer:
                         "cancelled" if cancelled else "failed",
                         expected_status="running",
                         fencing_token=lease.fencing_token if lease is not None else 0,
-                        error="" if cancelled else failure_text(language, {"error_code": "rejected"}),
+                        error=""
+                        if cancelled
+                        else failure_text(language, {"error_code": "rejected"}),
                         failure_code="" if cancelled else "rejected",
                     )
                 except Exception:
@@ -1566,9 +1571,7 @@ class TurnRequestPreparer:
         return updated
 
     @staticmethod
-    def _reading_material_for_turn(
-        payload: dict[str, Any], preferences: dict[str, Any]
-    ) -> str:
+    def _reading_material_for_turn(payload: dict[str, Any], preferences: dict[str, Any]) -> str:
         """The material this very turn names, before any catalog lookup."""
         explicit = str(payload.get("reading_material_id") or "").strip()
         if explicit:
@@ -1843,7 +1846,10 @@ class TurnRequestPreparer:
                     payload[field] = overrides[field]
                 elif snapshot_key in snapshot:
                     payload[field] = snapshot[snapshot_key]
-            if "reply_language_override" in overrides and overrides["reply_language_override"] is None:
+            if (
+                "reply_language_override" in overrides
+                and overrides["reply_language_override"] is None
+            ):
                 # The saved language already includes a former fixed choice.
                 # Explicitly clearing it restores the current default.
                 payload["language"] = language

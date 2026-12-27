@@ -41,14 +41,14 @@ _SVG_BAD_ANIM_TARGET_RE = re.compile(
     r"""\battributeName\s*=\s*(?:['"])?\s*(?:on\w+|(?:xlink:)?href)\b""",
     re.IGNORECASE,
 )
-_SVG_NON_FINITE_RE = re.compile(r"(?<![A-Za-z0-9_])(?:NaN|-?Infinity|undefined|None)(?![A-Za-z0-9_])")
+_SVG_NON_FINITE_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:NaN|-?Infinity|undefined|None)(?![A-Za-z0-9_])"
+)
 _XML_TOKEN_RE = re.compile(
     r"<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<![A-Za-z][^>]*>|"
     r"<(/?)([A-Za-z_][A-Za-z0-9_.:-]*)((?:\s+[^<>\"']*(?:\"[^\"]*\"|'[^']*'))*\s*)(/?)>",
 )
-_XML_ATTR_RE = re.compile(
-    r"""([A-Za-z_][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')"""
-)
+_XML_ATTR_RE = re.compile(r"""([A-Za-z_][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _TEXT_ELEMENT_RE = re.compile(r"<text\b([^>]*)>([\s\S]*?)</text>", re.IGNORECASE)
 _SIMPLE_PATH_LINE_RE = re.compile(
     r"^\s*M\s*([-+]?\d+(?:\.\d+)?)\s*[,\s]\s*([-+]?\d+(?:\.\d+)?)\s*"
@@ -349,7 +349,9 @@ def _subject_shard_paths(subdir: str, subject_id: str) -> list[Path]:
                     f"{subject_id}.json.gz",
                     f"{subject_id}.json",
                 }
-                if (is_exact or p.name.startswith(f"{subject_id}_part")) and p.name not in seen_names:
+                if (
+                    is_exact or p.name.startswith(f"{subject_id}_part")
+                ) and p.name not in seen_names:
                     seen_names.add(p.name)
                     found.append(p)
     return found
@@ -532,7 +534,10 @@ def _is_quarantined_row(row: Any) -> bool:
     if str(row.get("audit_status") or "").strip().lower() == "quarantined":
         return True
     spec = row.get("spec")
-    return isinstance(spec, dict) and str(spec.get("audit_status") or "").strip().lower() == "quarantined"
+    return (
+        isinstance(spec, dict)
+        and str(spec.get("audit_status") or "").strip().lower() == "quarantined"
+    )
 
 
 def get_variant_specs(kc_id: str, *, include_quarantined: bool = False) -> list[dict[str, Any]]:
@@ -606,7 +611,9 @@ def _parse_xml_attrs(attr_text: str) -> dict[str, str]:
     return attrs
 
 
-def _validate_xml_and_extract(svg: str) -> tuple[bool, dict[str, str], dict[str, int], list[tuple[float, float, float, float]]]:
+def _validate_xml_and_extract(
+    svg: str,
+) -> tuple[bool, dict[str, str], dict[str, int], list[tuple[float, float, float, float]]]:
     """Validate XML tag balance & <svg> root in pure stdlib and extract geometric features."""
     stripped = str(svg or "").strip()
     if not stripped:
@@ -798,12 +805,7 @@ def validate_diagram_v2_visual_quality(
     if len(vb_parts) == 4:
         try:
             vx, vy, vw, vh = (float(p) for p in vb_parts)
-            vb_ok = (
-                abs(vx) < 1e9
-                and abs(vy) < 1e9
-                and 0.0 < vw < 1e9
-                and 0.0 < vh < 1e9
-            )
+            vb_ok = abs(vx) < 1e9 and abs(vy) < 1e9 and 0.0 < vw < 1e9 and 0.0 < vh < 1e9
         except ValueError:
             vb_ok = False
     if not vb_ok:
@@ -1077,8 +1079,7 @@ def get_international_whiteboard(kc_id: str) -> dict[str, Any] | None:
         binding = _load_intl_bindings().get(clean_kc)
         if binding is not None:
             merged["visualizer_binding"] = {
-                k: (dict(v) if isinstance(v, dict) else v)
-                for k, v in binding.items()
+                k: (dict(v) if isinstance(v, dict) else v) for k, v in binding.items()
             }
         return merged
     return None
@@ -1178,7 +1179,9 @@ def get_bridge_micro_lesson(edge_id: str) -> dict[str, Any] | None:
         src, dst = (part.strip() for part in clean_eid.split("->", 1))
         for row in bridges.values():
             local_kc = str(row.get("local_sub_kc_id") or "").strip()
-            targets = [str(t).strip() for t in (row.get("target_sub_kc_ids") or ()) if str(t).strip()]
+            targets = [
+                str(t).strip() for t in (row.get("target_sub_kc_ids") or ()) if str(t).strip()
+            ]
             if (local_kc == src and dst in targets) or (local_kc == dst and src in targets):
                 return row
     return None
@@ -1193,9 +1196,7 @@ def find_bridge_micro_lesson(src_kc: str, dst_kc: str) -> dict[str, Any] | None:
     return get_bridge_micro_lesson(f"{s_kc}->{d_kc}")
 
 
-def _resolve_step_branch_with_fallback(
-    kc_id: str, step_id: str | None
-) -> dict[str, Any] | None:
+def _resolve_step_branch_with_fallback(kc_id: str, step_id: str | None) -> dict[str, Any] | None:
     clean_step = str(step_id or "").strip()
     if clean_step:
         branch = get_step_branch(kc_id, clean_step)

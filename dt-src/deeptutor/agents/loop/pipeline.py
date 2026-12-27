@@ -166,6 +166,8 @@ def _is_generic_reading_snip_turn(context: UnifiedContext) -> bool:
     if _CROSS_CHAPTER_LOOKUP_RE.search(user_text):
         return False
     return bool(_SNIP_TEMPLATE_RE.search(user_text))
+
+
 # Exploring-loop budget: max LLM rounds in one turn's loop. A round without
 # tool calls ends the loop early — that is the normal exit.
 DEFAULT_MAX_ROUNDS = 8
@@ -189,6 +191,7 @@ def _rag_query_tokens(query: str) -> tuple[str, ...]:
 
 def _rag_cache_bucket_key(kwargs: dict[str, Any]) -> tuple[Any, ...]:
     """Include every selector by default, including future tool arguments."""
+
     def freeze(value):
         if isinstance(value, dict):
             return ("dict", tuple(sorted((k, freeze(v)) for k, v in value.items())))
@@ -198,7 +201,9 @@ def _rag_cache_bucket_key(kwargs: dict[str, Any]) -> tuple[Any, ...]:
             return ("set", frozenset(map(freeze, value)))
         return (type(value).__name__, repr(value))
 
-    return tuple(sorted((k, freeze(v)) for k, v in kwargs.items() if k not in {"query", "event_sink"}))
+    return tuple(
+        sorted((k, freeze(v)) for k, v in kwargs.items() if k not in {"query", "event_sink"})
+    )
 
 
 def _rag_reorder_key(query, kwargs):
@@ -206,15 +211,16 @@ def _rag_reorder_key(query, kwargs):
         return ()
     if kwargs.get("scope") not in (None, "", "book", "all") or kwargs.get("_turn_page_window"):
         return ()
-    if any(k not in {"query", "mode", "scope", "kb_name", "event_sink"} and not k.startswith("_")
-           for k, value in kwargs.items() if value is not None):
+    if any(
+        k not in {"query", "mode", "scope", "kb_name", "event_sink"} and not k.startswith("_")
+        for k, value in kwargs.items()
+        if value is not None
+    ):
         return ()
     return _rag_query_tokens(query)
 
 
-def _lookup_rag_turn_cache(
-    context: UnifiedContext | None, kwargs: dict[str, Any]
-) -> Any | None:
+def _lookup_rag_turn_cache(context: UnifiedContext | None, kwargs: dict[str, Any]) -> Any | None:
     if context is None:
         return None
     query = str(kwargs.get("query") or "").strip()
@@ -268,13 +274,29 @@ class _TurnRagCachedRegistry:
         result = await self._inner.execute(tool_name, **kwargs)
         if tool_name == "rag" and getattr(result, "success", False):
             meta = getattr(result, "metadata", None) or {}
-            rejected = any(meta.get(k) for k in (
-                "error_type", "needs_reindex", "abstained", "abstain_hint", "refused",
-                "short_circuited", "scan_pending", "scanned_redirect", "fallback_reason",
-            ))
+            rejected = any(
+                meta.get(k)
+                for k in (
+                    "error_type",
+                    "needs_reindex",
+                    "abstained",
+                    "abstain_hint",
+                    "refused",
+                    "short_circuited",
+                    "scan_pending",
+                    "scanned_redirect",
+                    "fallback_reason",
+                )
+            )
             status = meta.get("evidence_status")
-            evidence = meta.get("sources") if "sources" in meta else str(meta.get("content") or "").strip()
-            if evidence and not rejected and status in (None, "matched", "grounded", "supported", "verified"):
+            evidence = (
+                meta.get("sources") if "sources" in meta else str(meta.get("content") or "").strip()
+            )
+            if (
+                evidence
+                and not rejected
+                and status in (None, "matched", "grounded", "supported", "verified")
+            ):
                 _store_rag_turn_cache(self._context, kwargs, result)
         return result
 
@@ -374,8 +396,12 @@ def _resolve_scope_page_window(
             if hi is None:
                 hi = _parse_int_page(sc.get("page_to"))
     if isinstance(pw, dict):
-        p_lo = _parse_int_page(pw.get("start_page") or pw.get("page_from") or pw.get("start") or pw.get("from"))
-        p_hi = _parse_int_page(pw.get("end_page") or pw.get("page_to") or pw.get("end") or pw.get("to"))
+        p_lo = _parse_int_page(
+            pw.get("start_page") or pw.get("page_from") or pw.get("start") or pw.get("from")
+        )
+        p_hi = _parse_int_page(
+            pw.get("end_page") or pw.get("page_to") or pw.get("end") or pw.get("to")
+        )
         if p_lo is not None:
             lo = p_lo if lo is None else max(lo, p_lo)
         if p_hi is not None:
@@ -395,7 +421,11 @@ def _pipeline_supports_vision(pipeline: Any) -> bool:
     llm_cfg = getattr(pipeline, "llm_config", None)
     meta = getattr(llm_cfg, "metadata", None)
     caps = meta.get("capabilities") if isinstance(meta, dict) else None
-    declared = caps.get("vision") if isinstance(caps, dict) and isinstance(caps.get("vision"), bool) else None
+    declared = (
+        caps.get("vision")
+        if isinstance(caps, dict) and isinstance(caps.get("vision"), bool)
+        else None
+    )
     binding = str(getattr(pipeline, "binding", "") or "")
     model = getattr(pipeline, "model", None)
     if declared is None and llm_cfg is not None:
@@ -407,7 +437,9 @@ def _pipeline_supports_vision(pipeline: Any) -> bool:
             if getattr(llm_cfg, "profile_id", None) and getattr(llm_cfg, "model_id", None):
                 catalog = model_catalog_mod.get_model_catalog_service().load()
                 listing = list_llm_options(catalog)
-                matched_opt = _option_meta_for_config(catalog, list(listing.get("options") or []), llm_cfg)
+                matched_opt = _option_meta_for_config(
+                    catalog, list(listing.get("options") or []), llm_cfg
+                )
                 if matched_opt is not None and isinstance(matched_opt.get("declared_vision"), bool):
                     declared = matched_opt["declared_vision"]
         except Exception:  # noqa: BLE001
@@ -639,9 +671,7 @@ def _record_seed_evidence(
     pages_by_mat: dict[str, set[int]] = {}
     texts_by_mat: dict[str, list[str]] = {}
     max_units = _parse_int_page(
-        metadata.get("max_unit_count")
-        or metadata.get("total_pages")
-        or metadata.get("page_count")
+        metadata.get("max_unit_count") or metadata.get("total_pages") or metadata.get("page_count")
     )
     for src in sources:
         if not isinstance(src, dict):
@@ -649,9 +679,12 @@ def _record_seed_evidence(
         sid = str(src.get("source_id") or src.get("id") or "").strip()
         if sid:
             src_ids.append(sid)
-        mat_id = str(
-            src.get("material_id") or src.get("document_id") or src.get("kb_name") or kb_name
-        ).strip() or kb_name
+        mat_id = (
+            str(
+                src.get("material_id") or src.get("document_id") or src.get("kb_name") or kb_name
+            ).strip()
+            or kb_name
+        )
         page = extract_physical_page_from_source(src)
         if page is not None:
             pages_by_mat.setdefault(mat_id, set()).add(page)
@@ -660,7 +693,13 @@ def _record_seed_evidence(
         )
         if src_max is not None and (max_units is None or src_max > max_units):
             max_units = src_max
-        snippet = str(src.get("content") or src.get("evidence_text") or src.get("text") or src.get("snippet") or "").strip()
+        snippet = str(
+            src.get("content")
+            or src.get("evidence_text")
+            or src.get("text")
+            or src.get("snippet")
+            or ""
+        ).strip()
         if snippet:
             texts_by_mat.setdefault(mat_id, []).append(snippet)
         score = src.get("score")
@@ -1105,7 +1144,8 @@ class AgenticLoopPipeline:
             self.language = language
             self._prompts = self._load_prompt_pack()
             self._prompt_assembler = self.prompt_assembler_class(
-                prompts=self._prompts, language=language,
+                prompts=self._prompts,
+                language=language,
             )
 
     def _prepare_microcards_runtime_prompt(self, context: UnifiedContext) -> None:
@@ -2103,9 +2143,9 @@ class AgenticLoopPipeline:
             mat_id = str(tool_meta.get("material_id") or "").strip()
             render_mode = str(tool_meta.get("render_mode") or "").strip().lower()
             if mat_id and render_mode:
-                context.extension("reading").setdefault("material_render_modes", {})[
-                    mat_id
-                ] = render_mode
+                context.extension("reading").setdefault("material_render_modes", {})[mat_id] = (
+                    render_mode
+                )
         return outcome
 
     async def _notify_pause_hooks(
@@ -2393,7 +2433,8 @@ class AgenticLoopPipeline:
             meta = context.metadata or {}
             kwargs["_explicit_knowledge_bases"] = (
                 list(meta.get("explicit_knowledge_bases") or [])
-                if "explicit_knowledge_bases" in meta else None
+                if "explicit_knowledge_bases" in meta
+                else None
             )
             kwargs["_inherited_knowledge_base"] = meta.get("inherited_knowledge_base") or {}
             # The turn's own scope is authoritative: a model that forgets the
@@ -2401,7 +2442,10 @@ class AgenticLoopPipeline:
             turn_scope = _seed_scope_args(context)
             kwargs["_turn_scope_kind"] = turn_scope.get("scope", "")
             if tool_name == "rag" and turn_scope.get("scope") == "section":
-                kwargs["_turn_page_window"] = (turn_scope.get("page_from"), turn_scope.get("page_to"))
+                kwargs["_turn_page_window"] = (
+                    turn_scope.get("page_from"),
+                    turn_scope.get("page_to"),
+                )
         elif tool_name in {
             "search_material",
             "read_material",
@@ -2417,9 +2461,7 @@ class AgenticLoopPipeline:
                 else ""
             )
             kwargs["_inherited_knowledge_base"] = meta.get("inherited_knowledge_base") or {}
-            kwargs["_explicit_knowledge_bases"] = list(
-                meta.get("explicit_knowledge_bases") or []
-            )
+            kwargs["_explicit_knowledge_bases"] = list(meta.get("explicit_knowledge_bases") or [])
         elif tool_name == "kb_files":
             # The report is read by the user as much as by the model, so it is
             # written in the turn's language. Injected server-side; the tool
@@ -2428,21 +2470,18 @@ class AgenticLoopPipeline:
 
             meta = context.metadata or {}
             overrides = getattr(context, "config_overrides", None) or {}
-            suppress_page_images = (
-                str(meta.get("pedagogy_stage") or "").strip() == "feynman_invite"
-                or bool(
-                    meta.get("data_saver_mode")
-                    or overrides.get("data_saver_mode")
-                    or meta.get("skip_scanned_prefetch")
-                )
+            suppress_page_images = str(
+                meta.get("pedagogy_stage") or ""
+            ).strip() == "feynman_invite" or bool(
+                meta.get("data_saver_mode")
+                or overrides.get("data_saver_mode")
+                or meta.get("skip_scanned_prefetch")
             )
             kwargs["language"] = context.language or "en"
             kwargs["_vision_supported"] = (
                 False
                 if suppress_page_images
-                else supports_vision(
-                    getattr(self, "binding", ""), getattr(self, "model", None)
-                )
+                else supports_vision(getattr(self, "binding", ""), getattr(self, "model", None))
             )
             if suppress_page_images:
                 kwargs["include_page_images"] = False
@@ -2623,7 +2662,8 @@ class AgenticLoopPipeline:
         single_selected = len(self._selected_kbs(context)) == 1
         brief_query = (
             grounding.brief_book_lookup_query(query)
-            if single_selected and context.active_capability in (None, "chat") else None
+            if single_selected and context.active_capability in (None, "chat")
+            else None
         )
         if brief_query:
             lookup["brief_lookup"] = self._t("knowledge_base_seed.brief_lookup")
@@ -2691,13 +2731,17 @@ class AgenticLoopPipeline:
         if query != (context.user_message or "").strip():
             if sections:
                 lookup["term"] = query
-            unchecked = [kb for kb, result in zip(kbs, results, strict=True) if result is None] + deferred_kbs
+            unchecked = [
+                kb for kb, result in zip(kbs, results, strict=True) if result is None
+            ] + deferred_kbs
             if unchecked:
-                sections.append(self._t(
-                    "knowledge_base_seed.unchecked",
-                    default="No verified search result yet for {books}. Search them before reporting their coverage.",
-                    books=", ".join(unchecked),
-                ))
+                sections.append(
+                    self._t(
+                        "knowledge_base_seed.unchecked",
+                        default="No verified search result yet for {books}. Search them before reporting their coverage.",
+                        books=", ".join(unchecked),
+                    )
+                )
         if not sections:
             return ""
         if sources:
@@ -2707,17 +2751,30 @@ class AgenticLoopPipeline:
                 stage=self.event_stage,
                 metadata={"trace_kind": "sources"},
             )
-        header = "[Knowledge Base Context]" if brief_query else self._t(
-            "knowledge_base_seed.header",
-            default=(
-                "[Knowledge Base Context]\n"
-                "Passages retrieved from attached knowledge bases for the current question."
-            ),
+        header = (
+            "[Knowledge Base Context]"
+            if brief_query
+            else self._t(
+                "knowledge_base_seed.header",
+                default=(
+                    "[Knowledge Base Context]\n"
+                    "Passages retrieved from attached knowledge bases for the current question."
+                ),
+            )
         )
         passages = "\n\n".join(sections)
-        if single_kb and sources and not brief_query and context.active_capability in (None, "chat"):
+        if (
+            single_kb
+            and sources
+            and not brief_query
+            and context.active_capability in (None, "chat")
+        ):
             max_score = max(
-                (float(s.get("score")) for s in sources if isinstance(s, dict) and isinstance(s.get("score"), (int, float))),
+                (
+                    float(s.get("score"))
+                    for s in sources
+                    if isinstance(s, dict) and isinstance(s.get("score"), (int, float))
+                ),
                 default=0.0,
             )
             if scope_args.get("scope") == "section" or max_score >= 0.75:
@@ -2731,7 +2788,9 @@ class AgenticLoopPipeline:
             )
 
             lookup["page_references"] = passage_references(
-                passages, sources, complete_pages=scope_args.get("scope") == "section",
+                passages,
+                sources,
+                complete_pages=scope_args.get("scope") == "section",
             )
             locator = visible_formula_locator(passages, sources)
             if locator is not None:
@@ -2740,10 +2799,16 @@ class AgenticLoopPipeline:
                 )
 
                 page, number = locator
-                key = "derivation_header" if asks_for_derivation(context.user_message) else "formula_header"
+                key = (
+                    "derivation_header"
+                    if asks_for_derivation(context.user_message)
+                    else "formula_header"
+                )
                 header = self._t(
-                    f"knowledge_base_seed.{key}", default=header,
-                    page=page, equation_number=f" ({number})" if number else "",
+                    f"knowledge_base_seed.{key}",
+                    default=header,
+                    page=page,
+                    equation_number=f" ({number})" if number else "",
                 )
         if brief_query:
             header += "\n" + lookup["brief_lookup"]
@@ -2797,7 +2862,9 @@ class AgenticLoopPipeline:
         )
         metadata = result.get("metadata") or {}
         if scope_args.get("scope") == "section" and metadata.get("error_type") in {
-            "page_scope_unsupported", "page_scope_unavailable", "invalid_page_scope",
+            "page_scope_unsupported",
+            "page_scope_unavailable",
+            "invalid_page_scope",
         }:
             notice = self._t(
                 "knowledge_base_seed.scope_unavailable",
@@ -2829,8 +2896,12 @@ class AgenticLoopPipeline:
                     return prefetched
             zh = self.language.lower().startswith("zh")
             ctx_meta = (context.metadata or {}) if context is not None else {}
-            ctx_overrides = (getattr(context, "config_overrides", None) or {}) if context is not None else {}
-            is_feynman_warmup = str(ctx_meta.get("pedagogy_stage") or "").strip() == "feynman_invite"
+            ctx_overrides = (
+                (getattr(context, "config_overrides", None) or {}) if context is not None else {}
+            )
+            is_feynman_warmup = (
+                str(ctx_meta.get("pedagogy_stage") or "").strip() == "feynman_invite"
+            )
             is_data_saver = bool(
                 ctx_meta.get("data_saver_mode")
                 or ctx_overrides.get("data_saver_mode")
@@ -2851,7 +2922,11 @@ class AgenticLoopPipeline:
             if is_data_saver:
                 call = redirect.get("next_tool_call")
                 page_hint = ""
-                if isinstance(call, dict) and call.get("kb_name") == kb_name and call.get("start_page"):
+                if (
+                    isinstance(call, dict)
+                    and call.get("kb_name") == kb_name
+                    and call.get("start_page")
+                ):
                     sp = call.get("start_page")
                     ep = call.get("end_page") or sp
                     page_hint = (
@@ -2867,15 +2942,20 @@ class AgenticLoopPipeline:
                 return notice, []
             notice = (
                 f"扫描教材文字稀少，{state[0]}。未核实正文，请勿重复文本检索。"
-                if zh else f"Scanned book. {state[1]}. No passage verified. Do NOT retry text search."
+                if zh
+                else f"Scanned book. {state[1]}. No passage verified. Do NOT retry text search."
             )
             call = redirect.get("next_tool_call")
             if call and call.get("kb_name") == kb_name:
-                notice += ("可按范围读取原页 " if zh else " Inspect the selected pages with ") + json.dumps(
-                    call, ensure_ascii=False
-                )
+                notice += (
+                    "可按范围读取原页 " if zh else " Inspect the selected pages with "
+                ) + json.dumps(call, ensure_ascii=False)
             else:
-                notice += ("请确认选定范围内的文档和页码。" if zh else " Confirm an in-scope document and page.")
+                notice += (
+                    "请确认选定范围内的文档和页码。"
+                    if zh
+                    else " Confirm an in-scope document and page."
+                )
             return notice, []
         if metadata.get("evidence_status") == "no_match":
             message = self._t(
@@ -2883,10 +2963,16 @@ class AgenticLoopPipeline:
                 default="This search returned no supporting passage for {query}. This is not a whole-book finding.",
                 query=query,
             )
-            if scope_args.get("scope") == "section" and "page_from" in scope_args and "page_to" in scope_args:
+            if (
+                scope_args.get("scope") == "section"
+                and "page_from" in scope_args
+                and "page_to" in scope_args
+            ):
                 message += self._t(
-                    "knowledge_base_seed.page_window", default=" Physical PDF pages {lo}–{hi} were searched.",
-                    lo=scope_args["page_from"], hi=scope_args["page_to"],
+                    "knowledge_base_seed.page_window",
+                    default=" Physical PDF pages {lo}–{hi} were searched.",
+                    lo=scope_args["page_from"],
+                    hi=scope_args["page_to"],
                 )
             return message, []
         text = str(metadata.get("content") or metadata.get("answer") or "").strip()
@@ -2897,8 +2983,10 @@ class AgenticLoopPipeline:
         # Complete short pages need the same coverage cue as expanded previews.
         # Only verified text reassembled below earns it; page count alone does not.
         if (
-            single_kb and scope_args.get("scope") == "section"
-            and type(lo) is int and type(hi) is int
+            single_kb
+            and scope_args.get("scope") == "section"
+            and type(lo) is int
+            and type(hi) is int
         ):
             from deeptutor.services.rag.pipelines.native.source_context import (
                 complete_scoped_text,
@@ -2906,17 +2994,22 @@ class AgenticLoopPipeline:
 
             context_window = resolve_effective_context_window(
                 context_window=getattr(self.llm_config, "context_window", None),
-                model=self.model, max_tokens=getattr(self.llm_config, "max_tokens", None),
+                model=self.model,
+                max_tokens=getattr(self.llm_config, "max_tokens", None),
             )
             pages = complete_scoped_text(
-                metadata, lo, hi, max_chars=3 * seed_cap,
+                metadata,
+                lo,
+                hi,
+                max_chars=3 * seed_cap,
                 max_tokens=min(context_window // 4, 6000),
             )
             if pages:
                 note = self._t(
                     "knowledge_base_seed.complete_pdf_pages",
                     default="All indexed text on physical pages {lo}–{hi} of this PDF is supplied above.",
-                    lo=lo, hi=hi,
+                    lo=lo,
+                    hi=hi,
                 )
                 combined = pages + "\n\n" + note
                 _record_seed_evidence(context, kb_name, result, scope_args, combined)
@@ -3161,7 +3254,9 @@ class AgenticLoopPipeline:
                     has_sources=has_sources,
                 )
         return build_completion_kwargs(
-            temperature=None if getattr(self, "_omit_temperature", False) else self._chat_temperature,
+            temperature=None
+            if getattr(self, "_omit_temperature", False)
+            else self._chat_temperature,
             model=self.model,
             max_tokens=max_tokens,
             binding=self.binding,

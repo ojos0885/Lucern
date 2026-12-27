@@ -666,9 +666,12 @@ describe("E2 T3: Director Transport, UI Suite, D-18 Handoff & ProgressRing", () 
     rerender();
 
     await waitFor(() => {
-      expect(mocks.routerReplace).toHaveBeenCalled();
+      expect(window.location.pathname).toBe(
+        "/learning/mastery/path_calc_01/sessions/sess_persisted_42",
+      );
     });
-    const replacedUrl = String(mocks.routerReplace.mock.calls[0]?.[0] ?? "");
+    expect(mocks.routerReplace).not.toHaveBeenCalled();
+    const replacedUrl = window.location.href;
     expect(replacedUrl).toContain(
       "/learning/mastery/path_calc_01/sessions/sess_persisted_42",
     );

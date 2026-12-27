@@ -22,7 +22,7 @@ from deeptutor.reading.formula_repair import (
     repair_type1_math_text,
     sniff_formula_anomalies,
 )
-from deeptutor.reading.knowledge_sheet import resolve_workspace_id, strip_fsrs_metrics
+from deeptutor.reading.knowledge_sheet import strip_fsrs_metrics
 from deeptutor.reading.models import ReadingError
 from deeptutor.reading.sheet_budgeter import (
     DEFAULT_ASPECT_TARGET,
@@ -140,7 +140,9 @@ _UNICODE_MATH_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("－", "-"),
 )
 
-_NORM_STRIP_RE = re.compile(r"[\s\u3000,，。.;；:：!！?？'\"`“”‘’()（）\[\]【】{}<>《》\-—_·•|\\/$]+")
+_NORM_STRIP_RE = re.compile(
+    r"[\s\u3000,，。.;；:：!！?？'\"`“”‘’()（）\[\]【】{}<>《》\-—_·•|\\/$]+"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -301,7 +303,9 @@ def _is_front_matter_atom(seg: str) -> bool:
     candidate_en = _ZERO_CHAPTER_PREFIX_RE.sub("", cleaned).strip() or cleaned
     # Collapse spaces between CJK characters (e.g. "目 录" -> "目录", "前 言" -> "前言")
     compact = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", candidate_en)
-    compact_no_num = _LEADING_DECOR_RE.sub("", compact) if re.match(r"^0(?:\.\d+)*\b", compact) else compact
+    compact_no_num = (
+        _LEADING_DECOR_RE.sub("", compact) if re.match(r"^0(?:\.\d+)*\b", compact) else compact
+    )
     if (
         _ZH_FRONT_MATTER_EXACT_RE.match(compact)
         or _ZH_FRONT_MATTER_EXACT_RE.match(compact_no_num)
@@ -364,7 +368,9 @@ def classify_outline_entries(
             raw_loc = getattr(entry, "locator", 1)
             raw_node_id = getattr(entry, "node_id", "")
 
-        title = safe_truncate_text(str(raw_title or f"Section {idx + 1}"), 120) or f"Section {idx + 1}"
+        title = (
+            safe_truncate_text(str(raw_title or f"Section {idx + 1}"), 120) or f"Section {idx + 1}"
+        )
         level = max(1, min(4, int(raw_level or 1)))
         loc = max(1, min(u_max, int(raw_loc or 1)))
         node_id = str(raw_node_id or f"toc_{idx + 1}").strip()
@@ -434,7 +440,9 @@ def _looks_like_currency_span(inner: str, next_ch: str = "") -> bool:
     if re.search(r"[\\^_{}]", trimmed):
         return False
     # Scientific quantities (`$500 nm$`, `$2.48 eV$`, `$25 ℃$`, `$200 atm$`, `$100 kJ$`) are math
-    if not next_ch.isdigit() and (_UNIT_QUANTITY_RE.match(trimmed) or _UNIT_QUANTITY_CI_RE.match(trimmed)):
+    if not next_ch.isdigit() and (
+        _UNIT_QUANTITY_RE.match(trimmed) or _UNIT_QUANTITY_CI_RE.match(trimmed)
+    ):
         return False
     if re.match(r"^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$", trimmed):
         return False
@@ -516,7 +524,9 @@ def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
                     continue
                 # No closing '$' on this line: skip standalone currency amounts like "$15", "$15/hr", "$80/桶", "$0.15/kWh"
                 rem = text[i + 1 :]
-                if _CURRENCY_PREFIX_NUM_RE.match(rem) and not _STANDALONE_CURRENCY_MATH_CONT_RE.match(rem):
+                if _CURRENCY_PREFIX_NUM_RE.match(
+                    rem
+                ) and not _STANDALONE_CURRENCY_MATH_CONT_RE.match(rem):
                     i += 1
                     continue
                 open_start = i
@@ -557,7 +567,7 @@ _ABBREV_BEFORE_DOT_RE = re.compile(
     re.IGNORECASE,
 )
 _ENUM_NUM_BEFORE_DOT_RE = re.compile(r"(?:^|[\s(（注例图式题])\d{1,2}$")
-_DANGLING_TRIM_CHARS = "，、：,:;；—– \t([（【《“‘「『\"\\"
+_DANGLING_TRIM_CHARS = '，、：,:;；—– \t([（【《“‘「『"\\'
 
 
 def _has_unclosed_delimiters(prefix: str) -> bool:
@@ -634,7 +644,13 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         if ch in "，、：,:;；—–":
             if _splits_math(i):
                 continue
-            if ch in ",:" and i > 0 and i + 1 < len(s) and cand[i - 1].isdigit() and s[i + 1].isdigit():
+            if (
+                ch in ",:"
+                and i > 0
+                and i + 1 < len(s)
+                and cand[i - 1].isdigit()
+                and s[i + 1].isdigit()
+            ):
                 continue
             if ch in ",，、" and cand[:i].rstrip().endswith(("...", "…")):
                 continue
@@ -681,7 +697,7 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         and s[len(cand)].isalnum()
         and not _splits_math(len(cand))
     ):
-        trimmed = re.sub(r"[A-Za-z0-9_]+$", "", cand).rstrip(" \t([（【《“‘「『\"\\")
+        trimmed = re.sub(r"[A-Za-z0-9_]+$", "", cand).rstrip(' \t([（【《“‘「『"\\')
         if len(trimmed) >= max(8, int(eff_len * 0.4)) and _find_math_spans(trimmed)[1] is None:
             return trimmed
     cleaned_out = cand.rstrip(_DANGLING_TRIM_CHARS)
@@ -860,7 +876,9 @@ def resolve_effective_scope(
     u_max = max(1, int(unit_count or 1))
     entries = classify_outline_entries(outline, u_max)
     effective_entries = _unwrap_document_root_outline(entries)
-    body_entries = _unwrap_document_root_outline([e for e in effective_entries if not e["is_front_matter"]])
+    body_entries = _unwrap_document_root_outline(
+        [e for e in effective_entries if not e["is_front_matter"]]
+    )
     front_matter_entries = [e for e in effective_entries if e["is_front_matter"]]
 
     min_body_level = min((e["level"] for e in body_entries), default=1)
@@ -875,7 +893,9 @@ def resolve_effective_scope(
     include_fm = bool(sc.get("include_front_matter", False))
     subject_id = sc.get("subject_id")
 
-    raw_cur_loc = sc.get("current_locator") if sc.get("current_locator") is not None else current_locator
+    raw_cur_loc = (
+        sc.get("current_locator") if sc.get("current_locator") is not None else current_locator
+    )
     cur_loc: int | None = None
     if raw_cur_loc is not None and not isinstance(raw_cur_loc, bool):
         try:
@@ -898,7 +918,11 @@ def resolve_effective_scope(
     if subject_id:
         resolved["subject_id"] = subject_id
 
-    if mode == "pages" and isinstance(sc.get("page_range"), (list, tuple)) and len(sc["page_range"]) == 2:
+    if (
+        mode == "pages"
+        and isinstance(sc.get("page_range"), (list, tuple))
+        and len(sc["page_range"]) == 2
+    ):
         try:
             start = max(1, min(u_max, int(sc["page_range"][0])))
             end = max(start, min(u_max, int(sc["page_range"][1])))
@@ -1016,7 +1040,11 @@ def _compress_page_context(
             txt = str(blk.get("text") or "").strip()
             if not txt:
                 continue
-            prio = 3 if btype == "title" else (2 if "equation" in btype or "$" in txt or "=" in txt else 1)
+            prio = (
+                3
+                if btype == "title"
+                else (2 if "equation" in btype or "$" in txt or "=" in txt else 1)
+            )
             ranked.append((prio, txt))
         if ranked:
             ranked.sort(key=lambda item: -item[0])
@@ -1040,7 +1068,9 @@ def _compress_page_context(
 
     # Prioritize definition/theorem/equation/redline lines
     scored_lines: list[tuple[int, int, str]] = []
-    kw_re = re.compile(r"(定义|定理|公理|推论|定律|公式|注意|易错|条件|Theorem|Definition|Law|\$|=)")
+    kw_re = re.compile(
+        r"(定义|定理|公理|推论|定律|公式|注意|易错|条件|Theorem|Definition|Law|\$|=)"
+    )
     for idx, ln in enumerate(lines):
         if len(ln) <= 3 and ln.isdigit():
             continue  # skip bare page numbers
@@ -1064,49 +1094,192 @@ def _compress_page_context(
 
 _SUBJECT_TERMS = {
     "h_phys": (
-        "物理", "运动学", "牛顿", "动量", "加速度", "电路", "力学", "电磁学", "热力学", "光学", "量子",
-        "physics", "kinematics", "one dimensional motion", "mechanics", "electromagnetism", "thermodynamics", "optics",
+        "物理",
+        "运动学",
+        "牛顿",
+        "动量",
+        "加速度",
+        "电路",
+        "力学",
+        "电磁学",
+        "热力学",
+        "光学",
+        "量子",
+        "physics",
+        "kinematics",
+        "one dimensional motion",
+        "mechanics",
+        "electromagnetism",
+        "thermodynamics",
+        "optics",
     ),
-    "u_calc": ("微积分", "导数", "极限", "积分", "微分", "级数", "calculus", "derivatives", "integrals", "differential equations"),
-    "u_linalg": ("线性代数", "特征值", "矩阵", "向量空间", "行列式", "linear algebra", "eigenvalues", "matrices"),
-    "u_prob": ("概率", "随机变量", "正态分布", "数理统计", "贝叶斯", "马尔可夫", "probability", "statistics", "stochastic", "bayes"),
+    "u_calc": (
+        "微积分",
+        "导数",
+        "极限",
+        "积分",
+        "微分",
+        "级数",
+        "calculus",
+        "derivatives",
+        "integrals",
+        "differential equations",
+    ),
+    "u_linalg": (
+        "线性代数",
+        "特征值",
+        "矩阵",
+        "向量空间",
+        "行列式",
+        "linear algebra",
+        "eigenvalues",
+        "matrices",
+    ),
+    "u_prob": (
+        "概率",
+        "随机变量",
+        "正态分布",
+        "数理统计",
+        "贝叶斯",
+        "马尔可夫",
+        "probability",
+        "statistics",
+        "stochastic",
+        "bayes",
+    ),
     "h_math": ("函数", "几何", "数学", "math", "mathematics", "algebra"),
     "h_chem": (
-        "化学", "摩尔", "无机化学", "有机化学", "氧化还原", "化学平衡", "元素周期",
-        "chemistry", "organic chemistry", "inorganic chemistry", "stoichiometry", "electrochemistry",
+        "化学",
+        "摩尔",
+        "无机化学",
+        "有机化学",
+        "氧化还原",
+        "化学平衡",
+        "元素周期",
+        "chemistry",
+        "organic chemistry",
+        "inorganic chemistry",
+        "stoichiometry",
+        "electrochemistry",
     ),
     "h_bio": (
-        "生物学", "细胞", "遗传", "分子生物学", "生理学", "生态学", "基因", "代谢", "光合作用", "细胞呼吸",
-        "biology", "genetics", "molecular biology", "physiology", "biochemistry",
+        "生物学",
+        "细胞",
+        "遗传",
+        "分子生物学",
+        "生理学",
+        "生态学",
+        "基因",
+        "代谢",
+        "光合作用",
+        "细胞呼吸",
+        "biology",
+        "genetics",
+        "molecular biology",
+        "physiology",
+        "biochemistry",
     ),
     "cs": (
-        "算法", "数据结构", "计算机", "编程", "操作系统", "计算机网络", "数据库", "编译原理", "分布式",
-        "computer science", "python", "programming", "algorithms", "operating systems", "databases", "networking", "data structures",
+        "算法",
+        "数据结构",
+        "计算机",
+        "编程",
+        "操作系统",
+        "计算机网络",
+        "数据库",
+        "编译原理",
+        "分布式",
+        "computer science",
+        "python",
+        "programming",
+        "algorithms",
+        "operating systems",
+        "databases",
+        "networking",
+        "data structures",
     ),
     "econ": (
-        "经济学", "宏观经济学", "微观经济学", "金融学", "财政", "货币政策", "计量经济学",
-        "economics", "microeconomics", "macroeconomics", "finance", "econometrics", "monetary policy",
+        "经济学",
+        "宏观经济学",
+        "微观经济学",
+        "金融学",
+        "财政",
+        "货币政策",
+        "计量经济学",
+        "economics",
+        "microeconomics",
+        "macroeconomics",
+        "finance",
+        "econometrics",
+        "monetary policy",
     ),
     "history": (
-        "历史", "世界史", "中国史", "近代史", "古代史", "文明史",
-        "history", "world history", "ancient history", "modern history", "historiography",
+        "历史",
+        "世界史",
+        "中国史",
+        "近代史",
+        "古代史",
+        "文明史",
+        "history",
+        "world history",
+        "ancient history",
+        "modern history",
+        "historiography",
     ),
     "law": (
-        "法学", "法律", "民法", "刑法", "宪法", "行政法", "商法", "诉讼法", "法理",
-        "law", "constitutional law", "civil law", "criminal law", "jurisprudence", "contract law",
+        "法学",
+        "法律",
+        "民法",
+        "刑法",
+        "宪法",
+        "行政法",
+        "商法",
+        "诉讼法",
+        "法理",
+        "law",
+        "constitutional law",
+        "civil law",
+        "criminal law",
+        "jurisprudence",
+        "contract law",
     ),
     "med": (
-        "医学", "临床医学", "药理学", "病理学", "解剖学", "免疫学", "内科学",
-        "medicine", "anatomy", "pharmacology", "pathology", "immunology", "clinical medicine",
+        "医学",
+        "临床医学",
+        "药理学",
+        "病理学",
+        "解剖学",
+        "免疫学",
+        "内科学",
+        "medicine",
+        "anatomy",
+        "pharmacology",
+        "pathology",
+        "immunology",
+        "clinical medicine",
     ),
     "general": (
-        "伦理学", "心理学", "文学", "语言学", "哲学", "社会学", "政治学",
-        "ethics", "psychology", "philosophy", "literature", "linguistics", "sociology", "political science",
+        "伦理学",
+        "心理学",
+        "文学",
+        "语言学",
+        "哲学",
+        "社会学",
+        "政治学",
+        "ethics",
+        "psychology",
+        "philosophy",
+        "literature",
+        "linguistics",
+        "sociology",
+        "political science",
     ),
 }
 
 
-def _infer_subject_id(title: str, sample_text: str, *, outline: str = "", selected: str = "") -> str:
+def _infer_subject_id(
+    title: str, sample_text: str, *, outline: str = "", selected: str = ""
+) -> str:
     if selected in {*_SUBJECT_TERMS, "j_math", "j_phys", "j_chem"}:
         return selected
 
@@ -1114,15 +1287,23 @@ def _infer_subject_id(title: str, sample_text: str, *, outline: str = "", select
         normalized = re.sub(r"[-_]+", " ", text.lower())
         return sum(
             bool(re.search(r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])", normalized))
-            if word.isascii() else word in normalized
+            if word.isascii()
+            else word in normalized
             for word in words
         )
 
-    ranked = sorted((
-        (8 * min(2, score(title, terms)) + 3 * min(2, score(outline, terms))
-         + min(3, score(sample_text, terms)), subject)
-        for subject, terms in _SUBJECT_TERMS.items()
-    ), reverse=True)
+    ranked = sorted(
+        (
+            (
+                8 * min(2, score(title, terms))
+                + 3 * min(2, score(outline, terms))
+                + min(3, score(sample_text, terms)),
+                subject,
+            )
+            for subject, terms in _SUBJECT_TERMS.items()
+        ),
+        reverse=True,
+    )
     best, runner = ranked[:2]
     return best[1] if best[0] >= 2 and best[0] > runner[0] else "general"
 
@@ -1232,7 +1413,11 @@ def run_stage0_precheck(
             anomalies[loc] = rep.to_dict()
 
         blocks = None
-        if pdfium_fn is not None and raw_pdf is not None and (time.perf_counter() - started) < 0.035:
+        if (
+            pdfium_fn is not None
+            and raw_pdf is not None
+            and (time.perf_counter() - started) < 0.035
+        ):
             try:
                 layout_res = pdfium_fn(raw_pdf, loc)
                 if isinstance(layout_res, dict):
@@ -1244,7 +1429,9 @@ def run_stage0_precheck(
     title = safe_truncate_text(manifest.title or manifest.filename or mid, 160) or mid
     sample_body = " ".join(compressed_pages.get(loc, "") for loc in preload_locs[:3])
     subject_id = _infer_subject_id(
-        title, sample_body, outline=" ".join(item["title"] for item in outline_dicts),
+        title,
+        sample_body,
+        outline=" ".join(item["title"] for item in outline_dicts),
         selected=str((scope or {}).get("subject_id") or getattr(manifest, "subject_id", "") or ""),
     )
 
@@ -1381,18 +1568,21 @@ def build_skeleton_payload(
             }
         )
 
-    archetype = (
-        preferred_archetype
-        if preferred_archetype in VALID_ARCHETYPES
-        else "brace_taxonomy"
-    )
+    archetype = preferred_archetype if preferred_archetype in VALID_ARCHETYPES else "brace_taxonomy"
     if archetype == "decision_router":
         edges = []
         for idx, n in enumerate(nodes[1:]):
             n["tier"] = "decision"
             n["conditionBadge"] = {"lines": [f"判别条件 {idx + 1}"], "clozeable": True}
             if idx == 0:
-                edges.append({"id": f"e_skel_{idx}", "source": root_id, "target": n["id"], "kind": "brace_child"})
+                edges.append(
+                    {
+                        "id": f"e_skel_{idx}",
+                        "source": root_id,
+                        "target": n["id"],
+                        "kind": "brace_child",
+                    }
+                )
             else:
                 edges.append(
                     {
@@ -1408,7 +1598,14 @@ def build_skeleton_payload(
         for idx, n in enumerate(nodes[1:]):
             n["tier"] = "species"
             if idx == 0:
-                edges.append({"id": f"e_skel_{idx}", "source": root_id, "target": n["id"], "kind": "brace_child"})
+                edges.append(
+                    {
+                        "id": f"e_skel_{idx}",
+                        "source": root_id,
+                        "target": n["id"],
+                        "kind": "brace_child",
+                    }
+                )
             else:
                 edges.append(
                     {
@@ -1425,7 +1622,14 @@ def build_skeleton_payload(
             n["tier"] = "milestone"
             n["laneId"] = "lane_1"
             if idx == 0:
-                edges.append({"id": f"e_skel_{idx}", "source": root_id, "target": n["id"], "kind": "brace_child"})
+                edges.append(
+                    {
+                        "id": f"e_skel_{idx}",
+                        "source": root_id,
+                        "target": n["id"],
+                        "kind": "brace_child",
+                    }
+                )
             else:
                 edges.append(
                     {
@@ -1442,7 +1646,9 @@ def build_skeleton_payload(
         "pageOrder": 0,
         "title": page_title,
         "primaryArchetype": archetype,
-        "aspectTarget": aspect_target if aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
+        "aspectTarget": aspect_target
+        if aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"}
+        else DEFAULT_ASPECT_TARGET,
         "pageSpan": [stage0.target_locators[0], stage0.target_locators[-1]],
         "nodes": nodes,
         "edges": edges,
@@ -1566,9 +1772,7 @@ def _architect_system_prompt(
             f"总分支数严格控制在 3~{target_max_branches} 个（将相邻小节或章末速查自然归并，每支覆盖 2~4 页核心内容，避免过多细碎分支）。\n"
         )
     else:
-        granularity_rule = (
-            "3. 【防面条化分图】单页预计叶节点槽位上限为 26；超出时（或长书多章）拆成多张专题页（每页 ≤ 5 个分支，总专题页 ≤ 23 页）。\n"
-        )
+        granularity_rule = "3. 【防面条化分图】单页预计叶节点槽位上限为 26；超出时（或长书多章）拆成多张专题页（每页 ≤ 5 个分支，总专题页 ≤ 23 页）。\n"
     fm_rule = (
         ""
         if include_front_matter
@@ -1586,9 +1790,9 @@ def _architect_system_prompt(
         "   - brace_taxonomy：概念树/运动或力的性质分类/公式派生体系\n"
         "   - axiom_derivation：围绕 1~2 条中心公理向不同维度（如时间/位移）推导的定律网\n"
         "   - contrast_matrix：≥3 组易混方法/实验电路/定理适用条件的横向多维对照\n"
-        "   - decision_router：解题审题决策树/临床鉴别或电路故障诊断路由（tier=\"decision\" + decision_yes/decision_no/decision_branch 边）\n"
-        "   - pathway_web：化学反应网/代谢通路/状态转化有向网络（tier=\"species\" + transforms/cross_link 边 + elkAlgorithm）\n"
-        "   - chrono_causal_lane：历史演进/实验发展史/论文论证脉络泳道（tier=\"milestone\" + layoutConfig.lanes[] + node.laneId + causal_next 边）\n"
+        '   - decision_router：解题审题决策树/临床鉴别或电路故障诊断路由（tier="decision" + decision_yes/decision_no/decision_branch 边）\n'
+        '   - pathway_web：化学反应网/代谢通路/状态转化有向网络（tier="species" + transforms/cross_link 边 + elkAlgorithm）\n'
+        '   - chrono_causal_lane：历史演进/实验发展史/论文论证脉络泳道（tier="milestone" + layoutConfig.lanes[] + node.laneId + causal_next 边）\n'
         f"{granularity_rule}"
         f"4. 【页码忠实】pageSpan 必须严格落在输入提供的页码范围内 [{scope_min}, {s_max}]，严禁编造页码。\n"
         f"{fm_rule}"
@@ -1603,16 +1807,13 @@ def _fallback_architect_plan(
 ) -> dict[str, Any]:
     locs = stage0.target_locators or [1]
     start_loc, end_loc = locs[0], locs[-1]
-    archetype = (
-        preferred_archetype
-        if preferred_archetype in VALID_ARCHETYPES
-        else "brace_taxonomy"
-    )
+    archetype = preferred_archetype if preferred_archetype in VALID_ARCHETYPES else "brace_taxonomy"
 
     pool_outline = [
         e
         for e in stage0.outline
-        if stage0.include_front_matter or not (e.get("is_front_matter") or is_front_matter_title(str(e.get("title") or "")))
+        if stage0.include_front_matter
+        or not (e.get("is_front_matter") or is_front_matter_title(str(e.get("title") or "")))
     ]
     # Dynamically select top-level outline entries (supporting document-root wrapped PDFs where top level is L2+)
     # and promote subsections in single-chapter scope without mixing chapter headers with their children.
@@ -1663,7 +1864,8 @@ def _fallback_architect_plan(
                 sub_concepts = [
                     safe_truncate_text(str(sub["title"]), 80)
                     for sub in pool_outline
-                    if int(sub.get("level") or 1) > entry_level and b_start <= int(sub["locator"]) <= b_end
+                    if int(sub.get("level") or 1) > entry_level
+                    and b_start <= int(sub["locator"]) <= b_end
                 ][:4]
                 b_title = safe_truncate_text(str(entry["title"]), 80)
                 if not sub_concepts:
@@ -1681,14 +1883,20 @@ def _fallback_architect_plan(
         chunk = (
             max(1, min(10, len(locs) // 4))
             if len(locs) <= 40
-            else max(5, (len(locs) + FALLBACK_NO_OUTLINE_MAX_BRANCHES - 1) // FALLBACK_NO_OUTLINE_MAX_BRANCHES)
+            else max(
+                5,
+                (len(locs) + FALLBACK_NO_OUTLINE_MAX_BRANCHES - 1)
+                // FALLBACK_NO_OUTLINE_MAX_BRANCHES,
+            )
         )
         for idx in range(0, len(locs), chunk):
             sub_locs = locs[idx : idx + chunk]
             if not sub_locs:
                 continue
             first_line = (stage0.compressed_pages.get(sub_locs[0]) or "").splitlines()
-            b_title = safe_truncate_text(first_line[0], 36) if first_line else f"专题 {len(branches) + 1}"
+            b_title = (
+                safe_truncate_text(first_line[0], 36) if first_line else f"专题 {len(branches) + 1}"
+            )
             branches.append(
                 {
                     "branchId": f"b_{len(branches) + 1}",
@@ -1725,7 +1933,9 @@ def _fallback_architect_plan(
                 {
                     "pageId": f"pg_{p_idx + 1}",
                     "title": safe_truncate_text(p_title, 120),
-                    "coreThesis": safe_truncate_text(f"{chunk_b[0]['title']} 核心知识体系与判据约束", 200),
+                    "coreThesis": safe_truncate_text(
+                        f"{chunk_b[0]['title']} 核心知识体系与判据约束", 200
+                    ),
                     "primaryArchetype": archetype,
                     "pageSpan": [p_start, p_end],
                     "footerKind": "method_summary",
@@ -1760,11 +1970,19 @@ def _normalize_architect_plan(
     *,
     preferred_archetype: str = "auto",
 ) -> dict[str, Any]:
-    if not isinstance(raw_plan, Mapping) or not isinstance(raw_plan.get("pages"), list) or not raw_plan["pages"]:
+    if (
+        not isinstance(raw_plan, Mapping)
+        or not isinstance(raw_plan.get("pages"), list)
+        or not raw_plan["pages"]
+    ):
         return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype)
 
     u_min = max(1, stage0.target_locators[0]) if stage0.target_locators else 1
-    u_max = min(stage0.unit_count, stage0.target_locators[-1]) if stage0.target_locators else stage0.unit_count
+    u_max = (
+        min(stage0.unit_count, stage0.target_locators[-1])
+        if stage0.target_locators
+        else stage0.unit_count
+    )
 
     def _clamp_span(span: Any) -> list[int]:
         if isinstance(span, (list, tuple)) and len(span) >= 2:
@@ -1783,7 +2001,9 @@ def _normalize_architect_plan(
         p_id = re.sub(r"[^A-Za-z0-9_-]", "_", str(rp.get("pageId") or f"pg_{p_idx + 1}"))[:48]
         if len(p_id) < 2:
             p_id = f"pg_{p_idx + 1}"
-        p_title = safe_truncate_text(str(rp.get("title") or stage0.title), 120) or safe_truncate_text(stage0.title, 120)
+        p_title = safe_truncate_text(
+            str(rp.get("title") or stage0.title), 120
+        ) or safe_truncate_text(stage0.title, 120)
         if not stage0.include_front_matter and is_front_matter_title(p_title):
             continue
         arch = str(rp.get("primaryArchetype") or "brace_taxonomy").strip()
@@ -1803,7 +2023,9 @@ def _normalize_architect_plan(
                 continue
             if not stage0.include_front_matter and is_front_matter_title(b_title):
                 continue
-            b_id = re.sub(r"[^A-Za-z0-9_-]", "_", str(rb.get("branchId") or f"b_{p_idx}_{b_idx}"))[:32]
+            b_id = re.sub(r"[^A-Za-z0-9_-]", "_", str(rb.get("branchId") or f"b_{p_idx}_{b_idx}"))[
+                :32
+            ]
             b_span = _clamp_span(rb.get("pageSpan") or p_span)
             sub_c = [
                 safe_truncate_text(str(x), 80)
@@ -1893,7 +2115,10 @@ def _normalize_architect_plan(
         all_branches: list[dict[str, Any]] = []
         for p in norm_pages:
             all_branches.extend(p["branches"])
-        target_cap = min(hard_max_branches, 2 if scope_pages <= 2 and len(all_branches) > 3 else hard_max_branches)
+        target_cap = min(
+            hard_max_branches,
+            2 if scope_pages <= 2 and len(all_branches) > 3 else hard_max_branches,
+        )
         consolidated = _consolidate_branches(all_branches, target_cap)
         p0 = norm_pages[0]
         comb_span = [
@@ -1915,7 +2140,9 @@ def _normalize_architect_plan(
                 "branches": consolidated,
             }
         ]
-    elif 7 <= scope_pages <= 20 and (total_norm_branches > hard_max_branches or same_archetype_oversplit):
+    elif 7 <= scope_pages <= 20 and (
+        total_norm_branches > hard_max_branches or same_archetype_oversplit
+    ):
         if len(norm_pages) > max_pages_allowed:
             all_branches = [b for p in norm_pages for b in p["branches"]]
             consolidated = _consolidate_branches(all_branches, hard_max_branches)
@@ -1954,6 +2181,7 @@ def _normalize_architect_plan(
 @dataclass
 class GenerationBudget:
     """One shared monotonic deadline and call allowance, including gap repair."""
+
     max_calls: int = 48
     seconds: float = 360.0
     calls: int = 0
@@ -1974,7 +2202,11 @@ class GenerationBudget:
         return asyncio.get_running_loop().time() >= self.deadline
 
     def reserve(self) -> float:
-        if self.halted or self.calls >= self.max_calls or asyncio.get_running_loop().time() >= self.deadline:
+        if (
+            self.halted
+            or self.calls >= self.max_calls
+            or asyncio.get_running_loop().time() >= self.deadline
+        ):
             raise TimeoutError("Knowledge sheet generation budget exhausted")
         self.calls += 1
         return self.deadline
@@ -2015,7 +2247,9 @@ class GenerationBudget:
             return
         self.failures += 1
         status = getattr(exc, "status_code", None)
-        if status in {400, 401, 402, 403, 429} or re.search(r"\b(400|401|402|403|429)\b|quota", str(exc), re.I):
+        if status in {400, 401, 402, 403, 429} or re.search(
+            r"\b(400|401|402|403|429)\b|quota", str(exc), re.I
+        ):
             self.halted = True
             if status in {402, 429} or re.search(r"\b(402|429)\b|quota", str(exc), re.I):
                 self.exhausted += 1
@@ -2092,8 +2326,7 @@ async def run_stage1_architect(
     caller = llm_complete or default_complete
     sampled_out = _sample_outline_preserving_top(stage0.outline, 60)
     outline_lines = "\n".join(
-        f"- [p.{e['locator']}] (L{e['level']}) {e['title']}"
-        for e in sampled_out
+        f"- [p.{e['locator']}] (L{e['level']}) {e['title']}" for e in sampled_out
     )
     locs = stage0.target_locators
     if len(locs) > 16:
@@ -2102,8 +2335,7 @@ async def run_stage1_architect(
     else:
         sampled_locs = locs
     summary_lines = "\n".join(
-        f"[p.{loc}] {stage0.compressed_pages.get(loc, '')[:280]}"
-        for loc in sampled_locs
+        f"[p.{loc}] {stage0.compressed_pages.get(loc, '')[:280]}" for loc in sampled_locs
     )
     arch_hint = (
         f"Prefer primaryArchetype='{preferred_archetype}'."
@@ -2188,7 +2420,12 @@ async def run_stage1_architect(
         raise
     except TimeoutError as exc:
         if budget:
-            if capped_by_overall or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+            if (
+                capped_by_overall
+                or budget.halted
+                or budget.is_overall_expired()
+                or budget.calls >= budget.max_calls
+            ):
                 budget.failed(exc)
             else:
                 # Per-stage architect timeout: degrade cleanly to outline plan without halting Stage 2
@@ -2196,13 +2433,17 @@ async def run_stage1_architect(
         tokens_used["plan_fallback"] = 1
         tokens_used["architect_timeout"] = 1
         logger.warning("Architect stage timed out; falling back to outline plan")
-        return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype), tokens_used
+        return _fallback_architect_plan(
+            stage0, preferred_archetype=preferred_archetype
+        ), tokens_used
     except Exception as exc:  # noqa: BLE001
         if budget:
             budget.failed(exc)
         tokens_used["plan_fallback"] = 1
         logger.warning("Architect unavailable (%s)", type(exc).__name__)
-        return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype), tokens_used
+        return _fallback_architect_plan(
+            stage0, preferred_archetype=preferred_archetype
+        ), tokens_used
 
 
 # ---------------------------------------------------------------------------
@@ -2320,10 +2561,7 @@ def _valid_model_node(obj: Any) -> bool:
     slots = {} if raw_slots is None else raw_slots
     if not isinstance(slots, dict) or any(
         values is not None
-        and (
-            not isinstance(values, list)
-            or not all(isinstance(value, str) for value in values)
-        )
+        and (not isinstance(values, list) or not all(isinstance(value, str) for value in values))
         for values in slots.values()
     ):
         return False
@@ -2333,18 +2571,41 @@ def _valid_model_node(obj: Any) -> bool:
             if not (isinstance(top_val, list) and all(isinstance(v, str) for v in top_val)):
                 return False
     return (
-        isinstance(forms, list) and len(forms) <= 12
-        and all(isinstance(f, dict) and isinstance(f.get("latex"), str)
-                and 0 < len(f["latex"].strip()) <= 480 for f in forms)
-        and isinstance(anchors, list) and len(anchors) <= 8
-        and all(isinstance(a, dict)
-                and ("materialId" not in a or a["materialId"] is None or isinstance(a["materialId"], str))
-                and ("quote" not in a or a["quote"] is None or isinstance(a["quote"], str))
-                and (a.get("locator") is None or type(a["locator"]) is int
-                     or isinstance(a["locator"], str) and re.fullmatch(r"[0-9]{1,9}", a["locator"].strip()))
-                for a in anchors)
-        and ("tier" not in obj or obj["tier"] is None or isinstance(obj["tier"], str) and obj["tier"] in VALID_TIERS)
-        and ("zoomLevel" not in obj or obj["zoomLevel"] is None or obj["zoomLevel"] in ("L1", "L2", "L3"))
+        isinstance(forms, list)
+        and len(forms) <= 12
+        and all(
+            isinstance(f, dict)
+            and isinstance(f.get("latex"), str)
+            and 0 < len(f["latex"].strip()) <= 480
+            for f in forms
+        )
+        and isinstance(anchors, list)
+        and len(anchors) <= 8
+        and all(
+            isinstance(a, dict)
+            and (
+                "materialId" not in a or a["materialId"] is None or isinstance(a["materialId"], str)
+            )
+            and ("quote" not in a or a["quote"] is None or isinstance(a["quote"], str))
+            and (
+                a.get("locator") is None
+                or type(a["locator"]) is int
+                or isinstance(a["locator"], str)
+                and re.fullmatch(r"[0-9]{1,9}", a["locator"].strip())
+            )
+            for a in anchors
+        )
+        and (
+            "tier" not in obj
+            or obj["tier"] is None
+            or isinstance(obj["tier"], str)
+            and obj["tier"] in VALID_TIERS
+        )
+        and (
+            "zoomLevel" not in obj
+            or obj["zoomLevel"] is None
+            or obj["zoomLevel"] in ("L1", "L2", "L3")
+        )
     )
 
 
@@ -2370,7 +2631,13 @@ class IncrementalNodeHarvester:
         lower = self._buf.lower()
         if any(
             tag in lower
-            for tag in ("</think>", "</thinking>", "</thought>", "</reasoning>", "<|end_of_thought|>")
+            for tag in (
+                "</think>",
+                "</thinking>",
+                "</thought>",
+                "</reasoning>",
+                "<|end_of_thought|>",
+            )
         ):
             stripped = _THINK_CLOSED_RE.sub("", self._buf)
             if len(stripped) != len(self._buf):
@@ -2455,7 +2722,11 @@ def _normalize_raw_edge(edge: Any) -> dict[str, Any] | None:
     if not (isinstance(src, str) and src.strip() and isinstance(tgt, str) and tgt.strip()):
         return None
     raw_kind = str(edge.get("kind") or edge.get("type") or "brace_child").strip()
-    kind = raw_kind if raw_kind in VALID_EDGE_KINDS else _EDGE_KIND_ALIASES.get(raw_kind.lower(), "brace_child")
+    kind = (
+        raw_kind
+        if raw_kind in VALID_EDGE_KINDS
+        else _EDGE_KIND_ALIASES.get(raw_kind.lower(), "brace_child")
+    )
     out = dict(edge)
     out["source"] = src.strip()
     out["target"] = tgt.strip()
@@ -2482,7 +2753,7 @@ def parse_branch_response_level3(
         if _valid_model_node(node):
             by_id.setdefault(node["id"], node)
     norm_edges: list[dict[str, Any]] = []
-    for e in (edges if isinstance(edges, list) else []):
+    for e in edges if isinstance(edges, list) else []:
         ne = _normalize_raw_edge(e)
         if ne is not None:
             norm_edges.append(ne)
@@ -2493,33 +2764,31 @@ def _branch_curator_system_prompt(branch_title: str, archetype: str = "brace_tax
     arch_hint = ""
     if archetype == "decision_router":
         arch_hint = (
-            "7. 【决策路由原型】判别分支节点设 tier=\"decision\" 并填写 conditionBadge；"
-            "边 kind 优先使用 \"decision_yes\" / \"decision_no\" / \"decision_branch\" 并填写 conditionLabel。\n"
+            '7. 【决策路由原型】判别分支节点设 tier="decision" 并填写 conditionBadge；'
+            '边 kind 优先使用 "decision_yes" / "decision_no" / "decision_branch" 并填写 conditionLabel。\n'
         )
     elif archetype == "pathway_web":
         arch_hint = (
-            "7. 【反应/转化网络原型】物质或状态节点设 tier=\"species\"；"
-            "边 kind 优先使用 \"transforms\" / \"cross_link\"，条件/催化剂/触发事件填 conditionLabel。"
+            '7. 【反应/转化网络原型】物质或状态节点设 tier="species"；'
+            '边 kind 优先使用 "transforms" / "cross_link"，条件/催化剂/触发事件填 conditionLabel。'
             "严禁在单向反应或已存在反向边（target→source）时设 bidirectional=true；"
             "仅在同一条件下真正可逆平衡（如 ⇌）且无独立反向边时才设 bidirectional=true。\n"
         )
     elif archetype == "chrono_causal_lane":
         arch_hint = (
-            "7. 【时序因果泳道原型】里程碑节点设 tier=\"milestone\" 并填写 laneId（如 \"lane_1\"）；"
-            "因果推进边设 kind=\"causal_next\"，跨泳道联动设 \"cross_link\"；历史纪年须准确标注公元前/公元（BCE/CE）。\n"
+            '7. 【时序因果泳道原型】里程碑节点设 tier="milestone" 并填写 laneId（如 "lane_1"）；'
+            '因果推进边设 kind="causal_next"，跨泳道联动设 "cross_link"；历史纪年须准确标注公元前/公元（BCE/CE）。\n'
         )
     elif archetype == "axiom_derivation":
-        arch_hint = (
-            "7. 【双向推导原型】若原文存在明确中心公理向前置/推论双向派生，才填写 axisPosition（center/up_1/up_2/down_1/down_2），否则省略。\n"
-        )
+        arch_hint = "7. 【双向推导原型】若原文存在明确中心公理向前置/推论双向派生，才填写 axisPosition（center/up_1/up_2/down_1/down_2），否则省略。\n"
     return (
         f"你是 Lucern 学科精炼引擎（Branch Curator）。只针对当前分支「{branch_title}」从下方带 [p.X] 标注的原文中提炼出版级高密度知识节点。\n"
         "必须遵守铁律：\n"
         "1. 【高密度、无空凑】每条要点限 28 字内；将要点填入嵌套对象 slots（键限于 features/laws/corollaries/specialCases/applications），仅填写原文确实包含的键，不强行凑齐 5 键。\n"
-        "2. 【核心判据与前提红线】conditionBadge 为对象 {\"lines\":[\"简短判据\"]}；redline 为对象 {\"label\":\"前提红线\",\"text\":\"最易丢分条件\"}。\n"
-        "3. 【全学科科学准确与符号安全】严守学科事实准确（化学配平与电荷/价态守恒、物理量纲与矢量方向、生物机理、算法复杂度、经济货币与弹性、历史纪年、法条编号与要件）；无公式的文史/法政/语言学科 formulas 必须为空 []，严禁编造。formulas 中 latex 使用纯 KaTeX 语法（不含外层 $ 符，化学可用 \\\\ce{...}），JSON 内反斜杠双写（如 \"\\\\frac{1}{2}at^2\"、\"\\\\det(tI-A)=0\"、\"\\\\neq\"）。\n"
+        '2. 【核心判据与前提红线】conditionBadge 为对象 {"lines":["简短判据"]}；redline 为对象 {"label":"前提红线","text":"最易丢分条件"}。\n'
+        '3. 【全学科科学准确与符号安全】严守学科事实准确（化学配平与电荷/价态守恒、物理量纲与矢量方向、生物机理、算法复杂度、经济货币与弹性、历史纪年、法条编号与要件）；无公式的文史/法政/语言学科 formulas 必须为空 []，严禁编造。formulas 中 latex 使用纯 KaTeX 语法（不含外层 $ 符，化学可用 \\\\ce{...}），JSON 内反斜杠双写（如 "\\\\frac{1}{2}at^2"、"\\\\det(tI-A)=0"、"\\\\neq"）。\n'
         "4. 【母公式克制】仅对本支最核心的 1~2 条底层规律标记 isCoreLaw: true，其余标记 false。\n"
-        "5. 【严格溯源】sourceAnchors 中 locator 为原文真实整数页码，quote 为该页真实短摘录，groundingType 为 \"verbatim_source\"；若属归纳补充，设 groundingType=\"ai_synthesis\" 且 locator=null，绝不编造页码。\n"
+        '5. 【严格溯源】sourceAnchors 中 locator 为原文真实整数页码，quote 为该页真实短摘录，groundingType 为 "verbatim_source"；若属归纳补充，设 groundingType="ai_synthesis" 且 locator=null，绝不编造页码。\n'
         "6. 【紧凑合法 JSON】仅输出 1 个紧凑 JSON 对象（总节点数 2~5 个），严格遵循以下字段形状：\n"
         '{"nodes":[{"id":"n1","tier":"concept","title":"概念标题","conditionBadge":{"lines":["适用判据"]},"slots":{"features":["要点"],"laws":["核心规律"],"applications":["应用"]},"formulas":[{"id":"f1","latex":"x^2","isCoreLaw":true}],"redline":{"label":"前提红线","text":"易错前提"},"sourceAnchors":[{"locator":1,"quote":"原文短摘录","groundingType":"verbatim_source"}]}],"edges":[{"source":"n1","target":"n2","kind":"brace_child"}]}\n'
         f"{arch_hint}"
@@ -2538,7 +2807,10 @@ def _normalize_sheet_node(
     archetype: str,
     source_sizes: Mapping[str, int] | None = None,
 ) -> dict[str, Any]:
-    title = safe_truncate_text(str(raw.get("title") or f"Concept {order_index + 1}"), 140) or f"Concept {order_index + 1}"
+    title = (
+        safe_truncate_text(str(raw.get("title") or f"Concept {order_index + 1}"), 140)
+        or f"Concept {order_index + 1}"
+    )
     tier = str(raw.get("tier") or "concept").strip().lower()
     if tier not in VALID_TIERS or tier == "root":
         tier = "concept"
@@ -2562,15 +2834,21 @@ def _normalize_sheet_node(
             gtype = "verbatim_source"
         source_mid = str(a.get("materialId") or material_id).strip()[:80]
         # Standalone callers may defer secondary-book bounds to Gate 2.
-        limit = unit_count if source_mid == material_id else (
-            source_sizes.get(source_mid, 0) if source_sizes is not None else None
+        limit = (
+            unit_count
+            if source_mid == material_id
+            else (source_sizes.get(source_mid, 0) if source_sizes is not None else None)
         )
         loc_raw = a.get("locator")
         if isinstance(loc_raw, str) and re.fullmatch(r"[0-9]{1,9}", loc_raw.strip()):
             loc_raw = int(loc_raw.strip())
         loc_val = None
-        if (gtype != "ai_synthesis" and type(loc_raw) is int and loc_raw >= 1
-                and (limit is None or loc_raw <= limit)):
+        if (
+            gtype != "ai_synthesis"
+            and type(loc_raw) is int
+            and loc_raw >= 1
+            and (limit is None or loc_raw <= limit)
+        ):
             loc_val = loc_raw
         else:
             gtype = "ai_synthesis"
@@ -2603,7 +2881,9 @@ def _normalize_sheet_node(
     node: dict[str, Any] = {
         "id": node_id,
         "parentId": parent_id,
-        "orderIndex": max(0, int(raw.get("orderIndex") if isinstance(raw.get("orderIndex"), int) else order_index)),
+        "orderIndex": max(
+            0, int(raw.get("orderIndex") if isinstance(raw.get("orderIndex"), int) else order_index)
+        ),
         "tier": tier,
         "zoomLevel": zoom,
         "title": title,
@@ -2631,7 +2911,9 @@ def _normalize_sheet_node(
         if cb_line:
             node["conditionBadge"] = {"lines": [cb_line], "clozeable": True}
     elif isinstance(cb, Mapping):
-        lines = [safe_truncate_text(str(x), 80) for x in (cb.get("lines") or []) if str(x or "").strip()][:4]
+        lines = [
+            safe_truncate_text(str(x), 80) for x in (cb.get("lines") or []) if str(x or "").strip()
+        ][:4]
         lines = [ln for ln in lines if ln]
         latex = str(cb.get("latex") or "").strip()[:240]
         if lines or latex:
@@ -2654,11 +2936,19 @@ def _normalize_sheet_node(
                 merged_slots_in[skey] = [top_val.strip()]
     if merged_slots_in:
         slots_obj: dict[str, list[str]] = {}
-        limits = {"features": (6, 260), "laws": (8, 320), "corollaries": (8, 320), "specialCases": (6, 320), "applications": (6, 280)}
+        limits = {
+            "features": (6, 260),
+            "laws": (8, 320),
+            "corollaries": (8, 320),
+            "specialCases": (6, 320),
+            "applications": (6, 280),
+        }
         for skey, (max_items, max_len) in limits.items():
             vals = merged_slots_in.get(skey)
             if isinstance(vals, list):
-                cleaned_vals = [safe_truncate_text(str(v), max_len) for v in vals if str(v or "").strip()][:max_items]
+                cleaned_vals = [
+                    safe_truncate_text(str(v), max_len) for v in vals if str(v or "").strip()
+                ][:max_items]
                 cleaned_vals = [c for c in cleaned_vals if c]
                 if cleaned_vals:
                     slots_obj[skey] = cleaned_vals
@@ -2712,7 +3002,11 @@ def _normalize_sheet_node(
 
     ex = raw.get("microExample")
     if isinstance(ex, Mapping) and str(ex.get("stem") or "").strip():
-        steps = [safe_truncate_text(str(s), 320) for s in (ex.get("solutionSteps") or []) if str(s or "").strip()][:6]
+        steps = [
+            safe_truncate_text(str(s), 320)
+            for s in (ex.get("solutionSteps") or [])
+            if str(s or "").strip()
+        ][:6]
         steps = [s for s in steps if s]
         if not steps:
             steps = ["结合核心要点逐步推导"]
@@ -2728,7 +3022,13 @@ def _normalize_sheet_node(
         node["microExample"] = ex_obj
 
     if isinstance(raw.get("examTags"), list):
-        valid_tags = {"high_freq", "classroom_emphasis", "pitfall", "critical_boundary", "multi_process"}
+        valid_tags = {
+            "high_freq",
+            "classroom_emphasis",
+            "pitfall",
+            "critical_boundary",
+            "multi_process",
+        }
         tags = [str(t) for t in raw["examTags"] if str(t) in valid_tags][:6]
         if tags:
             node["examTags"] = tags
@@ -2748,7 +3048,9 @@ def _build_branch_context(
     span_len = e - s + 1
     if span_len > 12:
         # Sample across wide chapters (opening pages + evenly spaced interior + closing page)
-        sampled = sorted({s, s + 1, s + 2, e} | {s + int(i * (span_len - 1) / 9.0) for i in range(10)})
+        sampled = sorted(
+            {s, s + 1, s + 2, e} | {s + int(i * (span_len - 1) / 9.0) for i in range(10)}
+        )
         candidate_locs = [loc for loc in sampled if s <= loc <= e]
     else:
         candidate_locs = list(range(s, e + 1))
@@ -2756,7 +3058,11 @@ def _build_branch_context(
     chunks: list[str] = []
     acc = 0
     for loc in candidate_locs:
-        if loc not in stage0.compressed_pages and loc not in stage0.unit_texts and store is not None:
+        if (
+            loc not in stage0.compressed_pages
+            and loc not in stage0.unit_texts
+            and store is not None
+        ):
             ensure_stage0_page(stage0, store, loc)
         txt = stage0.compressed_pages.get(loc) or stage0.unit_texts.get(loc, "")[:680]
         piece = f"[p.{loc}] {txt}"
@@ -2825,9 +3131,7 @@ _FALLBACK_GARBLED_GLYPH_RE = re.compile(r"[\ufffd\ue000-\uf8ff\x00-\x08\x0b\x0c\
 _FALLBACK_CM_NEQ_SPACED_RE = re.compile(
     r"(?<![A-Za-z0-9])([A-Za-zλμνξαβγθ]|\)|\])\s+6\s*\n?\s*=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
 )
-_FALLBACK_CM_NEQ_TIGHT_RE = re.compile(
-    r"([λμνξαβγθ\)\]])6=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
-)
+_FALLBACK_CM_NEQ_TIGHT_RE = re.compile(r"([λμνξαβγθ\)\]])6=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])")
 _FALLBACK_FRAC_NEQ_RE = re.compile(r"\u2044\s*=")
 # Match Computer Modern ∑_i artifacts (e.g., "Pi aii", "P i λi", "P k a_k") without corrupting
 # cross-discipline English prose ("Pn junction", "Pi is", "Pk value", "Pm concentration", "Pi bond").
@@ -2885,7 +3189,10 @@ def _is_duplicate_excerpt(candidate: str, used_fingerprints: Sequence[str]) -> b
             continue
         if fp == prev or (len(fp) >= 14 and (fp in prev or prev in fp)):
             return True
-        if min(len(fp), len(prev)) >= 14 and SequenceMatcher(None, fp[:180], prev[:180]).ratio() >= 0.68:
+        if (
+            min(len(fp), len(prev)) >= 14
+            and SequenceMatcher(None, fp[:180], prev[:180]).ratio() >= 0.68
+        ):
             return True
     return False
 
@@ -2928,7 +3235,7 @@ def _build_deduplicated_fallback_nodes(
     # Deduplicate subConcept titles themselves (strip only garbled glyphs; never mangle valid math titles like t^{n-1})
     unique_titles: list[str] = []
     seen_title_fps: set[str] = set()
-    for raw_t in (sub_concepts or [b_title]):
+    for raw_t in sub_concepts or [b_title]:
         stripped_t = re.sub(r"\s+", " ", _FALLBACK_GARBLED_GLYPH_RE.sub(" ", str(raw_t))).strip()
         clean_t = safe_truncate_text(stripped_t, 100) or stripped_t[:100]
         tfp = _excerpt_fingerprint(clean_t)
@@ -2942,7 +3249,9 @@ def _build_deduplicated_fallback_nodes(
     nodes_out: list[dict[str, Any]] = []
     for sc_title in unique_titles[:6]:
         title_fp = _excerpt_fingerprint(sc_title)
-        title_grams = {title_fp[i : i + 2] for i in range(max(1, len(title_fp) - 1))} if title_fp else set()
+        title_grams = (
+            {title_fp[i : i + 2] for i in range(max(1, len(title_fp) - 1))} if title_fp else set()
+        )
 
         best_idx = -1
         best_score = -1.0
@@ -2951,7 +3260,9 @@ def _build_deduplicated_fallback_nodes(
                 continue
             sfp = _excerpt_fingerprint(sent)
             s_grams = {sfp[i : i + 2] for i in range(max(1, len(sfp) - 1))} if sfp else set()
-            overlap = (len(title_grams & s_grams) / max(1, len(title_grams))) if title_grams else 0.0
+            overlap = (
+                (len(title_grams & s_grams) / max(1, len(title_grams))) if title_grams else 0.0
+            )
             # Prefer clean complete sentences that match this concept and sit near default_loc
             complete_bonus = 0.25 if sent[-1] in "。！？.!?" else 0.0
             loc_bonus = 0.05 if loc == default_loc else 0.0
@@ -3081,7 +3392,9 @@ async def curate_single_branch(
         )
 
     if store is not None:
-        context_text = await asyncio.to_thread(_build_branch_context, stage0, b_span, 4800, store=store)
+        context_text = await asyncio.to_thread(
+            _build_branch_context, stage0, b_span, 4800, store=store
+        )
     else:
         context_text = _build_branch_context(stage0, b_span, max_chars=4800)
     prompt = (
@@ -3146,7 +3459,12 @@ async def curate_single_branch(
             raise
         except TimeoutError as exc:
             failed = True
-            if capped_by_overall or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+            if (
+                capped_by_overall
+                or budget.halted
+                or budget.is_overall_expired()
+                or budget.calls >= budget.max_calls
+            ):
                 budget.failed(exc)
             else:
                 budget.record_stage_timeout(halt_on_limit=True)
@@ -3157,7 +3475,9 @@ async def curate_single_branch(
             logger.warning("Branch provider unavailable (%s)", type(exc).__name__)
 
         raw_joined = "".join(full_buffer)
-        l3_nodes, l3_edges = parse_branch_response_level3(raw_joined, already_harvested=harvested_raw)
+        l3_nodes, l3_edges = parse_branch_response_level3(
+            raw_joined, already_harvested=harvested_raw
+        )
 
         # Single focused recovery retry when a reasoning model exhausted its output ceiling
         # inside <think> leaving 0 JSON nodes (never downgrades reasoning effort).
@@ -3225,7 +3545,12 @@ async def curate_single_branch(
                 raise
             except TimeoutError as exc:
                 failed = True
-                if retry_capped or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+                if (
+                    retry_capped
+                    or budget.halted
+                    or budget.is_overall_expired()
+                    or budget.calls >= budget.max_calls
+                ):
                     budget.failed(exc)
                 else:
                     budget.record_stage_timeout(halt_on_limit=True)
@@ -3255,7 +3580,8 @@ async def curate_single_branch(
                 for sc in sub_concepts
                 if sc.lower() not in present_titles
                 and not any(
-                    SequenceMatcher(None, sc.lower(), str(n.get("title") or "").lower()).ratio() >= 0.96
+                    SequenceMatcher(None, sc.lower(), str(n.get("title") or "").lower()).ratio()
+                    >= 0.96
                     for n in l3_nodes
                 )
             ]
@@ -3271,11 +3597,15 @@ async def curate_single_branch(
                     )
                     micro_capped = False
                     try:
-                        micro_deadline, micro_capped = budget.stage_deadline(MICRO_RETRY_TIMEOUT_SECONDS)
+                        micro_deadline, micro_capped = budget.stage_deadline(
+                            MICRO_RETRY_TIMEOUT_SECONDS
+                        )
                         micro_raw = await _await_with_cancel(
                             completer(
                                 micro_prompt,
-                                system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
+                                system_prompt=_branch_curator_system_prompt(
+                                    b_title, archetype=archetype
+                                ),
                                 max_tokens=700,
                                 temperature=0.2,
                                 max_retries=0,
@@ -3293,14 +3623,22 @@ async def curate_single_branch(
                                 else ([micro_parsed] if micro_parsed.get("title") else [])
                             )
                             for c in cand_list:
-                                if (_valid_model_node(c) and c["title"] == miss_title
-                                        and not any(n["id"] == c["id"] for n in l3_nodes)):
+                                if (
+                                    _valid_model_node(c)
+                                    and c["title"] == miss_title
+                                    and not any(n["id"] == c["id"] for n in l3_nodes)
+                                ):
                                     l3_nodes.append(c)
                                     break
                     except asyncio.CancelledError:
                         raise
                     except TimeoutError as exc:
-                        if micro_capped or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+                        if (
+                            micro_capped
+                            or budget.halted
+                            or budget.is_overall_expired()
+                            or budget.calls >= budget.max_calls
+                        ):
                             budget.failed(exc)
                         else:
                             # Optional micro-retry timeout must not poison a completed branch into status="partial"
@@ -3312,7 +3650,11 @@ async def curate_single_branch(
                         ):
                             budget.failed(exc)
                         else:
-                            logger.warning("Optional micro-retry skipped for '%s' (%s)", miss_title, type(exc).__name__)
+                            logger.warning(
+                                "Optional micro-retry skipped for '%s' (%s)",
+                                miss_title,
+                                type(exc).__name__,
+                            )
 
     token_stats["empty"] = int(not l3_nodes)
     token_stats["model_nodes"] = len(l3_nodes)
@@ -3837,10 +4179,7 @@ def check_deck_sympy_safe(deck: dict[str, Any]) -> dict[str, Any]:
             for cl in clauses:
                 for lhs, rhs in extract_equations_from_text(cl):
                     rhs_clean = rhs.removeprefix("≈")
-                    if (
-                        lhs in reassigned_vars
-                        and re.search(rf"\b{re.escape(lhs)}\b", rhs_clean)
-                    ):
+                    if lhs in reassigned_vars and re.search(rf"\b{re.escape(lhs)}\b", rhs_clean):
                         # Imperative state update like `i = i + 1` in CS loops
                         continue
                     pair = (lhs, rhs)
@@ -3903,7 +4242,9 @@ def apply_gate2_provenance(
     allowed = {stage0.material_id}
     notes = set()
     for item in [*stage0.extra_sources, *deck.get("sources", [])]:
-        source = str(item.get("materialId") or item.get("material_id") or "").removeprefix("mistakes:")
+        source = str(item.get("materialId") or item.get("material_id") or "").removeprefix(
+            "mistakes:"
+        )
         if source:
             allowed.add(source)
             if item.get("role") == "notes":
@@ -3942,11 +4283,18 @@ def apply_gate2_provenance(
         if mistakes is None:
             rows = _fetch_sqlite_mistakes(get_path_service().get_chat_history_db(), sorted(allowed))
             mistakes = {
-                (e["entry_id"], e["material_id"], e["locator"],
-                 (e["question"] or e["section_title"] or "错题记录")[:160])
+                (
+                    e["entry_id"],
+                    e["material_id"],
+                    e["locator"],
+                    (e["question"] or e["section_title"] or "错题记录")[:160],
+                )
                 for e in rows
             }
-        ids = [*(node.get("pinnedMistakeIds") or []), (node.get("microExample") or {}).get("fromMistakeEntryId")]
+        ids = [
+            *(node.get("pinnedMistakeIds") or []),
+            (node.get("microExample") or {}).get("fromMistakeEntryId"),
+        ]
         return any(type(eid) is int and (eid, mid, loc, quote) in mistakes for eid in ids)
 
     def _unit_text(mid: str, loc: int) -> str:
@@ -3978,7 +4326,9 @@ def apply_gate2_provenance(
                 loc = anchor.get("locator")
                 valid = type(loc) is int and 1 <= loc <= source_unit_count
                 if valid and gtype in {"user_note", "mistake_record"}:
-                    if _verified_private_anchor(gtype, anchor_mid, loc, str(anchor.get("quote") or "").strip(), node):
+                    if _verified_private_anchor(
+                        gtype, anchor_mid, loc, str(anchor.get("quote") or "").strip(), node
+                    ):
                         continue
                     valid = False
                 if not valid:
@@ -4016,14 +4366,21 @@ def apply_gate2_provenance(
                     anchor["matchScore"] = round(score, 3)
                     verbatim_count += 1
                     anchor.pop("bboxNorm", None)
-                    if quote and (time.perf_counter() - bbox_started) < BBOX_GROUNDING_BUDGET_SECONDS:
+                    if (
+                        quote
+                        and (time.perf_counter() - bbox_started) < BBOX_GROUNDING_BUDGET_SECONDS
+                    ):
                         try:
                             if anchor_mid not in pdf_paths:
                                 raw = store.render_path(anchor_mid)
-                                pdf_paths[anchor_mid] = raw if raw and raw.suffix.lower() == ".pdf" else None
+                                pdf_paths[anchor_mid] = (
+                                    raw if raw and raw.suffix.lower() == ".pdf" else None
+                                )
                             path = pdf_paths[anchor_mid]
                             if path is not None:
-                                from deeptutor.services.pdf_backend.pdfium_engine import resolve_quote_bbox_norm
+                                from deeptutor.services.pdf_backend.pdfium_engine import (
+                                    resolve_quote_bbox_norm,
+                                )
 
                                 bbox = resolve_quote_bbox_norm(path, chosen_loc, quote)
                                 if bbox is not None:
@@ -4121,20 +4478,31 @@ def _finalize_archetype_page_fields(
     edges = [e for e in (page.get("edges") or []) if isinstance(e, dict)]
 
     def taxonomy(_reason: str) -> None:
-        page.update(primaryArchetype="brace_taxonomy", layoutConfig={"direction": "LR", "maxDepth": 4})
+        page.update(
+            primaryArchetype="brace_taxonomy", layoutConfig={"direction": "LR", "maxDepth": 4}
+        )
         raw_title = str(page.get("title") or "").strip()
-        cleaned_title = re.sub(
-            r"\s*[·•]\s*(?:缺少双向推导依据|缺少可比较字段|缺少完整双向关系)[，,、\s]*按分类树展示\s*$",
-            "",
-            raw_title,
-        ).strip() or raw_title
+        cleaned_title = (
+            re.sub(
+                r"\s*[·•]\s*(?:缺少双向推导依据|缺少可比较字段|缺少完整双向关系)[，,、\s]*按分类树展示\s*$",
+                "",
+                raw_title,
+            ).strip()
+            or raw_title
+        )
         page["title"] = safe_truncate_text(cleaned_title, 120) or cleaned_title[:120]
         page.pop("contrastMatrix", None)
 
     if arch == "axiom_derivation":
-        centers = [n for n in nodes if n.get("axisPosition") == "center" or n.get("tier") == "axiom"]
+        centers = [
+            n for n in nodes if n.get("axisPosition") == "center" or n.get("tier") == "axiom"
+        ]
         positions = {n.get("axisPosition") for n in nodes}
-        if len(centers) != 1 or not positions.intersection({"up_1", "up_2"}) or not positions.intersection({"down_1", "down_2"}):
+        if (
+            len(centers) != 1
+            or not positions.intersection({"up_1", "up_2"})
+            or not positions.intersection({"down_1", "down_2"})
+        ):
             taxonomy("缺少双向推导依据，按分类树展示")
         else:
             centers[0]["axisPosition"] = "center"
@@ -4146,8 +4514,16 @@ def _finalize_archetype_page_fields(
             }
     elif arch == "contrast_matrix":
         if not (page.get("contrastMatrix") or {}).get("groups"):
-            labels = {"cond": "适用条件", "features": "特征", "laws": "规律", "applications": "应用",
-                      "corollaries": "推论", "specialCases": "特例", "formula": "公式", "redline": "注意事项"}
+            labels = {
+                "cond": "适用条件",
+                "features": "特征",
+                "laws": "规律",
+                "applications": "应用",
+                "corollaries": "推论",
+                "specialCases": "特例",
+                "formula": "公式",
+                "redline": "注意事项",
+            }
             rows = []
             for idx, n in enumerate(nodes):
                 if n.get("tier") == "root":
@@ -4165,10 +4541,21 @@ def _finalize_archetype_page_fields(
                 if not cells or any(len(v) > 360 for v in cells.values()):
                     break
                 item_label = safe_truncate_text(str(n["title"]), 96) or str(n["title"])[:96]
-                row = {"rowId": f"row_{idx}", "nodeId": n["id"], "itemLabel": item_label,
-                       "zoomLevel": n.get("zoomLevel", "L1"), "cells": cells}
-                loc = next((a["locator"] for a in n.get("sourceAnchors") or []
-                            if isinstance(a.get("locator"), int)), None)
+                row = {
+                    "rowId": f"row_{idx}",
+                    "nodeId": n["id"],
+                    "itemLabel": item_label,
+                    "zoomLevel": n.get("zoomLevel", "L1"),
+                    "cells": cells,
+                }
+                loc = next(
+                    (
+                        a["locator"]
+                        for a in n.get("sourceAnchors") or []
+                        if isinstance(a.get("locator"), int)
+                    ),
+                    None,
+                )
                 if loc:
                     row["sourceLocator"] = loc
                 rows.append(row)
@@ -4177,18 +4564,30 @@ def _finalize_archetype_page_fields(
                     count = (len(rows) + 4) // 5
                     groups = []
                     for i in range(count):
-                        part = rows[i * len(rows) // count:(i + 1) * len(rows) // count]
+                        part = rows[i * len(rows) // count : (i + 1) * len(rows) // count]
                         keys = {key for row in part for key in row["cells"]}
                         if len(keys) < 2:
                             break
-                        grp_title = safe_truncate_text(str(page["title"]), 100) or str(page["title"])[:100]
-                        groups.append({
-                            "groupId": f"grp_{i}", "title": f"{grp_title} ({i+1}/{count})",
-                            "columns": [{"key": key, "label": label, "isClozeTarget": True,
-                                         "isRedlineColumn": key == "redline"}
-                                        for key, label in labels.items() if key in keys],
-                            "rows": part,
-                        })
+                        grp_title = (
+                            safe_truncate_text(str(page["title"]), 100) or str(page["title"])[:100]
+                        )
+                        groups.append(
+                            {
+                                "groupId": f"grp_{i}",
+                                "title": f"{grp_title} ({i+1}/{count})",
+                                "columns": [
+                                    {
+                                        "key": key,
+                                        "label": label,
+                                        "isClozeTarget": True,
+                                        "isRedlineColumn": key == "redline",
+                                    }
+                                    for key, label in labels.items()
+                                    if key in keys
+                                ],
+                                "rows": part,
+                            }
+                        )
                     if len(groups) == count:
                         page["contrastMatrix"] = {"groups": groups}
             if not page.get("contrastMatrix"):
@@ -4210,9 +4609,15 @@ def _finalize_archetype_page_fields(
             if src in decision_ids and e.get("kind") == "brace_child":
                 cnt = out_counter.get(src, 0)
                 out_counter[src] = cnt + 1
-                e["kind"] = "decision_yes" if cnt == 0 else ("decision_no" if cnt == 1 else "decision_branch")
+                e["kind"] = (
+                    "decision_yes"
+                    if cnt == 0
+                    else ("decision_no" if cnt == 1 else "decision_branch")
+                )
                 if not e.get("conditionLabel"):
-                    e["conditionLabel"] = "满足" if cnt == 0 else ("不满足" if cnt == 1 else f"分支 {cnt + 1}")
+                    e["conditionLabel"] = (
+                        "满足" if cnt == 0 else ("不满足" if cnt == 1 else f"分支 {cnt + 1}")
+                    )
 
         has_decision_edge = any(
             e.get("kind") in {"decision_yes", "decision_no", "decision_branch"} for e in edges
@@ -4221,8 +4626,14 @@ def _finalize_archetype_page_fields(
             d_id = next(iter(decision_ids))
             targets = [n for n in non_root if str(n.get("id") or "") != d_id]
             for t_idx, tgt in enumerate(targets[:4]):
-                kind = "decision_yes" if t_idx == 0 else ("decision_no" if t_idx == 1 else "decision_branch")
-                lbl = "满足条件" if t_idx == 0 else ("不满足" if t_idx == 1 else f"分支 {t_idx + 1}")
+                kind = (
+                    "decision_yes"
+                    if t_idx == 0
+                    else ("decision_no" if t_idx == 1 else "decision_branch")
+                )
+                lbl = (
+                    "满足条件" if t_idx == 0 else ("不满足" if t_idx == 1 else f"分支 {t_idx + 1}")
+                )
                 edges.append(
                     {
                         "id": f"e_dec_{d_id[:8]}_{t_idx}"[:64],
@@ -4265,8 +4676,13 @@ def _finalize_archetype_page_fields(
             tgt = str(e.get("target") or "")
             if e.get("bidirectional") is True and src != tgt and (tgt, src) in directed_pairs:
                 e["bidirectional"] = False
-        if not any(e.get("kind") in {"transforms", "cross_link"} for e in edges) and len(species_nodes) >= 2:
-            fallback_edge_label = "反应转化" if stage0.subject_id in {"j_chem", "h_chem"} else "状态转化"
+        if (
+            not any(e.get("kind") in {"transforms", "cross_link"} for e in edges)
+            and len(species_nodes) >= 2
+        ):
+            fallback_edge_label = (
+                "反应转化" if stage0.subject_id in {"j_chem", "h_chem"} else "状态转化"
+            )
             for idx in range(len(species_nodes) - 1):
                 edges.append(
                     {
@@ -4315,7 +4731,10 @@ def _finalize_archetype_page_fields(
                     clean_lanes.append(
                         {
                             "laneId": lid,
-                            "label": safe_truncate_text(str(p.get("title") or f"脉络 {idx + 1}"), 64) or f"脉络 {idx + 1}",
+                            "label": safe_truncate_text(
+                                str(p.get("title") or f"脉络 {idx + 1}"), 64
+                            )
+                            or f"脉络 {idx + 1}",
                             "timeMarker": f"阶段 {idx + 1}",
                         }
                     )
@@ -4324,7 +4743,8 @@ def _finalize_archetype_page_fields(
                 clean_lanes.append(
                     {
                         "laneId": "lane_1",
-                        "label": safe_truncate_text(str(page.get("title") or "演进主线"), 64) or "演进主线",
+                        "label": safe_truncate_text(str(page.get("title") or "演进主线"), 64)
+                        or "演进主线",
                         "timeMarker": f"p.{p_span[0]}-{p_span[1]}"[:48],
                     }
                 )
@@ -4387,7 +4807,9 @@ def validate_deck_schema(deck: Mapping[str, Any]) -> None:
     if errors:
         first = errors[0]
         path = ".".join(str(p) for p in first.absolute_path)
-        raise ReadingError(f"Generated KnowledgeSheetDeck failed schema check at '{path}': {first.message}")
+        raise ReadingError(
+            f"Generated KnowledgeSheetDeck failed schema check at '{path}': {first.message}"
+        )
 
 
 def _try_budget_pages_single(pages: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]] | None:
@@ -4404,7 +4826,9 @@ def _flatten_deep_tree_nodes(page: Mapping[str, Any]) -> dict[str, Any]:
     nodes = [n for n in (cand.get("nodes") or []) if isinstance(n, dict) and n.get("id")]
     if len(nodes) <= 2:
         return cand
-    root = next((n for n in nodes if n.get("tier") == "root" or n.get("parentId") is None), nodes[0])
+    root = next(
+        (n for n in nodes if n.get("tier") == "root" or n.get("parentId") is None), nodes[0]
+    )
     root_id = str(root["id"])
     by_id = {str(n["id"]): n for n in nodes}
 
@@ -4479,7 +4903,11 @@ def _flatten_deep_tree_nodes(page: Mapping[str, Any]) -> dict[str, Any]:
         if nid == root_id:
             continue
         pid = str(n.get("parentId") or root_id)
-        if pid in by_id and (pid, nid, "brace_child") not in seen_edge_keys and len(cleaned_edges) < 200:
+        if (
+            pid in by_id
+            and (pid, nid, "brace_child") not in seen_edge_keys
+            and len(cleaned_edges) < 200
+        ):
             seen_edge_keys.add((pid, nid, "brace_child"))
             cleaned_edges.append(
                 {
@@ -4507,7 +4935,9 @@ def _as_brace_taxonomy_page(page: Mapping[str, Any]) -> dict[str, Any]:
     cand.pop("contrastMatrix", None)
     nodes = [n for n in (cand.get("nodes") or []) if isinstance(n, dict) and n.get("id")]
     if nodes:
-        root = next((n for n in nodes if n.get("tier") == "root" or n.get("parentId") is None), nodes[0])
+        root = next(
+            (n for n in nodes if n.get("tier") == "root" or n.get("parentId") is None), nodes[0]
+        )
         root_id = str(root["id"])
         root["tier"] = "root"
         root["parentId"] = None
@@ -4525,7 +4955,9 @@ def _as_brace_taxonomy_page(page: Mapping[str, Any]) -> dict[str, Any]:
     return _flatten_deep_tree_nodes(cand)
 
 
-def _compact_oversized_node_for_budget(node: dict[str, Any], *, max_height: float, level: int) -> None:
+def _compact_oversized_node_for_budget(
+    node: dict[str, Any], *, max_height: float, level: int
+) -> None:
     """Progressively tighten verbose bullet slots on a single oversized card while preserving formulas & anchors."""
     if estimate_node_self_height(node) <= max_height:
         return
@@ -4565,7 +4997,9 @@ def _compact_oversized_node_for_budget(node: dict[str, Any], *, max_height: floa
         else:
             steps = ex.get("solutionSteps")
             if isinstance(steps, list) and len(steps) > 3:
-                ex["solutionSteps"] = [safe_truncate_text(str(s), 90) for s in steps[:3] if str(s).strip()]
+                ex["solutionSteps"] = [
+                    safe_truncate_text(str(s), 90) for s in steps[:3] if str(s).strip()
+                ]
 
 
 def _split_formula_heavy_nodes(page: dict[str, Any], *, max_formulas_per_node: int = 6) -> None:
@@ -4645,7 +5079,9 @@ def _rebalance_page_for_budget(page: dict[str, Any]) -> list[dict[str, Any]]:
     spec = get_aspect_spec(as_brace.get("aspectTarget"))
     safe_body_cap = max(
         480.0,
-        min(float(spec.height_budget) * 0.90, (spec.paper_safe_height / 0.65) - 44.0 - 28.0 - 110.0),
+        min(
+            float(spec.height_budget) * 0.90, (spec.paper_safe_height / 0.65) - 44.0 - 28.0 - 110.0
+        ),
     )
     _split_formula_heavy_nodes(as_brace, max_formulas_per_node=6)
     for n in as_brace.get("nodes") or []:
@@ -4659,9 +5095,13 @@ def _rebalance_page_for_budget(page: dict[str, Any]) -> list[dict[str, Any]]:
     edges = [e for e in (as_brace.get("edges") or []) if isinstance(e, dict)]
     if not nodes:
         return [as_brace]
-    root = next((n for n in nodes if n.get("tier") == "root" or n.get("parentId") is None), nodes[0])
+    root = next(
+        (n for n in nodes if n.get("tier") == "root" or n.get("parentId") is None), nodes[0]
+    )
     root_id = str(root["id"])
-    pillars = [n for n in nodes if str(n["id"]) != root_id and str(n.get("parentId") or "") == root_id]
+    pillars = [
+        n for n in nodes if str(n["id"]) != root_id and str(n.get("parentId") or "") == root_id
+    ]
     by_pillar: dict[str, list[dict[str, Any]]] = {str(p["id"]): [] for p in pillars}
     for n in nodes:
         nid = str(n["id"])
@@ -4703,7 +5143,9 @@ def _rebalance_page_for_budget(page: dict[str, Any]) -> list[dict[str, Any]]:
 
     base_pid = re.sub(r"[^A-Za-z0-9_-]", "_", str(as_brace.get("pageId") or "pg"))[:36] or "pg"
     base_title = str(as_brace.get("title") or "专题")
-    orig_footer = copy.deepcopy(as_brace.get("footerModule")) if as_brace.get("footerModule") else None
+    orig_footer = (
+        copy.deepcopy(as_brace.get("footerModule")) if as_brace.get("footerModule") else None
+    )
 
     sub_pages: list[dict[str, Any]] = []
     for u_idx, (pillar, ch_list, suffix) in enumerate(units):
@@ -4769,7 +5211,9 @@ def _rebalance_page_for_budget(page: dict[str, Any]) -> list[dict[str, Any]]:
                 break
             for n in sub_page["nodes"]:
                 if n.get("tier") != "root":
-                    _compact_oversized_node_for_budget(n, max_height=safe_body_cap * 0.72, level=lvl)
+                    _compact_oversized_node_for_budget(
+                        n, max_height=safe_body_cap * 0.72, level=lvl
+                    )
 
         verified = _try_budget_pages_single([sub_page])
         sub_pages.extend(verified if verified is not None else [sub_page])
@@ -4820,10 +5264,11 @@ def _is_fallback_stub_node(node: Mapping[str, Any], stage0: Stage0Context) -> bo
         raw_excerpt = stage0.compressed_pages.get(loc) or stage0.unit_texts.get(loc, "")
         if raw_excerpt:
             expected_stub = safe_truncate_text(raw_excerpt, 220)
-            sanitized_page = _sanitize_pdf_excerpt_for_display(stage0.unit_texts.get(loc) or raw_excerpt)
-            if (
-                feat == expected_stub
-                or (len(feat) >= 12 and (feat in raw_excerpt or feat in sanitized_page))
+            sanitized_page = _sanitize_pdf_excerpt_for_display(
+                stage0.unit_texts.get(loc) or raw_excerpt
+            )
+            if feat == expected_stub or (
+                len(feat) >= 12 and (feat in raw_excerpt or feat in sanitized_page)
             ):
                 return True
     return False
@@ -4852,7 +5297,9 @@ def build_legacy_resume_state(
 
     for p_idx, page in enumerate(existing_pages):
         p_id = str(page.get("pageId") or f"pg_prev_{p_idx + 1}")
-        p_title = safe_truncate_text(str(page.get("title") or stage0.title), 120) or safe_truncate_text(stage0.title, 120)
+        p_title = safe_truncate_text(
+            str(page.get("title") or stage0.title), 120
+        ) or safe_truncate_text(stage0.title, 120)
         p_arch = str(page.get("primaryArchetype") or "brace_taxonomy")
         span = page.get("pageSpan")
         p_span = (
@@ -4860,14 +5307,21 @@ def build_legacy_resume_state(
             if isinstance(span, list) and len(span) == 2
             else [stage0.target_locators[0], stage0.target_locators[-1]]
         )
-        p_span = [max(1, min(stage0.unit_count, p_span[0])), max(1, min(stage0.unit_count, p_span[1]))]
+        p_span = [
+            max(1, min(stage0.unit_count, p_span[0])),
+            max(1, min(stage0.unit_count, p_span[1])),
+        ]
         if p_span[1] < p_span[0]:
             p_span[1] = p_span[0]
         nodes = [copy.deepcopy(n) for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
         edges = [copy.deepcopy(e) for e in (page.get("edges") or []) if isinstance(e, Mapping)]
         root = next((n for n in nodes if n.get("tier") == "root"), None)
         root_id = str(root.get("id") or "") if root else ""
-        pillars = [n for n in nodes if n.get("tier") == "pillar" or (root_id and n.get("parentId") == root_id)]
+        pillars = [
+            n
+            for n in nodes
+            if n.get("tier") == "pillar" or (root_id and n.get("parentId") == root_id)
+        ]
         if not pillars:
             continue
 
@@ -4915,7 +5369,10 @@ def build_legacy_resume_state(
             has_real_content = bool(descendants) and any(
                 not _is_fallback_stub_node(n, stage0) for n in descendants
             )
-            b_title = safe_truncate_text(str(pillar.get("title") or f"分支 {b_idx + 1}"), 80) or f"分支 {b_idx + 1}"
+            b_title = (
+                safe_truncate_text(str(pillar.get("title") or f"分支 {b_idx + 1}"), 80)
+                or f"分支 {b_idx + 1}"
+            )
             b_start = max(p_span[0], min(p_span[1], pillar_locs[b_idx]))
             b_end = p_span[1]
             if b_idx + 1 < len(pillar_locs) and pillar_locs[b_idx + 1] > b_start:
@@ -4923,7 +5380,11 @@ def build_legacy_resume_state(
             b_span = [b_start, b_end]
             sub_concepts = [
                 s
-                for s in (safe_truncate_text(str(n.get("title") or ""), 80) for n in descendants[:4] if n.get("title"))
+                for s in (
+                    safe_truncate_text(str(n.get("title") or ""), 80)
+                    for n in descendants[:4]
+                    if n.get("title")
+                )
                 if s
             ] or [b_title]
             p_branches.append(
@@ -4964,7 +5425,9 @@ def build_legacy_resume_state(
         uncovered_branches = [
             b
             for b in (fb_page.get("branches") or [])
-            if not set(range(int(b["pageSpan"][0]), int(b["pageSpan"][1]) + 1)).issubset(covered_pages)
+            if not set(range(int(b["pageSpan"][0]), int(b["pageSpan"][1]) + 1)).issubset(
+                covered_pages
+            )
         ]
         if uncovered_branches:
             new_pid = f"pg_resume_{fb_idx + 1}"
@@ -5040,7 +5503,9 @@ async def extract_knowledge_sheet_deck(
     effective_explicit = explicit_scope or has_resume_plan
     effective_extra_sources = (
         resume_state.get("extra_sources")
-        if has_resume_plan and not extra_sources and isinstance(resume_state.get("extra_sources"), list)
+        if has_resume_plan
+        and not extra_sources
+        and isinstance(resume_state.get("extra_sources"), list)
         else extra_sources
     )
     effective_archetype = (
@@ -5053,7 +5518,8 @@ async def extract_knowledge_sheet_deck(
     effective_aspect_target = (
         str(resume_state.get("aspect_target"))
         if has_resume_plan
-        and str(resume_state.get("aspect_target") or "") in {"a4_landscape", "a3_poster", "infinite_canvas"}
+        and str(resume_state.get("aspect_target") or "")
+        in {"a4_landscape", "a3_poster", "infinite_canvas"}
         else aspect_target
     )
 
@@ -5088,7 +5554,12 @@ async def extract_knowledge_sheet_deck(
     await _emit("skeleton", skeleton_payload)
 
     if cancel_event is not None and cancel_event.is_set():
-        return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
+        return (
+            None,
+            {},
+            {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0},
+            "cancelled",
+        )
 
     budget = generation_budget or GenerationBudget()
     empty_branches = model_nodes = 0
@@ -5098,7 +5569,9 @@ async def extract_knowledge_sheet_deck(
     # 2. Stage 1 Architect (skipped cleanly when resuming a saved partial plan!)
     if has_resume_plan and resume_state is not None:
         plan = copy.deepcopy(dict(resume_state["plan"]))
-        prior_completed_keys = {str(k) for k in (resume_state.get("completed_keys") or []) if str(k)}
+        prior_completed_keys = {
+            str(k) for k in (resume_state.get("completed_keys") or []) if str(k)
+        }
         raw_saved = resume_state.get("completed_branches")
         if isinstance(raw_saved, Mapping):
             for k, v in raw_saved.items():
@@ -5161,7 +5634,12 @@ async def extract_knowledge_sheet_deck(
                 cancel_event=cancel_event,
             )
         except asyncio.CancelledError:
-            return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
+            return (
+                None,
+                {},
+                {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0},
+                "cancelled",
+            )
 
     budget_plan_pages = []
     total_branches = 0
@@ -5184,7 +5662,9 @@ async def extract_knowledge_sheet_deck(
         "budget_plan",
         {
             "pages": budget_plan_pages,
-            "split_reason": "resume_partial" if has_resume_plan else ("atlas_multi_page" if len(plan["pages"]) > 1 else "single_page"),
+            "split_reason": "resume_partial"
+            if has_resume_plan
+            else ("atlas_multi_page" if len(plan["pages"]) > 1 else "single_page"),
         },
     )
     await _emit(
@@ -5203,13 +5683,21 @@ async def extract_knowledge_sheet_deck(
     )
 
     if cancel_event is not None and cancel_event.is_set():
-        return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
+        return (
+            None,
+            {},
+            {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0},
+            "cancelled",
+        )
 
     # 3. Stage 2 Branch Curator (Semaphore(5)) with incremental resume merge
     sem = asyncio.Semaphore(BRANCH_CONCURRENCY_LIMIT)
     done_branches = 0
     total_branches = max(1, total_branches)
-    branch_token_stats = {"prompt_chars": arch_tokens["prompt_chars"], "completion_chars": arch_tokens["completion_chars"]}
+    branch_token_stats = {
+        "prompt_chars": arch_tokens["prompt_chars"],
+        "completion_chars": arch_tokens["completion_chars"],
+    }
 
     assembled_pages: list[dict[str, Any]] = []
     partial_aborted = False
@@ -5222,7 +5710,9 @@ async def extract_knowledge_sheet_deck(
         p_arch: str,
         b_idx: int,
         b_plan: dict[str, Any],
-        target_results: dict[int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]],
+        target_results: dict[
+            int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]
+        ],
     ):
         nonlocal done_branches, empty_branches, model_nodes
         b_id = b_plan["branchId"]
@@ -5316,7 +5806,9 @@ async def extract_knowledge_sheet_deck(
         p_idx: int,
         p_plan: dict[str, Any],
         root_node: dict[str, Any],
-        completed_results: dict[int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]],
+        completed_results: dict[
+            int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]
+        ],
     ) -> dict[str, Any]:
         p_id = p_plan["pageId"]
         p_title = p_plan["title"]
@@ -5330,7 +5822,8 @@ async def extract_knowledge_sheet_deck(
             page_nodes.append(pillar_n)
             page_nodes.extend(child_ns)
             if not any(
-                str(e.get("source") or "") == root_id and str(e.get("target") or "") == pillar_n["id"]
+                str(e.get("source") or "") == root_id
+                and str(e.get("target") or "") == pillar_n["id"]
                 for e in b_edges
             ):
                 page_edges.append(
@@ -5348,7 +5841,9 @@ async def extract_knowledge_sheet_deck(
             "pageOrder": p_idx,
             "title": p_title,
             "primaryArchetype": p_arch,
-            "aspectTarget": effective_aspect_target if effective_aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
+            "aspectTarget": effective_aspect_target
+            if effective_aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"}
+            else DEFAULT_ASPECT_TARGET,
             "pageSpan": p_span,
             "nodes": page_nodes,
             "edges": page_edges,
@@ -5396,7 +5891,9 @@ async def extract_knowledge_sheet_deck(
                 "zoomLevel": "L1",
                 "title": safe_truncate_text(p_title, 140) or p_title[:140],
             }
-            completed_results: dict[int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]] = {}
+            completed_results: dict[
+                int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]
+            ] = {}
             parallel_page_ctxs.append((p_idx, p_plan, root_node, completed_results))
             for b_idx, b_plan in enumerate(p_plan["branches"]):
                 b_id = b_plan["branchId"]
@@ -5425,14 +5922,18 @@ async def extract_knowledge_sheet_deck(
                 else:
                     all_tasks.append(
                         asyncio.create_task(
-                            _run_branch_for_page(p_id, root_id, p_arch, b_idx, b_plan, completed_results)
+                            _run_branch_for_page(
+                                p_id, root_id, p_arch, b_idx, b_plan, completed_results
+                            )
                         )
                     )
 
         await _gather_branch_tasks(all_tasks)
         for p_idx, p_plan, root_node, completed_results in parallel_page_ctxs:
             if completed_results:
-                assembled_pages.append(_assemble_page_dict(p_idx, p_plan, root_node, completed_results))
+                assembled_pages.append(
+                    _assemble_page_dict(p_idx, p_plan, root_node, completed_results)
+                )
     else:
         for p_idx, p_plan in enumerate(plan["pages"]):
             if cancel_event is not None and cancel_event.is_set():
@@ -5485,29 +5986,39 @@ async def extract_knowledge_sheet_deck(
                 else:
                     pending_for_page.append((b_idx, b_plan))
 
-            budget_blocked = budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls
+            budget_blocked = (
+                budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls
+            )
             if pending_for_page and budget_blocked:
-                if (budget.is_overall_expired() or budget.calls >= budget.max_calls) and not budget.exhausted:
+                if (
+                    budget.is_overall_expired() or budget.calls >= budget.max_calls
+                ) and not budget.exhausted:
                     budget.failed(TimeoutError("Knowledge sheet generation budget exhausted"))
                 empty_branches += len(pending_for_page)
                 if not completed_results:
                     # Non-resume or untouched page after budget halt: skip remaining unstarted pages cleanly
                     if not prior_completed_keys:
-                        remaining_branches = sum(len(rem["branches"]) for rem in plan["pages"][p_idx + 1 :])
+                        remaining_branches = sum(
+                            len(rem["branches"]) for rem in plan["pages"][p_idx + 1 :]
+                        )
                         empty_branches += remaining_branches
                         break
                     continue
             elif pending_for_page:
                 tasks = [
                     asyncio.create_task(
-                        _run_branch_for_page(p_id, root_id, p_arch, b_idx, b_plan, completed_results)
+                        _run_branch_for_page(
+                            p_id, root_id, p_arch, b_idx, b_plan, completed_results
+                        )
                     )
                     for b_idx, b_plan in pending_for_page
                 ]
                 await _gather_branch_tasks(tasks)
 
             if completed_results:
-                assembled_pages.append(_assemble_page_dict(p_idx, p_plan, root_node, completed_results))
+                assembled_pages.append(
+                    _assemble_page_dict(p_idx, p_plan, root_node, completed_results)
+                )
 
             if partial_aborted:
                 break
@@ -5536,12 +6047,16 @@ async def extract_knowledge_sheet_deck(
     ]
 
     generation = {
-        "provider_calls": budget.calls, "provider_failures": budget.failures,
-        "budget_exhausted": budget.exhausted, "stage_timeouts": budget.stage_timeouts,
-        "empty_branches": empty_branches, "fallback_branches": empty_branches,
+        "provider_calls": budget.calls,
+        "provider_failures": budget.failures,
+        "budget_exhausted": budget.exhausted,
+        "stage_timeouts": budget.stage_timeouts,
+        "empty_branches": empty_branches,
+        "fallback_branches": empty_branches,
         "pending_branches": len(pending_branch_list),
         "completed_branches": len(completed_keys),
-        "model_nodes": model_nodes, "plan_fallback": arch_tokens.get("plan_fallback", 0),
+        "model_nodes": model_nodes,
+        "plan_fallback": arch_tokens.get("plan_fallback", 0),
     }
     if not model_nodes:
         await _emit("verification_report", generation)
@@ -5740,11 +6255,15 @@ async def extract_knowledge_sheet_deck(
     sympy_summary = await asyncio.to_thread(check_deck_sympy_safe, deck)
     deck = strip_fsrs_metrics(deck)
     from .sheet_budgeter import verify_budget
+
     verify_budget(deck["pages"])
     validate_deck_schema(deck)
 
     whitespace_avg = round(
-        sum(float((p.get("budgetMetrics") or {}).get("whitespaceRatio") or 0.25) for p in final_pages)
+        sum(
+            float((p.get("budgetMetrics") or {}).get("whitespaceRatio") or 0.25)
+            for p in final_pages
+        )
         / max(1, len(final_pages)),
         3,
     )

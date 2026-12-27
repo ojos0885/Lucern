@@ -195,7 +195,9 @@ def _catalog_stat_sig(root: Path) -> tuple[int, int, int, int]:
     )
 
 
-def _invalidate_reading_store_cache(root: Path | None = None, material_id: str | None = None) -> None:
+def _invalidate_reading_store_cache(
+    root: Path | None = None, material_id: str | None = None
+) -> None:
     with _STAT_CACHE_LOCK:
         if root is None:
             _CATALOG_ROW_CACHE.clear()
@@ -331,8 +333,10 @@ class ReadingStore:
                 r"[0-9a-f]{32}", manifest.page_repair_id
             ):
                 raise ReadingError("Invalid page-repair snapshot identity")
-            material_dir = material_dir / ".page-revisions" / (
-                f"{manifest.text_revision:06d}-{manifest.page_repair_id}"
+            material_dir = (
+                material_dir
+                / ".page-revisions"
+                / (f"{manifest.text_revision:06d}-{manifest.page_repair_id}")
             )
         return material_dir / UNITS_DIR / f"{locator:04d}.txt"
 
@@ -417,7 +421,9 @@ class ReadingStore:
                         classification_source == "user" or existing.classification_source != "user"
                     ):
                         next_src: Literal["auto", "user"] = (
-                            "user" if classification_source == "user" else existing.classification_source
+                            "user"
+                            if classification_source == "user"
+                            else existing.classification_source
                         )
                         if (
                             existing.material_kind != material_kind
@@ -529,12 +535,8 @@ class ReadingStore:
                 json.dumps([entry.to_dict() for entry in extraction.unit_refs], ensure_ascii=False),
             )
 
-            explicit_user_kind = (
-                material_kind if material_kind in {"general", "paper"} else None
-            )
-            existing_user_locked = (
-                existing is not None and existing.classification_source == "user"
-            )
+            explicit_user_kind = material_kind if material_kind in {"general", "paper"} else None
+            existing_user_locked = existing is not None and existing.classification_source == "user"
             detected_classification_source: Literal["auto", "user"] = (
                 "user"
                 if (explicit_user_kind is not None and classification_source == "user")
@@ -679,7 +681,9 @@ class ReadingStore:
                     (loc, self.unit_text(manifest.material_id, loc))
                     for loc in range(1, max(0, int(manifest.unit_count)) + 1)
                 ]
-            rev = str(getattr(manifest, "revision", "") or getattr(manifest, "source_hash", "") or "1")
+            rev = str(
+                getattr(manifest, "revision", "") or getattr(manifest, "source_hash", "") or "1"
+            )
             fts.index_material_units(
                 material_id=manifest.material_id,
                 title=manifest.title or manifest.filename or manifest.material_id,
@@ -915,7 +919,9 @@ class ReadingStore:
         clean_units = tuple(str(value).strip() for value in units if str(value).strip())
         if render_mode in {"audio", "video"}:
             # Match the line-normalizing file reader for Windows and legacy captions.
-            clean_units = tuple(text.replace("\r\n", "\n").replace("\r", "\n") for text in clean_units)
+            clean_units = tuple(
+                text.replace("\r\n", "\n").replace("\r", "\n") for text in clean_units
+            )
         if not clean_units:
             raise ReadingError(f"{filename}: no readable content was extracted")
         if unit not in {"page", "chapter", "slide", "section", "segment"}:
@@ -980,9 +986,7 @@ class ReadingStore:
             )
             existing_locked = existing is not None and existing.classification_source == "user"
             preserved_classification_source: Literal["auto", "user"] = (
-                "user"
-                if classification_source == "user" or existing_locked
-                else "auto"
+                "user" if classification_source == "user" or existing_locked else "auto"
             )
             preserved_kind: Literal["general", "paper"] = (
                 material_kind
@@ -1033,7 +1037,12 @@ class ReadingStore:
                 save_index(stage_dir, build_index(manifest, unit_refs, clean_units))
                 if subtitle_review is not None:
                     # The same directory swap publishes the text and who changed it.
-                    _atomic_write(stage_dir / "subtitle-review.json", json.dumps({**subtitle_review, "revision": manifest.revision}, ensure_ascii=False))
+                    _atomic_write(
+                        stage_dir / "subtitle-review.json",
+                        json.dumps(
+                            {**subtitle_review, "revision": manifest.revision}, ensure_ascii=False
+                        ),
+                    )
             if existing is not None and material_dir.is_dir():
                 previous_revisions = material_dir / REVISIONS_DIR
                 if previous_revisions.is_dir():
@@ -1046,14 +1055,21 @@ class ReadingStore:
                 revision_dir = stage_dir / REVISIONS_DIR / f"{existing.revision:06d}"
                 if not revision_dir.exists():
                     revision_dir.mkdir(parents=True, exist_ok=True)
-                    for filename in (MANIFEST_NAME, OUTLINE_NAME, UNIT_REFS_NAME, "subtitle-review.json"):
+                    for filename in (
+                        MANIFEST_NAME,
+                        OUTLINE_NAME,
+                        UNIT_REFS_NAME,
+                        "subtitle-review.json",
+                    ):
                         source = material_dir / filename
                         if source.is_file():
                             shutil.copy2(source, revision_dir / filename)
                     for dirname in (UNITS_DIR, ASSETS_DIR):
                         source_dir = material_dir / dirname
                         if source_dir.is_dir():
-                            shutil.copytree(source_dir, revision_dir / dirname, copy_function=_link_or_copy)
+                            shutil.copytree(
+                                source_dir, revision_dir / dirname, copy_function=_link_or_copy
+                            )
                     # Preserve the pre-migration annotations alongside the
                     # old revision so the previous state survives for audit.
                     annotations_state = material_dir / ANNOTATIONS_DIR
@@ -1127,8 +1143,12 @@ class ReadingStore:
             raise ReadingError("revision and locator must be positive")
         if revision == current.revision:
             if locator > current.unit_count:
-                raise ReadingError(f"{current.unit} {locator} is out of range — this material has {current.unit_count}.")
-            return self._unit_file(self._dir(material_id), locator, manifest=current).read_text("utf8")
+                raise ReadingError(
+                    f"{current.unit} {locator} is out of range — this material has {current.unit_count}."
+                )
+            return self._unit_file(self._dir(material_id), locator, manifest=current).read_text(
+                "utf8"
+            )
         revision_dir = self._dir(material_id) / REVISIONS_DIR / f"{revision:06d}"
         data = _read_json(revision_dir / MANIFEST_NAME)
         if not isinstance(data, dict):
@@ -1201,9 +1221,7 @@ class ReadingStore:
                 _MANIFEST_CACHE.move_to_end(cache_key)
                 while len(_MANIFEST_CACHE) > _MANIFEST_CACHE_MAXSIZE:
                     _MANIFEST_CACHE.popitem(last=False)
-        return dataclass_replace(
-            resolved_manifest, paper_meta=dict(resolved_manifest.paper_meta)
-        )
+        return dataclass_replace(resolved_manifest, paper_meta=dict(resolved_manifest.paper_meta))
 
     def manifest(self, material_id: str) -> MaterialManifest:
         manifest = self._load_manifest(material_id)
@@ -1252,7 +1270,9 @@ class ReadingStore:
             if next_kind == "general" and next_source == "user":
                 explicit_keys = set(patch.keys()) if patch else set()
                 has_real_paper_id = bool(
-                    merged_meta.get("arxiv_id") or merged_meta.get("doi") or merged_meta.get("venue")
+                    merged_meta.get("arxiv_id")
+                    or merged_meta.get("doi")
+                    or merged_meta.get("venue")
                 )
                 if not has_real_paper_id:
                     for stale_key in ("pass_stage", "verdict", "integrity_status"):
@@ -1394,7 +1414,8 @@ class ReadingStore:
             if manifest.render_mode == "pdf":
                 if manifest.toc_source == "vision_smart_toc":
                     return [
-                        entry for entry in entries
+                        entry
+                        for entry in entries
                         if entry.verified_locator(
                             manifest.unit_count, manifest.toc_source, manifest.printed_page_offset
                         )
@@ -1626,7 +1647,9 @@ class ReadingStore:
             pass
         return tuple(labels) if any(labels) else ()
 
-    def saved_position(self, material_id: str, *, content_id: str | None = None) -> ReadingPosition | None:
+    def saved_position(
+        self, material_id: str, *, content_id: str | None = None
+    ) -> ReadingPosition | None:
         """Read a real saved viewport. A catalog caller can supply its already resolved content ID."""
         resolved = self._validate_id(material_id)
         content_id = self._content_id(resolved) if content_id is None else content_id
@@ -1987,7 +2010,9 @@ class ReadingStore:
             annotation = dataclass_replace(annotation, quote=position_text)
         with self._locked(material_id):
             if self.manifest(material_id).revision != manifest.revision:
-                raise ReadingUpgradeConflict("The page changed while saving this annotation. Reload it first.")
+                raise ReadingUpgradeConflict(
+                    "The page changed while saving this annotation. Reload it first."
+                )
             existing = self.annotations(material_id)
             stored = annotation
             if not stored.annotation_id:

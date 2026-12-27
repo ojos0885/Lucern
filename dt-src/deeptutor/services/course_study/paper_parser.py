@@ -106,23 +106,76 @@ _SECTION_CATEGORY_RE = re.compile(
     r"theory|applied|problems?|questions?|exercises?)\b",
     re.I,
 )
-_TRAILING_META_PAREN_RE = re.compile(
-    r"\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*$"
-)
+_TRAILING_META_PAREN_RE = re.compile(r"\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*$")
 _SECTION_TOTAL_META_RE = re.compile(
     r"\b(?:total|questions?|problems?|items?|parts?)\b|共\s*\d",
     re.I,
 )
 _TITLE_CONNECTORS = frozenset(
-    {"of", "and", "or", "to", "in", "on", "for", "with", "the", "a", "an", "by", "from", "&", "-", "–", "—", "/"}
+    {
+        "of",
+        "and",
+        "or",
+        "to",
+        "in",
+        "on",
+        "for",
+        "with",
+        "the",
+        "a",
+        "an",
+        "by",
+        "from",
+        "&",
+        "-",
+        "–",
+        "—",
+        "/",
+    }
 )
 _SHORT_PROMPT_STARTERS = frozenset(
     {
-        "use", "apply", "prove", "show", "verify", "compute", "calculate", "evaluate",
-        "find", "solve", "determine", "derive", "explain", "describe", "check", "compare",
-        "express", "sketch", "plot", "draw", "state", "let", "suppose", "assume", "given",
-        "consider", "what", "which", "why", "how", "integrate", "differentiate", "simplify",
-        "expand", "convert", "transform", "estimate", "bound", "justify", "discuss", "identify",
+        "use",
+        "apply",
+        "prove",
+        "show",
+        "verify",
+        "compute",
+        "calculate",
+        "evaluate",
+        "find",
+        "solve",
+        "determine",
+        "derive",
+        "explain",
+        "describe",
+        "check",
+        "compare",
+        "express",
+        "sketch",
+        "plot",
+        "draw",
+        "state",
+        "let",
+        "suppose",
+        "assume",
+        "given",
+        "consider",
+        "what",
+        "which",
+        "why",
+        "how",
+        "integrate",
+        "differentiate",
+        "simplify",
+        "expand",
+        "convert",
+        "transform",
+        "estimate",
+        "bound",
+        "justify",
+        "discuss",
+        "identify",
     }
 )
 _SECTION_EACH_POINTS = re.compile(
@@ -312,11 +365,7 @@ class _Open:
                 for line in self.rows[:2]
                 if (
                     p := _extract_explicit_points(line)
-                    or (
-                        float(m.group(1))
-                        if (m := _BRACKET_POINTS.search(line))
-                        else None
-                    )
+                    or (float(m.group(1)) if (m := _BRACKET_POINTS.search(line)) else None)
                 )
             ),
             None,
@@ -462,7 +511,11 @@ def segment_rows(
                 header = _TEXTBOOK_DECIMAL_HEAD.match(text) or (
                     _TEXTBOOK_DOTLESS_HEAD.match(text) if line.left < 0.22 else None
                 )
-            if not header and line.left < 0.65 and _EXERCISES_BANNER_RE.match(unicodedata.normalize("NFKC", text).strip()):
+            if (
+                not header
+                and line.left < 0.65
+                and _EXERCISES_BANNER_RE.match(unicodedata.normalize("NFKC", text).strip())
+            ):
                 if current:
                     if page_has_content:
                         current.span(page, start, max(0.0, line.top - 0.005))

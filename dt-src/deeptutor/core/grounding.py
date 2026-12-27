@@ -28,8 +28,8 @@ or "explain Fourier" on their own never suppresses a tool.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
+import re
 from typing import Any
 
 #: Tools hidden for an ungrounded textbook lookup. ``exec`` is what turned
@@ -139,8 +139,14 @@ def _as_names(value: Any) -> list[str]:
     out: list[str] = []
     for item in value:
         if isinstance(item, dict):
-            item = (item.get("name") or item.get("id") or item.get("ref_id")
-                    or item.get("book_id") or item.get("material_id") or "")
+            item = (
+                item.get("name")
+                or item.get("id")
+                or item.get("ref_id")
+                or item.get("book_id")
+                or item.get("material_id")
+                or ""
+            )
         text = str(item or "").strip()
         if text:
             out.append(text)
@@ -208,8 +214,12 @@ def turn_guard_notice(
     Returns the conditional block for any ungrounded turn, and adds one
     imperative sentence when the question itself is a textbook lookup.
     """
-    if has_textbook_grounding(knowledge_bases, book_references, reading_references,
-                             reading_material_id=reading_material_id):
+    if has_textbook_grounding(
+        knowledge_bases,
+        book_references,
+        reading_references,
+        reading_material_id=reading_material_id,
+    ):
         return ""
     text = str(user_text or "")
     if has_current_attachment and re.search(
@@ -266,27 +276,35 @@ _QUOTED_TERM = re.compile(r'“[^”\n]{2,120}”|‘[^’\n]{2,120}’|「[^」
 _PRESENCE_QUERY = re.compile(
     r"有没有|是否(?:有|提到|提及|介绍|涉及|讲|收录)|有无|能否找到|能找到.{0,12}(?:吗|原文)|"
     r"(?:有|找到)(?:依据|原文|证据)(?:才|再)引用|\bcite only if (?:supported|found)\b|"
-    r"\b(?:mention|discuss|cover|define|contain)s?\b", re.I,
+    r"\b(?:mention|discuss|cover|define|contain)s?\b",
+    re.I,
 )
 _COMPOUND_QUERY = re.compile(
     r"分别|比较|对比|以及|同时|另外|然后|再举|并(?:把|将|请)|(?:请|可以|允许)(?:用|结合|补充)?课外|"
-    r"\b(?:compare|both|also|outside knowledge|external sources?)\b", re.I,
+    r"\b(?:compare|both|also|outside knowledge|external sources?)\b",
+    re.I,
 )
 _SOURCE_ONLY_CLAUSE = re.compile(
     r"(?:请)?(?:只|仅)(?:查阅?|检索|依据|根据|参考|使用)[^，,；;。]{0,50}(?:教材|课本|资料|材料|这本书|本书|原文)|"
     r"(?:please\s+)?(?:only\s+(?:use|consult|search|check)|(?:use|consult|search|check)\s+only)\s+"
-    r"[^,;.]{0,60}\b(?:books?|textbooks?|sources?|materials?)", re.I,
+    r"[^,;.]{0,60}\b(?:books?|textbooks?|sources?|materials?)",
+    re.I,
 )
 _VERIFY_CLAUSE = re.compile(
     r"(?:请)?(?:说明|核实|核对|确认)?(?:能否找到|是否(?:有|能找到)|有没有)"
     r"(?:讲解|解释|说明|支持|讨论|涉及)?(?:这一|这个|这项|该)?(?:问题|概念|说法|结论)?"
     r"(?:的)?(?:教材)?(?:原文|依据|段落)|"
-    r"(?:is there|can you find) (?:a|any) (?:passage|evidence)(?: (?:explaining|supporting) (?:it|this))?", re.I,
+    r"(?:is there|can you find) (?:a|any) (?:passage|evidence)(?: (?:explaining|supporting) (?:it|this))?",
+    re.I,
 )
 
 
-_BOOK_PLACE = r"(?:在)?(?:这本|那本|本|该|所选的?|选中的?)?(?:教材|课本|书|资料|原文)(?:里|中|上|内)?"
-_MISSING_TEXT = r"(?:相关的?|对应的?|明确的?|支持性的?)?(?:教材|书中)?(?:原文|依据|证据|段落|内容|说明)"
+_BOOK_PLACE = (
+    r"(?:在)?(?:这本|那本|本|该|所选的?|选中的?)?(?:教材|课本|书|资料|原文)(?:里|中|上|内)?"
+)
+_MISSING_TEXT = (
+    r"(?:相关的?|对应的?|明确的?|支持性的?)?(?:教材|书中)?(?:原文|依据|证据|段落|内容|说明)"
+)
 _ZH_MISS = (
     rf"(?:{_BOOK_PLACE})?(?:(?:找|查|检索|搜)不到|(?:没(?:有)?|未(?:能)?)(?:找到|查到|检索到|给出|提到|提及|涉及|讲[过到]?|写[明到]?)|没有|无)"
     rf"(?:{_MISSING_TEXT})?(?:的?话)?"
@@ -316,7 +334,8 @@ _ATTACHED_SOURCE_ONLY = re.compile(
     r"(?:请)?(?:只|仅)(?:查阅?|检索|据|依据|根据|参考|使用)(?:本|这本|该|所选的?|选中的?|已选的?)?"
     r"(?:教材|课本|书|资料|材料|原文)|"
     r"(?:please )?(?:only (?:use|consult|search|check)|(?:use|consult|search|check) only) "
-    r"(?:(?:the|this|that) )?(?:(?:selected|attached|provided) )?(?:book|textbook|source|material)", re.I,
+    r"(?:(?:the|this|that) )?(?:(?:selected|attached|provided) )?(?:book|textbook|source|material)",
+    re.I,
 )
 
 
@@ -325,7 +344,7 @@ def brief_book_lookup_query(question: str) -> str | None:
     tail = _BRIEF_LOOKUP_TAIL.search(question)
     if not tail:
         return None
-    body = question[:tail.start()].strip()
+    body = question[: tail.start()].strip()
     # A title or a quoted example can mention a textbook or the instruction itself.
     quoted = list(_QUOTED_TERM.finditer(question)) + list(re.finditer(r"《[^》]*》", question))
     if any(span.start() <= tail.start() < span.end() for span in quoted):
@@ -335,7 +354,9 @@ def brief_book_lookup_query(question: str) -> str | None:
     # doesn't repeat its name. Leave explicit requests for another resource alone.
     if (asks_for_local_tools(unquoted) and not is_textbook_lookup_question(unquoted)) or re.search(
         r"(?:我的|哪个)文件夹|(?:上网|在网上|去网上)(?:查|找|搜)|"
-        r"\b(?:search the web|(?:in|search|open) (?:my |the )?(?:folder|directory|local files))\b", unquoted, re.I,
+        r"\b(?:search the web|(?:in|search|open) (?:my |the )?(?:folder|directory|local files))\b",
+        unquoted,
+        re.I,
     ):
         return None
     # “If not” can refer to a mathematical condition rather than a search.
@@ -343,7 +364,8 @@ def brief_book_lookup_query(question: str) -> str | None:
     if re.fullmatch(r"(?:没有|无)(?:的?话)?|not", missing, re.I) and not re.search(
         r"(?:书|教材|课本|资料)[中里上]?(?:是否|有无|有没有|有没)|能否(?:查到|找到)|"
         r"\b(?:does (?:this|the|that) (?:selected )?(?:book|textbook)|can you find|is there (?:a|any) passage)\b",
-        unquoted, re.I,
+        unquoted,
+        re.I,
     ):
         return None
     # Strip only a standalone source restriction. Keep title, page ranges, relations,
@@ -362,9 +384,12 @@ def seed_lookup_query(question: str) -> str:
     matches = list(_QUOTED_TERM.finditer(question))
     if len(matches) == 1:
         quoted = matches[0]
-        rest = question[:quoted.start()] + question[quoted.end():]
+        rest = question[: quoted.start()] + question[quoted.end() :]
         if (
-            (is_textbook_lookup_question(rest) or re.search(r"资料|原文|材料|\b(?:material|source)\b", rest, re.I))
+            (
+                is_textbook_lookup_question(rest)
+                or re.search(r"资料|原文|材料|\b(?:material|source)\b", rest, re.I)
+            )
             and _PRESENCE_QUERY.search(rest)
             and not _COMPOUND_QUERY.search(rest)
             and len(re.findall(r"[?？]", rest)) <= 1
@@ -375,16 +400,17 @@ def seed_lookup_query(question: str) -> str:
         # the passage. Full-match the outer clauses so no other task is dropped.
         clauses = [
             part.strip().removesuffix(".")
-            for part in re.split(r"[。！？!?：:]|(?<=\.)\s+", question) if part.strip()
+            for part in re.split(r"[。！？!?：:]|(?<=\.)\s+", question)
+            if part.strip()
         ]
         if (
-            len(clauses) == 3 and _SOURCE_ONLY_CLAUSE.fullmatch(clauses[0])
+            len(clauses) == 3
+            and _SOURCE_ONLY_CLAUSE.fullmatch(clauses[0])
             and not re.search(r"\band\b", clauses[0], re.I)
             and _VERIFY_CLAUSE.fullmatch(clauses[2])
         ):
             return clauses[1]
     return question
-
 
 
 def should_withhold_local_tools(
@@ -401,8 +427,12 @@ def should_withhold_local_tools(
     with nothing mounted qualifies, and an explicit "run it / look in the
     workspace" request always wins.
     """
-    if has_textbook_grounding(knowledge_bases, book_references, reading_references,
-                             reading_material_id=reading_material_id):
+    if has_textbook_grounding(
+        knowledge_bases,
+        book_references,
+        reading_references,
+        reading_material_id=reading_material_id,
+    ):
         return False
     text = str(user_text or "")
     if asks_for_local_tools(text):

@@ -301,11 +301,15 @@ def test_offline_tutor_store_cold_load_perf_and_safe_lookups() -> None:
     assert offline_tutor_store.get_bridge_micro_lesson("NO-SUCH-BRIDGE") is None
 
     # Deterministic prebaked matching
-    r_why = offline_tutor_store.match_prebaked_reply("j_math.u11.t13.s4", "s3", "为什么这一步这样算？")
+    r_why = offline_tutor_store.match_prebaked_reply(
+        "j_math.u11.t13.s4", "s3", "为什么这一步这样算？"
+    )
     assert r_why is not None and r_why["kind"] == "why_this_step"
     r_ana = offline_tutor_store.match_prebaked_reply("j_math.u11.t13.s4", "s2", "换个生活类比")
     assert r_ana is not None and r_ana["kind"] == "everyday_analogy"
-    r_inv = offline_tutor_store.match_prebaked_reply("u_prob.u01.t02.s2", None, "为什么发明这个公式？")
+    r_inv = offline_tutor_store.match_prebaked_reply(
+        "u_prob.u01.t02.s2", None, "为什么发明这个公式？"
+    )
     assert r_inv is not None and r_inv["kind"] == "why_invent"
     r_bnd = offline_tutor_store.match_prebaked_reply("u_prob.u01.t02.s2", None, "有哪些边界反例？")
     assert r_bnd is not None and r_bnd["kind"] == "boundary"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, ListOrdered, Loader2, Target } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Tooltip } from "@/shared/ui/Tooltip";
 import type { PendingAttachment } from "@/features/chat/controllers/pending-attachments";
 import { uploadMaterial } from "@/lib/reading-api";
 import { openOrReuseReadingWorkspace } from "@/lib/reading-workspace-reuse";
@@ -122,20 +123,21 @@ export function BareDropActionChips({
       data-testid="bare-drop-action-chips"
       className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1"
     >
-      <button
-        type="button"
-        data-testid="attachment-breakdown"
-        title={pickPage ? t("problemBreakdown.document") : t("problemBreakdown.direct")}
-        disabled={disabled || uploading}
-        onClick={() => {
-          if (pickPage) void openInReadingWithMultipart("breakdown");
-          else onTriggerPrompt(t("problemBreakdown.attachmentPrompt"));
-        }}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-      >
-        <ListOrdered size={14} aria-hidden="true" />
-        {t("problemBreakdown.action")}
-      </button>
+      <Tooltip label={pickPage ? t("problemBreakdown.document") : t("problemBreakdown.direct")}>
+        <button
+          type="button"
+          data-testid="attachment-breakdown"
+          disabled={disabled || uploading}
+          onClick={() => {
+            if (pickPage) void openInReadingWithMultipart("breakdown");
+            else onTriggerPrompt(t("problemBreakdown.attachmentPrompt"));
+          }}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          <ListOrdered size={14} aria-hidden="true" />
+          {t("problemBreakdown.action")}
+        </button>
+      </Tooltip>
       {!hasDraft && <>
       <button
         type="button"

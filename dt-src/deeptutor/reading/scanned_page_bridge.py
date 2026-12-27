@@ -144,9 +144,11 @@ def _ocr_no_thinking_kwargs(client: Any) -> dict[str, Any]:
     cfg = getattr(client, "config", None)
     if cfg is None:
         return {}
-    provider = str(
-        getattr(cfg, "provider_name", None) or getattr(cfg, "binding", None) or ""
-    ).strip().lower()
+    provider = (
+        str(getattr(cfg, "provider_name", None) or getattr(cfg, "binding", None) or "")
+        .strip()
+        .lower()
+    )
     model = str(getattr(cfg, "model", None) or "").strip()
     if not provider or not model:
         return {}
@@ -162,9 +164,7 @@ def _ocr_no_thinking_kwargs(client: Any) -> dict[str, Any]:
         for candidate in ("none", "minimal", "low", "medium"):
             if candidate in supported:
                 effort = (
-                    thinking_off_effort_for(provider, model)
-                    if candidate == "none"
-                    else candidate
+                    thinking_off_effort_for(provider, model) if candidate == "none" else candidate
                 )
                 return {"reasoning_effort": effort}
     except Exception:  # noqa: BLE001
@@ -399,8 +399,19 @@ async def _recognize_single_page(
 
 
 async def _probe_missing_page(
-    path, locator, *, identity, revision, state, key, language, deadline,
-    per_page_timeout, failures, event_sink, allow_vlm=True,
+    path,
+    locator,
+    *,
+    identity,
+    revision,
+    state,
+    key,
+    language,
+    deadline,
+    per_page_timeout,
+    failures,
+    event_sink,
+    allow_vlm=True,
 ):
     """Called only AFTER cache lookup, including after a sibling stops probing."""
     page_key = (identity, revision, locator)
@@ -416,16 +427,22 @@ async def _probe_missing_page(
         failures[locator] = "budget_exhausted"
         return "", ""
     await _emit_bridge_progress(
-        event_sink, f"正在识别扫描页第 {locator} 页…" if language.lower().startswith("zh")
+        event_sink,
+        f"正在识别扫描页第 {locator} 页…"
+        if language.lower().startswith("zh")
         else f"Running OCR on scanned page {locator}…",
     )
     timeout = min(float(per_page_timeout), remaining)
     try:
         text, result = await asyncio.wait_for(
             _recognize_single_page(
-                path, locator, language=language, timeout_sec=timeout,
+                path,
+                locator,
+                language=language,
+                timeout_sec=timeout,
                 **({} if allow_vlm else {"allow_vlm": False}),
-            ), timeout=timeout,
+            ),
+            timeout=timeout,
         )
     except TimeoutError:
         text, result = "", "budget_exhausted" if timeout == remaining else "temporary_failure"
@@ -448,14 +465,23 @@ async def _probe_missing_page(
 def _bridge_result(recovered, engine, failures, stopped_before, filename, language):
     unavailable = "engine_unavailable" in failures.values()
     return ScannedBridgeResult(
-        recovered_pages=recovered, engine=engine, page_failures=failures,
+        recovered_pages=recovered,
+        engine=engine,
+        page_failures=failures,
         scanned_pdf_no_text_layer=bool(failures) and not recovered,
-        no_further_page_reads=unavailable, stop_loss_triggered=unavailable,
+        no_further_page_reads=unavailable,
+        stop_loss_triggered=unavailable,
         stop_loss_short_circuit=unavailable and stopped_before,
-        message=stop_loss_message(filename, language=language) if unavailable else (
-            ("本次未能识别指定页，可查看其他页面。" if language.lower().startswith("zh")
-             else "No text recovered on the requested page. Other pages may still be readable.")
-            if failures and not recovered else ""
+        message=stop_loss_message(filename, language=language)
+        if unavailable
+        else (
+            (
+                "本次未能识别指定页，可查看其他页面。"
+                if language.lower().startswith("zh")
+                else "No text recovered on the requested page. Other pages may still be readable."
+            )
+            if failures and not recovered
+            else ""
         ),
     )
 
@@ -532,10 +558,17 @@ async def bridge_scanned_reading_pages(
         text = cached_md
         if not text:
             text, eng = await _probe_missing_page(
-                raw_pdf, loc, identity=material_id, revision=base.revision,
-                state=binding_state, key=f"reading:{material_id}:{base.revision}",
-                language=language, deadline=deadline,
-                per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
+                raw_pdf,
+                loc,
+                identity=material_id,
+                revision=base.revision,
+                state=binding_state,
+                key=f"reading:{material_id}:{base.revision}",
+                language=language,
+                deadline=deadline,
+                per_page_timeout=per_page_timeout_sec,
+                failures=failures,
+                event_sink=event_sink,
                 allow_vlm=allow_vlm,
             )
         if not text:
@@ -597,7 +630,7 @@ async def bridge_scanned_kb_pages(
     if not pdf_path or not pdf_path.is_file() or (not is_pdf and pdf_path.suffix.lower() != ".pdf"):
         return ScannedBridgeResult()
 
-    targets = list(dict.fromkeys(int(p) for p in page_numbers if int(p) >= 1))[:max(0, max_pages)]
+    targets = list(dict.fromkeys(int(p) for p in page_numbers if int(p) >= 1))[: max(0, max_pages)]
     if not targets:
         return ScannedBridgeResult()
 
@@ -623,7 +656,9 @@ async def bridge_scanned_kb_pages(
     for pno in targets:
         if lookup_cached_page_ocr is not None and cache_root is not None and source_digest:
             try:
-                hit = await asyncio.to_thread(lookup_cached_page_ocr, cache_root, source_digest, pno)
+                hit = await asyncio.to_thread(
+                    lookup_cached_page_ocr, cache_root, source_digest, pno
+                )
                 if hit and hit.get("ocr_markdown"):
                     recovered[pno] = str(hit["ocr_markdown"]).strip()
                     engine_used = str(hit.get("model_used") or "vision_ocr_cache")
@@ -632,9 +667,17 @@ async def bridge_scanned_kb_pages(
                 pass
 
         text, eng = await _probe_missing_page(
-            pdf_path, pno, identity=source_digest or key, revision=revision,
-            state=stop_loss_state, key=key, language=language, deadline=deadline,
-            per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
+            pdf_path,
+            pno,
+            identity=source_digest or key,
+            revision=revision,
+            state=stop_loss_state,
+            key=key,
+            language=language,
+            deadline=deadline,
+            per_page_timeout=per_page_timeout_sec,
+            failures=failures,
+            event_sink=event_sink,
             allow_vlm=allow_vlm,
         )
         if not text:

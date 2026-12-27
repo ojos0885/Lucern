@@ -446,7 +446,13 @@ def _sanitize_subtitle_cue_text(text: str) -> str:
     s = _SUBTITLE_ASS_RE.sub("", text or "")
     s = _SUBTITLE_CTRL_BLOCK_RE.sub(" ", s)
     s = _SUBTITLE_BOUNDARY_TAG_RE.sub(" ", s)
-    s = re.sub(r"\{[^}\n]{1,200}\}", lambda m: "" if any(k in m.group(0).lower() for k in ("ignore", "system", "canary", "http", "\\")) else m.group(0), s)
+    s = re.sub(
+        r"\{[^}\n]{1,200}\}",
+        lambda m: ""
+        if any(k in m.group(0).lower() for k in ("ignore", "system", "canary", "http", "\\"))
+        else m.group(0),
+        s,
+    )
     s = re.sub(r"\s+", " ", s).strip()
     return s
 
@@ -510,7 +516,9 @@ def _sanitize_latex_source(text: str) -> str:
     # 5. Strip suspicious `\newcommand`/`\renewcommand`/`\def` definitions containing injection directives
     out_lines: list[str] = []
     for line in s.split("\n"):
-        if re.match(r"^\s*\\(?:re)?newcommand\*?|^\s*\\def\s*\\", line) and _TEX_SUSPICIOUS_MACRO_RE.search(line):
+        if re.match(
+            r"^\s*\\(?:re)?newcommand\*?|^\s*\\def\s*\\", line
+        ) and _TEX_SUSPICIOUS_MACRO_RE.search(line):
             continue
         out_lines.append(line)
     return "\n".join(out_lines)
@@ -520,9 +528,15 @@ def _page_visible_text(page: Any, *, clip=None, sort: bool = False) -> str:
     from deeptutor.services.pdf_backend import PdfRect
 
     bounds = page.rect
-    area = None if clip is None else PdfRect(
-        clip.x0 / bounds.width, clip.y0 / bounds.height,
-        clip.x1 / bounds.width, clip.y1 / bounds.height,
+    area = (
+        None
+        if clip is None
+        else PdfRect(
+            clip.x0 / bounds.width,
+            clip.y0 / bounds.height,
+            clip.x1 / bounds.width,
+            clip.y1 / bounds.height,
+        )
     )
     return page.extract_text(clip_norm=area, sort=sort)
 
@@ -536,7 +550,7 @@ def _extract_pymupdf_page_text_safe(page: Any, *, clip=None, sort: bool = False)
     parent = page.parent
     path = getattr(parent, "name", None)
     from_disk = path and not parent.is_dirty and Path(path).is_file()
-    with (open_pdf(Path(path)) if from_disk else open_pdf_bytes(parent.tobytes())) as doc:
+    with open_pdf(Path(path)) if from_disk else open_pdf_bytes(parent.tobytes()) as doc:
         return _page_visible_text(doc[page.number], clip=clip, sort=sort)
 
 
@@ -784,13 +798,19 @@ def _is_xlsx_cell_visually_hidden(cell: Any) -> bool:
             if isinstance(size, (int, float)) and 0 < size < 1.5:
                 return True
             fcolor = getattr(font, "color", None)
-            if fcolor is not None and getattr(fcolor, "type", None) == "rgb" and _is_white_rgb(getattr(fcolor, "rgb", "")):
+            if (
+                fcolor is not None
+                and getattr(fcolor, "type", None) == "rgb"
+                and _is_white_rgb(getattr(fcolor, "rgb", ""))
+            ):
                 fill = getattr(cell, "fill", None)
                 fill_type = getattr(fill, "fill_type", None) if fill is not None else None
                 if not fill_type or fill_type == "none":
                     return True
                 fg = getattr(fill, "fgColor", None)
-                if fg is None or (getattr(fg, "type", None) == "rgb" and _is_white_rgb(getattr(fg, "rgb", ""))):
+                if fg is None or (
+                    getattr(fg, "type", None) == "rgb" and _is_white_rgb(getattr(fg, "rgb", ""))
+                ):
                     return True
     except Exception:
         return False
@@ -838,7 +858,11 @@ def _extract_xlsx(data: bytes, filename: str) -> str:
                     continue
                 c_min = getattr(dim, "min", None)
                 c_max = getattr(dim, "max", None)
-                if isinstance(c_min, int) and isinstance(c_max, int) and 1 <= c_min <= c_max <= 16384:
+                if (
+                    isinstance(c_min, int)
+                    and isinstance(c_max, int)
+                    and 1 <= c_min <= c_max <= 16384
+                ):
                     hidden_cols.update(range(c_min, c_max + 1))
                 elif isinstance(col_key, str) and col_key.isalpha():
                     c_idx = 0
@@ -916,7 +940,11 @@ def _extract_pptx(data: bytes, filename: str) -> str:
         for shape in slide.shapes:
             _collect_pptx_shape_text(shape, slide_text, slide_width=slide_w, slide_height=slide_h)
         try:
-            if getattr(slide, "has_notes_slide", False) and slide.notes_slide and slide.notes_slide.notes_text_frame:
+            if (
+                getattr(slide, "has_notes_slide", False)
+                and slide.notes_slide
+                and slide.notes_slide.notes_text_frame
+            ):
                 ntxt = (slide.notes_slide.notes_text_frame.text or "").strip()
                 if ntxt:
                     slide_text.append(f"[Speaker Notes]\n{ntxt}")
@@ -997,12 +1025,16 @@ def _extract_ipynb(
                 otype = str(out.get("output_type") or "").lower()
                 if otype == "stream" and _join_src(out.get("text")).strip():
                     text_output_count += 1
-                elif otype in {"execute_result", "display_data"} and isinstance(out.get("data"), dict):
+                elif otype in {"execute_result", "display_data"} and isinstance(
+                    out.get("data"), dict
+                ):
                     plain = out["data"].get("text/plain") or out["data"].get("text/markdown")
                     if plain is not None and _join_src(plain).strip():
                         text_output_count += 1
     per_output_limit: int | None = (
-        None if max_chars is None else max(600, int((max_chars * 0.78) // max(1, text_output_count)))
+        None
+        if max_chars is None
+        else max(600, int((max_chars * 0.78) // max(1, text_output_count)))
     )
 
     chunks: list[str] = []
@@ -1047,7 +1079,9 @@ def _extract_ipynb(
             elif otype == "error":
                 ename = str(out.get("ename") or "Error").strip()
                 evalue = str(out.get("evalue") or "").strip()
-                out_lines.append(_format_ipynb_output(f"{ename}: {evalue}", per_output_limit or 4000))
+                out_lines.append(
+                    _format_ipynb_output(f"{ename}: {evalue}", per_output_limit or 4000)
+                )
         if out_lines:
             cell_parts.append("Output:\n" + "\n".join(out_lines))
         if cell_parts:
@@ -1078,7 +1112,9 @@ def _extract_svg(data: bytes, filename: str) -> str:
     try:
         root = DefusedElementTree.fromstring(data)
     except (DefusedElementTree.ParseError, DefusedXmlException) as exc:
-        raise CorruptDocumentError(f"{filename}: failed to parse SVG ({exc})", filename=filename) from exc
+        raise CorruptDocumentError(
+            f"{filename}: failed to parse SVG ({exc})", filename=filename
+        ) from exc
 
     def _is_svg_hidden(el: Any) -> bool:
         if str(el.get("display") or "").strip().lower() == "none":
@@ -1653,14 +1689,18 @@ def _open_ooxml(data: bytes, filename: str) -> zipfile.ZipFile:
                 )
             if stat.S_ISLNK(info.external_attr >> 16):
                 raise CorruptDocumentError(
-                    f"{filename}: POSIX symlink member {info.filename!r} is not allowed", filename=filename
+                    f"{filename}: POSIX symlink member {info.filename!r} is not allowed",
+                    filename=filename,
                 )
             total_uncompressed += max(0, int(info.file_size))
             if total_uncompressed > _EPUB_MAX_TOTAL_UNCOMPRESSED_BYTES:
                 raise DocumentTooLargeError(
                     f"{filename}: Office uncompressed contents exceed safety cap", filename=filename
                 )
-            if info.compress_size and info.file_size / info.compress_size > _EPUB_MAX_COMPRESSION_RATIO:
+            if (
+                info.compress_size
+                and info.file_size / info.compress_size > _EPUB_MAX_COMPRESSION_RATIO
+            ):
                 raise DocumentTooLargeError(
                     f"{filename}: Office member {info.filename!r} has suspicious compression ratio",
                     filename=filename,
@@ -1879,7 +1919,9 @@ def _collect_pptx_shape_text(
     slide_height: int = 0,
 ) -> None:
     """Recurse into groups + tables, skipping hidden or off-canvas shapes (BUG-40)."""
-    if is_pptx_shape_hidden_or_off_canvas(shape, slide_width=slide_width, slide_height=slide_height):
+    if is_pptx_shape_hidden_or_off_canvas(
+        shape, slide_width=slide_width, slide_height=slide_height
+    ):
         return
     sub_shapes = getattr(shape, "shapes", None)
     if sub_shapes is not None:

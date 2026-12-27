@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 class RubricUnavailableError(RuntimeError):
     pass
 
+
 PedagogyMode = Literal["auto", "direct", "coach"]
 EffectivePedagogyStyle = Literal[
     "direct",
@@ -28,7 +29,9 @@ EffectivePedagogyStyle = Literal[
     "concept_probe",
     "scratchpad_check",
 ]
-LearningIntent = Literal["direct_escape", "stuck_hint", "factual_lookup", "problem_solving", "concept_explain"]
+LearningIntent = Literal[
+    "direct_escape", "stuck_hint", "factual_lookup", "problem_solving", "concept_explain"
+]
 QuestionMode = Literal["choice", "generative"]
 TransferVerdict = Literal["transfer_mastered", "illusion_caught", "still_blocked"]
 PedagogyStage = Literal[
@@ -573,6 +576,7 @@ def resolve_effective_pedagogy_mode(
             from deeptutor.multi_user.learning_access import assigned_reading_material_ids
 
             from .diagnostics import list_active_blindspots
+
             hits = list_active_blindspots(
                 db_path,
                 user_text=user_text,
@@ -588,6 +592,7 @@ def resolve_effective_pedagogy_mode(
 
     if intent == "problem_solving":
         from .llm_helpers import _clean_snippet
+
         topic_key = _clean_snippet(user_text, 48) or material_id or "general_problem"
         try:
             from ..experiments import is_treatment_active
@@ -630,9 +635,7 @@ _INTUITION_ZH_RE = re.compile(
     r"(?:我觉得|我理解|意思就是|我的理解|大概是|"
     r"是不是(?:因为|指|意味着|说明|等于|就是|可以理解成|表示|相当于))"
 )
-_INTUITION_EN_RE = re.compile(
-    r"\b(?:i think|my understanding|is it because|does it mean)\b", re.I
-)
+_INTUITION_EN_RE = re.compile(r"\b(?:i think|my understanding|is it because|does it mean)\b", re.I)
 _PRINCIPLE_KW_RE = re.compile(
     r"(?:为什么|原理|本质|区别|怎么工作|推导|直觉|\b(?:why|how does|intuition|difference|derive|mechanism)\b)",
     re.I,
@@ -664,9 +667,10 @@ def _is_explicit_full_or_compound_request(user_text: str) -> bool:
     if not raw:
         return False
     return bool(
-        _EXPLICIT_FULL_OR_COMPOUND_ZH_RE.search(raw)
-        or _EXPLICIT_FULL_OR_COMPOUND_EN_RE.search(raw)
+        _EXPLICIT_FULL_OR_COMPOUND_ZH_RE.search(raw) or _EXPLICIT_FULL_OR_COMPOUND_EN_RE.search(raw)
     )
+
+
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _NON_ZH_EN_SCRIPT_RE = re.compile(
     r"[\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f\u00c0-\u024f]"
@@ -697,7 +701,10 @@ def _detect_text_language_family(text: str) -> Literal["zh", "en", "other"]:
     if _CJK_RE.search(raw):
         return "zh"
     if re.search(r"[A-Za-z]", raw):
-        if _NON_EN_LATIN_RE.search(raw) or len(_NON_EN_LATIN_AMBIGUOUS_ARTICLE_RE.findall(raw)) >= 2:
+        if (
+            _NON_EN_LATIN_RE.search(raw)
+            or len(_NON_EN_LATIN_AMBIGUOUS_ARTICLE_RE.findall(raw)) >= 2
+        ):
             return "other"
         return "en"
     return "other"
@@ -779,7 +786,11 @@ def decide_feynman_one_bite_stage(
     )
 
     matched_skip_phrase = is_zh_en and bool(
-        (_FEYNMAN_SKIP_ZH_RE.search(user_text) if lang_family == "zh" else _FEYNMAN_SKIP_EN_RE.search(user_text))
+        (
+            _FEYNMAN_SKIP_ZH_RE.search(user_text)
+            if lang_family == "zh"
+            else _FEYNMAN_SKIP_EN_RE.search(user_text)
+        )
     )
     matched_continue_phrase = is_zh_en and bool(
         (
@@ -1223,7 +1234,9 @@ def audit_tutor_response_leakage(
 # ── SQLite Schema & In-Place Upgrade ────────────────────────────────────────
 
 
-def _add_column_if_missing(conn: sqlite3.Connection, table: str, column: str, ddl_tail: str) -> None:
+def _add_column_if_missing(
+    conn: sqlite3.Connection, table: str, column: str, ddl_tail: str
+) -> None:
     cols = {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
     if column not in cols:
         try:
@@ -1354,24 +1367,50 @@ def ensure_closed_loop_tables(conn: sqlite3.Connection) -> None:
             ON practice_staged_cards(status, created_at DESC);
         """
     )
-    _add_column_if_missing(conn, "practice_micro_checks", "question_mode", "TEXT NOT NULL DEFAULT 'choice'")
-    _add_column_if_missing(conn, "practice_micro_checks", "expected_answer", "TEXT NOT NULL DEFAULT ''")
-    _add_column_if_missing(conn, "practice_micro_checks", "key_concepts_json", "TEXT NOT NULL DEFAULT '[]'")
+    _add_column_if_missing(
+        conn, "practice_micro_checks", "question_mode", "TEXT NOT NULL DEFAULT 'choice'"
+    )
+    _add_column_if_missing(
+        conn, "practice_micro_checks", "expected_answer", "TEXT NOT NULL DEFAULT ''"
+    )
+    _add_column_if_missing(
+        conn, "practice_micro_checks", "key_concepts_json", "TEXT NOT NULL DEFAULT '[]'"
+    )
     _add_column_if_missing(conn, "practice_micro_checks", "prompt_hint", "TEXT NOT NULL DEFAULT ''")
     _add_column_if_missing(conn, "practice_micro_checks", "subject_id", "TEXT NOT NULL DEFAULT ''")
-    _add_column_if_missing(conn, "practice_micro_checks", "knowledge_point_id", "TEXT NOT NULL DEFAULT ''")
+    _add_column_if_missing(
+        conn, "practice_micro_checks", "knowledge_point_id", "TEXT NOT NULL DEFAULT ''"
+    )
 
-    _add_column_if_missing(conn, "practice_transfer_challenges", "question_mode", "TEXT NOT NULL DEFAULT 'choice'")
-    _add_column_if_missing(conn, "practice_transfer_challenges", "expected_answer", "TEXT NOT NULL DEFAULT ''")
-    _add_column_if_missing(conn, "practice_transfer_challenges", "key_concepts_json", "TEXT NOT NULL DEFAULT '[]'")
-    _add_column_if_missing(conn, "practice_transfer_challenges", "prompt_hint", "TEXT NOT NULL DEFAULT ''")
+    _add_column_if_missing(
+        conn, "practice_transfer_challenges", "question_mode", "TEXT NOT NULL DEFAULT 'choice'"
+    )
+    _add_column_if_missing(
+        conn, "practice_transfer_challenges", "expected_answer", "TEXT NOT NULL DEFAULT ''"
+    )
+    _add_column_if_missing(
+        conn, "practice_transfer_challenges", "key_concepts_json", "TEXT NOT NULL DEFAULT '[]'"
+    )
+    _add_column_if_missing(
+        conn, "practice_transfer_challenges", "prompt_hint", "TEXT NOT NULL DEFAULT ''"
+    )
 
-    _add_column_if_missing(conn, "practice_placement_sessions", "cascaded_saved", "INTEGER NOT NULL DEFAULT 0")
+    _add_column_if_missing(
+        conn, "practice_placement_sessions", "cascaded_saved", "INTEGER NOT NULL DEFAULT 0"
+    )
     _add_column_if_missing(conn, "practice_staged_cards", "committed_entry_id", "INTEGER")
-    _add_column_if_missing(conn, "practice_staged_cards", "source_kind", "TEXT NOT NULL DEFAULT 'chat'")
-    _add_column_if_missing(conn, "practice_staged_cards", "quality_score", "INTEGER NOT NULL DEFAULT 80")
-    _add_column_if_missing(conn, "practice_staged_cards", "quality_issues_json", "TEXT NOT NULL DEFAULT '[]'")
-    _add_column_if_missing(conn, "practice_staged_cards", "occlusion_json", "TEXT NOT NULL DEFAULT ''")
+    _add_column_if_missing(
+        conn, "practice_staged_cards", "source_kind", "TEXT NOT NULL DEFAULT 'chat'"
+    )
+    _add_column_if_missing(
+        conn, "practice_staged_cards", "quality_score", "INTEGER NOT NULL DEFAULT 80"
+    )
+    _add_column_if_missing(
+        conn, "practice_staged_cards", "quality_issues_json", "TEXT NOT NULL DEFAULT '[]'"
+    )
+    _add_column_if_missing(
+        conn, "practice_staged_cards", "occlusion_json", "TEXT NOT NULL DEFAULT ''"
+    )
     _add_column_if_missing(conn, "practice_staged_cards", "fingerprint", "TEXT NOT NULL DEFAULT ''")
     # Legacy duplicates stay intact. Only new, active identities are constrained.
     conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS idx_staged_cards_active_v2
@@ -1403,7 +1442,12 @@ def _extract_entry_rubric_points(
         try:
             obj = json.loads(exp)
             if isinstance(obj, dict):
-                j_pts = obj.get("points") or obj.get("rubric") or obj.get("criteria") or obj.get("keywords")
+                j_pts = (
+                    obj.get("points")
+                    or obj.get("rubric")
+                    or obj.get("criteria")
+                    or obj.get("keywords")
+                )
                 if isinstance(j_pts, list) and j_pts:
                     return j_pts
         except (json.JSONDecodeError, RecursionError):
@@ -1452,7 +1496,9 @@ def _build_antigaming_fast_path_feedback(zh: bool) -> tuple[str, str, list[dict[
     )
     ag_rubric = [
         {
-            "criterion": "核心机制与因果论证（防套话核验）" if zh else "Core Mechanism & Anti-Gaming Check",
+            "criterion": "核心机制与因果论证（防套话核验）"
+            if zh
+            else "Core Mechanism & Anti-Gaming Check",
             "points": 10,
             "earned": 3,
             "hit": False,
@@ -1460,6 +1506,3 @@ def _build_antigaming_fast_path_feedback(zh: bool) -> tuple[str, str, list[dict[
         }
     ]
     return ag_bug_tag, ag_summary, ag_rubric
-
-
-

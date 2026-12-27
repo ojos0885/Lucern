@@ -104,6 +104,8 @@ def page_has_render(material_id: str, locator: int) -> bool:
 # Small, in-memory only. Authorization and source state are rechecked on every lookup.
 _REGION_CACHE: OrderedDict[tuple[Any, ...], bytes] = OrderedDict()
 _REGION_LOCK = threading.Lock()
+
+
 def render_studio_region_png(
     material_id: str,
     locator: int,
@@ -152,10 +154,20 @@ def render_studio_region_png(
             manifest = reading_store.manifest(material_id)
             stat = raw.stat()
             key = (
-                current_account_id(), current_workspace_id(), material_id,
-                manifest.source_hash, manifest.revision, locator, clip_rect.bounds,
-                raw.resolve(), stat.st_ino, stat.st_mtime_ns, stat.st_size,
-                float(dpi), int(max_pixels), respect_backpressure,
+                current_account_id(),
+                current_workspace_id(),
+                material_id,
+                manifest.source_hash,
+                manifest.revision,
+                locator,
+                clip_rect.bounds,
+                raw.resolve(),
+                stat.st_ino,
+                stat.st_mtime_ns,
+                stat.st_size,
+                float(dpi),
+                int(max_pixels),
+                respect_backpressure,
             )
             with _REGION_LOCK:
                 cached = _REGION_CACHE.get(key)

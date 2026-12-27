@@ -388,7 +388,9 @@ _CALC_FUNC_NAMES: tuple[str, ...] = (
 )
 _CALC_FUNC_SET: frozenset[str] = frozenset(_CALC_FUNC_NAMES)
 _CALC_FUNC_ALT: str = "|".join(sorted(_CALC_FUNC_NAMES, key=len, reverse=True))
-_CALC_NO_LOG10_ALT: str = "|".join(f for f in sorted(_CALC_FUNC_NAMES, key=len, reverse=True) if f != "log10")
+_CALC_NO_LOG10_ALT: str = "|".join(
+    f for f in sorted(_CALC_FUNC_NAMES, key=len, reverse=True) if f != "log10"
+)
 
 _CALC_GREEK_MAP: dict[str, str] = {
     "varphi": "phi",
@@ -457,7 +459,11 @@ def _scan_latex_delim(s: str, pos: int, open_tok: str, close_tok: str) -> tuple[
 
 def _preprocess_calc_abs(s: str) -> str:
     """Convert multi-level `\\lvert...\\rvert`, `\\left|...\\right|`, and safe `|...|` into `abs(...)`."""
-    for open_tok, close_tok in ((r"\lvert", r"\rvert"), (r"\left|", r"\right|"), (r"\left |", r"\right |")):
+    for open_tok, close_tok in (
+        (r"\lvert", r"\rvert"),
+        (r"\left|", r"\right|"),
+        (r"\left |", r"\right |"),
+    ):
         out: list[str] = []
         i = 0
         n = len(s)
@@ -538,12 +544,17 @@ def _calc_ends_with_fn_or_log(before: str) -> bool:
         o = _rscan_balanced(head, len(head) - 1, "{", "}")
         if o is not None and re.search(r"(?<![A-Za-z_])\\?log_$", head[:o]):
             return True
-    return bool(re.search(rf"(?<![A-Za-z_])(?:\\?log_[A-Za-z0-9_]+|\\?(?:{_CALC_FUNC_ALT}))$", head))
+    return bool(
+        re.search(rf"(?<![A-Za-z_])(?:\\?log_[A-Za-z0-9_]+|\\?(?:{_CALC_FUNC_ALT}))$", head)
+    )
 
 
 def _calc_lead_sep(prefix: str) -> str:
     before = prefix.rstrip()
-    if not before or before[-1] not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_)}":
+    if (
+        not before
+        or before[-1] not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_)}"
+    ):
         return ""
     return " " if _calc_ends_with_fn_or_log(before) else "*"
 
@@ -566,7 +577,9 @@ def _expand_binom_cmds(s: str) -> str:
                     b2 = _scan_balanced(s, k, "{", "}")
                     if b2:
                         sep = _calc_lead_sep("".join(out))
-                        out.append(f"{sep}binomial({_expand_binom_cmds(b1[0])},{_expand_binom_cmds(b2[0])})")
+                        out.append(
+                            f"{sep}binomial({_expand_binom_cmds(b1[0])},{_expand_binom_cmds(b2[0])})"
+                        )
                         i = b2[1]
                         continue
             out.append(s[i])
@@ -678,7 +691,9 @@ def _rewrite_calc_fn_powers(s: str) -> str:
             em = bare_exp_re.match(s, pj)
             if em:
                 p, j = em.group(1), em.end()
-        if p is None or (fn in {"sin", "cos", "tan", "cot", "sec", "csc"} and re.sub(r"\s+", "", p) == "-1"):
+        if p is None or (
+            fn in {"sin", "cos", "tan", "cot", "sec", "csc"} and re.sub(r"\s+", "", p) == "-1"
+        ):
             out.append(s[i])
             i += 1
             continue
@@ -722,7 +737,9 @@ def _rewrite_calc_fn_powers(s: str) -> str:
 def _rewrite_calc_log_base(s: str) -> str:
     _EXP_OPT = r"(?:\*\*\s*(?:\([^()]+\)|-?[A-Za-z0-9_]+)|\^\s*(?:\{[^{}]+\}|-?[A-Za-z0-9_]+))?"
     _NON_FN = rf"(?!(?:{_CALC_FUNC_ALT})\b)(?:(?:{_CALC_GREEK_ALT})(?:_[a-zA-Z0-9]{{1,6}}|[0-9]{{1,4}})?|pi|[a-zA-Z]{{2,3}}(?![A-Za-z0-9_])|{_CALC_IDENT_RE})"
-    _ATOM_RE = re.compile(rf"(?:(?:[0-9]+(?:\.[0-9]+)?\s*)?{_NON_FN}(?:\s+{_NON_FN}(?!\s*\())*|[0-9]+(?:\.[0-9]+)?){_EXP_OPT}")
+    _ATOM_RE = re.compile(
+        rf"(?:(?:[0-9]+(?:\.[0-9]+)?\s*)?{_NON_FN}(?:\s+{_NON_FN}(?!\s*\())*|[0-9]+(?:\.[0-9]+)?){_EXP_OPT}"
+    )
 
     def _parse_log_at(text: str, pos: int) -> tuple[str, int] | None:
         n = len(text)
@@ -749,7 +766,9 @@ def _rewrite_calc_log_base(s: str) -> str:
                 if pbal:
                     pow_exp, j = _rewrite_calc_log_base(pbal[0]), pbal[1]
             else:
-                pnum = re.match(r"(-?\d+(?=\s*[\(\{\\]|\s+)|-?\d|-?[a-zA-Z](?![a-zA-Z0-9_]))", text[pj:])
+                pnum = re.match(
+                    r"(-?\d+(?=\s*[\(\{\\]|\s+)|-?\d|-?[a-zA-Z](?![a-zA-Z0-9_]))", text[pj:]
+                )
                 if pnum:
                     pow_exp, j = pnum.group(1), pj + pnum.end()
         parsed = _parse_arg(text, j)
@@ -773,7 +792,9 @@ def _rewrite_calc_log_base(s: str) -> str:
         fm_call = re.match(rf"\\?({_CALC_FUNC_ALT})\s*\(", text[pos:])
         if fm_call:
             bal = _scan_balanced(text, pos + fm_call.end() - 1, "(", ")")
-            return (f"{fm_call.group(1)}({_rewrite_calc_log_base(bal[0])})", bal[1]) if bal else None
+            return (
+                (f"{fm_call.group(1)}({_rewrite_calc_log_base(bal[0])})", bal[1]) if bal else None
+            )
         fm_bare = re.match(
             rf"(?:\\?(?!log10(?![0-9]))({_CALC_NO_LOG10_ALT})(?=[0-9])|\\?({_CALC_FUNC_ALT})(?:\s+|(?=\\)))",
             text[pos:],
@@ -820,8 +841,16 @@ def _preprocess_calc_latex(raw: str) -> str:
     s = _expand_binom_cmds(s)
     s = re.sub(r"\\bar\{\s*([a-zA-Z])\s*\}", r"\1_bar", s)
     s = re.sub(r"\\bar\s+([a-zA-Z])\b", r"\1_bar", s)
-    s = re.sub(r"\\hat\{\s*\\([a-zA-Z]+)\s*\}(?:_\{?([a-zA-Z0-9]+)\}?)?", lambda m: f"{_CALC_GREEK_MAP.get(m.group(1), m.group(1))}{('_'+m.group(2)) if m.group(2) else ''}_hat", s)
-    s = re.sub(r"\\hat\{\s*([a-zA-Z])(?:_\{?([a-zA-Z0-9]+)\}?)?\s*\}", lambda m: f"{m.group(1)}{('_'+m.group(2)) if m.group(2) else ''}_hat", s)
+    s = re.sub(
+        r"\\hat\{\s*\\([a-zA-Z]+)\s*\}(?:_\{?([a-zA-Z0-9]+)\}?)?",
+        lambda m: f"{_CALC_GREEK_MAP.get(m.group(1), m.group(1))}{('_'+m.group(2)) if m.group(2) else ''}_hat",
+        s,
+    )
+    s = re.sub(
+        r"\\hat\{\s*([a-zA-Z])(?:_\{?([a-zA-Z0-9]+)\}?)?\s*\}",
+        lambda m: f"{m.group(1)}{('_'+m.group(2)) if m.group(2) else ''}_hat",
+        s,
+    )
     s = re.sub(r"\\hat\s+([a-zA-Z])\b", r"\1_hat", s)
     s = re.sub(r"(?<![A-Za-z_])(\d+(?:\.\d+)?)\s*%", r"(\1/100)", s)
 
@@ -829,7 +858,11 @@ def _preprocess_calc_latex(raw: str) -> str:
     s = re.sub(r"(?<=[A-Za-z0-9)}])\\(?=[A-Za-z])", r" \\", s)
 
     # Differential symbols with Greek letters (`d\theta`, `d\varphi`, `d\phi`, `d\rho`)
-    s = re.sub(r"(?<![A-Za-z_])d\s*\\(theta|varphi|phi|rho)(?![A-Za-z])", lambda m: "d" + _CALC_GREEK_MAP[m.group(1)], s)
+    s = re.sub(
+        r"(?<![A-Za-z_])d\s*\\(theta|varphi|phi|rho)(?![A-Za-z])",
+        lambda m: "d" + _CALC_GREEK_MAP[m.group(1)],
+        s,
+    )
 
     # Inverse trig/cot before generic Greek/function parsing
     s = re.sub(r"(\\)?arccot(?![A-Za-z])", " acot", s)
@@ -863,7 +896,9 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
     s = re.sub(rf"({_SUB_BASE})(?<!log)_\{{([0-9]{{1,4}})\}}(?=[a-zA-Z])", r"\1_\2*", s)
     s = re.sub(rf"({_SUB_BASE})(?<!log)_\{{([0-9]{{1,4}})\}}", r"\1_\2", s)
     s = re.sub(rf"({_SUB_BASE})(?<!log)_([0-9]{{1,4}})(?=[a-zA-Z])", r"\1_\2*", s)
-    s = re.sub(rf"({_SUB_BASE})(?<!log)_\{{([a-zA-Z][a-zA-Z0-9]{{0,5}})\}}(?=[a-zA-Z])", r"\1_\2*", s)
+    s = re.sub(
+        rf"({_SUB_BASE})(?<!log)_\{{([a-zA-Z][a-zA-Z0-9]{{0,5}})\}}(?=[a-zA-Z])", r"\1_\2*", s
+    )
     s = re.sub(rf"({_SUB_BASE})(?<!log)_\{{([a-zA-Z][a-zA-Z0-9]{{0,5}})\}}", r"\1_\2", s)
 
     # Expand \frac, \sqrt[n]{u}, \sqrt{u}
@@ -875,7 +910,9 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
         rf"(?<![A-Za-z_\\])([a-zA-Z]{{1,2}}?)({_PREF_ALT})(?=\s*\(|\s*(?:\^|\*\*)|\s+[A-Za-z0-9\\]|[0-9]|_)"
     )
     s = _PREFIX_FN_RE.sub(
-        lambda m: m.group(0) if (m.group(1) + m.group(2)).lower() in (_CALC_KNOWN_WORDS | {"lg"}) else f"{m.group(1)}*{m.group(2)}",
+        lambda m: m.group(0)
+        if (m.group(1) + m.group(2)).lower() in (_CALC_KNOWN_WORDS | {"lg"})
+        else f"{m.group(1)}*{m.group(2)}",
         s,
     )
     s = re.sub(
@@ -937,7 +974,9 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
         bs, fn, rest = m.group(1) or "", m.group(2), m.group(3)
         if fn in {"sin", "cos", "tan"} and rest.startswith("h"):
             return m.group(0)
-        if re.fullmatch(rf"(?:{_CALC_GREEK_ALT}|pi|[a-zA-Z])(?:_[a-zA-Z0-9]{{1,6}}|[0-9]{{1,4}})?", rest):
+        if re.fullmatch(
+            rf"(?:{_CALC_GREEK_ALT}|pi|[a-zA-Z])(?:_[a-zA-Z0-9]{{1,6}}|[0-9]{{1,4}})?", rest
+        ):
             return f"{bs}{fn} {rest}"
         return m.group(0)
 
@@ -951,7 +990,11 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
         bare = tok[1:] if tok.startswith("\\") else tok
         return (tok + " ") if bare in _CALC_FUNC_SET else (tok + "*")
 
-    s = re.sub(rf"(\\[A-Za-z0-9]+|[A-Za-z0-9_]+|\))\s*(?=\\(?:{_CALC_FUNC_ALT})(?![A-Za-z_]))", _split_before_latex_fn, s)
+    s = re.sub(
+        rf"(\\[A-Za-z0-9]+|[A-Za-z0-9_]+|\))\s*(?=\\(?:{_CALC_FUNC_ALT})(?![A-Za-z_]))",
+        _split_before_latex_fn,
+        s,
+    )
     s = re.sub(rf"(?<![A-Za-z0-9_])(\d+)\s*(?=(?:{_CALC_FUNC_ALT})(?![A-Za-z_]))", r"\1*", s)
 
     for fn in _CALC_FUNC_NAMES:
@@ -978,7 +1021,11 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
         if m_wrap:
             bal = _scan_balanced(ns, m_wrap.end() - 1, "(", ")")
             if bal:
-                ns = ns[: m_wrap.start()] + f"{m_wrap.group(1)}({m_wrap.group(2)}({bal[0]}))" + ns[bal[1] :]
+                ns = (
+                    ns[: m_wrap.start()]
+                    + f"{m_wrap.group(1)}({m_wrap.group(2)}({bal[0]}))"
+                    + ns[bal[1] :]
+                )
         if ns == s:
             break
         s = ns
@@ -1026,7 +1073,9 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
     )
     s = re.sub(
         rf"(?<![A-Za-z_])([a-zA-Z]{{1,2}}?)({_PREF_ALT})(?=\s*\()",
-        lambda m: m.group(0) if (m.group(1) + m.group(2)).lower() in _CALC_KNOWN_WORDS else f"{m.group(1)}*{m.group(2)}",
+        lambda m: m.group(0)
+        if (m.group(1) + m.group(2)).lower() in _CALC_KNOWN_WORDS
+        else f"{m.group(1)}*{m.group(2)}",
         s,
     )
 
@@ -1108,13 +1157,21 @@ def _calc_ast_to_sympy(
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+    if (
+        isinstance(node, ast.Constant)
+        and isinstance(node.value, (int, float))
+        and not isinstance(node.value, bool)
+    ):
         if isinstance(node.value, int):
             return sp.Integer(node.value)
         if not math.isfinite(node.value):
             raise ValueError("Non-finite float constant")
         s_val = str(node.value)
-        return sp.Rational(s_val) if ("e" in s_val.lower() or len(s_val) <= 12) else sp.Float(node.value)
+        return (
+            sp.Rational(s_val)
+            if ("e" in s_val.lower() or len(s_val) <= 12)
+            else sp.Float(node.value)
+        )
     if isinstance(node, ast.Name):
         if node.id == "pi":
             return sp.pi
@@ -1124,7 +1181,9 @@ def _calc_ast_to_sympy(
             return sp.oo
         if i_as_imaginary and node.id == "i":
             return sp.I
-        if _CALC_SYM_WHITELIST_RE.fullmatch(node.id) or re.fullmatch(r"[a-zA-Z]_(?:bar|hat)|[a-zA-Z]_[0-9]+_(?:bar|hat)|[a-z]+_hat", node.id):
+        if _CALC_SYM_WHITELIST_RE.fullmatch(node.id) or re.fullmatch(
+            r"[a-zA-Z]_(?:bar|hat)|[a-zA-Z]_[0-9]+_(?:bar|hat)|[a-z]+_hat", node.id
+        ):
             sym_name = (
                 "lambda" + node.id[3:]
                 if re.fullmatch(r"lam(?:_[a-zA-Z0-9]{1,6}|[0-9]{1,4})?", node.id)
@@ -1153,7 +1212,10 @@ def _calc_ast_to_sympy(
             if lt > _EXP_TERM_CAP or rt > _EXP_TERM_CAP or lt * rt > _MUL_TERM_CAP:
                 raise ValueError("Expression expansion too large")
         if isinstance(node.op, (ast.Add, ast.Sub)) and (left.has(sp.Add) or right.has(sp.Add)):
-            if _est_calc_terms(left, _MUL_TERM_CAP) + _est_calc_terms(right, _MUL_TERM_CAP) > _MUL_TERM_CAP:
+            if (
+                _est_calc_terms(left, _MUL_TERM_CAP) + _est_calc_terms(right, _MUL_TERM_CAP)
+                > _MUL_TERM_CAP
+            ):
                 raise ValueError("Expression expansion too large")
         if isinstance(node.op, ast.Pow) and right.is_number:
             _UNIT_BASES = (sp.Integer(0), sp.Integer(1), sp.Integer(-1), sp.I, -sp.I)
@@ -1170,7 +1232,9 @@ def _calc_ast_to_sympy(
                     raise ValueError("Base must be finite") from exc
                 if not math.isfinite(base):
                     raise ValueError("Base must be finite")
-                if abs(exponent) > 100 and not (right.is_integer and abs(exponent) <= 10**6 and left in _UNIT_BASES):
+                if abs(exponent) > 100 and not (
+                    right.is_integer and abs(exponent) <= 10**6 and left in _UNIT_BASES
+                ):
                     raise ValueError("Exponent too large")
                 if base and abs(exponent * math.log2(base)) > 1024:
                     raise ValueError("Exponent yields oversized result")
@@ -1178,7 +1242,11 @@ def _calc_ast_to_sympy(
                 raise ValueError("Exponent too large")
             if left.has(sp.Add) and abs(exponent) > 1.0:
                 tb = _est_calc_terms(left, _EXP_TERM_CAP)
-                if tb > 1 and math.comb(min(200, math.ceil(abs(exponent)) + tb - 1), min(200, tb - 1)) > _EXP_TERM_CAP:
+                if (
+                    tb > 1
+                    and math.comb(min(200, math.ceil(abs(exponent)) + tb - 1), min(200, tb - 1))
+                    > _EXP_TERM_CAP
+                ):
                     raise ValueError("Exponent too large")
         return _BINOPS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
@@ -1240,7 +1308,11 @@ def _calc_ast_to_sympy(
             if fn == "real_root":
                 return sp.real_root(args[0], args[1])
             if fn in {"binomial", "comb"}:
-                if args[0].is_integer and args[1].is_integer and (abs(int(args[0])) > 1000 or abs(int(args[1])) > 1000):
+                if (
+                    args[0].is_integer
+                    and args[1].is_integer
+                    and (abs(int(args[0])) > 1000 or abs(int(args[1])) > 1000)
+                ):
                     raise ValueError("Binomial arguments too large")
                 return sp.binomial(args[0], args[1])
             if fn == "log":
@@ -1251,7 +1323,9 @@ def _calc_ast_to_sympy(
                 return sp.Min(args[0], args[1])
             if fn == "gcd":
                 return sp.gcd(args[0], args[1])
-        if 1 <= len(args) <= 4 and (re.fullmatch(r"[fghpqFGH]", fn) or (allow_abstract_uvw and fn in {"u", "v", "w"})):
+        if 1 <= len(args) <= 4 and (
+            re.fullmatch(r"[fghpqFGH]", fn) or (allow_abstract_uvw and fn in {"u", "v", "w"})
+        ):
             return sp.Function(fn)(*args)
     raise ValueError("Unsupported AST node for calculus SymPy")
 
@@ -1370,7 +1444,9 @@ def _presimplify_integrand(expr: Any, var: Any) -> Any:
                 try:
                     pyth_inner = sp.expand(
                         exp_inner.replace(
-                            lambda e: isinstance(e, sp.Pow) and e.exp == 2 and e.base.func == sp.sin,
+                            lambda e: isinstance(e, sp.Pow)
+                            and e.exp == 2
+                            and e.base.func == sp.sin,
                             lambda e: 1 - sp.cos(e.base.args[0]) ** 2,
                         )
                     )
@@ -1539,7 +1615,12 @@ def _find_non_smooth_interior_zeros_mp(
                     d_fn = sp.lambdify(var, d_arg, modules=["mpmath"])
                     for i in range(1, n_samples):
                         y0, y1 = ys[i], ys[i + 1]
-                        if y0 is not None and y1 is not None and abs(y0) < mp.mpf("1e-1") and abs(y1) < mp.mpf("1e-1"):
+                        if (
+                            y0 is not None
+                            and y1 is not None
+                            and abs(y0) < mp.mpf("1e-1")
+                            and abs(y1) < mp.mpf("1e-1")
+                        ):
                             try:
                                 dy0 = mp.mpf(d_fn(xs[i]))
                                 dy1 = mp.mpf(d_fn(xs[i + 1]))
@@ -1641,7 +1722,11 @@ def _eval_definite_integral_bounded(
                     lo_mp, hi_mp = hi_mp, lo_mp
                     lo_ord, hi_ord = hi, lo
                     sign = -1
-                if mp.isfinite(lo_mp) and mp.isfinite(hi_mp) and (pre.has(sp.Abs) or pre.has(sp.Pow)):
+                if (
+                    mp.isfinite(lo_mp)
+                    and mp.isfinite(hi_mp)
+                    and (pre.has(sp.Abs) or pre.has(sp.Pow))
+                ):
                     interior = _find_non_smooth_interior_zeros_mp(
                         pre,
                         var,
@@ -1661,7 +1746,9 @@ def _eval_definite_integral_bounded(
     return None
 
 
-def _eval_limit_bounded(expr: Any, var: Any, pt: Any, dir_str: str = "+-", *, budget_s: float = 0.25) -> Any:
+def _eval_limit_bounded(
+    expr: Any, var: Any, pt: Any, dir_str: str = "+-", *, budget_s: float = 0.25
+) -> Any:
     import sympy as sp
 
     t0 = time.perf_counter()
@@ -1691,13 +1778,14 @@ _UNIV_MULTI_SEP_RE = (
     r"|(?<![A-Za-z])\s*(?:or|and)\s*(?![A-Za-z])"
 )
 _UNIV_CONJ_SEP_RE = (
-    r"[,，;；、&]"
-    r"|\s*(?:以及|且|和|与|及)\s*"
-    r"|(?<![A-Za-z])\s*and\s*(?![A-Za-z])"
+    r"[,，;；、&]" r"|\s*(?:以及|且|和|与|及)\s*" r"|(?<![A-Za-z])\s*and\s*(?![A-Za-z])"
 )
 
 
-def _split_top_level(s: str, sep_pattern: str = r"[,，;；、&]|(?:\s+(?:以及|和|与|及|且)\s+|(?<=[\u4e00-\u9fff0-9a-zA-Z}$])\s*(?:以及|和|与|及|且)\s*)|(?<![A-Za-z])\s*and\s*(?![A-Za-z])") -> list[str]:
+def _split_top_level(
+    s: str,
+    sep_pattern: str = r"[,，;；、&]|(?:\s+(?:以及|和|与|及|且)\s+|(?<=[\u4e00-\u9fff0-9a-zA-Z}$])\s*(?:以及|和|与|及|且)\s*)|(?<![A-Za-z])\s*and\s*(?![A-Za-z])",
+) -> list[str]:
     """Split `s` on top-level delimiters respecting (), [], {}, $$."""
     parts: list[str] = []
     depth_p = depth_b = depth_c = 0
@@ -1825,7 +1913,12 @@ def parse_interval_set(raw: str) -> Any:
             le = _parse_calc_sympy(m_chain.group(1))
             re_ = _parse_calc_sympy(m_chain.group(4))
             if le is not None and re_ is not None:
-                return sp.Interval(le, re_, left_open=(m_chain.group(2) == "<"), right_open=(m_chain.group(3) == "<"))
+                return sp.Interval(
+                    le,
+                    re_,
+                    left_open=(m_chain.group(2) == "<"),
+                    right_open=(m_chain.group(3) == "<"),
+                )
         m_one = re.fullmatch(r"[a-zA-Z]\s*(>=|>|<=|<)\s*(.+)", t_ineq)
         if m_one:
             op, rhs = m_one.groups()
@@ -1837,7 +1930,11 @@ def parse_interval_set(raw: str) -> Any:
         return None
 
     # Split by union / intersection
-    union_parts = re.split(r"\\cup|∪|(?<![A-Za-z0-9])U(?![A-Za-z0-9])|或者|或|(?<![A-Za-z])or(?![A-Za-z])", s, flags=re.IGNORECASE)
+    union_parts = re.split(
+        r"\\cup|∪|(?<![A-Za-z0-9])U(?![A-Za-z0-9])|或者|或|(?<![A-Za-z])or(?![A-Za-z])",
+        s,
+        flags=re.IGNORECASE,
+    )
     if len(union_parts) == 1 and (r"\cap" in s or "∩" in s):
         cap_parts = re.split(r"\\cap|∩|且", s)
         sets = [_parse_single_iv(p) for p in cap_parts if p.strip()]
@@ -1895,10 +1992,18 @@ def parse_vector_tuple(raw: str) -> Any:
     if re.search(r"\\(?:vec|hat|mathbf|boldsymbol)\s*\{\s*[ijk]\s*\}", s):
         s_rep = re.sub(r"\\(?:vec|hat|mathbf|boldsymbol)\s*\{\s*([ijk])\s*\}", r" _vbasis_\1 ", s)
         # Allow parsing _vbasis_i etc. directly via temp symbol replacement
-        s_rep = s_rep.replace("_vbasis_i", "u_1").replace("_vbasis_j", "u_2").replace("_vbasis_k", "u_3")
+        s_rep = (
+            s_rep.replace("_vbasis_i", "u_1")
+            .replace("_vbasis_j", "u_2")
+            .replace("_vbasis_k", "u_3")
+        )
         expr = _parse_calc_sympy(s_rep)
         if expr is not None:
-            u1, u2, u3 = sp.Symbol("u_1", real=True), sp.Symbol("u_2", real=True), sp.Symbol("u_3", real=True)
+            u1, u2, u3 = (
+                sp.Symbol("u_1", real=True),
+                sp.Symbol("u_2", real=True),
+                sp.Symbol("u_3", real=True),
+            )
             exp_e = sp.expand(expr)
             c1, c2, c3 = exp_e.coeff(u1), exp_e.coeff(u2), exp_e.coeff(u3)
             rem = sp.simplify(exp_e - c1 * u1 - c2 * u2 - c3 * u3)
@@ -2152,7 +2257,12 @@ def _strip_log_abs(expr: Any, sp: Any) -> Any:
             abs_pows: list[tuple[int, Any, Any]] = []
             signs: list[tuple[int, Any, int]] = []
             for idx, a in enumerate(args):
-                if isinstance(a, sp.Pow) and isinstance(a.base, sp.Abs) and isinstance(a.exp, sp.Rational) and a.exp.q % 2 == 1:
+                if (
+                    isinstance(a, sp.Pow)
+                    and isinstance(a.base, sp.Abs)
+                    and isinstance(a.exp, sp.Rational)
+                    and a.exp.q % 2 == 1
+                ):
                     abs_pows.append((idx, a.base.args[0], a.exp))
                 elif isinstance(a, sp.sign):
                     signs.append((idx, a.args[0], 1))
@@ -2163,10 +2273,14 @@ def _strip_log_abs(expr: Any, sp: Any) -> Any:
                 repl_terms: list[Any] = []
                 for idx_a, base_u, rat_exp in abs_pows:
                     for idx_s, base_s, k_s in signs:
-                        if idx_s not in used_idx and base_u == base_s and (rat_exp.p - k_s) % 2 == 0:
+                        if (
+                            idx_s not in used_idx
+                            and base_u == base_s
+                            and (rat_exp.p - k_s) % 2 == 0
+                        ):
                             used_idx.add(idx_a)
                             used_idx.add(idx_s)
-                            repl_terms.append(base_u ** rat_exp)
+                            repl_terms.append(base_u**rat_exp)
                             break
                 if used_idx:
                     rem = [a for i, a in enumerate(args) if i not in used_idx] + repl_terms
@@ -2178,24 +2292,35 @@ def _strip_log_abs(expr: Any, sp: Any) -> Any:
 
 def _to_real_odd_roots(expr: Any, sp: Any) -> Any:
     """Replace odd-denominator `Pow(u, p/q)` with `sp.real_root(u, q)**p` for real-domain probing."""
+
     def _walk(node: Any) -> Any:
         if not getattr(node, "args", ()):
             return node
         new_args = tuple(_walk(a) for a in node.args)
         if new_args != node.args:
             node = node.func(*new_args)
-        if isinstance(node, sp.Pow) and isinstance(node.exp, sp.Rational) and node.exp.q % 2 == 1 and node.exp.q > 1:
+        if (
+            isinstance(node, sp.Pow)
+            and isinstance(node.exp, sp.Rational)
+            and node.exp.q % 2 == 1
+            and node.exp.q > 1
+        ):
             return sp.real_root(node.base, node.exp.q) ** node.exp.p
         return node
+
     return _walk(expr)
 
 
-def _check_log_real_domain_probe(F_e_core: Any, F_a_core: Any, var: Any, params: set[Any], sp: Any) -> bool:
+def _check_log_real_domain_probe(
+    F_e_core: Any, F_a_core: Any, var: Any, params: set[Any], sp: Any
+) -> bool:
     """Verify via multi-point real-domain probe that F_a_core's `sp.log` atoms match F_e_core's real domain."""
     fe_r = _to_real_odd_roots(F_e_core, sp)
     fa_r = _to_real_odd_roots(F_a_core, sp)
 
-    param_subs = {p: sp.Integer(idx * 6 + 1) for idx, p in enumerate(sorted(params, key=lambda x: x.name))}
+    param_subs = {
+        p: sp.Integer(idx * 6 + 1) for idx, p in enumerate(sorted(params, key=lambda x: x.name))
+    }
     if param_subs:
         fe_r = fe_r.subs(param_subs)
         fa_r = fa_r.subs(param_subs)
@@ -2249,7 +2374,12 @@ def _check_log_real_domain_probe(F_e_core: Any, F_a_core: Any, var: Any, params:
             admissible_count += 1
             for lg in log_atoms_a:
                 arg_val = complex(lg.args[0].subs(var, sp.Float(pt)).evalf(15))
-                if not (math.isfinite(arg_val.real) and math.isfinite(arg_val.imag) and abs(arg_val.imag) < 1e-6 and arg_val.real > 1e-9):
+                if not (
+                    math.isfinite(arg_val.real)
+                    and math.isfinite(arg_val.imag)
+                    and abs(arg_val.imag) < 1e-6
+                    and arg_val.real > 1e-9
+                ):
                     return False
         except Exception:
             continue
@@ -2298,7 +2428,13 @@ def _verify_antideriv_family(
         diff_core = sp.diff(_strip_log_abs(F_a, sp) - _strip_log_abs(F_e_core, sp), var)
         try:
             if sp.simplify(diff_core) == 0 or sp.trigsimp(diff_core) == 0:
-                return _sv_fail("uc_indef_const_c_missing", details="不定积分结果遗漏任意常数 +C。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "uc_indef_const_c_missing",
+                    details="不定积分结果遗漏任意常数 +C。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         except Exception:
             pass
         return None
@@ -2310,14 +2446,29 @@ def _verify_antideriv_family(
     except Exception:
         return None
     if d1_a == 0 or d1_a.free_symbols or d2_a != 0:
-        return _sv_fail("uc_indef_const_c_missing", details="不定积分常数 C 必须是纯粹可加常数（不能含变量或高次幂）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "uc_indef_const_c_missing",
+            details="不定积分常数 C 必须是纯粹可加常数（不能含变量或高次幂）。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     F_a_core = sp.simplify(F_a.subs(csym_a, 0))
     # Check for un-substituted trig-subst variable `t`/`u`
     if bare_checker == "check_trig_subst":
-        extra_syms = (F_a_core.free_symbols - F_e_core.free_symbols) & {sp.Symbol("t", real=True), sp.Symbol("u", real=True)}
+        extra_syms = (F_a_core.free_symbols - F_e_core.free_symbols) & {
+            sp.Symbol("t", real=True),
+            sp.Symbol("u", real=True),
+        }
         if extra_syms:
-            return _sv_fail("uc_trig_subst_back_var", details="三角换元积分未将中间变量回代为原积分变量。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "uc_trig_subst_back_var",
+                details="三角换元积分未将中间变量回代为原积分变量。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     # Derivative equivalence after stripping abs inside log multiplicative args & normalizing odd real roots
     e_stripped = _strip_log_abs(F_e_core, sp)
@@ -2333,7 +2484,10 @@ def _verify_antideriv_family(
         # Multi-point numerical derivative check for tricky radicals/trig
         try:
             extra_p = (e_stripped.free_symbols | a_stripped.free_symbols) - {var}
-            psubs = {p: sp.Rational(idx + 2) for idx, p in enumerate(sorted(extra_p, key=lambda x: x.name))}
+            psubs = {
+                p: sp.Rational(idx + 2)
+                for idx, p in enumerate(sorted(extra_p, key=lambda x: x.name))
+            }
             d_sub = diff_d.subs(psubs)
             hits = 0
             for pt in (0.7, 1.3, 2.1):
@@ -2350,16 +2504,45 @@ def _verify_antideriv_family(
 
     if not deriv_ok:
         if bare_checker == "check_trig_subst" and _sym_equal(F_a_core, -F_e_core):
-            return _sv_fail("uc_subst_sqrt_quad_sign", details="根式代换符号判断有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "uc_subst_sqrt_quad_sign",
+                details="根式代换符号判断有误。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if bare_checker == "check_ibp_identity":
-            return _sv_fail("uc_ibp_sign_or_uv_swap", details="分部积分符号或 uv 选择有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
-        return _sv_fail(_CHECKER_TO_PRIMARY_CODE.get(bare_checker, "uc_indef_const_c_missing"), details=f"原函数求导与被积函数不等价（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "uc_ibp_sign_or_uv_swap",
+                details="分部积分符号或 uv 选择有误。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        return _sv_fail(
+            _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "uc_indef_const_c_missing"),
+            details=f"原函数求导与被积函数不等价（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     if F_e_core.has(sp.log) or F_a_core.has(sp.log):
         if not _check_log_real_domain_probe(F_e_core, F_a_core, var, integrand_params, sp):
-            return _sv_fail("uc_antideriv_abs_ln_miss", details="对数原函数缺少绝对值 |...| 或定义域收窄（如 ln(x) 未写为 ln|x|）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "uc_antideriv_abs_ln_miss",
+                details="对数原函数缺少绝对值 |...| 或定义域收窄（如 ln(x) 未写为 ln|x|）。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
-    return _sv_ok("stem_univ_calc", "不定积分原函数（含任意常数 +C 及实数域对数定义域）等价。", exp_raw, ans_raw)
+    return _sv_ok(
+        "stem_univ_calc",
+        "不定积分原函数（含任意常数 +C 及实数域对数定义域）等价。",
+        exp_raw,
+        ans_raw,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -2367,11 +2550,15 @@ def _verify_antideriv_family(
 # ---------------------------------------------------------------------------
 
 
-def _resolve_calc_checker(checker: str, *, question: str = "", problem_context: dict[str, Any] | None = None) -> tuple[str, str]:
+def _resolve_calc_checker(
+    checker: str, *, question: str = "", problem_context: dict[str, Any] | None = None
+) -> tuple[str, str]:
     raw_bare = checker.split(".")[-1] if "." in checker else checker
     if raw_bare == "check_green_stokes":
         ctx = problem_context if isinstance(problem_context, dict) else {}
-        kc_hint = str(ctx.get("sub_kc_id") or ctx.get("atlas_kc_id") or ctx.get("knowledge_point_id") or "").lower()
+        kc_hint = str(
+            ctx.get("sub_kc_id") or ctx.get("atlas_kc_id") or ctx.get("knowledge_point_id") or ""
+        ).lower()
         ql = (question or "").lower()
         if any(f"u11.t{t:02d}" in kc_hint for t in range(6, 12)) or any(
             k in ql for k in ("曲面积分", "高斯", "gauss", "斯托克斯", "stokes", "散度", "通量")
@@ -2394,19 +2581,37 @@ def _match_distractors(
         return None
     for d_key, d_code in distractor_misconceptions.items():
         if ans_raw == d_key or ans_raw.strip("$ ") == str(d_key).strip("$ "):
-            return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", tier=tier, expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                d_code,
+                details=f"命中干扰项误区 ({d_key})。",
+                tier=tier,
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     ans_n, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
     for d_key, d_code in distractor_misconceptions.items():
         dk_n, _ = normalize_colloquial_math(str(d_key), math_scripts=True)
         if re.sub(r"[\s$]+", "", ans_n) == re.sub(r"[\s$]+", "", dk_n):
-            return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", tier=tier, expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                d_code,
+                details=f"命中干扰项误区 ({d_key})。",
+                tier=tier,
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     if parse_fn is not None:
         sa = parse_fn(ans_n)
         if sa is not None:
             for d_key, d_code in distractor_misconceptions.items():
                 sd = parse_fn(str(d_key))
                 if sd is not None and _sym_equal(sa, sd):
-                    return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", tier=tier, expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        d_code,
+                        details=f"命中干扰项误区 ({d_key})。",
+                        tier=tier,
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
     return None
 
 
@@ -2425,20 +2630,37 @@ def verify_univ_calc_answer(
 ) -> StemVerifyResult | None:
     """Verify university calculus answers across all 43 canonical + 9 legacy checkers."""
     zh = (language or "zh").startswith("zh")
-    raw_bare, bare_checker = _resolve_calc_checker(checker, question=question, problem_context=problem_context)
-    primary_code = _CHECKER_TO_PRIMARY_CODE.get(bare_checker) or _CHECKER_TO_PRIMARY_CODE.get(raw_bare) or "uc_indef_const_c_missing"
+    raw_bare, bare_checker = _resolve_calc_checker(
+        checker, question=question, problem_context=problem_context
+    )
+    primary_code = (
+        _CHECKER_TO_PRIMARY_CODE.get(bare_checker)
+        or _CHECKER_TO_PRIMARY_CODE.get(raw_bare)
+        or "uc_indef_const_c_missing"
+    )
     # This exact-equivalence checker is shared by intermediate derivatives and
     # limits. A mismatch alone proves nothing about one-sided signs. Explicit
     # distractors and the DNE branch below still supply evidence-based codes.
     if bare_checker == "check_limit_exact":
         primary_code = ""
     extra_meta = {"resolved_checker": bare_checker} if bare_checker else None
-    calc_num_tol = 1e-7 if strictness_profile == "university" else (1e-3 if strictness_profile == "junior" else 1e-6)
+    calc_num_tol = (
+        1e-7
+        if strictness_profile == "university"
+        else (1e-3 if strictness_profile == "junior" else 1e-6)
+    )
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
     if not ans_raw:
-        return _sv_fail(primary_code, details="作答为空。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+        return _sv_fail(
+            primary_code,
+            details="作答为空。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+            extra=extra_meta,
+        )
 
     if (_has_oversized_sci_exp(exp_raw) or _has_oversized_sci_exp(ans_raw)) and not raw_bare:
         return None
@@ -2447,35 +2669,96 @@ def verify_univ_calc_answer(
     if distractor_misconceptions:
         for d_key, d_code in distractor_misconceptions.items():
             if ans_raw == d_key or ans_raw.strip("$ ") == str(d_key).strip("$ "):
-                return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_fail(
+                    d_code,
+                    details=f"命中干扰项误区 ({d_key})。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
         ans_n0, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
         for d_key, d_code in distractor_misconceptions.items():
             dk_n0, _ = normalize_colloquial_math(str(d_key), math_scripts=True)
             if re.sub(r"[\s$]+", "", ans_n0) == re.sub(r"[\s$]+", "", dk_n0):
-                return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_fail(
+                    d_code,
+                    details=f"命中干扰项误区 ({d_key})。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
 
     if answer_type == "choice":
         exp_n0, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
         ans_n0, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
-        if ans_raw.strip("$ ") == exp_raw.strip("$ ") or re.sub(r"[\s$]+", "", exp_n0) == re.sub(r"[\s$]+", "", ans_n0):
+        if ans_raw.strip("$ ") == exp_raw.strip("$ ") or re.sub(r"[\s$]+", "", exp_n0) == re.sub(
+            r"[\s$]+", "", ans_n0
+        ):
             return _sv_ok("stem_univ_calc", "选择题作答正确。", exp_raw, ans_raw, extra=extra_meta)
-        return _sv_fail(primary_code, details=f"选择题作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+        return _sv_fail(
+            primary_code,
+            details=f"选择题作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+            extra=extra_meta,
+        )
 
     # Special sentinels (oo, -oo, DNE, convergent)
     spec_e = _classify_special_calc_value(exp_raw)
     spec_a = _classify_special_calc_value(ans_raw)
     if spec_e is not None or spec_a is not None:
         if spec_e == spec_a:
-            return _sv_ok("stem_univ_calc", "极限/敛散性结论一致。", exp_raw, ans_raw, extra=extra_meta)
-        if spec_e == "DNE" and spec_a is None and bare_checker in ("check_limit_exact", "check_multivar_limit"):
-            code = "uc_multivar_limit_path" if bare_checker == "check_multivar_limit" else "uc_one_sided_lim_sign"
-            return _sv_fail(code, details="极限不存在（不同方向或路径趋近值不一致）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_ok(
+                "stem_univ_calc", "极限/敛散性结论一致。", exp_raw, ans_raw, extra=extra_meta
+            )
+        if (
+            spec_e == "DNE"
+            and spec_a is None
+            and bare_checker in ("check_limit_exact", "check_multivar_limit")
+        ):
+            code = (
+                "uc_multivar_limit_path"
+                if bare_checker == "check_multivar_limit"
+                else "uc_one_sided_lim_sign"
+            )
+            return _sv_fail(
+                code,
+                details="极限不存在（不同方向或路径趋近值不一致）。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
         if spec_e == "DNE" and bare_checker == "check_interior_singularity":
-            return _sv_fail("uc_improper_sing_missed", details="积分区间内部存在奇点且反常积分发散。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_improper_sing_missed",
+                details="积分区间内部存在奇点且反常积分发散。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
         if bare_checker == "check_limit_exact" and spec_a is not None and spec_e is not None:
-            return _sv_fail("uc_important_lim_form", details="无穷极限或重要极限形态判断有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_important_lim_form",
+                details="无穷极限或重要极限形态判断有误。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
         if spec_e is not None and spec_a is not None:
-            return _sv_fail(primary_code, details=f"结论不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                primary_code,
+                details=f"结论不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
     exp_norm, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
     ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
@@ -2493,15 +2776,38 @@ def verify_univ_calc_answer(
         integ_e = _parse_calc_sympy(m_def_exp.group(3))
         sa_v = _parse_calc_sympy(ans_norm)
         if lo_e is not None and hi_e is not None and integ_e is not None and sa_v is not None:
-            v_sym = next((s for s in integ_e.free_symbols if s.name == m_def_exp.group(4)), sp.Symbol(m_def_exp.group(4), real=True))
+            v_sym = next(
+                (s for s in integ_e.free_symbols if s.name == m_def_exp.group(4)),
+                sp.Symbol(m_def_exp.group(4), real=True),
+            )
             val_int = _eval_definite_integral_bounded(integ_e, v_sym, lo_e, hi_e)
             if val_int is not None:
                 if _sym_equal(val_int, sa_v, numeric_tol=calc_num_tol):
-                    return _sv_ok("stem_univ_calc", "定积分计算结果精确/数值等价。", exp_raw, ans_raw, extra=extra_meta)
+                    return _sv_ok(
+                        "stem_univ_calc",
+                        "定积分计算结果精确/数值等价。",
+                        exp_raw,
+                        ans_raw,
+                        extra=extra_meta,
+                    )
                 if bare_checker == "check_geom_integral_app" and _sym_equal(sa_v, 2 * val_int):
-                    return _sv_fail("uc_area_polar_half_r2", details="极坐标面积公式遗漏 1/2 系数。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    return _sv_fail(
+                        "uc_area_polar_half_r2",
+                        details="极坐标面积公式遗漏 1/2 系数。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
                 if bare_checker == "check_geom_integral_app" and _sym_equal(sa_v, -val_int):
-                    return _sv_fail("uc_defint_signed_area_mix", details="几何面积未取绝对值导致正负抵消。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    return _sv_fail(
+                        "uc_defint_signed_area_mix",
+                        details="几何面积未取绝对值导致正负抵消。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
 
     # +C Antiderivative family verification (AST-gated on expected having additive +C)
     anti_res = _verify_antideriv_family(
@@ -2548,17 +2854,41 @@ def verify_univ_calc_answer(
                         ok_all = False
                         break
                 if ok_all:
-                    return _sv_ok("stem_univ_calc", "ε-δ 界估计在多个精度点上均成立。", exp_raw, ans_raw, extra=extra_meta)
-                return _sv_fail("uc_eps_delta_quantifier", details="δ(ε) 取值不满足 |f(x)-L|<ε 的邻域要求。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    return _sv_ok(
+                        "stem_univ_calc",
+                        "ε-δ 界估计在多个精度点上均成立。",
+                        exp_raw,
+                        ans_raw,
+                        extra=extra_meta,
+                    )
+                return _sv_fail(
+                    "uc_eps_delta_quantifier",
+                    details="δ(ε) 取值不满足 |f(x)-L|<ε 的邻域要求。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
 
     if bare_checker == "check_surface_proj":
         # Projection curve onto coordinate plane requires BOTH cylinder equation AND plane equation (`z = 0`, etc.)
         exp_parts = _split_top_level(exp_raw.strip("$ "), _UNIV_CONJ_SEP_RE)
         ans_parts = _split_top_level(ans_raw.strip("$ "), _UNIV_CONJ_SEP_RE)
-        if len(exp_parts) >= 2 and any(re.fullmatch(r"[xyz]\s*=\s*0", re.sub(r"[\s$]+", "", p)) for p in exp_parts):
-            has_plane_ans = any(re.fullmatch(r"[xyz]\s*=\s*0", re.sub(r"[\s$]+", "", p)) for p in ans_parts)
+        if len(exp_parts) >= 2 and any(
+            re.fullmatch(r"[xyz]\s*=\s*0", re.sub(r"[\s$]+", "", p)) for p in exp_parts
+        ):
+            has_plane_ans = any(
+                re.fullmatch(r"[xyz]\s*=\s*0", re.sub(r"[\s$]+", "", p)) for p in ans_parts
+            )
             if not has_plane_ans:
-                return _sv_fail("uc_quadric_proj_cylinder_err", details="空间曲线投影缺少坐标平面方程（如 z = 0），仅写出投影柱面方程不完整。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_fail(
+                    "uc_quadric_proj_cylinder_err",
+                    details="空间曲线投影缺少坐标平面方程（如 z = 0），仅写出投影柱面方程不完整。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
             if len(ans_parts) == len(exp_parts):
                 eqs_e = [_parse_implicit_eq(p) for p in exp_parts]
                 eqs_a = [_parse_implicit_eq(p) for p in ans_parts]
@@ -2576,7 +2906,13 @@ def verify_univ_calc_answer(
                             all_ok = False
                             break
                     if all_ok:
-                        return _sv_ok("stem_univ_calc", "投影柱面与坐标平面方程联立等价。", exp_raw, ans_raw, extra=extra_meta)
+                        return _sv_ok(
+                            "stem_univ_calc",
+                            "投影柱面与坐标平面方程联立等价。",
+                            exp_raw,
+                            ans_raw,
+                            extra=extra_meta,
+                        )
 
     if bare_checker in ("check_vector_geom", "check_tangent_normal_geom", "check_grad_lagrange"):
         # Zero-denom safe 3D symmetric line
@@ -2585,10 +2921,17 @@ def verify_univ_calc_answer(
         if line_e is not None and line_a is not None:
             p1, d1 = line_e
             p2, d2 = line_a
-            if d1.cross(d2).applyfunc(lambda x: x.simplify()).is_zero_matrix and (p2 - p1).cross(d1).applyfunc(lambda x: x.simplify()).is_zero_matrix:
-                return _sv_ok("stem_univ_calc", "空间直线对称式方程等价。", exp_raw, ans_raw, extra=extra_meta)
+            if (
+                d1.cross(d2).applyfunc(lambda x: x.simplify()).is_zero_matrix
+                and (p2 - p1).cross(d1).applyfunc(lambda x: x.simplify()).is_zero_matrix
+            ):
+                return _sv_ok(
+                    "stem_univ_calc", "空间直线对称式方程等价。", exp_raw, ans_raw, extra=extra_meta
+                )
             return _sv_fail(
-                "uc_line_general_dir_vec_err" if bare_checker == "check_vector_geom" else "uc_space_curve_tan_norm_swap",
+                "uc_line_general_dir_vec_err"
+                if bare_checker == "check_vector_geom"
+                else "uc_space_curve_tan_norm_swap",
                 details="空间直线方向向量或所过定点不匹配。",
                 tier="stem_univ_calc",
                 expected_answer=exp_raw,
@@ -2600,23 +2943,65 @@ def verify_univ_calc_answer(
         vec_e = parse_vector_tuple(exp_raw)
         vec_a = parse_vector_tuple(ans_raw)
         if vec_e is not None and vec_a is not None:
-            if vec_e.shape == vec_a.shape and all(_sym_equal(vec_e[i], vec_a[i]) for i in range(len(vec_e))):
-                return _sv_ok("stem_univ_calc", "向量坐标精确匹配。", exp_raw, ans_raw, extra=extra_meta)
+            if vec_e.shape == vec_a.shape and all(
+                _sym_equal(vec_e[i], vec_a[i]) for i in range(len(vec_e))
+            ):
+                return _sv_ok(
+                    "stem_univ_calc", "向量坐标精确匹配。", exp_raw, ans_raw, extra=extra_meta
+                )
             if bare_checker == "check_tangent_normal_geom" and len(vec_e) == 3 and len(vec_a) == 3:
-                if _sym_equal(vec_e[0], vec_a[0]) and _sym_equal(vec_e[1], vec_a[1]) and _sym_equal(vec_e[2], -vec_a[2]):
-                    return _sv_fail("uc_tangent_plane_normal_swap", details="曲面 z=f(x,y) 法向量第三分量应为 -1 而非 +1。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
-            if bare_checker == "check_vector_geom" and all(_sym_equal(vec_e[i], -vec_a[i]) for i in range(min(len(vec_e), len(vec_a)))) and len(vec_e) == len(vec_a):
-                return _sv_fail("uc_cross_prod_sign_err", details="向量叉积或法向方向相反。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                if (
+                    _sym_equal(vec_e[0], vec_a[0])
+                    and _sym_equal(vec_e[1], vec_a[1])
+                    and _sym_equal(vec_e[2], -vec_a[2])
+                ):
+                    return _sv_fail(
+                        "uc_tangent_plane_normal_swap",
+                        details="曲面 z=f(x,y) 法向量第三分量应为 -1 而非 +1。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
+            if (
+                bare_checker == "check_vector_geom"
+                and all(_sym_equal(vec_e[i], -vec_a[i]) for i in range(min(len(vec_e), len(vec_a))))
+                and len(vec_e) == len(vec_a)
+            ):
+                return _sv_fail(
+                    "uc_cross_prod_sign_err",
+                    details="向量叉积或法向方向相反。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
             if vec_e.shape == vec_a.shape and bare_checker in ("check_tangent_normal_geom",):
                 # Collinear normal/tangent vector check when non-zero scalar ratio
                 try:
                     import sympy as sp
 
-                    if vec_e.cross(vec_a).applyfunc(sp.simplify).is_zero_matrix and not vec_a.is_zero_matrix:
-                        return _sv_ok("stem_univ_calc", "切线/法向量共线等价。", exp_raw, ans_raw, extra=extra_meta)
+                    if (
+                        vec_e.cross(vec_a).applyfunc(sp.simplify).is_zero_matrix
+                        and not vec_a.is_zero_matrix
+                    ):
+                        return _sv_ok(
+                            "stem_univ_calc",
+                            "切线/法向量共线等价。",
+                            exp_raw,
+                            ans_raw,
+                            extra=extra_meta,
+                        )
                 except Exception:
                     pass
-            return _sv_fail(primary_code, details="向量分量不匹配。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                primary_code,
+                details="向量分量不匹配。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
     # Multi-assign check (`u'=... 和 v'=...`, `dx/dt=..., dy/dt=...`)
     ma_e = parse_multi_assign(exp_raw)
@@ -2631,11 +3016,29 @@ def verify_univ_calc_answer(
                     all_ok = False
                     break
             if all_ok:
-                return _sv_ok("stem_univ_calc", "多变量赋值/偏导数结果完全等价。", exp_raw, ans_raw, extra=extra_meta)
-        return _sv_fail(primary_code, details="多变量赋值或偏导数结果不匹配。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_ok(
+                    "stem_univ_calc",
+                    "多变量赋值/偏导数结果完全等价。",
+                    exp_raw,
+                    ans_raw,
+                    extra=extra_meta,
+                )
+        return _sv_fail(
+            primary_code,
+            details="多变量赋值或偏导数结果不匹配。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+            extra=extra_meta,
+        )
 
     # Interval / Set checks (`check_func_domain`, `check_curve_shape_asymptote`, `check_power_series`)
-    if bare_checker in ("check_func_domain", "check_curve_shape_asymptote", "check_power_series", "check_discontinuity"):
+    if bare_checker in (
+        "check_func_domain",
+        "check_curve_shape_asymptote",
+        "check_power_series",
+        "check_discontinuity",
+    ):
         iv_e = parse_interval_set(exp_raw)
         iv_a = parse_interval_set(ans_raw)
         if iv_e is not None and iv_a is not None:
@@ -2643,14 +3046,38 @@ def verify_univ_calc_answer(
 
             try:
                 if iv_e == iv_a or sp.simplify(iv_e.symmetric_difference(iv_a)) == sp.EmptySet:
-                    return _sv_ok("stem_univ_calc", "区间/集合表示完全等价。", exp_raw, ans_raw, extra=extra_meta)
+                    return _sv_ok(
+                        "stem_univ_calc",
+                        "区间/集合表示完全等价。",
+                        exp_raw,
+                        ans_raw,
+                        extra=extra_meta,
+                    )
                 # Detect endpoint open/closed mismatch (`(-1, 1]` vs `(-1, 1)`)
                 if iv_e.closure == iv_a.closure and iv_e != iv_a:
-                    code = "uc_power_series_endpt" if bare_checker == "check_power_series" else "uc_piecewise_abs_domain_err"
-                    return _sv_fail(code, details="区间端点开闭性（收敛/定义域边界）判断有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    code = (
+                        "uc_power_series_endpt"
+                        if bare_checker == "check_power_series"
+                        else "uc_piecewise_abs_domain_err"
+                    )
+                    return _sv_fail(
+                        code,
+                        details="区间端点开闭性（收敛/定义域边界）判断有误。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
             except Exception:
                 pass
-            return _sv_fail(primary_code, details="区间/集合结果不匹配。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                primary_code,
+                details="区间/集合结果不匹配。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
     # ODE char roots / Wronskian check & ODE substitution
     if bare_checker == "check_ode_char_roots":
@@ -2660,16 +3087,31 @@ def verify_univ_calc_answer(
         sa_ode = _parse_calc_sympy(ans_norm)
         se_ode = _parse_calc_sympy(exp_norm)
         if sa_ode is not None and se_ode is not None:
-            c_syms_a = sorted([s for s in sa_ode.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda x: x.name)
-            c_syms_e = sorted([s for s in se_ode.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda x: x.name)
+            c_syms_a = sorted(
+                [s for s in sa_ode.free_symbols if re.fullmatch(r"C_?\d+", s.name)],
+                key=lambda x: x.name,
+            )
+            c_syms_e = sorted(
+                [s for s in se_ode.free_symbols if re.fullmatch(r"C_?\d+", s.name)],
+                key=lambda x: x.name,
+            )
             if len(c_syms_a) >= 2 and len(c_syms_e) >= 2:
                 var = _infer_integration_var(se_ode, question)
                 basis_a = [sp.simplify(sp.diff(sa_ode, cs)) for cs in c_syms_a]
                 # Check if basis functions in answer are linearly dependent (`Wronskian == 0`)
                 n_b = len(basis_a)
-                W = sp.Matrix([[sp.diff(basis_a[j], var, i) for j in range(n_b)] for i in range(n_b)])
+                W = sp.Matrix(
+                    [[sp.diff(basis_a[j], var, i) for j in range(n_b)] for i in range(n_b)]
+                )
                 if sp.simplify(W.det()) == 0:
-                    return _sv_fail("uc_ode_char_root_mult", details="重根或常系数齐次解基函数线性相关（朗斯基行列式 W=0），应乘 x^k。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    return _sv_fail(
+                        "uc_ode_char_root_mult",
+                        details="重根或常系数齐次解基函数线性相关（朗斯基行列式 W=0），应乘 x^k。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
                 # Check if student basis spans the same solution space (up to constant linear comb)
                 basis_e = [sp.simplify(sp.diff(se_ode, cs)) for cs in c_syms_e]
                 if len(basis_a) == len(basis_e):
@@ -2677,39 +3119,95 @@ def verify_univ_calc_answer(
                     all_in_span = True
                     for ba in basis_a:
                         cols = basis_e + [ba]
-                        m_ext = sp.Matrix([[sp.diff(cols[j], var, i) for j in range(len(cols))] for i in range(len(cols))])
+                        m_ext = sp.Matrix(
+                            [
+                                [sp.diff(cols[j], var, i) for j in range(len(cols))]
+                                for i in range(len(cols))
+                            ]
+                        )
                         if sp.simplify(m_ext.det()) != 0:
                             all_in_span = False
                             break
                     if all_in_span:
-                        return _sv_ok("stem_univ_calc", "微分方程通解基函数组张成空间等价。", exp_raw, ans_raw, extra=extra_meta)
+                        return _sv_ok(
+                            "stem_univ_calc",
+                            "微分方程通解基函数组张成空间等价。",
+                            exp_raw,
+                            ans_raw,
+                            extra=extra_meta,
+                        )
 
     # Number set comparison (`x=-1 或 x=2`, `{-1, 2}`, `1, -1` vs `1和-1` / `1、-1`)
     is_plain_multi_set_pair = not (
         re.fullmatch(r"[\[(].*[\])]", exp_raw.strip("$ "))
         or re.fullmatch(r"[\[(].*[\])]", ans_raw.strip("$ "))
     )
-    if bare_checker in ("check_ode_char_roots", "check_mvt_aux", "check_curve_shape_asymptote", "check_grad_lagrange", "check_discontinuity") or is_plain_multi_set_pair:
+    if (
+        bare_checker
+        in (
+            "check_ode_char_roots",
+            "check_mvt_aux",
+            "check_curve_shape_asymptote",
+            "check_grad_lagrange",
+            "check_discontinuity",
+        )
+        or is_plain_multi_set_pair
+    ):
         ns_e = parse_number_set(exp_raw)
         ns_a = parse_number_set(ans_raw)
-        if ns_e is not None and ns_a is not None and (
-            (len(ns_e) > 1 and len(ns_a) > 1)
-            or (
-                bare_checker in ("check_ode_char_roots", "check_mvt_aux", "check_curve_shape_asymptote", "check_grad_lagrange", "check_discontinuity")
-                and (len(ns_e) > 1 or len(ns_a) > 1 or any(tok in exp_raw for tok in ("或", "和", "与", "、")))
+        if (
+            ns_e is not None
+            and ns_a is not None
+            and (
+                (len(ns_e) > 1 and len(ns_a) > 1)
+                or (
+                    bare_checker
+                    in (
+                        "check_ode_char_roots",
+                        "check_mvt_aux",
+                        "check_curve_shape_asymptote",
+                        "check_grad_lagrange",
+                        "check_discontinuity",
+                    )
+                    and (
+                        len(ns_e) > 1
+                        or len(ns_a) > 1
+                        or any(tok in exp_raw for tok in ("或", "和", "与", "、"))
+                    )
+                )
             )
         ):
             if _sets_equal_unordered(ns_e, ns_a):
-                return _sv_ok("stem_univ_calc", "解集/根集合匹配。", exp_raw, ans_raw, extra=extra_meta)
-            return _sv_fail(primary_code, details="解集/特征根集合不匹配。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_ok(
+                    "stem_univ_calc", "解集/根集合匹配。", exp_raw, ans_raw, extra=extra_meta
+                )
+            return _sv_fail(
+                primary_code,
+                details="解集/特征根集合不匹配。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
     # Implicit equation equivalence (`Ax+By+Cz+D=0`, asymptote `y=kx+b`, surface `x^2+y^2-z^2=1`)
-    if "=" in exp_norm and "=" in ans_norm and exp_norm.count("=") == 1 and ans_norm.count("=") == 1:
+    if (
+        "=" in exp_norm
+        and "=" in ans_norm
+        and exp_norm.count("=") == 1
+        and ans_norm.count("=") == 1
+    ):
         fe = _parse_implicit_eq(exp_norm)
         fa = _parse_implicit_eq(ans_norm)
         if fe is not None and fa is not None:
             if _implicit_eqs_equiv(fe, fa):
-                return _sv_ok("stem_univ_calc", "隐式方程/曲面/切平面方程等价。", exp_raw, ans_raw, extra=extra_meta)
+                return _sv_ok(
+                    "stem_univ_calc",
+                    "隐式方程/曲面/切平面方程等价。",
+                    exp_raw,
+                    ans_raw,
+                    extra=extra_meta,
+                )
             # Fallthrough allows `y = expr` vs `expr` or specific diagnostics below
 
     # Standard symbolic / numeric expression comparison
@@ -2718,7 +3216,9 @@ def verify_univ_calc_answer(
     sa = _parse_calc_sympy(ans_norm, allow_abstract_uvw=allow_uvw)
     if se is not None and sa is not None:
         if _sym_equal(se, sa):
-            return _sv_ok("stem_univ_calc", "微积分表达式精确等价。", exp_raw, ans_raw, extra=extra_meta)
+            return _sv_ok(
+                "stem_univ_calc", "微积分表达式精确等价。", exp_raw, ans_raw, extra=extra_meta
+            )
 
         # Check symbolic distractor equivalence before generic primary failure
         d_hit = _match_distractors(
@@ -2738,54 +3238,147 @@ def verify_univ_calc_answer(
         import sympy as sp
 
         if bare_checker == "check_taylor_cancel" and sa == 0 and se != 0:
-            return _sv_fail("uc_equiv_inf_in_sum", details="加减法中直接代换等价无穷小导致高阶主部被误消为 0。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_equiv_inf_in_sum",
+                details="加减法中直接代换等价无穷小导致高阶主部被误消为 0。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         if bare_checker == "check_curvature":
             # Detect missing 3/2 power (using 1/2 power -> ratio `(1+y'^2)`), or missing abs
             try:
                 ratio = sp.simplify(sa / se) if se != 0 else None
                 if ratio is not None and ratio != 1 and (ratio.has(sp.Add) or _sym_equal(sa, -se)):
-                    return _sv_fail("uc_curvature_denom_power", details="曲率公式分母幂次 (1+y'^2)^(3/2) 或分子绝对值 |y''| 有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    return _sv_fail(
+                        "uc_curvature_denom_power",
+                        details="曲率公式分母幂次 (1+y'^2)^(3/2) 或分子绝对值 |y''| 有误。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
             except Exception:
                 pass
 
         if bare_checker == "check_param_deriv":
-            return _sv_fail("uc_param_d2y_dx2_omit_dt", details="参数方程高阶求导未再除以 x'(t)（误作 y''(t)/x''(t)）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_param_d2y_dx2_omit_dt",
+                details="参数方程高阶求导未再除以 x'(t)（误作 y''(t)/x''(t)）。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         if bare_checker == "check_grad_lagrange":
             try:
                 ratio = sp.simplify(sa / se) if se != 0 else None
                 if ratio is not None and ratio.is_number and ratio > 1:
-                    return _sv_fail("uc_grad_dir_deriv_unit", details="计算方向导数时方向向量未单位化。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                    return _sv_fail(
+                        "uc_grad_dir_deriv_unit",
+                        details="计算方向导数时方向向量未单位化。",
+                        tier="stem_univ_calc",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                        extra=extra_meta,
+                    )
             except Exception:
                 pass
 
         if bare_checker == "check_multiple_integral":
-            return _sv_fail("uc_double_int_polar_r", details="重积分坐标系变换（极坐标/柱面/球面 Jacobian 因子）或积分限有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_double_int_polar_r",
+                details="重积分坐标系变换（极坐标/柱面/球面 Jacobian 因子）或积分限有误。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         if bare_checker in ("check_line_green", "check_surf_gauss_stokes") and _sym_equal(sa, -se):
-            code = "uc_green_hole_orient_sign" if bare_checker == "check_line_green" else "uc_surf_int2_side_sign_err"
-            return _sv_fail(code, details="曲线/曲面积分方向或法向取向符号相反。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            code = (
+                "uc_green_hole_orient_sign"
+                if bare_checker == "check_line_green"
+                else "uc_surf_int2_side_sign_err"
+            )
+            return _sv_fail(
+                code,
+                details="曲线/曲面积分方向或法向取向符号相反。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         if bare_checker == "check_riemann_mvt" and _sym_equal(sa, -se):
-            return _sv_fail("uc_defint_signed_area_mix", details="定积分几何面积未取绝对值导致正负抵消。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_defint_signed_area_mix",
+                details="定积分几何面积未取绝对值导致正负抵消。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         if bare_checker == "check_fourier_series":
-            return _sv_fail("uc_fourier_dirichlet_jump", details="傅里叶级数系数或间断点收敛值 (f(x0-)+f(x0+))/2 有误。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            return _sv_fail(
+                "uc_fourier_dirichlet_jump",
+                details="傅里叶级数系数或间断点收敛值 (f(x0-)+f(x0+))/2 有误。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         if bare_checker == "check_trig_deriv":
             if _sym_equal(sa, -se):
-                return _sv_fail("uc_quotient_rule_sign_denom", details="求导符号相反（如余弦/余切导数负号或商法则分子顺序错误）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
-            return _sv_fail("trig_function_swap", details="三角函数求导公式混淆。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_fail(
+                    "uc_quotient_rule_sign_denom",
+                    details="求导符号相反（如余弦/余切导数负号或商法则分子顺序错误）。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
+            return _sv_fail(
+                "trig_function_swap",
+                details="三角函数求导公式混淆。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
         try:
             ratio = sp.simplify(se / sa) if sa != 0 else None
-            if ratio is not None and ratio.is_number and ratio != 1 and bare_checker in ("check_du_scaling", "check_chain_rule"):
-                return _sv_fail(primary_code, details=f"链式求导或换元系数缩放有误（相差常数倍 {ratio}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+            if (
+                ratio is not None
+                and ratio.is_number
+                and ratio != 1
+                and bare_checker in ("check_du_scaling", "check_chain_rule")
+            ):
+                return _sv_fail(
+                    primary_code,
+                    details=f"链式求导或换元系数缩放有误（相差常数倍 {ratio}）。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
         except Exception:
             pass
 
-        return _sv_fail(primary_code, details=f"微积分作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+        return _sv_fail(
+            primary_code,
+            details=f"微积分作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+            extra=extra_meta,
+        )
 
     # Strip single LHS like `dy/dx = ...` or `y = ...` when the other side is bare expression
     if "=" in exp_norm or "=" in ans_norm:
@@ -2795,13 +3388,33 @@ def verify_univ_calc_answer(
         sa_r = _parse_calc_sympy(ans_rhs, allow_abstract_uvw=allow_uvw)
         if se_r is not None and sa_r is not None:
             if _sym_equal(se_r, sa_r):
-                return _sv_ok("stem_univ_calc", "微积分表达式/方程符号等价。", exp_raw, ans_raw, extra=extra_meta)
-            return _sv_fail(primary_code, details=f"微积分作答不一致（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+                return _sv_ok(
+                    "stem_univ_calc",
+                    "微积分表达式/方程符号等价。",
+                    exp_raw,
+                    ans_raw,
+                    extra=extra_meta,
+                )
+            return _sv_fail(
+                primary_code,
+                details=f"微积分作答不一致（期望 {exp_raw}，实际 {ans_raw}）。",
+                tier="stem_univ_calc",
+                expected_answer=exp_raw,
+                zh=zh,
+                extra=extra_meta,
+            )
 
     if re.sub(r"[\s$]+", "", exp_norm) == re.sub(r"[\s$]+", "", ans_norm):
         return _sv_ok("stem_univ_calc", "微积分作答一致。", exp_raw, ans_raw, extra=extra_meta)
 
-    return _sv_fail(primary_code, details=f"微积分作答不一致（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_calc", expected_answer=exp_raw, zh=zh, extra=extra_meta)
+    return _sv_fail(
+        primary_code,
+        details=f"微积分作答不一致（期望 {exp_raw}，实际 {ans_raw}）。",
+        tier="stem_univ_calc",
+        expected_answer=exp_raw,
+        zh=zh,
+        extra=extra_meta,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -2823,7 +3436,10 @@ def _strip_optional_matrix_lhs(s: str) -> str:
         return s
     lhs, rhs = s.split("=", 1)
     lhs_c = re.sub(r"[\s$]+", "", lhs)
-    if re.fullmatch(r"(?:\\(?:mathbf|mathrm|boldsymbol)\{[A-Z]\}|[A-Z](?:_[0-9]+)?)(?:\^\{?(?:-1|[Tt]|\\top|\*|H)\}?)?", lhs_c):
+    if re.fullmatch(
+        r"(?:\\(?:mathbf|mathrm|boldsymbol)\{[A-Z]\}|[A-Z](?:_[0-9]+)?)(?:\^\{?(?:-1|[Tt]|\\top|\*|H)\}?)?",
+        lhs_c,
+    ):
         return rhs.strip()
     return s
 
@@ -2938,6 +3554,7 @@ def parse_matrix_literal(raw: str) -> Any:
         try:
             node = ast.parse(s, mode="eval").body
             if isinstance(node, ast.List):
+
                 def _node_to_sym(el: ast.AST) -> Any:
                     if isinstance(el, ast.Constant) and isinstance(el.value, str):
                         return _parse_calc_sympy(el.value)
@@ -3018,10 +3635,18 @@ def _parse_multiset_list(raw: str | list[Any], sp: Any) -> list[Any] | None:
             node = ast.parse(s, mode="eval").body
             if isinstance(node, ast.List) and not any(isinstance(el, ast.List) for el in node.elts):
                 vals = [
-                    _parse_calc_sympy(el.value if isinstance(el, ast.Constant) and isinstance(el.value, str) else ast.unparse(el))
+                    _parse_calc_sympy(
+                        el.value
+                        if isinstance(el, ast.Constant) and isinstance(el.value, str)
+                        else ast.unparse(el)
+                    )
                     for el in node.elts
                 ]
-                return [sp.simplify(v) for v in vals] if vals and all(v is not None for v in vals) else None
+                return (
+                    [sp.simplify(v) for v in vals]
+                    if vals and all(v is not None for v in vals)
+                    else None
+                )
         except Exception:
             return None
     m_tup = re.fullmatch(r"(?:\{|\\{|\[|\()\s*(.+?)\s*(?:\}|\\}|\]|\))", s)
@@ -3400,7 +4025,7 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
         if abs(ri) > 30:
             raise ValueError("Matrix power exceeds 30")
         base = _eval_noncomm_ast(ast_node[1], env, sp)
-        return base.inv() ** (-ri) if ri < 0 else base ** ri
+        return base.inv() ** (-ri) if ri < 0 else base**ri
     if tag == "POW_EXPR":
         base = _eval_noncomm_ast(ast_node[1], env, sp)
         exp_val = _eval_noncomm_ast(ast_node[2], env, sp)
@@ -3409,7 +4034,7 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
         ri = int(exp_val)
         if abs(ri) > 30:
             raise ValueError("Matrix power exceeds 30")
-        return base.inv() ** (-ri) if ri < 0 else base ** ri
+        return base.inv() ** (-ri) if ri < 0 else base**ri
     if tag in ("PLUS", "MINUS"):
         a = _eval_noncomm_ast(ast_node[1], env, sp)
         b = _eval_noncomm_ast(ast_node[2], env, sp)
@@ -3462,7 +4087,9 @@ def _build_blind_matrix_envs(dim: int, sp: Any, *, include_singular: bool) -> li
             U = sp.Matrix([[1, ((seed * 2) % 3) + 1], [0, 1]])
             D = sp.diag(det_target, 1) if seed % 2 == 0 else sp.diag(1, det_target)
             return L * D * U if seed % 3 != 0 else U * D * L
-        L = sp.Matrix([[1, 0, 0], [(seed % 3) + 1, 1, 0], [((seed + 1) % 2) + 1, (seed % 2) + 1, 1]])
+        L = sp.Matrix(
+            [[1, 0, 0], [(seed % 3) + 1, 1, 0], [((seed + 1) % 2) + 1, (seed % 2) + 1, 1]]
+        )
         U = sp.Matrix([[1, ((seed * 2) % 3) + 1, 1], [0, 1, (seed % 3) + 1], [0, 0, 1]])
         if seed % 3 == 0:
             D = sp.diag(det_target, 1, 1)
@@ -3510,7 +4137,17 @@ def _build_blind_matrix_envs(dim: int, sp: Any, *, include_singular: bool) -> li
                     env_s[nm] = u * v
             for e_idx, en in enumerate(elem_names):
                 env_s[en] = _shear_chain(e_idx + 1, 1)
-            env_s.update({"k": sp.Rational(2), "m": sp.Rational(3), "p": sp.Rational(5), "a": sp.Rational(7), "b": sp.Rational(11), "c": sp.Rational(13), "n": sp.Rational(dim)})
+            env_s.update(
+                {
+                    "k": sp.Rational(2),
+                    "m": sp.Rational(3),
+                    "p": sp.Rational(5),
+                    "a": sp.Rational(7),
+                    "b": sp.Rational(11),
+                    "c": sp.Rational(13),
+                    "n": sp.Rational(dim),
+                }
+            )
             envs.append(env_s)
     return envs
 
@@ -3544,8 +4181,12 @@ def _double_blind_matrix_ast_equiv(
     c_env = concrete_env or {}
     used_mats = _collect_matrix_vars(ast_e) | _collect_matrix_vars(ast_a)
     used_scals = _collect_scalar_vars(ast_e) | _collect_scalar_vars(ast_a)
-    has_adj = (ast_e is not None and _has_adj_node(ast_e)) or (ast_a is not None and _has_adj_node(ast_a))
-    has_inv = (ast_e is not None and _has_inverse_or_neg_exp(ast_e)) or (ast_a is not None and _has_inverse_or_neg_exp(ast_a))
+    has_adj = (ast_e is not None and _has_adj_node(ast_e)) or (
+        ast_a is not None and _has_adj_node(ast_a)
+    )
+    has_inv = (ast_e is not None and _has_inverse_or_neg_exp(ast_e)) or (
+        ast_a is not None and _has_inverse_or_neg_exp(ast_a)
+    )
 
     if c_env and used_mats and used_mats.issubset(set(c_env) | {"I", "E", "O"}):
         envs = [{**_build_blind_matrix_envs(3, sp, include_singular=False)[0], **c_env}]
@@ -3618,7 +4259,9 @@ def _verify_linalg_json(
         for src in (exp_obj, ctx):
             if src.get(key) is not None:
                 raw_m = src.get(key)
-                m = parse_matrix_literal(json.dumps(raw_m) if isinstance(raw_m, list) else str(raw_m))
+                m = parse_matrix_literal(
+                    json.dumps(raw_m) if isinstance(raw_m, list) else str(raw_m)
+                )
                 if m is not None:
                     return m
         return None
@@ -3631,26 +4274,63 @@ def _verify_linalg_json(
 
     # --- Legacy 5 kinds ---
     if kind in ("matrix", "rref"):
-        me = parse_matrix_literal(json.dumps(exp_obj.get("matrix", exp_obj.get("value", ""))) if isinstance(exp_obj.get("matrix"), list) else str(exp_obj.get("matrix", exp_obj.get("value", ""))))
-        ma = _get_mat(ans_obj, "matrix") if isinstance(ans_obj, dict) and "matrix" in ans_obj else parse_matrix_literal(str(ans_obj.get("value", ans_raw) if isinstance(ans_obj, dict) else ans_raw))
+        me = parse_matrix_literal(
+            json.dumps(exp_obj.get("matrix", exp_obj.get("value", "")))
+            if isinstance(exp_obj.get("matrix"), list)
+            else str(exp_obj.get("matrix", exp_obj.get("value", "")))
+        )
+        ma = (
+            _get_mat(ans_obj, "matrix")
+            if isinstance(ans_obj, dict) and "matrix" in ans_obj
+            else parse_matrix_literal(
+                str(ans_obj.get("value", ans_raw) if isinstance(ans_obj, dict) else ans_raw)
+            )
+        )
         if me is not None and ma is not None:
             if me.shape == ma.shape and _mat_zero(me - ma):
                 return _sv_ok("stem_univ_linalg", "矩阵/行最简形精确匹配。", str(exp_obj), ans_raw)
-        return _sv_fail(primary_code, details="矩阵或行最简形不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            primary_code, details="矩阵或行最简形不匹配。", tier="stem_univ_linalg", zh=zh
+        )
 
     if kind in ("basis", "vector_set"):
-        b_exp = [parse_vector_or_multiset_literal(v, sp) for v in exp_obj.get("vectors", exp_obj.get("basis", []))]
+        b_exp = [
+            parse_vector_or_multiset_literal(v, sp)
+            for v in exp_obj.get("vectors", exp_obj.get("basis", []))
+        ]
         if isinstance(ans_obj, dict):
-            b_ans = [parse_vector_or_multiset_literal(v, sp) for v in ans_obj.get("vectors", ans_obj.get("basis", []))]
+            b_ans = [
+                parse_vector_or_multiset_literal(v, sp)
+                for v in ans_obj.get("vectors", ans_obj.get("basis", []))
+            ]
         else:
             v_single = parse_vector_or_multiset_literal(ans_raw, sp)
             b_ans = [v_single] if v_single is not None else []
-        if b_exp and b_ans and all(v is not None for v in b_exp) and all(v is not None for v in b_ans):
+        if (
+            b_exp
+            and b_ans
+            and all(v is not None for v in b_exp)
+            and all(v is not None for v in b_ans)
+        ):
             me = sp.Matrix.hstack(*b_exp)
             ma = sp.Matrix.hstack(*b_ans)
-            if me.rows == ma.rows and me.rank() == ma.rank() == len(b_exp) == len(b_ans) and sp.Matrix.hstack(me, ma).rank() == me.rank():
-                return _sv_ok("stem_univ_linalg", "向量组等价且极大无关组/基张成空间一致。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_lin_indep_comb_err", details="基向量组张成空间或线性无关性不满足。", tier="stem_univ_linalg", zh=zh)
+            if (
+                me.rows == ma.rows
+                and me.rank() == ma.rank() == len(b_exp) == len(b_ans)
+                and sp.Matrix.hstack(me, ma).rank() == me.rank()
+            ):
+                return _sv_ok(
+                    "stem_univ_linalg",
+                    "向量组等价且极大无关组/基张成空间一致。",
+                    str(exp_obj),
+                    ans_raw,
+                )
+        return _sv_fail(
+            "ul_lin_indep_comb_err",
+            details="基向量组张成空间或线性无关性不满足。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind in ("affine_subspace", "solution_set", "affine_solution_set"):
         x_p_key = "x_p" if "x_p" in exp_obj else "particular"
@@ -3664,15 +4344,37 @@ def _verify_linalg_json(
             basis_a_list = ans_obj.get("basis", [])
             basis_a = [parse_vector_or_multiset_literal(v, sp) for v in basis_a_list]
             A_sys = _get_ctx_mat("A")
-            b_sys = parse_vector_or_multiset_literal(exp_obj.get("b", ctx.get("b")), sp) if (exp_obj.get("b") is not None or ctx.get("b") is not None) else None
+            b_sys = (
+                parse_vector_or_multiset_literal(exp_obj.get("b", ctx.get("b")), sp)
+                if (exp_obj.get("b") is not None or ctx.get("b") is not None)
+                else None
+            )
 
             if any(v is None for v in basis_a) or any(v is None for v in basis_e):
-                return _sv_fail("ul_nonhomog_sol_struct", details="基础解系向量格式无效。", tier="stem_univ_linalg", zh=zh)
+                return _sv_fail(
+                    "ul_nonhomog_sol_struct",
+                    details="基础解系向量格式无效。",
+                    tier="stem_univ_linalg",
+                    zh=zh,
+                )
 
             # Determine vector dimension n
             n_dim = (
-                A_sys.cols if A_sys is not None
-                else (part_e.rows if part_e is not None else (basis_e[0].rows if basis_e else (part_a.rows if part_a is not None else (basis_a[0].rows if basis_a else 0))))
+                A_sys.cols
+                if A_sys is not None
+                else (
+                    part_e.rows
+                    if part_e is not None
+                    else (
+                        basis_e[0].rows
+                        if basis_e
+                        else (
+                            part_a.rows
+                            if part_a is not None
+                            else (basis_a[0].rows if basis_a else 0)
+                        )
+                    )
+                )
             )
             if part_e is None:
                 part_e = sp.zeros(n_dim, 1)
@@ -3684,63 +4386,160 @@ def _verify_linalg_json(
                 if b_sys is None:
                     b_sys = sp.zeros(A_sys.rows, 1)
                 if _mat_zero(b_sys) and not _mat_zero(part_a):
-                    return _sv_fail("ul_nonhomog_sol_struct", details="齐次线性方程组特解必须为零向量。", tier="stem_univ_linalg", zh=zh)
+                    return _sv_fail(
+                        "ul_nonhomog_sol_struct",
+                        details="齐次线性方程组特解必须为零向量。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
                 if not _mat_zero(A_sys * part_a - b_sys):
-                    return _sv_fail("ul_homog_sol_omit_particular", details="特解 x_p 不满足 Ax = b。", tier="stem_univ_linalg", zh=zh)
+                    return _sv_fail(
+                        "ul_homog_sol_omit_particular",
+                        details="特解 x_p 不满足 Ax = b。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
                 V = sp.Matrix.hstack(*basis_a) if basis_a else sp.Matrix(n_dim, 0, [])
                 null_dim = n_dim - A_sys.rank()
-                if V.cols != null_dim or V.rank() != V.cols or (V.cols > 0 and not _mat_zero(A_sys * V)):
-                    return _sv_fail("ul_free_var_unit_basis_err", details="基础解系维数或正交于行空间条件不满足。", tier="stem_univ_linalg", zh=zh)
-                return _sv_ok("stem_univ_linalg", "线性方程组通解结构验证通过。", str(exp_obj), ans_raw)
+                if (
+                    V.cols != null_dim
+                    or V.rank() != V.cols
+                    or (V.cols > 0 and not _mat_zero(A_sys * V))
+                ):
+                    return _sv_fail(
+                        "ul_free_var_unit_basis_err",
+                        details="基础解系维数或正交于行空间条件不满足。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
+                return _sv_ok(
+                    "stem_univ_linalg", "线性方程组通解结构验证通过。", str(exp_obj), ans_raw
+                )
 
             if _mat_zero(part_e) and not _mat_zero(part_a):
-                return _sv_fail("ul_nonhomog_sol_struct", details="齐次系统特解应为零向量或 None。", tier="stem_univ_linalg", zh=zh)
+                return _sv_fail(
+                    "ul_nonhomog_sol_struct",
+                    details="齐次系统特解应为零向量或 None。",
+                    tier="stem_univ_linalg",
+                    zh=zh,
+                )
             if basis_e and basis_a:
                 me = sp.Matrix.hstack(*basis_e)
                 ma = sp.Matrix.hstack(*basis_a)
-                if me.rows == ma.rows and me.rank() == ma.rank() == len(basis_e) == len(basis_a) == sp.Matrix.hstack(me, ma).rank():
+                if (
+                    me.rows == ma.rows
+                    and me.rank()
+                    == ma.rank()
+                    == len(basis_e)
+                    == len(basis_a)
+                    == sp.Matrix.hstack(me, ma).rank()
+                ):
                     if sp.Matrix.hstack(me, part_a - part_e).rank() == me.rank():
-                        return _sv_ok("stem_univ_linalg", "仿射解集（特解+基础解系）等价。", str(exp_obj), ans_raw)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "仿射解集（特解+基础解系）等价。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
             elif not basis_e and not basis_a and _mat_zero(part_e - part_a):
                 return _sv_ok("stem_univ_linalg", "唯一解精确匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_nonhomog_sol_struct", details="线性方程组通解结构不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            "ul_nonhomog_sol_struct",
+            details="线性方程组通解结构不匹配。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "quad_form_matrix":
         me = parse_matrix_literal(str(exp_obj.get("matrix", "")))
-        ma = _get_mat(ans_obj, "matrix") if isinstance(ans_obj, dict) else parse_matrix_literal(ans_raw)
+        ma = (
+            _get_mat(ans_obj, "matrix")
+            if isinstance(ans_obj, dict)
+            else parse_matrix_literal(ans_raw)
+        )
         if me is not None and ma is not None:
             if not _mat_zero(ma - ma.T):
-                return _sv_fail("ul_quad_form_offdiag_half", details="二次型矩阵必须为对称矩阵。", tier="stem_univ_linalg", zh=zh)
+                return _sv_fail(
+                    "ul_quad_form_offdiag_half",
+                    details="二次型矩阵必须为对称矩阵。",
+                    tier="stem_univ_linalg",
+                    zh=zh,
+                )
             if _mat_zero(me - ma):
                 return _sv_ok("stem_univ_linalg", "二次型对称矩阵精确匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_quad_form_offdiag_half", details="二次型对称矩阵不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            "ul_quad_form_offdiag_half",
+            details="二次型对称矩阵不匹配。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind in ("quad_congruence_signature", "inertia", "inertia_pair"):
-        if isinstance(ans_obj, dict) and exp_obj.get("p") == ans_obj.get("p") and exp_obj.get("q") == ans_obj.get("q"):
+        if (
+            isinstance(ans_obj, dict)
+            and exp_obj.get("p") == ans_obj.get("p")
+            and exp_obj.get("q") == ans_obj.get("q")
+        ):
             return _sv_ok("stem_univ_linalg", "正负惯性指数 (p, q) 匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_quad_congruence_vs_sim", details="惯性指数 (p, q) 不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            "ul_quad_congruence_vs_sim",
+            details="惯性指数 (p, q) 不匹配。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     # --- Canonical 18 JSON kinds ---
     if kind == "trace_det_pair":
         if isinstance(ans_obj, dict):
-            te, ta = _parse_calc_sympy(str(exp_obj.get("trace", ""))), _parse_calc_sympy(str(ans_obj.get("trace", "")))
-            de, da = _parse_calc_sympy(str(exp_obj.get("det", ""))), _parse_calc_sympy(str(ans_obj.get("det", "")))
-            if te is not None and ta is not None and de is not None and da is not None and _sym_equal(te, ta) and _sym_equal(de, da):
+            te, ta = (
+                _parse_calc_sympy(str(exp_obj.get("trace", ""))),
+                _parse_calc_sympy(str(ans_obj.get("trace", ""))),
+            )
+            de, da = (
+                _parse_calc_sympy(str(exp_obj.get("det", ""))),
+                _parse_calc_sympy(str(ans_obj.get("det", ""))),
+            )
+            if (
+                te is not None
+                and ta is not None
+                and de is not None
+                and da is not None
+                and _sym_equal(te, ta)
+                and _sym_equal(de, da)
+            ):
                 return _sv_ok("stem_univ_linalg", "迹与行列式均匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_eigen_char_sign", details="矩阵的迹或行列式不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            "ul_eigen_char_sign", details="矩阵的迹或行列式不匹配。", tier="stem_univ_linalg", zh=zh
+        )
 
     if kind == "rank_pair":
-        if isinstance(ans_obj, dict) and exp_obj.get("r_A") == ans_obj.get("r_A") and exp_obj.get("r_B") == ans_obj.get("r_B"):
+        if (
+            isinstance(ans_obj, dict)
+            and exp_obj.get("r_A") == ans_obj.get("r_A")
+            and exp_obj.get("r_B") == ans_obj.get("r_B")
+        ):
             return _sv_ok("stem_univ_linalg", "矩阵秩对 (r_A, r_B) 匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_rank_ineq_dir_err", details="矩阵秩对不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            "ul_rank_ineq_dir_err", details="矩阵秩对不匹配。", tier="stem_univ_linalg", zh=zh
+        )
 
     if kind == "repeated_eigenvalue":
         if isinstance(ans_obj, dict):
             le = _parse_calc_sympy(str(exp_obj.get("lambda", "")))
             la = _parse_calc_sympy(str(ans_obj.get("lambda", "")))
-            if le is not None and la is not None and _sym_equal(le, la) and exp_obj.get("m_a") == ans_obj.get("m_a"):
+            if (
+                le is not None
+                and la is not None
+                and _sym_equal(le, la)
+                and exp_obj.get("m_a") == ans_obj.get("m_a")
+            ):
                 return _sv_ok("stem_univ_linalg", "重特征值及代数重数匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_eigen_char_sign", details="重特征值或代数重数不匹配。", tier="stem_univ_linalg", zh=zh)
+        return _sv_fail(
+            "ul_eigen_char_sign",
+            details="重特征值或代数重数不匹配。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "eigenvector_list":
         if isinstance(ans_obj, dict) and isinstance(ans_obj.get("pairs"), list):
@@ -3751,7 +4550,12 @@ def _verify_linalg_json(
                 for p in ans_pairs:
                     va = parse_vector_or_multiset_literal(p.get("v"), sp)
                     if va is None or _mat_zero(va):
-                        return _sv_fail("ul_eigvec_zero_accepted", details="特征向量不能为零向量。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_fail(
+                            "ul_eigvec_zero_accepted",
+                            details="特征向量不能为零向量。",
+                            tier="stem_univ_linalg",
+                            zh=zh,
+                        )
                 if A_mat is not None:
                     # Verify each (lambda, v) satisfies A*v == lambda*v and count per lambda
                     exp_lams = Counter(_parse_calc_sympy(str(p.get("lambda"))) for p in exp_pairs)
@@ -3761,11 +4565,20 @@ def _verify_linalg_json(
                         for p in ans_pairs:
                             lam_v = _parse_calc_sympy(str(p.get("lambda")))
                             va = parse_vector_or_multiset_literal(p.get("v"), sp)
-                            if lam_v is None or va is None or not _mat_zero(A_mat * va - lam_v * va):
+                            if (
+                                lam_v is None
+                                or va is None
+                                or not _mat_zero(A_mat * va - lam_v * va)
+                            ):
                                 all_ev_ok = False
                                 break
                         if all_ev_ok:
-                            return _sv_ok("stem_univ_linalg", "特征向量列表（允许非零标量缩放）验证通过。", str(exp_obj), ans_raw)
+                            return _sv_ok(
+                                "stem_univ_linalg",
+                                "特征向量列表（允许非零标量缩放）验证通过。",
+                                str(exp_obj),
+                                ans_raw,
+                            )
                 else:
                     # Match each pair up to non-zero scalar multiple (same lambda)
                     used = [False] * len(ans_pairs)
@@ -3779,7 +4592,14 @@ def _verify_linalg_json(
                                 continue
                             la = _parse_calc_sympy(str(pa.get("lambda")))
                             va = parse_vector_or_multiset_literal(pa.get("v"), sp)
-                            if le is not None and la is not None and _sym_equal(le, la) and ve is not None and va is not None and ve.rows == va.rows:
+                            if (
+                                le is not None
+                                and la is not None
+                                and _sym_equal(le, la)
+                                and ve is not None
+                                and va is not None
+                                and ve.rows == va.rows
+                            ):
                                 if sp.Matrix.hstack(ve, va).rank() == 1 and not _mat_zero(va):
                                     used[j] = True
                                     hit = True
@@ -3788,8 +4608,15 @@ def _verify_linalg_json(
                             all_ok = False
                             break
                     if all_ok:
-                        return _sv_ok("stem_univ_linalg", "特征值-特征向量对匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_eigvec_col_lambda_misalign", details="特征向量列表与特征值不匹配。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg", "特征值-特征向量对匹配。", str(exp_obj), ans_raw
+                        )
+        return _sv_fail(
+            "ul_eigvec_col_lambda_misalign",
+            details="特征向量列表与特征值不匹配。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind in ("diag_pair", "diag_reconstruct"):
         if isinstance(ans_obj, dict):
@@ -3802,34 +4629,87 @@ def _verify_linalg_json(
                 if Pe is not None and Le is not None and Pe.det() != 0:
                     A_mat = Pe * Le * Pe.inv()
             if Pa is not None and La is not None and A_mat is not None:
-                if Pa.rows == Pa.cols == A_mat.rows and La.shape == A_mat.shape and La.is_diagonal():
+                if (
+                    Pa.rows == Pa.cols == A_mat.rows
+                    and La.shape == A_mat.shape
+                    and La.is_diagonal()
+                ):
                     if Pa.det() == 0:
-                        return _sv_fail("ul_eigvec_zero_accepted", details="对角化矩阵 P 必须可逆（列向量线性无关）。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_fail(
+                            "ul_eigvec_zero_accepted",
+                            details="对角化矩阵 P 必须可逆（列向量线性无关）。",
+                            tier="stem_univ_linalg",
+                            zh=zh,
+                        )
                     if _mat_zero(A_mat * Pa - Pa * La):
                         if kind == "diag_reconstruct" and exp_obj.get("formula"):
                             # Also check formula if present
                             f_e = str(exp_obj.get("formula", "")).strip()
                             f_a = str(ans_obj.get("formula", f_e)).strip()
                             if f_a and _double_blind_matrix_ast_equiv(f_e, f_a) is False:
-                                return _sv_fail("ul_mat_power_diag_order", details="相似重构公式 PΛP^{-1} 顺序有误。", tier="stem_univ_linalg", zh=zh)
-                        return _sv_ok("stem_univ_linalg", "相似对角化 (P, Λ) 验证通过。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_eigvec_col_lambda_misalign", details="对角化矩阵 P 与对角矩阵 Λ 列序或特征值不对齐。", tier="stem_univ_linalg", zh=zh)
+                                return _sv_fail(
+                                    "ul_mat_power_diag_order",
+                                    details="相似重构公式 PΛP^{-1} 顺序有误。",
+                                    tier="stem_univ_linalg",
+                                    zh=zh,
+                                )
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "相似对角化 (P, Λ) 验证通过。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
+        return _sv_fail(
+            "ul_eigvec_col_lambda_misalign",
+            details="对角化矩阵 P 与对角矩阵 Λ 列序或特征值不对齐。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "orthonormal_basis":
         b_exp = [parse_vector_or_multiset_literal(v, sp) for v in exp_obj.get("vectors", [])]
         if isinstance(ans_obj, dict) and isinstance(ans_obj.get("vectors"), list):
             b_ans = [parse_vector_or_multiset_literal(v, sp) for v in ans_obj.get("vectors", [])]
-            if b_exp and b_ans and all(v is not None for v in b_exp) and all(v is not None for v in b_ans):
+            if (
+                b_exp
+                and b_ans
+                and all(v is not None for v in b_exp)
+                and all(v is not None for v in b_ans)
+            ):
                 me = sp.Matrix.hstack(*b_exp)
                 ma = sp.Matrix.hstack(*b_ans)
                 if not _mat_all_real(ma):
-                    return _sv_fail("ul_gram_schmidt_proj_err", details="正交规范基必须全为实向量。", tier="stem_univ_linalg", zh=zh)
-                if me.rows == ma.rows and len(b_exp) == len(b_ans) and sp.Matrix.hstack(me, ma).rank() == me.rank():
+                    return _sv_fail(
+                        "ul_gram_schmidt_proj_err",
+                        details="正交规范基必须全为实向量。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
+                if (
+                    me.rows == ma.rows
+                    and len(b_exp) == len(b_ans)
+                    and sp.Matrix.hstack(me, ma).rank() == me.rank()
+                ):
                     gram = (ma.T * ma).applyfunc(sp.simplify)
                     if gram == sp.eye(ma.cols):
-                        return _sv_ok("stem_univ_linalg", "标准正交基验证通过（实数、单位长度、两两正交且等价张成）。", str(exp_obj), ans_raw)
-                    return _sv_fail("ul_orthog_vec_norm_not_unit", details="正交基向量尚未单位化或两两不正交。", tier="stem_univ_linalg", zh=zh)
-        return _sv_fail("ul_gram_schmidt_proj_err", details="标准正交基不满足正交规范性或张成空间不一致。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "标准正交基验证通过（实数、单位长度、两两正交且等价张成）。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
+                    return _sv_fail(
+                        "ul_orthog_vec_norm_not_unit",
+                        details="正交基向量尚未单位化或两两不正交。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
+        return _sv_fail(
+            "ul_gram_schmidt_proj_err",
+            details="标准正交基不满足正交规范性或张成空间不一致。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "orthog_diag_pair":
         if isinstance(ans_obj, dict):
@@ -3843,16 +4723,41 @@ def _verify_linalg_json(
                     A_mat = Qe * Le * Qe.T
             if Qa is not None and La is not None and A_mat is not None:
                 if not _mat_all_real(Qa):
-                    return _sv_fail("ul_symm_orthog_eigvec", details="实对称矩阵正交矩阵 Q 必须全为实数。", tier="stem_univ_linalg", zh=zh)
-                if Qa.rows == Qa.cols == A_mat.rows and La.is_diagonal() and _mat_zero(Qa.T * Qa - sp.eye(Qa.rows)):
+                    return _sv_fail(
+                        "ul_symm_orthog_eigvec",
+                        details="实对称矩阵正交矩阵 Q 必须全为实数。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
+                if (
+                    Qa.rows == Qa.cols == A_mat.rows
+                    and La.is_diagonal()
+                    and _mat_zero(Qa.T * Qa - sp.eye(Qa.rows))
+                ):
                     if _mat_zero(Qa.T * A_mat * Qa - La):
-                        return _sv_ok("stem_univ_linalg", "正交对角化 (Q, Λ) 验证通过。", str(exp_obj), ans_raw)
-                return _sv_fail("ul_symm_orthog_eigvec", details="正交对角化 Q^T Q = I 或 Q^T A Q = Λ 不成立。", tier="stem_univ_linalg", zh=zh)
-        return _sv_fail("ul_symm_orthog_eigvec", details="正交对角化结果无效。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "正交对角化 (Q, Λ) 验证通过。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
+                return _sv_fail(
+                    "ul_symm_orthog_eigvec",
+                    details="正交对角化 Q^T Q = I 或 Q^T A Q = Λ 不成立。",
+                    tier="stem_univ_linalg",
+                    zh=zh,
+                )
+        return _sv_fail(
+            "ul_symm_orthog_eigvec", details="正交对角化结果无效。", tier="stem_univ_linalg", zh=zh
+        )
 
     if kind == "matrix_bundle":
         if isinstance(ans_obj, dict):
-            exp_mats = {k: parse_matrix_literal(json.dumps(v) if isinstance(v, list) else str(v)) for k, v in exp_obj.items() if k not in ("kind", "verifier_plugin", "checker")}
+            exp_mats = {
+                k: parse_matrix_literal(json.dumps(v) if isinstance(v, list) else str(v))
+                for k, v in exp_obj.items()
+                if k not in ("kind", "verifier_plugin", "checker")
+            }
             if exp_mats and all(m is not None for m in exp_mats.values()):
                 all_ok = True
                 for k, me in exp_mats.items():
@@ -3861,8 +4766,12 @@ def _verify_linalg_json(
                         all_ok = False
                         break
                 if all_ok:
-                    return _sv_ok("stem_univ_linalg", "矩阵束各矩阵精确匹配。", str(exp_obj), ans_raw)
-        return _sv_fail(primary_code, details="矩阵束存在不匹配矩阵。", tier="stem_univ_linalg", zh=zh)
+                    return _sv_ok(
+                        "stem_univ_linalg", "矩阵束各矩阵精确匹配。", str(exp_obj), ans_raw
+                    )
+        return _sv_fail(
+            primary_code, details="矩阵束存在不匹配矩阵。", tier="stem_univ_linalg", zh=zh
+        )
 
     if kind == "abstract_spectrum_bundle":
         if isinstance(ans_obj, dict):
@@ -3870,9 +4779,23 @@ def _verify_linalg_json(
             eigs_a = _parse_multiset_list(ans_obj.get("A_adj_eigs", []), sp)
             de = _parse_calc_sympy(str(exp_obj.get("det_B", "")))
             da = _parse_calc_sympy(str(ans_obj.get("det_B", "")))
-            if eigs_e is not None and eigs_a is not None and Counter(eigs_e) == Counter(eigs_a) and de is not None and da is not None and _sym_equal(de, da):
-                return _sv_ok("stem_univ_linalg", "抽象谱特征值多重集与行列式匹配。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_abstract_eigval_adj_inv_mix", details="抽象矩阵特征值或行列式不匹配。", tier="stem_univ_linalg", zh=zh)
+            if (
+                eigs_e is not None
+                and eigs_a is not None
+                and Counter(eigs_e) == Counter(eigs_a)
+                and de is not None
+                and da is not None
+                and _sym_equal(de, da)
+            ):
+                return _sv_ok(
+                    "stem_univ_linalg", "抽象谱特征值多重集与行列式匹配。", str(exp_obj), ans_raw
+                )
+        return _sv_fail(
+            "ul_abstract_eigval_adj_inv_mix",
+            details="抽象矩阵特征值或行列式不匹配。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "full_rank_decomp":
         if isinstance(ans_obj, dict):
@@ -3886,9 +4809,22 @@ def _verify_linalg_json(
                     A_mat = Fe * Ge
             if Fa is not None and Ga is not None and A_mat is not None:
                 r = A_mat.rank()
-                if Fa.shape == (A_mat.rows, r) and Ga.shape == (r, A_mat.cols) and Fa.rank() == r and Ga.rank() == r and _mat_zero(Fa * Ga - A_mat):
-                    return _sv_ok("stem_univ_linalg", "满秩分解 A = FG 验证通过。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_rank_ineq_dir_err", details="满秩分解维数、列/行满秩或乘积 FG = A 不满足。", tier="stem_univ_linalg", zh=zh)
+                if (
+                    Fa.shape == (A_mat.rows, r)
+                    and Ga.shape == (r, A_mat.cols)
+                    and Fa.rank() == r
+                    and Ga.rank() == r
+                    and _mat_zero(Fa * Ga - A_mat)
+                ):
+                    return _sv_ok(
+                        "stem_univ_linalg", "满秩分解 A = FG 验证通过。", str(exp_obj), ans_raw
+                    )
+        return _sv_fail(
+            "ul_rank_ineq_dir_err",
+            details="满秩分解维数、列/行满秩或乘积 FG = A 不满足。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "equiv_transform_pair":
         if isinstance(ans_obj, dict):
@@ -3904,8 +4840,18 @@ def _verify_linalg_json(
             if Pa is not None and Qa is not None and A_mat is not None and std_form is not None:
                 if Pa.rows == Pa.cols == A_mat.rows and Qa.rows == Qa.cols == A_mat.cols:
                     if Pa.det() != 0 and Qa.det() != 0 and _mat_zero(Pa * A_mat * Qa - std_form):
-                        return _sv_ok("stem_univ_linalg", "矩阵等价标准形变换 PAQ = B 验证通过。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_rank_ineq_dir_err", details="等价变换矩阵 P, Q 不可逆或 PAQ ≠ 标准形。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "矩阵等价标准形变换 PAQ = B 验证通过。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
+        return _sv_fail(
+            "ul_rank_ineq_dir_err",
+            details="等价变换矩阵 P, Q 不可逆或 PAQ ≠ 标准形。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "congruence_pair":
         if isinstance(ans_obj, dict):
@@ -3918,25 +4864,56 @@ def _verify_linalg_json(
                 if Ce is not None and De is not None and Ce.det() != 0:
                     A_mat = (Ce.T).inv() * De * Ce.inv()
             if Ca is not None and Da is not None and A_mat is not None:
-                if Ca.rows == Ca.cols == A_mat.rows and Da.shape == A_mat.shape and Ca.det() != 0 and Da.is_diagonal():
+                if (
+                    Ca.rows == Ca.cols == A_mat.rows
+                    and Da.shape == A_mat.shape
+                    and Ca.det() != 0
+                    and Da.is_diagonal()
+                ):
                     if _mat_zero(Ca.T * A_mat * Ca - Da):
-                        return _sv_ok("stem_univ_linalg", "二次型合同变换 C^T A C = D 验证通过。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_quad_congruence_vs_sim", details="合同变换矩阵 C 不可逆、D 非对角或 C^T A C ≠ D。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "二次型合同变换 C^T A C = D 验证通过。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
+        return _sv_fail(
+            "ul_quad_congruence_vs_sim",
+            details="合同变换矩阵 C 不可逆、D 非对角或 C^T A C ≠ D。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "relation_quad":
         if isinstance(ans_obj, dict):
             keys = ("equiv", "similar", "congruent", "orth_similar")
             if all(k in ans_obj and bool(ans_obj[k]) == bool(exp_obj.get(k)) for k in keys):
-                return _sv_ok("stem_univ_linalg", "矩阵等价/相似/合同/正交相似四元关系判定一致。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_sim_mat_order_inv", details="等价/相似/合同关系判定有误。", tier="stem_univ_linalg", zh=zh)
+                return _sv_ok(
+                    "stem_univ_linalg",
+                    "矩阵等价/相似/合同/正交相似四元关系判定一致。",
+                    str(exp_obj),
+                    ans_raw,
+                )
+        return _sv_fail(
+            "ul_sim_mat_order_inv",
+            details="等价/相似/合同关系判定有误。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "counterexample_pair":
         if isinstance(ans_obj, dict):
             Aa = _get_mat(ans_obj, "A")
             Ba = _get_mat(ans_obj, "B")
             if Aa is not None and Ba is not None and Aa.shape == Ba.shape and Aa.rows == Aa.cols:
+
                 def _symm_inertia(mat: Any) -> tuple[int, int, int] | None:
-                    if mat.rows != mat.cols or mat.free_symbols or not _mat_all_real(mat) or not _mat_zero(mat.T - mat):
+                    if (
+                        mat.rows != mat.cols
+                        or mat.free_symbols
+                        or not _mat_all_real(mat)
+                        or not _mat_zero(mat.T - mat)
+                    ):
                         return None
                     pos = neg = zero = 0
                     try:
@@ -3962,7 +4939,10 @@ def _verify_linalg_json(
                         return False
                     t_cp = sp.Symbol("_cp_t")
                     try:
-                        if sp.simplify(m1.charpoly(t_cp).as_expr() - m2.charpoly(t_cp).as_expr()) != 0:
+                        if (
+                            sp.simplify(m1.charpoly(t_cp).as_expr() - m2.charpoly(t_cp).as_expr())
+                            != 0
+                        ):
                             return False
                     except Exception:
                         return False
@@ -3976,7 +4956,9 @@ def _verify_linalg_json(
                             start = 0
                             for idx_j in range(n_j):
                                 if idx_j == n_j - 1 or sp.simplify(J[idx_j, idx_j + 1]) == 0:
-                                    blocks.append((sp.nsimplify(J[start, start]), idx_j - start + 1))
+                                    blocks.append(
+                                        (sp.nsimplify(J[start, start]), idx_j - start + 1)
+                                    )
                                     start = idx_j + 1
                             return Counter(blocks)
 
@@ -4032,27 +5014,56 @@ def _verify_linalg_json(
                         pass
                     return False
 
-                target_rel = str(exp_obj.get("predicate") or exp_obj.get("target_relation") or ctx.get("predicate") or "").lower()
+                target_rel = str(
+                    exp_obj.get("predicate")
+                    or exp_obj.get("target_relation")
+                    or ctx.get("predicate")
+                    or ""
+                ).lower()
                 if target_rel == "congruent_not_similar":
                     in_a = _symm_inertia(Aa)
                     in_b = _symm_inertia(Ba)
                     t_cp = sp.Symbol("_cp_t")
-                    diff_eigs = sp.simplify(Aa.charpoly(t_cp).as_expr() - Ba.charpoly(t_cp).as_expr()) != 0
+                    diff_eigs = (
+                        sp.simplify(Aa.charpoly(t_cp).as_expr() - Ba.charpoly(t_cp).as_expr()) != 0
+                    )
                     if in_a is not None and in_b is not None and in_a == in_b and diff_eigs:
-                        return _sv_ok("stem_univ_linalg", "反例矩阵对满足合同但不相似。", str(exp_obj), ans_raw)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "反例矩阵对满足合同但不相似。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
                 elif target_rel == "similar_not_congruent":
                     if _matrices_similar(Aa, Ba) and _matrices_not_congruent_real(Aa, Ba):
-                        return _sv_ok("stem_univ_linalg", "反例矩阵对满足相似但不合同。", str(exp_obj), ans_raw)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "反例矩阵对满足相似但不合同。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
                 else:
                     # Fallback: check invariants differ on expected failure relation
                     Ae = _get_mat(exp_obj, "A")
                     Be = _get_mat(exp_obj, "B")
                     if Ae is not None and Be is not None:
                         same_eq = (Ae.rank() == Be.rank()) == (Aa.rank() == Ba.rank())
-                        same_sim = (Ae.eigenvals() == Be.eigenvals()) == (Aa.eigenvals() == Ba.eigenvals())
+                        same_sim = (Ae.eigenvals() == Be.eigenvals()) == (
+                            Aa.eigenvals() == Ba.eigenvals()
+                        )
                         if same_eq and same_sim:
-                            return _sv_ok("stem_univ_linalg", "反例矩阵对满足目标不变式分离性质。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_equiv_implies_sim_converse", details="反例矩阵对不满足题目构造条件。", tier="stem_univ_linalg", zh=zh)
+                            return _sv_ok(
+                                "stem_univ_linalg",
+                                "反例矩阵对满足目标不变式分离性质。",
+                                str(exp_obj),
+                                ans_raw,
+                            )
+        return _sv_fail(
+            "ul_equiv_implies_sim_converse",
+            details="反例矩阵对不满足题目构造条件。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     if kind == "svd_triple":
         if isinstance(ans_obj, dict):
@@ -4061,20 +5072,39 @@ def _verify_linalg_json(
             Va = _get_mat(ans_obj, "V")
             A_mat = _get_ctx_mat("A")
             if A_mat is None:
-                Ue, Se, Ve = _get_mat(exp_obj, "U"), _get_mat(exp_obj, "Sigma"), _get_mat(exp_obj, "V")
+                Ue, Se, Ve = (
+                    _get_mat(exp_obj, "U"),
+                    _get_mat(exp_obj, "Sigma"),
+                    _get_mat(exp_obj, "V"),
+                )
                 if Ue is not None and Se is not None and Ve is not None:
                     A_mat = Ue * Se * Ve.T
             if Ua is not None and Sa is not None and Va is not None and A_mat is not None:
                 m_dim, n_dim = A_mat.rows, A_mat.cols
                 if not (_mat_all_real(Ua) and _mat_all_real(Va) and _mat_all_real(Sa)):
-                    return _sv_fail("ul_svd_uv_same_basis_err", details="SVD 分解矩阵 U, Σ, V 必须全为实矩阵。", tier="stem_univ_linalg", zh=zh)
+                    return _sv_fail(
+                        "ul_svd_uv_same_basis_err",
+                        details="SVD 分解矩阵 U, Σ, V 必须全为实矩阵。",
+                        tier="stem_univ_linalg",
+                        zh=zh,
+                    )
                 # Support Full (m x m, m x n, n x n) or Reduced/Thin (m x k, k x k, n x k)
                 k = Sa.rows
                 valid_shape = (
-                    (Ua.shape == (m_dim, m_dim) and Sa.shape == (m_dim, n_dim) and Va.shape == (n_dim, n_dim))
-                    or (Ua.shape == (m_dim, k) and Sa.shape == (k, k) and Va.shape == (n_dim, k) and k >= A_mat.rank())
+                    Ua.shape == (m_dim, m_dim)
+                    and Sa.shape == (m_dim, n_dim)
+                    and Va.shape == (n_dim, n_dim)
+                ) or (
+                    Ua.shape == (m_dim, k)
+                    and Sa.shape == (k, k)
+                    and Va.shape == (n_dim, k)
+                    and k >= A_mat.rank()
                 )
-                if valid_shape and _mat_zero(Ua.T * Ua - sp.eye(Ua.cols)) and _mat_zero(Va.T * Va - sp.eye(Va.cols)):
+                if (
+                    valid_shape
+                    and _mat_zero(Ua.T * Ua - sp.eye(Ua.cols))
+                    and _mat_zero(Va.T * Va - sp.eye(Va.cols))
+                ):
                     # Verify Sigma is diagonal, non-negative, descending
                     diag_ok = True
                     prev_sv = None
@@ -4089,25 +5119,42 @@ def _verify_linalg_json(
                                 if not (el.is_number and el.is_real and el >= 0):
                                     diag_ok = False
                                     break
-                                if prev_sv is not None and float(el.evalf()) > float(prev_sv.evalf()) + 1e-9:
+                                if (
+                                    prev_sv is not None
+                                    and float(el.evalf()) > float(prev_sv.evalf()) + 1e-9
+                                ):
                                     diag_ok = False
                                     break
                                 prev_sv = el
                         if not diag_ok:
                             break
                     if diag_ok and _mat_zero(Ua * Sa * Va.T - A_mat):
-                        return _sv_ok("stem_univ_linalg", "奇异值分解 A = U Σ V^T（支持 Full/Thin 及同步符号翻转）验证通过。", str(exp_obj), ans_raw)
-        return _sv_fail("ul_svd_singular_vs_eigval", details="奇异值分解正交性、非负降序奇异值或乘积 UΣV^T = A 不满足。", tier="stem_univ_linalg", zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "奇异值分解 A = U Σ V^T（支持 Full/Thin 及同步符号翻转）验证通过。",
+                            str(exp_obj),
+                            ans_raw,
+                        )
+        return _sv_fail(
+            "ul_svd_singular_vs_eigval",
+            details="奇异值分解正交性、非负降序奇异值或乘积 UΣV^T = A 不满足。",
+            tier="stem_univ_linalg",
+            zh=zh,
+        )
 
     exp_val = str(exp_obj.get("value", exp_obj.get("expected", ""))).strip()
     if exp_val:
         se = _parse_calc_sympy(exp_val)
-        sa = _parse_calc_sympy(str(ans_obj.get("value", ans_raw) if isinstance(ans_obj, dict) else ans_raw))
+        sa = _parse_calc_sympy(
+            str(ans_obj.get("value", ans_raw) if isinstance(ans_obj, dict) else ans_raw)
+        )
         if se is not None and sa is not None and _sym_equal(se, sa):
             return _sv_ok("stem_univ_linalg", "线性代数结构化结果匹配。", exp_val, ans_raw)
     if ans_obj == exp_obj:
         return _sv_ok("stem_univ_linalg", "结构化答案完全匹配。", str(exp_obj), ans_raw)
-    return _sv_fail(primary_code, details="线性代数结构化答案不匹配。", tier="stem_univ_linalg", zh=zh)
+    return _sv_fail(
+        primary_code, details="线性代数结构化答案不匹配。", tier="stem_univ_linalg", zh=zh
+    )
 
 
 def _is_ref_only(mat: Any, sp: Any) -> bool:
@@ -4160,24 +5207,42 @@ def verify_linalg_answer(
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
     if not ans_raw:
-        return _sv_fail(primary_code, details="作答为空。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            primary_code,
+            details="作答为空。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
-    d_hit = _match_distractors(exp_raw, ans_raw, distractor_misconceptions, tier="stem_univ_linalg", zh=zh)
+    d_hit = _match_distractors(
+        exp_raw, ans_raw, distractor_misconceptions, tier="stem_univ_linalg", zh=zh
+    )
     if d_hit is not None:
         return d_hit
 
     if answer_type == "choice":
         exp_n0, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
         ans_n0, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
-        if ans_raw.strip("$ ") == exp_raw.strip("$ ") or re.sub(r"[\s$]+", "", exp_n0) == re.sub(r"[\s$]+", "", ans_n0):
+        if ans_raw.strip("$ ") == exp_raw.strip("$ ") or re.sub(r"[\s$]+", "", exp_n0) == re.sub(
+            r"[\s$]+", "", ans_n0
+        ):
             return _sv_ok("stem_univ_linalg", "线代选择题作答正确。", exp_raw, ans_raw)
-        return _sv_fail(primary_code, details=f"线代选择题作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            primary_code,
+            details=f"线代选择题作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     if exp_raw.startswith("{"):
         try:
             exp_obj = json.loads(exp_raw)
             if isinstance(exp_obj, dict) and "kind" in exp_obj:
-                return _verify_linalg_json(exp_obj, ans_raw, bare_checker, zh, problem_context=problem_context)
+                return _verify_linalg_json(
+                    exp_obj, ans_raw, bare_checker, zh, problem_context=problem_context
+                )
         except Exception:
             pass
 
@@ -4193,13 +5258,27 @@ def verify_linalg_answer(
         if target_eigs is not None and require_non_diag is not None:
             ma = parse_matrix_literal(ans_norm)
             if ma is not None and ma.rows == ma.cols:
-                t_map = Counter(_parse_calc_sympy(str(k)) for k in (target_eigs if isinstance(target_eigs, list) else []))
+                t_map = Counter(
+                    _parse_calc_sympy(str(k))
+                    for k in (target_eigs if isinstance(target_eigs, list) else [])
+                )
                 if not t_map and isinstance(target_eigs, dict):
                     t_map = {_parse_calc_sympy(str(k)): int(v) for k, v in target_eigs.items()}
                 a_eigs = {sp.simplify(k): int(v) for k, v in ma.eigenvals().items()}
                 if a_eigs == dict(t_map) and (not ma.is_diagonalizable()) == bool(require_non_diag):
-                    return _sv_ok("stem_univ_linalg", "构造矩阵满足给定特征值重数与不可对角化/可对角化条件。", exp_raw, ans_raw)
-                return _sv_fail("ul_diag_geom_mult_miss", details="构造矩阵的特征值或几何重数（可对角化性）不满足要求。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                    return _sv_ok(
+                        "stem_univ_linalg",
+                        "构造矩阵满足给定特征值重数与不可对角化/可对角化条件。",
+                        exp_raw,
+                        ans_raw,
+                    )
+                return _sv_fail(
+                    "ul_diag_geom_mult_miss",
+                    details="构造矩阵的特征值或几何重数（可对角化性）不满足要求。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
 
     if bare_checker == "check_eigen_trace_det":
         ms_e = _parse_multiset_list(exp_norm, sp)
@@ -4207,20 +5286,49 @@ def verify_linalg_answer(
         if ms_e is not None and ms_a is not None:
             if Counter(ms_e) == Counter(ms_a):
                 return _sv_ok("stem_univ_linalg", "特征值多重集匹配。", exp_raw, ans_raw)
-            return _sv_fail("ul_eigen_char_sign", details="特征值集合（含重数）不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_eigen_char_sign",
+                details="特征值集合（含重数）不匹配。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_gram_schmidt_step":
         ve = parse_vector_or_multiset_literal(exp_norm, sp)
         va = parse_vector_or_multiset_literal(ans_norm, sp)
         if ve is not None and va is not None and ve.rows == va.rows:
             if _mat_zero(va):
-                return _sv_fail("ul_gram_schmidt_proj_err", details="正交化向量不能为零向量。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "ul_gram_schmidt_proj_err",
+                    details="正交化向量不能为零向量。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             if not _mat_all_real(va):
-                return _sv_fail("ul_gram_schmidt_proj_err", details="正交化向量必须为实向量。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "ul_gram_schmidt_proj_err",
+                    details="正交化向量必须为实向量。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             # Check collinearity (integer-scaled orthogonal step like [-1,-1,2] == [-1/2,-1/2,1])
             if sp.Matrix.hstack(ve, va).rank() == 1:
-                return _sv_ok("stem_univ_linalg", "施密特正交化向量（允许非零实数比例缩放）等价。", exp_raw, ans_raw)
-            return _sv_fail("ul_gram_schmidt_proj_err", details="施密特正交化向量方向不正确。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_ok(
+                    "stem_univ_linalg",
+                    "施密特正交化向量（允许非零实数比例缩放）等价。",
+                    exp_raw,
+                    ans_raw,
+                )
+            return _sv_fail(
+                "ul_gram_schmidt_proj_err",
+                details="施密特正交化向量方向不正确。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_vector_lin_comb_and_basis":
         # Check maximal independent index subset if A is in problem_context
@@ -4229,21 +5337,48 @@ def verify_linalg_answer(
             try:
                 idxs = json.loads(ans_norm)
                 r = A_ctx.rank()
-                if len(idxs) == r and len(set(idxs)) == r and all(0 <= i < A_ctx.cols for i in idxs):
+                if (
+                    len(idxs) == r
+                    and len(set(idxs)) == r
+                    and all(0 <= i < A_ctx.cols for i in idxs)
+                ):
                     sub = sp.Matrix.hstack(*[A_ctx.col(i) for i in idxs])
                     if sub.rank() == r:
-                        return _sv_ok("stem_univ_linalg", "所选向量组下标构成合法极大线性无关组。", exp_raw, ans_raw)
-                return _sv_fail("ul_max_indep_pick_rref_rows", details="所选向量组不构成极大线性无关组。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                        return _sv_ok(
+                            "stem_univ_linalg",
+                            "所选向量组下标构成合法极大线性无关组。",
+                            exp_raw,
+                            ans_raw,
+                        )
+                return _sv_fail(
+                    "ul_max_indep_pick_rref_rows",
+                    details="所选向量组不构成极大线性无关组。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             except Exception:
                 pass
         # Check linear combination A * c == beta
-        beta_ctx = parse_vector_or_multiset_literal(ctx["beta"], sp) if ctx.get("beta") is not None else None
+        beta_ctx = (
+            parse_vector_or_multiset_literal(ctx["beta"], sp)
+            if ctx.get("beta") is not None
+            else None
+        )
         if A_ctx is not None and beta_ctx is not None:
             ca = parse_vector_or_multiset_literal(ans_norm, sp)
             if ca is not None and ca.rows == A_ctx.cols:
                 if _mat_zero(A_ctx * ca - beta_ctx):
-                    return _sv_ok("stem_univ_linalg", "线性表出系数满足 A c = β。", exp_raw, ans_raw)
-                return _sv_fail("ul_lin_indep_comb_err", details="线性组合系数不满足 A c = β。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                    return _sv_ok(
+                        "stem_univ_linalg", "线性表出系数满足 A c = β。", exp_raw, ans_raw
+                    )
+                return _sv_fail(
+                    "ul_lin_indep_comb_err",
+                    details="线性组合系数不满足 A c = β。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
 
     if bare_checker == "check_least_squares_projection":
         A_ctx = parse_matrix_literal(str(ctx["A"])) if ctx.get("A") is not None else None
@@ -4252,8 +5387,19 @@ def verify_linalg_answer(
             xa = parse_vector_or_multiset_literal(ans_norm, sp)
             if xa is not None and xa.rows == A_ctx.cols:
                 if _mat_zero(A_ctx.T * (A_ctx * xa - b_ctx)):
-                    return _sv_ok("stem_univ_linalg", "最小二乘解满足正规方程 A^T(Ax̂ - b) = 0。", exp_raw, ans_raw)
-                return _sv_fail("ul_least_squares_norm_eq", details="作答不满足最小二乘正规方程 A^T(Ax̂ - b) = 0。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                    return _sv_ok(
+                        "stem_univ_linalg",
+                        "最小二乘解满足正规方程 A^T(Ax̂ - b) = 0。",
+                        exp_raw,
+                        ans_raw,
+                    )
+                return _sv_fail(
+                    "ul_least_squares_norm_eq",
+                    details="作答不满足最小二乘正规方程 A^T(Ax̂ - b) = 0。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
 
     if bare_checker == "check_eigen_pair_and_diag_equiv":
         A_ctx = parse_matrix_literal(str(ctx["A"])) if ctx.get("A") is not None else None
@@ -4261,16 +5407,39 @@ def verify_linalg_answer(
         va = parse_vector_or_multiset_literal(ans_norm, sp)
         if va is not None:
             if _mat_zero(va):
-                return _sv_fail("ul_eigvec_zero_accepted", details="特征向量不能为零向量。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "ul_eigvec_zero_accepted",
+                    details="特征向量不能为零向量。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             if A_ctx is not None and lam_ctx is not None and va.rows == A_ctx.rows:
                 if _mat_zero(A_ctx * va - lam_ctx * va):
-                    return _sv_ok("stem_univ_linalg", "特征向量满足 Av = λv（非零实倍数等价）。", exp_raw, ans_raw)
-                return _sv_fail("ul_eigvec_col_lambda_misalign", details="作答不满足 Av = λv。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                    return _sv_ok(
+                        "stem_univ_linalg",
+                        "特征向量满足 Av = λv（非零实倍数等价）。",
+                        exp_raw,
+                        ans_raw,
+                    )
+                return _sv_fail(
+                    "ul_eigvec_col_lambda_misalign",
+                    details="作答不满足 Av = λv。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             ve = parse_vector_or_multiset_literal(exp_norm, sp)
             if ve is not None and ve.rows == va.rows:
                 if sp.Matrix.hstack(ve, va).rank() == 1:
                     return _sv_ok("stem_univ_linalg", "特征向量非零比例等价。", exp_raw, ans_raw)
-                return _sv_fail("ul_eigvec_col_lambda_misalign", details="特征向量方向与特征值不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "ul_eigvec_col_lambda_misalign",
+                    details="特征向量方向与特征值不匹配。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
 
     if bare_checker == "check_quad_form_sym":
         # Support matrix literal OR polynomial expansion `f(x_1, x_2, ...)`
@@ -4278,12 +5447,30 @@ def verify_linalg_answer(
         ma_q = parse_matrix_literal(ans_norm)
         if me_q is not None and ma_q is not None:
             if ma_q.shape != me_q.shape:
-                return _sv_fail("ul_matmul_dim_mismatch", details="二次型矩阵维数不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "ul_matmul_dim_mismatch",
+                    details="二次型矩阵维数不匹配。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             if not _mat_zero(ma_q - ma_q.T):
-                return _sv_fail("ul_quad_form_offdiag_half", details="二次型矩阵必须为对称矩阵（非对角交叉项需平分 a_ij = a_ji）。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "ul_quad_form_offdiag_half",
+                    details="二次型矩阵必须为对称矩阵（非对角交叉项需平分 a_ij = a_ji）。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             if _mat_zero(me_q - ma_q):
                 return _sv_ok("stem_univ_linalg", "二次型对称矩阵精确匹配。", exp_raw, ans_raw)
-            return _sv_fail("ul_quad_form_offdiag_half", details="二次型对称矩阵元素不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_quad_form_offdiag_half",
+                details="二次型对称矩阵元素不匹配。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_matmul_dims":
         # Ordered 1D tuple/list match (e.g. diagonal entries or matrix dims `(m, n)`)
@@ -4292,7 +5479,13 @@ def verify_linalg_answer(
         if ve_ord is not None and va_ord is not None and parse_matrix_literal(exp_norm) is None:
             if ve_ord.shape == va_ord.shape and _mat_zero(ve_ord - va_ord):
                 return _sv_ok("stem_univ_linalg", "有序列表/维度精确匹配。", exp_raw, ans_raw)
-            return _sv_fail("ul_matmul_dim_mismatch", details="有序列表或矩阵维度不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_matmul_dim_mismatch",
+                details="有序列表或矩阵维度不匹配。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_matrix_eq_and_block_inv":
         # Solve A * X * B == C when context provides A, B, C
@@ -4304,53 +5497,117 @@ def verify_linalg_answer(
             if Xa is not None:
                 lhs = A_ctx * Xa * B_ctx if B_ctx is not None else A_ctx * Xa
                 if lhs.shape == C_ctx.shape and _mat_zero(lhs - C_ctx):
-                    return _sv_ok("stem_univ_linalg", "矩阵方程解精确满足乘法约束。", exp_raw, ans_raw)
+                    return _sv_ok(
+                        "stem_univ_linalg", "矩阵方程解精确满足乘法约束。", exp_raw, ans_raw
+                    )
 
     # Generic Matrix Literal Comparison (incl. 1D === 2D column vector check when appropriate)
     me = parse_matrix_literal(exp_norm)
     ma = parse_matrix_literal(ans_norm)
     if me is not None and ma is not None:
         if me.shape != ma.shape:
-            return _sv_fail("ul_matmul_dim_mismatch", details=f"矩阵维数不匹配（期望 {me.shape}，实际 {ma.shape}）。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_matmul_dim_mismatch",
+                details=f"矩阵维数不匹配（期望 {me.shape}，实际 {ma.shape}）。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if _mat_zero(me - ma):
             return _sv_ok("stem_univ_linalg", "矩阵精确匹配。", exp_raw, ans_raw)
         if bare_checker == "check_rref_solution" and _is_ref_only(ma, sp):
-            return _sv_fail("ul_rref_pivot_not_cleared", details="矩阵仅化为行阶梯形（REF），尚未化为行最简形（主元非 1 或主元上方未清零）。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_rref_pivot_not_cleared",
+                details="矩阵仅化为行阶梯形（REF），尚未化为行最简形（主元非 1 或主元上方未清零）。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if me.T.shape == ma.shape and _mat_zero(me.T - ma):
-            return _sv_fail("ul_mat_transpose_entry_err", details="矩阵与参考答案互为转置。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
-        return _sv_fail(primary_code, details="矩阵元素值不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_mat_transpose_entry_err",
+                details="矩阵与参考答案互为转置。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        return _sv_fail(
+            primary_code,
+            details="矩阵元素值不匹配。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # 10-Token Non-Commutative Matrix AST Evaluation
     db_eq = _double_blind_matrix_ast_equiv(exp_norm, ans_norm, question=question)
     if db_eq == "SCALAR_ADD":
-        return _sv_fail("ul_mat_poly_identity_drop", details="矩阵多项式中常数项必须乘以单位矩阵 E/I，不能直接与矩阵相加减。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "ul_mat_poly_identity_drop",
+            details="矩阵多项式中常数项必须乘以单位矩阵 E/I，不能直接与矩阵相加减。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if db_eq == "DIV_MATRIX":
-        return _sv_fail("ul_mat_eq_side_swap", details="矩阵没有除法运算，应使用左乘或右乘逆矩阵 A^{-1}。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "ul_mat_eq_side_swap",
+            details="矩阵没有除法运算，应使用左乘或右乘逆矩阵 A^{-1}。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     if db_eq is True:
         return _sv_ok("stem_univ_linalg", "非交换矩阵代数表达式等价。", exp_raw, ans_raw)
     if db_eq is False:
-        has_inv_or_trans = any(tok in (exp_norm + ans_norm) for tok in ("^{-1}", "^-1", "^T", "^t", "^*", "^H"))
+        has_inv_or_trans = any(
+            tok in (exp_norm + ans_norm) for tok in ("^{-1}", "^-1", "^T", "^t", "^*", "^H")
+        )
         err_code = (
             "ul_inv_trans_order_keep"
-            if (bare_checker == "check_reverse_order_law" or (not bare_checker and has_inv_or_trans))
+            if (
+                bare_checker == "check_reverse_order_law" or (not bare_checker and has_inv_or_trans)
+            )
             else (primary_code if bare_checker else "ul_matmul_commute_assume")
         )
-        return _sv_fail(err_code, details="矩阵代数表达式非等价。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            err_code,
+            details="矩阵代数表达式非等价。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Interval / Number set fallback for parametric linalg checks (e.g. positive definite parameter range, eigenvalues)
-    if bare_checker in ("check_quad_congruence_and_sylvester", "check_diagonalizable", "check_rank_and_equiv_form"):
+    if bare_checker in (
+        "check_quad_congruence_and_sylvester",
+        "check_diagonalizable",
+        "check_rank_and_equiv_form",
+    ):
         iv_e = parse_interval_set(exp_norm)
         iv_a = parse_interval_set(ans_norm)
         if iv_e is not None and iv_a is not None:
             if iv_e == iv_a:
                 return _sv_ok("stem_univ_linalg", "参数范围区间等价。", exp_raw, ans_raw)
-            return _sv_fail(primary_code, details="参数取值范围不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                primary_code,
+                details="参数取值范围不匹配。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         ns_e = parse_number_set(exp_norm)
         ns_a = parse_number_set(ans_norm)
         if ns_e is not None and ns_a is not None and (len(ns_e) > 1 or len(ns_a) > 1):
             if _sets_equal_unordered(ns_e, ns_a):
                 return _sv_ok("stem_univ_linalg", "参数集合匹配。", exp_raw, ans_raw)
-            return _sv_fail(primary_code, details="参数解集不匹配。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                primary_code,
+                details="参数解集不匹配。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     # Scalar / Symbolic polynomial equivalence (`det`, `rank_nullity`, `det_scalar_pow`, equations like `1+a=0`)
     se = _parse_calc_sympy(exp_norm)
@@ -4359,14 +5616,46 @@ def verify_linalg_answer(
         if _sym_equal(se, sa):
             return _sv_ok("stem_univ_linalg", "线代标量/多项式精确等价。", exp_raw, ans_raw)
         if bare_checker == "check_det_scalar_pow":
-            return _sv_fail("ul_det_scalar_power_drop", details="数乘矩阵行列式应提公因子 k^n 或 (k^n 幂次)，而非线性倍数 k。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_det_scalar_power_drop",
+                details="数乘矩阵行列式应提公因子 k^n 或 (k^n 幂次)，而非线性倍数 k。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if bare_checker == "check_rank_nullity":
-            return _sv_fail("ul_rank_nullity_miss", details="零空间维数应为 n - r(A)。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
-        if _sym_equal(se, -sa) and bare_checker in ("check_det_exact_symbolic", "check_eigen_trace_det"):
-            return _sv_fail(primary_code, details="行列式或特征多项式符号相反。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
-        return _sv_fail(primary_code, details=f"数值/符号不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "ul_rank_nullity_miss",
+                details="零空间维数应为 n - r(A)。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        if _sym_equal(se, -sa) and bare_checker in (
+            "check_det_exact_symbolic",
+            "check_eigen_trace_det",
+        ):
+            return _sv_fail(
+                primary_code,
+                details="行列式或特征多项式符号相反。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        return _sv_fail(
+            primary_code,
+            details=f"数值/符号不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
-    if "=" in exp_norm and "=" in ans_norm and exp_norm.count("=") == 1 and ans_norm.count("=") == 1:
+    if (
+        "=" in exp_norm
+        and "=" in ans_norm
+        and exp_norm.count("=") == 1
+        and ans_norm.count("=") == 1
+    ):
         fe = _parse_implicit_eq(exp_norm)
         fa = _parse_implicit_eq(ans_norm)
         if fe is not None and fa is not None and _implicit_eqs_equiv(fe, fa):
@@ -4375,7 +5664,13 @@ def verify_linalg_answer(
     if re.sub(r"[\s$]+", "", exp_norm) == re.sub(r"[\s$]+", "", ans_norm):
         return _sv_ok("stem_univ_linalg", "线代结论一致。", exp_raw, ans_raw)
 
-    return _sv_fail(primary_code, details=f"线性代数作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_linalg", expected_answer=exp_raw, zh=zh)
+    return _sv_fail(
+        primary_code,
+        details=f"线性代数作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+        tier="stem_univ_linalg",
+        expected_answer=exp_raw,
+        zh=zh,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -4578,11 +5873,15 @@ def _parse_prob_inequality(raw: str) -> tuple[Any, ...] | None:
     s = _preprocess_prob_expr(raw)
     s = s.replace(r"\le", "<=").replace(r"\leq", "<=").replace("≤", "<=")
     s = s.replace(r"\ge", ">=").replace(r"\geq", ">=").replace("≥", ">=")
-    m_ch = re.fullmatch(r"(.+?)\s*(<=|>=|<|>)\s*([a-zA-Z\\][a-zA-Z0-9_{}\\]*)\s*(<=|>=|<|>)\s*(.+)", s)
+    m_ch = re.fullmatch(
+        r"(.+?)\s*(<=|>=|<|>)\s*([a-zA-Z\\][a-zA-Z0-9_{}\\]*)\s*(<=|>=|<|>)\s*(.+)", s
+    )
     if m_ch:
         g1, op1, g_var, op2, g5 = m_ch.groups()
         var_s = _preprocess_calc_latex(g_var).strip()
-        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var_s) and not any(op in g1 or op in g5 for op in ("<", ">")):
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var_s) and not any(
+            op in g1 or op in g5 for op in ("<", ">")
+        ):
             if op1 in ("<=", "<") and op2 in ("<=", "<"):
                 lo = _parse_prob_sympy(g1)
                 hi = _parse_prob_sympy(g5)
@@ -4630,7 +5929,12 @@ def _parse_prob_distribution(raw: str) -> tuple[str, tuple[Any, ...]] | None:
     """Parse `N(mu, s^2)`, `B(n, p)`, `P(lam)`, `Exp(lam)`, `chi2(df)`, `t(df)`, `F(d1, d2)`."""
     s = _preprocess_prob_expr(raw)
     s = re.sub(r"^(?:[A-Za-z](?:_\d+)?\s*(?:~|\\sim|服从)\s*)", "", s).strip()
-    s = s.replace(r"\chi^2", "chi2").replace(r"\chi^{2}", "chi2").replace("χ²", "chi2").replace("χ^2", "chi2")
+    s = (
+        s.replace(r"\chi^2", "chi2")
+        .replace(r"\chi^{2}", "chi2")
+        .replace("χ²", "chi2")
+        .replace("χ^2", "chi2")
+    )
     s = re.sub(r"chi\s*\^\s*\{?\s*2\s*\}?", "chi2", s, flags=re.I)
     m = re.fullmatch(r"(N|B|Bin|Binomial|P|Poisson|Exp|chi2|t|F)\s*\(\s*(.+)\s*\)", s, flags=re.I)
     if not m:
@@ -4662,29 +5966,74 @@ def _hypothesis_fsm_verify(
     zh: bool = True,
 ) -> StemVerifyResult | None:
     """Shared Target-Polarity-Fallacy FSM across `check_hypothesis_decision`, `check_chi2_gof_conting`, `check_anova_oneway`."""
-    exp_l = re.sub(r"[\s$_]+", "", exp_raw).lower().replace("h_0", "h0").replace("h_1", "h1").replace("h_a", "h1")
-    ans_l = re.sub(r"[\s$_]+", "", ans_raw).lower().replace("h_0", "h0").replace("h_1", "h1").replace("h_a", "h1")
+    exp_l = (
+        re.sub(r"[\s$_]+", "", exp_raw)
+        .lower()
+        .replace("h_0", "h0")
+        .replace("h_1", "h1")
+        .replace("h_a", "h1")
+    )
+    ans_l = (
+        re.sub(r"[\s$_]+", "", ans_raw)
+        .lower()
+        .replace("h_0", "h0")
+        .replace("h_1", "h1")
+        .replace("h_a", "h1")
+    )
 
     # Priority 1: Fallacy detection on student answer (unless expected itself asks to name the fallacy)
-    exp_is_fallacy = bool(re.search(r"证明h0为真|h0一定成立|绝对均匀|provesh0true|h0为真的概率|p\(h0", exp_l))
+    exp_is_fallacy = bool(
+        re.search(r"证明h0为真|h0一定成立|绝对均匀|provesh0true|h0为真的概率|p\(h0", exp_l)
+    )
     if not exp_is_fallacy:
         if re.search(r"证明h0为真|h0一定成立|绝对均匀|proves?h0(?:is)?true|h0istrue", ans_l):
-            return _sv_fail("up_accept_h0_proves_true", details="未能拒绝 H0 不代表证明 H0 绝对为真（只能说明样本尚无足够证据推翻 H0）。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "up_accept_h0_proves_true",
+                details="未能拒绝 H0 不代表证明 H0 绝对为真（只能说明样本尚无足够证据推翻 H0）。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if re.search(r"h0为真的概率|p\(h0|probabilitythath0istrue", ans_l):
-            return _sv_fail("up_pval_as_prob_h0_true", details="p 值是在 H0 成立前提下观察到当前或更极端样本的概率，不是 H0 为真的概率。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "up_pval_as_prob_h0_true",
+                details="p 值是在 H0 成立前提下观察到当前或更极端样本的概率，不是 H0 为真的概率。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     def _polarity(s_norm: str) -> tuple[str | None, bool]:
-        s = s_norm.replace("原假设", "h0").replace("零假设", "h0").replace("备择假设", "h1").replace("对立假设", "h1")
-        used_accept_h0 = bool(re.search(r"(?<!不)(?<!能)(?<!法)(?<!未)(?<!有)(?<!not)(?<!n't)(?:接受|accept)h0", s))
+        s = (
+            s_norm.replace("原假设", "h0")
+            .replace("零假设", "h0")
+            .replace("备择假设", "h1")
+            .replace("对立假设", "h1")
+        )
+        used_accept_h0 = bool(
+            re.search(r"(?<!不)(?<!能)(?<!法)(?<!未)(?<!有)(?<!not)(?<!n't)(?:接受|accept)h0", s)
+        )
         # Match explicit H1 negated forms BEFORE optional-H0 negated forms so `不接受H1` -> FAIL_TO_REJECT_H0
-        if re.search(r"(?:未能接受|未接受|没有接受|不接受|不能接受|无法接受|donotaccept|don'taccept|cannotaccept|notaccept)h1", s):
+        if re.search(
+            r"(?:未能接受|未接受|没有接受|不接受|不能接受|无法接受|donotaccept|don'taccept|cannotaccept|notaccept)h1",
+            s,
+        ):
             return ("FAIL_TO_REJECT_H0", used_accept_h0)
-        if re.search(r"(?:未能拒绝|未拒绝|没有拒绝|不拒绝|不能拒绝|无法拒绝|failtoreject|donotreject|don'treject|cannotreject|notreject)h1", s):
+        if re.search(
+            r"(?:未能拒绝|未拒绝|没有拒绝|不拒绝|不能拒绝|无法拒绝|failtoreject|donotreject|don'treject|cannotreject|notreject)h1",
+            s,
+        ):
             return ("REJECT_H0", False)
         # Check explicit reject/not-accept H0 BEFORE accept H0 so `不接受h0` isn't misread as `接受h0`
-        if re.search(r"(?:未能接受|未接受|没有接受|不接受|不能接受|无法接受|donotaccept|don'taccept|cannotaccept|notaccept)(?:h0)?", s):
+        if re.search(
+            r"(?:未能接受|未接受|没有接受|不接受|不能接受|无法接受|donotaccept|don'taccept|cannotaccept|notaccept)(?:h0)?",
+            s,
+        ):
             return ("REJECT_H0", False)
-        if re.search(r"(?:未能拒绝|未拒绝|没有拒绝|不拒绝|不能拒绝|无法拒绝|failtoreject|donotreject|don'treject|cannotreject|notreject)(?:h0)?", s):
+        if re.search(
+            r"(?:未能拒绝|未拒绝|没有拒绝|不拒绝|不能拒绝|无法拒绝|failtoreject|donotreject|don'treject|cannotreject|notreject)(?:h0)?",
+            s,
+        ):
             return ("FAIL_TO_REJECT_H0", used_accept_h0)
         if re.search(r"(?:拒绝|推翻|否决|reject)h1", s) or used_accept_h0:
             return ("FAIL_TO_REJECT_H0", used_accept_h0)
@@ -4701,7 +6050,13 @@ def _hypothesis_fsm_verify(
         if pe == pa:
             extra = {"note": "规范表述建议写作「不能拒绝H0」"} if used_acc_h0 else None
             return _sv_ok("stem_univ_prob", "假设检验决策一致。", exp_raw, ans_raw, extra=extra)
-        return _sv_fail("up_pval_reject_inverted", details="假设检验拒绝/不能拒绝原假设 H0 方向判断颠倒。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "up_pval_reject_inverted",
+            details="假设检验拒绝/不能拒绝原假设 H0 方向判断颠倒。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     return None
 
 
@@ -4791,12 +6146,24 @@ def _prob_verify_bayes_tree_exact(
         if inv_c is not None and sa is not None:
             si = _parse_prob_sympy(str(inv_c))
             if si is not None and _sym_equal(sa, si):
-                return _sv_fail("up_bayes_inverse_confusion", details="混淆了条件概率方向 P(A|B) 与 P(B|A)。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "up_bayes_inverse_confusion",
+                    details="混淆了条件概率方向 P(A|B) 与 P(B|A)。",
+                    tier="stem_univ_prob",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         jnt_c = ctx.get("joint_prob")
         if jnt_c is not None and sa is not None:
             sj = _parse_prob_sympy(str(jnt_c))
             if sj is not None and _sym_equal(sa, sj):
-                return _sv_fail("up_cond_vs_joint_swap", details="混淆了条件概率 P(A|B) 与积事件概率 P(AB)。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "up_cond_vs_joint_swap",
+                    details="混淆了条件概率 P(A|B) 与积事件概率 P(AB)。",
+                    tier="stem_univ_prob",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
     return None
 
 
@@ -4814,7 +6181,13 @@ def _prob_verify_pdf_cdf_transform(
         return _sv_ok("stem_univ_prob", "分布/密度/变换结果精确等价。", exp_raw, ans_raw)
     if bare_checker == "check_exp_dist" and se is not None and sa is not None and se != 0:
         if _sym_equal(sa, 1 / se):
-            return _sv_fail("up_exp_memoryless_err", details="指数分布参数 λ 与期望 1/λ 倒数混淆。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "up_exp_memoryless_err",
+                details="指数分布参数 λ 与期望 1/λ 倒数混淆。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     return None
 
 
@@ -4833,7 +6206,13 @@ def _prob_verify_joint_marginal_cond_2d(
     if bare_checker == "check_cond_pdf" and ctx.get("f_xy") is not None and sa is not None:
         sf = _parse_prob_sympy(str(ctx["f_xy"]))
         if sf is not None and _sym_equal(sa, sf):
-            return _sv_fail("up_cond_pdf_denom_miss", details="条件密度 f_{Y|X}(y|x) 遗漏除以边缘密度 f_X(x)。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "up_cond_pdf_denom_miss",
+                details="条件密度 f_{Y|X}(y|x) 遗漏除以边缘密度 f_X(x)。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     return None
 
 
@@ -4864,13 +6243,24 @@ def _prob_verify_moments_and_ineq(
     ok, se, sa = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
         return _sv_ok("stem_univ_prob", "数字特征/方差/不等式结果等价。", exp_raw, ans_raw)
-    if bare_checker == "check_var_linear_scale" and ctx.get("a") is not None and ctx.get("var_x") is not None and sa is not None:
+    if (
+        bare_checker == "check_var_linear_scale"
+        and ctx.get("a") is not None
+        and ctx.get("var_x") is not None
+        and sa is not None
+    ):
         try:
             a_v = float(_parse_prob_sympy(str(ctx["a"])).evalf())
             vx_v = float(_parse_prob_sympy(str(ctx["var_x"])).evalf())
             fa = float(sa.evalf())
             if abs(a_v) != 1 and abs(fa - abs(a_v) * vx_v) <= 1e-4:
-                return _sv_fail("up_var_scale_no_square", details="Var(aX+b) = a^2 Var(X)，系数 a 遗漏平方。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "up_var_scale_no_square",
+                    details="Var(aX+b) = a^2 Var(X)，系数 a 遗漏平方。",
+                    tier="stem_univ_prob",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         except Exception:
             pass
     return None
@@ -4887,7 +6277,9 @@ def _prob_verify_clt_desc_and_sampling(
 ) -> StemVerifyResult | None:
     ok, se, sa = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
-        return _sv_ok("stem_univ_prob", "抽样分布/大样本近似/描述统计结果精确匹配。", exp_raw, ans_raw)
+        return _sv_ok(
+            "stem_univ_prob", "抽样分布/大样本近似/描述统计结果精确匹配。", exp_raw, ans_raw
+        )
     # Check mpmath exact quantile when prompt specifies alpha & df/dist family without table override
     if sa is not None and not getattr(sa, "free_symbols", set()) and ctx.get("dist"):
         try:
@@ -4905,11 +6297,25 @@ def _prob_verify_clt_desc_and_sampling(
                 elif dist_t == "f" and ctx.get("d1") is not None and ctx.get("d2") is not None:
                     ref_q = float(_exact_f_quantile(str(alpha_v), int(ctx["d1"]), int(ctx["d2"])))
                 if ref_q is not None and abs(fa - ref_q) <= max(1e-4, 1e-3 * abs(ref_q)):
-                    return _sv_ok("stem_univ_prob", "分位数与 mpmath 高精度真值匹配。", exp_raw, ans_raw)
+                    return _sv_ok(
+                        "stem_univ_prob", "分位数与 mpmath 高精度真值匹配。", exp_raw, ans_raw
+                    )
                 if dist_t == "normal" and ref_q is not None and abs(fa + ref_q) <= 1e-3:
-                    return _sv_fail("up_normal_sym_quantile_err", details="正态分位数上下侧符号判断反了。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        "up_normal_sym_quantile_err",
+                        details="正态分位数上下侧符号判断反了。",
+                        tier="stem_univ_prob",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
                 if dist_t in ("chi2", "f") and se is not None and sa is not None:
-                    return _sv_fail("up_chi2_t_f_dof_err", details="卡方/t/F 分布分位数自由度或侧别有误。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        "up_chi2_t_f_dof_err",
+                        details="卡方/t/F 分布分位数自由度或侧别有误。",
+                        tier="stem_univ_prob",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
         except Exception:
             pass
 
@@ -4917,14 +6323,31 @@ def _prob_verify_clt_desc_and_sampling(
         if ctx.get("height") is not None and sa is not None and not sa.free_symbols:
             try:
                 if abs(float(sa.evalf()) - float(ctx["height"])) <= 1e-6:
-                    return _sv_fail("up_hist_height_vs_freq", details="直方图纵轴为频率密度，组频率应为 组距 × 高度。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        "up_hist_height_vs_freq",
+                        details="直方图纵轴为频率密度，组频率应为 组距 × 高度。",
+                        tier="stem_univ_prob",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
             except Exception:
                 pass
-    if bare_checker == "check_sample_var_dof" and se is not None and sa is not None and ctx.get("n") is not None:
+    if (
+        bare_checker == "check_sample_var_dof"
+        and se is not None
+        and sa is not None
+        and ctx.get("n") is not None
+    ):
         try:
             n_v = float(ctx["n"])
             if abs(float(sa.evalf()) - float(se.evalf()) * (n_v - 1) / n_v) <= 1e-4:
-                return _sv_fail("up_sample_var_n_vs_n1", details="样本方差 S^2 分母应为自由度 n-1 而非 n。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "up_sample_var_n_vs_n1",
+                    details="样本方差 S^2 分母应为自由度 n-1 而非 n。",
+                    tier="stem_univ_prob",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         except Exception:
             pass
     return None
@@ -4959,8 +6382,18 @@ def _prob_verify_mom_and_mle(
     ok, se, sa = _prob_numeric_or_sym_match(exp_est, ans_est)
     if ok:
         return _sv_ok("stem_univ_prob", "矩估计/极大似然估计表达式等价。", exp_raw, ans_raw)
-    if bare_checker == "check_mom_estimator" and ("S2" in ans_raw or "S^2" in ans_raw or "S_2" in ans_raw) and ("A2" in exp_raw or "A_2" in exp_raw or "X_i^2" in exp_raw):
-        return _sv_fail("up_mom_sample_moment_err", details="矩估计应使用 n 为分母的二阶样本矩 A_2，而非 n-1 为分母的样本方差 S^2。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+    if (
+        bare_checker == "check_mom_estimator"
+        and ("S2" in ans_raw or "S^2" in ans_raw or "S_2" in ans_raw)
+        and ("A2" in exp_raw or "A_2" in exp_raw or "X_i^2" in exp_raw)
+    ):
+        return _sv_fail(
+            "up_mom_sample_moment_err",
+            details="矩估计应使用 n 为分母的二阶样本矩 A_2，而非 n-1 为分母的样本方差 S^2。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     return None
 
 
@@ -4984,7 +6417,13 @@ def _prob_verify_estimator_criteria(
             tot = sp.simplify(sum(ns_a))
             if tot == 1:
                 return _sv_ok("stem_univ_prob", "无偏线性组合系数之和为 1。", exp_raw, ans_raw)
-            return _sv_fail("up_unbiased_lin_comb_sum1", details="线性组合无偏估计量要求各系数之和 ∑ c_i = 1。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "up_unbiased_lin_comb_sum1",
+                details="线性组合无偏估计量要求各系数之和 ∑ c_i = 1。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     return None
 
 
@@ -5011,22 +6450,41 @@ def _prob_verify_ci_pivot_and_bounds(
             try:
                 fle, fue = float(le.evalf(30)), float(ue.evalf(30))
                 fla, fua = float(la.evalf(30)), float(ua.evalf(30))
-                if abs(fle - fla) <= max(ci_rel_tol, ci_rel_tol * abs(fle)) and abs(fue - fua) <= max(ci_rel_tol, ci_rel_tol * abs(fue)):
+                if abs(fle - fla) <= max(ci_rel_tol, ci_rel_tol * abs(fle)) and abs(
+                    fue - fua
+                ) <= max(ci_rel_tol, ci_rel_tol * abs(fue)):
                     return _sv_ok("stem_univ_prob", "置信区间上下限数值一致。", exp_raw, ans_raw)
                 # Detect bounds-swap: L_a > U_a OR (la == ue and ua == le)
                 is_swapped = (fla > fua + 1e-9) or (
-                    abs(fla - fue) <= max(1e-3, 1e-3 * abs(fue)) and abs(fua - fle) <= max(1e-3, 1e-3 * abs(fle))
+                    abs(fla - fue) <= max(1e-3, 1e-3 * abs(fue))
+                    and abs(fua - fle) <= max(1e-3, 1e-3 * abs(fle))
                 )
                 if is_swapped:
                     swap_code = (
                         "up_ci_var_ratio_f_swap"
-                        if re.search(r"方差比|F_|S_1\^2|S_2\^2|ratio", (question or "") + " " + str(ctx), re.I)
+                        if re.search(
+                            r"方差比|F_|S_1\^2|S_2\^2|ratio",
+                            (question or "") + " " + str(ctx),
+                            re.I,
+                        )
                         else "up_ci_var_chi2_bounds_swap"
                     )
-                    return _sv_fail(swap_code, details="置信区间上下限分位数颠倒（右尾放分母左边、左尾放分母右边）。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        swap_code,
+                        details="置信区间上下限分位数颠倒（右尾放分母左边、左尾放分母右边）。",
+                        tier="stem_univ_prob",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
             except Exception:
                 pass
-            return _sv_fail("up_ci_known_vs_unknown_s", details="置信区间上下限不匹配。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "up_ci_known_vs_unknown_s",
+                details="置信区间上下限不匹配。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     ok, _, _ = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
         return _sv_ok("stem_univ_prob", "枢轴量/置信区间数值等价。", exp_raw, ans_raw)
@@ -5047,11 +6505,25 @@ def _prob_verify_ht_and_chi2(
         return fsm_res
     ok, se, sa = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
-        return _sv_ok("stem_univ_prob", "假设检验/卡方检验/两类错误结果精确匹配。", exp_raw, ans_raw)
-    if bare_checker == "check_error_types" and se is not None and sa is not None and not se.free_symbols and not sa.free_symbols:
+        return _sv_ok(
+            "stem_univ_prob", "假设检验/卡方检验/两类错误结果精确匹配。", exp_raw, ans_raw
+        )
+    if (
+        bare_checker == "check_error_types"
+        and se is not None
+        and sa is not None
+        and not se.free_symbols
+        and not sa.free_symbols
+    ):
         try:
             if abs(float(sa.evalf()) - (1.0 - float(se.evalf()))) <= 1e-4:
-                return _sv_fail("up_type1_alpha_type2_beta", details="混淆了第 II 类错误概率 β 与检验功效 1 - β。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "up_type1_alpha_type2_beta",
+                    details="混淆了第 II 类错误概率 β 与检验功效 1 - β。",
+                    tier="stem_univ_prob",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         except Exception:
             pass
     return None
@@ -5076,18 +6548,34 @@ def _prob_verify_anova_and_ols(
                 try:
                     ss_ratio = float(ctx["ss_a"]) / float(ctx["ss_e"])
                     if abs(float(sa.evalf()) - ss_ratio) <= 1e-3:
-                        return _sv_fail("up_anova_f_ms_vs_ss", details="方差分析 F 检验统计量应为均方比 MS_A / MS_E，而非离差平方和之比 SS_A / SS_E。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                        return _sv_fail(
+                            "up_anova_f_ms_vs_ss",
+                            details="方差分析 F 检验统计量应为均方比 MS_A / MS_E，而非离差平方和之比 SS_A / SS_E。",
+                            tier="stem_univ_prob",
+                            expected_answer=exp_raw,
+                            zh=zh,
+                        )
                 except Exception:
                     pass
     ok, se, sa = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
         return _sv_ok("stem_univ_prob", "方差分析/一元线性回归结果精确匹配。", exp_raw, ans_raw)
-    if bare_checker == "check_ols_regression" and ctx.get("sxy") is not None and ctx.get("syy") is not None:
+    if (
+        bare_checker == "check_ols_regression"
+        and ctx.get("sxy") is not None
+        and ctx.get("syy") is not None
+    ):
         if sa is not None and not sa.free_symbols:
             try:
                 wrong_slope = float(ctx["sxy"]) / float(ctx["syy"])
                 if abs(float(sa.evalf()) - wrong_slope) <= 1e-4:
-                    return _sv_fail("up_ols_reg_slope_denom", details="最小二乘回归斜率 b1 分母应为 S_xx 而非 S_yy。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        "up_ols_reg_slope_denom",
+                        details="最小二乘回归斜率 b1 分母应为 S_xx 而非 S_yy。",
+                        tier="stem_univ_prob",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
             except Exception:
                 pass
     return None
@@ -5149,12 +6637,22 @@ def verify_prob_answer(
     bare_checker = _PROB_ALIASES.get(bare_checker, bare_checker)
     primary_code = _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "up_cond_vs_joint_swap")
     ctx = problem_context if isinstance(problem_context, dict) else {}
-    prob_ci_tol = 1e-4 if strictness_profile == "university" else (5e-3 if strictness_profile == "junior" else 1e-3)
+    prob_ci_tol = (
+        1e-4
+        if strictness_profile == "university"
+        else (5e-3 if strictness_profile == "junior" else 1e-3)
+    )
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
     if not ans_raw:
-        return _sv_fail(primary_code, details="作答为空。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            primary_code,
+            details="作答为空。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     d_hit = _match_distractors(
         exp_raw,
@@ -5170,12 +6668,24 @@ def verify_prob_answer(
     if answer_type == "choice":
         exp_n0, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
         ans_n0, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
-        if ans_raw.strip("$ ") == exp_raw.strip("$ ") or re.sub(r"[\s$]+", "", exp_n0) == re.sub(r"[\s$]+", "", ans_n0):
+        if ans_raw.strip("$ ") == exp_raw.strip("$ ") or re.sub(r"[\s$]+", "", exp_n0) == re.sub(
+            r"[\s$]+", "", ans_n0
+        ):
             return _sv_ok("stem_univ_prob", "概统选择题作答正确。", exp_raw, ans_raw)
-        return _sv_fail(primary_code, details=f"概统选择题作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            primary_code,
+            details=f"概统选择题作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Shared Hypothesis-Testing Target-Polarity-Fallacy FSM
-    if bare_checker in ("check_hypothesis_decision", "check_chi2_gof_conting", "check_anova_oneway") or re.search(
+    if bare_checker in (
+        "check_hypothesis_decision",
+        "check_chi2_gof_conting",
+        "check_anova_oneway",
+    ) or re.search(
         r"拒绝|接受|不接受|reject|accept|证明.*为真|proves.*true", exp_raw + " " + ans_raw, re.I
     ):
         fsm_res = _hypothesis_fsm_verify(exp_raw, ans_raw, zh=zh)
@@ -5188,24 +6698,50 @@ def verify_prob_answer(
     if iq_e is not None and iq_a is not None:
         if _prob_inequalities_equal(iq_e, iq_a):
             return _sv_ok("stem_univ_prob", "不等式范围表达式等价。", exp_raw, ans_raw)
-        return _sv_fail(primary_code, details="不等式方向或边界不匹配。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            primary_code,
+            details="不等式方向或边界不匹配。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Distribution notation structural comparator (`N(0, 4)` == `N(0, 2^2)`)
     dist_e = _parse_prob_distribution(exp_raw)
     dist_a = _parse_prob_distribution(ans_raw)
     if dist_e is not None and dist_a is not None:
-        if dist_e[0] == dist_a[0] and len(dist_e[1]) == len(dist_a[1]) and all(_sym_equal(a, b) for a, b in zip(dist_e[1], dist_a[1])):
+        if (
+            dist_e[0] == dist_a[0]
+            and len(dist_e[1]) == len(dist_a[1])
+            and all(_sym_equal(a, b) for a, b in zip(dist_e[1], dist_a[1]))
+        ):
             return _sv_ok("stem_univ_prob", "概率分布族及参数完全等价。", exp_raw, ans_raw)
-        return _sv_fail("up_chi2_t_f_dof_err", details="分布族或分布参数不匹配。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "up_chi2_t_f_dof_err",
+            details="分布族或分布参数不匹配。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Compound multi-part comparator (`"{msa} 和 {mse}"`, `"E(X)=... 和 E(X^2)=..."`, `"a<=x<=b 且 0<=y<=c-x"`)
     # Do NOT intercept `check_estimator_criteria` when `require_sum_one` is truthy so `_prob_verify_estimator_criteria` runs
     if not (bare_checker == "check_estimator_criteria" and ctx.get("require_sum_one")):
         parts_e = _split_top_level(exp_raw.strip("$ "), _UNIV_MULTI_SEP_RE)
         parts_a = _split_top_level(ans_raw.strip("$ "), _UNIV_MULTI_SEP_RE)
-        if len(parts_e) >= 2 and len(parts_a) >= 2 and not re.fullmatch(r"[\[(].*[\])]", exp_raw.strip("$ ")):
+        if (
+            len(parts_e) >= 2
+            and len(parts_a) >= 2
+            and not re.fullmatch(r"[\[(].*[\])]", exp_raw.strip("$ "))
+        ):
             if len(parts_e) != len(parts_a):
-                return _sv_fail(primary_code, details="复合多部分作答数量不匹配。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    primary_code,
+                    details="复合多部分作答数量不匹配。",
+                    tier="stem_univ_prob",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             all_parts_ok = True
             for pe_i, pa_i in zip(parts_e, parts_a):
                 pe_c = pe_i.strip().strip("$").strip()
@@ -5214,12 +6750,16 @@ def verify_prob_answer(
                 if "=" in pe_c and "=" in pa_c and pe_c.count("=") == 1 and pa_c.count("=") == 1:
                     le_i, re_i = pe_c.split("=", 1)
                     la_i, ra_i = pa_c.split("=", 1)
-                    if re.sub(r"[\s$]+", "", _preprocess_prob_expr(le_i)) == re.sub(r"[\s$]+", "", _preprocess_prob_expr(la_i)):
+                    if re.sub(r"[\s$]+", "", _preprocess_prob_expr(le_i)) == re.sub(
+                        r"[\s$]+", "", _preprocess_prob_expr(la_i)
+                    ):
                         ok_sub, _, _ = _prob_numeric_or_sym_match(re_i, ra_i)
                         if ok_sub:
                             continue
                 if bare_checker in ("check_mle", "check_mom_estimator"):
-                    ok_sub, _, _ = _prob_numeric_or_sym_match(_strip_estimator_lhs(pe_c), _strip_estimator_lhs(pa_c))
+                    ok_sub, _, _ = _prob_numeric_or_sym_match(
+                        _strip_estimator_lhs(pe_c), _strip_estimator_lhs(pa_c)
+                    )
                     if ok_sub:
                         continue
                 iq_ei = _parse_prob_inequality(pe_c)
@@ -5233,20 +6773,38 @@ def verify_prob_answer(
                 all_parts_ok = False
                 break
             if all_parts_ok:
-                return _sv_ok("stem_univ_prob", "复合多部分概率统计作答完全匹配。", exp_raw, ans_raw)
-            return _sv_fail(primary_code, details="复合多部分作答顺序或数值不匹配。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+                return _sv_ok(
+                    "stem_univ_prob", "复合多部分概率统计作答完全匹配。", exp_raw, ans_raw
+                )
+            return _sv_fail(
+                primary_code,
+                details="复合多部分作答顺序或数值不匹配。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     # Dispatch to specialized engine if registered
     engine = _PROB_CHECKER_ENGINE.get(bare_checker)
     if engine is not None:
-        eng_res = engine(exp_raw, ans_raw, question=question, bare_checker=bare_checker, zh=zh, ctx=ctx)
+        eng_res = engine(
+            exp_raw, ans_raw, question=question, bare_checker=bare_checker, zh=zh, ctx=ctx
+        )
         if eng_res is not None:
             return eng_res
 
     # Interval fallback when not already routed to CI engine
     exp_norm, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
     ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
-    iv_res = _prob_verify_ci_pivot_and_bounds(exp_raw, ans_raw, question=question, bare_checker=bare_checker, zh=zh, ctx=ctx, ci_rel_tol=prob_ci_tol)
+    iv_res = _prob_verify_ci_pivot_and_bounds(
+        exp_raw,
+        ans_raw,
+        question=question,
+        bare_checker=bare_checker,
+        zh=zh,
+        ctx=ctx,
+        ci_rel_tol=prob_ci_tol,
+    )
     if iv_res is not None and re.fullmatch(r"[\[(][^,]+,[^,]+[\])]", exp_norm.strip("$ ")):
         return iv_res
 
@@ -5260,12 +6818,24 @@ def verify_prob_answer(
         return b_res
 
     if se is not None and sa is not None:
-        return _sv_fail(primary_code, details=f"概率统计作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            primary_code,
+            details=f"概率统计作答不匹配（期望 {exp_raw}，实际 {ans_raw}）。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     if re.sub(r"[\s$]+", "", exp_norm) == re.sub(r"[\s$]+", "", ans_norm):
         return _sv_ok("stem_univ_prob", "概率统计表述一致。", exp_raw, ans_raw)
 
-    return _sv_fail(primary_code, details=f"概率统计作答不一致（期望 {exp_raw}，实际 {ans_raw}）。", tier="stem_univ_prob", expected_answer=exp_raw, zh=zh)
+    return _sv_fail(
+        primary_code,
+        details=f"概率统计作答不一致（期望 {exp_raw}，实际 {ans_raw}）。",
+        tier="stem_univ_prob",
+        expected_answer=exp_raw,
+        zh=zh,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -5278,7 +6848,11 @@ def _eval_u_linalg_scalar_link(part: str, defined_mats: dict[str, Any]) -> Any:
     if ast_p is not None:
         if _has_matrix_node(ast_p):
             used_vars = _collect_matrix_vars(ast_p)
-            if defined_mats and used_vars and used_vars.issubset(set(defined_mats) | {"I", "E", "O"}):
+            if (
+                defined_mats
+                and used_vars
+                and used_vars.issubset(set(defined_mats) | {"I", "E", "O"})
+            ):
                 try:
                     import sympy as sp
 
@@ -5304,9 +6878,16 @@ def _check_orthog_sandwich_step(lhs: str, rhs: str) -> bool | None:
     if not m_l:
         return None
     q_mat, mid_mat, pow_s = m_l.groups()
-    if r_clean == f"{q_mat}{mid_mat}^({pow_s}){q_mat}^T" or r_clean == f"{q_mat}*{mid_mat}^{pow_s}*{q_mat}^T" or r_clean == f"{q_mat}{mid_mat}^{pow_s}{q_mat}^T":
+    if (
+        r_clean == f"{q_mat}{mid_mat}^({pow_s}){q_mat}^T"
+        or r_clean == f"{q_mat}*{mid_mat}^{pow_s}*{q_mat}^T"
+        or r_clean == f"{q_mat}{mid_mat}^{pow_s}{q_mat}^T"
+    ):
         return True
-    if r_clean == f"{q_mat}^T{mid_mat}^({pow_s}){q_mat}" or r_clean == f"{q_mat}^T{mid_mat}^{pow_s}{q_mat}":
+    if (
+        r_clean == f"{q_mat}^T{mid_mat}^({pow_s}){q_mat}"
+        or r_clean == f"{q_mat}^T{mid_mat}^{pow_s}{q_mat}"
+    ):
         return False
     return None
 
@@ -5372,7 +6953,10 @@ def verify_univ_steps(
                     prev_linalg_lhs = raw_parts[0]
                     continue
 
-            if len(raw_parts) == 1 and (_parse_noncomm_matrix_expr(raw_parts[0]) is not None or parse_matrix_literal(raw_parts[0]) is not None):
+            if len(raw_parts) == 1 and (
+                _parse_noncomm_matrix_expr(raw_parts[0]) is not None
+                or parse_matrix_literal(raw_parts[0]) is not None
+            ):
                 prev_linalg_lhs = raw_parts[0]
                 verified_indices.add(idx)
                 continue
@@ -5387,11 +6971,13 @@ def verify_univ_steps(
                     if sand is True:
                         continue
                     if sand is False:
-                        errors.append({
-                            "step_index": idx,
-                            "error_type": "ul_mat_power_diag_order",
-                            "detail": f"正交对角化幂次顺序错误：{lhs_p} ≠ {rhs_p}。",
-                        })
+                        errors.append(
+                            {
+                                "step_index": idx,
+                                "error_type": "ul_mat_power_diag_order",
+                                "detail": f"正交对角化幂次顺序错误：{lhs_p} ≠ {rhs_p}。",
+                            }
+                        )
                         all_links_ok = False
                         break
 
@@ -5406,19 +6992,23 @@ def verify_univ_steps(
                         question=q,
                     )
                     if eq_res == "SCALAR_ADD":
-                        errors.append({
-                            "step_index": idx,
-                            "error_type": "ul_mat_poly_identity_drop",
-                            "detail": f"矩阵多项式遗漏单位矩阵 E/I：{lhs_p} = {rhs_p}。",
-                        })
+                        errors.append(
+                            {
+                                "step_index": idx,
+                                "error_type": "ul_mat_poly_identity_drop",
+                                "detail": f"矩阵多项式遗漏单位矩阵 E/I：{lhs_p} = {rhs_p}。",
+                            }
+                        )
                         all_links_ok = False
                         break
                     if eq_res == "DIV_MATRIX":
-                        errors.append({
-                            "step_index": idx,
-                            "error_type": "ul_mat_eq_side_swap",
-                            "detail": f"矩阵不能作分母除法：{lhs_p} = {rhs_p}。",
-                        })
+                        errors.append(
+                            {
+                                "step_index": idx,
+                                "error_type": "ul_mat_eq_side_swap",
+                                "detail": f"矩阵不能作分母除法：{lhs_p} = {rhs_p}。",
+                            }
+                        )
                         all_links_ok = False
                         break
                     if eq_res is None:
@@ -5431,16 +7021,24 @@ def verify_univ_steps(
                         ast_l = _parse_noncomm_matrix_expr(lhs_eval)
                         ast_r = _parse_noncomm_matrix_expr(rhs_eval)
                         is_defining_zero_eq = (
-                            (
-                                (rhs_eval == "O" and ast_l is not None and len(_collect_matrix_vars(ast_l) - set(defined_mats) - {"I", "E", "O"}) == 1)
-                                or (lhs_eval == "O" and ast_r is not None and len(_collect_matrix_vars(ast_r) - set(defined_mats) - {"I", "E", "O"}) == 1)
+                            rhs_eval == "O"
+                            and ast_l is not None
+                            and len(
+                                _collect_matrix_vars(ast_l) - set(defined_mats) - {"I", "E", "O"}
                             )
+                            == 1
+                        ) or (
+                            lhs_eval == "O"
+                            and ast_r is not None
+                            and len(
+                                _collect_matrix_vars(ast_r) - set(defined_mats) - {"I", "E", "O"}
+                            )
+                            == 1
                         )
                         if is_defining_zero_eq:
                             continue
                         is_inv_trans = (
-                            "INV" in str(_parse_noncomm_matrix_expr(lhs_p))
-                            or "^T" in lhs_p
+                            "INV" in str(_parse_noncomm_matrix_expr(lhs_p)) or "^T" in lhs_p
                         )
                         is_det = any(
                             re.search(
@@ -5457,11 +7055,13 @@ def verify_univ_steps(
                             err_code = "ul_det_perm_inv_sign"
                         else:
                             err_code = "ul_matmul_commute_assume"
-                        errors.append({
-                            "step_index": idx,
-                            "error_type": err_code,
-                            "detail": f"矩阵代数等式链第 {k+1} 处非等价: {lhs_p} ≠ {rhs_p}。",
-                        })
+                        errors.append(
+                            {
+                                "step_index": idx,
+                                "error_type": err_code,
+                                "detail": f"矩阵代数等式链第 {k+1} 处非等价: {lhs_p} ≠ {rhs_p}。",
+                            }
+                        )
                         all_links_ok = False
                         break
                     if eq_res is not True:
@@ -5524,33 +7124,49 @@ def verify_univ_steps(
                             else:
                                 trail_nonzero = True
                         if trail_nonzero:
-                            errors.append({
-                                "step_index": idx,
-                                "error_type": "up_var_scale_no_square",
-                                "detail": "方差公式中平移常数 +b 不影响方差，不应保留尾随常数项。",
-                            })
+                            errors.append(
+                                {
+                                    "step_index": idx,
+                                    "error_type": "up_var_scale_no_square",
+                                    "detail": "方差公式中平移常数 +b 不影响方差，不应保留尾随常数项。",
+                                }
+                            )
                             break
                         import sympy as sp
 
-                        if sp.simplify(sp.Rational(a_val.numerator, a_val.denominator) ** 2 - (sp.Rational(rhs_coeff.numerator, rhs_coeff.denominator) if isinstance(rhs_coeff, Fraction) else rhs_coeff)) != 0:
-                            errors.append({
-                                "step_index": idx,
-                                "error_type": "up_var_scale_no_square",
-                                "detail": f"方差缩放系数未平方：Var({a_val}{var_sym_ch}) 应等于 {a_val*a_val}Var({var_sym_ch})，而非 {rhs_coeff}Var({var_sym_ch})。",
-                            })
+                        if (
+                            sp.simplify(
+                                sp.Rational(a_val.numerator, a_val.denominator) ** 2
+                                - (
+                                    sp.Rational(rhs_coeff.numerator, rhs_coeff.denominator)
+                                    if isinstance(rhs_coeff, Fraction)
+                                    else rhs_coeff
+                                )
+                            )
+                            != 0
+                        ):
+                            errors.append(
+                                {
+                                    "step_index": idx,
+                                    "error_type": "up_var_scale_no_square",
+                                    "detail": f"方差缩放系数未平方：Var({a_val}{var_sym_ch}) 应等于 {a_val*a_val}Var({var_sym_ch})，而非 {rhs_coeff}Var({var_sym_ch})。",
+                                }
+                            )
                             break
                         verified_indices.add(idx)
                         continue
                     except Exception:
                         pass
-            if re.search(r"E\(\s*X\^2\s*\)\s*=\s*(?:\(?\s*E\(\s*X\s*\)\s*\)?)\^2", prob_st) or re.search(
-                r"E\(\s*X\*\*2\s*\)\s*=\s*(?:\(?\s*E\(\s*X\s*\)\s*\)?)\*\*2", prob_st
-            ):
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "up_expect_var_e_x2_err",
-                    "detail": "一般情形下 E(X²) = Var(X) + [E(X)]² ≠ [E(X)]²。",
-                })
+            if re.search(
+                r"E\(\s*X\^2\s*\)\s*=\s*(?:\(?\s*E\(\s*X\s*\)\s*\)?)\^2", prob_st
+            ) or re.search(r"E\(\s*X\*\*2\s*\)\s*=\s*(?:\(?\s*E\(\s*X\s*\)\s*\)?)\*\*2", prob_st):
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "up_expect_var_e_x2_err",
+                        "detail": "一般情形下 E(X²) = Var(X) + [E(X)]² ≠ [E(X)]²。",
+                    }
+                )
                 break
             continue
 
@@ -5568,7 +7184,12 @@ def verify_univ_steps(
                 r"(?:\\int|∫)\s*_\{?\s*([^}\s]+)\s*\}?\s*\^\{?\s*([^}\s]+)\s*\}?\s*(.+?)\s*d\s*([a-zA-Z])",
                 q,
             )
-            if m_def and "=" in norm_st and idx > 0 and ("发散" not in raw_st and "diverg" not in raw_st.lower()):
+            if (
+                m_def
+                and "=" in norm_st
+                and idx > 0
+                and ("发散" not in raw_st and "diverg" not in raw_st.lower())
+            ):
                 try:
                     import sympy as sp
 
@@ -5577,7 +7198,9 @@ def verify_univ_steps(
                     integ_e = _parse_calc_sympy(m_def.group(3))
                     if lo_e is not None and hi_e is not None and integ_e is not None:
                         match_syms = [s for s in integ_e.free_symbols if s.name == m_def.group(4)]
-                        v_sym = match_syms[0] if match_syms else sp.Symbol(m_def.group(4), real=True)
+                        v_sym = (
+                            match_syms[0] if match_syms else sp.Symbol(m_def.group(4), real=True)
+                        )
                         sings = sp.singularities(integ_e, v_sym)
                         lo_f, hi_f = float(lo_e.evalf()), float(hi_e.evalf())
                         has_inner_sing = isinstance(sings, sp.FiniteSet) and any(
@@ -5588,11 +7211,13 @@ def verify_univ_steps(
                         if has_inner_sing and ("-" in norm_st or "=" in norm_st):
                             rhs_val = _parse_calc_sympy(norm_st.split("=")[-1])
                             if rhs_val is not None and rhs_val.is_number:
-                                errors.append({
-                                    "step_index": idx,
-                                    "error_type": "uc_improper_sing_missed",
-                                    "detail": "被积函数在积分区间内部存在瑕点（奇点），不能直接套用牛顿-莱布尼茨公式，需拆分区间并判别收敛性。",
-                                })
+                                errors.append(
+                                    {
+                                        "step_index": idx,
+                                        "error_type": "uc_improper_sing_missed",
+                                        "detail": "被积函数在积分区间内部存在瑕点（奇点），不能直接套用牛顿-莱布尼茨公式，需拆分区间并判别收敛性。",
+                                    }
+                                )
                                 break
                 except Exception:
                     pass
@@ -5600,8 +7225,15 @@ def verify_univ_steps(
             # Chain 2a: Differential substitution step `u = f(x)` -> `du = g(x) dx`
             m_du = re.match(r"^\s*du\s*=\s*(.*?)\s*\*?\s*d([a-zA-Z])\s*$", calc_st, flags=re.I)
             if m_du and idx > 0:
-                prev_norm, _ = normalize_colloquial_math(str(steps[idx - 1] or "").strip(), math_scripts=True)
-                prev_c = re.sub(r"^\s*(?:\(?\d{1,2}\)?[.)、:]|step\s*\d+\s*[:：]?|第\s*\d+\s*步\s*[:：]?)\s*", "", prev_norm, flags=re.I).strip()
+                prev_norm, _ = normalize_colloquial_math(
+                    str(steps[idx - 1] or "").strip(), math_scripts=True
+                )
+                prev_c = re.sub(
+                    r"^\s*(?:\(?\d{1,2}\)?[.)、:]|step\s*\d+\s*[:：]?|第\s*\d+\s*步\s*[:：]?)\s*",
+                    "",
+                    prev_norm,
+                    flags=re.I,
+                ).strip()
                 m_u = re.match(r"^\s*u\s*=\s*(.+)$", prev_c, flags=re.I)
                 if m_u:
                     import sympy as sp
@@ -5619,86 +7251,123 @@ def verify_univ_steps(
                         v_u = match_u[0] if match_u else var_sym
                         expected_du = sp.diff(u_expr, v_u)
                         if sp.simplify(expected_du - du_expr) != 0:
-                            errors.append({
-                                "step_index": idx,
-                                "error_type": "coefficient_dropped",
-                                "detail": f"换元微分系数有误：du 应等于 ({expected_du})d{m_du.group(2)}，而非 ({du_expr})d{m_du.group(2)}。",
-                            })
+                            errors.append(
+                                {
+                                    "step_index": idx,
+                                    "error_type": "coefficient_dropped",
+                                    "detail": f"换元微分系数有误：du 应等于 ({expected_du})d{m_du.group(2)}，而非 ({du_expr})d{m_du.group(2)}。",
+                                }
+                            )
                             break
                         verified_indices.add(idx - 1)
                         verified_indices.add(idx)
                         continue
 
             # Chain 2b: IBP `uv + \int v du` sign trap
-            if re.search(r"\\int|∫", calc_st) and re.search(r"\+\s*(?:\\int|∫)", calc_st) and bare_checker == "check_ibp_identity":
+            if (
+                re.search(r"\\int|∫", calc_st)
+                and re.search(r"\+\s*(?:\\int|∫)", calc_st)
+                and bare_checker == "check_ibp_identity"
+            ):
                 if expected_answer and "-" in expected_answer:
-                    errors.append({
-                        "step_index": idx,
-                        "error_type": "uc_ibp_sign_or_uv_swap",
-                        "detail": "分部积分公式应为 uv - ∫v du，符号写反为加号。",
-                    })
+                    errors.append(
+                        {
+                            "step_index": idx,
+                            "error_type": "uc_ibp_sign_or_uv_swap",
+                            "detail": "分部积分公式应为 uv - ∫v du，符号写反为加号。",
+                        }
+                    )
                     break
 
             # Chain 3: 2nd-order constant-coeff ODE characteristic equation & Wronskian homogeneous check
-            m_char = re.match(r"^(?:特征方程[:：]?\s*)?(r\^2.+?)\s*=\s*0$", calc_st.replace("**", "^"))
+            m_char = re.match(
+                r"^(?:特征方程[:：]?\s*)?(r\^2.+?)\s*=\s*0$", calc_st.replace("**", "^")
+            )
             if m_char:
                 import sympy as sp
 
                 poly_e = _parse_calc_sympy(m_char.group(1))
                 if poly_e is not None:
-                    r_sym = next((s for s in poly_e.free_symbols if s.name == "r"), sp.Symbol("r", real=True))
+                    r_sym = next(
+                        (s for s in poly_e.free_symbols if s.name == "r"), sp.Symbol("r", real=True)
+                    )
                     try:
                         calc_char_roots = list(sp.roots(poly_e, r_sym).keys())
                         verified_indices.add(idx)
                         continue
                     except Exception:
                         pass
-            if ("C_1" in calc_st or "C1" in calc_st) and ("C_2" in calc_st or "C2" in calc_st) and "=" in calc_st:
+            if (
+                ("C_1" in calc_st or "C1" in calc_st)
+                and ("C_2" in calc_st or "C2" in calc_st)
+                and "=" in calc_st
+            ):
                 import sympy as sp
 
                 rhs_ode = calc_st.split("=", 1)[-1].strip()
                 ode_s = _parse_calc_sympy(rhs_ode)
                 if ode_s is not None:
-                    c_syms = sorted([s for s in ode_s.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda x: x.name)
+                    c_syms = sorted(
+                        [s for s in ode_s.free_symbols if re.fullmatch(r"C_?\d+", s.name)],
+                        key=lambda x: x.name,
+                    )
                     if len(c_syms) >= 2:
                         x_v = _infer_integration_var(ode_s, q)
                         basis = [sp.simplify(sp.diff(ode_s, cs)) for cs in c_syms]
-                        W = sp.Matrix([[sp.diff(basis[j], x_v, i) for j in range(len(basis))] for i in range(len(basis))])
+                        W = sp.Matrix(
+                            [
+                                [sp.diff(basis[j], x_v, i) for j in range(len(basis))]
+                                for i in range(len(basis))
+                            ]
+                        )
                         if sp.simplify(W.det()) == 0:
-                            errors.append({
-                                "step_index": idx,
-                                "error_type": "uc_ode_char_root_mult",
-                                "detail": "齐次通解两项线性相关（Wronskian=0），重根特征值应乘以 x。",
-                            })
+                            errors.append(
+                                {
+                                    "step_index": idx,
+                                    "error_type": "uc_ode_char_root_mult",
+                                    "detail": "齐次通解两项线性相关（Wronskian=0），重根特征值应乘以 x。",
+                                }
+                            )
                             break
                         verified_indices.add(idx)
                         continue
 
             # Chain 4: Multiple integral polar / spherical Jacobian step check (`dxdy = ... dr dtheta`)
-            if re.search(r"dx\s*dy\s*=", calc_st, re.I) and ("dr" in calc_st and ("dtheta" in calc_st or r"\theta" in raw_st)):
+            if re.search(r"dx\s*dy\s*=", calc_st, re.I) and (
+                "dr" in calc_st and ("dtheta" in calc_st or r"\theta" in raw_st)
+            ):
                 if not re.search(r"(?<![A-Za-z])r(?![A-Za-z])", calc_st.split("=", 1)[1]):
-                    errors.append({
-                        "step_index": idx,
-                        "error_type": "uc_double_int_polar_r",
-                        "detail": "极坐标面积微元 dxdy = r dr dθ 遗漏雅可比因子 r。",
-                    })
+                    errors.append(
+                        {
+                            "step_index": idx,
+                            "error_type": "uc_double_int_polar_r",
+                            "detail": "极坐标面积微元 dxdy = r dr dθ 遗漏雅可比因子 r。",
+                        }
+                    )
                     break
                 verified_indices.add(idx)
                 continue
-            if re.search(r"dx\s*dy\s*dz\s*=", calc_st, re.I) and ("drho" in calc_st or r"\rho" in raw_st):
+            if re.search(r"dx\s*dy\s*dz\s*=", calc_st, re.I) and (
+                "drho" in calc_st or r"\rho" in raw_st
+            ):
                 rhs_j = calc_st.split("=", 1)[1]
                 if not (re.search(r"rho\s*(?:\^|\*\*)\s*2", rhs_j) and "sin" in rhs_j):
-                    errors.append({
-                        "step_index": idx,
-                        "error_type": "uc_triple_cyl_sph_jacobian",
-                        "detail": "球坐标体积微元遗漏雅可比因子 ρ² sin(φ)。",
-                    })
+                    errors.append(
+                        {
+                            "step_index": idx,
+                            "error_type": "uc_triple_cyl_sph_jacobian",
+                            "detail": "球坐标体积微元遗漏雅可比因子 ρ² sin(φ)。",
+                        }
+                    )
                     break
                 verified_indices.add(idx)
                 continue
 
             # Chain 1: Limit indeterminate tag (`0/0`, `oo/oo`, `1^oo`) -> limit equality chain
-            if re.fullmatch(r"(?:0/0|oo/oo|\\infty/\\infty|1\^oo|1\^\\infty|0\s*[×\*]\s*\\infty)", re.sub(r"\s+", "", calc_st)):
+            if re.fullmatch(
+                r"(?:0/0|oo/oo|\\infty/\\infty|1\^oo|1\^\\infty|0\s*[×\*]\s*\\infty)",
+                re.sub(r"\s+", "", calc_st),
+            ):
                 verified_indices.add(idx)
                 continue
 
@@ -5708,22 +7377,39 @@ def verify_univ_steps(
                 continue
 
             # Final step `+C` check on indefinite integral prompts
-            if ("不定积分" in q or r"\int" in q) and ("dx" in q or "dt" in q) and not re.search(r"\\int_\{?\s*[^}]+\s*\}\s*\^", q):
-                if idx == len(steps) - 1 and ("=" in norm_st) and not re.search(r"\+\s*[Cc]\b", raw_st):
-                    errors.append({
-                        "step_index": idx,
-                        "error_type": "uc_indef_const_c_missing",
-                        "detail": "不定积分最终结果遗漏任意常数 +C。",
-                    })
+            if (
+                ("不定积分" in q or r"\int" in q)
+                and ("dx" in q or "dt" in q)
+                and not re.search(r"\\int_\{?\s*[^}]+\s*\}\s*\^", q)
+            ):
+                if (
+                    idx == len(steps) - 1
+                    and ("=" in norm_st)
+                    and not re.search(r"\+\s*[Cc]\b", raw_st)
+                ):
+                    errors.append(
+                        {
+                            "step_index": idx,
+                            "error_type": "uc_indef_const_c_missing",
+                            "detail": "不定积分最终结果遗漏任意常数 +C。",
+                        }
+                    )
                     break
 
             # Chained symbolic equality check (`LHS = RHS` inside u_calc steps)
-            if "=" in calc_st and calc_st.count("=") >= 1 and not re.search(r"^\s*u\s*=", calc_st, re.I):
+            if (
+                "=" in calc_st
+                and calc_st.count("=") >= 1
+                and not re.search(r"^\s*u\s*=", calc_st, re.I)
+            ):
                 c_parts = [p.strip() for p in calc_st.split("=")]
                 if len(c_parts) >= 2 and all(c_parts):
                     # Strip LHS label like `I = ` or `lim = ` or `f'(x) = ` on first element
                     start_k = 0
-                    if re.fullmatch(r"[A-Za-z](?:'|'\([a-zA-Z]\)|\([a-zA-Z]\))?|lim|dy/dx", re.sub(r"\s+", "", c_parts[0])):
+                    if re.fullmatch(
+                        r"[A-Za-z](?:'|'\([a-zA-Z]\)|\([a-zA-Z]\))?|lim|dy/dx",
+                        re.sub(r"\s+", "", c_parts[0]),
+                    ):
                         start_k = 1
                     if start_k < len(c_parts) - 1:
                         all_c_ok = True
@@ -5734,11 +7420,15 @@ def verify_univ_steps(
                                 all_c_ok = False
                                 break
                             if not _sym_equal(le_k, re_k):
-                                errors.append({
-                                    "step_index": idx,
-                                    "error_type": _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "uc_limit_arith_exist_req"),
-                                    "detail": f"微积分推导等式不成立：{c_parts[k]} ≠ {c_parts[k+1]}。",
-                                })
+                                errors.append(
+                                    {
+                                        "step_index": idx,
+                                        "error_type": _CHECKER_TO_PRIMARY_CODE.get(
+                                            bare_checker, "uc_limit_arith_exist_req"
+                                        ),
+                                        "detail": f"微积分推导等式不成立：{c_parts[k]} ≠ {c_parts[k+1]}。",
+                                    }
+                                )
                                 all_c_ok = False
                                 break
                         if errors:
@@ -5766,5 +7456,7 @@ def verify_univ_steps(
         "errors": errors,
         "misconception_code": errors[0]["error_type"] if errors else "",
         "verification_tier": tier,
-        "details": errors[0]["detail"] if errors else ("大学理工科推导步骤校验通过。" if zh else "University STEM steps verified."),
+        "details": errors[0]["detail"]
+        if errors
+        else ("大学理工科推导步骤校验通过。" if zh else "University STEM steps verified."),
     }

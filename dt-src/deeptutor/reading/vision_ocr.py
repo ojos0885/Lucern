@@ -47,7 +47,9 @@ DEFAULT_RENDER_DPI = 150
 PAPER_RENDER_DPI = 200
 CACHE_DB_FILENAME = "vision_ocr_cache.sqlite3"
 
-_PAGE_SEMAPHORES: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakValueDictionary()
+_PAGE_SEMAPHORES: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
+    WeakValueDictionary()
+)
 
 
 def get_vlm_page_semaphore() -> asyncio.Semaphore:
@@ -389,8 +391,11 @@ async def _default_vision_call(
     try:
         text = await asyncio.wait_for(
             client.complete_messages(
-                messages, temperature=0.1, max_tokens=3000,
-                require_image=True, allow_image_fallback=False,
+                messages,
+                temperature=0.1,
+                max_tokens=3000,
+                require_image=True,
+                allow_image_fallback=False,
             ),
             timeout=60.0,
         )
@@ -408,11 +413,19 @@ def _commit_page_markdown(
     with store._locked(material_id):
         manifest = store.manifest(material_id)
         conflict = {
-            "ok": False, "applied": False, "conflict": True, "revision": manifest.revision,
-            "markdown": markdown, "reason": "revision_conflict",
+            "ok": False,
+            "applied": False,
+            "conflict": True,
+            "revision": manifest.revision,
+            "markdown": markdown,
+            "reason": "revision_conflict",
         }
-        if (manifest.source_hash != base.source_hash or manifest.revision < base.revision
-                or base.locator > manifest.unit_count or manifest.render_mode != "pdf"):
+        if (
+            manifest.source_hash != base.source_hash
+            or manifest.revision < base.revision
+            or base.locator > manifest.unit_count
+            or manifest.render_mode != "pdf"
+        ):
             return conflict
         current = capture_ocr_base(store, material_id, base.locator)
         if current.page_text_hash != base.page_text_hash or current.edit_id != base.edit_id:
@@ -425,12 +438,19 @@ def _commit_page_markdown(
             return {**conflict, "reason": "page_already_revised"}
         if not current.candidate and re.fullmatch(r"\s*\$\$(?:(?!\$\$).)+\$\$\s*", markdown, re.S):
             return {
-                "ok": False, "applied": False, "reason": "region_required", "revision": current.revision,
+                "ok": False,
+                "applied": False,
+                "reason": "region_required",
+                "revision": current.revision,
                 "markdown": markdown,
             }
         res = apply_page_text(
-            store, material_id, locator=base.locator, text=markdown,
-            expected_revision=current.revision, repair_id=uuid4().hex,
+            store,
+            material_id,
+            locator=base.locator,
+            text=markdown,
+            expected_revision=current.revision,
+            repair_id=uuid4().hex,
         )
         return {"applied": True, "revision": res["revision"]}
 
@@ -452,9 +472,15 @@ async def _recognize_page_core(
     base_bkey = _bbox_key(norm_bbox)
     if mode == "formula" and norm_bbox is None:
         return {
-            "ok": False, "cached": False, "vision_required": False,
-            "region_required": True, "locator": locator, "bbox_key": base_bkey,
-            "markdown": "", "model_used": "", "message": "Select a formula region first.",
+            "ok": False,
+            "cached": False,
+            "vision_required": False,
+            "region_required": True,
+            "locator": locator,
+            "bbox_key": base_bkey,
+            "markdown": "",
+            "model_used": "",
+            "message": "Select a formula region first.",
         }
     content_id = base.source_hash or material_id
     is_paper = False
@@ -477,9 +503,15 @@ async def _recognize_page_core(
 
     if not png_bytes:
         return {
-            "ok": False, "cached": False, "vision_required": True,
-            "locator": locator, "bbox_key": base_bkey, "page_hash": page_hash,
-            "markdown": "", "model_used": "", "message": "No page image was rendered.",
+            "ok": False,
+            "cached": False,
+            "vision_required": True,
+            "locator": locator,
+            "bbox_key": base_bkey,
+            "page_hash": page_hash,
+            "markdown": "",
+            "model_used": "",
+            "message": "No page image was rendered.",
         }
     if mode != "vlm" and vision_caller is None:
         if norm_bbox is None:
@@ -499,7 +531,9 @@ async def _recognize_page_core(
                     bbox_key=engine_bkey,
                     page_hash=page_hash,
                 )
-                if hit and usable_ocr(hit["ocr_markdown"], hit["model_used"], crop=norm_bbox is not None):
+                if hit and usable_ocr(
+                    hit["ocr_markdown"], hit["model_used"], crop=norm_bbox is not None
+                ):
                     return {
                         "ok": True,
                         "cached": True,
@@ -694,7 +728,9 @@ async def ocr_pdf_page(
             from deeptutor.reading.fts_index import ReadingFtsIndex
 
             fts = ReadingFtsIndex(db_path=Path(store.root) / "reading_fts.sqlite3")
-            await asyncio.to_thread(fts.sync_from_reading_store, store, allowed_material_ids={material_id})
+            await asyncio.to_thread(
+                fts.sync_from_reading_store, store, allowed_material_ids={material_id}
+            )
             fts_reindexed = True
         except Exception:  # noqa: BLE001
             logger.debug("Post-vision-OCR FTS5 refresh skipped", exc_info=True)
@@ -741,11 +777,7 @@ async def ocr_pdf_batch(
 
     if locators:
         targets = sorted(
-            {
-                int(p)
-                for p in locators
-                if isinstance(p, int) and 1 <= p <= manifest.unit_count
-            }
+            {int(p) for p in locators if isinstance(p, int) and 1 <= p <= manifest.unit_count}
         )
     elif manifest.needs_vision_ocr_pages:
         targets = list(manifest.needs_vision_ocr_pages)
@@ -809,7 +841,9 @@ async def ocr_pdf_batch(
             from deeptutor.reading.fts_index import ReadingFtsIndex
 
             fts = ReadingFtsIndex(db_path=Path(store.root) / "reading_fts.sqlite3")
-            await asyncio.to_thread(fts.sync_from_reading_store, store, allowed_material_ids={material_id})
+            await asyncio.to_thread(
+                fts.sync_from_reading_store, store, allowed_material_ids={material_id}
+            )
             fts_reindexed = True
         except Exception:  # noqa: BLE001
             logger.debug("Post-batch-OCR FTS5 refresh skipped", exc_info=True)
@@ -902,27 +936,45 @@ def _run_rapidocr_on_png(png_bytes: bytes) -> str:
 
 
 async def _local_page(
-    store: Any, material_id: str, loc: int, *, cache: VisionOcrCache,
-    caller: LocalOcrCaller, dpi: int, force: bool,
+    store: Any,
+    material_id: str,
+    loc: int,
+    *,
+    cache: VisionOcrCache,
+    caller: LocalOcrCaller,
+    dpi: int,
+    force: bool,
 ) -> dict[str, Any]:
     base = await asyncio.to_thread(capture_ocr_base, store, material_id, loc)
     png_bytes = await asyncio.to_thread(
         render_pdf_page_png, store.render_path(material_id), loc, dpi=max(120, min(220, int(dpi)))
     )
     key = {
-        "content_id": base.source_hash or material_id, "page_no": loc,
-        "bbox_key": f"local_ocr:{int(dpi)}:full", "page_hash": hashlib.sha256(png_bytes).hexdigest(),
+        "content_id": base.source_hash or material_id,
+        "page_no": loc,
+        "bbox_key": f"local_ocr:{int(dpi)}:full",
+        "page_hash": hashlib.sha256(png_bytes).hexdigest(),
     }
     hit = None if force else await asyncio.to_thread(cache.get, **key)
     cached = bool(hit and usable_ocr(hit["ocr_markdown"], hit["model_used"]))
-    markdown = hit["ocr_markdown"] if cached else (await asyncio.to_thread(caller, png_bytes) or "").strip()
+    markdown = (
+        hit["ocr_markdown"]
+        if cached
+        else (await asyncio.to_thread(caller, png_bytes) or "").strip()
+    )
     result = {
-        "ok": False, "applied": False, "cached": cached, "revision": base.revision,
-        "locator": loc, "model_used": "rapidocr-onnx",
+        "ok": False,
+        "applied": False,
+        "cached": cached,
+        "revision": base.revision,
+        "locator": loc,
+        "model_used": "rapidocr-onnx",
     }
     if png_bytes and usable_ocr(markdown):
         if not cached:
-            await asyncio.to_thread(cache.put, **key, ocr_markdown=markdown, model_used="rapidocr-onnx")
+            await asyncio.to_thread(
+                cache.put, **key, ocr_markdown=markdown, model_used="rapidocr-onnx"
+            )
         commit = await asyncio.to_thread(
             _commit_page_markdown, store, material_id, base, markdown, force=force
         )
@@ -973,11 +1025,7 @@ async def local_ocr_pdf_batch(
 
     if locators:
         targets = sorted(
-            {
-                int(p)
-                for p in locators
-                if isinstance(p, int) and 1 <= p <= manifest.unit_count
-            }
+            {int(p) for p in locators if isinstance(p, int) and 1 <= p <= manifest.unit_count}
         )
     elif manifest.needs_vision_ocr_pages:
         targets = list(manifest.needs_vision_ocr_pages)
@@ -1019,7 +1067,9 @@ async def local_ocr_pdf_batch(
             from deeptutor.reading.fts_index import ReadingFtsIndex
 
             fts = ReadingFtsIndex(db_path=Path(store.root) / "reading_fts.sqlite3")
-            await asyncio.to_thread(fts.sync_from_reading_store, store, allowed_material_ids={material_id})
+            await asyncio.to_thread(
+                fts.sync_from_reading_store, store, allowed_material_ids={material_id}
+            )
         except Exception:  # noqa: BLE001
             logger.debug("Post-local-OCR FTS5 refresh skipped", exc_info=True)
 
@@ -1118,7 +1168,11 @@ def _persist_local_ocr_job(
                 ),
             )
     except sqlite3.Error:
-        logger.debug("Could not persist local_ocr_jobs checkpoint for %s", state.get("material_id"), exc_info=True)
+        logger.debug(
+            "Could not persist local_ocr_jobs checkpoint for %s",
+            state.get("material_id"),
+            exc_info=True,
+        )
 
 
 def list_interrupted_local_ocr_jobs(store: Any) -> list[dict[str, Any]]:
@@ -1263,7 +1317,12 @@ async def start_local_ocr_job(
 
     existing = _LOCAL_OCR_JOBS.get(material_id)
     existing_task = _LOCAL_OCR_TASKS.get(material_id)
-    if existing is not None and existing.get("status") == "running" and existing_task and not existing_task.done():
+    if (
+        existing is not None
+        and existing.get("status") == "running"
+        and existing_task
+        and not existing_task.done()
+    ):
         return _snapshot_job(existing)
 
     now = time.time()
@@ -1292,7 +1351,9 @@ async def start_local_ocr_job(
         return _snapshot_job(unavailable)
 
     if locators:
-        targets = sorted({int(p) for p in locators if isinstance(p, int) and 1 <= p <= manifest.unit_count})
+        targets = sorted(
+            {int(p) for p in locators if isinstance(p, int) and 1 <= p <= manifest.unit_count}
+        )
     elif manifest.needs_vision_ocr_pages:
         targets = list(manifest.needs_vision_ocr_pages)
     else:
@@ -1323,7 +1384,12 @@ async def start_local_ocr_job(
     caller = local_ocr_caller or _run_rapidocr_on_png
     completed_pages: list[int] = []
     _persist_local_ocr_job(
-        store, state, targets=targets, completed_pages=completed_pages, dpi=int(dpi), force=bool(force)
+        store,
+        state,
+        targets=targets,
+        completed_pages=completed_pages,
+        dpi=int(dpi),
+        force=bool(force),
     )
 
     async def _runner() -> None:
@@ -1335,14 +1401,24 @@ async def start_local_ocr_job(
                     state["status"] = "cancelled"
                     state["updated_at"] = time.time()
                     _persist_local_ocr_job(
-                        store, state, targets=targets, completed_pages=completed_pages, dpi=int(dpi), force=bool(force)
+                        store,
+                        state,
+                        targets=targets,
+                        completed_pages=completed_pages,
+                        dpi=int(dpi),
+                        force=bool(force),
                     )
                     return
                 if get_resource_guard().is_background_paused():
                     state["status"] = "paused"
                     state["updated_at"] = time.time()
                     _persist_local_ocr_job(
-                        store, state, targets=targets, completed_pages=completed_pages, dpi=int(dpi), force=bool(force)
+                        store,
+                        state,
+                        targets=targets,
+                        completed_pages=completed_pages,
+                        dpi=int(dpi),
+                        force=bool(force),
                     )
                     await get_resource_guard().wait_background_slot()
                     state["status"] = "running"
@@ -1392,7 +1468,12 @@ async def start_local_ocr_job(
             state["status"] = "cancelled"
             state["updated_at"] = time.time()
             _persist_local_ocr_job(
-                store, state, targets=targets, completed_pages=completed_pages, dpi=int(dpi), force=bool(force)
+                store,
+                state,
+                targets=targets,
+                completed_pages=completed_pages,
+                dpi=int(dpi),
+                force=bool(force),
             )
         except Exception as exc:  # noqa: BLE001
             logger.warning("Background local OCR job failed for %s: %s", material_id, exc)
@@ -1400,7 +1481,12 @@ async def start_local_ocr_job(
             state["message"] = "Background recognition stopped before completion."
             state["updated_at"] = time.time()
             _persist_local_ocr_job(
-                store, state, targets=targets, completed_pages=completed_pages, dpi=int(dpi), force=bool(force)
+                store,
+                state,
+                targets=targets,
+                completed_pages=completed_pages,
+                dpi=int(dpi),
+                force=bool(force),
             )
 
     _LOCAL_OCR_TASKS[material_id] = asyncio.create_task(_runner())

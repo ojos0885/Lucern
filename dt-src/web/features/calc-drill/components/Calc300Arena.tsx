@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { Tooltip } from "@/shared/ui/Tooltip";
 import {
   createCalcSession,
   fetchCalcCurriculum,
@@ -933,19 +934,19 @@ export function Calc300Arena({
                   className="flex flex-wrap items-center gap-1"
                 >
                   {answerShortcuts.map((shortcut) => (
-                    <button
-                      key={shortcut.key}
-                      type="button"
-                      disabled={submitting}
-                      data-testid={`calc300-symbol-${shortcut.key}`}
-                      title={t(`calcDrill.insert.${shortcut.key}`)}
-                      aria-label={t(`calcDrill.insert.${shortcut.key}`)}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => insertShortcut(shortcut)}
-                      className="inline-flex h-7 min-w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-2 font-serif text-sm text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
-                    >
-                      {shortcut.label}
-                    </button>
+                    <Tooltip key={shortcut.key} label={t(`calcDrill.insert.${shortcut.key}`)}>
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        data-testid={`calc300-symbol-${shortcut.key}`}
+                        aria-label={t(`calcDrill.insert.${shortcut.key}`)}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => insertShortcut(shortcut)}
+                        className="inline-flex h-7 min-w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-2 font-serif text-sm text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                      >
+                        {shortcut.label}
+                      </button>
+                    </Tooltip>
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

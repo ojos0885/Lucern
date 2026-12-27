@@ -268,7 +268,6 @@ class PageRepairService:
             )
             return get_parse_service().parse(derived).markdown.strip()
 
-
     def run(self, material, identity):
         from .material_lock import material_lock
 
@@ -335,7 +334,9 @@ class PageRepairService:
                     text=task["text"],
                     expected_revision=task["base_revision"],
                     repair_id=identity,
-                    view=None if self._read(material, identity).get("inherit_view") else task["view"],
+                    view=None
+                    if self._read(material, identity).get("inherit_view")
+                    else task["view"],
                 )
             self._update(material, identity, state="applied", applied_revision=result["revision"])
         return self.get(material, identity)

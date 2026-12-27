@@ -273,8 +273,8 @@ def _check_si_dimensional_consistency(
     mechanics_vars = {"F", "m", "a", "v", "c", "E", "K", "W", "p", "g", "t"}
     mechanics_anchors = {"F", "m", "E", "c", "K", "W", "p"}
     has_circuit_context = len(all_names & circuit_vars) >= 2
-    has_mechanics_context = (
-        len(all_names & mechanics_vars) >= 2 and bool(all_names & mechanics_anchors)
+    has_mechanics_context = len(all_names & mechanics_vars) >= 2 and bool(
+        all_names & mechanics_anchors
     )
     if not (has_circuit_context or has_mechanics_context):
         return None
@@ -324,7 +324,11 @@ def _contains_pow(node: ast.AST) -> bool:
 
 
 def _eval_simple_bound(node: ast.AST) -> float | None:
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+    if (
+        isinstance(node, ast.Constant)
+        and isinstance(node.value, (int, float))
+        and not isinstance(node.value, bool)
+    ):
         v = float(node.value)
         return v if math.isfinite(v) else None
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
@@ -538,7 +542,9 @@ def _try_expand_definite_integral(expr: str) -> str:
     return f"integrate(({body}), ({var}, ({lo}), ({hi})))"
 
 
-def _read_balanced_delim(text: str, pos: int, open_ch: str, close_ch: str) -> tuple[str, int] | None:
+def _read_balanced_delim(
+    text: str, pos: int, open_ch: str, close_ch: str
+) -> tuple[str, int] | None:
     n = len(text)
     while pos < n and text[pos].isspace():
         pos += 1
@@ -687,7 +693,9 @@ def latex_side_to_python(segment: str) -> str:
 
     # Unwrap styling commands like \mathbf{A} -> A, \vec{F} -> F
     for _ in range(3):
-        s = re.sub(r"\\(?:mathbf|vec|boldsymbol|mathrm|mathit|hat|bar|tilde)\{([A-Za-z0-9_]+)\}", r"\1", s)
+        s = re.sub(
+            r"\\(?:mathbf|vec|boldsymbol|mathrm|mathit|hat|bar|tilde)\{([A-Za-z0-9_]+)\}", r"\1", s
+        )
 
     # Strip spacing & sizing commands
     s = re.sub(
@@ -753,9 +761,7 @@ def latex_side_to_python(segment: str) -> str:
     # Separate adjacent single-letter physics/algebra products like `mc`, `ma`, `RC`, `IR`, `jomega`
     # carefully while preserving multi-letter known identifiers (Greek names, functions, P_A, etc.)
     known_multi = (
-        set(_ALLOWED_CALLS)
-        | set(_GREEK_TO_ASCII.values())
-        | {"E_const", "I_unit", "H_resp", "oo"}
+        set(_ALLOWED_CALLS) | set(_GREEK_TO_ASCII.values()) | {"E_const", "I_unit", "H_resp", "oo"}
     )
 
     def _split_implicit_token(m: re.Match[str]) -> str:
@@ -1176,7 +1182,9 @@ def _run_isolated_sympy(payload: dict[str, Any]) -> dict[str, Any] | None:
             if isinstance(parsed, dict):
                 return parsed
     except subprocess.TimeoutExpired:
-        logger.warning("Formula anatomy SymPy sandbox timed out after %.1fs", SUBPROCESS_TIMEOUT_SECONDS)
+        logger.warning(
+            "Formula anatomy SymPy sandbox timed out after %.1fs", SUBPROCESS_TIMEOUT_SECONDS
+        )
     except Exception as exc:  # noqa: BLE001
         logger.warning("Formula anatomy SymPy sandbox failed: %s", exc)
     finally:
@@ -1233,7 +1241,9 @@ def verify_formula_with_sympy(
             FormulaSympyVerification(
                 sympy_verified=False,
                 status="unparseable",
-                summary="空公式，无法执行 SymPy 验算。" if is_zh else "Empty formula; cannot run SymPy verification.",
+                summary="空公式，无法执行 SymPy 验算。"
+                if is_zh
+                else "Empty formula; cannot run SymPy verification.",
                 elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             ),
             [],
@@ -1322,7 +1332,9 @@ def verify_formula_with_sympy(
             checks=checks,
             elapsed_ms=elapsed,
         )
-        return verification, _build_offline_derivation_steps(normalized, verification, None, locale=locale)
+        return verification, _build_offline_derivation_steps(
+            normalized, verification, None, locale=locale
+        )
 
     res = _run_isolated_sympy(sandbox_payload)
     elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -1349,7 +1361,9 @@ def verify_formula_with_sympy(
             checks=checks,
             elapsed_ms=elapsed,
         )
-        return verification, _build_offline_derivation_steps(normalized, verification, None, locale=locale)
+        return verification, _build_offline_derivation_steps(
+            normalized, verification, None, locale=locale
+        )
 
     if reason := res.get("requires_conditions"):
         if reason == "power_at_zero":
@@ -1408,7 +1422,9 @@ def verify_formula_with_sympy(
             SympyCheckDetail(
                 kind="parse",
                 passed=True,
-                label="单侧符号解析（含抽象算子）" if is_zh else "Partial-Side Parse (Abstract Operator)",
+                label="单侧符号解析（含抽象算子）"
+                if is_zh
+                else "Partial-Side Parse (Abstract Operator)",
                 detail=(
                     f"已解析{side_label_zh}代数结构，另一侧含抽象算子/矩阵或广义积分，未做全等式自动验真。"
                     if is_zh
@@ -1518,7 +1534,11 @@ def verify_formula_with_sympy(
             summary = (
                 f"SymPy 解析与数值特例验算通过（{probe_text}）。"
                 if is_zh and probe_text
-                else (f"SymPy symbolic parse & numerical check passed ({probe_text})." if probe_text else "SymPy symbolic verification passed.")
+                else (
+                    f"SymPy symbolic parse & numerical check passed ({probe_text})."
+                    if probe_text
+                    else "SymPy symbolic verification passed."
+                )
             )
     else:
         status = "partial"
@@ -1572,7 +1592,9 @@ def _build_offline_derivation_steps(
                 else "Identify the structural relation between sides, separating operators, parameters, and variables."
             ),
             is_key_transform=False,
-            hint="观察等号两侧或主导算子的结构。" if is_zh else "Inspect the dominant operator and both sides.",
+            hint="观察等号两侧或主导算子的结构。"
+            if is_zh
+            else "Inspect the dominant operator and both sides.",
         )
     )
 
@@ -1595,7 +1617,9 @@ def _build_offline_derivation_steps(
                     else "Simplify the expression symbolically in SymPy to inspect equivalent canonical form."
                 ),
                 is_key_transform=True,
-                hint="尝试将右端展开或通分化简。" if is_zh else "Try simplifying or expanding the right-hand side.",
+                hint="尝试将右端展开或通分化简。"
+                if is_zh
+                else "Try simplifying or expanding the right-hand side.",
             )
         )
     elif len(sides) >= 2:
@@ -1610,7 +1634,9 @@ def _build_offline_derivation_steps(
                     else "Rewrite in residual form: identities vanish identically to 0, while physical laws define a constraint manifold."
                 ),
                 is_key_transform=True,
-                hint="将右端整体移到等号左侧。" if is_zh else "Move the right-hand side to the left.",
+                hint="将右端整体移到等号左侧。"
+                if is_zh
+                else "Move the right-hand side to the left.",
             )
         )
 
@@ -1619,7 +1645,9 @@ def _build_offline_derivation_steps(
         steps.append(
             FormulaDerivationStep(
                 step_index=len(steps) + 1,
-                title="灵敏度 / 偏导结构检验" if is_zh else "Sensitivity / Partial Derivative Check",
+                title="灵敏度 / 偏导结构检验"
+                if is_zh
+                else "Sensitivity / Partial Derivative Check",
                 latex=deriv_tex,
                 explanation=(
                     "通过 SymPy 对主变量求偏导，直观观察该输入微增时输出如何随比例或非线性加速变化。"
@@ -1627,7 +1655,9 @@ def _build_offline_derivation_steps(
                     else "Differentiate wrt the primary variable in SymPy to inspect how changes propagate to the output."
                 ),
                 is_key_transform=True,
-                hint="对核心自变量求一阶偏导数。" if is_zh else "Take the first partial derivative wrt the primary variable.",
+                hint="对核心自变量求一阶偏导数。"
+                if is_zh
+                else "Take the first partial derivative wrt the primary variable.",
             )
         )
 
@@ -1640,7 +1670,9 @@ def _build_offline_derivation_steps(
                 latex=normalized_latex,
                 explanation=probe_check.detail,
                 is_key_transform=False,
-                hint="选取非退化小整数代入检验量级与符号。" if is_zh else "Plug in clean non-degenerate test values to verify sign and magnitude.",
+                hint="选取非退化小整数代入检验量级与符号。"
+                if is_zh
+                else "Plug in clean non-degenerate test values to verify sign and magnitude.",
             )
         )
 

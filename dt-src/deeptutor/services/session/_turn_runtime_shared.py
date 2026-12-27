@@ -320,7 +320,9 @@ def _stamp_content_offset(
         bool(metadata.get("ask_user_resolved"))
         or metadata.get("trace_kind") == "user_input"
         or payload_event.get("type") == StreamEventType.TOOL_CALL.value
-        or (payload_event.get("type") == StreamEventType.TOOL_RESULT.value and carries_inline_visual)
+        or (
+            payload_event.get("type") == StreamEventType.TOOL_RESULT.value and carries_inline_visual
+        )
     )
     if anchors_layout and "assistant_content_offset" not in metadata:
         content = assistant_content() if callable(assistant_content) else assistant_content
@@ -991,7 +993,9 @@ def _request_snapshot_metadata(
         "enabledTools": _string_list(payload.get("tools")),
         "knowledgeBases": _string_list(payload.get("knowledge_bases")),
         "language": str(payload.get("language", "en") or "en"),
-        "replyLanguageOverride": payload.get("language") if payload.get("_reply_language_fixed") else None,
+        "replyLanguageOverride": payload.get("language")
+        if payload.get("_reply_language_fixed")
+        else None,
         # Keep empty values too. A failed turn can be resent after the
         # conversation preferences have changed; absence would otherwise
         # cause the retry to pick up the newer tools, sources, or persona.
@@ -2300,9 +2304,7 @@ class PaceMetaStreamFilter:
                 parsed = _try_parse_pace_meta_payload(paired.group(2), paired.group(1))
                 if parsed is not None:
                     self.parsed_meta = parsed
-                self._buffer = (
-                    self._buffer[: paired.start()] + self._buffer[paired.end() :]
-                )
+                self._buffer = self._buffer[: paired.start()] + self._buffer[paired.end() :]
                 continue
 
             inline = _PACE_META_INLINE_RE.search(self._buffer)
@@ -2310,9 +2312,7 @@ class PaceMetaStreamFilter:
                 parsed = _try_parse_pace_meta_payload(inline.group(1))
                 if parsed is not None:
                     self.parsed_meta = parsed
-                self._buffer = (
-                    self._buffer[: inline.start()] + self._buffer[inline.end() :]
-                )
+                self._buffer = self._buffer[: inline.start()] + self._buffer[inline.end() :]
                 continue
 
             standalone = _PACE_META_STANDALONE_RE.search(self._buffer)
@@ -2323,8 +2323,7 @@ class PaceMetaStreamFilter:
                     if parsed is not None:
                         self.parsed_meta = parsed
                     self._buffer = (
-                        self._buffer[: standalone.start()]
-                        + self._buffer[standalone.end() :]
+                        self._buffer[: standalone.start()] + self._buffer[standalone.end() :]
                     )
                     continue
 

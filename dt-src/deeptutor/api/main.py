@@ -29,6 +29,8 @@ if not _desktop_routes:
     class HealthReadyResponse(_HealthBase):
         reason: str = None  # type: ignore[assignment]
         status: str
+
+
 from deeptutor.api.local_origin_guard import (
     LocalOriginHostGuardMiddleware,
     build_allowed_origins,
@@ -309,6 +311,7 @@ async def lifespan(app: FastAPI):
                 emit_task_event=get_task_stream_manager().emit,
             )
             app.state._progress_ports_installed = True
+
         async def _run_startup_migrations_and_stamp() -> None:
             migration_reports = await application_container.run_startup_data_migrations()
             legacy_reports = migration_reports["legacy_chat"]
@@ -479,10 +482,9 @@ async def lifespan(app: FastAPI):
             app.state._bootstrap_home_task = asyncio.create_task(
                 asyncio.to_thread(_ensure_home_initialized_sync)
             )
-        app.state.desktop_warmup_pending = (
-            os.environ.get("DEEPTUTOR_DESKTOP_WARM_AFTER_HOME") == "1"
-            and bool(os.environ.get("DEEPTUTOR_DESKTOP_INSTANCE"))
-        )
+        app.state.desktop_warmup_pending = os.environ.get(
+            "DEEPTUTOR_DESKTOP_WARM_AFTER_HOME"
+        ) == "1" and bool(os.environ.get("DEEPTUTOR_DESKTOP_INSTANCE"))
         if not app.state.desktop_warmup_pending:
             try:
                 from deeptutor.api.warmup import start_background
@@ -562,8 +564,6 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.warning(f"Failed to stop local llama-server supervisor: {e}")
 
-
-
     # Stop EventBus
     try:
         from deeptutor.events.event_bus import get_event_bus
@@ -619,8 +619,15 @@ def _sanitize_validation_payload(value: _Any) -> _Any:
 @app.exception_handler(RequestValidationError)
 async def request_validation_error_handler(request: Request, exc: RequestValidationError):
     """Return clean 422 JSON even when non-UTF-8 binary payloads hit JSON endpoints."""
-    if request.url.path.startswith("/api/settings/vault/") or request.url.path == "/internal/maintenance/vault-unlock":
-        return JSONResponse({"detail": "Invalid vault request.", "code": "vault_invalid_request"}, status_code=422, headers={"Cache-Control": "no-store"})
+    if (
+        request.url.path.startswith("/api/settings/vault/")
+        or request.url.path == "/internal/maintenance/vault-unlock"
+    ):
+        return JSONResponse(
+            {"detail": "Invalid vault request.", "code": "vault_invalid_request"},
+            status_code=422,
+            headers={"Cache-Control": "no-store"},
+        )
     if request.url.path.startswith("/api/settings/"):
         # Validation input and validator context can include passwords or entire drafts.
         return JSONResponse(
@@ -838,7 +845,11 @@ mount_module_routes(app, _router_loader)
 
 @app.get(
     "/",
-    **({} if _desktop_routes else {"response_model": RootResponse, "response_model_exclude_unset": True}),
+    **(
+        {}
+        if _desktop_routes
+        else {"response_model": RootResponse, "response_model_exclude_unset": True}
+    ),
 )
 async def root():
     return {"message": "Welcome to Lucern API"}
@@ -847,8 +858,12 @@ async def root():
 def _owns_desktop_instance(request: Request) -> bool:
     expected = os.environ.get("DEEPTUTOR_DESKTOP_INSTANCE", "")
     presented = request.headers.get("x-deeptutor-instance", "")
-    return bool(expected and request.client and request.client.host in {"127.0.0.1", "::1"}
-                and secrets.compare_digest(presented.encode(), expected.encode()))
+    return bool(
+        expected
+        and request.client
+        and request.client.host in {"127.0.0.1", "::1"}
+        and secrets.compare_digest(presented.encode(), expected.encode())
+    )
 
 
 @app.post("/internal/maintenance/{operation}", include_in_schema=False)
@@ -1027,7 +1042,11 @@ async def desktop_settlement(request: Request):
 
 @app.get(
     "/health/live",
-    **({} if _desktop_routes else {"response_model": HealthLiveResponse, "response_model_exclude_unset": True}),
+    **(
+        {}
+        if _desktop_routes
+        else {"response_model": HealthLiveResponse, "response_model_exclude_unset": True}
+    ),
 )
 async def health_live():
     return {"status": "alive"}
@@ -1036,11 +1055,19 @@ async def health_live():
 @app.get(
     "/health",
     include_in_schema=False,
-    **({} if _desktop_routes else {"response_model": HealthReadyResponse, "response_model_exclude_unset": True}),
+    **(
+        {}
+        if _desktop_routes
+        else {"response_model": HealthReadyResponse, "response_model_exclude_unset": True}
+    ),
 )
 @app.get(
     "/health/ready",
-    **({} if _desktop_routes else {"response_model": HealthReadyResponse, "response_model_exclude_unset": True}),
+    **(
+        {}
+        if _desktop_routes
+        else {"response_model": HealthReadyResponse, "response_model_exclude_unset": True}
+    ),
 )
 async def health_ready(request: Request):
     if not bool(getattr(request.app.state, "ready", False)):
@@ -1055,14 +1082,23 @@ async def health_ready(request: Request):
     # its maintenance token to an unknown listener.
     nonce = request.headers.get("x-lucern-health-challenge", "")
     instance = os.environ.get("DEEPTUTOR_DESKTOP_INSTANCE", "")
-    if (instance and request.client and request.client.host in {"127.0.0.1", "::1"}
-            and len(nonce) == 36 and nonce.isascii()):
+    if (
+        instance
+        and request.client
+        and request.client.host in {"127.0.0.1", "::1"}
+        and len(nonce) == 36
+        and nonce.isascii()
+    ):
         import hmac
 
         proof = hmac.digest(instance.encode(), b"lucern-health-v1:" + nonce.encode(), "sha256")
-        return JSONResponse({"status": "ready"}, headers={
-            "X-Lucern-Health-Proof": proof.hex(), "Cache-Control": "no-store",
-        })
+        return JSONResponse(
+            {"status": "ready"},
+            headers={
+                "X-Lucern-Health-Proof": proof.hex(),
+                "Cache-Control": "no-store",
+            },
+        )
     if _owns_desktop_instance(request):
         from deeptutor.services.auth import AUTH_ENABLED
 

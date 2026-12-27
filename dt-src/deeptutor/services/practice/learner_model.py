@@ -69,52 +69,250 @@ _CONTRAST_CONCEPT_PAIRS: tuple[tuple[str, str], ...] = (
 # Round 68 P0.1 (Q1) + Round 69 P0.1 (Q4): Portable fine-grained sub-skill taxonomy across STEM, CS, Accounting/Law/Med, and Logical/Verbal/Quantitative reasoning
 _RULE_TAXONOMY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     # Logical / Verbal / Quantitative Sub-Skills
-    ("图形推理与空间重构", re.compile(r"(?:从所给的四个选项中|选择最合适的一个填入问号处|立体图形|截面图|三视图|折纸盒|对称轴|笔画数|一笔画)")),
-    ("定义判断", re.compile(r"(?:根据上述定义|下列(?:哪项)?(?:符合|属于|不属于).*定义|是指.{4,80}(?:根据|下列))")),
-    ("类比推理", re.compile(r"(?:[:：].{1,12}相当于|之于.{1,12}相当于|与.{1,10}在逻辑关系上最贴近)")),
-    ("逻辑判断与削弱加强", re.compile(r"(?:以下哪项如果为真.{0,12}最能(?:削弱|加强|质疑|支持|反驳)|前提假设|隐含假设|最能支持上述)")),
-    ("翻译推理与真假分析", re.compile(r"(?:由此可以推出|一定为真|一定为假|只有.{1,18}才|除非.{1,18}否则|至多有一人|只有一人说真话|真假推理)")),
-    ("逻辑填空与成语辨析", re.compile(r"(?:填入画横线部分最恰当|依次填入.{0,12}最恰当|成语使用(?:恰当|不恰当)|词语填入)")),
-    ("语句排序与下文推断", re.compile(r"(?:将以上\d*个句子重新排列|语序正确的一项|填入横线处最恰当的一句|接下来最可能讲述|下文最可能)")),
-    ("主旨概括与意图判断", re.compile(r"(?:这段文字主要(?:说明|阐述|讨论)|意在(?:说明|强调)|主旨概括|中心思想|最适合做这段文字标题)")),
-    ("细节理解与词句理解", re.compile(r"(?:下列说法与原文(?:相符|不相符)|符合文意的一项|不符合文意的一项|对画线词.{0,8}理解正确)")),
-    ("增长率与基期现期计算", re.compile(r"(?:同比增长率?|环比增长率?|基期量|现期量|年均增长|拉动增长|增长贡献率)")),
-    ("比重平均数与倍数分析", re.compile(r"(?:占.{1,16}的比重|比重较上年|平均每个|人均|百分点|是.{1,12}的多少倍)")),
-    ("工程行程与利润问题", re.compile(r"(?:工程问题|甲乙合作.{0,16}天|行程问题|相遇|追及|顺水|逆水|利润率|打折销售|定价)")),
-    ("排列组合与古典概率", re.compile(r"(?:排列组合|多少种不同.{0,8}(?:选法|排法|方案)|抽屉原理|最不利原则|容斥原理)")),
+    (
+        "图形推理与空间重构",
+        re.compile(
+            r"(?:从所给的四个选项中|选择最合适的一个填入问号处|立体图形|截面图|三视图|折纸盒|对称轴|笔画数|一笔画)"
+        ),
+    ),
+    (
+        "定义判断",
+        re.compile(
+            r"(?:根据上述定义|下列(?:哪项)?(?:符合|属于|不属于).*定义|是指.{4,80}(?:根据|下列))"
+        ),
+    ),
+    (
+        "类比推理",
+        re.compile(r"(?:[:：].{1,12}相当于|之于.{1,12}相当于|与.{1,10}在逻辑关系上最贴近)"),
+    ),
+    (
+        "逻辑判断与削弱加强",
+        re.compile(
+            r"(?:以下哪项如果为真.{0,12}最能(?:削弱|加强|质疑|支持|反驳)|前提假设|隐含假设|最能支持上述)"
+        ),
+    ),
+    (
+        "翻译推理与真假分析",
+        re.compile(
+            r"(?:由此可以推出|一定为真|一定为假|只有.{1,18}才|除非.{1,18}否则|至多有一人|只有一人说真话|真假推理)"
+        ),
+    ),
+    (
+        "逻辑填空与成语辨析",
+        re.compile(
+            r"(?:填入画横线部分最恰当|依次填入.{0,12}最恰当|成语使用(?:恰当|不恰当)|词语填入)"
+        ),
+    ),
+    (
+        "语句排序与下文推断",
+        re.compile(
+            r"(?:将以上\d*个句子重新排列|语序正确的一项|填入横线处最恰当的一句|接下来最可能讲述|下文最可能)"
+        ),
+    ),
+    (
+        "主旨概括与意图判断",
+        re.compile(
+            r"(?:这段文字主要(?:说明|阐述|讨论)|意在(?:说明|强调)|主旨概括|中心思想|最适合做这段文字标题)"
+        ),
+    ),
+    (
+        "细节理解与词句理解",
+        re.compile(
+            r"(?:下列说法与原文(?:相符|不相符)|符合文意的一项|不符合文意的一项|对画线词.{0,8}理解正确)"
+        ),
+    ),
+    (
+        "增长率与基期现期计算",
+        re.compile(r"(?:同比增长率?|环比增长率?|基期量|现期量|年均增长|拉动增长|增长贡献率)"),
+    ),
+    (
+        "比重平均数与倍数分析",
+        re.compile(r"(?:占.{1,16}的比重|比重较上年|平均每个|人均|百分点|是.{1,12}的多少倍)"),
+    ),
+    (
+        "工程行程与利润问题",
+        re.compile(
+            r"(?:工程问题|甲乙合作.{0,16}天|行程问题|相遇|追及|顺水|逆水|利润率|打折销售|定价)"
+        ),
+    ),
+    (
+        "排列组合与古典概率",
+        re.compile(r"(?:排列组合|多少种不同.{0,8}(?:选法|排法|方案)|抽屉原理|最不利原则|容斥原理)"),
+    ),
     # Accounting / Finance / Law / Medicine Sub-Skills
-    ("增值税与进项税额抵扣", re.compile(r"(?:增值税|销项税额|进项税额|视同销售|价外税|留抵退税|小规模纳税人)")),
-    ("企业所得税与递延所得税", re.compile(r"(?:企业所得税|应纳税所得额|递延所得税|计税基础|暂时性差异)")),
-    ("长期股权投资与合并报表", re.compile(r"(?:长期股权投资|权益法|成本法|企业合并|合并财务报表|商誉|抵销分录)")),
-    ("收入确认与金融资产计量", re.compile(r"(?:履约义务|收入确认|摊余成本|以公允价值计量|交易性金融资产|合同负债|折旧)")),
-    ("刑法正当防卫与犯罪构成", re.compile(r"(?:刑法|正当防卫|紧急避险|犯罪中止|犯罪未遂|犯罪预备|共同犯罪|刑事责任)")),
-    ("民法物权与合同效力", re.compile(r"(?:民法典|善意取得|不当得利|无因管理|缔约过失|要约|承诺|合同效力|可撤销|诉讼时效)")),
-    ("宪法与行政法适用", re.compile(r"(?:宪法|行政处罚|行政许可|行政复议|行政诉讼|行政强制|国家赔偿)")),
-    ("宏观经济与货币财政政策", re.compile(r"(?:货币政策|财政政策|恩格尔系数|基尼系数|GDP|通货膨胀|逆回购|存款准备金率|马克思主义|辩证法)")),
-    ("临床诊断与药理机制", re.compile(r"(?:心衰|禁忌证|药理机制|血压|抗生素|休克|心电图|病理|解剖|临床表现|首选药物)")),
+    (
+        "增值税与进项税额抵扣",
+        re.compile(r"(?:增值税|销项税额|进项税额|视同销售|价外税|留抵退税|小规模纳税人)"),
+    ),
+    (
+        "企业所得税与递延所得税",
+        re.compile(r"(?:企业所得税|应纳税所得额|递延所得税|计税基础|暂时性差异)"),
+    ),
+    (
+        "长期股权投资与合并报表",
+        re.compile(r"(?:长期股权投资|权益法|成本法|企业合并|合并财务报表|商誉|抵销分录)"),
+    ),
+    (
+        "收入确认与金融资产计量",
+        re.compile(r"(?:履约义务|收入确认|摊余成本|以公允价值计量|交易性金融资产|合同负债|折旧)"),
+    ),
+    (
+        "刑法正当防卫与犯罪构成",
+        re.compile(r"(?:刑法|正当防卫|紧急避险|犯罪中止|犯罪未遂|犯罪预备|共同犯罪|刑事责任)"),
+    ),
+    (
+        "民法物权与合同效力",
+        re.compile(
+            r"(?:民法典|善意取得|不当得利|无因管理|缔约过失|要约|承诺|合同效力|可撤销|诉讼时效)"
+        ),
+    ),
+    (
+        "宪法与行政法适用",
+        re.compile(r"(?:宪法|行政处罚|行政许可|行政复议|行政诉讼|行政强制|国家赔偿)"),
+    ),
+    (
+        "宏观经济与货币财政政策",
+        re.compile(
+            r"(?:货币政策|财政政策|恩格尔系数|基尼系数|GDP|通货膨胀|逆回购|存款准备金率|马克思主义|辩证法)"
+        ),
+    ),
+    (
+        "临床诊断与药理机制",
+        re.compile(r"(?:心衰|禁忌证|药理机制|血压|抗生素|休克|心电图|病理|解剖|临床表现|首选药物)"),
+    ),
     # STEM: Calculus / Linear Algebra / Probability / Physics Sub-Skills
-    ("重积分与曲线曲面积分", re.compile(r"(?:二重积分|三重积分|曲线积分|曲面积分|格林公式|高斯公式|斯托克斯|\\iint|\\iiint|\\oint)", re.I)),
-    ("常微分方程", re.compile(r"(?:微分方程|通解|特解|分离变量|齐次线性方程|特征方程.*通解|differential equation)", re.I)),
-    ("无穷级数与幂级数", re.compile(r"(?:无穷级数|幂级数|收敛半径|傅里叶级数|泰勒级数|绝对收敛|条件收敛|power series)", re.I)),
+    (
+        "重积分与曲线曲面积分",
+        re.compile(
+            r"(?:二重积分|三重积分|曲线积分|曲面积分|格林公式|高斯公式|斯托克斯|\\iint|\\iiint|\\oint)",
+            re.I,
+        ),
+    ),
+    (
+        "常微分方程",
+        re.compile(
+            r"(?:微分方程|通解|特解|分离变量|齐次线性方程|特征方程.*通解|differential equation)",
+            re.I,
+        ),
+    ),
+    (
+        "无穷级数与幂级数",
+        re.compile(
+            r"(?:无穷级数|幂级数|收敛半径|傅里叶级数|泰勒级数|绝对收敛|条件收敛|power series)", re.I
+        ),
+    ),
     ("定积分与换元积分", re.compile(r"(?:定积分|换元积分|分部积分|不定积分|\\int|∫|原函数)")),
-    ("中值定理与导数应用", re.compile(r"(?:罗尔定理|拉格朗日中值定理|柯西中值定理|泰勒公式|单调区间|极值点|拐点|凹凸性|Mean Value Theorem)", re.I)),
-    ("复合函数与导数计算", re.compile(r"(?:链式法则|复合函数求导|一阶导数|偏导数|全微分|隐函数求导|洛必达|derivative|chain rule)", re.I)),
-    ("极限与连续性", re.compile(r"(?:\\lim|等价无穷小|重要极限|连续性|间断点|夹逼准则|一致连续|limit.*continuity)", re.I)),
-    ("二次型与正定矩阵", re.compile(r"(?:二次型|正定矩阵|惯性指数|合同变换|标准形|quadratic form|positive definite)", re.I)),
-    ("特征值与相似对角化", re.compile(r"(?:特征值|特征向量|实对称矩阵|相似对角化|正交对角化|奇异值|SVD|相似矩阵|eigenvalue)", re.I)),
-    ("向量组线性相关性与秩", re.compile(r"(?:线性相关|线性无关|极大线性无关组|矩阵的秩|向量空间|基与维数|linearly independent|rank)", re.I)),
-    ("行列式与线性方程组", re.compile(r"(?:行列式|\\det|可逆矩阵|逆矩阵|伴随矩阵|线性方程组|基础解系|克莱姆|determinant)", re.I)),
-    ("条件概率与贝叶斯推断", re.compile(r"(?:条件概率|全概率|贝叶斯|相互独立|独立事件|P\s*\(\s*[A-Za-z]\s*\||Bayes|conditional probability)", re.I)),
-    ("随机变量分布与数字特征", re.compile(r"(?:期望|方差|协方差|相关系数|正态分布|二项分布|泊松分布|指数分布|概率密度|分布函数|covariance|variance)", re.I)),
-    ("大数定律与参数估计", re.compile(r"(?:大数定律|中心极限定理|最大似然估计|矩估计|无偏估计|置信区间|假设检验|maximum likelihood)", re.I)),
-    ("物理力学与电磁学", re.compile(r"(?:牛顿|动量守恒|动能定理|角动量|简谐振动|洛伦兹力|麦克斯韦|电场|磁场|电磁感应|热力学)")),
+    (
+        "中值定理与导数应用",
+        re.compile(
+            r"(?:罗尔定理|拉格朗日中值定理|柯西中值定理|泰勒公式|单调区间|极值点|拐点|凹凸性|Mean Value Theorem)",
+            re.I,
+        ),
+    ),
+    (
+        "复合函数与导数计算",
+        re.compile(
+            r"(?:链式法则|复合函数求导|一阶导数|偏导数|全微分|隐函数求导|洛必达|derivative|chain rule)",
+            re.I,
+        ),
+    ),
+    (
+        "极限与连续性",
+        re.compile(
+            r"(?:\\lim|等价无穷小|重要极限|连续性|间断点|夹逼准则|一致连续|limit.*continuity)", re.I
+        ),
+    ),
+    (
+        "二次型与正定矩阵",
+        re.compile(
+            r"(?:二次型|正定矩阵|惯性指数|合同变换|标准形|quadratic form|positive definite)", re.I
+        ),
+    ),
+    (
+        "特征值与相似对角化",
+        re.compile(
+            r"(?:特征值|特征向量|实对称矩阵|相似对角化|正交对角化|奇异值|SVD|相似矩阵|eigenvalue)",
+            re.I,
+        ),
+    ),
+    (
+        "向量组线性相关性与秩",
+        re.compile(
+            r"(?:线性相关|线性无关|极大线性无关组|矩阵的秩|向量空间|基与维数|linearly independent|rank)",
+            re.I,
+        ),
+    ),
+    (
+        "行列式与线性方程组",
+        re.compile(
+            r"(?:行列式|\\det|可逆矩阵|逆矩阵|伴随矩阵|线性方程组|基础解系|克莱姆|determinant)",
+            re.I,
+        ),
+    ),
+    (
+        "条件概率与贝叶斯推断",
+        re.compile(
+            r"(?:条件概率|全概率|贝叶斯|相互独立|独立事件|P\s*\(\s*[A-Za-z]\s*\||Bayes|conditional probability)",
+            re.I,
+        ),
+    ),
+    (
+        "随机变量分布与数字特征",
+        re.compile(
+            r"(?:期望|方差|协方差|相关系数|正态分布|二项分布|泊松分布|指数分布|概率密度|分布函数|covariance|variance)",
+            re.I,
+        ),
+    ),
+    (
+        "大数定律与参数估计",
+        re.compile(
+            r"(?:大数定律|中心极限定理|最大似然估计|矩估计|无偏估计|置信区间|假设检验|maximum likelihood)",
+            re.I,
+        ),
+    ),
+    (
+        "物理力学与电磁学",
+        re.compile(
+            r"(?:牛顿|动量守恒|动能定理|角动量|简谐振动|洛伦兹力|麦克斯韦|电场|磁场|电磁感应|热力学)"
+        ),
+    ),
     # CS & Software Engineering Sub-Skills
-    ("动态规划与贪心算法", re.compile(r"(?:动态规划|状态转移方程|最长公共子序列|背包问题|最大连续子数组|贪心算法|dynamic programming)", re.I)),
-    ("树与图论搜索算法", re.compile(r"(?:二叉树|红黑树|平衡树|最短路径|Dijkstra|拓扑排序|深度优先|广度优先|DFS|BFS|回溯)", re.I)),
-    ("线性结构与二分查找", re.compile(r"(?:^\s*def\s+\w+|```python|链表|栈与队列|单调栈|哈希表|二分查找|双指针|滑动窗口|时间复杂度|leetcode)", re.I | re.M)),
-    ("进程调度与虚拟内存", re.compile(r"(?:进程|线程|死锁|银行家算法|信号量|页面置换|LRU|虚拟内存|缺页中断|文件系统|操作系统)", re.I)),
-    ("事务隔离与数据库索引", re.compile(r"(?:ACID|事务隔离|脏读|幻读|MVCC|B\+树|聚簇索引|联合索引|SQL优化)", re.I)),
-    ("TCP/IP 与 HTTP 网络协议", re.compile(r"(?:TCP|UDP|三次握手|拥塞控制|HTTP|HTTPS|TLS|DNS|子网掩码|路由协议)", re.I)),
+    (
+        "动态规划与贪心算法",
+        re.compile(
+            r"(?:动态规划|状态转移方程|最长公共子序列|背包问题|最大连续子数组|贪心算法|dynamic programming)",
+            re.I,
+        ),
+    ),
+    (
+        "树与图论搜索算法",
+        re.compile(
+            r"(?:二叉树|红黑树|平衡树|最短路径|Dijkstra|拓扑排序|深度优先|广度优先|DFS|BFS|回溯)",
+            re.I,
+        ),
+    ),
+    (
+        "线性结构与二分查找",
+        re.compile(
+            r"(?:^\s*def\s+\w+|```python|链表|栈与队列|单调栈|哈希表|二分查找|双指针|滑动窗口|时间复杂度|leetcode)",
+            re.I | re.M,
+        ),
+    ),
+    (
+        "进程调度与虚拟内存",
+        re.compile(
+            r"(?:进程|线程|死锁|银行家算法|信号量|页面置换|LRU|虚拟内存|缺页中断|文件系统|操作系统)",
+            re.I,
+        ),
+    ),
+    (
+        "事务隔离与数据库索引",
+        re.compile(r"(?:ACID|事务隔离|脏读|幻读|MVCC|B\+树|聚簇索引|联合索引|SQL优化)", re.I),
+    ),
+    (
+        "TCP/IP 与 HTTP 网络协议",
+        re.compile(r"(?:TCP|UDP|三次握手|拥塞控制|HTTP|HTTPS|TLS|DNS|子网掩码|路由协议)", re.I),
+    ),
 )
 
 _NOISE_TAG_EXACT: frozenset[str] = frozenset(
@@ -277,7 +475,11 @@ def _is_noise_or_filename_tag(tag: str, material_title: str = "") -> bool:
     if low in _NOISE_TAG_EXACT:
         return True
     mat_stem = _strip_file_ext(material_title)
-    if mat_stem and _normalize_alias_key(ct) and _normalize_alias_key(ct) == _normalize_alias_key(mat_stem):
+    if (
+        mat_stem
+        and _normalize_alias_key(ct)
+        and _normalize_alias_key(ct) == _normalize_alias_key(mat_stem)
+    ):
         return True
     # Pure ASCII filename/deck slugs like `GongkaoNaoku`, `kaogong-shuati`, `chapter_03_bank`
     if re.fullmatch(r"[A-Za-z0-9_.\-]+", ct) and low not in _KNOWN_TECH_ASCII_TAGS:
@@ -302,12 +504,18 @@ def _match_fine_grained_subskill(
 
 
 def _normalize_alias_key(text: str) -> str:
-    cleaned = re.sub(r"[\s`~*_#\[\](){}<>.,;:!?，。；：！？、\"'“”‘’\-—–/\\]+", "", (text or "").strip().casefold())
+    cleaned = re.sub(
+        r"[\s`~*_#\[\](){}<>.,;:!?，。；：！？、\"'“”‘’\-—–/\\]+",
+        "",
+        (text or "").strip().casefold(),
+    )
     return cleaned[:96]
 
 
 def _kc_tokens(text: str) -> set[str]:
-    cleaned = re.sub(r"[\$`~*_#\[\](){}<>.,;:!?，。；：！？、\"'“”‘’\-—–/\\]", " ", (text or "").casefold())
+    cleaned = re.sub(
+        r"[\$`~*_#\[\](){}<>.,;:!?，。；：！？、\"'“”‘’\-—–/\\]", " ", (text or "").casefold()
+    )
     toks: set[str] = set()
     for w in re.findall(r"[a-z0-9]{2,}|[\u4e00-\u9fff]{2,}", cleaned):
         if re.fullmatch(r"[\u4e00-\u9fff]+", w):
@@ -336,11 +544,7 @@ _CJK_STOP_CHARS = frozenset("的与和及中在之类问题法点型性")
 
 
 def _cjk_content_chars(text: str) -> set[str]:
-    return {
-        ch
-        for ch in re.findall(r"[\u4e00-\u9fff]", text or "")
-        if ch not in _CJK_STOP_CHARS
-    }
+    return {ch for ch in re.findall(r"[\u4e00-\u9fff]", text or "") if ch not in _CJK_STOP_CHARS}
 
 
 def _lexical_kc_similarity(a: str, b: str) -> float:
@@ -462,7 +666,10 @@ def ensure_kc_registry_table(conn: sqlite3.Connection) -> None:
     cols = {row[1] for row in conn.execute("PRAGMA table_info(kc_registry)").fetchall()}
     for column, ddl in (
         ("initial_prior", "ALTER TABLE kc_registry ADD COLUMN initial_prior REAL"),
-        ("refinement_tier", "ALTER TABLE kc_registry ADD COLUMN refinement_tier TEXT NOT NULL DEFAULT 'rule'"),
+        (
+            "refinement_tier",
+            "ALTER TABLE kc_registry ADD COLUMN refinement_tier TEXT NOT NULL DEFAULT 'rule'",
+        ),
     ):
         if column in cols:
             continue
@@ -537,16 +744,14 @@ def paper_digest_entry_sql(conn: sqlite3.Connection, *, alias: str = "n") -> str
     and continue flowing into FSRS review normally.
     """
     nb_cols = {
-        str(row[1])
-        for row in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+        str(row[1]) for row in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
     }
     clauses: list[str] = []
     if "knowledge_point_id" in nb_cols:
         clauses.append(f"lower(COALESCE({alias}.knowledge_point_id, '')) LIKE 'paper:%'")
     if "question" in nb_cols:
         clauses.extend(
-            f"{alias}.question LIKE '{prefix}%'"
-            for prefix in PAPER_DIGEST_QUESTION_PREFIXES
+            f"{alias}.question LIKE '{prefix}%'" for prefix in PAPER_DIGEST_QUESTION_PREFIXES
         )
     tables = {
         str(row[0])
@@ -587,8 +792,7 @@ def paper_digest_entry_sql(conn: sqlite3.Connection, *, alias: str = "n") -> str
 def exclude_paper_fsrs_entry_sql(conn: sqlite3.Connection, *, alias: str = "n") -> str:
     """Authoritative FSRS/Review exclusion predicate: blocks suppress_fsrs=1 and paper digest pseudo-QA."""
     nb_cols = {
-        str(row[1])
-        for row in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+        str(row[1]) for row in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
     }
     parts: list[str] = []
     if "suppress_fsrs" in nb_cols:
@@ -689,8 +893,7 @@ def list_paper_digest_kc_ids(
                 paper_kcs.add(str(row[0]))
     if "notebook_entries" in tables:
         nb_cols = {
-            str(row[1])
-            for row in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+            str(row[1]) for row in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
         }
         if "knowledge_point_id" in nb_cols:
             digest_expr = paper_digest_entry_sql(conn, alias="n")
@@ -724,6 +927,7 @@ def list_paper_digest_kc_ids(
                 if kid and digest_cnt > 0 and non_digest_cnt == 0:
                     paper_kcs.add(kid)
     return paper_kcs
+
 
 _PAPER_ASPECT_ZH: dict[str, str] = {
     "contribution": "核心贡献",
@@ -816,7 +1020,9 @@ def humanize_machine_kc_label(
     if pm:
         aspect_raw = pm.group(2).strip().lower()
         aspect_map = _PAPER_ASPECT_ZH if zh else _PAPER_ASPECT_EN
-        aspect = aspect_map.get(aspect_raw) or aspect_raw.replace("_", " ").replace("-", " ").title()
+        aspect = (
+            aspect_map.get(aspect_raw) or aspect_raw.replace("_", " ").replace("-", " ").title()
+        )
         prefix = short_title or ("论文精读" if zh else "Paper")
         return f"{prefix} · {aspect}"
 
@@ -824,8 +1030,14 @@ def humanize_machine_kc_label(
     if mm:
         aspect_raw = mm.group(2).strip().lower()
         aspect_map = _PAPER_ASPECT_ZH if zh else _PAPER_ASPECT_EN
-        aspect = aspect_map.get(aspect_raw) or aspect_raw.replace("_", " ").replace("-", " ").title()
-        prefix = short_title or _clean_kc_material_title(section_title) or ("资料精读" if zh else "Study")
+        aspect = (
+            aspect_map.get(aspect_raw) or aspect_raw.replace("_", " ").replace("-", " ").title()
+        )
+        prefix = (
+            short_title
+            or _clean_kc_material_title(section_title)
+            or ("资料精读" if zh else "Study")
+        )
         return f"{prefix} · {aspect}"
 
     lm = _MACHINE_LECTURE_KC_RE.match(s)
@@ -1058,7 +1270,12 @@ def backfill_missing_kcs(
                 tier = str(cr["reg_tier"] or "")
                 lbl = str(cr["reg_label"] or "").strip()
                 mat = str(cr["material_title"] or "")
-                if not cur_kp or tier in ("file", "coarse") or _is_noise_or_filename_tag(lbl, mat) or lbl.casefold() in _COARSE_UMBRELLA_TAGS:
+                if (
+                    not cur_kp
+                    or tier in ("file", "coarse")
+                    or _is_noise_or_filename_tag(lbl, mat)
+                    or lbl.casefold() in _COARSE_UMBRELLA_TAGS
+                ):
                     rows.append(cr)
                     if len(rows) >= batch_limit:
                         break
@@ -1365,8 +1582,7 @@ def retag_entry_kc(
                 label = lbl_row[0] if lbl_row else new
 
         nb_cols = {
-            str(r[1])
-            for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+            str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
         }
         atlas_spec = atlas_kc_map.get(new.casefold()) if new else None
         if atlas_spec is not None:
@@ -1379,16 +1595,13 @@ def retag_entry_kc(
             )
             inferred_gb, inferred_subj, inferred_mod = res_gb, res_subj, res_mod
 
-        resolved_subj = (
-            str(subject_id).strip()[:128] if subject_id is not None else inferred_subj
-        )
+        resolved_subj = str(subject_id).strip()[:128] if subject_id is not None else inferred_subj
         if grade_band is not None:
             resolved_gb = str(grade_band).strip()[:32]
         elif subject_id is not None and resolved_subj in STEM_SUBJECT_GRADE_BAND:
             resolved_gb = STEM_SUBJECT_GRADE_BAND[resolved_subj]
         elif subject_id is not None and (
-            resolved_subj.startswith(("course:", "material:", "category:"))
-            or resolved_subj == ""
+            resolved_subj.startswith(("course:", "material:", "category:")) or resolved_subj == ""
         ):
             resolved_gb = "custom"
         else:
@@ -1396,11 +1609,7 @@ def retag_entry_kc(
         resolved_mod = (
             str(module_id).strip()[:128]
             if module_id is not None
-            else (
-                inferred_mod
-                if (subject_id is None or resolved_subj == inferred_subj)
-                else ""
-            )
+            else (inferred_mod if (subject_id is None or resolved_subj == inferred_subj) else "")
         )
 
         if {
@@ -1776,7 +1985,11 @@ def _compute_kc_confidence_safe(
     else:
         f_fresh = 0.85 if (verified_attempts > 0 or assisted_attempts > 0) else 0.50
 
-    eff_n = max(0.0, float(verified_attempts)) + (0.75 if delayed_verified else 0.0) + 0.15 * min(3, max(0, int(assisted_attempts)))
+    eff_n = (
+        max(0.0, float(verified_attempts))
+        + (0.75 if delayed_verified else 0.0)
+        + 0.15 * min(3, max(0, int(assisted_attempts)))
+    )
     f_evidence = 1.0 - math.exp(-0.55 * eff_n)
     if pending_confirmation:
         f_evidence *= 0.72
@@ -1869,9 +2082,7 @@ def _is_kp_folded_safe(
         pass
 
     folded_ids = {
-        str(x).strip()
-        for x in (getattr(progress, "folded_kc_ids", None) or [])
-        if str(x).strip()
+        str(x).strip() for x in (getattr(progress, "folded_kc_ids", None) or []) if str(x).strip()
     }
     clean_kp = str(kp_id or "").strip()
     clean_akc = str(atlas_kc_id or "").strip()
@@ -1954,7 +2165,6 @@ def compute_kc_mastery_states(
 
     from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
 
-
     kc_labels: dict[str, str] = {}
     kc_priors: dict[str, float] = {}
     kc_cards: dict[str, dict[str, Any]] = {}
@@ -1982,7 +2192,9 @@ def compute_kc_mastery_states(
         conn.row_factory = sqlite3.Row
         ensure_kc_registry_table(conn)
         if not include_paper_digests:
-            excluded_paper_kcs = list_paper_digest_kc_ids(conn, user_id=user, workspace_id=workspace)
+            excluded_paper_kcs = list_paper_digest_kc_ids(
+                conn, user_id=user, workspace_id=workspace
+            )
         snapshots = list_kc_snapshot(
             conn,
             user_id=user,
@@ -2090,7 +2302,11 @@ def compute_kc_mastery_states(
             from .fsrs_optimizer_local import get_active_fsrs_weights
 
             weights = get_active_fsrs_weights(db_path)
-            anchor_expr = "r.effective_anchor_at" if "effective_anchor_at" in rs_cols else "NULL AS effective_anchor_at"
+            anchor_expr = (
+                "r.effective_anchor_at"
+                if "effective_anchor_at" in rs_cols
+                else "NULL AS effective_anchor_at"
+            )
             stab_expr = "r.stability" if "stability" in rs_cols else "NULL AS stability"
             lapses_expr = "r.lapses" if "lapses" in rs_cols else "0 AS lapses"
             card_rows = conn.execute(
@@ -2189,26 +2405,38 @@ def compute_kc_mastery_states(
                 ):
                     continue
                 # Track CBM calibration statistics when not already captured via cognitive_evidence_log
-                if kc_id not in kc_cbm and (out.get("confidence") or out.get("confidence_prob") is not None):
+                if kc_id not in kc_cbm and (
+                    out.get("confidence") or out.get("confidence_prob") is not None
+                ):
                     conf_raw = str(out.get("confidence") or "").strip().lower()
                     raw_prob = out.get("confidence_prob")
                     try:
-                        prob = float(raw_prob) if raw_prob is not None else {"certain": 0.95, "unsure": 0.70, "guess": 0.35}.get(conf_raw)
+                        prob = (
+                            float(raw_prob)
+                            if raw_prob is not None
+                            else {"certain": 0.95, "unsure": 0.70, "guess": 0.35}.get(conf_raw)
+                        )
                     except (TypeError, ValueError):
                         prob = None
                     if prob is not None:
                         actual = 1.0 if out.get("correct") is True else 0.0
-                        cslot = kc_cbm.setdefault(kc_id, {"brier_sum": 0.0, "n": 0.0, "trap_n": 0.0})
+                        cslot = kc_cbm.setdefault(
+                            kc_id, {"brier_sum": 0.0, "n": 0.0, "trap_n": 0.0}
+                        )
                         cslot["brier_sum"] += (prob - actual) ** 2
                         cslot["n"] += 1.0
-                        if str(out.get("cbm_quadrant") or "") == "hypercorrection_trap" or (actual == 0.0 and prob >= 0.70):
+                        if str(out.get("cbm_quadrant") or "") == "hypercorrection_trap" or (
+                            actual == 0.0 and prob >= 0.70
+                        ):
                             cslot["trap_n"] += 1.0
 
                 ev_ts = float(er["reviewed_at"] or moment)
                 hint_lvl = int(er["hint_level_used"] or 0)
                 try:
                     prev_st = json.loads(er["prev_state_json"] or "{}")
-                    stab = max(1.0, float(prev_st.get("interval_days") or out.get("interval_days") or 2.0))
+                    stab = max(
+                        1.0, float(prev_st.get("interval_days") or out.get("interval_days") or 2.0)
+                    )
                 except (TypeError, ValueError):
                     stab = 2.0
                 qtype = str(er["question_type"] or "").lower()
@@ -2240,8 +2468,7 @@ def compute_kc_mastery_states(
                     continue
                 pending_by_entry.pop(entry_id, None)
                 is_slow_correct = bool(
-                    out.get("fluency_state") == "slow_correct"
-                    and not out.get("fluency_overridden")
+                    out.get("fluency_state") == "slow_correct" and not out.get("fluency_overridden")
                 )
                 learn_sc = 0.65 if is_slow_correct else 1.0
                 kc_obs.setdefault(kc_id, []).append(
@@ -2277,7 +2504,9 @@ def compute_kc_mastery_states(
                 ts = float(tr["verified_at"] or tr["created_at"] or moment)
                 is_gen = str(tr["question_mode"] or "") == "generative"
                 kc_obs.setdefault(kc_id, []).append((ts, bool(tr["passed"]), 5.0, is_gen, 1.0))
-                kc_timeline.setdefault(kc_id, []).append((ts, bool(tr["passed"]), 5.0, is_gen, 1.0, 0.0, False))
+                kc_timeline.setdefault(kc_id, []).append(
+                    (ts, bool(tr["passed"]), 5.0, is_gen, 1.0, 0.0, False)
+                )
 
         # Self-heal legacy machine-key KC labels (e.g. `paper:<hex>:contribution`)
         # using their material_title so existing desktop databases stop showing raw IDs.
@@ -2403,7 +2632,11 @@ def compute_kc_mastery_states(
         if pend_ts is not None:
             later_passes = [ts for ts, corr, _, _, _ in obs if corr and ts >= pend_ts + 0.5 * DAY]
             confirmed_after_pend = len(later_passes) >= 2
-        pending_conf = bool(pend_ts is not None and not confirmed_after_pend and not (len(obs) >= 2 and p_live >= 0.85))
+        pending_conf = bool(
+            pend_ts is not None
+            and not confirmed_after_pend
+            and not (len(obs) >= 2 and p_live >= 0.85)
+        )
         if pending_conf:
             p_live = round(min(0.78, max(0.58, p_live)), 3)
 
@@ -2432,15 +2665,17 @@ def compute_kc_mastery_states(
             else 0.0
         )
         fresh_elapsed = (
-            max(0.0, (moment - last_verified_ts) / DAY)
-            if last_verified_ts is not None
-            else None
+            max(0.0, (moment - last_verified_ts) / DAY) if last_verified_ts is not None else None
         )
         eff_stab = max_stab if max_stab > 0.0 else (last_stab if verified_n > 0 else 0.0)
         delayed_ok = bool(verified_n >= 2 and span_days >= 7.0 and eff_stab >= 14.0)
         cbm_stat = kc_cbm.get(kc_id)
-        cbm_brier = (cbm_stat["brier_sum"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else None
-        overconf_rate = (cbm_stat["trap_n"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else 0.0
+        cbm_brier = (
+            (cbm_stat["brier_sum"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else None
+        )
+        overconf_rate = (
+            (cbm_stat["trap_n"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else 0.0
+        )
         conf_res = _compute_kc_confidence_safe(
             p_known=p_live,
             elapsed_days=fresh_elapsed,
@@ -2496,21 +2731,19 @@ def compute_kc_mastery_states(
 
     # WP-P2.2 / SYN-34: Enforce 24h anti-illusion closed-book mastery ceiling across learner_knowledge_state
     try:
-
         if results:
             capped_list = apply_closed_book_mastery_cap(
                 db_path,
-                [
-                    {**v, "mastery_prob": v["p_mastery"]}
-                    for v in results.values()
-                ],
+                [{**v, "mastery_prob": v["p_mastery"]} for v in results.values()],
             )
             for item in capped_list:
                 kid = str(item.get("kc_id") or "")
                 if kid in results:
                     results[kid]["p_mastery"] = round(float(item["mastery_prob"]), 3)
                     results[kid]["status"] = item["status"]
-                    results[kid]["closed_book_blocked"] = bool(item.get("closed_book_blocked", False))
+                    results[kid]["closed_book_blocked"] = bool(
+                        item.get("closed_book_blocked", False)
+                    )
                     if results[kid]["closed_book_blocked"] and results[kid]["mastery_tier"] in {
                         "provisional_mastered",
                         "verified_mastered",
@@ -2545,9 +2778,7 @@ def compute_kc_mastery_states(
             else 0.0
         )
         fresh_elapsed_snap = (
-            max(0.0, (moment - float(last_ver_snap)) / DAY)
-            if last_ver_snap is not None
-            else None
+            max(0.0, (moment - float(last_ver_snap)) / DAY) if last_ver_snap is not None else None
         )
         pending_snap = bool(item["pending_confirmation"])
         cb_blocked_snap = bool(item["closed_book_pending"])
@@ -2559,8 +2790,12 @@ def compute_kc_mastery_states(
             and span_snap >= 7.0
         )
         cbm_stat = kc_cbm.get(kid)
-        cbm_brier = (cbm_stat["brier_sum"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else None
-        overconf_rate = (cbm_stat["trap_n"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else 0.0
+        cbm_brier = (
+            (cbm_stat["brier_sum"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else None
+        )
+        overconf_rate = (
+            (cbm_stat["trap_n"] / cbm_stat["n"]) if (cbm_stat and cbm_stat["n"] > 0) else 0.0
+        )
         conf_snap = _compute_kc_confidence_safe(
             p_known=float(item["m_live"]),
             elapsed_days=fresh_elapsed_snap,
@@ -2791,6 +3026,7 @@ def get_unified_today_queue(
         )
         if due_ids:
             from deeptutor.services.workspace.context import current_workspace_id
+
             from .fsrs_optimizer_local import get_active_fsrs_weights
 
             source_workspace = current_workspace_id()
@@ -2833,7 +3069,9 @@ def get_unified_today_queue(
                         "kc_id": kc_id,
                         "kc_label": kc_info.get("label") or kc_id,
                         "title": str(row.get("question") or "")[:90],
-                        "subtitle": str(row.get("material_title") or row.get("section_title") or ""),
+                        "subtitle": str(
+                            row.get("material_title") or row.get("section_title") or ""
+                        ),
                         "retrievability": round(r_now, 3),
                         "p_mastery": kc_info.get("p_mastery"),
                         "href": f"/learning/practice?question={eid}",
@@ -2867,9 +3105,7 @@ def get_unified_today_queue(
                         continue
                 if scope_norm.course_id and scope_norm.course_id != tid:
                     continue
-            kp_names = {
-                kp.id: kp.name for mod in prog.modules for kp in mod.knowledge_points
-            }
+            kp_names = {kp.id: kp.name for mod in prog.modules for kp in mod.knowledge_points}
             kp_atlas = {
                 kp.id: str(getattr(kp, "atlas_kc_id", "") or "").strip()
                 for mod in prog.modules
@@ -2919,7 +3155,11 @@ def get_unified_today_queue(
                         akc.casefold(),
                     }:
                         continue
-                    if scope_norm.module_id and kp_mods.get(kp_id, "") != scope_norm.module_id and not akc.casefold().startswith(f"{scope_norm.module_id.casefold()}."):
+                    if (
+                        scope_norm.module_id
+                        and kp_mods.get(kp_id, "") != scope_norm.module_id
+                        and not akc.casefold().startswith(f"{scope_norm.module_id.casefold()}.")
+                    ):
                         continue
                 if not kp_id or canonical.casefold() in covered_kcs:
                     continue
@@ -3002,8 +3242,7 @@ def get_unified_today_queue(
                     continue
                 if scope_norm.subject_id and not scope_norm.subject_id.startswith("course:"):
                     if not (
-                        kid == scope_norm.subject_id
-                        or kid.startswith(f"{scope_norm.subject_id}.")
+                        kid == scope_norm.subject_id or kid.startswith(f"{scope_norm.subject_id}.")
                     ):
                         continue
                 if scope_norm.module_id and not kid.casefold().startswith(
@@ -3060,8 +3299,11 @@ def apply_closed_book_mastery_cap(
         item = dict(raw)
         kc = str(item.get("kc_id") or item.get("id") or "")
         material = item.get("material_id")
-        blocked = ((kc, material) in blocked_kcs if material is not None
-                   else any(key == kc for key, _ in blocked_kcs))
+        blocked = (
+            (kc, material) in blocked_kcs
+            if material is not None
+            else any(key == kc for key, _ in blocked_kcs)
+        )
         if kc and blocked:
             prob = item.get("mastery_prob", item.get("mastery"))
             raw_prob = 0.5 if prob is None else float(prob)

@@ -38,8 +38,13 @@ def _resolve(value):
 def _geometry(page) -> PageGeometry:
     media = tuple(map(float, page.mediabox))
     crop = tuple(map(float, page.cropbox))
-    return PageGeometry(media, crop, int(page.rotation) % 360, float(page.user_unit),
-                        bool(_resolve(page.get("/Annots"))))
+    return PageGeometry(
+        media,
+        crop,
+        int(page.rotation) % 360,
+        float(page.user_unit),
+        bool(_resolve(page.get("/Annots"))),
+    )
 
 
 class _BoundedReads:
@@ -119,8 +124,11 @@ class StructureReader:
     @property
     def metadata(self) -> dict[str, str]:
         values = self.reader.metadata or {}
-        return {str(key).lstrip("/")[:1].lower() + str(key).lstrip("/")[1:]: str(value)
-                for key, value in values.items() if value is not None}
+        return {
+            str(key).lstrip("/")[:1].lower() + str(key).lstrip("/")[1:]: str(value)
+            for key, value in values.items()
+            if value is not None
+        }
 
     def inspect_geometry(self, index: int) -> PageGeometry:
         return _geometry(self.page_object(index))
@@ -285,7 +293,9 @@ class StructureReader:
                 if int(entry.get("/Colors", 1)) not in (1, 2, 3, 4, 5, 6, 7, 8):
                     raise ValueError("Invalid image predictor components")
                 bits = int(entry.get("/BitsPerComponent", 8))
-                row_bytes = (int(entry.get("/Columns", 1)) * int(entry.get("/Colors", 1)) * bits + 7) // 8
+                row_bytes = (
+                    int(entry.get("/Columns", 1)) * int(entry.get("/Colors", 1)) * bits + 7
+                ) // 8
                 if bits not in (1, 2, 4, 8, 16) or row_bytes > _MAX_STREAM_BYTES:
                     raise ValueError("Image predictor row exceeds the decode budget")
         filters = _resolve(obj.get("/Filter"))
@@ -297,7 +307,7 @@ class StructureReader:
             total = 0
             raw = memoryview(obj._data)
             for offset in range(0, len(raw), 65536):
-                chunk = raw[offset:offset+65536]
+                chunk = raw[offset : offset + 65536]
                 while chunk:
                     block = decoder.decompress(chunk, 65536)
                     total += len(block)
@@ -390,7 +400,9 @@ class StructureReader:
                 seen.add(ref.idnum)
                 with self._bounded_object(ref) as obj:
                     if obj.get("/Subtype") == "/Form":
-                        pending.append((ContentStream(obj, self.reader), obj.get("/Resources", resources)))
+                        pending.append(
+                            (ContentStream(obj, self.reader), obj.get("/Resources", resources))
+                        )
         return False
 
     def font_stats(self, index: int) -> tuple[float, float]:
@@ -471,7 +483,11 @@ class StructureReader:
                         has_tounicode = fobj.get("/ToUnicode") is not None
                         if not has_tounicode:
                             enc = fobj.get("/Encoding")
-                            enc_str = str(enc) if enc is not None and not isinstance(enc, (dict, IndirectObject)) else ""
+                            enc_str = (
+                                str(enc)
+                                if enc is not None and not isinstance(enc, (dict, IndirectObject))
+                                else ""
+                            )
                             if enc_str not in _std_encodings:
                                 missing_tounicode_fonts += 1
                     except Exception:
@@ -544,9 +560,9 @@ def _preserve_oc_properties(reader: PdfReader, writer: PdfWriter) -> None:
             writer._root_object[NameObject("/OCProperties")] = oc_props.clone(writer)
 
 
-def write_cropped_single_page_pdf(src_path: Path, page_index: int, *,
-                                  crop_norm: PdfRect | None, rotation_deg: int,
-                                  dst_path: Path) -> None:
+def write_cropped_single_page_pdf(
+    src_path: Path, page_index: int, *, crop_norm: PdfRect | None, rotation_deg: int, dst_path: Path
+) -> None:
     """Copy one page, crop in unrotated top-left normalized space and set absolute rotation."""
     if rotation_deg % 90:
         raise ValueError("Page rotation must be a multiple of 90 degrees")
@@ -800,7 +816,11 @@ def verify_pdf_cleanroom_residue(pdf_bytes: bytes) -> list[str]:
                             if "/T" in annot and str(annot.get("/T") or "").strip():
                                 _warn("pdf_annot_author_remaining")
                             popup = _resolve(annot.get("/Popup"))
-                            if isinstance(popup, dict) and "/T" in popup and str(popup.get("/T") or "").strip():
+                            if (
+                                isinstance(popup, dict)
+                                and "/T" in popup
+                                and str(popup.get("/T") or "").strip()
+                            ):
                                 _warn("pdf_annot_author_remaining")
 
         # Inspect all indirect objects/streams in xref for orphan or compressed XMP/PieceInfo

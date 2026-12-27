@@ -265,6 +265,7 @@ def _offline_sympy_reference_solution(
     if is_chem:
         try:
             import inspect
+
             from .stem_verifiers import solve_offline_reference
 
             sig_params = inspect.signature(solve_offline_reference).parameters
@@ -700,6 +701,7 @@ def _offline_sympy_reference_solution(
     if not final_ans:
         try:
             import inspect
+
             from .stem_verifiers import solve_offline_reference
 
             sig_params = inspect.signature(solve_offline_reference).parameters

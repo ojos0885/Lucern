@@ -25,7 +25,6 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
-import textwrap
 import time
 from typing import Any, Literal
 
@@ -449,7 +448,11 @@ OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
         ],
         "outline_en": [
             {"title": "§6.2.1–6.2.2 Mean & Variance of the Sample Mean", "locator": 1, "level": 1},
-            {"title": "§6.2.3 Standard Error σ/√n & Central Limit Theorem", "locator": 2, "level": 1},
+            {
+                "title": "§6.2.3 Standard Error σ/√n & Central Limit Theorem",
+                "locator": 2,
+                "level": 1,
+            },
             {"title": "Figures 6.5–6.6 Uniform & Non-Normal Simulations", "locator": 3, "level": 1},
         ],
         "pages_zh": [],
@@ -1153,9 +1156,7 @@ def _load_or_fetch_bookpack(
         bundle_path = folder / filename
         if bundle_path.is_file():
             if bundle_path.stat().st_size > MAX_BOOKPACK_BYTES:
-                raise ValueError(
-                    f"Bookpack {pack_id!r} exceeds {MAX_BOOKPACK_BYTES} byte limit."
-                )
+                raise ValueError(f"Bookpack {pack_id!r} exceeds {MAX_BOOKPACK_BYTES} byte limit.")
             raw = json.loads(bundle_path.read_text(encoding="utf-8"))
             return verify_bookpack_payload(raw, expected_sha256=folder_expected_sha)
 
@@ -1178,7 +1179,9 @@ def _load_or_fetch_bookpack(
             if entry.get("url"):
                 bundle_url = entry["url"]
             elif entry.get("file"):
-                base_parent = clean_base.rsplit("/", 1)[0] if clean_base.endswith(".json") else clean_base
+                base_parent = (
+                    clean_base.rsplit("/", 1)[0] if clean_base.endswith(".json") else clean_base
+                )
                 bundle_url = f"{base_parent}/{entry['file']}"
     except ValueError:
         if clean_base.endswith(".json"):
@@ -1370,10 +1373,7 @@ def get_sample_packs_status(
                 "bytes": int(spec.get("bytes") or 0),
                 "bundle_content_sha256": spec["bundle_content_sha256"],
                 "question_count": len(spec.get("starter_questions") or []),
-                "installed": any(
-                    i["pack_id"] == spec["pack_id"]
-                    for i in installed
-                ),
+                "installed": any(i["pack_id"] == spec["pack_id"] for i in installed),
             }
         )
     return {"packs": packs_meta, "installed": installed}
@@ -1749,7 +1749,11 @@ def _install_open_experience_chapter(
     else:
         try:
             catalog.add_material(workspace_id, material_id)
-            if old_material_id and old_material_id != material_id and hasattr(catalog, "remove_material"):
+            if (
+                old_material_id
+                and old_material_id != material_id
+                and hasattr(catalog, "remove_material")
+            ):
                 catalog.remove_material(workspace_id, old_material_id)
         except Exception as exc:  # noqa: BLE001
             logger.debug("open experience add_material fallback skipped: %s", exc)
@@ -1769,7 +1773,9 @@ def _install_open_experience_chapter(
                 "correct_answer": (
                     q["correct_answer"] if zh else q.get("correct_answer_en", q["correct_answer"])
                 ),
-                "explanation": q["explanation"] if zh else q.get("explanation_en", q["explanation"]),
+                "explanation": q["explanation"]
+                if zh
+                else q.get("explanation_en", q["explanation"]),
                 "is_correct": False,
                 "result": "ungraded",
                 "source": "sample_pack",
@@ -1871,8 +1877,7 @@ def _install_e5p1_bookpack(
 
     pages = sorted(bookpack["pages"], key=lambda row: int(row.get("page") or 0))
     units = [
-        str(row.get("markdown") or "").strip()
-        or f"*(Page {int(row.get('page') or idx + 1)})*"
+        str(row.get("markdown") or "").strip() or f"*(Page {int(row.get('page') or idx + 1)})*"
         for idx, row in enumerate(pages)
     ]
     outline_entries = tuple(
@@ -1892,7 +1897,9 @@ def _install_e5p1_bookpack(
         "pack_id": pack_id,
         "authors": list(bookpack.get("authors") or spec.get("authors") or []),
         "year": bookpack.get("publication_year"),
-        "license_spdx": str(bookpack.get("license_spdx") or spec.get("license_spdx") or "CC-BY-4.0"),
+        "license_spdx": str(
+            bookpack.get("license_spdx") or spec.get("license_spdx") or "CC-BY-4.0"
+        ),
         "license_url": str(bookpack.get("license_url") or ""),
         "source_url": str(bookpack.get("source_url") or ""),
         "attribution_text": str(bookpack.get("attribution_text") or ""),
@@ -1950,9 +1957,13 @@ def _install_e5p1_bookpack(
                     "question_id": q["question_id"],
                     "question": q["question"] if zh else q.get("question_en", q["question"]),
                     "question_type": q["question_type"],
-                    "options": (q.get("options") if zh else q.get("options_en")) or q.get("options") or {},
+                    "options": (q.get("options") if zh else q.get("options_en"))
+                    or q.get("options")
+                    or {},
                     "correct_answer": q["correct_answer"],
-                    "explanation": q["explanation"] if zh else q.get("explanation_en", q["explanation"]),
+                    "explanation": q["explanation"]
+                    if zh
+                    else q.get("explanation_en", q["explanation"]),
                     "is_correct": False,
                     "result": "ungraded",
                     "source": "sample_pack",

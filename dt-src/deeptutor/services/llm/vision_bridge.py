@@ -135,8 +135,10 @@ def primary_llm_supports_vision() -> bool:
 
 
 def _prompt_for_purpose(purpose: VisionPurpose, *, context_hint: str, zh: bool) -> tuple[str, str]:
-    hint_line = f"\n上下文提示：{context_hint[:600]}" if (context_hint and zh) else (
-        f"\nContext hint: {context_hint[:600]}" if context_hint else ""
+    hint_line = (
+        f"\n上下文提示：{context_hint[:600]}"
+        if (context_hint and zh)
+        else (f"\nContext hint: {context_hint[:600]}" if context_hint else "")
     )
     if purpose == "scratchpad_grading":
         sys_p = (

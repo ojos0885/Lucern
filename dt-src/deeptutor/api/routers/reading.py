@@ -137,7 +137,10 @@ _CLIP_PATH = "/materials/{material_id}/revisions/{revision}/clips/{first}/{last}
 
 @router.get(_CLIP_PATH, response_model=ClipDestinations)
 def get_video_clip_destinations(
-    material_id: str, revision: int, first: int, last: int,
+    material_id: str,
+    revision: int,
+    first: int,
+    last: int,
     workspace_id: str = Query(min_length=1, max_length=160),
 ):
     from deeptutor.reading.video_clips import clip_destinations
@@ -151,7 +154,11 @@ def get_video_clip_destinations(
 
 @router.put(_CLIP_PATH + "/{target}", response_model=ClipDestinations)
 def save_video_clip(
-    material_id: str, revision: int, first: int, last: int, target: Literal["board", "review"],
+    material_id: str,
+    revision: int,
+    first: int,
+    last: int,
+    target: Literal["board", "review"],
     workspace_id: str = Query(min_length=1, max_length=160),
 ):
     from deeptutor.reading.video_clips import clip_destinations
@@ -163,7 +170,9 @@ def save_video_clip(
         raise _http_error(exc) from exc
 
 
-@router.get("/materials/{material_id}/video-study/results/{turn_id}", response_model=VideoStudyResult)
+@router.get(
+    "/materials/{material_id}/video-study/results/{turn_id}", response_model=VideoStudyResult
+)
 async def video_study_result(material_id: str, turn_id: str) -> VideoStudyResult:
     from deeptutor.reading.video_results import get_video_result
 
@@ -182,16 +191,22 @@ async def video_study_result(material_id: str, turn_id: str) -> VideoStudyResult
 async def page_repair_context(material_id: str, locator: int):
     from deeptutor.reading.page_repair import PageRepairService
     from deeptutor.reading.page_snapshots import page_view
+
     try:
         assert_learning_material(material_id)
         store = _store()
+
         def read():
             with store._locked(material_id):
                 manifest = store.manifest(material_id)
-                return {"revision": manifest.revision, "text": store.revision_unit_text(material_id, manifest.revision, locator),
-                        "view": page_view(store, material_id, locator),
-                        "revisions": [row.revision for row in store.revisions(material_id)],
-                        "tasks": PageRepairService(store).list(material_id, locator)}
+                return {
+                    "revision": manifest.revision,
+                    "text": store.revision_unit_text(material_id, manifest.revision, locator),
+                    "view": page_view(store, material_id, locator),
+                    "revisions": [row.revision for row in store.revisions(material_id)],
+                    "tasks": PageRepairService(store).list(material_id, locator),
+                }
+
         return await asyncio.to_thread(read)
     except Exception as exc:
         raise _http_error(exc) from exc
@@ -212,10 +227,16 @@ async def page_image(
     bottom: float = 1,
 ):
     from deeptutor.reading.page_repair import render_page
+
     try:
         assert_learning_material(material_id)
-        pixels = await asyncio.to_thread(render_page, _store(), material_id, locator,
-                                        {"rotation": rotation, "crop": [left, top, right, bottom]})
+        pixels = await asyncio.to_thread(
+            render_page,
+            _store(),
+            material_id,
+            locator,
+            {"rotation": rotation, "crop": [left, top, right, bottom]},
+        )
         return Response(
             content=pixels,
             media_type="image/png",
@@ -231,6 +252,7 @@ async def page_image(
 @router.get("/materials/{material_id}/page-repairs")
 async def page_repairs(material_id: str, locator: int | None = Query(default=None, ge=1)):
     from deeptutor.reading.page_repair import PageRepairService
+
     try:
         assert_learning_material(material_id)
         return await asyncio.to_thread(PageRepairService(_store()).list, material_id, locator)
@@ -239,14 +261,24 @@ async def page_repairs(material_id: str, locator: int | None = Query(default=Non
 
 
 @router.post("/materials/{material_id}/page-repairs", status_code=202)
-async def create_page_repair(material_id: str, body: PageRepairRequest, background_tasks: BackgroundTasks):
+async def create_page_repair(
+    material_id: str, body: PageRepairRequest, background_tasks: BackgroundTasks
+):
     from deeptutor.reading.page_repair import PageRepairService
+
     try:
         assert_learning_material_mutation(material_id)
         service = PageRepairService(_store())
-        task = await asyncio.to_thread(service.create, material_id, locator=body.locator,
-            base_revision=body.base_revision, text=body.text, engine=body.engine,
-            view={"rotation": body.rotation, "crop": body.crop}, source_revision=body.source_revision)
+        task = await asyncio.to_thread(
+            service.create,
+            material_id,
+            locator=body.locator,
+            base_revision=body.base_revision,
+            text=body.text,
+            engine=body.engine,
+            view={"rotation": body.rotation, "crop": body.crop},
+            source_revision=body.source_revision,
+        )
         if task["state"] == "queued":
             background_tasks.add_task(asyncio.to_thread, service.run, material_id, task["id"])
         return task
@@ -257,6 +289,7 @@ async def create_page_repair(material_id: str, body: PageRepairRequest, backgrou
 @router.get("/materials/{material_id}/page-repairs/{task_id}")
 async def get_page_repair(material_id: str, task_id: str):
     from deeptutor.reading.page_repair import PageRepairService
+
     try:
         assert_learning_material(material_id)
         return await asyncio.to_thread(PageRepairService(_store()).get, material_id, task_id)
@@ -267,6 +300,7 @@ async def get_page_repair(material_id: str, task_id: str):
 @router.post("/materials/{material_id}/page-repairs/{task_id}/cancel")
 async def cancel_page_repair(material_id: str, task_id: str):
     from deeptutor.reading.page_repair import PageRepairService
+
     try:
         assert_learning_material_mutation(material_id)
         return await asyncio.to_thread(PageRepairService(_store()).cancel, material_id, task_id)
@@ -277,6 +311,7 @@ async def cancel_page_repair(material_id: str, task_id: str):
 @router.post("/materials/{material_id}/page-repairs/{task_id}/resume", status_code=202)
 async def resume_page_repair(material_id: str, task_id: str, background_tasks: BackgroundTasks):
     from deeptutor.reading.page_repair import PageRepairService
+
     try:
         assert_learning_material_mutation(material_id)
         service = PageRepairService(_store())
@@ -290,6 +325,7 @@ async def resume_page_repair(material_id: str, task_id: str, background_tasks: B
 @router.post("/materials/{material_id}/page-repairs/{task_id}/apply")
 async def apply_page_repair(material_id: str, task_id: str):
     from deeptutor.reading.page_repair import PageRepairService
+
     try:
         assert_learning_material_mutation(material_id)
         return await asyncio.to_thread(PageRepairService(_store()).apply, material_id, task_id)
@@ -658,7 +694,10 @@ def _new_material_id() -> str:
 
 
 async def _separate_upload(
-    store: ReadingStore, catalog: ReadingCatalogStore, manifest: Any, background_tasks: BackgroundTasks
+    store: ReadingStore,
+    catalog: ReadingCatalogStore,
+    manifest: Any,
+    background_tasks: BackgroundTasks,
 ) -> MaterialDetail:
     """An independent personal row shares bytes but has its own notes and position."""
     record = catalog.upsert_material(
@@ -804,7 +843,9 @@ def _workspace_payload(row: Any, *, navigation: bool = False) -> dict[str, Any]:
             material_id = str(material.get("material_id") or "")
             if material.get("status") == "ready":
                 try:
-                    position = store.saved_position(material_id, content_id=material.get("content_id"))
+                    position = store.saved_position(
+                        material_id, content_id=material.get("content_id")
+                    )
                 except ReadingError:
                     continue
                 if position is not None:
@@ -1128,7 +1169,6 @@ async def search_reading_content(
     catalog = _catalog()
 
     def _run_search() -> list[dict[str, Any]]:
-
         hits: list[dict[str, Any]] = []
         manifests = [m for m in store.list_materials() if _material_allowed(m.material_id)]
         membership = catalog.collections_for_materials([m.material_id for m in manifests])
@@ -1140,7 +1180,11 @@ async def search_reading_content(
             mid = manifest.material_id
             title = str(manifest.title or mid)
             cols = membership.get(mid) or []
-            ws_id = cols[0]["workspace_id"] if cols and isinstance(cols[0], dict) and cols[0].get("workspace_id") else ""
+            ws_id = (
+                cols[0]["workspace_id"]
+                if cols and isinstance(cols[0], dict) and cols[0].get("workspace_id")
+                else ""
+            )
             matched_snippet = ""
             matched_section = ""
             matched_page: int | None = None
@@ -1362,7 +1406,11 @@ def duplicate_check(payload: DuplicateCheckRequest) -> dict[str, Any]:
             except Exception:  # noqa: BLE001 - a malformed URL is simply not a match
                 continue
             video_id = youtube_video_id(url)
-            record = catalog.find_youtube_material(video_id, allowed_ids=_assigned_material_ids()) if video_id else catalog.get_material(material_id)
+            record = (
+                catalog.find_youtube_material(video_id, allowed_ids=_assigned_material_ids())
+                if video_id
+                else catalog.get_material(material_id)
+            )
             if record is None or not _material_allowed(record.material_id):
                 continue
             matches.append(
@@ -1384,7 +1432,9 @@ def duplicate_check(payload: DuplicateCheckRequest) -> dict[str, Any]:
     response_model_exclude_unset=True,
 )
 def lookup_video_study(video_id: str = Query(pattern=r"^[A-Za-z0-9_-]{11}$")):
-    material = _ingestion().catalog.find_youtube_material(video_id, allowed_ids=_assigned_material_ids())
+    material = _ingestion().catalog.find_youtube_material(
+        video_id, allowed_ids=_assigned_material_ids()
+    )
     if material is not None:
         assert_learning_material(material.material_id)
     return {"saved": material is not None}
@@ -1472,30 +1522,39 @@ async def open_video_study(
         source_playlist = playlist_id(payload.url) if source_kind == "youtube" else None
         if source_playlist:
             try:
-                await asyncio.to_thread(remember_source_playlist, _store(), video_id, source_playlist)
+                await asyncio.to_thread(
+                    remember_source_playlist, _store(), video_id, source_playlist
+                )
             except OSError:
                 logger.warning("Could not save the course link for the opened lesson")
         if source_kind != "bilibili" and material.status.value == "queued":
             background_tasks.add_task(service.process_url, material.material_id, queued_only=True)
         session_id = ""
         if resumed:
-            candidates = [row.session_id for row in service.catalog.list_sessions(workspace.workspace_id)
-                          if row.active_material_id == material.material_id]
+            candidates = [
+                row.session_id
+                for row in service.catalog.list_sessions(workspace.workspace_id)
+                if row.active_material_id == material.material_id
+            ]
             if candidates:
                 summaries = await get_session_store().get_session_summaries(candidates)
                 if summaries:
-                    latest = max(summaries, key=lambda row: (row.get("updated_at") or 0, row["session_id"]))
+                    latest = max(
+                        summaries, key=lambda row: (row.get("updated_at") or 0, row["session_id"])
+                    )
                     session_id = latest["session_id"]
-        return {"workspace_id": workspace.workspace_id, "material_id": material.material_id,
-                "resumed": resumed, "session_id": session_id}
+        return {
+            "workspace_id": workspace.workspace_id,
+            "material_id": material.material_id,
+            "resumed": resumed,
+            "session_id": session_id,
+        }
     except Exception as exc:
         raise _http_error(exc) from exc
 
 
 @router.post("/library/import-urls", status_code=202)
-def import_urls(
-    payload: UrlImportRequest, background_tasks: BackgroundTasks
-) -> dict[str, Any]:
+def import_urls(payload: UrlImportRequest, background_tasks: BackgroundTasks) -> dict[str, Any]:
     """Queue webpage or YouTube imports into a workspace."""
     try:
         assert_learning_material("", upload=True)
@@ -1605,7 +1664,9 @@ async def create_workspace(payload: WorkspaceCreateRequest) -> dict[str, Any]:
                 [current_account_id(), payload.request_id.hex, payload.material_ids]
             )
             workspace_id = "rw_" + uuid.uuid5(uuid.NAMESPACE_URL, identity).hex
-        await asyncio.to_thread(_sync_account_material_if_needed, _store(), _catalog(), *payload.material_ids)
+        await asyncio.to_thread(
+            _sync_account_material_if_needed, _store(), _catalog(), *payload.material_ids
+        )
         row = _catalog().create_workspace(
             payload.title,
             payload.material_ids,
@@ -1633,7 +1694,11 @@ def get_workspace(workspace_id: str, study_video: str = "") -> dict[str, Any]:
         if study_video == "@active":
             study_video = row.active_material_id or ""
         if study_video and _material_allowed(study_video):
-            if any(tab.material.material_id == study_video and tab.material.source_kind == SourceKind.YOUTUBE for tab in row.tabs):
+            if any(
+                tab.material.material_id == study_video
+                and tab.material.source_kind == SourceKind.YOUTUBE
+                for tab in row.tabs
+            ):
                 catalog.note_video_visit(workspace_id, study_video)
         return {
             "workspace": _workspace_payload(row),
@@ -1716,7 +1781,9 @@ async def add_workspace_material(
 ) -> dict[str, Any]:
     try:
         assert_learning_material(payload.material_id)
-        await asyncio.to_thread(_sync_account_material_if_needed, _store(), _catalog(), payload.material_id)
+        await asyncio.to_thread(
+            _sync_account_material_if_needed, _store(), _catalog(), payload.material_id
+        )
         row = _catalog().add_material(
             workspace_id, payload.material_id, make_active=payload.make_active
         )
@@ -2023,6 +2090,7 @@ def supported_formats() -> SupportedFormats:
 async def list_materials() -> list[MaterialInfo]:
     store = _store()
     try:
+
         def _load_all() -> list[MaterialInfo]:
             _sync_all_account_unified_materials(store, _catalog())
             return [
@@ -2155,7 +2223,9 @@ async def upload_material(
     if any(not name for name in filenames):
         raise HTTPException(status_code=400, detail="The upload has no filename.")
 
-    is_image_upload = all(Path(name).suffix.lower() in _IMAGE_UPLOAD_EXTENSIONS for name in filenames)
+    is_image_upload = all(
+        Path(name).suffix.lower() in _IMAGE_UPLOAD_EXTENSIONS for name in filenames
+    )
     if len(uploads) > 1 and not is_image_upload:
         raise HTTPException(
             status_code=400,
@@ -2226,7 +2296,9 @@ async def upload_material(
             service = ReadingIngestionService(store, _catalog())
             # Keep the source playable immediately. The learner chooses local
             # transcription or imports subtitles before any audio leaves the device.
-            record = await service.queue_media(tmp_path, filename=filename, defer_transcription=True)
+            record = await service.queue_media(
+                tmp_path, filename=filename, defer_transcription=True
+            )
             record_personal_upload(record.material_id)
             try:
                 from deeptutor.services.settings.beta_telemetry import record_beta_event
@@ -2385,14 +2457,10 @@ async def ensure_material(
             exc.reason,
             exc.detail,
         )
-        return MaterialEnsureResponse(
-            available=False, reason=exc.reason, detail=exc.detail
-        )
+        return MaterialEnsureResponse(available=False, reason=exc.reason, detail=exc.detail)
     except Exception as exc:  # noqa: BLE001 - the client needs a reason, not a 500
         logger.warning("reading material ensure failed", exc_info=True)
-        return MaterialEnsureResponse(
-            available=False, reason="ingest_failed", detail=str(exc)
-        )
+        return MaterialEnsureResponse(available=False, reason="ingest_failed", detail=str(exc))
 
 
 @router.get(
@@ -2585,7 +2653,9 @@ def delete_material(material_id: str) -> dict[str, Any]:
             removed_from = catalog.collections_for_material(material_id) if record else []
             shared = record is not None and (
                 catalog.count_materials_for_content(record.content_id) > 1
-                or (record.content_id != material_id and assigned_reading_content(record.content_id))
+                or (
+                    record.content_id != material_id and assigned_reading_content(record.content_id)
+                )
             )
             assert_learning_material_mutation(material_id, state_only=shared)
             if shared and record is not None:
@@ -2630,6 +2700,7 @@ class TimedSubtitleRequest(BaseModel):
 )
 async def local_transcription_status(material_id: str):
     from deeptutor.reading.media_jobs import MediaJobService
+
     try:
         assert_learning_material(material_id)
         return await asyncio.to_thread(MediaJobService(_store()).status, material_id)
@@ -2640,9 +2711,12 @@ async def local_transcription_status(material_id: str):
 @router.post("/materials/{material_id}/local-transcription", status_code=202)
 async def start_local_transcription(material_id: str, body: LocalTranscriptionRequest):
     from deeptutor.reading.media_jobs import MediaJobService
+
     try:
         assert_learning_material_mutation(material_id)
-        return await asyncio.to_thread(MediaJobService(_store()).start, material_id, **body.model_dump())
+        return await asyncio.to_thread(
+            MediaJobService(_store()).start, material_id, **body.model_dump()
+        )
     except Exception as exc:
         raise _http_error(exc) from exc
 
@@ -2654,6 +2728,7 @@ async def start_local_transcription(material_id: str, body: LocalTranscriptionRe
 )
 async def cancel_local_transcription(material_id: str, job_id: str):
     from deeptutor.reading.media_jobs import MediaJobService
+
     try:
         assert_learning_material_mutation(material_id)
         return await asyncio.to_thread(MediaJobService(_store()).cancel, material_id, job_id=job_id)
@@ -2668,9 +2743,12 @@ async def cancel_local_transcription(material_id: str, job_id: str):
 )
 async def import_timed_subtitles(material_id: str, body: TimedSubtitleRequest):
     from deeptutor.reading.media_jobs import MediaJobService
+
     try:
         assert_learning_material_mutation(material_id)
-        return await asyncio.to_thread(MediaJobService(_store()).import_captions, material_id, **body.model_dump())
+        return await asyncio.to_thread(
+            MediaJobService(_store()).import_captions, material_id, **body.model_dump()
+        )
     except Exception as exc:
         raise _http_error(exc) from exc
 
@@ -2719,13 +2797,13 @@ async def cloud_transcribe_material(
             else:
                 # Untimed provider fallback: split into readable sentences with proportional duration
                 sentences = [
-                    p.strip()
-                    for p in re.split(r"(?<=[。！？.!?])\s*|\n+", text_val)
-                    if p.strip()
+                    p.strip() for p in re.split(r"(?<=[。！？.!?])\s*|\n+", text_val) if p.strip()
                 ] or [text_val]
                 for sent in sentences:
                     dur = max(2.0, min(12.0, len(sent) / 6.0))
-                    cues.append({"start": round(cursor, 2), "end": round(cursor + dur, 2), "text": sent})
+                    cues.append(
+                        {"start": round(cursor, 2), "end": round(cursor + dur, 2), "text": sent}
+                    )
                     cursor += dur
         if not cues:
             raise HTTPException(status_code=422, detail="video_no_speech")
@@ -2913,7 +2991,9 @@ async def serve_material_keyframe_image(material_id: str, filename: str):
 
 
 @router.get("/materials/{material_id}/timed-subtitles/{locator}", response_model=SubtitleCueDetail)
-async def get_timed_subtitle_cue(material_id: str, locator: int, revision: int | None = Query(None, ge=1)):
+async def get_timed_subtitle_cue(
+    material_id: str, locator: int, revision: int | None = Query(None, ge=1)
+):
     from deeptutor.reading.subtitle_corrections import read_cue
 
     try:
@@ -2923,24 +3003,39 @@ async def get_timed_subtitle_cue(material_id: str, locator: int, revision: int |
         raise _http_error(exc) from exc
 
 
-@router.patch("/materials/{material_id}/timed-subtitles/{locator}", response_model=SubtitleCueDetail,
-              responses={409: {"model": SubtitleConflictResponse}})
+@router.patch(
+    "/materials/{material_id}/timed-subtitles/{locator}",
+    response_model=SubtitleCueDetail,
+    responses={409: {"model": SubtitleConflictResponse}},
+)
 async def correct_timed_subtitle(material_id: str, locator: int, body: SubtitleEditRequest):
     from deeptutor.reading.subtitle_corrections import correct_cue
 
     try:
         assert_learning_material_mutation(material_id)
-        return await asyncio.to_thread(correct_cue, _store(), material_id, locator, body.base_revision, body.text)
+        return await asyncio.to_thread(
+            correct_cue, _store(), material_id, locator, body.base_revision, body.text
+        )
     except SubtitleEditConflict as exc:
-        raise HTTPException(status_code=409, detail={
-            "code": exc.code, "current_revision": exc.revision, "locator": locator,
-        }) from exc
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": exc.code,
+                "current_revision": exc.revision,
+                "locator": locator,
+            },
+        ) from exc
     except ReadingUpgradeConflict as exc:
         # A writer may hold the content lease past its deadline. The current
         # revision is unknown until the frontend can read it again.
-        raise HTTPException(status_code=409, detail={
-            "code": "material_busy", "current_revision": None, "locator": locator,
-        }) from exc
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "material_busy",
+                "current_revision": None,
+                "locator": locator,
+            },
+        ) from exc
     except Exception as exc:
         raise _http_error(exc) from exc
 
@@ -2964,13 +3059,18 @@ async def chinese_subtitle_track(material_id: str, body: ChineseSubtitleRequest)
         material = _ingestion().catalog.get_material(material_id)
         if material is None:
             raise MaterialNotFound(material_id)
-        if material.render_mode not in {"video", "audio"} or material.source_kind.value == "bilibili":
+        if (
+            material.render_mode not in {"video", "audio"}
+            or material.source_kind.value == "bilibili"
+        ):
             raise ReadingError("Choose a playable video or audio material for subtitles.")
         return _store(), material
 
     try:
         store, material = await asyncio.to_thread(_prepare_subtitles)
-        return await chinese_subtitles(store, material, body.revision, body.locator, body.translate, body.retry)
+        return await chinese_subtitles(
+            store, material, body.revision, body.locator, body.translate, body.retry
+        )
     except Exception as exc:
         raise _http_error(exc) from exc
 
@@ -2979,6 +3079,7 @@ async def chinese_subtitle_track(material_id: str, body: ChineseSubtitleRequest)
 async def video_series(material_id: str, playlist: str = "", refresh: bool = False):
     from deeptutor.reading.video_series import bilibili_catalog, bilibili_video_parts, catalog
     from deeptutor.reading.youtube_urls import youtube_video_id
+
     try:
         assert_learning_material(material_id)
         material = _ingestion().catalog.get_material(material_id)
@@ -3013,16 +3114,22 @@ def get_transcript(material_id: str) -> Response:
         content = to_json(payload)
         elapsed_ms = (perf_counter() - started) * 1000
         return Response(
-            content=content, media_type="application/json",
+            content=content,
+            media_type="application/json",
             headers={"Server-Timing": f'transcript;dur={elapsed_ms:.2f};desc="{cache}"'},
         )
     except Exception as exc:
         raise _http_error(exc) from exc
 
 
-@router.get("/materials/{material_id}/revisions/{revision}/transcript", response_model=TranscriptPage)
+@router.get(
+    "/materials/{material_id}/revisions/{revision}/transcript", response_model=TranscriptPage
+)
 def get_transcript_page(
-    material_id: str, revision: int, first: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=500),
+    material_id: str,
+    revision: int,
+    first: int = Query(1, ge=1),
+    limit: int = Query(100, ge=1, le=500),
 ):
     """Read a window from one revision, including a continuation locator when available."""
     from deeptutor.reading.transcript_index import read_transcript_page
@@ -3244,7 +3351,11 @@ def get_material_media(material_id: str, name: str) -> FileResponse:
     if path is None:
         raise HTTPException(status_code=404, detail="No such image in this material.")
     resolved_mime = (mime or "image/png").lower()
-    disposition = "attachment" if resolved_mime in {"image/svg+xml", "text/html", "application/xhtml+xml", "text/xml"} else "inline"
+    disposition = (
+        "attachment"
+        if resolved_mime in {"image/svg+xml", "text/html", "application/xhtml+xml", "text/xml"}
+        else "inline"
+    )
     return FileResponse(
         path,
         media_type=resolved_mime,
@@ -3566,9 +3677,7 @@ async def browser_connection(
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(
-            status_code=503, detail="browser_connection_failed"
-        ) from exc
+        raise HTTPException(status_code=503, detail="browser_connection_failed") from exc
 
 
 # Browser Sidecar, Lecture Workbench & Browser Diagnostics routes are mounted
@@ -3621,9 +3730,7 @@ def _detail(store: ReadingStore, manifest: Any) -> MaterialDetail:
 
     outline = store.outline(manifest.material_id)
     uncalibrated_toc_count = (
-        0
-        if outline
-        else _material_uncalibrated_toc_count(manifest.material_id)
+        0 if outline else _material_uncalibrated_toc_count(manifest.material_id)
     )
     return MaterialDetail(
         **manifest.to_dict()
@@ -3823,9 +3930,12 @@ async def get_reading_ocr_capabilities_endpoint(
         "umi_ocr_available": umi_avail,
         "umi_ocr_url": str(caps.get("umi_ocr_url") or "http://127.0.0.1:1224"),
         "vlm_available": vlm_avail,
-        "active_pack_id": caps.get("active_pack_id") or ("ocr-umi-rapid-v1" if local_formula else None),
+        "active_pack_id": caps.get("active_pack_id")
+        or ("ocr-umi-rapid-v1" if local_formula else None),
         "recommended_engine": recommended,
-        "probe_reason": str(caps.get("umi_ocr_reason") or caps.get("probe_reason") or caps.get("reason") or ""),
+        "probe_reason": str(
+            caps.get("umi_ocr_reason") or caps.get("probe_reason") or caps.get("reason") or ""
+        ),
     }
 
 
@@ -3855,7 +3965,9 @@ async def extract_reading_ocr_endpoint(
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Invalid base64 image payload.") from exc
     if not png_bytes or len(png_bytes) > _MAX_OCR_IMAGE_BYTES:
-        raise HTTPException(status_code=400, detail="Image payload is empty or exceeds 20 MiB limit.")
+        raise HTTPException(
+            status_code=400, detail="Image payload is empty or exceeds 20 MiB limit."
+        )
 
     res = await extract_ocr_markdown(
         png_bytes,
@@ -3885,9 +3997,7 @@ async def extract_reading_ocr_endpoint(
         raw_wp = res.get("wiki_ingest_payload")
         digest = hashlib.sha256(png_bytes).hexdigest()[:16]
         idem_key = (
-            str(raw_wp.get("idempotency_key") or "").strip()
-            if isinstance(raw_wp, dict)
-            else ""
+            str(raw_wp.get("idempotency_key") or "").strip() if isinstance(raw_wp, dict) else ""
         ) or f"ocr:{payload.material_id or 'snip'}:{payload.page_1based or 0}:{digest}"
         title = (
             payload.wiki_title.strip()

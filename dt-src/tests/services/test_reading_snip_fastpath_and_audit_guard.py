@@ -5,10 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+import pytest
 
 from deeptutor.agents.loop.agent_loop import AgentLoop
 from deeptutor.agents.loop.deterministic_audit import (
@@ -20,8 +20,8 @@ from deeptutor.agents.loop.deterministic_audit import (
     run_tier1_fast_check,
 )
 from deeptutor.agents.loop.pipeline import (
-    AgenticLoopPipeline,
     _SNIP_FAST_SOLVE_CONSTRAINTS_ZH,
+    AgenticLoopPipeline,
     _is_generic_reading_snip_turn,
 )
 from deeptutor.api.routers import reading_general_ext_routes
@@ -80,16 +80,17 @@ async def test_reading_snip_fastpath_skips_kb_seed_and_injects_constraints(
         message="请结合第 3 页的框选截图，详细讲解其中的公式推导、图表含义或题目解法。"
     )
     assert _is_generic_reading_snip_turn(ctx_snip) is True
-    assert _is_generic_reading_snip_turn(
-        _make_snip_context(
-            message="Provide a faithful academic translation of the selected region on page 3, preserving all mathematical formulas, notation, and key technical terms."
+    assert (
+        _is_generic_reading_snip_turn(
+            _make_snip_context(
+                message="Provide a faithful academic translation of the selected region on page 3, preserving all mathematical formulas, notation, and key technical terms."
+            )
         )
-    ) is True
+        is True
+    )
 
     # Cross-chapter cue keeps full KB seed search enabled
-    ctx_cross = _make_snip_context(
-        message="请结合上一章和第 12 页的公式对比讲解这张截图。"
-    )
+    ctx_cross = _make_snip_context(message="请结合上一章和第 12 页的公式对比讲解这张截图。")
     assert _is_generic_reading_snip_turn(ctx_cross) is False
 
     # rv-* viewport image without user snip is NOT treated as generic snip fast-path
@@ -97,7 +98,9 @@ async def test_reading_snip_fastpath_skips_kb_seed_and_injects_constraints(
     assert _is_generic_reading_snip_turn(ctx_viewport) is False
 
     pipeline = _dummy_pipeline(language="zh")
-    search_mock = AsyncMock(side_effect=AssertionError("KB search must be skipped on snip fastpath"))
+    search_mock = AsyncMock(
+        side_effect=AssertionError("KB search must be skipped on snip fastpath")
+    )
     monkeypatch.setattr(pipeline, "_seed_search_one_kb", search_mock, raising=False)
 
     stream = StreamBus()
@@ -312,9 +315,7 @@ def test_turn_request_guidance_policy_and_ocr_blocks_endpoint(
         TurnRequest(content="hi", unexpected_extra_field=123)  # type: ignore[call-arg]
 
     # Test GET /api/reading/materials/{material_id}/pages/{locator}/ocr-blocks
-    fake_store = SimpleNamespace(
-        manifest=lambda _mid: SimpleNamespace(source_hash="deadbeef1234")
-    )
+    fake_store = SimpleNamespace(manifest=lambda _mid: SimpleNamespace(source_hash="deadbeef1234"))
     fake_reading_mod = SimpleNamespace(
         assert_learning_material=lambda _mid: None,
         _store=lambda: fake_store,
@@ -348,9 +349,7 @@ def test_turn_request_guidance_policy_and_ocr_blocks_endpoint(
     data = resp.json()
     assert data["material_id"] == "mat_1"
     assert data["locator"] == 2
-    assert data["blocks"] == [
-        {"text": "第二页公式 y = ax^2", "bbox": [0.0, 50.0, 1000.0, 200.0]}
-    ]
+    assert data["blocks"] == [{"text": "第二页公式 y = ax^2", "bbox": [0.0, 50.0, 1000.0, 200.0]}]
 
     bad_loc = client.get("/api/reading/materials/mat_1/pages/0/ocr-blocks")
     assert bad_loc.status_code == 400

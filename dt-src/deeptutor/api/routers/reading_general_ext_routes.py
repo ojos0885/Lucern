@@ -239,7 +239,9 @@ async def render_material_unit_preview_endpoint(
                     "locator": locator,
                     "mime_type": "image/png",
                     "rendered": png_bytes is not None,
-                    "png_base64": base64.b64encode(png_bytes).decode("ascii") if png_bytes else None,
+                    "png_base64": base64.b64encode(png_bytes).decode("ascii")
+                    if png_bytes
+                    else None,
                     "unit_text": unit_text,
                     "char_span": list(char_span) if char_span is not None else None,
                 },
@@ -381,7 +383,9 @@ def _normalize_bbox_01(raw_bbox: list[float] | tuple[float, ...] | None) -> list
     try:
         vals = [float(v) for v in raw_bbox]
     except (TypeError, ValueError) as exc:
-        raise HTTPException(status_code=422, detail="bbox_norm must contain finite numbers") from exc
+        raise HTTPException(
+            status_code=422, detail="bbox_norm must contain finite numbers"
+        ) from exc
     if not all(math.isfinite(v) for v in vals):
         raise HTTPException(status_code=422, detail="bbox_norm must contain finite numbers")
     if max(abs(v) for v in vals) > 1.0:
@@ -390,7 +394,9 @@ def _normalize_bbox_01(raw_bbox: list[float] | tuple[float, ...] | None) -> list
     x0, x1 = sorted((clamped[0], clamped[2]))
     y0, y1 = sorted((clamped[1], clamped[3]))
     if x1 <= x0 or y1 <= y0:
-        raise HTTPException(status_code=422, detail="bbox_norm must have non-empty width and height")
+        raise HTTPException(
+            status_code=422, detail="bbox_norm must have non-empty width and height"
+        )
     return [round(x0, 6), round(y0, 6), round(x1, 6), round(y1, 6)]
 
 
@@ -993,11 +999,15 @@ async def get_reading_page_ocr_blocks_endpoint(
 
                     patch_store = RegionPatchStore(store)
                     for row in patch_store.list_patches(material_id, locator):
-                        txt = str(row.get("repaired_markdown") or row.get("original_excerpt") or "").strip()
+                        txt = str(
+                            row.get("repaired_markdown") or row.get("original_excerpt") or ""
+                        ).strip()
                         raw_box = row.get("bbox")
                         if txt and isinstance(raw_box, (list, tuple)) and len(raw_box) == 4:
                             scaled = [
-                                float(v) * 1000.0 if max(float(x) for x in raw_box) <= 1.0 else float(v)
+                                float(v) * 1000.0
+                                if max(float(x) for x in raw_box) <= 1.0
+                                else float(v)
                                 for v in raw_box
                             ]
                             bbox = _clamp_ocr_bbox(scaled)
@@ -1264,6 +1274,7 @@ async def submit_reading_page_orbit_endpoint(
 
     reading_mod = _reading()
     try:
+
         def _submit() -> dict[str, Any]:
             reading_mod.assert_learning_material(material_id)
             store = reading_mod._store()

@@ -21,6 +21,8 @@ const UNUSED_FILES = new Set([
 const LITERAL_EXCEPTIONS = new Set([
   // Sample sentence spoken by the selected voice, not interface text.
   'components/settings/VoicePreviewPanel.tsx',
+  // Exercise prompt payload sent to the tutor in the lesson language, not interface copy.
+  'components/space/learning/scaffold-follow-up.ts',
   // Default name stored with a new model entry.
   'features/settings/store/SettingsStore.tsx',
   'features/settings/store/appearance-store.ts',

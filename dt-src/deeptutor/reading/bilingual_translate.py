@@ -217,8 +217,7 @@ def _parse_id_keyed_translations(
     if isinstance(raw_translations, list):
         if len(raw_translations) == batch_len:
             return {
-                idx: ("" if val is None else str(val))
-                for idx, val in enumerate(raw_translations)
+                idx: ("" if val is None else str(val)) for idx, val in enumerate(raw_translations)
             }
         return {}
     raise ReadingError(f"{error_context} model returned invalid JSON.")
@@ -334,7 +333,9 @@ def _extract_reading_order_paragraphs(
                         if paras:
                             return paras[:_MAX_TRANSLATE_PARAGRAPHS]
             except Exception as exc:  # noqa: BLE001
-                logger.debug("PdfBackend column paragraph extraction fell back to unit text: %s", exc)
+                logger.debug(
+                    "PdfBackend column paragraph extraction fell back to unit text: %s", exc
+                )
 
     raw_text = store.unit_text(material_id, locator)
     chunks = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", raw_text or "")]
@@ -364,9 +365,7 @@ def parse_arxiv_latexml_paragraphs(raw_html: str) -> list[str]:
     )
     out: list[str] = []
     for inner in p_blocks[:220]:
-        with_latex = re.sub(
-            r"<math\b([^>]*)>[\s\S]*?</math>", _replace_math, inner, flags=re.I
-        )
+        with_latex = re.sub(r"<math\b([^>]*)>[\s\S]*?</math>", _replace_math, inner, flags=re.I)
         plain = re.sub(r"<[^>]+>", " ", with_latex)
         plain = html_lib.unescape(plain)
         plain = re.sub(r"\s+", " ", plain).strip()
@@ -432,7 +431,9 @@ async def translate_reading_page_bilingual(
     source_mode = "selection" if selection else "pdf_columns"
     # Use the active snapshot even for selections. A recent row for the same
     # locator can refer to a different source revision, language or selection.
-    text = await asyncio.to_thread(store.revision_unit_text, material_id, manifest.revision, locator)
+    text = await asyncio.to_thread(
+        store.revision_unit_text, material_id, manifest.revision, locator
+    )
     key = ("v3", source_mode, manifest.source_hash, manifest.revision, text, selection, target_lang)
     page_hash = hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
     wb_cache = cache if cache is not None else await asyncio.to_thread(_BilingualPageCache)
@@ -444,8 +445,13 @@ async def translate_reading_page_bilingual(
             return {**hit, "cached": True, "cache_miss": False}
     if cache_only:
         return {
-            "material_id": material_id, "locator": locator, "target_lang": target_lang,
-            "source_mode": source_mode, "cached": False, "cache_miss": True, "pairs": [],
+            "material_id": material_id,
+            "locator": locator,
+            "target_lang": target_lang,
+            "source_mode": source_mode,
+            "cached": False,
+            "cache_miss": True,
+            "pairs": [],
         }
 
     if selection:
@@ -456,8 +462,12 @@ async def translate_reading_page_bilingual(
         )
     if not paragraphs:
         return {
-            "material_id": material_id, "locator": locator, "target_lang": target_lang,
-            "source_mode": source_mode, "cached": False, "pairs": [],
+            "material_id": material_id,
+            "locator": locator,
+            "target_lang": target_lang,
+            "source_mode": source_mode,
+            "cached": False,
+            "pairs": [],
         }
 
     protected_items: list[tuple[str, str, list[str]]] = []
@@ -538,8 +548,7 @@ async def translate_reading_page_bilingual(
                     retry_parsed = parse_json_response(retry_raw, fallback=None)
                     candidate_tr = _extract_single_retry_translation(retry_parsed)
                     if candidate_tr and (
-                        _math_token_multiset(candidate_tr) == expected_tokens
-                        or not raw_tr.strip()
+                        _math_token_multiset(candidate_tr) == expected_tokens or not raw_tr.strip()
                     ):
                         retry_results[idx] = candidate_tr
                 except Exception:
