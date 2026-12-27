@@ -60,7 +60,6 @@ import {
   type StepHintRequest,
   type StepHintResponse,
   type StepScaffoldSessionResponse,
-  type StepScaffoldStepView,
   type StepSubmitRequest,
   type StepSubmitResponse,
 } from "@/lib/learning-api";
@@ -71,6 +70,7 @@ import {
   isTierSGeometryOrSpatial,
 } from "@/lib/viz-kit";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { activeScaffoldStep } from "./scaffold-follow-up";
 import { SandboxedKitFrame } from "@/shared/ui/SandboxedKitFrame";
 
 const InterventionDualChoiceModal = dynamic(
@@ -380,7 +380,7 @@ export interface StepScaffoldCardProps {
   session: StepScaffoldSessionResponse;
   activeKcId?: string;
   onSessionChange?: (next: StepScaffoldSessionResponse) => void;
-  onStepSubmitted?: (res: StepSubmitResponse) => void;
+  onStepSubmitted?: (res: StepSubmitResponse, request: StepSubmitRequest) => void;
   onCompleted?: (res: StepSubmitResponse) => void;
   onStartMode?: (mode: "L0" | "L1" | "L2") => void;
   onStartPracticeMode?: () => void;
@@ -979,29 +979,7 @@ export function StepScaffoldCard({
     };
   }, []);
 
-  const activeStep: StepScaffoldStepView | undefined = useMemo(() => {
-    const uncompleted = localSession.steps.filter((step) => !step.completed);
-    if (uncompleted.length > 0) {
-      return (
-        uncompleted.find(
-          (step) => step.step_index === localSession.current_step_index + 1,
-        ) ??
-        (localSession.steps[localSession.current_step_index] &&
-        !localSession.steps[localSession.current_step_index].completed
-          ? localSession.steps[localSession.current_step_index]
-          : undefined) ??
-        uncompleted[0]
-      );
-    }
-    if (!localSession.completed && localSession.steps.length > 0) {
-      const idx = Math.min(
-        localSession.steps.length - 1,
-        Math.max(0, localSession.current_step_index),
-      );
-      return localSession.steps[idx];
-    }
-    return localSession.steps[localSession.steps.length - 1];
-  }, [localSession]);
+  const activeStep = useMemo(() => activeScaffoldStep(localSession), [localSession]);
 
   useEffect(() => {
     const kcId = (localSession.atlas_kc_id || "").trim();
@@ -1213,7 +1191,7 @@ export function StepScaffoldCard({
             req,
             workspaceId,
           )) as StepSubmitWithInterventionResponse;
-      onStepSubmitted?.(res);
+      onStepSubmitted?.(res, req);
 
       if (res.is_correct) {
         const hasRemainingSteps = localSession.steps.some(

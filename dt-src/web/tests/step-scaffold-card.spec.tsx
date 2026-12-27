@@ -98,6 +98,34 @@ function makeL1Session(
 }
 
 describe("StepScaffoldCard", () => {
+  it("sends only the visible problem, current step and its own submitted mistake", async () => {
+    const { scaffoldFollowup } = await import("@/components/space/learning/scaffold-follow-up");
+    const session = makeL1Session();
+    session.steps[0].worked_answer = "hidden-key";
+    session.steps[1].prompt_zh = "hidden-next-step";
+    const attempt = { session_id: session.session_id, step_id: "s1", answer: "10" };
+    const snapshot = (card = session, step = attempt) =>
+      scaffoldFollowup(card, "path_j_math", session.atlas_kc_id, "zh", step);
+    const current = snapshot();
+    expect(current?.question).toContain(session.stem_zh);
+    expect(current?.question).toContain(session.steps[0].prompt_zh);
+    expect(current).toMatchObject({ step_id: "s1", user_answer: "10", is_correct: false });
+    expect(JSON.stringify(current)).not.toMatch(/hidden-key|hidden-next-step|worked_answer/);
+    expect(snapshot({ ...session, path_id: "other" })).toBeUndefined();
+    expect(snapshot({ ...session, atlas_kc_id: "other" })).toBeUndefined();
+    expect(snapshot({ ...session, session_id: "remix" })?.user_answer).toBeUndefined();
+    expect(snapshot(session, { ...attempt, step_id: "s2" })?.user_answer).toBeUndefined();
+    session.steps[0].completed = true;
+    session.current_step_index = 1;
+    const next = snapshot();
+    expect(next?.step_id).toEqual("s2");
+    expect(next?.user_answer).toBeUndefined();
+    expect(next?.question).not.toContain(session.steps[0].prompt_zh);
+    expect(next?.question).toContain("hidden-next-step");
+    expect(scaffoldFollowup(session, session.path_id, session.atlas_kc_id, "en", null)?.question)
+      .toContain(session.stem_en);
+  });
+
   it.each(["m", "m²", "N", null])(
     "uses the subquestion's own unit (%s) independently of the main step",
     async (unit) => {

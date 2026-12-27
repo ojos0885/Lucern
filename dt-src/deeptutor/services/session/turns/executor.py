@@ -1014,6 +1014,15 @@ class TurnExecutor:
             followup_question_context = _extract_followup_question_context(
                 {"followup_question_context": payload.get("followup_question_context")}
             )
+            # An exercise can change on every turn of the same conversation.
+            # Never persist a card as the system prompt for the whole session.
+            step_question = None
+            if (
+                workspace_mode == WORKSPACE_MODE_MASTERY
+                and capability_name == "mastery_path"
+                and (followup_question_context or {}).get("question_type") == "step_scaffold"
+            ):
+                step_question, followup_question_context = followup_question_context, None
             raw_side_chat_context = _extract_side_chat_context(
                 {"selection_tutor_context": payload.get("selection_tutor_context")}
             )
@@ -3188,6 +3197,12 @@ class TurnExecutor:
                         a for a in attachments if str(getattr(a, "id", "") or "") not in ephemeral_vp_ids
                     ]
 
+            if step_question:
+                from .scaffold_followup import scaffold_turn_message
+
+                effective_user_message = scaffold_turn_message(
+                    effective_user_message, step_question, turn_lang
+                )
             context = UnifiedContext(
                 session_id=session_id,
                 user_message=effective_user_message,
