@@ -447,6 +447,44 @@ describe("Batch F3: KBPicker Loading, 2-Mode Schedule Switcher & Editorial Exam 
     expect(screen.getByTestId("cheatsheet-save-outcome-btn")).toBeInTheDocument();
   });
 
+  it("prints only the active sheet after math fonts are ready and closes with Escape", async () => {
+    closedLoopMocks.generateExamCheatsheet.mockResolvedValueOnce({
+      title: "高数考前急救单",
+      markdown: "分部积分",
+      formulas_and_mistakes: [
+        {
+          title: "分部积分与定积分对称性",
+          kind: "formula",
+          formula_or_prompt: String.raw`$\displaystyle\int u\,dv = uv - \int v\,du$`,
+        },
+      ],
+    });
+    const onClose = vi.fn();
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    const fonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    let ready!: () => void;
+    const pending = new Promise<void>((resolve) => { ready = resolve; });
+    Object.defineProperty(document, "fonts", { configurable: true, value: { ready: pending } });
+    try {
+      render(<ExamCheatsheetModal open onClose={onClose} pathId="print_calc" />);
+      const card = await screen.findByTestId("cheatsheet-formulas-card");
+      expect(card.querySelector(".katex-html")?.textContent?.match(/∫/g)).toHaveLength(2);
+      expect(card.querySelector(".katex-error")).toBeNull();
+      const layer = screen.getByTestId("exam-cheatsheet-modal");
+      expect(layer.parentElement).toBe(document.body);
+      fireEvent.click(screen.getByTestId("cheatsheet-print-a4-btn"));
+      expect(print).not.toHaveBeenCalled();
+      await act(async () => { ready(); });
+      await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      print.mockRestore();
+      if (fonts) Object.defineProperty(document, "fonts", fonts);
+      else Reflect.deleteProperty(document, "fonts");
+    }
+  });
+
   it("ExamCheatsheetModal seamlessly falls back to <Markdown /> when structured fields are absent", async () => {
     closedLoopMocks.generateExamCheatsheet.mockResolvedValueOnce({
       title: "Legacy Sheet",

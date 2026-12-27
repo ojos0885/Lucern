@@ -43,6 +43,7 @@ export interface DialogProps {
   alert?: boolean;
   className?: string;
   bodyClassName?: string;
+  layerTestId?: string;
 }
 
 const widths = {
@@ -77,6 +78,7 @@ export function Dialog({
   alert = false,
   className,
   bodyClassName,
+  layerTestId,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const depth = useContext(OverlayDepth) + 1;
@@ -153,7 +155,7 @@ export function Dialog({
 
   return createPortal(
     <OverlayDepth.Provider value={depth}>
-    <div data-dialog-layer=""
+    <div data-dialog-layer="" data-testid={layerTestId}
       data-state={closing ? "closing" : "open"}
       aria-hidden={closing || undefined}
       inert={closing || undefined}
