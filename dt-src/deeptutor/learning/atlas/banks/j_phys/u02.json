@@ -16,72 +16,72 @@
       "variant_pool": [
         {
           "obj": "音叉弹乒乓球实验",
-          "opt_ok": "音叉振动停止后，已产生的声波会继续传播，不会立刻停止。",
-          "opt_w1": "音叉振动停止后，声波会立刻停止。",
-          "opt_w2": "音叉振动停止后，声波在真空中会立刻停止。",
-          "opt_w3": "音叉振动停止后，声波传播速度在空气中最快。",
+          "opt_ok": "音叉停振后不再发出新声波，先前的声波仍能在空气中继续传播",
+          "opt_w1": "音叉一停振，空气中已发出的声波同时消失",
+          "opt_w2": "音叉停振后，已经发出的声音即使从空气进入真空也能继续传播",
+          "opt_w3": "只要远处还能听到声音，音叉此刻就一定还在振动",
           "vibration_type": "振动",
           "f_name": "音叉",
           "op_name": "接收器接收到声波",
           "ok": "音叉停振后不再发出新声波，先前的声波仍能在空气中继续传播",
           "w1": "音叉一停振，空气中已发出的声波同时消失",
-          "w2": "音叉停振后，真空接替空气把原来的声音传向远处",
+          "w2": "音叉停振后，已经发出的声音即使从空气进入真空也能继续传播",
           "w3": "只要远处还能听到声音，音叉此刻就一定还在振动"
         },
         {
           "obj": "敲击玻璃瓶实验",
-          "opt_ok": "玻璃瓶振动停止后，已产生的声波会继续传播，不会立刻停止。",
-          "opt_w1": "玻璃瓶振动停止后，声波会立刻停止。",
-          "opt_w2": "玻璃瓶振动停止后，声波在真空中会立刻停止。",
-          "opt_w3": "玻璃瓶振动停止后，声波传播速度在空气中最快。",
+          "opt_ok": "玻璃瓶停振后不再发出新声波，先前的声波仍能在空气中继续传播",
+          "opt_w1": "玻璃瓶一停振，空气中已发出的声波同时消失",
+          "opt_w2": "玻璃瓶停振后，已经发出的声音即使从空气进入真空也能继续传播",
+          "opt_w3": "只要远处还能听到声音，玻璃瓶此刻就一定还在振动",
           "vibration_type": "振动",
           "f_name": "玻璃瓶",
           "op_name": "接收器接收到声波",
           "ok": "玻璃瓶停振后不再发出新声波，先前的声波仍能在空气中继续传播",
           "w1": "玻璃瓶一停振，空气中已发出的声波同时消失",
-          "w2": "玻璃瓶停振后，真空接替空气把原来的声音传向远处",
+          "w2": "玻璃瓶停振后，已经发出的声音即使从空气进入真空也能继续传播",
           "w3": "只要远处还能听到声音，玻璃瓶此刻就一定还在振动"
         },
         {
           "obj": "吹奏口琴实验",
-          "opt_ok": "口琴内簧片振动停止后，已产生的声波会继续传播，不会立刻停止。",
-          "opt_w1": "口琴内簧片振动停止后，声波会立刻停止。",
-          "opt_w2": "口琴内簧片振动停止后，声波在真空中会立刻停止。",
-          "opt_w3": "口琴内簧片振动停止后，声波传播速度在空气中最快。",
+          "opt_ok": "口琴的簧片停振后不再发出新声波，先前的声波仍能在空气中继续传播",
+          "opt_w1": "口琴的簧片一停振，空气中已发出的声波同时消失",
+          "opt_w2": "口琴的簧片停振后，已经发出的声音即使从空气进入真空也能继续传播",
+          "opt_w3": "只要远处还能听到声音，口琴的簧片此刻就一定还在振动",
           "vibration_type": "振动",
           "f_name": "口琴的簧片",
           "op_name": "接收器接收到声波",
           "ok": "口琴的簧片停振后不再发出新声波，先前的声波仍能在空气中继续传播",
           "w1": "口琴的簧片一停振，空气中已发出的声波同时消失",
-          "w2": "口琴的簧片停振后，真空接替空气把原来的声音传向远处",
+          "w2": "口琴的簧片停振后，已经发出的声音即使从空气进入真空也能继续传播",
           "w3": "只要远处还能听到声音，口琴的簧片此刻就一定还在振动"
         },
         {
           "obj": "敲击铜锣实验",
-          "opt_ok": "铜锣振动停止后，已产生的声波会继续传播，不会立刻停止。",
-          "opt_w1": "铜锣振动停止后，声波会立刻停止。",
-          "opt_w2": "铜锣振动停止后，声波在真空中会立刻停止。",
-          "opt_w3": "铜锣振动停止后，声波传播速度在空气中最快。",
+          "opt_ok": "铜锣停振后不再发出新声波，先前的声波仍能在空气中继续传播",
+          "opt_w1": "铜锣一停振，空气中已发出的声波同时消失",
+          "opt_w2": "铜锣停振后，已经发出的声音即使从空气进入真空也能继续传播",
+          "opt_w3": "只要远处还能听到声音，铜锣此刻就一定还在振动",
           "vibration_type": "振动",
           "f_name": "铜锣",
           "op_name": "接收器接收到声波",
           "ok": "铜锣停振后不再发出新声波，先前的声波仍能在空气中继续传播",
           "w1": "铜锣一停振，空气中已发出的声波同时消失",
-          "w2": "铜锣停振后，真空接替空气把原来的声音传向远处",
+          "w2": "铜锣停振后，已经发出的声音即使从空气进入真空也能继续传播",
           "w3": "只要远处还能听到声音，铜锣此刻就一定还在振动"
         },
         {
           "obj": "吹奏笛子实验",
-          "opt_ok": "空气柱振动停止后，已产生的声波会继续传播，不会立刻停止。",
-          "opt_w1": "空气柱振动停止后，声波会立刻停止。",
-          "opt_w2": "空气柱振动停止后，声波在真空中会立刻停止。",
-          "opt_w3": "空气柱振动停止后，声波传播速度在空气中最快。",
+          "opt_ok": "笛内空气柱停振后不再发出新声波，先前的声波仍能在空气中继续传播",
+          "opt_w1": "笛内空气柱一停振，空气中已发出的声波同时消失",
+          "opt_w2": "笛内空气柱停振后，已经发出的声音即使从空气进入真空也能继续传播",
+          "opt_w3": "只要远处还能听到声音，笛内空气柱此刻就一定还在振动",
           "vibration_type": "振动",
           "f_name": "笛内空气柱",
           "op_name": "接收器接收到声波",
           "ok": "笛内空气柱停振后不再发出新声波，先前的声波仍能在空气中继续传播",
           "w1": "笛内空气柱一停振，空气中已发出的声波同时消失",
-          "w2": "笛内空气柱停振后，真空接替空气把原来的声音传向远处",
+          "w2": "笛内空气柱停振后，已经发出的声音即使从空气进入真空也能继续传播",
           "w3": "只要远处还能听到声音，笛内空气柱此刻就一定还在振动"
         }
       ],
@@ -92,19 +92,19 @@
           "step_id": "s1",
           "kc_id": "j_phys.u02.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "哪一种证据能表明小幅振动正在发生？",
+          "prompt_zh": "先用音叉做对照实验。想确认音叉此刻正在做微小振动，哪条证据最直接？",
           "action_zh": "轻触发声体的轻质小球被反复弹开",
           "why_zh": "轻质小球能放大不容易直接观察的振动，判断时要看是否被反复弹开。",
           "expected_answer": "C",
           "checker": "check_closed_choice",
           "options": {
-            "A": "远处仍有反射回声",
-            "B": "看不到明显晃动",
+            "A": "远处的接收器此刻仍录到先前发出的声音",
+            "B": "音叉旁的小球没有接触音叉，也没有明显移动",
             "C": "轻触发声体的轻质小球被反复弹开"
           },
           "distractor_misconceptions": {
             "A": "jp_sound_vibrate_stop_err",
-            "B": "jp_sound_vacuum_propagate"
+            "B": "jp_sound_vibrate_stop_err"
           },
           "hints": [
             {
@@ -141,7 +141,7 @@
           "answer_type": "choice",
           "prompt_zh": "声源停止振动后，哪项判断成立？",
           "action_zh": "{ok}",
-          "why_zh": "轻球的运动使微小振动更容易观察，远处的声音则可能在更早时发出。",
+          "why_zh": "从声源到接收器的声音要经过一段传播时间。要分开发声处此刻的状态和正在传播的声波。",
           "expected_answer": "A",
           "checker": "check_closed_choice",
           "options": {
@@ -153,13 +153,13 @@
           "distractor_misconceptions": {
             "B": "jp_sound_vibrate_stop_err",
             "C": "jp_sound_vacuum_propagate",
-            "D": "jp_sound_vibrate_stop_err"
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先后标出声源停振和最后一列声波到达的位置与时刻。"
+              "prompt_zh": "分别记录声源最后一次振动和远处接收器收到最后一段声音的时刻。"
             },
             {
               "level": 2,
@@ -176,7 +176,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "轻球的运动使微小振动更容易观察，远处的声音则可能在更早时发出。逐项对照，可得“{ok}”。"
+              "prompt_zh": "从声源到接收器的声音要经过一段传播时间。要分开发声处此刻的状态和正在传播的声波。由此得到“{ok}”。"
             }
           ],
           "step_index": 2,
@@ -208,7 +208,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -251,9 +251,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jp_sound_vibrate_stop_err",
-              "C": "jp_sound_vacuum_propagate",
-              "D": "jp_sound_vibrate_stop_err"
+              "A": "domain_boundary_omitted",
+              "C": "jp_echo_roundtrip_half_miss",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -301,8 +301,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "jp_sound_vibrate_stop_err",
-              "B": "jp_sound_vacuum_propagate",
-              "C": "jp_sound_vibrate_stop_err"
+              "B": "domain_boundary_omitted",
+              "C": "converse_confusion"
             },
             "hints": [
               {
@@ -339,12 +339,12 @@
           {
             "key": "B",
             "text": "录不到，0.10 s 后声波就全部消失",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "能录到，表明音箱仍在振动",
-            "misconception_code": "jp_sound_vibrate_stop_err"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
@@ -416,7 +416,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -432,62 +432,62 @@
       "angle": "sound_vacuum_propagation",
       "variant_pool": [
         {
-          "sc": "玻璃罩内闹钟持续发声并用抽气机不断抽出罩内空气的真空铃实验",
-          "s1_ok": "随空气逐渐稀薄铃声越来越小，经科学推理可知真空不能传声",
-          "s1_w1": "铃声完全消失直接通过实验测出绝对真空状态",
+          "sc": "在玻璃罩中放一只持续振铃的闹钟，逐渐抽出罩内空气，罩外听到的铃声越来越弱。实验已尽量减少固体传声，抽气时仍可观察到铃锤敲击",
+          "s1_ok": "铃锤还在敲击，应核对罩内气体和支架这两条传声路径怎样变化",
+          "s1_w1": "不必检查固体传声，就能把听到的铃声全归因于罩内气体",
           "s1_w2": "声音不需要任何介质也能在真空中以 340 m/s 传播",
           "s1_w3": "抽气后闹钟停止了振动所以听不到声音",
           "ok": "声音传播需要介质，真空不能传声，该结论由实验加理想推理得出",
           "w1": "真空中声音传播速度最快",
-          "w2": "抽气机抽尽了所有空气无需科学推理",
-          "w3": "只要物体振动人耳在真空中也能听见"
+          "w2": "未减弱支架传声时，测到的声音也一定都来自罩内空气",
+          "w3": "声音逐渐减弱就说明已直接测得绝对真空中声速为零"
         },
         {
           "sc": "两名宇航员在舱外彼此分离，没有直接传振的固体连接，使用无线电设备通话",
-          "s1_ok": "太空中几乎为真空缺少传声介质，声波无法直接传播",
-          "s1_w1": "宇航员声带在失重状态下无法振动发声",
+          "s1_ok": "头盔内外的环境不同，要分别考虑头盔内部、舱外以及通话设备的作用",
+          "s1_w1": "没有比较宇航员之间的距离就能断言听不到对方是因为距离太远",
           "s1_w2": "声音在太空中传播速度太慢导致听不见",
-          "s1_w3": "声音在太空真空中会向上飘散",
+          "s1_w3": "舱外失重使头盔内的声带停止振动",
           "ok": "真空不能传声，无线电电磁波可以在真空中传播",
           "w1": "声音和电磁波都可以在真空中传播",
-          "w2": "声音在真空中衰减较慢但仍可传播",
-          "w3": "太空温度过低使声波冻结"
+          "w2": "即使两人的头盔接触，也能排除固体传声的可能",
+          "w3": "只要两人头盔里的声源都在正常发声，即使舱外是真空，声波也能直接从一个头盔传到另一个"
         },
         {
           "sc": "在 $15^\\circ\\text{C}$ 环境下比较声音在空气（约 $340\\text{ m/s}$）、水（约 $1500\\text{ m/s}$）与钢铁（约 $5200\\text{ m/s}$）中的传播速度",
           "s1_ok": "比较相同温度条件下题给材料的数据，换种材料声速可能不同",
-          "s1_w1": "声音在气体中传播最快，因为气体阻力最小",
+          "s1_w1": "把温度也同时改变，仍能把声速差别完全归因于材料种类",
           "s1_w2": "声音在所有介质中的传播速度均为 340 m/s",
-          "s1_w3": "声音在真空中速度最大，在固体中最小",
+          "s1_w3": "声源振幅较大，声音在同一介质中的传播速度就必定较大",
           "ok": "题给三种介质中钢中声速最大，水中其次，空气中最小。换了材料或温度应重新比较",
           "w1": "$v_\\text{气} > v_\\text{液} > v_\\text{固}$",
-          "w2": "声速只与声源响度有关，与介质种类无关",
-          "w3": "声音在钢铁中速度比空气小"
+          "w2": "把材料和温度同时改变，声速差仍只能由介质种类解释",
+          "w3": "这三个数据足以证明任意固体中声速都比任何液体中大"
         },
         {
-          "sc": "水下声源与水听器均悬在深水中，接收器记录到声源的直达声",
-          "s1_ok": "水作为液体介质能传播声音，且声音在水中速度大于空气",
-          "s1_w1": "声音穿过水不需要水作为介质",
-          "s1_w2": "声音只能在气体中传播，听见的是水缸反射的空气声",
-          "s1_w3": "声音在水中传播速度比空气慢",
+          "sc": "声源和水听器悬在深水中，二者间只有水。排除其他路径后，水听器收到声源的直达声",
+          "s1_ok": "排查支架、导线等是否提供了水以外的传声路径，才能判断水的作用",
+          "s1_w1": "只要水下收到了声音，在任何实验中都不必排查支架或导线传声",
+          "s1_w2": "水不能传递声音，只可能是声波直接穿过真空",
+          "s1_w3": "水一接触声源就必然使它停止振动",
           "ok": "水能作为传声介质，水听器能通过水接收声波",
           "w1": "液体只能隔音不能传声",
-          "w2": "声音在水中传播速度约为 340 m/s",
-          "w3": "水阻断了振动使声音消失"
+          "w2": "换掉水并把声源移得更远后，声音减弱一定完全源自介质改变",
+          "w3": "从这次收到信号就能断定声音在任何液体中的传播速度都相同"
         },
         {
-          "sc": "工地同一处振动通过地面和空气传到相同距离的传感器，已知该处地面中声速较大",
+          "sc": "工地同一处的短促振动同时通过地面和空气，沿等长路径传到两个传感器。已知这里的地面中声速较大",
           "s1_ok": "比较两条等长路径上的传播时间，要用各自介质中的声速",
-          "s1_w1": "空气不能传播远处的马蹄声",
-          "s1_w2": "固体中声速小于空气但音量会翻倍",
-          "s1_w3": "伏地听声利用的是真空传声原理",
+          "s1_w1": "只比较两个接收器的声音强弱，就能判断传播时间的长短",
+          "s1_w2": "工地的声音只能通过空气传播，地面只能吸收声音",
+          "s1_w3": "声源停止振动后，空中还没到达的那部分声音也立即消失",
           "ok": "在题给条件下，地面传感器先收到信号，这不能直接说明信号强度的大小",
-          "w1": "马蹄声先通过空气到达再通过大地到达",
-          "w2": "空气中声速大于大地中声速",
-          "w3": "只有固体能传播声音"
+          "w1": "振动只能通过地面传来，空气里传不过来",
+          "w2": "不控制两条传播路径的长度，也总能凭到达先后比较声速",
+          "w3": "地面传感器先收到，说明收到的声音一定更响"
         }
       ],
-      "stem_zh_template": "在“{sc}”实验中，请依据人教版声学原理分步判断声音传播的条件与声速规律。",
+      "stem_zh_template": "{sc}。根据给定条件，关于声音的传播能作出什么判断？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -495,7 +495,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t01.s2",
           "answer_type": "choice",
-          "prompt_zh": "第一步：分析该现象背后的传声条件或介质声速特征，正确的是？",
+          "prompt_zh": "分析声源和传播路径，哪一说法有依据？",
           "action_zh": "{s1_ok}",
           "why_zh": "比较传声效果应核对介质、介质状态、距离和传播路径。",
           "checker": "choice.exact_with_misconception",
@@ -510,9 +510,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_sound_vacuum_propagate",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_vacuum_propagate"
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "jp_sound_vacuum_propagate",
+            "D": "jp_sound_vibrate_stop_err"
           },
           "hints": [
             {
@@ -523,13 +523,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若想减弱沿底座传声，可加什么？",
+              "prompt_zh": "发现声音变弱，能仅凭这个现象断定发声体已停止振动吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "隔振垫",
-                "刚性金属支架"
+                "能",
+                "不能"
               ],
-              "sub_expected": "隔振垫",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -544,9 +544,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t01.s2",
           "answer_type": "choice",
-          "prompt_zh": "第二步：由此概括出的核心声学规律是？",
+          "prompt_zh": "哪一结论得到了题中条件或数据的支持？",
           "action_zh": "{ok}",
-          "why_zh": "真空不能传声是基于实验和物理模型的推论。不同材料的声速应按实际条件比较。",
+          "why_zh": "判断能否传声要核对声源和接收端之间的环境。比较传播时间还要检查声速、路径长度与发声时刻，结论要符合实验条件。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -560,31 +560,31 @@
           },
           "distractor_misconceptions": {
             "B": "jp_sound_vacuum_propagate",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_vacuum_propagate"
+            "C": "jp_ctrl_var_uncontrolled",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先想清声音可能沿哪些路径传出。"
+              "prompt_zh": "看观察记录能直接说明什么，再标出哪些条件若改变就要重新比较。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "即使抽掉容器内的空气，支架还能传递振动吗？",
+              "prompt_zh": "只知道一种固体和一种液体的声速，能据此为所有固体和液体的声速排序吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "能",
+                "不能"
               ],
-              "sub_expected": "能",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "真空不能传声是基于实验和物理模型的推论。不同材料的声速应按实际条件比较。逐项对照，可得“{ok}”。"
+              "prompt_zh": "判断能否传声要核对声源和接收端之间的环境。比较传播时间还要检查声速、路径长度与发声时刻，结论要符合实验条件。由此得到“{ok}”。"
             }
           ]
         }
@@ -606,13 +606,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -667,9 +667,9 @@
               "D": "减弱声音通过底座固体传出，避免干扰对空气传声的观察"
             },
             "distractor_misconceptions": {
-              "A": "jp_sound_vacuum_propagate",
-              "B": "jp_sound_vibrate_stop_err",
-              "C": "jp_sound_vacuum_propagate"
+              "A": "jp_sound_vibrate_stop_err",
+              "B": "jp_ctrl_var_uncontrolled",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -839,12 +839,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -891,7 +891,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t01.s3",
           "answer_type": "numeric",
-          "prompt_zh": "先求声音沿空气传过整根铁管所需的时间 $t_\\text{气} = L / v_\\text{气}$（单位：$\\text{s}$，填数值）：",
+          "prompt_zh": "单看空气中的传播，声音从一端到另一端用时多少秒？",
           "action_zh": "$t_\\text{气} = \\frac{ {L_m} }{340} = {t_air}\\text{ s}$。",
           "why_zh": "空气声速慢，后听到的声音沿空气传来，传播时间为 $L / 340$。",
           "checker": "physics.check_acoustics_wave",
@@ -901,8 +901,8 @@
           "expected_answer": "{t_air}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_sound_vacuum_propagate",
-            "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_sound_vacuum_propagate"
+            "{s1_w2}": "jp_ruler_zero_offset_miss",
+            "{s1_w3}": "jp_echo_roundtrip_half_miss"
           },
           "hints": [
             {
@@ -934,18 +934,18 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t01.s3",
           "answer_type": "numeric",
-          "prompt_zh": "由 $t_\\text{铁} = t_\\text{气} - \\Delta t$ 求出铁管传声时间，再求铁管中声速 $v_\\text{铁} = L / t_\\text{铁}$（单位：$\\text{m/s}$，填数值）：",
+          "prompt_zh": "根据两次到达的时间间隔，求声音沿管壁传播的速度（单位为 m/s，填数值）。",
           "action_zh": "$t_\\text{铁} = {t_air} - {dt_s} = {t_iron}\\text{ s}$，$v_\\text{铁} = \\frac{ {L_m} }{ {t_iron} } = {v_iron}\\text{ m/s}$。",
-          "why_zh": "铁管中声速远大于空气，因此 $t_\\text{铁} = t_\\text{气} - \\Delta t$（不可用加法），求得钢铁中声速约 $5100\\text{ m/s}$。",
+          "why_zh": "管壁中的声音先到，沿管壁传播的时间比沿空气传播的时间短。用同一路程与较短时间求声速。",
           "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m/s",
           "expected_answer": "{v_iron}",
           "distractor_misconceptions": {
-            "{w1}": "jp_speed_unit_unconverted",
+            "{w1}": "jp_ruler_zero_offset_miss",
             "{w2}": "jp_sound_vacuum_propagate",
-            "{w3}": "jp_sound_vacuum_propagate"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -984,7 +984,7 @@
           "is_correct": false,
           "text_zh": "{w1} m/s",
           "answer_value": "B",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "is_correct": false,
@@ -996,7 +996,7 @@
           "is_correct": false,
           "text_zh": "{w3} m/s",
           "answer_value": "D",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -1020,12 +1020,12 @@
           {
             "key": "C",
             "text": "先水、再铁管、最后空气",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_sound_vacuum_propagate"
           },
           {
             "key": "D",
             "text": "三次同时到达无法分辨",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -1052,7 +1052,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_sound_vacuum_propagate",
-              "C": "jp_speed_unit_unconverted",
+              "C": "jp_sound_vacuum_propagate",
               "D": "jp_sound_vacuum_propagate"
             },
             "hints": [
@@ -1064,13 +1064,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两路信号是两次敲击吗？",
+                "prompt_zh": "只有一处敲击，是否可能有不止一条传声路径？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "不可能",
+                  "可能"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1101,8 +1101,8 @@
             },
             "distractor_misconceptions": {
               "B": "jp_sound_vacuum_propagate",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_sound_vacuum_propagate"
+              "C": "jp_sound_vacuum_propagate",
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -1162,7 +1162,7 @@
         {
           "key": "B",
           "text": "{w1} m/s",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "key": "C",
@@ -1172,7 +1172,7 @@
         {
           "key": "D",
           "text": "{w3} m/s",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -1194,7 +1194,7 @@
           "ok": "频率仍为 440 Hz，音调不变，听起来通常更响",
           "w1": "频率增为 880 Hz，音调升高",
           "w2": "振幅变大使空气中声速变成原来的 2 倍",
-          "w3": "频率降到 220 Hz，响度减小"
+          "w3": "振幅变大只能说明麦克风增益加倍，声源处和听者处的声音强弱都不变"
         },
         {
           "freq": 880,
@@ -1203,7 +1203,7 @@
           "ok": "频率仍为 880 Hz，音调不变，听起来通常更响",
           "w1": "频率增为 1760 Hz，音调升高",
           "w2": "振幅变大使空气中声速变成原来的 2 倍",
-          "w3": "频率降到 440 Hz，响度减小"
+          "w3": "振幅变大只能说明麦克风增益加倍，声源处和听者处的声音强弱都不变"
         },
         {
           "freq": 220,
@@ -1212,7 +1212,7 @@
           "ok": "频率仍为 220 Hz，音调不变，听起来通常更响",
           "w1": "频率增为 440 Hz，音调升高",
           "w2": "振幅变大使空气中声速变成原来的 2 倍",
-          "w3": "频率降到 110 Hz，响度减小"
+          "w3": "振幅变大只能说明麦克风增益加倍，声源处和听者处的声音强弱都不变"
         },
         {
           "freq": 110,
@@ -1221,7 +1221,7 @@
           "ok": "频率仍为 110 Hz，音调不变，听起来通常更响",
           "w1": "频率增为 220 Hz，音调升高",
           "w2": "振幅变大使空气中声速变成原来的 2 倍",
-          "w3": "频率降到 55 Hz，响度减小"
+          "w3": "振幅变大只能说明麦克风增益加倍，声源处和听者处的声音强弱都不变"
         },
         {
           "freq": 550,
@@ -1230,10 +1230,10 @@
           "ok": "频率仍为 550 Hz，音调不变，听起来通常更响",
           "w1": "频率增为 1100 Hz，音调升高",
           "w2": "振幅变大使空气中声速变成原来的 2 倍",
-          "w3": "频率降到 275 Hz，响度减小"
+          "w3": "振幅变大只能说明麦克风增益加倍，声源处和听者处的声音强弱都不变"
         }
       ],
-      "stem_zh_template": "记录{sc}的声音。保持麦克风位置、增益与声源频率不变，示波器横轴为时间，基频 {freq} Hz。让信号振幅从 {amp} mV 增至原来的两倍，忽略失真。比较同一听者在原位置听到的声音。",
+      "stem_zh_template": "比较两次{sc}的声音。麦克风和听者位置固定，介质状态、麦克风增益和示波器量程不变。横轴是时间，纵轴是与声压变化成正比的电压。两次记录的波形形状相同，基频均为 {freq} Hz，第二次的信号振幅是第一次（{amp} mV）的两倍。忽略失真。听者通常会感到怎样的变化？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -1242,7 +1242,7 @@
           "answer_type": "choice",
           "prompt_zh": "示波器显示信号时，振幅应如何读取？",
           "action_zh": "从平衡位置到波峰的最大偏离",
-          "why_zh": "纵向读偏离平衡位置的最大距离，从峰顶一直量到谷底会多算一倍。",
+          "why_zh": "振幅是偏离平衡位置的最大距离。峰谷之间的距离还包含从平衡位置向另一侧的偏离。",
           "checker": "check_closed_choice",
           "expected_answer": "A",
           "options": {
@@ -1252,7 +1252,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err"
+            "C": "jp_sound_pitch_loud_mix"
           },
           "hints": [
             {
@@ -1275,7 +1275,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "纵向读偏离平衡位置的最大距离，从峰顶一直量到谷底会多算一倍。由此可得“从平衡位置到波峰的最大偏离”。"
+              "prompt_zh": "振幅是偏离平衡位置的最大距离。峰谷之间的距离还包含从平衡位置向另一侧的偏离。由此得到“从平衡位置到波峰的最大偏离”。"
             }
           ],
           "step_index": 1,
@@ -1300,8 +1300,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_pitch_loud_mix"
+            "C": "jp_sound_vacuum_propagate",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -1350,13 +1350,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -1384,7 +1384,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u02.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "听众停下后，哪个量仍与扬声器相同？",
+            "prompt_zh": "从前排走到后排，停下再比较，接收到的声音中哪一个量仍然相同？",
             "action_zh": "声音的频率",
             "why_zh": "声源和听众都静止时，接收的频率与发声频率相同。",
             "checker": "check_closed_choice",
@@ -1393,13 +1393,13 @@
             "unit_suffix": null,
             "options": {
               "A": "声音的频率",
-              "B": "到耳朵的振幅",
-              "C": "听众与扬声器的距离"
+              "B": "听到的响度",
+              "C": "同一麦克风在相同设置下记录的信号振幅"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jp_sound_pitch_loud_mix",
-              "C": "jp_sound_vibrate_stop_err"
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -1441,13 +1441,13 @@
             "options": {
               "A": "音调降低，响度不变",
               "B": "音调基本不变，响度变小",
-              "C": "音调升高，响度变大",
-              "D": "音调与响度都变大"
+              "C": "只要扬声器输出不变，后排听到的响度一定与前排相同",
+              "D": "音调和响度都变大"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "jp_sound_pitch_loud_mix",
-              "C": "jp_sound_vibrate_stop_err",
+              "C": "jp_ctrl_var_uncontrolled",
               "D": "jp_sound_pitch_loud_mix"
             },
             "hints": [
@@ -1489,12 +1489,12 @@
           },
           {
             "key": "C",
-            "text": "音调升高，响度变大",
-            "misconception_code": "jp_sound_vibrate_stop_err"
+            "text": "只要扬声器输出不变，后排听到的响度一定与前排相同",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
-            "text": "音调与响度都变大",
+            "text": "音调和响度都变大",
             "misconception_code": "jp_sound_pitch_loud_mix"
           }
         ],
@@ -1553,12 +1553,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -1578,7 +1578,7 @@
       "symbolic_proof_mode": "rubric_and_audit",
       "variant_pool": [
         {
-          "ctrl": "保持钢尺伸出桌沿长度相同，用大小不同的力拨动",
+          "ctrl": "把同一根钢尺按紧，保持伸出桌沿的长度不变，在小幅度范围内用大小不同的力拨动。比较尺端摆动幅度和听到的声音强弱",
           "var_indep": "拨动力度大小",
           "target_prop": "响度与振幅的关系",
           "ok": "研究响度与振幅的关系",
@@ -1587,7 +1587,7 @@
           "w3": "研究声源材料对音色的影响"
         },
         {
-          "ctrl": "保持每次拨动钢尺弯曲程度（振幅）基本相同，改变钢尺伸出桌沿的长度",
+          "ctrl": "保持钢尺初始振幅大致相同，改变伸出桌沿的长度。对照振动快慢和听到的声音高低",
           "var_indep": "钢尺伸出桌沿长度",
           "target_prop": "音调与频率的关系",
           "ok": "研究音调与频率的关系",
@@ -1596,7 +1596,7 @@
           "w3": "研究声源材料对音色的影响"
         },
         {
-          "ctrl": "先后敲响两支标注不同频率的音叉，调节敲击使传感器记录的振幅相近，再比较声音的高低",
+          "ctrl": "先后敲响材料相同、标注频率不同的两支音叉，调节敲击使传感器记录的振幅相近，再比较声音的高低",
           "var_indep": "音叉的固有振动频率",
           "target_prop": "音调与频率的关系",
           "ok": "研究音调与频率的关系",
@@ -1605,7 +1605,7 @@
           "w3": "研究声源材料对音色的影响"
         },
         {
-          "ctrl": "轻敲、重敲同一音叉，比较乒乓球的弹开距离和同一位置听到的声音强弱",
+          "ctrl": "轻敲和重敲同一音叉，比较乒乓球的弹开距离和同一位置听到的声音强弱",
           "var_indep": "音叉振动的振幅",
           "target_prop": "响度与振幅的关系",
           "ok": "研究响度与振幅的关系",
@@ -1614,7 +1614,7 @@
           "w3": "研究声源材料对音色的影响"
         },
         {
-          "ctrl": "用相同硬纸片抵在均匀齿轮边缘的相同深度，改变转速，记录纸片每秒振动次数并听音高",
+          "ctrl": "让相同硬纸片按相同深度轻触均匀齿轮，改变齿轮转速，每经过一个齿纸片振动一次。记录纸片每秒振动的次数并听音高",
           "var_indep": "硬纸片每秒振动的次数",
           "target_prop": "音调与频率的关系",
           "ok": "研究音调与频率的关系",
@@ -1623,7 +1623,7 @@
           "w3": "研究声源材料对音色的影响"
         }
       ],
-      "stem_zh_template": "在同一环境、相同观察距离下，进行以下操作。{ctrl}。辨别实验主要改变的条件和探究目的。",
+      "stem_zh_template": "在同一环境、相同观察距离下，做两次比较。{ctrl}。控制与比较无关的条件相同。辨别有意改变的条件与主要探究目的。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -1632,12 +1632,12 @@
           "kc_id": "j_phys.u02.t02.s2",
           "prompt_zh": "本组比较主要改变什么条件？",
           "action_zh": "{var_indep}",
-          "why_zh": "两次操作时，应检查同一发声体受到的拨动是否同样强。",
+          "why_zh": "先把两次操作中相同的做法划掉，再看有意改变的操作及其直接影响。",
           "answer_type": "choice",
           "expected_answer": "A",
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
-            "B": "jp_sound_pitch_loud_mix",
+            "B": "jp_ctrl_var_uncontrolled",
             "C": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
@@ -1661,7 +1661,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两次操作时，应检查同一发声体受到的拨动是否同样强。由此可得“{var_indep}”。"
+              "prompt_zh": "先把两次操作中相同的做法划掉，再看有意改变的操作及其直接影响。由此得到“{var_indep}”。"
             }
           ],
           "quantity_kind": "default",
@@ -1685,8 +1685,8 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_ctrl_var_uncontrolled",
-            "D": "jp_sound_vibrate_stop_err"
+            "C": "jp_sound_vacuum_propagate",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -1757,16 +1757,16 @@
         "supports_unseen_transfer": true,
         "difficulty_b": 0.0,
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "五只形状相同的玻璃瓶，水量依次增多，水面均在瓶颈以下。沿各瓶口以相同方式轻吹并比较同一振动模式下的基音。实验改变了什么条件？与敲击瓶身时相比，吹气音调怎样随水量改变？",
-        "final_answer": "音调逐渐变高",
-        "expected_answer": "音调逐渐变高",
+        "stem_zh": "五只相同的细颈玻璃瓶从左到右装水越来越多，水面均低于瓶颈。先沿各瓶口轻吹，再轻敲各瓶相同的部位。每组的操作方法和力度尽量保持一致。比较吹气时瓶内空气的基音和敲击时瓶壁带动水振动发出的主音，均不改变振动模式。实验中改变了什么条件？两组的音调通常怎样变化？",
+        "final_answer": "吹气时音调逐渐升高，轻敲时音调通常逐渐降低",
+        "expected_answer": "吹气时音调逐渐升高，轻敲时音调通常逐渐降低",
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_phys.u02.t02.s2",
-            "prompt_zh": "在本吹气对比实验中，控制吹气方式与力度相同而仅改变瓶内水量，实际改变的自变量与控制的物理量分别是？",
-            "action_zh": "主动改变瓶内空气柱长度，保持吹气力度基本相同",
+            "prompt_zh": "比较吹瓶的声音时，哪一项描述了实验中改变的量和控制的条件？",
+            "action_zh": "通过水量改变瓶内空气体积，吹气力度尽量相同",
             "why_zh": "增加水量会缩小瓶内空气腔体。吹气方式相同不保证不同瓶中振幅完全相同。",
             "answer_type": "choice",
             "expected_answer": "C",
@@ -1796,30 +1796,30 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "增加水量会缩小瓶内空气腔体。吹气方式相同不保证不同瓶中振幅完全相同。逐项对照，可得“主动改变瓶内空气柱长度，保持吹气力度基本相同”。"
+                "prompt_zh": "增加水量会缩小瓶内空气腔体。吹气方式相同不保证不同瓶中振幅完全相同。逐项对照，可得“通过水量改变瓶内空气体积，吹气力度尽量相同”。"
               }
             ],
             "quantity_kind": "default",
             "enforce_target_unit": false,
             "options": {
-              "A": "同时改变瓶内水量与吹气力度以便获得更大声音",
-              "B": "停止吹气后瓶内空气柱停止振动但音调继续升高",
-              "C": "主动改变瓶内空气柱长度，保持吹气力度基本相同"
+              "A": "水加得越多，吹气的力度也必须越大",
+              "B": "水量越多，瓶颈处振动的空气越多，瓶腔中空气的体积却保持不变",
+              "C": "通过水量改变瓶内空气体积，吹气力度尽量相同"
             }
           },
           {
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_phys.u02.t02.s2",
-            "prompt_zh": "从左到右瓶内水量逐渐增多（空气柱越来越短），沿瓶口水平吹气时音调如何变化？",
-            "action_zh": "音调逐渐变高",
-            "why_zh": "音调高低只由振动频率决定，用力大小改变的是响度而非音调。",
+            "prompt_zh": "从左到右比较，轻吹和轻敲时的音调通常怎样变化？",
+            "action_zh": "吹气时音调逐渐升高，轻敲时音调通常逐渐降低",
+            "why_zh": "加水后瓶内的空气空间变小，吹瓶口时空气振动的频率升高。轻敲时瓶壁带动更多水一起振动，振动频率通常降低。",
             "answer_type": "choice",
             "expected_answer": "C",
             "checker": "choice.exact_with_misconception",
             "distractor_misconceptions": {
               "A": "jp_sound_pitch_loud_mix",
-              "B": "jp_ctrl_var_uncontrolled"
+              "B": "jp_sound_vibrate_stop_err"
             },
             "hints": [
               {
@@ -1842,15 +1842,15 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "音调高低只由振动频率决定，用力大小改变的是响度而非音调。逐项对照，可得“音调逐渐变高”。"
+                "prompt_zh": "加水后瓶内的空气空间变小，吹瓶口时空气振动的频率升高。轻敲时瓶壁带动更多水一起振动，振动频率通常降低。由此得到“吹气时音调逐渐升高，轻敲时音调通常逐渐降低”。"
               }
             ],
             "quantity_kind": "default",
             "enforce_target_unit": false,
             "options": {
-              "A": "响度逐渐变高",
-              "B": "音调逐渐变低，因为水越重阻碍空气振动",
-              "C": "音调逐渐变高"
+              "A": "两种操作都只使响度逐渐增大，音调都不变",
+              "B": "吹气音调降低，敲击音调升高",
+              "C": "吹气时音调逐渐升高，轻敲时音调通常逐渐降低"
             }
           }
         ],
@@ -1877,23 +1877,23 @@
         "final_options": [
           {
             "key": "A",
-            "text": "响度逐渐变高",
+            "text": "两种操作都只使响度逐渐增大，音调都不变",
             "misconception_code": "jp_sound_pitch_loud_mix"
           },
           {
             "key": "B",
-            "text": "音调逐渐变低，因为水越重阻碍空气振动",
-            "misconception_code": "jp_ctrl_var_uncontrolled"
+            "text": "吹气音调降低，敲击音调升高",
+            "misconception_code": "jp_sound_vibrate_stop_err"
           },
           {
             "key": "C",
-            "text": "音调逐渐变高",
+            "text": "吹气时音调逐渐升高，轻敲时音调通常逐渐降低",
             "is_correct": "true"
           }
         ],
         "audit_status": "verified",
-        "action_zh": "音调逐渐变高",
-        "why_zh": "音调高低只由振动频率决定，用力大小改变的是响度而非音调。"
+        "action_zh": "吹气时音调逐渐升高，轻敲时音调通常逐渐降低",
+        "why_zh": "加水后瓶内的空气空间变小，吹瓶口时空气振动的频率升高。轻敲时瓶壁带动更多水一起振动，振动频率通常降低。"
       },
       "eedi_choices": [
         {
@@ -1912,13 +1912,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ctrl_var_uncontrolled"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "audit_status": "verified",
@@ -1936,12 +1936,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ctrl_var_uncontrolled"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "name_zh": "钢尺伸出桌沿控制变量探究音调与响度影响因素"
@@ -1962,66 +1962,66 @@
           "ok": "这里主要说响度大",
           "w1": "这里主要说声音在空气中传播得快",
           "w2": "这里主要说音调高",
-          "w3": "这里主要说音色有差异",
-          "p": "高声大喊"
+          "w3": "即使已知音高相同，仍可以用音高差直接说明谁更响",
+          "p": "在同一音高上放开嗓门歌唱"
         },
         {
           "sc": "低声细语",
           "ok": "这里主要说响度小",
           "w1": "这里主要说声音在空气中传播得快",
-          "w2": "这里主要说音调高",
-          "w3": "这里主要说音色有差异",
-          "p": "低声细语"
+          "w2": "这里主要说音调降低",
+          "w3": "只要声音轻，即使不知发声者是谁也能断定换了一个人",
+          "p": "音高不变，特意放轻声音说话"
         },
         {
           "sc": "闻声辨人",
           "ok": "这里主要说音色有差异",
           "w1": "这里主要说声音在空气中传播得快",
           "w2": "这里主要说音调高",
-          "w3": "这里主要说响度小",
-          "p": "蒙眼辨认说话人"
+          "w3": "即使响度相同也能靠响度差直接认出是谁",
+          "p": "音调、响度接近时，蒙眼辨认不同的说话人"
         },
         {
           "sc": "男高音",
-          "ok": "这里主要说音域较高",
+          "ok": "“高”指的是音域偏高，与音调有关",
           "w1": "这里主要说声音在空气中传播得快",
           "w2": "这里主要说响度大",
-          "w3": "这里主要说音色有差异",
-          "p": "男高音歌唱"
+          "w3": "两人都唱得一样响，所以音域一定相同",
+          "p": "男高音和男低音在同样响度下比较通常能唱到的音高范围"
         },
         {
           "sc": "女高音",
-          "ok": "这里主要说音域较高",
+          "ok": "“高”指的是能唱出的音高范围偏高，与音调有关",
           "w1": "这里主要说声音在空气中传播得快",
           "w2": "这里主要说响度大",
-          "w3": "这里主要说音色有差异",
-          "p": "女高音歌唱"
+          "w3": "两人的响度相同就能推断每秒的振动次数也一样",
+          "p": "女高音和女低音在同样响度下比较通常能唱到的音高范围"
         },
         {
           "sc": "听音乐会时，观众不看舞台也能清晰分辨出小提琴声和二胡声",
           "ok": "不同乐器的发声材料与共鸣结构不同，发声波形不同，观众主要是根据声音的音色来分辨的",
-          "w1": "主要是根据两种乐器声音的音调不同来分辨",
-          "w2": "主要是根据两种乐器声音的响度不同来分辨",
-          "w3": "是因为小提琴声在空气中传播速度比二胡声快",
+          "w1": "同温度下小提琴声总比二胡声在空气里传播得快",
+          "w2": "音色就是音调，只要分得出乐器，基频就不可能相同",
+          "w3": "题中两人演奏的响度相同，所以发出的声音波形一定相同",
           "p": "两种乐器音高、响度相同"
         },
         {
           "sc": "用逐渐增大的力气敲击同一根固定音叉，分析音叉发出声音的音调、响度与传播速度变化",
           "ok": "用力越大音叉振幅越大，声音的响度增大；音叉固有频率不变故音调不变，空气中声速也保持不变",
           "w1": "用力越大声音音调越高、声速越快",
-          "w2": "用力越大声音音色发生根本改变",
-          "w3": "响度不变而音调显著升高",
+          "w2": "用力越大振动必然越快，音调升高而响度不变",
+          "w3": "只要是同一根音叉，即使振幅增大，在原位置听到的响度也一定不变",
           "p": "同一位置的听者，介质与温度不变，音叉做小幅振动"
         }
       ],
-      "stem_zh_template": "在“{sc}”这一说法中，语境是“{p}”。这里主要涉及声音的哪一特性？",
+      "stem_zh_template": "辨析下面的说法或现象。“{sc}”。这里指的是{p}。哪一项解释最恰当？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "j_phys.u02.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "判断词语中的“高、低、大小”时，应看什么？",
+          "prompt_zh": "怎样从描述中区分音调、响度和音色？",
           "action_zh": "说话人描述的是高低、强弱还是音质",
           "why_zh": "“高”和“大”在口语里有多种意思，先辨认说话者实际在比较什么。",
           "checker": "check_closed_choice",
@@ -2033,7 +2033,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_sound_pitch_loud_mix",
-            "B": "jp_sound_vibrate_stop_err"
+            "B": "jp_sound_pitch_loud_mix"
           },
           "hints": [
             {
@@ -2080,9 +2080,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_pitch_loud_mix"
+            "B": "jp_sound_vacuum_propagate",
+            "C": "jp_sound_pitch_loud_mix",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -2093,13 +2093,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "“请小声点”通常希望减小什么？",
+              "prompt_zh": "一个人保持同一个音唱歌，能否把声音放轻一些？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "音调",
-                "响度"
+                "不能",
+                "能"
               ],
-              "sub_expected": "响度",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2125,19 +2125,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -2152,11 +2152,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两个学生用不同乐器演奏同一个音，调到听起来一样响。隔着幕布仍能分出哪一个是小提琴。",
-        "expected_answer": "音色不同，对应的波形细节不同",
-        "final_answer": "音色不同，对应的波形细节不同",
-        "action_zh": "音色不同，对应的波形细节不同",
-        "why_zh": "不同乐器的发声结构与共鸣不同，基音相同仍有不同的频谱。",
+        "stem_zh": "校广播站想给一段独唱配上另一位同学的和声。两人先按相同音高、相同响度依次唱同一个元音。把两次录音的最大振幅也调到一样大后，仍能分出这两个声音。若改看波形，哪种证据有助于解释？",
+        "expected_answer": "波形重复周期相同，但一个周期内的曲线形状不同",
+        "final_answer": "波形重复周期相同，但一个周期内的曲线形状不同",
+        "action_zh": "波形重复周期相同，但一个周期内的曲线形状不同",
+        "why_zh": "相同的基频和最大振幅不能唯一确定波形。一个周期内不同的振动细节有助于区分音色。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -2165,33 +2165,33 @@
             "step_index": 1,
             "kc_id": "j_phys.u02.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "已尽量控制不变的是哪两个听觉特征？",
-            "action_zh": "音调和响度",
-            "why_zh": "相同的音对应相同音高，听起来一样响比较的是强弱。",
+            "prompt_zh": "为了单独研究两人的音色差别，应怎样选取录音片段？",
+            "action_zh": "比较同一音高、同样响度下的同一元音",
+            "why_zh": "选取条件相近的声音，有助于排除音高和强弱差别。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "音调和音色",
-              "B": "响度和音色",
-              "C": "音调和响度"
+              "A": "一人唱高音，另一人唱低音",
+              "B": "一人远离话筒轻声唱，另一人贴近话筒大声唱",
+              "C": "比较同一音高、同样响度下的同一元音"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jp_sound_pitch_loud_mix",
-              "B": "jp_sound_vibrate_stop_err"
+              "B": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出描述演奏音高和音量的词。"
+                "prompt_zh": "列出两人发声时需要控制的条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "听起来一样响能推出声源材料相同吗？",
+                "prompt_zh": "一个人轻唱，另一个人大声唱，能排除强弱差别吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -2203,7 +2203,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相同的音对应相同音高，听起来一样响比较的是强弱。逐项对照，可得“音调和响度”。"
+                "prompt_zh": "选取条件相近的声音，有助于排除音高和强弱差别。据此可得，比较同一音高、同样响度下的同一元音。"
               }
             ]
           },
@@ -2212,47 +2212,47 @@
             "step_index": 2,
             "kc_id": "j_phys.u02.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "判断乐器种类主要依据什么？",
-            "action_zh": "音色不同，对应的波形细节不同",
-            "why_zh": "不同乐器的发声结构与共鸣不同，基音相同仍有不同的频谱。",
+            "prompt_zh": "相同横轴时间标度和纵轴电压标度下，哪项观察有助于解释仍能分出两人？",
+            "action_zh": "波形重复周期相同，但一个周期内的曲线形状不同",
+            "why_zh": "相同的基频和最大振幅不能唯一确定波形。一个周期内不同的振动细节有助于区分音色。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "音调不同，基频必然不同",
-              "B": "响度不同，声音强弱必然不同",
-              "C": "音色不同，对应的波形细节不同",
-              "D": "声速不同，乐器决定空气中的声速"
+              "A": "两条波形的基频一定不同",
+              "B": "波形重复周期相同，但一个周期内的曲线形状不同",
+              "C": "最大振幅已调成相同，波形便一定处处重合",
+              "D": "两人的声音在同一空气中传播的速度一定不同"
             },
-            "expected_answer": "C",
+            "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "jp_sound_pitch_loud_mix",
-              "B": "jp_sound_vibrate_stop_err",
-              "D": "jp_sound_pitch_loud_mix"
+              "C": "jp_ctrl_var_uncontrolled",
+              "D": "jp_sound_vacuum_propagate"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把描述声音的词换成可比较的物理特征。"
+                "prompt_zh": "分别看整段重复的快慢和每次重复内的细节。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两支乐器演奏同一音高且同样响，波形的轮廓一定一样吗？",
+                "prompt_zh": "两条曲线即使高度相同、宽度相同，内部形状也只能有一种吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "一定"
+                  "只能有一种形状",
+                  "可以有不同形状"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "可以有不同形状",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "不同乐器的发声结构与共鸣不同，基音相同仍有不同的频谱。逐项对照，可得“音色不同，对应的波形细节不同”。"
+                "prompt_zh": "相同的基频和最大振幅不能唯一确定波形。一个周期内不同的振动细节有助于区分音色。据此可得，波形重复周期相同，但一个周期内的曲线形状不同。"
               }
             ]
           }
@@ -2260,23 +2260,23 @@
         "final_options": [
           {
             "key": "A",
-            "text": "音调不同，基频必然不同",
+            "text": "两条波形的基频一定不同",
             "misconception_code": "jp_sound_pitch_loud_mix"
           },
           {
             "key": "B",
-            "text": "响度不同，声音强弱必然不同",
-            "misconception_code": "jp_sound_vibrate_stop_err"
-          },
-          {
-            "key": "C",
-            "text": "音色不同，对应的波形细节不同",
+            "text": "波形重复周期相同，但一个周期内的曲线形状不同",
             "is_correct": "true"
           },
           {
+            "key": "C",
+            "text": "最大振幅已调成相同，波形便一定处处重合",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
+          },
+          {
             "key": "D",
-            "text": "声速不同，乐器决定空气中的声速",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "text": "两人的声音在同一空气中传播的速度一定不同",
+            "misconception_code": "jp_sound_vacuum_propagate"
           }
         ],
         "concept_rubric": [
@@ -2333,17 +2333,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -2371,7 +2371,7 @@
           "ok": "基频 200 Hz，振幅 5 格",
           "w1": "基频 4 Hz，振幅 5 格",
           "w2": "基频 200 Hz，振幅 10 格",
-          "w3": "基频 400 Hz，振幅 4 格",
+          "w3": "基频 400 Hz，振幅 5 格",
           "p": "在 20 ms 内有 4 个完整周期，峰值为 5 格"
         },
         {
@@ -2379,7 +2379,7 @@
           "ok": "基频 250 Hz，振幅 7 格",
           "w1": "基频 5 Hz，振幅 7 格",
           "w2": "基频 250 Hz，振幅 14 格",
-          "w3": "基频 500 Hz，振幅 5 格",
+          "w3": "基频 500 Hz，振幅 7 格",
           "p": "在 20 ms 内有 5 个完整周期，峰值为 7 格"
         },
         {
@@ -2387,7 +2387,7 @@
           "ok": "基频 300 Hz，振幅 9 格",
           "w1": "基频 6 Hz，振幅 9 格",
           "w2": "基频 300 Hz，振幅 18 格",
-          "w3": "基频 600 Hz，振幅 6 格",
+          "w3": "基频 600 Hz，振幅 9 格",
           "p": "在 20 ms 内有 6 个完整周期，峰值为 9 格"
         },
         {
@@ -2395,11 +2395,11 @@
           "ok": "基频 350 Hz，振幅 11 格",
           "w1": "基频 7 Hz，振幅 11 格",
           "w2": "基频 350 Hz，振幅 22 格",
-          "w3": "基频 700 Hz，振幅 7 格",
+          "w3": "基频 700 Hz，振幅 11 格",
           "p": "在 20 ms 内有 7 个完整周期，峰值为 11 格"
         }
       ],
-      "stem_zh_template": "用示波器观察{sc}时的麦克风信号。横轴为时间，纵轴表示信号电压，零线在中央，{p}。求基频和用格数表示的振幅。",
+      "stem_zh_template": "用示波器观察{sc}时麦克风信号中单独取出的稳定基频成分，把它看作上下对称的正弦波。横轴为时间，纵轴为信号电压，零线在中央。{p}。求基频和用格数表示的振幅。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2408,7 +2408,7 @@
           "answer_type": "choice",
           "prompt_zh": "应从哪两个方向读量？",
           "action_zh": "横向数完整周期，纵向从中线量至峰顶",
-          "why_zh": "从一个波峰到相邻波峰才构成一次完整振动，竖直距离要另读刻度。",
+          "why_zh": "先找完整的重复单元。对于这里的正弦波，相邻波峰之间是一个周期，振幅则要从零线沿纵轴读取。",
           "checker": "check_acoustics_wave",
           "expected_answer": "B",
           "options": {
@@ -2418,7 +2418,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err"
+            "C": "jp_reading_parallax_div_err"
           },
           "hints": [
             {
@@ -2441,7 +2441,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "从一个波峰到相邻波峰才构成一次完整振动，竖直距离要另读刻度。由此可得“横向数完整周期，纵向从中线量至峰顶”。"
+              "prompt_zh": "先找完整的重复单元。对于这里的正弦波，相邻波峰之间是一个周期，振幅则要从零线沿纵轴读取。由此得到“横向数完整周期，纵向从中线量至峰顶”。"
             }
           ],
           "step_index": 1,
@@ -2465,9 +2465,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_pitch_loud_mix"
+            "B": "jp_si_area_vol_unit_err",
+            "C": "jp_reading_parallax_div_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -2510,19 +2510,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_reading_parallax_div_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -2537,7 +2537,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "同一接收器以相同标度记录甲、乙的乐音。横轴为时间，10 ms 内甲、乙均有 4 个完整周期，最大偏离均为 3 格，但每周期轮廓不同。",
+        "stem_zh": "同一接收器以相同标度记录甲、乙的乐音。横轴为时间，纵轴为信号电压，10 ms 内甲、乙均有 4 个完整周期，最大偏离均为 3 格，但每周期轮廓不同。",
         "expected_answer": "音调相同，音色可能不同",
         "final_answer": "音调相同，音色可能不同",
         "action_zh": "音调相同，音色可能不同",
@@ -2564,8 +2564,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_sound_pitch_loud_mix",
-              "B": "jp_sound_vibrate_stop_err"
+              "A": "jp_si_area_vol_unit_err",
+              "B": "jp_reading_parallax_div_err"
             },
             "hints": [
               {
@@ -2613,8 +2613,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jp_sound_pitch_loud_mix",
-              "B": "jp_sound_vibrate_stop_err",
-              "D": "jp_sound_pitch_loud_mix"
+              "B": "formula_misapplied",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -2651,7 +2651,7 @@
           {
             "key": "B",
             "text": "乙的基频是甲的两倍",
-            "misconception_code": "jp_sound_vibrate_stop_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -2661,7 +2661,7 @@
           {
             "key": "D",
             "text": "波峰一样高就能证明是同一乐器",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "converse_confusion"
           }
         ],
         "concept_rubric": [
@@ -2718,17 +2718,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_reading_parallax_div_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -2744,51 +2744,51 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "桌上有 $8$ 个相同的玻璃瓶装有从少到多不同高度的水，小明用嘴依次对着各个瓶口水平吹气发声",
-          "s1_ok": "吹瓶口时是瓶内上方空气柱振动发声；水装得越多，空气柱越短，振动频率越高，音调越高",
-          "s1_w1": "吹瓶口时是瓶里的水振动发声，水越多音调越低",
-          "s1_w2": "吹水最少的瓶时空气柱最长，所以音调最高",
-          "s1_w3": "水量多少只改变响度，不改变吹瓶口的音调",
-          "ok": "吹瓶口发声体是空气柱：水越多→空气柱越短→频率越高→音调越高，水最少的瓶音调最低、水最多的瓶音调最高",
-          "w1": "吹水最少的瓶音调最高，吹水最多的瓶音调最低",
-          "w2": "吹瓶口时是玻璃瓶和水振动发声",
-          "w3": "吹所有瓶子发出的音调完全相同"
+          "sc": "将八只瓶子按水量由少到多排列，依次以相同方式沿瓶口轻吹",
+          "s1_ok": "吹气时瓶内空气共鸣，水量改变空气腔大小",
+          "s1_w1": "主要由水和瓶壁一起弯曲振动发声",
+          "s1_w2": "只要吹得响，频率就必然升高",
+          "s1_w3": "可以一边逐次加大吹气力度，一边按响度判断水量对音调的影响",
+          "ok": "水多时瓶内空气占的空间更小。沿瓶口吹气，水最多的一瓶音调最高",
+          "w1": "吹瓶发声只靠瓶壁带动水振动，水多的音调最低",
+          "w2": "吹得最响的一瓶音调必定最高",
+          "w3": "即使换成大小不同的瓶子，也一定是装水最多的音调最高"
         },
         {
-          "sc": "用同一根木棒以相同力度轻敲八个相同玻璃瓶的瓶身，水量从少到多，瓶壁弯曲振动为主",
-          "s1_ok": "敲瓶身时主要是瓶身和水一起振动发声；水装得越多，整体质量越大、越难振动，频率越低，音调越低",
-          "s1_w1": "敲瓶身时也是上方空气柱振动发声，水越多音调越高",
-          "s1_w2": "敲水最多的瓶子质量大，所以音调最高",
-          "s1_w3": "敲瓶身与吹瓶口的音调变化顺序完全一致",
-          "ok": "敲瓶身发声体是瓶和水：水越多→质量越大越难振→频率越低→音调越低，水最少的瓶音调最高、水最多的瓶音调最低",
-          "w1": "敲水最多的瓶音调最高，敲水最少的瓶音调最低",
-          "w2": "敲瓶身时靠空气柱振动发声",
-          "w3": "敲瓶身时水越多振动越快"
+          "sc": "将八只瓶子按水量由少到多排列，用同一根木棒以相同力度轻敲同一部位，听瓶壁弯曲振动发出的主音",
+          "s1_ok": "轻敲瓶身时瓶壁振动，并带动部分水一起振动",
+          "s1_w1": "主要由上方空气柱发声，跟瓶壁是否振动无关",
+          "s1_w2": "瓶子越响就说明它振动得越快",
+          "s1_w3": "可以同时改变玻璃厚度，仍把所有差异只归给水量",
+          "ok": "轻敲时瓶壁带动水一起振动，水越多，音调通常越低",
+          "w1": "轻敲时只由空气腔决定音调，所以水多的一瓶音调更高",
+          "w2": "只要敲得一样响，所有瓶子的音调就相同",
+          "w3": "即使各瓶材料、形状和壁厚都不同，也能只按水量决定音调顺序"
         },
         {
-          "sc": "往保温热水瓶里灌开水时，有经验的人不用眼睛看，仅凭听声音就能判断水是否快灌满了",
-          "s1_ok": "水流冲击激起暖瓶内上方空气柱共鸣发声，类似吹瓶口，随着水位不断升高，空气柱越来越短、振动频率越来越高",
-          "s1_w1": "水越满声音的音调越来越低",
-          "s1_w2": "主要靠声音的响度越来越小来判断水满",
-          "s1_w3": "主要靠水的音色发生改变来判断水满",
-          "ok": "灌开水发声体为瓶内空气柱：水越满空气柱越短，声音的音调越来越高，非响度或音色。",
-          "w1": "随着水变满，声音的音调越来越低",
-          "w2": "靠响度越来越大判断水快满了",
-          "w3": "靠音色变化判断水快满了"
+          "sc": "回听往细颈玻璃瓶内缓慢注水的录音，能够分辨瓶内空气的共鸣声。只分析这个声音随水位上升的变化",
+          "s1_ok": "应比较不同水位时，瓶内空气共鸣的频率",
+          "s1_w1": "只需考虑瓶壁振动，无需考虑空气",
+          "s1_w2": "用音量大小替代每秒振动次数，判断音调高低",
+          "s1_w3": "水量和注水方式都随意改变，就能单独确定水量的影响",
+          "ok": "水位上升，空气空间减小，所听到的空气共鸣声的音调升高",
+          "w1": "把这段共鸣声当成敲击瓶壁产生的声音，水越多音调越低",
+          "w2": "只要录音播放得更响，听到的音调就会更高",
+          "w3": "无论分析哪一种声音，只要加水，频率就一定越来越高"
         },
         {
-          "sc": "两瓶甲和乙，甲水少、乙水多。分别比较沿瓶口吹气与敲击瓶身发声时的音调",
-          "s1_ok": "吹空气柱短者高，敲瓶水少者高——“吹空气、敲瓶水”，二者规律恰好完全相反",
-          "s1_w1": "无论吹还是敲，都是水少的甲瓶音调更高",
-          "s1_w2": "无论吹还是敲，都是水多的乙瓶音调更高",
-          "s1_w3": "吹瓶口时甲高乙低，敲瓶身时乙高甲低",
-          "ok": "吹瓶口时水多的乙瓶空气柱短、音调更高；敲瓶身时水少的甲瓶质量轻、音调更高",
-          "w1": "吹瓶口甲高、敲瓶身乙高",
-          "w2": "吹和敲都是乙瓶音调更高",
-          "w3": "吹和敲都是甲瓶音调更高"
+          "sc": "甲瓶水少、乙瓶水多。分别比较沿瓶口轻吹与轻敲瓶身产生的声音，轻敲时只比较瓶壁弯曲振动的主音",
+          "s1_ok": "吹奏时关注瓶内空气，敲击时关注瓶壁和被它带动的水",
+          "s1_w1": "吹和敲都只靠水本身振动",
+          "s1_w2": "吹与敲只要一样响，发出的音调就一定相同",
+          "s1_w3": "可直接把吹甲和敲乙的差别归给两瓶水量的不同",
+          "ok": "吹瓶口时乙瓶音调更高，敲瓶身时甲瓶音调通常更高",
+          "w1": "吹气和轻敲都只由瓶内的空气共鸣决定，所以两次都是乙瓶音调更高",
+          "w2": "吹得较响的那只瓶子，轻敲时的音调也一定较高",
+          "w3": "只比较吹甲与敲乙的结果，就能确定同一种操作下水量与音调的关系"
         }
       ],
-      "stem_zh_template": "相同的玻璃瓶中水面均低于瓶颈，比较同一种发声模式。{sc}。辨别主要振动部分，判断音调怎样变化。",
+      "stem_zh_template": "{sc}。使用相同的细颈玻璃瓶，水面均低于瓶颈。同一操作下只比较同一振动模式，忽略温度变化。辨别主要振动部分，判断音调通常怎样变化。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2796,7 +2796,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t03.s2",
           "answer_type": "choice",
-          "prompt_zh": "判断水瓶吹奏与敲击的音调高低时，首要分清哪一物理本质？",
+          "prompt_zh": "根据操作，首先应分析哪个部分的振动和哪些条件？",
           "action_zh": "{s1_ok}",
           "why_zh": "吹气时瓶内空气的共振起主要作用，空气腔变小。敲击时瓶壁带动水振动，参与振动的质量变大。",
           "checker": "choice.exact_with_misconception",
@@ -2811,9 +2811,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_pitch_loud_mix"
+            "B": "jp_sound_vibrate_stop_err",
+            "C": "jp_sound_pitch_loud_mix",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -2824,13 +2824,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "吹瓶口时主要研究哪个振动系统？",
+              "prompt_zh": "给同一个瓶子加水后，瓶内哪一处空间变小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "桌面",
-                "瓶内空气"
+                "水面上方的空腔",
+                "瓶子的总容积"
               ],
-              "sub_expected": "瓶内空气",
+              "sub_expected": "水面上方的空腔",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2847,7 +2847,7 @@
           "answer_type": "choice",
           "prompt_zh": "据此选出发声体与音调规律完全正确的一项：",
           "action_zh": "{ok}",
-          "why_zh": "不要把吹瓶与敲瓶的音调高低顺序搞反。",
+          "why_zh": "瓶颈相同，瓶内空气占的空间减小时，吹瓶口激发的基音变高。若比较瓶壁振动的主音，随壁振动的水越多，频率通常越低。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2860,9 +2860,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_sound_vibrate_stop_err",
-            "D": "jp_sound_pitch_loud_mix"
+            "B": "jp_sound_vibrate_stop_err",
+            "C": "jp_sound_pitch_loud_mix",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -2885,7 +2885,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "不要把吹瓶与敲瓶的音调高低顺序搞反。逐项对照，可得“{ok}”。"
+              "prompt_zh": "瓶颈相同，瓶内空气占的空间减小时，吹瓶口激发的基音变高。若比较瓶壁振动的主音，随壁振动的水越多，频率通常越低。由此得到“{ok}”。"
             }
           ]
         }
@@ -2901,47 +2901,47 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vibrate_stop_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "三个相同玻璃瓶 A、B、C 装水量分别占容积的 1/4、1/2、3/4，水面均在瓶颈以下。先沿瓶口轻吹，再敲击瓶身。每种操作下从高到低怎样排列基音？",
-        "expected_answer": "A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高",
-        "final_answer": "A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高",
-        "action_zh": "A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高",
-        "why_zh": "吹气发声体是空气柱（越短调越高），敲击发声体是瓶和水（水越少调越高）。",
+        "stem_zh": "相同的三个细颈玻璃瓶 A、B、C，分别装入容积的四分之一、二分之一和四分之三的水，水面均低于瓶颈。先沿瓶口轻吹，再用小木槌轻敲瓶身同一位置。比较吹出的基音和敲击时由瓶壁振动产生的主音，各组的振动模式不变。两组音调通常怎样从高到低排列？",
+        "expected_answer": "A 高于 B，B 高于 C",
+        "final_answer": "A 高于 B，B 高于 C",
+        "action_zh": "A 高于 B，B 高于 C",
+        "why_zh": "A 瓶的水最少，瓶壁带动水振动的负担较小。水量增加时，本题比较的敲击主音通常变低。",
         "final_options": [
           {
             "key": "A",
-            "text": "C > B > A",
-            "misconception_code": "jp_sound_pitch_loud_mix"
-          },
-          {
-            "key": "B",
-            "text": "A = B = C",
+            "text": "C 高于 B，B 高于 A",
             "misconception_code": "jp_sound_vibrate_stop_err"
           },
           {
+            "key": "B",
+            "text": "B 高于 C，C 高于 A，因为只要瓶子半满，敲击音调就一定最高",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
+          },
+          {
             "key": "C",
-            "text": "C > A > B",
+            "text": "必须先量出哪一瓶最响，再按响度给音调排序",
             "misconception_code": "jp_sound_pitch_loud_mix"
           },
           {
             "key": "D",
-            "text": "A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高",
+            "text": "A 高于 B，B 高于 C",
             "is_correct": "true"
           }
         ],
@@ -2954,22 +2954,22 @@
             "kc_id": "j_phys.u02.t03.s2",
             "answer_type": "choice",
             "prompt_zh": "用嘴依次对着 A、B、C 三个瓶口吹气，音调从高到低的排列顺序是？",
-            "action_zh": "C、B、A，C 瓶空气腔体积最小，吹气时基频最高",
-            "why_zh": "瓶颈相同且水面低于瓶颈，瓶腔气体体积越小，同样吹法下共鸣频率越高。",
+            "action_zh": "C 高于 B，B 高于 A",
+            "why_zh": "瓶颈相同，水面低于瓶颈，C 瓶空气腔最小，吹奏时基频最高。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "C、B、A，C 瓶空气腔体积最小，吹气时基频最高",
-              "B": "A > B > C",
-              "C": "A = B = C",
-              "D": "B > C > A"
+              "A": "C 高于 B，B 高于 A",
+              "B": "A 高于 B，B 高于 C",
+              "C": "瓶子同形就一定同高，水量无影响",
+              "D": "吹得响的音调必定更高，要按音量排序"
             },
             "distractor_misconceptions": {
-              "B": "jp_sound_pitch_loud_mix",
-              "C": "jp_sound_vibrate_stop_err",
+              "B": "jp_sound_vibrate_stop_err",
+              "C": "jp_ctrl_var_uncontrolled",
               "D": "jp_sound_pitch_loud_mix"
             },
             "hints": [
@@ -2993,7 +2993,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "瓶腔空气体积从小到大的顺序为 C、B、A，C 瓶空气腔体积最小，吹气时基频最高。"
+                "prompt_zh": "瓶颈相同，水面低于瓶颈，C 瓶空气腔最小，吹奏时基频最高。由此得到“C 高于 B，B 高于 A”。"
               }
             ]
           },
@@ -3003,22 +3003,22 @@
             "kc_id": "j_phys.u02.t03.s2",
             "answer_type": "choice",
             "prompt_zh": "改用小木槌依次轻敲 A、B、C 三个瓶身，音调从高到低的排列顺序是？",
-            "action_zh": "A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高",
-            "why_zh": "吹气发声体是空气柱（越短调越高），敲击发声体是瓶和水（水越少调越高）。",
+            "action_zh": "A 高于 B，B 高于 C",
+            "why_zh": "A 瓶的水最少，瓶壁带动水振动的负担较小。水量增加时，本题比较的敲击主音通常变低。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "C > B > A",
-              "B": "A = B = C",
-              "C": "C > A > B",
-              "D": "A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高"
+              "A": "C 高于 B，B 高于 A",
+              "B": "B 高于 C，C 高于 A，因为只要瓶子半满，敲击音调就一定最高",
+              "C": "必须先量出哪一瓶最响，再按响度给音调排序",
+              "D": "A 高于 B，B 高于 C"
             },
             "distractor_misconceptions": {
-              "A": "jp_sound_pitch_loud_mix",
-              "B": "jp_sound_vibrate_stop_err",
+              "A": "jp_sound_vibrate_stop_err",
+              "B": "jp_ctrl_var_uncontrolled",
               "C": "jp_sound_pitch_loud_mix"
             },
             "hints": [
@@ -3042,7 +3042,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "吹气发声体是空气柱（越短调越高），敲击发声体是瓶和水（水越少调越高）。逐项对照，可得“A > B > C，A 瓶水最少、瓶和水总质量最轻，敲击音调最高”。"
+                "prompt_zh": "A 瓶的水最少，瓶壁带动水振动的负担较小。水量增加时，本题比较的敲击主音通常变低。由此得到“A 高于 B，B 高于 C”。"
               }
             ]
           }
@@ -3106,17 +3106,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vibrate_stop_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_sound_vibrate_stop_err"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -3238,26 +3238,26 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_sound_pitch_loud_mix",
-            "C": "jp_ctrl_var_uncontrolled",
-            "D": "jp_sound_pitch_loud_mix"
+            "B": "jp_sound_vibrate_stop_err",
+            "C": "jp_sound_pitch_loud_mix",
+            "D": "jp_sound_vacuum_propagate"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "想想改变有效振动长度或张紧程度后，一个周期会怎样。"
+              "prompt_zh": "只看题中有变化的量，判断它会让振动变快还是变慢。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "研究长度影响时，哪一项应尽量保持不变？",
+              "prompt_zh": "两次发声听起来同样响，能据此判定音调相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "张力",
-                "有效长度"
+                "能",
+                "不能"
               ],
-              "sub_expected": "张力",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3283,19 +3283,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vibrate_stop_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ctrl_var_uncontrolled"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         }
       ],
       "unseen_transfer": {
@@ -3385,9 +3385,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jp_sound_pitch_loud_mix",
-              "C": "jp_ctrl_var_uncontrolled",
-              "D": "jp_sound_pitch_loud_mix"
+              "A": "jp_sound_vibrate_stop_err",
+              "C": "jp_sound_pitch_loud_mix",
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -3419,7 +3419,7 @@
           {
             "key": "A",
             "text": "略微放松以提高音调",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "jp_sound_vibrate_stop_err"
           },
           {
             "key": "B",
@@ -3429,12 +3429,12 @@
           {
             "key": "C",
             "text": "用力拨动来持续提高基频",
-            "misconception_code": "jp_ctrl_var_uncontrolled"
+            "misconception_code": "jp_sound_pitch_loud_mix"
           },
           {
             "key": "D",
             "text": "把听者的位置移近琴箱",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "concept_rubric": [
@@ -3491,17 +3491,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vibrate_stop_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ctrl_var_uncontrolled"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         }
       ]
     },
@@ -3518,50 +3518,50 @@
       "variant_pool": [
         {
           "sc": "比较两台仪器，一台用超声回波成像，另一台监测台风产生的次声信号",
-          "s1_ok": "超声和次声分别在通常可听范围的上方和下方，这两台仪器都从信号中获取信息",
-          "s1_w1": "B 超检查和监测台风地震都是利用声波传递能量",
-          "s1_w2": "超声波频率低于 $20\\text{ Hz}$，次声波频率高于 $20000\\text{ Hz}$",
-          "s1_w3": "人耳能听见响度足够大的超声波",
+          "s1_ok": "比较频段看每秒振动次数，判断用途看是否从信号读出信息",
+          "s1_w1": "这两台设备的首要目的是用声波改变被测物的状态",
+          "s1_w2": "振幅足够大时次声就变为超声",
+          "s1_w3": "声波与无线电波一样都能穿过真空",
           "ok": "超声的频率高于 20000 Hz，次声的频率低于 20 Hz。两种用途都以获取信息为主",
-          "w1": "B 超与监测台风地震均利用声波传递能量",
-          "w2": "超声波频率低于 $20\\text{ Hz}$",
-          "w3": "把超声波振幅调大就能被人耳听到"
+          "w1": "两种用途都以声波直接改变被观察对象的状态为主",
+          "w2": "超声波振幅调小就会变为次声波",
+          "w3": "次声和超声都能在真空中传递信息"
         },
         {
-          "sc": "医院用超声波击碎人体肾结石，以及眼镜店用超声波清洗机震落镜片缝隙里的顽固污垢",
-          "s1_ok": "碎石和清洗都是利用高频声波剧烈振动直接对物体做功改变其物理状态，属于利用超声波传递能量",
-          "s1_w1": "超声波碎石和清洗眼镜属于利用声波传递信息",
-          "s1_w2": "超声波在空气中的传播速度远大于普通可听声波",
-          "s1_w3": "超声波清洗机工作时不需要任何液体介质",
-          "ok": "超声碎石与超声清洗主要利用声波传递能量；在同一温度的同一介质中，忽略色散时不同频率的声波传播速度相同",
-          "w1": "超声波碎石和清洗属于传递信息",
-          "w2": "超声波在空气中速度比普通声音快得多",
-          "w3": "清洗机发出的是频率低于 $20\\text{ Hz}$ 的次声波"
+          "sc": "研究人员用聚焦超声脉冲击碎模拟结石，清洗机用超声振动去除镜片上的污垢",
+          "s1_ok": "碎石和清洗的目标都涉及直接改变物体的状态",
+          "s1_w1": "两台设备都只要测出物体的位置就达到了题述目标",
+          "s1_w2": "设备发出的声音越响，频率必定越高",
+          "s1_w3": "只要频率高，就不需要介质传递振动",
+          "ok": "两种设备主要利用声波传递的能量，使模拟结石破裂或污垢脱落",
+          "w1": "两项应用都只需读取回波带来的信息",
+          "w2": "声波必须有特别大的振幅才能称为超声波",
+          "w3": "超声波能穿过真空把振动传给物体"
         },
         {
-          "sc": "比较两个声源的单频信号，频率分别为 5 Hz 与 300 Hz，信号足够强，不计谐波",
+          "sc": "同一空气环境中有两个单频声波，频率分别为 5 Hz 与 300 Hz。仅按通常的频率范围分类，不考虑谐波",
           "s1_ok": "将两个频率分别同可听范围的下限和上限比较",
-          "s1_w1": "人耳听不见就没有声波",
+          "s1_w1": "耳朵通常听不到的低频声波一定是超声波",
           "s1_w2": "只看振幅，不比较信号频率",
-          "s1_w3": "第二声源 $300\\text{ Hz}$ 属于超声波",
+          "s1_w3": "有空气就只能传播可听频率范围内的声波",
           "ok": "5 Hz 属次声，300 Hz 在通常可听范围内",
-          "w1": "第一声源没有发出任何声波",
-          "w2": "第二声源发出的是超声波",
-          "w3": "只要离第一声源足够近人耳就能听见 $5\\text{ Hz}$ 声波"
+          "w1": "5 Hz 是超声波，300 Hz 是次声波",
+          "w2": "只要增加振幅，5 Hz 的单频声波就会升至通常可听频段",
+          "w3": "空气里只能传播 300 Hz 的信号，次声波不能在空气中传播"
         },
         {
           "sc": "蝙蝠用超声回声定位，倒车超声测距仪和船用超声测深仪也都接收回波",
-          "s1_ok": "这些应用都是靠发射和接收超声波回波来测定障碍物方位与距离，核心目的都是获取位置信息",
-          "s1_w1": "倒车雷达和蝙蝠回声定位都是利用超声波传递能量",
-          "s1_w2": "声呐和倒车雷达发出的是次声波",
-          "s1_w3": "超声波声呐可用于测量地球到月球的距离",
+          "s1_ok": "区分测距和清洗，要看是处理回波数据，还是直接利用振动作用于物体",
+          "s1_w1": "这三种应用的主要作用都在于震动物体以改变它的形状",
+          "s1_w2": "只需听发射声的强弱，就能判断它是否属于超声波",
+          "s1_w3": "有足够强的超声信号就能在真空里用声呐测距",
           "ok": "这些装置主要利用超声波传递信息，若没有传声介质，声波便不能把信息带到远处",
-          "w1": "均利用超声波传递能量",
-          "w2": "均利用次声波传递信息",
-          "w3": "可以用超声波声呐测量地月距离"
+          "w1": "这三项应用主要都是用声波让目标变形",
+          "w2": "只要把音量调低，超声测距仪就会改发次声波",
+          "w3": "可以让超声波穿过地月之间的真空区域来测量地月距离"
         }
       ],
-      "stem_zh_template": "通常把 20 Hz 至 20 000 Hz 作为人耳可听频率范围。{sc}。根据频率或主要用途判断。",
+      "stem_zh_template": "本题按 20 Hz 至 20 000 Hz 的通常可听频率范围分类。{sc}。不计声速随频率的微小变化。下列判断哪项有依据？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -3569,7 +3569,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "区分超声波、次声波频段及“传递信息 vs 传递能量”时，核心标准是什么？",
+          "prompt_zh": "应根据什么证据判断声波的频段或用途？",
           "action_zh": "{s1_ok}",
           "why_zh": "先与通常可听频率范围比较，再看是从声信号获取信息，还是利用声波改变物体的状态。",
           "checker": "choice.exact_with_misconception",
@@ -3586,7 +3586,7 @@
           "distractor_misconceptions": {
             "B": "jp_ultrasound_info_energy_mix",
             "C": "jp_sound_pitch_loud_mix",
-            "D": "jp_ultrasound_info_energy_mix"
+            "D": "jp_sound_vacuum_propagate"
           },
           "hints": [
             {
@@ -3635,7 +3635,7 @@
           "distractor_misconceptions": {
             "B": "jp_ultrasound_info_energy_mix",
             "C": "jp_sound_pitch_loud_mix",
-            "D": "jp_ultrasound_info_energy_mix"
+            "D": "jp_sound_vacuum_propagate"
           },
           "hints": [
             {
@@ -3686,7 +3686,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_ultrasound_info_energy_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         }
       ],
       "unseen_transfer": {
@@ -3705,17 +3705,17 @@
           {
             "key": "B",
             "text": "超声波传播速度更快",
-            "misconception_code": "jp_ultrasound_info_energy_mix"
+            "misconception_code": "jp_sound_vacuum_propagate"
           },
           {
             "key": "C",
             "text": "超声波能在真空中传播",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "jp_sound_vacuum_propagate"
           },
           {
             "key": "D",
             "text": "普通说话声更快",
-            "misconception_code": "jp_ultrasound_info_energy_mix"
+            "misconception_code": "jp_sound_vacuum_propagate"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3726,7 +3726,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u02.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "其中属于利用声波传递信息的是哪几个？",
+            "prompt_zh": "只按主要目的分类，哪些应用侧重从声信号中取得信息？",
             "action_zh": "①声呐测海深、③B 超体检",
             "why_zh": "先看设备是否需要从返回的声音中读出位置或形状。",
             "checker": "choice.exact_with_misconception",
@@ -3742,7 +3742,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_ultrasound_info_energy_mix",
-              "C": "jp_sound_pitch_loud_mix",
+              "C": "jp_ultrasound_info_energy_mix",
               "D": "jp_ultrasound_info_energy_mix"
             },
             "hints": [
@@ -3775,7 +3775,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u02.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "上述四个应用中，超声波在相同温度空气中的传播速度与普通说话声相比？",
+            "prompt_zh": "另在状态相同的空气中比较超声波与普通说话声的传播速度。按题意忽略色散，哪一项成立？",
             "action_zh": "题设忽略色散，介质与温度相同，传播速度相同",
             "why_zh": "在题设介质状态相同且忽略色散时，频率不同不改变声速。",
             "checker": "choice.exact_with_misconception",
@@ -3790,9 +3790,9 @@
               "D": "普通说话声更快"
             },
             "distractor_misconceptions": {
-              "B": "jp_ultrasound_info_energy_mix",
-              "C": "jp_sound_pitch_loud_mix",
-              "D": "jp_ultrasound_info_energy_mix"
+              "B": "jp_sound_vacuum_propagate",
+              "C": "jp_sound_vacuum_propagate",
+              "D": "jp_sound_vacuum_propagate"
             },
             "hints": [
               {
@@ -3803,13 +3803,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速度保持不变时，频率增加会使每个完整波所占的长度怎样变？",
+                "prompt_zh": "要研究声音的频率是否影响声速，比较时介质和温度应怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增长",
-                  "缩短"
+                  "保持相同",
+                  "同时改变"
                 ],
-                "sub_expected": "缩短",
+                "sub_expected": "保持相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3889,7 +3889,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_ultrasound_info_energy_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         }
       ]
     },
@@ -3907,57 +3907,57 @@
         {
           "sc": "医生使用B超检查患者",
           "ok": "B超利用超声波传递信息，用于成像检查",
-          "w1": "B超利用超声波传递能量，用于碎石治疗",
+          "w1": "B超主要利用超声波传递能量，用于碎石治疗",
           "w2": "B超检查靠超声在真空中传播，介质可有可无",
-          "w3": "B超检查利用超声频率低于人耳听觉下限的特点",
+          "w3": "只要是 B 超检查，目标组织必须先发生永久形变才可能得到图像",
           "p": "B超检查"
         },
         {
           "sc": "科研船用超声声呐定位水下礁石",
           "ok": "声呐利用超声波传递信息，用于探测障碍物",
-          "w1": "声呐利用超声波传递能量，用于清洗潜艇",
+          "w1": "声呐主要利用超声波传递能量，用于清洗潜艇",
           "w2": "声呐定位靠超声在真空中传播，介质可有可无",
-          "w3": "声呐定位利用超声频率低于人耳听觉下限的特点",
+          "w3": "必须先把礁石震碎才能用声呐定位",
           "p": "声呐定位"
         },
         {
-          "sc": "医院使用超声波碎石",
+          "sc": "研究人员将聚焦超声脉冲用于击碎模拟结石",
           "ok": "超声波碎石利用超声波传递能量，用于击碎结石",
-          "w1": "超声波碎石利用超声波传递信息，用于成像检查",
+          "w1": "超声波碎石主要利用超声波传递信息，用于成像检查",
           "w2": "超声波碎石靠超声在真空中传播，介质可有可无",
-          "w3": "超声波碎石利用超声频率低于人耳听觉下限的特点",
+          "w3": "只要获得模拟结石的清晰图像，就说明碎石这一目标已经实现",
           "p": "超声波碎石"
         },
         {
           "sc": "使用超声波清洗眼镜",
           "ok": "超声波清洗利用超声波传递能量，用于清洁物品",
-          "w1": "超声波清洗利用超声波传递信息，用于定位眼镜位置",
+          "w1": "超声波清洗主要利用超声波传递信息，用于定位眼镜位置",
           "w2": "超声波清洗靠超声在真空中传播，介质可有可无",
-          "w3": "超声波清洗利用超声频率低于人耳听觉下限的特点",
+          "w3": "把污垢位置标在图上，就已经达到了清洗的目的",
           "p": "超声波清洗"
         },
         {
           "sc": "使用超声波探伤检测金属",
           "ok": "超声波探伤利用超声波传递信息，用于检测内部缺陷",
-          "w1": "超声波探伤利用超声波传递能量，用于清洁金属表面",
+          "w1": "超声波探伤主要利用超声波传递能量，用于清洁金属表面",
           "w2": "超声波探伤靠超声在真空中传播，介质可有可无",
-          "w3": "超声波探伤利用超声频率低于人耳听觉下限的特点",
+          "w3": "要检测裂纹，必先使原有裂纹增大",
           "p": "超声波探伤"
         },
         {
           "sc": "一台设备利用超声回波成像，另一台设备用强声波使材料裂开",
           "ok": "前者主要利用声传递信息，后者主要利用声传递能量",
           "w1": "成像主要靠破坏材料，裂开材料主要靠获取信息",
-          "w2": "两者都是利用超声波传递信息",
-          "w3": "两者都是利用电磁波在人体内传播",
+          "w2": "两种设备都可以靠声波隔着真空工作",
+          "w3": "有声信号返回就证明材料必定已经裂开",
           "p": "两种设备"
         },
         {
           "sc": "扬声器发声时，附近薄膜上的轻小纸屑明显跳动，停止发声后逐渐静止。已排除直接接触和稳定气流的影响",
           "ok": "声波能使薄膜振动并带动纸屑，说明声波可以传递能量",
           "w1": "该实验说明声音只能传递信息不能传递能量",
-          "w2": "纸屑晃动是因为声波改变了空气的温度",
-          "w3": "把扬声器和薄膜之间抽成真空，仍能靠声波让纸屑跳动",
+          "w2": "把扬声器和薄膜之间换成真空，声波照样能从这里传过去",
+          "w3": "看到纸屑动就能精确推断声源所在的位置，无需其他信息",
           "p": "薄膜与纸屑的演示"
         },
         {
@@ -3965,8 +3965,8 @@
           "p": "倒车雷达和清洗机",
           "ok": "前者借声获取信息，后者借声传递能量",
           "w1": "雷达靠声波震开障碍物",
-          "w2": "清洗机只把污垢的位置传给人",
-          "w3": "两者都以声波在真空中传播为前提"
+          "w2": "两者只要有振动源就能隔着真空把声波传到物体处",
+          "w3": "若测距系统显示出障碍物位置，就说明声波已经把它移走"
         }
       ],
       "stem_zh_template": "{sc}。结合“{p}”的实际目的，怎样区分传递信息与传递能量？",
@@ -3987,14 +3987,14 @@
             "C": "利用回波读出状态，还是直接改变物体状态"
           },
           "distractor_misconceptions": {
-            "A": "jp_ultrasound_info_energy_mix",
-            "B": "jp_sound_pitch_loud_mix"
+            "A": "domain_boundary_omitted",
+            "B": "jp_ultrasound_info_energy_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出装置交付的是测量结果，还是材料发生的变化。"
+              "prompt_zh": "想想设备的最终任务是读出数据，还是直接改变某个物体。"
             },
             {
               "level": 2,
@@ -4036,8 +4036,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_ultrasound_info_energy_mix",
-            "C": "jp_sound_pitch_loud_mix",
-            "D": "jp_ultrasound_info_energy_mix"
+            "C": "jp_sound_vacuum_propagate",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4048,13 +4048,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "探伤时根据回波判断裂缝，侧重利用什么？",
+              "prompt_zh": "一个声波能传递能量，是否就意味着每一种装置的主要用途都是使物体变形？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "信息",
-                "升温"
+                "一定意味着",
+                "不意味着"
               ],
-              "sub_expected": "信息",
+              "sub_expected": "不意味着",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4086,13 +4086,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_ultrasound_info_energy_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4107,7 +4107,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "一个车间先用超声波检测零件内部裂纹，再把零件放入超声清洗槽。两步用的是同一种物理现象，目的是否一样？",
+        "stem_zh": "车间先用超声回波法检查零件内部裂纹，再把零件放入超声清洗槽去除污垢。两步都用超声波，主要目的相同吗？",
         "expected_answer": "探伤获取信息，清洗利用能量",
         "final_answer": "探伤获取信息，清洗利用能量",
         "action_zh": "探伤获取信息，清洗利用能量",
@@ -4135,7 +4135,7 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jp_ultrasound_info_energy_mix",
-              "C": "jp_sound_pitch_loud_mix"
+              "C": "jp_ultrasound_info_energy_mix"
             },
             "hints": [
               {
@@ -4183,8 +4183,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jp_ultrasound_info_energy_mix",
-              "B": "jp_sound_pitch_loud_mix",
-              "D": "jp_ultrasound_info_energy_mix"
+              "B": "jp_ultrasound_info_energy_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4221,7 +4221,7 @@
           {
             "key": "B",
             "text": "两步都以获取信息为目的",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "jp_ultrasound_info_energy_mix"
           },
           {
             "key": "C",
@@ -4231,7 +4231,7 @@
           {
             "key": "D",
             "text": "两步都要求零件产生永久形变",
-            "misconception_code": "jp_ultrasound_info_energy_mix"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -4293,12 +4293,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_sound_pitch_loud_mix"
+          "misconception_code": "jp_sound_vacuum_propagate"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_ultrasound_info_energy_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4317,32 +4317,32 @@
           "sc": "某同学提出用船用超声波声呐从地球直接向月球发射超声波来测量地月距离",
           "ok": "不能用声呐穿越地月之间的近真空。可以改用能在真空中传播的激光",
           "w1": "完全可行，因为超声波穿透力极强可在真空中直线传播",
-          "w2": "不可行是因为月球表面太粗糙不能反射超声波",
+          "w2": "只要让月面足够光滑，就能依靠超声反射测地月距离",
           "w3": "可行，只需把超声波频率调高到 $10^6\\text{ Hz}$ 即可穿过真空"
         },
         {
-          "sc": "空间站外正在进行出舱行走的两名航天员相距仅 $2\\text{ m}$，想要直接对话交流",
-          "ok": "舱外是真空不能传声，即使面对面大喊也听不到声音，必须借助无线电电磁波通信设备对话",
-          "w1": "距离只有 $2\\text{ m}$ 很近，只要声音响度足够大就能直接听见",
-          "w2": "改用超声波对讲机不借助电磁波就能直接穿过太空空气对话",
-          "w3": "太空中声音传播速度比地球大气中更快"
+          "sc": "两名航天员在舱外相距 2 m。把他们之间的环境看成真空，二人没有相互接触，也没有相连的固体传声路径，希望交谈",
+          "ok": "头盔内空气能传声，二人间的真空不能直接传声，可用无线电传递通话信号",
+          "w1": "真空中的声速比空气中低，但两人隔得近仍可直接交谈",
+          "w2": "相距不到三米就能大声呼喊，是否有介质无关",
+          "w3": "换用频率更高的超声波就能像用无线电一样在真空中通信"
         },
         {
-          "sc": "科研船利用超声波声呐垂直向海底发射信号测算海洋深度",
-          "ok": "海水可传声。忽略换能器吃水深度，设平均声速为 $v$，垂直回波的往返时间为 $t$，则水深 $h=vt/2$",
+          "sc": "科研船上的换能器浸在海水里，向海底垂直发射超声波并接收回波。船静止，忽略换能器的入水深度，声速恒为 v，往返时间为 t",
+          "ok": "海水传递超声波，海深等于声速与往返时间乘积的一半",
           "w1": "不可行，因为液体不能传播超声波",
-          "w2": "海底深度等于 $v_{\\text{水}} t$，无需除以 2",
-          "w3": "海水中的声速小于空气中的声速"
+          "w2": "只要接收到回声，就应把整个往返路程当成水深",
+          "w3": "超声波是电磁波，可以越过真空层测海深"
         },
         {
-          "sc": "在月球表面做“敲击音叉”实验，将音叉紧紧贴在航天员头盔外壳上与悬在真空中离开头盔对比，设只有贴紧时才有连续的固体传声路径，且振动足够强",
-          "ok": "悬在真空中听不到声音；紧贴头盔外壳时振动通过头盔固体和头盔内空气传入耳朵，能听到声音",
-          "w1": "两种情况都能清晰听到音叉发出的声音",
-          "w2": "两种情况都完全听不到声音，因为固体不能传声",
-          "w3": "月球上有空气，悬在空中也能听见"
+          "sc": "在月面做思想实验，将一支振动的音叉贴在充有空气的头盔外壳上，再使它和头盔完全分离。头盔外视为真空，只有贴合时才有连续的固体传声路径。音叉的声音在可听范围且足够强",
+          "ok": "分离时听不到。贴合时，头盔外壳和内部空气可把振动传给耳朵",
+          "w1": "两种情况都完全听不到，因为固体和空气之间不能传递振动",
+          "w2": "音叉发声足够强，所以两种情况都能听到",
+          "w3": "把音叉换成超声源，超声波就可以不经头盔外壳穿过真空传播"
         }
       ],
-      "stem_zh_template": "{sc}。哪种信号能在题给条件下传递？",
+      "stem_zh_template": "{sc}。按题设的信号与传播条件，哪项推断可行？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -4350,47 +4350,47 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "超声波声呐能否用于测量地球到月球的距离？为什么？",
-          "action_zh": "不能；超声波本质上仍是声波，声音的传播需要介质，真空不能传声，地球与月球之间是真空，因此无法用超声波测地月距离",
-          "why_zh": "声源能振动只说明能发声，接收端能否听到还取决于中间的环境。",
+          "prompt_zh": "从声源向远处发送信号，应先检查什么传播条件？",
+          "action_zh": "若用声波，要沿途找到可以传递振动的物质",
+          "why_zh": "声波由物质的振动传播。电磁波也能穿过真空。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "可以有效工作，因为超声波频率高、能量大，能轻松穿透太空真空",
-            "B": "不能；超声波本质上仍是声波，声音的传播需要介质，真空不能传声，地球与月球之间是真空，因此无法用超声波测地月距离",
-            "C": "不能，因为超声波传播速度太慢，到达月球需要数年时间",
-            "D": "可以，只需要增大超声波发射器的响度就能在真空中传播"
+            "A": "只有气体能传声，液体和固体都不能",
+            "B": "若用声波，要沿途找到可以传递振动的物质",
+            "C": "超声波属于电磁波，传播不需要介质",
+            "D": "两点只要相距很近，任何信号都能穿过中间的空间"
           },
           "distractor_misconceptions": {
             "A": "jp_sound_vacuum_propagate",
             "C": "jp_ultrasound_info_energy_mix",
-            "D": "jp_sound_vacuum_propagate"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "可否听见与途中有无传声介质是两个问题。"
+              "prompt_zh": "先辨认是直接传声还是借助另一种信号。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "声波从水里进入真空后还能继续作为声波传播吗？",
+              "prompt_zh": "声音一定只能通过空气传来吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "也可经其他介质",
+                "只能经过空气"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "也可经其他介质",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "声源能振动只说明能发声，接收端能否听到还取决于中间的环境。由此可得“不能；超声波本质上仍是声波，声音的传播需要介质，真空不能传声，地球与月球之间是真空，因此无法用超声波测地月距离”。"
+              "prompt_zh": "声波由物质的振动传播。电磁波也能穿过真空。据此可得，若用声波，要沿途找到可以传递振动的物质。"
             }
           ]
         },
@@ -4399,9 +4399,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "哪种信号能在题给条件下传递？",
+          "prompt_zh": "根据实际的信号类型和传播路径，哪一判断成立？",
           "action_zh": "{ok}",
-          "why_zh": "声波与电磁波的核心区别之一是真空中声速为零，而电磁波在真空中以光速传播。",
+          "why_zh": "声波依靠介质中相邻部分的相互作用传播。真空中没有这样的传播过程，不能给它指定一个声速。光和无线电波属于电磁波，可以在真空中传播。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4415,8 +4415,8 @@
           },
           "distractor_misconceptions": {
             "A": "jp_sound_vacuum_propagate",
-            "C": "jp_ultrasound_info_energy_mix",
-            "D": "jp_sound_vacuum_propagate"
+            "C": "domain_boundary_omitted",
+            "D": "jp_ultrasound_info_energy_mix"
           },
           "hints": [
             {
@@ -4439,7 +4439,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "声波与电磁波的核心区别之一是真空中声速为零，而电磁波在真空中以光速传播。逐项对照，可得“{ok}”。"
+              "prompt_zh": "声波依靠介质中相邻部分的相互作用传播。真空中没有这样的传播过程，不能给它指定一个声速。光和无线电波属于电磁波，可以在真空中传播。由此得到“{ok}”。"
             }
           ]
         }
@@ -4461,13 +4461,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ultrasound_info_energy_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "jp_ultrasound_info_energy_mix"
         }
       ],
       "unseen_transfer": {
@@ -4486,7 +4486,7 @@
           {
             "key": "B",
             "text": "航天员在空间站舱外利用无线电对讲机通话",
-            "misconception_code": "jp_ultrasound_info_energy_mix"
+            "misconception_code": "jp_sound_vacuum_propagate"
           },
           {
             "key": "C",
@@ -4522,9 +4522,9 @@
               "D": "激光属于超声波的一种"
             },
             "distractor_misconceptions": {
-              "B": "jp_sound_vacuum_propagate",
+              "B": "domain_boundary_omitted",
               "C": "jp_ultrasound_info_energy_mix",
-              "D": "jp_sound_vacuum_propagate"
+              "D": "jp_ultrasound_info_energy_mix"
             },
             "hints": [
               {
@@ -4535,13 +4535,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "声波从水里进入真空后还能继续作为声波传播吗？",
+                "prompt_zh": "抽气时，密闭罩内还能看见发光的灯泡吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4572,7 +4572,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_sound_vacuum_propagate",
-              "B": "jp_ultrasound_info_energy_mix",
+              "B": "jp_sound_vacuum_propagate",
               "D": "jp_sound_vacuum_propagate"
             },
             "hints": [
@@ -4670,12 +4670,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ultrasound_info_energy_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "jp_ultrasound_info_energy_mix"
         }
       ]
     },
@@ -4713,7 +4713,7 @@
           "w_speed_kmh": "round(vsound * 3.6 * t_s / 2, 2)"
         }
       },
-      "stem_zh_template": "人对着远处山崖大喊一声，经过 ${t_s}\\text{ s}$ 听到回声。已知声音在空气中传播速度为 ${vsound}\\text{ m/s}$，请分步计算人与山崖之间的单程距离（单位：$\\text{m}$）。",
+      "stem_zh_template": "人和山崖都静止，把嘴和耳朵视为同一点，忽略风。人对着远处山崖大喊一声，经过 ${t_s}\\text{ s}$ 听到回声。已知声音在空气中传播速度为 ${vsound}\\text{ m/s}$，请分步计算人与山崖之间的单程距离（单位：$\\text{m}$）。",
       "final_answer_template": "{s_m} m",
       "steps": [
         {
@@ -4721,7 +4721,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t05.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第一步计算声音在 ${t_s}\\text{ s}$ 内往返传播的总路程（单位：$\\text{m}$，填数值）。",
+          "prompt_zh": "从发声到听见回声，声音共传播了多少米？",
           "action_zh": "用 s总 = v·t 求往返总路程",
           "why_zh": "听到回声经历的总时间对应声音从人到山崖再返回人的双程路程。",
           "checker": "physics.check_acoustics_wave",
@@ -4737,7 +4737,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算总路程 s总 = v × t。"
+              "prompt_zh": "把出发、反射、返回三个时刻依次标出。"
             },
             {
               "level": 2,
@@ -4785,13 +4785,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "算完总路程后为什么要除以 2？",
+              "prompt_zh": "声音回到原处时，去程和回程的长度有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "声音往返走了两倍距离",
-                "声音反射后速度减半"
+                "相等",
+                "回程更远"
               ],
-              "sub_expected": "声音往返走了两倍距离",
+              "sub_expected": "相等",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4849,12 +4849,12 @@
           {
             "key": "C",
             "text": "$8.5\\text{ m}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "$340\\text{ m}$",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "jp_si_area_vol_unit_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4881,8 +4881,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_echo_roundtrip_half_miss",
-              "B": "jp_speed_unit_unconverted",
-              "D": "jp_sound_vacuum_propagate"
+              "B": "formula_misapplied",
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -4930,8 +4930,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_echo_roundtrip_half_miss",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_sound_vacuum_propagate"
+              "C": "formula_misapplied",
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -5040,7 +5040,7 @@
           "w_t_no_ms": "round(t_ms / 2, 2)"
         }
       },
-      "stem_zh_template": "测量期间车辆和障碍物均静止。汽车倒车雷达发射频率为 $40\\text{ kHz}$ 的超声波探测车尾障碍物。已知空气中声速 $v = {v}\\text{ m/s}$，从发射到接收到障碍物反射回波的总时间为 ${t_ms}\\text{ ms}$。请分步计算车尾与障碍物之间的距离（单位：$\\text{m}$）。",
+      "stem_zh_template": "测量期间车辆和障碍物均静止。同一探头在车尾正对障碍物，沿同一路径收发信号，忽略风。汽车倒车雷达发射频率为 $40\\text{ kHz}$ 的超声波探测车尾障碍物。已知空气中声速 $v = {v}\\text{ m/s}$，从发射到接收到障碍物反射回波的总时间为 ${t_ms}\\text{ ms}$。请分步计算车尾与障碍物之间的距离（单位：$\\text{m}$）。",
       "final_answer_template": "{s_m} m",
       "steps": [
         {
@@ -5048,7 +5048,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t05.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步将回波总时间 ${t_ms}\\text{ ms}$ 换算为秒并除以 2，求超声波单程传播时间（单位：$\\text{s}$，填数值）。",
+          "prompt_zh": "求超声波从探头传到障碍物所用的时间（单位为 s，填数值）。",
           "action_zh": "先毫秒化秒再除以 2 得单程时间",
           "why_zh": "$1\\text{ s} = 1000\\text{ ms}$，超声波遇障碍物反射返回经历双程时间。",
           "checker": "physics.check_acoustics_wave",
@@ -5064,7 +5064,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把 ms 除以 1000 化为 s，再除以 2。"
+              "prompt_zh": "画出信号从发射到接收的路线，并把仪器的时间单位与声速单位核对。"
             },
             {
               "level": 2,
@@ -5090,9 +5090,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t05.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $s = v \\cdot t_{\\text{单}}$ 计算车尾到障碍物的距离（单位：$\\text{m}$，填数值）。",
+          "prompt_zh": "根据已知的声速求车尾到障碍物的距离（单位为 m，填数值）。",
           "action_zh": "声速乘单程时间求障碍物距离",
-          "why_zh": "超声波在空气中传播速度与普通声波相同，测距须用单程时间。",
+          "why_zh": "用题目给出的超声波在空气中的速度，配上从车尾到障碍物的单程时间。",
           "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -5101,7 +5101,7 @@
           "distractor_misconceptions": {
             "{w_no_half}": "jp_echo_roundtrip_half_miss",
             "{w_no_ms}": "jp_si_area_vol_unit_err",
-            "{w_double}": "jp_echo_roundtrip_half_miss"
+            "{w_double}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5152,7 +5152,7 @@
           "is_correct": false,
           "text_zh": "{w_double} m",
           "answer_value": "D",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -5166,12 +5166,12 @@
           {
             "key": "A",
             "text": "$\\Delta t = \\frac{L}{v_2} - \\frac{L}{v_1}$",
-            "misconception_code": "jp_echo_roundtrip_half_miss"
+            "misconception_code": "jp_ruler_zero_offset_miss"
           },
           {
             "key": "B",
             "text": "$\\Delta t = \\frac{L}{v_1 + v_2}$",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -5207,9 +5207,9 @@
               "D": "沿管壁传来，题给该路径声速较大"
             },
             "distractor_misconceptions": {
-              "A": "jp_echo_roundtrip_half_miss",
+              "A": "jp_sound_vacuum_propagate",
               "B": "jp_sound_vacuum_propagate",
-              "C": "jp_echo_roundtrip_half_miss"
+              "C": "jp_sound_vacuum_propagate"
             },
             "hints": [
               {
@@ -5256,8 +5256,8 @@
               "D": "$\\Delta t = \\frac{2L}{v_1}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_echo_roundtrip_half_miss",
-              "B": "jp_sound_vacuum_propagate",
+              "A": "jp_ruler_zero_offset_miss",
+              "B": "formula_misapplied",
               "D": "jp_echo_roundtrip_half_miss"
             },
             "hints": [
@@ -5328,7 +5328,7 @@
         {
           "key": "D",
           "text": "{w_double} m",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -5387,8 +5387,8 @@
           "expected_answer": "{s_sum}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_echo_roundtrip_half_miss",
-            "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_echo_roundtrip_half_miss"
+            "{s1_w2}": "jp_rel_motion_ref_swap",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5420,7 +5420,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "由 $2s_0 = s_\\text{声} + s_\\text{车}$，求鸣笛时汽车到山崖的距离 $s_0$（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "还原鸣笛时的情形，求当时汽车与山崖的距离（单位为 m，填数值）。",
           "action_zh": "$s_0 = \\frac{ {s_sum} }{2} = {s0}\\text{ m}$。",
           "why_zh": "鸣笛处到山崖距离为 $(v_\\text{声}+v_\\text{车})t/2$，若问听到回声处到山崖距离则为 $(v_\\text{声}-v_\\text{车})t/2$。",
           "checker": "physics.check_acoustics_wave",
@@ -5429,9 +5429,9 @@
           "unit_suffix": "m",
           "expected_answer": "{s0}",
           "distractor_misconceptions": {
-            "{w1}": "jp_echo_roundtrip_half_miss",
-            "{w2}": "jp_speed_unit_unconverted",
-            "{w3}": "jp_echo_roundtrip_half_miss"
+            "{w1}": "jp_rel_motion_ref_swap",
+            "{w2}": "jp_echo_roundtrip_half_miss",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5470,24 +5470,24 @@
           "is_correct": false,
           "text_zh": "{w1} m",
           "answer_value": "B",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} m",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_echo_roundtrip_half_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m",
           "answer_value": "D",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "无风，汽车和喇叭视为同一点，一辆汽车背离山崖以 $20\\text{ m/s}$ 匀速行驶，鸣笛 $4\\text{ s}$ 后听到回声（$v_\\text{声}=340\\text{ m/s}$），求鸣笛时汽车距山崖的距离。",
+        "stem_zh": "无风，司机和喇叭视为同一点。汽车沿垂直于崖壁的直线背离山崖，以 $20\\text{ m/s}$ 匀速行驶，鸣笛 $4\\text{ s}$ 后听到回声（$v_\\text{声}=340\\text{ m/s}$），求鸣笛时汽车距山崖的距离。",
         "expected_answer": "$640\\text{ m}$",
         "final_answer": "$640\\text{ m}$",
         "action_zh": "$640\\text{ m}$",
@@ -5496,7 +5496,7 @@
           {
             "key": "A",
             "text": "$720\\text{ m}$",
-            "misconception_code": "jp_echo_roundtrip_half_miss"
+            "misconception_code": "jp_rel_motion_ref_swap"
           },
           {
             "key": "B",
@@ -5506,12 +5506,12 @@
           {
             "key": "C",
             "text": "$680\\text{ m}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_echo_roundtrip_half_miss"
           },
           {
             "key": "D",
             "text": "$1280\\text{ m}$",
-            "misconception_code": "jp_echo_roundtrip_half_miss"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5537,9 +5537,9 @@
               "D": "$s_\\text{声} - s_\\text{车} = s_0$"
             },
             "distractor_misconceptions": {
-              "A": "jp_echo_roundtrip_half_miss",
-              "B": "jp_speed_unit_unconverted",
-              "D": "jp_echo_roundtrip_half_miss"
+              "A": "jp_rel_motion_ref_swap",
+              "B": "jp_echo_roundtrip_half_miss",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -5550,13 +5550,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "汽车驶近崖壁时哪段声程更长？",
+                "prompt_zh": "汽车离开山崖时，收到回声的位置与发声处相比，离山崖更近还是更远？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "回程",
-                  "去程"
+                  "更近",
+                  "更远"
                 ],
-                "sub_expected": "去程",
+                "sub_expected": "更远",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5586,9 +5586,9 @@
               "D": "$1280\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_echo_roundtrip_half_miss",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_echo_roundtrip_half_miss"
+              "A": "jp_rel_motion_ref_swap",
+              "C": "jp_echo_roundtrip_half_miss",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -5648,17 +5648,17 @@
         {
           "key": "B",
           "text": "{w1} m",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "key": "C",
           "text": "{w2} m",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_echo_roundtrip_half_miss"
         },
         {
           "key": "D",
           "text": "{w3} m",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -5685,32 +5685,32 @@
           "sc": "发射间隔 0.98 s，两次往返用时分别为 0.10 s 和 0.14 s",
           "p": "两次反射的间隔与车速",
           "ok": "1.00 s，远离，6.8 m/s",
-          "w1": "0.98 s，远离，约 6.94 m/s",
-          "w2": "1.02 s，靠近，约 6.67 m/s",
-          "w3": "1.00 s，远离，13.6 m/s"
+          "w1": "1.00 s，远离，13.6 m/s",
+          "w2": "1.00 s，靠近，6.8 m/s",
+          "w3": "0.98 s，远离，约 6.94 m/s"
         },
         {
           "sc": "发射间隔 0.51 s，两次往返用时分别为 0.08 s 和 0.06 s",
           "p": "两次反射的间隔与车速",
           "ok": "0.50 s，靠近，6.8 m/s",
-          "w1": "0.50 s，靠近，3.4 m/s",
-          "w2": "0.51 s，靠近，约 6.67 m/s",
-          "w3": "0.52 s，远离，约 6.54 m/s"
+          "w1": "0.50 s，靠近，13.6 m/s",
+          "w2": "0.50 s，远离，6.8 m/s",
+          "w3": "0.51 s，靠近，约 6.67 m/s"
         },
         {
           "sc": "发射间隔 1.00 s，两次往返用时均为 0.12 s",
-          "p": "车的状态与距离",
-          "ok": "静止，距探头 20.4 m",
-          "w1": "静止，距探头 40.8 m",
-          "w2": "靠近，速度为 20.4 m/s",
-          "w3": "远离，速度为 40.8 m/s"
+          "p": "车的状态与距离，以及两次反射的时间间隔",
+          "ok": "静止，距探头 20.4 m，反射间隔 1.00 s",
+          "w1": "静止，距探头 40.8 m，反射间隔 1.00 s",
+          "w2": "靠近，两次反射时都距探头 20.4 m，反射间隔 1.00 s",
+          "w3": "静止，距探头 20.4 m，反射间隔 0.24 s"
         },
         {
           "sc": "发射间隔 1.98 s，两次往返用时分别为 0.12 s 和 0.16 s",
           "p": "两次反射的间隔与车速",
           "ok": "2.00 s，远离，3.4 m/s",
           "w1": "2.00 s，远离，6.8 m/s",
-          "w2": "1.98 s，靠近，约 3.43 m/s",
+          "w2": "2.00 s，靠近，3.4 m/s",
           "w3": "2.02 s，远离，约 3.37 m/s"
         }
       ],
@@ -5724,7 +5724,7 @@
           "answer_type": "choice",
           "prompt_zh": "每个脉冲在车上反射时，怎样确定该时刻和距离？",
           "action_zh": "取发射与接收时刻的中点，用声速乘单程时间",
-          "why_zh": "对同一脉冲，探头和反射点间的去程、回程路程相等。两次反射对应不同的车距。",
+          "why_zh": "探头固定，对同一个脉冲，声波从探头到反射点和原路返回的距离相等。两次反射时的车距应分别求出再比较。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -5738,7 +5738,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_echo_roundtrip_half_miss",
-            "C": "jp_avg_speed_arith_mean",
+            "C": "jp_echo_roundtrip_half_miss",
             "D": "jp_echo_roundtrip_half_miss"
           },
           "hints": [
@@ -5762,7 +5762,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "对同一脉冲，探头和反射点间的去程、回程路程相等。两次反射对应不同的车距。逐项对照，可得“取发射与接收时刻的中点，用声速乘单程时间”。"
+              "prompt_zh": "探头固定，对同一个脉冲，声波从探头到反射点和原路返回的距离相等。两次反射时的车距应分别求出再比较。由此得到“取发射与接收时刻的中点，用声速乘单程时间”。"
             }
           ]
         },
@@ -5787,8 +5787,8 @@
           },
           "distractor_misconceptions": {
             "A": "jp_echo_roundtrip_half_miss",
-            "B": "jp_avg_speed_arith_mean",
-            "C": "jp_echo_roundtrip_half_miss"
+            "B": "jp_rel_motion_same_dir_err",
+            "C": "jp_ruler_zero_offset_miss"
           },
           "hints": [
             {
@@ -5827,13 +5827,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "is_correct": true,
@@ -5853,12 +5853,12 @@
           {
             "key": "A",
             "text": "约 6.67 m/s",
-            "misconception_code": "jp_echo_roundtrip_half_miss"
+            "misconception_code": "jp_ruler_zero_offset_miss"
           },
           {
             "key": "B",
             "text": "约 6.54 m/s",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "jp_ruler_zero_offset_miss"
           },
           {
             "key": "C",
@@ -5890,13 +5890,13 @@
             "options": {
               "A": "13.6 m",
               "B": "3.4 m",
-              "C": "34 m",
+              "C": "把两次车距相加，得 40.8 m",
               "D": "6.8 m"
             },
             "distractor_misconceptions": {
               "A": "jp_echo_roundtrip_half_miss",
-              "B": "jp_avg_speed_arith_mean",
-              "C": "jp_echo_roundtrip_half_miss"
+              "B": "formula_misapplied",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -5943,8 +5943,8 @@
               "D": "13.6 m/s"
             },
             "distractor_misconceptions": {
-              "A": "jp_echo_roundtrip_half_miss",
-              "B": "jp_avg_speed_arith_mean",
+              "A": "jp_ruler_zero_offset_miss",
+              "B": "jp_ruler_zero_offset_miss",
               "D": "jp_echo_roundtrip_half_miss"
             },
             "hints": [
@@ -6037,12 +6037,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "key": "D",
@@ -6066,64 +6066,64 @@
           "sc": "医院附近道路禁止鸣笛，校内保洁员给桌椅脚套上软垫",
           "ok": "让喇叭不响、减弱桌椅碰撞发声，都作用于声源",
           "w1": "属于在传播过程中减弱噪声",
-          "w2": "属于在人耳处减弱噪声",
-          "w3": "是通过降低声音的传播速度来减弱噪声"
+          "w2": "只要降低喇叭的音调，发出的声音就一定更小",
+          "w3": "两处从此都没有任何声音"
         },
         {
           "sc": "在机场跑道工作的地勤人员和工地电钻操作员佩戴专业防噪声耳罩",
-          "ok": "防噪声耳罩阻止强噪声传入耳膜，属于在人耳处减弱噪声",
+          "ok": "防噪声耳罩能减弱传入耳中的声音，属于在人耳处减弱噪声",
           "w1": "属于在声源处减弱噪声",
-          "w2": "属于在传播过程中减弱噪声",
-          "w3": "是通过让飞机发动机停止振动来消除噪声"
+          "w2": "戴上耳罩主要是为了使机器的发声频率降低",
+          "w3": "佩戴耳罩后，工人就不会听到任何声音"
         },
         {
           "sc": "在临街住宅窗户安装双层中空隔音玻璃，并在道路两侧种植茂密绿化林带",
           "ok": "中空玻璃及合适的林带使传向住处的部分声音减弱，作用于传播过程",
           "w1": "属于在声源处减弱噪声",
-          "w2": "属于在人耳处减弱噪声",
-          "w3": "是因为双层玻璃改变了汽车鸣笛的发声频率"
+          "w2": "玻璃减弱噪声的依据是汽车的鸣笛频率降低了",
+          "w3": "只要安装了双层玻璃，所有频率的声音都传不进室内"
         },
         {
-          "sc": "教室里老师提醒同学们自习时“轻拿轻放课桌椅、把手机调为静音”",
-          "ok": "直接防止课桌椅撞击和手机发声，属于在声源处减弱噪声",
+          "sc": "自习前，老师请同学轻放课桌椅，并关闭手机铃声和振动提醒",
+          "ok": "减轻碰撞和关掉提醒音都属于在声源处减弱噪声",
           "w1": "属于在传播过程中减弱噪声",
-          "w2": "属于在人耳处减弱噪声",
-          "w3": "只能改变声音的音色，不能减弱噪声"
+          "w2": "轻放物品要通过降低音调来保证响度减小",
+          "w3": "只要听不到铃声，就能断定手机的所有部件都没有振动"
         },
         {
-          "sc": "城市主干道旁树立着一块实时显示“$68.5\\text{ dB}$”的电子噪声监测显示屏",
+          "sc": "城市主干道旁竖着一块实时显示“$68.5\\text{ dB}$”的电子噪声监测显示屏。它没有连接其他装置",
           "ok": "监测屏显示此处声级，不能直接减弱噪声。单凭声级也不能确定声源频率",
-          "w1": "该显示屏显示的是汽车鸣笛声音的音调高低",
-          "w2": "安装该电子监测显示屏可以直接在传播过程中吸收并消除噪声",
+          "w1": "装上这块监测屏能直接吸收并消除道路噪声",
+          "w2": "这个数字表示汽车喇叭发声的音调高低",
           "w3": "当显示屏显示 $0\\text{ dB}$ 时说明周围绝对没有任何物体振动"
         },
         {
           "sc": "深夜十一点，邻居在客厅高声播放悠扬的古典交响乐，吵得隔壁准备中考的小明无法入睡",
           "ok": "即使是悦耳的音乐，妨碍他人正常休息时也属于环境噪声",
-          "w1": "古典交响乐发声体做规则振动，在任何角度都不属于噪声",
-          "w2": "交响乐发声体正在做无规则振动，故物理与环保角度都是噪声",
-          "w3": "只有刺耳的工地电钻声才属于环保意义上的噪声"
+          "w1": "关小音箱音量属于在邻居耳边减弱噪声",
+          "w2": "小明觉得音乐很响，说明演奏的每个音符音调都高",
+          "w3": "有旋律的音乐在任何时间都不可能是环境噪声"
         },
         {
-          "sc": "资料中以 50、70、90 dB 作为不同场合的示意声级。有同学认为只要低于 90 dB 就可以无限时接触任何噪声",
+          "sc": "校门外不同时间的示意声级读数有 50 dB、70 dB 和 90 dB。大家想据此分析长时间接触噪声的影响",
           "ok": "这些数值可用于比较声级，不能用一个数值为任何暴露时长作保证，还应考虑持续时间等因素",
-          "w1": "为了保护听力，环境声音只要不超过 $150\\text{ dB}$ 就完全安全",
-          "w2": "为了保证休息睡眠，环境声音控制在 $90\\text{ dB}$ 以下即可",
-          "w3": "$50\\text{ dB}$ 的声音频率一定低于 $90\\text{ dB}$ 的声音"
+          "w1": "将室外声级显示在窗边就能直接减小室内噪声",
+          "w2": "50 dB 的声音频率一定低于 90 dB 的声音",
+          "w3": "判断长时间接触噪声的影响只要知道最高声级就够了"
         },
         {
-          "sc": "分析高速公路穿过居民区路段两侧安装的高大透明隔音墙",
+          "sc": "高速公路经过居民区，路旁建起高大的透明隔音墙",
           "ok": "透明隔音墙能够反射和阻挡部分汽车噪声向居民楼扩散，是在传播过程中减弱噪声的有效工程设施",
           "w1": "安装隔音墙是为了在声源处阻止汽车发动机振动",
-          "w2": "隔音墙和噪声监测屏一样只能显示分贝值不能降噪",
-          "w3": "隔音墙是在人耳处减弱噪声"
+          "w2": "挡住部分声音是因为隔音墙使发动机发声的频率变低",
+          "w3": "只要隔音墙透明，对声波就一定完全没有阻挡作用"
         },
         {
           "sc": "示波器横轴为时间。相同标度下，音叉波形近似正弦曲线，另一种刮擦声波形杂乱无规则",
           "ok": "两者的振动规律不同，按给定波形可把后一种归为物理学上的噪声",
-          "w1": "示波器波形越杂乱说明声音响度越大但不是噪声",
-          "w2": "两种声音都具有相同周期",
-          "w3": "物理学上只按声音分贝大小区分乐音和噪声，与振动是否规则无关"
+          "w1": "若要减轻刮擦声，戴耳罩属于在声源处减弱噪声",
+          "w2": "波形更杂乱就说明声音一定更响、音调更高",
+          "w3": "仅凭音叉波形规则就能确定任何人都不受它干扰"
         }
       ],
       "stem_zh_template": "{sc}。结合噪声的判别、监测和防治，分析这一现象。",
@@ -6149,8 +6149,8 @@
             "D": "只要有监测就不会有干扰"
           },
           "distractor_misconceptions": {
-            "A": "jp_noise_control_stage_mix",
-            "C": "jp_sound_pitch_loud_mix",
+            "A": "jp_sound_pitch_loud_mix",
+            "C": "domain_boundary_omitted",
             "D": "jp_noise_control_stage_mix"
           },
           "hints": [
@@ -6185,7 +6185,7 @@
           "answer_type": "choice",
           "prompt_zh": "哪一项解释符合这条记录？",
           "action_zh": "{ok}",
-          "why_zh": "是否影响生活与声音的规律性不同。控制效果还要看实际改变的是声源、路径还是接收条件。",
+          "why_zh": "振动规律可用来分析波形，是否干扰生活还要看具体情境。分贝读数反映测点的声级，讨论噪声对人的影响还应考虑持续时间等因素。判断降噪措施时应找出它实际改变的环节。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6200,30 +6200,30 @@
           "distractor_misconceptions": {
             "A": "jp_noise_control_stage_mix",
             "C": "jp_sound_pitch_loud_mix",
-            "D": "jp_noise_control_stage_mix"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看措施改变了发声体，还是改变了到达听者的声音。"
+              "prompt_zh": "先看手里有什么证据，再判断选项说的效果能否从中推出。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "规则的乐音会不会在有人需要安静休息时形成干扰？",
+              "prompt_zh": "只测到某处的声级，能知道一个人每天在那里停留多久吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "不能确定",
+                "可以确定"
               ],
-              "sub_expected": "会",
+              "sub_expected": "不能确定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "是否影响生活与声音的规律性不同。控制效果还要看实际改变的是声源、路径还是接收条件。逐项对照，可得“{ok}”。"
+              "prompt_zh": "振动规律可用来分析波形，是否干扰生活还要看具体情境。分贝读数反映测点的声级，讨论噪声对人的影响还应考虑持续时间等因素。判断降噪措施时应找出它实际改变的环节。由此得到“{ok}”。"
             }
           ]
         }
@@ -6251,7 +6251,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_noise_control_stage_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6270,12 +6270,12 @@
           {
             "key": "B",
             "text": "只要有旋律就不算环境噪声",
-            "misconception_code": "jp_noise_control_stage_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "屏幕自动移走了 16 dB 的噪声",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "jp_noise_control_stage_mix"
           },
           {
             "key": "D",
@@ -6306,9 +6306,9 @@
               "D": "声源离屏幕一定更远"
             },
             "distractor_misconceptions": {
-              "A": "jp_noise_control_stage_mix",
-              "C": "jp_sound_pitch_loud_mix",
-              "D": "jp_noise_control_stage_mix"
+              "A": "jp_sound_pitch_loud_mix",
+              "C": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6355,8 +6355,8 @@
               "D": "显示值上升表明已成功隔音"
             },
             "distractor_misconceptions": {
-              "B": "jp_noise_control_stage_mix",
-              "C": "jp_sound_pitch_loud_mix",
+              "B": "domain_boundary_omitted",
+              "C": "jp_noise_control_stage_mix",
               "D": "jp_noise_control_stage_mix"
             },
             "hints": [
@@ -6442,7 +6442,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_noise_control_stage_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6462,40 +6462,40 @@
           "p": "关上窗户",
           "ok": "关上窗户，在传播过程中减弱噪声",
           "w1": "在声源处减弱噪声",
-          "w2": "在人耳处减弱噪声",
-          "w3": "无法减弱任何噪声"
+          "w2": "把施工声的频率降到可听范围以下",
+          "w3": "窗缝大小不会影响隔声效果"
         },
         {
           "sc": "在工厂内工人戴防噪耳罩",
           "p": "戴防噪耳罩",
           "ok": "戴防噪耳罩，在人耳处减弱噪声",
-          "w1": "在传播过程中减弱噪声",
-          "w2": "在声源处减弱噪声",
-          "w3": "增大了噪声的响度"
+          "w1": "在声源处减弱噪声",
+          "w2": "让机器发声的音调降低",
+          "w3": "把所有频率的声音完全挡住"
         },
         {
           "sc": "在城市快速路旁建隔音墙",
           "p": "建隔音墙",
           "ok": "建隔音墙，在传播过程中减弱噪声",
           "w1": "在声源处减弱噪声",
-          "w2": "在人耳处减弱噪声",
-          "w3": "改变了声音的音调"
+          "w2": "让来往汽车的喇叭发声频率降低",
+          "w3": "墙有多高都不会影响隔声效果"
         },
         {
           "sc": "在医院和学校周围禁止汽车鸣笛",
           "p": "禁止鸣笛",
           "ok": "禁止鸣笛，在声源处减弱噪声",
           "w1": "在传播过程中减弱噪声",
-          "w2": "在人耳处减弱噪声",
-          "w3": "使空气停止振动"
+          "w2": "让喇叭改发响度不变的低音",
+          "w3": "从此学校附近没有任何噪声"
         },
         {
           "sc": "给摩托车排气管加装消声器",
           "p": "加装消声器",
           "ok": "加装消声器，在声源处减弱噪声",
-          "w1": "在传播过程中减弱噪声",
-          "w2": "在人耳处减弱噪声",
-          "w3": "把超声波转化为可听声"
+          "w1": "仅直接遮住听者的耳朵",
+          "w2": "让原来每个频率的声音都降为次声",
+          "w3": "使发动机各部件的振动全部消失"
         }
       ],
       "stem_zh_template": "{sc}。分析“{p}”的主要降噪作用。",
@@ -6516,8 +6516,8 @@
             "C": "只按离道路的距离判断"
           },
           "distractor_misconceptions": {
-            "B": "jp_noise_control_stage_mix",
-            "C": "jp_sound_pitch_loud_mix"
+            "B": "jp_sound_pitch_loud_mix",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6566,7 +6566,7 @@
           "distractor_misconceptions": {
             "B": "jp_noise_control_stage_mix",
             "C": "jp_sound_pitch_loud_mix",
-            "D": "jp_noise_control_stage_mix"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6577,13 +6577,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "关好临街的窗户主要干预哪一环节？",
+              "prompt_zh": "处理后离得较远的听者也觉得安静些，能据此确定措施就装在他们耳边吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "声源",
-                "传播途径"
+                "可以确定",
+                "不能确定"
               ],
-              "sub_expected": "传播途径",
+              "sub_expected": "不能确定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6621,7 +6621,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_noise_control_stage_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6645,7 +6645,7 @@
           {
             "key": "C",
             "text": "戴耳罩、关扬声器、设屏",
-            "misconception_code": "jp_sound_pitch_loud_mix"
+            "misconception_code": "jp_noise_control_stage_mix"
           },
           {
             "key": "D",
@@ -6677,8 +6677,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_noise_control_stage_mix",
-              "C": "jp_sound_pitch_loud_mix",
-              "D": "jp_noise_control_stage_mix"
+              "C": "jp_noise_control_stage_mix",
+              "D": "jp_sound_pitch_loud_mix"
             },
             "hints": [
               {
@@ -6726,7 +6726,7 @@
             },
             "distractor_misconceptions": {
               "B": "jp_noise_control_stage_mix",
-              "C": "jp_sound_pitch_loud_mix",
+              "C": "jp_noise_control_stage_mix",
               "D": "jp_noise_control_stage_mix"
             },
             "hints": [
@@ -6829,7 +6829,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_noise_control_stage_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6848,33 +6848,33 @@
           "sc": "空箱、加 1 cm 棉毡、加 2 cm 棉毡三次测得箱外声级依次为 61、54、50 dB，缝隙相同",
           "p": "增加厚度的影响",
           "ok": "本次试验中更厚的棉毡对应较低的箱外声级",
-          "w1": "加厚后箱外声级升高",
-          "w2": "厚度加倍会使分贝数减半",
+          "w1": "每加一层棉毡就把测点移远，仍能单独看出棉毡的作用",
+          "w2": "箱外声级较低说明声源的频率减小",
           "w3": "只要加厚就能隔绝一切声音"
         },
         {
-          "sc": "甲用 1 cm 泡沫板且留缝，乙用 2 cm 木板且密封。乙箱外声级较低",
+          "sc": "同一箱体先用 1 cm 泡沫板且留缝（甲），再用 2 cm 木板且密封（乙）。乙的箱外声级较低",
           "p": "材料种类的作用",
           "ok": "还应固定厚度和缝隙再作比较",
           "w1": "只需保证测点相同就能断言木板更好",
-          "w2": "木板在所有频率下都更好",
-          "w3": "留缝肯定有利于隔声"
+          "w2": "乙箱外声级较低，说明乙箱发出的音调较低",
+          "w3": "木板在所有频率、所有安装方式下都能更好地隔声"
         },
         {
           "sc": "两次使用同厚的同一种衬层。封闭门缝前后箱外声级分别为 59、52 dB",
           "p": "封缝的影响",
           "ok": "在此装置中封缝有助于降低箱外声级",
-          "w1": "封缝使箱内声源停止振动",
-          "w2": "封缝会提高声音频率",
-          "w3": "封缝对传播毫无影响"
+          "w1": "同时调低声源音量会更好地单独检验封缝的作用",
+          "w2": "声级降低证明封缝使声源的振动频率降低",
+          "w3": "封缝后无论声源多强，箱外都听不到声音"
         },
         {
           "sc": "同一个听者沿直线逐渐远离，刚好听不见的距离由 4 m 变为 2.5 m。仅更换了同厚的衬料",
           "p": "新衬料的效果",
           "ok": "这些记录支持新衬料隔声较好，还应重复测量",
-          "w1": "距离短表明新衬料使声速减小",
-          "w2": "由距离可知声级恰好减小 1.5 dB",
-          "w3": "距离短表示隔声更差"
+          "w1": "前后两次换用不同听者也不必考虑听力差异",
+          "w2": "能听到的距离缩短证明声源的音调降低",
+          "w3": "无论选哪一种声源，听距都会缩短同样的长度"
         }
       ],
       "stem_zh_template": "用同一个箱体模拟房间，箱内同一声源持续发声，输出和位置不变。环境安静，声级计测点固定，测听距时例外。{sc}。讨论{p}。",
@@ -6885,7 +6885,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u02.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "比较两个房间模型隔声效果，怎样设置声源？",
+          "prompt_zh": "比较房间模型的不同隔声方案，怎样设置声源？",
           "action_zh": "保持同一声源的强度、频率和位置不变",
           "why_zh": "声源变化会影响接收结果，不能把差异全归给箱壁。",
           "checker": "choice.exact_with_misconception",
@@ -6901,8 +6901,8 @@
           },
           "distractor_misconceptions": {
             "A": "jp_ctrl_var_uncontrolled",
-            "C": "jp_noise_control_stage_mix",
-            "D": "jp_sound_vacuum_propagate"
+            "C": "jp_ctrl_var_uncontrolled",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -6950,8 +6950,8 @@
           },
           "distractor_misconceptions": {
             "A": "jp_ctrl_var_uncontrolled",
-            "B": "jp_noise_control_stage_mix",
-            "C": "jp_sound_vacuum_propagate"
+            "B": "jp_sound_pitch_loud_mix",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6990,13 +6990,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jp_noise_control_stage_mix"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7007,7 +7007,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "甲组用同一个声源和同厚的两种材料做隔声实验。甲材料封住全部箱缝，乙材料留出一条缝。相同测点的声级记录分别为 47 dB 和 55 dB。",
+        "stem_zh": "在同一安静环境中，一组同学用同一箱体、同一声源和同厚的两种材料做隔声实验。声源的位置、频率和强度不变。甲材料封住全部箱缝，乙材料留出一条缝。相同测点的声级记录分别为 47 dB 和 55 dB。",
         "expected_answer": "52 dB 与 55 dB，本组甲的测值较小",
         "final_answer": "52 dB 与 55 dB，本组甲的测值较小",
         "action_zh": "52 dB 与 55 dB，本组甲的测值较小",
@@ -7021,7 +7021,7 @@
           {
             "key": "B",
             "text": "47 dB 与 44 dB，乙较小",
-            "misconception_code": "jp_noise_control_stage_mix"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
@@ -7031,7 +7031,7 @@
           {
             "key": "D",
             "text": "52 dB 与 47 dB，留缝隔声更好",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "jp_noise_control_stage_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7059,7 +7059,7 @@
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
               "B": "jp_noise_control_stage_mix",
-              "C": "jp_sound_vacuum_propagate"
+              "C": "jp_noise_control_stage_mix"
             },
             "hints": [
               {
@@ -7107,8 +7107,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
-              "B": "jp_noise_control_stage_mix",
-              "D": "jp_sound_vacuum_propagate"
+              "B": "jp_ctrl_var_uncontrolled",
+              "D": "jp_noise_control_stage_mix"
             },
             "hints": [
               {
@@ -7200,12 +7200,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jp_noise_control_stage_mix"
+          "misconception_code": "jp_sound_pitch_loud_mix"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
