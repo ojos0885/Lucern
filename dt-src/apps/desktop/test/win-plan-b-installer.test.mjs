@@ -20,6 +20,19 @@ async function pathExists(p) {
   }
 }
 
+test('Windows setup distinguishes local learning data from cloud requests', async () => {
+  const source = await readFile(path.join(setupUiDir, 'LucernSetup.cs'), 'utf8');
+  const notes = Array.from(
+    source.matchAll(/cards\.Children\.Add\(MakePromiseCard\("([^"]+)",\s*"([^"]+)"\)\)/g),
+    ([, title, text]) => title + ' ' + text,
+  );
+  assert.ok(notes.some(note => /云端|云模型/.test(note)
+    && /问题|提问/.test(note) && /上下文|相关内容/.test(note)
+    && /发送|发给/.test(note) && /服务商|提供商/.test(note)),
+    'Explain what a selected cloud provider receives on the first screen');
+  assert.doesNotMatch(notes.join('\n'), /100\s*%\s*本地隐私|所有内容均不离开本机/);
+});
+
 test('Plan B WPF installer & uninstaller enforce ADR-A2 safety invariants and clean UTF-8 copy', async () => {
   const setupSrc = await readFile(path.join(setupUiDir, 'LucernSetup.cs'), 'utf8');
   const uninstSrc = await readFile(path.join(setupUiDir, 'LucernUninstaller.cs'), 'utf8');

@@ -1718,17 +1718,17 @@ namespace Lucern.Setup
             {
                 ResourceName = "carousel_01.jpg",
                 Kicker = "• 特色 1 / 3 · 原版 PDF 伴读与追问树",
-                Headline = "划选任意公式或段落，\n秒出解剖卡与追问树",
-                Description = "保留原版教材一字不差的高清排版，点击公式符号原式高亮联动，支持原地多层钻取追问与跨页溯源跳回。",
+                Headline = "等式两边的 x，\n总能直接约掉吗？",
+                Description = "选中这一步，问一句“如果 x 是 0 呢？”再点回答里的页码，回到原文核对条件。",
                 PillTitle = "01 伴读追问",
                 PillSub = "高亮 · 追问"
             },
             new CarouselSlide
             {
                 ResourceName = "carousel_02.jpg",
-                Kicker = "• 特色 2 / 3 · SymPy 一题一图 3D 引擎",
-                Headline = "后台先算准 SymPy，\n当场编译 3D 交互图",
-                Description = "拒绝 AI 瞎画草图：本地 SymPy 算准斜高与二面角，再经确定性几何主板生成可调参、多视角切换的交互图解。",
+                Kicker = "• 特色 2 / 3 · 立体几何与 SymPy 验算",
+                Headline = "斜高和高，\n分别从哪里量？",
+                Description = "转动正棱锥，找出垂直于底面的高。它和侧面上的斜高相比，哪条更长？",
                 PillTitle = "02 一题一图",
                 PillSub = "SymPy 验算"
             },
@@ -1736,8 +1736,8 @@ namespace Lucern.Setup
             {
                 ResourceName = "carousel_03.jpg",
                 Kicker = "• 特色 3 / 3 · 考纲破题手册",
-                Headline = "吃透整套期末真题，\n看到 X 立刻做 Y",
-                Description = "自动拆解真题分值权重、自然语言微调冲刺天数，联动原卷题干高亮、防坑红线与 3 秒认题型盲测。",
+                Headline = "盖住答案，\n你会从哪一步开始？",
+                Description = "按分值安排复习，回到原题找出关键条件。换一道相似的题，试着讲清第一步为什么这样做。",
                 PillTitle = "03 破题手册",
                 PillSub = "分值 · 破题"
             }
@@ -2094,7 +2094,7 @@ namespace Lucern.Setup
 
             hero.Children.Add(new TextBlock
             {
-                Text = "单用户免管理员安装，内置隔离 Python 与 SymPy 验算引擎，装完即读开源教材、零配置开用。",
+                Text = "仅为当前用户安装，无需管理员权限。打开样书做一道题，调一调参数，看答案怎样变化。",
                 FontSize = 12.2,
                 Foreground = BrushOf("#61574C"),
                 TextWrapping = TextWrapping.Wrap,
@@ -2102,7 +2102,7 @@ namespace Lucern.Setup
                 Margin = new Thickness(0, 0, 0, 16)
             });
 
-            Button installBtn = MakePrimaryButton("一键安装 Lucern · 约 15 秒", double.NaN, 44);
+            Button installBtn = MakePrimaryButton("一键安装 Lucern", double.NaN, 44);
             installBtn.Click += delegate { BeginInstall(); };
             hero.Children.Add(installBtn);
 
@@ -2202,7 +2202,7 @@ namespace Lucern.Setup
 
             TextBlock kicker = new TextBlock
             {
-                Text = "开箱即享 3 项本地承诺",
+                Text = "第一次打开澄灯",
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = BrushOf("#E58D4F"),
@@ -2212,9 +2212,9 @@ namespace Lucern.Setup
             rightGrid.Children.Add(kicker);
 
             StackPanel cards = new StackPanel();
-            cards.Children.Add(MakePromiseCard("内置 SymPy 隔离沙箱", "不污染本机 Python/Conda，数理题后台先算准再落笔。"));
-            cards.Children.Add(MakePromiseCard("3 份原版开源教材预装", "无需先配 API Key，打开即体验双语伴读与 79 套实验台。"));
-            cards.Children.Add(MakePromiseCard("100% 本地隐私 · Apache-2.0", "笔记、错题与知识库全留本机硬盘，自带 API 原价直连。"));
+            cards.Children.Add(MakePromiseCard("用 SymPy 在本机验算", "验算使用独立的 Python 环境，不改动已有的 Python 或 Conda 配置。"));
+            cards.Children.Add(MakePromiseCard("先读双语样书", "不用填写 API 密钥，就能试读 3 份样书，动手调节实验参数。"));
+            cards.Children.Add(MakePromiseCard("开源桌面端 · Apache-2.0", "笔记保存在本机。使用云端模型时，问题和相关内容会发给所选服务商。"));
             Grid.SetRow(cards, 1);
             rightGrid.Children.Add(cards);
 
