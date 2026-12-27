@@ -28,7 +28,7 @@
           "w1": "做负功",
           "w2": "不做功",
           "w3": "仅凭条件不能确定",
-          "proof": "重力沿坡向下。"
+          "proof": "重力竖直向下，沿斜面的分量指向坡底，与位移同向。"
         },
         {
           "sc": "沿斜面匀速上滑，考察重力",
@@ -74,8 +74,8 @@
             "D": "物体是否作匀速运动"
           },
           "distractor_misconceptions": {
-            "A": "hp_work_angle_cos_omitted",
-            "B": "hp_fbd_missing_force",
+            "A": "hp_kinetic_thm_frame_err",
+            "B": "domain_boundary_omitted",
             "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
@@ -124,8 +124,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_work_angle_cos_omitted",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_kinetic_thm_frame_err"
+            "B": "hp_kinetic_thm_frame_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -168,7 +168,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "is_correct": true,
@@ -180,7 +180,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -223,9 +223,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_work_angle_cos_omitted",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_kinetic_thm_frame_err"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_work_angle_cos_omitted"
             },
             "hints": [
               {
@@ -272,9 +272,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_work_angle_cos_omitted",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_kinetic_thm_frame_err"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -306,7 +306,7 @@
           {
             "key": "A",
             "text": "负功",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -316,12 +316,12 @@
           {
             "key": "C",
             "text": "零功",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
             "text": "取决于用时",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -378,7 +378,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "C",
@@ -388,7 +388,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -460,8 +460,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_work_angle_cos_omitted",
-            "B": "hp_incline_sin_cos_swap",
-            "C": "hp_fbd_missing_force"
+            "B": "hp_work_angle_cos_omitted",
+            "C": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -509,8 +509,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_work_angle_cos_omitted",
-            "B": "hp_incline_sin_cos_swap",
-            "C": "hp_fbd_missing_force"
+            "B": "sign_inversion",
+            "C": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -549,13 +549,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "is_correct": true,
@@ -575,7 +575,7 @@
           {
             "key": "A",
             "text": "−6 J",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -585,12 +585,12 @@
           {
             "key": "C",
             "text": "0",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "D",
             "text": "12 J",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -601,7 +601,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "多个恒力作用在同一质点上，如何核算总功？",
+            "prompt_zh": "多个恒力作用在同一物块上，把它视为质点，如何核算这些力对物块的总功？",
             "action_zh": "各分力的功作代数和。",
             "why_zh": "合力的功与各力做功之和相等。",
             "checker": "choice.exact_with_misconception",
@@ -613,12 +613,12 @@
               "A": "把各力大小直接相加乘路程",
               "B": "各分力的功作代数和",
               "C": "只保留正功",
-              "D": "把各力做的功按矢量合成"
+              "D": "把物块对支持面的作用力也计入总功"
             },
             "distractor_misconceptions": {
-              "A": "hp_work_angle_cos_omitted",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_disp_vs_dist_scalar_err",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -665,9 +665,9 @@
               "D": "12 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_work_angle_cos_omitted",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_fbd_missing_force"
+              "A": "sign_inversion",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_kinetic_thm_frame_err"
             },
             "hints": [
               {
@@ -760,12 +760,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "D",
@@ -786,7 +786,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "块与水平板同向加速不打滑，块仅由板的摩擦带动",
+          "sc": "板带着块沿水平方向一起直线加速，不打滑。块所受水平力只有板的摩擦，依次考察块与板",
           "ok": "前正后负，总功为零",
           "w1": "前正后负，总功为负",
           "w2": "前负后零，总功为负",
@@ -794,7 +794,7 @@
           "proof": "两接触点等速。"
         },
         {
-          "sc": "静止块落在匀速右行带上，考察共速前的块与带",
+          "sc": "初速度为零的块轻放在匀速右行的水平传送带上，共速前块只受重力、支持力和滑动摩擦力，比较块与带",
           "ok": "前正后负，总功为负",
           "w1": "前负后零，总功为负",
           "w2": "前后均负，总功为负",
@@ -841,7 +841,7 @@
             "D": "两个物体质量相同"
           },
           "distractor_misconceptions": {
-            "A": "hp_work_angle_cos_omitted",
+            "A": "hp_friction_heat_abs_vs_rel",
             "B": "hp_static_vs_kinetic_fric",
             "D": "hp_newton_action_pair"
           },
@@ -890,9 +890,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_work_angle_cos_omitted",
-            "B": "hp_static_vs_kinetic_fric",
-            "C": "hp_newton_action_pair"
+            "A": "hp_friction_heat_abs_vs_rel",
+            "B": "hp_work_angle_cos_omitted",
+            "C": "hp_static_vs_kinetic_fric"
           },
           "hints": [
             {
@@ -925,19 +925,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_friction_heat_abs_vs_rel"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "is_correct": true,
@@ -948,7 +948,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "板与块之间摩擦恒定且大小为3 N，忽略其他非机械能转化。贴合无滑动共同走2 m。",
+        "stem_zh": "板与块之间的摩擦力大小恒为3 N，忽略形变，滑动损失的机械能全部转化为接触处内能。贴合无滑动共同走2 m。",
         "expected_answer": "0",
         "final_answer": "0",
         "action_zh": "0。",
@@ -957,7 +957,7 @@
           {
             "key": "A",
             "text": "3 J",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_friction_heat_abs_vs_rel"
           },
           {
             "key": "B",
@@ -967,12 +967,12 @@
           {
             "key": "C",
             "text": "6 J",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "D",
             "text": "9 J",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -983,7 +983,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "两物体持续相对滑动，若滑动摩擦恒定且为正，求摩擦生热要用哪种距离？",
+            "prompt_zh": "先讨论有相对滑动的情形。若滑动摩擦力大小恒定，求摩擦生热要用哪种距离？",
             "action_zh": "两表面间相对滑行的路程。",
             "why_zh": "成对摩擦力的总负功取决于相对路程。",
             "checker": "choice.exact_with_misconception",
@@ -998,9 +998,9 @@
               "D": "两物体对地位移的代数和"
             },
             "distractor_misconceptions": {
-              "B": "hp_work_angle_cos_omitted",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_newton_action_pair"
+              "B": "hp_friction_heat_abs_vs_rel",
+              "C": "hp_friction_heat_abs_vs_rel",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -1047,9 +1047,9 @@
               "D": "9 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_work_angle_cos_omitted",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_newton_action_pair"
+              "A": "hp_friction_heat_abs_vs_rel",
+              "C": "hp_work_angle_cos_omitted",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -1136,17 +1136,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_friction_heat_abs_vs_rel"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "key": "D",
@@ -1197,6 +1197,14 @@
           "w2": "0",
           "w3": "−20 J",
           "proof": "力位移图为矩形。"
+        },
+        {
+          "sc": "滑块沿正横轴运动，水平力的有向分量随位置从4 N线性降至−2 N，位移为6 m，求该力的功",
+          "ok": "6 J",
+          "w1": "10 J",
+          "w2": "12 J",
+          "w3": "−6 J",
+          "proof": "前4 m力的图线在轴上方，三角形面积为8 J，后2 m下方的三角形贡献−2 J。"
         }
       ],
       "stem_zh_template": "选择适当的功的求法。{sc}。所求功是多少？",
@@ -1223,8 +1231,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
-            "B": "hp_work_angle_cos_omitted",
-            "C": "hp_kinetic_thm_frame_err"
+            "B": "hp_dim_homogeneity_exp_err",
+            "C": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -1271,9 +1279,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_xt_vt_slope_area_mix",
-            "B": "hp_work_angle_cos_omitted",
-            "C": "hp_kinetic_thm_frame_err"
+            "A": "hp_work_angle_cos_omitted",
+            "B": "hp_kinetic_thm_frame_err",
+            "C": "hp_friction_heat_abs_vs_rel"
           },
           "hints": [
             {
@@ -1306,19 +1314,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_friction_heat_abs_vs_rel"
         },
         {
           "is_correct": true,
@@ -1338,17 +1346,17 @@
           {
             "key": "A",
             "text": "$-4\\pi\\,\\text{J}$",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "B",
             "text": "$-\\pi\\,\\text{J}$",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "C",
             "text": "0",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "D",
@@ -1379,9 +1387,9 @@
               "D": "以弧长乘半径"
             },
             "distractor_misconceptions": {
-              "B": "hp_xt_vt_slope_area_mix",
+              "B": "hp_disp_vs_dist_scalar_err",
               "C": "hp_work_angle_cos_omitted",
-              "D": "hp_kinetic_thm_frame_err"
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -1428,9 +1436,9 @@
               "D": "$-2\\pi\\,\\text{J}$"
             },
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "B": "hp_work_angle_cos_omitted",
-              "C": "hp_kinetic_thm_frame_err"
+              "A": "hp_work_angle_cos_omitted",
+              "B": "hp_disp_vs_dist_scalar_err",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -1517,17 +1525,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_friction_heat_abs_vs_rel"
         },
         {
           "key": "D",
@@ -1616,13 +1624,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "与速度垂直的力有瞬时功率吗？",
+              "prompt_zh": "速度与力恰好垂直时，沿力方向的速度分量还存在吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不为零",
-                "为零"
+                "该分量为零",
+                "不为零"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "该分量为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1654,7 +1662,7 @@
           "distractor_misconceptions": {
             "A": "hp_power_avg_vs_inst_mix",
             "B": "hp_work_angle_cos_omitted",
-            "D": "hp_incline_sin_cos_swap"
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -1705,7 +1713,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ],
       "unseen_transfer": {
@@ -1724,17 +1732,17 @@
           {
             "key": "B",
             "text": "−20 W",
-            "misconception_code": "hp_power_avg_vs_inst_mix"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "C",
             "text": "0",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "D",
             "text": "40 W",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_power_avg_vs_inst_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -1761,8 +1769,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_power_avg_vs_inst_mix",
-              "C": "hp_work_angle_cos_omitted",
-              "D": "hp_incline_sin_cos_swap"
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -1809,9 +1817,9 @@
               "D": "40 W"
             },
             "distractor_misconceptions": {
-              "B": "hp_power_avg_vs_inst_mix",
-              "C": "hp_work_angle_cos_omitted",
-              "D": "hp_incline_sin_cos_swap"
+              "B": "hp_work_angle_cos_omitted",
+              "C": "hp_disp_vs_dist_scalar_err",
+              "D": "hp_power_avg_vs_inst_mix"
             },
             "hints": [
               {
@@ -1913,7 +1921,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ]
     },
@@ -1938,7 +1946,8 @@
           "vf": 3000,
           "ans": 20,
           "w1": 0.02,
-          "w2": 10.0
+          "w2": 10.0,
+          "w3": 0.05
         },
         {
           "vP": 80,
@@ -1946,7 +1955,8 @@
           "vf": 4000,
           "ans": 20,
           "w1": 0.02,
-          "w2": 10.0
+          "w2": 10.0,
+          "w3": 0.05
         },
         {
           "vP": 90,
@@ -1954,7 +1964,8 @@
           "vf": 3000,
           "ans": 30,
           "w1": 0.03,
-          "w2": 15.0
+          "w2": 15.0,
+          "w3": 0.033333
         },
         {
           "vP": 100,
@@ -1962,7 +1973,8 @@
           "vf": 4000,
           "ans": 25,
           "w1": 0.025,
-          "w2": 12.5
+          "w2": 12.5,
+          "w3": 0.04
         },
         {
           "vP": 120,
@@ -1970,7 +1982,8 @@
           "vf": 4000,
           "ans": 30,
           "w1": 0.03,
-          "w2": 15.0
+          "w2": 15.0,
+          "w3": 0.033333
         },
         {
           "vP": 120,
@@ -1978,7 +1991,8 @@
           "vf": 3000,
           "ans": 40,
           "w1": 0.04,
-          "w2": 20.0
+          "w2": 20.0,
+          "w3": 0.025
         },
         {
           "vP": 150,
@@ -1986,7 +2000,8 @@
           "vf": 5000,
           "ans": 30,
           "w1": 0.03,
-          "w2": 15.0
+          "w2": 15.0,
+          "w3": 0.033333
         },
         {
           "vP": 180,
@@ -1994,7 +2009,8 @@
           "vf": 6000,
           "ans": 30,
           "w1": 0.03,
-          "w2": 15.0
+          "w2": 15.0,
+          "w3": 0.033333
         }
       ],
       "stem_zh_template": "一辆质量1000 kg的车在平直公路上行驶，已有非零速度且低于极限速率。此后牵引功率恒为 {vP} kW，阻力恒为 {vf} N。把功率换算为瓦，并求此模型的极限速率。",
@@ -2054,13 +2070,14 @@
           "checker": "check_vehicle_startup",
           "distractor_misconceptions": {
             "{w1}": "hp_si_base_unit_mix",
-            "{w2}": "hp_startup_const_p_vs_a"
+            "{w2}": "hp_startup_const_p_vs_a",
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "牵引功率不变时，速率改变会怎样影响牵引力。"
+              "prompt_zh": "保持牵引功率不变，比较两个不同非零速率下的牵引力。"
             },
             {
               "level": 2,
@@ -2114,7 +2131,7 @@
             "expected_answer": "60",
             "checker": "check_vehicle_startup",
             "distractor_misconceptions": {
-              "80": "hp_power_avg_vs_inst_mix",
+              "80": "hp_startup_const_p_vs_a",
               "20": "hp_power_avg_vs_inst_mix"
             },
             "hints": [
@@ -2156,8 +2173,8 @@
             "expected_answer": "20",
             "checker": "check_vehicle_startup",
             "distractor_misconceptions": {
-              "26.67": "hp_power_avg_vs_inst_mix",
-              "15": "hp_startup_const_p_vs_a",
+              "26.67": "hp_startup_const_p_vs_a",
+              "15": "hp_power_avg_vs_inst_mix",
               "0.02": "hp_si_base_unit_mix"
             },
             "hints": [
@@ -2228,7 +2245,8 @@
           "ans": 10,
           "wt1": 15.0,
           "w1": 15.0,
-          "wt2": 5.0
+          "wt2": 5.0,
+          "wt3": 7.5
         },
         {
           "va": 1,
@@ -2239,7 +2257,8 @@
           "ans": 12,
           "wt1": 16.0,
           "w1": 16.0,
-          "wt2": 6.0
+          "wt2": 6.0,
+          "wt3": 9.6
         },
         {
           "va": 2,
@@ -2250,7 +2269,8 @@
           "ans": 6,
           "wt1": 12.0,
           "w1": 24.0,
-          "wt2": 3.0
+          "wt2": 3.0,
+          "wt3": 4.0
         },
         {
           "va": 2,
@@ -2261,7 +2281,8 @@
           "ans": 8,
           "wt1": 13.333333,
           "w1": 26.666667,
-          "wt2": 4.0
+          "wt2": 4.0,
+          "wt3": 5.714286
         },
         {
           "va": 1,
@@ -2272,7 +2293,8 @@
           "ans": 15,
           "wt1": 18.75,
           "w1": 18.75,
-          "wt2": 7.5
+          "wt2": 7.5,
+          "wt3": 12.5
         },
         {
           "va": 2,
@@ -2283,7 +2305,8 @@
           "ans": 9,
           "wt1": 13.5,
           "w1": 27.0,
-          "wt2": 4.5
+          "wt2": 4.5,
+          "wt3": 6.75
         },
         {
           "va": 1,
@@ -2294,7 +2317,8 @@
           "ans": 20,
           "wt1": 30.0,
           "w1": 30.0,
-          "wt2": 10.0
+          "wt2": 10.0,
+          "wt3": 15.0
         },
         {
           "va": 2,
@@ -2305,7 +2329,8 @@
           "ans": 12,
           "wt1": 24.0,
           "w1": 48.0,
-          "wt2": 6.0
+          "wt2": 6.0,
+          "wt3": 8.0
         }
       ],
       "stem_zh_template": "质量1000 kg的车从静止沿水平直路匀加速，直到牵引功率达到 {vPW} W 的上限。恒定阻力 {vf} N，加速度 {va} m/s²。先确定匀加速末速度，再求这一阶段的持续时间。",
@@ -2317,7 +2342,7 @@
           "kc_id": "h_phys.u05.t02.s3",
           "prompt_zh": "求匀加速结束时的速率（单位为 m/s）。",
           "action_zh": "$F = {vf} + 1000\\times{va} = {vF}\\text{ N}$，当功率刚达到额定值 $P$ 时即转折：$v_1 = \\frac{P}{F} = {vv1}\\text{ m/s}$。",
-          "why_zh": "匀加速阶段结束时只是达到额定功率而非最大速度，$v_1 = P/(f+ma)$ 而非 $P/f$。",
+          "why_zh": "切换时牵引功率刚达到额定值，合力仍为正。此时 $v_1=P/(f+ma)$，小于恒功率下的极限速率 $P/f$。",
           "answer_type": "numeric",
           "expected_answer": "{vv1}",
           "checker": "check_vehicle_startup",
@@ -2364,14 +2389,15 @@
           "expected_answer": "{ans}",
           "checker": "check_vehicle_startup",
           "distractor_misconceptions": {
-            "{wt1}": "hp_accel_dir_vel_dir_mix",
-            "{wt2}": "hp_startup_const_p_vs_a"
+            "{wt1}": "hp_startup_const_p_vs_a",
+            "{wt2}": "hp_power_avg_vs_inst_mix",
+            "{wt3}": "hp_fbd_missing_force"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从静止到切换点，速度图线是一条什么线。"
+              "prompt_zh": "画出匀加速阶段的速度与时间关系图，标出斜率。"
             },
             {
               "level": 2,
@@ -2425,7 +2451,7 @@
             "expected_answer": "2000",
             "checker": "check_vehicle_startup",
             "distractor_misconceptions": {
-              "1200": "hp_fbd_missing_force",
+              "1200": "hp_vector_sign_unassigned",
               "1600": "hp_fbd_missing_force"
             },
             "hints": [
@@ -2468,8 +2494,8 @@
             "checker": "check_vehicle_startup",
             "distractor_misconceptions": {
               "7.5": "hp_startup_const_p_vs_a",
-              "15": "hp_startup_const_p_vs_a",
-              "11": "hp_startup_const_p_vs_a"
+              "15": "hp_dim_homogeneity_exp_err",
+              "11": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
@@ -2537,7 +2563,7 @@
           "proof": "牵引力正比于速率倒数。"
         },
         {
-          "sc": "已用有限牵引起步，进入恒功率阶段时仍在加速",
+          "sc": "已经用有限牵引力起步，进入恒功率阶段时仍在加速，观察速率随时间的图线",
           "ok": "速度图继续上升，斜率逐渐减小",
           "w1": "速度图是水平直线",
           "w2": "速度图斜率始终不变",
@@ -2553,7 +2579,7 @@
           "proof": "加速度恒定时牵引力不变，功率随速度增加。"
         },
         {
-          "sc": "额定功率60 kW，稳定时速率20 m/s",
+          "sc": "以额定牵引功率60 kW行驶，稳定时速率20 m/s",
           "ok": "阻力3 kN",
           "w1": "阻力1.2 kN",
           "w2": "阻力60 kN",
@@ -2569,7 +2595,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t02.s4",
           "answer_type": "choice",
-          "prompt_zh": "机车沿直路牵引力与速度同向，恒功率阶段分析牵引力与速率关系，要先满足什么？",
+          "prompt_zh": "牵引力沿前进方向。用非零恒功率除以速率来推算牵引力，需要什么前提？",
           "action_zh": "速率大于零且已进入恒功率阶段。",
           "why_zh": "有限牵引力下静止瞬时牵引功率为零，恒功率模型适用于起步以后的非零速阶段。",
           "checker": "choice.exact_with_misconception",
@@ -2585,8 +2611,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_startup_const_p_vs_a",
-            "B": "hp_xt_vt_slope_area_mix",
-            "D": "hp_power_avg_vs_inst_mix"
+            "B": "hp_startup_const_p_vs_a",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -2633,9 +2659,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_startup_const_p_vs_a",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_power_avg_vs_inst_mix"
+            "A": "hp_xt_vt_slope_area_mix",
+            "C": "hp_power_avg_vs_inst_mix",
+            "D": "hp_startup_const_p_vs_a"
           },
           "hints": [
             {
@@ -2668,7 +2694,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_startup_const_p_vs_a"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": true,
@@ -2680,13 +2706,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_power_avg_vs_inst_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_power_avg_vs_inst_mix"
+          "misconception_code": "hp_startup_const_p_vs_a"
         }
       ],
       "unseen_transfer": {
@@ -2700,17 +2726,17 @@
           {
             "key": "A",
             "text": "20 m/s",
-            "misconception_code": "hp_startup_const_p_vs_a"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "B",
             "text": "25 m/s",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "C",
             "text": "30 m/s",
-            "misconception_code": "hp_power_avg_vs_inst_mix"
+            "misconception_code": "hp_startup_const_p_vs_a"
           },
           {
             "key": "D",
@@ -2726,7 +2752,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "水平路上阻力恒定且不为零，稳定的最高速率由哪个条件给出？",
+            "prompt_zh": "水平路上阻力恒定且不为零，保持额定牵引功率行驶，稳态速率由哪个条件给出？",
             "action_zh": "额定功率等于阻力大小乘稳定速率。",
             "why_zh": "稳定时合力为零，牵引力等于阻力。",
             "checker": "choice.exact_with_misconception",
@@ -2741,9 +2767,9 @@
               "D": "加速度达到最大"
             },
             "distractor_misconceptions": {
-              "B": "hp_startup_const_p_vs_a",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_power_avg_vs_inst_mix"
+              "B": "hp_fbd_missing_force",
+              "C": "hp_power_avg_vs_inst_mix",
+              "D": "hp_startup_const_p_vs_a"
             },
             "hints": [
               {
@@ -2790,9 +2816,9 @@
               "D": "15 m/s"
             },
             "distractor_misconceptions": {
-              "A": "hp_startup_const_p_vs_a",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_power_avg_vs_inst_mix"
+              "A": "hp_dim_homogeneity_exp_err",
+              "B": "hp_si_base_unit_mix",
+              "C": "hp_startup_const_p_vs_a"
             },
             "hints": [
               {
@@ -2880,7 +2906,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_startup_const_p_vs_a"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "B",
@@ -2890,12 +2916,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_power_avg_vs_inst_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_power_avg_vs_inst_mix"
+          "misconception_code": "hp_startup_const_p_vs_a"
         }
       ]
     },
@@ -2919,7 +2945,7 @@
           "proof": "净下降2 m。"
         },
         {
-          "sc": "沿弧轨下降4 m",
+          "sc": "沿弧轨运动，末位置比起点低4 m",
           "ok": "28 J",
           "w1": "7 J",
           "w2": "14 J",
@@ -2970,9 +2996,9 @@
             "D": "运动轨迹的弯曲程度"
           },
           "distractor_misconceptions": {
-            "A": "hp_grav_pe_zero_ref_err",
-            "C": "hp_work_angle_cos_omitted",
-            "D": "hp_kinetic_thm_frame_err"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_grav_pe_zero_ref_err",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -3019,9 +3045,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_grav_pe_zero_ref_err",
-            "B": "hp_work_angle_cos_omitted",
-            "D": "hp_kinetic_thm_frame_err"
+            "A": "hp_work_angle_cos_omitted",
+            "B": "hp_disp_vs_dist_scalar_err",
+            "D": "hp_grav_pe_zero_ref_err"
           },
           "hints": [
             {
@@ -3058,13 +3084,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "is_correct": true,
@@ -3076,7 +3102,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_grav_pe_zero_ref_err"
         }
       ],
       "unseen_transfer": {
@@ -3104,7 +3130,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "把参考零势能面上移，同一物体在固定点的重力势能怎样变化？",
+            "prompt_zh": "近地重力均匀，若把参考零势能面上移，同一物体在固定点的重力势能怎样变化？",
             "action_zh": "减少一个固定量。",
             "why_zh": "在同一位置，新参考面下的有向高度更小。",
             "checker": "check_energy_dissipation",
@@ -3120,8 +3146,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_grav_pe_zero_ref_err",
-              "C": "hp_work_angle_cos_omitted",
-              "D": "hp_kinetic_thm_frame_err"
+              "C": "hp_grav_pe_zero_ref_err",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -3169,8 +3195,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_grav_pe_zero_ref_err",
-              "B": "hp_work_angle_cos_omitted",
-              "C": "hp_kinetic_thm_frame_err"
+              "B": "hp_disp_vs_dist_scalar_err",
+              "C": "hp_work_angle_cos_omitted"
             },
             "hints": [
               {
@@ -3207,12 +3233,12 @@
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "C",
             "text": "−16 J",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "D",
@@ -3275,12 +3301,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "key": "C",
@@ -3290,7 +3316,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_grav_pe_zero_ref_err"
         }
       ]
     },
@@ -3357,9 +3383,9 @@
             "D": "读出弹簧总长度"
           },
           "distractor_misconceptions": {
-            "A": "hp_elastic_pe_work_err",
-            "C": "hp_hooke_x_len_swap",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "hp_xt_vt_slope_area_mix",
+            "C": "hp_xt_vt_slope_area_mix",
+            "D": "hp_hooke_x_len_swap"
           },
           "hints": [
             {
@@ -3407,8 +3433,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_elastic_pe_work_err",
-            "B": "hp_hooke_x_len_swap",
-            "C": "hp_xt_vt_slope_area_mix"
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "hp_hooke_x_len_swap"
           },
           "hints": [
             {
@@ -3451,13 +3477,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_hooke_x_len_swap"
         },
         {
           "is_correct": true,
@@ -3478,7 +3504,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "初末形变量由刻度尺读出，同一弹簧劲度系数100 N/m。伸长10 cm到伸长20 cm。",
+        "stem_zh": "另取原长足够、劲度系数100 N/m的理想轻弹簧，形变均在弹性限度内。用刻度尺测得形变如下。伸长10 cm到伸长20 cm。",
         "expected_answer": "1.5 J",
         "final_answer": "1.5 J",
         "action_zh": "1.5 J。",
@@ -3506,9 +3532,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_elastic_pe_work_err",
-              "C": "hp_hooke_x_len_swap",
-              "D": "hp_xt_vt_slope_area_mix"
+              "B": "hp_hooke_x_len_swap",
+              "C": "domain_boundary_omitted",
+              "D": "hp_elastic_pe_work_err"
             },
             "hints": [
               {
@@ -3568,11 +3594,11 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "储能由压缩变成拉伸一定增大吗？",
+                "prompt_zh": "形变由压缩变成拉伸，弹性势能一定增大吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "不一定",
+                  "一定"
                 ],
                 "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
@@ -3661,12 +3687,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_hooke_x_len_swap"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_hooke_x_len_swap"
         },
         {
           "key": "D",
@@ -3747,8 +3773,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_grav_pe_zero_ref_err",
-            "C": "hp_work_angle_cos_omitted",
-            "D": "hp_vector_sign_unassigned"
+            "C": "hp_grav_pe_zero_ref_err",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -3795,9 +3821,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_grav_pe_zero_ref_err",
-            "C": "hp_work_angle_cos_omitted",
-            "D": "hp_vector_sign_unassigned"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_grav_pe_zero_ref_err",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -3840,19 +3866,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_grav_pe_zero_ref_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         }
       ],
       "unseen_transfer": {
@@ -3867,7 +3893,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "将重20 N的均匀液体从内壁竖直的等截面容器，全部转入另一等截面容器，无损耗。底面均在地面，液深由0.5 m变为1 m。",
+        "stem_zh": "将重20 N的均匀液体从一只直筒容器全部转入另一只直筒容器，均为竖直放置、水平底面、各处横截面积不变，忽略液体损失。底面均在地面，液深由0.5 m变为1 m。",
         "expected_answer": "5 J",
         "final_answer": "5 J",
         "action_zh": "5 J。",
@@ -3880,47 +3906,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "均匀细链悬垂在竖直方向，哪一点是该悬垂段的重心？",
+            "prompt_zh": "先在均匀液柱内取一根竖直的细液柱作类比，细液柱的重心在何处？",
             "action_zh": "该段的中点。",
-            "why_zh": "均匀直线段关于中点质量分布对称。",
+            "why_zh": "直筒中均匀液体上下各薄层的质量与厚度成正比，关于半高处对称。",
             "checker": "check_energy_dissipation",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "该段上端",
-              "B": "该段下端",
+              "A": "细液柱顶端",
+              "B": "细液柱底端",
               "C": "该段的中点",
               "D": "任意点"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_grav_pe_zero_ref_err",
-              "B": "hp_work_angle_cos_omitted",
-              "D": "hp_vector_sign_unassigned"
+              "B": "hp_grav_pe_zero_ref_err",
+              "D": "hp_grav_pe_zero_ref_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等分成上下两半。"
+                "prompt_zh": "想想其横截面积和密度沿竖直方向是否改变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把均匀链条按长度分成相等的两段，质量相等吗？",
+                "prompt_zh": "能按高度把细液柱分成质量相等的上下两段吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等",
-                  "相等"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "相等",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "均匀直线段关于中点质量分布对称。据此可得“该段的中点”。"
+                "prompt_zh": "直筒中均匀液体上下各薄层的质量与厚度成正比，关于半高处对称。由此得到“该段的中点”。"
               }
             ]
           },
@@ -3929,7 +3955,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u05.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "液体重力势能增加多少？",
+            "prompt_zh": "液体重力势能的增量是多少？",
             "action_zh": "5 J。",
             "why_zh": "均匀液柱重心在半高处，重心高度变化乘液体总重。重心升高0.25 m。",
             "checker": "check_energy_dissipation",
@@ -3945,25 +3971,25 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_grav_pe_zero_ref_err",
-              "B": "hp_work_angle_cos_omitted",
-              "C": "hp_vector_sign_unassigned"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "求两次底面和液面的中间高度。"
+                "prompt_zh": "将两次底面和液面的高度标在同一根竖直坐标轴上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原容器体积等于实际液体体积吗？",
+                "prompt_zh": "只看液深，能知道重心相对地面的高度吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必",
-                  "一定"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "未必",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3983,12 +4009,12 @@
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "20 J",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "D",
@@ -4050,17 +4076,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_grav_pe_zero_ref_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         }
       ]
     },
@@ -4108,7 +4134,7 @@
           "w3": "round(m * (v2*v2 - v1*v1) + Wf, 4)"
         }
       },
-      "stem_zh_template": "质量为 $m = {m}\\text{ kg}$ 的物体在水平拉力作用下沿粗糙水平面从初速度 $v_1 = {v1}\\text{ m/s}$ 加速到末速度 $v_2 = {v2}\\text{ m/s}$，运动过程中物体克服阻力做功 $W_f = {Wf}\\text{ J}$。请用动能定理由物体动能增量 $\\Delta E_k$ 求拉力所做的功 $W_F$（单位：$\\text{J}$）。",
+      "stem_zh_template": "以地面为惯性系，物体视为质点，只有牵引和阻力做功。质量为 $m = {m}\\text{ kg}$ 的物体在水平拉力作用下沿粗糙水平面从初速度 $v_1 = {v1}\\text{ m/s}$ 加速到末速度 $v_2 = {v2}\\text{ m/s}$，运动过程中物体克服阻力做功 $W_f = {Wf}\\text{ J}$。请用动能定理由物体动能增量 $\\Delta E_k$ 求拉力所做的功 $W_F$（单位：$\\text{J}$）。",
       "final_answer_template": "{WF} J",
       "steps": [
         {
@@ -4126,7 +4152,7 @@
           "expected_answer": "{dEk}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_kinetic_thm_frame_err",
-            "{s1_w2}": "hp_kinetic_thm_frame_err",
+            "{s1_w2}": "hp_dim_homogeneity_exp_err",
             "{s1_w3}": "hp_kinetic_thm_frame_err"
           },
           "hints": [
@@ -4275,8 +4301,8 @@
             "expected_answer": "-40",
             "distractor_misconceptions": {
               "40": "hp_work_angle_cos_omitted",
-              "-24": "hp_work_angle_cos_omitted",
-              "24": "hp_work_angle_cos_omitted"
+              "-24": "hp_kinetic_thm_frame_err",
+              "24": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -4313,7 +4339,7 @@
           {
             "key": "B",
             "text": "-24 J",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "C",
@@ -4323,7 +4349,7 @@
           {
             "key": "D",
             "text": "24 J",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "concept_rubric": [
@@ -4421,7 +4447,7 @@
           "w3": "round(m * 10 * h, 4)"
         }
       },
-      "stem_zh_template": "质量为 {m} kg 的小滑块由静止沿固定粗糙曲面滑下，竖直下降 {h} m，到达底端时速率为 {v} m/s。只考虑重力、法向力和阻力，g＝10 m/s²。先分析重力做功，再求克服阻力做的功。",
+      "stem_zh_template": "本次滑行确有摩擦耗能。质量为 {m} kg 的小滑块由静止沿固定粗糙曲面滑下，竖直下降 {h} m，到达底端时速率为 {v} m/s。只考虑重力、法向力和阻力，g＝10 m/s²。先分析重力做功，再求克服阻力做的功。",
       "final_answer_template": "{Wf} J",
       "steps": [
         {
@@ -4440,7 +4466,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_energy_conserv_noncons",
             "{s1_w2}": "hp_dim_homogeneity_exp_err",
-            "{s1_w3}": "hp_energy_conserv_noncons"
+            "{s1_w3}": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -4494,13 +4520,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "固定光滑轨道的法向力对沿轨道运动的质点做功吗？",
+              "prompt_zh": "固定轨道即使粗糙，其法向力在物体沿面滑动时会做功吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "做正功",
-                "不做功"
+                "会",
+                "不会"
               ],
-              "sub_expected": "不做功",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4546,7 +4572,7 @@
             "expected_answer": "48",
             "distractor_misconceptions": {
               "64": "hp_kinetic_thm_frame_err",
-              "16": "hp_kinetic_thm_frame_err"
+              "16": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -4587,15 +4613,15 @@
             "unit_suffix": "J",
             "expected_answer": "12",
             "distractor_misconceptions": {
-              "60": "hp_energy_conserv_noncons",
-              "48": "hp_work_angle_cos_omitted",
+              "60": "hp_fbd_missing_force",
+              "48": "hp_kinetic_thm_frame_err",
               "4": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出重力功并减去动能变化量。"
+                "prompt_zh": "把已求得的动能增量与重力功并列，检查有没有遗漏负功。"
               },
               {
                 "level": 2,
@@ -4621,12 +4647,12 @@
           {
             "key": "A",
             "text": "60 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "B",
             "text": "48 J",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "C",
@@ -4689,7 +4715,7 @@
           "proof": "耗散60 J。"
         },
         {
-          "sc": "在水平轨道与理想弹簧挡墙间往返，碰撞无耗散，初动能120 J，最终停止且弹簧恢复原长，阻力30 N",
+          "sc": "在水平轨道上先撞向初始为原长的理想弹簧挡墙再弹回，弹簧无耗散，初动能120 J，最终停止且弹簧恢复原长，阻力30 N",
           "ok": "4 m",
           "w1": "5 m",
           "w2": "6 m",
@@ -4705,7 +4731,7 @@
           "proof": "共耗散200 J。"
         },
         {
-          "sc": "在斜面往返后回到底部，初末动能400 J与100 J，阻力50 N",
+          "sc": "从斜面底端滑上又回到原处，初末动能400 J与100 J，阻力50 N",
           "ok": "6 m",
           "w1": "2 m",
           "w2": "3 m",
@@ -4732,9 +4758,9 @@
             "D": "实际滑动总路程"
           },
           "distractor_misconceptions": {
-            "A": "hp_kinetic_thm_frame_err",
-            "B": "hp_incline_sin_cos_swap",
-            "C": "hp_work_angle_cos_omitted"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -4781,9 +4807,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_kinetic_thm_frame_err",
-            "B": "hp_incline_sin_cos_swap",
-            "C": "hp_work_angle_cos_omitted"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "hp_kinetic_thm_frame_err",
+            "C": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -4794,13 +4820,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "法向支持力在固定光滑法向约束下做功吗？",
+              "prompt_zh": "物块沿固定弯轨运动，轨道的法向力在各小段上都与速度垂直吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "做",
-                "不做"
+                "是",
+                "否"
               ],
-              "sub_expected": "不做",
+              "sub_expected": "是",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4820,19 +4846,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": true,
@@ -4866,7 +4892,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "物块从同一位置出发又返回，重力在全程的功如何？",
+            "prompt_zh": "滑块回到出发时的高度，重力在往返全程的功如何？",
             "action_zh": "为零。",
             "why_zh": "回到同一高度，重力势能无净变化。",
             "checker": "check_energy_dissipation",
@@ -4881,9 +4907,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_kinetic_thm_frame_err",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_work_angle_cos_omitted"
+              "A": "hp_disp_vs_dist_scalar_err",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_friction_heat_abs_vs_rel"
             },
             "hints": [
               {
@@ -4931,8 +4957,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_kinetic_thm_frame_err",
-              "B": "hp_incline_sin_cos_swap",
-              "D": "hp_work_angle_cos_omitted"
+              "B": "hp_disp_vs_dist_scalar_err",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -4969,7 +4995,7 @@
           {
             "key": "B",
             "text": "5 m",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "C",
@@ -4979,7 +5005,7 @@
           {
             "key": "D",
             "text": "6 m",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_energy_conserv_noncons"
           }
         ],
         "concept_rubric": [
@@ -5031,17 +5057,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "D",
@@ -5078,15 +5104,15 @@
           "proof": "所有力总功为14 J。"
         },
         {
-          "sc": "同一物块在最低点以不同速率通过，动摩擦因数恒定且为正，比较单位路程发热量",
+          "sc": "同一物块以不同速率滑过最低点，动摩擦因数恒定且为正，比较在该点附近每单位微小路程的摩擦生热",
           "ok": "较快时较大",
           "w1": "较快时较小",
           "w2": "相同",
           "w3": "瞬时发热均为零",
-          "proof": "速率越大则压力越大，每米耗散的能量越大。"
+          "proof": "最低点速率越大，内轨为维持运动需提供的支持力越大，滑动摩擦力也越大。对足够短的同一段弧，较快者产生的热量较多。"
         },
         {
-          "sc": "球滑到内轨最高点恰好不断开，取底部势能为零",
+          "sc": "质点滑至内轨最高点恰好保持接触，取底部势能为零",
           "ok": "顶点动能是物重乘半径的一半",
           "w1": "顶点动能等于零",
           "w2": "顶点动能等于底部动能",
@@ -5118,8 +5144,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_vert_circ_rope_vs_rod",
-            "C": "hp_kinetic_thm_frame_err",
-            "D": "hp_centripetal_extra_force"
+            "C": "hp_energy_conserv_noncons",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -5166,9 +5192,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_vert_circ_rope_vs_rod",
+            "B": "hp_energy_conserv_noncons",
             "C": "hp_kinetic_thm_frame_err",
-            "D": "hp_centripetal_extra_force"
+            "D": "hp_vert_circ_rope_vs_rod"
           },
           "hints": [
             {
@@ -5207,7 +5233,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_vert_circ_rope_vs_rod"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": false,
@@ -5219,7 +5245,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_vert_circ_rope_vs_rod"
         }
       ],
       "unseen_transfer": {
@@ -5238,7 +5264,7 @@
           {
             "key": "B",
             "text": "4 N",
-            "misconception_code": "hp_vert_circ_rope_vs_rod"
+            "misconception_code": "hp_centripetal_extra_force"
           },
           {
             "key": "C",
@@ -5248,7 +5274,7 @@
           {
             "key": "D",
             "text": "6 N",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_vert_circ_rope_vs_rod"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5274,8 +5300,8 @@
               "D": "只用重力"
             },
             "distractor_misconceptions": {
-              "A": "hp_vert_circ_rope_vs_rod",
-              "B": "hp_kinetic_thm_frame_err",
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_fbd_missing_force",
               "D": "hp_centripetal_extra_force"
             },
             "hints": [
@@ -5323,9 +5349,9 @@
               "D": "6 N"
             },
             "distractor_misconceptions": {
-              "B": "hp_vert_circ_rope_vs_rod",
+              "B": "hp_centripetal_extra_force",
               "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_centripetal_extra_force"
+              "D": "hp_vert_circ_rope_vs_rod"
             },
             "hints": [
               {
@@ -5417,7 +5443,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_vert_circ_rope_vs_rod"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "C",
@@ -5427,7 +5453,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_vert_circ_rope_vs_rod"
         }
       ]
     },
@@ -5451,7 +5477,7 @@
           "proof": "高度取−1 m。"
         },
         {
-          "sc": "同一弹簧从原长分别缓慢压缩和拉伸相等距离",
+          "sc": "同一水平弹簧无损耗地从原长分别缓慢压缩和拉伸相等距离",
           "ok": "储能相同，外力输入均为正",
           "w1": "只有拉伸能储能",
           "w2": "压缩储能较少",
@@ -5467,7 +5493,7 @@
           "proof": "支持力垂直速度。"
         },
         {
-          "sc": "固定弹簧在光滑水平面上弹出小块，忽略一切损耗",
+          "sc": "一端固定的受压弹簧在光滑水平面上弹出原本静止的小块，忽略一切损耗",
           "ok": "块和弹簧系统机械能守恒",
           "w1": "单独块的动能不变",
           "w2": "系统总动能不变",
@@ -5498,9 +5524,9 @@
             "D": "认定任何内力都不改变机械能"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
+            "A": "hp_kinetic_thm_frame_err",
             "C": "hp_grav_pe_zero_ref_err",
-            "D": "hp_elastic_pe_work_err"
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -5534,7 +5560,7 @@
           "answer_type": "choice",
           "prompt_zh": "哪项判断成立？",
           "action_zh": "{ok}。",
-          "why_zh": "基准面只改势能数值，守恒要检查是否只发生动能和系统内势能之间的转化。{proof}",
+          "why_zh": "参考面的选择影响势能的数值。计入相应势能后，要检查其余各力做功的代数和在任意一段内是否都为零。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -5547,9 +5573,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
-            "B": "hp_grav_pe_zero_ref_err",
-            "C": "hp_elastic_pe_work_err"
+            "A": "hp_grav_pe_zero_ref_err",
+            "B": "hp_elastic_pe_work_err",
+            "C": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -5572,7 +5598,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "基准面只改势能数值，守恒要检查是否只发生动能和系统内势能之间的转化。{proof}因此，{ok}。"
+              "prompt_zh": "参考面的选择影响势能的数值。计入相应势能后，要检查其余各力做功的代数和在任意一段内是否都为零。{proof}。由此得到“{ok}”。"
             }
           ]
         }
@@ -5582,19 +5608,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_grav_pe_zero_ref_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_elastic_pe_work_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_elastic_pe_work_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": true,
@@ -5614,17 +5640,17 @@
           {
             "key": "A",
             "text": "25 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "35 J",
-            "misconception_code": "hp_grav_pe_zero_ref_err"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "C",
             "text": "45 J",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "D",
@@ -5656,8 +5682,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_energy_conserv_noncons",
-              "B": "hp_grav_pe_zero_ref_err",
-              "D": "hp_elastic_pe_work_err"
+              "B": "sign_inversion",
+              "D": "hp_grav_pe_zero_ref_err"
             },
             "hints": [
               {
@@ -5704,9 +5730,9 @@
               "D": "15 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "B": "hp_grav_pe_zero_ref_err",
-              "C": "hp_elastic_pe_work_err"
+              "A": "sign_inversion",
+              "B": "hp_kinetic_thm_frame_err",
+              "C": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -5793,17 +5819,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_grav_pe_zero_ref_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_elastic_pe_work_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_elastic_pe_work_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "D",
@@ -5883,8 +5909,8 @@
             "D": "只看重力势能即可"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
-            "B": "hp_grav_pe_zero_ref_err",
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_energy_conserv_noncons",
             "D": "hp_elastic_pe_work_err"
           },
           "hints": [
@@ -6017,9 +6043,9 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "两个子系统的机械能之和守恒且没有遗漏相互作用势能，甲增加的机械能从何处来？",
+            "prompt_zh": "先考虑一般情形。两个子系统的机械能之和守恒，若甲的机械能增加，乙应怎样变化？",
             "action_zh": "乙等量减少。",
-            "why_zh": "内部传递的能量在两个子系统间一增一减。",
+            "why_zh": "甲乙两份已经包含所有机械能且不重复计数，任意时段内二者的变化量之和为零。",
             "checker": "check_energy_dissipation",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6032,9 +6058,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "B": "hp_grav_pe_zero_ref_err",
-              "C": "hp_elastic_pe_work_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_energy_conserv_noncons",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6057,7 +6083,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "内部传递的能量在两个子系统间一增一减。据此可得“乙等量减少”。"
+                "prompt_zh": "甲乙两份已经包含所有机械能且不重复计数，任意时段内二者的变化量之和为零。由此得到“乙等量减少”。"
               }
             ]
           },
@@ -6081,9 +6107,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "B": "hp_grav_pe_zero_ref_err",
-              "D": "hp_elastic_pe_work_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_energy_conserv_noncons",
+              "D": "hp_kinetic_thm_frame_err"
             },
             "hints": [
               {
@@ -6094,13 +6120,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "总机械能恒定且只包含甲乙两份，乙的末机械能是否应由总量减去甲的末值？",
+                "prompt_zh": "增量等于末值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不应该",
-                  "应该"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "应该",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6115,12 +6141,12 @@
           {
             "key": "A",
             "text": "−4 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "+8 J",
-            "misconception_code": "hp_grav_pe_zero_ref_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "C",
@@ -6130,7 +6156,7 @@
           {
             "key": "D",
             "text": "−8 J",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           }
         ],
         "concept_rubric": [
@@ -6213,12 +6239,12 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "轻杆一端绕光滑固定轴转，等质量球置于中点和末端，从水平静止下摆到竖直",
+          "sc": "轻杆一端绕光滑固定轴转动，等质量球固定于中点和末端，从水平位置静止下摆到竖直位置，忽略阻力",
           "ok": "双球系统守恒，单球可发生机械能转移",
           "w1": "每球分别守恒",
           "w2": "总动能不变",
           "w3": "杆对各球功都为正",
-          "proof": "两球速度比1比2而高度变化比1比2，动能分配不同于势能减少比例。"
+          "proof": "中点的线速率是末端的一半，两球增加的动能之比是一比四，而两球重力做功之比是一比二。杆把机械能从中点球传给末端球。"
         },
         {
           "sc": "开伞后，人和伞一起匀速竖直下降",
@@ -6229,7 +6255,7 @@
           "proof": "动能不变，重力势能减小。"
         },
         {
-          "sc": "光滑可动弧槽在光滑水平地面后退，滑块下滑时槽获得速度",
+          "sc": "初态都静止，光滑可动弧槽在光滑水平地面上后退，滑块下滑使槽获得速度，无其他能量输入或耗散",
           "ok": "滑块与槽系统守恒，滑块向槽传递能量",
           "w1": "滑块单独守恒",
           "w2": "槽动能不变",
@@ -6268,9 +6294,9 @@
             "D": "不能，因为重力不保守"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
-            "C": "hp_kinetic_thm_frame_err",
-            "D": "hp_elastic_pe_work_err"
+            "A": "hp_kinetic_thm_frame_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_grav_pe_zero_ref_err"
           },
           "hints": [
             {
@@ -6384,7 +6410,7 @@
           {
             "key": "A",
             "text": "3 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "B",
@@ -6394,12 +6420,12 @@
           {
             "key": "C",
             "text": "5 J",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "D",
             "text": "8 J",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "misconception_code": "hp_fbd_missing_force"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6425,9 +6451,9 @@
               "D": "固定曲面会主动增加动能"
             },
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "B": "hp_kinetic_thm_frame_err",
-              "D": "hp_elastic_pe_work_err"
+              "A": "hp_kinetic_thm_frame_err",
+              "B": "hp_fbd_missing_force",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -6474,9 +6500,9 @@
               "D": "8 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_elastic_pe_work_err"
+              "A": "hp_kinetic_thm_frame_err",
+              "C": "hp_energy_conserv_noncons",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -6611,7 +6637,7 @@
         },
         {
           "sc": "选择重锤",
-          "ok": "保证器材承载允许时选密度大、体积小的重锤",
+          "ok": "在器材允许范围内选质量适当大、密度大、迎风面积小的重锤",
           "w1": "同质量时尽量增大迎风面积",
           "w2": "用大而轻的纸团",
           "w3": "让重锤落下时擦着支架",
@@ -6641,21 +6667,21 @@
           "step_id": "s1",
           "kc_id": "h_phys.u05.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "用重锤和打点计时器验证机械能守恒，怎样独立确定某点的速度？",
+          "prompt_zh": "用重锤和打点计时器验证机械能守恒，怎样独立估算某计时点的速率？",
           "action_zh": "用相邻两侧点的距离和对应时间。",
           "why_zh": "从计时与长度记录测速，避免用待验证定律算出被检验的数据。",
           "checker": "check_energy_dissipation",
           "expected_answer": "B",
           "options": {
-            "A": "直接假定机械能守恒反推",
+            "A": "直接套用机械能守恒反推",
             "B": "用相邻两侧点的距离和对应时间",
             "C": "只用下降高度和重力加速度",
-            "D": "只用重锤质量"
+            "D": "将下降高度直接除以重锤的质量"
           },
           "distractor_misconceptions": {
             "A": "hp_exp_meche_use_gt_vel",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_ticker_period_count_err"
+            "C": "hp_exp_meche_use_gt_vel",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -6702,9 +6728,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_meche_use_gt_vel",
+            "A": "hp_ticker_period_count_err",
             "B": "hp_energy_conserv_noncons",
-            "D": "hp_ticker_period_count_err"
+            "D": "hp_exp_meche_use_gt_vel"
           },
           "hints": [
             {
@@ -6741,7 +6767,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_exp_meche_use_gt_vel"
+          "misconception_code": "hp_ticker_period_count_err"
         },
         {
           "is_correct": false,
@@ -6759,7 +6785,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_exp_meche_use_gt_vel"
         }
       ],
       "unseen_transfer": {
@@ -6802,9 +6828,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_exp_meche_use_gt_vel",
+              "A": "hp_energy_conserv_noncons",
               "B": "hp_energy_conserv_noncons",
-              "D": "hp_ticker_period_count_err"
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -6836,7 +6862,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u05.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "哪一个受空气阻力相对重力的影响更小？",
+            "prompt_zh": "哪只重锤的空气阻力与自身重力之比较小？若一样大也请指出。",
             "action_zh": "甲更小。",
             "why_zh": "在相同重力场和同速下比较面积除以质量。甲的比值减半。",
             "checker": "check_energy_dissipation",
@@ -6851,9 +6877,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_exp_meche_use_gt_vel",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_ticker_period_count_err"
+              "B": "hp_energy_conserv_noncons",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6890,17 +6916,17 @@
           {
             "key": "B",
             "text": "乙更小",
-            "misconception_code": "hp_exp_meche_use_gt_vel"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "C",
             "text": "两者相同",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
             "text": "仅看速度方向",
-            "misconception_code": "hp_ticker_period_count_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -6952,7 +6978,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_exp_meche_use_gt_vel"
+          "misconception_code": "hp_ticker_period_count_err"
         },
         {
           "key": "B",
@@ -6967,7 +6993,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_exp_meche_use_gt_vel"
         }
       ]
     },
@@ -7028,10 +7054,11 @@
           "s1_w3": "h",
           "w1": "(x_sum/0.04)**2",
           "w2": "0.5*(x_sum/0.02)**2",
-          "w3": "0.5*(x_sum/0.08)**2"
+          "w3": "0.5*(x_sum/0.08)**2",
+          "gap": "round(10*h-(x_sum/0.04)**2/2,6)"
         }
       },
-      "stem_zh_template": "落体法检验机械能守恒。重锤从静止释放至某计数点时下降 {h} m，相邻计数点间隔0.02 s，该点前后两段位移共 {x_sum} m。取 g＝10 m/s²，用对称时间窗估算瞬时速度。为与单位质量重力势能的减少量比较，求单位质量的动能增加量。",
+      "stem_zh_template": "将下列记录视为估算所用数据，运算保留中间位数。落体法检验机械能守恒。重锤从静止释放至某计数点时下降 {h} m，相邻计数点间隔0.02 s，该点前后两段位移共 {x_sum} m。取 g＝10 m/s²，用对称时间窗估算瞬时速度。为与单位质量重力势能的减少量比较，求单位质量的动能增加量。",
       "final_answer_template": "{half_v2} J/kg",
       "steps": [
         {
@@ -7048,8 +7075,8 @@
           "unit_suffix": "J/kg",
           "expected_answer": "{gh}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_energy_conserv_noncons",
-            "{s1_w2}": "hp_energy_conserv_noncons",
+            "{s1_w1}": "hp_grav_pe_zero_ref_err",
+            "{s1_w2}": "hp_kinetic_thm_frame_err",
             "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -7091,9 +7118,9 @@
           "unit_suffix": "J/kg",
           "expected_answer": "{half_v2}",
           "distractor_misconceptions": {
-            "{w1}": "hp_energy_conserv_noncons",
+            "{w1}": "hp_kinetic_thm_frame_err",
             "{w2}": "hp_ticker_period_count_err",
-            "{w3}": "hp_ticker_period_count_err"
+            "{w3}": "hp_kinematics_avg_v_err"
           },
           "hints": [
             {
@@ -7116,7 +7143,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$v\\approx {x_sum}/0.04={v_n}$ m/s，故单位质量动能增加约 {half_v2} J/kg。"
+              "prompt_zh": "$v\\approx {x_sum}/0.04={v_n}$ m/s，故单位质量动能增加约 {half_v2} J/kg。每千克势能减少量减去动能增量，按这些读数得 {gap} J/kg。是否超出实验误差范围，还需知道仪器精度和重复测量结果。"
             }
           ]
         }
@@ -7126,7 +7153,7 @@
           "text_zh": "{w1} J/kg",
           "is_correct": false,
           "answer_value": "{w1} J/kg",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "text_zh": "{half_v2} J/kg",
@@ -7144,7 +7171,7 @@
           "text_zh": "{w3} J/kg",
           "is_correct": false,
           "answer_value": "{w3} J/kg",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_kinematics_avg_v_err"
         }
       ],
       "unseen_transfer": {
@@ -7224,8 +7251,8 @@
             "expected_answer": "0.395",
             "distractor_misconceptions": {
               "0": "hp_energy_conserv_noncons",
-              "7.605": "hp_energy_conserv_noncons",
-              "0.79": "hp_energy_conserv_noncons"
+              "7.605": "hp_kinetic_thm_frame_err",
+              "0.79": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -7267,12 +7294,12 @@
           {
             "key": "C",
             "text": "7.605 J/kg",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
             "text": "0.79 J/kg",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "reference_solver": "ast:str(round((8*t**2*g*h-x*x)/(8*t**2), 3)) + ' J/kg'",
@@ -7299,7 +7326,7 @@
         {
           "key": "A",
           "text": "{w1} J/kg",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "B",
@@ -7314,7 +7341,7 @@
         {
           "key": "D",
           "text": "{w3} J/kg",
-          "misconception_code": "hp_ticker_period_count_err"
+          "misconception_code": "hp_kinematics_avg_v_err"
         }
       ]
     },
@@ -7330,7 +7357,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "下落中有空气阻力",
+          "sc": "比较同一段高度内的动能增量与势能减少量，重锤下落中有空气阻力",
           "ok": "动能增量偏小",
           "w1": "动能增量等于势能减少量",
           "w2": "重力增大",
@@ -7389,9 +7416,9 @@
             "D": "初动能"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_meche_use_gt_vel",
-            "B": "hp_energy_conserv_noncons",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "hp_dim_homogeneity_exp_err",
+            "B": "hp_xt_vt_slope_area_mix",
+            "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -7428,7 +7455,7 @@
           "answer_type": "choice",
           "prompt_zh": "怎样判读？",
           "action_zh": "{ok}。",
-          "why_zh": "阻力做负功，动能增量小于重力势能减少量，图线斜率反映实际加速度。{proof}",
+          "why_zh": "有阻力做负功时，动能增量小于势能减少量。以速率平方的一半为纵轴、下降高度为横轴时，匀变速图线的斜率才直接给出向下的加速度。{proof}",
           "checker": "check_energy_dissipation",
           "expected_answer": "A",
           "options": {
@@ -7438,9 +7465,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_exp_meche_use_gt_vel",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_xt_vt_slope_area_mix"
+            "B": "hp_energy_conserv_noncons",
+            "C": "hp_xt_vt_slope_area_mix",
+            "D": "hp_exp_meche_use_gt_vel"
           },
           "hints": [
             {
@@ -7463,7 +7490,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "阻力做负功，动能增量小于重力势能减少量，图线斜率反映实际加速度。{proof}因此，{ok}。"
+              "prompt_zh": "有阻力做负功时，动能增量小于势能减少量。以速率平方的一半为纵轴、下降高度为横轴时，匀变速图线的斜率才直接给出向下的加速度。{proof}。由此得到“{ok}”。"
             }
           ],
           "step_index": 2,
@@ -7483,19 +7510,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_exp_meche_use_gt_vel"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_exp_meche_use_gt_vel"
         }
       ],
       "unseen_transfer": {
@@ -7523,7 +7550,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "若重锤受恒定向上的阻力，如何用实测加速度估算单位质量阻力？",
+            "prompt_zh": "若仅受重力和恒定向上的阻力，以向下为正，如何用实测加速度估算每千克所受阻力大小？",
             "action_zh": "当地重力加速度减去实测加速度。",
             "why_zh": "向下为正，重力减阻力等于质量乘加速度。",
             "checker": "check_energy_dissipation",
@@ -7538,9 +7565,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_exp_meche_use_gt_vel",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_xt_vt_slope_area_mix"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -7587,9 +7614,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_exp_meche_use_gt_vel",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_kinetic_thm_frame_err",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -7600,13 +7627,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算百分比的基准是重力功吗？",
+                "prompt_zh": "同一个能量差除以不同的参照量，百分比会相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一般不同",
+                  "一定相同"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "一般不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7621,7 +7648,7 @@
           {
             "key": "A",
             "text": "4%",
-            "misconception_code": "hp_exp_meche_use_gt_vel"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "B",
@@ -7631,12 +7658,12 @@
           {
             "key": "C",
             "text": "5%",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
             "text": "10%",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_energy_conserv_noncons"
           }
         ],
         "concept_rubric": [
@@ -7693,17 +7720,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_exp_meche_use_gt_vel"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_exp_meche_use_gt_vel"
         }
       ]
     },
@@ -7727,7 +7754,7 @@
           "proof": "船速乘0.5是绳速。"
         },
         {
-          "sc": "水平杆上滑环以4 m/s向滑轮正下方运动，绳与水平夹60°，另一端悬重物",
+          "sc": "滑轮高于水平杆，滑环沿杆以4 m/s驶向滑轮正下方，绳与水平夹60°，另一端悬挂重物",
           "ok": "重物下降2 m/s",
           "w1": "重物上升4 m/s",
           "w2": "重物下降8 m/s",
@@ -7735,7 +7762,7 @@
           "proof": "斜绳每秒缩短2 m。"
         },
         {
-          "sc": "直杆两端分别沿竖直墙和水平地面运动，杆与地面成45°，上端下滑",
+          "sc": "定长直杆的两端沿竖直墙和水平地面滑动，杆与地面成45°，上端下滑",
           "ok": "下端远离墙且速率与上端相等",
           "w1": "下端向墙靠近",
           "w2": "下端速率一定为零",
@@ -7759,7 +7786,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t07.s1",
           "answer_type": "choice",
-          "prompt_zh": "理想不可伸长轻绳连接两物体，通过固定光滑滑轮，两个张力功率如何关联？",
+          "prompt_zh": "绷紧的理想不可伸长轻绳连接两个物体，中间只经过一只固定光滑滑轮，两个张力的功率如何关联？",
           "action_zh": "沿绳速度按长度约束关联，张力总功率为零。",
           "why_zh": "张力相同，绳段的长度变化率互相抵消。",
           "checker": "choice.exact_with_misconception",
@@ -7775,8 +7802,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_rope_proj_vel_decomp",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_kinetic_thm_frame_err"
+            "C": "hp_work_angle_cos_omitted",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -7824,7 +7851,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_rope_proj_vel_decomp",
-            "C": "hp_energy_conserv_noncons",
+            "C": "hp_work_angle_cos_omitted",
             "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
@@ -7870,7 +7897,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "is_correct": false,
@@ -7890,7 +7917,7 @@
           {
             "key": "A",
             "text": "减少4 J",
-            "misconception_code": "hp_rope_proj_vel_decomp"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "B",
@@ -7900,12 +7927,12 @@
           {
             "key": "C",
             "text": "增加8 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
             "text": "不变",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7916,7 +7943,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "连接体若受到外部卷扬机牵引，想判断机械能守恒尤其要检查什么？",
+            "prompt_zh": "以重物和地球为系统，外部卷扬机通过轻绳牵引，判断机械能守恒尤其要检查什么？",
             "action_zh": "卷扬机通过绳是否输入或移出能量。",
             "why_zh": "外部驱动可通过张力输入或取走机械能。",
             "checker": "choice.exact_with_misconception",
@@ -7931,15 +7958,15 @@
               "D": "卷扬机通过绳是否输入或移出能量"
             },
             "distractor_misconceptions": {
-              "A": "hp_rope_proj_vel_decomp",
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_kinetic_thm_frame_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_rope_proj_vel_decomp",
+              "C": "hp_particle_model_ref_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只把物体作为系统。"
+                "prompt_zh": "标出系统边界和重物所受的力。"
               },
               {
                 "level": 2,
@@ -7965,7 +7992,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u05.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "重物机械能怎样改变？",
+            "prompt_zh": "计入重力势能，所述整段运动中重物的机械能怎样改变？",
             "action_zh": "增加4 J。",
             "why_zh": "重物机械能增量为张力的有向功。净向上半米。",
             "checker": "choice.exact_with_misconception",
@@ -7980,9 +8007,9 @@
               "D": "不变"
             },
             "distractor_misconceptions": {
-              "A": "hp_rope_proj_vel_decomp",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_kinetic_thm_frame_err"
+              "A": "hp_work_angle_cos_omitted",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -7993,13 +8020,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "上升时张力做正功吗？",
+                "prompt_zh": "竖直向上的张力在重物去、回同一段时，所做功的符号会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8079,7 +8106,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "key": "D",
@@ -8108,7 +8135,7 @@
           "proof": "动能按一比四分配，重力功比一比二。"
         },
         {
-          "sc": "两不等质量物块由轻绳跨光滑定滑轮相连，较重一块下降",
+          "sc": "两不等质量的物块分别悬在一根绷紧、不可伸长的轻绳两端，轻绳跨光滑定滑轮，较重一块下降",
           "ok": "绳将机械能从重块传给轻块",
           "w1": "重块机械能增加",
           "w2": "两物块各自守恒",
@@ -8116,10 +8143,10 @@
           "proof": "重块向下，绳向上。"
         },
         {
-          "sc": "物块在水平光滑面压缩固定弹簧又弹回原长",
+          "sc": "物块在水平光滑面上压缩一端固定的理想轻弹簧，随后弹簧恢复原长",
           "ok": "压缩时弹簧对块做负功，回弹时做正功",
           "w1": "压缩时弹簧力做正功",
-          "w2": "全程物块动能不变",
+          "w2": "压缩和回弹期间物块的动能始终不变",
           "w3": "弹簧与块的机械能必增加",
           "proof": "先储能再释能。"
         },
@@ -8140,7 +8167,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "两小球固定在同一轻杆不同位置，绕固定轴转动，哪一量相同？",
+          "prompt_zh": "两小球固定在同一刚性轻杆上，距固定转轴的距离均非零且不同，杆正在转动。哪一量必定相同？",
           "action_zh": "角速度。",
           "why_zh": "刚杆各处用同样时间转过同一角度。",
           "checker": "choice.exact_with_misconception",
@@ -8155,9 +8182,9 @@
             "D": "角速度"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
-            "B": "hp_gear_belt_v_omega_mix",
-            "C": "hp_kinetic_thm_frame_err"
+            "A": "hp_gear_belt_v_omega_mix",
+            "B": "hp_kinetic_thm_frame_err",
+            "C": "hp_gear_belt_v_omega_mix"
           },
           "hints": [
             {
@@ -8205,7 +8232,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_energy_conserv_noncons",
-            "C": "hp_gear_belt_v_omega_mix",
+            "C": "hp_work_angle_cos_omitted",
             "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
@@ -8251,7 +8278,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "is_correct": false,
@@ -8276,17 +8303,17 @@
           {
             "key": "B",
             "text": "+1 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "C",
             "text": "−3 J",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
             "text": "+3 J",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8312,9 +8339,9 @@
               "D": "系统总机械能"
             },
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
-              "C": "hp_gear_belt_v_omega_mix",
-              "D": "hp_kinetic_thm_frame_err"
+              "A": "hp_kinetic_thm_frame_err",
+              "C": "hp_work_angle_cos_omitted",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -8361,9 +8388,9 @@
               "D": "+3 J"
             },
             "distractor_misconceptions": {
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_gear_belt_v_omega_mix",
-              "D": "hp_kinetic_thm_frame_err"
+              "B": "hp_work_angle_cos_omitted",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -8460,7 +8487,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_work_angle_cos_omitted"
         },
         {
           "key": "D",
@@ -8489,59 +8516,67 @@
           "vm": 1,
           "ans": 0.5,
           "xmax": 1.0,
-          "w1": 0.25
+          "w1": 0.25,
+          "w2": 0
         },
         {
           "vk": 20,
           "vm": 2,
           "ans": 1.0,
           "xmax": 2.0,
-          "w1": 0.5
+          "w1": 0.5,
+          "w2": 0
         },
         {
           "vk": 30,
           "vm": 3,
           "ans": 1.0,
           "xmax": 2.0,
-          "w1": 0.5
+          "w1": 0.5,
+          "w2": 0
         },
         {
           "vk": 20,
           "vm": 4,
           "ans": 2.0,
           "xmax": 4.0,
-          "w1": 1.0
+          "w1": 1.0,
+          "w2": 0
         },
         {
           "vk": 25,
           "vm": 5,
           "ans": 2.0,
           "xmax": 4.0,
-          "w1": 1.0
+          "w1": 1.0,
+          "w2": 0
         },
         {
           "vk": 30,
           "vm": 6,
           "ans": 2.0,
           "xmax": 4.0,
-          "w1": 1.0
+          "w1": 1.0,
+          "w2": 0
         },
         {
           "vk": 40,
           "vm": 8,
           "ans": 2.0,
           "xmax": 4.0,
-          "w1": 1.0
+          "w1": 1.0,
+          "w2": 0
         },
         {
           "vk": 50,
           "vm": 10,
           "ans": 2.0,
           "xmax": 4.0,
-          "w1": 1.0
+          "w1": 1.0,
+          "w2": 0
         }
       ],
-      "stem_zh_template": "竖直轻弹簧下端固定，劲度系数 {vk} N/m，质量 {vm} kg 的物块在弹簧原长处从静止释放。全程满足胡克定律，无能量损耗，g＝10 m/s²。以最大压缩量作对照，求物块首次下行最快时的压缩量。",
+      "stem_zh_template": "按一维模型，弹簧原长和导向行程足够，忽略侧弯和接触变形。竖直轻弹簧下端固定，劲度系数 {vk} N/m，质量 {vm} kg 的物块在弹簧原长处从静止释放。全程满足胡克定律，无能量损耗，g＝10 m/s²。以最大压缩量作对照，求物块首次下行最快时的压缩量。",
       "final_answer_template": "{ans} m",
       "steps": [
         {
@@ -8555,9 +8590,9 @@
           "expected_answer": "C",
           "checker": "check_energy_dissipation",
           "distractor_misconceptions": {
-            "A": "hp_elastic_pe_work_err",
+            "A": "hp_hooke_x_len_swap",
             "B": "hp_accel_dir_vel_dir_mix",
-            "D": "hp_energy_conserv_noncons"
+            "D": "hp_elastic_pe_work_err"
           },
           "hints": [
             {
@@ -8568,13 +8603,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "总势能最小时，守恒的机械能中哪部分最大？",
+              "prompt_zh": "物块下行过程中合力由向下变为向上时，合力做功的正负会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总势能",
-                "动能"
+                "会",
+                "不会"
               ],
-              "sub_expected": "动能",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8604,8 +8639,9 @@
           "expected_answer": "{ans}",
           "checker": "check_spring_energy",
           "distractor_misconceptions": {
-            "{xmax}": "hp_elastic_pe_work_err",
-            "{w1}": "hp_elastic_pe_work_err"
+            "{xmax}": "hp_accel_dir_vel_dir_mix",
+            "{w1}": "hp_elastic_pe_work_err",
+            "{w2}": "hp_hooke_x_len_swap"
           },
           "hints": [
             {
@@ -8666,7 +8702,7 @@
             "checker": "check_work_energy_thm",
             "distractor_misconceptions": {
               "0": "hp_grav_pe_zero_ref_err",
-              "3": "hp_energy_conserv_noncons"
+              "3": "hp_kinetic_thm_frame_err"
             },
             "hints": [
               {
@@ -8708,8 +8744,8 @@
             "checker": "check_spring_energy",
             "distractor_misconceptions": {
               "6": "hp_elastic_pe_work_err",
-              "10": "hp_elastic_pe_work_err",
-              "2": "hp_energy_conserv_noncons"
+              "10": "hp_energy_conserv_noncons",
+              "2": "hp_kinetic_thm_frame_err"
             },
             "hints": [
               {
@@ -8808,7 +8844,7 @@
           "proof": "需知道非重力总功。"
         }
       ],
-      "stem_zh_template": "质量恒定的物体在下列过程中运动。{sc}。机械能如何变化？",
+      "stem_zh_template": "以地面为参考系，计入物体动能和重力势能，除题述作用、重力和接触面的法向力外，无其他作用。质量恒定的物体在下列过程中运动。{sc}。机械能如何变化？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -8827,9 +8863,9 @@
             "D": "动能变化量"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
-            "B": "hp_kinetic_thm_frame_err",
-            "C": "hp_work_angle_cos_omitted"
+            "A": "hp_grav_pe_zero_ref_err",
+            "B": "hp_elastic_pe_work_err",
+            "C": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -8961,7 +8997,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "把重力势能与理想弹簧势能计入机械能，除此两力外的功之和对应什么？",
+            "prompt_zh": "一般情况下，若把重力和理想弹簧力对应的势能都计入，且无其他势能，除此两种力外的功之和对应什么？",
             "action_zh": "机械能的增量。",
             "why_zh": "将保守力功写成势能减少量后移项即可。",
             "checker": "check_energy_dissipation",
@@ -8976,9 +9012,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_work_angle_cos_omitted"
+              "B": "hp_grav_pe_zero_ref_err",
+              "C": "hp_elastic_pe_work_err",
+              "D": "hp_kinetic_thm_frame_err"
             },
             "hints": [
               {
@@ -9010,7 +9046,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u05.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "其他力的合功是多少？",
+            "prompt_zh": "回到给定的无弹簧情形，除重力以外各力做功的代数和是多少？",
             "action_zh": "+2 J。",
             "why_zh": "动能增量与重力势能增量相加。势能减少4 J。",
             "checker": "check_energy_dissipation",
@@ -9025,9 +9061,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_energy_conserv_noncons",
+              "A": "hp_work_angle_cos_omitted",
               "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_work_angle_cos_omitted"
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -9059,7 +9095,7 @@
           {
             "key": "A",
             "text": "−2 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "B",
@@ -9074,7 +9110,7 @@
           {
             "key": "D",
             "text": "0",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_energy_conserv_noncons"
           }
         ],
         "concept_rubric": [
@@ -9197,7 +9233,7 @@
           "proof": "路程为5 m。"
         }
       ],
-      "stem_zh_template": "滑动摩擦大小4 N，物体与板接触滑行，以相对路程计算摩擦生热。{sc}。生热多少？",
+      "stem_zh_template": "滑动摩擦大小4 N，物体与板接触滑行，全部滑动耗散转化为接触处内能。{sc}。生热多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -9217,8 +9253,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_friction_heat_abs_vs_rel",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_kinetic_thm_frame_err"
+            "C": "hp_newton_action_pair",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -9266,8 +9302,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_friction_heat_abs_vs_rel",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_kinetic_thm_frame_err"
+            "C": "hp_disp_vs_dist_scalar_err",
+            "D": "hp_conveyor_scratch_vs_disp"
           },
           "hints": [
             {
@@ -9316,13 +9352,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_conveyor_scratch_vs_disp"
         }
       ],
       "unseen_transfer": {
@@ -9337,7 +9373,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "滑块与板在地面系中的摩擦功分别已知。对块做2 J，对板做−5 J。",
+        "stem_zh": "滑块与板接触，滑动耗散全部转为热，已知这一对摩擦力在地面系中各自做的功。对块做2 J，对板做−5 J。",
         "expected_answer": "3 J",
         "final_answer": "3 J",
         "action_zh": "3 J。",
@@ -9350,7 +9386,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "若系统受到驱动又有摩擦生热，热量和机械能减少量在什么条件下相等？",
+            "prompt_zh": "允许有外部驱动，哪项条件能保证摩擦热等于系统机械能减少量？",
             "action_zh": "另无机械功输入输出，也无其他能量转化。",
             "why_zh": "外部驱动可能补回摩擦耗散的能量，必须计入。",
             "checker": "check_energy_dissipation",
@@ -9365,9 +9401,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_friction_heat_abs_vs_rel",
-              "B": "hp_energy_conserv_noncons",
-              "D": "hp_kinetic_thm_frame_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_friction_heat_abs_vs_rel",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -9415,8 +9451,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_friction_heat_abs_vs_rel",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_kinetic_thm_frame_err"
+              "C": "hp_work_angle_cos_omitted",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -9427,13 +9463,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "功的代数和能为负吗？",
+                "prompt_zh": "一对相互作用力的大小相同，两个作用点的位移也必须相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "必须",
+                  "不必"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不必",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9458,12 +9494,12 @@
           {
             "key": "C",
             "text": "7 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "D",
             "text": "9 J",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           }
         ],
         "concept_rubric": [
@@ -9525,12 +9561,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_conveyor_scratch_vs_disp"
         }
       ]
     },
@@ -9586,7 +9622,7 @@
           "proof": "质量乘25。"
         }
       ],
-      "stem_zh_template": "质量2 kg的静止物块放在水平长带上直到共速，带速恒定且由理想电机维持，忽略其他损耗。{sc}。电机额外耗电多少？",
+      "stem_zh_template": "质量2 kg的静止物块放在水平长带上直到共速，带速恒定且由理想电机维持，动摩擦因数恒定且为正，忽略其他损耗。{sc}。电机额外耗电多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -9606,8 +9642,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_friction_heat_abs_vs_rel",
-            "B": "hp_conveyor_scratch_vs_disp",
-            "D": "hp_energy_conserv_noncons"
+            "B": "hp_energy_conserv_noncons",
+            "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -9655,8 +9691,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_friction_heat_abs_vs_rel",
-            "B": "hp_conveyor_scratch_vs_disp",
-            "D": "hp_energy_conserv_noncons"
+            "B": "hp_kinetic_thm_frame_err",
+            "D": "hp_conveyor_scratch_vs_disp"
           },
           "hints": [
             {
@@ -9699,7 +9735,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "is_correct": true,
@@ -9711,7 +9747,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_conveyor_scratch_vs_disp"
         }
       ],
       "unseen_transfer": {
@@ -9726,7 +9762,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "物块在水平匀速带上只因带的摩擦而由静止加速到共速，已知理想电机为此额外做的功。额外功12 J。",
+        "stem_zh": "物块在水平匀速带上只因带的恒定滑动摩擦而由静止加速到共速，已知理想电机为此额外做的功。额外功12 J。",
         "expected_answer": "6 J",
         "final_answer": "6 J",
         "action_zh": "6 J。",
@@ -9739,30 +9775,30 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "水平带以恒定正速度运行，忽略其他阻力，接上的块已有同向初速，额外电机功可以怎样直接求？",
-            "action_zh": "用带速乘块所受有向摩擦冲量。",
-            "why_zh": "驱动装置平衡块给带的切向作用，带速恒定时功为速率乘有向冲量。",
+            "prompt_zh": "先考虑更一般的情形。取水平带的恒定速度方向为正，块有较小的同向初速。块仅靠恒定的水平摩擦力加速，额外电机功怎样直接求？",
+            "action_zh": "带速乘块所受有向摩擦力，再乘滑动时间",
+            "why_zh": "带速不变，额外驱动力抵消块给带的摩擦作用。驱动功是额外驱动力与带位移的乘积。由牛顿第二定律，摩擦力乘滑动时间又等于质量乘速度增量。",
             "checker": "check_conveyor_plank_crit",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "用带速乘块所受有向摩擦冲量",
-              "B": "用带速乘块末动量",
+              "A": "带速乘块所受有向摩擦力，再乘滑动时间",
+              "B": "用带速乘块的质量和末速",
               "C": "用块初速乘带长",
               "D": "取块动能增量的绝对值"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_friction_heat_abs_vs_rel",
-              "C": "hp_conveyor_scratch_vs_disp",
-              "D": "hp_energy_conserv_noncons"
+              "B": "hp_kinetic_thm_frame_err",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_friction_heat_abs_vs_rel"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨清受力对象。"
+                "prompt_zh": "画出物块和带面在同一时间段的运动。"
               },
               {
                 "level": 2,
@@ -9779,7 +9815,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "驱动装置平衡块给带的切向作用，带速恒定时功为速率乘有向冲量。据此可得“用带速乘块所受有向摩擦冲量”。"
+                "prompt_zh": "带速不变，额外驱动力抵消块给带的摩擦作用。驱动功是额外驱动力与带位移的乘积。由牛顿第二定律，摩擦力乘滑动时间又等于质量乘速度增量。由此得到“带速乘块所受有向摩擦力，再乘滑动时间”。"
               }
             ]
           },
@@ -9788,7 +9824,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u05.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "接触处生热多少？",
+            "prompt_zh": "回到从静止开始的题设。直至共速，接触处的生热量是多少？",
             "action_zh": "6 J。",
             "why_zh": "从静止匀加速至带速，摩擦耗散与块动能增加量各占一半。取12的一半。",
             "checker": "check_conveyor_plank_crit",
@@ -9816,13 +9852,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "块对地位移为带位移的一半吗？",
+                "prompt_zh": "在水平带上匀加速到共速时，块的初速度会影响本段的平均速度吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恒定摩擦下不是",
-                  "恒定摩擦下是"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "恒定摩擦下是",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9909,7 +9945,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "C",
@@ -9919,7 +9955,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_conveyor_scratch_vs_disp"
         }
       ]
     },
@@ -9990,26 +10026,26 @@
             "D": "把静摩擦力功再加一次"
           },
           "distractor_misconceptions": {
-            "A": "hp_friction_heat_abs_vs_rel",
-            "B": "hp_conveyor_crit_fric_err",
-            "D": "hp_conveyor_scratch_vs_disp"
+            "A": "hp_kinetic_thm_frame_err",
+            "B": "hp_grav_pe_zero_ref_err",
+            "D": "hp_friction_heat_abs_vs_rel"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较两个端点高度。"
+              "prompt_zh": "把动能、与位置有关的能量和内能分开。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "匀速上行会增加货物势能吗？",
+              "prompt_zh": "只研究货物，水平运动和沿坡运动时重力的功一定相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "会",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10040,8 +10076,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_friction_heat_abs_vs_rel",
-            "C": "hp_conveyor_crit_fric_err",
-            "D": "hp_conveyor_scratch_vs_disp"
+            "C": "hp_energy_conserv_noncons",
+            "D": "hp_conveyor_crit_fric_err"
           },
           "hints": [
             {
@@ -10086,18 +10122,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_conveyor_crit_fric_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_conveyor_crit_fric_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "动摩擦为2 N，计入第一次和第二次相对滑动，过渡阶段无滑动。相对前滑2 m再后滑1 m。",
+        "stem_zh": "外部控制带速，滑动摩擦力大小为2 N，忽略磨损和声能，计入第一次和第二次相对滑动，过渡阶段无滑动。相对前滑2 m再后滑1 m。",
         "expected_answer": "6 J",
         "final_answer": "6 J",
         "action_zh": "6 J。",
@@ -10106,12 +10142,12 @@
           {
             "key": "A",
             "text": "10 J",
-            "misconception_code": "hp_friction_heat_abs_vs_rel"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           },
           {
             "key": "B",
             "text": "14 J",
-            "misconception_code": "hp_conveyor_crit_fric_err"
+            "misconception_code": "hp_friction_heat_abs_vs_rel"
           },
           {
             "key": "C",
@@ -10147,9 +10183,9 @@
               "D": "只计共速后的阶段"
             },
             "distractor_misconceptions": {
-              "B": "hp_friction_heat_abs_vs_rel",
-              "C": "hp_conveyor_crit_fric_err",
-              "D": "hp_conveyor_scratch_vs_disp"
+              "B": "hp_conveyor_scratch_vs_disp",
+              "C": "hp_friction_heat_abs_vs_rel",
+              "D": "hp_conveyor_crit_fric_err"
             },
             "hints": [
               {
@@ -10196,8 +10232,8 @@
               "D": "6 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_friction_heat_abs_vs_rel",
-              "B": "hp_conveyor_crit_fric_err",
+              "A": "hp_disp_vs_dist_scalar_err",
+              "B": "hp_friction_heat_abs_vs_rel",
               "C": "hp_conveyor_scratch_vs_disp"
             },
             "hints": [
@@ -10295,12 +10331,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_conveyor_crit_fric_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_conveyor_crit_fric_err"
         }
       ]
     },
@@ -10356,7 +10392,7 @@
           "proof": "重力做负功。"
         }
       ],
-      "stem_zh_template": "沿直轨的初始运动方向取坐标正向，除重力和接触力外无其他力，轨道均固定，记录动能与机械能随位置变化的图。{sc}。两图斜率的符号依次是什么？",
+      "stem_zh_template": "沿各段直线运动方向取坐标正向，机械能只计动能和重力势能，除重力和接触力外无其他力，轨道均固定，记录动能与机械能随位置变化的图。{sc}。两图斜率的符号依次是什么？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -10375,9 +10411,9 @@
             "D": "作用时间"
           },
           "distractor_misconceptions": {
-            "B": "hp_energy_graph_slope_err",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_energy_conserv_noncons"
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "hp_energy_graph_slope_err",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -10425,7 +10461,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_energy_graph_slope_err",
-            "C": "hp_xt_vt_slope_area_mix",
+            "C": "hp_vector_sign_unassigned",
             "D": "hp_energy_conserv_noncons"
           },
           "hints": [
@@ -10475,7 +10511,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
@@ -10510,7 +10546,7 @@
           {
             "key": "D",
             "text": "+10 N",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10521,7 +10557,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "保守力对应的势能随坐标增加而上升时，该力沿坐标轴的分量怎样？",
+            "prompt_zh": "先看一般规律。在势能图的某个直线段上，势能随坐标增大而严格上升，对应保守力沿坐标轴的分量如何？",
             "action_zh": "图线上升且斜率为正处力分量为负。",
             "why_zh": "保守力沿该方向的分量是势能图斜率的相反数。",
             "checker": "choice.exact_with_misconception",
@@ -10537,8 +10573,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_energy_graph_slope_err",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_energy_conserv_noncons"
+              "C": "hp_fbd_missing_force",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -10570,7 +10606,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u05.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "该段保守力分量是多少？",
+            "prompt_zh": "题设这一段的保守力分量是多少？",
             "action_zh": "+5 N。",
             "why_zh": "用初势能减末势能后除以有向位移。斜率−5 J/m。",
             "checker": "choice.exact_with_misconception",
@@ -10587,24 +10623,24 @@
             "distractor_misconceptions": {
               "B": "hp_energy_graph_slope_err",
               "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_energy_conserv_noncons"
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看图线向右的升降。"
+                "prompt_zh": "先计算有向坐标差对应的能量改变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "力的符号需要翻转斜率的符号吗？",
+                "prompt_zh": "如果把整个势能图向上平移，图线斜率会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要",
-                  "不要"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10684,7 +10720,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
@@ -10714,7 +10750,8 @@
           "ans": 10,
           "mu": 0.2,
           "w1": 6,
-          "w2": 2
+          "w2": 2,
+          "w3": -10
         },
         {
           "vk1": 8,
@@ -10722,7 +10759,8 @@
           "ans": 12,
           "mu": 0.2,
           "w1": 8,
-          "w2": 4
+          "w2": 4,
+          "w3": -12
         },
         {
           "vk1": 10,
@@ -10730,7 +10768,8 @@
           "ans": 16,
           "mu": 0.3,
           "w1": 10,
-          "w2": 4
+          "w2": 4,
+          "w3": -16
         },
         {
           "vk1": 12,
@@ -10738,7 +10777,8 @@
           "ans": 20,
           "mu": 0.4,
           "w1": 12,
-          "w2": 4
+          "w2": 4,
+          "w3": -20
         },
         {
           "vk1": 14,
@@ -10746,7 +10786,8 @@
           "ans": 20,
           "mu": 0.3,
           "w1": 14,
-          "w2": 8
+          "w2": 8,
+          "w3": -20
         },
         {
           "vk1": 16,
@@ -10754,7 +10795,8 @@
           "ans": 20,
           "mu": 0.2,
           "w1": 16,
-          "w2": 12
+          "w2": 12,
+          "w3": -20
         },
         {
           "vk1": 18,
@@ -10762,7 +10804,8 @@
           "ans": 24,
           "mu": 0.3,
           "w1": 18,
-          "w2": 12
+          "w2": 12,
+          "w3": -24
         },
         {
           "vk1": 20,
@@ -10770,10 +10813,11 @@
           "ans": 30,
           "mu": 0.5,
           "w1": 20,
-          "w2": 10
+          "w2": 10,
+          "w3": -30
         }
       ],
-      "stem_zh_template": "水平拉力使物块在粗糙水平面上滑行，随后撤去拉力。运动中阻力不变，动能随位移变化图线在受拉段的斜率为 {vk1} N，在撤力后的斜率为 −{vk2} N。先求阻力，再求受拉段的拉力大小。",
+      "stem_zh_template": "取前进为正方向，水平作用只有沿运动方向的驱动力和与之反向的阻力。水平拉力使物块在粗糙水平面上滑行，随后撤去拉力。运动中阻力不变，动能随位移变化图线在受拉段的斜率为 {vk1} N，在撤力后的斜率为 −{vk2} N。先求阻力，再求受拉段的拉力大小。",
       "final_answer_template": "{ans} N",
       "steps": [
         {
@@ -10788,7 +10832,7 @@
           "checker": "check_energy_dissipation",
           "distractor_misconceptions": {
             "{vk1}": "hp_energy_graph_slope_err",
-            "{ans}": "hp_energy_graph_slope_err"
+            "{ans}": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -10824,13 +10868,14 @@
           "kc_id": "h_phys.u05.t09.s2",
           "prompt_zh": "求受拉段的拉力大小（单位为 N）。",
           "action_zh": "$F = k_1 + f = {vk1} + {vk2} = {ans}\\text{ N}$。",
-          "why_zh": "前段图像斜率是拉力与摩擦力的合力，求外力必须加回摩擦力。",
+          "why_zh": "前段动能随位移变化图线的斜率是沿运动方向的合力分量。把阻力大小加回去，才能得到驱动力大小。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_energy_dissipation",
           "distractor_misconceptions": {
             "{w1}": "hp_energy_graph_slope_err",
-            "{w2}": "hp_fbd_missing_force"
+            "{w2}": "hp_fbd_missing_force",
+            "{w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -10891,7 +10936,7 @@
             "checker": "check_energy_dissipation",
             "distractor_misconceptions": {
               "6": "hp_energy_graph_slope_err",
-              "9": "hp_energy_graph_slope_err"
+              "9": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -10934,7 +10979,7 @@
             "distractor_misconceptions": {
               "3": "hp_energy_graph_slope_err",
               "6": "hp_fbd_missing_force",
-              "12": "hp_energy_graph_slope_err"
+              "12": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -11036,8 +11081,8 @@
           "unit_suffix": "J",
           "expected_answer": "{W}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_energy_graph_slope_err",
-            "{s1_w2}": "hp_energy_graph_slope_err",
+            "{s1_w1}": "hp_xt_vt_slope_area_mix",
+            "{s1_w2}": "hp_work_angle_cos_omitted",
             "{s1_w3}": "hp_energy_graph_slope_err"
           },
           "hints": [
@@ -11070,8 +11115,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u05.t09.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求末速率（单位为 m/s）。",
-          "action_zh": "$v = \\sqrt{\\frac{2\\times{W}}{ {m} }} = {v}\\text{ m/s}$。",
+          "prompt_zh": "求末速率（单位为 m/s，非整数时保留六位有效数字）。",
+          "action_zh": "$v = \\sqrt{\\frac{2\\times{W}}{ {m} }} \\approx {v}\\text{ m/s}$。",
           "why_zh": "光滑水平面合外力功即为变力功 $W$，直接转化为末动能。",
           "checker": "check_energy_dissipation",
           "enforce_target_unit": false,
@@ -11079,7 +11124,7 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v}",
           "distractor_misconceptions": {
-            "{w1}": "hp_kinetic_thm_frame_err",
+            "{w1}": "hp_xt_vt_slope_area_mix",
             "{w2}": "hp_kinetic_thm_frame_err",
             "{w3}": "hp_dim_homogeneity_exp_err"
           },
@@ -11104,7 +11149,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$v = \\sqrt{\\frac{2\\times{W}}{ {m} }} = {v}\\text{ m/s}$。"
+              "prompt_zh": "$v = \\sqrt{\\frac{2\\times{W}}{ {m} }} \\approx {v}\\text{ m/s}$。"
             }
           ]
         }
@@ -11120,7 +11165,7 @@
           "text_zh": "{w1} m/s",
           "is_correct": false,
           "answer_value": "{w1} m/s",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "text_zh": "{w2} m/s",
@@ -11169,8 +11214,8 @@
             "unit_suffix": "J",
             "expected_answer": "64",
             "distractor_misconceptions": {
-              "48": "hp_energy_graph_slope_err",
-              "96": "hp_energy_graph_slope_err"
+              "48": "hp_xt_vt_slope_area_mix",
+              "96": "hp_work_angle_cos_omitted"
             },
             "hints": [
               {
@@ -11212,8 +11257,8 @@
             "expected_answer": "8",
             "distractor_misconceptions": {
               "4": "hp_kinetic_thm_frame_err",
-              "16": "hp_kinetic_thm_frame_err",
-              "64": "hp_dim_homogeneity_exp_err"
+              "16": "hp_dim_homogeneity_exp_err",
+              "64": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -11250,7 +11295,7 @@
           {
             "key": "B",
             "text": "16 m/s",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
@@ -11260,7 +11305,7 @@
           {
             "key": "D",
             "text": "64 m/s",
-            "misconception_code": "hp_dim_homogeneity_exp_err"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           }
         ],
         "concept_rubric": [
@@ -11325,7 +11370,7 @@
         {
           "key": "B",
           "text": "{w1} m/s",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "C",

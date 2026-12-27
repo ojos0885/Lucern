@@ -688,13 +688,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "金属中能自由移动的主要载流粒子是什么？",
+                "prompt_zh": "验电器一开始带负电，说明它的正负电荷总量如何比较？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "金属原子核",
-                  "电子"
+                  "所带负电荷量的绝对值较大",
+                  "正电荷更多"
                 ],
-                "sub_expected": "电子",
+                "sub_expected": "所带负电荷量的绝对值较大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14522,13 +14522,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "断路后完好定值电阻没有电流，它的电压降是多少？",
+              "prompt_zh": "在低压仿真中，若只有一只串联小灯泡被短接，外电路还可能导通吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "电源电压",
-                "零"
+                "整条电路必定断开",
+                "通过另一只灯泡仍有通路"
               ],
-              "sub_expected": "零",
+              "sub_expected": "通过另一只灯泡仍有通路",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14679,13 +14679,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "断路后完好定值电阻没有电流，它的电压降是多少？",
+                "prompt_zh": "比较两类故障时，电流表和电压表中，哪一个应串入被测支路？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "电源电压",
-                  "零"
+                  "电流表",
+                  "电压表"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "电流表",
                 "sub_checker": "check_closed_choice"
               },
               {

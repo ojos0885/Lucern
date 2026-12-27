@@ -15,7 +15,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "静水中悬浮的微小花粉碎粒无规则运动，把等时间间隔记录的位置连成折线",
+          "sc": "排除对流和仪器漂移后，静水中悬浮的微小花粉碎粒仍无规则运动，把等时间间隔记录的位置连成折线",
           "ok": "属布朗运动，折线只连接采样点",
           "w1": "折线就是某个水分子的轨迹",
           "w2": "每两点间必匀速直线运动",
@@ -62,7 +62,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u12.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "显微镜观察布朗运动时，连续记录的斑点表示什么？",
+          "prompt_zh": "显微镜下跟踪同一目标做布朗运动，记录图中的一串点表示什么？",
           "action_zh": "悬浮小颗粒在不同时间的位置。",
           "why_zh": "小颗粒受到四面八方流体分子碰撞，受力的随机不平衡使其运动。",
           "checker": "check_thermo_modern",
@@ -75,25 +75,25 @@
           },
           "distractor_misconceptions": {
             "B": "hp_brownian_thermal_motion_err",
-            "C": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_particle_model_ref_err"
+            "C": "hp_particle_model_ref_err",
+            "D": "hp_brownian_thermal_motion_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "可见的小颗粒内部。"
+              "prompt_zh": "考虑显微镜的分辨本领和可见对象的大小。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "通常含有一个还是许多个分子？",
+              "prompt_zh": "一个可见的小颗粒内部通常含有一个分子还是许多分子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "许多个",
-                "一个"
+                "一个分子",
+                "许多分子"
               ],
-              "sub_expected": "许多个",
+              "sub_expected": "许多分子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -208,7 +208,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "判断显微镜视野中是否有液体整体流动，可比较什么？",
+            "prompt_zh": "已排除仪器移动，想检查是否还存在液体整体流动，除这组记录外还应观察什么？",
             "action_zh": "多颗粒在同一时段是否有共同的定向漂移。",
             "why_zh": "多个粒子的随机运动可叠加共同漂移，长时多样本才利于区分。",
             "checker": "check_thermo_modern",
@@ -223,24 +223,24 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_brownian_thermal_motion_err",
-              "C": "hp_disp_vs_dist_scalar_err",
+              "A": "domain_boundary_omitted",
+              "C": "hp_brownian_thermal_motion_err",
               "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只看到一次向右移动。"
+                "prompt_zh": "比较个别现象与统计趋势。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只看到悬浮微粒一次向右移动，能据此确定液体的宏观流向吗？",
+                "prompt_zh": "若液体持续向右流动，能断定小颗粒每一步的位移都向右吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不能",
+                  "能"
                 ],
                 "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
@@ -257,7 +257,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u12.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "这批记录能确定的首末有向位移是多少？",
+            "prompt_zh": "由记录能确定的首末位置在这条轴上的位移分量是多少？",
             "action_zh": "+2 μm。",
             "why_zh": "位移只需首末位置，抽样点之间的真实路程不能唯一还原。末坐标比初坐标大2。",
             "checker": "check_thermo_modern",
@@ -272,9 +272,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_brownian_thermal_motion_err",
+              "B": "hp_vector_sign_unassigned",
               "C": "hp_disp_vs_dist_scalar_err",
-              "D": "hp_particle_model_ref_err"
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -311,7 +311,7 @@
           {
             "key": "B",
             "text": "−2 μm",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
@@ -321,7 +321,7 @@
           {
             "key": "D",
             "text": "+4 μm",
-            "misconception_code": "hp_particle_model_ref_err"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           }
         ],
         "concept_rubric": [
@@ -412,56 +412,64 @@
           "vrho": 2.7,
           "ans": 10.0,
           "w1": "0.1",
-          "w2": "72.9"
+          "w2": "72.9",
+          "w3": 10000.0
         },
         {
           "vM": 56,
           "vrho": 7.0,
           "ans": 8.0,
           "w1": "0.125",
-          "w2": "392"
+          "w2": "392",
+          "w3": 8000.0
         },
         {
           "vM": 64,
           "vrho": 8.0,
           "ans": 8.0,
           "w1": "0.125",
-          "w2": "512"
+          "w2": "512",
+          "w3": 8000.0
         },
         {
           "vM": 108,
           "vrho": 10.8,
           "ans": 10.0,
           "w1": "0.1",
-          "w2": "1166.4"
+          "w2": "1166.4",
+          "w3": 10000.0
         },
         {
           "vM": 18,
           "vrho": 1.0,
           "ans": 18.0,
           "w1": "0.055556",
-          "w2": "0"
+          "w2": 36,
+          "w3": 18000.0
         },
         {
           "vM": 24,
           "vrho": 2.4,
           "ans": 10.0,
           "w1": "0.1",
-          "w2": "57.6"
+          "w2": "57.6",
+          "w3": 10000.0
         },
         {
           "vM": 80,
           "vrho": 4.0,
           "ans": 20.0,
           "w1": "0.05",
-          "w2": "320"
+          "w2": "320",
+          "w3": 20000.0
         },
         {
           "vM": 90,
           "vrho": 4.5,
           "ans": 20.0,
           "w1": "0.05",
-          "w2": "405"
+          "w2": "405",
+          "w3": 20000.0
         }
       ],
       "stem_zh_template": "设某种由分子组成的凝聚态物质摩尔质量为 {vM} g/mol，密度为 {vrho} g/cm³。采用紧密排列的体积模型，用“单个分子体积”表示平均每个分子占据的空间。选出摩尔体积与分子平均占据体积的表达式，并求一摩尔样品的体积。",
@@ -471,15 +479,16 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u12.t01.s2",
-          "prompt_zh": "摩尔质量记为 M，密度为 ρ，阿伏伽德罗常数记为 N_A。哪一个关系符合这一模型？",
+          "prompt_zh": "摩尔质量记为 $M$，密度为 $\\rho$，阿伏伽德罗常数记为 $N_A$。摩尔体积 $V_m$ 与单个分子平均占据的体积 $V_0$ 应怎样表示？",
           "action_zh": "$V_m=M/\\rho$，每个分子的平均占据体积为 $M/(\\rho N_A)$。",
           "why_zh": "平均占据体积包含分子间隙，不能据此精确求分子自身的几何体积。对稀薄气体，这个量主要反映粒子之间的距离。",
           "answer_type": "choice",
-          "expected_answer": "V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)",
+          "expected_answer": "B",
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
-            "V0 = ρ·N_A / M": "hp_derived_unit_decomp_err",
-            "V_mol = M·ρ": "hp_si_base_unit_mix"
+            "A": "hp_derived_unit_decomp_err",
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "hp_si_base_unit_mix"
           },
           "hints": [
             {
@@ -490,28 +499,30 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一摩尔的总体积要怎样变成单个分子的平均占据体积？",
+              "prompt_zh": "把一定量的物质分成两个相等的样品，在相同温度和压强下，密度随样品质量减半吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "乘以一摩尔的分子数",
-                "除以一摩尔的分子数"
+                "会",
+                "不会"
               ],
-              "sub_expected": "除以一摩尔的分子数",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$V_m=M/\\rho$，每个分子的平均占据体积为 $M/(\\rho N_A)$。 填 V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)。"
+              "prompt_zh": "用摩尔质量除以密度得单位物质的量所占体积，再除以阿伏伽德罗常数。$V_m=M/\\rho$，$V_0=M/(\\rho N_A)$。"
             }
           ],
           "quantity_kind": "default",
           "enforce_target_unit": false,
-          "options": [
-            "V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)",
-            "V0 = ρ·N_A / M",
-            "V_mol = M·ρ"
-          ]
+          "options": {
+            "A": "$V_m=\\rho/M$，$V_0=\\rho/(M N_A)$",
+            "B": "$V_m=M/\\rho$，$V_0=M/(\\rho N_A)$",
+            "C": "$V_m=M/\\rho$，$V_0=M N_A/\\rho$",
+            "D": "$V_m=M\\rho$，$V_0=M\\rho/N_A$"
+          },
+          "unit_suffix": null
         },
         {
           "step_id": "s2",
@@ -525,7 +536,8 @@
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
             "{w1}": "hp_derived_unit_decomp_err",
-            "{w2}": "hp_si_base_unit_mix"
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "{w3}": "hp_si_base_unit_mix"
           },
           "hints": [
             {
@@ -585,7 +597,7 @@
             "expected_answer": "9",
             "checker": "check_thermo_modern",
             "distractor_misconceptions": {
-              "18": "hp_derived_unit_decomp_err",
+              "18": "formula_misapplied",
               "36": "hp_derived_unit_decomp_err"
             },
             "hints": [
@@ -628,8 +640,8 @@
             "checker": "check_thermo_modern",
             "distractor_misconceptions": {
               "0.003": "hp_si_base_unit_mix",
-              "0.3": "hp_si_base_unit_mix",
-              "3": "hp_si_base_unit_mix"
+              "0.3": "hp_dim_homogeneity_exp_err",
+              "3": "hp_derived_unit_decomp_err"
             },
             "hints": [
               {
@@ -704,7 +716,7 @@
           "s1_w1": "V0*10",
           "s1_w2": "V0*0.5",
           "s1_w3": "V0*0.05",
-          "w1": "V0*5e-6/S_cm2",
+          "w1": "V0*0.5/S_cm2",
           "w2": "V0/100/S_cm2*1e7",
           "w3": "V0*100/S_cm2",
           "pure": "V0/100*5e-4*1000",
@@ -771,9 +783,9 @@
           "unit_suffix": "nm",
           "expected_answer": "{dnm}",
           "distractor_misconceptions": {
-            "{w1}": "hp_si_base_unit_mix",
+            "{w1}": "hp_derived_unit_decomp_err",
             "{w2}": "hp_oil_film_pure_vol_conc",
-            "{w3}": "hp_oil_film_pure_vol_conc"
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -784,11 +796,11 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若油酸未全部铺开，低估了膜面积，会把尺度估得怎样？",
+              "prompt_zh": "若纯油酸体积正确，但描轮廓时少算了一部分面积，膜厚估计值会偏大还是偏小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偏大",
-                "偏小"
+                "偏小",
+                "偏大"
               ],
               "sub_expected": "偏大",
               "sub_checker": "check_closed_choice"
@@ -836,7 +848,7 @@
             "expected_answer": "0.0005",
             "distractor_misconceptions": {
               "0.005": "hp_oil_film_pure_vol_conc",
-              "0.05": "hp_oil_film_pure_vol_conc"
+              "0.05": "hp_si_base_unit_mix"
             },
             "hints": [
               {
@@ -878,8 +890,8 @@
             "expected_answer": "1",
             "distractor_misconceptions": {
               "100": "hp_si_base_unit_mix",
-              "0.01": "hp_si_base_unit_mix",
-              "10": "hp_si_base_unit_mix"
+              "0.01": "hp_derived_unit_decomp_err",
+              "10": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -921,12 +933,12 @@
           {
             "key": "C",
             "text": "0.01 nm",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_derived_unit_decomp_err"
           },
           {
             "key": "D",
             "text": "10 nm",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "reference_solver": "ast:str(int(round(x*10000/S))) + ' nm'",
@@ -1022,8 +1034,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_oil_film_pure_vol_conc",
-            "C": "hp_si_base_unit_mix",
-            "D": "hp_exp_er_sys_bias_dir"
+            "C": "domain_boundary_omitted",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -1060,7 +1072,7 @@
           "answer_type": "choice",
           "prompt_zh": "与正确操作相比估值有何偏差？",
           "action_zh": "{ok}。",
-          "why_zh": "估计直径等于标定溶液体积乘纯油酸体积分数，再除以总滴数和测得的油膜面积。{proof}",
+          "why_zh": "单层模型给出的法向尺度等于标定溶液体积乘纯油酸体积分数，再除以总滴数和测得的油膜面积。{proof}",
           "checker": "check_thermo_modern",
           "expected_answer": "C",
           "options": {
@@ -1071,8 +1083,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_oil_film_pure_vol_conc",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_exp_er_sys_bias_dir"
+            "B": "hp_dim_homogeneity_exp_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1095,7 +1107,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "估计直径等于标定溶液体积乘纯油酸体积分数，再除以总滴数和测得的油膜面积。{proof}因此，{ok}。"
+              "prompt_zh": "单层模型给出的法向尺度等于标定溶液体积乘纯油酸体积分数，再除以总滴数和测得的油膜面积。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,
@@ -1115,7 +1127,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -1127,7 +1139,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_exp_er_sys_bias_dir"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -1170,26 +1182,26 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_oil_film_pure_vol_conc",
-              "B": "hp_si_base_unit_mix",
-              "D": "hp_exp_er_sys_bias_dir"
+              "A": "domain_boundary_omitted",
+              "B": "hp_oil_film_pure_vol_conc",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在同一条件下多滴取平均。"
+                "prompt_zh": "把标定时和实际形成膜时的条件逐项列在两栏。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能减弱随机滴量波动吗？",
+                "prompt_zh": "按同一方法多次测量取平均，主要减弱随机波动还是固定的刻度偏差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "固定的刻度偏差",
+                  "随机波动"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "随机波动",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1219,9 +1231,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_oil_film_pure_vol_conc",
-              "B": "hp_si_base_unit_mix",
-              "D": "hp_exp_er_sys_bias_dir"
+              "A": "hp_derived_unit_decomp_err",
+              "B": "hp_oil_film_pure_vol_conc",
+              "D": "hp_si_base_unit_mix"
             },
             "hints": [
               {
@@ -1253,12 +1265,12 @@
           {
             "key": "A",
             "text": "2 nm",
-            "misconception_code": "hp_oil_film_pure_vol_conc"
+            "misconception_code": "hp_derived_unit_decomp_err"
           },
           {
             "key": "B",
             "text": "0.5 nm",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_oil_film_pure_vol_conc"
           },
           {
             "key": "C",
@@ -1268,7 +1280,7 @@
           {
             "key": "D",
             "text": "10 nm",
-            "misconception_code": "hp_exp_er_sys_bias_dir"
+            "misconception_code": "hp_si_base_unit_mix"
           }
         ],
         "concept_rubric": [
@@ -1325,7 +1337,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "C",
@@ -1335,7 +1347,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_exp_er_sys_bias_dir"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -1412,13 +1424,13 @@
           "distractor_misconceptions": {
             "A": "hp_mol_force_pe_r0_mix",
             "B": "hp_brownian_thermal_motion_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "C": "hp_mol_force_pe_r0_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个力合为零。"
+              "prompt_zh": "设间距从某个位置发生微小变化，考察两边的分子力。"
             },
             {
               "level": 2,
@@ -1460,8 +1472,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mol_force_pe_r0_mix",
-            "C": "hp_brownian_thermal_motion_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "C": "hp_xt_vt_slope_area_mix",
+            "D": "hp_brownian_thermal_motion_err"
           },
           "hints": [
             {
@@ -1510,13 +1522,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         }
       ],
       "unseen_transfer": {
@@ -1552,15 +1564,15 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "力等于势能纵坐标",
+              "A": "力等于曲线上该点的势能纵坐标",
               "B": "沿间距增大方向的力为势能曲线斜率的相反数",
-              "C": "力永远正比于势能",
-              "D": "力等于图线下的面积"
+              "C": "径向力总与势能的绝对值成正比",
+              "D": "径向力等于曲线和横轴间所围的面积"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_mol_force_pe_r0_mix",
-              "C": "hp_brownian_thermal_motion_err",
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "hp_mol_force_pe_r0_mix",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
@@ -1608,8 +1620,8 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_mol_force_pe_r0_mix",
-              "C": "hp_brownian_thermal_motion_err",
+              "A": "sign_inversion",
+              "C": "hp_mol_force_pe_r0_mix",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
@@ -1642,7 +1654,7 @@
           {
             "key": "A",
             "text": "负，吸引",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -1652,7 +1664,7 @@
           {
             "key": "C",
             "text": "零",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "hp_mol_force_pe_r0_mix"
           },
           {
             "key": "D",
@@ -1719,12 +1731,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         }
       ]
     },
@@ -1773,11 +1785,11 @@
         },
         {
           "sc": "描述一个温度下的整条分布",
-          "ok": "中间速率区的概率密度较高，两端较低",
+          "ok": "概率密度从零升到峰值后又逐渐下降",
           "w1": "速率越大概率密度一定越大",
           "w2": "所有速率出现的概率密度相等",
           "w3": "最快分子具有全体的平均速率",
-          "proof": "概率密度从零升至峰值后逐渐下降。"
+          "proof": "速率为零处的概率密度为零。速率很大时概率密度趋于零，中间有一个峰。"
         },
         {
           "sc": "比较两种温度下速率平方的平均值",
@@ -1786,6 +1798,22 @@
           "w2": "只由分子数决定",
           "w3": "始终等于平均速率的平方",
           "proof": "同种分子质量一定，平均平动动能正比于速率平方的平均值。"
+        },
+        {
+          "sc": "将其中一次等权采样按速率作频率密度直方图，甲、乙两组的组距分别为100 m/s和200 m/s，甲的柱高是乙的两倍",
+          "ok": "甲、乙两组分子数相同",
+          "w1": "甲组分子数是乙组的两倍",
+          "w2": "乙组分子数是甲组的两倍",
+          "w3": "甲组分子数是乙组的四倍",
+          "proof": "每组频率为组距与柱高的乘积，甲的柱高比乙大一倍，组距只有乙的一半，故两组的面积相等。"
+        },
+        {
+          "sc": "比较27 ℃与127 ℃两次平衡态。换算时取零摄氏度对应273 K，高温与低温时分子平均平动动能之比是多少",
+          "ok": "4∶3",
+          "w1": "127∶27",
+          "w2": "3∶4",
+          "w3": "16∶9",
+          "proof": "平均平动动能与热力学温度成正比。温度分别为300 K和400 K，高温与低温之比为400比300。"
         }
       ],
       "stem_zh_template": "比较同一种经典理想气体在两个平衡温度下的麦克斯韦速率分布。横轴为速率，纵轴为概率密度，两条曲线下总面积都归一。{sc}。下列解读哪项成立？",
@@ -1812,8 +1840,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_brownian_thermal_motion_err",
-            "C": "hp_mol_force_pe_r0_mix",
-            "D": "hp_gas_temp_celsius_vs_kelvin"
+            "C": "domain_boundary_omitted",
+            "D": "hp_mol_force_pe_r0_mix"
           },
           "hints": [
             {
@@ -1861,8 +1889,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_brownian_thermal_motion_err",
-            "C": "hp_mol_force_pe_r0_mix",
-            "D": "hp_gas_temp_celsius_vs_kelvin"
+            "C": "hp_gas_temp_celsius_vs_kelvin",
+            "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -1907,18 +1935,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "某实验将同种气体的分子按速率分为低、中、高三个互不重叠且覆盖全部速率的组。按低、中组的顺序，低温样本为30%和55%，高温样本为15%和50%。",
+        "stem_zh": "某实验将同种气体的分子按速率分为低、中、高三个互不重叠且覆盖全部速率的组。两个温度使用同样的分组边界。按低、中组的顺序，低温样本为30%和55%，高温样本为15%和50%。",
         "expected_answer": "20个百分点",
         "final_answer": "20个百分点",
         "action_zh": "20个百分点。",
@@ -1927,17 +1955,17 @@
           {
             "key": "A",
             "text": "15个百分点",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "35个百分点",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "C",
             "text": "5个百分点",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "hp_brownian_thermal_motion_err"
           },
           {
             "key": "D",
@@ -1969,8 +1997,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_brownian_thermal_motion_err",
-              "C": "hp_mol_force_pe_r0_mix",
-              "D": "hp_gas_temp_celsius_vs_kelvin"
+              "C": "hp_xt_vt_slope_area_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2017,9 +2045,9 @@
               "D": "20个百分点"
             },
             "distractor_misconceptions": {
-              "A": "hp_brownian_thermal_motion_err",
-              "B": "hp_mol_force_pe_r0_mix",
-              "C": "hp_gas_temp_celsius_vs_kelvin"
+              "A": "formula_misapplied",
+              "B": "hp_xt_vt_slope_area_mix",
+              "C": "hp_brownian_thermal_motion_err"
             },
             "hints": [
               {
@@ -2116,12 +2144,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ]
     },
@@ -2161,12 +2189,12 @@
           "proof": "理想气体内能的变化为零。"
         },
         {
-          "sc": "等质量氢气与氧气均为300 K，视为具有相同摩尔热容的理想双原子气体，忽略振动，比较热运动能",
+          "sc": "等质量氢气与氧气均为300 K，按经典双原子理想气体处理。只计分子平动和转动，比较分子平均平动动能和气体总热运动动能",
           "ok": "平均平动动能相同，氢气的总热运动能较大",
           "w1": "每个氢分子的动能都和每个氧分子相同",
           "w2": "两份气体的分子数相同",
           "w3": "氧气的平均平动动能更大",
-          "proof": "同质量的氢气摩尔数更多。"
+          "proof": "同温时，每个分子的平均平动动能相同，若包括转动，两种分子的平均热运动动能也相同。同质量的氢气分子数更多。"
         }
       ],
       "stem_zh_template": "在高中采用的物质模型和题设近似下，比较下列状态。{sc}。哪一项说法正确？",
@@ -2192,26 +2220,26 @@
             "D": "运输工具做功的全部数值"
           },
           "distractor_misconceptions": {
-            "A": "hp_mol_force_pe_r0_mix",
-            "C": "hp_brownian_thermal_motion_err",
+            "A": "hp_brownian_thermal_motion_err",
+            "C": "hp_mol_force_pe_r0_mix",
             "D": "hp_thermo_first_law_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同一密闭瓶换一个匀速运动的观察者。"
+              "prompt_zh": "把微粒相对整体的运动与整体相对地面的运动分开。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "瓶内物质的温度自动改变吗？",
+              "prompt_zh": "仅改用另一匀速运动的观察者描述同一瓶气体，温度会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不改变",
-                "改变"
+                "会",
+                "不会"
               ],
-              "sub_expected": "不改变",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2308,17 +2336,17 @@
           {
             "key": "A",
             "text": "不变",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "hp_thermo_first_law_sign"
           },
           {
             "key": "B",
             "text": "减少30 J",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "增加60 J",
-            "misconception_code": "hp_thermo_first_law_sign"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -2351,13 +2379,13 @@
             "distractor_misconceptions": {
               "A": "hp_mol_force_pe_r0_mix",
               "B": "hp_brownian_thermal_motion_err",
-              "D": "hp_thermo_first_law_sign"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两份同种气体温度相等。"
+                "prompt_zh": "先核对系统的边界以及哪些量在比较中保持固定。"
               },
               {
                 "level": 2,
@@ -2398,9 +2426,9 @@
               "D": "增加30 J"
             },
             "distractor_misconceptions": {
-              "A": "hp_mol_force_pe_r0_mix",
-              "B": "hp_brownian_thermal_motion_err",
-              "C": "hp_thermo_first_law_sign"
+              "A": "hp_thermo_first_law_sign",
+              "B": "sign_inversion",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -2523,7 +2551,7 @@
           "w1": "氧气压强一定较大",
           "w2": "两者平均速率相同",
           "w3": "两者温度为27 K",
-          "proof": "同为300.15 K，平均平动动能相同、压强相同，氢分子平均速率较大。氢分子较轻，同温时平均速率更大。"
+          "proof": "两室同为300.15 K。气体数密度相同，平均平动动能也相同，压强相等。氢分子较轻，同温下平均速率较大。"
         },
         {
           "sc": "标准大气压下，1 kg冰在0 ℃完全熔化，旁边的定容封闭气体始终与它热平衡",
@@ -2548,6 +2576,14 @@
           "w2": "数密度减半",
           "w3": "压强减半",
           "proof": "数密度和压强均加倍，内能不变。平均平动动能不变，单位体积的分子数加倍。"
+        },
+        {
+          "sc": "温度从20 ℃再升高20 ℃，比较起点与这一温升",
+          "ok": "起点293.15 K，温升20 K",
+          "w1": "起点20 K，温升20 K",
+          "w2": "起点293.15 K，温升293.15 K",
+          "w3": "起点20 K，温升293.15 K",
+          "proof": "初末温度分别为293.15 K和313.15 K，作差时两个相同的零点偏移量相消。"
         }
       ],
       "stem_zh_template": "以下气体按理想气体处理，温度点换算使用273.15作为零点差。{sc}。选择正确解释。",
@@ -2573,9 +2609,9 @@
             "D": "仅单个分子的最大速率"
           },
           "distractor_misconceptions": {
-            "B": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_mol_force_pe_r0_mix",
-            "D": "hp_si_base_unit_mix"
+            "B": "hp_brownian_thermal_motion_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_brownian_thermal_motion_err"
           },
           "hints": [
             {
@@ -2623,8 +2659,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_mol_force_pe_r0_mix",
-            "D": "hp_si_base_unit_mix"
+            "C": "hp_brownian_thermal_motion_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2669,18 +2705,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "恒温箱初始读数−10 ℃，封闭的理想气体最后与箱内达到热平衡。升高20 ℃。",
+        "stem_zh": "温控箱起初为−10 ℃，封闭气体与箱内达到热平衡。调节后再次平衡，箱温相较起初升高20 ℃。",
         "expected_answer": "283.15 K",
         "final_answer": "283.15 K",
         "action_zh": "283.15 K。",
@@ -2689,12 +2725,12 @@
           {
             "key": "A",
             "text": "253.15 K",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "273.15 K",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           },
           {
             "key": "C",
@@ -2731,8 +2767,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_mol_force_pe_r0_mix",
-              "D": "hp_si_base_unit_mix"
+              "C": "formula_misapplied",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
@@ -2764,7 +2800,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u12.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "末态温度是多少？",
+            "prompt_zh": "此时气体的热力学温度是多少？",
             "action_zh": "283.15 K。",
             "why_zh": "初温为263.15 K，再按温度增量求末温。加20 K。",
             "checker": "choice.exact_with_misconception",
@@ -2779,8 +2815,8 @@
               "D": "293.15 K"
             },
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "B": "hp_mol_force_pe_r0_mix",
+              "A": "sign_inversion",
+              "B": "hp_gas_temp_celsius_vs_kelvin",
               "D": "hp_si_base_unit_mix"
             },
             "hints": [
@@ -2878,12 +2914,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2920,7 +2956,7 @@
           "w1": "86 cmHg",
           "w2": "81 cmHg",
           "w3": "66 cmHg",
-          "proof": "下端压强需多支撑相当于12 cm水银柱的压力。"
+          "proof": "在地面系，液柱下端压强比上端高出相当于12 cm静止汞柱的压强，其中10 cm对应重力，另2 cm对应向上加速。"
         },
         {
           "sc": "竖直气缸静止，气体在活塞下，活塞重量除面积相当于10 cmHg",
@@ -2959,7 +2995,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_gas_piston_pressure_sign",
-            "B": "hp_incline_sin_cos_swap",
+            "B": "hp_gas_piston_pressure_sign",
             "D": "hp_fbd_missing_force"
           },
           "hints": [
@@ -3092,7 +3128,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "管中活塞与整套装置共同加速时，可以把活塞当作地面系中的平衡物体吗？",
+            "prompt_zh": "若活塞和气缸共同沿轴运动，怎样判断对地的合力？",
             "action_zh": "沿轴加速度非零时合力应为质量乘相应加速度。",
             "why_zh": "相对管静止并不意味着地面系加速度为零。",
             "checker": "check_thermo_modern",
@@ -3107,9 +3143,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_gas_piston_pressure_sign",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_fbd_missing_force",
+              "C": "hp_gas_piston_pressure_sign",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3157,8 +3193,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_gas_piston_pressure_sign",
-              "B": "hp_incline_sin_cos_swap",
-              "C": "hp_fbd_missing_force"
+              "B": "hp_fbd_missing_force",
+              "C": "hp_si_base_unit_mix"
             },
             "hints": [
               {
@@ -3195,12 +3231,12 @@
           {
             "key": "B",
             "text": "100 kPa",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "C",
             "text": "102 kPa",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "D",
@@ -3347,9 +3383,9 @@
             "D": "只要求气缸长度不变"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "B": "hp_gas_piston_pressure_sign",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "domain_boundary_omitted",
+            "B": "hp_gas_temp_celsius_vs_kelvin",
+            "D": "hp_var_mass_gas_state_eq_err"
           },
           "hints": [
             {
@@ -3396,8 +3432,8 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "B": "hp_gas_piston_pressure_sign",
+            "A": "domain_boundary_omitted",
+            "B": "hp_gas_temp_celsius_vs_kelvin",
             "C": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
@@ -3435,13 +3471,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_gas_piston_pressure_sign"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "is_correct": false,
@@ -3496,26 +3532,26 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_gas_piston_pressure_sign",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_gas_piston_pressure_sign",
+              "C": "domain_boundary_omitted",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "开放在大气中的表压计读零。"
+                "prompt_zh": "核对记录表中的压强零点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "表压计与大气相通时读数为零，此时气体的绝对压强也为零吗？",
+                "prompt_zh": "同一份气体在相同状态下，若外界大气压变化，表压计的示数也会变化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零",
-                  "不为零"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不为零",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3545,9 +3581,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "B": "hp_gas_piston_pressure_sign",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "D": "hp_gas_piston_pressure_sign"
             },
             "hints": [
               {
@@ -3579,12 +3615,12 @@
           {
             "key": "A",
             "text": "−20 kPa",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "+50 kPa",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -3594,7 +3630,7 @@
           {
             "key": "D",
             "text": "0 kPa",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_gas_piston_pressure_sign"
           }
         ],
         "concept_rubric": [
@@ -3646,12 +3682,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_gas_piston_pressure_sign"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "key": "C",
@@ -3736,26 +3772,26 @@
             "D": "只用连接管体积"
           },
           "distractor_misconceptions": {
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_gas_temp_celsius_vs_kelvin",
-            "D": "hp_gas_piston_pressure_sign"
+            "B": "domain_boundary_omitted",
+            "C": "hp_gas_piston_pressure_sign",
+            "D": "hp_var_mass_gas_state_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "只推动活塞。"
+              "prompt_zh": "给整个密闭系统的边界描线，检查刻度的起止位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "连接管固定空间的几何容积会变化吗？",
+              "prompt_zh": "只改变活塞位置，刚性连接管的几何容积会变化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "改变",
-                "不变"
+                "不会",
+                "会"
               ],
-              "sub_expected": "不变",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3786,8 +3822,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
-            "C": "hp_gas_temp_celsius_vs_kelvin",
-            "D": "hp_gas_piston_pressure_sign"
+            "C": "hp_var_mass_gas_state_eq_err",
+            "D": "hp_gas_temp_celsius_vs_kelvin"
           },
           "hints": [
             {
@@ -3836,13 +3872,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_var_mass_gas_state_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_gas_piston_pressure_sign"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         }
       ],
       "unseen_transfer": {
@@ -3885,9 +3921,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "B": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_gas_piston_pressure_sign"
+              "A": "hp_var_mass_gas_state_eq_err",
+              "B": "domain_boundary_omitted",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -3934,9 +3970,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_gas_temp_celsius_vs_kelvin",
-              "D": "hp_gas_piston_pressure_sign"
+              "B": "hp_gas_piston_pressure_sign",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3973,17 +4009,17 @@
           {
             "key": "B",
             "text": "150 kPa",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_gas_piston_pressure_sign"
           },
           {
             "key": "C",
             "text": "120 kPa",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "100 kPa",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -4045,12 +4081,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_var_mass_gas_state_eq_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_gas_piston_pressure_sign"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         }
       ]
     },
@@ -4074,7 +4110,7 @@
           "proof": "容积不变，压强正比于绝对温度。"
         },
         {
-          "sc": "气体从54 ℃开始在恒定外压下准静态膨胀，活塞无摩擦",
+          "sc": "在水平气缸中，气体从54 ℃开始推着无摩擦活塞准静态膨胀，外界大气压恒定，无其他轴向作用力",
           "ok": "盖-吕萨克定律，$V/T$不变",
           "w1": "玻意耳定律，$pV$不变",
           "w2": "可逆绝热定比热模型，$pV^\\gamma$不变",
@@ -4090,7 +4126,7 @@
           "proof": "体积越小，绝对压强越大。"
         },
         {
-          "sc": "初体积100 cm³，气体比热比$\\gamma$大于1且恒定，经历可逆绝热膨胀",
+          "sc": "拓展模型中，初体积100 cm³，气体比热比$\\gamma$大于1且恒定，经历可逆绝热膨胀",
           "ok": "可逆绝热定比热模型，$pV^\\gamma$不变",
           "w1": "查理定律，$p/T$不变",
           "w2": "盖-吕萨克定律，$V/T$不变",
@@ -4125,15 +4161,15 @@
             "D": "同一份气体，状态可按理想气体近似，另有相应状态量不变"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "B": "hp_gas_piston_pressure_sign",
-            "C": "hp_var_mass_gas_state_eq_err"
+            "A": "hp_var_mass_gas_state_eq_err",
+            "B": "domain_boundary_omitted",
+            "C": "hp_gas_temp_celsius_vs_kelvin"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "刚性瓶漏气。"
+              "prompt_zh": "标出气体交换的通道和过程中的控制量。"
             },
             {
               "level": 2,
@@ -4175,8 +4211,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_gas_piston_pressure_sign",
-            "D": "hp_var_mass_gas_state_eq_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_thermo_first_law_sign"
           },
           "hints": [
             {
@@ -4225,13 +4261,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_gas_piston_pressure_sign"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_var_mass_gas_state_eq_err"
+          "misconception_code": "hp_thermo_first_law_sign"
         }
       ],
       "unseen_transfer": {
@@ -4275,7 +4311,7 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_gas_piston_pressure_sign",
+              "C": "domain_boundary_omitted",
               "D": "hp_var_mass_gas_state_eq_err"
             },
             "hints": [
@@ -4308,7 +4344,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u12.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "能否判定气体物质的量发生改变？",
+            "prompt_zh": "末态的物质的量与初态相比怎样变化？",
             "action_zh": "不变。",
             "why_zh": "在同一体积下，气体物质的量与压强和绝对温度之比成正比。压强和温度同比增加。",
             "checker": "check_thermo_modern",
@@ -4323,9 +4359,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_gas_piston_pressure_sign",
-              "D": "hp_var_mass_gas_state_eq_err"
+              "B": "hp_var_mass_gas_state_eq_err",
+              "C": "formula_misapplied",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
@@ -4362,17 +4398,17 @@
           {
             "key": "B",
             "text": "增加一半",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "hp_var_mass_gas_state_eq_err"
           },
           {
             "key": "C",
             "text": "减为一半",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "增为两倍",
-            "misconception_code": "hp_var_mass_gas_state_eq_err"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           }
         ],
         "concept_rubric": [
@@ -4434,12 +4470,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_gas_piston_pressure_sign"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_var_mass_gas_state_eq_err"
+          "misconception_code": "hp_thermo_first_law_sign"
         }
       ]
     },
@@ -4514,26 +4550,26 @@
             "D": "只取两态体积之差"
           },
           "distractor_misconceptions": {
-            "B": "hp_gas_temp_celsius_vs_kelvin",
+            "B": "domain_boundary_omitted",
             "C": "hp_gas_piston_pressure_sign",
-            "D": "hp_var_mass_gas_state_eq_err"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "有一个连通的空腔。"
+              "prompt_zh": "标注初、末两态边界内的各段空间。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能否直接只看直管气柱长度？",
+              "prompt_zh": "若直管外还连着一只装有同份气体的固定容器，只量管中长度就足够吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "不够",
+                "足够"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不够",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4565,7 +4601,7 @@
           "distractor_misconceptions": {
             "A": "hp_gas_temp_celsius_vs_kelvin",
             "B": "hp_gas_piston_pressure_sign",
-            "D": "hp_var_mass_gas_state_eq_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4620,7 +4656,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_var_mass_gas_state_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4648,7 +4684,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "由已知初末压强与温度求等截面管中的气柱末长，哪一条件使截面积能够消去？",
+            "prompt_zh": "本题根据气柱长度比代替两态体积比，需要确认什么？",
             "action_zh": "气体仅占同截面管段，气体量固定。",
             "why_zh": "两态体积都是同一截面积乘气柱长度，代入两态关系可约去公因子。",
             "checker": "check_thermo_modern",
@@ -4663,9 +4699,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_gas_piston_pressure_sign",
-              "D": "hp_var_mass_gas_state_eq_err"
+              "B": "domain_boundary_omitted",
+              "C": "hp_gas_temp_celsius_vs_kelvin",
+              "D": "hp_gas_piston_pressure_sign"
             },
             "hints": [
               {
@@ -4712,9 +4748,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "B": "hp_gas_piston_pressure_sign",
-              "C": "hp_var_mass_gas_state_eq_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
@@ -4746,17 +4782,17 @@
           {
             "key": "A",
             "text": "270 K",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "360 K",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "450 K",
-            "misconception_code": "hp_var_mass_gas_state_eq_err"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           },
           {
             "key": "D",
@@ -4834,7 +4870,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_var_mass_gas_state_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4885,7 +4921,7 @@
           "kc_id": "h_phys.u12.t04.s3",
           "answer_type": "numeric",
           "prompt_zh": "求倒置后的封闭气体绝对压强（单位为 cmHg）。",
-          "action_zh": "开口向下平衡满足 $p_2 + h = p_0$，故 $p_2 = 76 - {h} = {p2}\\text{ cmHg}$。",
+          "action_zh": "用厘米表示汞柱高度、用厘米汞柱表示压强，下式比较数值。开口向下平衡满足 $p_2 + h = p_0$，故 $p_2 = 76 - {h} = {p2}\\text{ cmHg}$。",
           "why_zh": "开口向下时柱底接大气，柱顶接被封气体。柱高用厘米表示时，可以用厘米汞柱直接表达静水压差。",
           "checker": "check_thermo_modern",
           "enforce_target_unit": false,
@@ -4894,8 +4930,8 @@
           "expected_answer": "{p2}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_gas_piston_pressure_sign",
-            "{s1_w2}": "hp_gas_piston_pressure_sign",
-            "{s1_w3}": "hp_gas_piston_pressure_sign"
+            "{s1_w2}": "hp_fbd_missing_force",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4918,7 +4954,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "开口向下平衡满足 $p_2 + h = p_0$，故 $p_2 = 76 - {h} = {p2}\\text{ cmHg}$。"
+              "prompt_zh": "用厘米表示汞柱高度、用厘米汞柱表示压强，下式比较数值。开口向下平衡满足 $p_2 + h = p_0$，故 $p_2 = 76 - {h} = {p2}\\text{ cmHg}$。"
             }
           ]
         },
@@ -4928,8 +4964,8 @@
           "kc_id": "h_phys.u12.t04.s3",
           "answer_type": "numeric",
           "prompt_zh": "求末态气柱长度（cm，必要时保留六位有效数字）。",
-          "action_zh": "$L_2 = \\frac{ {p1} \\times {L1}}{ {p2} } = {L2}\\text{ cm}$。",
-          "why_zh": "气体量和温度不变，截面积相同，可将压强与体积之积换为压强与气柱长度之积。初末压强须分别考虑水银柱方向。",
+          "action_zh": "$L_2 = \\frac{ {p1} \\times {L1}}{ {p2} } \\approx {L2}\\text{ cm}$。",
+          "why_zh": "气体量和温度不变，截面积相同，可将压强与体积之积换为压强与气柱长度之积。初末压强须分别考虑水银柱方向。按此模型缓慢倒置，管内可用长度至少应等于末态气柱长度加上完整汞柱长度，恰好相等时汞柱下端到达管口。",
           "checker": "check_thermo_modern",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4937,8 +4973,8 @@
           "expected_answer": "{L2}",
           "distractor_misconceptions": {
             "{w1}": "hp_gas_piston_pressure_sign",
-            "{w2}": "hp_gas_piston_pressure_sign",
-            "{w3}": "hp_gas_piston_pressure_sign"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4961,7 +4997,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$L_2 = \\frac{ {p1} \\times {L1}}{ {p2} } = {L2}\\text{ cm}$。"
+              "prompt_zh": "$L_2 = \\frac{ {p1} \\times {L1}}{ {p2} } \\approx {L2}\\text{ cm}$。"
             }
           ]
         }
@@ -5001,7 +5037,7 @@
             "expected_answer": "78",
             "distractor_misconceptions": {
               "88": "hp_gas_piston_pressure_sign",
-              "68": "hp_gas_piston_pressure_sign"
+              "68": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -5043,8 +5079,8 @@
             "expected_answer": "19.5",
             "distractor_misconceptions": {
               "22": "hp_gas_piston_pressure_sign",
-              "24.8205": "hp_gas_piston_pressure_sign",
-              "25.23529": "hp_gas_piston_pressure_sign"
+              "24.8205": "formula_misapplied",
+              "25.23529": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -5086,12 +5122,12 @@
           {
             "key": "C",
             "text": "24.8205 cm",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "25.23529 cm",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "hp_fbd_missing_force"
           }
         ],
         "reference_solver": "ast:str(round(L/(1+h/p), 1)) + ' cm'",
@@ -5142,7 +5178,7 @@
           "proof": "由 $V = \\frac{nR}{p}T$ 可知斜率与压强 $p$ 成反比，故斜率更大的直线 $a$ 对应的压强更小，即 $p_a < p_b$。同温下压强越小，体积越大。"
         },
         {
-          "sc": "一定质量理想气体在 $p$-$V$ 图像中从状态 $A$ 沿直线变化到状态 $B$，已知 $p_A V_A = p_B V_B$ 且线段 $AB$ 处于对应等温双曲线上方",
+          "sc": "一定质量理想气体在 $p$-$V$ 图像中从状态 $A$ 沿直线变化到状态 $B$，已知 $p_A V_A = p_B V_B$ 且线段 $AB$ 的内部点都处于对应等温双曲线上方",
           "ok": "温度先升高后降低，末温等于初温",
           "w1": "因为 $p_A V_A = p_B V_B$，所以沿直线从 $A$ 到 $B$ 是严格的等温变化",
           "w2": "沿直线从 $A$ 到 $B$ 温度一直线性降低",
@@ -5153,7 +5189,7 @@
           "sc": "一定质量理想气体在 $p$-$t$ 图像（横轴为摄氏温度 $t$，单位 $^\\circ\\text{C}$）上作等容变化图线",
           "ok": "直线外推至绝对零度处与横轴相交",
           "w1": "等容线在 $p$-$t$ 图像上经过坐标原点 $(0, 0)$",
-          "w2": "$0^\\circ\\text{C}$ 时理想气体的压强必然降为零",
+          "w2": "在同一等容线上，温度越高，图线的斜率越大",
           "w3": "摄氏温度升高 1 倍时气体压强也严格增大为原来的 2 倍",
           "proof": "等容线是一条倾斜直线，其反向延长线必交于横轴上的绝对零度 $t = -273.15^\\circ\\text{C}$，而并非经过坐标原点 $(0, 0)$。压强正比于摄氏温度加273.15后的数值。"
         }
@@ -5181,8 +5217,8 @@
             "D": "检查纵轴是否为绝对压强、横轴是否为热力学温度并固定气体量"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "B": "hp_xt_vt_slope_area_mix",
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "hp_gas_temp_celsius_vs_kelvin",
             "C": "hp_var_mass_gas_state_eq_err"
           },
           "hints": [
@@ -5230,8 +5266,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_xt_vt_slope_area_mix",
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "hp_gas_temp_celsius_vs_kelvin",
             "D": "hp_var_mass_gas_state_eq_err"
           },
           "hints": [
@@ -5271,13 +5307,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "is_correct": false,
@@ -5297,7 +5333,7 @@
           {
             "key": "A",
             "text": "600 K",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "B",
@@ -5307,12 +5343,12 @@
           {
             "key": "C",
             "text": "150 K",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "900 K",
-            "misconception_code": "hp_var_mass_gas_state_eq_err"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5323,7 +5359,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "在压强对体积图上比较同一份理想气体两条等温线，怎样选点最方便？",
+            "prompt_zh": "在同一压强与体积坐标图上，两条等温线的体积范围重叠。比较同一份理想气体的这两条线，哪种方法可行？",
             "action_zh": "固定同一体积比较压强。",
             "why_zh": "同体积时压强较大对应热力学温度较高，温度由状态点的压强与体积乘积确定。",
             "checker": "choice.exact_with_misconception",
@@ -5332,21 +5368,21 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "只比较与原点最近的端点",
-              "B": "只看绘制的线段长度",
+              "A": "各取一个不同体积的点，只比压强大小",
+              "B": "在相同压强处用体积的倒数比较温度，认为倒数大的温度高",
               "C": "固定同一体积比较压强",
-              "D": "比较颜色深浅"
+              "D": "任取两点直接比较各自压强与体积的商"
             },
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "B": "hp_xt_vt_slope_area_mix",
-              "D": "hp_var_mass_gas_state_eq_err"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "domain_boundary_omitted",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同压下温度升高。"
+                "prompt_zh": "设想用平行于某个坐标轴的直线分别与两条线相交。"
               },
               {
                 "level": 2,
@@ -5387,9 +5423,9 @@
               "D": "900 K"
             },
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_var_mass_gas_state_eq_err"
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "formula_misapplied",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
@@ -5481,12 +5517,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "key": "D",
@@ -5517,7 +5553,8 @@
           "vT1": "300.15",
           "ans": "450.225",
           "w1": "40.5",
-          "w2": "200.1"
+          "w2": "200.1",
+          "w3": "150.075"
         },
         {
           "vV1": 3,
@@ -5526,7 +5563,8 @@
           "vT1": "300.15",
           "ans": "400.2",
           "w1": "36",
-          "w2": "225.1125"
+          "w2": "225.1125",
+          "w3": "100.05"
         },
         {
           "vV1": 2,
@@ -5535,7 +5573,8 @@
           "vT1": "300.15",
           "ans": "600.3",
           "w1": "54",
-          "w2": "150.075"
+          "w2": "150.075",
+          "w3": "300.15"
         },
         {
           "vV1": 3,
@@ -5544,7 +5583,8 @@
           "vT1": "300.15",
           "ans": "600.3",
           "w1": "54",
-          "w2": "150.075"
+          "w2": "150.075",
+          "w3": "300.15"
         },
         {
           "vV1": 2,
@@ -5553,7 +5593,8 @@
           "vT1": "320.15",
           "ans": "800.375",
           "w1": "117.5",
-          "w2": "128.06"
+          "w2": "128.06",
+          "w3": "480.225"
         },
         {
           "vV1": 4,
@@ -5562,7 +5603,8 @@
           "vT1": "300.15",
           "ans": "450.225",
           "w1": "40.5",
-          "w2": "200.1"
+          "w2": "200.1",
+          "w3": "150.075"
         },
         {
           "vV1": 5,
@@ -5571,7 +5613,8 @@
           "vT1": "300.15",
           "ans": "420.21",
           "w1": "37.8",
-          "w2": "214.39285714"
+          "w2": "214.39285714",
+          "w3": "120.06"
         },
         {
           "vV1": 4,
@@ -5580,7 +5623,8 @@
           "vT1": "320.15",
           "ans": "400.1875",
           "w1": "58.75",
-          "w2": "256.12"
+          "w2": "256.12",
+          "w3": "80.0375"
         }
       ],
       "stem_zh_template": "一定质量的理想气体初始体积为 {vV1} L，温度 {vt1} ℃，等压膨胀至 {vV2} L。采用精确温标换算，摄氏零度对应 273.15 K。由初态的热力学温度求末态的热力学温度，以 K 表示，按模型给定值计算，不作整开尔文近似。",
@@ -5598,7 +5642,7 @@
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
             "{vt1}": "hp_gas_temp_celsius_vs_kelvin",
-            "273": "hp_gas_temp_celsius_vs_kelvin"
+            "273": "hp_si_base_unit_mix"
           },
           "hints": [
             {
@@ -5634,13 +5678,14 @@
           "kc_id": "h_phys.u12.t05.s2",
           "prompt_zh": "用 K 表示末态温度。",
           "action_zh": "$T_2={vT1}\\times\\frac{ {vV2}}{ {vV1}}$ K = {ans} K。",
-          "why_zh": "一定量理想气体等压时，体积与热力学温度成正比。体积对热力学温度的图线外推经过原点，不代表实际气体可以在该过程下一直保持气态到零开尔文。",
+          "why_zh": "一定量理想气体等压时，体积与热力学温度成正比。体积对热力学温度的图线外推经过原点，不代表实际气体可以在该过程下一直保持气态到零开尔文。在压强对体积图上，状态点沿水平线向右移动。在体积对热力学温度图上沿过原点的射线向右上方移动。在压强对热力学温度图上沿水平线向右移动。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
             "{w1}": "hp_gas_temp_celsius_vs_kelvin",
-            "{w2}": "hp_xt_vt_slope_area_mix"
+            "{w2}": "hp_xt_vt_slope_area_mix",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5743,7 +5788,7 @@
             "checker": "check_thermo_modern",
             "distractor_misconceptions": {
               "4": "hp_gas_temp_celsius_vs_kelvin",
-              "2": "hp_gas_temp_celsius_vs_kelvin",
+              "2": "domain_boundary_omitted",
               "1.87226": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
@@ -5830,7 +5875,7 @@
           "sc": "在 $V$-$T$ 图像中一定质量理想气体从状态 $A$ 沿不过原点的直线变化到状态 $B$，且连线 $OB$ 相对原点斜率小于 $OA$",
           "ok": "气体压强增大即 $p_B>p_A$",
           "w1": "连线斜率变小说明气体压强减小即 $p_B < p_A$",
-          "w2": "凡是 $V$-$T$ 图中的直线都代表等压过程",
+          "w2": "仅凭过程线不过原点，就能判定体积必定始终减小",
           "w3": "该过程气体压强保持不变",
           "proof": "由 $V = \\frac{nR}{p}T$ 知过原点连线斜率越小压强越大，故气体压强由 $A$ 到 $B$ 增大即 $p_B > p_A$。原点到状态点的连线给出体积与热力学温度之比。"
         }
@@ -5858,9 +5903,9 @@
             "D": "只找最大的体积"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_xt_vt_slope_area_mix",
-            "D": "hp_dim_homogeneity_exp_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "C": "domain_boundary_omitted",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5907,9 +5952,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_dim_homogeneity_exp_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "domain_boundary_omitted",
+            "C": "hp_thermo_first_law_sign"
           },
           "hints": [
             {
@@ -5942,19 +5987,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "hp_thermo_first_law_sign"
         },
         {
           "is_correct": true,
@@ -5974,17 +6019,17 @@
           {
             "key": "A",
             "text": "484 K",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "576 K",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "625 K",
-            "misconception_code": "hp_dim_homogeneity_exp_err"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "D",
@@ -6016,25 +6061,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_dim_homogeneity_exp_err"
+              "C": "domain_boundary_omitted",
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "顶点在整段左侧。"
+                "prompt_zh": "先考虑一个与题中参数无关的二次函数，区分整条曲线和其中一段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "线段上会包含该顶点吗？",
+                "prompt_zh": "若顶点严格位于线段的左侧，这段图线包含顶点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不包含",
+                  "包含"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不包含",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6064,9 +6109,9 @@
               "D": "400 K"
             },
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_dim_homogeneity_exp_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -6153,17 +6198,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "hp_thermo_first_law_sign"
         },
         {
           "key": "D",
@@ -6244,14 +6289,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_var_mass_gas_state_eq_err",
-            "C": "hp_gas_temp_celsius_vs_kelvin",
-            "D": "hp_thermo_first_law_sign"
+            "C": "domain_boundary_omitted",
+            "D": "hp_var_mass_gas_state_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "圈定容器边界，分别记录流入和流出。"
+              "prompt_zh": "在图上标出罐内空间和连接外界的管路。"
             },
             {
               "level": 2,
@@ -6293,8 +6338,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_var_mass_gas_state_eq_err",
-            "B": "hp_gas_temp_celsius_vs_kelvin",
-            "D": "hp_thermo_first_law_sign"
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6305,13 +6350,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向密闭容器充气后再放气，怎样记两次转移的物质的量？",
+              "prompt_zh": "流入量和流出量的百分数若各自采用不同的基准，可以直接相减得到净变化的百分数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "都记为正",
-                "一正一负"
+                "不可以",
+                "可以"
               ],
-              "sub_expected": "一正一负",
+              "sub_expected": "不可以",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6337,7 +6382,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6349,7 +6394,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_thermo_first_law_sign"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6364,7 +6409,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "质量可变的刚性气罐内为同种理想气体，温度从300 K升到360 K。压强变为原来的0.6倍。",
+        "stem_zh": "刚性气罐内同种理想气体的物质的量可以改变，温度从300 K升到360 K。绝对压强变为原来的0.6倍。",
         "expected_answer": "原量一半",
         "final_answer": "原量一半",
         "action_zh": "原量一半。",
@@ -6377,9 +6422,9 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "同温度下几份理想气体最后混合且无反应、无损失，末温与初温相同，怎样求总量？",
+            "prompt_zh": "几份理想气体同温，混合时无反应、无损失，末温恢复至初温。怎样用初末两侧的压强、体积核对总物质的量？",
             "action_zh": "把各份初态的压强体积乘积相加，再与末态对应乘积比较。",
-            "why_zh": "由理想气体方程，同温时压强和体积的乘积正比于气体物质的量。",
+            "why_zh": "把每一份气体的绝对压强与相应体积相乘，再把这些乘积之和除以气体常数与共同热力学温度的乘积，得到总物质的量。末态可以同样核算。",
             "checker": "check_thermo_modern",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6393,8 +6438,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_var_mass_gas_state_eq_err",
-              "B": "hp_gas_temp_celsius_vs_kelvin",
-              "D": "hp_thermo_first_law_sign"
+              "B": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -6417,7 +6462,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由理想气体方程，同温时压强和体积的乘积正比于气体物质的量。据此可得“把各份初态的压强体积乘积相加，再与末态对应乘积比较”。"
+                "prompt_zh": "把每一份气体的绝对压强与相应体积相乘，再把这些乘积之和除以气体常数与共同热力学温度的乘积，得到总物质的量。末态可以同样核算。由此得到“把各份初态的压强体积乘积相加，再与末态对应乘积比较”。"
               }
             ]
           },
@@ -6441,9 +6486,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_var_mass_gas_state_eq_err",
-              "C": "hp_gas_temp_celsius_vs_kelvin",
-              "D": "hp_thermo_first_law_sign"
+              "A": "hp_gas_temp_celsius_vs_kelvin",
+              "C": "hp_var_mass_gas_state_eq_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -6475,7 +6520,7 @@
           {
             "key": "A",
             "text": "原量不变",
-            "misconception_code": "hp_var_mass_gas_state_eq_err"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           },
           {
             "key": "B",
@@ -6485,12 +6530,12 @@
           {
             "key": "C",
             "text": "原量1.5倍",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "hp_var_mass_gas_state_eq_err"
           },
           {
             "key": "D",
             "text": "原量两倍",
-            "misconception_code": "hp_thermo_first_law_sign"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -6547,7 +6592,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6557,7 +6602,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_thermo_first_law_sign"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6583,7 +6628,9 @@
           "vtot": 15,
           "ans": 150,
           "w1": 50,
-          "w2": 500
+          "w2": 500,
+          "w3": 250,
+          "s1_single": 11
         },
         {
           "vV0": 10,
@@ -6592,7 +6639,9 @@
           "vtot": 20,
           "ans": 200,
           "w1": 100,
-          "w2": 500
+          "w2": 500,
+          "w3": 300,
+          "s1_single": 12
         },
         {
           "vV0": 10,
@@ -6601,7 +6650,9 @@
           "vtot": 18,
           "ans": 180,
           "w1": 80,
-          "w2": 800
+          "w2": 800,
+          "w3": 280,
+          "s1_single": 11
         },
         {
           "vV0": 5,
@@ -6610,7 +6661,9 @@
           "vtot": 10,
           "ans": 200,
           "w1": 100,
-          "w2": 500
+          "w2": 500,
+          "w3": 300,
+          "s1_single": 6
         },
         {
           "vV0": 5,
@@ -6619,7 +6672,9 @@
           "vtot": 9,
           "ans": 180,
           "w1": 80,
-          "w2": 400
+          "w2": 400,
+          "w3": 280,
+          "s1_single": 6
         },
         {
           "vV0": 8,
@@ -6628,7 +6683,9 @@
           "vtot": 12,
           "ans": 150,
           "w1": 50,
-          "w2": 400
+          "w2": 400,
+          "w3": 250,
+          "s1_single": 9
         },
         {
           "vV0": 10,
@@ -6637,7 +6694,9 @@
           "vtot": 30,
           "ans": 300,
           "w1": 200,
-          "w2": 1000
+          "w2": 1000,
+          "w3": 400,
+          "s1_single": 12
         },
         {
           "vV0": 4,
@@ -6646,7 +6705,9 @@
           "vtot": 10,
           "ans": 250,
           "w1": 150,
-          "w2": 600
+          "w2": 600,
+          "w3": 350,
+          "s1_single": 5
         }
       ],
       "stem_zh_template": "刚性储气球容积 {vV0} L，初始绝对压强为 100 kPa。每次打入相同温度、100 kPa 时体积为 {vdV} L 的空气，共 {vn} 次。所有空气均进入，无泄漏，最终恢复原温度，气体理想。根据全部空气在初始条件下的总体积求最终绝对压强。",
@@ -6664,7 +6725,7 @@
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
             "{vV0}": "hp_var_mass_gas_state_eq_err",
-            "1": "hp_var_mass_gas_state_eq_err"
+            "{s1_single}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6706,7 +6767,8 @@
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
             "{w1}": "hp_var_mass_gas_state_eq_err",
-            "{w2}": "hp_var_mass_gas_state_eq_err"
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_gas_piston_pressure_sign"
           },
           "hints": [
             {
@@ -6717,13 +6779,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "打气后容器内气体的体积等于什么？",
+              "prompt_zh": "如果另做抽气实验，每次抽走当时罐中气体的一半，两次抽走的量相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "各次吸入体积之和",
-                "容器容积"
+                "相等",
+                "不相等"
               ],
-              "sub_expected": "容器容积",
+              "sub_expected": "不相等",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6766,7 +6828,7 @@
             "expected_answer": "160",
             "checker": "check_thermo_modern",
             "distractor_misconceptions": {
-              "260": "hp_gas_piston_pressure_sign",
+              "260": "hp_var_mass_gas_state_eq_err",
               "60": "hp_gas_piston_pressure_sign"
             },
             "hints": [
@@ -6809,8 +6871,8 @@
             "checker": "check_thermo_modern",
             "distractor_misconceptions": {
               "160": "hp_gas_piston_pressure_sign",
-              "260": "hp_gas_piston_pressure_sign",
-              "0": "hp_gas_piston_pressure_sign"
+              "260": "sign_inversion",
+              "0": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6879,7 +6941,8 @@
           "vp1": 100,
           "ans": 200,
           "w1": 100,
-          "w2": "50"
+          "w2": "50",
+          "w3": 2000000
         },
         {
           "vS2": 30,
@@ -6887,7 +6950,8 @@
           "vp1": 100,
           "ans": 300,
           "w1": 100,
-          "w2": "33.333333"
+          "w2": "33.333333",
+          "w3": 3000000
         },
         {
           "vS2": 40,
@@ -6895,7 +6959,8 @@
           "vp1": 100,
           "ans": 400,
           "w1": 100,
-          "w2": "25"
+          "w2": "25",
+          "w3": 4000000
         },
         {
           "vS2": 30,
@@ -6903,7 +6968,8 @@
           "vp1": 100,
           "ans": 200,
           "w1": 100,
-          "w2": "50"
+          "w2": "50",
+          "w3": 2000000
         },
         {
           "vS2": 45,
@@ -6911,7 +6977,8 @@
           "vp1": 100,
           "ans": 300,
           "w1": 100,
-          "w2": "33.333333"
+          "w2": "33.333333",
+          "w3": 3000000
         },
         {
           "vS2": 50,
@@ -6919,7 +6986,8 @@
           "vp1": 100,
           "ans": 500,
           "w1": 100,
-          "w2": "20"
+          "w2": "20",
+          "w3": 5000000
         },
         {
           "vS2": 60,
@@ -6927,7 +6995,8 @@
           "vp1": 100,
           "ans": 300,
           "w1": 100,
-          "w2": "33.333333"
+          "w2": "33.333333",
+          "w3": 3000000
         },
         {
           "vS2": 80,
@@ -6935,7 +7004,8 @@
           "vp1": 100,
           "ans": 400,
           "w1": 100,
-          "w2": "25"
+          "w2": "25",
+          "w3": 4000000
         }
       ],
       "stem_zh_template": "竖直阶梯气缸中，上活塞面积 $S_2={vS2}$ cm²，下活塞面积 $S_1={vS1}$ cm²，均轻质光滑且密封。两活塞用轻杆固连，中间抽成真空。上面受大气压强 $p_0=100$ kPa，下面接压强为 $p_1$ 的气室。根据平衡关系求下方气室的绝对压强。",
@@ -6946,14 +7016,15 @@
           "step_index": 1,
           "kc_id": "h_phys.u12.t06.s3",
           "prompt_zh": "静止时选两个活塞和连杆为整体，哪一关系正确？",
-          "action_zh": "顶部向下的大气压力 $p_0 S_2$ 与底部向上的气室压力 $p_1 S_1$ 平衡（中间抽真空无气压），即 $p_1 S_1 = p_0 S_2$。",
+          "action_zh": "$p_1 S_1=p_0 S_2$",
           "why_zh": "双活塞连杆模型应把两活塞与刚性杆选作整体列受力平衡，内部杆力消去。",
           "answer_type": "choice",
-          "expected_answer": "p1·S1 = p0·S2",
+          "expected_answer": "D",
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
-            "p1 = p0": "hp_fbd_missing_force",
-            "p1·S2 = p0·S1": "hp_gas_piston_pressure_sign"
+            "A": "hp_fbd_missing_force",
+            "B": "hp_gas_piston_pressure_sign",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6964,28 +7035,30 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把活塞与杆作为整体时，杆对活塞的力还属于外力吗？",
+              "prompt_zh": "选取活塞与杆为整体，杆对活塞的力还属于外力吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "属于外力",
-                "属于内力"
+                "不属于",
+                "属于"
               ],
-              "sub_expected": "属于内力",
+              "sub_expected": "不属于",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "顶部向下的大气压力 $p_0 S_2$ 与底部向上的气室压力 $p_1 S_1$ 平衡（中间抽真空无气压），即 $p_1 S_1 = p_0 S_2$。 填 p1·S1 = p0·S2。"
+              "prompt_zh": "双活塞连杆模型应把两活塞与刚性杆选作整体列受力平衡，内部杆力消去。据此可得，$p_1 S_1=p_0 S_2$。"
             }
           ],
           "quantity_kind": "default",
           "enforce_target_unit": false,
-          "options": [
-            "p1·S1 = p0·S2",
-            "p1 = p0",
-            "p1·S2 = p0·S1"
-          ]
+          "options": {
+            "A": "$p_1=p_0$",
+            "B": "$p_1 S_2=p_0 S_1$",
+            "C": "$p_1(S_1+S_2)=p_0 S_2$",
+            "D": "$p_1 S_1=p_0 S_2$"
+          },
+          "unit_suffix": null
         },
         {
           "step_id": "s2",
@@ -6993,19 +7066,20 @@
           "kc_id": "h_phys.u12.t06.s3",
           "prompt_zh": "求下方气室的绝对压强（单位为 kPa）。",
           "action_zh": "$p_1 = 100 \\times \\frac{ {vS2} }{ {vS1} } = {ans}\\text{ kPa}$。",
-          "why_zh": "$F = pS$ 整体平衡直接反解压强。",
+          "why_zh": "两侧受力平衡且中间是真空，较小的受力面积对应较大的压强。将两个面积用同一种单位表示即可取比。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
             "{w1}": "hp_fbd_missing_force",
-            "{w2}": "hp_gas_piston_pressure_sign"
+            "{w2}": "hp_gas_piston_pressure_sign",
+            "{w3}": "hp_si_base_unit_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "由已知一端的压强和面积先求压力。"
+              "prompt_zh": "把两侧的压力表示成压强与对应面积的乘积。"
             },
             {
               "level": 2,
@@ -7102,8 +7176,8 @@
             "checker": "check_thermo_modern",
             "distractor_misconceptions": {
               "80": "hp_gas_piston_pressure_sign",
-              "100": "hp_gas_piston_pressure_sign",
-              "20": "hp_gas_piston_pressure_sign"
+              "100": "hp_fbd_missing_force",
+              "20": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7216,8 +7290,8 @@
             "D": "大气压自动变成零"
           },
           "distractor_misconceptions": {
-            "B": "hp_gas_piston_pressure_sign",
-            "C": "hp_gas_temp_celsius_vs_kelvin",
+            "B": "hp_gas_temp_celsius_vs_kelvin",
+            "C": "domain_boundary_omitted",
             "D": "hp_fbd_missing_force"
           },
           "hints": [
@@ -7323,7 +7397,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "光滑竖直活塞的下方封有一定量理想气体。刚触及上限位时温度300 K，气压100 kPa。活塞面积10 cm²，大气压和活塞重量不变，继续加热到330 K。",
+        "stem_zh": "竖直气缸内的水平活塞无摩擦，下方封有一定量理想气体。缓慢加热，各状态均可看作平衡态。活塞刚触及上限位且尚未挤压止挡时温度300 K，气体绝对压强100 kPa。活塞面积10 cm²，大气压和活塞重量不变，继续加热到330 K。",
         "expected_answer": "10 N",
         "final_answer": "10 N",
         "action_zh": "10 N。",
@@ -7332,7 +7406,7 @@
           {
             "key": "A",
             "text": "20 N",
-            "misconception_code": "hp_gas_piston_pressure_sign"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "B",
@@ -7342,12 +7416,12 @@
           {
             "key": "C",
             "text": "50 N",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "hp_gas_piston_pressure_sign"
           },
           {
             "key": "D",
             "text": "100 N",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7374,8 +7448,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_gas_piston_pressure_sign",
-              "B": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_fbd_missing_force"
+              "B": "hp_fbd_missing_force",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7422,9 +7496,9 @@
               "D": "100 N"
             },
             "distractor_misconceptions": {
-              "A": "hp_gas_piston_pressure_sign",
-              "C": "hp_gas_temp_celsius_vs_kelvin",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_si_base_unit_mix",
+              "C": "hp_gas_piston_pressure_sign",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
@@ -7435,13 +7509,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每增加1 kPa在此面积上增加1 N吗？",
+                "prompt_zh": "若使用帕为压强单位、平方米为面积单位，相乘得到的单位是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "牛顿",
+                  "焦耳"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "牛顿",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7601,15 +7675,15 @@
             "D": "材料的质量大小"
           },
           "distractor_misconceptions": {
-            "A": "hp_brownian_thermal_motion_err",
-            "B": "hp_mol_force_pe_r0_mix",
-            "D": "hp_gas_temp_celsius_vs_kelvin"
+            "A": "domain_boundary_omitted",
+            "B": "converse_confusion",
+            "D": "hp_brownian_thermal_motion_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把晶块打磨成圆球。"
+              "prompt_zh": "区分外形、晶粒内部的排列和晶粒之间的取向。"
             },
             {
               "level": 2,
@@ -7650,9 +7724,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_brownian_thermal_motion_err",
-            "C": "hp_mol_force_pe_r0_mix",
-            "D": "hp_gas_temp_celsius_vs_kelvin"
+            "B": "converse_confusion",
+            "C": "domain_boundary_omitted",
+            "D": "hp_brownian_thermal_motion_err"
           },
           "hints": [
             {
@@ -7695,19 +7769,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         }
       ],
       "unseen_transfer": {
@@ -7722,7 +7796,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "同一晶体在相同温度和条件下，沿两个方向各取一根截面积、长度相同的试样。两端温差相同，忽略侧面散热，稳态传热功率与热导率成正比，两次功率依次为8 W和4 W。",
+        "stem_zh": "从同一晶体沿两个方向各取一根截面积、长度相同的试样。两根试样的热端温度相同，冷端温度也相同，温差非零，忽略侧面散热，稳态传热功率与热导率成正比，两次功率依次为8 W和4 W。",
         "expected_answer": "两倍",
         "final_answer": "两倍",
         "action_zh": "两倍。",
@@ -7750,24 +7824,24 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_brownian_thermal_motion_err",
-              "B": "hp_mol_force_pe_r0_mix",
-              "D": "hp_gas_temp_celsius_vs_kelvin"
+              "A": "domain_boundary_omitted",
+              "B": "converse_confusion",
+              "D": "hp_brownian_thermal_motion_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两次电阻测量用的样品长度不同。"
+                "prompt_zh": "比较所测物性与样品尺寸、温度等因素的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能单凭电阻差判定材料有各向异性吗？",
+                "prompt_zh": "测量两根同种材料的导线，若长度不同，能只凭电阻值的差别判断材料具有各向异性吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不能",
+                  "能"
                 ],
                 "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
@@ -7799,9 +7873,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_brownian_thermal_motion_err",
-              "C": "hp_mol_force_pe_r0_mix",
-              "D": "hp_gas_temp_celsius_vs_kelvin"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -7838,17 +7912,17 @@
           {
             "key": "B",
             "text": "一半",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "一倍",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "四分之一",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           }
         ],
         "concept_rubric": [
@@ -7905,17 +7979,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         }
       ]
     },
@@ -7990,15 +8064,15 @@
             "D": "液体内部各处只有斥力"
           },
           "distractor_misconceptions": {
-            "A": "hp_mol_force_pe_r0_mix",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_incline_sin_cos_swap"
+            "A": "domain_boundary_omitted",
+            "B": "hp_brownian_thermal_motion_err",
+            "D": "hp_mol_force_pe_r0_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "固定液体体积。"
+              "prompt_zh": "先明确液滴的体积和外部约束，再比较可能的形状。"
             },
             {
               "level": 2,
@@ -8041,7 +8115,7 @@
           "distractor_misconceptions": {
             "A": "hp_mol_force_pe_r0_mix",
             "B": "hp_fbd_missing_force",
-            "D": "hp_incline_sin_cos_swap"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8096,7 +8170,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8111,7 +8185,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "竖直细管中液体一侧的接触角为$\\theta$，平衡后管内液面相对池面的有向高度用$h=12\\cos\\theta$毫米估算。接触角60°。",
+        "stem_zh": "竖直细管中液体一侧的接触角为$\\theta$，取向上为正，平衡后管内液面相对池面的有向高度用$h=12\\cos\\theta$毫米估算。接触角60°。",
         "expected_answer": "+6 mm",
         "final_answer": "+6 mm",
         "action_zh": "+6 mm。",
@@ -8139,9 +8213,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_mol_force_pe_r0_mix",
+              "B": "hp_incline_sin_cos_swap",
               "C": "hp_fbd_missing_force",
-              "D": "hp_incline_sin_cos_swap"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8188,26 +8262,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_mol_force_pe_r0_mix",
-              "B": "hp_fbd_missing_force",
-              "C": "hp_incline_sin_cos_swap"
+              "A": "sign_inversion",
+              "B": "hp_incline_sin_cos_swap",
+              "C": "hp_fbd_missing_force"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "以池面为零点，向上为正。"
+                "prompt_zh": "在液池和管壁相接处画出角度示意图，并标出高度的零点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "钝角的余弦是什么符号？",
+                "prompt_zh": "若改用向下为正，非零的高度差是否要改变符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负",
-                  "正"
+                  "要",
+                  "不要"
                 ],
-                "sub_expected": "负",
+                "sub_expected": "要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8222,17 +8296,17 @@
           {
             "key": "A",
             "text": "0 mm",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "−6 mm",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_incline_sin_cos_swap"
           },
           {
             "key": "C",
             "text": "+12 mm",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "D",
@@ -8304,7 +8378,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8379,9 +8453,9 @@
             "D": "温度只要高于摄氏零度"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_mol_force_pe_r0_mix",
-            "D": "hp_brownian_thermal_motion_err"
+            "A": "domain_boundary_omitted",
+            "C": "hp_brownian_thermal_motion_err",
+            "D": "hp_gas_temp_celsius_vs_kelvin"
           },
           "hints": [
             {
@@ -8428,9 +8502,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_gas_temp_celsius_vs_kelvin",
-            "B": "hp_mol_force_pe_r0_mix",
-            "D": "hp_brownian_thermal_motion_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_brownian_thermal_motion_err",
+            "D": "hp_gas_temp_celsius_vs_kelvin"
           },
           "hints": [
             {
@@ -8467,13 +8541,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         },
         {
           "is_correct": true,
@@ -8485,7 +8559,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         }
       ],
       "unseen_transfer": {
@@ -8528,9 +8602,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "B": "hp_mol_force_pe_r0_mix",
-              "D": "hp_brownian_thermal_motion_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_dim_homogeneity_exp_err",
+              "D": "hp_gas_temp_celsius_vs_kelvin"
             },
             "hints": [
               {
@@ -8577,9 +8651,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_gas_temp_celsius_vs_kelvin",
-              "C": "hp_mol_force_pe_r0_mix",
-              "D": "hp_brownian_thermal_motion_err"
+              "A": "formula_misapplied",
+              "C": "hp_gas_temp_celsius_vs_kelvin",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8611,7 +8685,7 @@
           {
             "key": "A",
             "text": "50%",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -8621,12 +8695,12 @@
           {
             "key": "C",
             "text": "100%",
-            "misconception_code": "hp_mol_force_pe_r0_mix"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           },
           {
             "key": "D",
             "text": "25%",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -8678,12 +8752,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_mol_force_pe_r0_mix"
+          "misconception_code": "hp_brownian_thermal_motion_err"
         },
         {
           "key": "C",
@@ -8693,7 +8767,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         }
       ]
     },
@@ -8739,6 +8813,14 @@
           "w2": "$Q=0$且外界做功",
           "w3": "$W<0$",
           "proof": "体积保持不变，热量全部计入内能增加。"
+        },
+        {
+          "sc": "隔热刚性容器由隔板分成两室，一侧是气体，另一侧真空。无功移去隔板，气体自由膨胀到新的平衡态",
+          "ok": "$Q=W=0$，$\\Delta U=0$，温度恢复到初值",
+          "w1": "$Q=0$，气体对真空做正功而降温",
+          "w2": "$W=0$，气体必须从外界吸热",
+          "w3": "气体膨胀，故$\\Delta U>0$",
+          "proof": "隔热且没有外部阻力，热和功都为零。对这份理想气体，内能相同对应初末温度相同，过程本身不要求处处有统一温度。"
         }
       ],
       "stem_zh_template": "一定量理想气体只通过热传递和体积功交换能量，记外界对气体做功为$W$，气体吸热为$Q$，内能变化为$\\Delta U$。{sc}。哪项能量收支成立？",
@@ -8765,14 +8847,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_thermo_first_law_sign",
-            "B": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_work_angle_cos_omitted"
+            "B": "domain_boundary_omitted",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "热量从系统流出。"
+              "prompt_zh": "以气体为系统，标记各项能量的流向。"
             },
             {
               "level": 2,
@@ -8814,8 +8896,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_thermo_first_law_sign",
-            "B": "hp_gas_temp_celsius_vs_kelvin",
-            "C": "hp_work_angle_cos_omitted"
+            "B": "domain_boundary_omitted",
+            "C": "hp_gas_temp_celsius_vs_kelvin"
           },
           "hints": [
             {
@@ -8854,13 +8936,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "is_correct": true,
@@ -8871,7 +8953,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "气缸内封闭气体推动活塞克服100 kPa的恒定外压膨胀2 L，初末活塞均静止。过程可以是非准静态，气体仅通过体积功和热传递交换能量。内能增加100 J。",
+        "stem_zh": "水平气缸内封闭气体推动无摩擦活塞克服100 kPa的恒定外压膨胀2 L，初末活塞和气体整体均静止，无其他机械能变化。过程可以是非准静态，气体仅通过体积功和热传递交换能量。内能增加100 J。",
         "expected_answer": "300 J",
         "final_answer": "300 J",
         "action_zh": "300 J。",
@@ -8885,7 +8967,7 @@
           {
             "key": "B",
             "text": "0 J",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8895,7 +8977,7 @@
           {
             "key": "D",
             "text": "−100 J",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "sign_inversion"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8906,7 +8988,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "对气体而言，外界对它做的体积功由什么决定？",
+            "prompt_zh": "本题的外界对气体做的体积功，可以用哪两个量确定？",
             "action_zh": "外界阻力对应的压强与有向体积变化。",
             "why_zh": "恒定外压下，外界对气体做的体积功为外压与体积增量乘积的相反数。",
             "checker": "choice.exact_with_misconception",
@@ -8921,26 +9003,26 @@
               "D": "只由末态温度决定"
             },
             "distractor_misconceptions": {
-              "A": "hp_thermo_first_law_sign",
-              "C": "hp_gas_temp_celsius_vs_kelvin",
-              "D": "hp_work_angle_cos_omitted"
+              "A": "hp_work_angle_cos_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "hp_thermo_first_law_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "气体向真空自由膨胀。"
+                "prompt_zh": "先看活塞所受的总外部阻力与位移的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若没有外压，体积功是多少？",
+                "prompt_zh": "初末活塞都静止时，活塞的动能有净变化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "必为正"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8971,8 +9053,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_thermo_first_law_sign",
-              "B": "hp_gas_temp_celsius_vs_kelvin",
-              "D": "hp_work_angle_cos_omitted"
+              "B": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -9064,12 +9146,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
         },
         {
           "key": "D",
@@ -9185,13 +9267,13 @@
           "distractor_misconceptions": {
             "{w1}": "hp_xt_vt_slope_area_mix",
             "{w2}": "hp_thermo_first_law_sign",
-            "{w3}": "hp_thermo_first_law_sign"
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别检查等容段和压缩段的功。"
+              "prompt_zh": "按路径顺序标出每一段的起终点，留意压强与体积坐标的单位。"
             },
             {
               "level": 2,
@@ -9248,7 +9330,7 @@
             "expected_answer": "-600",
             "distractor_misconceptions": {
               "600": "hp_thermo_first_law_sign",
-              "1200": "hp_thermo_first_law_sign"
+              "1200": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -9289,9 +9371,9 @@
             "unit_suffix": "J",
             "expected_answer": "-600",
             "distractor_misconceptions": {
-              "0": "hp_thermo_first_law_sign",
+              "0": "domain_boundary_omitted",
               "600": "hp_thermo_first_law_sign",
-              "1200": "hp_thermo_first_law_sign"
+              "1200": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -9323,7 +9405,7 @@
           {
             "key": "A",
             "text": "0 J",
-            "misconception_code": "hp_thermo_first_law_sign"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -9338,7 +9420,7 @@
           {
             "key": "D",
             "text": "1200 J",
-            "misconception_code": "hp_thermo_first_law_sign"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           }
         ],
         "reference_solver": "ast:str(int(round(p*(V-v)+P*(v-V)))) + ' J'",
@@ -9435,13 +9517,13 @@
           "distractor_misconceptions": {
             "A": "hp_thermo_second_law_rev_err",
             "B": "hp_thermo_first_law_sign",
-            "C": "hp_brownian_thermal_motion_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "工质膨胀后体积变大。"
+              "prompt_zh": "分别列出一个过程和一整个循环的初末状态。"
             },
             {
               "level": 2,
@@ -9484,7 +9566,7 @@
           "distractor_misconceptions": {
             "A": "hp_thermo_second_law_rev_err",
             "B": "hp_thermo_first_law_sign",
-            "C": "hp_brownian_thermal_motion_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9533,7 +9615,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -9582,15 +9664,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_thermo_second_law_rev_err",
-              "B": "hp_thermo_first_law_sign",
-              "C": "hp_brownian_thermal_motion_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_thermo_second_law_rev_err",
+              "C": "hp_thermo_first_law_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "被冷却物体的熵减少。"
+                "prompt_zh": "标明热接触发生在系统内部，还是穿过系统边界。"
               },
               {
                 "level": 2,
@@ -9632,8 +9714,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_thermo_second_law_rev_err",
-              "C": "hp_thermo_first_law_sign",
-              "D": "hp_brownian_thermal_motion_err"
+              "C": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -9675,12 +9757,12 @@
           {
             "key": "C",
             "text": "总熵不变，与无净传热相符",
-            "misconception_code": "hp_thermo_first_law_sign"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "总熵变化的单位是瓦特",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -9742,7 +9824,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",

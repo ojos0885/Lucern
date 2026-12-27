@@ -2441,13 +2441,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只对调直流电源两极，绕线不变，螺线管两端磁极怎样？",
+              "prompt_zh": "悬挂物静止后，要从测力计读数反推磁力大小，还应知道什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变",
-                "交换"
+                "悬挂物的重力",
+                "线圈的绕线长度"
               ],
-              "sub_expected": "交换",
+              "sub_expected": "悬挂物的重力",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2921,13 +2921,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "研究铁芯的作用时，除了匝数还要控制哪个电学量？",
+                "prompt_zh": "若要公平比较两个线圈的磁性，所用大头针应怎样选？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "线圈标签",
-                  "电流"
+                  "规格一致",
+                  "大小各异"
                 ],
-                "sub_expected": "电流",
+                "sub_expected": "规格一致",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3575,13 +3575,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "判断触点是否连通，应先看哪个部件的位置？",
+              "prompt_zh": "要判断线圈能否吸合，应分析哪个回路？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "工作电源的外壳",
-                "衔铁"
+                "控制回路",
+                "用电器所在的工作回路"
               ],
-              "sub_expected": "衔铁",
+              "sub_expected": "控制回路",
               "sub_checker": "check_closed_choice"
             },
             {

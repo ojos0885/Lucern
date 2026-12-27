@@ -74,15 +74,15 @@
             "D": "只能连续交换任意小的能量"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_hnu_err",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "domain_boundary_omitted",
+            "B": "hp_optics_medium_ray_geom_err",
+            "D": "hp_photoelectric_hnu_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单次量子交换只看频率。"
+              "prompt_zh": "比较频率固定的振子交换能量时，改变交换份数和改变每份大小有什么区别？"
             },
             {
               "level": 2,
@@ -123,9 +123,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_hnu_err",
-            "B": "hp_si_base_unit_mix",
-            "C": "hp_xt_vt_slope_area_mix"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -162,19 +162,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -223,15 +223,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "B": "hp_si_base_unit_mix",
-              "C": "hp_xt_vt_slope_area_mix"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两个谱区的宽度不同。"
+                "prompt_zh": "给谱线下方一个很窄的长方形标出高、宽及各自的单位。"
               },
               {
                 "level": 2,
@@ -272,15 +272,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "B": "hp_si_base_unit_mix",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_gas_temp_celsius_vs_kelvin",
+              "B": "formula_misapplied",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把温度比连乘四次。"
+                "prompt_zh": "写出两次测量中相同的因子，再按题给的幂次关系求比。"
               },
               {
                 "level": 2,
@@ -306,12 +306,12 @@
           {
             "key": "A",
             "text": "81倍",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
           },
           {
             "key": "B",
             "text": "1/16倍",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -321,7 +321,7 @@
           {
             "key": "D",
             "text": "4倍",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -373,17 +373,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "D",
@@ -417,11 +417,15 @@
             1.8,
             2.2,
             2.5
+          ],
+          "cal_shift": [
+            0,
+            0.8
           ]
         },
         "constraint": "E_eV>=W0 and W0>0",
         "derived": {
-          "Ecal": "E_eV if E_eV>=3 else 3.5",
+          "Ecal": "round((E_eV if E_eV>=3 else 3.5)+cal_shift,4)",
           "Ekm": "round(Ecal-W0,4)",
           "Uc": "round(E_eV - W0, 4)",
           "s1_w1": "round(Ecal+W0,4)",
@@ -429,7 +433,7 @@
           "s1_w3": "0 if Ecal==2*W0 else W0",
           "w1": "round(E_eV + W0, 4)",
           "w2": "round(E_eV, 4)",
-          "w3": "(E_eV-W0)/2 if E_eV>W0 else W0/2",
+          "w3": "round((E_eV-W0)/2, 5) if E_eV>W0 else W0/2",
           "detail": "'入射能量恰好等于逸出功，按理想截止极限计算' if E_eV==W0 else '入射能量高于逸出功，可产生有动能的光电子'",
           "Ktest": "round(E_eV-W0,4)"
         }
@@ -451,9 +455,9 @@
           "unit_suffix": "eV",
           "expected_answer": "{Ekm}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_photoelectric_hnu_err",
+            "{s1_w1}": "sign_inversion",
             "{s1_w2}": "hp_photoelectric_hnu_err",
-            "{s1_w3}": "hp_photoelectric_hnu_err"
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -494,15 +498,15 @@
           "unit_suffix": "V",
           "expected_answer": "{Uc}",
           "distractor_misconceptions": {
-            "{w1}": "hp_photoelectric_hnu_err",
+            "{w1}": "sign_inversion",
             "{w2}": "hp_photoelectric_hnu_err",
-            "{w3}": "hp_photoelectric_hnu_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "核对第二次的光子能量和逸出功，再看反向电场要抵消多少动能。"
+              "prompt_zh": "先区分两次照射。第二次能逸出的最快电子，在反向电场中恰受阻时动能怎样变化？"
             },
             {
               "level": 2,
@@ -558,7 +562,7 @@
             "unit_suffix": "eV",
             "expected_answer": "3.2",
             "distractor_misconceptions": {
-              "6.8": "hp_photoelectric_hnu_err",
+              "6.8": "sign_inversion",
               "1.8": "hp_photoelectric_hnu_err"
             },
             "hints": [
@@ -601,8 +605,8 @@
             "expected_answer": "0.8",
             "distractor_misconceptions": {
               "1.8": "hp_photoelectric_hnu_err",
-              "2.2": "hp_photoelectric_hnu_err",
-              "0": "hp_photoelectric_hnu_err"
+              "2.2": "formula_misapplied",
+              "0": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -639,7 +643,7 @@
           {
             "key": "B",
             "text": "2.2 V",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -649,7 +653,7 @@
           {
             "key": "D",
             "text": "0 V",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -1036,7 +1040,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u13.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "在单光子光电效应中，金属表面逸出的电子为何只有最大初动能而非都以同一能量出射？",
+          "prompt_zh": "在理想单光子光电效应中，为什么通常讨论光电子的最大初动能，未假设所有光电子的初动能相同？",
           "action_zh": "逸出要克服束缚，不同电子还可能有额外能量损失。",
           "why_zh": "一次吸收一个光子的能量，最有利的电子仅需克服逸出功，给出动能上限。",
           "checker": "check_thermo_modern",
@@ -1048,26 +1052,26 @@
             "D": "光子没有能量"
           },
           "distractor_misconceptions": {
-            "B": "hp_photoelectric_hnu_err",
-            "C": "hp_ep_neg_charge_phi_err",
-            "D": "hp_si_base_unit_mix"
+            "B": "domain_boundary_omitted",
+            "C": "hp_photoelectric_hnu_err",
+            "D": "hp_photoelectric_hnu_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同一种表面只提高单色光强。"
+              "prompt_zh": "分别考虑电子吸收光子、到达表面和离开金属的过程。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "每个光子能量会随之增加吗？",
+              "prompt_zh": "保持单色光的频率不变，缩短照射时间后，一个光子所带的能量会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "不变",
+                "随照射时间缩短而减少"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1098,8 +1102,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_photoelectric_hnu_err",
-            "B": "hp_ep_neg_charge_phi_err",
-            "C": "hp_si_base_unit_mix"
+            "B": "sign_inversion",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1142,13 +1146,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -1169,7 +1173,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "由不同样品的独立测量估计逸出功。已知光子能量和相应遏止电压大小分别为5.0 eV和3.0 V。",
+        "stem_zh": "另测一块光阴极的逸出功，取理想单光子模型，忽略接触电势。已知光子能量和相应遏止电压大小分别为5.0 eV和3.0 V。",
         "expected_answer": "2.0 eV",
         "final_answer": "2.0 eV",
         "action_zh": "2.0 eV。",
@@ -1197,26 +1201,26 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "B": "hp_ep_neg_charge_phi_err",
-              "D": "hp_si_base_unit_mix"
+              "A": "hp_ep_neg_charge_phi_err",
+              "B": "hp_si_base_unit_mix",
+              "D": "hp_ep_neg_charge_phi_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "电子跨过大小1 V的阻挡电势差。"
+                "prompt_zh": "画出由阴极向收集极运动的电子，标出电场力方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能量变化大小为1 eV吗？",
+                "prompt_zh": "电子向电势较低的一极运动时，电势能如何改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "增加",
+                  "减少"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "增加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1246,9 +1250,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "C": "hp_ep_neg_charge_phi_err",
-              "D": "hp_si_base_unit_mix"
+              "A": "formula_misapplied",
+              "C": "hp_photoelectric_hnu_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1280,7 +1284,7 @@
           {
             "key": "A",
             "text": "2.5 eV",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -1290,12 +1294,12 @@
           {
             "key": "C",
             "text": "3.0 eV",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_photoelectric_hnu_err"
           },
           {
             "key": "D",
             "text": "4.0 eV",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -1353,12 +1357,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -1395,7 +1399,7 @@
           "proof": "多光子过程不满足一次只吸收一个光子的假设。"
         },
         {
-          "sc": "保持频率高于阈值，照射面积与量子效率不变，光强加倍且全部收集",
+          "sc": "保持频率不变且高于截止频率，照射面积与量子效率不变，光强加倍且全部收集",
           "ok": "饱和电流加倍，遏止电压对应的图点不动",
           "w1": "遏止电压也加倍",
           "w2": "截止频率加倍",
@@ -1436,24 +1440,24 @@
           "distractor_misconceptions": {
             "A": "hp_photoelectric_uc_nu_intercept",
             "B": "hp_photoelectric_hnu_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "C": "hp_si_base_unit_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "横轴为频率。"
+              "prompt_zh": "写出遏止电压为零时，光子能量与材料特性之间的关系。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "横轴表示频率时，单位应标赫兹还是焦耳？",
+              "prompt_zh": "直线与横轴相交时，是哪个坐标为零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "赫兹",
-                "焦耳"
+                "纵坐标",
+                "横坐标"
               ],
-              "sub_expected": "赫兹",
+              "sub_expected": "纵坐标",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1483,8 +1487,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_uc_nu_intercept",
-            "B": "hp_photoelectric_hnu_err",
+            "A": "hp_photoelectric_hnu_err",
+            "B": "hp_photoelectric_uc_nu_intercept",
             "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
@@ -1518,13 +1522,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_photoelectric_uc_nu_intercept"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_photoelectric_uc_nu_intercept"
         },
         {
           "is_correct": true,
@@ -1550,7 +1554,7 @@
           {
             "key": "A",
             "text": "$4.1\\times10^{-14}$ V·s",
-            "misconception_code": "hp_photoelectric_uc_nu_intercept"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "B",
@@ -1560,7 +1564,7 @@
           {
             "key": "C",
             "text": "$2.05\\times10^{-15}$ V·s",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -1592,19 +1596,19 @@
             },
             "distractor_misconceptions": {
               "B": "hp_photoelectric_uc_nu_intercept",
-              "C": "hp_photoelectric_hnu_err",
+              "C": "hp_xt_vt_slope_area_mix",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只改变绘图纸张的宽度。"
+                "prompt_zh": "比较同一组实验数据在两张纵横比例不同的图纸上的表现。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实际物理斜率会变吗？",
+                "prompt_zh": "仅改变图纸的宽度，电压差与频率差的实际比值会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "会",
@@ -1640,8 +1644,8 @@
               "D": "$8.2\\times10^{-15}$ V·s"
             },
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_uc_nu_intercept",
-              "C": "hp_photoelectric_hnu_err",
+              "A": "hp_si_base_unit_mix",
+              "C": "formula_misapplied",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
@@ -1729,12 +1733,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_photoelectric_uc_nu_intercept"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_photoelectric_uc_nu_intercept"
         },
         {
           "key": "C",
@@ -1778,25 +1782,25 @@
         {
           "sc": "保持入射功率和量子效率，将频率加倍",
           "ok": "平台电流减半，遏止电压增大",
-          "w1": "平台电流加倍",
-          "w2": "平台电流不变",
-          "w3": "遏止电压不变",
+          "w1": "平台电流加倍，遏止电压增大",
+          "w2": "平台电流不变，遏止电压不变",
+          "w3": "平台电流减半，遏止电压不变",
           "proof": "光子数率减半。"
         },
         {
           "sc": "频率不变，仅减弱光强且光仍可测",
           "ok": "平台电流减小，截止位置不变",
-          "w1": "遏止电压增大",
-          "w2": "平台电流变大",
-          "w3": "电子逸出功增加",
+          "w1": "平台电流减小，截止电压的大小增大",
+          "w2": "平台电流变大，截止位置不变",
+          "w3": "两者都不变",
           "proof": "光强影响计数率。"
         },
         {
           "sc": "从较低频率换到更高频率，同时保持每秒入射光子数和量子效率相同",
           "ok": "平台电流不变，遏止电压增大",
-          "w1": "平台电流随频率加倍",
-          "w2": "遏止电压减小",
-          "w3": "电子最大初动能不变",
+          "w1": "平台电流增加，遏止电压不变",
+          "w2": "平台电流不变，遏止电压减小",
+          "w3": "两者都减小",
           "proof": "发射率未变而单个光子能量增加。"
         }
       ],
@@ -1820,25 +1824,25 @@
           },
           "distractor_misconceptions": {
             "B": "hp_photoelectric_hnu_err",
-            "C": "hp_photoelectric_uc_nu_intercept",
-            "D": "hp_ep_neg_charge_phi_err"
+            "C": "hp_ep_neg_charge_phi_err",
+            "D": "hp_photoelectric_hnu_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "提高收集电压。"
+              "prompt_zh": "追踪固定入射光下，每秒逸出和到达收集极的两组电子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一定能增加入射光子数吗？",
+              "prompt_zh": "如果收集极电压增大，入射光子数率一定随之提高吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1869,8 +1873,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_photoelectric_hnu_err",
-            "C": "hp_photoelectric_uc_nu_intercept",
-            "D": "hp_ep_neg_charge_phi_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_photoelectric_uc_nu_intercept"
           },
           "hints": [
             {
@@ -1919,13 +1923,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_photoelectric_uc_nu_intercept"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_photoelectric_uc_nu_intercept"
         }
       ],
       "unseen_transfer": {
@@ -1968,20 +1972,20 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "B": "hp_photoelectric_uc_nu_intercept",
-              "C": "hp_ep_neg_charge_phi_err"
+              "A": "hp_si_base_unit_mix",
+              "B": "hp_photoelectric_hnu_err",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "收集率相同，电子到达时更快。"
+                "prompt_zh": "任选一小段时间，分别记录到达收集极的电子数和它们带来的电荷量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电流大小会只因更快就增加吗？",
+                "prompt_zh": "若单位时间到达的电子数相同，仅提高其到达时的速率，会增大这段时间的平均电流吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "会",
@@ -2017,15 +2021,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_hnu_err",
-              "B": "hp_photoelectric_uc_nu_intercept",
-              "D": "hp_ep_neg_charge_phi_err"
+              "A": "formula_misapplied",
+              "B": "hp_si_base_unit_mix",
+              "D": "hp_photoelectric_hnu_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算真正到达收集极的电子数率。"
+                "prompt_zh": "列出已知的计数率，确认该数值是在发射端还是收集端测得。"
               },
               {
                 "level": 2,
@@ -2051,12 +2055,12 @@
           {
             "key": "A",
             "text": "3.2 nA",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "0.8 nA",
-            "misconception_code": "hp_photoelectric_uc_nu_intercept"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "C",
@@ -2066,7 +2070,7 @@
           {
             "key": "D",
             "text": "6.4 nA",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_photoelectric_hnu_err"
           }
         ],
         "concept_rubric": [
@@ -2128,12 +2132,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_photoelectric_uc_nu_intercept"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_photoelectric_uc_nu_intercept"
         }
       ]
     },
@@ -2208,9 +2212,9 @@
             "D": "电场不影响电子运动"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_uc_nu_intercept",
-            "B": "hp_divider_vs_limiter_choice",
-            "D": "hp_photoelectric_hnu_err"
+            "A": "hp_ep_neg_charge_phi_err",
+            "B": "hp_ep_neg_charge_phi_err",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -2257,7 +2261,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_photoelectric_uc_nu_intercept",
+            "A": "hp_ep_neg_charge_phi_err",
             "C": "hp_divider_vs_limiter_choice",
             "D": "hp_photoelectric_hnu_err"
           },
@@ -2296,7 +2300,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_photoelectric_uc_nu_intercept"
+          "misconception_code": "hp_ep_neg_charge_phi_err"
         },
         {
           "is_correct": true,
@@ -2342,7 +2346,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u13.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "为什么测光电管电流还要记录管端实际电压？",
+            "prompt_zh": "若从题设理想分压器转到实际实验，为什么测光电流时还要记录管端电压？",
             "action_zh": "收集条件和分压器负载效应都可能改变测量。",
             "why_zh": "用实际电压配对电流才能定位截止和饱和，分压器带负载时可能偏离空载分压。",
             "checker": "check_thermo_modern",
@@ -2357,26 +2361,26 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_uc_nu_intercept",
+              "A": "domain_boundary_omitted",
               "C": "hp_divider_vs_limiter_choice",
-              "D": "hp_photoelectric_hnu_err"
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分压器接入的负载电流不再可忽略。"
+                "prompt_zh": "设接入光电管后分压器的负载电流已不可忽略。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原分压比一定还成立吗？",
+                "prompt_zh": "此时滑片电势还能确保等于空载时的数值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "一定"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2406,26 +2410,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_photoelectric_uc_nu_intercept",
-              "B": "hp_divider_vs_limiter_choice",
-              "C": "hp_photoelectric_hnu_err"
+              "A": "hp_divider_vs_limiter_choice",
+              "B": "hp_ep_neg_charge_phi_err",
+              "C": "hp_divider_vs_limiter_choice"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求滑片相对零端电压，再减参考值。"
+                "prompt_zh": "用滑片位置分别标出滑片电势和光阴极电势，再核对相减次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "滑片位于中点意味着管压一定为零吗？",
+                "prompt_zh": "若滑片在分压器中点，光阴极的电势一定也等于中点电势吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "未必"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "未必",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2440,17 +2444,17 @@
           {
             "key": "A",
             "text": "+2 V",
-            "misconception_code": "hp_photoelectric_uc_nu_intercept"
+            "misconception_code": "hp_divider_vs_limiter_choice"
           },
           {
             "key": "B",
             "text": "0 V",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "hp_ep_neg_charge_phi_err"
           },
           {
             "key": "C",
             "text": "−4 V",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "hp_divider_vs_limiter_choice"
           },
           {
             "key": "D",
@@ -2507,7 +2511,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_photoelectric_uc_nu_intercept"
+          "misconception_code": "hp_ep_neg_charge_phi_err"
         },
         {
           "key": "B",
@@ -2554,7 +2558,7 @@
           "proof": "两种实验检测不同性质。"
         },
         {
-          "sc": "减弱相干绿光，使探测屏上光子事件逐个出现，装置不记录路径",
+          "sc": "减弱照射双缝的相干绿光，使探测屏上光子事件逐个出现，装置不记录路径",
           "ok": "局部亮点逐次积累可形成干涉条纹",
           "w1": "每个亮点必铺满整个条纹",
           "w2": "光子稀少便无干涉概率",
@@ -2570,11 +2574,11 @@
           "proof": "还要扣除材料逸出功。"
         },
         {
-          "sc": "黄光束通过可变单缝，其他条件不变，缝宽减半",
+          "sc": "单色黄光入射，远场观察单缝衍射，其他条件不变，缝宽由波长的数十倍减半",
           "ok": "衍射展宽可加大，单个光子能量未变",
-          "w1": "缝宽决定光子能量",
-          "w2": "光子能量翻倍",
-          "w3": "波长必须减半",
+          "w1": "中央亮纹变窄，单个光子能量不变",
+          "w2": "中央亮纹宽度不变，光子能量翻倍",
+          "w3": "波长减半，中央亮纹宽度不变",
           "proof": "衍射与孔径有关，频率未改。"
         }
       ],
@@ -2597,26 +2601,26 @@
             "D": "光电效应证明光没有波动性"
           },
           "distractor_misconceptions": {
-            "B": "hp_de_broglie_ek_rel_err",
-            "C": "hp_photoelectric_hnu_err",
-            "D": "hp_wave_interf_path_diff_err"
+            "B": "domain_boundary_omitted",
+            "C": "hp_wave_interf_path_diff_err",
+            "D": "hp_photoelectric_hnu_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "实验条件发生变化。"
+              "prompt_zh": "比较双缝实验记录的位置分布和光电实验测得的遏止电压。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "观察到的现象可能突出不同侧面吗？",
+              "prompt_zh": "只看一次探测的记录就能确定各处命中概率吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可能",
-                "不可能"
+                "能",
+                "不能"
               ],
-              "sub_expected": "可能",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2646,9 +2650,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_de_broglie_ek_rel_err",
-            "B": "hp_photoelectric_hnu_err",
-            "C": "hp_wave_interf_path_diff_err"
+            "A": "hp_photoelectric_hnu_err",
+            "B": "hp_wave_interf_path_diff_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2685,19 +2689,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_de_broglie_ek_rel_err"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_wave_interf_path_diff_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -2746,9 +2750,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_de_broglie_ek_rel_err",
-              "B": "hp_photoelectric_hnu_err",
-              "D": "hp_wave_interf_path_diff_err"
+              "A": "hp_wave_interf_path_diff_err",
+              "B": "converse_confusion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2795,9 +2799,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_de_broglie_ek_rel_err",
-              "C": "hp_photoelectric_hnu_err",
-              "D": "hp_wave_interf_path_diff_err"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2808,13 +2812,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "期望值保证本次结果一定恰好等于它吗？",
+                "prompt_zh": "若重复做多批同样的试验，每批的命中次数一定相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不保证",
-                  "保证"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "不保证",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2834,17 +2838,17 @@
           {
             "key": "B",
             "text": "100次",
-            "misconception_code": "hp_de_broglie_ek_rel_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "250次",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "500次",
-            "misconception_code": "hp_wave_interf_path_diff_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -2896,17 +2900,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_de_broglie_ek_rel_err"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_wave_interf_path_diff_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_wave_interf_path_diff_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -2930,7 +2934,7 @@
           "sc": "光子被静止自由电子散射，散射角非零",
           "ok": "电子反冲，光子波长变长、动量大小减小",
           "w1": "波长变短",
-          "w2": "光子动量大小一定增加",
+          "w2": "动量大小不变，只有方向变化",
           "w3": "电子始终不动",
           "proof": "电子获得能量。"
         },
@@ -2943,7 +2947,7 @@
           "proof": "干涉体现概率分布特征。"
         },
         {
-          "sc": "在普通单光子光电效应中，入射频率高于阈值，只提高光强",
+          "sc": "在普通单光子光电效应中，保持入射频率不变且高于截止频率，只提高光强",
           "ok": "光子的动量大小不变，最大初动能不变",
           "w1": "光子动量大小同比增加",
           "w2": "光子的波长加倍",
@@ -2986,9 +2990,9 @@
             "D": "只要求光子数相等"
           },
           "distractor_misconceptions": {
-            "B": "hp_de_broglie_ek_rel_err",
+            "B": "domain_boundary_omitted",
             "C": "hp_momentum_scalar_add",
-            "D": "hp_photoelectric_hnu_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3036,8 +3040,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_de_broglie_ek_rel_err",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_photoelectric_hnu_err"
+            "C": "hp_photoelectric_hnu_err",
+            "D": "hp_momentum_scalar_add"
           },
           "hints": [
             {
@@ -3086,13 +3090,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_momentum_scalar_add"
         }
       ],
       "unseen_transfer": {
@@ -3107,7 +3111,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "模拟康普顿散射，规定光子波长增量为电子康普顿波长乘以$(1-\\cos\\theta)$，散射角为0°。",
+        "stem_zh": "在初始静止的自由电子模型下模拟康普顿散射，规定光子波长增量为电子康普顿波长乘以$(1-\\cos\\theta)$，散射角为0°。",
         "expected_answer": "0倍",
         "final_answer": "0倍",
         "action_zh": "0倍。",
@@ -3136,8 +3140,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_de_broglie_ek_rel_err",
-              "B": "hp_momentum_scalar_add",
-              "C": "hp_photoelectric_hnu_err"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3184,9 +3188,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_de_broglie_ek_rel_err",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_photoelectric_hnu_err"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3197,13 +3201,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "180°的余弦等于负一吗？",
+                "prompt_zh": "把散射角从零增大到平角，余弦值怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "不是"
+                  "减小",
+                  "增大"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "减小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3218,7 +3222,7 @@
           {
             "key": "A",
             "text": "1倍",
-            "misconception_code": "hp_de_broglie_ek_rel_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -3228,12 +3232,12 @@
           {
             "key": "C",
             "text": "2倍",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "1/2倍",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -3295,12 +3299,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_momentum_scalar_add"
         }
       ]
     },
@@ -3332,7 +3336,7 @@
           "proof": "实际仪器还受像差等因素限制。"
         },
         {
-          "sc": "两粒子质量不同但动量大小相同",
+          "sc": "两粒子质量不同，但动量大小相同且不为零",
           "ok": "波长相同",
           "w1": "重的一定波长更短",
           "w2": "轻的一定波长更短",
@@ -3340,7 +3344,7 @@
           "proof": "波长公式此时不需再引入质量。"
         },
         {
-          "sc": "比较戴维孙和革末观察到的镍单晶电子散射与飞行中的乒乓球",
+          "sc": "比较镍单晶电子衍射实验中的电子束和以日常速率飞行的乒乓球",
           "ok": "电子衍射能显示波动性，宏观球动量大，波长通常极短",
           "w1": "实验说明电子无质量",
           "w2": "宏观物体的波长严格为零",
@@ -3371,15 +3375,15 @@
             "D": "只算电势能的绝对值"
           },
           "distractor_misconceptions": {
-            "A": "hp_de_broglie_ek_rel_err",
-            "B": "hp_e_particle_parabola_err",
-            "D": "hp_kinetic_thm_frame_err"
+            "A": "hp_dim_homogeneity_exp_err",
+            "B": "hp_ep_neg_charge_phi_err",
+            "D": "hp_de_broglie_ek_rel_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个粒子动能相等而质量不同。"
+              "prompt_zh": "分别写出加速电压给出的信息，以及从动量求波长所需的信息。"
             },
             {
               "level": 2,
@@ -3420,9 +3424,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_de_broglie_ek_rel_err",
-            "C": "hp_e_particle_parabola_err",
-            "D": "hp_kinetic_thm_frame_err"
+            "A": "formula_misapplied",
+            "C": "hp_de_broglie_ek_rel_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3433,13 +3437,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "相同电量大小经过相同加速电压时得到的动能相同吗？",
+              "prompt_zh": "不计其他力做功，两个粒子从静止分别加速时，电势能的减少量等于动能的增加量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "不同"
+                "等于",
+                "不等于"
               ],
-              "sub_expected": "相同",
+              "sub_expected": "等于",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3455,7 +3459,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_de_broglie_ek_rel_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -3467,13 +3471,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "hp_de_broglie_ek_rel_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3492,17 +3496,17 @@
           {
             "key": "B",
             "text": "25 V",
-            "misconception_code": "hp_de_broglie_ek_rel_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "900 V",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "hp_de_broglie_ek_rel_err"
           },
           {
             "key": "D",
             "text": "200 V",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_de_broglie_ek_rel_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3529,8 +3533,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_de_broglie_ek_rel_err",
-              "B": "hp_e_particle_parabola_err",
-              "D": "hp_kinetic_thm_frame_err"
+              "B": "hp_ep_neg_charge_phi_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3577,9 +3581,9 @@
               "D": "200 V"
             },
             "distractor_misconceptions": {
-              "B": "hp_de_broglie_ek_rel_err",
-              "C": "hp_e_particle_parabola_err",
-              "D": "hp_kinetic_thm_frame_err"
+              "B": "formula_misapplied",
+              "C": "hp_de_broglie_ek_rel_err",
+              "D": "hp_de_broglie_ek_rel_err"
             },
             "hints": [
               {
@@ -3666,7 +3670,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_de_broglie_ek_rel_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -3676,12 +3680,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "hp_de_broglie_ek_rel_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3737,7 +3741,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u13.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "用阴极射线在电场和磁场中的偏转研究带电粒子，测比荷时直接得到什么？",
+          "prompt_zh": "用电场和磁场研究阴极射线的偏转，可据此确定什么？",
           "action_zh": "电荷量与质量之比，可结合偏转方向判电性。",
           "why_zh": "力和加速度的关系引入电荷与质量之比，绝对电荷量还需独立实验。",
           "checker": "choice.exact_with_misconception",
@@ -3752,15 +3756,15 @@
             "D": "任何粒子的核电荷数"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "C": "hp_lorentz_work_nonzero",
-            "D": "hp_si_base_unit_mix"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "domain_boundary_omitted",
+            "D": "hp_nuclear_ray_particle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两粒子的质量和电荷量都按同一倍数变化。"
+              "prompt_zh": "设粒子的质量和电荷量大小都乘相同的因子，考察电场力与加速度的变化。"
             },
             {
               "level": 2,
@@ -3801,9 +3805,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "B": "hp_lorentz_work_nonzero",
-            "C": "hp_si_base_unit_mix"
+            "A": "hp_nuclear_ray_particle_err",
+            "B": "domain_boundary_omitted",
+            "C": "converse_confusion"
           },
           "hints": [
             {
@@ -3836,19 +3840,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_nuclear_ray_particle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": true,
@@ -3868,17 +3872,17 @@
           {
             "key": "A",
             "text": "少2个电子",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "多1个电子",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "少3个电子",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -3909,15 +3913,15 @@
               "D": "为了测量气体中所有电子的总数"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "B": "hp_lorentz_work_nonzero",
-              "D": "hp_si_base_unit_mix"
+              "A": "domain_boundary_omitted",
+              "B": "converse_confusion",
+              "D": "hp_nuclear_ray_particle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按电量的共同最小单位比较各滴读数。"
+                "prompt_zh": "列出多次测得的不同带电量，注意每滴所带的净电荷数未必相等。"
               },
               {
                 "level": 2,
@@ -3958,26 +3962,26 @@
               "D": "多3个电子"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "B": "hp_lorentz_work_nonzero",
-              "C": "hp_si_base_unit_mix"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将有向电荷量除以元电荷大小。"
+                "prompt_zh": "把每次净得失电子造成的电荷变化带上符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "油滴带负电是得到还是失去电子？",
+                "prompt_zh": "初始中性的油滴若先得后失同样数目的电子，最终带电吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "失去",
-                  "得到"
+                  "不带电",
+                  "带电"
                 ],
-                "sub_expected": "得到",
+                "sub_expected": "不带电",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4037,17 +4041,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_nuclear_ray_particle_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
@@ -4128,14 +4132,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_coulomb_field_dir_err",
-            "B": "hp_ep_neg_charge_phi_err",
-            "D": "hp_momentum_scalar_add"
+            "B": "hp_elastic_mass_ratio_rebound",
+            "D": "hp_nuclear_ray_particle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同样两个正电荷距离减小时。"
+              "prompt_zh": "设想同一总正电荷集中在很小范围或分布在较大范围，比较两种情况下近距离经过的粒子所受冲量。"
             },
             {
               "level": 2,
@@ -4177,8 +4181,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_coulomb_field_dir_err",
-            "C": "hp_ep_neg_charge_phi_err",
-            "D": "hp_momentum_scalar_add"
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -4227,13 +4231,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -4261,7 +4265,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u13.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "用计数比较不同角度的散射概率，怎样设计更公平？",
+            "prompt_zh": "在对应的散射计数实验中，要比较不同角度的散射概率，应怎样处理测量条件？",
             "action_zh": "统一入射量并核对探测范围、时间及效率。",
             "why_zh": "探测器接收范围、计数时间和效率会影响事件数，应归一化并扣除本底。",
             "checker": "check_thermo_modern",
@@ -4276,15 +4280,15 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "C": "hp_ep_neg_charge_phi_err",
-              "D": "hp_momentum_scalar_add"
+              "A": "domain_boundary_omitted",
+              "C": "converse_confusion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "较长时间观测到更多事件。"
+                "prompt_zh": "试比较同一角度下用不同观测时长、不同接收面积得到的计数。"
               },
               {
                 "level": 2,
@@ -4325,26 +4329,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_coulomb_field_dir_err",
-              "C": "hp_ep_neg_charge_phi_err",
-              "D": "hp_momentum_scalar_add"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "hp_coulomb_field_dir_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较初始与最近点的机械能。"
+                "prompt_zh": "在正面入射的理想模型中，比较无限远处与转向位置的动能和电势能。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果入射动能更高，会更接近中心吗？",
+                "prompt_zh": "若只是斜向掠过，粒子到最近点时也必然静止吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4364,17 +4368,17 @@
           {
             "key": "B",
             "text": "加倍",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "不变",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "变为四倍",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_coulomb_field_dir_err"
           }
         ],
         "concept_rubric": [
@@ -4436,12 +4440,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -4466,7 +4470,8 @@
           "vEp": 8,
           "ans": 15,
           "w1": 60,
-          "w2": 30
+          "w2": 30,
+          "w3": 21.21320344
         },
         {
           "vE0": 3,
@@ -4474,7 +4479,8 @@
           "vEp": 6,
           "ans": 20,
           "w1": 80,
-          "w2": 40
+          "w2": 40,
+          "w3": 28.28427125
         },
         {
           "vE0": 2,
@@ -4482,7 +4488,8 @@
           "vEp": 6,
           "ans": 20,
           "w1": 180,
-          "w2": 60
+          "w2": 60,
+          "w3": 34.64101615
         },
         {
           "vE0": 4,
@@ -4490,7 +4497,8 @@
           "vEp": 8,
           "ans": 30,
           "w1": 120,
-          "w2": 60
+          "w2": 60,
+          "w3": 42.42640687
         },
         {
           "vE0": 5,
@@ -4498,7 +4506,8 @@
           "vEp": 15,
           "ans": 15,
           "w1": 135,
-          "w2": 45
+          "w2": 45,
+          "w3": 25.98076211
         },
         {
           "vE0": 3,
@@ -4506,7 +4515,8 @@
           "vEp": 12,
           "ans": 15,
           "w1": 240,
-          "w2": 60
+          "w2": 60,
+          "w3": 30.0
         },
         {
           "vE0": 2,
@@ -4514,7 +4524,8 @@
           "vEp": 8,
           "ans": 20,
           "w1": 320,
-          "w2": 80
+          "w2": 80,
+          "w3": 40.0
         },
         {
           "vE0": 4,
@@ -4522,7 +4533,26 @@
           "vEp": 12,
           "ans": 30,
           "w1": 270,
-          "w2": 90
+          "w2": 90,
+          "w3": 51.96152423
+        },
+        {
+          "vE0": 8,
+          "vd0": 20,
+          "vEp": 4,
+          "ans": 40,
+          "w1": 10,
+          "w2": 20,
+          "w3": 28.28427125
+        },
+        {
+          "vE0": 6,
+          "vd0": 30,
+          "vEp": 2,
+          "ans": 90,
+          "w1": 10,
+          "w2": 30,
+          "w3": 51.96152423
         }
       ],
       "stem_zh_template": "在卢瑟福散射的理想模型中，带正电的入射粒子从很远处正对固定正点电荷运动，只受库仑斥力。按一组模拟数据，初动能为 {vE0} MeV 时最近距离为 {vd0} fm。保持两电荷量不变，初动能改为 {vEp} MeV。判断能量关系并求新的最近距离。",
@@ -4539,7 +4569,7 @@
           "expected_answer": "B",
           "checker": "check_thermo_modern",
           "distractor_misconceptions": {
-            "A": "hp_ep_neg_charge_phi_err",
+            "A": "formula_misapplied",
             "C": "hp_coulomb_field_dir_err"
           },
           "hints": [
@@ -4586,25 +4616,26 @@
           "expected_answer": "{ans}",
           "checker": "check_energy_dissipation",
           "distractor_misconceptions": {
-            "{w1}": "hp_coulomb_field_dir_err",
-            "{w2}": "hp_ep_neg_charge_phi_err"
+            "{w1}": "formula_misapplied",
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两次使用相同的电荷量乘积，列比例消掉它。"
+              "prompt_zh": "把初次数据与改变后的数据并排列出，检查是否沿两点电荷的连线入射。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "初动能增加时，能够靠得更近吗？",
+              "prompt_zh": "两次转向时，若只有电荷量不变，转向点的电势能也一定相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "能",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4647,8 +4678,8 @@
             "expected_answer": "3",
             "checker": "check_energy_dissipation",
             "distractor_misconceptions": {
-              "1.5": "hp_ep_neg_charge_phi_err",
-              "12": "hp_ep_neg_charge_phi_err"
+              "1.5": "hp_coulomb_field_dir_err",
+              "12": "formula_misapplied"
             },
             "hints": [
               {
@@ -4689,9 +4720,9 @@
             "expected_answer": "3",
             "checker": "check_energy_dissipation",
             "distractor_misconceptions": {
-              "0": "hp_energy_conserv_noncons",
-              "6": "hp_energy_conserv_noncons",
-              "4.5": "hp_energy_conserv_noncons"
+              "0": "domain_boundary_omitted",
+              "6": "domain_boundary_omitted",
+              "4.5": "hp_coulomb_field_dir_err"
             },
             "hints": [
               {
@@ -4774,11 +4805,11 @@
         },
         {
           "sc": "氢原子从 $n = 3$ 能级跃迁到 $n = 2$ 能级，分析辐射光子能量及电子轨道动能与电势能变化",
-          "ok": "光子能量约为1.89 eV，电子动能增大",
+          "ok": "光子能量约为1.89 eV，电子动能增大、电势能减小",
           "w1": "轨道半径减小使电子动能减小、电势能增大",
           "w2": "辐射光子能量为 $10.2\\text{ eV}$",
           "w3": "轨道半径减小，电子总能量增大",
-          "proof": "辐射光子能量 $E_3 - E_2 = 1.89\\text{ eV}$。轨道半径减小使电子动能增大、电势能减小、总能量减小。辐射使总能量降低，库仑束缚轨道的动能等于总能量绝对值。"
+          "proof": "辐射光子能量 $E_3 - E_2 \\approx 1.89\\text{ eV}$。轨道半径减小使电子动能增大、电势能减小、总能量减小。辐射使总能量降低，库仑束缚轨道的动能等于总能量绝对值。"
         }
       ],
       "stem_zh_template": "按高中氢原子玻尔模型，能量近似为$E_n=-13.6/n^2$ eV，讨论单光子跃迁，不计反冲、精细结构和选择定则，能量结果可按给出的近似值算。{sc}。下列结果哪项正确？",
@@ -4805,7 +4836,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_bohr_absorb_photon_vs_elec",
-            "C": "hp_photoelectric_hnu_err",
+            "C": "domain_boundary_omitted",
             "D": "hp_bohr_group_vs_single_lines"
           },
           "hints": [
@@ -4854,7 +4885,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_bohr_absorb_photon_vs_elec",
-            "B": "hp_photoelectric_hnu_err",
+            "B": "sign_inversion",
             "C": "hp_bohr_group_vs_single_lines"
           },
           "hints": [
@@ -4894,7 +4925,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
@@ -4925,12 +4956,12 @@
           {
             "key": "B",
             "text": "0.66 eV",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "hp_bohr_group_vs_single_lines"
           },
           {
             "key": "C",
             "text": "12.75 eV",
-            "misconception_code": "hp_bohr_group_vs_single_lines"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -4961,15 +4992,15 @@
               "D": "只由光照时间决定"
             },
             "distractor_misconceptions": {
-              "B": "hp_bohr_absorb_photon_vs_elec",
-              "C": "hp_photoelectric_hnu_err",
-              "D": "hp_bohr_group_vs_single_lines"
+              "B": "hp_photoelectric_hnu_err",
+              "C": "hp_bohr_absorb_photon_vs_elec",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "真空中两种不同频率的光。"
+                "prompt_zh": "把两次跃迁分别画成有共同终点的箭头，比较它们在能量轴上的跨度。"
               },
               {
                 "level": 2,
@@ -5011,8 +5042,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_bohr_absorb_photon_vs_elec",
-              "B": "hp_photoelectric_hnu_err",
-              "C": "hp_bohr_group_vs_single_lines"
+              "B": "hp_bohr_group_vs_single_lines",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -5104,7 +5135,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -5138,12 +5169,12 @@
           "proof": "有从三到二、三到一、二到一三种能级差。"
         },
         {
-          "sc": "按玻尔模型计数大量处于第四能级的氢原子，但不能照搬到中性氦原子",
+          "sc": "按玻尔模型计数大量处于第四能级的氢原子发出的谱线，另考虑能否直接推广到中性氦原子",
           "ok": "对氢最多6种，不可据此给出氦的真实光谱",
           "w1": "对氢最多3种，氦也必为3种",
           "w2": "对氢有16种",
           "w3": "玻尔模型可以精确算出所有多电子原子光谱",
-          "proof": "氢的四个能级两两配对。"
+          "proof": "氢的四个能级两两配对。中性氦有两个电子，不能直接套用单电子氢原子模型。"
         },
         {
           "sc": "白光穿过冷稀薄钠蒸气出现吸收暗线。另有一个第五能级氢原子一路退激至基态，可以分多步",
@@ -5186,25 +5217,25 @@
           },
           "distractor_misconceptions": {
             "A": "hp_bohr_group_vs_single_lines",
-            "C": "hp_bohr_absorb_photon_vs_elec",
-            "D": "hp_photoelectric_hnu_err"
+            "C": "hp_bohr_group_vs_single_lines",
+            "D": "hp_bohr_group_vs_single_lines"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一个原子刚从第四能级直接回到基态。"
+              "prompt_zh": "在同一张能级图上画一条直达路径和一条经中间能级的路径。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若不再激发，能立刻再从第四能级跳到第二能级吗？",
+              "prompt_zh": "一次直接跃迁中，被跳过的能级也会被逐个占据吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "不会",
+                "会"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5235,8 +5266,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_bohr_group_vs_single_lines",
-            "C": "hp_bohr_absorb_photon_vs_elec",
-            "D": "hp_photoelectric_hnu_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_bohr_absorb_photon_vs_elec"
           },
           "hints": [
             {
@@ -5281,13 +5312,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
         }
       ],
       "unseen_transfer": {
@@ -5306,12 +5337,12 @@
           {
             "key": "B",
             "text": "3种",
-            "misconception_code": "hp_bohr_absorb_photon_vs_elec"
+            "misconception_code": "hp_bohr_group_vs_single_lines"
           },
           {
             "key": "C",
             "text": "4种",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "hp_bohr_group_vs_single_lines"
           },
           {
             "key": "D",
@@ -5327,7 +5358,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u13.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "为什么只给若干条发射记录的光子总数，不能直接读出谱线种数？",
+            "prompt_zh": "若只知道多次退激共发射了多少个光子，为何不能唯一确定谱线种数？",
             "action_zh": "同频率的许多光子可属于同一条谱线。",
             "why_zh": "需要按能量差区分频率，对来自同一跃迁的重复信号只计一种。",
             "checker": "choice.exact_with_misconception",
@@ -5336,32 +5367,32 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "每个光子一定形成一种新频率",
-              "B": "发射次数与能级差无关",
-              "C": "谱线数由探测器面积唯一决定",
+              "A": "每个光子必引入一种新频率",
+              "B": "跃迁频率只由发射次数决定",
+              "C": "谱线种数只由探测器面积决定",
               "D": "同频率的许多光子可属于同一条谱线"
             },
             "distractor_misconceptions": {
               "A": "hp_bohr_group_vs_single_lines",
               "B": "hp_bohr_absorb_photon_vs_elec",
-              "C": "hp_photoelectric_hnu_err"
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两次完全相同的能级跃迁。"
+                "prompt_zh": "比较两次起点相同、终点也相同的跃迁。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "光子频率一定不同吗？",
+                "prompt_zh": "不计反冲、精细结构时，两次相同跃迁发出的光子频率一定不同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "不同"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5392,8 +5423,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_bohr_group_vs_single_lines",
-              "B": "hp_bohr_absorb_photon_vs_elec",
-              "C": "hp_photoelectric_hnu_err"
+              "B": "hp_bohr_group_vs_single_lines",
+              "C": "hp_bohr_group_vs_single_lines"
             },
             "hints": [
               {
@@ -5490,12 +5521,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
         }
       ]
     },
@@ -5538,7 +5569,7 @@
           "sc": "处于 $n = 2$ 激发态（$-3.40\\text{ eV}$）的氢原子受到能量为 $3.60\\text{ eV}$ 的光子照射",
           "ok": "可电离，逸出电子动能约0.20 eV",
           "w1": "必须能量大于 $13.6\\text{ eV}$ 才能使处于 $n = 2$ 的氢原子电离",
-          "w2": "该光子不能被 $n = 2$ 氢原子吸收",
+          "w2": "电离后逸出的电子动能为3.60 eV",
           "w3": "吸收该光子后氢原子跃迁到 $n = 3$ 能级",
           "proof": "$n = 2$ 能级的电离能为 $3.40\\text{ eV}$，因 $3.60\\text{ eV} > 3.40\\text{ eV}$，该光子可使 $n = 2$ 氢原子电离，逸出电子动能为 $0.20\\text{ eV}$。从初始激发态电离所需能量较小。"
         }
@@ -5567,8 +5598,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_bohr_absorb_photon_vs_elec",
-            "C": "hp_bohr_group_vs_single_lines",
-            "D": "hp_photoelectric_hnu_err"
+            "C": "hp_photoelectric_hnu_err",
+            "D": "sign_inversion"
           },
           "hints": [
             {
@@ -5616,7 +5647,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_bohr_absorb_photon_vs_elec",
-            "C": "hp_bohr_group_vs_single_lines",
+            "C": "domain_boundary_omitted",
             "D": "hp_photoelectric_hnu_err"
           },
           "hints": [
@@ -5662,7 +5693,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_bohr_group_vs_single_lines"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -5692,12 +5723,12 @@
           {
             "key": "C",
             "text": "3 eV",
-            "misconception_code": "hp_bohr_group_vs_single_lines"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "5 eV",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5708,7 +5739,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u13.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "自由电子碰撞激发氢原子时，为何不要求它恰好具有某一激发能？",
+            "prompt_zh": "自由电子碰撞激发一个原子时，为何不要求它的初动能恰好等于某一激发能？",
             "action_zh": "可转移所需部分，剩余动能由散射电子等带走。",
             "why_zh": "原子得到的是离散的激发能，散射电子还可有动能，实际还要满足动量守恒。",
             "checker": "choice.exact_with_misconception",
@@ -5724,8 +5755,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_bohr_absorb_photon_vs_elec",
-              "B": "hp_bohr_group_vs_single_lines",
-              "D": "hp_photoelectric_hnu_err"
+              "B": "domain_boundary_omitted",
+              "D": "hp_bohr_absorb_photon_vs_elec"
             },
             "hints": [
               {
@@ -5773,8 +5804,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_bohr_absorb_photon_vs_elec",
-              "C": "hp_bohr_group_vs_single_lines",
-              "D": "hp_photoelectric_hnu_err"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -5785,13 +5816,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能量差要按初末能量相减吗？",
+                "prompt_zh": "由束缚态到游离边界时，电子离开原子后是否仍须占据某个束缚能级？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "不需要",
                   "需要"
                 ],
-                "sub_expected": "需要",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5871,7 +5902,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_bohr_group_vs_single_lines"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -5894,41 +5925,41 @@
         {
           "sc": "从第4级到第2级",
           "ok": "0.55",
-          "w1": "10.09",
-          "w2": "−1.03",
-          "w3": "1.02",
+          "w1": "2.55",
+          "w2": "−0.55",
+          "w3": "4.55",
           "proof": "光子能量为2.55 eV。"
         },
         {
           "sc": "从第3级到第1级",
           "ok": "10.09",
-          "w1": "−1.03",
-          "w2": "1.02",
-          "w3": "11.32",
+          "w1": "12.09",
+          "w2": "−10.09",
+          "w3": "14.09",
           "proof": "光子能量约12.09 eV。"
         },
         {
           "sc": "从第5级到第3级",
           "ok": "−1.03",
-          "w1": "1.02",
-          "w2": "11.32",
-          "w3": "0.55",
+          "w1": "0.97",
+          "w2": "1.03",
+          "w3": "2.97",
           "proof": "光子能量约0.97 eV。"
         },
         {
           "sc": "从第6级到第2级",
           "ok": "1.02",
-          "w1": "11.32",
-          "w2": "0.55",
-          "w3": "10.09",
+          "w1": "3.02",
+          "w2": "−1.02",
+          "w3": "5.02",
           "proof": "光子能量约3.02 eV。"
         },
         {
           "sc": "从第7级到第1级",
           "ok": "11.32",
-          "w1": "0.55",
-          "w2": "10.09",
-          "w3": "−1.03",
+          "w1": "13.32",
+          "w2": "−11.32",
+          "w3": "15.32",
           "proof": "光子能量约13.32 eV。"
         }
       ],
@@ -5939,7 +5970,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u13.t05.s4",
           "answer_type": "choice",
-          "prompt_zh": "氢原子由高能级向低能级跃迁，光子到达金属表面。如何判断一次吸收能否引发光电效应？",
+          "prompt_zh": "先独立考虑一次从高能级到低能级的直接跃迁。怎样判断所发光子能否单独引发金属的光电效应？",
           "action_zh": "比较两能级的能量差与金属逸出功。",
           "why_zh": "原子释放的能级差成为光子能量，金属电子再克服该金属的逸出功。",
           "checker": "check_thermo_modern",
@@ -5952,8 +5983,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_bohr_absorb_photon_vs_elec",
-            "B": "hp_photoelectric_hnu_err",
-            "C": "hp_bohr_group_vs_single_lines"
+            "B": "hp_bohr_group_vs_single_lines",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -6000,9 +6031,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_bohr_absorb_photon_vs_elec",
-            "C": "hp_photoelectric_hnu_err",
-            "D": "hp_bohr_group_vs_single_lines"
+            "A": "hp_photoelectric_hnu_err",
+            "C": "sign_inversion",
+            "D": "hp_bohr_absorb_photon_vs_elec"
           },
           "hints": [
             {
@@ -6039,7 +6070,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "is_correct": true,
@@ -6051,13 +6082,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_bohr_group_vs_single_lines"
+          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
         }
       ],
       "unseen_transfer": {
@@ -6100,9 +6131,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_bohr_absorb_photon_vs_elec",
-              "C": "hp_photoelectric_hnu_err",
-              "D": "hp_bohr_group_vs_single_lines"
+              "A": "sign_inversion",
+              "C": "domain_boundary_omitted",
+              "D": "hp_bohr_absorb_photon_vs_elec"
             },
             "hints": [
               {
@@ -6149,15 +6180,15 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_bohr_absorb_photon_vs_elec",
-              "C": "hp_photoelectric_hnu_err",
-              "D": "hp_bohr_group_vs_single_lines"
+              "B": "hp_photoelectric_hnu_err",
+              "C": "formula_misapplied",
+              "D": "hp_bohr_absorb_photon_vs_elec"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把光子能量转为电子伏。"
+                "prompt_zh": "跟踪从原子退激到光电子被阻挡的各段能量收支。"
               },
               {
                 "level": 2,
@@ -6188,17 +6219,17 @@
           {
             "key": "B",
             "text": "8.75 V",
-            "misconception_code": "hp_bohr_absorb_photon_vs_elec"
+            "misconception_code": "hp_photoelectric_hnu_err"
           },
           {
             "key": "C",
             "text": "7.75 V",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "12.75 V",
-            "misconception_code": "hp_bohr_group_vs_single_lines"
+            "misconception_code": "hp_bohr_absorb_photon_vs_elec"
           }
         ],
         "concept_rubric": [
@@ -6250,7 +6281,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
+          "misconception_code": "hp_photoelectric_hnu_err"
         },
         {
           "key": "B",
@@ -6260,12 +6291,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_photoelectric_hnu_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_bohr_group_vs_single_lines"
+          "misconception_code": "hp_bohr_absorb_photon_vs_elec"
         }
       ]
     },
@@ -6311,6 +6342,22 @@
           "w2": "探伤依靠所有部位透射完全相等",
           "w3": "γ不能与物质发生作用",
           "proof": "不同机制对应不同的物理信号。"
+        },
+        {
+          "sc": "三束从左向右进入垂直纸面向外的匀强磁场",
+          "ok": "α向下、β⁻向上、γ不发生磁偏转",
+          "w1": "三束均向下",
+          "w2": "α向上、β⁻向下、γ不发生磁偏转",
+          "w3": "γ的偏转一定最大",
+          "proof": "把磁场反向，两种带电粒子所受磁力都反向，γ光子仍不带电。"
+        },
+        {
+          "sc": "三束从左向右沿匀强磁场方向射入，忽略其他相互作用",
+          "ok": "三束都不发生磁偏转",
+          "w1": "α和β⁻均向上",
+          "w2": "α向上、β⁻向下",
+          "w3": "仅有γ会发生磁偏转",
+          "proof": "带电粒子没有垂直磁场的速度分量，γ也不受磁力。"
         }
       ],
       "stem_zh_template": "只分析已有理论记录，讨论普通核辐射，β专指β⁻。{sc}。哪项判断符合记录及模型？",
@@ -6336,26 +6383,26 @@
             "D": "只看原子核质量数"
           },
           "distractor_misconceptions": {
-            "A": "hp_nuclear_ray_particle_err",
-            "C": "hp_nuclear_az_conserv_err",
-            "D": "hp_lorentz_work_nonzero"
+            "A": "hp_mag_circle_center_geom_err",
+            "C": "hp_nuclear_ray_particle_err",
+            "D": "hp_nuclear_az_conserv_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "入射速度恰与磁场平行。"
+              "prompt_zh": "分别写出左右偏转与直行的可能原因，再考虑速度方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "即使带电，磁力也为零吗？",
+              "prompt_zh": "带电粒子若沿磁场方向运动，磁场力一定非零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不为零",
-                "为零"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6386,8 +6433,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_nuclear_ray_particle_err",
-            "B": "hp_nuclear_az_conserv_err",
-            "C": "hp_lorentz_work_nonzero"
+            "B": "hp_mag_circle_center_geom_err",
+            "C": "hp_nuclear_az_conserv_err"
           },
           "hints": [
             {
@@ -6398,13 +6445,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "磁场能仅靠洛伦兹力改变带电粒子的速率吗？",
+              "prompt_zh": "分析射线穿透现象，还要说明哪种实验条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "吸收材料的种类和厚度",
+                "画示意图时所用的比例尺"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "吸收材料的种类和厚度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6426,13 +6473,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_nuclear_az_conserv_err"
+          "misconception_code": "hp_mag_circle_center_geom_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_nuclear_az_conserv_err"
         },
         {
           "is_correct": true,
@@ -6452,7 +6499,7 @@
           {
             "key": "A",
             "text": "质量数相同的不同元素",
-            "misconception_code": "hp_nuclear_ray_particle_err"
+            "misconception_code": "hp_nuclear_az_conserv_err"
           },
           {
             "key": "B",
@@ -6462,12 +6509,12 @@
           {
             "key": "C",
             "text": "同一核素",
-            "misconception_code": "hp_nuclear_az_conserv_err"
+            "misconception_code": "hp_nuclear_ray_particle_err"
           },
           {
             "key": "D",
             "text": "元素不同且质量数也不同",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_nuclear_az_conserv_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6494,14 +6541,14 @@
             },
             "distractor_misconceptions": {
               "A": "hp_nuclear_ray_particle_err",
-              "C": "hp_nuclear_az_conserv_err",
-              "D": "hp_lorentz_work_nonzero"
+              "C": "domain_boundary_omitted",
+              "D": "hp_nuclear_az_conserv_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一个原子只失去一个核外电子。"
+                "prompt_zh": "把原子核与核外电子的组成分开列出。"
               },
               {
                 "level": 2,
@@ -6542,9 +6589,9 @@
               "D": "元素不同且质量数也不同"
             },
             "distractor_misconceptions": {
-              "A": "hp_nuclear_ray_particle_err",
-              "C": "hp_nuclear_az_conserv_err",
-              "D": "hp_lorentz_work_nonzero"
+              "A": "hp_nuclear_az_conserv_err",
+              "C": "hp_nuclear_ray_particle_err",
+              "D": "hp_nuclear_az_conserv_err"
             },
             "hints": [
               {
@@ -6636,12 +6683,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_nuclear_az_conserv_err"
+          "misconception_code": "hp_mag_circle_center_geom_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_nuclear_az_conserv_err"
         },
         {
           "key": "D",
@@ -6878,22 +6925,34 @@
             "Z1": 94,
             "A2": 208,
             "Z2": 83
+          },
+          {
+            "A1": 14,
+            "Z1": 6,
+            "A2": 14,
+            "Z2": 7
+          },
+          {
+            "A1": 210,
+            "Z1": 84,
+            "A2": 206,
+            "Z2": 82
           }
         ],
         "params": {},
-        "constraint": "A1>A2 and (A1-A2)%4==0 and Z2+(A1-A2)/2>Z1",
+        "constraint": "A1>=A2 and (A1-A2)%4==0 and Z2+(A1-A2)/2>=Z1",
         "derived": {
           "x": "int((A1-A2)/4)",
           "y": "int(Z2-Z1+(A1-A2)/2)",
-          "s1_w1": "(A1-A2)/2",
-          "s1_w2": "A1-A2",
-          "s1_w3": "0",
-          "w1": "abs(Z1-Z2)",
-          "w2": "(A1-A2)/2+Z1-Z2",
-          "w3": "0"
+          "s1_w1": "(A1-A2)/2 if A1>A2 else 1",
+          "s1_w2": "A1-A2 if A1>A2 else 2",
+          "s1_w3": "0 if A1>A2 else 3",
+          "w1": "abs(Z1-Z2) if A1>A2 else 2",
+          "w2": "(A1-A2)/2+Z1-Z2 if A1>A2 else 3",
+          "w3": "0 if Z2+(A1-A2)/2>Z1 else 1"
         }
       },
-      "stem_zh_template": "只作守恒计数练习。假设一个核由质量数 {A1}、电荷数 {Z1} 经过若干次 $\\alpha$ 和 $\\beta^-$ 衰变，变为质量数 {A2}、电荷数 {Z2} 的核。根据质量数和电荷数守恒先推断 $\\alpha$ 衰变次数，再求 $\\beta^-$ 衰变次数，不据此判断实际核素是否稳定或衰变是否自发。",
+      "stem_zh_template": "只作守恒计数练习。假设一个核由质量数 {A1}、电荷数 {Z1} 经过若干次 $\\alpha$ 和 $\\beta^-$ 衰变，变为质量数 {A2}、电荷数 {Z2} 的核。根据质量数和电荷数守恒先推断 $\\alpha$ 衰变次数，再求 $\\beta^-$ 衰变次数，不据此判断实际核素是否稳定或衰变是否自发。两类次数中允许有一项为零。",
       "final_answer_template": "{y}",
       "steps": [
         {
@@ -6912,7 +6971,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_nuclear_ray_particle_err",
             "{s1_w2}": "hp_nuclear_az_conserv_err",
-            "{s1_w3}": "hp_nuclear_az_conserv_err"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6966,13 +7025,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一次贝塔负衰变之后，子核电荷数如何变化？",
+              "prompt_zh": "射出电子时，核内发生哪种转化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增加一",
-                "减少一"
+                "中子转化为质子",
+                "质子转化为中子"
               ],
-              "sub_expected": "增加一",
+              "sub_expected": "中子转化为质子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7017,8 +7076,8 @@
             "unit_suffix": null,
             "expected_answer": "210",
             "distractor_misconceptions": {
-              "208": "hp_nuclear_az_conserv_err",
-              "216": "hp_nuclear_ray_particle_err"
+              "208": "hp_nuclear_ray_particle_err",
+              "216": "hp_nuclear_az_conserv_err"
             },
             "hints": [
               {
@@ -7145,10 +7204,10 @@
       "variant_pool": [
         {
           "sc": "大量初始母核经历3个半衰期",
-          "ok": "期望剩余八分之一，已衰变八分之七",
-          "w1": "剩余四分之一",
-          "w2": "已全部衰变",
-          "w3": "剩余八分之七",
+          "ok": "期望剩余八分之一，期望已衰变八分之七",
+          "w1": "期望剩余四分之一",
+          "w2": "每个核均已确定衰变",
+          "w3": "期望剩余八分之七",
           "proof": "连续三次乘二分之一。"
         },
         {
@@ -7200,14 +7259,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_half_life_micro_single_atom",
-            "B": "hp_nuclear_az_conserv_err",
-            "C": "hp_brownian_thermal_motion_err"
+            "B": "hp_half_life_micro_single_atom",
+            "C": "hp_nuclear_az_conserv_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同一批有两个母核。"
+              "prompt_zh": "对比同种核的大样本和只有几个核的小样本，区分期望和一次实际读数。"
             },
             {
               "level": 2,
@@ -7248,9 +7307,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_half_life_micro_single_atom",
-            "B": "hp_nuclear_az_conserv_err",
-            "C": "hp_brownian_thermal_motion_err"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "C": "hp_half_life_micro_single_atom"
           },
           "hints": [
             {
@@ -7283,19 +7342,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_half_life_micro_single_atom"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_nuclear_az_conserv_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "hp_half_life_micro_single_atom"
         },
         {
           "is_correct": true,
@@ -7315,12 +7374,12 @@
           {
             "key": "A",
             "text": "2个",
-            "misconception_code": "hp_half_life_micro_single_atom"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "3个",
-            "misconception_code": "hp_nuclear_az_conserv_err"
+            "misconception_code": "hp_half_life_micro_single_atom"
           },
           {
             "key": "C",
@@ -7330,7 +7389,7 @@
           {
             "key": "D",
             "text": "4个",
-            "misconception_code": "hp_brownian_thermal_motion_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7356,9 +7415,9 @@
               "D": "只称木材总质量即可精确定年"
             },
             "distractor_misconceptions": {
-              "A": "hp_half_life_micro_single_atom",
-              "B": "hp_nuclear_az_conserv_err",
-              "D": "hp_brownian_thermal_motion_err"
+              "A": "hp_nuclear_az_conserv_err",
+              "B": "hp_half_life_micro_single_atom",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7405,9 +7464,9 @@
               "D": "4个"
             },
             "distractor_misconceptions": {
-              "A": "hp_half_life_micro_single_atom",
-              "B": "hp_nuclear_az_conserv_err",
-              "D": "hp_brownian_thermal_motion_err"
+              "A": "formula_misapplied",
+              "B": "hp_half_life_micro_single_atom",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -7494,17 +7553,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_half_life_micro_single_atom"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_nuclear_az_conserv_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "hp_half_life_micro_single_atom"
         },
         {
           "key": "D",
@@ -7541,7 +7600,7 @@
           "proof": "计入全部自由粒子后比较总和。"
         },
         {
-          "sc": "两个自由质子和两个自由中子形成氦4，比较总静质量",
+          "sc": "比较氦4核与两个自由质子和两个自由中子的静质量之和",
           "ok": "氦4核的质量小于四个自由核子质量之和",
           "w1": "氦4质量较大因为有结合能",
           "w2": "结合越紧所需分离能越少",
@@ -7549,7 +7608,7 @@
           "proof": "成核释放能量，分开需要供给能量。"
         },
         {
-          "sc": "给定$1\\,\\mathrm{u}\\,c^2$约为931.5 MeV，初态总静质量比末态大0.0100 u",
+          "sc": "给定$1\\,\\mathrm{u}\\,c^2$约为931.5 MeV，初态总静质量比末态大0.0100 u，按三位有效数字估算",
           "ok": "约释放9.32 MeV",
           "w1": "约释放931.5 MeV",
           "w2": "约释放0.0100 MeV",
@@ -7581,14 +7640,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_binding_energy_per_nucleon",
-            "C": "hp_nuclear_az_conserv_err",
-            "D": "hp_si_base_unit_mix"
+            "C": "domain_boundary_omitted",
+            "D": "hp_nuclear_az_conserv_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较总结合能与平均到每个核子上的结合能。"
+              "prompt_zh": "把两种质量数不同的原子核想象成两个大小不同的样本，检查所比较的量是否可直接相比。"
             },
             {
               "level": 2,
@@ -7687,7 +7746,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "给定核反应的初、末总静能以MeV计，电子记账一致，已计入全部产物。从12005降为12000。",
+        "stem_zh": "模拟反应中，给定初、末各粒子静能之和，单位为 MeV，核外电子的计入方式一致，已计入全部产物。从12005降为12000。",
         "expected_answer": "+5",
         "final_answer": "+5",
         "action_zh": "+5。",
@@ -7696,7 +7755,7 @@
           {
             "key": "A",
             "text": "−3",
-            "misconception_code": "hp_binding_energy_per_nucleon"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -7711,7 +7770,7 @@
           {
             "key": "D",
             "text": "−5",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "sign_inversion"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7737,8 +7796,8 @@
               "D": "初态总静质量减末态总静质量，再乘光速平方"
             },
             "distractor_misconceptions": {
-              "A": "hp_binding_energy_per_nucleon",
-              "B": "hp_nuclear_az_conserv_err",
+              "A": "hp_nuclear_az_conserv_err",
+              "B": "formula_misapplied",
               "C": "hp_si_base_unit_mix"
             },
             "hints": [
@@ -7786,9 +7845,9 @@
               "D": "−5"
             },
             "distractor_misconceptions": {
-              "A": "hp_binding_energy_per_nucleon",
+              "A": "sign_inversion",
               "B": "hp_nuclear_az_conserv_err",
-              "D": "hp_si_base_unit_mix"
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -7942,22 +8001,34 @@
           {
             "m_init": 4.028,
             "m_fin": 4.004
+          },
+          {
+            "m_init": 5.012,
+            "m_fin": 5.03
+          },
+          {
+            "m_init": 7.016,
+            "m_fin": 7.016
+          },
+          {
+            "m_init": 4.004,
+            "m_fin": 4.028
           }
         ],
         "params": {},
-        "constraint": "m_init>m_fin and m_fin>0",
+        "constraint": "m_init>0 and m_fin>0",
         "derived": {
           "dm": "round(m_init-m_fin,3)",
           "E_MeV": "round((m_init-m_fin)*931.5,4)",
-          "s1_w1": "round(m_fin-m_init,3)",
-          "s1_w2": "round((m_init-m_fin)/2,4)",
-          "s1_w3": "round((m_init-m_fin)*10,3)",
-          "w1": "round((m_init-m_fin)*931.5/2,4)",
-          "w2": "round((m_init-m_fin)*931.5*2,4)",
-          "w3": "round((m_init-m_fin)*931500,4)"
+          "s1_w1": "round(m_fin-m_init,3) if m_init!=m_fin else m_init",
+          "s1_w2": "round((m_init-m_fin)/2,4) if m_init!=m_fin else -m_fin",
+          "s1_w3": "round((m_init-m_fin)*10,3) if m_init!=m_fin else round(m_init+m_fin,3)",
+          "w1": "round((m_init-m_fin)*931.5/2,4) if m_init!=m_fin else round(m_init*931.5,4)",
+          "w2": "round((m_fin-m_init)*931.5,4) if m_init!=m_fin else round(-m_fin*931.5,4)",
+          "w3": "round((m_init-m_fin)*931500,4) if m_init!=m_fin else round((m_init+m_fin)*931.5,4)"
         }
       },
-      "stem_zh_template": "用一组模拟的粒子静质量练习能量核算。反应前各粒子静质量之和 {m_init} u，反应后各粒子静质量之和 {m_fin} u。按 $1\\,\\mathrm{u}\\,c^2\\approx931.5$ MeV 由质量亏损求释放能，数据不对应特定核素。",
+      "stem_zh_template": "用一组模拟的粒子静质量练习能量核算。反应前各粒子静质量之和 {m_init} u，反应后各粒子静质量之和 {m_fin} u。按 $1\\,\\mathrm{u}\\,c^2\\approx931.5$ MeV 计算带符号的反应能，数据不对应特定核素。用初态减末态，放能为正，按模型给定值计算，不作中间舍入。",
       "final_answer_template": "{E_MeV} MeV",
       "steps": [
         {
@@ -7965,35 +8036,35 @@
           "step_index": 1,
           "kc_id": "h_phys.u13.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求反应前后各粒子静质量之和的减少量（单位为 u）。",
+          "prompt_zh": "求初态减末态的静质量之和的差（单位为 u）。",
           "action_zh": "$\\Delta m = {m_init} - {m_fin} = {dm}\\text{ u}$。",
-          "why_zh": "本题列的是各个粒子静质量之和。它的差反映可释放的静能，封闭系统的总能量和动量仍守恒。",
+          "why_zh": "计算各粒子静质量之和的变化，正差表示可释放静能，负差需要其他形式的能量补足，零差表示无净静能转化。系统总能量和总动量仍守恒。",
           "checker": "check_thermo_modern",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "u",
           "expected_answer": "{dm}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_binding_energy_per_nucleon",
-            "{s1_w2}": "hp_binding_energy_per_nucleon",
+            "{s1_w1}": "sign_inversion",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_si_base_unit_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写出反应前与反应后所有粒子静质量的合计。"
+              "prompt_zh": "确认各粒子的静质量是否已按状态分别相加。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "放出能量时哪一项更大？",
+              "prompt_zh": "若末态粒子需要更多的静能，可以由初态动能等提供吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "反应前的静质量和",
-                "反应后的静质量和"
+                "不可以",
+                "可以"
               ],
-              "sub_expected": "反应前的静质量和",
+              "sub_expected": "可以",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8008,8 +8079,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u13.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求释放能（单位为 MeV）。",
-          "action_zh": "$\\Delta E = {dm} \\times 931.5 = {E_MeV}\\text{ MeV}$。",
+          "prompt_zh": "求反应能（单位为 MeV），保留结果的正负含义。",
+          "action_zh": "$\\Delta E = ({dm}) \\times 931.5 = {E_MeV}\\text{ MeV}$。",
           "why_zh": "换算系数 $931.5\\text{ MeV/u}$ 内部已经包含了 $c^2$（$1\\text{ u}\\cdot c^2 \\approx 931.5\\text{ MeV}$），绝不可再次乘以 $c^2$。",
           "checker": "check_thermo_modern",
           "enforce_target_unit": false,
@@ -8017,32 +8088,32 @@
           "unit_suffix": "MeV",
           "expected_answer": "{E_MeV}",
           "distractor_misconceptions": {
-            "{w1}": "hp_binding_energy_per_nucleon",
-            "{w2}": "hp_binding_energy_per_nucleon",
+            "{w1}": "formula_misapplied",
+            "{w2}": "sign_inversion",
             "{w3}": "hp_si_base_unit_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先辨认所用换算因子的单位。"
+              "prompt_zh": "核对题中给出的换算因子的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从原子质量单位直接换成对应的兆电子伏特时，换算因子中包含了什么？",
+              "prompt_zh": "把原子质量单位换成相应的兆电子伏时，给定系数是否已计入光速平方？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "额外的核子数",
-                "光速平方"
+                "未计入",
+                "已计入"
               ],
-              "sub_expected": "光速平方",
+              "sub_expected": "已计入",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\Delta E = {dm} \\times 931.5 = {E_MeV}\\text{ MeV}$。"
+              "prompt_zh": "$\\Delta E = ({dm}) \\times 931.5 = {E_MeV}\\text{ MeV}$。"
             }
           ]
         }
@@ -8081,7 +8152,7 @@
             "unit_suffix": "u",
             "expected_answer": "-0.002",
             "distractor_misconceptions": {
-              "0.002": "hp_binding_energy_per_nucleon",
+              "0.002": "sign_inversion",
               "0.02": "hp_si_base_unit_mix"
             },
             "hints": [
@@ -8123,15 +8194,15 @@
             "unit_suffix": "MeV",
             "expected_answer": "-1.863",
             "distractor_misconceptions": {
-              "1.863": "hp_binding_energy_per_nucleon",
-              "-0.9315": "hp_binding_energy_per_nucleon",
-              "0": "hp_binding_energy_per_nucleon"
+              "1.863": "sign_inversion",
+              "-0.9315": "formula_misapplied",
+              "0": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "这是吸能过程。"
+                "prompt_zh": "沿用前一步的差值和符号，再比较初、末各粒子静能之和。"
               },
               {
                 "level": 2,
@@ -8157,17 +8228,17 @@
           {
             "key": "A",
             "text": "1.863 MeV",
-            "misconception_code": "hp_binding_energy_per_nucleon"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "-0.9315 MeV",
-            "misconception_code": "hp_binding_energy_per_nucleon"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "0 MeV",
-            "misconception_code": "hp_binding_energy_per_nucleon"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -8262,15 +8333,15 @@
             "D": "是否还有未被记录的粒子带走动量"
           },
           "distractor_misconceptions": {
-            "A": "hp_binding_energy_per_nucleon",
-            "B": "hp_momentum_scalar_add",
-            "C": "hp_lorentz_work_nonzero"
+            "A": "hp_nuclear_az_conserv_err",
+            "B": "domain_boundary_omitted",
+            "C": "hp_momentum_scalar_add"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中性粒子不留下带电径迹。"
+              "prompt_zh": "比较参与衰变的全部粒子与能在装置中直接形成带电径迹的粒子。"
             },
             {
               "level": 2,
@@ -8311,9 +8382,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_binding_energy_per_nucleon",
+            "A": "hp_mag_circle_center_geom_err",
             "C": "hp_momentum_scalar_add",
-            "D": "hp_lorentz_work_nonzero"
+            "D": "hp_nuclear_ray_particle_err"
           },
           "hints": [
             {
@@ -8346,7 +8417,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_binding_energy_per_nucleon"
+          "misconception_code": "hp_mag_circle_center_geom_err"
         },
         {
           "is_correct": true,
@@ -8364,7 +8435,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_nuclear_ray_particle_err"
         }
       ],
       "unseen_transfer": {
@@ -8383,7 +8454,7 @@
           {
             "key": "B",
             "text": "4 cm",
-            "misconception_code": "hp_binding_energy_per_nucleon"
+            "misconception_code": "hp_mag_circle_center_geom_err"
           },
           {
             "key": "C",
@@ -8393,7 +8464,7 @@
           {
             "key": "D",
             "text": "2 cm",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_mag_circle_center_geom_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8419,15 +8490,15 @@
               "D": "只看质量之比"
             },
             "distractor_misconceptions": {
-              "A": "hp_binding_energy_per_nucleon",
-              "B": "hp_momentum_scalar_add",
-              "D": "hp_lorentz_work_nonzero"
+              "A": "hp_mag_circle_center_geom_err",
+              "B": "hp_de_broglie_ek_rel_err",
+              "D": "hp_mag_circle_center_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相同动量下电荷量大小加倍。"
+                "prompt_zh": "从洛伦兹力引起的转弯出发，把半径与粒子的动量、电荷量联系起来。"
               },
               {
                 "level": 2,
@@ -8468,26 +8539,26 @@
               "D": "2 cm"
             },
             "distractor_misconceptions": {
-              "B": "hp_binding_energy_per_nucleon",
+              "B": "hp_mag_circle_center_geom_err",
               "C": "hp_momentum_scalar_add",
-              "D": "hp_lorentz_work_nonzero"
+              "D": "hp_mag_circle_center_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出出发点到两个圆心的线段。"
+                "prompt_zh": "分别从发射点沿两个粒子所受磁力的方向找到圆心。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两段位于出发点同侧时应求差还是求和？",
+                "prompt_zh": "若两圆心相对于出发点在相反方向，两段半径应相加还是作差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "求和",
-                  "求差"
+                  "作差",
+                  "相加"
                 ],
-                "sub_expected": "求差",
+                "sub_expected": "相加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8557,7 +8628,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_binding_energy_per_nucleon"
+          "misconception_code": "hp_mag_circle_center_geom_err"
         },
         {
           "key": "B",
@@ -8572,7 +8643,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_nuclear_ray_particle_err"
         }
       ]
     },
@@ -8604,12 +8675,12 @@
           "proof": "光子传递能量给材料中的电子。"
         },
         {
-          "sc": "中子发生β⁻衰变",
-          "ok": "生成质子、电子和电子反中微子，电子与反中微子属于轻子类",
-          "w1": "只有一个质子和一束光",
-          "w2": "新生电子是中子里预存的轨道电子",
-          "w3": "新生质子属于轻子",
-          "proof": "中性粒子的出现也要计入守恒。"
+          "sc": "自由中子发生普通β⁻衰变",
+          "ok": "产生质子、电子和电子反中微子",
+          "w1": "只产生一个质子和一个光子",
+          "w2": "发射中子里预先存在的轨道电子",
+          "w3": "生成一个中性轻子和两个质子",
+          "proof": "电子与电子反中微子属于轻子类，反中微子虽不带电，仍须计入能量和动量守恒。"
         },
         {
           "sc": "γ射线在探测器中给出能量沉积信号",
@@ -8648,14 +8719,14 @@
           },
           "distractor_misconceptions": {
             "B": "hp_nuclear_ray_particle_err",
-            "C": "hp_nuclear_az_conserv_err",
-            "D": "hp_momentum_scalar_add"
+            "C": "domain_boundary_omitted",
+            "D": "hp_nuclear_ray_particle_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "电子带负电。"
+              "prompt_zh": "看一种粒子能否分解出更小的内部成分，区分电荷属性与内部结构。"
             },
             {
               "level": 2,
@@ -8698,7 +8769,7 @@
           "distractor_misconceptions": {
             "A": "hp_nuclear_ray_particle_err",
             "B": "hp_nuclear_az_conserv_err",
-            "C": "hp_momentum_scalar_add"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8747,7 +8818,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -8796,20 +8867,20 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_nuclear_ray_particle_err",
-              "B": "hp_nuclear_az_conserv_err",
-              "C": "hp_momentum_scalar_add"
+              "A": "domain_boundary_omitted",
+              "B": "hp_nuclear_ray_particle_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一粒子未被探测器直接记录。"
+                "prompt_zh": "区分直接记录到的径迹与根据相互作用产物推断的信号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "守恒分析中能因此忽略它吗？",
+                "prompt_zh": "探测器未直接记录到某粒子，就能从动量收支中完全删去它吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -8845,9 +8916,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_nuclear_ray_particle_err",
-              "B": "hp_nuclear_az_conserv_err",
-              "C": "hp_momentum_scalar_add"
+              "A": "hp_momentum_scalar_add",
+              "B": "hp_sys_mom_dir_component_miss",
+              "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -8879,17 +8950,17 @@
           {
             "key": "A",
             "text": "向右2个单位",
-            "misconception_code": "hp_nuclear_ray_particle_err"
+            "misconception_code": "hp_momentum_scalar_add"
           },
           {
             "key": "B",
             "text": "为零",
-            "misconception_code": "hp_nuclear_az_conserv_err"
+            "misconception_code": "hp_sys_mom_dir_component_miss"
           },
           {
             "key": "C",
             "text": "向右3个单位",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "D",
@@ -8956,7 +9027,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",

@@ -9095,13 +9095,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一瓶装满两种液体时，哪项相同？",
+              "prompt_zh": "要称出瓶中液体本身的质量，除了装有液体的瓶子，还需要称什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "净质量",
-                "体积"
+                "空瓶",
+                "同样高的任意容器"
               ],
-              "sub_expected": "体积",
+              "sub_expected": "空瓶",
               "sub_checker": "check_closed_choice"
             },
             {

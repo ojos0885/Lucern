@@ -1787,18 +1787,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查变化时是否还存在固态，以及能否继续获得热量。"
+                "prompt_zh": "把烧杯内的混合物和试管内的冰分开，给两者分别标温度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个温度一样的物体接触，单靠这次接触能持续从一个向另一个传热吗？",
+                "prompt_zh": "相同材料制成的两块冰都恰好达到熔点，想让其中一块熔化还需要什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "只要延长观察时间",
+                  "给它提供热量"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "给它提供热量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5300,18 +5300,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断水面上方气压相对于标准气压的大小。"
+                "prompt_zh": "先比较敞口时水面上方的气体与锅密封加热后的气体。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一食物和相同加热时间，水温能达到更高还是更低更有利于煮熟？",
+                "prompt_zh": "让水在不同地点沸腾，除温度计外还可用哪种仪器比较环境条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更高",
-                  "更低"
+                  "秒表",
+                  "气压计"
                 ],
-                "sub_expected": "更高",
+                "sub_expected": "气压计",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6498,13 +6498,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只靠杯壁传热，内杯能从比它更冷的外浴持续吸热吗？",
+                "prompt_zh": "在相同外界条件下，靠杯壁传热时，哪一对温度更值得比较？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "室温和加热器温度",
+                  "杯内和杯外的液温"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "杯内和杯外的液温",
                 "sub_checker": "check_closed_choice"
               },
               {

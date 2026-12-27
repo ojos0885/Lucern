@@ -1232,18 +1232,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区分可以测量的温度与过程中转移的能量。"
+              "prompt_zh": "分别给温度、内能和热量找一个日常使用的例句。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "给一杯水加热，热量描述过程还是初始状态？",
+              "prompt_zh": "温度计只有某一时刻的示数，这个读数直接反映什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "过程",
-                "初始状态"
+                "此前吸收的全部能量",
+                "此时的冷热程度"
               ],
-              "sub_expected": "过程",
+              "sub_expected": "此时的冷热程度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2418,13 +2418,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用时间代替输入能量比较前，应核对哪项？",
+              "prompt_zh": "把温度计放入液体后，比较两次升温效果应记录哪些温度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实际功率",
-                "液体颜色"
+                "每次的初温和末温",
+                "只记两次末温"
               ],
-              "sub_expected": "实际功率",
+              "sub_expected": "每次的初温和末温",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2570,18 +2570,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐一检查质量、实际吸热量和温升中哪些保持一致。"
+                "prompt_zh": "先在传热示意图中标出电源、加热器和液体。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用时间代替输入能量比较前，应核对哪项？",
+                "prompt_zh": "能量从电源传递给液体，忽略题中所说的损失后，可把哪个量用作输入能量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "实际功率",
-                  "液体颜色"
+                  "电热丝的质量",
+                  "加热器消耗的电能"
                 ],
-                "sub_expected": "实际功率",
+                "sub_expected": "加热器消耗的电能",
                 "sub_checker": "check_closed_choice"
               },
               {

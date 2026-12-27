@@ -74,9 +74,9 @@
             "D": "把乙的电流方向直接作为力方向"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_force_parallelogram_err"
+            "A": "hp_fbd_missing_force",
+            "B": "domain_boundary_omitted",
+            "D": "hp_ampere_lhr_angle_err"
           },
           "hints": [
             {
@@ -125,7 +125,7 @@
           "distractor_misconceptions": {
             "A": "hp_ampere_lhr_angle_err",
             "C": "hp_fbd_missing_force",
-            "D": "hp_force_parallelogram_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -180,7 +180,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -208,7 +208,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "矩形通电线框放在长直导线一侧，线框两边与导线平行。为什么两条平行边受到的安培力可能不相消？",
+            "prompt_zh": "先设长直导线中有稳定的非零电流。同侧矩形通电线框有两边与导线平行，为什么这两边受的安培力可能不相消？",
             "action_zh": "离导线的距离不同，外磁场的磁感应强度不同。",
             "why_zh": "同一侧各点的场向相同，但靠近直导线处磁场更强，两边电流方向相反。",
             "checker": "check_magnetic_circle",
@@ -223,9 +223,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
+              "A": "domain_boundary_omitted",
               "B": "hp_fbd_missing_force",
-              "C": "hp_force_parallelogram_err"
+              "C": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
@@ -274,7 +274,7 @@
             "distractor_misconceptions": {
               "B": "hp_ampere_lhr_angle_err",
               "C": "hp_fbd_missing_force",
-              "D": "hp_force_parallelogram_err"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -321,7 +321,7 @@
           {
             "key": "D",
             "text": "沿导线方向",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -388,7 +388,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -431,8 +431,8 @@
           "sc": "三角形闭合框",
           "ok": "三段力可首尾相接组成闭合三角形",
           "w1": "只有相对的平行边才能相消",
-          "w2": "总力沿最长边",
-          "w3": "锐角处的电流为零",
+          "w2": "合力大小等于三边所受力大小之和",
+          "w3": "只有最长边所受的力有贡献",
           "proof": "三段位移矢量之和为零。"
         },
         {
@@ -464,8 +464,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ampere_lhr_angle_err",
-            "B": "hp_force_parallelogram_err",
-            "C": "hp_fbd_missing_force"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -513,14 +513,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ampere_lhr_angle_err",
-            "B": "hp_force_parallelogram_err",
-            "D": "hp_fbd_missing_force"
+            "B": "hp_fbd_missing_force",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "为弯线的有向首尾连线画箭头。"
+              "prompt_zh": "先划清所研究的通电部分，核对这部分所处磁场是否处处相同。"
             },
             {
               "level": 2,
@@ -557,7 +557,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": true,
@@ -569,7 +569,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -588,7 +588,7 @@
           {
             "key": "B",
             "text": "约0.57 N",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -598,7 +598,7 @@
           {
             "key": "D",
             "text": "约0.69 N",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -609,7 +609,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "整个通电闭合框在同一匀强场中总磁力为零，为什么仍可能转动？",
+            "prompt_zh": "通电闭合框可自由转动，整体在同一匀强磁场中所受合力为零，为什么仍可能从静止开始转动？",
             "action_zh": "等大反向力的作用线可能不重合。",
             "why_zh": "力的矢量和为零不保证关于转轴的力矩和为零。",
             "checker": "choice.exact_with_misconception",
@@ -624,26 +624,26 @@
               "D": "因为总力矩必须永远为零"
             },
             "distractor_misconceptions": {
-              "B": "hp_ampere_lhr_angle_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_fbd_missing_force"
+              "B": "hp_fbd_missing_force",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两平行边受反向力。"
+                "prompt_zh": "画出两条平行边各自的受力点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "力臂存在时能构成力偶吗？",
+                "prompt_zh": "关于给定转轴，力矩仅由力的大小决定吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "还要看力臂和转向",
+                  "只取决于力的大小"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "还要看力臂和转向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -674,8 +674,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_force_parallelogram_err",
-              "D": "hp_fbd_missing_force"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -767,7 +767,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "C",
@@ -777,7 +777,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -796,24 +796,24 @@
           "sc": "光滑，磁场竖直向上，棒平衡",
           "ok": "沿斜面方向 $F_A\\cos\\theta = mg\\sin\\theta$，故 $BIL = mg\\tan\\theta$，垂直斜面正压力 $N = \\frac{mg}{\\cos\\theta}$",
           "w1": "沿斜面方向直接得 $BIL = mg\\sin\\theta$，正压力 $N = mg\\cos\\theta$",
-          "w2": "安培力方向竖直向上，满足 $BIL = mg$",
-          "w3": "安培力沿斜面向下，与重力分力同向叠加",
+          "w2": "沿斜面有 $BIL\\sin\\theta=mg\\sin\\theta$，正压力 $N=mg\\cos\\theta+BIL\\cos\\theta$",
+          "w3": "水平向左，沿斜面有 $-BIL\\cos\\theta=mg\\sin\\theta$，正压力 $N=mg\\cos\\theta-BIL\\sin\\theta$",
           "proof": "水平力乘倾角余弦给出切向投影，法向压力增加。"
         },
         {
           "sc": "光滑，磁场可任意选取，要求以最小场强使棒静止",
-          "ok": "当安培力方向沿斜面向上时 $F_{A\\min} = mg\\sin\\theta$，对应磁场方向垂直斜面，最小磁感应强度 $B_{\\min} = \\frac{mg\\sin\\theta}{IL}$",
-          "w1": "当磁场方向竖直向上使安培力水平时，所需磁感应强度最小",
-          "w2": "当安培力竖直向上平衡重力 $BIL = mg$ 时，所需磁感应强度最小",
-          "w3": "当安培力垂直斜面向上时，即可平衡重力沿斜面下滑分量",
+          "ok": "磁场垂直轨面向外，安培力沿坡向上，$B_{\\min}=mg\\sin\\theta/(IL)$",
+          "w1": "磁场竖直向上，安培力水平向右，$B_{\\min}=mg\\tan\\theta/(IL)$",
+          "w2": "磁场水平向左，安培力竖直向上，$B_{\\min}=mg/(IL)$",
+          "w3": "磁场沿坡向下，安培力垂直轨面，$B_{\\min}=mg\\cos\\theta/(IL)$",
           "proof": "取场垂直轨面向外，力正沿坡向上。"
         },
         {
           "sc": "最大静摩擦力为压力的μ倍且$\\mu\\tan\\theta<1$，磁场竖直向上，棒恰达即将上滑的临界，安培力记为$F_A$",
           "ok": "正压力 $N = mg\\cos\\theta + F_A\\sin\\theta$，沿斜面临界平衡方程为 $F_A\\cos\\theta = mg\\sin\\theta + \\mu(mg\\cos\\theta + F_A\\sin\\theta)$",
           "w1": "直接列出 $F_A = mg\\sin\\theta + \\mu mg\\cos\\theta$ 无需投影安培力",
-          "w2": "此时摩擦力方向沿斜面向上帮助安培力",
-          "w3": "正压力仍等于 $mg\\cos\\theta$，与安培力大小无关",
+          "w2": "正压力 $N=mg\\cos\\theta+F_A\\sin\\theta$，摩擦向上，故 $F_A\\cos\\theta+\\mu N=mg\\sin\\theta$",
+          "w3": "正压力 $N=mg\\cos\\theta$，与安培力无关，沿坡有 $F_A\\cos\\theta=mg\\sin\\theta+\\mu N$",
           "proof": "摩擦指向下坡，压力须包含安培力贡献。"
         },
         {
@@ -842,15 +842,15 @@
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "水平向左并压向斜面",
-            "B": "只沿斜面向上",
+            "A": "水平向左，沿斜面向下且离开斜面",
+            "B": "沿斜面向上，没有垂直斜面的分量",
             "C": "水平向右，沿斜面向上且压向斜面",
-            "D": "竖直向下"
+            "D": "竖直向下，沿斜面向下且压向斜面"
           },
           "distractor_misconceptions": {
             "A": "hp_ampere_lhr_angle_err",
             "B": "hp_incline_sin_cos_swap",
-            "D": "hp_static_vs_kinetic_fric"
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -897,9 +897,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_static_vs_kinetic_fric"
+            "A": "hp_incline_sin_cos_swap",
+            "C": "hp_static_vs_kinetic_fric",
+            "D": "hp_ampere_lhr_angle_err"
           },
           "hints": [
             {
@@ -932,7 +932,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "is_correct": true,
@@ -944,13 +944,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         }
       ],
       "unseen_transfer": {
@@ -964,7 +964,7 @@
           {
             "key": "A",
             "text": "1.2 T",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_incline_sin_cos_swap"
           },
           {
             "key": "B",
@@ -974,12 +974,12 @@
           {
             "key": "C",
             "text": "1.6 T",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_ampere_lhr_angle_err"
           },
           {
             "key": "D",
             "text": "0.6 T",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -1005,9 +1005,9 @@
               "D": "让单位磁场产生尽可能大的沿坡向上分力"
             },
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_incline_sin_cos_swap",
-              "C": "hp_static_vs_kinetic_fric"
+              "A": "hp_fbd_missing_force",
+              "B": "hp_ampere_lhr_angle_err",
+              "C": "hp_incline_sin_cos_swap"
             },
             "hints": [
               {
@@ -1054,15 +1054,15 @@
               "D": "0.6 T"
             },
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
-              "C": "hp_incline_sin_cos_swap",
-              "D": "hp_static_vs_kinetic_fric"
+              "A": "hp_incline_sin_cos_swap",
+              "C": "hp_ampere_lhr_angle_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取磁场垂直轨面。"
+                "prompt_zh": "写出维持平衡时至少需要多大的沿轨分力。"
               },
               {
                 "level": 2,
@@ -1143,7 +1143,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "key": "B",
@@ -1153,12 +1153,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_static_vs_kinetic_fric"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_static_vs_kinetic_fric"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         }
       ]
     },
@@ -1229,15 +1229,15 @@
             "D": "各段的外场矢量不同，合力与合力矩都可能非零"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
-            "B": "hp_force_parallelogram_err",
-            "C": "hp_fbd_missing_force"
+            "A": "hp_fbd_missing_force",
+            "B": "hp_ampere_lhr_angle_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "只看合力。"
+              "prompt_zh": "画出不同位置所受力的方向，同时标出力的作用点。"
             },
             {
               "level": 2,
@@ -1336,7 +1336,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "一小线圈轴线在水平面内，磁矩原来朝东，可绕竖直轴自由转动，俯视图正北向上。外场指北。",
+        "stem_zh": "一小通电线圈静止在匀强外场中，轴线在水平面内，磁矩原来朝东，可绕竖直轴自由转动，俯视图正北向上。外场指北。",
         "expected_answer": "俯视逆时针",
         "final_answer": "俯视逆时针",
         "action_zh": "俯视逆时针。",
@@ -1350,7 +1350,7 @@
           {
             "key": "B",
             "text": "无初始力矩",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -1360,7 +1360,7 @@
           {
             "key": "D",
             "text": "力矩一定沿东",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_force_parallelogram_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -1387,8 +1387,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_ampere_lhr_angle_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_fbd_missing_force"
+              "C": "domain_boundary_omitted",
+              "D": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
@@ -1436,25 +1436,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_force_parallelogram_err",
-              "D": "hp_fbd_missing_force"
+              "B": "domain_boundary_omitted",
+              "D": "hp_force_parallelogram_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让等效北极朝向外场。"
+                "prompt_zh": "在俯视图中画出线圈的磁矩和外场方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "磁矩已与场平行同向时有力矩吗？",
+                "prompt_zh": "线圈受到的合力为零，就能断定合力矩也为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "有"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1602,7 +1602,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u10.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "对运动电荷判定磁场力方向，怎样处理负电荷？",
+          "prompt_zh": "对运动电荷判断非零磁场力的方向时，怎样处理负电荷？",
           "action_zh": "先按正电荷同一速度判定，再反转力的方向。",
           "why_zh": "力的方向由速度与场的叉乘再计电荷符号，力的大小使用电量绝对值。",
           "checker": "check_lorentz_zero_work",
@@ -1614,9 +1614,9 @@
             "D": "负电荷不受磁场力"
           },
           "distractor_misconceptions": {
-            "B": "hp_ampere_lhr_angle_err",
-            "C": "hp_lorentz_work_nonzero",
-            "D": "hp_vector_sign_unassigned"
+            "B": "hp_lorentz_work_nonzero",
+            "C": "hp_vector_sign_unassigned",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1663,9 +1663,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
+            "A": "hp_vector_sign_unassigned",
             "B": "hp_lorentz_work_nonzero",
-            "C": "hp_vector_sign_unassigned"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1702,7 +1702,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
@@ -1714,7 +1714,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -1748,7 +1748,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "粒子以与磁场成锐角的速度进入匀强磁场，忽略其他力。沿磁场的速度分量怎样变化？",
+            "prompt_zh": "先另取一个以锐角斜射入匀强磁场、只受磁场力的粒子。这个粒子沿磁场的速度分量怎样变化？",
             "action_zh": "保持原值。",
             "why_zh": "磁场力没有沿磁场的分量，只有垂直磁场的运动发生偏转。",
             "checker": "check_lorentz_zero_work",
@@ -1763,8 +1763,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_lorentz_work_nonzero",
+              "A": "hp_lorentz_work_nonzero",
+              "B": "domain_boundary_omitted",
               "D": "hp_vector_sign_unassigned"
             },
             "hints": [
@@ -1797,7 +1797,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u10.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "粒子的轨迹是什么？",
+            "prompt_zh": "回到题设竖直磁场，按所给粒子的实际速度判断它的轨迹。",
             "action_zh": "沿竖直线匀速。",
             "why_zh": "沿场匀速与绕场轴匀速圆周运动组合，某一分量为零时轨迹退化。速度平行场轴。",
             "checker": "check_lorentz_zero_work",
@@ -1812,9 +1812,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
+              "A": "domain_boundary_omitted",
               "C": "hp_lorentz_work_nonzero",
-              "D": "hp_vector_sign_unassigned"
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -1846,7 +1846,7 @@
           {
             "key": "A",
             "text": "水平圆周",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -1861,7 +1861,7 @@
           {
             "key": "D",
             "text": "竖直抛物线",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_fbd_missing_force"
           }
         ],
         "concept_rubric": [
@@ -1913,7 +1913,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -1923,7 +1923,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -2003,9 +2003,9 @@
             "D": "把入射速度与末速度相加"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
-            "C": "hp_work_angle_cos_omitted",
-            "D": "hp_ampere_lhr_angle_err"
+            "A": "hp_work_angle_cos_omitted",
+            "C": "hp_lorentz_work_nonzero",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -2054,7 +2054,7 @@
           "distractor_misconceptions": {
             "A": "hp_lorentz_work_nonzero",
             "B": "hp_work_angle_cos_omitted",
-            "C": "hp_ampere_lhr_angle_err"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2103,7 +2103,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -2153,8 +2153,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_lorentz_work_nonzero",
-              "C": "hp_work_angle_cos_omitted",
-              "D": "hp_ampere_lhr_angle_err"
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -2201,26 +2201,26 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_work_angle_cos_omitted",
-              "D": "hp_ampere_lhr_angle_err"
+              "A": "hp_coulomb_field_dir_err",
+              "B": "domain_boundary_omitted",
+              "D": "hp_coulomb_field_dir_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较电场力与速度。"
+                "prompt_zh": "分别画出各个力与瞬时速度的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负电荷所受电场力与电场同向吗？",
+                "prompt_zh": "若某个力在这一瞬间与速度垂直，它的瞬时功率能否非零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同向",
-                  "反向"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "反向",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2235,12 +2235,12 @@
           {
             "key": "A",
             "text": "瞬时变化率为零",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_coulomb_field_dir_err"
           },
           {
             "key": "B",
             "text": "必须先知道磁感应强度",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -2250,7 +2250,7 @@
           {
             "key": "D",
             "text": "正在增加",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_coulomb_field_dir_err"
           }
         ],
         "concept_rubric": [
@@ -2313,7 +2313,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -2394,8 +2394,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_lorentz_work_nonzero",
-            "B": "hp_ep_neg_charge_phi_err",
-            "D": "hp_work_angle_cos_omitted"
+            "B": "domain_boundary_omitted",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -2442,8 +2442,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
-            "C": "hp_ep_neg_charge_phi_err",
+            "A": "hp_ep_neg_charge_phi_err",
+            "C": "hp_lorentz_work_nonzero",
             "D": "hp_work_angle_cos_omitted"
           },
           "hints": [
@@ -2481,7 +2481,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_ep_neg_charge_phi_err"
         },
         {
           "is_correct": true,
@@ -2493,7 +2493,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "is_correct": false,
@@ -2527,7 +2527,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "静电场中沿不同路线从同一点到同一终点，磁场也可能同时存在。比较静电力的功需要什么？",
+            "prompt_zh": "在静电场中沿不同路线从同一起点到同一终点，也可能有磁场同时存在。要算出静电力所做的功，应知道哪些量？",
             "action_zh": "粒子电荷量和两端电势差。",
             "why_zh": "静电场是保守场，所做的功由始末位置决定，磁力即使改变路径也没有磁功率。",
             "checker": "check_lorentz_zero_work",
@@ -2543,25 +2543,25 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_lorentz_work_nonzero",
-              "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_work_angle_cos_omitted"
+              "B": "hp_work_angle_cos_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等势面上任意两点。"
+                "prompt_zh": "先看两端的电势有什么关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "静电力在两点间做功是多少？",
+                "prompt_zh": "若起点和终点等势，静电力的总功是零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "与路程成正比"
+                  "不是",
+                  "是"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2576,7 +2576,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u10.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "此刻动能与磁力方向怎样？",
+            "prompt_zh": "在给定电场和磁场中，电子此刻的动能变化趋势与所受磁场力的方向分别怎样？",
             "action_zh": "动能增，磁力向下。",
             "why_zh": "电子的磁力向下，电场力逆着电场，动能的瞬时变化仅由后者决定。静电力向右。",
             "checker": "check_lorentz_zero_work",
@@ -2591,9 +2591,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_lorentz_work_nonzero",
-              "C": "hp_ep_neg_charge_phi_err",
-              "D": "hp_work_angle_cos_omitted"
+              "B": "hp_coulomb_field_dir_err",
+              "C": "hp_work_angle_cos_omitted",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -2630,17 +2630,17 @@
           {
             "key": "B",
             "text": "动能减，磁力向下",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_coulomb_field_dir_err"
           },
           {
             "key": "C",
             "text": "瞬时动能变化率为零，磁力向下",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "D",
             "text": "动能增，磁力向上",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "concept_rubric": [
@@ -2692,7 +2692,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_ep_neg_charge_phi_err"
         },
         {
           "key": "B",
@@ -2702,7 +2702,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "key": "D",
@@ -2782,9 +2782,9 @@
             "D": "令速率等于磁感应强度"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_ampere_lhr_angle_err"
+            "A": "hp_centripetal_extra_force",
+            "B": "hp_lorentz_work_nonzero",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -2831,9 +2831,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_ampere_lhr_angle_err"
+            "A": "formula_misapplied",
+            "C": "hp_lorentz_work_nonzero",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2870,7 +2870,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -2882,13 +2882,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2903,7 +2903,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "同一粒子在匀强磁场中作非相对论螺旋运动，回旋周期2 ms，垂直于磁场的分速度大小恒定且非零。沿场分量为正50 m/s。",
+        "stem_zh": "另一次实验中，一带电粒子仅在匀强磁场中作非相对论螺旋运动，回旋周期2 ms，垂直于磁场的分速度大小恒定且非零。沿场分量为正50 m/s。",
         "expected_answer": "0.10 m",
         "final_answer": "0.10 m",
         "action_zh": "0.10 m。",
@@ -2931,9 +2931,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_centripetal_extra_force",
-              "C": "hp_ampere_lhr_angle_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_lorentz_work_nonzero",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -2980,9 +2980,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_ampere_lhr_angle_err"
+              "A": "formula_misapplied",
+              "B": "hp_dim_homogeneity_exp_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3014,12 +3014,12 @@
           {
             "key": "A",
             "text": "0.20 m",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "0.30 m",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
@@ -3029,7 +3029,7 @@
           {
             "key": "D",
             "text": "0.40 m",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -3081,7 +3081,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -3091,12 +3091,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3119,49 +3119,57 @@
           "vRp": 2,
           "ans": 6,
           "w1": 18,
-          "w2": 2
+          "w2": 2,
+          "w3": 12
         },
         {
           "vRp": 3,
           "ans": 9,
           "w1": 27,
-          "w2": 3
+          "w2": 3,
+          "w3": 18
         },
         {
           "vRp": 4,
           "ans": 12,
           "w1": 36,
-          "w2": 4
+          "w2": 4,
+          "w3": 24
         },
         {
           "vRp": 5,
           "ans": 15,
           "w1": 45,
-          "w2": 5
+          "w2": 5,
+          "w3": 30
         },
         {
           "vRp": 6,
           "ans": 18,
           "w1": 54,
-          "w2": 6
+          "w2": 6,
+          "w3": 36
         },
         {
           "vRp": 7,
           "ans": 21,
           "w1": 63,
-          "w2": 7
+          "w2": 7,
+          "w3": 42
         },
         {
           "vRp": 8,
           "ans": 24,
           "w1": 72,
-          "w2": 8
+          "w2": 8,
+          "w3": 48
         },
         {
           "vRp": 9,
           "ans": 27,
           "w1": 81,
-          "w2": 9
+          "w2": 9,
+          "w3": 54
         }
       ],
       "stem_zh_template": "质子与粒子 X 带相同正电荷，X 质量是质子的九倍。二者由静止经相同电压加速后，垂直进入同一匀强磁场。忽略重力和相对论效应。已知质子轨道半径为 {vRp} cm，求 X 的轨道半径。",
@@ -3178,8 +3186,8 @@
           "expected_answer": "B",
           "checker": "check_magnetic_circle",
           "distractor_misconceptions": {
-            "A": "hp_mag_circle_center_geom_err",
-            "C": "hp_mag_circle_center_geom_err"
+            "A": "hp_e_particle_parabola_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -3225,8 +3233,9 @@
           "expected_answer": "{ans}",
           "checker": "check_magnetic_circle",
           "distractor_misconceptions": {
-            "{w1}": "hp_mag_circle_center_geom_err",
-            "{w2}": "hp_mag_circle_center_geom_err"
+            "{w1}": "hp_e_particle_parabola_err",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_mag_circle_center_geom_err"
           },
           "hints": [
             {
@@ -3286,8 +3295,8 @@
             "expected_answer": "2",
             "checker": "check_magnetic_circle",
             "distractor_misconceptions": {
-              "1.41421": "hp_mag_circle_center_geom_err",
-              "0.5": "hp_mag_circle_center_geom_err"
+              "1.41421": "hp_e_particle_parabola_err",
+              "0.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -3328,9 +3337,9 @@
             "expected_answer": "12",
             "checker": "check_magnetic_circle",
             "distractor_misconceptions": {
-              "24": "hp_mag_circle_center_geom_err",
-              "3": "hp_mag_circle_center_geom_err",
-              "8.48528": "hp_mag_circle_center_geom_err"
+              "24": "domain_boundary_omitted",
+              "3": "formula_misapplied",
+              "8.48528": "hp_e_particle_parabola_err"
             },
             "hints": [
               {
@@ -3397,98 +3406,112 @@
           "vdeg": 30,
           "ans": 1.0,
           "w1": 12,
-          "w2": 2.0
+          "w2": 2.0,
+          "w3": 13.0
         },
         {
           "vT": 12,
           "vdeg": 60,
           "ans": 2.0,
           "w1": 12,
-          "w2": 4.0
+          "w2": 4.0,
+          "w3": 14.0
         },
         {
           "vT": 12,
           "vdeg": 90,
           "ans": 3.0,
           "w1": 12,
-          "w2": 6.0
+          "w2": 6.0,
+          "w3": 15.0
         },
         {
           "vT": 24,
           "vdeg": 30,
           "ans": 2.0,
           "w1": 24,
-          "w2": 4.0
+          "w2": 4.0,
+          "w3": 26.0
         },
         {
           "vT": 24,
           "vdeg": 45,
           "ans": 3.0,
           "w1": 24,
-          "w2": 6.0
+          "w2": 6.0,
+          "w3": 27.0
         },
         {
           "vT": 24,
           "vdeg": 60,
           "ans": 4.0,
           "w1": 24,
-          "w2": 8.0
+          "w2": 8.0,
+          "w3": 28.0
         },
         {
           "vT": 24,
           "vdeg": 90,
           "ans": 6.0,
           "w1": 24,
-          "w2": 12.0
+          "w2": 12.0,
+          "w3": 30.0
         },
         {
           "vT": 18,
           "vdeg": 60,
           "ans": 3.0,
           "w1": 18,
-          "w2": 6.0
+          "w2": 6.0,
+          "w3": 21.0
         },
         {
           "vT": 12,
           "vdeg": 120,
           "ans": 4.0,
           "w1": 12,
-          "w2": 8.0
+          "w2": 8.0,
+          "w3": 16.0
         },
         {
           "vT": 12,
           "vdeg": 180,
           "ans": 6.0,
           "w1": 12,
-          "w2": 3
+          "w2": 3,
+          "w3": 18.0
         },
         {
           "vT": 12,
           "vdeg": 210,
           "ans": 7.0,
           "w1": 12,
-          "w2": 14.0
+          "w2": 14.0,
+          "w3": 5.0
         },
         {
           "vT": 12,
           "vdeg": 240,
           "ans": 8.0,
           "w1": 12,
-          "w2": 16.0
+          "w2": 16.0,
+          "w3": 4.0
         },
         {
           "vT": 12,
           "vdeg": 270,
           "ans": 9.0,
           "w1": 12,
-          "w2": 18.0
+          "w2": 18.0,
+          "w3": 3.0
         },
         {
           "vT": 12,
           "vdeg": 300,
           "ans": 10.0,
           "w1": 12,
-          "w2": 20.0
+          "w2": 20.0,
+          "w3": 2.0
         }
       ],
       "stem_zh_template": "带电粒子垂直进入有界匀强磁场，仅受磁场力。对应整圆运动的周期为 {vT} s，到达出射点时速度方向沿同一转向累计转过 {vdeg}°，轨迹未满一圈。求粒子在磁场中的时间。",
@@ -3506,7 +3529,7 @@
           "checker": "check_magnetic_circle",
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_mag_circle_center_geom_err"
+            "B": "formula_misapplied"
           },
           "hints": [
             {
@@ -3535,8 +3558,8 @@
           "quantity_kind": "default",
           "enforce_target_unit": false,
           "options": {
-            "A": "半径只转过速度累计转角的一半",
-            "B": "累计转角变大，半径转角反而变小",
+            "A": "半径只转过{vdeg}°的一半",
+            "B": "半径转过的角度是{vdeg}°的两倍",
             "C": "相同，半径也转过{vdeg}°"
           },
           "unit_suffix": null
@@ -3552,8 +3575,9 @@
           "expected_answer": "{ans}",
           "checker": "check_magnetic_circle",
           "distractor_misconceptions": {
-            "{w1}": "hp_mag_circle_center_geom_err",
-            "{w2}": "hp_mag_circle_center_geom_err"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "hp_mag_circle_center_geom_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -3614,7 +3638,7 @@
             "checker": "check_magnetic_circle",
             "distractor_misconceptions": {
               "60": "hp_mag_circle_center_geom_err",
-              "120": "hp_mag_circle_center_geom_err"
+              "120": "formula_misapplied"
             },
             "hints": [
               {
@@ -3656,8 +3680,8 @@
             "checker": "check_magnetic_circle",
             "distractor_misconceptions": {
               "2": "hp_mag_circle_center_geom_err",
-              "4": "hp_mag_circle_center_geom_err",
-              "12": "hp_mag_circle_center_geom_err"
+              "4": "formula_misapplied",
+              "12": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3715,7 +3739,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "同一电子从同一点同方向分别以速率v和2v射入，磁场足够大",
+          "sc": "同一电子从同一点同方向分别以速率v和2v射入同一片足够宽广的匀强磁场",
           "ok": "两圆心在同一条射线上，第二轨迹半径为第一条两倍",
           "w1": "圆心不变但半径增大",
           "w2": "半径减半",
@@ -3733,7 +3757,7 @@
         {
           "sc": "回旋加速器内某次转弯由两次穿越直径缝隙的点确定半圆，忽略缝宽",
           "ok": "圆心为两穿越点中点，半径为两点间距的一半",
-          "w1": "圆心为D形盒的任意点",
+          "w1": "圆心就是粒子进入该半圆时的起点",
           "w2": "半径始终等于盒半径",
           "w3": "半径等于两穿越点的间距",
           "proof": "同一半圈的两个端点互为对径点。"
@@ -3771,8 +3795,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_lorentz_work_nonzero",
-            "C": "hp_centripetal_extra_force"
+            "B": "domain_boundary_omitted",
+            "C": "hp_mag_circle_center_geom_err"
           },
           "hints": [
             {
@@ -3820,8 +3844,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "C": "hp_lorentz_work_nonzero",
-            "D": "hp_centripetal_extra_force"
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -3866,13 +3890,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -3886,7 +3910,7 @@
           {
             "key": "A",
             "text": "原点下方2 cm",
-            "misconception_code": "hp_mag_circle_center_geom_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -3896,12 +3920,12 @@
           {
             "key": "C",
             "text": "原点上方5 cm",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_mag_circle_center_geom_err"
           },
           {
             "key": "D",
             "text": "原点下方5 cm",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3928,8 +3952,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_mag_circle_center_geom_err",
-              "B": "hp_lorentz_work_nonzero",
-              "D": "hp_centripetal_extra_force"
+              "B": "hp_mag_circle_center_geom_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3976,9 +4000,9 @@
               "D": "原点下方5 cm"
             },
             "distractor_misconceptions": {
-              "A": "hp_mag_circle_center_geom_err",
-              "C": "hp_lorentz_work_nonzero",
-              "D": "hp_centripetal_extra_force"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_mag_circle_center_geom_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3989,13 +4013,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿竖直轴的点到两轨迹点距离应相等吗？",
+                "prompt_zh": "作图所得的圆能否只经过起点，而不经过题给的另一个点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4075,12 +4099,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -4152,8 +4176,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_lorentz_work_nonzero"
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4201,8 +4225,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_mag_circle_center_geom_err",
-            "C": "hp_centripetal_extra_force",
-            "D": "hp_lorentz_work_nonzero"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4247,13 +4271,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4272,7 +4296,7 @@
           {
             "key": "B",
             "text": "8 μs",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -4282,7 +4306,7 @@
           {
             "key": "D",
             "text": "9 μs",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4308,15 +4332,15 @@
               "D": "只要入射速率非零"
             },
             "distractor_misconceptions": {
-              "A": "hp_mag_circle_center_geom_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "A": "domain_boundary_omitted",
+              "C": "hp_mag_circle_center_geom_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只看几何。"
+                "prompt_zh": "先定位轨迹圆心所在的直线，再比较圆弧能达到的最远位置和出口位置。"
               },
               {
                 "level": 2,
@@ -4358,8 +4382,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_mag_circle_center_geom_err",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4456,12 +4480,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4537,25 +4561,25 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_lorentz_work_nonzero"
+            "B": "hp_lorentz_work_nonzero",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在入口连接轨迹圆心。"
+              "prompt_zh": "分别标出场区的圆心和粒子运动轨迹的圆心。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "该线段与初速度垂直吗？",
+              "prompt_zh": "作出场区圆和轨迹圆后，要比较两个交点处的几何关系，还可利用哪条公共边构造三角形？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行",
-                "垂直"
+                "两圆心的连线段",
+                "轨迹在入口处的切线"
               ],
-              "sub_expected": "垂直",
+              "sub_expected": "两圆心的连线段",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4586,8 +4610,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_lorentz_work_nonzero"
+            "B": "domain_boundary_omitted",
+            "C": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -4630,13 +4654,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -4657,7 +4681,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "粒子沿半径射入半径a的圆形磁场区，轨迹半径为R。R等于a的$\\sqrt3$倍。",
+        "stem_zh": "粒子沿半径射入半径a的圆形匀强磁场区，只受磁力，速度与磁场垂直，轨迹半径为R。R等于a的$\\sqrt3$倍。",
         "expected_answer": "60°",
         "final_answer": "60°",
         "action_zh": "60°。",
@@ -4670,7 +4694,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "一束平行同向、相同比荷的粒子垂直磁场进入一个圆形区域，轨道半径等于区域半径。几何聚焦条件取决于什么？",
+            "prompt_zh": "先考虑另一种入射方式。一束相同比荷、等速率的粒子平行同向射入圆形匀强磁场，速度垂直磁场，入射方向不与边界相切。轨迹圆半径恰等于场区半径。它们从同一点出射的几何依据是什么？",
             "action_zh": "入射点到轨迹圆心的矢量相同，且两圆等大。",
             "why_zh": "两个等半径圆交于两点，两圆心和两个交点依次交错连接成菱形，对边矢量相等，出口因而固定。",
             "checker": "check_magnetic_circle",
@@ -4685,15 +4709,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_mag_circle_center_geom_err",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "A": "domain_boundary_omitted",
+              "B": "hp_mag_circle_center_geom_err",
+              "D": "hp_mag_circle_center_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把路程和时间分开研究。"
+                "prompt_zh": "分别标出每条轨迹在入射点的速度方向和磁场力方向。"
               },
               {
                 "level": 2,
@@ -4719,7 +4743,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u10.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "粒子速度偏转角是多少？",
+            "prompt_zh": "对题中沿场区半径入射的单个粒子，从入射到出射，速度方向转过多大的角？",
             "action_zh": "60°。",
             "why_zh": "在直角三角形中，偏转角一半的正切为a除以R。半角30°。",
             "checker": "check_magnetic_circle",
@@ -4735,14 +4759,14 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_mag_circle_center_geom_err",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "连接两圆心和两个交点。"
+                "prompt_zh": "连接两圆心和进、出场两点，对照题给半径比。"
               },
               {
                 "level": 2,
@@ -4773,7 +4797,7 @@
           {
             "key": "B",
             "text": "120°",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -4783,7 +4807,7 @@
           {
             "key": "D",
             "text": "180°",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -4840,12 +4864,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
@@ -4890,7 +4914,7 @@
           "proof": "每条轨迹的最大深入量等于其半径。"
         },
         {
-          "sc": "同种粒子从圆形场区边界同一点朝场内不同方向入射，场区半径等于R",
+          "sc": "同种粒子从圆形场区边界同一点朝场内不同方向等速入射，场区半径等于R",
           "ok": "各出口速度同向平行",
           "w1": "必全部从同一点离开",
           "w2": "粒子出射速率不同",
@@ -4922,8 +4946,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_lorentz_work_nonzero"
+            "B": "hp_lorentz_work_nonzero",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4971,8 +4995,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_lorentz_work_nonzero"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -5011,13 +5035,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -5047,12 +5071,12 @@
           {
             "key": "C",
             "text": "穿过右边界",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "从左边界直线穿过而不弯曲",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5079,14 +5103,14 @@
             },
             "distractor_misconceptions": {
               "B": "hp_mag_circle_center_geom_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "改变速率后轨道半径变大。"
+                "prompt_zh": "先标出各次入射时的受力方向，再用向心力关系比较弯曲程度。"
               },
               {
                 "level": 2,
@@ -5128,8 +5152,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_mag_circle_center_geom_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -5221,12 +5245,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -5306,9 +5330,9 @@
             "D": "还要确认要覆盖的是劣弧还是优弧"
           },
           "distractor_misconceptions": {
-            "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_lorentz_work_nonzero"
+            "A": "domain_boundary_omitted",
+            "B": "hp_mag_circle_center_geom_err",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -5356,8 +5380,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_lorentz_work_nonzero"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -5400,13 +5424,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -5456,8 +5480,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_mag_circle_center_geom_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -5505,14 +5529,14 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_mag_circle_center_geom_err",
-              "C": "hp_centripetal_extra_force",
-              "D": "hp_lorentz_work_nonzero"
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "劣弧先求半弦长。"
+                "prompt_zh": "比较首尾弦与轨迹上可能出现的最长线段。"
               },
               {
                 "level": 2,
@@ -5548,12 +5572,12 @@
           {
             "key": "C",
             "text": "约10.39 cm",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
             "text": "12 cm",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -5610,12 +5634,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -5676,7 +5700,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u10.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "速度选择器中电场与磁场垂直，粒子沿同时垂直两场的指定方向入射，忽略重力。为何选速条件能适用于正负粒子？",
+          "prompt_zh": "电场和磁场互相垂直，粒子沿同时垂直两场且使两力方向相反的方向入射。忽略其他力，为什么同一套选择器可为正负粒子选速？",
           "action_zh": "换电性时电力和磁力都反向，平衡条件不变。",
           "why_zh": "令两个力等大且方向相反，等式中电量绝对值消去，仍需正确入射方向。",
           "checker": "choice.exact_with_misconception",
@@ -5691,9 +5715,9 @@
             "D": "换电性时电力和磁力都反向，平衡条件不变"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
+            "A": "domain_boundary_omitted",
             "B": "hp_coulomb_field_dir_err",
-            "C": "hp_e_particle_parabola_err"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -5740,9 +5764,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_lorentz_work_nonzero",
-            "C": "hp_coulomb_field_dir_err",
-            "D": "hp_e_particle_parabola_err"
+            "B": "hp_coulomb_field_dir_err",
+            "C": "hp_e_particle_parabola_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5781,19 +5805,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_e_particle_parabola_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5807,17 +5831,17 @@
           {
             "key": "A",
             "text": "4 cm",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_mag_circle_center_geom_err"
           },
           {
             "key": "B",
             "text": "8 cm",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "12 cm",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -5842,15 +5866,15 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "半径只看电荷正负",
-              "B": "同位素电荷数一定不同",
-              "C": "电荷多少只影响颜色",
+              "A": "半径完全由电荷的正负决定",
+              "B": "同位素离子的电荷数一定不同",
+              "C": "在同一磁场中所有正离子的回旋半径都相等",
               "D": "同速同场下量到的半径由质量与电量绝对值的比决定"
             },
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_coulomb_field_dir_err",
-              "C": "hp_e_particle_parabola_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -5897,9 +5921,9 @@
               "D": "16 cm"
             },
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_coulomb_field_dir_err",
-              "C": "hp_e_particle_parabola_err"
+              "A": "hp_mag_circle_center_geom_err",
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -5910,13 +5934,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电量加倍而质量不变时半径怎样？",
+                "prompt_zh": "若只知道是正离子，就能断定两者的电荷数相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减半",
-                  "加倍"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "减半",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5991,17 +6015,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_e_particle_parabola_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6033,9 +6057,9 @@
           "proof": "频率正比于场强，动能上限正比于其平方。"
         },
         {
-          "sc": "模型只用于低速电子，若继续加到接近光速",
+          "sc": "按经典公式给低速电子设定固定基频，若继续把电子加速到接近光速",
           "ok": "不能再保证经典固定基频同步",
-          "w1": "负电荷周期为负",
+          "w1": "负电荷本身的回旋周期为负",
           "w2": "速率永远不影响相对论周期",
           "w3": "磁力开始沿速度做正功",
           "proof": "相对论条件超出给定近似。"
@@ -6046,7 +6070,7 @@
           "w1": "质子受匀强电场就做匀速圆周运动",
           "w2": "电场与速度同向仍不做功",
           "w3": "盒内磁力提供增能",
-          "proof": "正电荷沿电场运动时电力做正功。"
+          "proof": "质子沿有利方向过缝时，电场做功量为元电荷乘加速电压。"
         },
         {
           "sc": "同种离子磁场不变，仅将可用盒半径改为两倍",
@@ -6077,8 +6101,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_lorentz_work_nonzero",
-            "B": "hp_centripetal_extra_force",
-            "C": "hp_mag_circle_center_geom_err"
+            "B": "hp_lorentz_work_nonzero",
+            "C": "hp_centripetal_extra_force"
           },
           "hints": [
             {
@@ -6125,9 +6149,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_mag_circle_center_geom_err"
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
+            "D": "hp_lorentz_work_nonzero"
           },
           "hints": [
             {
@@ -6164,13 +6188,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6182,7 +6206,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_mag_circle_center_geom_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         }
       ],
       "unseen_transfer": {
@@ -6225,15 +6249,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_mag_circle_center_geom_err"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "D": "hp_lorentz_work_nonzero"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单位电量经过同样加速过程。"
+                "prompt_zh": "分别写出由盒半径决定的最大动量和一次过缝得到的能量。"
               },
               {
                 "level": 2,
@@ -6274,9 +6298,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_mag_circle_center_geom_err"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -6287,13 +6311,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每次过缝增加几千电子伏特？",
+                "prompt_zh": "粒子从一个盒进入另一个盒，再回到原盒，共经过几次窄缝？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "2",
-                  "1"
+                  "一次",
+                  "两次"
                 ],
-                "sub_expected": "1",
+                "sub_expected": "两次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6308,12 +6332,12 @@
           {
             "key": "A",
             "text": "6 keV",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "8 keV",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -6323,7 +6347,7 @@
           {
             "key": "D",
             "text": "10 keV",
-            "misconception_code": "hp_mag_circle_center_geom_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "concept_rubric": [
@@ -6375,12 +6399,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6390,7 +6414,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_mag_circle_center_geom_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         }
       ]
     },
@@ -6441,7 +6465,7 @@
           "s1_w3": "round(B * d * v * R / (R + r), 4)",
           "w1": "round(B * d * v, 4)",
           "w2": "round(B * d * v * r / (R + r), 4)",
-          "w3": "0.5*B*d*v*R/(R+r) if R!=2*r else 0"
+          "w3": "2*B*d*v*R/(R+r)"
         }
       },
       "stem_zh_template": "电磁流量计的绝缘圆管内径 {d} m。导电液体以 {v} m/s 的均匀流速沿轴向流过，与流速垂直的匀强磁场为 {B} T。两个相对电极沿与磁场和流速都垂直的直径布置。采用等效内阻为 {r} Ω 的线性电源模型，流速保持不变，外接 {R} Ω 电阻。由开路电动势求带载端电压的大小。",
@@ -6506,7 +6530,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_internal_res_omitted",
             "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_internal_res_omitted"
+            "{w3}": "hp_ampere_lhr_angle_err"
           },
           "hints": [
             {
@@ -6517,13 +6541,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电流通过内阻后会损失部分电压吗？",
+              "prompt_zh": "带载工作时，外电阻与正的等效内阻是怎样连接的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全没有",
-                "有内压降"
+                "串联",
+                "并联"
               ],
-              "sub_expected": "有内压降",
+              "sub_expected": "串联",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6557,7 +6581,7 @@
           "is_correct": false,
           "text_zh": "{w3} V",
           "answer_value": "{w3} V",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         }
       ],
       "unseen_transfer": {
@@ -6636,8 +6660,8 @@
             "unit_suffix": "V",
             "expected_answer": "-0.2",
             "distractor_misconceptions": {
-              "0.2": "hp_ampere_lhr_angle_err",
-              "0": "hp_ampere_lhr_angle_err",
+              "0.2": "hp_vector_sign_unassigned",
+              "0": "hp_coulomb_field_dir_err",
               "0.4": "hp_ampere_lhr_angle_err"
             },
             "hints": [
@@ -6670,12 +6694,12 @@
           {
             "key": "A",
             "text": "0.2 V",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "0 V",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_coulomb_field_dir_err"
           },
           {
             "key": "C",
@@ -6776,9 +6800,9 @@
           "unit_suffix": "m^3/C",
           "expected_answer": "{RH}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_ampere_lhr_angle_err",
-            "{s1_w2}": "hp_si_base_unit_mix",
-            "{s1_w3}": "hp_si_base_unit_mix"
+            "{s1_w1}": "hp_vector_sign_unassigned",
+            "{s1_w2}": "formula_misapplied",
+            "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -6819,9 +6843,9 @@
           "unit_suffix": "mV",
           "expected_answer": "{UH_mV}",
           "distractor_misconceptions": {
-            "{w1}": "hp_si_base_unit_mix",
-            "{w2}": "hp_derived_unit_decomp_err",
-            "{w3}": "hp_derived_unit_decomp_err"
+            "{w1}": "hp_dim_homogeneity_exp_err",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_ampere_lhr_angle_err"
           },
           "hints": [
             {
@@ -6883,8 +6907,8 @@
             "unit_suffix": "mV",
             "expected_answer": "200",
             "distractor_misconceptions": {
-              "0.2": "hp_si_base_unit_mix",
-              "100": "hp_derived_unit_decomp_err"
+              "0.2": "hp_dim_homogeneity_exp_err",
+              "100": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
@@ -6925,9 +6949,9 @@
             "unit_suffix": "mV",
             "expected_answer": "-200",
             "distractor_misconceptions": {
-              "200": "hp_ampere_lhr_angle_err",
-              "0": "hp_ampere_lhr_angle_err",
-              "-0.2": "hp_si_base_unit_mix"
+              "200": "hp_vector_sign_unassigned",
+              "0": "hp_coulomb_field_dir_err",
+              "-0.2": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -6959,12 +6983,12 @@
           {
             "key": "A",
             "text": "200 mV",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "0 mV",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_coulomb_field_dir_err"
           },
           {
             "key": "C",
@@ -6974,7 +6998,7 @@
           {
             "key": "D",
             "text": "-0.2 mV",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "reference_solver": "ast:str(int(round(R*I*(-B)*1000000/d))) + ' mV'",
@@ -7065,15 +7089,15 @@
             "D": "让两段加速度始终相同"
           },
           "distractor_misconceptions": {
-            "B": "hp_mag_circle_center_geom_err",
-            "C": "hp_e_particle_parabola_err",
-            "D": "hp_lorentz_work_nonzero"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "hp_accel_dir_vel_dir_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看分界处。"
+              "prompt_zh": "分别给两侧受力画图，比较跨过界面的极短时间内力和冲量。"
             },
             {
               "level": 2,
@@ -7114,9 +7138,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_mag_circle_center_geom_err",
-            "B": "hp_e_particle_parabola_err",
-            "D": "hp_lorentz_work_nonzero"
+            "A": "hp_lorentz_work_nonzero",
+            "B": "domain_boundary_omitted",
+            "D": "hp_e_particle_parabola_err"
           },
           "hints": [
             {
@@ -7149,13 +7173,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_mag_circle_center_geom_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7167,7 +7191,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_e_particle_parabola_err"
         }
       ],
       "unseen_transfer": {
@@ -7186,17 +7210,17 @@
           {
             "key": "B",
             "text": "无法由给定角度判断",
-            "misconception_code": "hp_mag_circle_center_geom_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "正",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "D",
             "text": "负",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7222,8 +7246,8 @@
               "D": "只根据磁感应强度判断"
             },
             "distractor_misconceptions": {
-              "B": "hp_mag_circle_center_geom_err",
-              "C": "hp_e_particle_parabola_err",
+              "B": "domain_boundary_omitted",
+              "C": "hp_work_angle_cos_omitted",
               "D": "hp_lorentz_work_nonzero"
             },
             "hints": [
@@ -7271,9 +7295,9 @@
               "D": "负"
             },
             "distractor_misconceptions": {
-              "B": "hp_mag_circle_center_geom_err",
-              "C": "hp_e_particle_parabola_err",
-              "D": "hp_lorentz_work_nonzero"
+              "B": "domain_boundary_omitted",
+              "C": "hp_work_angle_cos_omitted",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -7284,13 +7308,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "与力垂直时点积为多少？",
+                "prompt_zh": "计算瞬时功率时，速度应使用进入第一个场时的，还是所考查时刻的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "正值"
+                  "所考查时刻的",
+                  "进入第一个场时的"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "所考查时刻的",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7360,12 +7384,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_mag_circle_center_geom_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -7375,7 +7399,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_e_particle_parabola_err"
         }
       ]
     },
@@ -7399,56 +7423,64 @@
           "vqE": 5,
           "ans": 3,
           "w1": 7,
-          "w2": 2
+          "w2": 2,
+          "w3": 5
         },
         {
           "vmg": 3,
           "vqE": 7,
           "ans": 4,
           "w1": 10,
-          "w2": 3
+          "w2": 3,
+          "w3": 7
         },
         {
           "vmg": 2,
           "vqE": 6,
           "ans": 4,
           "w1": 8,
-          "w2": 2
+          "w2": 2,
+          "w3": 6
         },
         {
           "vmg": 4,
           "vqE": 9,
           "ans": 5,
           "w1": 13,
-          "w2": 4
+          "w2": 4,
+          "w3": 9
         },
         {
           "vmg": 3,
           "vqE": 8,
           "ans": 5,
           "w1": 11,
-          "w2": 3
+          "w2": 3,
+          "w3": 8
         },
         {
           "vmg": 5,
           "vqE": 11,
           "ans": 6,
           "w1": 16,
-          "w2": 5
+          "w2": 5,
+          "w3": 11
         },
         {
           "vmg": 4,
           "vqE": 10,
           "ans": 6,
           "w1": 14,
-          "w2": 4
+          "w2": 4,
+          "w3": 10
         },
         {
           "vmg": 6,
           "vqE": 15,
           "ans": 9,
           "w1": 21,
-          "w2": 6
+          "w2": 6,
+          "w3": 15
         }
       ],
       "stem_zh_template": "一带正电物体在纸面内沿水平方向向右匀速直线运动。电场竖直向上，磁场垂直纸面向外，仅受重力、电场力和磁场力。重力 {vmg} N，电场力 {vqE} N。列出力的大小关系，求磁场力大小。",
@@ -7465,8 +7497,8 @@
           "expected_answer": "C",
           "checker": "check_magnetic_circle",
           "distractor_misconceptions": {
-            "A": "hp_equiv_gravity_lowest_pt",
-            "B": "hp_fbd_missing_force"
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -7512,14 +7544,15 @@
           "expected_answer": "{ans}",
           "checker": "check_fbd_balance",
           "distractor_misconceptions": {
-            "{w1}": "hp_fbd_missing_force",
-            "{w2}": "hp_equiv_gravity_lowest_pt"
+            "{w1}": "hp_vector_sign_unassigned",
+            "{w2}": "hp_fbd_missing_force",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查题中有无其他向下的力。"
+              "prompt_zh": "先沿竖直方向列出所有力的带符号分量，再代入两个已知的大小。"
             },
             {
               "level": 2,
@@ -7573,8 +7606,8 @@
             "expected_answer": "40",
             "checker": "check_fbd_balance",
             "distractor_misconceptions": {
-              "360": "hp_derived_unit_decomp_err",
-              "0.025": "hp_derived_unit_decomp_err"
+              "360": "hp_dim_homogeneity_exp_err",
+              "0.025": "formula_misapplied"
             },
             "hints": [
               {
@@ -7615,9 +7648,9 @@
             "expected_answer": "6",
             "checker": "check_fbd_balance",
             "distractor_misconceptions": {
-              "1.5": "hp_equiv_gravity_lowest_pt",
-              "3": "hp_equiv_gravity_lowest_pt",
-              "12": "hp_equiv_gravity_lowest_pt"
+              "1.5": "formula_misapplied",
+              "3": "domain_boundary_omitted",
+              "12": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -7729,9 +7762,9 @@
             "D": "任何向右速度都能满足平衡"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
-            "C": "hp_mag_circle_center_geom_err",
-            "D": "hp_equiv_gravity_lowest_pt"
+            "A": "domain_boundary_omitted",
+            "C": "hp_lorentz_work_nonzero",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -7778,9 +7811,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_lorentz_work_nonzero",
-            "C": "hp_mag_circle_center_geom_err",
-            "D": "hp_equiv_gravity_lowest_pt"
+            "B": "hp_coulomb_field_dir_err",
+            "C": "hp_lorentz_work_nonzero",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7819,24 +7852,24 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_mag_circle_center_geom_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_equiv_gravity_lowest_pt"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "正粒子由静止在电场竖直、磁场水平的恒定正交电磁场中释放，漂移水平，忽略其余作用，回旋角速度为4 rad/s。漂移速率2 m/s。",
+        "stem_zh": "正电粒子在电场竖直、磁场水平的恒定正交电磁场中运动，漂移向右，忽略其余作用，回旋角速度为4 rad/s。漂移速率2 m/s。粒子从静止释放。",
         "expected_answer": "1 m",
         "final_answer": "1 m",
         "action_zh": "1 m。",
@@ -7845,12 +7878,12 @@
           {
             "key": "A",
             "text": "0.5 m",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_mag_circle_center_geom_err"
           },
           {
             "key": "B",
             "text": "2 m",
-            "misconception_code": "hp_mag_circle_center_geom_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -7860,7 +7893,7 @@
           {
             "key": "D",
             "text": "0 m",
-            "misconception_code": "hp_equiv_gravity_lowest_pt"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7871,7 +7904,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "均匀正交电磁场中粒子在垂直磁场的平面运动，拆成恒定漂移和相对漂移的圆周运动。怎样判断速率的极值？",
+            "prompt_zh": "考虑一般初速度，带电粒子在均匀正交电磁场中垂直磁场运动，可分解为恒定漂移和相对漂移的圆周运动。求地面系速率极值，普遍适用的方法是哪一种？",
             "action_zh": "把漂移速度与转动速度作矢量和，找平行和反向时刻。",
             "why_zh": "转动分量大小固定、方向变化，最大的合速率是两大小之和，最小的是两者之差的绝对值。",
             "checker": "choice.exact_with_misconception",
@@ -7887,8 +7920,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_lorentz_work_nonzero",
-              "C": "hp_mag_circle_center_geom_err",
-              "D": "hp_equiv_gravity_lowest_pt"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -7935,15 +7968,15 @@
               "D": "0 m"
             },
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "B": "hp_mag_circle_center_geom_err",
-              "D": "hp_equiv_gravity_lowest_pt"
+              "A": "hp_mag_circle_center_geom_err",
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用圆周速率除以角速度。"
+                "prompt_zh": "先在随漂移运动的参考系中求出初速度，再用角速度确定相对运动轨迹。"
               },
               {
                 "level": 2,
@@ -8029,17 +8062,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_mag_circle_center_geom_err"
+          "misconception_code": "hp_lorentz_work_nonzero"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_equiv_gravity_lowest_pt"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8111,8 +8144,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_lorentz_work_nonzero",
-            "C": "hp_static_vs_kinetic_fric",
-            "D": "hp_incline_sin_cos_swap"
+            "C": "hp_fbd_missing_force",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8159,9 +8192,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lorentz_work_nonzero",
+            "A": "hp_incline_sin_cos_swap",
             "C": "hp_static_vs_kinetic_fric",
-            "D": "hp_incline_sin_cos_swap"
+            "D": "hp_lorentz_work_nonzero"
           },
           "hints": [
             {
@@ -8194,7 +8227,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "is_correct": true,
@@ -8212,7 +8245,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_lorentz_work_nonzero"
         }
       ],
       "unseen_transfer": {
@@ -8226,7 +8259,7 @@
           {
             "key": "A",
             "text": "0 m/s²",
-            "misconception_code": "hp_lorentz_work_nonzero"
+            "misconception_code": "hp_static_vs_kinetic_fric"
           },
           {
             "key": "B",
@@ -8236,12 +8269,12 @@
           {
             "key": "C",
             "text": "−1 m/s²",
-            "misconception_code": "hp_static_vs_kinetic_fric"
+            "misconception_code": "hp_incline_sin_cos_swap"
           },
           {
             "key": "D",
             "text": "−2 m/s²",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8268,8 +8301,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_lorentz_work_nonzero",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_incline_sin_cos_swap"
+              "C": "hp_fbd_missing_force",
+              "D": "hp_static_vs_kinetic_fric"
             },
             "hints": [
               {
@@ -8316,9 +8349,9 @@
               "D": "−2 m/s²"
             },
             "distractor_misconceptions": {
-              "A": "hp_lorentz_work_nonzero",
-              "C": "hp_static_vs_kinetic_fric",
-              "D": "hp_incline_sin_cos_swap"
+              "A": "hp_static_vs_kinetic_fric",
+              "C": "hp_incline_sin_cos_swap",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -8405,7 +8438,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lorentz_work_nonzero"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "key": "B",
@@ -8420,7 +8453,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_lorentz_work_nonzero"
         }
       ]
     },
@@ -8496,7 +8529,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_derived_unit_decomp_err",
+            "C": "hp_dim_homogeneity_exp_err",
             "D": "hp_faraday_turns_n_drop"
           },
           "hints": [
@@ -8545,8 +8578,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_flux_area_proj_angle_err",
-            "B": "hp_derived_unit_decomp_err",
-            "D": "hp_faraday_turns_n_drop"
+            "B": "hp_vector_sign_unassigned",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -8589,7 +8622,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -8601,7 +8634,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -8645,8 +8678,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_flux_area_proj_angle_err",
-              "B": "hp_derived_unit_decomp_err",
-              "C": "hp_faraday_turns_n_drop"
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8693,9 +8726,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_flux_area_proj_angle_err",
-              "C": "hp_derived_unit_decomp_err",
-              "D": "hp_faraday_turns_n_drop"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_faraday_turns_n_drop",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -8706,13 +8739,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "通量链是各匝通量的代数和吗？",
+                "prompt_zh": "一匝与整组线圈所围面积相同，二者对应的磁通量与磁通链就一定相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8727,7 +8760,7 @@
           {
             "key": "A",
             "text": "−2 mWb",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -8737,12 +8770,12 @@
           {
             "key": "C",
             "text": "4 mWb",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_faraday_turns_n_drop"
           },
           {
             "key": "D",
             "text": "−4 mWb",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -8799,7 +8832,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
@@ -8809,7 +8842,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -8874,15 +8907,15 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "通量方向没有变化",
-            "B": "只取初值的绝对值",
-            "C": "通量变化一定为两倍最大通量，不论初态",
+            "A": "初末通量必定同号且相等",
+            "B": "变化量为初值的绝对值",
+            "C": "变化量的大小总为最大通量的两倍，不论初态",
             "D": "末值等于初值的相反数，再用末值减去初值"
           },
           "distractor_misconceptions": {
-            "A": "hp_flux_area_proj_angle_err",
-            "B": "hp_vector_sign_unassigned",
-            "C": "hp_faraday_turns_n_drop"
+            "A": "hp_vector_sign_unassigned",
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9011,7 +9044,7 @@
           {
             "key": "D",
             "text": "+1",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -9038,25 +9071,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_flux_area_proj_angle_err",
-              "B": "hp_vector_sign_unassigned",
-              "D": "hp_faraday_turns_n_drop"
+              "B": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把电动势和产生持续电流的条件分开。"
+                "prompt_zh": "让一张硬纸片绕两根不同方向的轴分别转过同样角度，跟踪纸片的正面。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "线圈开路时，转动中出现电动势就必有持续传导电流吗？",
+                "prompt_zh": "若磁场恒定且始终覆盖整片，是否只要看一条边移动的距离就能确定通量变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必",
-                  "必有"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不必",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9088,7 +9121,7 @@
             "distractor_misconceptions": {
               "A": "hp_flux_area_proj_angle_err",
               "B": "hp_vector_sign_unassigned",
-              "D": "hp_faraday_turns_n_drop"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9099,13 +9132,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绕自身法线转动会改变法线吗？",
+                "prompt_zh": "单匝有向通量为负时，能否先去掉负号再计算变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9218,11 +9251,11 @@
           "ok": "感应电流的绝对值最大",
           "w1": "电流一定为零",
           "w2": "磁通量绝对值最大",
-          "w3": "平均电流等于峰值",
+          "w3": "一整周的平均电流等于正峰值",
           "proof": "此时通量变化率绝对值最大。"
         },
         {
-          "sc": "磁场垂直框面，只沿水平向右逐渐增强，线框沿该方向匀速平移且各处场方向相同",
+          "sc": "外磁场垂直框面，不随时间改变，大小沿水平向右逐渐增强。框在自身平面内向右匀速平移，穿过框面的场方向处处相同",
           "ok": "有电流，感应场阻碍通量增加",
           "w1": "因为磁场不随时间变所以无电流",
           "w2": "感应场增强原通量的增幅",
@@ -9266,7 +9299,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_circuit_series_parallel_eq_err",
+            "C": "domain_boundary_omitted",
             "D": "hp_lenz_induce_b_dir_err"
           },
           "hints": [
@@ -9315,8 +9348,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_flux_area_proj_angle_err",
-            "B": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_lenz_induce_b_dir_err"
+            "B": "hp_lenz_induce_b_dir_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9359,7 +9392,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "is_correct": true,
@@ -9371,7 +9404,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -9414,9 +9447,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_flux_area_proj_angle_err",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_lenz_induce_b_dir_err"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_lorentz_work_nonzero"
             },
             "hints": [
               {
@@ -9463,9 +9496,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_flux_area_proj_angle_err",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_lenz_induce_b_dir_err"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "C": "hp_flux_area_proj_angle_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9497,7 +9530,7 @@
           {
             "key": "A",
             "text": "0.25 A",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
@@ -9507,12 +9540,12 @@
           {
             "key": "C",
             "text": "0.50 A",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "D",
             "text": "1 A",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -9569,7 +9602,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "key": "C",
@@ -9579,7 +9612,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -9598,40 +9631,40 @@
           "sc": "弯形导线接到表上，指针向左偏",
           "ok": "从乙端流入",
           "w1": "从甲端流入",
-          "w2": "仅靠弧长可求电流",
-          "w3": "弯线没有电流",
+          "w2": "需先知道线圈匝数才可确定进表端",
+          "w3": "两端同时流入表头",
           "proof": "与标定相反。"
         },
         {
           "sc": "直导线给表送入电流，电流从乙端流出表",
           "ok": "向右偏",
           "w1": "向左偏",
-          "w2": "必然不偏",
-          "w3": "偏转由导线长度唯一决定",
+          "w2": "需先知道外接电阻才能定偏向",
+          "w3": "由乙端流出即无表头电流",
           "proof": "从乙端流出即由甲流入。"
         },
         {
           "sc": "闭合圆环与表串联，表内电流由乙到甲",
           "ok": "指针向左",
           "w1": "指针向右",
-          "w2": "表内无电流",
-          "w3": "两端都流入",
+          "w2": "只知表内电流方向还不能定偏向",
+          "w3": "从两端同时流入表头",
           "proof": "由乙端进入表。"
         },
         {
           "sc": "线圈与表串联，更换一只标定相反的表，同样由甲端流入",
           "ok": "新表向左偏",
           "w1": "新表必向右偏",
-          "w2": "两表指针方向相同",
-          "w3": "电流在外电路消失",
+          "w2": "需知道新表内阻才能判偏向",
+          "w3": "换表后偏向与电流方向无关",
           "proof": "采用新表自己的标定。"
         },
         {
           "sc": "多匝线圈静止，外磁场恒定，无其他电源，暂态已过",
           "ok": "指针回零",
-          "w1": "匝数多就始终右偏",
-          "w2": "铁芯在就始终左偏",
-          "w3": "始终向任意一侧满偏",
+          "w1": "外场越强指针偏转越大",
+          "w2": "还须知道线圈绕向才能判断是否偏转",
+          "w3": "匝数多就保持满偏",
           "proof": "没有持续感应电动势。"
         }
       ],
@@ -9648,15 +9681,15 @@
           "checker": "check_faraday_emf",
           "expected_answer": "D",
           "options": {
-            "A": "让磁铁磁性变强",
-            "B": "令电流表替代电压表",
-            "C": "让线圈电阻等于零",
+            "A": "测出线圈允许通过的最大电流",
+            "B": "确定指针右偏时磁铁的北极朝向",
+            "C": "只依据指针偏转幅度确定感应电流的绕向",
             "D": "建立哪个端子进电流与指针偏向的对应关系"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "A": "domain_boundary_omitted",
+            "B": "hp_vector_sign_unassigned",
+            "C": "converse_confusion"
           },
           "hints": [
             {
@@ -9703,9 +9736,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "A": "hp_vector_sign_unassigned",
+            "B": "domain_boundary_omitted",
+            "C": "converse_confusion"
           },
           "hints": [
             {
@@ -9742,19 +9775,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": true,
@@ -9775,7 +9808,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "已校准的表接闭合线圈。保持绕向、接线和观察侧，以同样速率沿轴推入条形磁铁的北极时针向右偏。将同一北极沿原路径抽出。",
+        "stem_zh": "已校准的表与线圈串成闭合回路，忽略自感和指针响应的延迟。比较磁极在同一侧、磁通变化率非零时的两次读数。保持绕向、接线和观察侧，以同样速率沿轴推入条形磁铁的北极时，指针向右偏。将同一北极沿原路径抽出。",
         "expected_answer": "向左偏转",
         "final_answer": "向左偏转",
         "action_zh": "向左偏转。",
@@ -9796,16 +9829,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "只看磁铁颜色",
+              "A": "只要判明线圈电流的大小与量程",
               "B": "表的标定关系以及两端子与线圈绕向的连接",
-              "C": "只有线圈匝数",
-              "D": "只要表的量程上限"
+              "C": "只要记下线圈匝数与观察方向",
+              "D": "只要知道回路电阻和指针偏角"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_lenz_induce_b_dir_err",
-              "C": "hp_flux_area_proj_angle_err",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_vector_sign_unassigned",
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -9852,9 +9885,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_lenz_induce_b_dir_err",
-              "B": "hp_flux_area_proj_angle_err",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_flux_area_proj_angle_err",
+              "B": "domain_boundary_omitted",
+              "D": "hp_lenz_induce_b_dir_err"
             },
             "hints": [
               {
@@ -9865,13 +9898,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "磁极和相对运动方向同时反转，这两种改变对电流方向的影响会相互抵消吗？",
+                "prompt_zh": "磁铁与线圈沿轴线一起平移，彼此位置与朝向不变且无其他场，穿过线圈的磁通量会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "会",
                   "不会"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9886,12 +9919,12 @@
           {
             "key": "A",
             "text": "稳定归零",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "B",
             "text": "必须知道线圈的电阻数值才能判定",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -9901,7 +9934,7 @@
           {
             "key": "D",
             "text": "向右偏转",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_lenz_induce_b_dir_err"
           }
         ],
         "concept_rubric": [
@@ -9953,17 +9986,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
@@ -10035,7 +10068,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_flux_area_proj_angle_err",
             "{s1_w2}": "hp_faraday_turns_n_drop",
-            "{s1_w3}": "hp_flux_area_proj_angle_err"
+            "{s1_w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -10069,7 +10102,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求全线圈平均感应电动势的大小（单位为 V）。",
           "action_zh": "$E = {N} \\times \\frac{ {dphi} }{ {dt} } = {E}\\text{ V}$。",
-          "why_zh": "求的是整个时间段内感应电动势平均值的绝对值，等于磁通链变化量的绝对值除以历时。若瞬时电动势曾反向，平均绝对值可与之不同。",
+          "why_zh": "求的是整个时间段内感应电动势平均值的绝对值，等于磁通链变化量的绝对值除以历时。若瞬时电动势曾反向，平均绝对值可与之不同。法拉第定律中的负号体现楞次定律，若线圈接成纯电阻闭合回路，感应电流产生的磁场会阻碍外磁通量的变化。",
           "checker": "check_faraday_emf",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10078,7 +10111,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_faraday_turns_n_drop",
             "{w2}": "hp_flux_area_proj_angle_err",
-            "{w3}": "hp_flux_area_proj_angle_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -10089,13 +10122,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同向串联时各匝感应电动势怎样合成？",
+              "prompt_zh": "另有一个闭合电阻框，外场垂直纸面向里，磁通量的大小正在减小。忽略自感，从正面看感应电流沿哪个方向？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相加",
-                "取平均"
+                "逆时针",
+                "顺时针"
               ],
-              "sub_expected": "相加",
+              "sub_expected": "顺时针",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10123,7 +10156,7 @@
           "text_zh": "{w3} V",
           "is_correct": false,
           "answer_value": "C",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text_zh": "{E} V",
@@ -10178,13 +10211,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "末态的磁通量是否为零？",
+                "prompt_zh": "磁场与线圈平面平行和与正法线平行，哪一种情况的投影面积较大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "与正法线平行",
+                  "与线圈平面平行"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "与正法线平行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10210,7 +10243,7 @@
             "distractor_misconceptions": {
               "0.08": "hp_faraday_turns_n_drop",
               "8": "hp_flux_area_proj_angle_err",
-              "0.4": "hp_derived_unit_decomp_err"
+              "0.4": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -10257,7 +10290,7 @@
           {
             "key": "D",
             "text": "0.4 V",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           }
         ],
         "reference_solver": "ast:str(int(round(abs(n*(0-B*S))/t))) + ' V'",
@@ -10294,7 +10327,7 @@
         {
           "key": "C",
           "text": "{w3} V",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -10371,7 +10404,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_lenz_induce_b_dir_err",
-            "C": "hp_ampere_lhr_angle_err",
+            "C": "domain_boundary_omitted",
             "D": "hp_flux_area_proj_angle_err"
           },
           "hints": [
@@ -10420,8 +10453,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_ampere_lhr_angle_err",
-            "C": "hp_flux_area_proj_angle_err"
+            "B": "hp_flux_area_proj_angle_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10460,13 +10493,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -10481,7 +10514,7 @@
         "expected_answer": "向右",
         "final_answer": "向右",
         "action_zh": "向右。",
-        "why_zh": "只要外磁通在改变，环的安培力阻碍引起这种改变的相对运动。排斥靠近的磁体。",
+        "why_zh": "这里外磁通量随磁铁和环的间距而变，有相对运动且通量变化率非零时，感应磁力阻碍这种相对运动。排斥靠近的磁体。",
         "final_options": [
           {
             "key": "A",
@@ -10496,12 +10529,12 @@
           {
             "key": "C",
             "text": "无感应磁力",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "D",
             "text": "只能判断电流，不能判断力",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "hp_fbd_missing_force"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10512,7 +10545,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "为什么拉出部分浸在有界匀强磁场中的闭合电阻框常需做正功？",
+            "prompt_zh": "将闭合电阻框从垂直框面的有界匀强磁场中匀速拉出。仅一条与速度垂直的边仍在场内，忽略自感和其他阻力，为什么拉力要做正功？",
             "action_zh": "感应电流使框受到阻碍退出的磁力，机械能转为焦耳热。",
             "why_zh": "在恒速、无其他损耗、忽略自感时，外力供给的机械功率补偿回路热功率。",
             "checker": "choice.exact_with_misconception",
@@ -10521,15 +10554,15 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "磁场必向外推框",
+              "A": "感应磁力帮助退出，拉力要补偿发电时的电压降",
               "B": "感应电流使框受到阻碍退出的磁力，机械能转为焦耳热",
-              "C": "只有重力在发热",
-              "D": "不需要任何能量来源"
+              "C": "匀速时拉力与重力必须大小相等",
+              "D": "框的动能持续增加，回路又不消耗能量"
             },
             "distractor_misconceptions": {
               "A": "hp_lenz_induce_b_dir_err",
-              "C": "hp_ampere_lhr_angle_err",
-              "D": "hp_flux_area_proj_angle_err"
+              "C": "hp_fbd_missing_force",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -10561,9 +10594,9 @@
             "step_index": 2,
             "kc_id": "h_phys.u10.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "环的初始受力怎样？",
+            "prompt_zh": "环受到的初始轴向磁力怎样？",
             "action_zh": "向右。",
-            "why_zh": "只要外磁通在改变，环的安培力阻碍引起这种改变的相对运动。排斥靠近的磁体。",
+            "why_zh": "这里外磁通量随磁铁和环的间距而变，有相对运动且通量变化率非零时，感应磁力阻碍这种相对运动。排斥靠近的磁体。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -10577,8 +10610,8 @@
             },
             "distractor_misconceptions": {
               "B": "hp_lenz_induce_b_dir_err",
-              "C": "hp_ampere_lhr_angle_err",
-              "D": "hp_flux_area_proj_angle_err"
+              "C": "hp_flux_area_proj_angle_err",
+              "D": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -10601,7 +10634,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "只要外磁通在改变，环的安培力阻碍引起这种改变的相对运动。排斥靠近的磁体。据此可得“向右”。"
+                "prompt_zh": "这里外磁通量随磁铁和环的间距而变，有相对运动且通量变化率非零时，感应磁力阻碍这种相对运动。排斥靠近的磁体。据此可得“向右”。"
               }
             ]
           }
@@ -10670,12 +10703,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_flux_area_proj_angle_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -10697,8 +10730,8 @@
       "variant_pool": [
         {
           "sc": "以弯曲棒连接上下两轨，两端竖直对齐，向右平移，场向里，回路其余部分不动且闭合",
-          "ok": "棒中电流由下端流向上端，合力向左",
-          "w1": "电流由上至下，合力向右",
+          "ok": "棒中电流由下端流向上端，合安培力向左",
+          "w1": "电流由上至下，合安培力向右",
           "w2": "电流沿棒流动就无磁力",
           "w3": "仅依据弧长判极性",
           "proof": "各小段积分等效于从下端到上端的直棒。"
@@ -10732,8 +10765,8 @@
           "ok": "电流逆时针，感应场抵抗增加",
           "w1": "电流顺时针",
           "w2": "感应磁矩始终为零",
-          "w3": "电流方向与转向无关",
-          "proof": "需产生指向观察者的法向分量。"
+          "w3": "转动中电流只在投影面积最大时出现",
+          "proof": "向纸内的磁通量大小正在增加，感应磁场应有指向观察者的分量。"
         }
       ],
       "stem_zh_template": "导线初始在纸面内，恒定匀强磁场垂直纸面，导轨与电阻可在左侧闭合，无其他电源，忽略自感。{sc}。选出正确判断。",
@@ -10756,8 +10789,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ampere_lhr_angle_err",
-            "C": "hp_lenz_induce_b_dir_err",
-            "D": "hp_flux_area_proj_angle_err"
+            "C": "domain_boundary_omitted",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -10804,8 +10837,8 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
-            "B": "hp_lenz_induce_b_dir_err",
+            "A": "hp_lenz_induce_b_dir_err",
+            "B": "hp_ampere_lhr_angle_err",
             "C": "hp_flux_area_proj_angle_err"
           },
           "hints": [
@@ -10817,13 +10850,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若只是整个闭合框在均匀恒定场中平移，各段动生作用能相消吗？",
+              "prompt_zh": "平移一根金属棒，若外电路断开，两端的电荷分离会维持持续的传导电流吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "会",
+                "不会"
               ],
-              "sub_expected": "能",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10843,13 +10876,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "is_correct": false,
@@ -10904,9 +10937,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_ampere_lhr_angle_err",
-              "C": "hp_lenz_induce_b_dir_err",
-              "D": "hp_flux_area_proj_angle_err"
+              "A": "domain_boundary_omitted",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
@@ -10954,8 +10987,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_ampere_lhr_angle_err",
-              "B": "hp_lenz_induce_b_dir_err",
-              "D": "hp_flux_area_proj_angle_err"
+              "B": "hp_fbd_missing_force",
+              "D": "hp_work_angle_cos_omitted"
             },
             "hints": [
               {
@@ -10992,7 +11025,7 @@
           {
             "key": "B",
             "text": "零，无安培力",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "C",
@@ -11002,7 +11035,7 @@
           {
             "key": "D",
             "text": "正负必随速率交替",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "hp_work_angle_cos_omitted"
           }
         ],
         "concept_rubric": [
@@ -11054,12 +11087,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "key": "C",
@@ -11144,9 +11177,9 @@
             "D": "取总磁通链变化量的绝对值除以历时"
           },
           "distractor_misconceptions": {
-            "A": "hp_faraday_turns_n_drop",
+            "A": "hp_xt_vt_slope_area_mix",
             "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "C": "hp_faraday_turns_n_drop"
           },
           "hints": [
             {
@@ -11195,7 +11228,7 @@
           "distractor_misconceptions": {
             "A": "hp_faraday_turns_n_drop",
             "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_xt_vt_slope_area_mix"
+            "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -11244,7 +11277,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "is_correct": true,
@@ -11286,16 +11319,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "只读纵坐标峰值",
+              "A": "用最大磁通量直接表示平均电动势",
               "B": "用该段首尾连线的斜率并考虑匝数和方向约定",
-              "C": "取图线围成的总面积",
-              "D": "只取最后一小段的斜率"
+              "C": "取磁通量图线与横轴之间的面积，再乘匝数",
+              "D": "只取最后一小段的斜率并乘负的匝数"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_faraday_turns_n_drop",
-              "C": "hp_flux_area_proj_angle_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_xt_vt_slope_area_mix",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_rod_charge_q_avg_vs_inst"
             },
             "hints": [
               {
@@ -11342,26 +11375,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_faraday_turns_n_drop",
-              "C": "hp_flux_area_proj_angle_err",
-              "D": "hp_xt_vt_slope_area_mix"
+              "B": "hp_flux_area_proj_angle_err",
+              "C": "hp_faraday_turns_n_drop",
+              "D": "hp_rod_charge_q_avg_vs_inst"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考虑每小段电流乘用时再相加。"
+                "prompt_zh": "把线圈的电阻写在电流与电动势的关系式里，考察同一截面。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "往返过程方向相反的电荷要带符号相加吗？",
+                "prompt_zh": "如果总磁通变化量和电阻都不变，把整个过程放慢一倍，净电荷量也会减半吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要",
-                  "要"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11381,17 +11414,17 @@
           {
             "key": "B",
             "text": "15 mC",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "C",
             "text": "0 mC",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "hp_faraday_turns_n_drop"
           },
           {
             "key": "D",
             "text": "10 mC",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_rod_charge_q_avg_vs_inst"
           }
         ],
         "concept_rubric": [
@@ -11453,7 +11486,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         },
         {
           "key": "D",
@@ -11474,15 +11507,15 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "长为 $L$ 的金属棒在恒定匀强磁场 $B$ 中绕其一端 $O$ 在垂直磁场的平面内以角速度 $\\omega$ 匀速转动",
+          "sc": "长为 $L$ 的金属棒在恒定匀强磁场 $B$ 中绕其一端 $O$ 在垂直磁场的平面内以角速度 $\\omega$ 匀速转动，两端开路",
           "ok": "平均切割速率为$\\omega L/2$，电动势大小为$BL^2\\omega/2$",
-          "w1": "因棒在转动，应套用感生电动势公式 $E = S\\Delta B / \\Delta t$",
+          "w1": "应取整个圆周长为平动切割的有效长度",
           "w2": "导体棒电动势为 $E = BL^2\\omega$",
           "w3": "导体棒两端无电势差",
           "proof": "各段切割速率从零到末端速率线性增大。"
         },
         {
-          "sc": "多匝同向串联线圈静止在纸面内，每匝面积$S$都完全处在垂直纸面的磁场中，$B=B_0+kt$，共$N$匝",
+          "sc": "多匝同向串联线圈静止在纸面内，每匝面积$S$都完全处在垂直纸面的匀强磁场中，$B=B_0+kt$，共$N$匝",
           "ok": "感生电场产生电动势，其大小恒为$NSk$",
           "w1": "该电动势属于动生电动势，非静电力为洛伦兹力",
           "w2": "感生电动势大小随时间 $t$ 线性增大",
@@ -11494,7 +11527,7 @@
           "ok": "有效切割长度是直径，动生电动势大小为$2Brv$",
           "w1": "切割有效长度等于半圆弧长 $\\pi r$，故 $E = \\pi Brv$",
           "w2": "弯曲导线不切割磁感线，电动势为零",
-          "w3": "电动势大小等于 $\\frac{1}{2}Br^2 v$",
+          "w3": "按半径作有效长度，电动势大小为 $Brv$",
           "proof": "速度与弦垂直时取弦长。"
         },
         {
@@ -11529,9 +11562,9 @@
             "D": "导线内部温度必定升高"
           },
           "distractor_misconceptions": {
-            "B": "hp_faraday_turns_n_drop",
-            "C": "hp_flux_area_proj_angle_err",
-            "D": "hp_xt_vt_slope_area_mix"
+            "B": "domain_boundary_omitted",
+            "C": "converse_confusion",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -11578,7 +11611,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_faraday_turns_n_drop",
+            "A": "domain_boundary_omitted",
             "C": "hp_rot_rod_emf_half_omit",
             "D": "hp_flux_area_proj_angle_err"
           },
@@ -11613,7 +11646,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -11650,17 +11683,17 @@
           {
             "key": "B",
             "text": "0 mV",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "60 mV",
-            "misconception_code": "hp_rot_rod_emf_half_omit"
+            "misconception_code": "hp_faraday_turns_n_drop"
           },
           {
             "key": "D",
             "text": "240 mV",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -11686,9 +11719,9 @@
               "D": "先按同一法线作有向求和"
             },
             "distractor_misconceptions": {
-              "A": "hp_faraday_turns_n_drop",
+              "A": "hp_vector_sign_unassigned",
               "B": "hp_flux_area_proj_angle_err",
-              "C": "hp_xt_vt_slope_area_mix"
+              "C": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -11735,9 +11768,9 @@
               "D": "240 mV"
             },
             "distractor_misconceptions": {
-              "B": "hp_faraday_turns_n_drop",
-              "C": "hp_rot_rod_emf_half_omit",
-              "D": "hp_flux_area_proj_angle_err"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_faraday_turns_n_drop",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -11825,7 +11858,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -11915,9 +11948,9 @@
             "D": "运动速度垂直磁场就一定取最大值"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_ampere_lhr_angle_err",
-            "D": "hp_vector_sign_unassigned"
+            "A": "hp_ampere_lhr_angle_err",
+            "B": "domain_boundary_omitted",
+            "D": "hp_flux_area_proj_angle_err"
           },
           "hints": [
             {
@@ -11964,9 +11997,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_ampere_lhr_angle_err",
-            "C": "hp_vector_sign_unassigned"
+            "A": "hp_ampere_lhr_angle_err",
+            "B": "hp_vector_sign_unassigned",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12003,19 +12036,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -12064,9 +12097,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_lenz_induce_b_dir_err",
-              "C": "hp_ampere_lhr_angle_err",
-              "D": "hp_vector_sign_unassigned"
+              "A": "hp_coulomb_field_dir_err",
+              "C": "hp_vector_sign_unassigned",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -12113,9 +12146,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_lenz_induce_b_dir_err",
-              "C": "hp_ampere_lhr_angle_err",
-              "D": "hp_vector_sign_unassigned"
+              "B": "formula_misapplied",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_flux_area_proj_angle_err"
             },
             "hints": [
               {
@@ -12152,17 +12185,17 @@
           {
             "key": "B",
             "text": "2 m/s",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "0.5 m/s",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "D",
             "text": "4 m/s",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           }
         ],
         "concept_rubric": [
@@ -12214,17 +12247,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -12254,11 +12287,11 @@
         },
         {
           "sc": "长为 $L$ 的直导体棒绕一端 $O$ 点在垂直于匀强磁场 $B$ 的平面内以恒定角速度 $\\omega$ 匀速转动",
-          "ok": "棒上各点线速度随半径线性增大，沿棒长平均切割速率 $\\bar{v} = \\frac{1}{2}\\omega L$，故两端感应电动势为 $E = \\frac{1}{2}BL^2\\omega$",
+          "ok": "用沿棒长的平均切割速率 $\\omega L/2$，电动势大小为 $BL^2\\omega/2$",
           "w1": "取端点速度 $v = \\omega L$ 直接代入得 $E = BL^2\\omega$",
           "w2": "绕轴转动时没有平动位移，故感应电动势为零",
           "w3": "感应电动势为 $E = B L \\omega$，与棒长一次方成正比",
-          "proof": "沿棒长平均速率为端点速率的一半。"
+          "proof": "线速度的大小从零随半径线性增加，沿棒长的平均切割速率是端点速率的一半。"
         },
         {
           "sc": "半径为 $R$ 的半圆形金属导线在垂直于平面的匀强磁场 $B$ 中，在半圆面内沿垂直于直径的方向以速度 $v$ 平动切割磁感线",
@@ -12270,11 +12303,11 @@
         },
         {
           "sc": "长为 $L$ 的直导体棒绕其中点在垂直于匀强磁场 $B$ 的平面内以角速度 $\\omega$ 匀速转动",
-          "ok": "中点两侧两半段产生的电动势大小均为 $\\frac{1}{8}BL^2\\omega$ 且电势高低对称，故两自由端点间的电势差为零",
+          "ok": "两侧关于中点对称，两自由端点之间的电压为零",
           "w1": "两自由端点间的电势差为 $\\frac{1}{2}BL^2\\omega$",
           "w2": "两自由端点间的电势差为 $\\frac{1}{4}BL^2\\omega$",
           "w3": "中点与任一自由端点间的电势差也为零",
-          "proof": "中点到两端的电势变化相同。"
+          "proof": "两半段长度都是全长的一半，各自产生的电动势大小均为 $BL^2\\omega/8$。从中点到两端的电势变化相同。"
         }
       ],
       "stem_zh_template": "开路导体处于恒定匀强磁场，涉及转动时转轴与磁场平行。{sc}。哪项定量判断正确？",
@@ -12301,8 +12334,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_rot_rod_emf_half_omit",
-            "C": "hp_faraday_turns_n_drop",
-            "D": "hp_gear_belt_v_omega_mix"
+            "C": "hp_gear_belt_v_omega_mix",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -12350,8 +12383,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_rot_rod_emf_half_omit",
-            "C": "hp_faraday_turns_n_drop",
-            "D": "hp_gear_belt_v_omega_mix"
+            "C": "hp_gear_belt_v_omega_mix",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -12396,18 +12429,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "在垂直纸面向里的匀强磁场中，金属辐条固定在车轮上，车轮可在纸面内绕中心转动，开路。车轮顺时针转动。",
+        "stem_zh": "在垂直纸面向里的匀强磁场中，金属辐条接通轮轴和金属轮缘，车轮可在纸面内绕中心转动，开路。车轮顺时针转动。",
         "expected_answer": "轮缘高",
         "final_answer": "轮缘高",
         "action_zh": "轮缘高。",
@@ -12416,12 +12449,12 @@
           {
             "key": "A",
             "text": "轴心高",
-            "misconception_code": "hp_rot_rod_emf_half_omit"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "二者等势",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_rot_rod_emf_half_omit"
           },
           {
             "key": "C",
@@ -12431,7 +12464,7 @@
           {
             "key": "D",
             "text": "由辐条根数决定",
-            "misconception_code": "hp_gear_belt_v_omega_mix"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -12457,9 +12490,9 @@
               "D": "只有最外沿有贡献"
             },
             "distractor_misconceptions": {
-              "A": "hp_rot_rod_emf_half_omit",
-              "C": "hp_faraday_turns_n_drop",
-              "D": "hp_gear_belt_v_omega_mix"
+              "A": "hp_gear_belt_v_omega_mix",
+              "C": "hp_rot_rod_emf_half_omit",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -12506,9 +12539,9 @@
               "D": "由辐条根数决定"
             },
             "distractor_misconceptions": {
-              "A": "hp_rot_rod_emf_half_omit",
-              "B": "hp_faraday_turns_n_drop",
-              "D": "hp_gear_belt_v_omega_mix"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_rot_rod_emf_half_omit",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -12519,13 +12552,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "顺时针转动时该处速度向上吗？",
+                "prompt_zh": "若转向和磁场方向同时反转，正电荷随体运动所受磁力的方向会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向上",
-                  "向下"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "向下",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12608,12 +12641,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_gear_belt_v_omega_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_gear_belt_v_omega_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "lab_param_overrides": {
@@ -12689,7 +12722,7 @@
           "distractor_misconceptions": {
             "B": "hp_internal_res_omitted",
             "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_faraday_turns_n_drop"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12738,7 +12771,7 @@
           "distractor_misconceptions": {
             "A": "hp_internal_res_omitted",
             "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_faraday_turns_n_drop"
+            "D": "hp_flux_area_proj_angle_err"
           },
           "hints": [
             {
@@ -12789,7 +12822,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         }
       ],
       "unseen_transfer": {
@@ -12803,7 +12836,7 @@
           {
             "key": "A",
             "text": "0 V",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "B",
@@ -12818,7 +12851,7 @@
           {
             "key": "D",
             "text": "4 V",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_internal_res_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -12838,15 +12871,15 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "只有表线长度决定电压",
-              "B": "导线弯曲就一定不导电",
-              "C": "只要电表理想就必无示值",
+              "A": "只要两次接点相同，任意走线的读数必相同",
+              "B": "引线弯曲就会使原电路从串联变成并联",
+              "C": "使用理想电压表就可以消除沿线的感生电场",
               "D": "测量回路还可能包围变化的磁通"
             },
             "distractor_misconceptions": {
-              "A": "hp_internal_res_omitted",
+              "A": "domain_boundary_omitted",
               "B": "hp_circuit_series_parallel_eq_err",
-              "C": "hp_faraday_turns_n_drop"
+              "C": "converse_confusion"
             },
             "hints": [
               {
@@ -12893,9 +12926,9 @@
               "D": "4 V"
             },
             "distractor_misconceptions": {
-              "A": "hp_internal_res_omitted",
+              "A": "hp_flux_area_proj_angle_err",
               "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_faraday_turns_n_drop"
+              "D": "hp_internal_res_omitted"
             },
             "hints": [
               {
@@ -12906,13 +12939,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "贴着某一段走线时，小测量回路内还有显著的磁通变化吗？",
+                "prompt_zh": "不改变电表接点，改沿另一段圆弧走线，两次示值的绝对值一定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "有"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12997,7 +13030,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         }
       ]
     },
@@ -13069,7 +13102,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_faraday_turns_n_drop",
             "{s1_w2}": "hp_flux_area_proj_angle_err",
-            "{s1_w3}": "hp_flux_area_proj_angle_err"
+            "{s1_w3}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -13112,7 +13145,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_faraday_turns_n_drop",
             "{w2}": "hp_flux_area_proj_angle_err",
-            "{w3}": "hp_rod_charge_q_avg_vs_inst"
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -13163,7 +13196,7 @@
           "text_zh": "{w3} C",
           "is_correct": false,
           "answer_value": "{w3} C",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ],
       "unseen_transfer": {
@@ -13243,7 +13276,7 @@
             "expected_answer": "0.15",
             "distractor_misconceptions": {
               "0.75": "hp_rod_charge_q_avg_vs_inst",
-              "3": "hp_dim_homogeneity_exp_err",
+              "3": "hp_circuit_series_parallel_eq_err",
               "0.0075": "hp_faraday_turns_n_drop"
             },
             "hints": [
@@ -13281,7 +13314,7 @@
           {
             "key": "B",
             "text": "3 C",
-            "misconception_code": "hp_dim_homogeneity_exp_err"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
@@ -13334,7 +13367,7 @@
         {
           "key": "D",
           "text": "{w3} C",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ]
     },
@@ -13366,7 +13399,7 @@
           "proof": "向内通量匀速减小。"
         },
         {
-          "sc": "场恒定，从刚进入到刚离开全程",
+          "sc": "场恒定，考察前边刚进入到后边完全离开的整个过程",
           "ok": "先正平台再零再负平台",
           "w1": "先负平台再零再正平台",
           "w2": "正的水平段",
@@ -13403,15 +13436,15 @@
           "checker": "check_em_induction_rod",
           "expected_answer": "D",
           "options": {
-            "A": "纵坐标的绝对值",
-            "B": "整幅图线下的面积",
-            "C": "磁通量的最大值",
+            "A": "每个时刻的纵坐标绝对值",
+            "B": "各段图线与时间轴之间的面积",
+            "C": "线框处在场中的面积占总面积的比例",
             "D": "每段图线的斜率及其正负"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_internal_res_omitted"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "hp_dim_homogeneity_exp_err",
+            "C": "hp_flux_area_proj_angle_err"
           },
           "hints": [
             {
@@ -13459,8 +13492,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_xt_vt_slope_area_mix",
-            "C": "hp_internal_res_omitted"
+            "B": "hp_flux_area_proj_angle_err",
+            "C": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -13503,13 +13536,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": true,
@@ -13530,7 +13563,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "单匝闭合电阻框无外接电源，在水平面内向右匀速通过静止的磁区，轨道光滑，忽略自感，只有水平拉力和安培力沿运动方向。电阻2 Ω，速率1 m/s，测得电流为1 A。",
+        "stem_zh": "单匝闭合电阻框无外接电源，在水平面内向右匀速通过磁场不随时间变化的固定磁区，轨道光滑，忽略自感，只有水平拉力和安培力沿运动方向。电阻2 Ω，速率1 m/s，测得电流为1 A。",
         "expected_answer": "−2 N",
         "final_answer": "−2 N",
         "action_zh": "−2 N。",
@@ -13543,7 +13576,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "矩形框先匀速进入再匀速退出静止磁区，怎样独立复核合安培力的方向？",
+            "prompt_zh": "矩形闭合电阻框先匀速进入再匀速退出恒定有界磁区，忽略自感且无其他电源。除按电流和场向判力外，怎样独立复核合安培力的方向？",
             "action_zh": "用外力供能与焦耳发热核对。",
             "why_zh": "速度恒定且无其他电源时，进出磁区所需外力的功弥补焦耳热。",
             "checker": "check_em_induction_rod",
@@ -13558,26 +13591,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_lenz_induce_b_dir_err",
-              "B": "hp_xt_vt_slope_area_mix",
-              "C": "hp_internal_res_omitted"
+              "A": "hp_ampere_lhr_angle_err",
+              "B": "domain_boundary_omitted",
+              "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "电流反向时场内受力的边也换了。"
+                "prompt_zh": "先确定有哪些能量进入和离开线框。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电流反向时场内受力的边也换了，能否只看电流就断定合力反向？",
+                "prompt_zh": "假如拉力大小不变且沿运动方向，框反向匀速退出时，拉力还做正功吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "做正功",
+                  "做负功"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "做正功",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13607,9 +13640,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_lenz_induce_b_dir_err",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_internal_res_omitted"
+              "A": "hp_work_angle_cos_omitted",
+              "C": "hp_fbd_missing_force",
+              "D": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
@@ -13641,7 +13674,7 @@
           {
             "key": "A",
             "text": "−8 N",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "B",
@@ -13651,12 +13684,12 @@
           {
             "key": "C",
             "text": "0 N",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "D",
             "text": "+2 N",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_ampere_lhr_angle_err"
           }
         ],
         "concept_rubric": [
@@ -13713,12 +13746,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
@@ -13755,7 +13788,7 @@
           "proof": "通量不变。"
         },
         {
-          "sc": "开路细棒切割恒定匀强磁场，电荷分离已稳定",
+          "sc": "开路细棒在恒定匀强磁场中平移，棒长、速度和磁场方向两两垂直，电荷分离已稳定",
           "ok": "可有端电压，无持续回路电流",
           "w1": "一定有持续涡流",
           "w2": "磁力持续做正功",
@@ -13775,7 +13808,7 @@
           "ok": "无持续涡流阻尼",
           "w1": "始终有涡流发热",
           "w2": "总有磁力使之加速",
-          "w3": "必随机械速度指数升温",
+          "w3": "阻力大小只取决于整体速率且与外磁场无关",
           "proof": "各随体小回路的通量都不变。"
         }
       ],
@@ -13786,21 +13819,21 @@
           "step_id": "s1",
           "kc_id": "h_phys.u10.t11.s1",
           "answer_type": "choice",
-          "prompt_zh": "实心导电板在局部磁场中运动时，为什么会发热？",
+          "prompt_zh": "实心导电板穿越局部静磁场边界时，没有接外部电路，为什么仍可能发热？",
           "action_zh": "板内局部闭合路径的磁通发生变化，产生涡流。",
           "why_zh": "电流可在导体内部沿不同路径回流，电阻会消耗电能。",
           "checker": "check_faraday_emf",
           "expected_answer": "D",
           "options": {
-            "A": "所有电子都沿整块金属单向流出",
-            "B": "静磁场总对电荷做正功",
-            "C": "有金属就必定有持续电流",
+            "A": "必须有电荷从板的一侧连续流出并流向大地",
+            "B": "静磁场直接对每个运动电荷持续做正功",
+            "C": "只要放在静磁场中，静止的板也会持续发热",
             "D": "板内局部闭合路径的磁通发生变化，产生涡流"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "B": "hp_faraday_turns_n_drop",
-            "C": "hp_energy_conserv_noncons"
+            "A": "domain_boundary_omitted",
+            "B": "hp_lorentz_work_nonzero",
+            "C": "converse_confusion"
           },
           "hints": [
             {
@@ -13847,8 +13880,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_lenz_induce_b_dir_err",
-            "C": "hp_faraday_turns_n_drop",
+            "A": "hp_flux_area_proj_angle_err",
+            "C": "hp_lenz_induce_b_dir_err",
             "D": "hp_energy_conserv_noncons"
           },
           "hints": [
@@ -13886,7 +13919,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "is_correct": true,
@@ -13898,7 +13931,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "is_correct": false,
@@ -13932,7 +13965,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "感应驱动中，转动磁场为什么能带动被动导电盘？",
+            "prompt_zh": "没有外接电源的金属盘与转动磁场存在转速差时，为什么可能被带动？",
             "action_zh": "盘内感应电流与磁场作用，力矩趋于减小相对转动。",
             "why_zh": "磁通分布相对导体变化时产生感应电流，驱动力矩来自磁场与该电流的作用。",
             "checker": "check_faraday_emf",
@@ -13947,9 +13980,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_lenz_induce_b_dir_err",
-              "C": "hp_faraday_turns_n_drop",
-              "D": "hp_energy_conserv_noncons"
+              "A": "hp_inertia_vel_depend_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_lenz_induce_b_dir_err"
             },
             "hints": [
               {
@@ -13997,8 +14030,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_lenz_induce_b_dir_err",
-              "B": "hp_faraday_turns_n_drop",
-              "D": "hp_energy_conserv_noncons"
+              "B": "hp_flux_area_proj_angle_err",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -14009,13 +14042,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "盘比场快时，相对转向会颠倒吗？",
+                "prompt_zh": "若把整个装置和观察者都装在一个匀速转台上，是否改变原有的相对转速？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "改变",
+                  "不改变"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14035,7 +14068,7 @@
           {
             "key": "B",
             "text": "为零",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "C",
@@ -14045,7 +14078,7 @@
           {
             "key": "D",
             "text": "只能由盘的质量确定",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_particle_model_ref_err"
           }
         ],
         "concept_rubric": [
@@ -14097,7 +14130,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_flux_area_proj_angle_err"
         },
         {
           "key": "B",
@@ -14107,7 +14140,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_lenz_induce_b_dir_err"
         },
         {
           "key": "D",
@@ -14129,8 +14162,8 @@
       "variant_pool": [
         {
           "sc": "相同灯甲、乙分别与线圈和等于线圈直流电阻的定值电阻串联，两支路并联，从零电流合闸",
-          "ok": "乙先亮，甲渐亮，稳定时等亮",
-          "w1": "甲先亮",
+          "ok": "乙立即达到稳态亮度，甲渐亮，稳定时等亮",
+          "w1": "甲立即达到稳态亮度，乙逐渐变亮",
           "w2": "两灯同时瞬间达到稳定功率",
           "w3": "甲永不发光",
           "proof": "甲所在支路的电流逐渐建立。"
@@ -14141,7 +14174,7 @@
           "w1": "灯电流同向，大小突变为原来5倍",
           "w2": "灯电流反向，大小降为原来五分之一",
           "w3": "灯电流同向，功率仅缓慢减小",
-          "proof": "原来线圈电流为灯电流的五倍。"
+          "proof": "原来并联，线圈电流是灯电流的五倍。电源断开后，线圈电流初值不变，经灯反向流回，灯的瞬时功率是原来的25倍。"
         },
         {
           "sc": "5 Ω灯与20 Ω线圈并联，稳定后断开电源，仅两支路相连",
@@ -14183,9 +14216,9 @@
             "D": "所有灯的电功率"
           },
           "distractor_misconceptions": {
-            "B": "hp_self_induct_flash_cond_err",
-            "C": "hp_lenz_induce_b_dir_err",
-            "D": "hp_internal_res_omitted"
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "hp_self_induct_flash_cond_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -14196,13 +14229,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "初始电流为零的电感，在有限电压下能立刻建立非零稳定电流吗？",
+              "prompt_zh": "电感的电流从一个值平滑变化到另一个值时，电感两端始终无电压吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "不是",
+                "是"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不是",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14233,8 +14266,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_self_induct_flash_cond_err",
-            "C": "hp_lenz_induce_b_dir_err",
-            "D": "hp_internal_res_omitted"
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -14245,13 +14278,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "线圈和灯原来并联，原来电流必相同吗？",
+              "prompt_zh": "两条支路在开关动作前两端电压相同，可否只凭这一点断定支路电流大小相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然",
-                "不一定"
+                "能",
+                "不能"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14279,13 +14312,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -14304,12 +14337,12 @@
           {
             "key": "B",
             "text": "−0.5 A",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
             "text": "+1 A",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "D",
@@ -14341,8 +14374,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_self_induct_flash_cond_err",
-              "B": "hp_lenz_induce_b_dir_err",
-              "D": "hp_internal_res_omitted"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -14390,8 +14423,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_self_induct_flash_cond_err",
-              "B": "hp_lenz_induce_b_dir_err",
-              "C": "hp_internal_res_omitted"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -14488,12 +14521,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -14535,7 +14568,7 @@
           "s1_w1": "round(L * I0 * I0, 4)",
           "s1_w2": "round(0.5 * L * I0, 4)",
           "s1_w3": "round(L * I0, 4)",
-          "w1": "R/L if R!=L else 0.5*L/R",
+          "w1": "round(0.5 * L / R, 4)",
           "w2": "round(L * R, 4)",
           "w3": "round(2 * L / R, 4)"
         }
@@ -14549,17 +14582,17 @@
           "kc_id": "h_phys.u10.t11.s3",
           "answer_type": "numeric",
           "prompt_zh": "求初始磁场储能（单位为 J）。",
-          "action_zh": "$E_B = 0.5 \\times {L} \\times {I0}^2 = {EB}\\text{ J}$，断电后这些磁场能量将全部在电阻 $R$ 上转化为焦耳热。",
-          "why_zh": "理想电感电流连续。若只有回路电阻耗能，初始磁能在足够长的时间后转化为全回路的焦耳热。",
+          "action_zh": "$E_B = 0.5 \\times {L} \\times {I0}^2 = {EB}\\text{ J}$，充分放电后，这部分磁能转化为总电阻 $R$ 上的焦耳热。",
+          "why_zh": "有限电压下，电感中的电流连续。若只有回路电阻耗能，初始磁能在足够长的时间后转化为全回路的焦耳热。",
           "checker": "check_energy_dissipation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "J",
           "expected_answer": "{EB}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_self_induct_flash_cond_err",
+            "{s1_w1}": "formula_misapplied",
             "{s1_w2}": "hp_dim_homogeneity_exp_err",
-            "{s1_w3}": "hp_dim_homogeneity_exp_err"
+            "{s1_w3}": "hp_self_induct_flash_cond_err"
           },
           "hints": [
             {
@@ -14570,19 +14603,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在线圈两端电压有限时，电流能突变吗？",
+              "prompt_zh": "线圈接在交流电路里作镇流器时，自感电动势阻碍的是电流本身还是电流的变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "电流本身",
+                "电流的变化"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "电流的变化",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$E_B = 0.5 \\times {L} \\times {I0}^2 = {EB}\\text{ J}$，断电后这些磁场能量将全部在电阻 $R$ 上转化为焦耳热。"
+              "prompt_zh": "$E_B = 0.5 \\times {L} \\times {I0}^2 = {EB}\\text{ J}$，充分放电后，这部分磁能转化为总电阻 $R$ 上的焦耳热。"
             }
           ]
         },
@@ -14591,8 +14624,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u10.t11.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求电流衰减到初值的自然常数分之一所需时间（单位为 s）。",
-          "action_zh": "$\\tau = \\frac{ {L} }{ {R} } = {tau}\\text{ s}$，量纲 $\\text{H}/\\Omega = \\text{s}$。",
+          "prompt_zh": "求电流降到初值的 $1/e$ 所需时间（单位为 s）。",
+          "action_zh": "$\\tau = \\frac{ {L} }{ {R} } = {tau}\\text{ s}$，单位关系 $\\text{H}/\\Omega = \\text{s}$。",
           "why_zh": "电流的时间常数是电感量除以回路电阻，单位为秒。能量与电流平方成正比，衰减至相同比例只需一半时间。",
           "checker": "check_em_induction_rod",
           "enforce_target_unit": false,
@@ -14600,9 +14633,9 @@
           "unit_suffix": "s",
           "expected_answer": "{tau}",
           "distractor_misconceptions": {
-            "{w1}": "hp_dim_homogeneity_exp_err",
+            "{w1}": "hp_self_induct_flash_cond_err",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "hp_self_induct_flash_cond_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -14613,19 +14646,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电流衰减到原来的自然常数分之一时，指数为多少？",
+              "prompt_zh": "公式中位于自然常数指数位置的量，能否带有时间单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "负一",
-                "正一"
+                "必须带时间单位",
+                "应为无量纲量"
               ],
-              "sub_expected": "负一",
+              "sub_expected": "应为无量纲量",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\tau = \\frac{ {L} }{ {R} } = {tau}\\text{ s}$，量纲 $\\text{H}/\\Omega = \\text{s}$。"
+              "prompt_zh": "$\\tau = \\frac{ {L} }{ {R} } = {tau}\\text{ s}$，单位关系 $\\text{H}/\\Omega = \\text{s}$。"
             }
           ]
         }
@@ -14665,7 +14698,7 @@
             "expected_answer": "16",
             "distractor_misconceptions": {
               "8": "hp_self_induct_flash_cond_err",
-              "32": "hp_self_induct_flash_cond_err"
+              "32": "formula_misapplied"
             },
             "hints": [
               {
@@ -14707,8 +14740,8 @@
             "expected_answer": "4",
             "distractor_misconceptions": {
               "8": "hp_self_induct_flash_cond_err",
-              "12": "hp_self_induct_flash_cond_err",
-              "2": "hp_self_induct_flash_cond_err"
+              "12": "hp_energy_conserv_noncons",
+              "2": "formula_misapplied"
             },
             "hints": [
               {
@@ -14750,12 +14783,12 @@
           {
             "key": "C",
             "text": "12 J",
-            "misconception_code": "hp_self_induct_flash_cond_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "D",
             "text": "2 J",
-            "misconception_code": "hp_self_induct_flash_cond_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round(L*I**2/8))) + ' J'",
@@ -14849,8 +14882,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_accel_dir_vel_dir_mix",
-            "C": "hp_internal_res_omitted",
-            "D": "hp_ampere_lhr_angle_err"
+            "C": "hp_work_angle_cos_omitted",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -14898,8 +14931,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_accel_dir_vel_dir_mix",
-            "B": "hp_internal_res_omitted",
-            "D": "hp_ampere_lhr_angle_err"
+            "B": "hp_ampere_lhr_angle_err",
+            "D": "hp_inertia_vel_depend_err"
           },
           "hints": [
             {
@@ -14942,7 +14975,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "is_correct": true,
@@ -14954,7 +14987,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_inertia_vel_depend_err"
         }
       ],
       "unseen_transfer": {
@@ -14969,7 +15002,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "电磁制动试验中，运行杆质量2 kg，速度向右3 m/s，拉力向右4 N，电阻回路实测热功率为6 W。系统无摩擦，忽略自感。",
+        "stem_zh": "电磁制动试验中，运行杆质量2 kg，速度向右3 m/s，拉力向右4 N，电阻回路实测热功率为6 W。杆在恒定匀强磁场中沿水平光滑轨道平移，忽略自感，无其他电源及能量交换。",
         "expected_answer": "+1 m/s²",
         "final_answer": "+1 m/s²",
         "action_zh": "+1 m/s²。",
@@ -14982,7 +15015,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "无摩擦电磁阻尼装置中，如何用功率检查恒力驱动的稳定状态？",
+            "prompt_zh": "在无摩擦、忽略自感且无外接电源的电磁阻尼装置中，如何用功率检查恒力驱动的非零匀速状态？",
             "action_zh": "检查牵引功率能否补偿回路的发热功率。",
             "why_zh": "没有其余能量交换且动能不变时，传入的机械能最终转为热。",
             "checker": "check_em_induction_rod",
@@ -14997,9 +15030,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_accel_dir_vel_dir_mix",
-              "B": "hp_internal_res_omitted",
-              "D": "hp_ampere_lhr_angle_err"
+              "A": "hp_energy_conserv_noncons",
+              "B": "hp_fbd_missing_force",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -15046,15 +15079,15 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_accel_dir_vel_dir_mix",
-              "B": "hp_internal_res_omitted",
+              "A": "hp_inertia_vel_depend_err",
+              "B": "hp_vector_sign_unassigned",
               "D": "hp_ampere_lhr_angle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将损耗功率除以速率。"
+                "prompt_zh": "在杆的运动方向规定正向，先比较进入和流出的功率，再考虑动能是否改变。"
               },
               {
                 "level": 2,
@@ -15080,12 +15113,12 @@
           {
             "key": "A",
             "text": "0 m/s²",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_inertia_vel_depend_err"
           },
           {
             "key": "B",
             "text": "−1 m/s²",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
@@ -15155,7 +15188,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "key": "C",
@@ -15165,7 +15198,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "hp_inertia_vel_depend_err"
         }
       ],
       "lab_param_overrides": {
@@ -15239,9 +15272,9 @@
           "unit_suffix": "N",
           "expected_answer": "{F_amp}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_ampere_lhr_angle_err",
+            "{s1_w1}": "hp_vector_sign_unassigned",
             "{s1_w2}": "hp_ampere_lhr_angle_err",
-            "{s1_w3}": "hp_ampere_lhr_angle_err"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -15282,7 +15315,7 @@
           "unit_suffix": "J",
           "expected_answer": "{Q}",
           "distractor_misconceptions": {
-            "{w1}": "hp_energy_conserv_noncons",
+            "{w1}": "hp_kinetic_thm_frame_err",
             "{w2}": "hp_energy_conserv_noncons",
             "{w3}": "hp_dim_homogeneity_exp_err"
           },
@@ -15347,7 +15380,7 @@
             "expected_answer": "2",
             "distractor_misconceptions": {
               "3": "hp_internal_res_omitted",
-              "6": "hp_internal_res_omitted"
+              "6": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -15389,7 +15422,7 @@
             "expected_answer": "24",
             "distractor_misconceptions": {
               "36": "hp_internal_res_omitted",
-              "12": "hp_energy_conserv_noncons",
+              "12": "hp_circuit_series_parallel_eq_err",
               "18": "hp_energy_conserv_noncons"
             },
             "hints": [
@@ -15427,7 +15460,7 @@
           {
             "key": "B",
             "text": "12 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
@@ -15509,21 +15542,21 @@
           "sc": "光滑水平导轨上初速1.5 m/s",
           "ok": "只计安培力冲量",
           "w1": "加上向后的重力全量冲量",
-          "w2": "加上向后的重力沿坡分量冲量",
+          "w2": "加上向后的重力全量冲量的一半",
           "w3": "加上向后的摩擦冲量",
           "proof": "重力无沿轨分量。"
         },
         {
           "sc": "光滑竖直导轨上以2.0 m/s向上滑至最高点",
           "ok": "加上向后的重力全量冲量",
-          "w1": "加上向后的重力沿坡分量冲量",
+          "w1": "加上向后的重力全量冲量的一半",
           "w2": "加上向后的摩擦冲量",
           "w3": "只计安培力冲量",
           "proof": "重力全部沿负向。"
         },
         {
           "sc": "光滑斜轨上以2.5 m/s上行至停，坡角30°",
-          "ok": "加上向后的重力沿坡分量冲量",
+          "ok": "加上向后的重力全量冲量的一半",
           "w1": "加上向后的摩擦冲量",
           "w2": "只计安培力冲量",
           "w3": "加上向后的重力全量冲量",
@@ -15534,14 +15567,14 @@
           "ok": "加上向后的摩擦冲量",
           "w1": "只计安培力冲量",
           "w2": "加上向后的重力全量冲量",
-          "w3": "加上向后的重力沿坡分量冲量",
+          "w3": "加上向后的重力全量冲量的一半",
           "proof": "摩擦也使杆减速。"
         },
         {
           "sc": "水平轨无摩擦，杆从3.5 m/s减至1 m/s",
           "ok": "只计安培力冲量",
           "w1": "加上向后的重力全量冲量",
-          "w2": "加上向后的重力沿坡分量冲量",
+          "w2": "加上向后的重力全量冲量的一半",
           "w3": "加上向后的摩擦冲量",
           "proof": "不必等到静止才可用冲量。"
         }
@@ -15566,8 +15599,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_rod_charge_q_avg_vs_inst",
-            "C": "hp_impulse_thm_net_force",
-            "D": "hp_momentum_scalar_add"
+            "C": "domain_boundary_omitted",
+            "D": "hp_impulse_thm_net_force"
           },
           "hints": [
             {
@@ -15602,7 +15635,7 @@
           "step_id": "s2",
           "kc_id": "h_phys.u10.t12.s3",
           "answer_type": "choice",
-          "prompt_zh": "怎样写沿轨道的动量定理？",
+          "prompt_zh": "已计入安培力冲量，沿轨道列动量定理时应如何处理其余冲量？",
           "action_zh": "{ok}。",
           "why_zh": "只考虑沿轨方向，动量改变量等于该方向各外力冲量之和。{proof}",
           "checker": "check_em_induction_rod",
@@ -15614,9 +15647,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_rod_charge_q_avg_vs_inst",
-            "B": "hp_impulse_thm_net_force",
-            "D": "hp_momentum_scalar_add"
+            "A": "hp_impulse_thm_net_force",
+            "B": "hp_incline_sin_cos_swap",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -15653,13 +15686,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_impulse_thm_net_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_impulse_thm_net_force"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "is_correct": true,
@@ -15671,7 +15704,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ],
       "unseen_transfer": {
@@ -15699,7 +15732,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "闭路滑杆只受沿轨阻碍运动的安培力，为什么速度趋于零时可有有限的总位移？",
+            "prompt_zh": "水平轨上滑杆仅由安培力制动，恒定匀强磁场垂直轨道面，闭路总电阻与轨距固定，忽略自感。为什么速度趋于零时总位移可以有限？",
             "action_zh": "速度的总减小量与有向位移成正比。",
             "why_zh": "电流正比于速度，安培力的时间累积与位移成正比，初动量有限。",
             "checker": "check_em_induction_rod",
@@ -15714,9 +15747,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_rod_charge_q_avg_vs_inst",
-              "B": "hp_impulse_thm_net_force",
-              "D": "hp_momentum_scalar_add"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "B": "domain_boundary_omitted",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -15764,8 +15797,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_rod_charge_q_avg_vs_inst",
-              "B": "hp_impulse_thm_net_force",
-              "D": "hp_momentum_scalar_add"
+              "B": "hp_ampere_lhr_angle_err",
+              "D": "hp_impulse_thm_net_force"
             },
             "hints": [
               {
@@ -15802,7 +15835,7 @@
           {
             "key": "B",
             "text": "2 m",
-            "misconception_code": "hp_impulse_thm_net_force"
+            "misconception_code": "hp_ampere_lhr_angle_err"
           },
           {
             "key": "C",
@@ -15812,7 +15845,7 @@
           {
             "key": "D",
             "text": "4 m",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_impulse_thm_net_force"
           }
         ],
         "concept_rubric": [
@@ -15864,12 +15897,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_impulse_thm_net_force"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_impulse_thm_net_force"
+          "misconception_code": "hp_incline_sin_cos_swap"
         },
         {
           "key": "C",
@@ -15879,7 +15912,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_fbd_missing_force"
         }
       ]
     },
@@ -15942,7 +15975,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u10.t13.s1",
           "answer_type": "choice",
-          "prompt_zh": "直杆沿导轨运动，理想电容器端电压始终跟随动生电动势，怎样从电压变化求电流？",
+          "prompt_zh": "垂直匀强恒定磁场中，直杆跨接导轨运动，理想电容器端电压跟随动生电动势。怎样由电压变化确定电流？",
           "action_zh": "看电荷量的变化率。",
           "why_zh": "电容一定时，电荷量与电压成正比，电流与电压变化率成正比。",
           "checker": "check_em_induction_rod",
@@ -15955,14 +15988,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_cap_const_q_vs_u",
-            "B": "hp_rod_charge_q_avg_vs_inst",
-            "C": "hp_faraday_turns_n_drop"
+            "B": "hp_dim_homogeneity_exp_err",
+            "C": "hp_cap_it_area_q_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分极板上的电荷量与电荷量的变化率。"
+              "prompt_zh": "分清电容器的电容、两端电压、极板电荷量和回路电流。"
             },
             {
               "level": 2,
@@ -16003,9 +16036,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_cap_const_q_vs_u",
-            "B": "hp_rod_charge_q_avg_vs_inst",
-            "D": "hp_faraday_turns_n_drop"
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_cap_const_q_vs_u",
+            "D": "hp_cap_it_area_q_err"
           },
           "hints": [
             {
@@ -16042,13 +16075,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_cap_const_q_vs_u"
         },
         {
           "is_correct": true,
@@ -16060,7 +16093,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_cap_it_area_q_err"
         }
       ],
       "unseen_transfer": {
@@ -16088,7 +16121,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t13.s1",
             "answer_type": "choice",
-            "prompt_zh": "滑杆只接理想电容器，轨道光滑，电阻、自感可忽略。恒力为何可对应恒加速度？",
+            "prompt_zh": "滑杆切割垂直恒定匀强磁场，初始电容电压与动生电动势匹配，只接理想电容器，轨道光滑，电阻、自感可忽略。恒力为何可对应恒加速度？",
             "action_zh": "磁场引起的反作用力与加速度成正比且反向。",
             "why_zh": "固定垂直磁场中动生电动势正比于速度，电流正比于加速度，磁力相当于增大惯性。",
             "checker": "check_em_induction_rod",
@@ -16103,15 +16136,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_cap_const_q_vs_u",
-              "B": "hp_rod_charge_q_avg_vs_inst",
-              "C": "hp_faraday_turns_n_drop"
+              "A": "hp_fbd_missing_force",
+              "B": "hp_energy_conserv_noncons",
+              "C": "hp_cap_const_q_vs_u"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相同速度下电压暂时不变。"
+                "prompt_zh": "分别写出杆的运动方程和回路中电荷的变化关系。"
               },
               {
                 "level": 2,
@@ -16152,9 +16185,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_cap_const_q_vs_u",
-              "B": "hp_rod_charge_q_avg_vs_inst",
-              "D": "hp_faraday_turns_n_drop"
+              "A": "hp_ampere_lhr_angle_err",
+              "B": "hp_fbd_missing_force",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -16165,7 +16198,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电容储能会增加驱动力所需的功吗？",
+                "prompt_zh": "从静止拉动无初始电荷的理想系统，若只算杆获得的动能，会遗漏电容器的能量变化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "会",
@@ -16186,12 +16219,12 @@
           {
             "key": "A",
             "text": "2 m/s²",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "hp_ampere_lhr_angle_err"
           },
           {
             "key": "B",
             "text": "3 m/s²",
-            "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "C",
@@ -16201,7 +16234,7 @@
           {
             "key": "D",
             "text": "6 m/s²",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -16253,12 +16286,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_cap_const_q_vs_u"
         },
         {
           "key": "C",
@@ -16268,7 +16301,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_cap_it_area_q_err"
         }
       ]
     },
@@ -16319,7 +16352,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求最终共同速度（沿初速度方向取正）（单位为 m/s）。",
           "action_zh": "$v_{\\text{共}} = \\frac{m v_0}{2m} = \\frac{ {v0} }{2} = {v_com}\\text{ m/s}$。",
-          "why_zh": "等质量双杆最终共速为 $\\frac{p}{2m} = \\frac{v_0}{2}$，绝不可漏除以总质量因子 2 错写成 $p/m$。",
+          "why_zh": "两棒中电流大小相等、方向相反，在相同匀强磁场中因有效长度相同而受等大反向的安培力。沿轨总动量 $p$ 不变，共同速度的极限为 $p/(2m)$。",
           "checker": "check_momentum_vector",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -16327,8 +16360,8 @@
           "expected_answer": "{v_com}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_sys_mom_dir_component_miss",
-            "{s1_w2}": "hp_sys_mom_dir_component_miss",
-            "{s1_w3}": "hp_sys_mom_dir_component_miss"
+            "{s1_w2}": "hp_momentum_scalar_add",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -16362,16 +16395,16 @@
           "answer_type": "numeric",
           "prompt_zh": "求棒间电磁耦合过程中产生的总焦耳热（单位为 J）。",
           "action_zh": "$Q = 0.25 \\times {m} \\times {v0}^2 = {Q}\\text{ J}$。",
-          "why_zh": "在均匀磁场中，两杆等速时相互抵消的动生电动势使回路不再发热。两杆始终没有接触，减少的动能转化为回路焦耳热。",
+          "why_zh": "在均匀磁场中，两杆等速时相互抵消的动生电动势使回路不再发热。两杆始终没有接触，减少的动能转化为回路焦耳热。虽然速度差趋于零，间距在此之前一直增大。安培力的有限冲量对应有限的电荷量，故间距的增加也有有限的极限。",
           "checker": "check_energy_dissipation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "J",
           "expected_answer": "{Q}",
           "distractor_misconceptions": {
-            "{w1}": "hp_inelastic_loss_err",
-            "{w2}": "hp_energy_conserv_noncons",
-            "{w3}": "hp_inelastic_loss_err"
+            "{w1}": "hp_energy_conserv_noncons",
+            "{w2}": "hp_inelastic_loss_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -16404,19 +16437,19 @@
           "text_zh": "{w1} J",
           "is_correct": false,
           "answer_value": "{w1} J",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "text_zh": "{w2} J",
           "is_correct": false,
           "answer_value": "{w2} J",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_inelastic_loss_err"
         },
         {
           "text_zh": "{w3} J",
           "is_correct": false,
           "answer_value": "{w3} J",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text_zh": "{Q} J",
@@ -16459,7 +16492,7 @@
             "unit_suffix": "m/s",
             "expected_answer": "3",
             "distractor_misconceptions": {
-              "2": "hp_sys_mom_dir_component_miss",
+              "2": "hp_momentum_scalar_add",
               "1": "hp_sys_mom_dir_component_miss"
             },
             "hints": [
@@ -16501,9 +16534,9 @@
             "unit_suffix": "J",
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "24": "hp_inelastic_loss_err",
+              "24": "hp_energy_conserv_noncons",
               "18": "hp_inelastic_loss_err",
-              "12": "hp_inelastic_loss_err"
+              "12": "formula_misapplied"
             },
             "hints": [
               {
@@ -16540,7 +16573,7 @@
           {
             "key": "B",
             "text": "24 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "hp_energy_conserv_noncons"
           },
           {
             "key": "C",
@@ -16550,7 +16583,7 @@
           {
             "key": "D",
             "text": "12 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -16609,17 +16642,17 @@
         {
           "key": "A",
           "text": "{w1} J",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "B",
           "text": "{w2} J",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_inelastic_loss_err"
         },
         {
           "key": "C",
           "text": "{w3} J",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -16680,7 +16713,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u10.t13.s3",
           "answer_type": "choice",
-          "prompt_zh": "两棒在不同宽度的导轨上构成唯一串联回路，所受安培力大小一定相同吗？",
+          "prompt_zh": "两棒在不同宽度的导轨上构成唯一串联闭合回路。若有电流，所受安培力大小一定相同吗？",
           "action_zh": "未必，电流相等还要比较有效长度和磁场。",
           "why_zh": "两棒分别受到外磁场的作用，同一电流通过时磁力还与垂直场中的有效长度有关。",
           "checker": "choice.exact_with_misconception",
@@ -16695,9 +16728,9 @@
             "D": "未必，电流相等还要比较有效长度和磁场"
           },
           "distractor_misconceptions": {
-            "A": "hp_sys_mom_dir_component_miss",
-            "B": "hp_rod_charge_q_avg_vs_inst",
-            "C": "hp_impulse_thm_net_force"
+            "A": "hp_newton_action_pair",
+            "B": "hp_ampere_lhr_angle_err",
+            "C": "hp_ampere_lhr_angle_err"
           },
           "hints": [
             {
@@ -16745,8 +16778,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_sys_mom_dir_component_miss",
-            "C": "hp_rod_charge_q_avg_vs_inst",
-            "D": "hp_impulse_thm_net_force"
+            "C": "hp_ampere_lhr_angle_err",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -16757,13 +16790,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "流过两棒横截面的电荷量大小相同吗？",
+              "prompt_zh": "若把一侧轨距加倍，仍让两棒同速向右运动，在相同磁场中两棒动生电动势的大小还相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "相同",
-                "不同"
+                "不相同"
               ],
-              "sub_expected": "相同",
+              "sub_expected": "不相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -16791,13 +16824,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_impulse_thm_net_force"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ],
       "unseen_transfer": {
@@ -16811,7 +16844,7 @@
           {
             "key": "A",
             "text": "+2 N·s",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -16821,7 +16854,7 @@
           {
             "key": "C",
             "text": "0 N·s",
-            "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+            "misconception_code": "hp_sys_mom_dir_component_miss"
           },
           {
             "key": "D",
@@ -16837,7 +16870,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t13.s3",
             "answer_type": "choice",
-            "prompt_zh": "两棒无外力驱动地耦合，达到无电流状态需要什么条件？",
+            "prompt_zh": "两根滑杆组成没有其他电源的单一闭合回路，忽略自感。达到无电流状态需要什么条件？",
             "action_zh": "沿闭合路径的动生电动势代数和为零。",
             "why_zh": "有限电阻下各棒电动势首尾相抵时回路电流为零。",
             "checker": "choice.exact_with_misconception",
@@ -16852,15 +16885,15 @@
               "D": "沿闭合路径的动生电动势代数和为零"
             },
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "B": "hp_rod_charge_q_avg_vs_inst",
-              "C": "hp_impulse_thm_net_force"
+              "A": "hp_lenz_induce_b_dir_err",
+              "B": "hp_energy_conserv_noncons",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一磁场中两杆切割长度不同。"
+                "prompt_zh": "标出两棒的电动势方向和有效长度，再按统一的绕向走一周。"
               },
               {
                 "level": 2,
@@ -16901,8 +16934,8 @@
               "D": "+6 N·s"
             },
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "C": "hp_rod_charge_q_avg_vs_inst",
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_sys_mom_dir_component_miss",
               "D": "hp_impulse_thm_net_force"
             },
             "hints": [
@@ -16914,13 +16947,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两棒所受冲量的大小必须相等吗？",
+                "prompt_zh": "若给每根棒分别规定了速度正向，合成总冲量前是否还要把冲量换到同一正向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "不需要",
+                  "需要"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -17000,12 +17033,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_ampere_lhr_angle_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_impulse_thm_net_force"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ]
     },
@@ -17076,9 +17109,9 @@
             "D": "只看重力做功"
           },
           "distractor_misconceptions": {
-            "A": "hp_energy_conserv_noncons",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_rod_charge_q_avg_vs_inst"
+            "A": "hp_rod_charge_q_avg_vs_inst",
+            "C": "domain_boundary_omitted",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -17125,9 +17158,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_energy_conserv_noncons",
-            "C": "hp_incline_sin_cos_swap",
-            "D": "hp_rod_charge_q_avg_vs_inst"
+            "B": "hp_rod_charge_q_avg_vs_inst",
+            "C": "hp_energy_conserv_noncons",
+            "D": "hp_incline_sin_cos_swap"
           },
           "hints": [
             {
@@ -17166,19 +17199,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ],
       "unseen_transfer": {
@@ -17197,7 +17230,7 @@
           {
             "key": "B",
             "text": "16 J",
-            "misconception_code": "hp_incline_sin_cos_swap"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "C",
@@ -17207,7 +17240,7 @@
           {
             "key": "D",
             "text": "6 J",
-            "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -17234,8 +17267,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_energy_conserv_noncons",
-              "B": "hp_incline_sin_cos_swap",
-              "C": "hp_rod_charge_q_avg_vs_inst"
+              "B": "hp_rod_charge_q_avg_vs_inst",
+              "C": "hp_kinetic_thm_frame_err"
             },
             "hints": [
               {
@@ -17283,8 +17316,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_energy_conserv_noncons",
-              "B": "hp_incline_sin_cos_swap",
-              "D": "hp_rod_charge_q_avg_vs_inst"
+              "B": "hp_kinetic_thm_frame_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -17376,17 +17409,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "hp_energy_conserv_noncons"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
+          "misconception_code": "hp_incline_sin_cos_swap"
         }
       ]
     }

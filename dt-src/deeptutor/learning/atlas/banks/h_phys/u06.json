@@ -15,31 +15,31 @@
       "angle": "core_application",
       "variant_pool": [
         {
-          "sc": "两全同金属小球孤立且无外场，带+6Q与−2Q，接触后对称分开",
+          "sc": "两全同金属小球组成的系统与外界绝缘且无外场，带+6Q与−2Q，接触后对称分开",
           "ok": "每球+2Q",
           "w1": "每球+4Q",
-          "w2": "每球−2Q",
-          "w3": "两球均不带电",
+          "w2": "两球均不带电",
+          "w3": "每球−2Q",
           "proof": "总电荷为+4Q，交换对称。"
         },
         {
           "sc": "用丝绸摩擦玻璃棒，棒带正电，假设靠电子转移",
           "ok": "玻璃棒失去部分电子",
-          "w1": "棒得到正电子",
-          "w2": "棒产生了新的正电荷",
+          "w1": "棒产生了新的正电荷",
+          "w2": "棒得到一批质子",
           "w3": "棒得到更多电子",
           "proof": "电子由棒转到丝绸。"
         },
         {
           "sc": "正电体从左靠近孤立中性长金属导体，不接触",
           "ok": "左端偏负，右端偏正，整体中性",
-          "w1": "两端均正",
-          "w2": "左端正，右端负",
-          "w3": "整个导体新增负电荷",
+          "w1": "整个导体新增负电荷",
+          "w2": "两端均正",
+          "w3": "左端正，右端负",
           "proof": "电子向近端聚集。"
         },
         {
-          "sc": "只靠转移整数个电子使微粒带电，忽略测量误差",
+          "sc": "初始中性，只靠转移整数个电子使微粒带电，忽略测量误差，e 为元电荷的大小",
           "ok": "净电荷可为−3e",
           "w1": "净电荷可为0.5e",
           "w2": "净电荷可为1.2e",
@@ -55,7 +55,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "在绝缘且无带电粒子进出的系统中，接触或摩擦前后什么量不变？",
+          "prompt_zh": "先讨论电荷转移。在电荷不进出系统的条件下，不论物体的材料和初始带电状态如何，哪一个量一定守恒？",
           "action_zh": "电荷量的代数和。",
           "why_zh": "电荷可转移或重新分布，孤立系统总电荷守恒。",
           "checker": "choice.exact_with_misconception",
@@ -65,14 +65,14 @@
           "expected_answer": "C",
           "options": {
             "A": "各物体带电量的绝对值之和",
-            "B": "各物体电子数分别不变",
+            "B": "每个物体各自的电子数",
             "C": "电荷量的代数和",
-            "D": "各物体电势相同"
+            "D": "任意两个物体之间的电势差"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_newton_action_pair"
+            "A": "sign_inversion",
+            "B": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -119,9 +119,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_newton_action_pair"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "D": "sign_inversion"
           },
           "hints": [
             {
@@ -154,13 +154,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -172,7 +172,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "sign_inversion"
         }
       ],
       "unseen_transfer": {
@@ -186,17 +186,17 @@
           {
             "key": "A",
             "text": "$+3.2\\times10^{-19}\\,\\text{C}$",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "$+1.6\\times10^{-19}\\,\\text{C}$",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -227,26 +227,26 @@
               "D": "非零时一定等于e"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "B": "hp_si_base_unit_mix",
-              "D": "hp_newton_action_pair"
+              "A": "sign_inversion",
+              "B": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看电子电性。"
+                "prompt_zh": "想象先增加一个、再增加两个同种的带电粒子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "失去电子会使物体更正吗？",
+                "prompt_zh": "只考虑电子转移，能只把半个电子从一端转到另一端吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "可以",
+                  "不能"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -276,9 +276,9 @@
               "D": "$-3.2\\times10^{-19}\\,\\text{C}$"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "B": "hp_si_base_unit_mix",
-              "C": "hp_newton_action_pair"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "sign_inversion"
             },
             "hints": [
               {
@@ -365,12 +365,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -380,7 +380,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "sign_inversion"
         }
       ]
     },
@@ -399,32 +399,32 @@
           "sc": "两球分别+Q与+Q",
           "ok": "排斥，大小F",
           "w1": "吸引，大小F",
-          "w2": "吸引，大小2F",
-          "w3": "排斥，大小4F",
+          "w2": "排斥，大小2F",
+          "w3": "两力抵消，各球受力为零",
           "proof": "同号。"
         },
         {
           "sc": "两球分别+Q与−Q",
           "ok": "吸引，大小F",
-          "w1": "吸引，大小2F",
-          "w2": "排斥，大小4F",
-          "w3": "排斥，大小F",
+          "w1": "排斥，大小F",
+          "w2": "吸引，大小2F",
+          "w3": "两力抵消，各球受力为零",
           "proof": "异号且乘积大小为Q的平方。"
         },
         {
           "sc": "两球分别+Q与−2Q",
           "ok": "吸引，大小2F",
-          "w1": "排斥，大小4F",
-          "w2": "排斥，大小F",
-          "w3": "吸引，大小F",
+          "w1": "排斥，大小2F",
+          "w2": "吸引，大小F",
+          "w3": "两个球分别受F和2F的引力",
           "proof": "异号，乘积加倍。"
         },
         {
           "sc": "两球均带−2Q",
           "ok": "排斥，大小4F",
-          "w1": "排斥，大小F",
-          "w2": "吸引，大小F",
-          "w3": "吸引，大小2F",
+          "w1": "吸引，大小4F",
+          "w2": "排斥，大小2F",
+          "w3": "两力抵消，各球受力为零",
           "proof": "同号，乘积是四倍。"
         }
       ],
@@ -436,7 +436,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t01.s2",
           "answer_type": "choice",
-          "prompt_zh": "全同金属球在无外场的对称条件下接触再分开，求每球电荷应怎样计算？",
+          "prompt_zh": "先考虑孤立的两个全同金属球。在无外场的对称条件下接触再分开，如何由初始电荷求出每球的电荷？",
           "action_zh": "先把带符号电荷相加再平分。",
           "why_zh": "孤立时总电荷守恒，分离前两侧对称。",
           "checker": "choice.exact_with_misconception",
@@ -451,26 +451,26 @@
             "D": "由两球质量分配"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "C": "hp_newton_action_pair",
-            "D": "hp_force_parallelogram_err"
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按正负号相加。"
+              "prompt_zh": "先看哪些条件说明两球地位对称。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "等量异号总电荷是多少？",
+              "prompt_zh": "计算系统总电荷时可以忽略电性吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "零",
-                "原来两者绝对值之和"
+                "不可以",
+                "可以"
               ],
-              "sub_expected": "零",
+              "sub_expected": "不可以",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -501,8 +501,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_coulomb_field_dir_err",
-            "C": "hp_newton_action_pair",
-            "D": "hp_force_parallelogram_err"
+            "C": "formula_misapplied",
+            "D": "hp_newton_action_pair"
           },
           "hints": [
             {
@@ -547,13 +547,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_newton_action_pair"
         }
       ],
       "unseen_transfer": {
@@ -567,7 +567,7 @@
           {
             "key": "A",
             "text": "3 mN",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_newton_action_pair"
           },
           {
             "key": "B",
@@ -577,7 +577,7 @@
           {
             "key": "C",
             "text": "1 mN",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -608,9 +608,9 @@
               "D": "两个力相互抵消在同一电荷上"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
+              "A": "hp_newton_action_pair",
               "C": "hp_newton_action_pair",
-              "D": "hp_force_parallelogram_err"
+              "D": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -657,9 +657,9 @@
               "D": "2 mN"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
+              "A": "hp_newton_action_pair",
               "B": "hp_newton_action_pair",
-              "C": "hp_force_parallelogram_err"
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -670,13 +670,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质量不同会破坏相互作用力的等大关系吗？",
+                "prompt_zh": "要用一个球的受力来求另一个球的受力，能用质量比或电量比代替力的比值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -756,12 +756,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_newton_action_pair"
         }
       ]
     },
@@ -784,49 +784,57 @@
           "vd": 3,
           "ans": 1,
           "w1": 2,
-          "w2": 1.5
+          "w2": 1.5,
+          "w3": 0.6
         },
         {
           "vd": 6,
           "ans": 2,
           "w1": 4,
-          "w2": 3.0
+          "w2": 3.0,
+          "w3": 1.2
         },
         {
           "vd": 9,
           "ans": 3,
           "w1": 6,
-          "w2": 4.5
+          "w2": 4.5,
+          "w3": 1.8
         },
         {
           "vd": 12,
           "ans": 4,
           "w1": 8,
-          "w2": 6.0
+          "w2": 6.0,
+          "w3": 2.4
         },
         {
           "vd": 15,
           "ans": 5,
           "w1": 10,
-          "w2": 7.5
+          "w2": 7.5,
+          "w3": 3.0
         },
         {
           "vd": 18,
           "ans": 6,
           "w1": 12,
-          "w2": 9.0
+          "w2": 9.0,
+          "w3": 3.6
         },
         {
           "vd": 21,
           "ans": 7,
           "w1": 14,
-          "w2": 10.5
+          "w2": 10.5,
+          "w3": 4.2
         },
         {
           "vd": 24,
           "ans": 8,
           "w1": 16,
-          "w2": 12.0
+          "w2": 12.0,
+          "w3": 4.8
         }
       ],
       "stem_zh_template": "在真空中相距 {vd} m 的两点先放置电荷量为 +Q 和 +4Q 的点电荷（Q 为正），再放置一个非零点电荷。要求撤去所有固定装置后，三个电荷仅受相互静电力且都能静止。判断第三个电荷的电性后，求它距 +Q 的距离。",
@@ -843,9 +851,9 @@
           "expected_answer": "D",
           "checker": "check_electrostatic_cap",
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "B": "hp_coulomb_field_dir_err",
-            "C": "hp_fbd_missing_force"
+            "A": "sign_inversion",
+            "B": "hp_fbd_missing_force",
+            "C": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -893,24 +901,25 @@
           "checker": "check_electric_field",
           "distractor_misconceptions": {
             "{w1}": "hp_coulomb_field_dir_err",
-            "{w2}": "hp_coulomb_field_dir_err"
+            "{w2}": "hp_fbd_missing_force",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把两段距离加起来等于给定总距离。"
+              "prompt_zh": "给第三个电荷到两端的距离各记一个未知量，列出几何关系和受力平衡关系。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "按库仑定律，距离加倍、其他条件相同，力缩小为几分之一？",
+              "prompt_zh": "一个点电荷的电荷量保持不变，场强大小随距离增大怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "四分之一",
-                "二分之一"
+                "随距离的平方成反比",
+                "随距离成正比"
               ],
-              "sub_expected": "四分之一",
+              "sub_expected": "随距离的平方成反比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -953,7 +962,7 @@
             "expected_answer": "2",
             "checker": "check_electric_field",
             "distractor_misconceptions": {
-              "4": "hp_coulomb_field_dir_err",
+              "4": "formula_misapplied",
               "6": "hp_coulomb_field_dir_err"
             },
             "hints": [
@@ -995,9 +1004,9 @@
             "expected_answer": "-0.5625",
             "checker": "check_electric_field",
             "distractor_misconceptions": {
-              "0.5625": "hp_coulomb_field_dir_err",
-              "-1": "hp_coulomb_field_dir_err",
-              "-3": "hp_coulomb_field_dir_err"
+              "0.5625": "sign_inversion",
+              "-1": "formula_misapplied",
+              "-3": "hp_fbd_missing_force"
             },
             "hints": [
               {
@@ -1058,15 +1067,15 @@
           "sc": "点电荷场中+1 μC受到+2 μN",
           "ok": "+2 N/C",
           "w1": "−2 N/C",
-          "w2": "+3 N/C",
-          "w3": "−3 N/C",
+          "w2": "+0.5 N/C",
+          "w3": "0",
           "proof": "两者同号。"
         },
         {
           "sc": "异号双电荷场中+2 μC受到−4 μN",
           "ok": "−2 N/C",
-          "w1": "+3 N/C",
-          "w2": "−3 N/C",
+          "w1": "+2 N/C",
+          "w2": "−8 N/C",
           "w3": "0",
           "proof": "受力向左。"
         },
@@ -1074,24 +1083,24 @@
           "sc": "匀强场中−3 μC受到−9 μN",
           "ok": "+3 N/C",
           "w1": "−3 N/C",
-          "w2": "0",
-          "w3": "+2 N/C",
+          "w2": "+27 N/C",
+          "w3": "−9 N/C",
           "proof": "两个负值相除。"
         },
         {
           "sc": "等量同号点电荷连线中点，+4 μC的水平受力为零",
           "ok": "0",
-          "w1": "+2 N/C",
-          "w2": "−2 N/C",
-          "w3": "+3 N/C",
+          "w1": "+4 N/C",
+          "w2": "+1 N/C",
+          "w3": "−4 N/C",
           "proof": "场相消。"
         },
         {
           "sc": "不等量异号点电荷场中−5 μC受到+15 μN",
           "ok": "−3 N/C",
-          "w1": "0",
-          "w2": "+2 N/C",
-          "w3": "−2 N/C",
+          "w1": "+3 N/C",
+          "w2": "−75 N/C",
+          "w3": "+15 N/C",
           "proof": "正值除以负值。"
         }
       ],
@@ -1102,7 +1111,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u06.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "在不扰动原电场的前提下，场强方向如何规定？",
+          "prompt_zh": "在场强非零且试探电荷不扰动原场的前提下，如何规定场强方向？",
           "action_zh": "正试探电荷受电场力的方向。",
           "why_zh": "电场强度为电场力矢量除以有符号的试探电荷量。",
           "checker": "check_electrostatic_cap",
@@ -1115,8 +1124,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_coulomb_field_dir_err",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_force_parallelogram_err"
+            "C": "hp_accel_dir_vel_dir_mix",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1164,14 +1173,14 @@
           },
           "distractor_misconceptions": {
             "B": "hp_coulomb_field_dir_err",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_force_parallelogram_err"
+            "C": "formula_misapplied",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先统一微牛和微库仑。"
+              "prompt_zh": "标明给出的力是哪个方向的分量，把微牛和微库仑分别换成国际单位制中相应的导出单位。"
             },
             {
               "level": 2,
@@ -1214,13 +1223,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -1248,7 +1257,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "更换电荷量不同的微小试探电荷，场源和位置不变，场强如何？",
+            "prompt_zh": "场源和位置不变，换用不同的微小试探电荷且忽略它们对原场的影响，场强如何？",
             "action_zh": "原电场强度不变。",
             "why_zh": "场由场源决定，试探电荷只用于测量。",
             "checker": "check_electrostatic_cap",
@@ -1263,9 +1272,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "B": "hp_derived_unit_decomp_err",
-              "C": "hp_force_parallelogram_err"
+              "A": "domain_boundary_omitted",
+              "B": "hp_coulomb_field_dir_err",
+              "C": "converse_confusion"
             },
             "hints": [
               {
@@ -1313,8 +1322,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_coulomb_field_dir_err",
-              "C": "hp_derived_unit_decomp_err",
-              "D": "hp_force_parallelogram_err"
+              "C": "formula_misapplied",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -1356,12 +1365,12 @@
           {
             "key": "C",
             "text": "向左10 N/C",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "向右10 N/C",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "concept_rubric": [
@@ -1423,12 +1432,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -1457,7 +1466,7 @@
           "w1": "向右$2E_0$",
           "w2": "零场",
           "w3": "向右$3E_0$",
-          "proof": "正电荷向左产生场。"
+          "proof": "观测点位于正电荷左侧，场强背离电荷，向左。"
         },
         {
           "sc": "左侧r处有+Q，右侧r处有−Q",
@@ -1468,7 +1477,7 @@
           "proof": "两场均向右。"
         },
         {
-          "sc": "等边三角形三个顶点各有+Q，中心为观测点",
+          "sc": "等边三角形三个顶点各有+Q，中心为观测点，各顶点到中心的距离均为r",
           "ok": "零场",
           "w1": "向右$3E_0$",
           "w2": "向右$E_0$",
@@ -1503,9 +1512,9 @@
             "D": "只取距离最近者"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
+            "A": "domain_boundary_omitted",
             "B": "hp_force_parallelogram_err",
-            "D": "hp_vector_sign_unassigned"
+            "D": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -1624,7 +1633,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "真空中点A处有非零点电荷，沿同一射线取甲乙两点，甲处场强大小为36 N/C。乙距是甲距的2倍。",
+        "stem_zh": "真空中点A处有非零点电荷，沿同一射线取甲乙两点，甲处场强大小为36 N/C。乙到 A 的距离是甲到 A 距离的2倍。",
         "expected_answer": "9 N/C",
         "final_answer": "9 N/C",
         "action_zh": "9 N/C。",
@@ -1637,7 +1646,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "真空中已知单个点电荷的场强，保持电量不变且距离翻倍，场强大小有何变化？",
+            "prompt_zh": "先用距离加倍作一次检验。真空中一个点电荷的电荷量不变，观测距离扩大到两倍，场强大小变为原来的多少？",
             "action_zh": "降至四分之一。",
             "why_zh": "点电荷场强与到电荷的距离平方成反比。",
             "checker": "check_electrostatic_cap",
@@ -1652,26 +1661,26 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_vector_sign_unassigned"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较两个半径的平方。"
+                "prompt_zh": "先判断这个场是否均匀，再列出两位置的场强表达式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "距离翻倍时平方翻几倍？",
+                "prompt_zh": "在同一点换用电荷量不同的试探电荷，若不扰动场源，应比较哪一个量来表征电场强弱？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四倍",
-                  "两倍"
+                  "力和试探电荷量的比值",
+                  "试探电荷受到的力本身"
                 ],
-                "sub_expected": "四倍",
+                "sub_expected": "力和试探电荷量的比值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1701,15 +1710,15 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_coulomb_field_dir_err",
-              "C": "hp_force_parallelogram_err",
-              "D": "hp_vector_sign_unassigned"
+              "B": "formula_misapplied",
+              "C": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取距离比的平方。"
+                "prompt_zh": "回到甲、乙两点，写出题给距离比。比较两处场强时，哪些因素在比值中能约去？"
               },
               {
                 "level": 2,
@@ -1740,17 +1749,17 @@
           {
             "key": "B",
             "text": "4 N/C",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "16 N/C",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "18 N/C",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -1873,7 +1882,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "比较两个等量点电荷在中垂线上某点产生的场，哪些量由对称性直接决定？",
+          "prompt_zh": "先比较两个电荷量绝对值相等的点电荷，在中垂线上任一点，哪条结论仅凭等距性与场强公式就能保证？",
           "action_zh": "两个分场大小相等。",
           "why_zh": "该点到两源等距，分场大小相等，方向还要看两源电性。",
           "checker": "choice.exact_with_misconception",
@@ -1890,7 +1899,7 @@
           "distractor_misconceptions": {
             "A": "hp_coulomb_field_dir_err",
             "B": "hp_force_parallelogram_err",
-            "D": "hp_vector_sign_unassigned"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1937,9 +1946,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
+            "A": "hp_vector_sign_unassigned",
             "B": "hp_force_parallelogram_err",
-            "D": "hp_vector_sign_unassigned"
+            "D": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -1972,7 +1981,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
@@ -1990,7 +1999,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ],
       "unseen_transfer": {
@@ -2004,12 +2013,12 @@
           {
             "key": "A",
             "text": "16 N/C",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_force_parallelogram_err"
           },
           {
             "key": "B",
             "text": "20 N/C",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_coulomb_field_dir_err"
           },
           {
             "key": "C",
@@ -2019,7 +2028,7 @@
           {
             "key": "D",
             "text": "10 N/C",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2030,7 +2039,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "甲正乙负且电荷量大小相等，在连线内部从甲到乙，场强方向怎样？",
+            "prompt_zh": "设等量异号点电荷甲正乙负，只考虑连线两端点之间的各点。沿线从甲走向乙时场强方向怎样？",
             "action_zh": "始终指向乙。",
             "why_zh": "正源向外、负源向内，在之间两场同向。",
             "checker": "choice.exact_with_misconception",
@@ -2046,7 +2055,7 @@
             },
             "distractor_misconceptions": {
               "A": "hp_coulomb_field_dir_err",
-              "C": "hp_force_parallelogram_err",
+              "C": "domain_boundary_omitted",
               "D": "hp_vector_sign_unassigned"
             },
             "hints": [
@@ -2094,9 +2103,9 @@
               "D": "10 N/C"
             },
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
-              "B": "hp_force_parallelogram_err",
-              "D": "hp_vector_sign_unassigned"
+              "A": "hp_force_parallelogram_err",
+              "B": "hp_coulomb_field_dir_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2107,13 +2116,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "垂直连线方向的分量相消吗？",
+                "prompt_zh": "两个分场的水平投影和竖直投影，需要分别考虑正负再相加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相消",
-                  "相加"
+                  "需要",
+                  "不用"
                 ],
-                "sub_expected": "相消",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2183,7 +2192,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -2198,7 +2207,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ]
     },
@@ -2243,10 +2252,10 @@
           "w1": "场指向球心且不为零",
           "w2": "场从球心向外且不为零",
           "w3": "只在球心为零",
-          "proof": "壳内各方向贡献抵消。"
+          "proof": "球心可按对径小块配对。偏离球心时，过该点作相反方向的同样细的圆锥，两侧截出小块的面积近似正比于距离平方，补偿距离差，场强贡献等大反向。"
         },
         {
-          "sc": "完整圆环平面上沿水平直径右侧延长线的环外点",
+          "sc": "在完整圆环所在的竖直平面内，观测点在水平直径向右的延长线上且在环外",
           "ok": "场向右",
           "w1": "场向左",
           "w2": "垂直环面",
@@ -2273,9 +2282,9 @@
             "D": "两段的电荷本身"
           },
           "distractor_misconceptions": {
-            "A": "hp_coulomb_field_dir_err",
-            "B": "hp_force_parallelogram_err",
-            "D": "hp_electrostatic_shield_in_out"
+            "A": "hp_force_parallelogram_err",
+            "B": "hp_coulomb_field_dir_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2324,7 +2333,7 @@
           "distractor_misconceptions": {
             "A": "hp_coulomb_field_dir_err",
             "C": "hp_force_parallelogram_err",
-            "D": "hp_electrostatic_shield_in_out"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2379,7 +2388,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_electrostatic_shield_in_out"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2394,7 +2403,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "细环取走一小段，剩余部分固定。已知移走部分原先在圆心产生的场，环原来均匀带电。原场向西3 N/C。",
+        "stem_zh": "细环取走一小段，剩余部分固定。其余电荷分布不变，环原来均匀带电。被移走的这一段原先在圆心产生的场向西3 N/C。",
         "expected_answer": "向东3 N/C",
         "final_answer": "向东3 N/C",
         "action_zh": "向东3 N/C。",
@@ -2422,9 +2431,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
+              "A": "hp_vector_sign_unassigned",
               "B": "hp_force_parallelogram_err",
-              "C": "hp_electrostatic_shield_in_out"
+              "C": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -2471,9 +2480,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_coulomb_field_dir_err",
+              "A": "hp_vector_sign_unassigned",
               "B": "hp_force_parallelogram_err",
-              "D": "hp_electrostatic_shield_in_out"
+              "D": "hp_coulomb_field_dir_err"
             },
             "hints": [
               {
@@ -2505,7 +2514,7 @@
           {
             "key": "A",
             "text": "向西3 N/C",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -2520,7 +2529,7 @@
           {
             "key": "D",
             "text": "向南5 N/C",
-            "misconception_code": "hp_electrostatic_shield_in_out"
+            "misconception_code": "hp_coulomb_field_dir_err"
           }
         ],
         "concept_rubric": [
@@ -2587,7 +2596,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_electrostatic_shield_in_out"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2603,7 +2612,7 @@
       "angle": "core_application",
       "variant_pool": [
         {
-          "sc": "封闭空腔壳置于外电场，腔内无电荷",
+          "sc": "孤立的封闭空腔金属壳置于外部静电场，腔内无电荷",
           "ok": "空腔与壳材料内合场均为零",
           "w1": "空腔内原外场不受影响",
           "w2": "材料内场等于外场",
@@ -2611,7 +2620,7 @@
           "proof": "封闭无源空腔被屏蔽。"
         },
         {
-          "sc": "接地金属球壳腔内置+q点电荷，不接触",
+          "sc": "接地金属球壳的密闭腔内固定一个正点电荷 +q，不与壳接触",
           "ok": "内表面总感应电荷为−q",
           "w1": "内面无电荷",
           "w2": "腔内各处场均为零",
@@ -2658,9 +2667,9 @@
             "D": "外部电荷必定全被中和"
           },
           "distractor_misconceptions": {
-            "A": "hp_electrostatic_shield_in_out",
-            "B": "hp_coulomb_field_dir_err",
-            "D": "hp_force_parallelogram_err"
+            "A": "domain_boundary_omitted",
+            "B": "converse_confusion",
+            "D": "hp_electrostatic_shield_in_out"
           },
           "hints": [
             {
@@ -2708,8 +2717,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_electrostatic_shield_in_out",
-            "B": "hp_coulomb_field_dir_err",
-            "D": "hp_force_parallelogram_err"
+            "B": "domain_boundary_omitted",
+            "D": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -2748,7 +2757,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -2760,7 +2769,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ],
       "unseen_transfer": {
@@ -2779,17 +2788,17 @@
           {
             "key": "B",
             "text": "+5 N/C",
-            "misconception_code": "hp_electrostatic_shield_in_out"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "−10 N/C",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_force_parallelogram_err"
           },
           {
             "key": "D",
             "text": "0",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_electrostatic_shield_in_out"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2800,7 +2809,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "中性金属达静电平衡，在材料内部某一点已知外部电荷单独产生的场，怎样求感应电荷在该点产生的场？",
+            "prompt_zh": "中性金属达到静电平衡，外部电荷在金属材料内部某点单独产生非零电场。感应电荷在该点产生的场与它相比怎样？",
             "action_zh": "同样大小反向。",
             "why_zh": "在金属材料内两者合场为零。",
             "checker": "choice.exact_with_misconception",
@@ -2815,8 +2824,8 @@
               "D": "大小是外场的一半"
             },
             "distractor_misconceptions": {
-              "B": "hp_electrostatic_shield_in_out",
-              "C": "hp_coulomb_field_dir_err",
+              "B": "hp_coulomb_field_dir_err",
+              "C": "hp_electrostatic_shield_in_out",
               "D": "hp_force_parallelogram_err"
             },
             "hints": [
@@ -2864,9 +2873,9 @@
               "D": "0"
             },
             "distractor_misconceptions": {
-              "B": "hp_electrostatic_shield_in_out",
-              "C": "hp_coulomb_field_dir_err",
-              "D": "hp_force_parallelogram_err"
+              "B": "hp_vector_sign_unassigned",
+              "C": "hp_force_parallelogram_err",
+              "D": "hp_electrostatic_shield_in_out"
             },
             "hints": [
               {
@@ -2877,13 +2886,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "总场的水平分量应为零吗？",
+                "prompt_zh": "水平方向的平衡条件能单独用这一个方向的分量来检验吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2958,7 +2967,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -2968,7 +2977,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ]
     },
@@ -3009,7 +3018,7 @@
         },
         {
           "sc": "接地壳腔内悬置+q，外部另有+Q",
-          "ok": "外部场受外源和外表面感应影响，不含腔内源的贡献",
+          "ok": "外部场由外源和外表面的感应电荷决定，不含腔内源的净贡献",
           "w1": "全部外部空间无场",
           "w2": "腔内点电荷被消灭",
           "w3": "金属材料内产生非零合场",
@@ -3039,9 +3048,9 @@
             "D": "内外所有场源同时失效"
           },
           "distractor_misconceptions": {
-            "A": "hp_electrostatic_shield_in_out",
+            "A": "domain_boundary_omitted",
             "C": "hp_coulomb_field_dir_err",
-            "D": "hp_ep_neg_charge_phi_err"
+            "D": "hp_electrostatic_shield_in_out"
           },
           "hints": [
             {
@@ -3089,8 +3098,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_electrostatic_shield_in_out",
-            "B": "hp_coulomb_field_dir_err",
-            "D": "hp_ep_neg_charge_phi_err"
+            "B": "domain_boundary_omitted",
+            "D": "sign_inversion"
           },
           "hints": [
             {
@@ -3129,7 +3138,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -3141,12 +3150,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "封闭壳内有两个不接触内壁的点电荷，已达静电平衡。腔中+5 nC和−2 nC。",
+        "stem_zh": "封闭金属壳的同一空腔中固定着两个不接触内壁的点电荷，已达静电平衡。腔中+5 nC和−2 nC。",
         "expected_answer": "−3 nC",
         "final_answer": "−3 nC",
         "action_zh": "−3 nC。",
@@ -3155,12 +3164,12 @@
           {
             "key": "A",
             "text": "+3 nC",
-            "misconception_code": "hp_electrostatic_shield_in_out"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_electrostatic_shield_in_out"
           },
           {
             "key": "C",
@@ -3170,7 +3179,7 @@
           {
             "key": "D",
             "text": "−7 nC",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3181,7 +3190,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "一点电荷置于封闭金属壳内且不接触时，在静电平衡时内壁上感应的总电荷怎样？",
+            "prompt_zh": "先考虑密闭空腔中只有一个点电荷的情形。该电荷不接触壳，达到静电平衡后，内壁上感应的总电荷怎样？",
             "action_zh": "与腔内电荷等量异号。",
             "why_zh": "内壁总感应电荷须抵消腔中电荷对金属材料内部的影响，拓展可用高斯定理说明。",
             "checker": "choice.exact_with_misconception",
@@ -3197,8 +3206,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_electrostatic_shield_in_out",
-              "B": "hp_coulomb_field_dir_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "B": "sign_inversion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3245,9 +3254,9 @@
               "D": "−7 nC"
             },
             "distractor_misconceptions": {
-              "A": "hp_electrostatic_shield_in_out",
-              "B": "hp_coulomb_field_dir_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "A": "sign_inversion",
+              "B": "hp_electrostatic_shield_in_out",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3339,7 +3348,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -3349,7 +3358,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "sign_inversion"
         }
       ]
     },
@@ -3368,15 +3377,15 @@
           "sc": "孤立金属壳，腔内电荷在此产生向右4 N/C的场",
           "ok": "向左4 N/C",
           "w1": "向右4 N/C",
-          "w2": "向上3 N/C",
-          "w3": "向下3 N/C",
+          "w2": "向左8 N/C",
+          "w3": "为零",
           "proof": "左向抵消。"
         },
         {
           "sc": "接地壳，腔内电荷在此产生向左4 N/C的场",
           "ok": "向右4 N/C",
-          "w1": "向上3 N/C",
-          "w2": "向下3 N/C",
+          "w1": "向左4 N/C",
+          "w2": "向右8 N/C",
           "w3": "为零",
           "proof": "接地不改变零场约束。"
         },
@@ -3384,16 +3393,16 @@
           "sc": "带尖端的孤立金属块，外场向下3 N/C",
           "ok": "向上3 N/C",
           "w1": "向下3 N/C",
-          "w2": "为零",
-          "w3": "向左4 N/C",
+          "w2": "向上6 N/C",
+          "w3": "为零",
           "proof": "向上补偿。"
         },
         {
           "sc": "带尖端的接地金属块，外场向上3 N/C",
           "ok": "向下3 N/C",
-          "w1": "为零",
-          "w2": "向左4 N/C",
-          "w3": "向右4 N/C",
+          "w1": "向上3 N/C",
+          "w2": "向下6 N/C",
+          "w3": "为零",
           "proof": "向下补偿。"
         },
         {
@@ -3424,9 +3433,9 @@
             "D": "腔内有电荷时的整个空腔"
           },
           "distractor_misconceptions": {
-            "B": "hp_electrostatic_shield_in_out",
-            "C": "hp_coulomb_field_dir_err",
-            "D": "hp_force_parallelogram_err"
+            "B": "domain_boundary_omitted",
+            "C": "domain_boundary_omitted",
+            "D": "hp_electrostatic_shield_in_out"
           },
           "hints": [
             {
@@ -3473,9 +3482,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_electrostatic_shield_in_out",
-            "B": "hp_coulomb_field_dir_err",
-            "D": "hp_force_parallelogram_err"
+            "A": "hp_coulomb_field_dir_err",
+            "B": "hp_force_parallelogram_err",
+            "D": "hp_electrostatic_shield_in_out"
           },
           "hints": [
             {
@@ -3512,13 +3521,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_electrostatic_shield_in_out"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_force_parallelogram_err"
         },
         {
           "is_correct": true,
@@ -3530,7 +3539,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_electrostatic_shield_in_out"
         }
       ],
       "unseen_transfer": {
@@ -3545,7 +3554,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "导体已静电平衡。实验模型给出表面附近气体发生电离所需的阈值，比较同种气体中甲乙两处的外侧场强。两处场强分别是阈值的1.2倍、0.8倍。",
+        "stem_zh": "按发生放电前的静电平衡计算。用简化模型判断表面附近气体电离的条件，比较同种气体中甲乙两处紧贴导体外侧的场强。两处场强分别是阈值的1.2倍、0.8倍。",
         "expected_answer": "仅甲",
         "final_answer": "仅甲",
         "action_zh": "仅甲。",
@@ -3573,9 +3582,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_electrostatic_shield_in_out",
-              "C": "hp_coulomb_field_dir_err",
-              "D": "hp_force_parallelogram_err"
+              "A": "hp_coulomb_field_dir_err",
+              "C": "hp_electrostatic_shield_in_out",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3607,7 +3616,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u06.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "哪些位置达到所给阈值？",
+            "prompt_zh": "哪些位置的场强达到或超过给定的电离阈值？",
             "action_zh": "仅甲。",
             "why_zh": "按给定简化模型，达到或超过阈值即满足判据。甲高于阈值。",
             "checker": "check_electrostatic_cap",
@@ -3622,9 +3631,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_electrostatic_shield_in_out",
-              "C": "hp_coulomb_field_dir_err",
-              "D": "hp_force_parallelogram_err"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3661,17 +3670,17 @@
           {
             "key": "B",
             "text": "仅乙",
-            "misconception_code": "hp_electrostatic_shield_in_out"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "两处都达到",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "两处均未达到",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -3723,12 +3732,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_electrostatic_shield_in_out"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_force_parallelogram_err"
         },
         {
           "key": "C",
@@ -3738,7 +3747,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_electrostatic_shield_in_out"
         }
       ]
     },
@@ -3775,7 +3784,7 @@
           "w1": "升高",
           "w2": "不变",
           "w3": "条件不足",
-          "proof": "正电势能也下降。"
+          "proof": "正电荷的电势能也随之下降。"
         },
         {
           "sc": "电荷在同一等势面沿曲线运动",
@@ -3813,9 +3822,9 @@
             "D": "只取决于末速度"
           },
           "distractor_misconceptions": {
-            "A": "hp_ep_neg_charge_phi_err",
-            "B": "hp_coulomb_field_dir_err",
-            "D": "hp_work_angle_cos_omitted"
+            "A": "hp_disp_vs_dist_scalar_err",
+            "B": "domain_boundary_omitted",
+            "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -3826,13 +3835,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一试探电荷沿静电场中的路径反向返回，电场力做功会变号吗？",
+              "prompt_zh": "在同一静电场中，保持电荷不变，只把一段非零功对应的路径反向走一遍，电场力的功会变号吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总不变",
-                "非零时会"
+                "不会",
+                "会"
               ],
-              "sub_expected": "非零时会",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3864,7 +3873,7 @@
           "distractor_misconceptions": {
             "A": "hp_ep_neg_charge_phi_err",
             "C": "hp_coulomb_field_dir_err",
-            "D": "hp_work_angle_cos_omitted"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3919,7 +3928,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3934,7 +3943,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "静电场中同一带电粒子先从甲到乙再到丙。前段+5 mJ，后段−2 mJ。",
+        "stem_zh": "静电场中同一带电粒子的电荷量不变，先从甲到乙再到丙。静电力做功分别为前段+5 mJ，后段−2 mJ。",
         "expected_answer": "+3 mJ",
         "final_answer": "+3 mJ",
         "action_zh": "+3 mJ。",
@@ -3947,7 +3956,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "将试探电荷由正换为负，原静电场未受影响且所在点场强非零，哪一量保持不变？",
+            "prompt_zh": "静电场保持不变，在场强和电势均非零的同一点将正试探电荷换成等量负试探电荷。下列哪项不变？",
             "action_zh": "已选零点下的该点电势。",
             "why_zh": "电势为场的属性，电势能还与电荷量有关。",
             "checker": "check_electrostatic_cap",
@@ -3962,8 +3971,8 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_coulomb_field_dir_err",
+              "B": "hp_coulomb_field_dir_err",
+              "C": "hp_ep_neg_charge_phi_err",
               "D": "hp_work_angle_cos_omitted"
             },
             "hints": [
@@ -4011,15 +4020,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_ep_neg_charge_phi_err",
-              "B": "hp_coulomb_field_dir_err",
+              "A": "sign_inversion",
+              "B": "domain_boundary_omitted",
               "C": "hp_work_angle_cos_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两段功相加。"
+                "prompt_zh": "分别标出首尾两点和中间点，比较分段电势差与全程电势差。"
               },
               {
                 "level": 2,
@@ -4045,12 +4054,12 @@
           {
             "key": "A",
             "text": "−3 mJ",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -4127,7 +4136,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4192,7 +4201,7 @@
           "answer_type": "choice",
           "prompt_zh": "已选定零电势，电荷的电势能怎样算？",
           "action_zh": "带符号电荷量乘所在位置的电势。",
-          "why_zh": "同一电势下正负电荷的电势能符号相反，零电势处均为零。",
+          "why_zh": "电势以单位正电荷的电势能定义。相同的非零电势下，正、负电荷的电势能符号相反，零电势处均为零。",
           "checker": "check_electrostatic_cap",
           "expected_answer": "A",
           "options": {
@@ -4203,8 +4212,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_ep_neg_charge_phi_err",
-            "C": "hp_work_angle_cos_omitted",
-            "D": "hp_coulomb_field_dir_err"
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -4227,7 +4236,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "同一电势下正负电荷的电势能符号相反，零电势处均为零。据此可得“带符号电荷量乘所在位置的电势”。"
+              "prompt_zh": "电势以单位正电荷的电势能定义。相同的非零电势下，正、负电荷的电势能符号相反，零电势处均为零。由此得到“带符号电荷量乘所在位置的电势”。"
             }
           ],
           "step_index": 1,
@@ -4323,7 +4332,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "负电荷在电场中移动，给出电势能变化量。电势能从−2 μJ变到−7 μJ。",
+        "stem_zh": "负电荷在静电场中移动，已知初末两点的电势能。电势能从−2 μJ变到−7 μJ。",
         "expected_answer": "+5 μJ",
         "final_answer": "+5 μJ",
         "action_zh": "+5 μJ。",
@@ -4336,7 +4345,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "历经一段静电力作用，电势能增量与该力总功有何关系？",
+            "prompt_zh": "同一电荷在静电场中移动，电势能增量与静电力总功有何关系？",
             "action_zh": "二者相反。",
             "why_zh": "电势能的减少量等于电场力功，与其他力是否做功无关。",
             "checker": "check_electrostatic_cap",
@@ -4351,26 +4360,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_work_angle_cos_omitted",
-              "D": "hp_coulomb_field_dir_err"
+              "B": "sign_inversion",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "电场力做正功。"
+                "prompt_zh": "列出移动前和移动后两个状态，分别标明势能。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电场力对带电粒子做正功时，粒子的电势能会减少吗？",
+                "prompt_zh": "电荷是否为负，会改变势能增量与相应保守力做功的关系式吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "会",
                   "不会"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4400,9 +4409,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_ep_neg_charge_phi_err",
-              "B": "hp_work_angle_cos_omitted",
-              "C": "hp_coulomb_field_dir_err"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "hp_ep_neg_charge_phi_err"
             },
             "hints": [
               {
@@ -4434,17 +4443,17 @@
           {
             "key": "A",
             "text": "−5 μJ",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "+3 μJ",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "−3 μJ",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_ep_neg_charge_phi_err"
           },
           {
             "key": "D",
@@ -4557,10 +4566,10 @@
           "proof": "场垂直极板。"
         },
         {
-          "sc": "同一比例下等差等势线在甲地比乙地更密",
+          "sc": "图的比例尺相同，各组相邻等势线的电势差大小都相同，沿法线比较，甲地比乙地更密",
           "ok": "甲地平均法向场较强",
           "w1": "乙地平均法向场较强",
-          "w2": "两地场一定为零",
+          "w2": "甲乙两地的平均法向场一样强",
           "w3": "甲地电势一定更高",
           "proof": "比较相同电势差对应的距离。"
         },
@@ -4593,8 +4602,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_equipotential_perp_miss",
-            "B": "hp_ep_neg_charge_phi_err",
-            "C": "hp_coulomb_field_dir_err"
+            "B": "hp_coulomb_field_dir_err",
+            "C": "hp_ep_neg_charge_phi_err"
           },
           "hints": [
             {
@@ -4642,8 +4651,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_equipotential_perp_miss",
-            "C": "hp_ep_neg_charge_phi_err",
-            "D": "hp_coulomb_field_dir_err"
+            "C": "hp_coulomb_field_dir_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4692,13 +4701,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4713,7 +4722,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "竖直等势线两侧是局部匀强场，横轴向右为正，场在图面内。左5 V，右3 V，相距2 cm。",
+        "stem_zh": "同一匀强电场中有两条竖直的等势线，横轴向右为正，场在图面内。左5 V，右3 V，相距2 cm。",
         "expected_answer": "+100 V/m",
         "final_answer": "+100 V/m",
         "action_zh": "+100 V/m。",
@@ -4742,8 +4751,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_equipotential_perp_miss",
-              "C": "hp_ep_neg_charge_phi_err",
-              "D": "hp_coulomb_field_dir_err"
+              "C": "domain_boundary_omitted",
+              "D": "hp_work_angle_cos_omitted"
             },
             "hints": [
               {
@@ -4790,26 +4799,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_equipotential_perp_miss",
-              "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_coulomb_field_dir_err"
+              "A": "hp_phi_x_slope_sign_err",
+              "B": "hp_efield_u_ed_proj_err",
+              "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用左侧电势减右侧电势。"
+                "prompt_zh": "按横轴正方向依次读两个电势值，再把线间距换成米。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电势向右增加时场向左吗？",
+                "prompt_zh": "电势沿横轴的变化率和电场横向分量是同号还是异号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "同号",
+                  "异号"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "异号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4824,17 +4833,17 @@
           {
             "key": "A",
             "text": "−100 V/m",
-            "misconception_code": "hp_equipotential_perp_miss"
+            "misconception_code": "hp_phi_x_slope_sign_err"
           },
           {
             "key": "B",
             "text": "+200 V/m",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_efield_u_ed_proj_err"
           },
           {
             "key": "C",
             "text": "−200 V/m",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "D",
@@ -4901,12 +4910,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4932,7 +4941,7 @@
         {
           "sc": "轨迹向下弯，场向左下",
           "ok": "正电且减速",
-          "w1": "负电且加速",
+          "w1": "正电且加速",
           "w2": "负电且减速",
           "w3": "正电且瞬时速率变化率为零",
           "proof": "受力沿场且有向左分量。"
@@ -4941,24 +4950,24 @@
           "sc": "匀强场向左上，轨迹向下弯",
           "ok": "负电且加速",
           "w1": "负电且减速",
-          "w2": "正电且瞬时速率变化率为零",
-          "w3": "正电且加速",
+          "w2": "正电且加速",
+          "w3": "负电且瞬时速率变化率为零",
           "proof": "力向右下。"
         },
         {
           "sc": "非匀强场此处向右下，轨迹向上弯",
           "ok": "负电且减速",
-          "w1": "正电且瞬时速率变化率为零",
-          "w2": "正电且加速",
-          "w3": "正电且减速",
+          "w1": "负电且加速",
+          "w2": "正电且减速",
+          "w3": "负电且瞬时速率变化率为零",
           "proof": "力向左上。"
         },
         {
           "sc": "多个电荷的合场竖直向下，轨迹向下弯",
           "ok": "正电且瞬时速率变化率为零",
           "w1": "正电且加速",
-          "w2": "正电且减速",
-          "w3": "负电且加速",
+          "w2": "负电且瞬时速率变化率为零",
+          "w3": "正电且减速",
           "proof": "力垂直速度且顺场。"
         }
       ],
@@ -4969,7 +4978,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u06.t04.s4",
           "answer_type": "choice",
-          "prompt_zh": "带电粒子只受电场力且轨迹弯曲，怎样从已知场向确定电性？",
+          "prompt_zh": "先考虑一般的曲线运动。带电粒子只受电场力且此处曲率非零，若已知该处场强方向，如何判断电性？",
           "action_zh": "看电场方向在轨迹凹侧还是凸侧。",
           "why_zh": "电场力有指向轨迹凹侧的分量，正负电荷受力分别顺场和逆场。",
           "checker": "check_electrostatic_cap",
@@ -4981,7 +4990,7 @@
             "D": "正向运动即认为带正电"
           },
           "distractor_misconceptions": {
-            "B": "hp_ep_neg_charge_phi_err",
+            "B": "hp_accel_dir_vel_dir_mix",
             "C": "hp_equipotential_perp_miss",
             "D": "hp_coulomb_field_dir_err"
           },
@@ -5018,7 +5027,7 @@
           "step_id": "s2",
           "kc_id": "h_phys.u06.t04.s4",
           "answer_type": "choice",
-          "prompt_zh": "粒子带何种电，速率如何变化？",
+          "prompt_zh": "在所考察的这一瞬间，粒子带何种电，速率如何变化？",
           "action_zh": "{ok}。",
           "why_zh": "受力竖直分量指向轨迹凹侧，水平分量向右则加速，向左则减速。{proof}",
           "checker": "check_electrostatic_cap",
@@ -5030,9 +5039,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ep_neg_charge_phi_err",
-            "B": "hp_equipotential_perp_miss",
-            "D": "hp_coulomb_field_dir_err"
+            "A": "hp_accel_dir_vel_dir_mix",
+            "B": "hp_coulomb_field_dir_err",
+            "D": "hp_work_angle_cos_omitted"
           },
           "hints": [
             {
@@ -5069,13 +5078,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "is_correct": true,
@@ -5087,7 +5096,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_work_angle_cos_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5115,7 +5124,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "只有静电力做功，电势能增加时动能怎样变化？",
+            "prompt_zh": "先单独讨论只有静电力做功的过程。若电势能增加，动能怎样变化？",
             "action_zh": "等量减小。",
             "why_zh": "动能与电势能的总和守恒。",
             "checker": "check_electrostatic_cap",
@@ -5130,26 +5139,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_equipotential_perp_miss",
-              "D": "hp_coulomb_field_dir_err"
+              "B": "sign_inversion",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "电场力与速度夹钝角。"
+                "prompt_zh": "列出动能与电势能在这段过程的变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "瞬时功率是正还是负？",
+                "prompt_zh": "其他力不做功时，能否直接用电场力的总功来判断动能变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负",
-                  "正"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "负",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5179,9 +5188,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_equipotential_perp_miss",
-              "D": "hp_coulomb_field_dir_err"
+              "B": "hp_kinetic_thm_frame_err",
+              "C": "hp_work_angle_cos_omitted",
+              "D": "hp_ep_neg_charge_phi_err"
             },
             "hints": [
               {
@@ -5192,13 +5201,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿途静电力总功为零还可能有其他力做功吗？",
+                "prompt_zh": "回到同一等势面只约束哪一种力的总功？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能",
-                  "可能"
+                  "静电力",
+                  "所有力的合力"
                 ],
-                "sub_expected": "可能",
+                "sub_expected": "静电力",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5218,17 +5227,17 @@
           {
             "key": "B",
             "text": "较大",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "C",
             "text": "较小",
-            "misconception_code": "hp_equipotential_perp_miss"
+            "misconception_code": "hp_work_angle_cos_omitted"
           },
           {
             "key": "D",
             "text": "还需知道粒子电性",
-            "misconception_code": "hp_coulomb_field_dir_err"
+            "misconception_code": "hp_ep_neg_charge_phi_err"
           }
         ],
         "concept_rubric": [
@@ -5280,12 +5289,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "key": "C",
@@ -5295,7 +5304,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_coulomb_field_dir_err"
+          "misconception_code": "hp_work_angle_cos_omitted"
         }
       ]
     },
@@ -5329,17 +5338,17 @@
         {
           "sc": "负电荷从甲到乙，电场力做正功",
           "ok": "负",
-          "w1": "零",
-          "w2": "资料不足",
-          "w3": "正",
+          "w1": "正",
+          "w2": "零",
+          "w3": "资料不足",
           "proof": "异号相除。"
         },
         {
           "sc": "正电荷从较低电势的甲移到较高电势的乙",
           "ok": "负",
-          "w1": "零",
-          "w2": "资料不足",
-          "w3": "正",
+          "w1": "正",
+          "w2": "零",
+          "w3": "资料不足",
           "proof": "甲低于乙。"
         },
         {
@@ -5351,14 +5360,14 @@
           "proof": "缺少两点电势关系。"
         }
       ],
-      "stem_zh_template": "对已知静电场，比较甲点电势减去乙点电势所得的差。{sc}。差的符号是什么？",
+      "stem_zh_template": "在给定的静电场中考察甲、乙两点。{sc}。甲对乙的电势差符号是什么？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u06.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "约定从甲到乙的电势差，正确的定义是什么？",
+          "prompt_zh": "用两点电势表示甲对乙的电势差，正确定义是什么？",
           "action_zh": "甲点电势减乙点电势。",
           "why_zh": "电势差是带正负号的标量，交换端点时取相反数。",
           "checker": "check_electrostatic_cap",
@@ -5370,9 +5379,9 @@
             "D": "两点场强的差"
           },
           "distractor_misconceptions": {
-            "B": "hp_ep_neg_charge_phi_err",
-            "C": "hp_work_angle_cos_omitted",
-            "D": "hp_equipotential_perp_miss"
+            "B": "sign_inversion",
+            "C": "sign_inversion",
+            "D": "hp_phi_x_slope_sign_err"
           },
           "hints": [
             {
@@ -5420,8 +5429,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ep_neg_charge_phi_err",
-            "B": "hp_work_angle_cos_omitted",
-            "D": "hp_equipotential_perp_miss"
+            "B": "sign_inversion",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5464,7 +5473,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -5476,7 +5485,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5519,9 +5528,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_ep_neg_charge_phi_err",
-              "B": "hp_work_angle_cos_omitted",
-              "D": "hp_equipotential_perp_miss"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -5568,9 +5577,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_ep_neg_charge_phi_err",
-              "B": "hp_work_angle_cos_omitted",
-              "C": "hp_equipotential_perp_miss"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "sign_inversion"
             },
             "hints": [
               {
@@ -5581,13 +5590,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相反次序的两个差可直接当成同号吗？",
+                "prompt_zh": "计算甲对丙的电势差时，是否需要把甲对乙和乙对丙两项都取绝对值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "可以"
+                  "不需要",
+                  "需要"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5602,17 +5611,17 @@
           {
             "key": "A",
             "text": "−2 V",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "+8 V",
-            "misconception_code": "hp_work_angle_cos_omitted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "−8 V",
-            "misconception_code": "hp_equipotential_perp_miss"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -5674,7 +5683,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_work_angle_cos_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -5684,7 +5693,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -5703,40 +5712,40 @@
           "sc": "向右3 cm并向上4 cm",
           "ok": "+3 V",
           "w1": "+5 V",
-          "w2": "−5 V",
-          "w3": "0",
+          "w2": "−3 V",
+          "w3": "+4 V",
           "proof": "只取0.03 m。"
         },
         {
           "sc": "正电荷从甲向右5 cm到乙",
           "ok": "+5 V",
-          "w1": "−5 V",
-          "w2": "0",
-          "w3": "−3 V",
+          "w1": "+500 V",
+          "w2": "−5 V",
+          "w3": "0",
           "proof": "向右投影0.05 m。"
         },
         {
           "sc": "负电荷从甲向左5 cm到乙",
           "ok": "−5 V",
-          "w1": "0",
-          "w2": "−3 V",
-          "w3": "+3 V",
+          "w1": "−500 V",
+          "w2": "+5 V",
+          "w3": "0",
           "proof": "向左投影为负。"
         },
         {
           "sc": "乙在甲正上方6 cm",
           "ok": "0",
-          "w1": "−3 V",
-          "w2": "+3 V",
-          "w3": "+5 V",
+          "w1": "+6 V",
+          "w2": "−6 V",
+          "w3": "+600 V",
           "proof": "没有水平投影。"
         },
         {
           "sc": "长6 cm且与向右方向夹120°",
           "ok": "−3 V",
-          "w1": "+3 V",
-          "w2": "+5 V",
-          "w3": "−5 V",
+          "w1": "+6 V",
+          "w2": "+3 V",
+          "w3": "−300 V",
           "proof": "投影为−3 cm。"
         }
       ],
@@ -5747,7 +5756,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u06.t05.s2",
           "answer_type": "choice",
-          "prompt_zh": "匀强电场中用场强乘距离求甲对乙电势差，所用距离是什么？",
+          "prompt_zh": "先只考虑匀强场。用场强大小乘某个有向长度求甲对乙的电势差，该长度应该怎样取？",
           "action_zh": "从甲到乙的位移在场方向的有向投影。",
           "why_zh": "只有沿场的有向位移对电势降有贡献。",
           "checker": "check_electrostatic_cap",
@@ -5759,15 +5768,15 @@
             "D": "位移在等势面上的分量"
           },
           "distractor_misconceptions": {
-            "B": "hp_efield_u_ed_proj_err",
-            "C": "hp_equipotential_perp_miss",
-            "D": "hp_ep_neg_charge_phi_err"
+            "B": "hp_disp_vs_dist_scalar_err",
+            "C": "hp_efield_u_ed_proj_err",
+            "D": "hp_equipotential_perp_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在等势面内移动。"
+              "prompt_zh": "沿场向与垂直场向各画一条轴。"
             },
             {
               "level": 2,
@@ -5809,8 +5818,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_efield_u_ed_proj_err",
-            "B": "hp_equipotential_perp_miss",
-            "C": "hp_ep_neg_charge_phi_err"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_equipotential_perp_miss"
           },
           "hints": [
             {
@@ -5853,13 +5862,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_equipotential_perp_miss"
         },
         {
           "is_correct": true,
@@ -5893,9 +5902,9 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "非匀强场沿一条直电场线移动，怎样求两点的电势差？",
+            "prompt_zh": "先想一想，若静电场沿直电场线不均匀，怎样由沿线各处的场强求两点电势差？",
             "action_zh": "将各短段场强与有向长度乘积累加。",
-            "why_zh": "每小段可近似看成匀强场，再按方向累计电势降。",
+            "why_zh": "把路径分成许多小段。每段内场强变化很小时，可用该段场强乘沿场的有向长度近似算出电势降，分段愈细，累加的结果愈接近实际值。",
             "checker": "check_electrostatic_cap",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5909,8 +5918,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_efield_u_ed_proj_err",
-              "C": "hp_equipotential_perp_miss",
-              "D": "hp_ep_neg_charge_phi_err"
+              "C": "domain_boundary_omitted",
+              "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -5933,7 +5942,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每小段可近似看成匀强场，再按方向累计电势降。据此可得“将各短段场强与有向长度乘积累加”。"
+                "prompt_zh": "把路径分成许多小段。每段内场强变化很小时，可用该段场强乘沿场的有向长度近似算出电势降，分段愈细，累加的结果愈接近实际值。由此得到“将各短段场强与有向长度乘积累加”。"
               }
             ]
           },
@@ -5942,7 +5951,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u06.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "哪一段电势降较大？",
+            "prompt_zh": "回到题设的甲乙、乙丙两段，比较两段电势降的大小。",
             "action_zh": "甲乙段。",
             "why_zh": "等长路径上的场强平均值越大，电势降越多。第一段平均值较大。",
             "checker": "check_electrostatic_cap",
@@ -5957,9 +5966,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_efield_u_ed_proj_err",
-              "B": "hp_equipotential_perp_miss",
-              "C": "hp_ep_neg_charge_phi_err"
+              "A": "hp_phi_x_slope_sign_err",
+              "B": "hp_efield_u_ed_proj_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5991,17 +6000,17 @@
           {
             "key": "A",
             "text": "乙丙段",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "hp_phi_x_slope_sign_err"
           },
           {
             "key": "B",
             "text": "两段一样",
-            "misconception_code": "hp_equipotential_perp_miss"
+            "misconception_code": "hp_efield_u_ed_proj_err"
           },
           {
             "key": "C",
             "text": "给定条件无法比较",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -6063,12 +6072,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_equipotential_perp_miss"
         },
         {
           "key": "D",
@@ -6144,9 +6153,9 @@
             "D": "一定为零"
           },
           "distractor_misconceptions": {
-            "A": "hp_equipotential_perp_miss",
-            "C": "hp_efield_u_ed_proj_err",
-            "D": "hp_ep_neg_charge_phi_err"
+            "A": "formula_misapplied",
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6193,9 +6202,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_equipotential_perp_miss",
-            "B": "hp_efield_u_ed_proj_err",
-            "C": "hp_ep_neg_charge_phi_err"
+            "A": "hp_efield_u_ed_proj_err",
+            "B": "formula_misapplied",
+            "C": "hp_equipotential_perp_miss"
           },
           "hints": [
             {
@@ -6228,19 +6237,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "hp_efield_u_ed_proj_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_efield_u_ed_proj_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_equipotential_perp_miss"
         },
         {
           "is_correct": true,
@@ -6260,7 +6269,7 @@
           {
             "key": "A",
             "text": "0.2 m",
-            "misconception_code": "hp_equipotential_perp_miss"
+            "misconception_code": "hp_efield_u_ed_proj_err"
           },
           {
             "key": "B",
@@ -6270,12 +6279,12 @@
           {
             "key": "C",
             "text": "0.3 m",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "0.4 m",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6286,7 +6295,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "平面内匀强电场的两条不同等势线已知，画场线时怎样确定箭头？",
+            "prompt_zh": "同一平面内有匀强电场，已知该平面上两条不同等势线及其电势值，怎样在图中画场强箭头？",
             "action_zh": "取垂线并指向较低电势的一线。",
             "why_zh": "场强垂直等势面且沿场电势降低。",
             "checker": "choice.exact_with_misconception",
@@ -6302,8 +6311,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_equipotential_perp_miss",
-              "B": "hp_efield_u_ed_proj_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "B": "hp_phi_x_slope_sign_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6350,26 +6359,26 @@
               "D": "0.4 m"
             },
             "distractor_misconceptions": {
-              "A": "hp_equipotential_perp_miss",
-              "C": "hp_efield_u_ed_proj_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "A": "hp_efield_u_ed_proj_err",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "高低极值点位于同一直径两端。"
+                "prompt_zh": "把圆周上的点向场方向的直径作投影。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "极值点间距等于半径吗？",
+                "prompt_zh": "圆周上两个点沿场方向的投影间距最大能有多长？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等",
-                  "相等"
+                  "一个半径",
+                  "一个直径"
                 ],
-                "sub_expected": "不等",
+                "sub_expected": "一个直径",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6439,17 +6448,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_equipotential_perp_miss"
+          "misconception_code": "hp_efield_u_ed_proj_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_efield_u_ed_proj_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_equipotential_perp_miss"
         },
         {
           "key": "D",
@@ -6529,9 +6538,9 @@
             "D": "电荷速度"
           },
           "distractor_misconceptions": {
-            "A": "hp_phi_x_slope_sign_err",
-            "B": "hp_xt_vt_slope_area_mix",
-            "D": "hp_efield_u_ed_proj_err"
+            "A": "hp_xt_vt_slope_area_mix",
+            "B": "hp_phi_x_slope_sign_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6650,7 +6659,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在匀强场中沿直线等距采样。场与向右夹角60°。",
+        "stem_zh": "在匀强场中沿水平直线等距采样。场与向右夹角60°。",
         "expected_answer": "持续降低",
         "final_answer": "持续降低",
         "action_zh": "持续降低。",
@@ -6663,7 +6672,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "只知一条测量线上的电势处处相等，能确定什么？",
+            "prompt_zh": "单独考虑沿一条直线测得电势处处相等的情况，仅据此能确定什么？",
             "action_zh": "沿该直线的场分量为零。",
             "why_zh": "零斜率约束沿线投影，不能排除横向场。",
             "checker": "check_electrostatic_cap",
@@ -6678,8 +6687,8 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_phi_x_slope_sign_err",
-              "C": "hp_xt_vt_slope_area_mix",
+              "B": "hp_efield_u_ed_proj_err",
+              "C": "hp_phi_x_slope_sign_err",
               "D": "hp_efield_u_ed_proj_err"
             },
             "hints": [
@@ -6712,7 +6721,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u06.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "从左到右沿测量线电势怎样变化？",
+            "prompt_zh": "按题设的场与测量线的夹角，从左到右电势怎样变化？",
             "action_zh": "持续降低。",
             "why_zh": "场沿测量正向的分量决定电势降，法向分量不贡献。沿线投影为正。",
             "checker": "check_electrostatic_cap",
@@ -6728,8 +6737,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_phi_x_slope_sign_err",
-              "C": "hp_xt_vt_slope_area_mix",
-              "D": "hp_efield_u_ed_proj_err"
+              "C": "hp_efield_u_ed_proj_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6771,12 +6780,12 @@
           {
             "key": "C",
             "text": "处处相同",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_efield_u_ed_proj_err"
           },
           {
             "key": "D",
             "text": "先升后降",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -6896,7 +6905,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求A 对 B 的电势差（单位为 V）。",
+          "prompt_zh": "求 A 对 B 的电势差（单位为 V）。",
           "action_zh": "$U_{AB}={Em}$ V/m × {x0} m ÷ 2＝{U} V。",
           "why_zh": "沿正向把场强分量与位置图线下的有向面积相加，得到起点 A 的电势减去终点 B 的电势，与试探电荷的电量无关。",
           "checker": "check_electric_field",
@@ -6906,8 +6915,8 @@
           "expected_answer": "{U}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_efield_u_ed_proj_err",
-            "{s1_w2}": "hp_phi_x_slope_sign_err",
-            "{s1_w3}": "hp_efield_u_ed_proj_err"
+            "{s1_w2}": "hp_xt_vt_slope_area_mix",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6941,7 +6950,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求电场力做的有符号功（单位为 J）。",
           "action_zh": "电场力功等于电荷量乘起点对终点的电势差。此次两者同号，$W={q}\\times {U}={W}$ J。",
-          "why_zh": "本题中电荷沿静电力方向移动，电场力做正功，电势能减少同样多。",
+          "why_zh": "外加电场的横向分量沿 A 到 B 方向非负。把电荷量与实际运动方向的电势降相乘，本题两者同号，电场力做正功，电势能减少同样多。",
           "checker": "check_electric_field",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6949,8 +6958,8 @@
           "expected_answer": "{W}",
           "distractor_misconceptions": {
             "{w1}": "hp_efield_u_ed_proj_err",
-            "{w2}": "hp_ep_neg_charge_phi_err",
-            "{w3}": "hp_ep_neg_charge_phi_err"
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6961,11 +6970,11 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只反转运动路径而保持电荷量不变，静电力功怎样改变？",
+              "prompt_zh": "对同一电荷，若原过程静电力做功非零，只将路径反向重走，该力做功如何改变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变",
-                "变号"
+                "变号",
+                "不变"
               ],
               "sub_expected": "变号",
               "sub_checker": "check_closed_choice"
@@ -7012,7 +7021,7 @@
             "unit_suffix": "V",
             "expected_answer": "15",
             "distractor_misconceptions": {
-              "9": "hp_efield_u_ed_proj_err",
+              "9": "sign_inversion",
               "-15": "hp_phi_x_slope_sign_err"
             },
             "hints": [
@@ -7055,8 +7064,8 @@
             "expected_answer": "-30",
             "distractor_misconceptions": {
               "30": "hp_ep_neg_charge_phi_err",
-              "18": "hp_efield_u_ed_proj_err",
-              "-18": "hp_efield_u_ed_proj_err"
+              "18": "sign_inversion",
+              "-18": "formula_misapplied"
             },
             "hints": [
               {
@@ -7093,12 +7102,12 @@
           {
             "key": "B",
             "text": "18 μJ",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "-18 μJ",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -7158,11 +7167,11 @@
           "ok": "动能减小",
           "w1": "动能增加",
           "w2": "动能不变",
-          "w3": "势能减小",
+          "w3": "只要电势升高，电场力就一定沿正轴",
           "proof": "静电力做负功。"
         },
         {
-          "sc": "电势图穿过横轴时斜率不为零",
+          "sc": "粒子以非零速率通过电势图与横轴的交点，该点斜率不为零",
           "ok": "电势能为零而加速度非零",
           "w1": "动能为零",
           "w2": "总能量必为零",
@@ -7178,7 +7187,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "一维静电场中粒子只受电场力，寻找可达区间内速率最大处，应找什么位置？",
+          "prompt_zh": "带电粒子在一维静电场中只受静电力。若在可达区间内能取得最大速率，应到哪里找？",
           "action_zh": "电势能最低处。",
           "why_zh": "总能量不变，势能越低动能越大。",
           "checker": "choice.exact_with_misconception",
@@ -7193,9 +7202,9 @@
             "D": "电势能最低处"
           },
           "distractor_misconceptions": {
-            "A": "hp_phi_x_slope_sign_err",
-            "B": "hp_ep_neg_charge_phi_err",
-            "C": "hp_energy_graph_slope_err"
+            "A": "hp_ep_neg_charge_phi_err",
+            "B": "hp_phi_x_slope_sign_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7242,9 +7251,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_phi_x_slope_sign_err",
-            "C": "hp_ep_neg_charge_phi_err",
-            "D": "hp_energy_graph_slope_err"
+            "A": "hp_ep_neg_charge_phi_err",
+            "C": "hp_phi_x_slope_sign_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7277,7 +7286,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_phi_x_slope_sign_err"
+          "misconception_code": "hp_ep_neg_charge_phi_err"
         },
         {
           "is_correct": true,
@@ -7289,13 +7298,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_phi_x_slope_sign_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_energy_graph_slope_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -7309,7 +7318,7 @@
           {
             "key": "A",
             "text": "4 μJ",
-            "misconception_code": "hp_phi_x_slope_sign_err"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "B",
@@ -7319,7 +7328,7 @@
           {
             "key": "C",
             "text": "8 μJ",
-            "misconception_code": "hp_energy_graph_slope_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -7335,7 +7344,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "一维运动到光滑势能曲线的普通折返点，哪个条件能排除静止平衡？",
+            "prompt_zh": "在一维光滑势能曲线上，哪组条件表示粒子处于普通折返点，可以排除静止平衡？",
             "action_zh": "动能为零且合力非零。",
             "why_zh": "折返点速度反向，非零力使瞬时静止的粒子向可达区返回。",
             "checker": "choice.exact_with_misconception",
@@ -7345,13 +7354,13 @@
             "expected_answer": "D",
             "options": {
               "A": "速度与合力都为零",
-              "B": "势能为零",
-              "C": "速度达到最大",
+              "B": "电势能为零且合力为零",
+              "C": "动能非零且合力为零",
               "D": "动能为零且合力非零"
             },
             "distractor_misconceptions": {
               "A": "hp_phi_x_slope_sign_err",
-              "B": "hp_ep_neg_charge_phi_err",
+              "B": "domain_boundary_omitted",
               "C": "hp_energy_graph_slope_err"
             },
             "hints": [
@@ -7399,9 +7408,9 @@
               "D": "2 μJ"
             },
             "distractor_misconceptions": {
-              "A": "hp_phi_x_slope_sign_err",
+              "A": "hp_xt_vt_slope_area_mix",
               "B": "hp_ep_neg_charge_phi_err",
-              "C": "hp_energy_graph_slope_err"
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -7412,13 +7421,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负面积表示静电力做负功吗？",
+                "prompt_zh": "判断有向面积对应的功时，是否还需考虑粒子带电的正负？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对正电荷是",
-                  "对正电荷不是"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "对正电荷是",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7488,7 +7497,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_phi_x_slope_sign_err"
+          "misconception_code": "hp_ep_neg_charge_phi_err"
         },
         {
           "key": "B",
@@ -7498,12 +7507,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_phi_x_slope_sign_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_energy_graph_slope_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -7575,8 +7584,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_cap_const_q_vs_u",
-            "B": "hp_derived_unit_decomp_err",
-            "C": "hp_efield_u_ed_proj_err"
+            "B": "domain_boundary_omitted",
+            "C": "converse_confusion"
           },
           "hints": [
             {
@@ -7624,8 +7633,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_cap_const_q_vs_u",
-            "C": "hp_derived_unit_decomp_err",
-            "D": "hp_efield_u_ed_proj_err"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7670,18 +7679,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_efield_u_ed_proj_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "两只理想线性电容器分别接入同一非零恒压源。甲乙电容分别为6 μF和3 μF。",
+        "stem_zh": "两只理想线性平行板电容器分别接入同一非零恒压源，忽略边缘效应，均已充电稳定。甲乙电容分别为6 μF和3 μF。",
         "expected_answer": "2比1",
         "final_answer": "2比1",
         "action_zh": "2比1。",
@@ -7695,17 +7704,17 @@
           {
             "key": "B",
             "text": "1比2",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "1比1",
-            "misconception_code": "hp_derived_unit_decomp_err"
+            "misconception_code": "hp_cap_const_q_vs_u"
           },
           {
             "key": "D",
             "text": "4比1",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "converse_confusion"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7716,7 +7725,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "平行板电容器忽略边缘效应，其他条件相同，怎样增大电容？",
+            "prompt_zh": "先考虑改变一只理想平行板电容器。只改变一项条件，以下哪种操作能增大电容？",
             "action_zh": "扩大正对面积。",
             "why_zh": "电容正比于介电常数与正对面积，反比于极板间距。",
             "checker": "choice.exact_with_misconception",
@@ -7731,9 +7740,9 @@
               "D": "换入介电常数更小的介质"
             },
             "distractor_misconceptions": {
-              "A": "hp_cap_const_q_vs_u",
-              "B": "hp_derived_unit_decomp_err",
-              "D": "hp_efield_u_ed_proj_err"
+              "A": "formula_misapplied",
+              "B": "hp_cap_const_q_vs_u",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -7744,13 +7753,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电容越大储存电量越多吗？",
+                "prompt_zh": "比较两只电容器储存的电量时，若电容不同且电压也不同，能只比较电容吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "越少",
-                  "越多"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "越多",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7780,26 +7789,26 @@
               "D": "4比1"
             },
             "distractor_misconceptions": {
-              "B": "hp_cap_const_q_vs_u",
-              "C": "hp_derived_unit_decomp_err",
-              "D": "hp_efield_u_ed_proj_err"
+              "B": "formula_misapplied",
+              "C": "hp_cap_const_q_vs_u",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较同电压下的电容。"
+                "prompt_zh": "两只电容器最终接在怎样的电源上？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只电容器两端电压相同且非零，能按电容比求带电量之比吗？",
+                "prompt_zh": "比较两只电容器的电量时，要先分清两者的结构和电压吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可以"
+                  "要",
+                  "不必"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7879,12 +7888,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_efield_u_ed_proj_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -7900,7 +7909,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "断源后减小板距，不碰到原来悬浮的微小带电油滴，忽略介质运动",
+          "sc": "断源后缓慢减小板距，不碰到原本只靠重力与电场力平衡的微小带电油滴，忽略油滴对电场的扰动和介质运动",
           "ok": "油滴仍平衡",
           "w1": "油滴必上升",
           "w2": "油滴必下降",
@@ -7916,7 +7925,7 @@
           "proof": "电容增大而电压与板距不变。"
         },
         {
-          "sc": "断源后水平错开，减小正对面积，考察仍正对的中部",
+          "sc": "断源后让两板平行错开，正对面积减小但仍远大于板距的平方，考察仍正对的中部",
           "ok": "场强与电势差大小均增加",
           "w1": "场强减小",
           "w2": "电势差不变",
@@ -7924,7 +7933,7 @@
           "proof": "自由电荷面密度增大。"
         },
         {
-          "sc": "断源后下板固定接地，上板带正电向上移，板间点至下板距离不变",
+          "sc": "下板始终接地且位置固定。断开电源后上板带正电并绝缘，使上板上移，板间点到下板的距离不变",
           "ok": "该点电势不变",
           "w1": "该点电势升高",
           "w2": "该点电势下降",
@@ -7956,8 +7965,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_cap_const_q_vs_u",
-            "C": "hp_efield_u_ed_proj_err",
-            "D": "hp_ep_neg_charge_phi_err"
+            "C": "formula_misapplied",
+            "D": "hp_efield_u_ed_proj_err"
           },
           "hints": [
             {
@@ -8006,7 +8015,7 @@
           "distractor_misconceptions": {
             "A": "hp_cap_const_q_vs_u",
             "B": "hp_efield_u_ed_proj_err",
-            "C": "hp_ep_neg_charge_phi_err"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -8051,7 +8060,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -8076,7 +8085,7 @@
           {
             "key": "B",
             "text": "12 V",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8086,7 +8095,7 @@
           {
             "key": "D",
             "text": "0",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8113,8 +8122,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_cap_const_q_vs_u",
-              "B": "hp_efield_u_ed_proj_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "B": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -8162,25 +8171,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_cap_const_q_vs_u",
-              "B": "hp_efield_u_ed_proj_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较电容的倍率。"
+                "prompt_zh": "先辨认调整板距的过程中，外电源是否保持连接。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "断源时极板自由电荷守恒吗？",
+                "prompt_zh": "静电计读的是两板间的电压，还是极板带电量本身？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不守恒",
-                  "守恒"
+                  "电压",
+                  "电量"
                 ],
-                "sub_expected": "守恒",
+                "sub_expected": "电压",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8260,7 +8269,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -8281,7 +8290,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "经二极管充满后拉大板距",
+          "sc": "经二极管充电稳定后保持连接，缓慢拉大板距",
           "ok": "二极管截止，电量不变",
           "w1": "反向导通，电量减少",
           "w2": "电压必维持原值",
@@ -8289,7 +8298,7 @@
           "proof": "电容减小，隔离电压上升。"
         },
         {
-          "sc": "经二极管充满后减小板距",
+          "sc": "经二极管充电稳定后保持连接，缓慢减小板距",
           "ok": "可继续充电，最终电压与电源相同",
           "w1": "二极管阻止充电",
           "w2": "电量减小，电压不变",
@@ -8305,7 +8314,7 @@
           "proof": "场减弱，从上板向下的电势降变小。"
         },
         {
-          "sc": "原来无电荷的电容器经电阻接恒压电源，极板不动，忽略其余损耗",
+          "sc": "电容器原来两极板均不带电，经电阻接非零恒压源，极板不动，忽略电阻以外的损耗",
           "ok": "稳定后电量为电容乘电源电压",
           "w1": "稳态电量为零",
           "w2": "稳态保持非零直流充电电流",
@@ -8313,7 +8322,7 @@
           "proof": "稳态电阻压降为零，充电过程仍有焦耳热。"
         }
       ],
-      "stem_zh_template": "平行板电容器忽略漏电和边缘，若串有理想二极管只允许电源向电容器充电。{sc}。哪项正确？",
+      "stem_zh_template": "平行板电容器忽略漏电和边缘效应，使用理想恒压源，未提及的结构与介质条件保持不变。若串有理想二极管，它只允许电源向电容器充电。{sc}。哪项正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -8337,8 +8346,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_cap_const_q_vs_u",
-            "B": "hp_ep_neg_charge_phi_err",
-            "C": "hp_efield_u_ed_proj_err"
+            "B": "hp_cap_const_q_vs_u",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8386,8 +8395,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_cap_const_q_vs_u",
-            "C": "hp_ep_neg_charge_phi_err",
-            "D": "hp_efield_u_ed_proj_err"
+            "C": "hp_efield_u_ed_proj_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8432,13 +8441,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_efield_u_ed_proj_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_efield_u_ed_proj_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8452,7 +8461,7 @@
           {
             "key": "A",
             "text": "−4 V",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "hp_efield_u_ed_proj_err"
           },
           {
             "key": "B",
@@ -8462,12 +8471,12 @@
           {
             "key": "C",
             "text": "−6 V",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_efield_u_ed_proj_err"
           },
           {
             "key": "D",
             "text": "+3 V",
-            "misconception_code": "hp_efield_u_ed_proj_err"
+            "misconception_code": "hp_phi_x_slope_sign_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8493,9 +8502,9 @@
               "D": "充电电流的峰值"
             },
             "distractor_misconceptions": {
-              "A": "hp_cap_const_q_vs_u",
+              "A": "domain_boundary_omitted",
               "B": "hp_ep_neg_charge_phi_err",
-              "D": "hp_efield_u_ed_proj_err"
+              "D": "hp_cap_it_area_q_err"
             },
             "hints": [
               {
@@ -8542,9 +8551,9 @@
               "D": "+3 V"
             },
             "distractor_misconceptions": {
-              "A": "hp_cap_const_q_vs_u",
-              "C": "hp_ep_neg_charge_phi_err",
-              "D": "hp_efield_u_ed_proj_err"
+              "A": "hp_efield_u_ed_proj_err",
+              "C": "hp_efield_u_ed_proj_err",
+              "D": "hp_phi_x_slope_sign_err"
             },
             "hints": [
               {
@@ -8641,12 +8650,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_efield_u_ed_proj_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_efield_u_ed_proj_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8670,7 +8679,7 @@
           "proof": "极板电压升高使电阻电压减小。"
         },
         {
-          "sc": "充满后断开电源，经电阻放电，电流传感器仍在原正极板引线上",
+          "sc": "经电阻充电稳定后断开电源，改经电阻放电，传感器在原正极板引线上且正向标记不变，比较充、放电时的非零电流",
           "ok": "电流反向且大小逐渐减小",
           "w1": "电流方向不变，大小增加",
           "w2": "放电电流始终为零",
@@ -8678,12 +8687,12 @@
           "proof": "正电荷从正极板流出。"
         },
         {
-          "sc": "相同初态分别经大、小电阻完全放电",
+          "sc": "同一电容器从相同的非零电压分别经大、小电阻完全放电",
           "ok": "大电阻初始电流小且衰减更慢",
           "w1": "大电阻放出电量一定少",
           "w2": "大电阻使放电更快",
           "w3": "小电阻初始电流小",
-          "proof": "电阻变大会延长时间常量。"
+          "proof": "初始电流大小是初电压除以电阻，电流衰减到初值的同一比例时，电阻大的用时更长。"
         },
         {
           "sc": "充满后断开全部外电路",
@@ -8702,7 +8711,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t08.s1",
           "answer_type": "choice",
-          "prompt_zh": "理想电容器经非零电阻充放电，开关切换前后哪个量不能瞬间跳变？",
+          "prompt_zh": "固定电容的理想电容器经有限正电阻充放电，开关切换前后哪个量不能瞬间跳变？",
           "action_zh": "电容器两端电压。",
           "why_zh": "有限电流无法瞬时改变有限的电荷量，电容固定时电压连续。",
           "checker": "choice.exact_with_misconception",
@@ -8717,9 +8726,9 @@
             "D": "电源支路是否有电流"
           },
           "distractor_misconceptions": {
-            "A": "hp_cap_it_area_q_err",
+            "A": "hp_circuit_series_parallel_eq_err",
             "C": "hp_cap_const_q_vs_u",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "D": "hp_cap_it_area_q_err"
           },
           "hints": [
             {
@@ -8768,7 +8777,7 @@
           "distractor_misconceptions": {
             "A": "hp_cap_it_area_q_err",
             "B": "hp_cap_const_q_vs_u",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8819,7 +8828,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8833,7 +8842,7 @@
           {
             "key": "A",
             "text": "−2 mC",
-            "misconception_code": "hp_cap_it_area_q_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -8843,12 +8852,12 @@
           {
             "key": "C",
             "text": "0",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "+6 mC",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_cap_it_area_q_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8875,8 +8884,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_cap_it_area_q_err",
-              "B": "hp_cap_const_q_vs_u",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "B": "hp_xt_vt_slope_area_mix",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -8923,15 +8932,15 @@
               "D": "+6 mC"
             },
             "distractor_misconceptions": {
-              "A": "hp_cap_it_area_q_err",
-              "C": "hp_cap_const_q_vs_u",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "hp_vector_sign_unassigned",
+              "C": "formula_misapplied",
+              "D": "hp_cap_it_area_q_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "正负面积带符号相加。"
+                "prompt_zh": "先区分净流入和来回通过的总量。"
               },
               {
                 "level": 2,
@@ -9027,7 +9036,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -9091,8 +9100,8 @@
           "unit_suffix": "mC",
           "expected_answer": "{Q_mC}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_cap_it_area_q_err",
-            "{s1_w2}": "hp_cap_it_area_q_err",
+            "{s1_w1}": "hp_xt_vt_slope_area_mix",
+            "{s1_w2}": "hp_cap_const_q_vs_u",
             "{s1_w3}": "hp_cap_it_area_q_err"
           },
           "hints": [
@@ -9127,15 +9136,15 @@
           "answer_type": "numeric",
           "prompt_zh": "求估算的电容（单位为 mF）。",
           "action_zh": "$C = \\frac{ {Q_mC}\\text{ mC}}{ {U}\\text{ V}} = {C_mF}\\text{ mF}$。",
-          "why_zh": "电容 $C = Q/U$ 单位为法拉（$1\\text{ mF} = 1\\text{ mC}/1\\text{ V}$），与放电电阻 $R$ 阻值无关。",
+          "why_zh": "电容等于单个极板电荷量的绝对值与两板电压大小之比，毫库仑除以伏对应毫法。有限正电阻能改变放电快慢，不能改变同一电容器在相同初、末电压间转移的电荷量。",
           "checker": "check_capacitor_dynamic",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "mF",
           "expected_answer": "{C_mF}",
           "distractor_misconceptions": {
-            "{w1}": "hp_cap_const_q_vs_u",
-            "{w2}": "hp_cap_const_q_vs_u",
+            "{w1}": "formula_misapplied",
+            "{w2}": "hp_dim_homogeneity_exp_err",
             "{w3}": "hp_cap_it_area_q_err"
           },
           "hints": [
@@ -9199,7 +9208,7 @@
             "expected_answer": "6",
             "distractor_misconceptions": {
               "10": "hp_cap_const_q_vs_u",
-              "14": "hp_cap_const_q_vs_u"
+              "14": "sign_inversion"
             },
             "hints": [
               {
@@ -9242,7 +9251,7 @@
             "distractor_misconceptions": {
               "1.2": "hp_cap_const_q_vs_u",
               "3": "hp_cap_const_q_vs_u",
-              "0.5": "hp_cap_const_q_vs_u"
+              "0.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -9284,7 +9293,7 @@
           {
             "key": "C",
             "text": "0.5 mF",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -9329,7 +9338,7 @@
           "w1": "初始电流更大，衰减更快",
           "w2": "整条曲线相同",
           "w3": "初始电流更小，衰减更快",
-          "proof": "初始电流减半。"
+          "proof": "初始电流减半，电阻与电容的乘积加倍，降到各自初值一半的时间也加倍。"
         },
         {
           "sc": "电阻减半",
@@ -9337,7 +9346,7 @@
           "w1": "整条曲线相同",
           "w2": "初始电流更小，衰减更快",
           "w3": "初始电流更小，衰减更慢",
-          "proof": "初始电流加倍。"
+          "proof": "初始电流加倍，电阻与电容的乘积减半，降到各自初值一半的时间也减半。"
         },
         {
           "sc": "电阻值相同",
@@ -9364,14 +9373,14 @@
           "proof": "并联的等效电阻为原值的四分之一。"
         }
       ],
-      "stem_zh_template": "同一电容器从相同非零电压出发，分别经纯电阻完全放电。{sc}。实际会怎样？",
+      "stem_zh_template": "同一电容器从相同非零电压出发，分别经有限正电阻完全放电，忽略漏电。与原来相比，{sc}。比较电流大小随时间的图线，衰减快慢用降到各自初值的相同比例所需时间衡量。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u06.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "固定初始电压与电容，通过不同电阻放至电压趋于零，哪个量相同？",
+          "prompt_zh": "先比较同一只电容器从相同的非零电压，经两个阻值不同的有限正电阻分别放电至电压趋于零。哪一个量相同？",
           "action_zh": "累计通过电阻的电荷量大小。",
           "why_zh": "电荷变化只由初末电压之差和电容决定。",
           "checker": "check_electrostatic_cap",
@@ -9384,8 +9393,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_cap_it_area_q_err",
-            "C": "hp_cap_const_q_vs_u",
-            "D": "hp_xt_vt_slope_area_mix"
+            "C": "hp_cap_it_area_q_err",
+            "D": "hp_cap_const_q_vs_u"
           },
           "hints": [
             {
@@ -9432,9 +9441,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_cap_it_area_q_err",
-            "B": "hp_cap_const_q_vs_u",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "hp_circuit_series_parallel_eq_err",
+            "B": "hp_cap_it_area_q_err",
+            "D": "hp_cap_const_q_vs_u"
           },
           "hints": [
             {
@@ -9471,13 +9480,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_cap_it_area_q_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "hp_cap_it_area_q_err"
         },
         {
           "is_correct": true,
@@ -9489,7 +9498,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_cap_const_q_vs_u"
         }
       ],
       "unseen_transfer": {
@@ -9517,7 +9526,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "电容器开始放电后突然串入另一电阻，哪一量立即决定新电流？",
+            "prompt_zh": "同一电容器放电途中换接有限正电阻，哪些量共同决定刚换接后的电流？",
             "action_zh": "当前电容电压和新总电阻。",
             "why_zh": "切换瞬间电容电压连续，电流可随电阻突变。",
             "checker": "check_electrostatic_cap",
@@ -9532,9 +9541,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_cap_it_area_q_err",
-              "C": "hp_cap_const_q_vs_u",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_cap_const_q_vs_u",
+              "C": "hp_cap_it_area_q_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9581,9 +9590,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_cap_it_area_q_err",
-              "B": "hp_cap_const_q_vs_u",
-              "C": "hp_xt_vt_slope_area_mix"
+              "A": "formula_misapplied",
+              "B": "hp_circuit_series_parallel_eq_err",
+              "C": "hp_cap_it_area_q_err"
             },
             "hints": [
               {
@@ -9615,17 +9624,17 @@
           {
             "key": "A",
             "text": "1.5 mA",
-            "misconception_code": "hp_cap_it_area_q_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "2 mA",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
             "text": "3 mA",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "hp_cap_it_area_q_err"
           },
           {
             "key": "D",
@@ -9682,12 +9691,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_cap_it_area_q_err"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "hp_cap_it_area_q_err"
         },
         {
           "key": "C",
@@ -9697,7 +9706,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_cap_const_q_vs_u"
         }
       ]
     },
@@ -9753,7 +9762,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u06.t09.s1",
           "answer_type": "choice",
-          "prompt_zh": "只受静电力的低速粒子经过两点，如何写动能变化？",
+          "prompt_zh": "先给出既适用于加速也适用于减速的一般关系。低速粒子只受静电力，怎样由两点电势和电荷量计算动能变化？",
           "action_zh": "带符号电量乘从起点到终点的电势降。",
           "why_zh": "动能变化取决于静电力做的有符号功，非匀强场也适用。",
           "checker": "choice.exact_with_misconception",
@@ -9768,7 +9777,7 @@
             "D": "用电量绝对值乘电势差绝对值"
           },
           "distractor_misconceptions": {
-            "B": "hp_e_particle_parabola_err",
+            "B": "domain_boundary_omitted",
             "C": "hp_kinetic_thm_frame_err",
             "D": "hp_ep_neg_charge_phi_err"
           },
@@ -9819,7 +9828,7 @@
           "distractor_misconceptions": {
             "A": "hp_e_particle_parabola_err",
             "B": "hp_kinetic_thm_frame_err",
-            "D": "hp_ep_neg_charge_phi_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9870,12 +9879,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "带电小球竖直上升，只受重力和电场力。电场力做4 mJ功，重力势能增加2 mJ。",
+        "stem_zh": "带电小球以非零初速竖直上升，只受重力和电场力。电场力做4 mJ功，重力势能增加2 mJ。",
         "expected_answer": "+2 mJ",
         "final_answer": "+2 mJ",
         "action_zh": "+2 mJ。",
@@ -9889,7 +9898,7 @@
           {
             "key": "B",
             "text": "−2 mJ",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
@@ -9899,7 +9908,7 @@
           {
             "key": "D",
             "text": "+6 mJ",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -9925,15 +9934,15 @@
               "D": "初速度方向"
             },
             "distractor_misconceptions": {
-              "A": "hp_e_particle_parabola_err",
+              "A": "domain_boundary_omitted",
               "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "D": "hp_accel_dir_vel_dir_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "研究对象换成油滴。"
+                "prompt_zh": "比较完整方程与略去重力后的方程。"
               },
               {
                 "level": 2,
@@ -9974,9 +9983,9 @@
               "D": "+6 mJ"
             },
             "distractor_misconceptions": {
-              "B": "hp_e_particle_parabola_err",
+              "B": "sign_inversion",
               "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -10078,7 +10087,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -10097,12 +10106,12 @@
           "sc": "质子与α粒子入射速度相同",
           "ok": "质子偏移是α粒子两倍",
           "w1": "偏移一样",
-          "w2": "质子偏移减半",
+          "w2": "质子偏移是α粒子的一半",
           "w3": "二者偏向相反",
           "proof": "质子加速度两倍而时间相同。"
         },
         {
-          "sc": "先从静止经相同电压加速的两种粒子",
+          "sc": "质子与α粒子均从静止经相同电压加速，再从同一点同向入射",
           "ok": "轨迹相同，时间不同",
           "w1": "时间相同，轨迹不同",
           "w2": "偏移量仍相差两倍",
@@ -10110,12 +10119,12 @@
           "proof": "速率平方与电荷质量比成正比，恰好抵消。"
         },
         {
-          "sc": "偏转场非零，将出射速度反向延长到入射轴",
+          "sc": "偏转场非零，将出口处轨迹的切线向后延长至入射轴",
           "ok": "交点在板长中点",
           "w1": "交点在板入口",
           "w2": "交点在板出口",
           "w3": "没有交点",
-          "proof": "出口切线斜率为弦斜率两倍。"
+          "proof": "设板长为 L、板内侧移为 y，侧向末速度是平均值的两倍，出口切线斜率为 2y/L，由此反推水平距离为 L/2。"
         },
         {
           "sc": "同一粒子水平初速加倍，其余不变",
@@ -10149,9 +10158,9 @@
             "D": "只按电荷量求"
           },
           "distractor_misconceptions": {
-            "B": "hp_e_particle_parabola_err",
-            "C": "hp_projectile_vx_vy_mix",
-            "D": "hp_kinetic_thm_frame_err"
+            "B": "hp_projectile_vx_vy_mix",
+            "C": "hp_e_particle_parabola_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10200,7 +10209,7 @@
           "distractor_misconceptions": {
             "A": "hp_e_particle_parabola_err",
             "C": "hp_projectile_vx_vy_mix",
-            "D": "hp_kinetic_thm_frame_err"
+            "D": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -10251,12 +10260,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "粒子水平射入竖直匀强电场，经过偏转板后已向上偏移1 mm，沿出射切线再飞到屏，忽略其他力。屏距出口为半个板长。",
+        "stem_zh": "粒子水平射入竖直匀强电场，经过偏转板后已向上偏移1 mm，板外无场，沿出射方向飞向竖直的屏，忽略其他力，屏距按水平方向测量。屏距出口为半个板长。",
         "expected_answer": "2 mm",
         "final_answer": "2 mm",
         "action_zh": "2 mm。",
@@ -10265,17 +10274,17 @@
           {
             "key": "A",
             "text": "3 mm",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           },
           {
             "key": "B",
             "text": "5 mm",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "misconception_code": "hp_e_particle_parabola_err"
           },
           {
             "key": "C",
             "text": "1 mm",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -10306,9 +10315,9 @@
               "D": "从出口重新按竖直静止开始"
             },
             "distractor_misconceptions": {
-              "B": "hp_e_particle_parabola_err",
-              "C": "hp_projectile_vx_vy_mix",
-              "D": "hp_kinetic_thm_frame_err"
+              "B": "hp_projectile_vx_vy_mix",
+              "C": "domain_boundary_omitted",
+              "D": "hp_e_particle_parabola_err"
             },
             "hints": [
               {
@@ -10355,26 +10364,26 @@
               "D": "2 mm"
             },
             "distractor_misconceptions": {
-              "A": "hp_e_particle_parabola_err",
-              "B": "hp_projectile_vx_vy_mix",
-              "C": "hp_kinetic_thm_frame_err"
+              "A": "hp_projectile_vx_vy_mix",
+              "B": "hp_e_particle_parabola_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画切线反延长交入射轴。"
+                "prompt_zh": "比较板内侧向平均速度和侧向末速度，再求出板外侧移。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交点位于板长中点吗？",
+                "prompt_zh": "板内与板外的水平速度相同，侧向平均速度也一定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "在匀强场中水平入射时不是",
-                  "在匀强场中水平入射时是"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "在匀强场中水平入射时是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10459,7 +10468,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ]
     },
@@ -10475,7 +10484,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "甲比荷为乙4倍，比较时间",
+          "sc": "甲比荷为乙4倍，比较从进入偏转场到出场所用的时间",
           "ok": "甲用时为乙一半",
           "w1": "甲用时为乙两倍",
           "w2": "二者用时相同",
@@ -10488,7 +10497,7 @@
           "w1": "甲偏移是乙三倍",
           "w2": "乙偏移是甲九倍",
           "w3": "两者偏移方向相反",
-          "proof": "时间平方之比一比九。"
+          "proof": "甲加速度为乙的九倍，通过同一水平距离用时为乙的三分之一。加速度与时间平方的乘积一样大。"
         },
         {
           "sc": "甲乙质量不同，比较出口偏角",
@@ -10522,7 +10531,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u06.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "同号粒子都从静止经同一电压加速再垂直射入相同偏转电场，为何偏转轨迹可重合？",
+          "prompt_zh": "在非相对论近似下，同号粒子由静止经同一电压加速，再从同一点沿同方向垂直射入同一匀强偏转场。忽略其他力，哪一项能解释轨迹的关系？",
           "action_zh": "加速度和水平初速平方含相同的电荷质量比因子。",
           "why_zh": "用水平位移除以初速得到时间，偏移量中比荷因子抵消。",
           "checker": "check_electrostatic_cap",
@@ -10536,7 +10545,7 @@
           "distractor_misconceptions": {
             "B": "hp_e_particle_parabola_err",
             "C": "hp_kinetic_thm_frame_err",
-            "D": "hp_ep_neg_charge_phi_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -10585,7 +10594,7 @@
           "distractor_misconceptions": {
             "A": "hp_e_particle_parabola_err",
             "B": "hp_kinetic_thm_frame_err",
-            "C": "hp_ep_neg_charge_phi_err"
+            "C": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -10634,7 +10643,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "is_correct": true,
@@ -10655,7 +10664,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两正粒子由静止经同一电压加速，垂直射入同一匀强偏转场，忽略其他力并完整通过两板。甲比荷为乙4倍。",
+        "stem_zh": "两正粒子由静止经同一电压加速，沿相同方向垂直射入同一匀强偏转场，均通过板的全长，忽略其他力和相对论效应。甲比荷为乙4倍。",
         "expected_answer": "0.5倍",
         "final_answer": "0.5倍",
         "action_zh": "0.5倍。",
@@ -10683,9 +10692,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_e_particle_parabola_err",
-              "B": "hp_kinetic_thm_frame_err",
-              "C": "hp_ep_neg_charge_phi_err"
+              "A": "hp_projectile_vx_vy_mix",
+              "B": "domain_boundary_omitted",
+              "C": "hp_e_particle_parabola_err"
             },
             "hints": [
               {
@@ -10732,15 +10741,15 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_e_particle_parabola_err",
-              "C": "hp_kinetic_thm_frame_err",
-              "D": "hp_ep_neg_charge_phi_err"
+              "B": "formula_misapplied",
+              "C": "hp_e_particle_parabola_err",
+              "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用速率比的倒数。"
+                "prompt_zh": "把加速后获得的动能写成电荷量与加速电压的乘积，再比较水平速度。"
               },
               {
                 "level": 2,
@@ -10771,17 +10780,17 @@
           {
             "key": "B",
             "text": "2倍",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "3倍",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "hp_e_particle_parabola_err"
           },
           {
             "key": "D",
             "text": "1倍",
-            "misconception_code": "hp_ep_neg_charge_phi_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
         "concept_rubric": [
@@ -10843,7 +10852,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_ep_neg_charge_phi_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         },
         {
           "key": "D",
@@ -10906,7 +10915,7 @@
           "kc_id": "h_phys.u06.t09.s4",
           "answer_type": "numeric",
           "prompt_zh": "求速度偏角正切的绝对值，必要时保留六位有效数字。",
-          "action_zh": "$\\tan\\theta = \\frac{ {U2}\\times{L}}{2\\times{U1}\\times{d}} = {tan_th}$。",
+          "action_zh": "$\\lvert\\tan\\theta\\rvert = \\frac{ {U2}\\times{L}}{2\\times{U1}\\times{d}} = {tan_th}$。",
           "why_zh": "入射动能等于电荷量绝对值乘加速电压。沿板匀速，垂直板面匀加速。用末速度分量之比求偏角，电荷量的绝对值与质量可约去。",
           "checker": "check_efield_deflection",
           "enforce_target_unit": false,
@@ -10914,9 +10923,9 @@
           "unit_suffix": null,
           "expected_answer": "{tan_th}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_e_particle_parabola_err",
+            "{s1_w1}": "hp_projectile_vx_vy_mix",
             "{s1_w2}": "hp_e_particle_parabola_err",
-            "{s1_w3}": "hp_e_particle_parabola_err"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -10939,7 +10948,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\tan\\theta = \\frac{ {U2}\\times{L}}{2\\times{U1}\\times{d}} = {tan_th}$。"
+              "prompt_zh": "$\\lvert\\tan\\theta\\rvert = \\frac{ {U2}\\times{L}}{2\\times{U1}\\times{d}} = {tan_th}$。"
             }
           ]
         },
@@ -10949,7 +10958,7 @@
           "kc_id": "h_phys.u06.t09.s4",
           "answer_type": "numeric",
           "prompt_zh": "求出口处侧移大小（m，必要时保留六位有效数字）。",
-          "action_zh": "$y = \\frac{ {U2}\\times{L}^2}{4\\times{U1}\\times{d}} = {y}\\text{ m} < \\frac{ {d} }{2}$，粒子顺利射出。",
+          "action_zh": "$y = \\frac{ {U2}\\times{L}^2}{4\\times{U1}\\times{d}} = {y}\\text{ m} < \\frac{ {d} }{2}\\text{ m}$，粒子顺利射出。",
           "why_zh": "侧向速度从零线性增大，平均值为末值的一半。侧移小于半间距才能无碰撞出射，等于时恰在出口边缘触板。",
           "checker": "check_efield_deflection",
           "enforce_target_unit": false,
@@ -10957,7 +10966,7 @@
           "unit_suffix": "m",
           "expected_answer": "{y}",
           "distractor_misconceptions": {
-            "{w1}": "hp_e_particle_parabola_err",
+            "{w1}": "hp_projectile_vx_vy_mix",
             "{w2}": "hp_e_particle_parabola_err",
             "{w3}": "hp_dim_homogeneity_exp_err"
           },
@@ -10982,7 +10991,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$y = \\frac{ {U2}\\times{L}^2}{4\\times{U1}\\times{d}} = {y}\\text{ m} < \\frac{ {d} }{2}$，粒子顺利射出。"
+              "prompt_zh": "$y = \\frac{ {U2}\\times{L}^2}{4\\times{U1}\\times{d}} = {y}\\text{ m} < \\frac{ {d} }{2}\\text{ m}$，粒子顺利射出。"
             }
           ]
         }
@@ -10998,7 +11007,7 @@
           "is_correct": false,
           "text_zh": "{w1} m",
           "answer_value": "B",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         },
         {
           "is_correct": false,
@@ -11047,7 +11056,7 @@
             "unit_suffix": "cm",
             "expected_answer": "1",
             "distractor_misconceptions": {
-              "2": "hp_e_particle_parabola_err",
+              "2": "hp_projectile_vx_vy_mix",
               "0.5": "hp_e_particle_parabola_err"
             },
             "hints": [
@@ -11089,9 +11098,9 @@
             "unit_suffix": "cm",
             "expected_answer": "5",
             "distractor_misconceptions": {
-              "6": "hp_e_particle_parabola_err",
+              "6": "hp_projectile_vx_vy_mix",
               "4": "hp_e_particle_parabola_err",
-              "3": "hp_e_particle_parabola_err"
+              "3": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -11123,7 +11132,7 @@
           {
             "key": "A",
             "text": "6 cm",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "hp_projectile_vx_vy_mix"
           },
           {
             "key": "B",
@@ -11133,7 +11142,7 @@
           {
             "key": "C",
             "text": "3 cm",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -11203,7 +11212,7 @@
         {
           "key": "B",
           "text": "{w1} m",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "hp_projectile_vx_vy_mix"
         },
         {
           "key": "C",
@@ -11267,6 +11276,14 @@
           "w2": "有往返且恰回原点",
           "w3": "有往返且净右移",
           "proof": "最高有向速度仍为负。"
+        },
+        {
+          "sc": "初速度−2 m/s",
+          "ok": "始终不向右且有净左移",
+          "w1": "有往返且净左移",
+          "w2": "有往返且恰回原点",
+          "w3": "始终不向左且有净右移",
+          "proof": "中间速度刚好到零，紧接着加速度反向，前后速度均向左，一个周期向左移动2 m。"
         }
       ],
       "stem_zh_template": "忽略其他作用，规定向右为正，正粒子在交变电场中，前1 s加速度+2 m/s²，后1 s加速度−2 m/s²，按此重复。{sc}。第一个周期内如何运动？",
@@ -11276,7 +11293,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u06.t10.s1",
           "answer_type": "choice",
-          "prompt_zh": "一维周期方波电场中，前后半周期电场等大反向，只有电场力作用。一个周期的冲量为零能保证什么？",
+          "prompt_zh": "先考虑正负对称的方波电场。粒子做一维运动且只受电场力，前后半周期的场强恒定且等大反向。一个周期之后一定有什么关系？",
           "action_zh": "末速度等于初速度。",
           "why_zh": "正负加速度的时间累计抵消，位移仍需看速度时间图面积。",
           "checker": "check_kinematic_multi_stage",
@@ -11289,8 +11306,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
-            "C": "hp_e_particle_parabola_err",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "C": "hp_accel_dir_vel_dir_mix",
+            "D": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -11338,8 +11355,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_xt_vt_slope_area_mix",
-            "C": "hp_e_particle_parabola_err",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "C": "hp_accel_dir_vel_dir_mix",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -11388,13 +11405,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -11409,7 +11426,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "取向右为正，前半周期和后半周期加速度分别恒定且等大反向，第一段向右且使速度增加4 m/s，每段1 s。初速度−2 m/s。",
+        "stem_zh": "取向右为正，前半周期和后半周期加速度分别恒定且等大反向，第一段加速度向右，使有向速度增加4 m/s，每段1 s。初速度−2 m/s。",
         "expected_answer": "0",
         "final_answer": "0",
         "action_zh": "0。",
@@ -11422,7 +11439,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "判断粒子做周期性往复并每周期回到相同运动状态，除末速度相同，还需什么？",
+            "prompt_zh": "周期性外场中粒子每个周期经历相同的加速度变化。要使它每周期末恢复初始运动状态，除末速度与初速度相同外还需什么？",
             "action_zh": "一周期有向位移为零。",
             "why_zh": "速度与位置都恢复且受力按周期重复，才能重复原运动。",
             "checker": "check_kinematic_multi_stage",
@@ -11437,15 +11454,15 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_xt_vt_slope_area_mix",
-              "B": "hp_e_particle_parabola_err",
-              "C": "hp_accel_dir_vel_dir_mix"
+              "A": "hp_accel_dir_vel_dir_mix",
+              "B": "hp_disp_vs_dist_scalar_err",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考察从一个周期末到下一个周期初。"
+                "prompt_zh": "比较一个周期的起始时刻和结束时刻。"
               },
               {
                 "level": 2,
@@ -11487,8 +11504,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_xt_vt_slope_area_mix",
-              "B": "hp_e_particle_parabola_err",
-              "D": "hp_accel_dir_vel_dir_mix"
+              "B": "hp_vector_sign_unassigned",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -11525,7 +11542,7 @@
           {
             "key": "B",
             "text": "−2 m",
-            "misconception_code": "hp_e_particle_parabola_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
@@ -11535,7 +11552,7 @@
           {
             "key": "D",
             "text": "+2 m",
-            "misconception_code": "hp_accel_dir_vel_dir_mix"
+            "misconception_code": "hp_disp_vs_dist_scalar_err"
           }
         ],
         "concept_rubric": [
@@ -11597,12 +11614,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_e_particle_parabola_err"
+          "misconception_code": "hp_accel_dir_vel_dir_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_accel_dir_vel_dir_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -11642,12 +11659,12 @@
           "proof": "重力较大。"
         },
         {
-          "sc": "水平场向右，球在正右端由静止释放，绳保持伸直",
+          "sc": "电场水平向右，带电球位于圆心正右方，由不可伸长的轻绳悬系，从静止释放。考察释放瞬间",
           "ok": "开始沿切线向下加速",
           "w1": "初始向左上加速",
           "w2": "初始保持静止",
           "w3": "等效最高点在正右端",
-          "proof": "此处电场力沿半径，重力有切向分量。"
+          "proof": "释放瞬间速率为零，绳的拉力向左，恰与电场力平衡，合力为向下的重力。"
         }
       ],
       "stem_zh_template": "带正电小球在重力与匀强电场中做竖直面圆周运动，电场在圆面内。{sc}。哪种分析正确？",
@@ -11673,8 +11690,8 @@
             "D": "直接把两个力的大小相加"
           },
           "distractor_misconceptions": {
-            "A": "hp_equiv_gravity_lowest_pt",
-            "B": "hp_centripetal_extra_force",
+            "A": "hp_coulomb_field_dir_err",
+            "B": "hp_equiv_gravity_lowest_pt",
             "D": "hp_force_parallelogram_err"
           },
           "hints": [
@@ -11723,8 +11740,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_equiv_gravity_lowest_pt",
-            "B": "hp_centripetal_extra_force",
-            "D": "hp_force_parallelogram_err"
+            "B": "hp_force_parallelogram_err",
+            "D": "hp_coulomb_field_dir_err"
           },
           "hints": [
             {
@@ -11735,13 +11752,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若合力部分抵消，等效重力大小还能超过原重力吗？",
+              "prompt_zh": "当两力不共线时，能一律按两个力大小相减来求合力吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总能",
-                "同线反向且电场力较小时不能"
+                "不能",
+                "能"
               ],
-              "sub_expected": "同线反向且电场力较小时不能",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11763,7 +11780,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_force_parallelogram_err"
         },
         {
           "is_correct": true,
@@ -11775,12 +11792,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "重力加速度取10 m/s²，带电微球仅靠电场力就能获得大小为给定值的加速度。电场力对应向上4 m/s²。",
+        "stem_zh": "重力加速度取10 m/s²，用电场力除以微球质量表示它对加速度的贡献。电场力对应向上4 m/s²。",
         "expected_answer": "6 m/s²",
         "final_answer": "6 m/s²",
         "action_zh": "6 m/s²。",
@@ -11789,12 +11806,12 @@
           {
             "key": "A",
             "text": "14 m/s²",
-            "misconception_code": "hp_equiv_gravity_lowest_pt"
+            "misconception_code": "hp_force_parallelogram_err"
           },
           {
             "key": "B",
             "text": "4 m/s²",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "C",
@@ -11804,7 +11821,7 @@
           {
             "key": "D",
             "text": "10 m/s²",
-            "misconception_code": "hp_force_parallelogram_err"
+            "misconception_code": "hp_equiv_gravity_lowest_pt"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -11815,7 +11832,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "在合恒力非零且位于圆面内的情况下，圆轨道上总势能最低点有何特征？",
+            "prompt_zh": "先考虑合恒力非零且位于圆面内的情况。重力势能与电势能之和在圆周上取最小值的位置有何特征？",
             "action_zh": "由圆心指向该点的半径与合恒力同向。",
             "why_zh": "合恒力沿自身方向做正功，合势能随之下降。",
             "checker": "choice.exact_with_misconception",
@@ -11831,8 +11848,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_equiv_gravity_lowest_pt",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_force_parallelogram_err"
+              "B": "hp_force_parallelogram_err",
+              "D": "hp_coulomb_field_dir_err"
             },
             "hints": [
               {
@@ -11879,9 +11896,9 @@
               "D": "10 m/s²"
             },
             "distractor_misconceptions": {
-              "A": "hp_equiv_gravity_lowest_pt",
-              "B": "hp_centripetal_extra_force",
-              "D": "hp_force_parallelogram_err"
+              "A": "hp_force_parallelogram_err",
+              "B": "hp_fbd_missing_force",
+              "D": "hp_equiv_gravity_lowest_pt"
             },
             "hints": [
               {
@@ -11973,7 +11990,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "hp_force_parallelogram_err"
         },
         {
           "key": "C",
@@ -11983,7 +12000,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_force_parallelogram_err"
+          "misconception_code": "hp_coulomb_field_dir_err"
         }
       ]
     },
@@ -12012,7 +12029,7 @@
           "w1": "4 m/s",
           "w2": "1 m/s",
           "w3": "2 m/s",
-          "proof": "杆可施加推力。"
+          "proof": "刚性杆可以推球。顶速可取任意足够小的正值，但到达顶点时若恰好静止，切向合力也为零，不能自行越顶。"
         },
         {
           "sc": "理想细管可从内外两侧施加支持",
@@ -12020,7 +12037,7 @@
           "w1": "4 m/s",
           "w2": "1 m/s",
           "w3": "2 m/s",
-          "proof": "接触可双向。"
+          "proof": "管壁能从两侧施力，速率可无限接近零。恰为零的静止平衡并非穿过顶点。"
         },
         {
           "sc": "轻绳系球，合恒力斜向下",
@@ -12039,7 +12056,7 @@
           "proof": "几何底点才是等效顶点。"
         }
       ],
-      "stem_zh_template": "重力和匀强电场力合成的等效重力加速度为10 m/s²，圆半径0.4 m，合恒力位于运动平面内，不计损耗。{sc}。等效最高点速率的非负下界是多少？",
+      "stem_zh_template": "重力和匀强电场力合成的等效重力加速度为10 m/s²，圆半径0.4 m，合恒力位于运动平面内，不计损耗。{sc}。沿圆周完整转一圈时，等效最高点的速率最小能达到或无限接近多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -12060,7 +12077,7 @@
           "distractor_misconceptions": {
             "A": "hp_equiv_gravity_lowest_pt",
             "C": "hp_vert_circ_rope_vs_rod",
-            "D": "hp_centripetal_extra_force"
+            "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -12095,7 +12112,7 @@
           "step_id": "s2",
           "kc_id": "h_phys.u06.t10.s3",
           "answer_type": "choice",
-          "prompt_zh": "等效最高点速率的非负下界是多少？",
+          "prompt_zh": "求完整转圈时等效最高点速率能达到或无限接近的最小值。",
           "action_zh": "{ok}。",
           "why_zh": "绳或单侧内轨需要速率平方至少为等效重力加速度乘半径，双向约束可逼近零速。{proof}",
           "checker": "check_electrostatic_cap",
@@ -12107,9 +12124,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_equiv_gravity_lowest_pt",
-            "B": "hp_vert_circ_rope_vs_rod",
-            "C": "hp_centripetal_extra_force"
+            "A": "hp_vert_circ_rope_vs_rod",
+            "B": "hp_equiv_gravity_lowest_pt",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -12146,19 +12163,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_equiv_gravity_lowest_pt"
+          "misconception_code": "hp_vert_circ_rope_vs_rod"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_vert_circ_rope_vs_rod"
+          "misconception_code": "hp_equiv_gravity_lowest_pt"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -12209,13 +12226,13 @@
             "distractor_misconceptions": {
               "A": "hp_equiv_gravity_lowest_pt",
               "B": "hp_vert_circ_rope_vs_rod",
-              "D": "hp_centripetal_extra_force"
+              "D": "hp_vert_circ_rope_vs_rod"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "理想轻绳只可传递拉力。"
+                "prompt_zh": "只画出真实作用在球上的力，先检查每个力可能的方向。"
               },
               {
                 "level": 2,
@@ -12257,8 +12274,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hp_equiv_gravity_lowest_pt",
-              "C": "hp_vert_circ_rope_vs_rod",
-              "D": "hp_centripetal_extra_force"
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -12300,12 +12317,12 @@
           {
             "key": "C",
             "text": "5 m/s",
-            "misconception_code": "hp_vert_circ_rope_vs_rod"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
             "text": "6 m/s",
-            "misconception_code": "hp_centripetal_extra_force"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -12357,17 +12374,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_equiv_gravity_lowest_pt"
+          "misconception_code": "hp_vert_circ_rope_vs_rod"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_vert_circ_rope_vs_rod"
+          "misconception_code": "hp_equiv_gravity_lowest_pt"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_centripetal_extra_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",

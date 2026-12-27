@@ -74,8 +74,8 @@
             "D": "匝数与转角的乘积"
           },
           "distractor_misconceptions": {
-            "B": "hp_ac_neutral_plane_max_mix",
-            "C": "hp_flux_area_proj_angle_err",
+            "B": "hp_flux_area_proj_angle_err",
+            "C": "domain_boundary_omitted",
             "D": "hp_faraday_turns_n_drop"
           },
           "hints": [
@@ -125,7 +125,7 @@
           "distractor_misconceptions": {
             "A": "hp_ac_neutral_plane_max_mix",
             "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_faraday_turns_n_drop"
+            "C": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -174,7 +174,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "is_correct": true,
@@ -195,7 +195,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "传感器记录线圈各匝相同的有向磁通量，正法线与正绕向按右手规则约定。波形为光滑的正弦曲线，此时磁通量最小。",
+        "stem_zh": "传感器记录线圈各匝相同的有向磁通量，正法线与正绕向按右手规则约定，磁通量没有直流分量。波形为光滑的正弦曲线，此时磁通量最小。",
         "expected_answer": "瞬时电动势为零",
         "final_answer": "瞬时电动势为零",
         "action_zh": "瞬时电动势为零。",
@@ -224,8 +224,8 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hp_ac_neutral_plane_max_mix",
-              "C": "hp_flux_area_proj_angle_err",
-              "D": "hp_faraday_turns_n_drop"
+              "C": "hp_xt_vt_slope_area_mix",
+              "D": "hp_ac_four_values_heat_charge"
             },
             "hints": [
               {
@@ -272,9 +272,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_ac_neutral_plane_max_mix",
-              "C": "hp_flux_area_proj_angle_err",
-              "D": "hp_faraday_turns_n_drop"
+              "A": "hp_lenz_induce_b_dir_err",
+              "C": "hp_ac_neutral_plane_max_mix",
+              "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -306,7 +306,7 @@
           {
             "key": "A",
             "text": "电动势为正且绝对值最大",
-            "misconception_code": "hp_ac_neutral_plane_max_mix"
+            "misconception_code": "hp_lenz_induce_b_dir_err"
           },
           {
             "key": "B",
@@ -316,12 +316,12 @@
           {
             "key": "C",
             "text": "电动势为负且绝对值最大",
-            "misconception_code": "hp_flux_area_proj_angle_err"
+            "misconception_code": "hp_ac_neutral_plane_max_mix"
           },
           {
             "key": "D",
             "text": "电动势为正但未达峰",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           }
         ],
         "concept_rubric": [
@@ -383,7 +383,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         },
         {
           "key": "D",
@@ -420,10 +420,10 @@
           "proof": "通量向负方向过零。"
         },
         {
-          "sc": "求时刻$t$的瞬时电动势",
+          "sc": "求任意时刻 $t$ 的瞬时电动势表达式",
           "ok": "$NBS\\omega\\sin(\\omega t)$",
           "w1": "$NBS\\omega\\cos(\\omega t)$",
-          "w2": "$BS\\sin(\\omega t)$",
+          "w2": "$BS\\omega\\sin(\\omega t)$",
           "w3": "$-NBS\\omega\\sin(\\omega t)$",
           "proof": "电动势从零开始先变为正。"
         },
@@ -436,7 +436,7 @@
           "proof": "每个完整周期两次换向。"
         }
       ],
-      "stem_zh_template": "矩形$N$匝线圈单匝面积$S$，在匀强恒场$B$中绕圈面内垂直场的轴以角速度$\\omega$匀速转动，回路纯电阻。按右手规则取正向，初始正法线与场同向。{sc}。哪项正确？",
+      "stem_zh_template": "矩形$N$匝线圈单匝面积$S$，在匀强恒场$B$中绕圈面内垂直场的轴以角速度$\\omega$连续匀速转动，各匝同向串联，回路为纯电阻，忽略自感。按右手规则取正向，初始正法线与场同向。{sc}。哪项正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -459,9 +459,9 @@
             "D": "只看磁通量是否为正"
           },
           "distractor_misconceptions": {
-            "A": "hp_ac_neutral_plane_max_mix",
-            "C": "hp_faraday_turns_n_drop",
-            "D": "hp_ac_four_values_heat_charge"
+            "A": "hp_faraday_turns_n_drop",
+            "C": "hp_flux_area_proj_angle_err",
+            "D": "hp_ac_neutral_plane_max_mix"
           },
           "hints": [
             {
@@ -510,7 +510,7 @@
           "distractor_misconceptions": {
             "A": "hp_ac_neutral_plane_max_mix",
             "B": "hp_faraday_turns_n_drop",
-            "C": "hp_ac_four_values_heat_charge"
+            "C": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -521,13 +521,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "通量在峰顶时斜率多大？",
+              "prompt_zh": "研究任意时刻的感应电动势，要读磁通图线上的什么量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最大",
-                "为零"
+                "该点的纵坐标",
+                "该处切线的斜率"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "该处切线的斜率",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -555,7 +555,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_ac_four_values_heat_charge"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -580,17 +580,17 @@
           {
             "key": "B",
             "text": "1500转",
-            "misconception_code": "hp_ac_neutral_plane_max_mix"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "C",
             "text": "6000转",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_ac_neutral_plane_max_mix"
           },
           {
             "key": "D",
             "text": "750转",
-            "misconception_code": "hp_ac_four_values_heat_charge"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -617,8 +617,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_ac_neutral_plane_max_mix",
-              "B": "hp_faraday_turns_n_drop",
-              "C": "hp_ac_four_values_heat_charge"
+              "B": "domain_boundary_omitted",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -665,9 +665,9 @@
               "D": "750转"
             },
             "distractor_misconceptions": {
-              "B": "hp_ac_neutral_plane_max_mix",
-              "C": "hp_faraday_turns_n_drop",
-              "D": "hp_ac_four_values_heat_charge"
+              "B": "hp_xt_vt_slope_area_mix",
+              "C": "hp_ac_neutral_plane_max_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -764,7 +764,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_ac_four_values_heat_charge"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
@@ -796,7 +796,8 @@
           "dphi": 0.04,
           "ans": 2.0,
           "w1": 0.2,
-          "w2": "0.4"
+          "w2": "0.4",
+          "w3": 3.0
         },
         {
           "vN": 20,
@@ -806,7 +807,8 @@
           "dphi": 0.04,
           "ans": 4.0,
           "w1": 0.2,
-          "w2": "0.8"
+          "w2": "0.8",
+          "w3": 5.0
         },
         {
           "vN": 50,
@@ -816,7 +818,8 @@
           "dphi": 0.1,
           "ans": 10.0,
           "w1": 0.2,
-          "w2": "5"
+          "w2": "5",
+          "w3": 12.0
         },
         {
           "vN": 40,
@@ -826,7 +829,8 @@
           "dphi": 0.08,
           "ans": 8.0,
           "w1": 0.2,
-          "w2": "3.2"
+          "w2": "3.2",
+          "w3": 11.0
         },
         {
           "vN": 100,
@@ -836,7 +840,8 @@
           "dphi": 0.05,
           "ans": 10.0,
           "w1": 0.1,
-          "w2": "5"
+          "w2": "5",
+          "w3": 12.0
         },
         {
           "vN": 25,
@@ -846,7 +851,8 @@
           "dphi": 0.08,
           "ans": 10.0,
           "w1": 0.4,
-          "w2": "2"
+          "w2": "2",
+          "w3": 15.0
         },
         {
           "vN": 30,
@@ -856,7 +862,8 @@
           "dphi": 0.06,
           "ans": 6.0,
           "w1": 0.2,
-          "w2": "1.8"
+          "w2": "1.8",
+          "w3": 8.0
         },
         {
           "vN": 60,
@@ -866,7 +873,30 @@
           "dphi": 0.03,
           "ans": 9.0,
           "w1": 0.15,
-          "w2": "1.8"
+          "w2": "1.8",
+          "w3": 12.0
+        },
+        {
+          "vN": 20,
+          "vdt": 0.3,
+          "vphi1": 0.09,
+          "vphi2": -0.03,
+          "dphi": -0.12,
+          "ans": 8,
+          "w1": 0.4,
+          "w2": "2.4",
+          "w3": 2.0
+        },
+        {
+          "vN": 40,
+          "vdt": 0.2,
+          "vphi1": -0.025,
+          "vphi2": 0.055,
+          "dphi": 0.08,
+          "ans": 16,
+          "w1": 0.4,
+          "w2": "3.2",
+          "w3": 11.0
         }
       ],
       "stem_zh_template": "矩形线圈同向绕制 {vN} 匝，磁场中转动时随线圈选定正法线。在 {vdt} s 内，单匝的有向磁通量从 {vphi1} Wb 变为 {vphi2} Wb。只考虑外磁场感应，由单匝磁通量变化量求整个线圈的平均感应电动势大小。",
@@ -877,14 +907,14 @@
           "step_index": 1,
           "kc_id": "h_phys.u11.t01.s3",
           "prompt_zh": "求单匝有向磁通量的变化量（单位为 Wb）。",
-          "action_zh": "$\\Delta \\Phi = {vphi2} - {vphi1} = {dphi}\\text{ Wb}$。",
-          "why_zh": "磁通量变化率是法拉第电磁感应定律求平均电动势的核心输入。",
+          "action_zh": "$\\Delta \\Phi = ({vphi2}) - ({vphi1}) = {dphi}\\text{ Wb}$。",
+          "why_zh": "按随线圈转动的同一法线，用末值减去初值。结果是单匝的有向通量变化，不除以时间。",
           "answer_type": "numeric",
           "expected_answer": "{dphi}",
           "checker": "check_ac_transformer",
           "distractor_misconceptions": {
             "{vphi2}": "hp_flux_area_proj_angle_err",
-            "{vphi1}": "hp_ac_neutral_plane_max_mix"
+            "{vphi1}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -907,7 +937,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\Delta \\Phi = {vphi2} - {vphi1} = {dphi}\\text{ Wb}$。"
+              "prompt_zh": "$\\Delta \\Phi = ({vphi2}) - ({vphi1}) = {dphi}\\text{ Wb}$。"
             }
           ],
           "quantity_kind": "default",
@@ -919,14 +949,15 @@
           "step_index": 2,
           "kc_id": "h_phys.u11.t01.s3",
           "prompt_zh": "求平均感应电动势的大小（单位为 V）。",
-          "action_zh": "$\\lvert\\bar E\\rvert={vN}\\times\\frac{ {dphi}}{ {vdt}}={ans}$ V。",
+          "action_zh": "$\\lvert\\bar E\\rvert={vN}\\times\\frac{\\lvert {dphi}\\rvert}{ {vdt}}={ans}$ V。",
           "why_zh": "法拉第定律在整个时间段上取平均时可直接用磁通链的变化量除以历时。这里求平均值的绝对值，不等于一般情况下瞬时大小的平均。",
           "answer_type": "numeric",
           "expected_answer": "{ans}",
           "checker": "check_ac_transformer",
           "distractor_misconceptions": {
             "{w1}": "hp_faraday_turns_n_drop",
-            "{w2}": "hp_xt_vt_slope_area_mix"
+            "{w2}": "hp_dim_homogeneity_exp_err",
+            "{w3}": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -949,7 +980,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\lvert\\bar E\\rvert={vN}\\times\\frac{ {dphi}}{ {vdt}}={ans}$ V。"
+              "prompt_zh": "$\\lvert\\bar E\\rvert={vN}\\times\\frac{\\lvert {dphi}\\rvert}{ {vdt}}={ans}$ V。"
             }
           ],
           "quantity_kind": "default",
@@ -1029,8 +1060,8 @@
             "checker": "check_ac_transformer",
             "distractor_misconceptions": {
               "300": "hp_faraday_turns_n_drop",
-              "0.03": "hp_faraday_turns_n_drop",
-              "0.6": "hp_xt_vt_slope_area_mix"
+              "0.03": "formula_misapplied",
+              "0.6": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -1149,14 +1180,14 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ac_four_values_heat_charge",
-            "B": "hp_ac_neutral_plane_max_mix",
-            "C": "hp_faraday_turns_n_drop"
+            "B": "hp_rod_charge_q_avg_vs_inst",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一周期正负电流的面积相抵。"
+              "prompt_zh": "先判断任务中定的是某一时刻、一个上限，还是一段时间。"
             },
             {
               "level": 2,
@@ -1198,8 +1229,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ac_four_values_heat_charge",
-            "B": "hp_ac_neutral_plane_max_mix",
-            "D": "hp_faraday_turns_n_drop"
+            "B": "hp_rod_charge_q_avg_vs_inst",
+            "D": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
             {
@@ -1242,7 +1273,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_ac_neutral_plane_max_mix"
+          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
         },
         {
           "is_correct": true,
@@ -1254,7 +1285,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ],
       "unseen_transfer": {
@@ -1298,8 +1329,8 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_ac_four_values_heat_charge",
-              "B": "hp_ac_neutral_plane_max_mix",
-              "C": "hp_faraday_turns_n_drop"
+              "B": "hp_rod_charge_q_avg_vs_inst",
+              "C": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
               {
@@ -1310,13 +1341,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两段相等时间内电流等大反向，合计通过截面的净电荷量如何？",
+                "prompt_zh": "两段的平均电流大小相等且方向相反，但用时不同，仅凭平均电流能断言两段净电荷相消吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零",
-                  "不为零"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "为零",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1346,9 +1377,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_ac_four_values_heat_charge",
-              "B": "hp_ac_neutral_plane_max_mix",
-              "C": "hp_faraday_turns_n_drop"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "hp_rod_charge_q_avg_vs_inst"
             },
             "hints": [
               {
@@ -1380,17 +1411,17 @@
           {
             "key": "A",
             "text": "3 mC",
-            "misconception_code": "hp_ac_four_values_heat_charge"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "9 mC",
-            "misconception_code": "hp_ac_neutral_plane_max_mix"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "C",
             "text": "12 mC",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_rod_charge_q_avg_vs_inst"
           },
           {
             "key": "D",
@@ -1452,7 +1483,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_ac_neutral_plane_max_mix"
+          "misconception_code": "hp_rod_charge_q_avg_vs_inst"
         },
         {
           "key": "C",
@@ -1462,7 +1493,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_xt_vt_slope_area_mix"
         }
       ]
     },
@@ -1524,7 +1555,7 @@
           "expected_answer": "{E2}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_ac_four_values_heat_charge",
-            "{s1_w2}": "hp_ac_four_values_heat_charge",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -1558,8 +1589,8 @@
           "kc_id": "h_phys.u11.t02.s2",
           "answer_type": "numeric",
           "prompt_zh": "求负载的平均功率（W，必要时取六位有效数字）。",
-          "action_zh": "$P = \\frac{ {E2}\\times{R}}{({R}+{r})^2} = {P}\\text{ W}$。",
-          "why_zh": "电流有效值由总电阻决定，但负载功率只能用电流有效值的平方乘负载电阻。",
+          "action_zh": "$P = \\frac{ {E2}\\times{R}}{({R}+{r})^2} \\approx {P}\\text{ W}$。",
+          "why_zh": "电流有效值由总电阻决定，负载功率可用电流有效值的平方乘负载电阻，也可用负载端电压有效值的平方除以负载电阻。",
           "checker": "check_ac_transformer",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -1568,7 +1599,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_ac_four_values_heat_charge",
             "{w2}": "hp_internal_res_omitted",
-            "{w3}": "hp_internal_res_omitted"
+            "{w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -1591,7 +1622,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$P = \\frac{ {E2}\\times{R}}{({R}+{r})^2} = {P}\\text{ W}$。"
+              "prompt_zh": "$P = \\frac{ {E2}\\times{R}}{({R}+{r})^2} \\approx {P}\\text{ W}$。"
             }
           ]
         }
@@ -1619,7 +1650,7 @@
           "text_zh": "{w3} W",
           "is_correct": false,
           "answer_value": "{w3} W",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         }
       ],
       "unseen_transfer": {
@@ -1656,7 +1687,7 @@
             "unit_suffix": "V",
             "expected_answer": "100",
             "distractor_misconceptions": {
-              "200": "hp_internal_res_omitted",
+              "200": "domain_boundary_omitted",
               "50": "hp_ac_four_values_heat_charge"
             },
             "hints": [
@@ -1699,8 +1730,8 @@
             "expected_answer": "200",
             "distractor_misconceptions": {
               "400": "hp_ac_four_values_heat_charge",
-              "800": "hp_internal_res_omitted",
-              "100": "hp_ac_four_values_heat_charge"
+              "800": "formula_misapplied",
+              "100": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -1737,7 +1768,7 @@
           {
             "key": "B",
             "text": "800 W",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -1747,7 +1778,7 @@
           {
             "key": "D",
             "text": "100 W",
-            "misconception_code": "hp_ac_four_values_heat_charge"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           }
         ],
         "reference_solver": "ast:str(int(round(U**2/(8*R)))) + ' W'",
@@ -1787,7 +1818,7 @@
         {
           "key": "D",
           "text": "{w3} W",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         }
       ]
     },
@@ -1833,7 +1864,7 @@
           "w3": "round(2 * N * B * S / R, 4)"
         }
       },
-      "stem_zh_template": "{N} 匝矩形线圈，每匝面积 $S={S}$ m²，总电阻 {R} Ω，处于 $B={B}$ T 的匀强磁场中。闭合线圈从中性面开始，绕与磁场垂直且在线圈平面内的轴向同一方向转 90°。忽略自感。写出单匝磁通量变化量的绝对值，并求通过导线某截面的电荷量大小。",
+      "stem_zh_template": "{N} 匝同向绕制的矩形线圈，每匝面积 $S={S}$ m²，总电阻 {R} Ω，处于 $B={B}$ T 的匀强磁场中。闭合线圈从中性面开始，绕与磁场垂直且在线圈平面内的轴向同一方向转 90°。忽略自感。写出单匝磁通量变化量的绝对值，并求通过导线某截面的电荷量大小。",
       "final_answer_template": "{q} C",
       "steps": [
         {
@@ -1842,7 +1873,7 @@
           "kc_id": "h_phys.u11.t02.s3",
           "answer_type": "symbolic",
           "prompt_zh": "用 B、S 写出单匝磁通量变化量的绝对值，乘号用 *。",
-          "action_zh": "单匝磁通量由 $BS$ 变为 $0$，变化量大小 $|\\Delta\\Phi| = BS$（与匝数 $N$ 无关）。",
+          "action_zh": "单匝磁通量的绝对值由 $BS$ 变为 $0$，变化量大小 $|\\Delta\\Phi| = BS$（与匝数 $N$ 无关）。",
           "why_zh": "必须明确始末位置才能求 $\\Delta\\Phi$，且单匝磁通量变化量不含匝数 $N$，求电动势与电荷量时才乘匝数 $N$。",
           "checker": "check_ac_transformer",
           "enforce_target_unit": false,
@@ -1852,7 +1883,7 @@
           "distractor_misconceptions": {
             "N*B*S": "hp_faraday_turns_n_drop",
             "2*B*S": "hp_flux_area_proj_angle_err",
-            "B*S/2": "hp_flux_area_proj_angle_err"
+            "B*S/2": "hp_ac_neutral_plane_max_mix"
           },
           "hints": [
             {
@@ -1875,7 +1906,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "单匝磁通量由 $BS$ 变为 $0$，变化量大小 $|\\Delta\\Phi| = BS$（与匝数 $N$ 无关）。 填 B*S。"
+              "prompt_zh": "单匝磁通量的绝对值由 $BS$ 变为 $0$，变化量大小 $|\\Delta\\Phi| = BS$（与匝数 $N$ 无关）。 填 B*S。"
             }
           ]
         },
@@ -1885,7 +1916,7 @@
           "kc_id": "h_phys.u11.t02.s3",
           "answer_type": "numeric",
           "prompt_zh": "求通过导线某截面的电荷量大小（C，必要时取六位有效数字）。",
-          "action_zh": "$q = \\frac{ {N}\\times{B}\\times{S}}{ {R} } = {q}\\text{ C}$。",
+          "action_zh": "$q = \\frac{ {N}\\times{B}\\times{S}}{ {R} } \\approx {q}\\text{ C}$。",
           "why_zh": "电阻恒定且忽略自感时，净电荷量由磁通链的代数变化决定。本段磁通量单调变化，电流不反向，不用把过程拆段。",
           "checker": "check_ac_transformer",
           "enforce_target_unit": false,
@@ -1918,7 +1949,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$q = \\frac{ {N}\\times{B}\\times{S}}{ {R} } = {q}\\text{ C}$。"
+              "prompt_zh": "$q = \\frac{ {N}\\times{B}\\times{S}}{ {R} } \\approx {q}\\text{ C}$。"
             }
           ]
         }
@@ -1961,7 +1992,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "线圈同向绕制10匝，每匝面积0.2 m²，整个回路总电阻5 Ω。磁感应强度为0.4 T。线圈法线从与磁场同向转至反向，忽略自感，电路闭合。依次求单匝磁通量变化量大小和通过导线某截面的电荷量大小。",
+        "stem_zh": "线圈同向绕制10匝，每匝面积0.2 m²，整个回路总电阻5 Ω。磁感应强度为0.4 T。正法线与磁场的夹角由零单调增至平角，忽略自感，电路闭合。依次求单匝磁通量变化量大小和通过导线某截面的电荷量大小。",
         "expected_answer": "0.32 C",
         "final_answer": "0.32 C",
         "action_zh": "2×0.4×0.2 = 0.16 Wb。10×0.16÷5 = 0.32 C。",
@@ -1983,7 +2014,7 @@
             "unit_suffix": "Wb",
             "expected_answer": "0.16",
             "distractor_misconceptions": {
-              "0": "hp_flux_area_proj_angle_err",
+              "0": "hp_vector_sign_unassigned",
               "0.08": "hp_flux_area_proj_angle_err"
             },
             "hints": [
@@ -2148,11 +2179,11 @@
           "proof": "电容容抗 $X_C = \\frac{1}{2\\pi f C}$ 随频率升高而减小，回路电流增大，灯泡变亮。总阻抗减小，灯的热功率增大。"
         },
         {
-          "sc": "低频和高频信号混合，选择串联扼流圈，已知两种线圈的直流电阻可忽略",
-          "ok": "电感小的线圈可主要阻碍高频",
+          "sc": "两种正弦信号频率相差很大，欲在电阻负载前串接理想扼流圈，让低频信号易通过、高频信号受明显抑制。候选的小电感在低频下的感抗远小于负载电阻，在高频下则远大于负载电阻，大电感在两个频率下感抗均远大于负载电阻",
+          "ok": "选电感小的线圈，保留低频并主要阻碍高频",
           "w1": "高频扼流圈用于通高频、阻低频",
           "w2": "低频扼流圈只能阻直流、通交流",
-          "w3": "在电路中插入铁芯会减小电感线圈的自感系数",
+          "w3": "选电感大的线圈，它在低频下的感抗更小",
           "proof": "电感小的线圈可主要阻碍高频，足够大的电感对较低频率也有明显阻碍。同一频率下电感越大，感抗越大。"
         },
         {
@@ -2188,8 +2219,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_ac_four_values_heat_charge",
-            "C": "hp_faraday_turns_n_drop",
-            "D": "hp_cap_const_q_vs_u"
+            "C": "hp_cap_const_q_vs_u",
+            "D": "hp_self_induct_flash_cond_err"
           },
           "hints": [
             {
@@ -2236,9 +2267,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ac_four_values_heat_charge",
-            "B": "hp_faraday_turns_n_drop",
-            "D": "hp_cap_const_q_vs_u"
+            "A": "hp_self_induct_flash_cond_err",
+            "B": "hp_cap_const_q_vs_u",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2271,13 +2302,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ac_four_values_heat_charge"
+          "misconception_code": "hp_self_induct_flash_cond_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_cap_const_q_vs_u"
         },
         {
           "is_correct": true,
@@ -2289,7 +2320,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2308,7 +2339,7 @@
           {
             "key": "B",
             "text": "5 V",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
@@ -2318,7 +2349,7 @@
           {
             "key": "D",
             "text": "4 V",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2329,7 +2360,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "串联一个理想电抗元件后，为什么不能将电源电压与该元件电压的有效值直接相减求电阻电压？",
+            "prompt_zh": "串联理想电感或电容后，为什么不能直接用电源电压的有效值减去该元件电压的有效值得出电阻电压？",
             "action_zh": "电阻与电抗元件两端电压不同相。",
             "why_zh": "瞬时电压可带符号相加，正弦稳态相位差会影响合电压的有效值。",
             "checker": "choice.exact_with_misconception",
@@ -2339,14 +2370,14 @@
             "expected_answer": "A",
             "options": {
               "A": "电阻与电抗元件两端电压不同相",
-              "B": "各元件电流有效值必然不同",
-              "C": "电阻总没有电压",
-              "D": "电压不能取有效值"
+              "B": "串联各元件的电流有效值必然不同",
+              "C": "理想电抗元件没有平均功耗，所以绝不会有电压",
+              "D": "正弦电压的有效值不含方向，所以必须相加"
             },
             "distractor_misconceptions": {
-              "B": "hp_ac_four_values_heat_charge",
-              "C": "hp_faraday_turns_n_drop",
-              "D": "hp_cap_const_q_vs_u"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "C": "domain_boundary_omitted",
+              "D": "hp_ac_four_values_heat_charge"
             },
             "hints": [
               {
@@ -2357,13 +2388,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦稳态下，电阻两端电压与其电流是否同相？",
+                "prompt_zh": "要核对串联电路的电压关系，先比较各元件同一时刻的电压，还是各自峰值的大小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同相",
-                  "反相"
+                  "同一时刻的电压",
+                  "各自峰值的大小"
                 ],
-                "sub_expected": "同相",
+                "sub_expected": "同一时刻的电压",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2378,7 +2409,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u11.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "电抗元件的电压有效值是多少？",
+            "prompt_zh": "拓展计算。已知电阻电压与理想电感或电容电压相差四分之一周期。电抗元件的电压有效值是多少？",
             "action_zh": "6 V。",
             "why_zh": "总电压有效值的平方等于两分量有效值的平方和。平方差为36平方伏。",
             "checker": "choice.exact_with_misconception",
@@ -2394,8 +2425,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_ac_four_values_heat_charge",
-              "B": "hp_faraday_turns_n_drop",
-              "D": "hp_cap_const_q_vs_u"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2482,12 +2513,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ac_four_values_heat_charge"
+          "misconception_code": "hp_self_induct_flash_cond_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_cap_const_q_vs_u"
         },
         {
           "key": "C",
@@ -2497,7 +2528,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2517,7 +2548,7 @@
           "ok": "用有效电流的平方乘电阻",
           "w1": "用周期平均电流的平方乘电阻",
           "w2": "用峰值平方直接乘电阻",
-          "w3": "用每周期净电荷乘电阻",
+          "w3": "用电流绝对值的周期平均值平方乘电阻",
           "proof": "平均电流为零但功率不为零。"
         },
         {
@@ -2545,7 +2576,7 @@
           "proof": "极板电荷随电压改变。"
         },
         {
-          "sc": "匀速转动的发电线圈输出正弦电动势，接纯电阻，考察线圈恰在中性面的瞬间",
+          "sc": "理想发电线圈匀速转动，输出正弦电动势，接纯电阻，忽略线圈自感，考察线圈恰在中性面的瞬间",
           "ok": "此时瞬时功率为零，周期平均功率可不为零",
           "w1": "有效电流也为零",
           "w2": "此时发热最快",
@@ -2553,7 +2584,7 @@
           "proof": "过零不代表全周期为零。"
         }
       ],
-      "stem_zh_template": "比较不同波形的热效应及其他效应，所有电阻阻值固定，讨论整周期。{sc}。哪项量的选择正确？",
+      "stem_zh_template": "比较不同波形的热效应及其他效应，所有电阻阻值固定，求周期量时取完整周期。{sc}。哪项量的选择正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2572,9 +2603,9 @@
             "D": "只要最大电流一样即可"
           },
           "distractor_misconceptions": {
-            "A": "hp_ac_rms_non_sine_root2",
-            "B": "hp_ac_four_values_heat_charge",
-            "D": "hp_xt_vt_slope_area_mix"
+            "A": "hp_ac_four_values_heat_charge",
+            "B": "domain_boundary_omitted",
+            "D": "hp_ac_rms_non_sine_root2"
           },
           "hints": [
             {
@@ -2621,9 +2652,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_ac_rms_non_sine_root2",
-            "C": "hp_ac_four_values_heat_charge",
-            "D": "hp_xt_vt_slope_area_mix"
+            "B": "hp_ac_four_values_heat_charge",
+            "C": "hp_ac_rms_non_sine_root2",
+            "D": "hp_cap_const_q_vs_u"
           },
           "hints": [
             {
@@ -2666,19 +2697,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_ac_rms_non_sine_root2"
+          "misconception_code": "hp_ac_four_values_heat_charge"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_ac_four_values_heat_charge"
+          "misconception_code": "hp_ac_rms_non_sine_root2"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_cap_const_q_vs_u"
         }
       ],
       "unseen_transfer": {
@@ -2706,7 +2737,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "怎样由量热数据反求周期电流的大小？",
+            "prompt_zh": "量热实验能直接确定的是周期电流的哪个特征，如何求得？",
             "action_zh": "扣除外界热交换等影响，用电热除以电阻及时间后开平方求有效值。",
             "why_zh": "热效应只保留平方的时间平均信息，不能唯一还原波形。",
             "checker": "check_ac_transformer",
@@ -2714,15 +2745,15 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "直接将热量除以时间当电流",
+              "A": "先将校正后的总热量除以时间，所得数值就是电流有效值",
               "B": "扣除外界热交换等影响，用电热除以电阻及时间后开平方求有效值",
-              "C": "由热量唯一确定电流正负",
-              "D": "由热量求每个时刻的电流"
+              "C": "由热量的正负可直接确定一周期净电荷量的正负",
+              "D": "用总热量和时长可以唯一确定周期内各个时刻的电流值"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_ac_rms_non_sine_root2",
-              "C": "hp_ac_four_values_heat_charge",
+              "A": "hp_dim_homogeneity_exp_err",
+              "C": "hp_vector_sign_unassigned",
               "D": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
@@ -2770,9 +2801,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_ac_rms_non_sine_root2",
-              "C": "hp_ac_four_values_heat_charge",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_dim_homogeneity_exp_err",
+              "C": "hp_power_avg_vs_inst_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -2804,7 +2835,7 @@
           {
             "key": "A",
             "text": "2.5 W",
-            "misconception_code": "hp_ac_rms_non_sine_root2"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "B",
@@ -2814,12 +2845,12 @@
           {
             "key": "C",
             "text": "40 W",
-            "misconception_code": "hp_ac_four_values_heat_charge"
+            "misconception_code": "hp_power_avg_vs_inst_mix"
           },
           {
             "key": "D",
             "text": "5 W",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -2876,17 +2907,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_ac_rms_non_sine_root2"
+          "misconception_code": "hp_ac_four_values_heat_charge"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_ac_four_values_heat_charge"
+          "misconception_code": "hp_ac_rms_non_sine_root2"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "hp_cap_const_q_vs_u"
         }
       ]
     },
@@ -2911,7 +2942,8 @@
           "vmsq": 2500,
           "ans": 50,
           "w1": 40,
-          "w2": 70
+          "w2": 70,
+          "w3": 2500
         },
         {
           "vU1": 20,
@@ -2919,7 +2951,8 @@
           "vmsq": 10000,
           "ans": 100,
           "w1": 80,
-          "w2": 140
+          "w2": 140,
+          "w3": 10000
         },
         {
           "vU1": 30,
@@ -2927,7 +2960,8 @@
           "vmsq": 22500,
           "ans": 150,
           "w1": 120,
-          "w2": 210
+          "w2": 210,
+          "w3": 22500
         },
         {
           "vU1": 40,
@@ -2935,7 +2969,8 @@
           "vmsq": 40000,
           "ans": 200,
           "w1": 160,
-          "w2": 280
+          "w2": 280,
+          "w3": 40000
         },
         {
           "vU1": 70,
@@ -2943,7 +2978,8 @@
           "vmsq": 16900,
           "ans": 130,
           "w1": 120,
-          "w2": 170
+          "w2": 170,
+          "w3": 16900
         },
         {
           "vU1": 140,
@@ -2951,7 +2987,8 @@
           "vmsq": 67600,
           "ans": 260,
           "w1": 240,
-          "w2": 340
+          "w2": 340,
+          "w3": 67600
         },
         {
           "vU1": 70,
@@ -2959,7 +2996,8 @@
           "vmsq": 28900,
           "ans": 170,
           "w1": 150,
-          "w2": 230
+          "w2": 230,
+          "w3": 28900
         },
         {
           "vU1": 170,
@@ -2967,7 +3005,8 @@
           "vmsq": 62500,
           "ans": 250,
           "w1": 240,
-          "w2": 310
+          "w2": 310,
+          "w3": 62500
         },
         {
           "vU1": 10,
@@ -2975,7 +3014,8 @@
           "vmsq": 2500,
           "ans": 50,
           "w1": -30.0,
-          "w2": 70
+          "w2": 70,
+          "w3": 2500
         },
         {
           "vU1": 20,
@@ -2983,7 +3023,8 @@
           "vmsq": 10000,
           "ans": 100,
           "w1": -60.0,
-          "w2": 140
+          "w2": 140,
+          "w3": 10000
         },
         {
           "vU1": 30,
@@ -2991,7 +3032,8 @@
           "vmsq": 22500,
           "ans": 150,
           "w1": -90.0,
-          "w2": 210
+          "w2": 210,
+          "w3": 22500
         },
         {
           "vU1": 40,
@@ -2999,7 +3041,8 @@
           "vmsq": 40000,
           "ans": 200,
           "w1": -120.0,
-          "w2": 280
+          "w2": 280,
+          "w3": 40000
         },
         {
           "vU1": 70,
@@ -3007,7 +3050,8 @@
           "vmsq": 16900,
           "ans": 130,
           "w1": -50.0,
-          "w2": 170
+          "w2": 170,
+          "w3": 16900
         },
         {
           "vU1": 140,
@@ -3015,7 +3059,8 @@
           "vmsq": 67600,
           "ans": 260,
           "w1": -100.0,
-          "w2": 340
+          "w2": 340,
+          "w3": 67600
         },
         {
           "vU1": 70,
@@ -3023,7 +3068,8 @@
           "vmsq": 28900,
           "ans": 170,
           "w1": -80.0,
-          "w2": 230
+          "w2": 230,
+          "w3": 28900
         },
         {
           "vU1": 170,
@@ -3031,7 +3077,8 @@
           "vmsq": 62500,
           "ans": 250,
           "w1": -70.0,
-          "w2": 310
+          "w2": 310,
+          "w3": 62500
         }
       ],
       "stem_zh_template": "一个周期性矩形电压加在定值电阻上。前半周期为 {vU1} V，后半周期为 {vU2} V，按此重复。两段同号时电压只脉动、不换向。求整个波形的电压有效值。",
@@ -3078,9 +3125,9 @@
           "quantity_kind": "default",
           "enforce_target_unit": false,
           "options": {
-            "A": "对两段带符号电压取算术平均",
+            "A": "将各段带符号的电压按时间加权平均",
             "B": "各段电压先平方，按时间加权平均，再开方",
-            "C": "用电压绝对值的最大值除以根号二"
+            "C": "取绝对值最大的电压，按正弦关系换算"
           },
           "unit_suffix": null
         },
@@ -3096,7 +3143,8 @@
           "checker": "check_ac_transformer",
           "distractor_misconceptions": {
             "{w1}": "hp_ac_four_values_heat_charge",
-            "{w2}": "hp_ac_rms_non_sine_root2"
+            "{w2}": "hp_ac_rms_non_sine_root2",
+            "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -3157,7 +3205,7 @@
             "checker": "check_ac_transformer",
             "distractor_misconceptions": {
               "8": "hp_ac_four_values_heat_charge",
-              "-8": "hp_ac_four_values_heat_charge"
+              "-8": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -3198,9 +3246,9 @@
             "expected_answer": "16",
             "checker": "check_ac_transformer",
             "distractor_misconceptions": {
-              "0": "hp_ac_rms_non_sine_root2",
-              "8": "hp_ac_four_values_heat_charge",
-              "32": "hp_ac_four_values_heat_charge"
+              "0": "hp_ac_four_values_heat_charge",
+              "8": "hp_ac_rms_non_sine_root2",
+              "32": "formula_misapplied"
             },
             "hints": [
               {
@@ -3211,13 +3259,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平均电压为零能推出不发热吗？",
+                "prompt_zh": "若交换两个半周期的次序，各段时长和电压保持不变，总发热量会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3368,7 +3416,7 @@
           "distractor_misconceptions": {
             "B": "hp_ac_rms_non_sine_root2",
             "C": "hp_ac_four_values_heat_charge",
-            "D": "hp_xt_vt_slope_area_mix"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -3423,7 +3471,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -3451,7 +3499,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "对分段恒定电压，怎样把一段的平台高度和宽度计入发热？",
+            "prompt_zh": "分段恒定电压加在同一恒定电阻上，比较各段的发热贡献，应取与哪个量成正比的权重？",
             "action_zh": "用高度平方乘平台所占时间。",
             "why_zh": "在相同电阻上每段的热量正比于该段电压平方与历时之积。",
             "checker": "check_ac_transformer",
@@ -3459,16 +3507,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "只把所有平台高度相加",
-              "B": "只看非零时长，不管幅度",
+              "A": "用有向高度乘平台时长",
+              "B": "只比较各段持续时间，不管幅度",
               "C": "用高度平方乘平台所占时间",
-              "D": "较低平台一律不计"
+              "D": "较低的平台一律取零"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_ac_rms_non_sine_root2",
-              "B": "hp_ac_four_values_heat_charge",
-              "D": "hp_xt_vt_slope_area_mix"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "hp_ac_rms_non_sine_root2",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3517,7 +3565,7 @@
             "distractor_misconceptions": {
               "B": "hp_ac_rms_non_sine_root2",
               "C": "hp_ac_four_values_heat_charge",
-              "D": "hp_xt_vt_slope_area_mix"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3528,13 +3576,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按有向电压高低比较，低平台历时是高平台的三倍吗？",
+                "prompt_zh": "如果采用毫秒计时，各段时长与周期的比值和用秒计时时相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "相同",
+                  "不同"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3564,7 +3612,7 @@
           {
             "key": "D",
             "text": "10",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -3631,7 +3679,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -3651,7 +3699,9 @@
           "U1": [
             110,
             220,
-            330
+            330,
+            3,
+            6
           ],
           "n1": [
             100,
@@ -3751,13 +3801,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "副边无电流时能否有感应电动势？",
+              "prompt_zh": "另看一个有绕组电阻的实际线圈模型，若原线圈中的电流和铁芯磁通都已恒定，开路的副线圈还有持续感应电压吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "没有",
+                "有"
               ],
-              "sub_expected": "能",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3828,7 +3878,7 @@
             "unit_suffix": "V",
             "expected_answer": "0.3",
             "distractor_misconceptions": {
-              "3.333333": "hp_faraday_turns_n_drop",
+              "3.333333": "formula_misapplied",
               "0.15": "hp_faraday_turns_n_drop"
             },
             "hints": [
@@ -3871,8 +3921,8 @@
             "expected_answer": "30",
             "distractor_misconceptions": {
               "60": "hp_faraday_turns_n_drop",
-              "120": "hp_faraday_turns_n_drop",
-              "15": "hp_faraday_turns_n_drop"
+              "120": "hp_circuit_series_parallel_eq_err",
+              "15": "formula_misapplied"
             },
             "hints": [
               {
@@ -3909,12 +3959,12 @@
           {
             "key": "B",
             "text": "120",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
             "text": "15",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -4038,7 +4088,7 @@
           "s1_w2": "round(U1, 4)",
           "s1_w3": "U1*(n2/n1)**2",
           "w1": "round((U1 * n2 / n1) / R, 4)",
-          "w2": "0.5*(U1/R)*(n2/n1)**2",
+          "w2": "U1/R*(n2/n1)**3",
           "w3": "round(U1 / R, 4)"
         }
       },
@@ -4104,7 +4154,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_trans_dc_or_causal_order",
             "{w2}": "hp_trans_equiv_r_turns_sq",
-            "{w3}": "hp_trans_equiv_r_turns_sq"
+            "{w3}": "hp_faraday_turns_n_drop"
           },
           "hints": [
             {
@@ -4166,8 +4216,8 @@
             "unit_suffix": "W",
             "expected_answer": "50",
             "distractor_misconceptions": {
-              "800": "hp_trans_equiv_r_turns_sq",
-              "12.5": "hp_trans_equiv_r_turns_sq"
+              "800": "formula_misapplied",
+              "12.5": "hp_ac_four_values_heat_charge"
             },
             "hints": [
               {
@@ -4209,8 +4259,8 @@
             "expected_answer": "1",
             "distractor_misconceptions": {
               "0.25": "hp_trans_dc_or_causal_order",
-              "4": "hp_trans_dc_or_causal_order",
-              "0.5": "hp_trans_dc_or_causal_order"
+              "4": "hp_circuit_series_parallel_eq_err",
+              "0.5": "hp_ac_four_values_heat_charge"
             },
             "hints": [
               {
@@ -4247,7 +4297,7 @@
           {
             "key": "B",
             "text": "4 A",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "C",
@@ -4257,7 +4307,7 @@
           {
             "key": "D",
             "text": "0.5 A",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "hp_ac_four_values_heat_charge"
           }
         ],
         "reference_solver": "ast:str(int(round(sqrt(U*I/R)))) + ' A'",
@@ -4313,7 +4363,7 @@
           "w1": "已证明一定只有漏磁",
           "w2": "已证明铁损为零",
           "w3": "已准确测得变压器的效率",
-          "proof": "存在负偏差，不能据此唯一确定漏磁量。仪表偏差和负载压降都可影响结果。"
+          "proof": "仅能说这次按读数得到的比值偏低。应再核对端子、负载、磁耦合、仪表及不确定度。"
         },
         {
           "sc": "固定原端电压和抽头，接上电阻负载后副端电压低于空载",
@@ -4351,9 +4401,9 @@
             "D": "记录实际抽头的匝数及同一工况的两端交流电压有效值"
           },
           "distractor_misconceptions": {
-            "A": "hp_trans_dc_or_causal_order",
-            "B": "hp_internal_res_omitted",
-            "C": "hp_circuit_series_parallel_eq_err"
+            "A": "hp_internal_res_omitted",
+            "B": "hp_faraday_turns_n_drop",
+            "C": "hp_trans_dc_or_causal_order"
           },
           "hints": [
             {
@@ -4400,9 +4450,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_trans_dc_or_causal_order",
-            "C": "hp_internal_res_omitted",
-            "D": "hp_circuit_series_parallel_eq_err"
+            "A": "hp_internal_res_omitted",
+            "C": "domain_boundary_omitted",
+            "D": "hp_trans_dc_or_causal_order"
           },
           "hints": [
             {
@@ -4439,7 +4489,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_trans_dc_or_causal_order"
+          "misconception_code": "hp_internal_res_omitted"
         },
         {
           "is_correct": true,
@@ -4451,13 +4501,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_trans_dc_or_causal_order"
         }
       ],
       "unseen_transfer": {
@@ -4501,8 +4551,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_trans_dc_or_causal_order",
-              "B": "hp_internal_res_omitted",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "B": "hp_faraday_turns_n_drop",
+              "D": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
@@ -4549,9 +4599,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_trans_dc_or_causal_order",
-              "C": "hp_internal_res_omitted",
-              "D": "hp_circuit_series_parallel_eq_err"
+              "A": "formula_misapplied",
+              "C": "hp_ac_four_values_heat_charge",
+              "D": "hp_trans_dc_or_causal_order"
             },
             "hints": [
               {
@@ -4583,7 +4633,7 @@
           {
             "key": "A",
             "text": "80%",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -4593,12 +4643,12 @@
           {
             "key": "C",
             "text": "75%",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_ac_four_values_heat_charge"
           },
           {
             "key": "D",
             "text": "60%",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_trans_dc_or_causal_order"
           }
         ],
         "concept_rubric": [
@@ -4650,7 +4700,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_trans_dc_or_causal_order"
+          "misconception_code": "hp_internal_res_omitted"
         },
         {
           "key": "B",
@@ -4660,12 +4710,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "hp_trans_dc_or_causal_order"
         }
       ]
     },
@@ -4737,8 +4787,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_trans_dc_or_causal_order",
-            "C": "hp_trans_equiv_r_turns_sq",
-            "D": "hp_internal_res_omitted"
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "hp_trans_equiv_r_turns_sq"
           },
           "hints": [
             {
@@ -4787,7 +4837,7 @@
           "distractor_misconceptions": {
             "A": "hp_trans_dc_or_causal_order",
             "B": "hp_trans_equiv_r_turns_sq",
-            "C": "hp_internal_res_omitted"
+            "C": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -4832,7 +4882,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": true,
@@ -4852,17 +4902,17 @@
           {
             "key": "A",
             "text": "0.3 A",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
             "text": "0 A",
-            "misconception_code": "hp_trans_equiv_r_turns_sq"
+            "misconception_code": "hp_trans_dc_or_causal_order"
           },
           {
             "key": "C",
             "text": "0.2 A",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_trans_equiv_r_turns_sq"
           },
           {
             "key": "D",
@@ -4894,25 +4944,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_trans_dc_or_causal_order",
-              "B": "hp_trans_equiv_r_turns_sq",
-              "D": "hp_internal_res_omitted"
+              "B": "hp_circuit_series_parallel_eq_err",
+              "D": "hp_faraday_turns_n_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "多接一条相同电阻支路。"
+                "prompt_zh": "把各条支路并入前后的副边电压分别写在电路图上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原来的电阻会被自动断开吗？",
+                "prompt_zh": "一只非零恒定电阻接在非零交流电压下，它的平均发热功率可以为负吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不能",
+                  "可以"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4942,9 +4992,9 @@
               "D": "0.1 A"
             },
             "distractor_misconceptions": {
-              "A": "hp_trans_dc_or_causal_order",
-              "B": "hp_trans_equiv_r_turns_sq",
-              "C": "hp_internal_res_omitted"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "B": "hp_trans_dc_or_causal_order",
+              "C": "hp_trans_equiv_r_turns_sq"
             },
             "hints": [
               {
@@ -4955,13 +5005,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "断开一支会使另一支电流加倍吗？",
+                "prompt_zh": "若原电压不变，输入功率与原边电流有效值同比变化需要功率因数保持不变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5041,7 +5091,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "D",
@@ -5114,7 +5164,7 @@
           "expected_answer": "{P_out}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_trans_dc_or_causal_order",
-            "{s1_w2}": "hp_trans_dc_or_causal_order",
+            "{s1_w2}": "hp_circuit_series_parallel_eq_err",
             "{s1_w3}": "hp_ac_four_values_heat_charge"
           },
           "hints": [
@@ -5148,7 +5198,7 @@
           "kc_id": "h_phys.u11.t05.s2",
           "answer_type": "numeric",
           "prompt_zh": "求原边输入电流有效值（A，必要时取六位有效数字）。",
-          "action_zh": "$I_1 = \\frac{ {P_out} }{ {U1} } = {I1}\\text{ A}$。",
+          "action_zh": "$I_1 = \\frac{ {P_out} }{ {U1} } \\approx {I1}\\text{ A}$。",
           "why_zh": "变压器理想且两路负载均为纯电阻，原边输入的平均功率等于原边电压与电流有效值的乘积。",
           "checker": "check_ac_transformer",
           "enforce_target_unit": false,
@@ -5156,7 +5206,7 @@
           "unit_suffix": "A",
           "expected_answer": "{I1}",
           "distractor_misconceptions": {
-            "{w1}": "formula_misapplied",
+            "{w1}": "hp_circuit_series_parallel_eq_err",
             "{w2}": "hp_trans_dc_or_causal_order",
             "{w3}": "hp_ac_four_values_heat_charge"
           },
@@ -5181,7 +5231,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$I_1 = \\frac{ {P_out} }{ {U1} } = {I1}\\text{ A}$。"
+              "prompt_zh": "$I_1 = \\frac{ {P_out} }{ {U1} } \\approx {I1}\\text{ A}$。"
             }
           ]
         }
@@ -5221,7 +5271,7 @@
             "expected_answer": "1",
             "distractor_misconceptions": {
               "0.4": "hp_trans_dc_or_causal_order",
-              "0.6": "hp_trans_dc_or_causal_order"
+              "0.6": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -5263,8 +5313,8 @@
             "expected_answer": "0.4",
             "distractor_misconceptions": {
               "1": "hp_trans_dc_or_causal_order",
-              "0.6": "formula_misapplied",
-              "0": "hp_circuit_series_parallel_eq_err"
+              "0.6": "hp_circuit_series_parallel_eq_err",
+              "0": "formula_misapplied"
             },
             "hints": [
               {
@@ -5306,12 +5356,12 @@
           {
             "key": "C",
             "text": "0.6 A",
-            "misconception_code": "formula_misapplied"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "D",
             "text": "0 A",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(round(P/U, 1)) + ' A'",
@@ -5373,7 +5423,7 @@
           "s1_w2": "round(RL / (k * k), 4)",
           "s1_w3": "r + k * k * RL",
           "w1": "E*RL/(r+RL)",
-          "w2": "E*r/(r+k*k*RL) if r!=k*k*RL and r!=k*RL else 0",
+          "w2": "E*RL/(r*k*k+RL)",
           "w3": "round(E, 4)"
         }
       },
@@ -5395,8 +5445,8 @@
           "expected_answer": "{R_eq}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_trans_equiv_r_turns_sq",
-            "{s1_w2}": "hp_trans_equiv_r_turns_sq",
-            "{s1_w3}": "hp_trans_equiv_r_turns_sq"
+            "{s1_w2}": "hp_trans_dc_or_causal_order",
+            "{s1_w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -5429,7 +5479,7 @@
           "kc_id": "h_phys.u11.t05.s3",
           "answer_type": "numeric",
           "prompt_zh": "求原绕组电压有效值（V，必要时取六位有效数字）。",
-          "action_zh": "$U_1 = \\frac{ {R_eq} }{ {r} + {R_eq}} \\times {E} = {U1}\\text{ V}$。",
+          "action_zh": "$U_1 = \\frac{ {R_eq} }{ {r} + {R_eq}} \\times {E} \\approx {U1}\\text{ V}$。",
           "why_zh": "先求电流 $I_1 = E/(r + R_{\\text{等}})$ 后务必再乘以 $R_{\\text{等}}$ 才是电压 $U_1$（单位 V），切勿漏乘 $R_{\\text{等}}$。",
           "checker": "check_ac_transformer",
           "enforce_target_unit": false,
@@ -5438,14 +5488,14 @@
           "expected_answer": "{U1}",
           "distractor_misconceptions": {
             "{w1}": "hp_trans_equiv_r_turns_sq",
-            "{w2}": "hp_circuit_series_parallel_eq_err",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "原边输入端与电源之间还有什么元件。"
+              "prompt_zh": "圈出原绕组的两个接线端，再检查电源和原绕组之间的串联元件。"
             },
             {
               "level": 2,
@@ -5462,7 +5512,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$U_1 = \\frac{ {R_eq} }{ {r} + {R_eq}} \\times {E} = {U1}\\text{ V}$。"
+              "prompt_zh": "$U_1 = \\frac{ {R_eq} }{ {r} + {R_eq}} \\times {E} \\approx {U1}\\text{ V}$。"
             }
           ]
         }
@@ -5484,7 +5534,7 @@
           "is_correct": false,
           "text_zh": "{w2} V",
           "answer_value": "{w2} V",
-          "misconception_code": "hp_circuit_series_parallel_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -5527,8 +5577,8 @@
             "unit_suffix": "A",
             "expected_answer": "1",
             "distractor_misconceptions": {
-              "2": "hp_trans_equiv_r_turns_sq",
-              "3": "hp_trans_equiv_r_turns_sq"
+              "2": "hp_trans_dc_or_causal_order",
+              "3": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -5571,7 +5621,7 @@
             "distractor_misconceptions": {
               "150": "hp_circuit_series_parallel_eq_err",
               "50": "hp_trans_equiv_r_turns_sq",
-              "25": "hp_trans_equiv_r_turns_sq"
+              "25": "hp_trans_dc_or_causal_order"
             },
             "hints": [
               {
@@ -5618,7 +5668,7 @@
           {
             "key": "D",
             "text": "25 W",
-            "misconception_code": "hp_trans_equiv_r_turns_sq"
+            "misconception_code": "hp_trans_dc_or_causal_order"
           }
         ],
         "reference_solver": "ast:str(int(round(R*(n*m*U/(m**2*r+n**2*R))**2))) + ' W'",
@@ -5658,8 +5708,8 @@
           "sc": "将数百安培的交流电流变为小电流测量信号",
           "ok": "用电流互感器，一次少匝串在干路，二次较多匝",
           "w1": "用电压互感器按电压读数直接表示安培数",
-          "w2": "理想变流时二次匝数越少读数越小",
-          "w3": "必须以电阻分压测出匝数",
+          "w2": "给定一次电流和一次匝数，二次匝数越少读数越小",
+          "w3": "变比由两绕组电阻的比值单独决定",
           "proof": "大电流对应少匝一侧。"
         },
         {
@@ -5675,7 +5725,7 @@
           "ok": "被测干线交流电流的有效值为200 A",
           "w1": "被测输电干线中的电流有效值为 $0.02\\text{ A}$",
           "w2": "原、副线圈电流相等均为 $2\\text{ A}$",
-          "w3": "该互感器副线圈两端电压低于原线圈两端电压",
+          "w3": "被测干线交流电流的有效值为20 A",
           "proof": "由 $I_1 : I_2 = n_2 : n_1 = 100 : 1$ 可知，被测输电干线中的交流电流有效值为 $200\\text{ A}$。一次电流应为二次的100倍。"
         },
         {
@@ -5710,9 +5760,9 @@
             "D": "两者都靠稳恒直流互感"
           },
           "distractor_misconceptions": {
-            "A": "hp_trans_equiv_r_turns_sq",
-            "C": "hp_trans_dc_or_causal_order",
-            "D": "hp_faraday_turns_n_drop"
+            "A": "hp_circuit_series_parallel_eq_err",
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "hp_trans_dc_or_causal_order"
           },
           "hints": [
             {
@@ -5759,7 +5809,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_trans_equiv_r_turns_sq",
+            "B": "hp_circuit_series_parallel_eq_err",
             "C": "hp_trans_dc_or_causal_order",
             "D": "hp_faraday_turns_n_drop"
           },
@@ -5800,7 +5850,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_trans_equiv_r_turns_sq"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
@@ -5817,7 +5867,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "从理想互感器的额定铭牌和读数复原一次值。电流铭牌300 A比5 A，实测2 A。",
+        "stem_zh": "从理想互感器的额定铭牌和读数复原一次值。电流铭牌300 A比5 A，二次侧实测有效值为2 A。",
         "expected_answer": "120 A",
         "final_answer": "120 A",
         "action_zh": "120 A。",
@@ -5826,7 +5876,7 @@
           {
             "key": "A",
             "text": "60 A",
-            "misconception_code": "hp_trans_equiv_r_turns_sq"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -5867,24 +5917,24 @@
               "D": "看输入输出绕组是否共用导电的一段"
             },
             "distractor_misconceptions": {
-              "A": "hp_trans_equiv_r_turns_sq",
-              "B": "hp_trans_dc_or_causal_order",
-              "C": "hp_faraday_turns_n_drop"
+              "A": "hp_trans_dc_or_causal_order",
+              "B": "hp_faraday_turns_n_drop",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两回路共用一段金属导线。"
+                "prompt_zh": "区分电压变换和两回路的连接关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个回路共用一段导线，能否认为两回路完全电气隔离？",
+                "prompt_zh": "只知道输出电压很小，能确定设备内部两绕组的连接方式吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不能",
+                  "能"
                 ],
                 "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
@@ -5916,7 +5966,7 @@
               "D": "30 A"
             },
             "distractor_misconceptions": {
-              "A": "hp_trans_equiv_r_turns_sq",
+              "A": "formula_misapplied",
               "C": "hp_trans_dc_or_causal_order",
               "D": "hp_faraday_turns_n_drop"
             },
@@ -5924,7 +5974,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用铭牌一次额定值除以二次额定值。"
+                "prompt_zh": "把同侧的额定值与对应示数对齐，辨认题给倍率的方向。"
               },
               {
                 "level": 2,
@@ -6010,7 +6060,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_trans_equiv_r_turns_sq"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
@@ -6095,9 +6145,9 @@
             "D": "升压器副边和降压器原边所在回路的电流"
           },
           "distractor_misconceptions": {
-            "A": "hp_grid_loss_u_vs_du_mix",
-            "B": "hp_internal_res_omitted",
-            "C": "hp_trans_dc_or_causal_order"
+            "A": "hp_trans_dc_or_causal_order",
+            "B": "hp_trans_dc_or_causal_order",
+            "C": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -6145,8 +6195,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_grid_loss_u_vs_du_mix",
-            "B": "hp_internal_res_omitted",
-            "C": "hp_trans_dc_or_causal_order"
+            "B": "hp_trans_dc_or_causal_order",
+            "C": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -6189,13 +6239,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_trans_dc_or_causal_order"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_trans_dc_or_causal_order"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": true,
@@ -6244,26 +6294,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_grid_loss_u_vs_du_mix",
-              "B": "hp_internal_res_omitted",
-              "C": "hp_trans_dc_or_causal_order"
+              "A": "formula_misapplied",
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "hp_grid_loss_u_vs_du_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较输入和输出。"
+                "prompt_zh": "给两只功率表之间的电路划出边界，标记能量流向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "理想变压器还要额外扣去铜损吗？",
+                "prompt_zh": "若中途另接一条支路向用户供电，原来的两只表是否仍足以唯一确定线损？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不用",
-                  "要"
+                  "足以",
+                  "不足以"
                 ],
-                "sub_expected": "不用",
+                "sub_expected": "不足以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6293,26 +6343,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_grid_loss_u_vs_du_mix",
-              "C": "hp_internal_res_omitted",
-              "D": "hp_trans_dc_or_causal_order"
+              "B": "formula_misapplied",
+              "C": "hp_ac_four_values_heat_charge",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求两表功率差。"
+                "prompt_zh": "分清损耗、送入和收到的功率，核对要比较的两个量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求占发送功率比例时应以哪一端作分母？",
+                "prompt_zh": "把两端功率都换成瓦特后，损失的百分比会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "送端",
-                  "受端"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "送端",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6332,17 +6382,17 @@
           {
             "key": "B",
             "text": "10%",
-            "misconception_code": "hp_grid_loss_u_vs_du_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "2.5%",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_ac_four_values_heat_charge"
           },
           {
             "key": "D",
             "text": "20%",
-            "misconception_code": "hp_trans_dc_or_causal_order"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -6399,12 +6449,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_trans_dc_or_causal_order"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_trans_dc_or_causal_order"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "D",
@@ -6436,7 +6486,9 @@
           "s1_w2": 0.004,
           "ans": 160,
           "w1": "2500000",
-          "w2": "0.00016"
+          "w2": "0.00016",
+          "w3": 320,
+          "s1_w3": 2.0
         },
         {
           "vP": 30,
@@ -6446,7 +6498,9 @@
           "s1_w2": 0.006,
           "ans": 180,
           "w1": "5000000",
-          "w2": "0.00018"
+          "w2": "0.00018",
+          "w3": 360,
+          "s1_w3": 3.0
         },
         {
           "vP": 40,
@@ -6456,7 +6510,9 @@
           "s1_w2": 0.008,
           "ans": 512,
           "w1": "3125000",
-          "w2": "0.000512"
+          "w2": "0.000512",
+          "w3": 1024,
+          "s1_w3": 4.0
         },
         {
           "vP": 50,
@@ -6466,7 +6522,9 @@
           "s1_w2": 0.01,
           "ans": 600,
           "w1": "4166666.66667",
-          "w2": "0.0006"
+          "w2": "0.0006",
+          "w3": 1200,
+          "s1_w3": 5.0
         },
         {
           "vP": 40,
@@ -6476,7 +6534,9 @@
           "s1_w2": 0.004,
           "ans": 240,
           "w1": "6666666.66667",
-          "w2": "0.00024"
+          "w2": "0.00024",
+          "w3": 480,
+          "s1_w3": 2.0
         },
         {
           "vP": 60,
@@ -6486,7 +6546,9 @@
           "s1_w2": 0.006,
           "ans": 360,
           "w1": "10000000",
-          "w2": "0.00036"
+          "w2": "0.00036",
+          "w3": 720,
+          "s1_w3": 3.0
         },
         {
           "vP": 80,
@@ -6496,7 +6558,9 @@
           "s1_w2": 0.008,
           "ans": 320,
           "w1": "20000000",
-          "w2": "0.00032"
+          "w2": "0.00032",
+          "w3": 640,
+          "s1_w3": 4.0
         },
         {
           "vP": 100,
@@ -6506,7 +6570,9 @@
           "s1_w2": 0.01,
           "ans": 400,
           "w1": "25000000",
-          "w2": "0.0004"
+          "w2": "0.0004",
+          "w3": 800,
+          "s1_w3": 5.0
         }
       ],
       "stem_zh_template": "单相交流输电线路的送端有功功率为 {vP} kW，送端电压有效值 {vU2} V，往返输电线总电阻为 {vr} Ω。全电路等效为纯电阻，忽略其他损耗。由输电电流有效值求线路损耗功率。",
@@ -6524,7 +6590,7 @@
           "checker": "check_ac_transformer",
           "distractor_misconceptions": {
             "{s1_w2}": "hp_si_base_unit_mix",
-            "{vU2}": "hp_grid_loss_u_vs_du_mix"
+            "{s1_w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -6566,7 +6632,8 @@
           "checker": "check_ac_transformer",
           "distractor_misconceptions": {
             "{w1}": "hp_grid_loss_u_vs_du_mix",
-            "{w2}": "hp_si_base_unit_mix"
+            "{w2}": "hp_si_base_unit_mix",
+            "{w3}": "hp_circuit_series_parallel_eq_err"
           },
           "hints": [
             {
@@ -6627,7 +6694,7 @@
             "checker": "check_ac_transformer",
             "distractor_misconceptions": {
               "5000": "hp_grid_loss_u_vs_du_mix",
-              "400": "hp_grid_loss_u_vs_du_mix"
+              "400": "hp_si_base_unit_mix"
             },
             "hints": [
               {
@@ -6670,7 +6737,7 @@
             "distractor_misconceptions": {
               "50": "hp_grid_loss_u_vs_du_mix",
               "49.96": "hp_si_base_unit_mix",
-              "0.4": "hp_grid_loss_u_vs_du_mix"
+              "0.4": "formula_misapplied"
             },
             "hints": [
               {
@@ -6768,14 +6835,14 @@
           "proof": "低线阻使负载分得的电压比例上升。"
         }
       ],
-      "stem_zh_template": "两台变压器理想且变比固定，用户纯电阻并联，导线有恒定正电阻，无自动调压。升压器原先的发送端电压有效值为{sc}。稳态关系怎样？",
+      "stem_zh_template": "两台变压器理想且变比固定，用户纯电阻并联，导线视为纯电阻，阻值为正，除题中指明的调整外各电阻均不变，无自动调压。升压器原先的发送端电压有效值为{sc}。稳态关系怎样？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u11.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "为什么在有线阻的输电系统中，并入更多相同电阻用户会影响原用户的端电压？",
+          "prompt_zh": "若发送端电压固定，变比固定，线路有电阻且没有主动调压，并入更多相同的纯电阻用户为何影响原用户电压？",
           "action_zh": "等效负载改变，线路电流和分压随之改变。",
           "why_zh": "负载与线路存在串联分压关系，零线阻或主动调压时结论可能不同。",
           "checker": "check_ac_transformer",
@@ -6787,15 +6854,15 @@
             "D": "各用户一定有独立恒压电源"
           },
           "distractor_misconceptions": {
-            "A": "hp_grid_loss_u_vs_du_mix",
-            "B": "hp_trans_equiv_r_turns_sq",
-            "D": "hp_internal_res_omitted"
+            "A": "hp_trans_equiv_r_turns_sq",
+            "B": "hp_circuit_series_parallel_eq_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用户并联增多。"
+              "prompt_zh": "把并入的用户作为一个新支路画出。"
             },
             {
               "level": 2,
@@ -6836,8 +6903,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_grid_loss_u_vs_du_mix",
-            "C": "hp_trans_equiv_r_turns_sq",
+            "B": "hp_circuit_series_parallel_eq_err",
+            "C": "hp_grid_loss_u_vs_du_mix",
             "D": "hp_internal_res_omitted"
           },
           "hints": [
@@ -6881,13 +6948,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_grid_loss_u_vs_du_mix"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_trans_equiv_r_turns_sq"
+          "misconception_code": "hp_grid_loss_u_vs_du_mix"
         },
         {
           "is_correct": false,
@@ -6908,7 +6975,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "线路总电阻恒定，原先线路电流10 A，用户负载调整后电流为5 A。",
+        "stem_zh": "理想降压器向并联电阻用户供电。线路总电阻恒定，所列电流为线路电流有效值。原先为10 A，用户负载调整后电流为5 A。",
         "expected_answer": "四分之一",
         "final_answer": "四分之一",
         "action_zh": "四分之一。",
@@ -6936,9 +7003,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_grid_loss_u_vs_du_mix",
+              "B": "hp_trans_dc_or_causal_order",
               "C": "hp_trans_equiv_r_turns_sq",
-              "D": "hp_internal_res_omitted"
+              "D": "hp_faraday_turns_n_drop"
             },
             "hints": [
               {
@@ -6979,32 +7046,32 @@
             "unit_suffix": null,
             "options": {
               "A": "四分之一",
-              "B": "1.44倍",
-              "C": "2.25倍",
-              "D": "1.5倍"
+              "B": "原来的一半",
+              "C": "保持原值",
+              "D": "4倍"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_grid_loss_u_vs_du_mix",
-              "C": "hp_trans_equiv_r_turns_sq",
-              "D": "hp_internal_res_omitted"
+              "B": "hp_ac_four_values_heat_charge",
+              "C": "hp_grid_loss_u_vs_du_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较前后电流的平方。"
+                "prompt_zh": "分清线路热功率与用户得到的功率，比较两个工况中哪些量保持不变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "线阻固定时，功率与电流成一次正比吗？",
+                "prompt_zh": "若只将电流方向反过来，线阻发热会变化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "不是"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7023,18 +7090,18 @@
           },
           {
             "key": "B",
-            "text": "1.44倍",
-            "misconception_code": "hp_grid_loss_u_vs_du_mix"
+            "text": "原来的一半",
+            "misconception_code": "hp_ac_four_values_heat_charge"
           },
           {
             "key": "C",
-            "text": "2.25倍",
-            "misconception_code": "hp_trans_equiv_r_turns_sq"
+            "text": "保持原值",
+            "misconception_code": "hp_grid_loss_u_vs_du_mix"
           },
           {
             "key": "D",
-            "text": "1.5倍",
-            "misconception_code": "hp_internal_res_omitted"
+            "text": "4倍",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -7091,12 +7158,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_grid_loss_u_vs_du_mix"
+          "misconception_code": "hp_circuit_series_parallel_eq_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_trans_equiv_r_turns_sq"
+          "misconception_code": "hp_grid_loss_u_vs_du_mix"
         },
         {
           "key": "D",
@@ -7129,16 +7196,16 @@
           "ok": "回路电流逐渐减小，电场能逐渐增大",
           "w1": "充电过程中回路电流 $i$ 持续增大直至充电结束",
           "w2": "充电完毕瞬间电场能与磁场能同时达到最大值",
-          "w3": "充电过程中电荷量 $q$ 与电流 $i$ 反相位即同时过零",
+          "w3": "极板的有向电荷与回路电流每次同时过零",
           "proof": "回路电流 $i$ 逐渐减小，磁场能转化为电场能，极板电荷量 $q$ 与电压 $u$ 逐渐增大，充电完毕瞬间 $i = 0$ 而 $q$ 达最大。电流减小，极板异号电荷不断积累。"
         },
         {
           "sc": "判断理想 $LC$ 振荡电路中电荷量 $q(t)$ 与电流 $i(t)$ 的周期性相位关系",
-          "ok": "相位相差四分之一周期",
+          "ok": "两者正峰的最小时间差为四分之一周期",
           "w1": "$q(t)$ 与 $i(t)$ 相位差为 $\\pi$",
           "w2": "$q(t)$ 与 $i(t)$ 同相位，同时达到波峰",
           "w3": "电场能变化的周期等于电磁振荡周期 $T$",
-          "proof": "若 $q(t) = Q_m\\cos(\\omega t)$，则 $i(t)$ 按正弦规律变化，两者相位差为 $\\frac{\\pi}{2}$ 即相差四分之一周期。峰值和相邻零点相隔四分之一周期。"
+          "proof": "设 $q=Q_m\\cos(\\omega t)$，取流入参考极板为正，则 $i=-\\omega Q_m\\sin(\\omega t)$。改取反方向，电流只变号。两者相位差的绝对值取最小值为 $\\pi/2$。"
         },
         {
           "sc": "比较两次自由振荡，其他条件相同，第二次把平行板间距调大后固定，忽略边缘效应",
@@ -7167,20 +7234,20 @@
           "expected_answer": "A",
           "options": {
             "A": "电容器的极板电荷与线圈中的电流",
-            "B": "两元件的质量",
-            "C": "两个元件的电阻之和",
-            "D": "回路导线的直流热功率"
+            "B": "只看极板电压的正负和线圈的匝数",
+            "C": "两个元件各自的直流电阻",
+            "D": "电容器的直流热功率和线圈的电阻热功率"
           },
           "distractor_misconceptions": {
             "B": "hp_cap_const_q_vs_u",
-            "C": "hp_lenz_induce_b_dir_err",
-            "D": "hp_faraday_turns_n_drop"
+            "C": "hp_non_pure_r_ohm_misuse",
+            "D": "hp_cap_it_area_q_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "电荷量正负改变，绝对值不变。"
+              "prompt_zh": "在一次充放电过程中，分别找出与电场、磁场直接联系的量。"
             },
             {
               "level": 2,
@@ -7221,9 +7288,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_cap_const_q_vs_u",
-            "B": "hp_lenz_induce_b_dir_err",
-            "D": "hp_faraday_turns_n_drop"
+            "A": "hp_shm_phase_quarter_t_err",
+            "B": "hp_cap_it_area_q_err",
+            "D": "hp_cap_const_q_vs_u"
           },
           "hints": [
             {
@@ -7256,13 +7323,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "hp_shm_phase_quarter_t_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_cap_it_area_q_err"
         },
         {
           "is_correct": true,
@@ -7274,7 +7341,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_cap_const_q_vs_u"
         }
       ],
       "unseen_transfer": {
@@ -7293,7 +7360,7 @@
           {
             "key": "B",
             "text": "100%",
-            "misconception_code": "hp_lenz_induce_b_dir_err"
+            "misconception_code": "hp_shm_phase_quarter_t_err"
           },
           {
             "key": "C",
@@ -7303,7 +7370,7 @@
           {
             "key": "D",
             "text": "0%",
-            "misconception_code": "hp_faraday_turns_n_drop"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7329,9 +7396,9 @@
               "D": "只有电压为零时才有电流"
             },
             "distractor_misconceptions": {
-              "A": "hp_cap_const_q_vs_u",
-              "C": "hp_lenz_induce_b_dir_err",
-              "D": "hp_faraday_turns_n_drop"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_xt_vt_slope_area_mix",
+              "D": "hp_cap_it_area_q_err"
             },
             "hints": [
               {
@@ -7379,25 +7446,25 @@
             },
             "distractor_misconceptions": {
               "A": "hp_cap_const_q_vs_u",
-              "B": "hp_lenz_induce_b_dir_err",
-              "D": "hp_faraday_turns_n_drop"
+              "B": "hp_shm_phase_quarter_t_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把此时电场能和电压最高时作比。"
+                "prompt_zh": "先画出两处能量的分配图，找出总能量不变的依据。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电场能与电压平方成正比吗？",
+                "prompt_zh": "同一电容器若电压只变号，电场能会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7467,12 +7534,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "hp_shm_phase_quarter_t_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_lenz_induce_b_dir_err"
+          "misconception_code": "hp_cap_it_area_q_err"
         },
         {
           "key": "C",
@@ -7482,7 +7549,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_cap_const_q_vs_u"
         }
       ]
     },
@@ -7557,15 +7624,15 @@
             "D": "接入回路的时刻"
           },
           "distractor_misconceptions": {
-            "A": "hp_cap_const_q_vs_u",
-            "B": "hp_dim_homogeneity_exp_err",
-            "D": "hp_self_induct_flash_cond_err"
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_cap_const_q_vs_u",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一个周期过去。"
+              "prompt_zh": "区分元件本身的参数和某次振荡的初始状态。"
             },
             {
               "level": 2,
@@ -7606,9 +7673,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_cap_const_q_vs_u",
-            "B": "hp_dim_homogeneity_exp_err",
-            "D": "hp_self_induct_flash_cond_err"
+            "A": "formula_misapplied",
+            "B": "hp_cap_const_q_vs_u",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -7645,13 +7712,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "hp_cap_const_q_vs_u"
         },
         {
           "is_correct": true,
@@ -7663,7 +7730,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ],
       "unseen_transfer": {
@@ -7706,26 +7773,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_cap_const_q_vs_u",
-              "C": "hp_dim_homogeneity_exp_err",
-              "D": "hp_self_induct_flash_cond_err"
+              "B": "hp_dim_homogeneity_exp_err",
+              "C": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每次振荡所需时间加倍。"
+                "prompt_zh": "标出振荡次数、记录时长以及频率的单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每次振荡所需时间加倍，单位时间内完成的振荡次数怎样变化？",
+                "prompt_zh": "取相同的时间窗口，完成的振荡次数越多，频率越高还是越低？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更多",
-                  "更少"
+                  "越高",
+                  "越低"
                 ],
-                "sub_expected": "更少",
+                "sub_expected": "越高",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7755,9 +7822,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_cap_const_q_vs_u",
+              "B": "formula_misapplied",
               "C": "hp_dim_homogeneity_exp_err",
-              "D": "hp_self_induct_flash_cond_err"
+              "D": "hp_cap_const_q_vs_u"
             },
             "hints": [
               {
@@ -7768,13 +7835,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若周期加倍，电容只需加倍吗？",
+                "prompt_zh": "调节时如果电感也一起改变，仅凭固有频率能唯一确定电容量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还要更多",
-                  "只需加倍"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "还要更多",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7794,7 +7861,7 @@
           {
             "key": "B",
             "text": "1/4",
-            "misconception_code": "hp_cap_const_q_vs_u"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -7804,7 +7871,7 @@
           {
             "key": "D",
             "text": "2",
-            "misconception_code": "hp_self_induct_flash_cond_err"
+            "misconception_code": "hp_cap_const_q_vs_u"
           }
         ],
         "concept_rubric": [
@@ -7856,12 +7923,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_dim_homogeneity_exp_err"
+          "misconception_code": "hp_cap_const_q_vs_u"
         },
         {
           "key": "C",
@@ -7871,7 +7938,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "hp_dim_homogeneity_exp_err"
         }
       ]
     },
@@ -7895,7 +7962,7 @@
           "proof": "边界两边频率相同，波长随速率减小。"
         },
         {
-          "sc": "真空中远离波源的平面电磁波",
+          "sc": "真空中远离波源、沿单一方向传播的平面电磁波",
           "ok": "电场、磁场均垂直传播方向",
           "w1": "电场必沿传播方向振动",
           "w2": "磁场为零",
@@ -7903,7 +7970,7 @@
           "proof": "两场相互垂直，构成横波。"
         },
         {
-          "sc": "广播电台发送语音，改变高频载波的振幅",
+          "sc": "广播电台发送语音，用音频信号控制高频载波的振幅",
           "ok": "实现调幅",
           "w1": "只是在接收端解调",
           "w2": "把声波直接送入真空",
@@ -7946,9 +8013,9 @@
             "D": "真空中必须有移动的声源"
           },
           "distractor_misconceptions": {
-            "A": "hp_optics_medium_ray_geom_err",
-            "B": "hp_si_base_unit_mix",
-            "D": "hp_wave_particle_drift_err"
+            "A": "hp_wave_particle_drift_err",
+            "B": "domain_boundary_omitted",
+            "D": "hp_optics_medium_ray_geom_err"
           },
           "hints": [
             {
@@ -7959,13 +8026,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "光是否还可在内部传播？",
+              "prompt_zh": "如果传播的是普通声波，把容器内的气体抽去会影响经气体传到外部的声音吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不可以",
-                "可以"
+                "会",
+                "不会"
               ],
-              "sub_expected": "可以",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7996,8 +8063,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_optics_medium_ray_geom_err",
-            "B": "hp_si_base_unit_mix",
-            "C": "hp_wave_particle_drift_err"
+            "B": "hp_wave_particle_drift_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8040,13 +8107,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_wave_particle_drift_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -8095,9 +8162,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_optics_medium_ray_geom_err",
-              "B": "hp_si_base_unit_mix",
-              "D": "hp_wave_particle_drift_err"
+              "A": "hp_dim_homogeneity_exp_err",
+              "B": "formula_misapplied",
+              "D": "hp_si_base_unit_mix"
             },
             "hints": [
               {
@@ -8108,13 +8175,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "赫兹对应每秒多少次这种量吗？",
+                "prompt_zh": "以秒为时间单位时，频率的单位可写成秒的倒数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8144,9 +8211,9 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_optics_medium_ray_geom_err",
-              "C": "hp_si_base_unit_mix",
-              "D": "hp_wave_particle_drift_err"
+              "A": "hp_si_base_unit_mix",
+              "C": "formula_misapplied",
+              "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
@@ -8178,7 +8245,7 @@
           {
             "key": "A",
             "text": "0.50 m",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "B",
@@ -8188,12 +8255,12 @@
           {
             "key": "C",
             "text": "15 m",
-            "misconception_code": "hp_si_base_unit_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "30 m",
-            "misconception_code": "hp_wave_particle_drift_err"
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           }
         ],
         "concept_rubric": [
@@ -8250,12 +8317,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "hp_wave_particle_drift_err"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_wave_particle_drift_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -8330,14 +8397,14 @@
           "expected_answer": "A",
           "options": {
             "A": "读清坐标轴后，比较工作范围内不同温度对应的阻值",
-            "B": "看器件颜色",
-            "C": "仅凭电阻的单位",
-            "D": "所有敏感电阻必定同向变化"
+            "B": "只按温度的数值大小判断，不读纵轴",
+            "C": "看阻值用千欧还是欧作单位",
+            "D": "假定一切电阻都具有相同的温度系数"
           },
           "distractor_misconceptions": {
-            "B": "hp_sensor_ntc_ldr_dir_swap",
-            "C": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_divider_vs_limiter_choice"
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "hp_dim_homogeneity_exp_err",
+            "D": "hp_sensor_ntc_ldr_dir_swap"
           },
           "hints": [
             {
@@ -8386,7 +8453,7 @@
           "distractor_misconceptions": {
             "A": "hp_sensor_ntc_ldr_dir_swap",
             "B": "hp_circuit_series_parallel_eq_err",
-            "D": "hp_divider_vs_limiter_choice"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8441,7 +8508,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8469,7 +8536,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "传感器电阻与定值电阻串联分压，供电电压恒定，输出取传感器两端。怎样判断输出方向？",
+            "prompt_zh": "供电恒定，输出取传感器两端，怎样判断它占供电电压的份额？",
             "action_zh": "比较传感器电阻占总电阻的比例。",
             "why_zh": "阻值之和改变时总电流也会改变，分压比例决定输出。",
             "checker": "check_circuit_experiment",
@@ -8478,15 +8545,15 @@
             "unit_suffix": null,
             "options": {
               "A": "比较传感器电阻占总电阻的比例",
-              "B": "只看传感器电阻增加的绝对值",
-              "C": "只取电源电流作电压",
-              "D": "不管输出取哪端都同向变化"
+              "B": "把传感器阻值的变化率直接当作输出电压的变化率",
+              "C": "认为电源电流的读数就是该电压读数",
+              "D": "认为输出取哪只电阻两端都同向变化"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_sensor_ntc_ldr_dir_swap",
-              "C": "hp_circuit_series_parallel_eq_err",
-              "D": "hp_divider_vs_limiter_choice"
+              "B": "hp_divider_vs_limiter_choice",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
@@ -8533,9 +8600,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_sensor_ntc_ldr_dir_swap",
-              "B": "hp_circuit_series_parallel_eq_err",
-              "C": "hp_divider_vs_limiter_choice"
+              "A": "hp_circuit_series_parallel_eq_err",
+              "B": "hp_divider_vs_limiter_choice",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8567,17 +8634,17 @@
           {
             "key": "A",
             "text": "3 V",
-            "misconception_code": "hp_sensor_ntc_ldr_dir_swap"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "B",
             "text": "4 V",
-            "misconception_code": "hp_circuit_series_parallel_eq_err"
+            "misconception_code": "hp_divider_vs_limiter_choice"
           },
           {
             "key": "C",
             "text": "6 V",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -8649,7 +8716,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8697,7 +8764,7 @@
           "w3": "round(E * R0 / (R0 + RG), 4)"
         }
       },
-      "stem_zh_template": "电动势 {E} V、内阻 {r} Ω 的直流电源外接 {R0} Ω 定值电阻和光敏电阻，二者串联。光照增强后，光敏电阻降至 {RG} Ω。输入电阻视为无穷大的检测模块并在定值电阻两端。由这时电源的路端电压求检测模块的信号电压。",
+      "stem_zh_template": "仿真电路中，元件按给定阻值计算，忽略自热，不作实物选型依据。电动势 {E} V、内阻 {r} Ω 的直流电源外接 {R0} Ω 定值电阻和光敏电阻，二者串联。光照增强后，光敏电阻降至 {RG} Ω。输入电阻视为无穷大的检测模块并在定值电阻两端。由这时电源的路端电压求检测模块的信号电压。",
       "final_answer_template": "{U0} V",
       "steps": [
         {
@@ -8706,7 +8773,7 @@
           "kc_id": "h_phys.u11.t08.s2",
           "answer_type": "numeric",
           "prompt_zh": "求路端电压（V，必要时取六位有效数字）。",
-          "action_zh": "$U_{\\text{外}} = \\frac{ {R0} + {RG}}{ {R0} + {RG} + {r}} \\times {E} = {U_ext}\\text{ V}$。",
+          "action_zh": "$U_{\\text{外}} = \\frac{ {R0} + {RG}}{ {R0} + {RG} + {r}} \\times {E} \\approx {U_ext}\\text{ V}$。",
           "why_zh": "路端电压是整个外电路总端压 $E - Ir$，切不可把串联电路中单个分压电阻 $R_0$ 的电压错称为路端电压。",
           "checker": "check_closed_circuit_r",
           "enforce_target_unit": false,
@@ -8739,7 +8806,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$U_{\\text{外}} = \\frac{ {R0} + {RG}}{ {R0} + {RG} + {r}} \\times {E} = {U_ext}\\text{ V}$。"
+              "prompt_zh": "$U_{\\text{外}} = \\frac{ {R0} + {RG}}{ {R0} + {RG} + {r}} \\times {E} \\approx {U_ext}\\text{ V}$。"
             }
           ]
         },
@@ -8749,7 +8816,7 @@
           "kc_id": "h_phys.u11.t08.s2",
           "answer_type": "numeric",
           "prompt_zh": "光敏电阻受光后，定值电阻两端的信号电压为多少（V，必要时保留六位有效数字）？",
-          "action_zh": "$U_0 = \\frac{ {R0} }{ {R0} + {RG} + {r}} \\times {E} = {U0}\\text{ V}$。",
+          "action_zh": "$U_0 = \\frac{ {R0} }{ {R0} + {RG} + {r}} \\times {E} \\approx {U0}\\text{ V}$。",
           "why_zh": "检测器几乎不取电流，定值电阻的电压随干路电流增大而增大。若电源内阻非零，此时路端电压反而会减小。",
           "checker": "check_circuit_experiment",
           "enforce_target_unit": false,
@@ -8757,7 +8824,7 @@
           "unit_suffix": "V",
           "expected_answer": "{U0}",
           "distractor_misconceptions": {
-            "{w1}": "hp_divider_vs_limiter_choice",
+            "{w1}": "hp_circuit_series_parallel_eq_err",
             "{w2}": "hp_divider_vs_limiter_choice",
             "{w3}": "hp_internal_res_omitted"
           },
@@ -8782,7 +8849,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$U_0 = \\frac{ {R0} }{ {R0} + {RG} + {r}} \\times {E} = {U0}\\text{ V}$。"
+              "prompt_zh": "$U_0 = \\frac{ {R0} }{ {R0} + {RG} + {r}} \\times {E} \\approx {U0}\\text{ V}$。"
             }
           ]
         }
@@ -8864,7 +8931,7 @@
             "expected_answer": "3",
             "distractor_misconceptions": {
               "7.5": "hp_divider_vs_limiter_choice",
-              "10.5": "hp_divider_vs_limiter_choice",
+              "10.5": "hp_circuit_series_parallel_eq_err",
               "6": "hp_sensor_ntc_ldr_dir_swap"
             },
             "hints": [
@@ -8876,11 +8943,11 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "定值电阻与光敏电阻串联接在恒压源上，光敏电阻变小时，它自身的分压怎样变化？",
+                "prompt_zh": "若光敏电阻减小，在其他电阻不变时，它占含内阻的总电阻的比例如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大",
-                  "减小"
+                  "减小",
+                  "增大"
                 ],
                 "sub_expected": "减小",
                 "sub_checker": "check_closed_choice"
@@ -8907,7 +8974,7 @@
           {
             "key": "C",
             "text": "10.5 V",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "D",
@@ -9008,9 +9075,9 @@
             "D": "任何电阻增大都使灯亮"
           },
           "distractor_misconceptions": {
-            "A": "hp_sensor_ntc_ldr_dir_swap",
-            "C": "hp_divider_vs_limiter_choice",
-            "D": "hp_internal_res_omitted"
+            "A": "domain_boundary_omitted",
+            "C": "hp_circuit_series_parallel_eq_err",
+            "D": "hp_sensor_ntc_ldr_dir_swap"
           },
           "hints": [
             {
@@ -9058,8 +9125,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_sensor_ntc_ldr_dir_swap",
-            "B": "hp_divider_vs_limiter_choice",
-            "C": "hp_internal_res_omitted"
+            "B": "domain_boundary_omitted",
+            "C": "hp_divider_vs_limiter_choice"
           },
           "hints": [
             {
@@ -9102,13 +9169,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_divider_vs_limiter_choice"
         },
         {
           "is_correct": true,
@@ -9129,7 +9196,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "恒定6 V控制电源与150 Ω线圈、热敏电阻、可调电阻串联。线圈由释放转为吸合的临界电流10 mA，目标温度下热敏电阻为150 Ω。",
+        "stem_zh": "控制与负载回路各自独立。恒定6 V控制电源与150 Ω线圈、热敏电阻、可调电阻串联。线圈由释放转为吸合的临界电流10 mA，目标温度下热敏电阻为150 Ω。",
         "expected_answer": "300 Ω",
         "final_answer": "300 Ω",
         "action_zh": "300 Ω。",
@@ -9142,7 +9209,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "怎样从继电器线圈吸合电流反求控制电路需要的电阻？",
+            "prompt_zh": "怎样由线圈吸合电流反求所需的可调电阻？",
             "action_zh": "用控制电压除以吸合电流得到总电阻，再扣除其他串联电阻。",
             "why_zh": "控制支路按串联回路计算，电源、线圈、传感器和限流电阻都要按接线计入。",
             "checker": "check_circuit_experiment",
@@ -9150,33 +9217,33 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "只用工作灯的额定电流",
+              "A": "把负载的额定电流当成吸合电流来求总电阻",
               "B": "用控制电压除以吸合电流得到总电阻，再扣除其他串联电阻",
-              "C": "把控制电压乘线圈阻值",
-              "D": "只看继电器触点的电阻"
+              "C": "用控制电压与线圈阻值的乘积当作可调电阻",
+              "D": "只从控制回路的总电阻中扣除线圈电阻"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_sensor_ntc_ldr_dir_swap",
-              "C": "hp_divider_vs_limiter_choice",
-              "D": "hp_internal_res_omitted"
+              "A": "domain_boundary_omitted",
+              "C": "hp_dim_homogeneity_exp_err",
+              "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两支路独立供电。"
+                "prompt_zh": "标出吸合电流在控制回路中经过的元件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "工作灯的电流等于线圈电流吗？",
+                "prompt_zh": "负载的电流会经过独立供电的控制线圈吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9191,7 +9258,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u11.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "应把可调电阻调到多少？",
+            "prompt_zh": "要在目标温度下恰好达到吸合门限，可调电阻应为多少？",
             "action_zh": "300 Ω。",
             "why_zh": "临界总电阻600 Ω，其中线圈占150 Ω。扣除线圈及探头共300 Ω。",
             "checker": "check_circuit_experiment",
@@ -9206,15 +9273,15 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_sensor_ntc_ldr_dir_swap",
-              "C": "hp_divider_vs_limiter_choice",
-              "D": "hp_internal_res_omitted"
+              "B": "hp_si_base_unit_mix",
+              "C": "hp_circuit_series_parallel_eq_err",
+              "D": "hp_divider_vs_limiter_choice"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "求出临界总电阻后逐项扣除。"
+                "prompt_zh": "将计算出的阻值代回控制回路，检查临界电流。"
               },
               {
                 "level": 2,
@@ -9245,17 +9312,17 @@
           {
             "key": "B",
             "text": "200 Ω",
-            "misconception_code": "hp_sensor_ntc_ldr_dir_swap"
+            "misconception_code": "hp_si_base_unit_mix"
           },
           {
             "key": "C",
             "text": "100 Ω",
-            "misconception_code": "hp_divider_vs_limiter_choice"
+            "misconception_code": "hp_circuit_series_parallel_eq_err"
           },
           {
             "key": "D",
             "text": "0 Ω",
-            "misconception_code": "hp_internal_res_omitted"
+            "misconception_code": "hp_divider_vs_limiter_choice"
           }
         ],
         "concept_rubric": [
@@ -9312,12 +9379,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_divider_vs_limiter_choice"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_internal_res_omitted"
+          "misconception_code": "hp_divider_vs_limiter_choice"
         },
         {
           "key": "D",

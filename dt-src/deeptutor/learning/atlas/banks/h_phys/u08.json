@@ -16,17 +16,17 @@
       "variant_pool": [
         {
           "sc": "光滑水平面上小球受指向圆心的拉力做匀速圆周运动",
-          "ok": "速度大小不变但方向时刻改变，因此动量不断变化，而动能保持不变",
+          "ok": "动量方向时刻改变，动能不变",
           "w1": "动量大小和方向均保持不变，动能保持不变",
           "w2": "动量大小不变但方向改变，动能随动量方向改变而改变",
-          "w3": "动量和动能都随位置周期性增大和减小",
+          "w3": "动量大小和动能均随位置周期性增大和减小",
           "proof": "向心力改变方向，不改变速率。"
         },
         {
           "sc": "小球以初速度 $v_0$ 水平抛出做平抛运动，忽略空气阻力",
-          "ok": "速度大小增大且方向不断向下偏转，因此动量大小、动量方向与动能均不断变化",
-          "w1": "平抛过程机械能守恒，因此动量和动能均保持不变",
-          "w2": "动量大小不变，仅方向变化",
+          "ok": "速度大小增大，动量大小和动能增大，动量方向改变",
+          "w1": "动量大小不变，仅方向变化",
+          "w2": "机械能守恒，所以动能和动量均保持不变",
           "w3": "水平方向动量变化而竖直方向动量保持不变",
           "proof": "重力使竖直向下的分速度增大。"
         },
@@ -34,13 +34,13 @@
           "sc": "质量为 $m$ 的小球以速率 $v$ 垂直撞击竖直墙壁后以原速率 $v$ 反向弹回",
           "ok": "碰撞前后动能不变，但动量反向，动量变化量大小为 $2mv$",
           "w1": "碰撞前后速度大小不变，故动量变化量为零",
-          "w2": "碰撞前后动量不变，但动能反向变为负值",
+          "w2": "碰撞后动能变为原动能的相反数",
           "w3": "碰撞前后动量变化量大小为 $mv$",
           "proof": "选入射方向为正，末动量减初动量为$-2mv$。"
         },
         {
           "sc": "物体沿光滑水平面做匀速直线运动",
-          "ok": "速度大小和方向均保持不变，因此动量与动能均保持不变",
+          "ok": "动量与动能均保持不变",
           "w1": "动量大小不变但方向随时间不断偏转",
           "w2": "动量保持不变，但动能随运动时间不断增大",
           "w3": "物体虽在运动，但合外力为零故动量必为零",
@@ -55,7 +55,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u08.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "在同一惯性系中比较同一质量不变的物体的两个状态，动能相同能确定哪一项？",
+          "prompt_zh": "同一惯性系中，质量不变的物体在两个时刻的动能相同且非零，仅由此能确定哪一项？",
           "action_zh": "动量大小相等。",
           "why_zh": "由动量大小的平方等于质量与动能乘积的两倍，只能确定大小。",
           "checker": "choice.exact_with_misconception",
@@ -65,14 +65,14 @@
           "expected_answer": "C",
           "options": {
             "A": "动量方向相同",
-            "B": "动量变化量为零",
+            "B": "冲量大小一定等于初末动量大小之和",
             "C": "动量大小相等",
-            "D": "速度矢量相等"
+            "D": "两个时刻的加速度相同"
           },
           "distractor_misconceptions": {
             "A": "hp_momentum_scalar_add",
-            "B": "hp_vector_sign_unassigned",
-            "D": "hp_kinetic_thm_frame_err"
+            "B": "hp_force_parallelogram_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -120,8 +120,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_momentum_scalar_add",
-            "C": "hp_vector_sign_unassigned",
-            "D": "hp_kinetic_thm_frame_err"
+            "C": "hp_kinetic_thm_frame_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -166,13 +166,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -186,17 +186,17 @@
           {
             "key": "A",
             "text": "8比1",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "1比8",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_momentum_scalar_add"
           },
           {
             "key": "C",
             "text": "1比2",
-            "misconception_code": "hp_kinetic_thm_frame_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -212,7 +212,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "两个不同质量的物体动量大小相等且非零，怎样判断动能大小？",
+            "prompt_zh": "先比较另一对物体。质量不同而动量大小相等且非零，动能有何大小关系？",
             "action_zh": "质量小者动能大。",
             "why_zh": "动能等于动量大小平方除以两倍质量。",
             "checker": "choice.exact_with_misconception",
@@ -227,9 +227,9 @@
               "D": "只由两物体运动方向决定"
             },
             "distractor_misconceptions": {
-              "B": "hp_momentum_scalar_add",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_kinetic_thm_frame_err"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "hp_momentum_scalar_add"
             },
             "hints": [
               {
@@ -276,9 +276,9 @@
               "D": "2比1"
             },
             "distractor_misconceptions": {
-              "A": "hp_momentum_scalar_add",
-              "B": "hp_vector_sign_unassigned",
-              "C": "hp_kinetic_thm_frame_err"
+              "A": "formula_misapplied",
+              "B": "hp_momentum_scalar_add",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -375,12 +375,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -405,7 +405,8 @@
           "vv2": 3,
           "ans": 8,
           "w1": 2,
-          "w2": -8
+          "w2": -8,
+          "w3": 5
         },
         {
           "vm": 2,
@@ -413,7 +414,8 @@
           "vv2": 2,
           "ans": 12,
           "w1": 4,
-          "w2": -12
+          "w2": -12,
+          "w3": 8
         },
         {
           "vm": 1,
@@ -421,7 +423,8 @@
           "vv2": 4,
           "ans": 10,
           "w1": 2,
-          "w2": -10
+          "w2": -10,
+          "w3": 6
         },
         {
           "vm": 2,
@@ -429,7 +432,8 @@
           "vv2": 3,
           "ans": 16,
           "w1": 4,
-          "w2": -16
+          "w2": -16,
+          "w3": 10
         },
         {
           "vm": 3,
@@ -437,7 +441,8 @@
           "vv2": 2,
           "ans": 18,
           "w1": 6,
-          "w2": -18
+          "w2": -18,
+          "w3": 12
         },
         {
           "vm": 2,
@@ -445,7 +450,8 @@
           "vv2": 5,
           "ans": 22,
           "w1": 2,
-          "w2": -22
+          "w2": -22,
+          "w3": 12
         },
         {
           "vm": 1,
@@ -453,7 +459,8 @@
           "vv2": 6,
           "ans": 14,
           "w1": 2,
-          "w2": -14
+          "w2": -14,
+          "w3": 8
         },
         {
           "vm": 3,
@@ -461,7 +468,26 @@
           "vv2": 4,
           "ans": 27,
           "w1": 3,
-          "w2": -27
+          "w2": -27,
+          "w3": 15
+        },
+        {
+          "vm": 1,
+          "vv1": 3,
+          "vv2": 3,
+          "ans": 6,
+          "w1": 0,
+          "w2": -6,
+          "w3": 3
+        },
+        {
+          "vm": 2,
+          "vv1": 6,
+          "vv2": 6,
+          "ans": 24,
+          "w1": 0,
+          "w2": -24,
+          "w3": 12
         }
       ],
       "stem_zh_template": "质量 {vm} kg 的小球向右以 {vv1} m/s 的速率垂直撞击固定竖直墙，随后以 {vv2} m/s 的速率向左反弹。取向右为正，判断动量变化方向并计算变化量的大小。",
@@ -471,15 +497,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_phys.u08.t01.s2",
-          "prompt_zh": "动量变化量的水平分量有什么符号，方向怎样？",
+          "prompt_zh": "动量变化量指向哪里，它的水平分量是什么符号？",
           "action_zh": "为负，沿初速度反向",
           "why_zh": "末动量指向左，减去向右的初动量后仍指向左，两个贡献同向。",
           "answer_type": "choice",
           "expected_answer": "A",
           "checker": "check_momentum_vector",
           "distractor_misconceptions": {
-            "B": "hp_momentum_scalar_add",
-            "C": "hp_vector_sign_unassigned"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_momentum_scalar_add"
           },
           "hints": [
             {
@@ -518,7 +544,7 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_phys.u08.t01.s2",
-          "prompt_zh": "求研究对象的动量变化量的大小（单位为 kg·m/s）。",
+          "prompt_zh": "求小球或滑车动量变化量的大小（单位为 kg·m/s）。",
           "action_zh": "$\\lvert \\Delta p \\rvert = {vm} \\times ({vv1} + {vv2}) = {ans}\\text{ kg}\\cdot\\text{m/s}$。",
           "why_zh": "反向反弹时速度改变量大小为两速率之和。",
           "answer_type": "numeric",
@@ -526,7 +552,8 @@
           "checker": "check_momentum_vector",
           "distractor_misconceptions": {
             "{w1}": "hp_momentum_scalar_add",
-            "{w2}": "hp_vector_sign_unassigned"
+            "{w2}": "hp_vector_sign_unassigned",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -587,7 +614,7 @@
             "checker": "check_momentum_vector",
             "distractor_misconceptions": {
               "6": "hp_vector_sign_unassigned",
-              "0": "hp_sys_mom_dir_component_miss"
+              "0": "hp_momentum_scalar_add"
             },
             "hints": [
               {
@@ -628,9 +655,9 @@
             "expected_answer": "10",
             "checker": "check_momentum_vector",
             "distractor_misconceptions": {
-              "14": "hp_momentum_scalar_add",
+              "14": "hp_force_parallelogram_err",
               "2": "hp_momentum_scalar_add",
-              "8": "hp_sys_mom_dir_component_miss"
+              "8": "formula_misapplied"
             },
             "hints": [
               {
@@ -710,8 +737,8 @@
           "s1_w2": "round(0.25 * Fm, 4)",
           "s1_w3": "round(2 * Fm, 4)",
           "w1": "round(Fm * t, 4)",
-          "w2": "round(0.25 * Fm * t, 4)",
-          "w3": "Fm/t if t!=2 else 0"
+          "w2": "Fm*t/4 if t!=2 else Fm*t*2",
+          "w3": "Fm/t"
         }
       },
       "stem_zh_template": "一物体受方向不变的水平变力 $F$ 作用，其 $F$-$t$ 图像是一条过原点的倾斜直线，在 $t = 0$ 至 $t = {t}\\text{ s}$ 时间内，力从 $0$ 均匀增大到 $F_m = {Fm}\\text{ N}$。请利用 $F$-$t$ 图像面积确定平均作用力 $\\bar{F}$，再求该段时间内力的总冲量大小 $I$（单位：$\\text{N}\\cdot\\text{s}$）。",
@@ -732,7 +759,7 @@
           "expected_answer": "{Favg}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_xt_vt_slope_area_mix",
-            "{s1_w2}": "hp_xt_vt_slope_area_mix",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_xt_vt_slope_area_mix"
           },
           "hints": [
@@ -775,7 +802,7 @@
           "expected_answer": "{I}",
           "distractor_misconceptions": {
             "{w1}": "hp_xt_vt_slope_area_mix",
-            "{w2}": "hp_xt_vt_slope_area_mix",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -815,7 +842,7 @@
           "text_zh": "{w2} N·s",
           "is_correct": false,
           "answer_value": "{w2} N·s",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text_zh": "{I} N*s",
@@ -846,7 +873,7 @@
         "expected_answer": "8 N·s",
         "final_answer": "8 N·s",
         "action_zh": "(6-2)÷2 = 2 N。2×4 = 8 N·s。",
-        "why_zh": "水平力分量随时间线性变化，平均分量等于初末有向分量的算术平均，末值要带负号。水平冲量等于平均水平力乘全程用时，正负面积已经包含在平均值中。",
+        "why_zh": "水平力分量随时间线性变化，平均分量等于初末有向分量的算术平均，末值要带负号。图线在3 s时穿过时间轴。前3 s的正面积为9 N·s，后1 s的负贡献为−1 N·s，两段代数和等于平均力乘全程时间。",
         "symbolic_proof_mode": "sympy_proved",
         "audit_status": "verified",
         "steps": [
@@ -864,7 +891,7 @@
             "unit_suffix": "N",
             "expected_answer": "2",
             "distractor_misconceptions": {
-              "4": "hp_xt_vt_slope_area_mix",
+              "4": "sign_inversion",
               "2.5": "hp_xt_vt_slope_area_mix"
             },
             "hints": [
@@ -899,16 +926,16 @@
             "answer_type": "numeric",
             "prompt_zh": "求总冲量的水平分量（单位为 N·s）。",
             "action_zh": "2×4 = 8 N·s。",
-            "why_zh": "水平冲量等于平均水平力乘全程用时，正负面积已经包含在平均值中。",
+            "why_zh": "图线在3 s时穿过时间轴。前3 s的正面积为9 N·s，后1 s的负贡献为−1 N·s，两段代数和等于平均力乘全程时间。",
             "checker": "check_impulse_momentum",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": "N*s",
             "expected_answer": "8",
             "distractor_misconceptions": {
-              "16": "hp_xt_vt_slope_area_mix",
+              "16": "sign_inversion",
               "12": "hp_xt_vt_slope_area_mix",
-              "10": "hp_xt_vt_slope_area_mix"
+              "10": "formula_misapplied"
             },
             "hints": [
               {
@@ -931,7 +958,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "水平冲量等于平均水平力乘全程用时，正负面积已经包含在平均值中。2×4 = 8 N·s。"
+                "prompt_zh": "水平冲量等于平均水平力乘全程用时，正负面积已经包含在平均值中。2×4 = 8 N·s。分段复核，正向9 N·s加上反向的−1 N·s，合计8 N·s。"
               }
             ]
           }
@@ -940,7 +967,7 @@
           {
             "key": "A",
             "text": "16 N·s",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -955,7 +982,7 @@
           {
             "key": "D",
             "text": "10 N·s",
-            "misconception_code": "hp_xt_vt_slope_area_mix"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round(T*F+(G-F)*T/2))) + ' N·s'",
@@ -986,7 +1013,7 @@
         {
           "key": "B",
           "text": "{w2} N·s",
-          "misconception_code": "hp_xt_vt_slope_area_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -1012,8 +1039,8 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "竖直下落后在软垫上缓冲至静止，只考察接触缓冲的时间段，坐标向上为正",
-          "ok": "支持力冲量大于向上的合冲量",
+          "sc": "物体竖直下落后接触软垫，在非零时长内缓冲至静止，只研究接触段，向上为正",
+          "ok": "支持力冲量大于向上的合冲量，比较的是大小",
           "w1": "支持力冲量等于合冲量",
           "w2": "合冲量向下",
           "w3": "重力冲量向上",
@@ -1028,8 +1055,8 @@
           "proof": "支持力抵消重力的法向分量。"
         },
         {
-          "sc": "光滑水平面上一小球和另一小球正碰后反弹，只研究反弹球从碰撞前到刚分离的水平运动",
-          "ok": "水平动量变化等于另一球施加的冲量",
+          "sc": "光滑水平面上同高度的两光滑小球水平正碰，一球反弹。只研究反弹球从碰撞前到刚分离的水平运动",
+          "ok": "水平动量变化等于另一球施加的水平冲量",
           "w1": "单球动量守恒",
           "w2": "重力改变了水平动量",
           "w3": "初末速率必相等",
@@ -1044,7 +1071,7 @@
           "proof": "初始速度为零并不影响重力冲量。"
         },
         {
-          "sc": "滑块沿粗糙固定斜面向上滑动，尚未停下",
+          "sc": "滑块仅受重力、支持力与滑动摩擦力，沿粗糙固定斜面向上滑动，尚未停下",
           "ok": "重力冲量沿斜面的分量和摩擦力冲量均沿斜面向下",
           "w1": "摩擦冲量沿斜面向上",
           "w2": "只有重力改变沿斜面动量",
@@ -1071,9 +1098,9 @@
             "D": "所有外力冲量大小的和"
           },
           "distractor_misconceptions": {
-            "A": "hp_impulse_thm_net_force",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_fbd_missing_force"
+            "A": "hp_fbd_missing_force",
+            "C": "hp_impulse_thm_net_force",
+            "D": "hp_momentum_scalar_add"
           },
           "hints": [
             {
@@ -1121,8 +1148,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_impulse_thm_net_force",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_fbd_missing_force"
+            "C": "hp_fbd_missing_force",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -1171,13 +1198,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ],
       "unseen_transfer": {
@@ -1213,16 +1240,16 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "对全部力取绝对值后相加",
+              "A": "把各段冲量的大小相加",
               "B": "只取峰值乘总时间",
               "C": "以力乘位移替代冲量",
               "D": "把各段带符号的力乘时长再相加"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_impulse_thm_net_force",
-              "B": "hp_momentum_scalar_add",
-              "C": "hp_fbd_missing_force"
+              "A": "hp_momentum_scalar_add",
+              "B": "hp_xt_vt_slope_area_mix",
+              "C": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -1254,7 +1281,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "该两秒内的合冲量是多少？",
+            "prompt_zh": "两秒内滑车受到的合冲量的水平分量是多少？",
             "action_zh": "2 N·s。",
             "why_zh": "牵引力净冲量2 N·s，再加其他外力的冲量。竖直力相互平衡。",
             "checker": "check_momentum_vector",
@@ -1269,9 +1296,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_impulse_thm_net_force",
-              "B": "hp_momentum_scalar_add",
-              "D": "hp_fbd_missing_force"
+              "A": "hp_fbd_missing_force",
+              "B": "hp_vector_sign_unassigned",
+              "D": "hp_impulse_thm_net_force"
             },
             "hints": [
               {
@@ -1303,12 +1330,12 @@
           {
             "key": "A",
             "text": "0 N·s",
-            "misconception_code": "hp_impulse_thm_net_force"
+            "misconception_code": "hp_fbd_missing_force"
           },
           {
             "key": "B",
             "text": "−2 N·s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
@@ -1318,7 +1345,7 @@
           {
             "key": "D",
             "text": "4 N·s",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_impulse_thm_net_force"
           }
         ],
         "concept_rubric": [
@@ -1380,12 +1407,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_fbd_missing_force"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "hp_vector_sign_unassigned"
         }
       ]
     },
@@ -1634,7 +1661,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "冲量已包含重力的作用。"
+                "prompt_zh": "分别标出接触期间每个外力的方向，比较平均合力和软垫作用力。"
               },
               {
                 "level": 2,
@@ -1755,8 +1782,8 @@
           "expected_answer": "{dm_dt}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_fluid_impact_mass_rate",
-            "{s1_w2}": "hp_si_base_unit_mix",
-            "{s1_w3}": "hp_fluid_impact_mass_rate"
+            "{s1_w2}": "hp_dim_homogeneity_exp_err",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -1798,7 +1825,7 @@
           "expected_answer": "{F}",
           "distractor_misconceptions": {
             "{w1}": "hp_fluid_impact_mass_rate",
-            "{w2}": "hp_fluid_impact_mass_rate",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_momentum_scalar_add"
           },
           "hints": [
@@ -1839,7 +1866,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "稳定的水流以4 kg/s的质量流量、5 m/s的速率沿管轴水平进入弯管，以相同速率沿入射反向流出。进出口都与大气相通，均按零表压处理，忽略其他水平作用力。依次求每千克水的速度改变量大小和水对弯管沿入射方向的力大小。",
+        "stem_zh": "稳定的水流以4 kg/s的质量流量、5 m/s的速率沿管轴水平进入弯管，以相同速率沿入射反向流出。进出口都与大气相通，均按零表压处理，忽略其他水平作用力。依次求水流从入口到出口的速度改变量大小和水对弯管沿入射方向的力大小。",
         "expected_answer": "40 N",
         "final_answer": "40 N",
         "action_zh": "5+5 = 10 m/s。4×10 = 40 N。",
@@ -1852,7 +1879,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t02.s3",
             "answer_type": "numeric",
-            "prompt_zh": "求每千克水的速度改变量大小（单位为 m/s）。",
+            "prompt_zh": "求水流从入口到出口的速度改变量大小（单位为 m/s）。",
             "action_zh": "5+5 = 10 m/s。",
             "why_zh": "入口速度与出口速度等大反向，速度变化量大小为两倍入射速率。",
             "checker": "check_impulse_momentum",
@@ -1862,7 +1889,7 @@
             "expected_answer": "10",
             "distractor_misconceptions": {
               "0": "hp_momentum_scalar_add",
-              "5": "hp_momentum_scalar_add"
+              "5": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1904,14 +1931,14 @@
             "expected_answer": "40",
             "distractor_misconceptions": {
               "20": "hp_momentum_scalar_add",
-              "0": "hp_momentum_scalar_add",
-              "100": "hp_fluid_impact_mass_rate"
+              "0": "hp_fluid_impact_mass_rate",
+              "100": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将流量乘速度改变量。"
+                "prompt_zh": "比较同一小段时间内由弯管进、出口带入和带出的水平动量。"
               },
               {
                 "level": 2,
@@ -1947,12 +1974,12 @@
           {
             "key": "C",
             "text": "0 N",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_fluid_impact_mass_rate"
           },
           {
             "key": "D",
             "text": "100 N",
-            "misconception_code": "hp_fluid_impact_mass_rate"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round(r*(v-(-v))))) + ' N'",
@@ -1986,7 +2013,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "同一物体以相同速度竖直落在两种水平垫子上，均停下不反弹，软垫缓冲时间更长",
+          "sc": "同一物体以相同速度竖直落在软、硬两垫上，接触后均只受重力和支持力并停下不反弹，软垫缓冲时间更长",
           "ok": "软垫平均支持力较小",
           "w1": "软垫合冲量更小",
           "w2": "软垫重力冲量更小",
@@ -1996,13 +2023,13 @@
         {
           "sc": "竖直上抛球回到抛出点，只受重力",
           "ok": "重力做功为零，冲量向下",
-          "w1": "两者都为零",
+          "w1": "重力做功和重力冲量都为零",
           "w2": "冲量向上",
           "w3": "动能增加",
           "proof": "回到同一高度，末速度与初速度相反。"
         },
         {
-          "sc": "甲乙两车同质量，在光滑水平面从静止分别受相同水平恒力作用相同时间",
+          "sc": "甲乙两车同质量，在光滑水平面从静止分别受同向、等大的非零水平恒力作用相同时间且无其他水平力",
           "ok": "末动量与末动能分别相同",
           "w1": "只有动量相同",
           "w2": "只有动能相同",
@@ -2010,7 +2037,7 @@
           "proof": "各车得到相同的冲量，质量也相同。"
         },
         {
-          "sc": "光滑水平面上甲比乙重，分别从静止受相同水平恒力作用相同时间",
+          "sc": "光滑水平面上甲比乙重，分别从静止受同向、等大的非零水平恒力作用相同时间且无其他水平力",
           "ok": "末动量相同，乙动能较大",
           "w1": "甲动量较大，乙动能较大",
           "w2": "末动能相同",
@@ -2042,8 +2069,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_impulse_thm_net_force",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_fbd_missing_force"
+            "C": "hp_fbd_missing_force",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -2091,8 +2118,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_impulse_thm_net_force",
-            "B": "hp_momentum_scalar_add",
-            "C": "hp_fbd_missing_force"
+            "B": "hp_vector_sign_unassigned",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -2131,13 +2158,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -2148,7 +2175,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "两车经轻弹簧连接。系统向右的合外力在最初1 s为4 N，以后为2 N，总动量向右增加了给定值。增加5 kg·m/s。",
+        "stem_zh": "两车经轻弹簧连接。系统向右的合外力在最初1 s为4 N，以后为2 N。取向右为正，整个过程的总动量分量增加5 kg·m/s。",
         "expected_answer": "1.5 s",
         "final_answer": "1.5 s",
         "action_zh": "1.5 s。",
@@ -2157,7 +2184,7 @@
           {
             "key": "A",
             "text": "2 s",
-            "misconception_code": "hp_impulse_thm_net_force"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -2167,12 +2194,12 @@
           {
             "key": "C",
             "text": "2.5 s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_xt_vt_slope_area_mix"
           },
           {
             "key": "D",
             "text": "3 s",
-            "misconception_code": "hp_fbd_missing_force"
+            "misconception_code": "hp_impulse_thm_net_force"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2183,7 +2210,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "外力随时间变化，如何用动量定理求多体运动时长？",
+            "prompt_zh": "已知系统合外力沿直线的分量随时间的图线和总动量分量的改变量，应怎样建立求时长的方程？",
             "action_zh": "使合外力图线的有向面积等于系统总动量变化。",
             "why_zh": "沿同一轴累计外力冲量，分段求和并检验时间落在哪一段。",
             "checker": "choice.exact_with_misconception",
@@ -2198,9 +2225,9 @@
               "D": "使合外力图线的有向面积等于系统总动量变化"
             },
             "distractor_misconceptions": {
-              "A": "hp_impulse_thm_net_force",
-              "B": "hp_momentum_scalar_add",
-              "C": "hp_fbd_missing_force"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "domain_boundary_omitted",
+              "C": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -2247,9 +2274,9 @@
               "D": "3 s"
             },
             "distractor_misconceptions": {
-              "A": "hp_impulse_thm_net_force",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_fbd_missing_force"
+              "A": "formula_misapplied",
+              "C": "hp_xt_vt_slope_area_mix",
+              "D": "hp_impulse_thm_net_force"
             },
             "hints": [
               {
@@ -2341,12 +2368,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_fbd_missing_force"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -2375,7 +2402,7 @@
           "proof": "沿面有外冲量，近似精度取决于尺度。"
         },
         {
-          "sc": "光滑水平地面上，可移动槽与球初静止，球沿斜段滑下并有竖直速度",
+          "sc": "光滑水平地面上，球与仅能水平平动的槽初静止，球沿斜段滑下并有竖直速度",
           "ok": "球槽水平总动量守恒，竖直总动量有变化",
           "w1": "两方向都严格守恒",
           "w2": "仅竖直动量守恒",
@@ -2391,7 +2418,7 @@
           "proof": "槽无法反向运动以补偿球的水平动量。"
         },
         {
-          "sc": "炮弹在最高点急速炸裂，短时间内重力冲量非零但足够小",
+          "sc": "一物体在斜抛最高点迅速分裂，取其全部组成部分为系统，短时间内重力冲量非零但远小于选定的动量比较尺度",
           "ok": "总动量近似守恒，水平方向严格守恒",
           "w1": "重力此时消失",
           "w2": "各碎片动量分别守恒",
@@ -2407,7 +2434,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u08.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "在地面惯性系判断一个封闭定质量系统的水平动量是否在整个过程中恒定，应检查什么？",
+          "prompt_zh": "在地面惯性系中，判断一个质量固定且不交换物质的系统，其水平动量分量是否在整个过程中恒定，应检查什么？",
           "action_zh": "系统合外力的水平分量是否始终为零。",
           "why_zh": "总动量各分量分别由相应的外力分量决定。",
           "checker": "choice.exact_with_misconception",
@@ -2422,9 +2449,9 @@
             "D": "机械能是否守恒"
           },
           "distractor_misconceptions": {
-            "A": "hp_sys_mom_dir_component_miss",
-            "C": "hp_newton_action_pair",
-            "D": "hp_impulse_thm_net_force"
+            "A": "hp_newton_action_pair",
+            "C": "hp_sys_mom_dir_component_miss",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -2471,9 +2498,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_sys_mom_dir_component_miss",
-            "B": "hp_newton_action_pair",
-            "C": "hp_impulse_thm_net_force"
+            "A": "hp_impulse_thm_net_force",
+            "B": "hp_sys_mom_dir_component_miss",
+            "C": "hp_newton_action_pair"
           },
           "hints": [
             {
@@ -2506,19 +2533,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_impulse_thm_net_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_sys_mom_dir_component_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_impulse_thm_net_force"
+          "misconception_code": "hp_newton_action_pair"
         },
         {
           "is_correct": true,
@@ -2538,17 +2565,17 @@
           {
             "key": "A",
             "text": "恰好达标",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "不满足",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_impulse_thm_net_force"
           },
           {
             "key": "C",
             "text": "必须先知道每个内力",
-            "misconception_code": "hp_impulse_thm_net_force"
+            "misconception_code": "hp_newton_action_pair"
           },
           {
             "key": "D",
@@ -2564,7 +2591,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "要判断碰撞期间能否近似忽略某一方向的外力，较可靠的做法是什么？",
+            "prompt_zh": "碰撞期间，若要判断某一方向的合外力冲量可否忽略，较可靠的做法是什么？",
             "action_zh": "比较该方向外冲量与所需精度下的动量尺度。",
             "why_zh": "短时间有助于减小有限外力的冲量，但结论还看尺度与允许偏差。",
             "checker": "choice.exact_with_misconception",
@@ -2579,26 +2606,26 @@
               "D": "比较该方向外冲量与所需精度下的动量尺度"
             },
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "B": "hp_newton_action_pair",
-              "C": "hp_impulse_thm_net_force"
+              "A": "domain_boundary_omitted",
+              "B": "hp_impulse_thm_net_force",
+              "C": "hp_energy_conserv_noncons"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "外力恒定时缩短作用时间。"
+                "prompt_zh": "把作用在系统上的合外力分解，再考虑接触时间和要求的精度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对应冲量大小如何变化？",
+                "prompt_zh": "给定有限恒力，其他条件不变而作用时间缩短，对应的冲量大小怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大",
-                  "减小"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "减小",
+                "sub_expected": "变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2628,9 +2655,9 @@
               "D": "满足且有余量"
             },
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "B": "hp_newton_action_pair",
-              "C": "hp_impulse_thm_net_force"
+              "A": "formula_misapplied",
+              "B": "hp_impulse_thm_net_force",
+              "C": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -2641,13 +2668,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "百分之一对应几分之几？",
+                "prompt_zh": "估计偏差是否超限时，向左与向右的同等大小的外冲量是否需用同一个误差限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一百分之一",
-                  "十分之一"
+                  "是",
+                  "否"
                 ],
-                "sub_expected": "一百分之一",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2717,17 +2744,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_impulse_thm_net_force"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_sys_mom_dir_component_miss"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_impulse_thm_net_force"
+          "misconception_code": "hp_newton_action_pair"
         },
         {
           "key": "D",
@@ -2756,23 +2783,23 @@
           "proof": "重力和地面支持均沿竖直方向，滑块重力势能转为动能。"
         },
         {
-          "sc": "小球无转动地滑上静止起动、只作水平平动的光滑弧槽，地面水平光滑，系统初始水平动量非零，尚未到槽顶便在非水平切线处停止相对上滑",
+          "sc": "不计转动的小球滑上初始静止、只能水平平动的光滑弧槽，地面水平光滑。系统初始水平动量非零，球未到槽顶就在切线不水平处达到相对最高点，始终未脱离槽面",
           "ok": "相对最高点球与槽瞬时共速",
           "w1": "两者对地速度必为零",
-          "w2": "此时水平动量全部消失",
-          "w3": "最高点时机械能最小",
+          "w2": "两者对地水平速度必大小相等且方向相反",
+          "w3": "系统在最高点的机械能比起初小",
           "proof": "相对速度降为零时仍可共同水平运动。"
         },
         {
-          "sc": "水平光滑面上甲乙由轻弹簧相连，甲在左贴固定墙，弹簧初压缩，释放到甲刚要离墙",
+          "sc": "水平光滑面上甲乙由轻弹簧相连，甲在左侧贴着固定竖直墙，弹簧初压缩。从静止释放到甲刚要离墙，取甲、乙和弹簧为系统",
           "ok": "墙给系统向右冲量但不做功",
           "w1": "墙始终不作用",
-          "w2": "系统水平动量守恒",
+          "w2": "墙的冲量方向一定向左",
           "w3": "弹簧释放使机械能增加",
           "proof": "甲在受墙力时固定，墙施加外力而作用点不移动。"
         },
         {
-          "sc": "斜抛物最高点突然炸裂，部分化学能释放为平动动能，重力冲量可忽略",
+          "sc": "斜抛物在最高点迅速分裂，系统包括全部碎片，化学能部分转为碎片平动动能，不计其他能量转化",
           "ok": "水平动量守恒，机械能增加",
           "w1": "水平动量增加，机械能不变",
           "w2": "重力势能必瞬间变零",
@@ -2804,8 +2831,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_sys_mom_dir_component_miss",
-            "B": "hp_energy_conserv_noncons",
-            "C": "hp_newton_action_pair"
+            "B": "hp_newton_action_pair",
+            "C": "hp_fbd_missing_force"
           },
           "hints": [
             {
@@ -2853,8 +2880,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_sys_mom_dir_component_miss",
-            "C": "hp_energy_conserv_noncons",
-            "D": "hp_newton_action_pair"
+            "C": "hp_boat_person_ground_rel_mix",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -2899,13 +2926,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_boat_person_ground_rel_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ],
       "unseen_transfer": {
@@ -2919,17 +2946,17 @@
           {
             "key": "A",
             "text": "0.6 m",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "misconception_code": "hp_boat_person_ground_rel_mix"
           },
           {
             "key": "B",
             "text": "0.8 m",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "1.2 m",
-            "misconception_code": "hp_newton_action_pair"
+            "misconception_code": "hp_sys_mom_dir_component_miss"
           },
           {
             "key": "D",
@@ -2945,7 +2972,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "光滑水平面上车与人初静止，无外来的水平冲量。人相对车沿水平方向走出一段非零位移，车会怎样？",
+            "prompt_zh": "车与人起初静止，此后每个时刻系统所受水平合外力都为零。人相对车沿水平方向走出一段非零位移，车会怎样？",
             "action_zh": "车与人的对地位移反向。",
             "why_zh": "系统水平质心位置不变，两者对地位移按质量加权相消。",
             "checker": "choice.exact_with_misconception",
@@ -2961,8 +2988,8 @@
             },
             "distractor_misconceptions": {
               "A": "hp_sys_mom_dir_component_miss",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_newton_action_pair"
+              "C": "hp_boat_person_ground_rel_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -2994,7 +3021,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "车向左移动多远？",
+            "prompt_zh": "这段时间内，平板车相对地面向左的位移大小是多少？",
             "action_zh": "0.4 m。",
             "why_zh": "车的对地位移大小为相对位移的60/150。1乘0.4。",
             "checker": "choice.exact_with_misconception",
@@ -3009,9 +3036,9 @@
               "D": "0.4 m"
             },
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "B": "hp_energy_conserv_noncons",
-              "C": "hp_newton_action_pair"
+              "A": "hp_boat_person_ground_rel_mix",
+              "B": "formula_misapplied",
+              "C": "hp_sys_mom_dir_component_miss"
             },
             "hints": [
               {
@@ -3108,12 +3135,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_boat_person_ground_rel_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_newton_action_pair"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ]
     },
@@ -3177,7 +3204,7 @@
           "proof": "重力改变动量，重力势能等量转成动能。"
         }
       ],
-      "stem_zh_template": "两物体沿同一直线运动，以两者为系统，比较给定过程的初末总动量与机械能，计入重力势能。{sc}。哪项保持原值？",
+      "stem_zh_template": "两物体沿同一直线运动，取两者为系统，忽略空气阻力和未说明的其他作用，碰撞无额外储能释放。计入重力势能，只比较题述过程初末的总动量与机械能。{sc}。哪项保持原值？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -3196,9 +3223,9 @@
             "D": "内力可改变能量形式，内力总冲量仍为零"
           },
           "distractor_misconceptions": {
-            "A": "hp_sys_mom_dir_component_miss",
-            "B": "hp_energy_conserv_noncons",
-            "C": "hp_inelastic_loss_err"
+            "A": "hp_energy_conserv_noncons",
+            "B": "hp_dim_homogeneity_exp_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3347,7 +3374,7 @@
             "distractor_misconceptions": {
               "A": "hp_sys_mom_dir_component_miss",
               "C": "hp_energy_conserv_noncons",
-              "D": "hp_inelastic_loss_err"
+              "D": "hp_momentum_scalar_add"
             },
             "hints": [
               {
@@ -3379,7 +3406,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "球的动量变化和动能变化分别是多少？",
+            "prompt_zh": "求小球沿正方向的动量分量改变量和动能改变量。",
             "action_zh": "−4 kg·m/s，0 J。",
             "why_zh": "动量变化为末速度减2后乘质量，动能变化为末动能减2 J。方向反转，速率不变。",
             "checker": "check_collision_conservation",
@@ -3394,26 +3421,26 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "C": "hp_energy_conserv_noncons",
-              "D": "hp_inelastic_loss_err"
+              "A": "hp_vector_sign_unassigned",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_momentum_scalar_add"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反弹后速度取负号。"
+                "prompt_zh": "在同一坐标轴上画出初末动量箭头。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "动能计算会保留负号吗？",
+                "prompt_zh": "一次运动中，动能的改变量可以是负数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "不可以",
+                  "可以"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3428,7 +3455,7 @@
           {
             "key": "A",
             "text": "−3 kg·m/s，−1.5 J",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -3438,12 +3465,12 @@
           {
             "key": "C",
             "text": "−5 kg·m/s，2.5 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
             "text": "0 kg·m/s，0 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "hp_momentum_scalar_add"
           }
         ],
         "concept_rubric": [
@@ -3534,52 +3561,52 @@
         {
           "sc": "水平弹性正碰，甲向右3 m/s，乙向左1 m/s",
           "ok": "5 kg·m/s",
-          "w1": "−1 kg·m/s",
-          "w2": "3 kg·m/s",
-          "w3": "0 kg·m/s",
+          "w1": "−5 kg·m/s",
+          "w2": "7 kg·m/s",
+          "w3": "2 kg·m/s",
           "proof": "6减1。"
         },
         {
           "sc": "光滑斜面上迎面粘合，甲沿坡向上2 m/s，乙向下3 m/s",
           "ok": "−1 kg·m/s",
-          "w1": "3 kg·m/s",
-          "w2": "0 kg·m/s",
-          "w3": "−5 kg·m/s",
+          "w1": "1 kg·m/s",
+          "w2": "7 kg·m/s",
+          "w3": "−2 kg·m/s",
           "proof": "负4加3，沿坡外冲量另计。"
         },
         {
           "sc": "水平追碰后粘合，甲向右1.5 m/s，乙静止",
           "ok": "3 kg·m/s",
-          "w1": "0 kg·m/s",
-          "w2": "−5 kg·m/s",
-          "w3": "5 kg·m/s",
+          "w1": "−3 kg·m/s",
+          "w2": "0 kg·m/s",
+          "w3": "1.5 kg·m/s",
           "proof": "甲贡献3。"
         },
         {
           "sc": "水平相向粘合，甲向左1 m/s，乙向右2 m/s",
           "ok": "0 kg·m/s",
-          "w1": "−5 kg·m/s",
-          "w2": "5 kg·m/s",
-          "w3": "−1 kg·m/s",
+          "w1": "−4 kg·m/s",
+          "w2": "4 kg·m/s",
+          "w3": "1 kg·m/s",
           "proof": "负2加2。"
         },
         {
           "sc": "水平同向粘合，甲从右侧以2 m/s向左追上以1 m/s向左的乙",
           "ok": "−5 kg·m/s",
           "w1": "5 kg·m/s",
-          "w2": "−1 kg·m/s",
-          "w3": "3 kg·m/s",
+          "w2": "−3 kg·m/s",
+          "w3": "−4 kg·m/s",
           "proof": "负4减1。"
         }
       ],
-      "stem_zh_template": "两物体沿一条直线碰撞，甲质量2 kg，乙1 kg，取向右为正，斜面则沿坡向下为正。{sc}。在这个参考系中碰前的总动量是多少？",
+      "stem_zh_template": "在地面惯性系中，甲、乙沿同一直线碰撞，质量依次为2 kg、1 kg。水平时向右为正，在固定斜面上则沿坡向下为正。{sc}。求碰前瞬间的总动量分量。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u08.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "沿同一直线迎面碰撞，已给两物体相对于地面的速率。列地面系动量方程的第一步是什么？",
+          "prompt_zh": "若两个物体沿同一直线迎面碰撞，已知它们在地面系中的运动方向与速率，列地面系动量方程前如何处理速度？",
           "action_zh": "约定同一正方向，把速率改写为带符号速度。",
           "why_zh": "动量是矢量，沿同一轴投影后相反方向取异号。",
           "checker": "check_momentum_vector",
@@ -3592,8 +3619,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_momentum_scalar_add",
-            "B": "hp_vector_sign_unassigned",
-            "C": "hp_sys_mom_dir_component_miss"
+            "B": "hp_particle_model_ref_err",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3628,7 +3655,7 @@
           "step_id": "s2",
           "kc_id": "h_phys.u08.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "在这个参考系中碰前的总动量是多少？",
+          "prompt_zh": "在地面系中，碰前瞬间的总动量分量是多少？",
           "action_zh": "{ok}。",
           "why_zh": "以质量乘速度的分量，再作代数和。{proof}",
           "checker": "check_momentum_vector",
@@ -3640,9 +3667,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_momentum_scalar_add",
-            "C": "hp_vector_sign_unassigned",
-            "D": "hp_sys_mom_dir_component_miss"
+            "A": "hp_vector_sign_unassigned",
+            "C": "hp_momentum_scalar_add",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -3679,7 +3706,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -3691,13 +3718,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_momentum_scalar_add"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -3725,7 +3752,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "两车相碰，地面系中总动量守恒，总质量不变。在相对地面匀速运动的列车上观察同一过程，总动量守恒的结论怎样？",
+            "prompt_zh": "在经典力学范围内，两车相碰，地面系中总动量守恒，总质量不变。相对地面做匀速直线运动的观察者对同一过程会得出什么结论？",
             "action_zh": "仍守恒，初末总动量作相同平移。",
             "why_zh": "每个速度都减列车速度，系统初末总动量各减去总质量与列车速度的乘积。",
             "checker": "check_momentum_vector",
@@ -3740,9 +3767,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_momentum_scalar_add",
-              "B": "hp_vector_sign_unassigned",
-              "D": "hp_sys_mom_dir_component_miss"
+              "A": "hp_particle_model_ref_err",
+              "B": "hp_particle_model_ref_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -3774,7 +3801,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "在给定参考系中共同速度是多少？",
+            "prompt_zh": "相对题中的匀速观察者，两车粘合后的共同速度是多少？",
             "action_zh": "−1 m/s。",
             "why_zh": "地面系共同速度为两速度的代数平均，再变换参考系。1减2。",
             "checker": "check_momentum_vector",
@@ -3789,9 +3816,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_momentum_scalar_add",
-              "C": "hp_vector_sign_unassigned",
-              "D": "hp_sys_mom_dir_component_miss"
+              "B": "hp_vector_sign_unassigned",
+              "C": "formula_misapplied",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -3802,13 +3829,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改换观察者时是否应减去观察者速度？",
+                "prompt_zh": "若观察者与某物体同向同速，他测得该物体在运动吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "没有",
+                  "在运动"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3828,17 +3855,17 @@
           {
             "key": "B",
             "text": "3 m/s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "0 m/s",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "1 m/s",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "misconception_code": "hp_particle_model_ref_err"
           }
         ],
         "concept_rubric": [
@@ -3890,7 +3917,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -3900,12 +3927,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_momentum_scalar_add"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -4602,18 +4629,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先推断两个速度的符号是否已带入。"
+              "prompt_zh": "分别在图上标出两个初速度的正方向和大小。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "第二个速度为负时还要再给它添加负号吗？",
+              "prompt_zh": "若改变坐标轴正方向，非零动量的分量是否变号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "需要",
-                "不用"
+                "变号",
+                "不变号"
               ],
-              "sub_expected": "不用",
+              "sub_expected": "变号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4636,13 +4663,13 @@
           "distractor_misconceptions": {
             "{w1}": "hp_inelastic_loss_err",
             "{w2}": "hp_vector_sign_unassigned",
-            "{w3}": "hp_sys_mom_dir_component_miss"
+            "{w3}": "hp_elastic_mass_ratio_rebound"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出在质心参考系里碰撞前后哪些量会反向。"
+              "prompt_zh": "先在质心系比较两物体碰前和碰后的运动，再回到地面系。"
             },
             {
               "level": 2,
@@ -4689,7 +4716,7 @@
           "text_zh": "{w3} m/s",
           "is_correct": false,
           "answer_value": "{w3} m/s",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_elastic_mass_ratio_rebound"
         }
       ],
       "unseen_transfer": {
@@ -4722,9 +4749,9 @@
             "checker": "check_collision_conservation",
             "expected_answer": "(m1*v1+m2*v2)/(m1+m2)",
             "distractor_misconceptions": {
-              "(v1+v2)": "hp_momentum_scalar_add",
+              "(v1+v2)": "formula_misapplied",
               "(m1*v1-m2*v2)/(m1+m2)": "hp_vector_sign_unassigned",
-              "m1*v1/(m1+m2)": "hp_sys_mom_dir_component_miss"
+              "m1*v1/(m1+m2)": "hp_momentum_scalar_add"
             },
             "hints": [
               {
@@ -4766,8 +4793,8 @@
             "unit_suffix": "m/s",
             "expected_answer": "4",
             "distractor_misconceptions": {
-              "8": "hp_sys_mom_dir_component_miss",
-              "2": "hp_sys_mom_dir_component_miss"
+              "8": "formula_misapplied",
+              "2": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4899,7 +4926,7 @@
         {
           "key": "D",
           "text": "{w3} m/s",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_elastic_mass_ratio_rebound"
         }
       ]
     },
@@ -4941,9 +4968,9 @@
           "s1_w1": "round(m1 * v1 - m2 * v2, 4)",
           "s1_w2": "m1*v1",
           "s1_w3": "round(m2 * v2, 4)",
-          "w1": "round((m1 * v1 - m2 * v2) / (m1 + m2), 4)",
+          "w1": "(m1*v1-m2*v2)/(m1+m2)",
           "w2": "m1*v1/(m1+m2)",
-          "w3": "m2*v2/(m1+m2)"
+          "w3": "v1-v2"
         }
       },
       "stem_zh_template": "光滑水平面上质量分别为 $m_1 = {m1}\\text{ kg}$ 和 $m_2 = {m2}\\text{ kg}$ 的两物体沿同一直线相向运动，取向右为正方向，初速度分别为 $v_1 = {v1}\\text{ m/s}$、$v_2 = {v2}\\text{ m/s}$。碰撞后二者粘在一起共同运动，由碰前系统总动量 $p_{\\text{总} }$ 求碰后共同速度 $v$（单位：$\\text{m/s}$）。",
@@ -4956,7 +4983,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求碰前系统总动量的水平分量（kg·m/s，按题设取正负）。",
           "action_zh": "$p_{\\text{总}} = {m1}\\times{v1} + {m2}\\times({v2}) = {p_tot}\\text{ kg}\\cdot\\text{m/s}$。",
-          "why_zh": "动量是矢量，相向运动时须把负方向速度代入负号做矢量代数和，不可直接把速率相加。",
+          "why_zh": "动量是矢量。两物体相向运动时，取向右为正，把质量与各自带符号的速度相乘后相加。",
           "checker": "check_collision_conservation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4964,8 +4991,8 @@
           "expected_answer": "{p_tot}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_momentum_scalar_add",
-            "{s1_w2}": "hp_sys_mom_dir_component_miss",
-            "{s1_w3}": "hp_sys_mom_dir_component_miss"
+            "{s1_w2}": "formula_misapplied",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4976,13 +5003,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "假如两支动量箭头等长反向，总动量怎样？",
+              "prompt_zh": "两球相向运动，若正方向反选，两球非零动量的分量会发生怎样的改变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加倍",
-                "为零"
+                "都变号",
+                "都保持原值"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "都变号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4999,16 +5026,16 @@
           "answer_type": "numeric",
           "prompt_zh": "求共同速度（m/s，按题设取正负，必要时取六位有效数字）。",
           "action_zh": "$v = \\frac{ {p_tot} }{ {m1}+{m2}} = {v}\\text{ m/s}$。",
-          "why_zh": "共同速度是按质量加权的速度。若总动量不为零，两者同向。求出的速度应在两初速度之间，粘连后相对速度为零，动能不增加。",
+          "why_zh": "共同速度是两初速度按质量加权的平均值。质量相等时仍要比较速度，质量不同时也要看各自动量。共同速度若非零，其方向由总动量决定。粘连后相对速度为零，动能不增加。",
           "checker": "check_collision_conservation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m/s",
           "expected_answer": "{v}",
           "distractor_misconceptions": {
-            "{w1}": "hp_momentum_scalar_add",
-            "{w2}": "hp_sys_mom_dir_component_miss",
-            "{w3}": "hp_sys_mom_dir_component_miss"
+            "{w1}": "hp_vector_sign_unassigned",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -5070,7 +5097,7 @@
             "unit_suffix": "m/s",
             "expected_answer": "0",
             "distractor_misconceptions": {
-              "1": "hp_momentum_scalar_add",
+              "1": "formula_misapplied",
               "2.4": "hp_momentum_scalar_add"
             },
             "hints": [
@@ -5113,8 +5140,8 @@
             "expected_answer": "15",
             "distractor_misconceptions": {
               "0": "hp_inelastic_loss_err",
-              "30": "hp_inelastic_loss_err",
-              "7.5": "hp_inelastic_loss_err"
+              "30": "formula_misapplied",
+              "7.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -5151,7 +5178,7 @@
           {
             "key": "B",
             "text": "30 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -5161,7 +5188,7 @@
           {
             "key": "D",
             "text": "7.5 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round((u-v)**2/(2*(1/m+1/M))))) + ' J'",
@@ -5197,18 +5224,18 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "等半径钢球60 g、玻璃球20 g，碰撞无内部储能释放，希望入射球不反弹",
+          "sc": "在同一水平面上放置半径相同的钢球与玻璃球，质量分别为60 g和20 g，忽略转动，无内部储能释放，希望入射球不反弹",
           "ok": "用质量较大的钢球入射，碰后不会向后反弹",
           "w1": "两球必须等质量才能检验动量守恒",
           "w2": "用玻璃球入射，质量小的球一定不会反弹",
-          "w3": "两球半径任意，球心连线必水平",
+          "w3": "只要轨道水平，两球半径不同也一定能水平正碰",
           "proof": "对等高球心的水平正碰，动能不增加且目标球初静止，较重的入射球不会反弹。"
         },
         {
           "sc": "检查斜槽和释放过程",
           "ok": "固定轨道，在相同位置由静止释放并核验落点重复性",
           "w1": "要求全程绝对无摩擦",
-          "w2": "每次任选高度",
+          "w2": "轨道固定即可，各次释放点可以任意改变",
           "w3": "可随手推球补偿摩擦",
           "proof": "摩擦若可重复，不必假定槽绝对光滑。"
         },
@@ -5217,7 +5244,7 @@
           "ok": "固定记录纸，重复多次，估计各组中心并保留散布",
           "w1": "每组仅取最远点",
           "w2": "每次移动记录纸而不标记",
-          "w3": "只用第一次记录",
+          "w3": "只取第一组中第一次落点作所有实验的共同落点",
           "proof": "中心估计代表典型落点，并非每颗球都落在中心。"
         },
         {
@@ -5225,7 +5252,7 @@
           "ok": "需两球质量或质量比以及三组有向水平射程",
           "w1": "必须再逐次用秒表量飞行时间",
           "w2": "不需知道质量比",
-          "w3": "只测两个碰后射程即可",
+          "w3": "只测两球碰后射程，不记录入射状态即可",
           "proof": "共同飞行时间可以约去。"
         }
       ],
@@ -5252,9 +5279,9 @@
             "D": "用射程直接代替质量"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_mom_drop_height_err",
-            "B": "hp_momentum_scalar_add",
-            "D": "hp_projectile_vx_vy_mix"
+            "A": "hp_projectile_vx_vy_mix",
+            "B": "hp_disp_vs_dist_scalar_err",
+            "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -5302,7 +5329,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_exp_mom_drop_height_err",
-            "C": "hp_momentum_scalar_add",
+            "C": "domain_boundary_omitted",
             "D": "hp_projectile_vx_vy_mix"
           },
           "hints": [
@@ -5348,7 +5375,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -5367,8 +5394,8 @@
         "final_options": [
           {
             "key": "A",
-            "text": "2比1",
-            "misconception_code": "hp_exp_mom_drop_height_err"
+            "text": "1比2",
+            "misconception_code": "hp_projectile_vx_vy_mix"
           },
           {
             "key": "B",
@@ -5377,13 +5404,13 @@
           },
           {
             "key": "C",
-            "text": "3比1",
-            "misconception_code": "hp_momentum_scalar_add"
+            "text": "2比1",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "4比1",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "text": "1比4",
+            "misconception_code": "hp_exp_mom_drop_height_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5394,7 +5421,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "若改用不同高度的水平出口，怎样继续用落点检验动量关系？",
+            "prompt_zh": "若两球水平抛出后落到不同高度的接收板上，且有效下落高度不同，该怎样从各自的落点比较水平速度？",
             "action_zh": "分别用各自飞行时间还原有向水平速度。",
             "why_zh": "各高度不同，水平位移中的时间因子不能直接约去。",
             "checker": "choice.exact_with_misconception",
@@ -5404,14 +5431,14 @@
             "expected_answer": "A",
             "options": {
               "A": "分别用各自飞行时间还原有向水平速度",
-              "B": "继续直接比较质量乘射程",
-              "C": "只取两个射程较大的",
-              "D": "统一用较低出口的落地时间"
+              "B": "直接按两球射程之比当速度比",
+              "C": "只用射程更大的球的数据",
+              "D": "统一用落差较小那一球的飞行时间"
             },
             "distractor_misconceptions": {
-              "B": "hp_exp_mom_drop_height_err",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_projectile_vx_vy_mix"
+              "B": "hp_projectile_vx_vy_mix",
+              "C": "domain_boundary_omitted",
+              "D": "hp_exp_mom_drop_height_err"
             },
             "hints": [
               {
@@ -5443,7 +5470,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "两球水平速度之比甲比乙是多少？",
+            "prompt_zh": "甲、乙两球水平速度之比是多少？",
             "action_zh": "1比1。",
             "why_zh": "甲的飞行时间是乙的一半，速度比等于射程比的两倍。射程比为二分之一。",
             "checker": "choice.exact_with_misconception",
@@ -5452,15 +5479,15 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "2比1",
+              "A": "1比2",
               "B": "1比1",
-              "C": "3比1",
-              "D": "4比1"
+              "C": "2比1",
+              "D": "1比4"
             },
             "distractor_misconceptions": {
-              "A": "hp_exp_mom_drop_height_err",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_projectile_vx_vy_mix"
+              "A": "hp_projectile_vx_vy_mix",
+              "C": "formula_misapplied",
+              "D": "hp_exp_mom_drop_height_err"
             },
             "hints": [
               {
@@ -5557,7 +5584,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -5601,16 +5628,16 @@
         "derived": {
           "p_pre": "m1 * l_op",
           "l_on": "round(m1 * (l_op - l_om) / m2, 4)",
-          "s1_w1": "m2 * l_op",
+          "s1_w1": "m2*l_om",
           "s1_w2": "m1 * l_om",
           "s1_w3": "(m1 + m2) * l_op",
           "w1": "l_op - l_om",
-          "w2": "l_op+l_om if m1*(l_op-l_om)!=m2*(l_op+l_om) else 0",
-          "w3": "l_op if m1*(l_op-l_om)!=m2*l_op else -l_op",
-          "agreement": "'后球将追上前球，不满足分离条件，应复核数据' if m1*(l_op-l_om)<m2*l_om else ('分离速率超过接近速率，须复核读数或额外能量来源' if m1*(l_op-l_om)>m2*(l_op+l_om) else ('相对分离速率恰好等于相对接近速率，符合弹性正碰' if m1*(l_op-l_om)==m2*(l_op+l_om) else ('两球共速，对应完全非弹性极限' if m1*(l_op-l_om)==m2*l_om else '可分离且总动能减小，符合一般非弹性碰撞')))"
+          "w2": "m1*(l_op+l_om)/m2",
+          "w3": "m2*(l_op-l_om)/m1",
+          "agreement": "'后方物体仍在追近前方物体，不满足分离条件，应复核数据' if m1*(l_op-l_om)<m2*l_om else ('分离速率超过接近速率，须复核读数或额外能量来源' if m1*(l_op-l_om)>m2*(l_op+l_om) else ('相对分离速率恰好等于相对接近速率，符合弹性正碰' if m1*(l_op-l_om)==m2*(l_op+l_om) else ('两物体共速，对应完全非弹性极限' if m1*(l_op-l_om)==m2*l_om else '可分离且总动能减小，符合一般非弹性碰撞')))"
         }
       },
-      "stem_zh_template": "斜槽实验记录待复核。入射球 {m1} g，靶球 {m2} g，靶球初静止。两球正碰后等高水平抛出，每次入射球都从同一高度静止释放。以抛出点正下方的 O 为原点，报告中入射球单独飞行的水平射程为 $\\overline{OP}={l_op}$ cm，碰后向前射程为 $\\overline{OM}={l_om}$ cm。忽略空气阻力。按水平动量守恒先算入射球质量与原射程的乘积，再求靶球应有的射程。所得数值供复核无源碰撞记录使用，暂不假定记录真实。",
+      "stem_zh_template": "斜槽实验记录待复核。入射球 {m1} g，靶球 {m2} g，靶球初静止。独飞时及正碰后均从同一水平轨道边缘水平飞出，落差相同。每次入射球都从斜槽上同一点静止释放，碰前速率可重复。以边缘抛出点正下方的 O 为原点，报告中入射球单独飞行的水平射程为 $\\overline{OP}={l_op}$ cm，碰后向前射程为 $\\overline{OM}={l_om}$ cm。忽略空气阻力。按水平动量守恒先算入射球质量与原射程的乘积，再求靶球应有的射程。所得数值供复核无源碰撞记录使用，暂不假定记录真实。",
       "final_answer_template": "{l_on} cm",
       "steps": [
         {
@@ -5627,9 +5654,9 @@
           "unit_suffix": "g*cm",
           "expected_answer": "{p_pre}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_sys_mom_dir_component_miss",
-            "{s1_w2}": "hp_sys_mom_dir_component_miss",
-            "{s1_w3}": "hp_sys_mom_dir_component_miss"
+            "{s1_w1}": "hp_exp_mom_drop_height_err",
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5663,16 +5690,16 @@
           "answer_type": "numeric",
           "prompt_zh": "记靶球落点为 N，求在水平动量守恒假设下靶球应有的射程 $\\overline{ON}$（单位为 cm）。",
           "action_zh": "$N=\\frac{ {m1}({l_op}-{l_om})}{ {m2}}={l_on}$ cm。复核结果为{agreement}。",
-          "why_zh": "记独飞、碰后入射方和靶方射程依次为 $P,M,N$。无额外供能的正碰应满足 $0\\le N-M\\le P$。代入后，{agreement}。",
+          "why_zh": "记独飞、碰后入射方和靶方射程依次为 $P,M,N$。靶物体起初静止。碰后两者不能继续接近，无额外供能时分离速率不能超过碰前接近速率，故应满足 $0\\le N-M\\le P$。代入后，{agreement}。",
           "checker": "check_collision_conservation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
           "expected_answer": "{l_on}",
           "distractor_misconceptions": {
-            "{w1}": "hp_sys_mom_dir_component_miss",
-            "{w2}": "hp_momentum_scalar_add",
-            "{w3}": "hp_exp_mom_drop_height_err"
+            "{w1}": "hp_exp_mom_drop_height_err",
+            "{w2}": "hp_vector_sign_unassigned",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5711,19 +5738,19 @@
           "is_correct": false,
           "text_zh": "{w1} cm",
           "answer_value": "B",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_exp_mom_drop_height_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} cm",
           "answer_value": "C",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} cm",
           "answer_value": "D",
-          "misconception_code": "hp_exp_mom_drop_height_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -5760,8 +5787,8 @@
             "unit_suffix": "g*cm",
             "expected_answer": "2400",
             "distractor_misconceptions": {
-              "2000": "hp_sys_mom_dir_component_miss",
-              "1600": "hp_sys_mom_dir_component_miss"
+              "2000": "formula_misapplied",
+              "1600": "hp_exp_mom_drop_height_err"
             },
             "hints": [
               {
@@ -5802,9 +5829,9 @@
             "unit_suffix": null,
             "expected_answer": "1",
             "distractor_misconceptions": {
-              "0": "hp_elastic_mass_ratio_rebound",
-              "1.33333": "hp_elastic_mass_ratio_rebound",
-              "0.5": "hp_elastic_mass_ratio_rebound"
+              "0": "hp_inelastic_loss_err",
+              "1.33333": "hp_particle_model_ref_err",
+              "0.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -5836,7 +5863,7 @@
           {
             "key": "A",
             "text": "0",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "hp_inelastic_loss_err"
           },
           {
             "key": "B",
@@ -5846,12 +5873,12 @@
           {
             "key": "C",
             "text": "1.33333",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "D",
             "text": "0.5",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round((y-x)/L)))",
@@ -5885,17 +5912,17 @@
         {
           "key": "B",
           "text": "{w1} cm",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_exp_mom_drop_height_err"
         },
         {
           "key": "C",
           "text": "{w2} cm",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
           "text": "{w3} cm",
-          "misconception_code": "hp_exp_mom_drop_height_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -5912,7 +5939,7 @@
       "variant_pool": [
         {
           "sc": "两车各2 kg，甲初速6 m/s，碰后甲5 m/s、乙1 m/s",
-          "ok": "后车仍快于前车，将发生穿越，不能是碰后结果",
+          "ok": "后车仍快于前车，若维持此速度会发生穿越，故不能是刚结束碰撞时的状态",
           "w1": "因动量守恒且总动能不增加，该碰撞结果完全可能发生",
           "w2": "该结果违背动量守恒定律，故不可能发生",
           "w3": "该结果因总动能增大而不可能发生",
@@ -5922,7 +5949,7 @@
           "sc": "两车各1 kg，甲初速4 m/s，碰后甲为−1 m/s、乙5 m/s",
           "ok": "动能从8 J升到13 J，违背总动能不增的条件",
           "w1": "该结果满足动量守恒且前车更快，完全可能发生",
-          "w2": "该结果违背动量守恒定律",
+          "w2": "碰后总动量为6 kg·m/s，不符合动量守恒",
           "w3": "弹性碰撞中总动能可以大于碰前总动能",
           "proof": "总动量虽不变，但碰后两车动能分别为0.5 J和12.5 J，没有这部分能量来源。"
         },
@@ -5930,7 +5957,7 @@
           "sc": "两车各2 kg，甲初速4 m/s，碰后甲1 m/s、乙3 m/s",
           "ok": "动量守恒、动能减少且能分离，是可能发生的非弹性碰撞",
           "w1": "因总动能减少，该碰撞违背总能量守恒定律，不可能发生",
-          "w2": "该碰撞为完全弹性碰撞",
+          "w2": "总动量不变足以说明这是完全弹性碰撞",
           "w3": "该碰撞违背动量守恒定律",
           "proof": "总动量始终为8 kg·m/s，动能从16 J降至10 J，前车更快。"
         },
@@ -5939,7 +5966,7 @@
           "ok": "两车交换速度，甲静止，乙以初速大小向右运动",
           "w1": "两车粘在一起以 $v_0/2$ 共同运动",
           "w2": "甲车以 $-v_0$ 原速弹回，乙车保持静止",
-          "w3": "碰后总动能损失一半",
+          "w3": "碰后甲仍向右，乙向左，两车速率相等",
           "proof": "联立两守恒关系取发生碰撞的解。"
         }
       ],
@@ -5966,9 +5993,9 @@
             "D": "只凭一次遮光时长可知方向"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_mom_drop_height_err",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_inelastic_loss_err"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "formula_misapplied",
+            "D": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -6015,7 +6042,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_exp_mom_drop_height_err",
+            "A": "domain_boundary_omitted",
             "B": "hp_momentum_scalar_add",
             "D": "hp_inelastic_loss_err"
           },
@@ -6050,7 +6077,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_exp_mom_drop_height_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -6087,17 +6114,17 @@
           {
             "key": "B",
             "text": "−2 m/s",
-            "misconception_code": "hp_exp_mom_drop_height_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "1 m/s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "−1 m/s",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6108,7 +6135,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "利用小摆球偏离最低点的高度测碰撞前后最低点速度，需分开考察什么？",
+            "prompt_zh": "固定悬点、摆线绷紧，忽略摆动损耗。两摆球在最低点短时正碰，水平外冲量可忽略。若要用起落高度分析最低点的运动，怎样划分过程？",
             "action_zh": "把摆动的机械能关系与碰撞段的水平动量关系分开。",
             "why_zh": "无阻摆动由高度差反求速率，最低点短时碰撞另分析水平方向。",
             "checker": "choice.exact_with_misconception",
@@ -6123,9 +6150,9 @@
               "D": "只看摆线长度就能确定速度"
             },
             "distractor_misconceptions": {
-              "A": "hp_exp_mom_drop_height_err",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_inelastic_loss_err"
+              "A": "hp_sys_mom_dir_component_miss",
+              "C": "hp_inelastic_loss_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6157,7 +6184,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "速度分量是多少？",
+            "prompt_zh": "题中小车通过光电门时，沿指定正向的速度分量是多少？",
             "action_zh": "2 m/s。",
             "why_zh": "毫米与毫秒的倍率抵消，向左取负。20除以10。",
             "checker": "choice.exact_with_misconception",
@@ -6172,9 +6199,9 @@
               "D": "−1 m/s"
             },
             "distractor_misconceptions": {
-              "B": "hp_exp_mom_drop_height_err",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_inelastic_loss_err"
+              "B": "hp_vector_sign_unassigned",
+              "C": "formula_misapplied",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -6261,7 +6288,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_exp_mom_drop_height_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -6351,9 +6378,9 @@
             "D": "两球必粘合"
           },
           "distractor_misconceptions": {
-            "B": "hp_elastic_mass_ratio_rebound",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_energy_conserv_noncons"
+            "B": "hp_particle_model_ref_err",
+            "C": "hp_elastic_mass_ratio_rebound",
+            "D": "hp_inelastic_loss_err"
           },
           "hints": [
             {
@@ -6400,9 +6427,9 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_elastic_mass_ratio_rebound",
-            "B": "hp_momentum_scalar_add",
-            "C": "hp_energy_conserv_noncons"
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_elastic_mass_ratio_rebound",
+            "C": "hp_particle_model_ref_err"
           },
           "hints": [
             {
@@ -6439,19 +6466,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_elastic_mass_ratio_rebound"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_elastic_mass_ratio_rebound"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "is_correct": true,
@@ -6485,7 +6512,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "怎么利用质心速度求单个物体弹性正碰后的速度？",
+            "prompt_zh": "先不代入具体的质心速度。对于质心可能运动也可能静止的一维弹性正碰，哪一步骤总能得到单个球的对地末速度？",
             "action_zh": "先对质心求相对速度，反向后再加回质心速度。",
             "why_zh": "一维弹性碰撞中各球在质心系下的速度反号，质心速度保持不变。",
             "checker": "check_collision_conservation",
@@ -6500,9 +6527,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_elastic_mass_ratio_rebound",
-              "B": "hp_momentum_scalar_add",
-              "D": "hp_energy_conserv_noncons"
+              "A": "hp_particle_model_ref_err",
+              "B": "hp_inelastic_loss_err",
+              "D": "hp_elastic_mass_ratio_rebound"
             },
             "hints": [
               {
@@ -6513,13 +6540,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质心系的速度等于地面系速度吗？",
+                "prompt_zh": "观察者相对地面匀速直线运动，球在两个参考系的速度差取决于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必然相同",
-                  "不一定"
+                  "球的质量",
+                  "观察者速度"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "观察者速度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6549,26 +6576,26 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_elastic_mass_ratio_rebound",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_energy_conserv_noncons"
+              "B": "formula_misapplied",
+              "C": "hp_particle_model_ref_err",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在质心系反向，再回到地面系。"
+                "prompt_zh": "先判断质心速度与甲的初速度有何关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若质心静止，反向还需加回非零速度吗？",
+                "prompt_zh": "换回地面系时，两球的速度应加上相同的量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要",
-                  "需要"
+                  "相同",
+                  "不同"
                 ],
-                "sub_expected": "不需要",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6588,17 +6615,17 @@
           {
             "key": "B",
             "text": "−3 m/s",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "−1 m/s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "D",
             "text": "1 m/s",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "concept_rubric": [
@@ -6650,17 +6677,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_elastic_mass_ratio_rebound"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_elastic_mass_ratio_rebound"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_energy_conserv_noncons"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "key": "D",
@@ -6706,9 +6733,9 @@
           "v1p": "(m1-m2)*v0/(m1+m2)",
           "v2p": "2*m1*v0/(m1+m2)",
           "s1_w1": "-v0",
-          "s1_w2": "round(m1 * v0 / (m1 + m2), 4)",
+          "s1_w2": "m1*v0/(m1+m2)",
           "s1_w3": "v0",
-          "w1": "round(m1 * v0 / (m1 + m2), 4)",
+          "w1": "m1*v0/(m1+m2)",
           "w2": "-2*m1*v0/(m1+m2)",
           "w3": "v0 if m1!=m2 else 0"
         }
@@ -6732,7 +6759,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_elastic_mass_ratio_rebound",
             "{s1_w2}": "hp_inelastic_loss_err",
-            "{s1_w3}": "hp_elastic_mass_ratio_rebound"
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6743,13 +6770,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当两物体质量相等时，入射物体会继续向前吗？",
+              "prompt_zh": "若只有甲的质量增大，碰前的质心速度更接近哪一个物体的速度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "甲",
+                "乙"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "甲",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6845,7 +6872,7 @@
         "expected_answer": "3",
         "final_answer": "3",
         "action_zh": "8-4 = 4 m/s。(8+4)÷4 = 3。",
-        "why_zh": "弹性正碰的相对分离速率等于接近速率。乙的末速度减甲的有向末速度为 8 m/s，甲的末速度为负。甲向左反弹，动量损失的大小等于初、末动量大小之和。乙得到这部分动量，除以乙末速度并约去甲质量可求质量比。",
+        "why_zh": "弹性正碰的相对分离速率等于接近速率。乙的末速度减甲的有向末速度为 8 m/s，甲的末速度为负。甲向左反弹，动量改变量的大小等于初、末动量大小之和。乙得到等大的向右动量，用它除以乙末速度并约去甲质量可求质量比。",
         "symbolic_proof_mode": "sympy_proved",
         "audit_status": "verified",
         "steps": [
@@ -6864,7 +6891,7 @@
             "expected_answer": "4",
             "distractor_misconceptions": {
               "-4": "hp_vector_sign_unassigned",
-              "12": "hp_elastic_mass_ratio_rebound"
+              "12": "formula_misapplied"
             },
             "hints": [
               {
@@ -6898,15 +6925,15 @@
             "answer_type": "numeric",
             "prompt_zh": "求乙与甲的质量比。",
             "action_zh": "(8+4)÷4 = 3。",
-            "why_zh": "甲向左反弹，动量损失的大小等于初、末动量大小之和。乙得到这部分动量，除以乙末速度并约去甲质量可求质量比。",
+            "why_zh": "甲向左反弹，动量改变量的大小等于初、末动量大小之和。乙得到等大的向右动量，用它除以乙末速度并约去甲质量可求质量比。",
             "checker": "check_collision_conservation",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "3",
             "distractor_misconceptions": {
-              "2": "hp_elastic_mass_ratio_rebound",
-              "0.3333": "hp_elastic_mass_ratio_rebound",
+              "2": "hp_momentum_scalar_add",
+              "0.3333": "formula_misapplied",
               "4": "hp_elastic_mass_ratio_rebound"
             },
             "hints": [
@@ -6930,7 +6957,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "甲向左反弹，动量损失的大小等于初、末动量大小之和。乙得到这部分动量，除以乙末速度并约去甲质量可求质量比。(8+4)÷4 = 3。"
+                "prompt_zh": "甲向左反弹，动量改变量的大小等于初、末动量大小之和。乙得到等大的向右动量，用它除以乙末速度并约去甲质量可求质量比。(8+4)÷4 = 3。"
               }
             ]
           }
@@ -6939,12 +6966,12 @@
           {
             "key": "A",
             "text": "2",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "hp_momentum_scalar_add"
           },
           {
             "key": "B",
             "text": "0.3333",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -7046,7 +7073,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "用 m1、m2 和 v1 写出第一物体的末速度表达式。",
           "action_zh": "解方程组得 $v_1' = \\frac{m_1 - m_2}{m_1 + m_2}v_1$。",
-          "why_zh": "分子为 $m_1 - m_2$，故 $m_1 = m_2$ 时速度恰好交换（$v_1'=0$）。",
+          "why_zh": "入射速度的系数为 $(m_1-m_2)/(m_1+m_2)$，故 $m_1 = m_2$ 时速度恰好交换（$v_1'=0$）。",
           "checker": "check_collision_conservation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -7096,7 +7123,7 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v1p}",
           "distractor_misconceptions": {
-            "{w1}": "hp_elastic_mass_ratio_rebound",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_elastic_mass_ratio_rebound",
             "{w3}": "hp_inelastic_loss_err"
           },
@@ -7137,7 +7164,7 @@
           "is_correct": false,
           "text_zh": "{w1} m/s",
           "answer_value": "{w1} m/s",
-          "misconception_code": "hp_elastic_mass_ratio_rebound"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -7186,7 +7213,7 @@
             "unit_suffix": null,
             "expected_answer": "4*m1*m2/(m1+m2)^2",
             "distractor_misconceptions": {
-              "2*m1/(m1+m2)": "hp_elastic_mass_ratio_rebound",
+              "2*m1/(m1+m2)": "formula_misapplied",
               "(m1-m2)^2/(m1+m2)^2": "hp_elastic_mass_ratio_rebound",
               "m2/(m1+m2)": "hp_inelastic_loss_err"
             },
@@ -7272,8 +7299,8 @@
             "expected_answer": "0.36",
             "distractor_misconceptions": {
               "0.64": "hp_elastic_mass_ratio_rebound",
-              "0.2": "hp_elastic_mass_ratio_rebound",
-              "0.8": "hp_elastic_mass_ratio_rebound"
+              "0.2": "formula_misapplied",
+              "0.8": "formula_misapplied"
             },
             "hints": [
               {
@@ -7315,12 +7342,12 @@
           {
             "key": "C",
             "text": "0.2",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "0.8",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(round(1-((k-1)/(k+1))**2, 2))",
@@ -7414,8 +7441,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_elastic_mass_ratio_rebound",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_vector_sign_unassigned"
+            "C": "domain_boundary_omitted",
+            "D": "hp_chase_equal_v_miss"
           },
           "hints": [
             {
@@ -7452,7 +7479,7 @@
           "answer_type": "choice",
           "prompt_zh": "碰后甲、乙的速度分量依次是多少，单位m/s？",
           "action_zh": "{ok}。",
-          "why_zh": "两车相对质心的速度分别反号，按两倍质心速度减各自初速度求解。{proof}",
+          "why_zh": "甲乙相对质心的速度分别反号，按两倍质心速度减各自初速度求解。{proof}",
           "checker": "check_collision_conservation",
           "expected_answer": "C",
           "options": {
@@ -7462,9 +7489,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_elastic_mass_ratio_rebound",
-            "B": "hp_momentum_scalar_add",
-            "D": "hp_vector_sign_unassigned"
+            "A": "hp_vector_sign_unassigned",
+            "B": "hp_particle_model_ref_err",
+            "D": "hp_elastic_mass_ratio_rebound"
           },
           "hints": [
             {
@@ -7487,7 +7514,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两车相对质心的速度分别反号，按两倍质心速度减各自初速度求解。{proof}因此，{ok}。"
+              "prompt_zh": "甲乙相对质心的速度分别反号，按两倍质心速度减各自初速度求解。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,
@@ -7501,13 +7528,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_elastic_mass_ratio_rebound"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "is_correct": true,
@@ -7519,7 +7546,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_elastic_mass_ratio_rebound"
         }
       ],
       "unseen_transfer": {
@@ -7547,7 +7574,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "同一惯性系、同一时间轴上两小球间距先增后减。怎样由一段匀速运动求追及时间？",
+            "prompt_zh": "两车在同一直线上先远离再接近。若两车在某一匀速接近阶段相遇，该如何求出从这一段开始到相遇的时间？",
             "action_zh": "用该段起点间距除以正的接近速率。",
             "why_zh": "各段开始的间距须重新确定，追及时两位置重合。",
             "checker": "check_collision_conservation",
@@ -7562,9 +7589,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_elastic_mass_ratio_rebound",
-              "B": "hp_momentum_scalar_add",
-              "D": "hp_vector_sign_unassigned"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_chase_equal_v_miss",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7611,26 +7638,26 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_elastic_mass_ratio_rebound",
-              "B": "hp_momentum_scalar_add",
+              "A": "hp_chase_equal_v_miss",
+              "B": "formula_misapplied",
               "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "墙前和墙后分别画出两条位置线。"
+                "prompt_zh": "以乙撞墙的时刻为分界，分别画出甲、乙的位置随时间变化的图线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乙往返的路程与甲前进路程之和等于初始墙距的两倍吗？",
+                "prompt_zh": "乙反弹的一瞬间，甲的位置与出发位置相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于",
-                  "不等于"
+                  "不同",
+                  "相同"
                 ],
-                "sub_expected": "等于",
+                "sub_expected": "不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7645,12 +7672,12 @@
           {
             "key": "A",
             "text": "2 s",
-            "misconception_code": "hp_elastic_mass_ratio_rebound"
+            "misconception_code": "hp_chase_equal_v_miss"
           },
           {
             "key": "B",
             "text": "3 s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -7712,12 +7739,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_elastic_mass_ratio_rebound"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_particle_model_ref_err"
         },
         {
           "key": "C",
@@ -7727,7 +7754,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_elastic_mass_ratio_rebound"
         }
       ]
     },
@@ -7773,7 +7800,7 @@
           "s1_w3": "v1+v2",
           "w1": "m1*m2*(v1-v2)**2/(m1+m2)",
           "w2": "0",
-          "w3": "m1*m2*(v1-v2)**2/(4*(m1+m2))"
+          "w3": "(m1*v1**2+m2*v2**2)/2"
         }
       },
       "stem_zh_template": "光滑水平面上，甲质量 {m1} kg，速度 {v1} m/s，追上前方同向运动的乙，乙质量 {m2} kg，速度 {v2} m/s。两者碰后粘连。以原运动方向为正，由共同速度求碰撞中损失的动能。",
@@ -7793,9 +7820,9 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_com}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_sys_mom_dir_component_miss",
-            "{s1_w2}": "hp_sys_mom_dir_component_miss",
-            "{s1_w3}": "hp_momentum_scalar_add"
+            "{s1_w1}": "domain_boundary_omitted",
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7836,9 +7863,9 @@
           "unit_suffix": "J",
           "expected_answer": "{dEk}",
           "distractor_misconceptions": {
-            "{w1}": "hp_inelastic_loss_err",
-            "{w2}": "hp_energy_conserv_noncons",
-            "{w3}": "hp_inelastic_loss_err"
+            "{w1}": "formula_misapplied",
+            "{w2}": "hp_inelastic_loss_err",
+            "{w3}": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -7900,25 +7927,25 @@
             "unit_suffix": "m/s",
             "expected_answer": "0",
             "distractor_misconceptions": {
-              "4": "hp_kinetic_thm_frame_err",
-              "-4": "hp_kinetic_thm_frame_err"
+              "4": "hp_particle_model_ref_err",
+              "-4": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先减去参考系速度。"
+                "prompt_zh": "选定正方向，分别画出两车的速度箭头和参考系的速度箭头。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两车对地速度分别为6和2米每秒，在同向以4米每秒运动的新参考系里，两车方向关系如何？",
+                "prompt_zh": "切换到匀速运动的参考系后，两车之间的相对速度会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "反向运动",
-                  "同向运动"
+                  "也要减去参考系速度",
+                  "保持不变"
                 ],
-                "sub_expected": "反向运动",
+                "sub_expected": "保持不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7943,7 +7970,7 @@
             "expected_answer": "4",
             "distractor_misconceptions": {
               "0": "hp_inelastic_loss_err",
-              "8": "hp_inelastic_loss_err",
+              "8": "formula_misapplied",
               "20": "hp_kinetic_thm_frame_err"
             },
             "hints": [
@@ -7981,7 +8008,7 @@
           {
             "key": "B",
             "text": "8 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8084,12 +8111,12 @@
         "derived": {
           "v_com": "m*v0/(m+M)",
           "d": "M*m*v0**2/(2*f*(m+M))",
-          "s1_w1": "round(m * v0 / M, 4)",
-          "s1_w2": "round(M * v0 / (m + M), 4)",
-          "s1_w3": "round(0.5 * v0, 4)",
-          "w1": "round(m * v0 * v0 / (2 * f), 4)",
-          "w2": "round(M * m * v0 * v0 / (4 * f * (m + M)), 4)",
-          "w3": "round(M * m * v0 * v0 / (f * (m + M)), 4)"
+          "s1_w1": "m*v0/M",
+          "s1_w2": "M*v0/(m+M)",
+          "s1_w3": "v0/2",
+          "w1": "m*v0**2/(2*f)",
+          "w2": "M*(m*v0/(m+M))**2/(2*f)",
+          "w3": "M*m*v0**2/(f*(m+M))"
         }
       },
       "stem_zh_template": "在理想水平导轨仿真中，质量为 {m} kg 的滑块以速度 {v0} m/s 相对地面向右运动，进入静止、质量为 {M} kg 的长滑台上的阻尼区。二者相对滑动时相互作用力大小恒为 {f} N，共速时停止相对滑动。滑台足够长，忽略外部水平力。先确定共同速度，再求相对滑动距离。",
@@ -8109,15 +8136,15 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_com}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_sys_mom_dir_component_miss",
-            "{s1_w2}": "hp_sys_mom_dir_component_miss",
-            "{s1_w3}": "hp_sys_mom_dir_component_miss"
+            "{s1_w1}": "formula_misapplied",
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两物体受力等大反向，可整体研究。"
+              "prompt_zh": "画出两个物体的水平受力，再把二者作为整体研究。"
             },
             {
               "level": 2,
@@ -8145,16 +8172,16 @@
           "answer_type": "numeric",
           "prompt_zh": "求相对运动距离（m，必要时取六位有效数字）。",
           "action_zh": "$d=\\frac{M m v_0^2}{2f(m+M)}$，代入得约 {d} m。",
-          "why_zh": "两物体各自所受的力相反，做功的代数和为负。系统动能减少量等于阻力大小乘相对滑动距离，也可利用相对减速度复核。",
+          "why_zh": "这对相互作用力大小相等、方向相反，做功的代数和为负。系统动能减少量等于阻力大小乘相对滑动距离，也可利用相对减速度复核。",
           "checker": "check_inelastic_collision",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
           "expected_answer": "{d}",
           "distractor_misconceptions": {
-            "{w1}": "hp_friction_heat_abs_vs_rel",
-            "{w2}": "hp_inelastic_loss_err",
-            "{w3}": "hp_inelastic_loss_err"
+            "{w1}": "hp_inelastic_loss_err",
+            "{w2}": "hp_friction_heat_abs_vs_rel",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8187,7 +8214,7 @@
           "text_zh": "{w1} m",
           "is_correct": false,
           "answer_value": "{w1} m",
-          "misconception_code": "hp_friction_heat_abs_vs_rel"
+          "misconception_code": "hp_inelastic_loss_err"
         },
         {
           "text_zh": "{d} m",
@@ -8199,13 +8226,13 @@
           "text_zh": "{w2} m",
           "is_correct": false,
           "answer_value": "{w2} m",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "hp_friction_heat_abs_vs_rel"
         },
         {
           "text_zh": "{w3} m",
           "is_correct": false,
           "answer_value": "{w3} m",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -8242,8 +8269,8 @@
             "unit_suffix": "m/s^2",
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "4": "hp_plank_block_rel_slip_crit",
-              "2": "hp_plank_block_rel_slip_crit"
+              "4": "hp_newton_action_pair",
+              "2": "hp_newton_action_pair"
             },
             "hints": [
               {
@@ -8284,9 +8311,9 @@
             "unit_suffix": "s",
             "expected_answer": "1",
             "distractor_misconceptions": {
-              "1.5": "hp_plank_block_rel_slip_crit",
-              "3": "hp_plank_block_rel_slip_crit",
-              "0.5": "hp_plank_block_rel_slip_crit"
+              "1.5": "domain_boundary_omitted",
+              "3": "domain_boundary_omitted",
+              "0.5": "formula_misapplied"
             },
             "hints": [
               {
@@ -8318,7 +8345,7 @@
           {
             "key": "A",
             "text": "1.5 s",
-            "misconception_code": "hp_plank_block_rel_slip_crit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -8328,12 +8355,12 @@
           {
             "key": "C",
             "text": "3 s",
-            "misconception_code": "hp_plank_block_rel_slip_crit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "0.5 s",
-            "misconception_code": "hp_plank_block_rel_slip_crit"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(int(round(u*m*M/(f*(m+M))))) + ' s'",
@@ -8360,7 +8387,7 @@
         {
           "key": "A",
           "text": "{w1} m",
-          "misconception_code": "hp_friction_heat_abs_vs_rel"
+          "misconception_code": "hp_inelastic_loss_err"
         },
         {
           "key": "B",
@@ -8370,12 +8397,12 @@
         {
           "key": "C",
           "text": "{w2} m",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "hp_friction_heat_abs_vs_rel"
         },
         {
           "key": "D",
           "text": "{w3} m",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -8422,7 +8449,7 @@
           "s1_w3": "v1+v2",
           "w1": "m1*m2*(v1-v2)**2/(m1+m2)",
           "w2": "0",
-          "w3": "m1*m2*(v1-v2)**2/(4*(m1+m2))"
+          "w3": "(m1*v1**2+m2*v2**2)/2"
         }
       },
       "stem_zh_template": "光滑水平面上两滑块沿同一直线向右运动。后块质量 {m1} kg，初速度 {v1} m/s，前块质量 {m2} kg，初速度 {v2} m/s。两者通过初始处于原长的理想轻弹簧接触，弹簧行程足够。取向右为正，由压缩量最大时的共同速度求此刻的弹性势能。",
@@ -8442,9 +8469,9 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_sys_mom_dir_component_miss",
-            "{s1_w2}": "hp_sys_mom_dir_component_miss",
-            "{s1_w3}": "hp_momentum_scalar_add"
+            "{s1_w1}": "domain_boundary_omitted",
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8455,13 +8482,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两物体沿水平方向的相对位移在连续运动中达到极值，这一瞬间还有水平相对速度吗？",
+              "prompt_zh": "若质心一直向前运动，两物体同时对地静止可能吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "没有",
-                "有"
+                "不可能",
+                "可能"
               ],
-              "sub_expected": "没有",
+              "sub_expected": "不可能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8478,22 +8505,22 @@
           "answer_type": "numeric",
           "prompt_zh": "求最大势能（J，必要时取六位有效数字）。",
           "action_zh": "$E_{p,\\max}=\\frac{m_1m_2(v_1-v_2)^2}{2(m_1+m_2)}$，代入得约 {dEk} J。",
-          "why_zh": "无耗散过程里，系统减小的动能全部储存在相互作用势能中。用约化质量与初始相对速度可复核，随后这些能量可以重新转化为动能。",
+          "why_zh": "本题没有摩擦或阻尼。初、末动能之差等于势能的增加量。达到最大势能后，暂存的能量还会转化为动能。",
           "checker": "check_energy_dissipation",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "J",
           "expected_answer": "{dEk}",
           "distractor_misconceptions": {
-            "{w1}": "hp_elastic_pe_work_err",
-            "{w2}": "hp_energy_conserv_noncons",
-            "{w3}": "hp_elastic_pe_work_err"
+            "{w1}": "formula_misapplied",
+            "{w2}": "hp_elastic_pe_work_err",
+            "{w3}": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用初始动能减去系统共同平动的动能。"
+              "prompt_zh": "在势能最大时，系统还保留了哪些形式的机械能？"
             },
             {
               "level": 2,
@@ -8527,7 +8554,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "质量均为1 kg的两个滑块在光滑水平轨道上相向运动，速率均为3 m/s。中央的理想轻弹簧初始处于原长，劲度系数为200 N/m。依次求弹簧的最大弹性势能和最大压缩量。",
+        "stem_zh": "质量均为1 kg的两个滑块在光滑水平轨道上相向运动，速率均为3 m/s。中央的理想轻弹簧初始处于原长，劲度系数为200 N/m，可压缩行程足够。依次求弹簧的最大弹性势能和最大压缩量。",
         "expected_answer": "0.3 m",
         "final_answer": "0.3 m",
         "action_zh": "2×0.5×3² = 9 J。√(2×9÷200) = 0.3 m。",
@@ -8549,8 +8576,8 @@
             "unit_suffix": "J",
             "expected_answer": "9",
             "distractor_misconceptions": {
-              "4.5": "hp_elastic_pe_work_err",
-              "18": "hp_elastic_pe_work_err"
+              "4.5": "domain_boundary_omitted",
+              "18": "formula_misapplied"
             },
             "hints": [
               {
@@ -8591,8 +8618,8 @@
             "unit_suffix": "m",
             "expected_answer": "0.3",
             "distractor_misconceptions": {
-              "0.09": "hp_elastic_pe_work_err",
-              "0.03": "hp_elastic_pe_work_err",
+              "0.09": "hp_dim_homogeneity_exp_err",
+              "0.03": "formula_misapplied",
               "0.6": "hp_elastic_pe_work_err"
             },
             "hints": [
@@ -8625,12 +8652,12 @@
           {
             "key": "A",
             "text": "0.09 m",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
             "key": "B",
             "text": "0.03 m",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8675,7 +8702,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "光滑水平面上两块有相对速度，先碰撞粘合，后才接触墙上无形变的弹簧",
+          "sc": "光滑水平面上两块沿同一直线追碰并粘合，继续向前运动才接触固定在墙上的原长理想弹簧",
           "ok": "粘合损失机械能，随后由剩余动能压缩弹簧",
           "w1": "粘合后弹簧已必然最短",
           "w2": "粘合仍保留全部动能",
@@ -8683,7 +8710,7 @@
           "proof": "粘合与压缩是不同阶段。"
         },
         {
-          "sc": "固定光滑弧槽最低点两块沿水平切线瞬间粘合，之后沿弧上升并压缩弹簧",
+          "sc": "固定光滑弧槽最低点，两块沿水平切线瞬间粘合，再沿弧上升并压缩弹簧，重力势能零点取在槽底",
           "ok": "短碰取水平动量守恒，上升还要计重力势能",
           "w1": "整个上升阶段水平动量亦恒定",
           "w2": "粘合一定完全弹性",
@@ -8699,7 +8726,7 @@
           "proof": "相对动能先变为弹性势能又释放。"
         },
         {
-          "sc": "两块在可动光滑弧槽上通过理想弹簧作用，槽置于光滑水平面且无损失",
+          "sc": "两块在能水平平动的光滑弧槽上通过内部理想弹簧相互作用，槽放在光滑水平面上，无能量损耗，计入弹性势能和重力势能",
           "ok": "连槽一起水平动量和机械能都守恒",
           "w1": "只看两块水平动量永远不变",
           "w2": "必须有粘合损失",
@@ -8707,7 +8734,7 @@
           "proof": "槽受到的水平作用也须计入。"
         },
         {
-          "sc": "水平无摩擦，两块经内部轻弹簧与阻尼器作用后分离，弹簧复原，阻尼耗能",
+          "sc": "光滑水平面上，两块经原长的内部轻弹簧与阻尼器作用后分离，此时弹簧复原，阻尼耗能",
           "ok": "总动量不变，末动能降低",
           "w1": "分离时弹簧势能最大",
           "w2": "阻尼器可增加系统总动量",
@@ -8722,7 +8749,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u08.t07.s4",
           "answer_type": "choice",
-          "prompt_zh": "两块在光滑水平面上只通过轻弹簧相互作用，压缩量第一次达到极大时，对地速度有什么关系？",
+          "prompt_zh": "两块在光滑水平面上沿同一直线运动，只通过水平轻弹簧相互作用。压缩量第一次达到极大时，哪种关系必定成立？",
           "action_zh": "沿弹簧方向瞬时同速。",
           "why_zh": "弹簧长度的变化率为零，两个端点在弹簧方向的速度相同。",
           "checker": "check_collision_conservation",
@@ -8734,8 +8761,8 @@
             "D": "沿弹簧方向瞬时同速"
           },
           "distractor_misconceptions": {
-            "A": "hp_sys_mom_dir_component_miss",
-            "B": "hp_inelastic_loss_err",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
             "C": "hp_elastic_pe_work_err"
           },
           "hints": [
@@ -8783,9 +8810,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_sys_mom_dir_component_miss",
+            "B": "hp_elastic_pe_work_err",
             "C": "hp_inelastic_loss_err",
-            "D": "hp_elastic_pe_work_err"
+            "D": "hp_sys_mom_dir_component_miss"
           },
           "hints": [
             {
@@ -8828,7 +8855,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_elastic_pe_work_err"
         },
         {
           "is_correct": false,
@@ -8840,7 +8867,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_elastic_pe_work_err"
+          "misconception_code": "hp_sys_mom_dir_component_miss"
         }
       ],
       "unseen_transfer": {
@@ -8859,7 +8886,7 @@
         "expected_answer": "1 J",
         "final_answer": "1 J",
         "action_zh": "1 J。",
-        "why_zh": "两车相对质心的速度大小均为速度差的一半，因此最大储能为速度差平方的四分之一焦耳。速度差2。",
+        "why_zh": "两车质量各为1 kg，对质心的速率均为两初速度差的一半。弹簧最短时，相对质心的动能全部转为弹性势能。初速度之差为2 m/s。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -8868,7 +8895,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "先碰撞粘合，再一起压缩固定在墙上的轻弹簧。能否用粘合前总动能直接计算最大弹性势能？",
+            "prompt_zh": "先比较另一种装置。在光滑水平面上两车同向追碰并粘合，随后才压缩固定在墙上的原长理想轻弹簧。能把粘合前总动能直接当成最大弹性势能吗？",
             "action_zh": "不能，先由短时碰撞动量关系求粘合后的动能。",
             "why_zh": "有相对速度的物体粘合有动能损失，后续才可按无耗散压缩核算。",
             "checker": "check_collision_conservation",
@@ -8883,9 +8910,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_sys_mom_dir_component_miss",
-              "C": "hp_inelastic_loss_err",
-              "D": "hp_elastic_pe_work_err"
+              "B": "hp_inelastic_loss_err",
+              "C": "hp_elastic_pe_work_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8917,30 +8944,30 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "最大弹性势能是多少？",
+            "prompt_zh": "回到题中两车通过弹簧发生弹性碰撞的装置，求最大弹性势能。",
             "action_zh": "1 J。",
-            "why_zh": "两车相对质心的速度大小均为速度差的一半，因此最大储能为速度差平方的四分之一焦耳。速度差2。",
+            "why_zh": "两车质量各为1 kg，对质心的速率均为两初速度差的一半。弹簧最短时，相对质心的动能全部转为弹性势能。初速度之差为2 m/s。",
             "checker": "check_collision_conservation",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "2.25 J",
+              "A": "2 J",
               "B": "1 J",
-              "C": "4 J",
-              "D": "0.25 J"
+              "C": "5 J",
+              "D": "4 J"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "C": "hp_inelastic_loss_err",
-              "D": "hp_elastic_pe_work_err"
+              "A": "formula_misapplied",
+              "C": "hp_kinetic_thm_frame_err",
+              "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "减去共同平动动能。"
+                "prompt_zh": "比较弹簧刚接触和弹簧最短的两个时刻。"
               },
               {
                 "level": 2,
@@ -8957,7 +8984,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两车相对质心的速度大小均为速度差的一半，因此最大储能为速度差平方的四分之一焦耳。速度差2。据此可得“1 J”。"
+                "prompt_zh": "两车质量各为1 kg，对质心的速率均为两初速度差的一半。弹簧最短时，相对质心的动能全部转为弹性势能。初速度之差为2 m/s。据此可得“1 J”。"
               }
             ]
           }
@@ -8965,8 +8992,8 @@
         "final_options": [
           {
             "key": "A",
-            "text": "2.25 J",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "text": "2 J",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -8975,13 +9002,13 @@
           },
           {
             "key": "C",
-            "text": "4 J",
-            "misconception_code": "hp_inelastic_loss_err"
+            "text": "5 J",
+            "misconception_code": "hp_kinetic_thm_frame_err"
           },
           {
             "key": "D",
-            "text": "0.25 J",
-            "misconception_code": "hp_elastic_pe_work_err"
+            "text": "4 J",
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "concept_rubric": [
@@ -9038,7 +9065,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "hp_elastic_pe_work_err"
         },
         {
           "key": "C",
@@ -9048,7 +9075,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_elastic_pe_work_err"
+          "misconception_code": "hp_sys_mom_dir_component_miss"
         }
       ]
     },
@@ -9064,11 +9091,11 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "太空火箭从静止点火，忽略外力，向后喷气",
+          "sc": "太空中的火箭从静止开始，在点火的最初瞬间向后喷气，忽略外力",
           "ok": "燃气向后获得动量，火箭向前加速",
-          "w1": "真空中无法加速",
+          "w1": "燃气和火箭都向后获得动量",
           "w2": "火箭本身动量不变",
-          "w3": "推力来自外部空气",
+          "w3": "火箭与燃气的总动量向前增加",
           "proof": "火箭与燃气相互作用。"
         },
         {
@@ -9080,7 +9107,7 @@
           "proof": "两动量大小相同。"
         },
         {
-          "sc": "光滑水平面上的重发射车从静止水平弹出轻球",
+          "sc": "光滑水平面上的重发射车和轻球起初都静止，车将球水平弹出，比较刚分离时的对地速率",
           "ok": "车反冲速率小于球速",
           "w1": "车反冲速率等于球速",
           "w2": "车不反冲",
@@ -9092,7 +9119,7 @@
           "ok": "喷头开始向与喷出水流相反的旋向转动",
           "w1": "喷头与切向水流同旋向启动",
           "w2": "喷头不会受反作用",
-          "w3": "水流只能沿半径喷射才有反冲力矩",
+          "w3": "喷头与喷水的总角动量只能沿喷水旋向增加",
           "proof": "切向反作用对转轴有力矩。"
         }
       ],
@@ -9119,9 +9146,9 @@
             "D": "两者动量方向相同"
           },
           "distractor_misconceptions": {
-            "A": "hp_inelastic_loss_err",
-            "B": "hp_momentum_scalar_add",
-            "D": "hp_vector_sign_unassigned"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "D": "hp_momentum_scalar_add"
           },
           "hints": [
             {
@@ -9168,9 +9195,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_inelastic_loss_err",
-            "C": "hp_momentum_scalar_add",
-            "D": "hp_vector_sign_unassigned"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_newton_action_pair",
+            "D": "hp_momentum_scalar_add"
           },
           "hints": [
             {
@@ -9209,19 +9236,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_newton_action_pair"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_momentum_scalar_add"
         }
       ],
       "unseen_transfer": {
@@ -9239,17 +9266,17 @@
           },
           {
             "key": "B",
-            "text": "2 m/s",
-            "misconception_code": "hp_inelastic_loss_err"
+            "text": "1 m/s",
+            "misconception_code": "hp_particle_model_ref_err"
           },
           {
             "key": "C",
-            "text": "3 m/s",
-            "misconception_code": "hp_momentum_scalar_add"
+            "text": "3.5 m/s",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "5 m/s",
+            "text": "−0.5 m/s",
             "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
@@ -9261,7 +9288,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "原来运动的物体分裂后，两个碎片动能是否仍能在任何惯性系按质量反比分配？",
+            "prompt_zh": "在经典力学范围内，原来运动的物体分成速度不同的两部分，外冲量忽略。二者平动动能与质量成反比的结论适用于哪些参考系？",
             "action_zh": "只在满足两者动量大小相等的参考系中能这样分配。",
             "why_zh": "总动量随参考系改变，质心系总动量为零，地面系不一定为零。",
             "checker": "choice.exact_with_misconception",
@@ -9276,9 +9303,9 @@
               "D": "质量大的碎片必静止"
             },
             "distractor_misconceptions": {
-              "A": "hp_inelastic_loss_err",
-              "C": "hp_momentum_scalar_add",
-              "D": "hp_vector_sign_unassigned"
+              "A": "domain_boundary_omitted",
+              "C": "hp_particle_model_ref_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9320,31 +9347,31 @@
             "expected_answer": "A",
             "options": {
               "A": "1.5 m/s",
-              "B": "2 m/s",
-              "C": "3 m/s",
-              "D": "5 m/s"
+              "B": "1 m/s",
+              "C": "3.5 m/s",
+              "D": "−0.5 m/s"
             },
             "distractor_misconceptions": {
-              "B": "hp_inelastic_loss_err",
-              "C": "hp_momentum_scalar_add",
+              "B": "hp_particle_model_ref_err",
+              "C": "formula_misapplied",
               "D": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在质心系配平，再变回地面。"
+                "prompt_zh": "先求乙相对质心的速度，再画图标明质心相对地面的速度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "变回地面要加质心速度吗？",
+                "prompt_zh": "不同参考系中的总动量一定相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要",
-                  "要"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9419,17 +9446,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hp_inelastic_loss_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_momentum_scalar_add"
+          "misconception_code": "hp_newton_action_pair"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_momentum_scalar_add"
         }
       ]
     },
@@ -9455,7 +9482,11 @@
             150,
             180,
             240,
-            320
+            320,
+            60,
+            100,
+            120,
+            160
           ],
           "L": [
             4,
@@ -9464,16 +9495,16 @@
             10
           ]
         },
-        "constraint": "M > m and m > 0 and L > 0 and M != 2 * m",
+        "constraint": "M>0 and m>0 and L>0",
         "derived": {
           "x1": "M*L/(m+M)",
           "x2": "m*L/(m+M)",
-          "s1_w1": "round(m * L / (m + M), 4)",
-          "s1_w2": "round(L, 4)",
-          "s1_w3": "round(0.5 * L, 4)",
-          "w1": "round(M * L / (m + M), 4)",
-          "w2": "round(m * L / M, 4)",
-          "w3": "round(0.5 * L, 4)"
+          "s1_w1": "m*L/(m+M) if m!=M else 0",
+          "s1_w2": "L",
+          "s1_w3": "L/2 if m!=M else L/4",
+          "w1": "M*L/(m+M) if m!=M else 0",
+          "w2": "m*L/M if m!=M else L/4",
+          "w3": "L"
         }
       },
       "stem_zh_template": "船与人初始都静止，船质量 {M} kg，长 {L} m，人的质量 {m} kg。人沿船从一端走到另一端。忽略水平方向外力，船只平动，以地面为参考系，先分析人的水平位移，再求船对地的水平位移大小。",
@@ -9494,8 +9525,8 @@
           "expected_answer": "{x1}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_boat_person_ground_rel_mix",
-            "{s1_w2}": "hp_boat_person_ground_rel_mix",
-            "{s1_w3}": "hp_boat_person_ground_rel_mix"
+            "{s1_w2}": "hp_particle_model_ref_err",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -9537,14 +9568,14 @@
           "expected_answer": "{x2}",
           "distractor_misconceptions": {
             "{w1}": "hp_boat_person_ground_rel_mix",
-            "{w2}": "hp_boat_person_ground_rel_mix",
-            "{w3}": "hp_boat_person_ground_rel_mix"
+            "{w2}": "formula_misapplied",
+            "{w3}": "hp_particle_model_ref_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用相对位移减去前一步的对地位移。"
+              "prompt_zh": "对照末位置，写出人相对承载物和人相对地面的两段有向位移。"
             },
             {
               "level": 2,
@@ -9583,13 +9614,13 @@
           "is_correct": false,
           "text_zh": "{w2} m",
           "answer_value": "{w2} m",
-          "misconception_code": "hp_boat_person_ground_rel_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m",
           "answer_value": "{w3} m",
-          "misconception_code": "hp_boat_person_ground_rel_mix"
+          "misconception_code": "hp_particle_model_ref_err"
         }
       ],
       "unseen_transfer": {
@@ -9604,7 +9635,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "一个人质量60 kg，在初始静止、质量180 kg的平移小船上向右行走。船相对岸向左移动0.8 m。水的阻力忽略。依次求人相对岸的位移大小和人相对船的位移大小。",
+        "stem_zh": "质量60 kg的人和质量180 kg的小船起初都静止。人沿只能平动的船向右行走。船相对岸向左移动0.8 m。忽略一切水平外力。依次求人相对岸的位移大小和人相对船的位移大小。",
         "expected_answer": "3.2 m",
         "final_answer": "3.2 m",
         "action_zh": "180×0.8÷60 = 2.4 m。2.4+0.8 = 3.2 m。",
@@ -9626,7 +9657,7 @@
             "unit_suffix": "m",
             "expected_answer": "2.4",
             "distractor_misconceptions": {
-              "0.8": "hp_boat_person_ground_rel_mix",
+              "0.8": "formula_misapplied",
               "3.2": "hp_boat_person_ground_rel_mix"
             },
             "hints": [
@@ -9668,9 +9699,9 @@
             "unit_suffix": "m",
             "expected_answer": "3.2",
             "distractor_misconceptions": {
-              "1.6": "hp_boat_person_ground_rel_mix",
+              "1.6": "hp_vector_sign_unassigned",
               "2.4": "hp_boat_person_ground_rel_mix",
-              "0.8": "hp_boat_person_ground_rel_mix"
+              "0.8": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9702,7 +9733,7 @@
           {
             "key": "A",
             "text": "1.6 m",
-            "misconception_code": "hp_boat_person_ground_rel_mix"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
@@ -9717,7 +9748,7 @@
           {
             "key": "D",
             "text": "0.8 m",
-            "misconception_code": "hp_boat_person_ground_rel_mix"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "reference_solver": "ast:str(round(x*(m+M)/m, 1)) + ' m'",
@@ -9756,7 +9787,7 @@
           "ok": "劈向左1 m",
           "w1": "劈向右1 m",
           "w2": "劈向左4 m",
-          "w3": "劈向左三分之四米",
+          "w3": "劈向左1.33 m",
           "proof": "劈的位移大小占相对量四分之一。"
         },
         {
@@ -9779,8 +9810,8 @@
           "sc": "块与劈质量相等，块相对劈水平向右移动2 m，另有等质量机体与配重分离，配重相对机体向左4 m/s",
           "ok": "劈向左1 m，机体向右2 m/s",
           "w1": "劈向左2 m，机体向右4 m/s",
-          "w2": "两者均向左",
-          "w3": "两者均向右",
+          "w2": "劈向左1 m，机体向左2 m/s",
+          "w3": "劈向右1 m，机体向右2 m/s",
           "proof": "两例都各分相对量的一半。"
         },
         {
@@ -9788,7 +9819,7 @@
           "ok": "槽向左1 m，机体向右3 m/s",
           "w1": "槽向左1 m，机体向右2 m/s",
           "w2": "槽向左2 m，机体向右2 m/s",
-          "w3": "槽和机体均向右",
+          "w3": "槽向右1 m，机体向右3 m/s",
           "proof": "配重给出对地速度，机体获得6 kg·m/s动量。"
         }
       ],
@@ -9799,7 +9830,7 @@
           "step_id": "s1",
           "kc_id": "h_phys.u08.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "水平面光滑，槽和块都从静止开始运动，若要求槽对地位移，应用什么约束？",
+          "prompt_zh": "槽只能在光滑水平面上平动。槽和滑块起初均静止，忽略其他水平外力。要确定槽的位移，哪条水平约束总成立？",
           "action_zh": "各自对地水平位移按质量加权求和为零。",
           "why_zh": "初始水平总动量为零使水平质心不动，要把相对位移换成对地分量。",
           "checker": "check_collision_conservation",
@@ -9812,8 +9843,8 @@
           },
           "distractor_misconceptions": {
             "B": "hp_boat_person_ground_rel_mix",
-            "C": "hp_fluid_impact_mass_rate",
-            "D": "hp_sys_mom_dir_component_miss"
+            "C": "hp_disp_vs_dist_scalar_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9850,7 +9881,7 @@
           "answer_type": "choice",
           "prompt_zh": "哪项结果正确？",
           "action_zh": "{ok}。",
-          "why_zh": "质量乘各自对地水平位移之和为零，一次分离时相对速度按质量比例分配。{proof}",
+          "why_zh": "质量乘各自对地水平位移之和为零，初始总动量为零的两物体一次分离后，动量等大反向，各自对地速率与自身质量成反比。{proof}",
           "checker": "check_collision_conservation",
           "expected_answer": "B",
           "options": {
@@ -9860,9 +9891,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_boat_person_ground_rel_mix",
-            "C": "hp_fluid_impact_mass_rate",
-            "D": "hp_sys_mom_dir_component_miss"
+            "A": "hp_vector_sign_unassigned",
+            "C": "hp_boat_person_ground_rel_mix",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -9885,7 +9916,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "质量乘各自对地水平位移之和为零，一次分离时相对速度按质量比例分配。{proof}因此，{ok}。"
+              "prompt_zh": "质量乘各自对地水平位移之和为零，初始总动量为零的两物体一次分离后，动量等大反向，各自对地速率与自身质量成反比。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,
@@ -9899,7 +9930,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_boat_person_ground_rel_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": true,
@@ -9911,13 +9942,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_fluid_impact_mass_rate"
+          "misconception_code": "hp_boat_person_ground_rel_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -9945,7 +9976,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "飞行器一次向后抛出质量已知的配重，已知的是抛出后配重相对机体的速度。应如何列式？",
+            "prompt_zh": "忽略水平外冲量，飞行器一次向后抛出配重。若题设给的是分离后配重相对机体的速度，怎样在地面系列动量方程？",
             "action_zh": "先把相对速度换到与机体相同的惯性系再守恒。",
             "why_zh": "喷出物也属于系统，各项速度在同一参考系才可相加。",
             "checker": "check_collision_conservation",
@@ -9960,9 +9991,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_boat_person_ground_rel_mix",
-              "C": "hp_fluid_impact_mass_rate",
-              "D": "hp_sys_mom_dir_component_miss"
+              "B": "hp_particle_model_ref_err",
+              "C": "hp_sys_mom_dir_component_miss",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9994,7 +10025,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "车末速度是多少？",
+            "prompt_zh": "按本题给出的配重对地速度，求抛出后小车的对地速度分量。",
             "action_zh": "2 m/s。",
             "why_zh": "初动量为9 kg·m/s，减配重末动量后除以2 kg得到车速。9减5再除以2。",
             "checker": "check_collision_conservation",
@@ -10009,9 +10040,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_boat_person_ground_rel_mix",
-              "C": "hp_fluid_impact_mass_rate",
-              "D": "hp_sys_mom_dir_component_miss"
+              "B": "hp_vector_sign_unassigned",
+              "C": "domain_boundary_omitted",
+              "D": "hp_particle_model_ref_err"
             },
             "hints": [
               {
@@ -10048,17 +10079,17 @@
           {
             "key": "B",
             "text": "4 m/s",
-            "misconception_code": "hp_boat_person_ground_rel_mix"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "C",
             "text": "5 m/s",
-            "misconception_code": "hp_fluid_impact_mass_rate"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "6 m/s",
-            "misconception_code": "hp_sys_mom_dir_component_miss"
+            "misconception_code": "hp_particle_model_ref_err"
           }
         ],
         "concept_rubric": [
@@ -10110,7 +10141,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_boat_person_ground_rel_mix"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "B",
@@ -10120,12 +10151,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_fluid_impact_mass_rate"
+          "misconception_code": "hp_boat_person_ground_rel_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_sys_mom_dir_component_miss"
+          "misconception_code": "formula_misapplied"
         }
       ]
     }
