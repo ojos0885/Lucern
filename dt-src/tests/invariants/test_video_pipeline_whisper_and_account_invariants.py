@@ -1,27 +1,33 @@
 """Track B persistence, degraded paths and lifecycle tests with local-only transports."""
 
-from concurrent.futures import ThreadPoolExecutor
 import asyncio
-import queue
+from concurrent.futures import ThreadPoolExecutor
+import json
 from pathlib import Path
+import queue
+import sys
 import threading
 import time
-import json
 from types import SimpleNamespace
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading, reading_browser_sidecar_routes as routes, video_learning
+from deeptutor.api.routers import reading, video_learning
+from deeptutor.api.routers import reading_browser_sidecar_routes as routes
+from deeptutor.multi_user import paths
 from deeptutor.reading import ReadingCatalogStore, ReadingStore
 from deeptutor.reading.ingestion import ReadingIngestionService
 from deeptutor.services import session
-from deeptutor.multi_user import paths
-from deeptutor.video_learning import invidious_account as account, invidious_account_storage as storage
-from deeptutor.video_learning import sidecar_rag as rag, canonical_url as checkpoints
+from deeptutor.video_learning import canonical_url as checkpoints
+from deeptutor.video_learning import invidious_account as account
+from deeptutor.video_learning import invidious_account_storage as storage
 from deeptutor.video_learning import lecture_workbench as state
-from deeptutor.video_learning.workbench import asr_router as asr, digest_engine as digest, transcript_store as tx
+from deeptutor.video_learning import sidecar_rag as rag
+from deeptutor.video_learning.workbench import asr_router as asr
+from deeptutor.video_learning.workbench import digest_engine as digest
+from deeptutor.video_learning.workbench import transcript_store as tx
 
 OPEN = "/browser-sidecar/open"
 SAVE = "/browser-sidecar/save-to-library"
@@ -287,6 +293,69 @@ def test_shutdown_interrupts_blocked_request_and_old_pump(monkeypatch):
     old.output.put(json.dumps({"ok": True, "segments": [{"text": "late"}]}))
     assert sup.transcribe_pcm_wav_sync(b"retry")[0]["text"] == "done"
     assert sup.shutdown() and fresh.stopped.is_set()
+
+
+@pytest.mark.parametrize("scenario", ["hang", "valid"])
+def test_wav_has_one_cleanup_owner_and_survives_a_transient_lock(monkeypatch, scenario):
+    sup, worker, _ = worker_pair(monkeypatch, scenario, request_timeout=30)
+    unlink = Path.unlink
+    attempts = []
+
+    def busy(path, *args, **kwargs):
+        if path == worker.wav:
+            attempts.append(threading.get_ident())
+            if len(attempts) <= 2:
+                # A real reader blocks deletion on Windows. Model it on POSIX.
+                if sys.platform == "win32":
+                    with path.open("rb"):
+                        return unlink(path, *args, **kwargs)
+                raise PermissionError("temporary read lock")
+        return unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", busy)
+    try:
+        if scenario == "hang":
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                pending = pool.submit(sup.transcribe_pcm_wav_sync, b"test")
+                assert worker.called.wait(2)
+                assert pool.submit(sup.shutdown).result(timeout=1)
+                with pytest.raises(RuntimeError):
+                    pending.result(timeout=1)
+        else:
+            assert sup.transcribe_pcm_wav_sync(b"test") == [{"text": "done"}]
+        assert not worker.wav.exists()
+        assert len(attempts) == 3 and len(set(attempts)) == 1
+    finally:
+        sup.shutdown()
+        if worker.wav:
+            unlink(worker.wav, missing_ok=True)
+
+
+@pytest.mark.parametrize(("failure", "limit"), [(OSError, 1), (PermissionError, 4)])
+def test_failed_wav_cleanup_preserves_worker_error_without_logging_private_path(
+    monkeypatch, caplog, failure, limit,
+):
+    sup, worker, _ = worker_pair(monkeypatch, "mismatch")
+    unlink = Path.unlink
+    attempts = []
+
+    def denied(path, *args, **kwargs):
+        if path == worker.wav:
+            attempts.append(path)
+            raise failure(f"cannot remove {path}")
+        return unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", denied)
+    try:
+        with pytest.raises(RuntimeError, match="response ID mismatch"):
+            sup.transcribe_pcm_wav_sync(b"test")
+        assert attempts == [worker.wav] * limit
+        assert "temporary Whisper audio" in caplog.text
+        assert worker.wav.name not in caplog.text
+    finally:
+        sup.shutdown()
+        if worker.wav:
+            unlink(worker.wav, missing_ok=True)
 
 
 @pytest.mark.parametrize("kind", ["bad_clock", "infinite", "unknown", "cycle", "empty", "same", "bad_chapter", "timeout", "valid"])
