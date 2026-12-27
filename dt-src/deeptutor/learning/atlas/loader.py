@@ -2659,6 +2659,10 @@ class AtlasRegistry:
             return None
 
         payload = dict(chosen)
+        if kid == "u_calc.u01.t01.s1":
+            from .calculus_guidance import match_first_question
+
+            payload = match_first_question(payload)
         payload.setdefault("atlas_kc_id", str(payload.get("sub_kc_id") or kid))
         payload.setdefault("subject_id", subject_id)
         if not payload.get("problem_id"):

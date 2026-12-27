@@ -1,0 +1,120 @@
+{
+  "stem_zh_template": "先判断反函数的存在条件，再解决这个问题。{sc}。",
+  "steps": [
+    {
+      "step_id": "s1",
+      "step_index": 1,
+      "kc_id": "u_calc.u01.t01.s1",
+      "answer_type": "choice",
+      "prompt_zh": "先看反函数。已知 $f$ 在区间 $I$ 上连续，哪项条件能保证在 $f(I)$ 上定义单值反函数？",
+      "action_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。",
+      "why_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。",
+      "checker": "choice.exact_with_misconception",
+      "enforce_target_unit": false,
+      "quantity_kind": "default",
+      "unit_suffix": null,
+      "expected_answer": "C",
+      "options": {
+        "A": "$f$ 在 $I$ 上有界",
+        "B": "$f$ 在 $I$ 上非减",
+        "C": "$f$ 在 $I$ 上严格单调",
+        "D": "$f$ 在 $I$ 上处处可导"
+      },
+      "distractor_misconceptions": {
+        "A": "uc_domain_comp_inv_miss",
+        "B": "uc_piecewise_abs_domain_err",
+        "D": "coefficient_dropped"
+      },
+      "hints": [
+        {
+          "level": 1,
+          "kind": "text_hint",
+          "prompt_zh": "把同一张函数表倒过来查。固定一个输出值，能找到几个输入值？"
+        },
+        {
+          "level": 2,
+          "kind": "sub_scaffold",
+          "prompt_zh": "连续函数有一段水平线，还能在整个值域上唯一反解吗？",
+          "sub_answer_type": "choice",
+          "sub_options": [
+            "不能，同一个值对应多个原像",
+            "能，连续性保证原像唯一"
+          ],
+          "sub_expected": "不能，同一个值对应多个原像",
+          "sub_checker": "check_closed_choice"
+        },
+        {
+          "level": 3,
+          "kind": "worked_step",
+          "prompt_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。 对应结论为“$f$ 在 $I$ 上严格单调”。"
+        }
+      ]
+    },
+    {
+      "step_id": "s2",
+      "step_index": 2,
+      "kc_id": "u_calc.u01.t01.s1",
+      "answer_type": "choice",
+      "prompt_zh": "回到题目。{sc}。下面哪项判断正确？",
+      "action_zh": "{reason}",
+      "why_zh": "{reason}",
+      "checker": "choice.exact_with_misconception",
+      "enforce_target_unit": false,
+      "quantity_kind": "default",
+      "unit_suffix": null,
+      "expected_answer": "C",
+      "options": {
+        "A": "{w1}",
+        "B": "{w2}",
+        "C": "{ok}",
+        "D": "{w3}"
+      },
+      "distractor_misconceptions": {
+        "A": "uc_domain_comp_inv_miss",
+        "B": "uc_piecewise_abs_domain_err",
+        "D": "coefficient_dropped"
+      },
+      "hints": [
+        {
+          "level": 1,
+          "kind": "text_hint",
+          "prompt_zh": "{nudge}"
+        },
+        {
+          "level": 2,
+          "kind": "sub_scaffold",
+          "prompt_zh": "{probe}",
+          "sub_answer_type": "choice",
+          "sub_options": [
+            "{probe_a}",
+            "{probe_b}"
+          ],
+          "sub_expected": "{probe_answer}",
+          "sub_checker": "check_closed_choice"
+        },
+        {
+          "level": 3,
+          "kind": "worked_step",
+          "prompt_zh": "{reason} 对应结论为“{ok}”。"
+        }
+      ]
+    }
+  ],
+  "concept_rubric": [
+    {
+      "id": "r1",
+      "point_zh": "回答首步问题并说明适用条件",
+      "required": true
+    },
+    {
+      "id": "r2",
+      "point_zh": "连续函数有一段水平线，还能在整个值域上唯一反解吗？",
+      "required": true
+    },
+    {
+      "id": "r3",
+      "point_zh": "判断函数有界需要控制哪些自变量？",
+      "required": true
+    }
+  ]
+}

@@ -1103,6 +1103,10 @@ def get_tutor_tree(kc_id: str, *, include_quarantined: bool = False) -> dict[str
     row = _lookup_tutor_card(_load_trees_subject(sid), kc_id)
     if not include_quarantined and _is_quarantined_row(row):
         return None
+    if sid == "u_calc" and row is not None:
+        from .calculus_guidance import match_step_guidance
+
+        return match_step_guidance(row)
     return row
 
 
