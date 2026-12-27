@@ -1119,7 +1119,12 @@ def _safe_fold_offset(
     prefix = text[:raw_hit_offset]
     para_sep = prefix.rfind("\n\n")
     line_sep = prefix.rfind("\n")
-    sent_sep = max(prefix.rfind("。"), prefix.rfind("！"), prefix.rfind("？"), prefix.rfind(". "))
+    # Use the streaming boundaries here too. A final English period is
+    # often only graded at flush, after an already completed question.
+    sent_sep = max(
+        (match.start() for match in _SENTENCE_END.finditer(prefix) if match.group() != "\n"),
+        default=-1,
+    )
 
     cut = 0
     if para_sep >= 24:
@@ -1468,7 +1473,8 @@ _LIMIT_VALUE = re.compile(
     r"(?:就?是|为|等于|趋近?于|趋向|is|equals|tends to|[=＝≈])|"
     r"(?:最后|最终)(?:得到|得出|算出|可得)|(?:算出|得到|得出)极限值?)"
     r"[\s$*\\(：:]*"
-    r"(?:[+\-−]?\d|[dt]?frac|sqrt|infty|pi\b|π|∞|[负零一二三四五六七八九十百]+(?![个次项步阶种]))",
+    r"(?:[+\-−]?\d|[dt]?frac|sqrt|infty|pi\b|π|∞|[负零一二三四五六七八九十百]+(?![个次项步阶种])|"
+    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|infinity)\b)",
     re.I,
 )
 _POINT_CHECK = re.compile(
@@ -1621,7 +1627,10 @@ _BREAKDOWN_GUIDANCE = re.compile(
     r"(?:出错|易错|误把|不要|不能|别把|切忌).{0,60}(?:抵消|消去|替换|代换|换成|写成|当成|忽略|约掉|漏掉)|"
     r"(?:泰勒|洛必达|展开|被积函数|变[上下]?限积分).{0,90}"
     r"(?:抵消|相消|同阶|前提|适用|条件|验型|漏掉|丢掉|忽略)|"
-    r"误判(?:极限|原式|这个商|比值)"
+    r"误判(?:极限|原式|这个商|比值)|"
+    r"\b(?:watch(?: for)?|beware of|avoid|don't overlook)\s+"
+    r"[a-z '-]{0,60}\b(?:cancellation|sign|factor|chain rule|leading term|denominator)\b",
+    re.I,
 )
 
 

@@ -52,7 +52,18 @@ _EXPLICIT_QUICK_CHECK_RE = re.compile(
 def has_explicit_quick_check_request(text: str) -> bool:
     """Return True when the learner explicitly asks for a quick-check / quiz question."""
     cleaned = str(text or "").strip()
-    return bool(cleaned and not declines_quiz(cleaned) and _EXPLICIT_QUICK_CHECK_RE.search(cleaned))
+    if not cleaned or declines_quiz(cleaned) or not _EXPLICIT_QUICK_CHECK_RE.search(cleaned):
+        return False
+    if _GUIDED_START.search(cleaned):
+        # A prompt to attempt this step belongs to the exercise in view.
+        # Keep a separately requested quiz, even in the same sentence.
+        cleaned = re.sub(
+            r"(?:给|留)我?\s*(?:一|1)个(?:小|具体的?)?问题(?:让|给)我(?:试|答|接着做)",
+            " ",
+            cleaned,
+        )
+        return bool(_EXPLICIT_QUICK_CHECK_RE.search(cleaned))
+    return True
 
 
 # A negative instruction consumes the answer phrase as well. Thus "don't give me
