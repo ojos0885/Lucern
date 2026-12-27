@@ -408,7 +408,7 @@ export function ReaderPane({
     () => (browserStorage.readRaw("local", "dt.reader.lockedColor") as AnnotationColor) || "yellow",
   );
   const [snipMode, setSnipMode] = useState(false);
-  const [closedBreakdown, setClosedBreakdown] = useState<string | null>(null);
+  const [breakdownChoice, setBreakdownChoice] = useState<{ id: string; open: boolean } | null>(null);
   const [hoverPeekEnabled, setHoverPeekEnabled] = useState(
     () => browserStorage.readRaw("local", HOVER_PEEK_KEY) !== "0",
   );
@@ -2133,11 +2133,13 @@ export function ReaderPane({
   }, [material, requestJump]);
 
   const askAboutSelection = useCallback(
-    (prompt?: string) => {
+    (prompt?: string, breakdown = false) => {
       if (!selection || !material) return;
-      window.dispatchEvent(
+      const accepted = window.dispatchEvent(
         new CustomEvent(READER_ASK_EVENT, {
+          cancelable: breakdown,
           detail: {
+            ...(breakdown ? { breakdown } : {}),
             quote: selectionText,
             locator: selection.locator,
             unit: material.unit,
@@ -2145,6 +2147,7 @@ export function ReaderPane({
           },
         }),
       );
+      if (!accepted) return;
       clearSelection();
       window.getSelection()?.removeAllRanges();
     },
@@ -2192,13 +2195,13 @@ export function ReaderPane({
         onClick: () => askAboutSelection(prompt.message),
       }),
     );
-    if (breakdownRequested) {
+    if (expectedMaterialId === material.material_id && !breakdownBusy) {
       const message = t("problemBreakdown.selectedPrompt");
       prompts.unshift({
         key: "breakdown",
         label: t("problemBreakdown.action"),
         title: message,
-        onClick: () => askAboutSelection(message),
+        onClick: () => askAboutSelection(message, true),
       });
     }
     const extensions = readingActions.actions
@@ -2291,7 +2294,8 @@ export function ReaderPane({
       : [...prompts, whiteboardAction, ...extensions];
   }, [
     readingActions,
-    breakdownRequested,
+    breakdownBusy,
+    expectedMaterialId,
     selection,
     selectionText,
     material,
@@ -2653,9 +2657,11 @@ export function ReaderPane({
       citationReturnOrigin &&
       citationReturnOrigin.materialId === material.material_id,
   );
-  const showBreakdown = Boolean(
-    breakdownRequested && material && material.material_id === expectedMaterialId &&
-    closedBreakdown !== material.material_id,
+  const canBreakDown = Boolean(
+    material && material.material_id === expectedMaterialId && readingActions?.ageMode === "default",
+  );
+  const showBreakdown = canBreakDown && (
+    breakdownChoice?.id === expectedMaterialId ? breakdownChoice?.open : breakdownRequested
   );
   const hasSampleTourCandidate = Boolean(
     material && isSampleMaterial && !sampleTourDismissed && !sampleReachedEnd,
@@ -2890,6 +2896,20 @@ export function ReaderPane({
                 active={bookmarkedHere}
                 onClick={() => onToggleBookmark(activePaneLocator)}
               />
+            )}
+            {canBreakDown && !showBreakdown && (
+              <button
+                type="button"
+                data-testid="reader-breakdown-toggle"
+                title={t("problemBreakdown.document")}
+                className="inline-flex min-h-8 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/5 px-2.5 text-xs font-medium text-primary hover:bg-primary/10"
+                onClick={() => {
+                  if (searchOpen) toggleSearchOpen();
+                  setBreakdownChoice({ id: material.material_id, open: true });
+                }}
+              >
+                {t("problemBreakdown.action")}
+              </button>
             )}
             <HeaderButton
               icon={Search}
@@ -3246,7 +3266,7 @@ export function ReaderPane({
           snipping={snipMode}
           onToggleSnip={material.has_raw_view && !isEpub ? () => setSnipMode((value) => !value) : undefined}
           onClose={() => {
-            setClosedBreakdown(material.material_id);
+            setBreakdownChoice({ id: material.material_id, open: false });
             setSnipMode(false);
           }}
         />

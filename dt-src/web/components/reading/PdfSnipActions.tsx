@@ -258,9 +258,11 @@ export function PdfSnipActions({
     const prompt = breakdown
       ? t("problemBreakdown.selectedPrompt")
       : t("snip_ask_prompt", { page: capture.locator });
-    window.dispatchEvent(
+    const accepted = window.dispatchEvent(
       new CustomEvent(READER_ASK_EVENT, {
+        cancelable: breakdown,
         detail: {
+          ...(breakdown ? { breakdown } : {}),
           locator: capture.locator,
           quote: `[p.${capture.locator}]`,
           prompt,
@@ -275,6 +277,7 @@ export function PdfSnipActions({
         },
       }),
     );
+    if (!accepted) return;
     dismiss();
     onExitSnipMode?.();
   };

@@ -37,7 +37,7 @@ describe("breakdown in a reading workspace", () => {
     await waitFor(() => expect(ask).toHaveBeenCalledOnce());
     expect(text).toHaveBeenCalledExactlyOnceWith("calculus", 3, expect.any(AbortSignal));
     expect(ask.mock.calls[0][0].detail).toMatchObject({
-      locator: 3, quote: "Find the limit of f(x).", prompt: "problemBreakdown.pagePrompt",
+      locator: 3, quote: "Find the limit of f(x).", prompt: "problemBreakdown.pagePrompt", breakdown: true,
     });
   });
 
