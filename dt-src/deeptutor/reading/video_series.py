@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import re
 import sys
@@ -249,9 +250,20 @@ def _stored(path):
     return snapshot, data
 
 
+class _DirectoryAccess:
+    def __init__(self) -> None:
+        self.lock = Lock()
+        self.revision = 0
+
+
+@contextmanager
 def _lock_for(path):
     with _locks_guard:
-        return _locks.setdefault(path, Lock())
+        access = _locks.setdefault(path, _DirectoryAccess())
+        seen = access.revision
+    with access.lock:
+        # Only a committed refresh during this wait satisfies another refresh.
+        yield access, access.revision != seen
 
 
 def remember_source_playlist(store, video, url):
@@ -362,31 +374,49 @@ def _has(snapshot, video):
 
 
 def _load(root, ident, refresh):
+    return _load_directory(root, ident, refresh, _fetch, require_prefix=True)
+
+
+def _prefer_previous(old, fresh, *, require_prefix):
+    if old.complete:
+        return True
+    if len(old.items) <= len(fresh.items):
+        return False
+    # Bilibili keeps the longer part list. For a playlist, a changed prefix
+    # can mean the author reordered the entries.
+    return not require_prefix or all(a.id == b.id for a, b in zip(old.items, fresh.items, strict=False))
+
+
+def _load_directory(root, ident, refresh, fetch, *, require_prefix):
     path = root / f"list-{ident}.json"
-    requested_at = time.time()
-    with _lock_for(path):
+    with _lock_for(path) as (access, updated):
         old, metadata = _stored(path)
-        if old is not None and metadata.get("version") == _CACHE_VERSION:
+        # Use wall time only for cache age. Consecutive clicks can have the
+        # same timestamp, and a clock adjustment must not block a manual retry.
+        if old is not None and metadata.get("version") == _CACHE_VERSION and (not refresh or updated):
+            now = time.time()
             attempted = metadata.get("failed_at")
-            if type(attempted) in (int, float) and (attempted >= requested_at or
-                    (not refresh and 0 <= requested_at - attempted < _PARTIAL_TTL)):
+            if type(attempted) in (int, float) and (updated or now - attempted < _PARTIAL_TTL):
                 reason = metadata.get("failure_reason")
-                if reason in {"source_unavailable", "pagination_interrupted", "hidden_entries", "count_mismatch", "total_unknown"}:
+                if reason in {
+                    "source_unavailable", "pagination_interrupted", "hidden_entries", "count_mismatch", "total_unknown",
+                }:
                     return old.model_copy(update={"reason": reason}), True
             ttl = _COMPLETE_TTL if old.complete else _PARTIAL_TTL
-            if attempted is None and (old.checked >= requested_at or (not refresh and 0 <= requested_at - old.checked < ttl)):
+            if attempted is None and (updated or now - old.checked < ttl):
                 return old, False
-        fresh = _fetch(ident)
+
+        fresh = fetch(ident)
         fresh.checked = time.time()
-        if old is not None and not fresh.complete:
-            # Never replace a verified directory with the first page of a failed refresh.
-            old_prefix = [row.id for row in old.items[:len(fresh.items)]]
-            if old.complete or (len(old.items) > len(fresh.items) and old_prefix == [r.id for r in fresh.items]):
-                atomic_write_json(path, {**old.model_dump(), "version": _CACHE_VERSION,
-                                         "failed_at": time.time(), "failure_reason": fresh.reason})
-                return old.model_copy(update={"reason": fresh.reason}), True
-        atomic_write_json(path, {**fresh.model_dump(), "version": _CACHE_VERSION})
-        return fresh, False
+        if old is not None and not fresh.complete and _prefer_previous(old, fresh, require_prefix=require_prefix):
+            payload = {**old.model_dump(), "failed_at": fresh.checked, "failure_reason": fresh.reason}
+            result = old.model_copy(update={"reason": fresh.reason}), True
+        else:
+            payload = fresh.model_dump()
+            result = fresh, False
+        atomic_write_json(path, {**payload, "version": _CACHE_VERSION})
+        access.revision += 1
+        return result
 
 
 def _choices(root, video, exclude):
@@ -469,38 +499,7 @@ def _fetch_bilibili_pages(bvid: str) -> CourseSnapshot:
 
 
 def _load_bilibili(root, bvid: str, refresh: bool):
-    path = root / f"list-{bvid}.json"
-    requested_at = time.time()
-    with _lock_for(path):
-        old, metadata = _stored(path)
-        if old is not None and metadata.get("version") == _CACHE_VERSION:
-            attempted = metadata.get("failed_at")
-            if type(attempted) in (int, float) and (
-                attempted >= requested_at
-                or (not refresh and 0 <= requested_at - attempted < _PARTIAL_TTL)
-            ):
-                reason = metadata.get("failure_reason")
-                if reason in {"source_unavailable", "pagination_interrupted", "hidden_entries", "count_mismatch", "total_unknown"}:
-                    return old.model_copy(update={"reason": reason}), True
-            ttl = _COMPLETE_TTL if old.complete else _PARTIAL_TTL
-            if attempted is None and (old.checked >= requested_at or (not refresh and 0 <= requested_at - old.checked < ttl)):
-                return old, False
-        fresh = _fetch_bilibili_pages(bvid)
-        fresh.checked = time.time()
-        if old is not None and not fresh.complete:
-            if old.complete or len(old.items) > len(fresh.items):
-                atomic_write_json(
-                    path,
-                    {
-                        **old.model_dump(),
-                        "version": _CACHE_VERSION,
-                        "failed_at": time.time(),
-                        "failure_reason": fresh.reason,
-                    },
-                )
-                return old.model_copy(update={"reason": fresh.reason}), True
-        atomic_write_json(path, {**fresh.model_dump(), "version": _CACHE_VERSION})
-        return fresh, False
+    return _load_directory(root, bvid, refresh, _fetch_bilibili_pages, require_prefix=False)
 
 
 def bilibili_catalog(store, source_or_bvid: str, *, part: int | None = None, selected: str = "", refresh: bool = False):

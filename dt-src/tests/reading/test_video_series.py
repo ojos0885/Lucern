@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,7 +14,6 @@ from deeptutor.reading.models import ReadingError
 from deeptutor.reading.series_models import CourseSnapshot, VideoSeriesResponse
 from deeptutor.reading.store import ReadingStore
 from deeptutor.services.file_io import atomic_write_json
-
 
 A, B = "PLcourse_A123", "PLcourse_B123"
 LESSON, OTHER, LAST = "aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"
@@ -137,6 +137,95 @@ def test_failed_refresh_serves_complete_directory_and_caches_failure(monkeypatch
     assert degraded.stale and degraded.received == 2 and degraded.reason == "count_mismatch"
     assert get(store, LAST).status == "stale" and len(calls) == 2
     assert get(store, LAST, A, refresh=True).status == "complete" and len(calls) == 3
+
+
+@pytest.mark.parametrize("provider", ["youtube", "bilibili"])
+@pytest.mark.parametrize("retry_shift", [0, -2])
+def test_explicit_retry_after_failure_ignores_equal_or_rewound_clock(monkeypatch, store, provider, retry_shift):
+    clock = [1000.0]
+    monkeypatch.setattr(series, "time", SimpleNamespace(time=lambda: clock[0]))
+    calls = []
+
+    def fetch(ident):
+        calls.append(ident)
+        if provider == "bilibili":
+            pages = [] if len(calls) == 2 else [{"page": 1}, {"page": 2}]
+            return series._bilibili_snapshot_from_pages(ident, ident, pages)
+        rows = [lesson(LESSON)] if len(calls) == 2 else [lesson(LESSON), lesson(LAST)]
+        return snapshot(ident, rows, 2)
+
+    def load(refresh=False):
+        if provider == "bilibili":
+            return VideoSeriesResponse.model_validate(
+                series.bilibili_catalog(store, "BV1xx411c7mD", part=2, refresh=refresh)
+            )
+        return get(store, LAST, A, refresh=refresh)
+
+    monkeypatch.setattr(series, "_fetch_bilibili_pages" if provider == "bilibili" else "_fetch", fetch)
+    assert load().complete
+    clock[0] += 1
+    assert load(refresh=True).stale
+    cached = load()
+    assert cached.stale and cached.received == 2 and len(calls) == 2
+    clock[0] += retry_shift
+    assert load(refresh=True).status == "complete" and len(calls) == 3
+    assert load().status == "complete" and len(calls) == 3
+    assert load(refresh=True).status == "complete" and len(calls) == 4
+
+
+@pytest.mark.parametrize("first_action", ["refresh", "cache_hit", "write_failure"])
+def test_manual_refresh_only_shares_a_committed_fetch(monkeypatch, store, first_action):
+    entered, contended = threading.Event(), threading.Event()
+    calls = []
+
+    class ObservedLock:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def __enter__(self):
+            if self.lock.locked():
+                contended.set()
+            self.lock.acquire()
+            return self
+
+        def __exit__(self, *_):
+            self.lock.release()
+
+    def fetch(ident):
+        calls.append(ident)
+        return snapshot(ident, [lesson(LESSON), lesson(OTHER)], 2)
+
+    monkeypatch.setattr(series, "time", SimpleNamespace(time=lambda: 1000.0))
+    monkeypatch.setattr(series, "_fetch", fetch)
+    assert get(store, LESSON, A).complete
+    calls.clear()
+    stored, write = series._stored, series.atomic_write_json
+
+    def block_first_read(path):
+        if not entered.is_set():
+            entered.set()
+            assert contended.wait(5)
+        return stored(path)
+
+    def save(path, payload):
+        if first_action == "write_failure" and path.name == f"list-{A}.json" and len(calls) == 1:
+            raise OSError("simulated directory commit failure")
+        return write(path, payload)
+
+    monkeypatch.setattr(series, "Lock", ObservedLock)
+    monkeypatch.setattr(series, "_stored", block_first_read)
+    monkeypatch.setattr(series, "atomic_write_json", save)
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(get, store, LESSON, A, first_action != "cache_hit")
+        assert entered.wait(5)
+        second = pool.submit(get, store, OTHER, A, True)
+        if first_action == "write_failure":
+            with pytest.raises(OSError, match="directory commit failure"):
+                first.result()
+        else:
+            assert first.result().complete
+        assert second.result().complete
+    assert calls == ([A, A] if first_action == "write_failure" else [A])
 
 
 def test_corrupted_legacy_cache_and_terminal_missing_membership(monkeypatch, store):
