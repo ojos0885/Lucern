@@ -32,12 +32,34 @@ process.on('message', async message => {
     requests.set(message.id, controller);
     if (message.operation === 'vault-unlock') registerLogSecret(message.payload?.kek_b64);
     try {
+      // During a replacement the old port can have a different listener.
+      // Only the signed health probe is safe until ownership is established.
+      if (message.operation !== 'runtime-health' && (runtime?.services.backend.recovering ||
+          runtime?.state.phase !== 'ready')) throw new Error('Local maintenance service is unavailable.');
+      if (message.recoveryGeneration !== undefined) {
+        // A queued unlock may outlive its backend. Authenticate the current
+        // process again before sending anything sensitive over loopback.
+        const owner = runtime?.services.backend;
+        if (message.operation !== 'vault-unlock' || !owner ||
+            owner.generation !== message.recoveryGeneration || !runtime.instanceProof ||
+            !await runtime.ownedBackendReady({ retryTimeout: true }) ||
+            owner.generation !== message.recoveryGeneration || runtime.state.phase !== 'ready' || stopping) {
+          throw new Error('Recovered backend is no longer available.');
+        }
+      }
       const value = message.operation === 'runtime-health'
         ? await runtime.runtimeHealth()
         : await maintenanceRequest(runtime?.settlement, message.operation, message.payload, controller.signal);
+      if (message.operation === 'vault-unlock' && value?.status === 'unlocked' &&
+          /^[a-f0-9]{8}$/.test(value.kid)) {
+        runtime.vaultHint = { status: 'locked', kid: value.kid };
+      }
       send({type:'maintenance-result', id:message.id, value});
     } catch (error) { send({type:'maintenance-result', id:message.id, error:redactText(error.message)}); }
-    finally { requests.delete(message.id); }
+    finally {
+      if (message.operation === 'vault-unlock' && message.payload) delete message.payload.kek_b64;
+      requests.delete(message.id);
+    }
     return;
   }
   if (message.type === 'stop') return void stop();
@@ -62,6 +84,7 @@ process.on('message', async message => {
     runtime.on('status', state => send(state.message ? { ...state, message: redactText(state.message) } : state));
     runtime.on('frontend-recovered', generation => send({ type: 'frontend-recovered', generation }));
     runtime.on('backend-ready', () => send({type:'backend-ready'}));
+    runtime.on('backend-recovered', generation => send({ type: 'backend-recovered', generation }));
     await runtime.start(message.config, message.cachePath, message.vaultBootstrap, message.launchOptions);
   } catch (error) {
     send({ phase: 'error', message: redactText(error.message) });

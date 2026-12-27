@@ -3,6 +3,7 @@ import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-bran
 import { handoffDesktopPage, prepareDesktopPage, recoverFrontendPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
+import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
@@ -181,6 +182,7 @@ let closeChoices;
 let active;
 let lastLaunchOptions = {};
 let learningBrowserControl;
+const foregroundRetry = createForegroundRetry(boot);
 let hostMetricsTimer;
 let diskGcTimer;
 let trayTrimTimer;
@@ -305,6 +307,7 @@ async function revealMainWindow(check = () => {}) {
 }
 
 function status(next) {
+  foregroundRetry.record(next.phase);
   state = { ...state, ...next };
   publish();
   if (next.phase && next.phase !== 'ready' && !(preparedPage && next.phase === 'starting' && next.step === 'openingSpace')) hideContent();
@@ -414,7 +417,12 @@ function navigateMainRoute(routePath) {
   }
 }
 
+function retryOnForeground() {
+  void foregroundRetry.reopen({ phase: state.phase, busy, quitting, restartReserved });
+}
+
 function focusMainShellWindow() {
+  retryOnForeground();
   if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {
     splashWindow.show();
     splashWindow.focus();
@@ -701,6 +709,15 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
       if (next.type === 'log-degraded') {
         console.warn(next.message);
         state = { ...state, loggingDegraded: true };
+        return;
+      }
+      if (next.type === 'backend-recovered') {
+        const current = () => worker === child && generation === launchGeneration &&
+          !signal?.aborted && !quitting && ready && state.phase === 'ready';
+        void restoreBackendVault(child, next.generation, desktopVault, current, signal)
+          .catch(() => {
+            if (current()) void logStartupFailure(new Error('Desktop vault handoff failed after backend recovery.'));
+          });
         return;
       }
       if (next.type === 'frontend-recovered') {
@@ -1279,15 +1296,7 @@ if (singleInstanceAction === 'exit-immediately') {
   setupHandoff = createSetupHandoffBridge({
     registerSecret: registerLogSecret,
     getTargetWebContents: () => view?.webContents,
-    focusWindow: () => {
-      if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {
-        splashWindow.show();
-        splashWindow.focus();
-        return;
-      }
-      if (closeChoices) closeChoices.reopen();
-      else if (window && !window.isDestroyed()) { window.show(); window.focus(); }
-    },
+    focusWindow: focusMainShellWindow,
   });
   setupHandoff.captureUri(process.argv);
   pdfHandoff = createPdfHandoffBridge({
@@ -1345,13 +1354,7 @@ if (singleInstanceAction === 'exit-immediately') {
     }
     setupHandoff.captureUri(argv);
     pdfHandoff.capturePdf(argv);
-    if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {
-      splashWindow.show();
-      splashWindow.focus();
-      return;
-    }
-    if (closeChoices) closeChoices.reopen();
-    else { window?.show(); window?.focus(); }
+    focusMainShellWindow();
   });
   app.on('before-quit', event => {
     if (exitAllowed) return;
@@ -1471,42 +1474,37 @@ if (singleInstanceAction === 'exit-immediately') {
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
   await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' }).catch(() => {});
-  powerMonitor.on('suspend', () => {
-    try { worker?.send?.({ type: 'power-suspend' }); } catch {}
-    try { learningBrowserControl?.onPowerSuspend?.(); } catch {}
+  const hostMetrics = createHostMetricsPoller({
+    readyWorker: () => !quitting && state.phase === 'ready' ? worker : undefined,
+    getMetrics: () => app.getAppMetrics(),
+    onSnapshot: snap => {
+      const level = snap?.level || snap?.status?.level;
+      if (typeof level !== 'string') return;
+      learningBrowserControl?.onResourceGuardLevel?.(level);
+      const normalizedLevel = level.toUpperCase();
+      if (normalizedLevel === 'PRESSURE' || normalizedLevel === 'CRITICAL') {
+        trimCoreSessionCache({ force: normalizedLevel === 'CRITICAL' });
+      }
+    },
   });
-  powerMonitor.on('lock-screen', () => {
-    try { worker?.send?.({ type: 'power-suspend' }); } catch {}
-    try { learningBrowserControl?.onPowerSuspend?.(); } catch {}
-  });
+  const onPowerChange = (reason, paused) => {
+    if (!hostMetrics.pause(reason, paused)) return;
+    if (paused) {
+      try { worker?.send?.({ type: 'power-suspend' }); } catch {}
+      try { learningBrowserControl?.onPowerSuspend?.(); } catch {}
+    } else {
+      try { worker?.send?.({ type: 'power-resume' }); } catch {}
+      try { learningBrowserControl?.onPowerResume?.(); } catch {}
+    }
+  };
+  powerMonitor.on('suspend', () => onPowerChange('sleep', true));
+  powerMonitor.on('lock-screen', () => onPowerChange('lock', true));
+  powerMonitor.on('unlock-screen', () => onPowerChange('lock', false));
   powerMonitor.on('resume', () => {
     void coreSession.closeAllConnections().catch(() => {});
-    try { worker?.send?.({ type: 'power-resume' }); } catch {}
-    try { learningBrowserControl?.onPowerResume?.(); } catch {}
+    onPowerChange('sleep', false);
   });
-  hostMetricsTimer = setInterval(() => {
-    if (quitting || !worker?.connected || state.phase !== 'ready') return;
-    try {
-      const metrics = app.getAppMetrics();
-      const totalPrivateBytes = metrics.reduce((sum, item) => sum + ((item.memory?.privateBytes ?? item.memory?.workingSetSize ?? 0) * 1024), 0);
-      const totalWorkingSetBytes = metrics.reduce((sum, item) => sum + ((item.memory?.workingSetSize ?? 0) * 1024), 0);
-      // T-04: Consume ResourceGuard status_snapshot() directly with zero additional polling.
-      void supervisorRequest(worker, 'host-metrics', {
-        total_private_bytes: totalPrivateBytes,
-        total_working_set_bytes: totalWorkingSetBytes,
-        process_count: metrics.length,
-      }).then((snap) => {
-        const level = snap?.level || snap?.status?.level;
-        if (typeof level === 'string') {
-          learningBrowserControl?.onResourceGuardLevel?.(level);
-          const normalizedLevel = level.toUpperCase();
-          if (normalizedLevel === 'PRESSURE' || normalizedLevel === 'CRITICAL') {
-            trimCoreSessionCache({ force: normalizedLevel === 'CRITICAL' });
-          }
-        }
-      }).catch(() => {});
-    } catch {}
-  }, 10000);
+  hostMetricsTimer = setInterval(hostMetrics.poll, 10_000);
   hostMetricsTimer.unref?.();
   // The web UI reads this marker to name the client, e.g. "Open DeepTutor for MacOS with Apple Silicon".
   coreSession.setUserAgent(`${coreSession.getUserAgent()} ${agentMarker(app.getVersion())}`);
@@ -1552,6 +1550,7 @@ if (singleInstanceAction === 'exit-immediately') {
   window.webContents.on('will-navigate', event => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.on('focus', () => {
+    retryOnForeground();
     const content = view?.webContents;
     if (content && !content.isDestroyed()) {
       content.send('desktop:window-focus');
@@ -1689,6 +1688,7 @@ if (singleInstanceAction === 'exit-immediately') {
         try { if (worker?.connected) worker.send({ type: 'tray-background' }); } catch {}
       },
       onReopen: (metrics) => {
+        retryOnForeground();
         const hiddenMs = metrics?.hiddenDurationMs ?? (trayHiddenAt > 0 ? Date.now() - trayHiddenAt : 0);
         trayHiddenAt = 0;
         clearTimeout(trayTrimTimer);

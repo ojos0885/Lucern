@@ -10,6 +10,7 @@ import time
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
+from starlette.requests import ClientDisconnect
 
 _desktop_routes = os.environ.get("DEEPTUTOR_DESKTOP_LAZY_ROUTERS") == "1"
 
@@ -638,7 +639,7 @@ if not _desktop_routes:
 
     @app.exception_handler(SecretUnavailable)
     async def handle_secret_unavailable(request: Request, exc: SecretUnavailable):
-        from deeptutor.api.routers.settings_domains.vault import secret_unavailable_response
+        from deeptutor.api.vault_handoff import secret_unavailable_response
 
         return secret_unavailable_response(exc)
 
@@ -687,9 +688,7 @@ async def json_error_boundary(request: Request, call_next):
             from deeptutor.utils.secrets_vault import SecretUnavailable
 
             if isinstance(exc, SecretUnavailable):
-                from deeptutor.api.routers.settings_domains.vault import (
-                    secret_unavailable_response,
-                )
+                from deeptutor.api.vault_handoff import secret_unavailable_response
 
                 return secret_unavailable_response(exc)
 
@@ -737,8 +736,8 @@ install_security_guard(app)
 # per-request access log is disabled on every launch path (run_server.py via
 # access_log=False; the launcher and Docker via `--no-access-log`), so routine
 # 200s — the chatty frontend polling of /settings, /tools, /knowledge-bases,
-# etc. — never reach the logs. Only non-200s are surfaced, since those are the
-# ones worth seeing.
+# etc. — never reach the logs. Routine desktop maintenance cancellations
+# are also quiet, while other non-200 responses are surfaced.
 #
 # The `deeptutor.access` logger gets its own INFO stdout handler rather than
 # leaning on the root handlers: the root console handler runs at the global log
@@ -775,7 +774,9 @@ async def selective_access_log(request, call_next):
             headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
         )
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    if response.status_code != 200:
+    if response.status_code != 200 and not (
+        response.status_code == 499 and request.url.path.startswith("/internal/maintenance/")
+    ):
         _access_logger.info(
             '%s - "%s %s HTTP/%s" %d',
             request.client.host if request.client else "-",
@@ -852,11 +853,19 @@ def _owns_desktop_instance(request: Request) -> bool:
 
 @app.post("/internal/maintenance/{operation}", include_in_schema=False)
 async def desktop_maintenance(request: Request):
-    operation = str(request.path_params.get("operation") or "")
     if not _owns_desktop_instance(request):
         return Response(status_code=404)
+    try:
+        return await _dispatch_desktop_maintenance(request)
+    except ClientDisconnect:
+        # Electron can abort a timed-out POST mid-body. Never dispatch a default payload.
+        return Response(status_code=499)
+
+
+async def _dispatch_desktop_maintenance(request: Request):
+    operation = str(request.path_params.get("operation") or "")
     if operation == "vault-unlock":
-        from deeptutor.api.routers.settings_domains.vault import unlock_from_desktop_request
+        from deeptutor.api.vault_handoff import unlock_from_desktop_request
 
         return await unlock_from_desktop_request(request)
     from deeptutor.runtime.home import get_runtime_home

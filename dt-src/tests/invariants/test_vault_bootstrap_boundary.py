@@ -161,3 +161,74 @@ def test_headless_env_key_is_consumed_and_excluded_from_descendants(tmp_path):
     assert result["round_trip"] and result["encrypted"]
     assert not result["key_present"] and not result["child_env_keys"]
     assert frame["kek_b64"].encode() not in output
+
+
+def test_recovered_desktop_unlocks_before_loading_the_protected_auth_secret(tmp_path):
+    """Exercise the actual lazy ASGI entry point without importing auth in the test runner."""
+    env = isolated_env(tmp_path)
+    env.update(
+        OPEN_DEEPTUTOR_TEST_HOME=env["DEEPTUTOR_HOME"],
+        DEEPTUTOR_DESKTOP_LAZY_ROUTERS="1",
+        DEEPTUTOR_DESKTOP_INSTANCE="only-this-instance",
+    )
+    frame = bootstrap_frame()
+    child = """
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+
+import httpx
+
+from deeptutor.utils.secret_box import read_protected_text, write_protected_text
+from deeptutor.utils.secrets_vault import get_vault
+
+data = Path(os.environ["DEEPTUTOR_DATA_DIR"])
+config = data / "user/settings/auth.json"
+config.parent.mkdir(parents=True, exist_ok=True)
+config.write_text(json.dumps({"enabled": True}), encoding="utf-8")
+secret = data / "system/auth/auth_secret"
+frame = json.load(sys.stdin)
+vault = get_vault()
+vault.apply_bootstrap(frame)
+write_protected_text(secret, "temporary signing secret")
+assert secret.read_bytes().startswith(b"lucern-vault:")
+vault.apply_bootstrap({"status": "locked", "kid": frame["kid"]})
+
+from deeptutor.api.main import app, _router_loader
+
+async def check():
+    assert _router_loader.index_status == "valid"
+    transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 5678))
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+        url = "/internal/maintenance/vault-unlock"
+        request = {"kid": frame["kid"], "kek_b64": frame["kek_b64"]}
+        assert (await client.post(url, json=request)).status_code == 404
+        client.headers["x-deeptutor-instance"] = os.environ["DEEPTUTOR_DESKTOP_INSTANCE"]
+        assert (await client.post(url, json={"x": "a" * 4096})).status_code == 413
+        wrong = dict(request, kid="ffffffff" if frame["kid"] != "ffffffff" else "00000000")
+        assert (await client.post(url, json=wrong)).status_code == 428
+        assert vault.status()["status"] == "locked"
+        assert "deeptutor.services.auth" not in sys.modules
+        response = await client.post(url, json=request)
+        assert response.status_code == 200 and response.json()["status"] == "unlocked"
+        assert response.headers["cache-control"] == "no-store"
+        assert frame["kek_b64"] not in response.text
+        assert (await client.get("/api/auth/status")).json()["enabled"] is True
+        assert read_protected_text(secret) == "temporary signing secret"
+
+asyncio.run(check())
+"""
+    run = subprocess.run(
+        [sys.executable, "-B", "-c", child],
+        cwd=ROOT,
+        env=env,
+        input=json.dumps(frame).encode(),
+        capture_output=True,
+        timeout=60,
+    )
+    output = run.stdout + run.stderr
+    if frame["kek_b64"].encode() in output or b"temporary signing secret" in output:
+        pytest.fail("Sensitive data present in the child output.")
+    assert run.returncode == 0, run.stderr.decode(errors="replace")

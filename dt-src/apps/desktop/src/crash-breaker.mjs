@@ -41,23 +41,22 @@ export class CrashLoopBreaker {
     this.tripped = false;
   }
 
-  recordFailure() {
+  recordFailure({ countFastExit = true } = {}) {
     const now = this.clock();
     this.failures = this.failures.filter(ts => now - ts <= this.windowMs);
     this.failures.push(now);
 
-    if (this.lastStartedAt > 0 && now - this.lastStartedAt < this.fastExitMs) {
+    if (countFastExit && this.lastStartedAt > 0 && now - this.lastStartedAt < this.fastExitMs) {
       this.consecutiveFastExits += 1;
     } else {
       this.consecutiveFastExits = 0;
     }
 
-    if (
-      this.failures.length >= this.maxFailures ||
-      (this.maxConsecutiveFastExits > 0 && this.consecutiveFastExits >= this.maxConsecutiveFastExits)
-    ) {
+    const fastExits = this.maxConsecutiveFastExits > 0 && this.consecutiveFastExits >= this.maxConsecutiveFastExits;
+    if (this.failures.length >= this.maxFailures || fastExits) {
       this.tripped = true;
-      return { allowRestart: false, delayMs: 0, failuresInWindow: this.failures.length, tripped: true };
+      return { allowRestart: false, delayMs: 0, failuresInWindow: this.failures.length, tripped: true,
+        reason: fastExits ? 'fast-exits' : 'failure-window' };
     }
     const idx = Math.min(this.failures.length - 1, this.backoffsMs.length - 1);
     return {
