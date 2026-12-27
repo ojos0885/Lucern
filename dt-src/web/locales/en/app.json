@@ -17,7 +17,7 @@
   "whiteboard.customLecture.loading": "Opening whiteboard…",
   "problemBreakdown.relatedMethod": "Related example · compare approaches",
   "problemBreakdown.action": "Break down",
-  "problemBreakdown.attachmentPrompt": "Help me work through the attached problem. Start with the first one if there are several. Check the statement, suggest a first move, flag one specific pitfall and ask me a concrete question about the next step. Withhold the answer. Ask about any illegible details.",
+  "problemBreakdown.attachmentPrompt": "Help me work through the attached problem. Use the one I specified, or the first if I did not specify one. Check the statement, suggest a first move, flag one specific pitfall and ask me a concrete question about the next step. Withhold the answer. Ask about any illegible details.",
   "problemBreakdown.choose": "Select a problem",
   "problemBreakdown.close": "Close problem tools",
   "problemBreakdown.direct": "Work through a problem in the attachment, starting with the first step",

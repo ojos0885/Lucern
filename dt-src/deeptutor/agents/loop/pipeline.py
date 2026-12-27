@@ -1283,14 +1283,27 @@ class AgenticLoopPipeline:
                 messages.append({"role": "user", "content": snapshot, "_context_snapshot": name})
         companion_tail = str(metadata.get("companion_ephemeral_tail") or "").strip()
         snip_constraints = ""
-        if metadata.get("reading_breakdown") == "selection":
-            snip_constraints = (
-                "只用本次选区中的文字或截图。条件不全就问缺哪一处，不从别页拼题。"
-                "用两三句话说明第一步的依据和一个易错点，以学生还没算过的一步作结，留给学生回答。"
-                if self.language.startswith("zh")
-                else "Use only the selected text or crop. Ask for missing details instead of filling gaps "
-                "from other pages. Give a first move with a reason, a pitfall and one unanswered question."
-            )
+        breakdown = metadata.get("reading_breakdown")
+        if breakdown in ("selection", "unit"):
+            selected = breakdown == "selection"
+            if self.language.startswith("zh"):
+                scope = "本次选区中的文字或截图" if selected else "本页或本节中的第一道题"
+                snip_constraints = (
+                    f"只看{scope}。题干不全只问缺哪一处，不从其他位置拼题。"
+                    "用两三句话说明第一步的依据和一个易错点，最后只问一个学生能动笔回答的问题。"
+                    "留给学生算，先不说答案。"
+                )
+            else:
+                scope = (
+                    "the selected text or crop"
+                    if selected
+                    else "the first problem on this page or in this section"
+                )
+                snip_constraints = (
+                    f"Use only {scope}. Ask for missing details instead of filling gaps from elsewhere. "
+                    "Explain a first move and a specific pitfall. End with one unanswered question. "
+                    "Leave the calculation and answer to the learner."
+                )
         elif _is_generic_reading_snip_turn(context):
             snip_constraints = (
                 _SNIP_FAST_SOLVE_CONSTRAINTS_ZH
@@ -1530,9 +1543,9 @@ class AgenticLoopPipeline:
             return False
 
     def _compose_enabled_tools(self, context: UnifiedContext) -> list[str]:
-        # The selected text / crop is the evidence boundary for this turn.
-        # A page lookup would silently add exercises outside the selection.
-        if (context.metadata or {}).get("reading_breakdown") == "selection":
+        # The reader supplies the crop, selected text or current unit for
+        # this turn. Additional lookups could pull in a different exercise.
+        if (context.metadata or {}).get("reading_breakdown") in ("selection", "unit"):
             return []
         is_partner = self._is_partner_turn(context)
         scientific = False

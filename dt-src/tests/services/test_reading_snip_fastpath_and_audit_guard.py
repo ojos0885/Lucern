@@ -125,6 +125,21 @@ async def test_reading_snip_fastpath_skips_kb_seed_and_injects_constraints(
     assert _SNIP_FAST_SOLVE_CONSTRAINTS_ZH in final_user_content
 
 
+def _build_breakdown_prompt(ctx, monkeypatch, locale="zh"):
+    pipeline = _dummy_pipeline()
+    pipeline.language = locale
+    pipeline._runtime_snapshots = {}
+    pipeline._prompts = {}
+    pipeline._prompt_assembler = SimpleNamespace(
+        user_message=lambda *, context, kb_seed="": context.user_message
+    )
+    monkeypatch.setattr(pipeline, "_build_system_prompt", lambda *_a, **_kw: "SYS")
+    monkeypatch.setattr(pipeline, "_prepare_messages_with_attachments", lambda msgs, _ctx: msgs)
+    messages = pipeline._build_loop_messages(context=ctx, enabled_tools=[], kb_seed="")
+    prompt = str([m for m in messages if m.get("role") == "user"][-1]["content"])
+    return pipeline, prompt
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("use_image", [True, False])
 async def test_breakdown_uses_only_the_supplied_crop_or_selection(monkeypatch, use_image):
@@ -138,22 +153,25 @@ async def test_breakdown_uses_only_the_supplied_crop_or_selection(monkeypatch, u
     cap = ReadingCapability()
     assert cap.skip_kb_seed(ctx)
     assert await cap.pre_loop(ctx, AsyncMock()) is None
-    pipeline = _dummy_pipeline()
-    pipeline._runtime_snapshots = {}
-    pipeline._prompts = {}
-    pipeline._prompt_assembler = SimpleNamespace(
-        user_message=lambda *, context, kb_seed="": context.user_message
-    )
-    monkeypatch.setattr(pipeline, "_build_system_prompt", lambda *_a, **_kw: "SYS")
-    monkeypatch.setattr(pipeline, "_prepare_messages_with_attachments", lambda msgs, _ctx: msgs)
-    messages = pipeline._build_loop_messages(context=ctx, enabled_tools=[], kb_seed="")
-    prompt = str([m for m in messages if m.get("role") == "user"][-1]["content"])
+    pipeline, prompt = _build_breakdown_prompt(ctx, monkeypatch)
     assert _SNIP_FAST_SOLVE_CONSTRAINTS_ZH not in prompt
     assert "选区" in prompt and "第一步" in prompt
     assert pipeline._compose_enabled_tools(ctx) == []
     assert "3x + 2" not in prompt
     ctx.metadata.pop("reading_breakdown")
     assert not cap.skip_kb_seed(ctx)
+
+
+@pytest.mark.parametrize("locale", ["zh", "en"])
+def test_unit_breakdown_stays_on_the_prefetched_page_or_section(monkeypatch, locale):
+    ctx = _make_snip_context(message="拆解本页的第一道题。")
+    ctx.metadata["reading_breakdown"] = "unit"
+    ctx.attachments = []
+    ctx.metadata["reading_viewport"] = {"locator": 2, "selection": "Find the derivative of x^3."}
+    pipeline, prompt = _build_breakdown_prompt(ctx, monkeypatch, locale)
+    assert ("本页" if locale == "zh" else "this page") in prompt
+    assert ("易错" if locale == "zh" else "pitfall") in prompt
+    assert pipeline._compose_enabled_tools(ctx) == []
 
 
 def test_tier0_audit_suppresses_low_confidence_for_read_pages_and_snip_image() -> None:
