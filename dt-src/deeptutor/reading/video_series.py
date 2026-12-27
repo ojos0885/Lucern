@@ -19,13 +19,21 @@ from deeptutor.reading.series_models import CourseChoice, CourseEpisode, CourseS
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.network_gateway import application_http_options
 
-_MIT_LINEAR_ALGEBRA = frozenset("13r9QY6cmjc 23LLB9mNJvc 2IdtqGM6KWU 5hO3MrzPa0A 6-wh6yvk6uc 8MF3pz-oYHo 8o5Cmfpeo6g 9Q1q7s1jTzU FX4C-JpTFgY Go2aLo7ZOlU HgC1l_6ySkc IZqwi0wJovM JibVXBElKL0 M0Sa8fLOajA Nx0lRBaXoz4 QNpj-gOXW9M QVKj3LADCnA RWvi4Vx4CDc Ts3o2I8_Mxc VqP2tREMvt0 Y_Ac6KiQ1t0 YzZUIYRCE38 ZK3O402wf1c l88D4r74gtM lXNXrLcoerU nHlE7EgJFds osh80YCg_GM sFxA8eIS6tA srxexLishgY uNsCkP9mgRk umt6BB1nJ4w vF7eyJ2g3kU vGkn-3NFGck yjBerM5jWsc z_zYQHmrh08".split())
+_MIT_LINEAR_ALGEBRA = frozenset(
+    "13r9QY6cmjc 23LLB9mNJvc 2IdtqGM6KWU 5hO3MrzPa0A 6-wh6yvk6uc 8MF3pz-oYHo 8o5Cmfpeo6g 9Q1q7s1jTzU FX4C-JpTFgY Go2aLo7ZOlU HgC1l_6ySkc IZqwi0wJovM JibVXBElKL0 M0Sa8fLOajA Nx0lRBaXoz4 QNpj-gOXW9M QVKj3LADCnA RWvi4Vx4CDc Ts3o2I8_Mxc VqP2tREMvt0 Y_Ac6KiQ1t0 YzZUIYRCE38 ZK3O402wf1c l88D4r74gtM lXNXrLcoerU nHlE7EgJFds osh80YCg_GM sFxA8eIS6tA srxexLishgY uNsCkP9mgRk umt6BB1nJ4w vF7eyJ2g3kU vGkn-3NFGck yjBerM5jWsc z_zYQHmrh08".split()
+)
 _LIST = re.compile(r"[A-Za-z0-9_-]{10,130}\Z")
 _VIDEO = re.compile(r"[A-Za-z0-9_-]{11}\Z")
 _BVID = re.compile(r"BV[0-9A-Za-z]{10}\Z")
 _BVID_SEARCH = re.compile(r"(?:^|/)(BV[0-9A-Za-z]{10})(?:/|$|\?)")
 _BILI_EPISODE_ID = re.compile(r"(BV[0-9A-Za-z]{10})\?p=([1-9][0-9]{0,2})\Z")
-_PLAYLIST_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
+_PLAYLIST_HOSTS = {
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "music.youtube.com",
+    "youtu.be",
+}
 _BILIBILI_HOSTS = {"bilibili.com", "www.bilibili.com", "m.bilibili.com"}
 _COMPLETE_TTL = 86400
 _PARTIAL_TTL = 60
@@ -115,7 +123,9 @@ def detect_high_density_segments(
         if not clean or len(clean) < 8:
             continue
         locator = int(seg.get("locator") or (idx + 1))
-        ts = float(seg.get("timestamp_seconds") or seg.get("start_seconds") or seg.get("start") or 0.0)
+        ts = float(
+            seg.get("timestamp_seconds") or seg.get("start_seconds") or seg.get("start") or 0.0
+        )
         if ts < 0:
             ts = 0.0
         score = 0.0
@@ -174,7 +184,11 @@ def bilibili_video_parts(value: str) -> tuple[str, int] | None:
         parsed = urlsplit(text)
     except ValueError:
         return None
-    if parsed.scheme not in {"https", "http"} or parsed.username is not None or parsed.password is not None:
+    if (
+        parsed.scheme not in {"https", "http"}
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
         return None
     host = (parsed.hostname or "").lower().rstrip(".")
     if host not in _BILIBILI_HOSTS:
@@ -211,7 +225,12 @@ def playlist_id(value):
         return value
     try:
         url = urlsplit(value)
-        if url.scheme in {"https", "http"} and url.hostname in _PLAYLIST_HOSTS and url.username is None and url.password is None:
+        if (
+            url.scheme in {"https", "http"}
+            and url.hostname in _PLAYLIST_HOSTS
+            and url.username is None
+            and url.password is None
+        ):
             ids = parse_qs(url.query).get("list", [])
             if len(ids) == 1 and _LIST.fullmatch(ids[0]):
                 return ids[0]
@@ -241,8 +260,13 @@ def _stored(path):
         positions = [row.position for row in snapshot.items]
         if positions != sorted(set(positions)):
             return None, {}
-        if snapshot.complete and snapshot.expected is not None and (
-            snapshot.expected != len(positions) or any(n != pos for n, pos in enumerate(positions, 1))
+        if (
+            snapshot.complete
+            and snapshot.expected is not None
+            and (
+                snapshot.expected != len(positions)
+                or any(n != pos for n, pos in enumerate(positions, 1))
+            )
         ):
             return None, {}
     except ValidationError:
@@ -273,7 +297,10 @@ def remember_source_playlist(store, video, url):
         path = directory(store) / f"for-{video}.json"
         with _lock_for(path):
             previous = _read(path)
-            if previous.get("list") != ident or previous.get("kind") not in {"selected", "source_link"}:
+            if previous.get("list") != ident or previous.get("kind") not in {
+                "selected",
+                "source_link",
+            }:
                 atomic_write_json(path, {"list": ident, "kind": "source_link"})
 
 
@@ -285,7 +312,10 @@ class _ExtractionLog:
 
     def warning(self, message):
         text = str(message).lower()
-        if any(word in text for word in ("incomplete", "continuation", "giving up", "unable to download")):
+        if any(
+            word in text
+            for word in ("incomplete", "continuation", "giving up", "unable to download")
+        ):
             self.problem = "pagination_interrupted"
         elif "hidden" in text and "unavailable" in text and self.problem is None:
             self.problem = "hidden_entries"
@@ -313,8 +343,14 @@ def _episode(entry, position, seen):
     duplicate = seen.get(vid)
     if vid and duplicate is None:
         seen[vid] = position
-    return CourseEpisode(position=position, id=vid, title=title, available=reason is None,
-                         unavailable_reason=reason, duplicate_of=duplicate)
+    return CourseEpisode(
+        position=position,
+        id=vid,
+        title=title,
+        available=reason is None,
+        unavailable_reason=reason,
+        duplicate_of=duplicate,
+    )
 
 
 def _read_entries(info, log, snapshot):
@@ -336,7 +372,9 @@ def _read_entries(info, log, snapshot):
     if log.problem != "hidden_entries" or snapshot.expected != len(snapshot.items):
         snapshot.reason = log.problem or snapshot.reason
     if snapshot.expected is None:
-        snapshot.reason = snapshot.reason or ("total_unknown" if snapshot.items else "source_unavailable")
+        snapshot.reason = snapshot.reason or (
+            "total_unknown" if snapshot.items else "source_unavailable"
+        )
     if snapshot.expected is not None and len(snapshot.items) != snapshot.expected:
         snapshot.reason = snapshot.reason or "count_mismatch"
     snapshot.complete = snapshot.reason is None
@@ -352,9 +390,18 @@ def _fetch(ident):
             sys.path.append(vendor)
         from yt_dlp import YoutubeDL
 
-        options = {"extract_flat": True, "skip_download": True, "ignoreconfig": True, "quiet": True,
-                   "cachedir": False, "socket_timeout": 15, "retries": 1, "extractor_retries": 1,
-                   "logger": log, **application_http_options(url)}
+        options = {
+            "extract_flat": True,
+            "skip_download": True,
+            "ignoreconfig": True,
+            "quiet": True,
+            "cachedir": False,
+            "socket_timeout": 15,
+            "retries": 1,
+            "extractor_retries": 1,
+            "logger": log,
+            **application_http_options(url),
+        }
         with YoutubeDL(options) as dl:
             # The raw iterator yields each continuation page. Eager processing loses its
             # already-seen entries if the source disconnects halfway through the list.
@@ -384,7 +431,9 @@ def _prefer_previous(old, fresh, *, require_prefix):
         return False
     # Bilibili keeps the longer part list. For a playlist, a changed prefix
     # can mean the author reordered the entries.
-    return not require_prefix or all(a.id == b.id for a, b in zip(old.items, fresh.items, strict=False))
+    return not require_prefix or all(
+        a.id == b.id for a, b in zip(old.items, fresh.items, strict=False)
+    )
 
 
 def _load_directory(root, ident, refresh, fetch, *, require_prefix):
@@ -393,13 +442,21 @@ def _load_directory(root, ident, refresh, fetch, *, require_prefix):
         old, metadata = _stored(path)
         # Use wall time only for cache age. Consecutive clicks can have the
         # same timestamp, and a clock adjustment must not block a manual retry.
-        if old is not None and metadata.get("version") == _CACHE_VERSION and (not refresh or updated):
+        if (
+            old is not None
+            and metadata.get("version") == _CACHE_VERSION
+            and (not refresh or updated)
+        ):
             now = time.time()
             attempted = metadata.get("failed_at")
             if type(attempted) in (int, float) and (updated or now - attempted < _PARTIAL_TTL):
                 reason = metadata.get("failure_reason")
                 if reason in {
-                    "source_unavailable", "pagination_interrupted", "hidden_entries", "count_mismatch", "total_unknown",
+                    "source_unavailable",
+                    "pagination_interrupted",
+                    "hidden_entries",
+                    "count_mismatch",
+                    "total_unknown",
                 }:
                     return old.model_copy(update={"reason": reason}), True
             ttl = _COMPLETE_TTL if old.complete else _PARTIAL_TTL
@@ -408,8 +465,16 @@ def _load_directory(root, ident, refresh, fetch, *, require_prefix):
 
         fresh = fetch(ident)
         fresh.checked = time.time()
-        if old is not None and not fresh.complete and _prefer_previous(old, fresh, require_prefix=require_prefix):
-            payload = {**old.model_dump(), "failed_at": fresh.checked, "failure_reason": fresh.reason}
+        if (
+            old is not None
+            and not fresh.complete
+            and _prefer_previous(old, fresh, require_prefix=require_prefix)
+        ):
+            payload = {
+                **old.model_dump(),
+                "failed_at": fresh.checked,
+                "failure_reason": fresh.reason,
+            }
             result = old.model_copy(update={"reason": fresh.reason}), True
         else:
             payload = fresh.model_dump()
@@ -434,14 +499,22 @@ def _choices(root, video, exclude):
     return [choices[key] for key in sorted(choices)]
 
 
-def _bilibili_snapshot_from_pages(bvid: str, title: str, pages: list[dict[str, object]]) -> CourseSnapshot:
-    snapshot = CourseSnapshot(id=bvid, title=sanitize_stt_transcript_text(title) or bvid, checked=time.time())
+def _bilibili_snapshot_from_pages(
+    bvid: str, title: str, pages: list[dict[str, object]]
+) -> CourseSnapshot:
+    snapshot = CourseSnapshot(
+        id=bvid, title=sanitize_stt_transcript_text(title) or bvid, checked=time.time()
+    )
     valid_pages: list[tuple[int, str]] = []
     for idx, row in enumerate(pages, start=1):
         if not isinstance(row, dict):
             continue
         raw_page = row.get("page")
-        page_num = int(raw_page) if isinstance(raw_page, int) and not isinstance(raw_page, bool) and raw_page >= 1 else idx
+        page_num = (
+            int(raw_page)
+            if isinstance(raw_page, int) and not isinstance(raw_page, bool) and raw_page >= 1
+            else idx
+        )
         raw_part = str(row.get("part") or row.get("title") or "").strip()
         clean_part = sanitize_stt_transcript_text(raw_part) or f"P{page_num}"
         valid_pages.append((page_num, clean_part))
@@ -490,7 +563,11 @@ def _fetch_bilibili_pages(bvid: str) -> CourseSnapshot:
             resp = client.get(api_url)
             resp.raise_for_status()
             payload = resp.json()
-        if isinstance(payload, dict) and payload.get("code") == 0 and isinstance(payload.get("data"), list):
+        if (
+            isinstance(payload, dict)
+            and payload.get("code") == 0
+            and isinstance(payload.get("data"), list)
+        ):
             return _bilibili_snapshot_from_pages(bvid, bvid, payload["data"])
     except Exception:
         pass
@@ -502,7 +579,14 @@ def _load_bilibili(root, bvid: str, refresh: bool):
     return _load_directory(root, bvid, refresh, _fetch_bilibili_pages, require_prefix=False)
 
 
-def bilibili_catalog(store, source_or_bvid: str, *, part: int | None = None, selected: str = "", refresh: bool = False):
+def bilibili_catalog(
+    store,
+    source_or_bvid: str,
+    *,
+    part: int | None = None,
+    selected: str = "",
+    refresh: bool = False,
+):
     """Resolve a Bilibili video (`?p=N`) into its ordered multi-P episode catalog."""
     parsed = bilibili_video_parts(selected) if selected else bilibili_video_parts(source_or_bvid)
     if parsed is None:
@@ -557,11 +641,21 @@ def catalog(store, video, selected="", refresh=False):
         if not ident:
             choices = _choices(root, video, excluded)
             if len(choices) != 1:
-                return {**CourseSnapshot(id="").model_dump(), "status": "ambiguous" if choices else "needs_playlist",
-                        "source": "none", "received": 0, "membership_confirmed": False, "stale": False,
-                        "candidates": [choice.model_dump() for choice in choices]}
+                return {
+                    **CourseSnapshot(id="").model_dump(),
+                    "status": "ambiguous" if choices else "needs_playlist",
+                    "source": "none",
+                    "received": 0,
+                    "membership_confirmed": False,
+                    "stale": False,
+                    "candidates": [choice.model_dump() for choice in choices],
+                }
             ident = choices[0].id
-            source = "known_course" if video in _MIT_LINEAR_ALGEBRA and ident == "PL49CF3715CB9EF31D" else "cached_membership"
+            source = (
+                "known_course"
+                if video in _MIT_LINEAR_ALGEBRA and ident == "PL49CF3715CB9EF31D"
+                else "cached_membership"
+            )
         snapshot, stale = _load(root, ident, refresh)
         member = _has(snapshot, video)
         if not member and snapshot.complete and not stale:
@@ -582,5 +676,12 @@ def catalog(store, video, selected="", refresh=False):
             status = "partial"
         else:
             status = "unavailable"
-        return {**snapshot.model_dump(), "source": source, "status": status, "received": len(snapshot.items),
-                "stale": stale, "membership_confirmed": member, "candidates": []}
+        return {
+            **snapshot.model_dump(),
+            "source": source,
+            "status": status,
+            "received": len(snapshot.items),
+            "stale": stale,
+            "membership_confirmed": member,
+            "candidates": [],
+        }

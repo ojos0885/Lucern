@@ -61,14 +61,18 @@ def notes(count):
     return [{"id": str(i), "seconds": i, "text": f"note-{i:03d}"} for i in range(count)]
 
 
-@pytest.mark.parametrize("field,limit", [("notes", 150), ("messages", 100), ("raw_transcript", 150000)])
+@pytest.mark.parametrize(
+    "field,limit", [("notes", 150), ("messages", 100), ("raw_transcript", 150000)]
+)
 def test_quota_roundtrip_and_rejection_preserve_previous(system, field, limit):
     client, _, _, db = system
     key = binding(client)
     for size in (limit - 1, limit, limit + 1):
         value = {
             "notes": lambda: notes(size),
-            "messages": lambda: [{"id": str(i), "role": "user", "content": str(i)} for i in range(size)],
+            "messages": lambda: [
+                {"id": str(i), "role": "user", "content": str(i)} for i in range(size)
+            ],
             "raw_transcript": lambda: "文" * size,
         }[field]()
         response = client.put(STATE, json={**key, field: value})
@@ -92,7 +96,12 @@ def test_inline_frames_are_kept_or_explicitly_refused(system, field):
         response = client.put(STATE, json={**key, field: [{**item, "frameUrl": frame + extra}]})
         assert response.status_code == status
         assert client.get(STATE, params=key).json()[field][0]["frameUrl"] == frame
-    assert state._decode_sidecar(json.dumps({"notes": [{"frameUrl": frame + "x"}]}))["notes"][0]["frameUrl"] == frame + "x"
+    assert (
+        state._decode_sidecar(json.dumps({"notes": [{"frameUrl": frame + "x"}]}))["notes"][0][
+            "frameUrl"
+        ]
+        == frame + "x"
+    )
 
 
 @pytest.mark.parametrize("count", [1500, 1501, 2000, 2600])
@@ -112,8 +121,10 @@ def test_frozen_material_covers_last_cue_and_all_notes(system, count):
     assert page["cues"][-1]["text"] == rows[-1]["text"]
     saved = client.put(STATE, json={**key, "notes": notes(61)}).json()
     common = {
-        "workspace_id": key["workspace_id"], "include_saved": True,
-        "expected_updated_at": saved["updated_at"], "segments": rows[-1:],
+        "workspace_id": key["workspace_id"],
+        "include_saved": True,
+        "expected_updated_at": saved["updated_at"],
+        "segments": rows[-1:],
         "blackboard_notes": [{"timestamp_seconds": 60, "text": "note-060"}],
     }
     request = {**common, "material_id": material, "enhance_with_llm": False}
@@ -126,11 +137,23 @@ def test_frozen_material_covers_last_cue_and_all_notes(system, count):
     response = client.post(SAVE, json={**common, "source_material_id": material, "source_url": BV})
     assert response.status_code == 200, response.text[:300]
     guide = response.json()["material_id"]
-    text = "\n".join(store.unit_text(guide, i) for i in range(1, store.manifest(guide).unit_count + 1))
+    text = "\n".join(
+        store.unit_text(guide, i) for i in range(1, store.manifest(guide).unit_count + 1)
+    )
     assert rows[-1]["text"] in text and state.format_clock(count - 1) in text
     assert text.count("note-060") == 1 and "note-000" in text and "not in this material" not in text
-    assert client.post("/browser-sidecar/digest", json={**request, "workspace_id": "other"}).status_code == 403
-    assert client.post("/browser-sidecar/digest", json={**request, "expected_updated_at": 0}).status_code == 409
+    assert (
+        client.post(
+            "/browser-sidecar/digest", json={**request, "workspace_id": "other"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/browser-sidecar/digest", json={**request, "expected_updated_at": 0}
+        ).status_code
+        == 409
+    )
 
 
 def test_checkpoint_ties_and_confirmed_rewind(tmp_path, monkeypatch):
@@ -139,9 +162,14 @@ def test_checkpoint_ties_and_confirmed_rewind(tmp_path, monkeypatch):
 
     def update(i, seconds, verified=False):
         return checkpoints.upsert_lecture_checkpoint(
-            db, provider="bilibili", canonical_url=f"{BV}?p={i}", current_seconds=seconds,
-            position_verified=verified, title=f"chapter-{seconds}",
+            db,
+            provider="bilibili",
+            canonical_url=f"{BV}?p={i}",
+            current_seconds=seconds,
+            position_verified=verified,
+            title=f"chapter-{seconds}",
         )
+
     for i in range(1, 9):
         update(i, 125)
     rows = checkpoints.list_lecture_checkpoints(db)
@@ -158,8 +186,11 @@ OWNER = "u_ada"
 
 def account_record(name="first"):
     return {
-        "version": 1, "api_base_url": BASE, "scopes": list(account.ACCOUNT_SCOPES),
-        "connected_at": "2026-12-12", "token": {"session": name, "signature": "fixture"},
+        "version": 1,
+        "api_base_url": BASE,
+        "scopes": list(account.ACCOUNT_SCOPES),
+        "connected_at": "2026-12-12",
+        "token": {"session": name, "signature": "fixture"},
     }
 
 
@@ -168,7 +199,9 @@ def private_account(unlocked_test_vault, tmp_path, monkeypatch):
     for key in ("SYSTEM_ROOT", "ADMIN_WORKSPACE_ROOT", "USERS_ROOT"):
         monkeypatch.setattr(paths, key, tmp_path / key)
     monkeypatch.setattr(video_learning, "current_owner_id", lambda: OWNER)
-    monkeypatch.setattr(account, "load_video_learning_settings", lambda: {"invidious": {"api_base_url": BASE}})
+    monkeypatch.setattr(
+        account, "load_video_learning_settings", lambda: {"invidious": {"api_base_url": BASE}}
+    )
     app = FastAPI()
     app.include_router(video_learning.router)
     return TestClient(app), storage.account_path(OWNER)
@@ -184,12 +217,19 @@ def test_unreadable_never_removes_record(private_account, monkeypatch, fault):
     if fault == "malformed":
         storage.write_protected_text(path, "{", aad_scope="invidious")
     if fault in {"locked", "permission"}:
+
         def blocked(*args, **kwargs):
-            raise (storage.SecretUnavailable if fault == "locked" else PermissionError)("private detail")
+            raise (storage.SecretUnavailable if fault == "locked" else PermissionError)(
+                "private detail"
+            )
+
         monkeypatch.setattr(storage, "read_protected_text", blocked)
     before = path.read_bytes()
     monkeypatch.setattr(account, "_revoke_token", lambda **kw: pytest.fail("unexpected revoke"))
-    for response in (client.get("/invidious/account/status"), client.post("/invidious/account/disconnect")):
+    for response in (
+        client.get("/invidious/account/status"),
+        client.post("/invidious/account/disconnect"),
+    ):
         assert response.status_code == 503
         assert response.json()["detail"]["retryable"] and "private detail" not in response.text
     assert path.read_bytes() == before
@@ -243,10 +283,15 @@ class PipeWorker:
         assert self.wav.exists()
         self.called.set()
         if self.scenario != "hang":
-            self.output.put(json.dumps({
-                "ok": True, "id": "wrong" if self.scenario == "mismatch" else payload["id"],
-                "segments": [{"text": "done"}],
-            }))
+            self.output.put(
+                json.dumps(
+                    {
+                        "ok": True,
+                        "id": "wrong" if self.scenario == "mismatch" else payload["id"],
+                        "segments": [{"text": "done"}],
+                    }
+                )
+            )
 
     def flush(self):
         pass
@@ -264,7 +309,9 @@ def worker_pair(monkeypatch, fault, *, request_timeout=0.12):
     workers = iter([first, next_worker])
     monkeypatch.setattr(asr.subprocess, "Popen", lambda *a, **kw: next(workers))
     supervisor = asr.WhisperSidecarSupervisor(
-        idle_timeout_s=0.08, ready_timeout_s=0.15, request_timeout_s=request_timeout,
+        idle_timeout_s=0.08,
+        ready_timeout_s=0.15,
+        request_timeout_s=request_timeout,
     )
     monkeypatch.setattr(supervisor, "_register_guard", lambda: None)
     return supervisor, first, next_worker
@@ -333,7 +380,10 @@ def test_wav_has_one_cleanup_owner_and_survives_a_transient_lock(monkeypatch, sc
 
 @pytest.mark.parametrize(("failure", "limit"), [(OSError, 1), (PermissionError, 4)])
 def test_failed_wav_cleanup_preserves_worker_error_without_logging_private_path(
-    monkeypatch, caplog, failure, limit,
+    monkeypatch,
+    caplog,
+    failure,
+    limit,
 ):
     sup, worker, _ = worker_pair(monkeypatch, "mismatch")
     unlink = Path.unlink
@@ -358,11 +408,28 @@ def test_failed_wav_cleanup_preserves_worker_error_without_logging_private_path(
             unlink(worker.wav, missing_ok=True)
 
 
-@pytest.mark.parametrize("kind", ["bad_clock", "infinite", "unknown", "cycle", "empty", "same", "bad_chapter", "timeout", "valid"])
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "bad_clock",
+        "infinite",
+        "unknown",
+        "cycle",
+        "empty",
+        "same",
+        "bad_chapter",
+        "timeout",
+        "valid",
+    ],
+)
 def test_digest_trials_do_not_mutate_the_fallback(kind, monkeypatch):
     from deeptutor.services import llm
 
-    kwargs = {"title": "lecture", "provider": "bilibili", "segments": [{"start": 10, "text": "topic"}]}
+    kwargs = {
+        "title": "lecture",
+        "provider": "bilibili",
+        "segments": [{"start": 10, "text": "topic"}],
+    }
     baseline = asyncio.run(digest.build_lecture_digest_v2(**kwargs, enhance_with_llm=False))
 
     async def complete(*args, **kwargs):
@@ -373,7 +440,9 @@ def test_digest_trials_do_not_mutate_the_fallback(kind, monkeypatch):
         if kind == "same":
             return json.dumps({"executive_summary": baseline["executive_summary"]})
         if kind == "bad_chapter":
-            return json.dumps({"chapters": [{"index": 1, "title": "mutated", "start_seconds": "01:30"}]})
+            return json.dumps(
+                {"chapters": [{"index": 1, "title": "mutated", "start_seconds": "01:30"}]}
+            )
         nodes = [{"id": k, "label": k, "timestamp_seconds": 1} for k in ("one", "two")]
         edges = [{"source": "one", "target": "two"}]
         if kind == "cycle":
@@ -382,10 +451,13 @@ def test_digest_trials_do_not_mutate_the_fallback(kind, monkeypatch):
             edges[0]["target"] = "missing"
         if kind in {"bad_clock", "infinite"}:
             nodes[0]["timestamp_seconds"] = "01:30" if kind == "bad_clock" else float("inf")
-        return json.dumps({
-            "executive_summary": "proposed", "chapters": [{"index": 1, "title": "proposed"}],
-            "concept_graph": {"nodes": nodes, "edges": edges},
-        })
+        return json.dumps(
+            {
+                "executive_summary": "proposed",
+                "chapters": [{"index": 1, "title": "proposed"}],
+                "concept_graph": {"nodes": nodes, "edges": edges},
+            }
+        )
 
     monkeypatch.setattr(llm, "complete", complete)
     result = asyncio.run(digest.build_lecture_digest_v2(**kwargs))
@@ -407,13 +479,17 @@ def test_retrieval_timeout_retains_capacity_until_threads_exit(monkeypatch):
     monkeypatch.setattr(rag, "_sync_assemble_four_layer_context", slow)
 
     async def request(mode="workspace"):
-        return await rag.assemble_sidecar_rag_context(question="topic", rag_mode=mode, timeout_seconds=0.08)
+        return await rag.assemble_sidecar_rag_context(
+            question="topic", rag_mode=mode, timeout_seconds=0.08
+        )
 
     try:
         for _ in range(rag._RETRIEVAL_LIMIT):
             stats = asyncio.run(request())["stats"]
             assert stats["timed_out"]
-            assert "timed out" in routes._retrieval_progress("workspace", stats, [], False)["detail"]
+            assert (
+                "timed out" in routes._retrieval_progress("workspace", stats, [], False)["detail"]
+            )
         assert asyncio.run(request())["stats"]["degraded"] == "busy"
         assert asyncio.run(request("off"))["stats"]["degraded"] == "off"
         assert len(started) == rag._RETRIEVAL_LIMIT
@@ -425,6 +501,7 @@ def test_retrieval_timeout_retains_capacity_until_threads_exit(monkeypatch):
             break
         time.sleep(0.01)
     assert routes._retrieval_progress("workspace", stats, [], False) == {
-        "status": "done", "detail": "No matching sources",
+        "status": "done",
+        "detail": "No matching sources",
     }
     assert routes._retrieval_progress("off", {}, [], False)["status"] == "skipped"

@@ -25,8 +25,11 @@ def lesson(vid, **kwargs):
 
 def snapshot(ident, entries, count=None, log=None):
     raw = CourseSnapshot(id=ident, checked=time.time())
-    series._read_entries({"title": ident, "playlist_count": count, "entries": entries},
-                         log or series._ExtractionLog(), raw)
+    series._read_entries(
+        {"title": ident, "playlist_count": count, "entries": entries},
+        log or series._ExtractionLog(),
+        raw,
+    )
     return raw
 
 
@@ -42,15 +45,27 @@ def store(tmp_path):
 
 def test_source_iterator_preserves_pages_repeats_and_unavailable_slots(monkeypatch, store):
     # A private slot and a repeated lesson straddle two continuation boundaries.
-    pages = [[lesson(LESSON), None], [lesson(LESSON), lesson(OTHER, title="[Private video]")],
-             [lesson(LAST), lesson(OTHER, title="[Deleted video]")]]
-    monkeypatch.setattr(series, "_fetch", lambda ident: snapshot(ident, (e for page in pages for e in page), 6))
+    pages = [
+        [lesson(LESSON), None],
+        [lesson(LESSON), lesson(OTHER, title="[Private video]")],
+        [lesson(LAST), lesson(OTHER, title="[Deleted video]")],
+    ]
+    monkeypatch.setattr(
+        series, "_fetch", lambda ident: snapshot(ident, (e for page in pages for e in page), 6)
+    )
     result = get(store, LAST, A)
     assert (result.status, result.received, result.expected) == ("complete", 6, 6)
     assert [e.position for e in result.items] == list(range(1, 7))
     assert [e.id for e in result.items] == [LESSON, "", LESSON, OTHER, LAST, OTHER]
     assert [e.duplicate_of for e in result.items] == [None, None, 1, None, None, 4]
-    assert [e.unavailable_reason for e in result.items] == [None, "unavailable", None, "private", None, "deleted"]
+    assert [e.unavailable_reason for e in result.items] == [
+        None,
+        "unavailable",
+        None,
+        "private",
+        None,
+        "deleted",
+    ]
     assert result.membership_confirmed
 
 
@@ -62,7 +77,7 @@ def test_source_count_and_unknown_ranges():
     unknown = snapshot(A, [lesson(LESSON)])
     assert not unknown.complete and unknown.expected is None and unknown.reason == "total_unknown"
     jumped = snapshot(A, [lesson(LESSON, playlist_index=1), lesson(LAST, playlist_index=4)], 4)
-    assert [r.position for r in jumped.items] == [1,4] and jumped.reason == "count_mismatch"
+    assert [r.position for r in jumped.items] == [1, 4] and jumped.reason == "count_mismatch"
     assert not snapshot(A, [], None).complete
     assert snapshot(A, [], 0).complete
 
@@ -72,21 +87,27 @@ def test_disconnect_retains_seen_rows_and_allows_missing_member_to_be_confirmed(
     from types import SimpleNamespace
 
     complete = False
+
     def entries():
         yield lesson(LESSON)
         if not complete:
             raise ConnectionError("continuation stopped")
         yield lesson(LAST)
+
     class Extractor:
         def __init__(self, options):
             assert options["skip_download"]
+
         def __enter__(self):
             return self
+
         def __exit__(self, *args):
             pass
+
         def extract_info(self, url, *, download, process):
             assert not download and not process and url.endswith(A)
             return {"id": A, "entries": entries(), "playlist_count": 2}
+
     monkeypatch.setitem(sys.modules, "yt_dlp", SimpleNamespace(YoutubeDL=Extractor))
     monkeypatch.setattr(series, "application_http_options", lambda url: {})
     partial = get(store, LAST, A)
@@ -99,7 +120,9 @@ def test_disconnect_retains_seen_rows_and_allows_missing_member_to_be_confirmed(
 
 
 def test_ambiguous_membership_requires_choice_even_with_legacy_binding(monkeypatch, store):
-    monkeypatch.setattr(series, "_fetch", lambda ident: snapshot(ident, [lesson(OTHER), lesson(LESSON)], 2))
+    monkeypatch.setattr(
+        series, "_fetch", lambda ident: snapshot(ident, [lesson(OTHER), lesson(LESSON)], 2)
+    )
     get(store, OTHER, A)
     get(store, OTHER, B)
     atomic_write_json(series.directory(store) / f"for-{LESSON}.json", {"list": B})
@@ -113,9 +136,15 @@ def test_ambiguous_membership_requires_choice_even_with_legacy_binding(monkeypat
 
 
 def test_plain_link_then_explicit_watch_link_then_corrected_list(monkeypatch, store):
-    monkeypatch.setattr(series, "_fetch", lambda ident: snapshot(ident, [lesson(LESSON if ident == B else OTHER)], 1))
+    monkeypatch.setattr(
+        series,
+        "_fetch",
+        lambda ident: snapshot(ident, [lesson(LESSON if ident == B else OTHER)], 1),
+    )
     assert get(store, LESSON).status == "needs_playlist"
-    series.remember_source_playlist(store, LESSON, f"https://www.youtube.com/watch?v={LESSON}&list={A}")
+    series.remember_source_playlist(
+        store, LESSON, f"https://www.youtube.com/watch?v={LESSON}&list={A}"
+    )
     assert get(store, LESSON).status == "needs_playlist"
     series.remember_source_playlist(store, LESSON, f"https://youtu.be/{LESSON}?list={B}")
     selected = get(store, LESSON)
@@ -126,11 +155,13 @@ def test_plain_link_then_explicit_watch_link_then_corrected_list(monkeypatch, st
 
 def test_failed_refresh_serves_complete_directory_and_caches_failure(monkeypatch, store):
     calls = []
+
     def fetch(ident):
         calls.append(ident)
         if len(calls) == 2:
             return snapshot(ident, [lesson(LESSON)], 2)
         return snapshot(ident, [lesson(LESSON), lesson(LAST)], 2)
+
     monkeypatch.setattr(series, "_fetch", fetch)
     assert get(store, LAST, A).complete
     degraded = get(store, LAST, A, refresh=True)
@@ -141,7 +172,9 @@ def test_failed_refresh_serves_complete_directory_and_caches_failure(monkeypatch
 
 @pytest.mark.parametrize("provider", ["youtube", "bilibili"])
 @pytest.mark.parametrize("retry_shift", [0, -2])
-def test_explicit_retry_after_failure_ignores_equal_or_rewound_clock(monkeypatch, store, provider, retry_shift):
+def test_explicit_retry_after_failure_ignores_equal_or_rewound_clock(
+    monkeypatch, store, provider, retry_shift
+):
     clock = [1000.0]
     monkeypatch.setattr(series, "time", SimpleNamespace(time=lambda: clock[0]))
     calls = []
@@ -161,7 +194,9 @@ def test_explicit_retry_after_failure_ignores_equal_or_rewound_clock(monkeypatch
             )
         return get(store, LAST, A, refresh=refresh)
 
-    monkeypatch.setattr(series, "_fetch_bilibili_pages" if provider == "bilibili" else "_fetch", fetch)
+    monkeypatch.setattr(
+        series, "_fetch_bilibili_pages" if provider == "bilibili" else "_fetch", fetch
+    )
     assert load().complete
     clock[0] += 1
     assert load(refresh=True).stale
@@ -244,11 +279,13 @@ def test_corrupted_legacy_cache_and_terminal_missing_membership(monkeypatch, sto
 def test_simultaneous_opens_share_a_playlist_read(monkeypatch, store):
     entered, release = threading.Event(), threading.Event()
     calls = []
+
     def fetch(ident):
         calls.append(ident)
         entered.set()
         assert release.wait(5)
         return snapshot(ident, [lesson(LESSON), lesson(OTHER)], 2)
+
     monkeypatch.setattr(series, "_fetch", fetch)
     with ThreadPoolExecutor(2) as pool:
         first = pool.submit(get, store, LESSON, A)
@@ -259,8 +296,15 @@ def test_simultaneous_opens_share_a_playlist_read(monkeypatch, store):
     assert calls == [A]
 
 
-@pytest.mark.parametrize("value", ("https://example.org/?list=PLcourse_A123","https://me@www.youtube.com/?list=PLcourse_A123",
-                                   "https://youtu.be/video?list=PLcourse_A123&list=PLcourse_B123","../not-a-list"))
+@pytest.mark.parametrize(
+    "value",
+    (
+        "https://example.org/?list=PLcourse_A123",
+        "https://me@www.youtube.com/?list=PLcourse_A123",
+        "https://youtu.be/video?list=PLcourse_A123&list=PLcourse_B123",
+        "../not-a-list",
+    ),
+)
 def test_invalid_explicit_selection_never_falls_back(store, value):
     with pytest.raises(ReadingError, match="invalid_playlist"):
         get(store, LESSON, value)
@@ -269,11 +313,13 @@ def test_invalid_explicit_selection_never_falls_back(store, value):
 def test_expired_cache_reloads_and_offline_failure_can_recover(monkeypatch, store):
     now = 100000
     calls = []
+
     def fetch(ident):
         calls.append(ident)
         if len(calls) == 2:
             return CourseSnapshot(id=ident, reason="source_unavailable")
         return snapshot(ident, [lesson(LESSON)], 1)
+
     monkeypatch.setattr(series.time, "time", lambda: now)
     monkeypatch.setattr(series, "_fetch", fetch)
     assert get(store, LESSON, A).complete
@@ -286,9 +332,15 @@ def test_expired_cache_reloads_and_offline_failure_can_recover(monkeypatch, stor
 
 
 def test_unreachable_source_without_cache_and_unknown_total_are_distinct(monkeypatch, store):
-    monkeypatch.setattr(series, "_fetch", lambda ident: CourseSnapshot(id=ident, reason="source_unavailable"))
+    monkeypatch.setattr(
+        series, "_fetch", lambda ident: CourseSnapshot(id=ident, reason="source_unavailable")
+    )
     unavailable = get(store, LESSON, A)
-    assert unavailable.status == "unavailable" and unavailable.expected is None and unavailable.received == 0
+    assert (
+        unavailable.status == "unavailable"
+        and unavailable.expected is None
+        and unavailable.received == 0
+    )
     monkeypatch.setattr(series, "_fetch", lambda ident: snapshot(ident, [lesson(LESSON)]))
     recovered = get(store, LESSON, A, refresh=True)
     assert recovered.status == "partial" and recovered.reason == "total_unknown"
@@ -296,27 +348,43 @@ def test_unreachable_source_without_cache_and_unknown_total_are_distinct(monkeyp
 
 
 def test_shorter_interrupted_refresh_keeps_longer_verified_prefix(monkeypatch, store):
-    responses = iter([snapshot(A, [lesson(LESSON), lesson(OTHER)], 4),
-                      snapshot(A, [lesson(LESSON)], 4)])
+    responses = iter(
+        [snapshot(A, [lesson(LESSON), lesson(OTHER)], 4), snapshot(A, [lesson(LESSON)], 4)]
+    )
     monkeypatch.setattr(series, "_fetch", lambda ident: next(responses))
     assert get(store, OTHER, A).received == 2
     stale = get(store, OTHER, A, refresh=True)
-    assert stale.status == "stale" and not stale.complete and stale.membership_confirmed and stale.received == 2
+    assert (
+        stale.status == "stale"
+        and not stale.complete
+        and stale.membership_confirmed
+        and stale.received == 2
+    )
 
 
 def test_self_contradictory_cache_is_refetched(monkeypatch, store):
     bad = snapshot(A, [lesson(LESSON)], 1).model_dump()
-    atomic_write_json(series.directory(store) / f"list-{A}.json",
-                      {**bad, "version": series._CACHE_VERSION, "expected": 9})
-    monkeypatch.setattr(series, "_fetch", lambda ident: snapshot(ident, [lesson(LESSON), lesson(OTHER)], 2))
+    atomic_write_json(
+        series.directory(store) / f"list-{A}.json",
+        {**bad, "version": series._CACHE_VERSION, "expected": 9},
+    )
+    monkeypatch.setattr(
+        series, "_fetch", lambda ident: snapshot(ident, [lesson(LESSON), lesson(OTHER)], 2)
+    )
     fresh = get(store, OTHER, A)
     assert fresh.status == "complete" and fresh.received == fresh.expected == 2
+
 
 def test_published_v02_examples_match_the_api():
     fixture = Path(__file__).resolve().parents[2] / "web/contracts/examples/video-series.json"
     examples = json.loads(fixture.read_text("utf8"))
     assert {row["status"] for row in examples.values()} == {
-        "complete", "ambiguous", "partial", "stale", "unavailable", "needs_playlist"
+        "complete",
+        "ambiguous",
+        "partial",
+        "stale",
+        "unavailable",
+        "needs_playlist",
     }
     for row in examples.values():
         assert VideoSeriesResponse.model_validate(row).model_dump() == row

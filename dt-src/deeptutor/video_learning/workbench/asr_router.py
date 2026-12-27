@@ -75,7 +75,10 @@ class WhisperSidecarSupervisor:
     """Lifecycle supervisor for the isolated `whisper_sidecar_worker` OS subprocess."""
 
     def __init__(
-        self, *, idle_timeout_s: float = 120.0, ready_timeout_s: float = 15.0,
+        self,
+        *,
+        idle_timeout_s: float = 120.0,
+        ready_timeout_s: float = 15.0,
         request_timeout_s: float = 90.0,
     ) -> None:
         # Single inference slot. Shutdown only takes the short-lived state lock.
@@ -156,7 +159,9 @@ class WhisperSidecarSupervisor:
                 return
             except OSError as exc:
                 if not delay or not isinstance(exc, PermissionError):
-                    logger.warning("Could not remove temporary Whisper audio (%s)", type(exc).__name__)
+                    logger.warning(
+                        "Could not remove temporary Whisper audio (%s)", type(exc).__name__
+                    )
                     return
             time.sleep(delay)
 
@@ -176,7 +181,9 @@ class WhisperSidecarSupervisor:
             if proc.stdin and hasattr(proc.stdin, "close"):
                 proc.stdin.close()
 
-    def _receive(self, generation: int, lines: queue.Queue[str | None], timeout: float) -> dict[str, Any]:
+    def _receive(
+        self, generation: int, lines: queue.Queue[str | None], timeout: float
+    ) -> dict[str, Any]:
         try:
             raw = lines.get(timeout=timeout)
         except queue.Empty as exc:
@@ -200,14 +207,21 @@ class WhisperSidecarSupervisor:
             env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
             proc = subprocess.Popen(
                 [sys.executable, "-m", "deeptutor.video_learning.workbench.whisper_sidecar_worker"],
-                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                text=True, encoding="utf-8", env=env,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                encoding="utf-8",
+                env=env,
             )
             self._generation += 1
             self._proc = proc
             self._lines = queue.Queue()
             threading.Thread(
-                target=self._pump, args=(proc, self._lines), name="whisper-stdout", daemon=True,
+                target=self._pump,
+                args=(proc, self._lines),
+                name="whisper-stdout",
+                daemon=True,
             ).start()
             return proc, self._generation, self._lines, True
 
@@ -222,7 +236,9 @@ class WhisperSidecarSupervisor:
 
             if get_resource_guard().level in {CRITICAL, SUSPENDED}:
                 self.shutdown()
-                raise MemoryCriticalError("Local Whisper sidecar paused under CRITICAL memory pressure.")
+                raise MemoryCriticalError(
+                    "Local Whisper sidecar paused under CRITICAL memory pressure."
+                )
         except ImportError:
             pass
 
@@ -255,8 +271,10 @@ class WhisperSidecarSupervisor:
                     self._wav, tmp_path = tmp_path, None
                 req_id = uuid.uuid4().hex
                 payload = {
-                    "id": req_id, "wav_path": tf.name,
-                    "language": language, "initial_prompt": initial_prompt,
+                    "id": req_id,
+                    "wav_path": tf.name,
+                    "language": language,
+                    "initial_prompt": initial_prompt,
                 }
                 assert proc.stdin is not None
                 proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
@@ -270,7 +288,9 @@ class WhisperSidecarSupervisor:
                     if generation != self._generation:
                         raise RuntimeError("Whisper worker stopped")
                     tmp_path, self._wav = self._wav, None
-                    timer = threading.Timer(self._idle_timeout_s, lambda: self._stop(generation, timer))
+                    timer = threading.Timer(
+                        self._idle_timeout_s, lambda: self._stop(generation, timer)
+                    )
                     timer.daemon = True
                     self._idle = timer
                     timer.start()
@@ -302,7 +322,13 @@ async def transcribe_wav_bytes(
     """Route binary PCM WAV (or compatible audio) through Cloud STT -> isolated Whisper sidecar."""
     zh = (language or "zh").lower().startswith("zh")
     if not audio_bytes:
-        return {"ok": False, "engine": "empty", "text": "", "segments": [], "message": "Empty audio."}
+        return {
+            "ok": False,
+            "engine": "empty",
+            "text": "",
+            "segments": [],
+            "message": "Empty audio.",
+        }
 
     base_offset = max(0.0, float(start_seconds or 0.0))
     stt_lang = "zh" if zh else "en"
@@ -341,7 +367,13 @@ async def transcribe_wav_bytes(
             )
         joined = " ".join(s["text"] for s in segments).strip()
         if joined:
-            return {"ok": True, "engine": "configured_stt", "text": joined, "segments": segments, "message": ""}
+            return {
+                "ok": True,
+                "engine": "configured_stt",
+                "text": joined,
+                "segments": segments,
+                "message": "",
+            }
     except Exception as exc:  # noqa: BLE001
         logger.debug("Cloud STT unavailable for binary WAV chunk: %s", exc)
 
