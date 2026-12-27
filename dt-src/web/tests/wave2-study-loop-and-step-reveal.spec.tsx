@@ -148,6 +148,68 @@ describe("Wave 2 Study Loop & Photomath-style Progressive Step Reveal", () => {
     cleanup();
   });
 
+  it("shows each explanation once in a demo, keeping a distinct reason", async () => {
+    const session = makeL0Session();
+    session.steps[0].why_zh = session.steps[0].action_zh;
+    render(<StepScaffoldCard pathId="path_h_math" session={session} />);
+    await waitFor(() => expect(mocks.fetchOfflineKcPack).toHaveBeenCalled());
+    const first = screen.getByTestId("worked-demo-step-open-1");
+    expect(first.textContent?.split(session.steps[0].action_zh)).toHaveLength(2);
+    fireEvent.click(screen.getByTestId("worked-demo-toggle-all-btn"));
+    expect(screen.getByTestId("worked-demo-step-open-2")).toHaveTextContent(
+      session.steps[1].why_zh,
+    );
+  });
+
+  it("keeps the result and real cautions without restating a paragraph or sentence", async () => {
+    const reason = "每个输出值只能对应一个输入值。";
+    mocks.revealWorkedExample.mockResolvedValueOnce({
+      session_id: "sess_l1_ex",
+      worked_example_steps: [
+        {
+          step_index: 1,
+          title_zh: "什么时候能唯一反解？",
+          derivation_markdown: reason + "\n\n参考结果：严格单调。",
+          pitfall_note_zh: reason,
+        },
+        {
+          step_index: 2,
+          title_zh: "两段同方向吗？",
+          derivation_markdown: "两段方向相反。因此不能合并。",
+          pitfall_note_zh: "两段方向相反。",
+        },
+        {
+          step_index: 3,
+          title_zh: "检查拼接点。",
+          derivation_markdown: "检查拼接点。",
+          pitfall_note_zh: "还要核对左右极限。",
+        },
+      ],
+      final_answer_markdown: "不一定。",
+    });
+    const session = {
+      ...makeL0Session(),
+      session_id: "sess_l1_ex",
+      mode: "L1" as const,
+      phase: "p4_l1_scaffold" as const,
+      explicit_worked_example_mode: false,
+      can_use_hints: true,
+    };
+    render(<StepScaffoldCard pathId="path_h_math" session={session} />);
+    await waitFor(() => expect(mocks.fetchOfflineKcPack).toHaveBeenCalled());
+    fireEvent.click(await screen.findByTestId("step-reveal-worked-example-btn"));
+    const panel = await screen.findByTestId("step-worked-example-panel");
+    expect(panel.textContent?.split(reason)).toHaveLength(2);
+    expect(panel).toHaveTextContent("参考结果：严格单调。");
+    expect(panel).not.toHaveTextContent("还要核对左右极限。");
+    fireEvent.click(screen.getByTestId("step-worked-example-toggle-all-btn"));
+    expect(panel.textContent?.split("两段方向相反。")).toHaveLength(2);
+    expect(panel).toHaveTextContent("因此不能合并。");
+    expect(panel.textContent?.split("检查拼接点。")).toHaveLength(2);
+    expect(panel).toHaveTextContent("还要核对左右极限。");
+    expect(panel).toHaveTextContent("不一定。");
+  });
+
   it("reveals L0 Worked Demo step by step (Photomath-style) with next, direct-jump, and show-all controls", async () => {
     render(<StepScaffoldCard pathId="path_h_math" session={makeL0Session()} />);
     await waitFor(() => expect(mocks.getGuidancePolicy).toHaveBeenCalled());

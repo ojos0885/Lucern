@@ -143,6 +143,22 @@ describe("StepScaffoldCard", () => {
 
   it.each([
     {
+      label: "an opening reason followed by a distinct result",
+      prompt: "先看单调性。 对应结论为“可逆”。",
+      work: "先看单调性。 对应结论为“可逆”。",
+      why: "先看单调性。",
+      unique: ["先看单调性。", "对应结论为“可逆”。"],
+      formulaCount: 0,
+    },
+    {
+      label: "a partial numerical match that must not suppress the reason",
+      prompt: "取值为 0.15 米。",
+      work: "取值为 0.15 米。",
+      why: "取值为 0.1 米时要重新计算。",
+      unique: ["取值为 0.15 米。", "取值为 0.1 米时要重新计算。"],
+      formulaCount: 0,
+    },
+    {
       label: "one worked solution with a separate follow-up",
       prompt: "先算 $7-3$。\n\n再看小问的理由。",
       work: " 先算 $7-3$。\r\n\r\n再看小问的理由。 ",

@@ -511,22 +511,33 @@ function stripActiveTitleFormulas(rawTitle: string): string {
   return cleaned || original;
 }
 
-// Some packs repeat the worked solution in the prompt. Compare whole blocks
-// only, so a shared equation never hides the next line of reasoning.
+// Some lessons supply the same explanation as both a calculation and a note.
+// Match complete paragraphs or sentences only. A shared formula is not a match.
+function repeatsExplanation(text: string, note: string) {
+  const key = (value: string) => value.trim().replace(/\s+/g, " ");
+  const target = key(note);
+  if (!target) return false;
+  if (key(text) === target) return true;
+  return text.split(/\r?\n\s*\r?\n/).some((paragraph) => {
+    const line = key(paragraph);
+    if (line === target) return true;
+    if (!line.startsWith(target)) return false;
+    return /[。！？]$/.test(target) ||
+      (/[.!?]$/.test(target) && line[target.length] === " ");
+  });
+}
+
 function hintText(hint: StepHintResponse, zh: boolean) {
   const prompt = (zh ? hint.prompt_zh : hint.prompt_en || hint.prompt_zh).trim();
   if (hint.kind !== "worked_step") return { prompt, work: "", why: "" };
 
   const work = hint.worked_step?.trim() ?? "";
   const why = hint.why_zh?.trim() ?? "";
-  const key = (text: string) => text.trim().replace(/\s+/g, " ");
-  const containsBlock = (text: string, block: string) =>
-    key(text) === key(block) ||
-    text.split(/\r?\n\s*\r?\n/).some((paragraph) => key(paragraph) === key(block));
+  const instruction = repeatsExplanation(work, prompt) ? "" : prompt;
   return {
-    prompt: containsBlock(work, prompt) ? "" : prompt,
-    work,
-    why: containsBlock(work, why) || containsBlock(prompt, why) ? "" : why,
+    prompt: instruction,
+    work: repeatsExplanation(instruction, work) ? "" : work,
+    why: repeatsExplanation(work, why) || repeatsExplanation(prompt, why) ? "" : why,
   };
 }
 
@@ -1962,15 +1973,19 @@ export function StepScaffoldCard({
                 <div className="text-[13.5px] font-semibold text-[var(--foreground)] [&_.katex]:text-[1em]">
                   <InlineMathText text={exStep.title_zh} inlineDisplayMath />
                 </div>
-                <div className="mt-1 text-[13.5px] leading-[1.65] text-[var(--foreground)] [&_p]:text-[13.5px] [&_p]:leading-[1.65] [&_.katex]:text-[1em]">
-                  <Markdown content={exStep.derivation_markdown} allowHtml={false} variant="compact" />
-                </div>
+                {exStep.derivation_markdown.trim() !== exStep.title_zh.trim() ? (
+                  <div className="mt-1 text-[13.5px] leading-[1.65] text-[var(--foreground)] [&_p]:text-[13.5px] [&_p]:leading-[1.65] [&_.katex]:text-[1em]">
+                    <Markdown content={exStep.derivation_markdown} allowHtml={false} variant="compact" />
+                  </div>
+                ) : null}
                 {exStep.formula_latex ? (
                   <div className="mt-1.5 text-[13.5px] text-[var(--foreground)] [&_.katex]:text-[1em]">
                     <InlineMathText text={exStep.formula_latex} />
                   </div>
                 ) : null}
-                {exStep.pitfall_note_zh ? (
+                {exStep.pitfall_note_zh &&
+                !repeatsExplanation(exStep.derivation_markdown, exStep.pitfall_note_zh) &&
+                !repeatsExplanation(exStep.title_zh, exStep.pitfall_note_zh) ? (
                   <p className="mt-1.5 rounded-[var(--dt-radius-sm)] bg-[var(--warning-surface)] px-2.5 py-1 text-[13.5px] leading-[1.6] text-[var(--warning-foreground)] [&_.katex]:text-[1em]">
                     <InlineMathText text={exStep.pitfall_note_zh} inlineDisplayMath />
                   </p>
@@ -2188,7 +2203,8 @@ export function StepScaffoldCard({
                 <p className="mt-1 text-sm leading-6 text-[var(--foreground)]">
                   <InlineMathText text={step.action_zh || step.prompt_zh} />
                 </p>
-                {step.why_zh ? (
+                {step.why_zh &&
+                !repeatsExplanation(step.action_zh || step.prompt_zh, step.why_zh) ? (
                   <p className="mt-1 text-xs text-[var(--foreground-secondary)]">
                     <InlineMathText text={step.why_zh} />
                   </p>
