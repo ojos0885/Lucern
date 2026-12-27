@@ -26,6 +26,13 @@ def test_followup_is_current_user_evidence_without_a_future_solution():
     assert "e^(4x)-4" not in other and other.endswith("Next?")
 
 
+def test_followup_gets_only_the_checks_relevant_to_its_current_step():
+    calculus = {"question": r"求极限 $\lim_{x\to0}\frac{e^x-1-x}{x^2}$"}
+    msg = scaffold_turn_message("为什么相消？", calculus, "zh")
+    assert "括号" in msg and "余项" in msg and msg.endswith("为什么相消？")
+    assert "去心邻域" not in scaffold_turn_message("为什么？", {"question": "简单句的主语"}, "zh")
+
+
 def test_step_context_is_bounded_and_ignores_empty_data():
     assert scaffold_turn_message("start", {}, "zh") == "start"
     assert scaffold_turn_message("start", None, "zh") == "start"

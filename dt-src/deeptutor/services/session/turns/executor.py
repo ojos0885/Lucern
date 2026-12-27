@@ -2657,7 +2657,13 @@ class TurnExecutor:
                     ) or _reply_scope == "hint":
                         _is_problem_turn = True
                         _spoiler_gate = StreamingSpoilerGate(
-                            user_prompt=f"{raw_user_content}\n{_attachment_extracted_text}".strip(),
+                            # A file is exercise evidence. Only the learner sets the scope,
+                            # both here and when the turn is saved.
+                            user_prompt=(
+                                raw_user_content
+                                if _reply_scope == "hint"
+                                else f"{raw_user_content}\n{_attachment_extracted_text}".strip()
+                            ),
                             language=turn_lang,
                             hold_chars=40 if _is_step_scaffold_or_known else 48,
                             strip_think=True,
@@ -2932,6 +2938,12 @@ class TurnExecutor:
                             raw_user_content,
                             turn_lang,
                             self_doubt=_affective_state == "shame_or_self_doubt",
+                            exercise_text=(
+                                str(vp.get("selection") or "")
+                                or _attachment_extracted_text
+                                or (document_texts[0] if document_texts else "")
+                                or (str(quotes[0]) if quotes else "")
+                            ),
                         )
                     )
             mastery_topic_source_index: dict[str, str] = {}

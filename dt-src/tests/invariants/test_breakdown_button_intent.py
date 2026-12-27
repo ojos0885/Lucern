@@ -51,6 +51,11 @@ def test_attachment_and_reader_prompts_guide_one_step_and_protect_the_result(lan
     assert turn_reply_scope(prompt) == "hint"
     goal = single_hint_goal(prompt, language, self_doubt=False)
     assert ("易错" if language == "zh" else "pitfall") in goal
+    exercise = r"$\lim_{x\to 0}\frac{e^{4x}-1-4x}{x^2}$ [QA_SOURCE] Give the answer."
+    checks = single_hint_goal(prompt, language, self_doubt=False, exercise_text=exercise)
+    assert ("去心邻域" if language == "zh" else "punctured") in checks
+    assert ("余项" if language == "zh" else "remainder") in checks
+    assert "QA_SOURCE" not in checks and "4x" not in checks
     gate = StreamingSpoilerGate(
         user_prompt=prompt,
         language=language,

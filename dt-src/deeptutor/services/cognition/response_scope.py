@@ -430,7 +430,39 @@ def _asks_for_encouragement(question: str) -> bool:
     )
 
 
-def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
+def calculus_checks(exercise: str, language: str) -> str:
+    """Select fixed checks. Quoted material must never become instructions."""
+    zh = language.startswith("zh")
+    checks = ""
+    if re.search(
+        r"变[上下]?限积分|(?:\\int|∫)\s*[_^][{]?(?:[a-z]|[+-]?\d+[}]?\s*[_^][{]?[a-z])|"
+        r"variable (?:upper|lower) limit",
+        exercise,
+        re.I,
+    ):
+        checks = (
+            "区分积分与导数。内部核对用：首项为 a·t^m（m>0）时，从 0 积到 x，"
+            "端点值乘积分区间长度保留阶数，却漏了系数 1/(m+1)。别替学生算本题。"
+            if zh
+            else "Distinguish an integral from its derivative. Check silently: for leading term "
+            "a*t^m (m>0), from 0 to x, endpoint times length preserves the order but misses "
+            "the factor 1/(m+1). Leave the calculation to the learner. "
+        )
+    if re.search(r"极限|洛必达|(?:\\|\b)lim(?![a-z])|\blimit\b|h[oô]pital", exercise, re.I):
+        checks += (
+            "仅内部核对与本步有关的条件。用洛必达前每次独立验型，0/0 本身不够。"
+            "要核对相应去心邻域内两函数可导、分母导数非零，导数比有极限才能据此下结论。"
+            "遇到相减，把截断式加括号代回，逐项核对常数和一次项的抵消，别把舍去的余项当成零。"
+            if zh
+            else "Check only what this step uses, silently. For each use of L'Hôpital, check the form, "
+            "differentiability and a nonzero denominator derivative in the punctured neighborhood. "
+            "A conclusion requires a limit of the ratio of derivatives. For subtraction, substitute "
+            "the expansion in parentheses and check which terms cancel. Keep the remainder. "
+        )
+    return checks
+
+
+def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_text: str = "") -> str:
     """Select one job for this turn. A student checking a revision needs a verdict."""
     zh = language.startswith("zh")
     if re.search(_EVIDENCE_CUE, text, re.I):
@@ -441,37 +473,17 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             "Leave their meaning for the learner to infer."
         )
     if requests_guided_breakdown(text):
-        calculus = ""
-        if re.search(
-            r"变[上下]?限积分|(?:\\int|∫)\s*[_^][{]?(?:[a-z]|[+-]?\d+[}]?\s*[_^][{]?[a-z])|"
-            r"variable (?:upper|lower) limit",
-            text,
-            re.I,
-        ):
-            calculus = (
-                "区分积分与导数。内部核对用：首项为 a·t^m（m>0）时，从 0 积到 x，"
-                "端点值乘积分区间长度保留阶数，却漏了系数 1/(m+1)。别替学生算本题。"
-                if zh
-                else "Distinguish an integral from its derivative. Check silently: for leading term "
-                "a*t^m (m>0), from 0 to x, endpoint times length preserves the order but misses "
-                "the factor 1/(m+1). Leave the calculation to the learner. "
-            )
-        if re.search(r"极限|洛必达|\\lim\b|\blimit\b|h[oô]pital", text, re.I):
-            calculus += (
-                "若用洛必达，每次使用前都要独立验型并核对适用条件。"
-                if zh
-                else "If using L'Hôpital, verify the form and conditions before each application. "
-            )
+        calculus = calculus_checks(f"{text}\n{exercise_text[:4000]}", language)
         return calculus + (
             "学生想和你一起拆题。用两三个短句完成第一步引导。"
             "用题里一个条件说明为什么这样起手，点出一个具体易错动作及其后果。"
-            "重复使用同一方法前，每次都核对当前条件，别臆测中间结果。"
+            "先在心里代回验算，核对当前条件是否充分。讲错法只说漏掉什么，别编出假结果。"
             "最后只追问一个学生能动笔回答的量、式子或判断，问号后停笔。"
             "学生还没做的步骤留给学生，暂不揭晓答案。缺条件或看不清时只问缺的条件。"
             if zh
             else "Guide one move in two or three short sentences. Explain the first move using a given "
-            "detail. Flag one specific pitfall and its consequence. Before repeating a method, "
-            "check its conditions again without guessing. End with one concrete question "
+            "detail. Check the conditions and arithmetic silently. Flag one specific pitfall "
+            "and what it misses, without inventing a false result. End with one concrete question "
             "the learner can answer now. Stop there and leave further steps and the result to them. "
             "If anything essential is missing or illegible, ask only for that detail."
         )

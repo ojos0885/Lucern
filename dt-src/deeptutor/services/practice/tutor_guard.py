@@ -1471,7 +1471,7 @@ _LIMIT_VALUE = re.compile(
     r"(?:(?:\\lim(?![a-zA-Z])|时求\s*\$)[^=＝。！？!?\n]{0,220}?[=＝≈]|"
     r"(?:极限(?:值)?|原式|这个商|比值|结果|the limit|the quotient)\s*"
     r"(?:就?是|为|等于|趋近?于|趋向|is|equals|tends to|[=＝≈])|"
-    r"(?:最后|最终)(?:得到|得出|算出|可得)|(?:算出|得到|得出)极限值?)"
+    r"(?:最后|最终)(?:得到|得出|算出|可得)|(?:算出|得到|得出)极限值?|的极限值)"
     r"[\s$*\\(：:]*"
     r"(?:[+\-−]?\d|[dt]?frac|sqrt|infty|pi\b|π|∞|[负零一二三四五六七八九十百]+(?![个次项步阶种])|"
     r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|infinity)\b)",
@@ -1489,6 +1489,14 @@ _LIMIT_INPUT = re.compile(
 )
 
 
+_LINEAR_SUBSTITUTION = re.compile(
+    r"(?:代入|换元|令|substitute)\s*[$\\(]*"
+    r"(?P<binding>(?P<lhs>[a-z])\s*[=＝]\s*[+\-−]?\d+\s*\*?\s*(?P<rhs>[a-z]))"
+    r"(?=[$\s，,。！？;；、)）]|\\[)\]]|时|后|$)",
+    re.I,
+)
+
+
 def _mask_limit_input(text: str, prompt: str) -> str:
     if not re.search(r"[=＝]", text):
         return text
@@ -1500,7 +1508,7 @@ def _mask_limit_input(text: str, prompt: str) -> str:
         # A specified expansion point or an explicitly rejected substitution
         # can occur mid-follow-up, with the approach in this sentence only.
         expansion = re.search(r"在\s*[$\\(]*$", before) and re.match(
-            r"^[$\\)\s]*处[^。！？\n]{0,24}(?:展开|泰勒|麦克劳林)", after
+            r"^[$\\)\s]*(?:处|附近)[^。！？\n]{0,24}(?:展开|泰勒|麦克劳林)", after
         )
         if not (
             expansion
@@ -1531,7 +1539,14 @@ def _mask_limit_input(text: str, prompt: str) -> str:
             return m.group()
         return " " * len(m.group())
 
-    return _POINT_CHECK.sub(check, text)
+    # Only mask the symbolic binding in a substitution, never a solved value
+    # or a later conclusion. Keep every offset for the streaming gate.
+    def symbolic(m: re.Match[str]) -> str:
+        if m["lhs"] == m["rhs"]:
+            return m.group()
+        return m.group()[: -len(m["binding"])] + " " * len(m["binding"])
+
+    return _LINEAR_SUBSTITUTION.sub(symbolic, _POINT_CHECK.sub(check, text))
 
 
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
@@ -1540,6 +1555,15 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
         # Quoting a rejected shortcut ("it looks like ... but this loses ...")
         # is different from endorsing it. Keep checking the rest of the reply.
         prefix = text[max(0, value.start() - 12) : value.start()]
+        suffix = text[value.end() :]
+        if re.fullmatch(r"原式\s*(?:为|是|[=＝])[\s$*\\(：:]*0", value.group()) and re.match(
+            r"^\s*/\s*0(?![\d.])[$\s]*(?:型|未定式|[，,。；;]|$)", suffix
+        ):
+            continue
+        if re.search(
+            r"(?:易错|误区|错误)[^。！？\n]{0,80}(?:于是|以为|认为)$", text[: value.start()]
+        ) and re.match(r"^[$”」]*(?:—+|[，,；;])这样会(?:漏|丢|忽略)", suffix):
+            continue
         if re.search(r"(?:误判|误认为|误以为|错误地认为)\s*$", prefix):
             continue
         if re.search(r"(?:误以为|看起来像|误写成)[“「]$", prefix) and re.match(
@@ -1644,7 +1668,9 @@ _BREAKDOWN_GUIDANCE = re.compile(
     r"(?:题[面干意]|条件)(?:很|已)?(?:完整|清楚|清晰|齐全|缺|不清)|"
     r"(?:请|试着)(?:说明|解释|说说|写出)(?:一下)?(?:理由|原因|依据)|"
     r"(?:说说|解释|想想|判断|比较).{0,32}(?:哪|几|什么|是否|能否|为什么)|"
-    r"(?:出错|易错|误把|不要|不能|别把|切忌).{0,60}(?:抵消|消去|替换|代换|换成|写成|当成|忽略|约掉|漏掉)|"
+    r"(?:出错|易错|误把|不要|不能|别把|切忌|错误动作).{0,90}"
+    r"(?:抵消|消去|替换|代换|换成|写成|当成|忽略|约掉|漏掉|丢失|算漏)|"
+    r"在\s*\$[a-z]\s*=\s*[+\-−]?\d+\$\s*(?:处|附近)的?泰勒展开|"
     r"(?:泰勒|洛必达|展开|被积函数|变[上下]?限积分).{0,90}"
     r"(?:抵消|相消|同阶|前提|适用|条件|验型|漏掉|丢掉|忽略)|"
     r"(?:误判|误认为|误以为|错误地认为)(?:极限|原式|这个商|比值)|"
@@ -1653,6 +1679,14 @@ _BREAKDOWN_GUIDANCE = re.compile(
     r"[a-z '-]{0,60}\b(?:cancellation|sign|factor|chain rule|leading term|denominator)\b",
     re.I,
 )
+
+
+_RESTATED_LIMIT = re.compile(
+    r"(?:(?:这道?|本)?(?:题[面干目意]?|已知|条件)[^=＝≈0-9$。？！\n]{0,28}?[：:]?\s*)?"
+    r"(?:当\s*)?\$[a-z]\s*(?:\\to|\\rightarrow|→)\s*[+\-−]?\d+\$\s*时[，,]?\s*"
+    r"(?:求\s*|(?=\$))(?:\$[^$=＝≈。！？\n]{1,240}\$\s*(?:的极限值?)?)?[。. ]?"
+)
+_PROBLEM_LABEL = re.compile(r"\[原文\]|[（(]?\[p\.\d+\][）)]?")
 
 
 def _breakdown_setup(text: str, prompt: str) -> bool:
@@ -1675,12 +1709,10 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
         for part in parts
     ):
         return True
-    if re.fullmatch(
-        r"(?:\[p\.\d+\]\s*)?题[目干面](?:上)?(?:是)?\s*(?:\[p\.\d+\])?[：:]\s*"
-        r"当\s*\$[a-z]\s*\\to\s*[+-]?\d+\$\s*时[，,]?\s*求\s*"
-        r"\$[^$=＝≈。！？\n]{1,240}\$\s*(?:的极限)?[。.]?",
-        text.strip(),
-    ):
+    # The citation can precede the problem, follow it, or sit in its label.
+    # Keep the approach and the requested expression, with no evaluated RHS.
+    stem = _PROBLEM_LABEL.sub("", text).strip().replace(" 。", "。")
+    if not re.search(r"答案|得出|结论|选[项 A-D]", stem) and _RESTATED_LIMIT.fullmatch(stem):
         return True
     if re.fullmatch(
         r"(?:(?:这道题|这题|题目|题干)(?:是|为|[：:])\s*)?\${1,2}\s*\\lim(?![a-zA-Z])"
@@ -1761,11 +1793,11 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
         return True
     if _limit_step_feedback(text, user_prompt):
         return True
-    # The two-sentence window joins a restated exercise to its first check.
+    # The stream may split the lead-in, display math and first check into three lines.
     # Require each statement to stand on its own, after checking the whole
     # window for a conclusion such as "the limit is" followed by a number.
     statements = text.splitlines()
-    if len(statements) == 2 and all(
+    if 2 <= len(statements) <= 3 and all(
         _breakdown_setup(part, user_prompt) or _limit_step_feedback(part, user_prompt)
         for part in statements
     ):
