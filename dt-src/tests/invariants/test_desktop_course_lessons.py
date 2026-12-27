@@ -121,3 +121,72 @@ def test_unseen_polarizer_uses_intensity_not_the_amplitude_ratio():
     for option in case["final_options"]:
         assert step["options"][option["key"]] == option["text"]
         assert (option.get("is_correct") == "true") == (option["text"] == case["final_answer"])
+
+
+def _displayed_result(kid, seed, replacement=None):
+    from deeptutor.services.practice.step_scaffold_runtime import (
+        StepScaffoldRuntime,
+        _prepare_problem_spec,
+    )
+
+    reg = get_atlas_registry()
+    original = reg.get_sub_kc_bank_spec(kid, seed=seed)
+    assert original is not None
+    if replacement is not None:
+        original = original.model_copy(update={"final_answer": replacement})
+    raw = original.model_dump_json()
+    shown, _ = _prepare_problem_spec(original, seed=seed)
+    runtime = StepScaffoldRuntime(registry=reg)
+    runtime.start_session(
+        session_id="worked", path_id="scaffold", atlas_kc_id=kid, seed=seed, problem_spec=original
+    )
+    reply = runtime.reveal_worked_example(session_id="worked")
+    assert original.model_dump_json() == raw
+    assert not reply["mutates_verified_mastered"] and not reply["mutates_fsrs"]
+    return shown, reply["worked_example_steps"], reply["final_answer_markdown"]
+
+
+def test_displayed_result_keeps_the_shuffled_letter_and_prints_the_full_answer_once():
+    letters = set()
+    for kid in ("u_calc.u01.t01.s1", "h_phys.u09.t05.s1"):
+        for seed in range(6):
+            shown, steps, result = _displayed_result(kid, seed)
+            last = shown.steps[-1]
+            assert last.options[last.expected_answer] == shown.final_answer
+            letters.add(last.expected_answer)
+            assert result == f"{last.expected_answer}. {shown.final_answer}"
+            assert shown.final_answer not in steps[-1]["derivation_markdown"]
+            assert steps[-1]["pitfall_note_zh"]
+            first = shown.steps[0]
+            if kid.startswith("h_phys."):
+                answer = first.options[first.expected_answer]
+                assert steps[0]["derivation_markdown"].count(answer) == 1
+                assert f"{first.expected_answer}. {answer}" in steps[0]["derivation_markdown"]
+    assert len(letters) > 1
+
+
+def test_displayed_result_preserves_the_rank_argument_and_each_distinct_conclusion():
+    _, steps, result = _displayed_result("u_linalg.u03.t10.s3", 0)
+    assert "r(AA^T)" in steps[-1]["derivation_markdown"]
+    assert "参考结果" not in steps[-1]["derivation_markdown"]
+    assert "实向量" in steps[-1]["pitfall_note_zh"]
+    assert result.strip("$") == "2"
+    extra = "秩为 2，还要说明实数条件。"
+    _, steps, result = _displayed_result("u_linalg.u03.t10.s3", 0, extra)
+    assert "参考结果：$2$" in steps[-1]["derivation_markdown"] and result == extra
+
+
+def test_displayed_result_never_typesets_numeric_exponents_as_e_minus_a_number():
+    for seed in (0, 1, 3, 9):
+        shown, steps, result = _displayed_result("h_phys.u13.t01.s3", seed)
+        assert r"\times 10^{-19}" in steps[0]["derivation_markdown"].split("参考结果：")[-1]
+        assert "参考结果" not in steps[-1]["derivation_markdown"]
+        assert r"\times 10^{-7}" in result and result.endswith(" m")
+        assert not re.search(r"\d[eE][+-]?\d", str(steps) + result)
+        assert math.isclose(
+            float(result.split("\\")[0].strip("$ ")) * 1e-7,
+            float(shown.steps[-1].expected_answer),
+        )
+    other = "另算 $2e-3$，不要改写式中的常数。"
+    _, steps, result = _displayed_result("h_phys.u13.t01.s3", 0, other)
+    assert result == other and r"\times 10^{-7}" in steps[-1]["derivation_markdown"]
