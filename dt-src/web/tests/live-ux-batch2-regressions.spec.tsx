@@ -130,6 +130,11 @@ describe("Live UX Batch 2 Regressions (Practice CTA, Slide Preview, Pass 1/2/3, 
 
     const pythonBookBtn = await screen.findByText("B2_Hello_Algo_Python_ZH_CN");
     fireEvent.click(pythonBookBtn);
+    expect(screen.getAllByTestId("material-breakdown")).toHaveLength(2);
+    fireEvent.click(screen.getAllByTestId("material-breakdown")[1]);
+    expect(mocks.router.push).toHaveBeenLastCalledWith(
+      "/learning/reading/rw_exp_stem_v21?material=7a1bb221fe4e968b&breakdown=1",
+    );
 
     expect(mocks.router.push).toHaveBeenCalledWith(
       "/learning/reading/rw_exp_stem_v21?material=7a1bb221fe4e968b",

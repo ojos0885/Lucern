@@ -244,7 +244,7 @@ export function PdfSnipActions({
     onExitSnipMode?.();
   };
 
-  const handleAskCompanion = () => {
+  const handleAskCompanion = (breakdown = false) => {
     if (!capture) return;
     const base64 = extractBase64FromDataUrl(capture.dataUrl);
     const detectedSample = detectSampleMaterialKind(undefined, materialTitle);
@@ -255,9 +255,9 @@ export function PdfSnipActions({
         ts: Date.now(),
       });
     }
-    const prompt = t("snip_ask_prompt", {
-      page: capture.locator,
-    });
+    const prompt = breakdown
+      ? t("problemBreakdown.selectedPrompt")
+      : t("snip_ask_prompt", { page: capture.locator });
     window.dispatchEvent(
       new CustomEvent(READER_ASK_EVENT, {
         detail: {
@@ -735,6 +735,15 @@ export function PdfSnipActions({
           className="fixed z-popover flex max-w-[calc(100vw-24px)] flex-col rounded-[10px] border border-border bg-popover/95 px-1.5 py-1 shadow-[var(--shadow-raised)] backdrop-blur-sm max-sm:!inset-x-3 max-sm:!bottom-3 max-sm:!top-auto max-sm:!left-3"
         >
           <div className="flex flex-wrap items-center justify-center gap-1 sm:justify-start max-sm:justify-center">
+          <button
+            type="button"
+            data-testid="snip-breakdown"
+            onClick={() => handleAskCompanion(true)}
+            disabled={harvesting || savingExcerpt || extractingOcr}
+            className="inline-flex min-h-8 shrink-0 items-center rounded-md border border-border px-2 text-xs font-medium text-primary hover:bg-accent disabled:opacity-50"
+          >
+            {t("problemBreakdown.action")}
+          </button>
           <QuickFollowUpTrigger
             expanded={followUpOpen}
             testId="snip-quick-followup-trigger"
@@ -743,7 +752,7 @@ export function PdfSnipActions({
           <button
             type="button"
             data-testid="snip-ask-companion"
-            onClick={handleAskCompanion}
+            onClick={() => handleAskCompanion()}
             disabled={harvesting || savingExcerpt}
             className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >

@@ -780,6 +780,11 @@ export function ReadingWorkspacePage() {
               applySubtitleCueCorrection={applySubtitleCueCorrection}
               onRefresh={handleStageRefresh}
               documentJump={jumpWithAnchorOpts}
+              breakdownRequested={
+                new URLSearchParams(query).get("breakdown") === "1" &&
+                new URLSearchParams(query).get("material") === activeTab?.material.material_id
+              }
+              breakdownBusy={state.isStreaming}
               openCompare={handoff?.compare === true}
               onHeadingsChange={setPageHeadings}
               onActiveHeadingChange={setActiveHeadingId}

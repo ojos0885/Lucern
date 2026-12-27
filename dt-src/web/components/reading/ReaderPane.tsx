@@ -111,6 +111,11 @@ import {
 import type { PopoverAiAction } from "./AnnotationPopover";
 import { passagePrompts } from "@/lib/reading-passage-prompts";
 import type { JumpRequest, SelectionPayload } from "./PdfDocumentView";
+const QuestionBreakdownBar = dynamic(
+  () => import("./QuestionBreakdownBar").then((m) => m.QuestionBreakdownBar),
+  { ssr: false },
+);
+
 const ReadingExtensionBar = dynamic(
   () => import("./ReadingExtensionBar").then((module) => module.ReadingExtensionBar),
   { ssr: false },
@@ -178,6 +183,8 @@ export interface ReaderPaneProps {
   externalJump?: JumpRequest | null;
   /** Open the page-vs-parse panel once on arrival. */
   openCompare?: boolean;
+  breakdownRequested?: boolean;
+  breakdownBusy?: boolean;
   /**
    * Headings the text view discovers in the open unit. Only the rendered
    * document knows them, but the workspace navigator is where the reader
@@ -263,6 +270,8 @@ export function ReaderPane({
   sessionId,
   externalJump = null,
   openCompare = false,
+  breakdownRequested = false,
+  breakdownBusy = false,
   onHeadingsChange,
   onActiveHeadingChange,
   headingJump = null,
@@ -399,6 +408,7 @@ export function ReaderPane({
     () => (browserStorage.readRaw("local", "dt.reader.lockedColor") as AnnotationColor) || "yellow",
   );
   const [snipMode, setSnipMode] = useState(false);
+  const [closedBreakdown, setClosedBreakdown] = useState<string | null>(null);
   const [hoverPeekEnabled, setHoverPeekEnabled] = useState(
     () => browserStorage.readRaw("local", HOVER_PEEK_KEY) !== "0",
   );
@@ -2182,6 +2192,15 @@ export function ReaderPane({
         onClick: () => askAboutSelection(prompt.message),
       }),
     );
+    if (breakdownRequested) {
+      const message = t("problemBreakdown.selectedPrompt");
+      prompts.unshift({
+        key: "breakdown",
+        label: t("problemBreakdown.action"),
+        title: message,
+        onClick: () => askAboutSelection(message),
+      });
+    }
     const extensions = readingActions.actions
       .filter((entry) => entry.needsSelection)
       .map(
@@ -2272,6 +2291,7 @@ export function ReaderPane({
       : [...prompts, whiteboardAction, ...extensions];
   }, [
     readingActions,
+    breakdownRequested,
     selection,
     selectionText,
     material,
@@ -2633,6 +2653,10 @@ export function ReaderPane({
       citationReturnOrigin &&
       citationReturnOrigin.materialId === material.material_id,
   );
+  const showBreakdown = Boolean(
+    breakdownRequested && material && material.material_id === expectedMaterialId &&
+    closedBreakdown !== material.material_id,
+  );
   const hasSampleTourCandidate = Boolean(
     material && isSampleMaterial && !sampleTourDismissed && !sampleReachedEnd,
   );
@@ -2649,6 +2673,7 @@ export function ReaderPane({
     | "notice"
     | "citationReturn"
     | "visionOcr"
+    | "breakdown"
     | "sampleTour"
     | "quoteHighlight"
     | null =
@@ -2660,11 +2685,13 @@ export function ReaderPane({
           ? "citationReturn"
           : !hosted && hasVisionOcrCandidate
             ? "visionOcr"
-            : hasSampleTourCandidate
-              ? "sampleTour"
-              : hasQuoteHighlightCandidate
-                ? "quoteHighlight"
-                : null;
+            : showBreakdown
+              ? "breakdown"
+              : hasSampleTourCandidate
+                ? "sampleTour"
+                : hasQuoteHighlightCandidate
+                  ? "quoteHighlight"
+                  : null;
   const hasMarkActionCandidate = Boolean(
     markAction && markAction.materialId === material?.material_id,
   );
@@ -3210,6 +3237,20 @@ export function ReaderPane({
           </div>
         )}
 
+      {activeTopBanner === "breakdown" && material && (
+        <QuestionBreakdownBar
+          materialId={material.material_id}
+          locator={activePaneLocator}
+          unit={material.unit}
+          streaming={breakdownBusy}
+          snipping={snipMode}
+          onToggleSnip={material.has_raw_view && !isEpub ? () => setSnipMode((value) => !value) : undefined}
+          onClose={() => {
+            setClosedBreakdown(material.material_id);
+            setSnipMode(false);
+          }}
+        />
+      )}
       {activeTopBanner === "sampleTour" && material && (
         <div
           data-testid="sample-pack-reader-tour"
