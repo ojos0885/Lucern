@@ -41,6 +41,7 @@ export interface ExamHeatmapToggleProps {
   onOpenInbox?: (setId: string, setName?: string) => void;
   onOpenSetManager?: () => void;
   controlsOnly?: boolean;
+  hideTrack?: boolean;
 }
 
 export function heatLevelStyle(level: number): {
@@ -108,6 +109,7 @@ export function ExamHeatmapToggle({
   onOpenInbox,
   onOpenSetManager,
   controlsOnly = false,
+  hideTrack = false,
 }: ExamHeatmapToggleProps) {
   const { t } = useTranslation();
   const [sets, setSets] = useState<ExamPaperSetSummary[]>([]);
@@ -274,7 +276,7 @@ export function ExamHeatmapToggle({
                 ))}
               </div>
 
-              <div
+              {!hideTrack && <div
                 role="group"
                 aria-label={t("examHeatmap.toggle.trackGroupAria", {
                   defaultValue: "Exam track",
@@ -297,7 +299,7 @@ export function ExamHeatmapToggle({
                     {tr}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

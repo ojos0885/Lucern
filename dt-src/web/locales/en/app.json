@@ -1,4 +1,11 @@
 {
+  "calculus.M1": "Math I",
+  "calculus.M2": "Math II",
+  "calculus.M3": "Math III",
+  "calculus.drill": "300 calculation drills",
+  "calculus.heatmap": "Heatmap",
+  "calculus.prep": "Calculus review",
+  "calculus.track": "Exam",
   "whiteboard.customLecture.loading": "Opening whiteboard…",
   "problemBreakdown.relatedMethod": "Related example · compare approaches",
   "problemBreakdown.action": "Break down",

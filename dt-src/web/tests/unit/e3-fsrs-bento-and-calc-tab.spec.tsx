@@ -428,6 +428,19 @@ describe("E3 T4: Review Workbench calc300 tab, 2x2 Memory Bento & 6-month heatma
     vi.unstubAllGlobals();
   });
 
+  it("validates a course track and preserves the assignment and workspace through drill navigation", () => {
+    const url = new URLSearchParams("tab=calc300&track=M3&level=15&workspace=ws&director=d&item=i");
+    const scope = parseReviewScopeFromSearchParams(url);
+    expect(scope.calcTrack).toBe("M3");
+    const encoded = encodeReviewScopeToSearchParams({ ...scope, calcTrack: "M2" });
+    expect(Object.fromEntries(encoded)).toMatchObject({
+      tab: "calc300", track: "M2", level: "15", workspace: "ws", director: "d", item: "i",
+    });
+    url.set("track", "M9");
+    expect(parseReviewScopeFromSearchParams(url).calcTrack).toBeUndefined();
+    expect(encodeReviewScopeToSearchParams({ ...scope, tab: "today" }, url).has("track")).toBe(false);
+  });
+
   it("1) review-scope parses and serializes calc300, level, director, and item while staying backward-compatible", () => {
     expect(VALID_REVIEW_TABS).toContain("calc300");
     expect(isValidReviewTab("calc300")).toBe(true);
@@ -644,6 +657,10 @@ describe("E3 T4: Review Workbench calc300 tab, 2x2 Memory Bento & 6-month heatma
       );
     });
 
+    expect(mocks.routerReplace).toHaveBeenCalledWith(
+      expect.stringContaining("track=M2"),
+      { scroll: false },
+    );
     // Clicking level in Radar updates URL and Arena initialLevel
     fireEvent.click(screen.getByTestId("mock-radar-select-42"));
     await waitFor(() => {

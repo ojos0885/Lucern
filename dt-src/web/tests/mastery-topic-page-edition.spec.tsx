@@ -135,7 +135,9 @@ vi.mock("@/features/pedagogy/transport/stem-atlas-api", () => ({
 }));
 
 vi.mock("@/features/pedagogy/components/ThreeColPrerequisiteTree", () => ({
-  ThreeColPrerequisiteTree: () => <div data-testid="mock-prereq-tree">Tree</div>,
+  ThreeColPrerequisiteTree: (props: { heatmapEnabled?: boolean; heatmapTrack?: string }) => (
+    <div data-testid="mock-prereq-tree" data-overlay={props.heatmapEnabled ? props.heatmapTrack : "off"}>Tree</div>
+  ),
 }));
 
 vi.mock("@/components/space/learning/ModuleOutline", () => ({
@@ -401,6 +403,35 @@ afterEach(() => {
 });
 
 describe("MasteryTopicPage textbook edition integration & race hardening", () => {
+  it("exposes the active calculus track, manual and drills without opening the tools menu", async () => {
+    mocks.fetchMasteryTopic.mockResolvedValue({
+      ...makeTopic(), atlas_subject_id: "u_calc", content_workspace_id: "calc-ws",
+    });
+    render(<MasteryTopicPage />);
+    const sheet = await screen.findByTestId("calculus-cheatsheet");
+    expect(sheet).toBeVisible();
+    const link = screen.getByTestId("calculus-drill");
+    expect(link.getAttribute("href")).toContain("tab=calc300");
+    expect(link.getAttribute("href")).toContain("dt_workspace=calc-ws");
+    expect(link.getAttribute("href")).toContain("track=M1");
+    const tree = await screen.findByTestId("mock-prereq-tree");
+    expect(tree).toHaveAttribute("data-overlay", "off");
+    fireEvent.click(screen.getByTestId("calculus-track-M3"));
+    expect(tree).toHaveAttribute("data-overlay", "M3");
+    expect(link.getAttribute("href")).toContain("track=M3");
+    fireEvent.click(screen.getByTestId("calculus-heatmap"));
+    expect(tree).toHaveAttribute("data-overlay", "off");
+    expect(link.getAttribute("href")).toContain("track=M3");
+    fireEvent.change(await screen.findByTestId("calculus-edition"), { target: { value: "bnu_2019" } });
+    expect(await screen.findByTestId("mastery-edition-switcher")).toHaveValue("bnu_2019");
+  });
+
+  it("keeps graduate calculus controls off unrelated subjects", async () => {
+    render(<MasteryTopicPage />);
+    await screen.findByTestId("mastery-more-tools-btn");
+    expect(screen.queryByTestId("calculus-drill")).toBeNull();
+  });
+
   it("restores saved textbook edition after cold-boot principal hydration and isolates family profile switches", async () => {
     // Pre-seed learner-a's saved edition in ws_h_math, then simulate cold boot (principal === null)
     updateRecoveryPrincipal({

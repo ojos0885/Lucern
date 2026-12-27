@@ -286,7 +286,7 @@ export function ReviewWorkbenchShell() {
     return initial;
   });
   const [practiceMode, setPracticeMode] = useState<ReviewPracticeMode>("interleaved");
-  const [calcTrack, setCalcTrack] = useState<"M1" | "M2" | "M3">("M1");
+  const calcTrack = reviewScope.calcTrack ?? "M1";
   const [calcRadarRefreshKey, setCalcRadarRefreshKey] = useState(0);
 
   const workspaceScope = reviewScope.workspace ?? "*";
@@ -1502,7 +1502,9 @@ export function ReviewWorkbenchShell() {
                     <Calc300Arena
                       initialLevel={reviewScope.calcLevel}
                       initialTrack={calcTrack}
-                      onTrackChange={setCalcTrack}
+                      onTrackChange={(next) => updateUrlFromScope({
+                        ...reviewScope, calcTrack: next,
+                      })}
                       onAttemptGraded={() => setCalcRadarRefreshKey((n) => n + 1)}
                       directorSessionId={reviewScope.directorSessionId || undefined}
                       directorItemId={reviewScope.directorItemId || undefined}

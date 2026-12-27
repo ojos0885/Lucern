@@ -37,6 +37,8 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
+import { CalculusShortcuts } from "@/components/learning/CalculusShortcuts";
+import type { KaoyanTrack } from "@/features/exam-heatmap/transport/exam-heatmap-api";
 import { AnchoredMenu } from "@/shared/ui/AnchoredMenu";
 
 import {
@@ -384,6 +386,7 @@ export default function MasteryTopicPage() {
   const [moreToolsOpen, setMoreToolsOpen] = useState(false);
   const moreToolsAnchorRef = useRef<HTMLButtonElement | null>(null);
   const [heatmapEnabled, setHeatmapEnabled] = useState(false);
+  const [examTrack, setExamTrack] = useState<KaoyanTrack>("M1");
   const [m0DrawerOpen, setM0DrawerOpen] = useState(false);
   const [knowledgeMap, setKnowledgeMap] = useState<KnowledgeMapResponse | null>(
     null,
@@ -1557,6 +1560,29 @@ export default function MasteryTopicPage() {
           ) : null}
         </header>
 
+        {!needsRouteRepair && atlasSubjectId === "u_calc" && (
+          <CalculusShortcuts
+            workspaceId={topicWorkspaceId}
+            editions={mainTab === "outline" ? [] : availableEditions}
+            selectedEdition={selectedEditionId}
+            onSelectEdition={(id) => handleSelectEdition(id, { openOutline: true })}
+            track={examTrack}
+            onTrackChange={(track) => {
+              setExamTrack(track);
+              setMainTab("map");
+              setMapSubView("tree");
+              setHeatmapEnabled(true);
+            }}
+            heatmap={mainTab === "map" && mapSubView === "tree" && heatmapEnabled}
+            onToggleHeatmap={() => {
+              setHeatmapEnabled(mainTab !== "map" || mapSubView !== "tree" || !heatmapEnabled);
+              setMainTab("map");
+              setMapSubView("tree");
+            }}
+            onOpenSheet={() => setCheatsheetOpen(true)}
+          />
+        )}
+
         {/* Layer 2: Single Authoritative Continue Learning Bar */}
         <section className="dt-next-up mt-1">
           <div className="flex min-w-0 items-baseline gap-3">
@@ -1756,6 +1782,8 @@ export default function MasteryTopicPage() {
                     initialUnitId={selectedTreeUnitId}
                     embeddedInDetailHeader
                     heatmapEnabled={heatmapEnabled}
+                    heatmapTrack={atlasSubjectId === "u_calc" ? examTrack : undefined}
+                    onHeatmapTrackChange={atlasSubjectId === "u_calc" ? setExamTrack : undefined}
                     onHeatmapToggle={setHeatmapEnabled}
                     m0DrawerOpen={m0DrawerOpen}
                     onM0DrawerOpenChange={setM0DrawerOpen}

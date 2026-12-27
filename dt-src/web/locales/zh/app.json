@@ -1,4 +1,11 @@
 {
+  "calculus.M1": "数一",
+  "calculus.M2": "数二",
+  "calculus.M3": "数三",
+  "calculus.drill": "计算 300 关",
+  "calculus.heatmap": "热力图",
+  "calculus.prep": "高数备考",
+  "calculus.track": "考纲",
   "whiteboard.customLecture.loading": "正在打开白板…",
   "problemBreakdown.relatedMethod": "同考点例题 · 看另一道题的解法",
   "problemBreakdown.action": "拆题",

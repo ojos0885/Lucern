@@ -22,6 +22,7 @@ export interface ReviewScope {
   workspace: string;
   uncategorized: boolean;
   calcLevel?: number | null;
+  calcTrack?: "M1" | "M2" | "M3";
   directorSessionId?: string;
   directorItemId?: string;
 }
@@ -118,6 +119,7 @@ export function parseReviewScopeFromSearchParams(
   const rawLevel = Number(search.get("level") ?? "");
   const calcLevel =
     Number.isSafeInteger(rawLevel) && rawLevel > 0 ? rawLevel : null;
+  const rawTrack = search.get("track");
   const rawDirector = (search.get("director") ?? "").trim();
   const rawItem = (search.get("item") ?? "").trim();
 
@@ -154,6 +156,8 @@ export function parseReviewScopeFromSearchParams(
     workspace: rawWorkspace,
     uncategorized,
     calcLevel,
+    ...(tab === "calc300" && (rawTrack === "M1" || rawTrack === "M2" || rawTrack === "M3")
+      ? { calcTrack: rawTrack } : {}),
     directorSessionId: rawDirector,
     directorItemId: rawItem,
   };
@@ -173,6 +177,7 @@ const MANAGED_QUERY_KEYS = new Set([
   "workspace",
   "uncategorized",
   "level",
+  "track",
   "director",
   "item",
 ]);
@@ -225,6 +230,9 @@ export function encodeReviewScopeToSearchParams(
     scope.calcLevel > 0
   ) {
     params.set("level", String(scope.calcLevel));
+  }
+  if (scope.tab === "calc300" && scope.calcTrack) {
+    params.set("track", scope.calcTrack);
   }
   if (scope.directorSessionId) {
     params.set("director", scope.directorSessionId);
