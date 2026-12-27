@@ -36,7 +36,9 @@ from .pack_manifest import (
     PackPathError,
     _has_symlink_component,
     _looks_like_python_file,
+    bundled_pack_version,
     load_pack_manifest,
+    read_bundled_pack_catalog,
     validate_pack_xss_and_sanitization,
     validate_safe_relative_path,
     verify_pack_sha256sums,
@@ -45,7 +47,10 @@ from .pack_manifest import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_R2_BASE_URL = "https://packs.lucern.cc"
-DEFAULT_GITHUB_BASE_URL = "https://github.com/ojos0885/Lucern/releases/download/atlas-packs-v1.2.8"
+_BUNDLED_PACK_VERSION = bundled_pack_version()
+DEFAULT_GITHUB_BASE_URL = (
+    f"https://github.com/ojos0885/Lucern/releases/download/atlas-packs-v{_BUNDLED_PACK_VERSION}"
+)
 CATALOG_TTL_SECONDS = 300.0
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
 MAX_ARCHIVE_MEMBERS = 20_000
@@ -198,17 +203,10 @@ def _is_newer_version(latest: str, installed: str) -> bool:
 
 
 def _load_bundled_catalog() -> dict[str, Any]:
-    if _BUNDLED_CATALOG_PATH.is_file():
-        try:
-            raw = json.loads(_BUNDLED_CATALOG_PATH.read_text(encoding="utf-8"))
-            if isinstance(raw, dict) and isinstance(raw.get("packs"), list):
-                return raw
-        except (OSError, json.JSONDecodeError):
-            pass
-    return {
+    return read_bundled_pack_catalog(_BUNDLED_CATALOG_PATH) or {
         "schema_version": "lucern.atlas_catalog.v1",
         "status": "ready",
-        "version": "1.2.5",
+        "version": _BUNDLED_PACK_VERSION,
         "min_app_version": "1.2.1",
         "r2_base_url": DEFAULT_R2_BASE_URL,
         "github_base_url": DEFAULT_GITHUB_BASE_URL,

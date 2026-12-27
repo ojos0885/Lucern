@@ -34,14 +34,15 @@ from deeptutor.learning.atlas.bridge_resolver import (  # noqa: E402
 )
 from deeptutor.learning.atlas.loader import AtlasRegistry  # noqa: E402
 from deeptutor.learning.atlas.pack_manifest import (  # noqa: E402
-    CurriculumPackManifest,
     _EXECUTABLE_PY_EXTS,
+    CurriculumPackManifest,
     _looks_like_python_file,
+    bundled_pack_version,
 )
 
 DEFAULT_R2_BASE_URL = "https://packs.lucern.cc"
 DEFAULT_GITHUB_REPO = "ojos0885/Lucern"
-DEFAULT_VERSION = "1.2.5"
+DEFAULT_VERSION = bundled_pack_version()
 DEFAULT_MIN_APP_VERSION = "1.2.1"
 MAX_SKELETON_BYTES = 80 * 1024
 
