@@ -88,3 +88,36 @@ def test_scaffold_shuffle_keeps_the_answer_and_defers_the_reason_until_the_worke
         assert all("对换" not in answer for answer in question.sub_options)
         assert "对换" in worked.prompt_zh
     assert seen == {0, 1}
+
+
+def test_conveyor_shows_the_unit_of_the_target_without_changing_the_numeric_result():
+    reg = get_atlas_registry()
+    seen = set()
+    for seed in range(40):
+        lesson = reg.get_sub_kc_bank_spec("h_phys.u03.t09.s3", seed=seed)
+        assert lesson is not None
+        case = lesson.instantiated_params["sc"]
+        unit = "s" if "时间" in case else "m"
+        seen.add((unit, str(lesson.final_answer)))
+        step = lesson.steps[1]
+        assert all(text.endswith(" " + unit) for text in step.options.values())
+        assert step.options[step.expected_answer] == f"{lesson.final_answer} {unit}"
+        assert step.options[step.expected_answer] in step.action_zh
+    assert seen == {("s", "1"), ("s", "2"), ("s", "3"), ("m", "4"), ("m", "9")}
+
+
+def test_unseen_polarizer_uses_intensity_not_the_amplitude_ratio():
+    import json
+    from pathlib import Path
+
+    unit = Path(__file__).resolve().parents[2] / "deeptutor/learning/atlas/banks/h_phys/u09.json"
+    rows = json.loads(unit.read_text(encoding="utf-8"))["specs"]
+    case = next(r for r in rows if r["sub_kc_id"] == "h_phys.u09.t11.s3")["unseen_transfer"]
+    assert "32 个单位" in case["stem_zh"] and "60°" in case["stem_zh"]
+    power = 32 * math.cos(math.radians(60)) ** 2
+    step = case["steps"][-1]
+    assert math.isclose(power, float(case["final_answer"]))
+    assert step["options"][step["expected_answer"]] == case["final_answer"]
+    for option in case["final_options"]:
+        assert step["options"][option["key"]] == option["text"]
+        assert (option.get("is_correct") == "true") == (option["text"] == case["final_answer"])

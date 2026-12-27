@@ -3268,7 +3268,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$4$",
+            "text": "$0$",
             "is_correct": "false",
             "misconception_code": "ul_diag_geom_mult_miss"
           },
@@ -3278,7 +3278,7 @@
             "misconception_code": "ul_equiv_implies_sim_converse"
           },
           {
-            "text": "$-1$",
+            "text": "$-2$",
             "is_correct": "false",
             "misconception_code": "ul_sim_mat_order_inv"
           }

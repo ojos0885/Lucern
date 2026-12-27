@@ -10641,7 +10641,8 @@
           "w1": "2",
           "w2": "3",
           "w3": "4",
-          "proof": "速度差2 m/s。"
+          "proof": "速度差2 m/s。",
+          "target_unit": "s"
         },
         {
           "sc": "块初速−1 m/s，带速+3 m/s，求共速时间，单位s",
@@ -10649,7 +10650,8 @@
           "w1": "3",
           "w2": "4",
           "w3": "9",
-          "proof": "速度差4 m/s。"
+          "proof": "速度差4 m/s。",
+          "target_unit": "s"
         },
         {
           "sc": "块初速−4 m/s，带速+2 m/s，求共速时间，单位s",
@@ -10657,7 +10659,8 @@
           "w1": "4",
           "w2": "9",
           "w3": "1",
-          "proof": "速度差6 m/s。"
+          "proof": "速度差6 m/s。",
+          "target_unit": "s"
         },
         {
           "sc": "块初速−2 m/s，带速+2 m/s，求划痕长度，单位m",
@@ -10665,7 +10668,8 @@
           "w1": "9",
           "w2": "1",
           "w3": "2",
-          "proof": "相对平均速率2 m/s，历时2 s。"
+          "proof": "相对平均速率2 m/s，历时2 s。",
+          "target_unit": "m"
         },
         {
           "sc": "块初速−5 m/s，带速+1 m/s，求共速前相对路程，单位m",
@@ -10673,7 +10677,8 @@
           "w1": "1",
           "w2": "2",
           "w3": "3",
-          "proof": "相对平均速率3 m/s，历时3 s。"
+          "proof": "相对平均速率3 m/s，历时3 s。",
+          "target_unit": "m"
         }
       ],
       "stem_zh_template": "水平长带，向右为正，滑块滑动时加速度为+2 m/s²，带速恒定，均能达到共速，忽略带的回绕。{sc}。所求量的数值是多少？",
@@ -10684,9 +10689,9 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "滑块从左行到停止再转为右行，带一直向右且更快。块速过零时哪项判断成立？",
-          "action_zh": "相对带仍向左滑。",
-          "why_zh": "向左的相对速度直到追平带速才为零。",
+          "prompt_zh": "先看传送带向右运动的情形。滑块向左滑入，速度降至零的瞬间，它相对传送带怎样运动？",
+          "action_zh": "此刻滑块对地的速度为零，减去带向右的速度，得到向左的相对速度。",
+          "why_zh": "此刻滑块对地的速度为零，减去带向右的速度，得到向左的相对速度。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10733,8 +10738,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u03.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "所求量的数值是多少？",
-          "action_zh": "{ok}。",
+          "prompt_zh": "回到题设，按所求物理量选择结果。",
+          "action_zh": "{proof}所以结果是 {ok} {target_unit}。",
           "why_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}",
           "checker": "check_conveyor_plank_crit",
           "enforce_target_unit": false,
@@ -10742,10 +10747,10 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "{w1}",
-            "B": "{w2}",
-            "C": "{w3}",
-            "D": "{ok}"
+            "A": "{w1} {target_unit}",
+            "B": "{w2} {target_unit}",
+            "C": "{w3} {target_unit}",
+            "D": "{ok} {target_unit}"
           },
           "distractor_misconceptions": {
             "A": "hp_conveyor_scratch_vs_disp",
@@ -10773,7 +10778,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}因此，{ok}。"
+              "prompt_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}所以结果是 {ok} {target_unit}。"
             }
           ]
         }

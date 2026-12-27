@@ -6161,7 +6161,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$3$",
+            "text": "由题给矩阵无法确定",
             "is_correct": "false",
             "misconception_code": "ul_four_subspace_orth_pair_swap"
           }

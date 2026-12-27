@@ -2020,7 +2020,7 @@
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$-1$",
+            "text": "$\\frac{1}{2}$",
             "is_correct": "false",
             "misconception_code": "ul_vec_rep_unique_vs_exist"
           }
@@ -2729,7 +2729,7 @@
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$0$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "ul_matmul_dim_mismatch"
           }
