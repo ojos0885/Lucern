@@ -14,15 +14,11 @@ export interface OpenCustomLectureDetail {
 let hostListenerActive = false;
 let pendingDetail: OpenCustomLectureDetail | null = null;
 
-export function isCustomLectureHostActive(): boolean {
-  return hostListenerActive;
-}
-
 export function setCustomLectureHostActive(active: boolean): void {
   hostListenerActive = active;
 }
 
-export function queuePendingCustomLecture(detail: OpenCustomLectureDetail): void {
+function queuePendingCustomLecture(detail: OpenCustomLectureDetail): void {
   pendingDetail = { ...detail };
 }
 
@@ -30,6 +26,22 @@ export function consumePendingCustomLecture(): OpenCustomLectureDetail | null {
   const next = pendingDetail;
   pendingDetail = null;
   return next;
+}
+
+/** The prior user turn may only say "break down the attached question".
+ * Carry the visible transcription, never the file or folded discussion. */
+export function questionForChatLecture(
+  prompt: string,
+  shownReply: string,
+  hasAttachment: boolean,
+): string {
+  const question = prompt.trim();
+  const shown = shownReply.trim();
+  if (!question) return shown.slice(0, 1600);
+  const refersToExercise = hasAttachment ||
+    /拆解我选中|拆解第\s*\d+\s*页|拆解当前小节|(?:selected|attached|first) problem/i.test(question);
+  if (!refersToExercise || !shown) return question.slice(0, 6000);
+  return [question.slice(0, 4000), shown.slice(0, 1600)].join("\n\n");
 }
 
 export function dispatchOpenCustomLecture(detail: OpenCustomLectureDetail): void {

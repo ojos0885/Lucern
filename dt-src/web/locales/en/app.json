@@ -1,4 +1,5 @@
 {
+  "whiteboard.customLecture.loading": "Opening whiteboard…",
   "problemBreakdown.relatedMethod": "Related example · compare approaches",
   "problemBreakdown.action": "Break down",
   "problemBreakdown.attachmentPrompt": "Help me work through the attached problem. Start with the first one if there are several. Check the statement, suggest a first move, flag one specific pitfall and ask me a concrete question about the next step. Withhold the answer. Ask about any illegible details.",

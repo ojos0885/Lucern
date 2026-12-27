@@ -147,7 +147,7 @@ import {
 } from "@/components/chat/GeneratedOutputFileActions";
 import { PlayAudioButton } from "@/components/voice/SpeechButton";
 export { PlayAudioButton } from "@/components/voice/SpeechButton";
-import { dispatchOpenCustomLecture } from "@/features/whiteboard/model/custom-lecture-events";
+import { dispatchOpenCustomLecture, questionForChatLecture } from "@/features/whiteboard/model/custom-lecture-events";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import { useVoicePlaybackRate } from "@/hooks/useVoicePlaybackRate";
 import {
@@ -1789,8 +1789,10 @@ export function RoughActionButton({
   onMouseDown,
   disabled,
   testId,
+  showLabel = false,
 }: {
   icon: LucideIcon;
+  showLabel?: boolean;
   label: string;
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onMouseDown?: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -1809,6 +1811,7 @@ export function RoughActionButton({
         className="inline-flex items-center justify-center rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-muted/50 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
+        {showLabel && <span className="ml-1 text-xs font-medium">{label}</span>}
       </button>
     </Tooltip>
   );
@@ -3631,20 +3634,16 @@ export const ChatMessageList = memo(function ChatMessageList({
                           defaultValue: "Whiteboard Walkthrough",
                         })}
                         testId="chat-custom-lecture-btn"
+                        showLabel
                         onClick={() => {
-                          let promptText = "";
-                          for (let back = i - 1; back >= 0; back -= 1) {
-                            const prev = messages[back];
-                            if (prev?.role === "user" && prev.content?.trim()) {
-                              promptText = prev.content.trim();
-                              break;
-                            }
-                          }
-                          const fallbackExcerpt = visibleAnswer.trim().slice(0, 800);
                           dispatchOpenCustomLecture({
                             request: {
                               source_kind: "free_question",
-                              question_text: promptText || fallbackExcerpt,
+                              question_text: questionForChatLecture(
+                                pairedUserMessage?.content ?? "",
+                                visibleAnswer,
+                                Boolean(pairedUserMessage?.attachments?.length),
+                              ),
                             },
                             workspaceId: activeWorkspaceId() ?? undefined,
                             sessionId: sessionId ?? undefined,
