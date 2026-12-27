@@ -198,92 +198,94 @@ function LaunchpadContent({
         aria-label={t("onboarding.launchpadTitle")}
         className="grid min-w-0 gap-4 sm:gap-5"
       >
-        <header
-          className={
-            !isStepTwo && !inSampleStage
-              ? "relative flex flex-col items-center text-center"
-              : "flex items-start justify-between gap-3"
-          }
-        >
-          <div className="min-w-0 space-y-1">
-            {!embedded && isStepTwo ? (
-              <div className="mb-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  data-testid="wizard-tab-sample"
-                  aria-pressed={false}
-                  disabled={!hydrated}
-                  onClick={() => navigate("sample")}
-                  icon={<ArrowLeft size={14} />}
-                >
-                  {t("onboarding.backToStart")}
-                </Button>
-              </div>
-            ) : !embedded && inSampleStage && !samplePreviewOpen ? (
-              <div className="mb-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  data-testid="onboarding-sample-back-btn"
-                  onClick={() => {
-                    setSampleMode(false);
-                    setSamplePreviewOpen(false);
-                  }}
-                  icon={<ArrowLeft size={14} />}
-                >
-                  {t("onboarding.backToStart")}
-                </Button>
-              </div>
-            ) : null}
-            <h1 className="font-serif text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
-              {!isStepTwo
-                ? inSampleStage
-                  ? t("onboarding.intentSampleTitle")
-                  : t("onboarding.launchpadTitle")
-                : t("wizard.title")}
-            </h1>
-            {!embedded && isStepTwo ? (
-              <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
-                {t("onboarding.step2Subtitle")}
-              </p>
-            ) : null}
-          </div>
-          <div
+        {!embedded && (
+          <header
             className={
               !isStepTwo && !inSampleStage
-                ? "absolute right-0 top-0"
-                : "flex shrink-0 items-center gap-1.5"
+                ? "relative flex flex-col items-center text-center"
+                : "flex items-start justify-between gap-3"
             }
           >
-            {inSampleStage && admin ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                data-testid="wizard-tab-apikey"
-                aria-pressed={false}
-                disabled={!hydrated}
-                onClick={() => navigate("apikey")}
-              >
-                {t("onboarding.deskConfigureModel", {
-                  defaultValue: "配置 AI 模型",
-                })}
-              </Button>
-            ) : null}
-            {onDismiss ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                data-testid="wizard-close-btn"
-                onClick={() => {
-                  onDismiss();
-                }}
-              >
-                {t("Close")}
-              </Button>
-            ) : null}
-          </div>
-        </header>
+            <div className="min-w-0 space-y-1">
+              {isStepTwo ? (
+                <div className="mb-1">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid="wizard-tab-sample"
+                    aria-pressed={false}
+                    disabled={!hydrated}
+                    onClick={() => navigate("sample")}
+                    icon={<ArrowLeft size={14} />}
+                  >
+                    {t("onboarding.backToStart")}
+                  </Button>
+                </div>
+              ) : inSampleStage && !samplePreviewOpen ? (
+                <div className="mb-1">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid="onboarding-sample-back-btn"
+                    onClick={() => {
+                      setSampleMode(false);
+                      setSamplePreviewOpen(false);
+                    }}
+                    icon={<ArrowLeft size={14} />}
+                  >
+                    {t("onboarding.backToStart")}
+                  </Button>
+                </div>
+              ) : null}
+              <h1 className="font-serif text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
+                {!isStepTwo
+                  ? inSampleStage
+                    ? t("onboarding.intentSampleTitle")
+                    : t("onboarding.launchpadTitle")
+                  : t("wizard.title")}
+              </h1>
+              {isStepTwo ? (
+                <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
+                  {t("onboarding.step2Subtitle")}
+                </p>
+              ) : null}
+            </div>
+            <div
+              className={
+                !isStepTwo && !inSampleStage
+                  ? "absolute right-0 top-0"
+                  : "flex shrink-0 items-center gap-1.5"
+              }
+            >
+              {inSampleStage && admin ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-testid="wizard-tab-apikey"
+                  aria-pressed={false}
+                  disabled={!hydrated}
+                  onClick={() => navigate("apikey")}
+                >
+                  {t("onboarding.deskConfigureModel", {
+                    defaultValue: "配置 AI 模型",
+                  })}
+                </Button>
+              ) : null}
+              {onDismiss ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  data-testid="wizard-close-btn"
+                  onClick={() => {
+                    onDismiss();
+                  }}
+                >
+                  {t("Close")}
+                </Button>
+              ) : null}
+            </div>
+          </header>
+        )}
 
         {admin && probe?.recommended?.chat_model && tab !== "local" && isStepTwo ? (
           <InlineAlert

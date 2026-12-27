@@ -166,6 +166,28 @@ describe("Reading live-app regressions (snip cancel, sticky pin flash, 3-column 
     }
   });
 
+  it("keeps the action bar inside the PDF even when a companion and outline are open", () => {
+    const pane = document.createElement("div");
+    pane.getBoundingClientRect = () => new DOMRect(244, 85, 576, 670);
+    render(
+      <PdfSnipActions
+        materialId="class-notes"
+        scrollRef={{ current: pane }}
+        initialCapture={{
+          locator: 3,
+          screenRect: { left: 617, top: 276, width: 154, height: 68 },
+          normRect: [0.4, 0.2, 0.8, 0.6],
+          bbox: [400, 200, 800, 600],
+          dataUrl: "data:image/png;base64,iVBORw0KGgo=",
+        }}
+        onDismiss={vi.fn()}
+      />,
+    );
+    const bar = screen.getByTestId("pdf-area-snip-bar");
+    expect(bar.style.maxWidth).toBe("552px");
+    expect(parseFloat(bar.style.left)).toBe(256);
+  });
+
   it("clamps unfolded PdfSnipActions toolbar dynamically using measured width without clipping viewport right edge", () => {
     const origInnerWidth = window.innerWidth;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 900 });

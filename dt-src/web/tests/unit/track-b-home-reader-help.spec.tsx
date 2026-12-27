@@ -235,6 +235,16 @@ function mockViewportWidth(width: number) {
 }
 
 describe("Track B: Home / First-Run Wizard / PDF Reading / Help", () => {
+  it("lets the surrounding dialog provide the title and close control in embedded setup", async () => {
+    await act(async () => {
+      render(<OnboardingLaunchpad embedded onReady={vi.fn()} onDismiss={vi.fn()} initialTab="apikey" />);
+    });
+    expect(screen.getByTestId("first-run-model-wizard")).toBeInTheDocument();
+    expect(screen.queryByTestId("wizard-close-btn")).toBeNull();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    cleanup();
+  });
+
   let continueLearningPayload: Record<string, unknown>;
 
   beforeEach(() => {
