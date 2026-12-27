@@ -19,45 +19,45 @@
           "sc": "两层相同的透明凝胶温度不同，分别点入一滴相同的红色染液，温暖的一层中红色扩展较快。凝胶内无整体流动",
           "s1_ok": "不同物质相互接触时彼此进入对方的现象叫扩散，温度越高分子无规则运动越剧烈",
           "s1_w1": "低温凝胶分子静止不动，只有高温凝胶分子在运动",
-          "s1_w2": "红染料散开是重力引起的宏观机械运动",
-          "s1_w3": "温度越高分子热运动越缓慢",
+          "s1_w2": "凝胶微粒排列紧密，绝无间隙，染料无法进入内部",
+          "s1_w3": "只要两滴染料体积相同，就能排除所有其他因素",
           "ok": "染料粒子扩散，通常温度越高，无规则运动越剧烈，扩散越快",
-          "w1": "只有温度高于 $50\\ ^\\circ\\text{C}$ 的水中分子才在运动",
-          "w2": "低温凝胶中染料不会扩散，分子完全静止",
-          "w3": "染料散开是因为水杯发生机械振动"
+          "w1": "颜色散开说明整层凝胶也在随之向外流动",
+          "w2": "温度稍低，微粒间的空隙就一定完全消失",
+          "w3": "只要看到染料移动就能断定升温，是否搅拌无关紧要"
         },
         {
-          "sc": "阳光透过窗户照进房间时，看到空气中无数细小灰尘在光束中不停飞舞",
-          "s1_ok": "分子直径约 $10^{-10}\\text{ m}$ 肉眼不可见；肉眼能看到的灰尘、柳絮、烟雾颗粒都是宏观小微粒",
+          "sc": "阳光透过窗户照进房间，看到细小灰尘随穿堂风飘动",
+          "s1_ok": "灰尘、柳絮是由大量微粒构成的物体，它们被风吹动不等于直接看到了分子运动",
           "s1_w1": "灰尘飞舞就是空气分子的无规则热运动",
-          "s1_w2": "灰尘在阳光下飞舞属于典型的扩散现象",
-          "s1_w3": "灰尘颗粒本身就是一个大分子",
+          "s1_w2": "灰尘能在空气中移动，说明空气分子之间没有间隙",
+          "s1_w3": "只要灰尘会动，就可以排除空气流动的影响",
           "ok": "灰尘是肉眼可见的宏观固体颗粒，其飞舞属于空气流动引起的机械运动，不是扩散也不是分子热运动",
           "w1": "灰尘飞舞是典型的扩散现象，直接证明分子在运动",
-          "w2": "灰尘就是空气分子，光束放大了分子",
-          "w3": "凡是肉眼看到的微粒运动都属于扩散现象"
+          "w2": "细小灰尘能飞舞，说明构成它的粒子之间没有吸引作用",
+          "w3": "看见灰尘飞舞就能断定室温升高，无需检查是否起风"
         },
         {
           "sc": "把两种金属的洁净平面紧密接触。很长时间后，检测到接触面两侧都有少量来自另一侧的原子",
           "s1_ok": "扩散现象不仅发生在气体和液体之间，固体之间同样会发生扩散，只是较慢",
-          "s1_w1": "固体分子被固定在原位不能发生任何扩散",
-          "s1_w2": "只有气体之间才能发生扩散现象",
-          "s1_w3": "金和铅互相渗入是因为外部巨大气压压进去的",
+          "s1_w1": "只有把两种金属块搅在一起才算扩散",
+          "s1_w2": "固体原子之间没有间隙，因而不可能有扩散",
+          "s1_w3": "只要接触，不同金属在任何温度下扩散得都一样快",
           "ok": "固体中的粒子也在运动，扩散可以发生在固体之间",
-          "w1": "固体之间绝对不能发生扩散现象",
-          "w2": "只有熔化成液体才可能交换原子",
-          "w3": "只有液态金属才能互相扩散"
+          "w1": "这说明两块金属整体相对滑动了，与原子的运动无关",
+          "w2": "只有金属熔化后微粒间才会出现间隙",
+          "w3": "由这一次检测可知，固体中的扩散总比液体中的快"
         },
         {
           "sc": "两份相同的熟蛋白薄片浸在浓度相同的盐水中。较温暖的一份先在内部检出盐分",
           "s1_ok": "盐分的微粒会向蛋白内部扩散，温度能影响扩散快慢",
-          "s1_w1": "冷水中分子不运动，所以冷腌绝对不能入味",
-          "s1_w2": "热茶水入味快是因为热水把蛋壳压裂了",
-          "s1_w3": "分子运动快慢与温度高低无关",
+          "s1_w1": "只有整片蛋白在水中移动时才会有扩散",
+          "s1_w2": "蛋白内部微粒间没有间隙，盐分进不去",
+          "s1_w3": "无论盐水浓度如何，只要两份蛋白一样厚就能单独比较温度的影响",
           "ok": "在相同时间内，温度较高的一组盐分通常能扩散得更深",
-          "w1": "冷腌不属于扩散，热煮才属于扩散",
-          "w2": "温度升高使分子质量变小所以进得快",
-          "w3": "入味快慢与温度无关，只与盐水深度有关"
+          "w1": "盐分进入蛋白和灰尘随风飘动一样，都只能是物体的整体运动",
+          "w2": "温度降低会使蛋白微粒之间的间隙完全消失",
+          "w3": "即使改变了盐水浓度，入味速度的差别也必定只由温度引起"
         }
       ],
       "stem_zh_template": "{sc}。这个观察能否说明粒子在运动？区分物质整体运动与扩散。",
@@ -85,24 +85,24 @@
           "distractor_misconceptions": {
             "B": "jp_molecular_macro_diffusion_err",
             "C": "jp_molecular_force_spacing_err",
-            "D": "jp_molecular_macro_diffusion_err"
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "被看见的是单个分子，还是由许多粒子组成的颗粒？"
+              "prompt_zh": "分别找出实验中直接观察到的变化和需要从中推断的微观原因。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要排除整体水流影响，应减少什么操作？",
+              "prompt_zh": "为分辨扩散与水的流动，比较两杯水中的染料扩散时应怎样做？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "观察",
-                "搅拌"
+                "两杯都静置",
+                "只搅拌其中一杯"
               ],
-              "sub_expected": "搅拌",
+              "sub_expected": "两杯都静置",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -134,7 +134,7 @@
           "distractor_misconceptions": {
             "B": "jp_molecular_macro_diffusion_err",
             "C": "jp_molecular_force_spacing_err",
-            "D": "jp_molecular_macro_diffusion_err"
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -185,12 +185,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_molecular_macro_diffusion_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "下列四个生活现象：①桂花飘香；②扫地时尘土飞扬；③盐分逐渐进入腌菜内部；④秋风中落叶飘零。",
+        "stem_zh": "下列四个生活现象：①没有明显气流时桂花的香气逐渐散开；②扫地时尘土飞扬；③盐分逐渐进入腌菜内部；④秋风中落叶飘零。",
         "expected_answer": "①桂花飘香、③盐分逐渐进入腌菜内部",
         "final_answer": "①桂花飘香、③盐分逐渐进入腌菜内部",
         "action_zh": "①桂花飘香、③盐分逐渐进入腌菜内部",
@@ -204,12 +204,12 @@
           {
             "key": "B",
             "text": "②尘土飞扬、④落叶飘零",
-            "misconception_code": "jp_molecular_force_spacing_err"
+            "misconception_code": "jp_molecular_macro_diffusion_err"
           },
           {
             "key": "C",
-            "text": "只有①桂花飘香",
-            "misconception_code": "jp_molecular_macro_diffusion_err"
+            "text": "只选③，闻到花香必定要刮风",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
@@ -241,7 +241,7 @@
             },
             "distractor_misconceptions": {
               "B": "jp_molecular_macro_diffusion_err",
-              "C": "jp_molecular_force_spacing_err",
+              "C": "jp_molecular_macro_diffusion_err",
               "D": "jp_molecular_macro_diffusion_err"
             },
             "hints": [
@@ -253,13 +253,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要排除整体水流影响，应减少什么操作？",
+                "prompt_zh": "同一片叶子在风中移动时，叶子里的微粒是不是也随叶子一起移动？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "观察",
-                  "搅拌"
+                  "是",
+                  "不是"
                 ],
-                "sub_expected": "搅拌",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -274,7 +274,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "上述四个现象中，属于扩散现象的是哪几个？",
+            "prompt_zh": "以上四个现象中，哪些主要体现了扩散？",
             "action_zh": "①桂花飘香、③盐分逐渐进入腌菜内部",
             "why_zh": "在没有明显整体流动时，香味成分或盐分在介质中自发分散能体现扩散。",
             "checker": "choice.exact_with_misconception",
@@ -285,13 +285,13 @@
             "options": {
               "A": "①②③④全部都是",
               "B": "②尘土飞扬、④落叶飘零",
-              "C": "只有①桂花飘香",
+              "C": "只选③，闻到花香必定要刮风",
               "D": "①桂花飘香、③盐分逐渐进入腌菜内部"
             },
             "distractor_misconceptions": {
               "A": "jp_molecular_macro_diffusion_err",
-              "B": "jp_molecular_force_spacing_err",
-              "C": "jp_molecular_macro_diffusion_err"
+              "B": "jp_molecular_macro_diffusion_err",
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -387,7 +387,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_molecular_macro_diffusion_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -406,45 +406,45 @@
           "sc": "演示中，两根铅柱新露出的洁净平整端面紧紧压合。松手后它们仍连在一起，下方还能承受一定拉力",
           "s1_ok": "紧压使两铅柱界面上许多微粒足够靠近，微粒间的吸引作用变得明显",
           "s1_w1": "这是大气压强把两铅柱压在一起，与分子力无关",
-          "s1_w2": "分子间此时只存在引力而完全没有斥力",
-          "s1_w3": "两铅柱是因为磁性相互吸引",
+          "s1_w2": "相互吸引时微粒之间完全没有排斥作用",
+          "s1_w3": "压合后铅微粒之间的间距变成了零",
           "ok": "铅柱粘合并承受拉力，支持微粒间有吸引作用的解释。受拉时引力占优势，不能据此排除斥力",
-          "w1": "铅柱粘合说明分子间只有引力没有斥力",
-          "w2": "铅柱粘合完全由外界大气压造成",
-          "w3": "铅柱粘合说明分子之间没有间隙"
+          "w1": "压合能使两侧微粒间的空隙完全消失",
+          "w2": "界面能承受拉力，说明不论微粒距离多小都仅有引力",
+          "w3": "单凭这次演示就能断定增大气压是端面粘合的唯一条件"
         },
         {
-          "sc": "将 50 mL 的水与 50 mL 的酒精在密闭管中混匀，恢复到原温度，读数小于 100 mL",
+          "sc": "将 50 mL 的水与 50 mL 的酒精在有刻度的密闭管中混匀，忽略蒸发，恢复到原温度，读数小于 100 mL",
           "s1_ok": "两种分子之间都有间隙，混合后分子的排列和相互作用也会改变",
           "s1_w1": "混合过程有一部分酒精瞬间蒸发消失了",
           "s1_w2": "水分子与酒精分子发生碰撞被压碎变小了",
           "s1_w3": "混合后分子间斥力消失导致总质量减小",
           "ok": "混合后的微观排列可以更紧密，体积减小，质量守恒",
           "w1": "总体积变小证明分子本身变小了",
-          "w2": "总体积变小是因为分子之间只有斥力",
-          "w3": "总体积变小证明铅球沉入水底是分子引力导致"
+          "w2": "同理，任何两种液体混合体积都会减小",
+          "w3": "只做这一次实验，就能确定各种水与酒精配比下体积减小的比例"
         },
         {
           "sc": "俗话说“破镜不能重圆”，将打碎的两块玻璃断面拼合在一起却无法粘成一整块",
           "s1_ok": "分子间作用在距离较大时很弱，宏观上拼合不能保证断面上大量粒子足够靠近",
-          "s1_w1": "玻璃分子之间天生不存在任何引力",
-          "s1_w2": "打碎玻璃后分子间只有斥力没有引力",
-          "s1_w3": "玻璃分子静止不动所以无法吸引",
+          "s1_w1": "仅凭拼合失败，就能证明原因一定是玻璃表面有油污",
+          "s1_w2": "玻璃打碎后微粒之间只有斥力，没有引力",
+          "s1_w3": "玻璃微粒在固体中绝对静止，彼此没有相互作用",
           "ok": "断面肉眼看似贴紧，但多数位置微粒间距仍较大，吸引作用太弱，不能使断面牢固结合",
           "w1": "玻璃打碎后分子间的引力永久消失了",
-          "w2": "断面间巨大的分子斥力把两块玻璃推开",
-          "w3": "玻璃属于绝缘体故不存在分子引力"
+          "w2": "只要看上去已经拼好，断面上的微粒就必然靠得和原来一样近",
+          "w3": "由此可知，磨平断面后实际接触的面积也不会改变"
         },
         {
           "sc": "用带封口的塑料注射器比较等体积水和空气的可压缩性，发现水很难被压缩",
           "s1_ok": "液体分子间距本来较小，强行压缩时分子间距进一步缩小，分子间斥力急剧增大抵抗压缩",
-          "s1_w1": "水难以压缩说明水分子间没有间隙",
-          "s1_w2": "水难以压缩说明水分子间只有斥力没有引力",
-          "s1_w3": "水难以压缩是因为水的重力太大",
+          "s1_w1": "仅凭注射器压不动，就能排除活塞卡住的可能",
+          "s1_w2": "水分子间完全没有空隙",
+          "s1_w3": "水和空气的微粒平均间距没有区别",
           "ok": "水难以压缩，说明继续压近微粒时，斥力的增大比引力的增大更显著",
           "w1": "水难以压缩说明分子间不存在间隙",
-          "w2": "水难以压缩说明分子间此时只有斥力没有引力",
-          "w3": "水难以压缩是因为大气压强阻挡了活塞"
+          "w2": "可见水分子之间在任何距离下都只有斥力",
+          "w3": "不必排除液体中的气泡，也能准确比较纯水和空气的压缩程度"
         }
       ],
       "stem_zh_template": "{sc}。怎样用微粒的排列和相互作用解释这一现象？",
@@ -470,8 +470,8 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_molecular_force_spacing_err",
-            "C": "jp_molecular_macro_diffusion_err",
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "jp_molecular_force_spacing_err",
             "D": "jp_molecular_force_spacing_err"
           },
           "hints": [
@@ -520,8 +520,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_molecular_force_spacing_err",
-            "C": "jp_molecular_macro_diffusion_err",
-            "D": "jp_molecular_force_spacing_err"
+            "C": "domain_boundary_omitted",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -566,13 +566,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_molecular_macro_diffusion_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_molecular_force_spacing_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -590,13 +590,13 @@
           },
           {
             "key": "B",
-            "text": "能，只要测力计示数增大就行",
-            "misconception_code": "jp_molecular_force_spacing_err"
+            "text": "能，观察到向下的作用就足以排除所有距离下的斥力",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "能，液体微粒之间完全没有间隙",
-            "misconception_code": "jp_molecular_macro_diffusion_err"
+            "misconception_code": "jp_molecular_force_spacing_err"
           },
           {
             "key": "D",
@@ -612,7 +612,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "在水面拉住玻璃片的阶段，玻璃片还受到什么方向的作用？",
+            "prompt_zh": "尚未脱离时，水对玻璃片的作用如何？忽略空气浮力。",
             "action_zh": "水对玻璃片有向下的作用",
             "why_zh": "近似平衡时，向上的拉力比重力大，还需有向下的作用与之平衡。",
             "checker": "choice.exact_with_misconception",
@@ -626,8 +626,8 @@
               "C": "重力忽然减小"
             },
             "distractor_misconceptions": {
-              "B": "jp_molecular_force_spacing_err",
-              "C": "jp_molecular_macro_diffusion_err"
+              "B": "jp_inertia_force_miscon",
+              "C": "jp_gravity_dir_mass_mix"
             },
             "hints": [
               {
@@ -659,7 +659,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "据此能否断定液体的微粒之间只有吸引作用？",
+            "prompt_zh": "单凭这一实验，能否断定水的微粒之间只有吸引作用？",
             "action_zh": "不能，水难以压缩说明过近时排斥作用显著",
             "why_zh": "拉离时观察到水与玻璃的相互作用，不能用它排除更小间距下的排斥效应。",
             "checker": "choice.exact_with_misconception",
@@ -669,13 +669,13 @@
             "expected_answer": "A",
             "options": {
               "A": "不能，水难以压缩说明过近时排斥作用显著",
-              "B": "能，只要测力计示数增大就行",
+              "B": "能，观察到向下的作用就足以排除所有距离下的斥力",
               "C": "能，液体微粒之间完全没有间隙",
               "D": "不能，因为水不含微粒"
             },
             "distractor_misconceptions": {
-              "B": "jp_molecular_force_spacing_err",
-              "C": "jp_molecular_macro_diffusion_err",
+              "B": "domain_boundary_omitted",
+              "C": "jp_molecular_force_spacing_err",
               "D": "jp_molecular_force_spacing_err"
             },
             "hints": [
@@ -768,12 +768,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_molecular_macro_diffusion_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_molecular_force_spacing_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -791,41 +791,41 @@
         {
           "sc": "冰块从圆杯移入方盘，未熔化",
           "ok": "能，微粒在各自平衡位置附近振动",
-          "w1": "不能，冰会立即铺满方盘",
+          "w1": "不能，冰内微粒和气体一样能在整个容器里自由往来",
           "w2": "能，因为微粒完全静止",
-          "w3": "不能，微粒间距和气体一样大",
+          "w3": "能，因而升温熔化后也仍能保持原形",
           "p": "形状能否保持"
         },
         {
-          "sc": "将水从圆柱杯倒入方盒，没有损失",
+          "sc": "将水从圆柱杯倒入容量充足的方盒，液面低于盒口，没有损失",
           "ok": "形状随容器改变，体积近似不变",
           "w1": "形状和体积都变为容器的形状和容积",
-          "w2": "形状不变，体积增加",
-          "w3": "体积可任意压缩",
+          "w2": "形状不变，只有摇晃方盒才能使水分子运动",
+          "w3": "只要换了容器，水一定占满容器的全部容积",
           "p": "形状和体积"
         },
         {
-          "sc": "少量水蒸气进入真空大容器，保持气态",
+          "sc": "少量水蒸气进入原本抽空的密闭大容器，保持气态，等待足够长时间",
           "ok": "粒子间距通常较大，蒸气可充满容器",
-          "w1": "只停在容器下半部",
-          "w2": "只能保留原来形状",
-          "w3": "具有固定体积和形状",
+          "w1": "水蒸气的微粒相互吸引，因此只能形成紧密的一团",
+          "w2": "容器一直静置，水蒸气分子也就停止运动",
+          "w3": "水蒸气和同质量液态水一样，只能占据固定的体积",
           "p": "占据的空间"
         },
         {
           "sc": "把一定量液态酒精装入密闭带活塞容器，缓慢加压，无气泡",
           "ok": "不能，分子间距已经较小，进一步接近时排斥作用明显",
           "w1": "能，液体没有固定形状",
-          "w2": "能，液体分子间毫无相互作用",
-          "w3": "不能，因为酒精分子不运动",
+          "w2": "不能，因为液态酒精在静置时分子就不再运动",
+          "w3": "能，因为所有能流动的物质都和空气一样容易压缩",
           "p": "能否像空气一样容易压缩"
         },
         {
-          "sc": "保持温度相同，一块冰在熔点逐渐熔为水",
+          "sc": "在标准大气压下，一块冰在熔点吸热逐渐熔为水",
           "ok": "固态的有序排列发生变化，液态分子可相互移动",
-          "w1": "所有液体分子间距都一定大于相应固体",
+          "w1": "熔化时分子间的相互作用全部消失",
           "w2": "冰内分子原来没有运动",
-          "w3": "熔化时水分子消失",
+          "w3": "凡是固体熔化，微粒间距一定增大，体积也一定增大",
           "p": "微观解释"
         }
       ],
@@ -842,13 +842,13 @@
           "checker": "check_closed_choice",
           "expected_answer": "B",
           "options": {
-            "A": "只看物体颜色",
+            "A": "只要颜色一样，就能断定微观结构一样",
             "B": "兼顾微粒的间隔、相互作用和移动范围",
-            "C": "只看样品质量"
+            "C": "只要质量相等，微粒的间距也必定一样"
           },
           "distractor_misconceptions": {
-            "A": "jp_molecular_force_spacing_err",
-            "C": "jp_molecular_macro_diffusion_err"
+            "A": "jp_ctrl_var_uncontrolled",
+            "C": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -859,7 +859,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能改变形状是否说明一定易压缩？",
+              "prompt_zh": "将同一杯水换到宽口碗里，改变形状能证明它一定容易压缩吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "能",
@@ -897,7 +897,7 @@
           "distractor_misconceptions": {
             "B": "jp_molecular_force_spacing_err",
             "C": "jp_molecular_macro_diffusion_err",
-            "D": "jp_molecular_force_spacing_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -908,13 +908,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "液体倒进不同形状的杯子，通常哪一项容易改变？",
+              "prompt_zh": "假如注射器里有空气，推活塞时观察到的体积变化能全算在液体上吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "形状",
-                "质量"
+                "能",
+                "不能"
               ],
-              "sub_expected": "形状",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -952,7 +952,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_molecular_force_spacing_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -967,7 +967,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "甲乙两个带活塞的透明筒中各有一种无色物质。一种是水，一种是空气，均无泄漏。缓慢施加相近的压力，甲中物质体积明显减小，乙几乎不变。",
+        "stem_zh": "甲乙两个带活塞的透明筒中各有一种无色物质。一种是水，一种是空气，初始体积、温度和压强相同，均无泄漏，水中无气泡。在两活塞上缓慢加压，使两筒内压强增加量相同，甲中物质体积明显减小，乙几乎不变。",
         "expected_answer": "不矛盾，微粒可相互移动，但很难再靠得更近",
         "final_answer": "不矛盾，微粒可相互移动，但很难再靠得更近",
         "action_zh": "不矛盾，微粒可相互移动，但很难再靠得更近",
@@ -995,7 +995,7 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jp_molecular_force_spacing_err",
-              "C": "jp_molecular_macro_diffusion_err"
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -1042,8 +1042,8 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jp_molecular_force_spacing_err",
-              "C": "jp_molecular_macro_diffusion_err",
+              "A": "domain_boundary_omitted",
+              "C": "jp_molecular_force_spacing_err",
               "D": "jp_molecular_force_spacing_err"
             },
             "hints": [
@@ -1076,7 +1076,7 @@
           {
             "key": "A",
             "text": "矛盾，易流动就一定易压缩",
-            "misconception_code": "jp_molecular_force_spacing_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -1086,7 +1086,7 @@
           {
             "key": "C",
             "text": "不矛盾，因为乙没有微粒",
-            "misconception_code": "jp_molecular_macro_diffusion_err"
+            "misconception_code": "jp_molecular_force_spacing_err"
           },
           {
             "key": "D",
@@ -1141,7 +1141,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_molecular_force_spacing_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -1168,26 +1168,26 @@
           "w3": "只知道两块冰的温度，就能算出它们各自的内能"
         },
         {
-          "sc": "将 $0\\ ^\\circ\\text{C}$ 的冰块缓慢加热熔化成同质量的 $0\\ ^\\circ\\text{C}$ 液态水",
-          "s1_ok": "物体内能不仅与温度有关，还与质量、状态有关；晶体熔化吸热温度不变但分子势能增大、内能增大",
+          "sc": "标准大气压下，将 $0\\ ^\\circ\\text{C}$ 的纯冰缓慢加热熔化成同质量的 $0\\ ^\\circ\\text{C}$ 液态水",
+          "s1_ok": "内能还与物质的种类、质量和物态等有关。纯冰在熔点熔化要吸热，即使温度不变，内能也增加",
           "s1_w1": "温度保持 $0\\ ^\\circ\\text{C}$ 不变，因此冰化成水内能不变",
           "s1_w2": "物体吸收热量，温度就一定会升高",
           "s1_w3": "$0\\ ^\\circ\\text{C}$ 的水比同质量 $0\\ ^\\circ\\text{C}$ 的冰内能更小",
           "ok": "吸收热量后温度虽不变，但状态由固态变为液态，故 $0\\ ^\\circ\\text{C}$ 水的内能大于同质量 $0\\ ^\\circ\\text{C}$ 冰的内能",
           "w1": "温度未变，故冰和水的内能完全相等",
           "w2": "冰熔化时温度升高，内能减小",
-          "w3": "物体吸热必然伴随着温度升高"
+          "w3": "控制温度就能排除物态对内能的影响，无需区分冰和水"
         },
         {
           "sc": "常压下一杯水质量不变，未发生物态变化。分析温度升高、内能增加与吸热之间的关系",
-          "s1_ok": "常压下这杯水的温度升高，分子平均动能增大，水的内能增加。做功和热传递都能改变内能",
+          "s1_ok": "同一杯水质量和物态不变，常压下升温时内能增加。做功和热传递都可以改变内能",
           "s1_w1": "物体内能增加一定是因为吸收了热量",
           "s1_w2": "这杯水升温，说明它的内能肯定减小",
           "s1_w3": "水吸收热量时，外界一定同时对水做功",
           "ok": "水温升高时内能增加，但内能增加也可能是外界对水做功造成的",
           "w1": "内能增加一定是因为吸收了热量",
-          "w2": "温度升高一定是因为吸收了热量",
-          "w3": "做功不能改变物体的内能"
+          "w2": "水的内能无论怎样增加，温度都必须升高，哪怕是正在沸腾",
+          "w3": "只比较这杯水的初温和末温，不必知道质量和加热方式，就能确定吸收的热量"
         },
         {
           "sc": "一碗 80 ℃ 的热水与一池 20 ℃ 的水，能否仅从两个温度数值判断哪份水的内能大",
@@ -1197,8 +1197,8 @@
           "s1_w3": "热水一定比冷水含有更多热量",
           "ok": "仅从温度无法判断，要同时考虑水的质量等条件",
           "w1": "一池水分子多，因此温度必更高",
-          "w2": "只要同为水，温度较高的一份必有更大内能",
-          "w3": "只看两份水的温差就能算出各自的内能"
+          "w2": "哪怕只有一滴热水，它的内能也一定比整池冷水大",
+          "w3": "比较时不必让水的质量相同，只要水里杂质一样多，就能单独研究温度对内能的影响"
         }
       ],
       "stem_zh_template": "{sc}。区分物体状态与能量传递过程，选出有依据的判断。",
@@ -1225,7 +1225,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_heat_contain_temp_mix",
-            "C": "jp_crystal_melt_temp_rise",
+            "C": "jp_heat_contain_temp_mix",
             "D": "jp_heat_contain_temp_mix"
           },
           "hints": [
@@ -1258,7 +1258,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "据此选出表述完全严谨无误的一项：",
+          "prompt_zh": "根据本次情境及相关的物态变化规律，哪一项判断正确？",
           "action_zh": "{ok}",
           "why_zh": "加热、做功、物态变化应当分别判断。",
           "checker": "choice.exact_with_misconception",
@@ -1274,7 +1274,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_heat_contain_temp_mix",
-            "C": "jp_crystal_melt_temp_rise",
+            "C": "domain_boundary_omitted",
             "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
@@ -1320,7 +1320,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_crystal_melt_temp_rise"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -1339,12 +1339,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "物体吸热温度必定升高",
+            "text": "水在沸腾过程中还会持续升温",
             "misconception_code": "jp_boil_pressure_temp_mix"
           },
           {
             "key": "B",
-            "text": "温度不变说明物体一定没有吸热",
+            "text": "汽化形成蒸气要向外界放热",
             "misconception_code": "jp_phase_change_heat_dir"
           },
           {
@@ -1424,8 +1424,8 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "物体吸热温度必定升高",
-              "B": "温度不变说明物体一定没有吸热",
+              "A": "水在沸腾过程中还会持续升温",
+              "B": "汽化形成蒸气要向外界放热",
               "C": "沸水温度不变故含有热量不变",
               "D": "吸收热量时物体温度不一定升高，温度不变但内能可以增加"
             },
@@ -1541,7 +1541,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_crystal_melt_temp_rise"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -1562,48 +1562,48 @@
       "angle": "heat_transfer_direction_work_equivalence",
       "variant_pool": [
         {
-          "sc": "把一颗较热的小铁钉投入一盆冷水中，忽略与外界的热交换，水始终保持液态。已知整盆水的内能远大于铁钉的内能",
+          "sc": "把一颗较热的小铁钉轻放入一盆冷水中，忽略与外界的热交换和机械作用的影响，水始终保持液态。已知整盆水的内能远大于铁钉的内能",
           "s1_ok": "热传递自发地从高温物体到低温物体，方向与两者内能总量的大小无关",
           "s1_w1": "大盆冷水内能比小铁钉大得多，故热量从冷水传向铁钉",
           "s1_w2": "热传递传递的是温度，使两物体内能相等为止",
           "s1_w3": "铁钉与冷水之间不会发生热传递",
-          "ok": "热量自发由高温铁钉传向低温冷水，铁钉内能减少、冷水内能增加，直至二者温度相等热传递停止",
+          "ok": "能量自发地从铁钉传给水。铁钉内能减少，水的内能增加，直至温度相等，不再有净热传递",
           "w1": "热量从内能大的冷水传向内能小的铁钉",
           "w2": "高温铁钉把温度传给了冷水，直到两物体内能相等",
-          "w3": "热传递结束后铁钉与冷水的内能一定相等"
+          "w3": "除非铁钉和水质量相同，否则不能发生热传递"
         },
         {
-          "sc": "判断“钻木取火”“反复弯折铁丝发热”与“热水袋暖手”“哈气取暖”分别采用哪种方式改变内能",
-          "s1_ok": "做功是机械能与内能的转化，热传递是内能从高温物体转移到低温物体，两者在改变内能效果上等效",
-          "s1_w1": "钻木取火和热水袋暖手都是热传递",
-          "s1_w2": "流星燃烧是热传递，哈气取暖是做功",
-          "s1_w3": "做功和热传递的本质都是能量的转移",
+          "sc": "判断“钻木取火时木头升温”“反复弯折铁丝发热”与“热水袋暖手”“向冷手哈暖气”分别采用哪种方式改变内能",
+          "s1_ok": "有温差时可以通过热传递改变内能，做功也能使内能发生变化，两者都可以带来相同的内能变化量",
+          "s1_w1": "暖手时热量从较冷的手传给较热的热水袋",
+          "s1_w2": "温度上升的物体就一定含有更多热量",
+          "s1_w3": "内能增加的方式只能是热传递，不能是做功",
           "ok": "钻木取火与反复弯折铁丝发热属于做功，能量转化；热水袋暖手与哈气取暖属于热传递，能量转移",
-          "w1": "四个例子全部属于热传递改变内能",
-          "w2": "钻木取火属于热传递，哈气取暖属于做功",
-          "w3": "做功是内能转移，热传递是机械能转化"
+          "w1": "四个例子都是热量自发地从低温物体传给高温物体",
+          "w2": "钻木时木头升温，是因为它自身储存的热量转化为内能",
+          "w3": "只要内能增加，就可以断定是外界对物体做功"
         },
         {
-          "sc": "将一块 $0\\ ^\\circ\\text{C}$ 的冰和一杯 $0\\ ^\\circ\\text{C}$ 的水接触放在一起（绝热环境）",
+          "sc": "将同质量的 $0\\ ^\\circ\\text{C}$ 的纯冰和 $0\\ ^\\circ\\text{C}$ 的纯水放在一起，达到热平衡，气压为标准大气压，与外界绝热",
           "s1_ok": "同温的冰和水接触且达到热平衡时，两者之间没有净热传递",
           "s1_w1": "水的内能大于冰，故热量从 $0\\ ^\\circ\\text{C}$ 水传给 $0\\ ^\\circ\\text{C}$ 冰",
-          "s1_w2": "冰会熔化且水会结冰，剧烈传热",
-          "s1_w3": "热传递总是从内能大的物体传向内能小的物体",
-          "ok": "两者温度相同均为 $0\\ ^\\circ\\text{C}$，无温度差，因此不会发生热传递",
+          "s1_w2": "冰与水温度相等，说明内能也必定相等",
+          "s1_w3": "热平衡时只允许有冰或水，不能两者共存",
+          "ok": "两者温度相同，已达热平衡，因而没有净热传递",
           "w1": "因为 $0\\ ^\\circ\\text{C}$ 水内能更大，热量从水传向冰",
           "w2": "冰会把冷气传给水",
-          "w3": "两者内能不同，必发生热传递直到内能相同"
+          "w3": "同种物质接触后一定会传热，不需要有温差"
         },
         {
-          "sc": "用铁锤反复敲打一根铁丝，铁丝发热；把另一根铁丝放在酒精灯火焰上烤，铁丝也发热到相同温度",
+          "sc": "用铁锤反复敲打一根铁丝，铁丝发热；把另一根材质、质量和初温相同的铁丝放在酒精灯火焰上烤，铁丝也发热到相同温度",
           "s1_ok": "仅看两根铁丝末态都变热的结果，无法区分是通过做功还是热传递升温，说明两种方式等效",
-          "s1_w1": "敲打和火烤都属于热传递",
+          "s1_w1": "火烤时能量自发从较冷的铁丝传给高温火焰",
           "s1_w2": "敲打增加的是机械能，火烤增加的是热量",
-          "s1_w3": "用火烤铁丝是把机械能转化为内能",
+          "s1_w3": "只要温度升高，内能的改变就只能依靠热传递",
           "ok": "敲打主要通过做功使铁丝升温，火烤主要通过热传递使铁丝升温。两种途径都能使内能增加",
-          "w1": "两者本质相同，都是内能的转移",
-          "w2": "敲打不能增加铁丝的内能",
-          "w3": "火烤是把高温火焰的温度直接转移给铁丝"
+          "w1": "火烤时，火焰温度越高，铁丝向火焰自发传热越多",
+          "w2": "敲打使铁丝含有更多热量",
+          "w3": "只要末温相同，就说明两根铁丝升温的途径一样"
         }
       ],
       "stem_zh_template": "{sc}。判断内能变化的途径或热传递的方向。",
@@ -1631,7 +1631,7 @@
           "distractor_misconceptions": {
             "B": "jp_heat_transfer_energy_dir",
             "C": "jp_heat_contain_temp_mix",
-            "D": "jp_work_zero_perp_miss"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1680,7 +1680,7 @@
           "distractor_misconceptions": {
             "B": "jp_heat_transfer_energy_dir",
             "C": "jp_heat_contain_temp_mix",
-            "D": "jp_work_zero_perp_miss"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1731,12 +1731,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_work_zero_perp_miss"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "冬天人在户外觉得手冷，既可以“搓手取暖”，也可以往手心“哈气取暖”。",
+        "stem_zh": "冬天人在户外觉得手冷，既可以“搓手取暖”，也可以往手心“向手哈暖气取暖”。",
         "expected_answer": "传递的是热量，内能的转移，不能说传递了“温度”",
         "final_answer": "传递的是热量，内能的转移，不能说传递了“温度”",
         "action_zh": "传递的是热量，内能的转移，不能说传递了“温度”",
@@ -1745,12 +1745,12 @@
           {
             "key": "A",
             "text": "传递的是温度",
-            "misconception_code": "jp_heat_transfer_energy_dir"
+            "misconception_code": "jp_heat_contain_temp_mix"
           },
           {
             "key": "B",
-            "text": "传递的是机械能",
-            "misconception_code": "jp_heat_contain_temp_mix"
+            "text": "只要呼出的气体有速度，传给手的就只能是机械能",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -1760,7 +1760,7 @@
           {
             "key": "D",
             "text": "传递的是比热容",
-            "misconception_code": "jp_work_zero_perp_miss"
+            "misconception_code": "jp_specific_heat_compare_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -1780,15 +1780,15 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "两者都是通过做功增加内能",
-              "B": "两者都是通过热传递增加内能",
-              "C": "搓手是热传递，哈气是做功",
+              "A": "搓手是做功，哈气时热量自发地从较冷的手传给热气",
+              "B": "两者都是让手储存更多的热量",
+              "C": "只要手变暖就都是热传递，无需考虑有没有做功",
               "D": "搓手是通过做功增加内能，哈气是通过热传递增加内能"
             },
             "distractor_misconceptions": {
               "A": "jp_heat_transfer_energy_dir",
               "B": "jp_heat_contain_temp_mix",
-              "C": "jp_work_zero_perp_miss"
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1820,7 +1820,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "“哈气取暖”过程中，从口中呼出的热气传递给手的是什么物理量？",
+            "prompt_zh": "“哈气取暖”时，只考虑温差引起的热传递。手从暖空气中得到了什么？",
             "action_zh": "传递的是热量，内能的转移，不能说传递了“温度”",
             "why_zh": "温度是状态量，热量描述热传递过程中转移的能量，不能把温度当作被搬运的东西。",
             "checker": "choice.exact_with_misconception",
@@ -1830,14 +1830,14 @@
             "expected_answer": "C",
             "options": {
               "A": "传递的是温度",
-              "B": "传递的是机械能",
+              "B": "只要呼出的气体有速度，传给手的就只能是机械能",
               "C": "传递的是热量，内能的转移，不能说传递了“温度”",
               "D": "传递的是比热容"
             },
             "distractor_misconceptions": {
-              "A": "jp_heat_transfer_energy_dir",
-              "B": "jp_heat_contain_temp_mix",
-              "D": "jp_work_zero_perp_miss"
+              "A": "jp_heat_contain_temp_mix",
+              "B": "domain_boundary_omitted",
+              "D": "jp_specific_heat_compare_err"
             },
             "hints": [
               {
@@ -1848,7 +1848,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只比较物体的质量，能判断自发传热的方向吗？",
+                "prompt_zh": "用温度计测量两个物体，能直接读出传递的能量是多少焦耳吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -1934,7 +1934,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_work_zero_perp_miss"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -1950,51 +1950,51 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "压缩引火演示中，透明筒内气体被活塞迅速压缩，底部引火物随即燃烧",
+          "sc": "压缩引火演示中，活塞迅速压缩密闭筒内的空气，底部引火物随即燃烧。活塞与筒壁间的摩擦忽略不计",
           "s1_ok": "迅速下压活塞对筒内密闭空气做功，将机械能转化为空气的内能，使空气温度急剧升高",
-          "s1_w1": "迅速下压活塞时主要是手通过热传递把热量传给了引火物",
-          "s1_w2": "引火物燃烧是因为筒内空气对外做功导致温度升高",
-          "s1_w3": "缓慢下压活塞比迅速下压更容易点燃引火物",
+          "s1_w1": "压缩时气体对外做功使自己的内能增大",
+          "s1_w2": "手主要靠热传递使温度比手高得多的气体继续升温",
+          "s1_w3": "只要把气体压到同样体积，压缩时与外界充分换热也会达到相同高温",
           "ok": "活塞对气体做功，温度上升，引火物达到着火点。气体内能增加的过程与内燃机压缩冲程相似",
           "w1": "筒内空气对外做功使内能增大点燃引火物",
-          "w2": "活塞与玻璃筒壁摩擦产生的热量直接点燃了底部的引火物",
-          "w3": "机械能转化为化学能直接点燃引火物，空气温度不变"
+          "w2": "热量从较冷的筒壁自发流向高温气体，使引火物燃烧",
+          "w3": "已经确定压缩后的体积更小，因此不管气体是否散热，温度都一定升到着火点以上"
         },
         {
-          "sc": "装有少量水的气压演示器内气体推动活塞快速外移，瓶口出现白雾",
-          "s1_ok": "瓶内高压空气推动活塞外移对外做功，空气自身内能转化为活塞的机械能，导致瓶内空气温度骤降",
-          "s1_w1": "瓶口出现的白雾是瓶内水蒸气吸热汽化产生的气体",
-          "s1_w2": "活塞外移时气体被压缩做功导致瓶内温度升高",
-          "s1_w3": "白雾是水蒸气直接升华形成的小冰晶",
-          "ok": "瓶内气体膨胀对活塞做功→内能减小→温度降低→瓶内水蒸气遇冷放热液化成液态小水滴形成白雾，同内燃机做功冲程",
-          "w1": "外界对气体做功→内能增大→水蒸发形成白雾",
-          "w2": "气体膨胀做功→温度升高→白雾是气态水蒸气",
-          "w3": "白雾是空气直接液化形成的液态空气"
+          "sc": "封闭气缸内的潮湿空气推动活塞快速外移。最初空气未饱和，随后温度降到露点以下但仍高于冰点，缸内出现白雾",
+          "s1_ok": "气体膨胀对外做功，雾出现前气体内能减小，温度降低",
+          "s1_w1": "气体做功时把部分内能变成热量储存在气体里",
+          "s1_w2": "主要由于气体先向温度更高的缸壁放热而降温",
+          "s1_w3": "只要气体膨胀，即使没有水蒸气也一定出现白雾",
+          "ok": "气体对活塞做功，内能减小，温度降低，部分水蒸气液化成小水滴形成白雾",
+          "w1": "气体对外做功，内能增大，水蒸气升温后形成白雾",
+          "w2": "气体降温的原因只能是向外界放热，不可能是做功",
+          "w3": "即使空气始终未达到饱和，膨胀后水蒸气也一定直接成为可见的白雾"
         },
         {
-          "sc": "用打气筒快速给自行车轮胎打气几十次后，手摸打气筒外壁下部感觉明显发烫",
-          "s1_ok": "打气时活塞反复压缩筒内气体做功使气体内能增大升温，同时活塞与筒壁摩擦也做功生热，再传热给筒壁",
+          "sc": "连续快速用打气筒给自行车胎打气。每次出气阀打开前，活塞压缩一段封闭空气。筒壁与活塞间有摩擦，几十次后测得筒身下部明显比周围空气和手都热",
+          "s1_ok": "每次快速压缩时外界对气体做功，气体升温，随后可向筒壁传热。活塞与筒壁摩擦也会使内能增加",
           "s1_w1": "气体膨胀对外做功使打气筒发烫",
           "s1_w2": "打气筒吸收了周围冷空气的热量而发烫",
-          "s1_w3": "车胎内空气倒流加热了打气筒",
+          "s1_w3": "只要发现筒壁发热，就能排除气体压缩升温的影响",
           "ok": "压缩筒内空气做功，及活塞摩擦做功将机械能转化为内能，使气体与筒壁温度升高",
           "w1": "筒内空气对外做功使内能增大发烫",
-          "w2": "主要是通过手握热传递使打气筒变烫",
-          "w3": "压缩气体做功使内能减小、温度升高"
+          "w2": "温度较低的手自发向筒壁传热，使筒壁温度不断升高",
+          "w3": "快速压缩时忽略热交换，意味着连续打气期间气体始终不能向筒壁传热"
         },
         {
-          "sc": "模型中高温水蒸气推动活塞，出口附近出现白雾",
+          "sc": "模型中高温水蒸气迅速膨胀，推动活塞。排气后水蒸气遇到较冷的空气，出口附近出现白雾，雾区温度高于冰点",
           "s1_ok": "水蒸气推动活塞做功，部分内能转化为机械能。水蒸气遇冷可液化",
           "s1_w1": "活塞冲出过程是将活塞的机械能转化为水蒸气的内能",
-          "s1_w2": "活塞冲出后管口水蒸气内能增大、温度升高",
-          "s1_w3": "该实验演示了内燃机的压缩冲程原理",
-          "ok": "水蒸气对活塞做功，出口附近白雾由水蒸气遇冷液化形成，过程与热机的做功冲程相似",
+          "s1_w2": "水蒸气从比它冷的空气中自发吸热而液化",
+          "s1_w3": "只要活塞移动，水蒸气在出口处就一定会液化",
+          "ok": "水蒸气膨胀做功，部分内能转化成机械能。随后部分水蒸气遇冷液化，形成白雾",
           "w1": "活塞冲出时把机械能转化为内能，对应压缩冲程",
-          "w2": "水蒸气对外做功后自身内能增大、温度升高",
-          "w3": "管口白气是高温不可见的水蒸气"
+          "w2": "排出的水蒸气比空气热，因而从空气中自发吸热形成白雾",
+          "w3": "凡是水蒸气对外做功，都会形成肉眼可见的白色气体，与温度无关"
         }
       ],
-      "stem_zh_template": "观察课堂演示录像。{sc}。关注气体快速压缩或膨胀的短暂过程，忽略此间气体与环境的热交换，判断其中的能量变化。",
+      "stem_zh_template": "分析课堂记录。{sc}。仅在气体被快速压缩或推动活塞快速膨胀的短时间内忽略气体与外界的热交换。判断能量怎样转化。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2002,7 +2002,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "分析气体压缩或膨胀做功的能量变化链条时，关键区分谁对谁做功？",
+          "prompt_zh": "怎样根据气体体积变化和做功的对象来分析这次现象？",
           "action_zh": "{s1_ok}",
           "why_zh": "气体被快速压缩，或迅速膨胀推动活塞时，先判断做功的物体和接受能量的物体。",
           "checker": "choice.exact_with_misconception",
@@ -2017,9 +2017,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_white_vapor_gas_err",
-            "C": "jp_heat_contain_temp_mix",
-            "D": "jp_heat_transfer_energy_dir"
+            "B": "jp_heat_contain_temp_mix",
+            "C": "jp_heat_transfer_energy_dir",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2030,13 +2030,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "快速膨胀后看见白雾，雾滴出现前发生了什么？",
+              "prompt_zh": "物体对外做功时，单就做功而言，能量流入这个物体还是流出？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "气体冷却",
-                "气体质量必然增加"
+                "流出",
+                "流入"
               ],
-              "sub_expected": "气体冷却",
+              "sub_expected": "流出",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2051,9 +2051,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "据此选出完整的因果与能量转化链条正确的一项：",
+          "prompt_zh": "哪一项对整个过程的解释正确？",
           "action_zh": "{ok}",
-          "why_zh": "在忽略对外热交换的短暂阶段，气体内能变化主要来自做功。可见白雾由液态小水滴组成。",
+          "why_zh": "气体得到功和输出功对内能的影响相反。忽略热交换的条件只适用于题中指定阶段。若观察到白雾，还要分析水蒸气是否发生液化。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2066,9 +2066,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_white_vapor_gas_err",
-            "C": "jp_heat_contain_temp_mix",
-            "D": "jp_heat_transfer_energy_dir"
+            "B": "jp_heat_contain_temp_mix",
+            "C": "jp_heat_transfer_energy_dir",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2091,7 +2091,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "在忽略对外热交换的短暂阶段，气体内能变化主要来自做功。可见白雾由液态小水滴组成。逐项对照，可得“{ok}”。"
+              "prompt_zh": "气体得到功和输出功对内能的影响相反。忽略热交换的条件只适用于题中指定阶段。若观察到白雾，还要分析水蒸气是否发生液化。由此得到“{ok}”。"
             }
           ]
         }
@@ -2107,47 +2107,47 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_white_vapor_gas_err"
+          "misconception_code": "jp_heat_contain_temp_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_heat_transfer_energy_dir"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "使用简化模型解释观察记录。瓶内压缩气体迅速膨胀，对外做功，来不及与外界充分换热。瓶口附近空气潮湿，局部温度降至露点以下，出现一缕白雾。",
-        "expected_answer": "瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴",
-        "final_answer": "瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴",
-        "action_zh": "瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴",
-        "why_zh": "瓶口附近有足够水蒸气且降温至露点以下时，会形成能散射光的小水滴。",
+        "stem_zh": "密闭瓶内有压缩的潮湿空气，开始时没有雾。活塞沿瓶颈快速向外移动，漏气和这段时间与外界的热交换忽略不计。瓶内空气推动活塞，温度降到露点以下但仍高于冰点，在瓶内形成白雾。",
+        "expected_answer": "瓶内空气中的水蒸气遇冷放热液化成微小液态水滴",
+        "final_answer": "瓶内空气中的水蒸气遇冷放热液化成微小液态水滴",
+        "action_zh": "瓶内空气中的水蒸气遇冷放热液化成微小液态水滴",
+        "why_zh": "瓶内有足够水蒸气且降温至露点以下时，会形成能散射光的小水滴。",
         "final_options": [
           {
             "key": "A",
-            "text": "二氧化碳气体本身显白色",
+            "text": "水蒸气本身就是白色的气体",
             "misconception_code": "jp_white_vapor_gas_err"
           },
           {
             "key": "B",
-            "text": "饮料迅速汽化产生的白色气体",
-            "misconception_code": "jp_heat_contain_temp_mix"
+            "text": "液态水吸热汽化时生成可见的白色颗粒",
+            "misconception_code": "jp_phase_change_heat_dir"
           },
           {
             "key": "C",
-            "text": "水蒸气吸热升华形成",
-            "misconception_code": "jp_heat_transfer_energy_dir"
+            "text": "水蒸气变冷后仍是气体，分子聚在一起足够多就能看见",
+            "misconception_code": "jp_white_vapor_gas_err"
           },
           {
             "key": "D",
-            "text": "瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴",
+            "text": "瓶内空气中的水蒸气遇冷放热液化成微小液态水滴",
             "is_correct": "true"
           }
         ],
@@ -2159,7 +2159,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "高压气体迅速膨胀冲出瓶口时，气体自身的内能和温度如何变化？",
+            "prompt_zh": "瓶内气体从开始膨胀到将要出现白雾，内能和温度如何变化？",
             "action_zh": "气体对外膨胀做功，自身内能减小，温度降低",
             "why_zh": "按快速膨胀、从外界吸热很少的模型，气体对外做功，自身内能减小，温度降低。",
             "checker": "choice.exact_with_misconception",
@@ -2174,9 +2174,9 @@
               "D": "气体内能减小但温度升高"
             },
             "distractor_misconceptions": {
-              "B": "jp_white_vapor_gas_err",
-              "C": "jp_heat_contain_temp_mix",
-              "D": "jp_heat_transfer_energy_dir"
+              "B": "jp_heat_contain_temp_mix",
+              "C": "domain_boundary_omitted",
+              "D": "jp_heat_contain_temp_mix"
             },
             "hints": [
               {
@@ -2208,24 +2208,24 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "瓶口冒出的“白气”是如何形成的？",
-            "action_zh": "瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴",
-            "why_zh": "瓶口附近有足够水蒸气且降温至露点以下时，会形成能散射光的小水滴。",
+            "prompt_zh": "瓶内白雾是怎样形成的？",
+            "action_zh": "瓶内空气中的水蒸气遇冷放热液化成微小液态水滴",
+            "why_zh": "瓶内有足够水蒸气且降温至露点以下时，会形成能散射光的小水滴。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "二氧化碳气体本身显白色",
-              "B": "饮料迅速汽化产生的白色气体",
-              "C": "水蒸气吸热升华形成",
-              "D": "瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴"
+              "A": "水蒸气本身就是白色的气体",
+              "B": "液态水吸热汽化时生成可见的白色颗粒",
+              "C": "水蒸气变冷后仍是气体，分子聚在一起足够多就能看见",
+              "D": "瓶内空气中的水蒸气遇冷放热液化成微小液态水滴"
             },
             "distractor_misconceptions": {
               "A": "jp_white_vapor_gas_err",
-              "B": "jp_heat_contain_temp_mix",
-              "C": "jp_heat_transfer_energy_dir"
+              "B": "jp_phase_change_heat_dir",
+              "C": "jp_white_vapor_gas_err"
             },
             "hints": [
               {
@@ -2248,7 +2248,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "瓶口附近有足够水蒸气且降温至露点以下时，会形成能散射光的小水滴。由此可得“瓶口附近空气中的水蒸气遇冷放热液化成微小液态水滴”。"
+                "prompt_zh": "瓶内有足够水蒸气且降温至露点以下时，会形成能散射光的小水滴。由此可得“瓶内空气中的水蒸气遇冷放热液化成微小液态水滴”。"
               }
             ]
           }
@@ -2312,17 +2312,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_white_vapor_gas_err"
+          "misconception_code": "jp_heat_contain_temp_mix"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_heat_transfer_energy_dir"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2338,51 +2338,51 @@
       "angle": "specific_heat_experiment_design",
       "variant_pool": [
         {
-          "sc": "探究水和食用油吸热本领差异时，在两个相同烧杯中分别装入水和食用油并用两个相同规格电加热器加热",
-          "s1_ok": "控制变量法要求水和食用油的质量，而非体积相等；相同规格电加热器保证相同时间内放出相等热量",
+          "sc": "现已准备好两个相同烧杯，需确定各取多少样品",
+          "s1_ok": "称取相同质量的水和食用油，按相同的实际功率加热相同时间",
           "s1_w1": "只需用量筒量取相同体积的水和食用油即可，无需控制质量相等",
           "s1_w2": "应选用功率一大一小的两个电加热器以拉开温差",
           "s1_w3": "直接用温度计示数高低来反映物质吸收热量的多少",
-          "ok": "必须控制水和食用油质量相等、初温相近，并用相同规格电加热器，通过加热时间长短转换反映吸热量多少",
-          "w1": "应控制水和食用油体积相等，并用温度升高值反映吸热量多少",
-          "w2": "只要加热时间不同，两种液体吸收热量一定相同",
-          "w3": "换用不同功率加热器可让实验更精确"
+          "ok": "称取等质量的两种液体，取相同初温，控制加热时间相同，用升高的温度比较吸热本领",
+          "w1": "两种液体中温升更大的一种比热容更大",
+          "w2": "只要加热时间相同，质量可以随意取",
+          "w3": "换用不同的加热器后，仍可不核对实际功率直接沿用此方法"
         },
         {
           "sc": "实验中用“加热时间长短”替代难以直接测量的“物质吸收热量多少”",
           "s1_ok": "忽略损失且实际加热功率相同时，相同时间内液体吸收的热量相等，用时间反映吸热量属于转换法",
           "s1_w1": "用加热时间反映吸热量属于等效替代法",
           "s1_w2": "即使两盏酒精灯火焰大小不同，相同时间吸热量也严格相等",
-          "s1_w3": "实验必须直接用测力计测出吸收的热量",
+          "s1_w3": "比热容大的液体会使加热器在相同时间内自动提供更多热量",
           "ok": "该设计采用转换法。电加热器的实际功率和传给液体的能量比例应相同且稳定，仅看加热器规格还不够",
-          "w1": "任何两个热源加热相同时间提供热量必然相等",
-          "w2": "实验通过液体体积膨胀反映吸热多少",
-          "w3": "加热时间越长说明物质比热容越小"
+          "w1": "升温越快，吸热本领越强",
+          "w2": "实验只需记录温升，不必比较加热时间",
+          "w3": "只要两只加热器标注的功率相同，就无需考虑它们是否正常工作"
         },
         {
           "sc": "若某同学实验时误用了体积相同（均为 $200\\text{ mL}$）的水和食用油（$\\rho_{\\text{油}} < \\rho_{\\text{水}}$）进行加热比较",
           "s1_ok": "同体积时因水的密度大于食用油，水的质量大于食用油质量，未控制质量相等导致实验结论不严谨",
           "s1_w1": "同体积的水和食用油质量必然相等",
           "s1_w2": "质量不同不影响比较两种物质的比热容",
-          "s1_w3": "食用油密度大于水，故同体积食用油质量更大",
-          "ok": "水和油密度不同，等体积导致水质量大于油质量，违背控制变量法，必须用天平称取等质量的水和油",
-          "w1": "等体积即等质量，完全符合控制变量法",
-          "w2": "只需改用更粗的温度计即可消除质量不等误差",
-          "w3": "等体积时食用油质量大于水的质量"
+          "s1_w3": "等体积时，谁吸热后温升较大，谁的比热容就必然较大",
+          "ok": "水的质量大于食用油的质量，不能按原计划直接比较温升。可改用天平称取等质量的样品",
+          "w1": "即使质量不同，只要水升温慢，就能据此证明它的比热容一定更大",
+          "w2": "用等体积代替等质量就已控制了所有必要的条件",
+          "w3": "任何两种液体只要体积相等，质量就必然相等"
         },
         {
           "sc": "实验过程中不断用玻璃棒对烧杯中的水和食用油轻轻搅拌",
           "s1_ok": "液体导热慢，轻轻搅拌可使液体上下受热均匀，避免局部过热导致温度计读数失真",
           "s1_w1": "搅拌是为了通过做功给液体提供主要热量",
           "s1_w2": "搅拌会改变水的比热容",
-          "s1_w3": "实验时绝对不能搅拌液体",
-          "ok": "轻轻搅拌使烧杯内液体受热均匀，确保温度计测得的是整杯液体的真实平均温度",
-          "w1": "搅拌主要目的是把机械能转化为大量内能来烧水",
-          "w2": "搅拌可以增大食用油的比热容",
-          "w3": "只应搅拌水，不能搅拌食用油"
+          "s1_w3": "温度越不均匀，测出的比热容就越准确",
+          "ok": "轻轻搅拌能减小液体各处的温差，使温度计读数更接近整杯的平均温度",
+          "w1": "主要目的是增大食用油的比热容",
+          "w2": "只要搅拌充分，就不必控制两种液体质量相等",
+          "w3": "两支温度计放在相同深度时，读数就一定能代表各自液体的平均温度"
         }
       ],
-      "stem_zh_template": "在水和食用油吸热实验中，电加热器实际功率相同且恒定，容器吸热和散热可忽略。{sc}。判断怎样设计或改进实验。",
+      "stem_zh_template": "计划通过等时加热后比较温升来探究两种液体的吸热本领。水和食用油均不发生相变。所用电加热器实际功率相同且恒定，忽略容器吸热和散热。{sc}。判断怎样设计或改进实验。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2390,7 +2390,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "设计或评价“探究不同物质吸热能力”实验时，首要落实哪项控制变量或转换法规范？",
+          "prompt_zh": "若想用温升比较两种液体的吸热本领，应怎样理解实验条件？",
           "action_zh": "{s1_ok}",
           "why_zh": "比较的是单位质量液体在相同温升下所需热量，须控制质量。",
           "checker": "choice.exact_with_misconception",
@@ -2405,7 +2405,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_specific_heat_compare_err",
+            "B": "jp_ctrl_var_uncontrolled",
             "C": "jp_ctrl_var_uncontrolled",
             "D": "jp_specific_heat_compare_err"
           },
@@ -2456,7 +2456,7 @@
           "distractor_misconceptions": {
             "B": "jp_specific_heat_compare_err",
             "C": "jp_ctrl_var_uncontrolled",
-            "D": "jp_specific_heat_compare_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2507,7 +2507,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2548,7 +2548,7 @@
             "kc_id": "j_phys.u09.t03.s1",
             "answer_type": "choice",
             "prompt_zh": "在加热 $4\\text{ min}$ 的相同时间内，水吸收的热量与煤油吸收的热量什么关系？",
-            "action_zh": "吸收的热量相等，相同规格加热器加热相同时间",
+            "action_zh": "吸收的热量相等，因为实际功率相同、加热时间相同且忽略了损失",
             "why_zh": "加热器实际功率相同，工作时间相同，忽略热损失时两份液体吸热相同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -2559,12 +2559,12 @@
               "A": "煤油升温更高，所以煤油吸收热量更多",
               "B": "水比热容大，所以水吸收热量更多",
               "C": "无法比较吸热多少",
-              "D": "吸收的热量相等，相同规格加热器加热相同时间"
+              "D": "吸收的热量相等，因为实际功率相同、加热时间相同且忽略了损失"
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_compare_err",
-              "B": "jp_ctrl_var_uncontrolled",
-              "C": "jp_specific_heat_compare_err"
+              "B": "jp_specific_heat_compare_err",
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -2587,7 +2587,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "加热器实际功率相同，工作时间相同，忽略热损失时两份液体吸热相同。由此可得“吸收的热量相等，相同规格加热器加热相同时间”。"
+                "prompt_zh": "加热器实际功率相同，工作时间相同，忽略热损失时两份液体吸热相同。由此可得“吸收的热量相等，因为实际功率相同、加热时间相同且忽略了损失”。"
               }
             ]
           },
@@ -2624,13 +2624,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同加热时间能否自动保证两种物质吸热相等？",
+                "prompt_zh": "若质量和吸收的热量不变，单位质量每升高一度所需的热量越多，温升会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "越大",
+                  "越小"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "越小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2710,7 +2710,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2734,7 +2734,7 @@
           "ok": "吸热相同时甲升温更慢，故甲的比热容更大，$c_{\\text{甲}} = 2 c_{\\text{乙}}$",
           "w1": "乙温度升高得更多，故乙的比热容更大",
           "w2": "甲、乙吸收热量相同，故比热容相同",
-          "w3": "乙吸收的热量是甲的 2 倍"
+          "w3": "即使质量不同，也能直接按本次的温升之比算出比热容之比"
         },
         {
           "sc": "质量相等的丙、丁两种液体用相同电加热器均加热使温度升高 $20\\ ^\\circ\\text{C}$，丙用时 $6\\text{ min}$，丁用时 $3\\text{ min}$",
@@ -2744,33 +2744,33 @@
           "s1_w3": "丙用时长说明丙比热容更小",
           "ok": "升高相同温度时丙耗时更长、吸热更多，故丙的比热容更大，$c_{\\text{丙}} = 2 c_{\\text{丁}}$",
           "w1": "丁升温更快用时短，故丁比热容更大",
-          "w2": "温升相同说明丙、丁比热容相等",
-          "w3": "丙和丁吸收的热量完全相同"
+          "w2": "二者用时不同也无妨，只控制温升相同就能断定比热容相同",
+          "w3": "不论加热功率是否相同，用时越长比热容就一定越大"
         },
         {
-          "sc": "水和食用油的温度随加热时间变化图线从同一初温出发，横轴是时间，纵轴是温度。食用油图线比水更陡",
+          "sc": "水和食用油的温度随加热时间变化直线从同一初温出发，横轴是时间，纵轴是温度。食用油图线比水更陡，两线都表示升温，且图示时间足以让两者达到同一目标温度",
           "s1_ok": "温度随时间的图线越陡，相同时间内升温越多。也可比较升高相同温度所需的时间",
           "s1_w1": "图线越陡峭说明比热容越大",
           "s1_w2": "两图线起点相同说明比热容相同",
           "s1_w3": "图线平缓代表吸热少、比热容小",
           "ok": "图线更平缓的水在相同时间内升温更慢，升同温耗时更长，说明水的比热容大于食用油",
           "w1": "食用油图线更陡峭，故食用油比热容大于水",
-          "w2": "相同加热时间内食用油吸热比水多",
-          "w3": "温度-时间图像不能用于比较比热容"
+          "w2": "只控制两种液体的初温相同，实验中其他条件是否相同不影响比较",
+          "w3": "在不知吸热功率和质量时，也总能仅凭图线斜率比较比热容"
         },
         {
           "sc": "用等质量的沙子和海水模拟海滩受热过程。初温相同，相同时间内沙子的温升较大",
-          "s1_ok": "吸收相近太阳热量时，比热容大的物质温度变化小，升温慢，比热容小的物质温度变化大，升温快",
+          "s1_ok": "等质量的沙子和海水吸收相同热量，比热容较大的一方温升较小",
           "s1_w1": "沙子温度高说明沙子吸收热量能力强、比热容大",
           "s1_w2": "海水凉爽说明海水没有吸收太阳热量",
           "s1_w3": "比热容越大，温度变化越剧烈",
           "ok": "在这个模型中，海水的比热容较大。真实海滩温差还可能受蒸发和流动影响",
           "w1": "沙子烫脚说明沙子比热容远大于海水",
-          "w2": "海水温度低是因为海水放热而沙子吸热",
-          "w3": "沙子和海水比热容相同，只是颜色不同"
+          "w2": "若把海水质量改为原来的几倍，也能只凭同一时间内的温升直接比较",
+          "w3": "沙子比海水升温多，足以说明真实海滩的温差仅由比热容决定"
         }
       ],
-      "stem_zh_template": "{sc}。比较质量相同、无物态变化的两种物质。实验中单位时间吸收的热量相同，判断比热容的大小关系。",
+      "stem_zh_template": "{sc}。比较质量相同、无物态变化的两种物质。实验中两种物质每秒吸收的热量相同且稳定，比热容视为常数，判断比热容的大小关系。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2794,25 +2794,25 @@
           },
           "distractor_misconceptions": {
             "B": "jp_specific_heat_compare_err",
-            "C": "jp_formula_causal_reverse",
+            "C": "jp_ctrl_var_uncontrolled",
             "D": "jp_specific_heat_compare_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清横轴、纵轴、相同温升和相同加热时间。"
+              "prompt_zh": "分别记下加热时间和温度的变化，看看哪两项可以直接比较。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "控制质量和温升相同，吸热多的比热容怎样？",
+              "prompt_zh": "在同一个实验里，若每秒供热量保持不变，时间加倍意味着什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "较大",
-                "较小"
+                "供热量加倍",
+                "供热量不变"
               ],
-              "sub_expected": "较大",
+              "sub_expected": "供热量加倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2827,7 +2827,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t03.s2",
           "answer_type": "choice",
-          "prompt_zh": "据此选出比热容大小比较与理由完全正确的一项：",
+          "prompt_zh": "结合实验的比较条件，哪一项推断正确？",
           "action_zh": "{ok}",
           "why_zh": "由比热容定义，对同样的温升，可换算出每千克物质吸收的热量。",
           "checker": "choice.exact_with_misconception",
@@ -2843,14 +2843,14 @@
           },
           "distractor_misconceptions": {
             "B": "jp_specific_heat_compare_err",
-            "C": "jp_formula_causal_reverse",
-            "D": "jp_specific_heat_compare_err"
+            "C": "jp_ctrl_var_uncontrolled",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同质量、同温差的两份样品，怎样比较它们放出的热量？"
+              "prompt_zh": "比较每千克物质升高相同温度所需的热量。"
             },
             {
               "level": 2,
@@ -2889,18 +2889,18 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "等质量的铜块和铝块放在同一沸水中煮足够长时间后取出，放在大冰块上（$c_{\\text{铝}} > c_{\\text{铜}}$）。冰的初温为 0 ℃，两块金属都冷却到 0 ℃，放出的热量都用于熔冰。",
+        "stem_zh": "等质量的铜块和铝块放在同一沸水中煮足够长时间后取出，擦干后分别放到两块同样的大冰块上，取出至放上冰的热损失忽略不计（$c_{\\text{铝}} > c_{\\text{铜}}$）。气压为标准大气压，冰的初温为 0 ℃，两块金属都冷却到 0 ℃，放出的热量都用于熔冰。",
         "expected_answer": "铝块熔化的冰更多",
         "final_answer": "铝块熔化的冰更多",
         "action_zh": "铝块熔化的冰更多",
@@ -2914,7 +2914,7 @@
           {
             "key": "B",
             "text": "两者熔化一样多的冰",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_specific_heat_compare_err"
           },
           {
             "key": "C",
@@ -2924,7 +2924,7 @@
           {
             "key": "D",
             "text": "金属块不会熔化冰",
-            "misconception_code": "jp_specific_heat_compare_err"
+            "misconception_code": "jp_crystal_melt_temp_rise"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2937,7 +2937,7 @@
             "answer_type": "choice",
             "prompt_zh": "从沸水中取出瞬间，两金属块的初温相同；放冰块上最终都降到 $0\\ ^\\circ\\text{C}$，哪一块放出的热量更多？",
             "action_zh": "铝块放出的热量更多，因为 $Q_{\\text{放}} = cm\\Delta t$ 且 $c_{\\text{铝}} > c_{\\text{铜}}$",
-            "why_zh": "比热容大的铝块在相同质量和相同温降下放热更多，故熔化冰更多。",
+            "why_zh": "两块金属的质量与降温幅度分别相等。用每千克降低一摄氏度放出的热量来比较，铝的比热容更大。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2951,8 +2951,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_compare_err",
-              "B": "jp_formula_causal_reverse",
-              "C": "jp_specific_heat_compare_err"
+              "B": "jp_specific_heat_compare_err",
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -2963,19 +2963,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "控制质量和温升相同，吸热多的比热容怎样？",
+                "prompt_zh": "如果把同一种金属的质量加倍，降温幅度相同，放热量会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "较大",
-                  "较小"
+                  "加倍",
+                  "不变"
                 ],
-                "sub_expected": "较大",
+                "sub_expected": "加倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比热容大的铝块在相同质量和相同温降下放热更多，故熔化冰更多。逐项对照，可得“铝块放出的热量更多，因为 $Q_{\\text{放}} = cm\\Delta t$ 且 $c_{\\text{铝}} > c_{\\text{铜}}$”。"
+                "prompt_zh": "两块金属的质量与降温幅度分别相等。用每千克降低一摄氏度放出的热量来比较，铝的比热容更大。由此得到“铝块放出的热量更多，因为 $Q_{\\text{放}} = cm\\Delta t$ 且 $c_{\\text{铝}} > c_{\\text{铜}}$”。"
               }
             ]
           },
@@ -3000,8 +3000,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_compare_err",
-              "B": "jp_formula_causal_reverse",
-              "D": "jp_specific_heat_compare_err"
+              "B": "jp_specific_heat_compare_err",
+              "D": "jp_crystal_melt_temp_rise"
             },
             "hints": [
               {
@@ -3093,12 +3093,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3118,44 +3118,44 @@
           "s1_ok": "比热容随物质及物态等而异。对于同温同状态的水，倒掉一部分不会改变剩下的水的比热容",
           "s1_w1": "水倒掉一半后质量减半，因此比热容也减半",
           "s1_w2": "水结成冰还是同一种化学物质，故冰和水的比热容完全相同",
-          "s1_w3": "水温度越高，水的比热容越大",
+          "s1_w3": "水凝固成冰时要从外界吸热",
           "ok": "倒掉一半水后水的比热容不变，仍为 $4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$，但结成冰后物态改变，比热容变为 $2.1\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
           "w1": "倒掉一半后比热容减半，结冰后比热容不变",
           "w2": "倒掉一半和结成冰，比热容均保持不变",
-          "w3": "由 $c = Q/(m\\Delta t)$ 知质量越小比热容越大"
+          "w3": "水和冰的比热容可以不同，但只要没有相变，所有物质的比热容都相同"
         },
         {
-          "sc": "同纬度相近天气下，沿海地区昼夜温差往往较小。忽略大尺度气流，按海陆受热不均解释海陆风",
+          "sc": "比较相近天气下海陆表层的日夜温差和近地面的风向。用简化模型，比较等质量的水和砂石，假设白天各自吸收的热量相同，夜间各自放出的热量也相同。不计蒸发及大尺度气流，白天和夜间分别以海陆同温为起点",
           "s1_ok": "等质量的水和砂石吸收相同热量时，水的温升较小",
-          "s1_w1": "白天陆地升温慢，故风从陆地吹向海洋",
+          "s1_w1": "海水总质量大，所以每千克海水的比热容随之增大",
           "s1_w2": "沿海温差小是因为海水的比热容比沙石小",
-          "s1_w3": "海水昼夜温度变化幅度远大于陆地",
-          "ok": "因水比热容大，沿海温差小；白天陆地升温快热空气上升，凉爽海面空气流向陆地形成海风，夜晚反之形成陆风",
-          "w1": "白天海水升温更快形成从陆地吹向海洋的陆风",
+          "s1_w3": "海水蒸发会放热，使海面气温升高",
+          "ok": "白天陆地升温快，近地面风从海面吹向陆地。夜间陆地降温快，风向相反。水的比热容较大能帮助减小沿海温差",
+          "w1": "白天海水吸热后比热容随吸热量增大，夜间又随放热量减小",
           "w2": "因为水比热容小，所以沿海温差小",
-          "w3": "海陆风与水和陆地比热容差异无关"
+          "w3": "即使白天陆地表层实际降温，海水升温，也必然形成从海吹向陆地的风"
         },
         {
-          "sc": "汽车发动机冷却系统用水循环冷却，北方冬季供暖系统也用水作为暖气循环介质",
+          "sc": "比较密闭循环的冷却系统和供暖系统选用水的原因。水在管道中保持液态，比较相同质量、相同温度变化时传递的热量",
           "s1_ok": "质量相同且温度变化相同时，比热容越大的物质吸收或放出的热量越多，$Q = cm\\Delta t$",
-          "s1_w1": "用水作冷却液是因为水的沸点比所有油都高",
+          "s1_w1": "循环的水量越多，每千克水温度改变一度时交换的热量也越多",
           "s1_w2": "用暖气水取暖是因为水比热容小、降温快",
-          "s1_w3": "用水循环散热是因为水蒸发吸热而非比热容大",
+          "s1_w3": "在供暖管内，水要靠汽化放热",
           "ok": "水的比热容大，质量和温度变化相同时能吸收或放出较多热量，适合循环冷却和供暖",
-          "w1": "水的比热容小，升温快故适合用作冷却液",
+          "w1": "水的比热容会随管道中水的总质量一起增大",
           "w2": "冷却系统靠水比热容大，暖气系统靠水比热容小",
-          "w3": "水的比热容随循环速度加快而增大"
+          "w3": "只要用比热容大的水，即使流量极小，也一定满足冷却要求"
         },
         {
-          "sc": "分辨生活降温现象中哪些利用了“水比热容大”，哪些利用了“蒸发吸热”",
-          "s1_ok": "往水泥地上洒水降温或出汗吹风凉爽属于水蒸发，汽化吸热；人工湖调节城市气候、傍晚向秧田灌水防冻属于水比热容大",
-          "s1_w1": "夏天在教室地上洒水降温主要利用了水的比热容大",
+          "sc": "把人工湖和秧田中的水看作温度调节模型，忽略蒸发和结冰。再分析地面上少量的水蒸发变干时的降温现象",
+          "s1_ok": "对大体积水体要考虑水的质量和比热容，少量水蒸发时则要考虑汽化吸热",
+          "s1_w1": "水的质量越大，比热容越大",
           "s1_w2": "人工湿地调节气温主要利用了水结冰放热",
-          "s1_w3": "早春夜晚往秧田灌水防冻主要利用了水蒸发吸热",
+          "s1_w3": "地面上的水蒸发时向外放热",
           "ok": "湖水和秧田中的水降温慢，与比热容较大有关。地面少量的水很快变干，降温主要靠蒸发吸热",
-          "w1": "教室洒水降温主要利用水比热容大",
-          "w2": "傍晚秧田灌水防冻是利用水蒸发吸热",
-          "w3": "两者原理完全相同无需区分"
+          "w1": "地面上的水少，所以比热容比湖水小",
+          "w2": "相同质量、相同放热量时，水的比热容越大，降温越快",
+          "w3": "无论是否发生相变，物体吸热时都能仅靠比热容计算温度变化"
         }
       ],
       "stem_zh_template": "{sc}。在所讨论的温度范围内，各物态的比热容可分别视为常数。哪种解释符合观察？",
@@ -3183,13 +3183,13 @@
           "distractor_misconceptions": {
             "B": "jp_formula_causal_reverse",
             "C": "jp_specific_heat_compare_err",
-            "D": "jp_heat_contain_temp_mix"
+            "D": "jp_phase_change_heat_dir"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同一物质减少的是质量还是单位质量的吸热本领？"
+              "prompt_zh": "区分整个系统的吸放热量和单位质量每变化一度所需的热量。"
             },
             {
               "level": 2,
@@ -3232,7 +3232,7 @@
           "distractor_misconceptions": {
             "B": "jp_formula_causal_reverse",
             "C": "jp_specific_heat_compare_err",
-            "D": "jp_heat_contain_temp_mix"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3283,7 +3283,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3302,12 +3302,12 @@
           {
             "key": "B",
             "text": "放浅水让水完全不吸热",
-            "misconception_code": "jp_specific_heat_compare_err"
+            "misconception_code": "jp_heat_contain_temp_mix"
           },
           {
             "key": "C",
             "text": "放浅水增大水的比热容",
-            "misconception_code": "jp_heat_contain_temp_mix"
+            "misconception_code": "jp_formula_causal_reverse"
           },
           {
             "key": "D",
@@ -3323,8 +3323,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "傍晚向秧田灌深水以防止夜间霜冻冻伤秧苗，利用了水的什么物理特性？",
-            "action_zh": "水的比热容大，夜间气温下降放出大量热量时水温降低较慢，起到保温防冻作用",
+            "prompt_zh": "若夜间放热量相同，灌深水为什么有助于防止水温下降过快？",
+            "action_zh": "水的比热容较大，灌深水还增加了水的质量，同样放热时降温较少",
             "why_zh": "夜间灌深水使参与换热的水量较大，同样放热时水温下降较少。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -3332,15 +3332,15 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "水的比热容大，夜间气温下降放出大量热量时水温降低较慢，起到保温防冻作用",
+              "A": "水的比热容较大，灌深水还增加了水的质量，同样放热时降温较少",
               "B": "水的比热容小，容易放出热量",
               "C": "水蒸发吸热使秧田变暖",
-              "D": "水密度大压住冷空气"
+              "D": "无论灌多深水，只要水的比热容大就一定不会结冰"
             },
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
-              "C": "jp_specific_heat_compare_err",
-              "D": "jp_heat_contain_temp_mix"
+              "B": "jp_specific_heat_compare_err",
+              "C": "jp_phase_change_heat_dir",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3363,7 +3363,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "夜间灌深水使参与换热的水量较大，同样放热时水温下降较少。由此可得“水的比热容大，夜间气温下降放出大量热量时水温降低较慢，起到保温防冻作用”。"
+                "prompt_zh": "夜间灌深水使参与换热的水量较大，同样放热时水温下降较少。由此可得“水的比热容较大，灌深水还增加了水的质量，同样放热时降温较少”。"
               }
             ]
           },
@@ -3388,8 +3388,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_formula_causal_reverse",
-              "B": "jp_specific_heat_compare_err",
-              "C": "jp_heat_contain_temp_mix"
+              "B": "jp_heat_contain_temp_mix",
+              "C": "jp_formula_causal_reverse"
             },
             "hints": [
               {
@@ -3486,7 +3486,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -3504,45 +3504,45 @@
         {
           "sc": "各取 100 mL，水密度 1 g/cm³，油密度 0.8 g/cm³",
           "ok": "油只有 80 g，应另取 100 g 油与水比较",
-          "w1": "都是 100 mL，质量必然相等",
-          "w2": "只给水加热就能比较",
-          "w3": "应把油减至 50 g",
+          "w1": "已知水的比热容大，取油应当比水多才能直接比较温升",
+          "w2": "水和油体积相等就能代替质量相等",
+          "w3": "不必调整取样，只要把升高的温度改为最终温度就能比较",
           "p": "取样方法"
         },
         {
-          "sc": "甲的温度计紧贴加热器，液体仍有温度差",
+          "sc": "加热前温度均匀，结束时甲的温度计紧贴加热器，测温处比平均温度高",
           "ok": "局部偏热会使温升读数偏大",
-          "w1": "读数必然偏小",
-          "w2": "温度计位置无关紧要",
+          "w1": "温升读数偏大说明甲的比热容一定比真实值大",
+          "w2": "只要型号相同，温度计摆放在哪里都能代表整杯的平均温度",
           "w3": "直接用末温代替温升",
           "p": "温度读数"
         },
         {
-          "sc": "既误取等体积，又没有搅拌",
+          "sc": "误取等体积的水和食用油，油的密度小于水。没有搅拌，液体各处有明显温差",
           "ok": "称取等质量样品，均匀搅拌后再读数",
-          "w1": "只增大加热功率",
+          "w1": "只给比热容大的样品增加加热功率，仍在相同时间比较温升",
           "w2": "只让两支温度计同时读数",
           "w3": "只将温升改写成末温",
           "p": "重新实验的方案"
         },
         {
-          "sc": "已称取等质量并充分搅拌，但乙加热器实际功率偏小",
+          "sc": "已称取等质量并充分搅拌，但乙加热器实际功率偏小。甲乙初温不同，乙的温升较小",
           "ok": "乙吸热偏少，应先校准功率",
           "w1": "乙比热容一定大",
           "w2": "相同时间保证吸热相等",
-          "w3": "只需把乙换成等体积的样品",
+          "w3": "只比较最后温度，末温低的样品比热容更大",
           "p": "同一时间比较温升"
         },
         {
-          "sc": "甲散热明显比乙多，仍把输入电能全部当作甲吸热",
+          "sc": "甲散热明显比乙多，仍把输入电能全部当作甲吸热，两份样品初温均大于零摄氏度，已测得各自温升",
           "ok": "高估甲的比热容，应改善保温并校正损失",
           "w1": "低估甲的比热容",
-          "w2": "散热只影响时间不影响温升",
-          "w3": "增加甲的散热可消除误差",
+          "w2": "只要加热时间相同，散热大小不同也不会影响实验",
+          "w3": "把摄氏末温当作温升，就能恰好抵消散热的影响",
           "p": "由甲温升反算比热容"
         }
       ],
-      "stem_zh_template": "实验用电加热器比较水和食用油的吸热本领。{sc}。其余条件相同，物质均未发生相变。分析{p}。",
+      "stem_zh_template": "实验用电加热器比较水和食用油的吸热本领。计划直接比较吸收相同热量后的温升。{sc}。其余条件相同，不发生相变，除特别指出的散热外，能量损失和容器吸热忽略不计。分析{p}。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -3561,7 +3561,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_ctrl_var_uncontrolled",
-            "C": "jp_specific_heat_compare_err"
+            "C": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -3572,13 +3572,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "温升能否用末温减初温得到？",
+              "prompt_zh": "两杯液体的初温不同，比较温升时只看末温够吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "不够",
+                "够"
               ],
-              "sub_expected": "能",
+              "sub_expected": "不够",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3608,26 +3608,26 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_ctrl_var_uncontrolled",
-            "C": "jp_specific_heat_compare_err",
-            "D": "jp_density_mass_unit_mix"
+            "B": "jp_specific_heat_compare_err",
+            "C": "jp_ctrl_var_uncontrolled",
+            "D": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个量筒读数相同，天平示数就一定相同吗？"
+              "prompt_zh": "列出计划控制的量，比较温度计读数和样品实际温度变化。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要把等体积改为等质量，主要补用什么仪器？",
+              "prompt_zh": "仪器读数很稳定，是否说明取样和测温位置一定正确？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "天平",
-                "停表"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "天平",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3653,19 +3653,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_ctrl_var_uncontrolled"
+          "misconception_code": "jp_specific_heat_compare_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_specific_heat_dt_err"
         }
       ],
       "unseen_transfer": {
@@ -3680,7 +3680,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两组同学分别给 100 g 水和 80 g 油加热，已知输入两杯液体的热量各为 4200 J。水的温度升高 10 ℃，油的温度升高 25 ℃。",
+        "stem_zh": "两组同学分别给 100 g 水和 80 g 油加热，已知两种液体实际吸收的热量各为 4200 J。水的温度升高 10 ℃，油的温度升高 25 ℃，两者均未发生物态变化。",
         "expected_answer": "2100",
         "final_answer": "2100",
         "action_zh": "2100",
@@ -3695,7 +3695,7 @@
             "answer_type": "choice",
             "prompt_zh": "只把 25 除以 10，就能求出水与油的比热容之比吗？",
             "action_zh": "不能，两份样品的质量不同",
-            "why_zh": "只有等质量同时等吸热量时，温升之比才等于比热容的反比。",
+            "why_zh": "两者吸热相同，但温升与质量和比热容的乘积有关。若用温升的反比直接比较比热容，还需等质量。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3708,7 +3708,7 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
-              "B": "jp_specific_heat_compare_err"
+              "B": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -3731,7 +3731,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "只有等质量同时等吸热量时，温升之比才等于比热容的反比。逐项对照，可得“不能，两份样品的质量不同”。"
+                "prompt_zh": "两者吸热相同，但温升与质量和比热容的乘积有关。若用温升的反比直接比较比热容，还需等质量。由此得到“不能，两份样品的质量不同”。"
               }
             ]
           },
@@ -3755,9 +3755,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jp_ctrl_var_uncontrolled",
-              "C": "jp_specific_heat_compare_err",
-              "D": "jp_density_mass_unit_mix"
+              "B": "formula_misapplied",
+              "C": "jp_ctrl_var_uncontrolled",
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -3794,17 +3794,17 @@
           {
             "key": "B",
             "text": "168",
-            "misconception_code": "jp_ctrl_var_uncontrolled"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "1680",
-            "misconception_code": "jp_specific_heat_compare_err"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
             "text": "2.1",
-            "misconception_code": "jp_density_mass_unit_mix"
+            "misconception_code": "jp_si_area_vol_unit_err"
           }
         ],
         "concept_rubric": [
@@ -3861,17 +3861,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_ctrl_var_uncontrolled"
+          "misconception_code": "jp_specific_heat_compare_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_specific_heat_dt_err"
         }
       ]
     },
@@ -3938,18 +3938,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用末温减去初温求 $\\Delta t$。"
+              "prompt_zh": "在温度计上分别标出加热前和加热后的位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "“升高了 $30\\ ^\\circ\\text{C}$”与“升高到 $30\\ ^\\circ\\text{C}$”的区别是？",
+              "prompt_zh": "描述温度变化时，“到”字后面的读数标在温标的哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "“升高了”直接是 $\\Delta t$，“升高到”是末温 $t$ 须减初温",
-                "两者意思完全相同"
+                "加热结束的位置",
+                "温度计的零刻线"
               ],
-              "sub_expected": "“升高了”直接是 $\\Delta t$，“升高到”是末温 $t$ 须减初温",
+              "sub_expected": "加热结束的位置",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3981,18 +3981,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区别温度计最后指到哪里和指针移动了多少。"
+              "prompt_zh": "从单位看懂比热容，核对质量、温度变化和所求热量的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "代入 $Q = cm\\Delta t$ 时水的比热容用多少？",
+              "prompt_zh": "某物质每千克升高一度吸收相同热量，两千克升高一度应吸收多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4200\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
-                "$4.2\\text{ J/(kg}\\cdot^\\circ\\text{C)}$"
+                "一千克的一半",
+                "一千克的两倍"
               ],
-              "sub_expected": "$4200\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
+              "sub_expected": "一千克的两倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4049,12 +4049,12 @@
           },
           {
             "key": "C",
-            "text": "$2.1\\times 10^5\\text{ J}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "text": "$6.3\\times 10^4\\text{ J}$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "$2.52\\times 10^5\\text{ J}$",
+            "text": "$126\\text{ J}$",
             "misconception_code": "jp_si_area_vol_unit_err"
           }
         ],
@@ -4082,8 +4082,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_dt_err",
-              "C": "jp_formula_causal_reverse",
-              "D": "jp_si_area_vol_unit_err"
+              "C": "jp_specific_heat_dt_err",
+              "D": "jp_specific_heat_dt_err"
             },
             "hints": [
               {
@@ -4126,12 +4126,12 @@
             "options": {
               "A": "$1.26\\times 10^5\\text{ J}$",
               "B": "$4.2\\times 10^4\\text{ J}$",
-              "C": "$2.1\\times 10^5\\text{ J}$",
-              "D": "$2.52\\times 10^5\\text{ J}$"
+              "C": "$6.3\\times 10^4\\text{ J}$",
+              "D": "$126\\text{ J}$"
             },
             "distractor_misconceptions": {
               "B": "jp_specific_heat_dt_err",
-              "C": "jp_formula_causal_reverse",
+              "C": "formula_misapplied",
               "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
@@ -4143,13 +4143,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从二十摄氏度升到三十摄氏度，温升为多少摄氏度？",
+                "prompt_zh": "把同样质量的水和油升高相同的温度，吸热量之比还取决于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十",
-                  "三十"
+                  "两种液体的比热容",
+                  "两杯液体的初温之比"
                 ],
-                "sub_expected": "十",
+                "sub_expected": "两种液体的比热容",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4247,7 +4247,7 @@
           "w_dt_t0": "t0"
         }
       },
-      "stem_zh_template": "水在敞口容器中受热，忽略过热，末态仍有液态水。在 $1$ 标准大气压下，质量为 $m = {m_kg}\\text{ kg}$、初温为 $t_0 = {t0}\\ ^\\circ\\text{C}$ 的纯水（$c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$）吸收了 $Q = {Q_kJ}\\text{ kJ}$ 的热量。请先算出按 $Q = cm\\Delta t$ 推算的名义温升 $\\Delta t_{\\text{名}}$，再判断标准大气压下水的实际末温 $t_{\\text{实}}$（单位：$^\\circ\\text{C}$）。",
+      "stem_zh_template": "水在敞口容器中受热，忽略过热，达到沸点前忽略蒸发，末态仍有液态水。在 $1$ 标准大气压下，质量为 $m = {m_kg}\\text{ kg}$、初温为 $t_0 = {t0}\\ ^\\circ\\text{C}$ 的纯水（$c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$）吸收了 $Q = {Q_kJ}\\text{ kJ}$ 的热量。请先算出按 $Q = cm\\Delta t$ 推算的名义温升 $\\Delta t_{\\text{名}}$，再判断标准大气压下水的实际末温 $t_{\\text{实}}$（单位：$^\\circ\\text{C}$）。",
       "final_answer_template": "{t_real} °C",
       "steps": [
         {
@@ -4255,7 +4255,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t04.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步不考虑沸腾先计算名义温升 $\\Delta t_{\\text{名}} = \\frac{Q}{cm}$（注意把 $\\text{kJ}$ 化为 $\\text{J}$，单位：$^\\circ\\text{C}$，填数值）。",
+          "prompt_zh": "先假设没有发生物态变化，计算名义温升。用摄氏度表示，只填数值。",
           "action_zh": "由 Δt名 = Q / (cm) 先算理论温升",
           "why_zh": "先假设没有发生物态变化，由吸热量计算温升。要和沸点比较，还需把这个温升加在初温上。",
           "checker": "physics.check_thermal_calorimetry",
@@ -4264,8 +4264,8 @@
           "unit_suffix": "°C",
           "expected_answer": "{dt_nom}",
           "distractor_misconceptions": {
-            "{w_dt_100}": "jp_specific_heat_dt_err",
-            "{t_nom}": "jp_boil_pressure_temp_mix"
+            "{w_dt_100}": "jp_boil_pressure_temp_mix",
+            "{t_nom}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -4308,7 +4308,7 @@
           "distractor_misconceptions": {
             "{w_no_cap}": "jp_boil_pressure_temp_mix",
             "{w_only_dt}": "jp_specific_heat_dt_err",
-            "{w_cap_dt}": "jp_boil_pressure_temp_mix"
+            "{w_cap_dt}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4359,12 +4359,12 @@
           "is_correct": false,
           "text_zh": "{w_cap_dt} °C",
           "answer_value": "D",
-          "misconception_code": "jp_boil_pressure_temp_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "水在敞口容器中受热，忽略过热，末态仍有液态水。在标准大气压下，质量 $1\\text{ kg}$、初温 $70\\ ^\\circ\\text{C}$ 的水吸收了 $2.1\\times 10^5\\text{ J}$ 的热量（$c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$）。",
+        "stem_zh": "水在敞口容器中受热，忽略过热，达到沸点前忽略蒸发，末态仍有液态水。在标准大气压下，质量 $1\\text{ kg}$、初温 $70\\ ^\\circ\\text{C}$ 的纯水吸收了 $2.1\\times 10^5\\text{ J}$ 的热量（$c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$）。",
         "expected_answer": "实际升高了 $30\\ ^\\circ\\text{C}$，实际末温为 $100\\ ^\\circ\\text{C}$",
         "final_answer": "实际升高了 $30\\ ^\\circ\\text{C}$，实际末温为 $100\\ ^\\circ\\text{C}$",
         "action_zh": "实际升高了 $30\\ ^\\circ\\text{C}$，实际末温为 $100\\ ^\\circ\\text{C}$",
@@ -4373,17 +4373,17 @@
           {
             "key": "A",
             "text": "实际升高了 $50\\ ^\\circ\\text{C}$，末温 $120\\ ^\\circ\\text{C}$",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "jp_boil_pressure_temp_mix"
           },
           {
             "key": "B",
             "text": "实际升高了 $50\\ ^\\circ\\text{C}$，末温 $100\\ ^\\circ\\text{C}$",
-            "misconception_code": "jp_boil_pressure_temp_mix"
+            "misconception_code": "jp_specific_heat_dt_err"
           },
           {
             "key": "C",
             "text": "实际升高了 $100\\ ^\\circ\\text{C}$，末温 $170\\ ^\\circ\\text{C}$",
-            "misconception_code": "jp_specific_heat_compare_err"
+            "misconception_code": "jp_specific_heat_dt_err"
           },
           {
             "key": "D",
@@ -4399,7 +4399,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "若直接代入 $\\Delta t = Q/(cm)$ 算出的名义温升与名义末温分别是多少？",
+            "prompt_zh": "若全部热量用于升温，名义温升与名义末温分别是多少？",
             "action_zh": "名义温升 $50\\ ^\\circ\\text{C}$，名义末温 $120\\ ^\\circ\\text{C}$",
             "why_zh": "若全部热量都用于升温，每升高 1 ℃ 需 4200 J，先按这个假设估算温升。",
             "checker": "choice.exact_with_misconception",
@@ -4411,29 +4411,29 @@
               "A": "名义温升 $50\\ ^\\circ\\text{C}$，名义末温 $120\\ ^\\circ\\text{C}$",
               "B": "名义温升 $30\\ ^\\circ\\text{C}$，名义末温 $100\\ ^\\circ\\text{C}$",
               "C": "名义温升 $20\\ ^\\circ\\text{C}$，名义末温 $90\\ ^\\circ\\text{C}$",
-              "D": "名义温升 $100\\ ^\\circ\\text{C}$"
+              "D": "名义温升 $100\\ ^\\circ\\text{C}$，名义末温 $170\\ ^\\circ\\text{C}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_specific_heat_dt_err",
-              "C": "jp_boil_pressure_temp_mix",
-              "D": "jp_specific_heat_compare_err"
+              "B": "jp_boil_pressure_temp_mix",
+              "C": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先比较液面上方压强，再查有没有持续供热。"
+                "prompt_zh": "先核对水的质量、比热容以及热量的单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加热曲线出现沸腾平台时，水还在吸热吗？",
+                "prompt_zh": "求温升之后该怎样得到名义末温？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "已经停止",
-                  "还在吸热"
+                  "还要加上初温",
+                  "直接把温升作为末温"
                 ],
-                "sub_expected": "还在吸热",
+                "sub_expected": "还要加上初温",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4463,9 +4463,9 @@
               "D": "实际升高了 $30\\ ^\\circ\\text{C}$，实际末温为 $100\\ ^\\circ\\text{C}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_specific_heat_dt_err",
-              "B": "jp_boil_pressure_temp_mix",
-              "C": "jp_specific_heat_compare_err"
+              "A": "jp_boil_pressure_temp_mix",
+              "B": "jp_specific_heat_dt_err",
+              "C": "jp_specific_heat_dt_err"
             },
             "hints": [
               {
@@ -4535,7 +4535,7 @@
         {
           "key": "D",
           "text": "{w_cap_dt} °C",
-          "misconception_code": "jp_boil_pressure_temp_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4595,7 +4595,7 @@
           "answer_type": "numeric",
           "prompt_zh": "比较熔化前后两段升温曲线。固态比热容与液态比热容之比是多少？除不尽时四舍五入到小数点后四位。",
           "action_zh": "由 c = Q/(mΔT) ∝ τ/ΔT 求比热容之比",
-          "why_zh": "同一恒定热源单位时间吸热相同，且熔化前后质量不变，故 $\\frac{c_{\\text{固}}}{c_{\\text{液}}} = \\frac{\\tau_1 \\Delta T_2}{\\tau_2 \\Delta T_1}$。",
+          "why_zh": "晶体在两段中单位时间吸热相同，且熔化前后质量不变，故 $\\frac{c_{\\text{固}}}{c_{\\text{液}}} = \\frac{\\tau_1 \\Delta T_2}{\\tau_2 \\Delta T_1}$。",
           "checker": "physics.check_thermal_calorimetry",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4603,7 +4603,7 @@
           "expected_answer": "{ratio_num}",
           "distractor_misconceptions": {
             "{w_r_inv}": "jp_specific_heat_compare_err",
-            "1": "jp_crystal_melt_temp_rise"
+            "1": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4635,7 +4635,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t04.s3",
           "answer_type": "numeric",
-          "prompt_zh": "第二步代入 $c_{\\text{液}} = {c2}\\text{ J/(kg}\\cdot^\\circ\\text{C)}$，求固态比热容 $c_{\\text{固}}$（单位：$\\text{J/(kg}\\cdot^\\circ\\text{C)}$，填数值）。",
+          "prompt_zh": "用未取近似值的比值，代入 $c_{\\text{液}} = {c2}\\text{ J/(kg}\\cdot^\\circ\\text{C)}$，求固态比热容 $c_{\\text{固}}$（单位：$\\text{J/(kg}\\cdot^\\circ\\text{C)}$，填数值）。",
           "action_zh": "用比值乘以液态比热容得固态比热容",
           "why_zh": "$c_{\\text{固}} = c_{\\text{液}} \\times \\frac{\\tau_1 \\Delta T_2}{\\tau_2 \\Delta T_1} = {c1}\\text{ J/(kg}\\cdot^\\circ\\text{C)}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -4645,14 +4645,14 @@
           "expected_answer": "{c1}",
           "distractor_misconceptions": {
             "{w_inv}": "jp_specific_heat_compare_err",
-            "{w_eq}": "jp_crystal_melt_temp_rise",
-            "{w_time_only}": "jp_specific_heat_compare_err"
+            "{w_eq}": "domain_boundary_omitted",
+            "{w_time_only}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别圈出物态保持不变的两段，把中间平台排除。"
+              "prompt_zh": "两段读出的温升未必一样，先保留各段的时间和温升写成分数。"
             },
             {
               "level": 2,
@@ -4691,18 +4691,18 @@
           "is_correct": false,
           "text_zh": "{w_eq} J/(kg*K)",
           "answer_value": "C",
-          "misconception_code": "jp_crystal_melt_temp_rise"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w_time_only} J/(kg*K)",
           "answer_value": "D",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "jp_specific_heat_dt_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "恒功率加热，忽略容器吸热及热损失。用相同电加热器给质量不变的冰加热，熔化前 $2\\text{ min}$ 从 $-10\\ ^\\circ\\text{C}$ 升到 $0\\ ^\\circ\\text{C}$，全熔化后成水 $4\\text{ min}$ 从 $0\\ ^\\circ\\text{C}$ 升到 $10\\ ^\\circ\\text{C}$。水的比热容按 4200 J/(kg·℃) 计算。",
+        "stem_zh": "恒功率加热，忽略容器吸热及热损失。用同一电加热器给质量不变的冰加热，熔化前 $2\\text{ min}$ 从 $-10\\ ^\\circ\\text{C}$ 升到 $0\\ ^\\circ\\text{C}$，全熔化后成水 $4\\text{ min}$ 从 $0\\ ^\\circ\\text{C}$ 升到 $10\\ ^\\circ\\text{C}$。水的比热容按 4200 J/(kg·℃) 计算。",
         "expected_answer": "$2.1\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
         "final_answer": "$2.1\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
         "action_zh": "$2.1\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
@@ -4716,7 +4716,7 @@
           {
             "key": "B",
             "text": "$4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
-            "misconception_code": "jp_crystal_melt_temp_rise"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -4753,7 +4753,7 @@
             },
             "distractor_misconceptions": {
               "B": "jp_specific_heat_compare_err",
-              "C": "jp_crystal_melt_temp_rise",
+              "C": "jp_ctrl_var_uncontrolled",
               "D": "jp_specific_heat_compare_err"
             },
             "hints": [
@@ -4802,7 +4802,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_compare_err",
-              "B": "jp_crystal_melt_temp_rise",
+              "B": "domain_boundary_omitted",
               "C": "jp_specific_heat_compare_err"
             },
             "hints": [
@@ -4868,12 +4868,12 @@
         {
           "key": "C",
           "text": "{w_eq} J/(kg*K)",
-          "misconception_code": "jp_crystal_melt_temp_rise"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w_time_only} J/(kg*K)",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "jp_specific_heat_dt_err"
         }
       ]
     },
@@ -4924,9 +4924,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "第一步，冷热水混合无热损失时，依据热平衡方程 $Q_{\\text{吸}} = Q_{\\text{放}}$（冷水吸热等于热水放热），消去相同比热容 $c$ 后正确方程是？",
+          "prompt_zh": "根据本题的热交换条件，哪一个方程和解法正确？",
           "action_zh": "$m_1(t - t_1) = m_2(t_2 - t)$，解得 $t = \\frac{m_1 t_1 + m_2 t_2}{m_1 + m_2}$",
-          "why_zh": "不要说物体“含有热量”，应列吸放热相等 $c m_1 (t - t_1) = c m_2 (t_2 - t)$，消去 $c$ 解出 $t = \\frac{m_1 t_1 + m_2 t_2}{m_1 + m_2}$。",
+          "why_zh": "冷水升温吸收的热量等于热水降温放出的热量。列 $c m_1 (t - t_1) = c m_2 (t_2 - t)$，再消去两边相同的比热容。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4935,13 +4935,13 @@
           "options": {
             "A": "$m_1(t - t_1) = m_2(t_2 - t)$，解得 $t = \\frac{m_1 t_1 + m_2 t_2}{m_1 + m_2}$",
             "B": "无论质量是否相等，末温都直接等于算术平均 $t = \\frac{t_1 + t_2}{2}$",
-            "C": "$m_1(t_1 - t) = m_2(t_2 - t)$，解得 $t = \\frac{m_2 t_1 + m_1 t_2}{m_1 + m_2}$",
+            "C": "$m_2(t - t_1) = m_1(t_2 - t)$，解得 $t = \\frac{m_2 t_1 + m_1 t_2}{m_1 + m_2}$",
             "D": "混合后末温等于两初温之和 $t = t_1 + t_2$"
           },
           "distractor_misconceptions": {
-            "B": "jp_specific_heat_dt_err",
-            "C": "jp_heat_transfer_energy_dir",
-            "D": "jp_specific_heat_compare_err"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -4964,7 +4964,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "不要说物体“含有热量”，应列吸放热相等 $c m_1 (t - t_1) = c m_2 (t_2 - t)$，消去 $c$ 解出 $t = \\frac{m_1 t_1 + m_2 t_2}{m_1 + m_2}$。逐项对照，可得“$m_1(t - t_1) = m_2(t_2 - t)$，解得 $t = \\frac{m_1 t_1 + m_2 t_2}{m_1 + m_2}$”。"
+              "prompt_zh": "冷水升温吸收的热量等于热水降温放出的热量。列 $c m_1 (t - t_1) = c m_2 (t_2 - t)$，再消去两边相同的比热容。由此得到“$m_1(t - t_1) = m_2(t_2 - t)$，解得 $t = \\frac{m_1 t_1 + m_2 t_2}{m_1 + m_2}$”。"
             }
           ]
         },
@@ -4982,15 +4982,15 @@
           "unit_suffix": "°C",
           "expected_answer": "{t_mix}",
           "distractor_misconceptions": {
-            "{w_avg}": "jp_specific_heat_dt_err",
-            "{w_swap}": "jp_heat_transfer_energy_dir",
-            "{w_diff}": "jp_specific_heat_compare_err"
+            "{w_avg}": "domain_boundary_omitted",
+            "{w_swap}": "formula_misapplied",
+            "{w_diff}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把每个物体的初温与共同末温画在同一温标上。"
+              "prompt_zh": "用两份水的初温夹住末温，检查它应更靠近哪一边。"
             },
             {
               "level": 2,
@@ -5023,24 +5023,24 @@
           "is_correct": false,
           "text_zh": "{w_avg} °C",
           "answer_value": "B",
-          "misconception_code": "jp_specific_heat_dt_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w_swap} °C",
           "answer_value": "C",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_diff} °C",
           "answer_value": "D",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "jp_specific_heat_dt_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "忽略容器吸热，水的比热容取 4200 J/(kg·℃)。将质量 $0.5\\text{ kg}$、温度 $100\\ ^\\circ\\text{C}$ 的金属块迅速投入质量 $0.5\\text{ kg}$、初温 $20\\ ^\\circ\\text{C}$ 的水中，无热损失达到热平衡后共同末温为 $30\\ ^\\circ\\text{C}$。",
+        "stem_zh": "忽略容器吸热、蒸发和机械作用的影响，比热容视为常数，水的比热容取 4200 J/(kg·℃)。将质量 $0.5\\text{ kg}$、温度 $100\\ ^\\circ\\text{C}$ 的金属块迅速投入质量 $0.5\\text{ kg}$、初温 $20\\ ^\\circ\\text{C}$ 的水中，无热损失达到热平衡后共同末温为 $30\\ ^\\circ\\text{C}$。",
         "expected_answer": "$600\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
         "final_answer": "$600\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
         "action_zh": "$600\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
@@ -5054,17 +5054,17 @@
           {
             "key": "B",
             "text": "$4200\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "$2100\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
-            "misconception_code": "jp_heat_transfer_energy_dir"
+            "misconception_code": "jp_specific_heat_compare_err"
           },
           {
             "key": "D",
             "text": "$1200\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
-            "misconception_code": "jp_specific_heat_compare_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5091,8 +5091,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_dt_err",
-              "C": "jp_heat_transfer_energy_dir",
-              "D": "jp_specific_heat_compare_err"
+              "C": "jp_specific_heat_dt_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5124,7 +5124,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知 $c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$，由 $Q_{\\text{吸}} = Q_{\\text{放}}$ 求该金属块的比热容是多少？",
+            "prompt_zh": "求这种金属的比热容。",
             "action_zh": "$600\\text{ J/(kg}\\cdot^\\circ\\text{C)}$",
             "why_zh": "$c_{\\text{金}} = c_{\\text{水}} \\times (10 / 70) = 4200 / 7 = 600\\text{ J/(kg}\\cdot^\\circ\\text{C)}$。",
             "checker": "choice.exact_with_misconception",
@@ -5139,15 +5139,15 @@
               "D": "$1200\\text{ J/(kg}\\cdot^\\circ\\text{C)}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_specific_heat_dt_err",
-              "C": "jp_heat_transfer_energy_dir",
-              "D": "jp_specific_heat_compare_err"
+              "B": "domain_boundary_omitted",
+              "C": "jp_specific_heat_compare_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每个物体的初温与共同末温画在同一温标上。"
+                "prompt_zh": "检查哪一侧放热，水和金属对应该温差的质量各是多少。"
               },
               {
                 "level": 2,
@@ -5201,17 +5201,17 @@
         {
           "key": "B",
           "text": "{w_avg} °C",
-          "misconception_code": "jp_specific_heat_dt_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w_swap} °C",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w_diff} °C",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "jp_specific_heat_dt_err"
         }
       ]
     },
@@ -5262,7 +5262,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t05.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由 $Q_{\\text{吸}} = cm(t_2 - t_1)$ 计算水吸收的有效热量（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "求加热过程中水实际吸收的热量，以焦耳为单位填数值。",
           "action_zh": "先求水吸收热量 Q吸 = cmΔt",
           "why_zh": "$\\Delta t = {t2} - 20$，$Q_{\\text{吸}} = 4200 \\times {m_kg} \\times ({t2} - 20) = {Q_abs}\\text{ J}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -5272,7 +5272,7 @@
           "expected_answer": "{Q_abs}",
           "distractor_misconceptions": {
             "{w_Q_t2}": "jp_specific_heat_dt_err",
-            "{w_Q_half}": "jp_heat_transfer_energy_dir"
+            "{w_Q_half}": "jp_specific_heat_compare_err"
           },
           "hints": [
             {
@@ -5283,13 +5283,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水吸收的热量与总消耗电能哪个更大？",
+              "prompt_zh": "把水换成同质量的另一种液体，初温和末温都不变，所需热量一定相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总消耗电能大于水吸收热量",
-                "水吸收的热量更大"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "总消耗电能大于水吸收热量",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5304,7 +5304,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t05.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由热效率 $\\eta = \\frac{Q_{\\text{吸}}}{W_{\\text{总}}}$ 变形得 $W_{\\text{总}} = \\frac{Q_{\\text{吸}}}{\\eta}$，求实际消耗的总电能（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "为使水达到题给末温，热水壶实际要消耗多少电能？以焦耳为单位填数值。",
           "action_zh": "总消耗能量 = 有效吸热量 / 效率 η",
           "why_zh": "不要把除法写反成乘法 $Q_{\\text{吸}} \\cdot \\eta$。因为有热损失，总消耗必大于有效吸热。",
           "checker": "physics.check_thermal_calorimetry",
@@ -5313,8 +5313,8 @@
           "unit_suffix": "J",
           "expected_answer": "{W_tot}",
           "distractor_misconceptions": {
-            "{w_mul_eta}": "jp_heat_transfer_energy_dir",
-            "{w_no_eta}": "jp_heat_transfer_energy_dir",
+            "{w_mul_eta}": "jp_mech_efficiency_err",
+            "{w_no_eta}": "domain_boundary_omitted",
             "{w_use_t2}": "jp_specific_heat_dt_err"
           },
           "hints": [
@@ -5326,13 +5326,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知有效吸热和效率 $\\eta$ 求总耗能，应乘 $\\eta$ 还是除 $\\eta$？",
+              "prompt_zh": "有一部分能量散失时，全部输入和水的有效吸热哪个大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "除以 $\\eta$",
-                "乘以 $\\eta$"
+                "有效吸热",
+                "全部输入"
               ],
-              "sub_expected": "除以 $\\eta$",
+              "sub_expected": "全部输入",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5354,13 +5354,13 @@
           "is_correct": false,
           "text_zh": "{w_mul_eta} J",
           "answer_value": "B",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "jp_mech_efficiency_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w_no_eta} J",
           "answer_value": "C",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -5371,21 +5371,21 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "只考虑题中两杯水与空气之间的热交换，忽略容器吸热。将质量 $1\\text{ kg}$、$80\\ ^\\circ\\text{C}$ 的热水与 $1\\text{ kg}$、$20\\ ^\\circ\\text{C}$ 的冷水混合，由于向空气散热导致最终共同水温为 $46\\ ^\\circ\\text{C}$。",
-        "expected_answer": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中",
-        "final_answer": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中",
-        "action_zh": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中",
+        "stem_zh": "冷热水混合时还向空气散热，水的比热容视为常数，忽略容器吸热。将质量 $1\\text{ kg}$、$80\\ ^\\circ\\text{C}$ 的热水与 $1\\text{ kg}$、$20\\ ^\\circ\\text{C}$ 的冷水混合，由于向空气散热导致最终共同水温为 $46\\ ^\\circ\\text{C}$。",
+        "expected_answer": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中",
+        "final_answer": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中",
+        "action_zh": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中",
         "why_zh": "实际末温低于无损估计值，空气分走了部分能量，冷水得到的热量就小于热水放出的热量。",
         "final_options": [
           {
             "key": "A",
-            "text": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中",
+            "text": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中",
             "is_correct": "true"
           },
           {
             "key": "B",
             "text": "$Q_{\\text{吸}} = Q_{\\text{放}}$",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -5395,7 +5395,7 @@
           {
             "key": "D",
             "text": "散热只让冷水少吸热，热水放热不变",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5421,26 +5421,26 @@
               "D": "$40\\ ^\\circ\\text{C}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_specific_heat_dt_err",
-              "C": "jp_heat_transfer_energy_dir",
+              "A": "domain_boundary_omitted",
+              "C": "jp_specific_heat_dt_err",
               "D": "jp_specific_heat_dt_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出初温、末温和可能出现的物态变化。"
+                "prompt_zh": "设想容器完全绝热，画出两杯水各自温度变化的线段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "环境比容器冷且有散热，实际升温通常怎样？",
+                "prompt_zh": "若热水多、冷水少，在绝热条件下，哪一份水的温度变化较小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "高于无损估计",
-                  "低于无损估计"
+                  "冷水",
+                  "热水"
                 ],
-                "sub_expected": "低于无损估计",
+                "sub_expected": "热水",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5456,7 +5456,7 @@
             "kc_id": "j_phys.u09.t05.s2",
             "answer_type": "choice",
             "prompt_zh": "实际混合中热水放出的热量 $Q_{\\text{放}}$ 与冷水吸收的热量 $Q_{\\text{吸}}$ 满足什么关系？",
-            "action_zh": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中",
+            "action_zh": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中",
             "why_zh": "实际末温低于无损估计值，空气分走了部分能量，冷水得到的热量就小于热水放出的热量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -5464,15 +5464,15 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中",
+              "A": "$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中",
               "B": "$Q_{\\text{吸}} = Q_{\\text{放}}$",
               "C": "$Q_{\\text{吸}} > Q_{\\text{放}}$",
               "D": "散热只让冷水少吸热，热水放热不变"
             },
             "distractor_misconceptions": {
-              "B": "jp_specific_heat_dt_err",
+              "B": "domain_boundary_omitted",
               "C": "jp_heat_transfer_energy_dir",
-              "D": "jp_specific_heat_dt_err"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5495,7 +5495,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "实际末温低于无损估计值，空气分走了部分能量，冷水得到的热量就小于热水放出的热量。由此可得“$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，差值散失到空气中”。"
+                "prompt_zh": "实际末温低于无损估计值，空气分走了部分能量，冷水得到的热量就小于热水放出的热量。由此可得“$Q_{\\text{吸}} < Q_{\\text{放}}$，冷水升温 $26\\ ^\\circ\\text{C}$、热水降温 $34\\ ^\\circ\\text{C}$，热水多放出的热量散失到空气中”。"
               }
             ]
           }
@@ -5532,12 +5532,12 @@
         {
           "key": "B",
           "text": "{w_mul_eta} J",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "jp_mech_efficiency_err"
         },
         {
           "key": "C",
           "text": "{w_no_eta} J",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -5571,16 +5571,16 @@
             900
           ]
         },
-        "constraint": "(M_g * (t_target - 20)) % 60 == 0 and t_target != 50",
+        "constraint": "20 < t_target < 80 and (M_g * (t_target - 20)) % 60 == 0",
         "derived": {
           "d_cold": "t_target - 20",
-          "d_hot": "80 - t_target",
           "m_hot": "int(round(M_g * (t_target - 20) / 60))",
-          "m_cold": "int(round(M_g * (80 - t_target) / 60))",
-          "w_half": "int(round(M_g / 2))",
           "w_ratio_inv": "round((t_target - 20) / (80 - t_target), 2)",
           "w_diff": "M_g",
-          "w_d_sum": "60"
+          "w_cold_end": "t_target",
+          "w_add_initial": "t_target + 20",
+          "w_ignore_cold": "round(M_g * t_target / 80, 2)",
+          "w_ignore_baseline": "round(M_g * (t_target - 20) / 80, 2)"
         }
       },
       "stem_zh_template": "忽略容器吸热，液态水的比热容视为常数。欲配制总质量为 $M = {M_g}\\text{ g}$、温度为 $t = {t_target}\\ ^\\circ\\text{C}$ 的温水，现有 $t_1 = 20\\ ^\\circ\\text{C}$ 的冷水与 $t_2 = 80\\ ^\\circ\\text{C}$ 的热水（忽略混合热损失）。请先求冷水的温度升高量 $\\Delta t_{\\text{冷}}$，再由热平衡方程求所需热水的质量 $m_{\\text{热}}$（单位：$\\text{g}$）。",
@@ -5591,17 +5591,17 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "第一步，由热平衡 $m_{\\text{冷}}(t - t_1) = m_{\\text{热}}(t_2 - t)$ 得 $m_{\\text{热}} / M = (t - t_1)/(t_2 - t_1)$，先求冷水需要升高的温度 $\\Delta t_{\\text{冷}} = t - 20$（单位：$^\\circ\\text{C}$，填数值）。",
-          "action_zh": "冷水升高的温度 Δt冷 = t - 20",
-          "why_zh": "由杠杆法（热平衡反比关系）：$m_{\\text{冷}} : m_{\\text{热}} = (t_2 - t) : (t - t_1)$。",
+          "prompt_zh": "要达到配制要求，冷水应升温多少摄氏度？请填数值。",
+          "action_zh": "计算冷水升高的度数",
+          "why_zh": "冷水在混合前的温度已知，混合后达到目标温度。温升等于末温减初温。",
           "checker": "physics.check_thermal_calorimetry",
           "enforce_target_unit": false,
           "quantity_kind": "temp_diff",
           "unit_suffix": "°C",
           "expected_answer": "{d_cold}",
           "distractor_misconceptions": {
-            "{d_hot}": "jp_specific_heat_dt_err",
-            "{w_d_sum}": "jp_heat_transfer_energy_dir"
+            "{w_cold_end}": "jp_specific_heat_dt_err",
+            "{w_add_initial}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5612,13 +5612,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "算冷水温升时，起点用冷水还是热水的初温？",
+              "prompt_zh": "若改变目标水温，要重新确定冷水的哪个温度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "冷水的初温",
-                "热水的初温"
+                "末温",
+                "初温"
               ],
-              "sub_expected": "冷水的初温",
+              "sub_expected": "末温",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5633,7 +5633,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $m_{\\text{热}} = M \\cdot \\frac{t - t_1}{t_2 - t_1}$ 计算所需 $80\\ ^\\circ\\text{C}$ 热水的质量（单位：$\\text{g}$，填数值）。",
+          "prompt_zh": "求配制这份温水所需的热水质量。以克为单位填数值。",
           "action_zh": "按温度差比例求热水质量",
           "why_zh": "$m_{\\text{热}} = {M_g} \\times \\frac{{d_cold}}{60} = {m_hot}\\text{ g}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -5642,9 +5642,9 @@
           "unit_suffix": "g",
           "expected_answer": "{m_hot}",
           "distractor_misconceptions": {
-            "{m_cold}": "jp_specific_heat_dt_err",
-            "{w_half}": "jp_heat_transfer_energy_dir",
-            "{w_diff}": "jp_specific_heat_dt_err"
+            "{w_ignore_cold}": "jp_specific_heat_dt_err",
+            "{w_ignore_baseline}": "formula_misapplied",
+            "{w_diff}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5681,21 +5681,21 @@
         },
         {
           "is_correct": false,
-          "text_zh": "{m_cold} g",
+          "text_zh": "{w_ignore_cold} g",
           "answer_value": "B",
           "misconception_code": "jp_specific_heat_dt_err"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_half} g",
+          "text_zh": "{w_ignore_baseline} g",
           "answer_value": "C",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_diff} g",
           "answer_value": "D",
-          "misconception_code": "jp_specific_heat_dt_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5709,12 +5709,12 @@
           {
             "key": "A",
             "text": "100 g",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "200 g",
-            "misconception_code": "jp_heat_transfer_energy_dir"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -5724,7 +5724,7 @@
           {
             "key": "D",
             "text": "600 g",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "converse_confusion"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5750,7 +5750,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_specific_heat_dt_err",
-              "B": "jp_heat_transfer_energy_dir"
+              "B": "jp_specific_heat_dt_err"
             },
             "hints": [
               {
@@ -5797,9 +5797,9 @@
               "D": "600 g"
             },
             "distractor_misconceptions": {
-              "A": "jp_specific_heat_dt_err",
-              "B": "jp_heat_transfer_energy_dir",
-              "D": "jp_specific_heat_dt_err"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -5858,18 +5858,18 @@
         },
         {
           "key": "B",
-          "text": "{m_cold} g",
+          "text": "{w_ignore_cold} g",
           "misconception_code": "jp_specific_heat_dt_err"
         },
         {
           "key": "C",
-          "text": "{w_half} g",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "text": "{w_ignore_baseline} g",
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w_diff} g",
-          "misconception_code": "jp_specific_heat_dt_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -5890,10 +5890,10 @@
           "s1_w1": "进气门和排气门同时打开，活塞向上运动",
           "s1_w2": "进气门关闭、排气门打开，活塞向下运动",
           "s1_w3": "两个气门都关闭，活塞向下运动",
-          "ok": "进气门打开、排气门关闭，活塞向下运动吸入空气和汽油混合物，依靠飞轮惯性完成",
+          "ok": "进气门打开、排气门关闭，活塞向下运动吸入空气和汽油混合物，主要由持续转动的飞轮带动完成",
           "w1": "进气门关闭、排气门打开，活塞向上运动",
-          "w2": "两气门全闭，活塞向下运动将内能转化为机械能",
-          "w3": "进气门打开、排气门关闭，活塞向上运动"
+          "w2": "进气门打开时，燃气膨胀做功把内能转化为机械能",
+          "w3": "只要活塞向下，不管哪个气门打开都能吸入新鲜混合气"
         },
         {
           "sc": "四冲程汽油机正在执行压缩冲程",
@@ -5901,21 +5901,21 @@
           "s1_w1": "进气门打开、排气门关闭，活塞向上运动",
           "s1_w2": "两气门关闭、活塞向上运动，将内能转化为机械能",
           "s1_w3": "两气门关闭、活塞向下运动，机械能转化为内能",
-          "ok": "进气门和排气门均关闭，活塞向上运动，将机械能转化为混合气体的内能，依靠飞轮惯性完成",
+          "ok": "进气门和排气门均关闭，活塞向上运动，将机械能转化为混合气体的内能，主要由持续转动的飞轮带动完成",
           "w1": "两气门均关闭，活塞向下运动，内能转化为机械能",
           "w2": "两气门均关闭，活塞向上运动，内能转化为机械能",
-          "w3": "排气门打开，活塞向上运动"
+          "w3": "只要活塞向上，就能断定正把气体密闭压缩"
         },
         {
           "sc": "四冲程汽油机正在执行做功冲程",
-          "s1_ok": "火花塞点火使燃气猛烈膨胀推动活塞向下运动，两气门均关闭，将内能转化为机械能，唯一对外做功冲程",
+          "s1_ok": "压缩冲程末火花塞打火，混合气燃烧，随后高温高压燃气推动活塞向下。两气门关闭，这是向曲轴输出机械功的冲程",
           "s1_w1": "两气门关闭，活塞向上运动，将内能转化为机械能",
           "s1_w2": "两气门关闭，活塞向下运动，将机械能转化为内能",
           "s1_w3": "排气门打开，燃气向下推动活塞",
           "ok": "进气门和排气门均关闭，火花塞点火后高温高压燃气推活塞向下运动，将内能转化为机械能对外提供动力",
           "w1": "两气门关闭，活塞向下运动，将机械能转化为内能",
           "w2": "两气门关闭，活塞向上运动，将内能转化为机械能",
-          "w3": "做功冲程同样要靠飞轮惯性带动完成"
+          "w3": "只有排气门打开，燃气才能推动活塞对外做功"
         },
         {
           "sc": "四冲程汽油机正在执行排气冲程",
@@ -5923,13 +5923,13 @@
           "s1_w1": "进气门打开、排气门关闭，活塞向上运动",
           "s1_w2": "两气门都关闭，活塞向上运动排出废气",
           "s1_w3": "排气门打开、进气门关闭，活塞向下运动",
-          "ok": "进气门关闭、排气门打开，活塞向上运动排出废气，依靠飞轮惯性完成",
+          "ok": "进气门关闭、排气门打开，活塞向上运动排出废气，主要由持续转动的飞轮带动完成",
           "w1": "进气门关闭、排气门打开，活塞向下运动",
-          "w2": "两气门都打开，活塞向上运动",
-          "w3": "排气冲程将内能转化为机械能"
+          "w2": "排气时活塞向上，主要靠废气内能转化为机械能推动",
+          "w3": "只要活塞向上就能排气，无需打开排气门"
         }
       ],
-      "stem_zh_template": "观察单缸四冲程汽油机的简化模型，进气时吸入已混合的汽油和空气。{sc}。分析气门状态、活塞方向与能量变化。",
+      "stem_zh_template": "观察单缸四冲程汽油机的简化模型，正常运转，气门开闭时刻简化为冲程交界时刻，进气时吸入已混合的汽油和空气。{sc}。分析气门状态、活塞方向与能量变化。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -5953,7 +5953,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_engine_stroke_valves_mix",
-            "C": "jp_heat_contain_temp_mix",
+            "C": "jp_engine_stroke_valves_mix",
             "D": "jp_engine_stroke_valves_mix"
           },
           "hints": [
@@ -5965,13 +5965,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在理想示意图里，压缩冲程的两气门怎样？",
+              "prompt_zh": "在简化模型中，若活塞向上且排气门已打开，气缸中气体的质量会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "均打开",
-                "均关闭"
+                "增加",
+                "减少"
               ],
-              "sub_expected": "均关闭",
+              "sub_expected": "减少",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6003,7 +6003,7 @@
           "distractor_misconceptions": {
             "B": "jp_engine_stroke_valves_mix",
             "C": "jp_heat_contain_temp_mix",
-            "D": "jp_engine_stroke_valves_mix"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6054,12 +6054,12 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "在四冲程汽油机一个完整工作循环的四个冲程中，分辨哪两个冲程伴随明显的机械能与内能相互转化。",
+        "stem_zh": "在正常运转的单缸四冲程汽油机一个完整工作循环的四个冲程中，分辨哪两个冲程伴随明显的机械能与内能相互转化。",
         "expected_answer": "压缩冲程：机械能→内能；做功冲程：内能→机械能",
         "final_answer": "压缩冲程：机械能→内能；做功冲程：内能→机械能",
         "action_zh": "压缩冲程：机械能→内能；做功冲程：内能→机械能",
@@ -6083,7 +6083,7 @@
           {
             "key": "D",
             "text": "两个冲程都是机械能→内能",
-            "misconception_code": "jp_engine_stroke_valves_mix"
+            "misconception_code": "jp_heat_contain_temp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6094,7 +6094,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "四个冲程中，靠飞轮惯性完成的有几个冲程？",
+            "prompt_zh": "四个冲程中，主要靠飞轮带动活塞完成的有几个？",
             "action_zh": "3 个冲程，吸气、压缩、排气，只有做功冲程对外提供动力",
             "why_zh": "在单缸四冲程模型中，只有一个冲程由燃气对外输出机械功，其余阶段需要飞轮等带动。",
             "checker": "choice.exact_with_misconception",
@@ -6110,25 +6110,25 @@
             },
             "distractor_misconceptions": {
               "A": "jp_engine_stroke_valves_mix",
-              "C": "jp_heat_contain_temp_mix",
+              "C": "jp_engine_stroke_valves_mix",
               "D": "jp_engine_stroke_valves_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对进排气门的开闭，再看活塞正在上行还是下行。"
+                "prompt_zh": "列出四个冲程，标记活塞主要由气体还是由飞轮带动。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在理想示意图里，压缩冲程的两气门怎样？",
+                "prompt_zh": "只知道两个气门都关闭，能断定活塞运动方向吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "均打开",
-                  "均关闭"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "均关闭",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6160,7 +6160,7 @@
             "distractor_misconceptions": {
               "B": "jp_engine_stroke_valves_mix",
               "C": "jp_heat_contain_temp_mix",
-              "D": "jp_engine_stroke_valves_mix"
+              "D": "jp_heat_contain_temp_mix"
             },
             "hints": [
               {
@@ -6259,7 +6259,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -6295,7 +6295,7 @@
           "w_rps_100": "int(rpm / 100)"
         }
       },
-      "stem_zh_template": "一台单缸四冲程汽油机工作时飞轮的转速为 $n = {rpm}\\text{ r/min}$。依据“$1$ 个工作循环 = $4$ 个冲程 = 飞轮转 $2$ 圈 = 对外做功 $1$ 次”，请先求飞轮每秒转动的圈数，再求该汽油机每秒对外做功的次数。",
+      "stem_zh_template": "一台单缸四冲程汽油机工作时飞轮的转速为 $n = {rpm}\\text{ r/min}$。求平均每秒的转数和燃气对外做功的次数。",
       "final_answer_template": "{work_s} 次",
       "steps": [
         {
@@ -6313,24 +6313,24 @@
           "expected_answer": "{rps}",
           "distractor_misconceptions": {
             "{work_s}": "jp_engine_stroke_valves_mix",
-            "{w_rps_100}": "jp_power_vs_work_mix"
+            "{w_rps_100}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "除以 60 把每分钟转数化为每秒转数。"
+              "prompt_zh": "检查转速单位中写的是分钟还是秒。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$1$ 分钟等于多少秒？",
+              "prompt_zh": "表示同一段时间，用秒作单位和用分作单位，哪一个数值更大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$60\\text{ s}$",
-                "$100\\text{ s}$"
+                "用秒的数值",
+                "用分的数值"
               ],
-              "sub_expected": "$60\\text{ s}$",
+              "sub_expected": "用秒的数值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6345,7 +6345,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "飞轮转两圈完成一个工作循环。一个气缸在 1 s 内对外做功几次？只填次数。",
+          "prompt_zh": "正常工作时，单缸机平均每秒通过做功冲程向外输出机械功多少次？只填次数。",
           "action_zh": "每秒转数除以 2 得每秒做功次数",
           "why_zh": "单缸四冲程内燃机每完成 $1$ 个循环需经过 $4$ 个冲程、飞轮转 $2$ 圈、对外做功仅 $1$ 次，故每秒做功次数 $= \\text{rps} / 2$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -6355,7 +6355,7 @@
           "expected_answer": "{work_s}",
           "distractor_misconceptions": {
             "{w_no_div2}": "jp_engine_stroke_valves_mix",
-            "{w_strokes}": "jp_engine_stroke_valves_mix",
+            "{w_strokes}": "formula_misapplied",
             "{w_per_min}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -6401,7 +6401,7 @@
           "is_correct": false,
           "text_zh": "{w_strokes} 次",
           "answer_value": "C",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -6431,12 +6431,12 @@
           {
             "key": "C",
             "text": "$36000\\text{ W}$",
-            "misconception_code": "jp_power_vs_work_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "$540000\\text{ W}$",
-            "misconception_code": "jp_engine_stroke_valves_mix"
+            "misconception_code": "jp_si_area_vol_unit_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6463,8 +6463,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_engine_stroke_valves_mix",
-              "C": "jp_power_vs_work_mix",
-              "D": "jp_engine_stroke_valves_mix"
+              "C": "jp_engine_stroke_valves_mix",
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -6475,13 +6475,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一百二十转对应多少个完整四冲程循环？",
+                "prompt_zh": "判断一个循环是否完成，线索是哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "六十个",
-                  "三十个"
+                  "是否又回到下一次吸气冲程的起点",
+                  "活塞是否刚运动到任一端"
                 ],
-                "sub_expected": "六十个",
+                "sub_expected": "是否又回到下一次吸气冲程的起点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6496,7 +6496,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "据此求该单缸柴油机的输出功率是多少瓦特？",
+            "prompt_zh": "按题中模型求平均输出功率，以瓦特为单位。",
             "action_zh": "$9000\\text{ W}$，$15 \\times 600 = 9000\\text{ J/s}$",
             "why_zh": "每秒做功 15 次，按每次做功 600 J 计算一秒的总功，功率用瓦表示。",
             "checker": "choice.exact_with_misconception",
@@ -6512,14 +6512,14 @@
             },
             "distractor_misconceptions": {
               "B": "jp_engine_stroke_valves_mix",
-              "C": "jp_power_vs_work_mix",
-              "D": "jp_engine_stroke_valves_mix"
+              "C": "formula_misapplied",
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先换成每秒转数，辨清一轮工作循环需要转几圈。"
+                "prompt_zh": "检查一秒内有几次做功，每次做了多少功。"
               },
               {
                 "level": 2,
@@ -6578,7 +6578,7 @@
         {
           "key": "C",
           "text": "{w_strokes} 次",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -6643,8 +6643,8 @@
           "unit_suffix": null,
           "expected_answer": "{f_tot}",
           "distractor_misconceptions": {
-            "{w_f_single}": "jp_engine_stroke_valves_mix",
-            "{w_f_no2}": "jp_power_vs_work_mix"
+            "{w_f_single}": "formula_misapplied",
+            "{w_f_no2}": "jp_engine_stroke_valves_mix"
           },
           "hints": [
             {
@@ -6676,7 +6676,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t06.s3",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $P = \\frac{W_{\\text{1秒}}}{1\\text{ s}} = f_{\\text{总}} \\cdot W_0$ 求多缸汽油机的输出功率（单位：$\\text{W}$，填数值）。",
+          "prompt_zh": "该多缸汽油机的平均输出功率有多少瓦？只填数值。",
           "action_zh": "每秒总做功次数乘单次做功 W0 得功率 W",
           "why_zh": "$P = {f_tot} \\times {W0} = {P_W}\\text{ W}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -6685,7 +6685,7 @@
           "unit_suffix": "W",
           "expected_answer": "{P_W}",
           "distractor_misconceptions": {
-            "{w_no_n}": "jp_engine_stroke_valves_mix",
+            "{w_no_n}": "formula_misapplied",
             "{w_no_div2}": "jp_engine_stroke_valves_mix",
             "{w_per_min}": "jp_si_area_vol_unit_err"
           },
@@ -6726,7 +6726,7 @@
           "is_correct": false,
           "text_zh": "{w_no_n} W",
           "answer_value": "B",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -6744,14 +6744,14 @@
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
         "stem_zh": "按进气前形成混合气的汽油机与传统柴油机简化模型比较。对比汽车四冲程汽油机与重型卡车四冲程柴油机的结构与工作特点。",
-        "expected_answer": "压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机",
-        "final_answer": "压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机",
-        "action_zh": "压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机",
+        "expected_answer": "压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧",
+        "final_answer": "压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧",
+        "action_zh": "压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧",
         "why_zh": "柴油机先压缩空气使其升温，喷入的柴油达到着火条件后燃烧，不依靠汽油机的火花塞点火。",
         "final_options": [
           {
             "key": "A",
-            "text": "压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机",
+            "text": "压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧",
             "is_correct": "true"
           },
           {
@@ -6762,7 +6762,7 @@
           {
             "key": "C",
             "text": "外部明火加热式",
-            "misconception_code": "jp_power_vs_work_mix"
+            "misconception_code": "jp_engine_stroke_valves_mix"
           },
           {
             "key": "D",
@@ -6779,7 +6779,7 @@
             "kc_id": "j_phys.u09.t06.s3",
             "answer_type": "choice",
             "prompt_zh": "汽油机与柴油机在气缸顶部构造及吸气冲程吸入物质上有什么核心差异？",
-            "action_zh": "汽油机顶装火花塞、吸入空气和汽油混合物；柴油机顶装喷油嘴、仅吸入纯净空气",
+            "action_zh": "汽油机顶装火花塞、吸入空气和汽油混合物；柴油机顶装喷油嘴，吸气冲程只吸入空气",
             "why_zh": "在题设简化模型中，汽油机吸入可燃混合气，柴油机先吸入空气，压缩后再喷油。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6788,37 +6788,37 @@
             "expected_answer": "B",
             "options": {
               "A": "柴油机顶装火花塞，汽油机顶装喷油嘴",
-              "B": "汽油机顶装火花塞、吸入空气和汽油混合物；柴油机顶装喷油嘴、仅吸入纯净空气",
-              "C": "两者吸气冲程都只吸入纯空气",
+              "B": "汽油机顶装火花塞、吸入空气和汽油混合物；柴油机顶装喷油嘴，吸气冲程只吸入空气",
+              "C": "两者吸气冲程都只吸入空气",
               "D": "两者都是靠火花塞点燃燃料"
             },
             "distractor_misconceptions": {
               "A": "jp_engine_stroke_valves_mix",
-              "C": "jp_power_vs_work_mix",
+              "C": "jp_engine_stroke_valves_mix",
               "D": "jp_engine_stroke_valves_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较普通四冲程汽油机与柴油机吸入气体的成分和点火装置。"
+                "prompt_zh": "从进气口到气缸，分别跟踪燃料和空气在什么时候混合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在常见压燃式柴油机中，压缩期间升温的是空气还是已经喷入的大量柴油？",
+                "prompt_zh": "若进气前已经形成混合气，燃料进入气缸还要等到压缩结束吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "已喷入的大量柴油",
-                  "空气"
+                  "要",
+                  "不用"
                 ],
-                "sub_expected": "空气",
+                "sub_expected": "不用",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在题设简化模型中，汽油机吸入可燃混合气，柴油机先吸入空气，压缩后再喷油。由此可得“汽油机顶装火花塞、吸入空气和汽油混合物；柴油机顶装喷油嘴、仅吸入纯净空气”。"
+                "prompt_zh": "在题设简化模型中，汽油机吸入可燃混合气，柴油机先吸入空气，压缩后再喷油。由此可得“汽油机顶装火花塞、吸入空气和汽油混合物；柴油机顶装喷油嘴，吸气冲程只吸入空气”。"
               }
             ]
           },
@@ -6828,7 +6828,7 @@
             "kc_id": "j_phys.u09.t06.s3",
             "answer_type": "choice",
             "prompt_zh": "柴油机压缩冲程末气缸内空气压强与温度极高，其点火方式称为？",
-            "action_zh": "压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机",
+            "action_zh": "压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧",
             "why_zh": "柴油机先压缩空气使其升温，喷入的柴油达到着火条件后燃烧，不依靠汽油机的火花塞点火。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6836,14 +6836,14 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机",
+              "A": "压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧",
               "B": "点燃式，火花塞打火",
               "C": "外部明火加热式",
               "D": "柴油机没有压缩冲程"
             },
             "distractor_misconceptions": {
               "B": "jp_engine_stroke_valves_mix",
-              "C": "jp_power_vs_work_mix",
+              "C": "jp_engine_stroke_valves_mix",
               "D": "jp_engine_stroke_valves_mix"
             },
             "hints": [
@@ -6867,7 +6867,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "柴油机先压缩空气使其升温，喷入的柴油达到着火条件后燃烧，不依靠汽油机的火花塞点火。由此可得“压燃式，喷油嘴喷入雾状柴油遇高温空气自动着火，通常效率高于汽油机”。"
+                "prompt_zh": "柴油机先压缩空气使其升温，喷入的柴油达到着火条件后燃烧，不依靠汽油机的火花塞点火。由此可得“压燃式，喷油嘴喷入的雾状柴油在高温空气中达到着火条件后自行燃烧”。"
               }
             ]
           }
@@ -6904,7 +6904,7 @@
         {
           "key": "B",
           "text": "{w_no_n} W",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6948,7 +6948,7 @@
           "w_double": "int(round(V_m3 * 80000000))"
         }
       },
-      "stem_zh_template": "气体体积和体积热值对应相同温度和压强，燃料组成不变。已知天然气的热值为 $q = 4.0\\times 10^7\\text{ J/m}^3$，某家庭灶具完全燃烧了体积为 $V = {V_m3}\\text{ m}^3$ 的天然气。请先判断燃烧掉一半天然气后剩余天然气热值的变化，再计算此次完全燃烧放出的总热量 $Q_{\\text{放}}$（单位：$\\text{J}$）。",
+      "stem_zh_template": "气体体积和体积热值对应相同温度和压强，燃料组成不变。已知天然气的热值为 $q = 4.0\\times 10^7\\text{ J/m}^3$，某家庭灶具将体积为 $V = {V_m3}\\text{ m}^3$ 的这份天然气分两次等量完全燃烧。请先判断燃烧掉一半天然气后剩余天然气热值的变化，再计算此次完全燃烧放出的总热量 $Q_{\\text{放}}$（单位：$\\text{J}$）。",
       "final_answer_template": "{Q_J} J",
       "steps": [
         {
@@ -6972,7 +6972,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_formula_causal_reverse",
-            "C": "jp_si_area_vol_unit_err",
+            "C": "jp_formula_causal_reverse",
             "D": "jp_formula_causal_reverse"
           },
           "hints": [
@@ -6984,13 +6984,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "燃料没有完全燃烧时，热值 $q$ 会变小吗？",
+              "prompt_zh": "对同一种气体比较每立方米燃料的热值，体积计量条件是否应相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会，只是实际放出的热量少于 $mq$ 或 $Vq$",
-                "会，热值变小"
+                "可以任意改变",
+                "应相同"
               ],
-              "sub_expected": "不会，只是实际放出的热量少于 $mq$ 或 $Vq$",
+              "sub_expected": "应相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7005,7 +7005,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t07.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由气体燃料放热公式 $Q_{\\text{放}} = Vq$ 计算完全燃烧 ${V_m3}\\text{ m}^3$ 天然气放出的热量（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "两次完全燃烧总共放出多少热量？以焦耳为单位填数值。",
           "action_zh": "用体积乘以气体热值 Q放 = Vq",
           "why_zh": "固体液体常用 $Q_{\\text{放}} = mq$，气体燃料常用 $Q_{\\text{放}} = Vq$，此处 $Q_{\\text{放}} = {V_m3} \\times 4.0\\times 10^7 = {Q_J}\\text{ J}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -7016,7 +7016,7 @@
           "distractor_misconceptions": {
             "{w_half}": "jp_formula_causal_reverse",
             "{w_10x}": "jp_si_area_vol_unit_err",
-            "{w_double}": "jp_formula_causal_reverse"
+            "{w_double}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7067,12 +7067,12 @@
           "is_correct": false,
           "text_zh": "{w_double} J",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "已知无烟煤热值 $q = 3.4\\times 10^7\\text{ J/kg}$，火箭常用液氢作燃料（$q_{\\text{氢}} = 1.4\\times 10^8\\text{ J/kg}$）。",
+        "stem_zh": "已知无烟煤热值 $q = 3.4\\times 10^7\\text{ J/kg}$，有的火箭选用液氢作燃料（$q_{\\text{氢}} = 1.4\\times 10^8\\text{ J/kg}$）。",
         "expected_answer": "$6.8\\times 10^6\\text{ J}$，注意先将 $200\\text{ g}$ 换算为 $0.2\\text{ kg}$",
         "final_answer": "$6.8\\times 10^6\\text{ J}$，注意先将 $200\\text{ g}$ 换算为 $0.2\\text{ kg}$",
         "action_zh": "$6.8\\times 10^6\\text{ J}$，注意先将 $200\\text{ g}$ 换算为 $0.2\\text{ kg}$",
@@ -7081,7 +7081,7 @@
           {
             "key": "A",
             "text": "$6.8\\times 10^9\\text{ J}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_si_area_vol_unit_err"
           },
           {
             "key": "B",
@@ -7091,7 +7091,7 @@
           {
             "key": "C",
             "text": "$1.7\\times 10^7\\text{ J}$",
-            "misconception_code": "jp_si_area_vol_unit_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -7107,8 +7107,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "火箭选用液态氢作为燃料的主要物理原因是什么？",
-            "action_zh": "液氢的热值极大，完全燃烧相同质量时释放的热量远多于其他常规燃料",
+            "prompt_zh": "只根据给出的质量热值，液氢与无烟煤相比有什么优势？",
+            "action_zh": "等质量完全燃烧时液氢释放的热量更多",
             "why_zh": "热值所描述的是单位质量燃料完全燃烧放出的热量，比较时要用相同的质量作基准。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -7118,13 +7118,13 @@
             "options": {
               "A": "液氢的密度很大",
               "B": "液氢的比热容很小",
-              "C": "液氢的热值极大，完全燃烧相同质量时释放的热量远多于其他常规燃料",
+              "C": "等质量完全燃烧时液氢释放的热量更多",
               "D": "液氢燃烧不需要氧气"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
-              "B": "jp_si_area_vol_unit_err",
-              "D": "jp_formula_causal_reverse"
+              "A": "jp_density_mass_unit_mix",
+              "B": "jp_specific_heat_compare_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7147,7 +7147,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "热值所描述的是单位质量燃料完全燃烧放出的热量，比较时要用相同的质量作基准。由此可得“液氢的热值极大，完全燃烧相同质量时释放的热量远多于其他常规燃料”。"
+                "prompt_zh": "热值所描述的是单位质量燃料完全燃烧放出的热量，比较时要用相同的质量作基准。由此可得“等质量完全燃烧时液氢释放的热量更多”。"
               }
             ]
           },
@@ -7171,8 +7171,8 @@
               "D": "$3.4\\times 10^6\\text{ J}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
-              "C": "jp_si_area_vol_unit_err",
+              "A": "jp_si_area_vol_unit_err",
+              "C": "formula_misapplied",
               "D": "jp_formula_causal_reverse"
             },
             "hints": [
@@ -7242,7 +7242,7 @@
         {
           "key": "D",
           "text": "{w_double} J",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -7271,19 +7271,19 @@
             0.05
           ]
         },
-        "constraint": "(m_kg * 50) < (V_m3 * 10000) and (m_kg * 50 * 2) != int(round(V_m3 * 10000)) and (m_kg * 50 * 100) % int(round(V_m3 * 10000)) == 0",
+        "constraint": "m_kg * 50 < int(round(V_m3 * 10000))",
         "derived": {
           "Q_abs": "m_kg * 210000",
           "Q_rel": "int(round(V_m3 * 42000000))",
           "eta_pct": "round((m_kg * 210000) / (V_m3 * 42000000) * 100, 2)",
           "w_inv": "round((V_m3 * 42000000) / (m_kg * 210000) * 100, 2)",
           "w_100": "100",
-          "w_loss": "round((1 - (m_kg * 210000) / (V_m3 * 42000000)) * 100, 2)",
           "w_Q_t2": "m_kg * 294000",
-          "w_Q_t0": "m_kg * 84000"
+          "w_Q_t0": "m_kg * 84000",
+          "w_fraction": "round((m_kg * 210000) / (V_m3 * 42000000), 4)"
         }
       },
-      "stem_zh_template": "气体体积与体积热值按相同温压条件计。用燃气灶将质量为 $m = {m_kg}\\text{ kg}$ 的水从 $20\\ ^\\circ\\text{C}$ 加热到 $70\\ ^\\circ\\text{C}$（$c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$），共完全燃烧了体积为 $V = {V_m3}\\text{ m}^3$ 的天然气（$q = 4.2\\times 10^7\\text{ J/m}^3$）。请先求水吸收的热量 $Q_{\\text{吸}}$，再求该燃气灶的热效率 $\\eta$（单位：$\\%$）。",
+      "stem_zh_template": "在模拟实验中，水量不变，燃气燃烧释放的能量有一部分散失。气体体积与体积热值按相同温压条件计。用燃气灶将质量为 $m = {m_kg}\\text{ kg}$ 的水从 $20\\ ^\\circ\\text{C}$ 加热到 $70\\ ^\\circ\\text{C}$（$c_{\\text{水}} = 4.2\\times 10^3\\text{ J/(kg}\\cdot^\\circ\\text{C)}$），共完全燃烧了体积为 $V = {V_m3}\\text{ m}^3$ 的天然气（$q = 4.2\\times 10^7\\text{ J/m}^3$）。请先求水吸收的热量 $Q_{\\text{吸}}$，再求该燃气灶的热效率 $\\eta$（单位：$\\%$）。",
       "final_answer_template": "{eta_pct}%",
       "steps": [
         {
@@ -7291,7 +7291,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由 $Q_{\\text{吸}} = c_{\\text{水}} m \\Delta t$ 计算水吸收的热量（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "从开始加热到题给末温，水吸收了多少热量？以焦耳为单位填数值。",
           "action_zh": "算水吸收热量 Q吸 = 4200 × m × (70 - 20)",
           "why_zh": "水升温 $\\Delta t = 70 - 20 = 50\\ ^\\circ\\text{C}$，故 $Q_{\\text{吸}} = 4200 \\times {m_kg} \\times 50 = {Q_abs}\\text{ J}$。",
           "checker": "physics.check_thermal_calorimetry",
@@ -7333,18 +7333,18 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步先算天然气完全燃烧放热 $Q_{\\text{放}} = Vq = {Q_rel}\\text{ J}$，再由 $\\eta = \\frac{Q_{\\text{吸}}}{Q_{\\text{放}}} \\times 100\\%$ 求热效率（单位：$\\%$，填百分号前数值）。",
+          "prompt_zh": "求本次燃气灶烧水的热效率，填百分号前的数值。",
           "action_zh": "有用吸热除以燃料总放热乘 100%",
-          "why_zh": "由于炉灶散热、水壶吸热与烟气带走热量，热效率 $\\eta$ 恒小于 $100\\%$。",
+          "why_zh": "用水的实际吸热量除以燃料完全燃烧的放热量。水未得到的能量还可能用于加热容器或由烟气带走。",
           "checker": "physics.check_heat_efficiency",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "%",
           "expected_answer": "{eta_pct}",
           "distractor_misconceptions": {
-            "{w_inv}": "jp_heat_engine_eff_err",
-            "{w_100}": "jp_mech_efficiency_err",
-            "{w_loss}": "jp_heat_engine_eff_err"
+            "{w_inv}": "formula_misapplied",
+            "{w_100}": "domain_boundary_omitted",
+            "{w_fraction}": "jp_heat_engine_eff_err"
           },
           "hints": [
             {
@@ -7355,19 +7355,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "燃气灶烧水的热效率能达到 $100\\%$ 吗？",
+              "prompt_zh": "若每立方米燃气的热值不变，完全燃烧的体积加倍，总放热量怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，因为不可避免存在散热与废气带走热量",
-                "能，只要水壶加盖就可以"
+                "不变",
+                "加倍"
               ],
-              "sub_expected": "不能，因为不可避免存在散热与废气带走热量",
+              "sub_expected": "加倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\eta = ({Q_abs} / {Q_rel}) \\times 100\\% = {eta_pct}\\%$"
+              "prompt_zh": "$Q_{\\text{放}} = {V_m3}\\times 4.2\\times10^7 = {Q_rel}\\text{ J}$，故 $\\eta = ({Q_abs}/{Q_rel})\\times100\\% = {eta_pct}\\%$。"
             }
           ]
         }
@@ -7383,24 +7383,24 @@
           "is_correct": false,
           "text_zh": "{w_inv}%",
           "answer_value": "B",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_100}%",
           "answer_value": "C",
-          "misconception_code": "jp_mech_efficiency_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_loss}%",
+          "text_zh": "{w_fraction}%",
           "answer_value": "D",
           "misconception_code": "jp_heat_engine_eff_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "热机在一段时间内完全燃烧燃料，释放 5.0 MJ 能量，输出有用机械功 1.5 MJ。测得散热损失 1.4 MJ，摩擦等其他损耗 0.4 MJ。其余能量全部由废气带走。",
+        "stem_zh": "热机稳定工作，无储能变化，各项损耗无重叠。在一段时间内完全燃烧燃料，释放 5.0 MJ 能量，输出有用机械功 1.5 MJ。测得散热损失 1.4 MJ，摩擦等其他损耗 0.4 MJ。其余能量全部由废气带走。",
         "expected_answer": "废气带走 34%",
         "final_answer": "废气带走 34%",
         "action_zh": "废气带走 34%",
@@ -7414,12 +7414,12 @@
           {
             "key": "B",
             "text": "摩擦占 8%，是最大损失",
-            "misconception_code": "jp_mech_efficiency_err"
+            "misconception_code": "jp_heat_engine_eff_err"
           },
           {
             "key": "C",
             "text": "废气带走 70%",
-            "misconception_code": "jp_specific_heat_dt_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -7450,7 +7450,7 @@
             },
             "distractor_misconceptions": {
               "B": "jp_heat_engine_eff_err",
-              "C": "jp_mech_efficiency_err"
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -7498,8 +7498,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_heat_engine_eff_err",
-              "B": "jp_mech_efficiency_err",
-              "C": "jp_specific_heat_dt_err"
+              "B": "jp_heat_engine_eff_err",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7559,16 +7559,16 @@
         {
           "key": "B",
           "text": "{w_inv}%",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w_100}%",
-          "misconception_code": "jp_mech_efficiency_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
-          "text": "{w_loss}%",
+          "text": "{w_fraction}%",
           "misconception_code": "jp_heat_engine_eff_err"
         }
       ]
@@ -7605,7 +7605,7 @@
             4
           ]
         },
-        "constraint": "(F_N * v_mps * t_s) < (m_kg * 45000000) and (F_N * v_mps * t_s * 100) % (m_kg * 45000000) == 0 and (F_N * v_mps * t_s * 100) / (m_kg * 45000000) != 50",
+        "constraint": "F_N * v_mps * t_s < m_kg * 45000000",
         "derived": {
           "v_kmh": "int(round(v_mps * 3.6))",
           "W_use": "F_N * v_mps * t_s",
@@ -7613,12 +7613,12 @@
           "eta_pct": "round((F_N * v_mps * t_s) / (m_kg * 45000000) * 100, 2)",
           "w_no_conv": "round((F_N * round(v_mps * 3.6) * t_s) / (m_kg * 45000000) * 100, 2)",
           "w_inv": "round((m_kg * 45000000) / (F_N * v_mps * t_s) * 100, 2)",
-          "w_loss": "round((1 - (F_N * v_mps * t_s) / (m_kg * 45000000)) * 100, 2)",
           "w_W_kmh": "int(round(F_N * v_mps * 3.6 * t_s))",
-          "w_W_P": "F_N * v_mps"
+          "w_W_P": "F_N * v_mps",
+          "w_fraction": "round((F_N * v_mps * t_s) / (m_kg * 45000000), 4)"
         }
       },
-      "stem_zh_template": "按燃料完全燃烧计算，忽略传动损失。一辆汽车在平直公路上以 $v = {v_kmh}\\text{ km/h}$ 的速度匀速行驶 $t = {t_s}\\text{ s}$，行驶过程中受到的恒定牵引力为 $F = {F_N}\\text{ N}$，共消耗汽油 $m = {m_kg}\\text{ kg}$（已知汽油热值 $q = 4.5\\times 10^7\\text{ J/kg}$）。请先将速度精确换算为 $\\text{m/s}$ 并求牵引力所做的有用功 $W_{\\text{有}}$，再求该发动机的热机效率 $\\eta$（单位：$\\%$）。",
+      "stem_zh_template": "以下为能量收支模型的模拟数据，用来核算效率，不代表实际汽油车的典型性能。按燃料完全燃烧计算，燃料是唯一能量来源，发动机无储能变化，忽略传动损失。一辆汽车在平直公路上以 $v = {v_kmh}\\text{ km/h}$ 的速度匀速行驶 $t = {t_s}\\text{ s}$，行驶过程中受到的恒定牵引力为 $F = {F_N}\\text{ N}$，共消耗汽油 $m = {m_kg}\\text{ kg}$（已知汽油热值 $q = 4.5\\times 10^7\\text{ J/kg}$）。请先将速度精确换算为 $\\text{m/s}$ 并求牵引力所做的有用功 $W_{\\text{有}}$，再求该发动机的热机效率 $\\eta$（单位：$\\%$，除不尽时四舍五入到小数点后两位）。",
       "final_answer_template": "{eta_pct}%",
       "steps": [
         {
@@ -7635,7 +7635,7 @@
           "unit_suffix": "J",
           "expected_answer": "{W_use}",
           "distractor_misconceptions": {
-            "{w_W_kmh}": "jp_speed_unit_unconverted",
+            "{w_W_kmh}": "jp_si_area_vol_unit_err",
             "{w_W_P}": "jp_power_vs_work_mix"
           },
           "hints": [
@@ -7668,9 +7668,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t07.s3",
           "answer_type": "numeric",
-          "prompt_zh": "用这段路程的燃料消耗量，求发动机的效率。填百分号前的数值。",
+          "prompt_zh": "用相同时间内的有用功和燃料释放的能量，求发动机的效率。填百分号前的数值，除不尽时四舍五入到小数点后两位。",
           "action_zh": "有用机械功除以汽油完全燃烧放热乘 100%",
-          "why_zh": "效率是同量纲能量（功与热量，单位均为 J）之比，不可拿功率 W 除以热量 J。",
+          "why_zh": "计算牵引力做的功，再与同一时间内汽油完全燃烧释放的能量比较。两者都用焦耳表示。",
           "checker": "physics.check_heat_efficiency",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -7678,14 +7678,14 @@
           "expected_answer": "{eta_pct}",
           "distractor_misconceptions": {
             "{w_no_conv}": "jp_si_area_vol_unit_err",
-            "{w_inv}": "jp_heat_engine_eff_err",
-            "{w_loss}": "jp_heat_engine_eff_err"
+            "{w_inv}": "formula_misapplied",
+            "{w_fraction}": "jp_heat_engine_eff_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "统一功率和时间单位，再比较输出功和燃料释放的总能量。"
+              "prompt_zh": "核对两项能量各自的来源和单位。"
             },
             {
               "level": 2,
@@ -7702,7 +7702,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\eta = ({W_use} / {Q_fuel}) \\times 100\\% = {eta_pct}\\%$"
+              "prompt_zh": "$Q_{\\text{放}}={m_kg}\\times4.5\\times10^7={Q_fuel}\\text{ J}$，$\\eta=({W_use}/{Q_fuel})\\times100\\%\\approx {eta_pct}\\%$。"
             }
           ]
         }
@@ -7724,11 +7724,11 @@
           "is_correct": false,
           "text_zh": "{w_inv}%",
           "answer_value": "C",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_loss}%",
+          "text_zh": "{w_fraction}%",
           "answer_value": "D",
           "misconception_code": "jp_heat_engine_eff_err"
         }
@@ -7744,12 +7744,12 @@
           {
             "key": "A",
             "text": "$20\\%$",
-            "misconception_code": "jp_heat_engine_eff_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "$60\\%$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_heat_engine_eff_err"
           },
           {
             "key": "C",
@@ -7759,7 +7759,7 @@
           {
             "key": "D",
             "text": "$250\\%$",
-            "misconception_code": "jp_power_vs_work_mix"
+            "misconception_code": "jp_heat_engine_eff_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7785,9 +7785,9 @@
               "D": "$W_{\\text{有}} = 9\\times 10^6\\text{ J}$，$Q_{\\text{放}} = 2.25\\times 10^7\\text{ J}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_heat_engine_eff_err",
-              "B": "jp_speed_unit_unconverted",
-              "C": "jp_power_vs_work_mix"
+              "A": "jp_si_area_vol_unit_err",
+              "B": "formula_misapplied",
+              "C": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -7834,9 +7834,9 @@
               "D": "$250\\%$"
             },
             "distractor_misconceptions": {
-              "A": "jp_heat_engine_eff_err",
-              "B": "jp_speed_unit_unconverted",
-              "D": "jp_power_vs_work_mix"
+              "A": "formula_misapplied",
+              "B": "jp_heat_engine_eff_err",
+              "D": "jp_heat_engine_eff_err"
             },
             "hints": [
               {
@@ -7901,11 +7901,11 @@
         {
           "key": "C",
           "text": "{w_inv}%",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
-          "text": "{w_loss}%",
+          "text": "{w_fraction}%",
           "misconception_code": "jp_heat_engine_eff_err"
         }
       ]
@@ -7926,44 +7926,44 @@
           "s1_ok": "比较不同燃料热值时，应控制被加热的同种液体，水质量相同，且待比较的两种燃料质量相同并燃尽",
           "s1_w1": "应分别用酒精灯加热水和食用油来比较酒精与纸片的热值",
           "s1_w2": "只需让两燃料燃烧相同时间，无需燃尽等质量燃料",
-          "s1_w3": "两个烧杯中水的质量可以随意取不同数值",
+          "s1_w3": "水的质量不必控制，烧杯大小一致就行",
           "ok": "两烧杯装等质量同初温的水，下方放等质量的酒精和碎纸片完全燃尽，通过水升高的温度 $\\Delta t$ 大小反映燃料热值大小",
           "w1": "两烧杯分别装等质量的水和食用油，用同一酒精灯加热",
           "w2": "用等质量酒精和纸片烧水，通过加热时间长短比较热值",
-          "w3": "两烧杯装水体积不同也不影响热值比较"
+          "w3": "假定吸热效率相同，意味着即使燃料未完全燃烧也能测得其真实热值"
         },
         {
-          "sc": "在比较热值实验中，通过观测哪个物理量来间接比较两种燃料完全燃烧放出热量的多少",
+          "sc": "两份等质量的燃料完全燃烧，分别加热等质量同初温的水。要间接比较两种燃料放热量的多少",
           "s1_ok": "不同燃料燃烧快慢不同，故不能用加热时间，而应待等质量燃料全部燃尽后比较等质量水升高的温度 $\\Delta t$",
           "s1_w1": "通过比较两种燃料烧完所用的加热时间长短来比较热值",
           "s1_w2": "燃烧时间越长的燃料热值一定越大",
-          "s1_w3": "直接用温度计插在火焰里测火焰温度即得热值",
+          "s1_w3": "只比较火焰的最高温度，不需要测量水温",
           "ok": "采用转换法：等质量燃料全部燃尽后，相同质量的水升高的温度 $\\Delta t$ 越大，说明该燃料放热越多、热值越大",
-          "w1": "通过比较加热时间长短来比较热值大小",
-          "w2": "通过比较水最终沸腾时间来比较热值",
-          "w3": "两种燃料只要质量相等，水升高温度必然相同"
+          "w1": "让两种燃料质量不同，只比较水升高的温度",
+          "w2": "只记录从点燃到燃尽的时间，燃烧越快热值必越大",
+          "w3": "两种燃料质量相同且吸热效率相同，水升高的温度就一定相同"
         },
         {
-          "sc": "用该简易装置按 $q = \\frac{c_{\\text{水}} m_{\\text{水}} \\Delta t}{m_{\\text{燃料}}}$ 粗略测算酒精热值，发现测得值远小于教材热值表中的标准值 $3.0\\times 10^7\\text{ J/kg}$",
-          "s1_ok": "燃料燃烧放出热量只有一部分被水吸收，大量热量散失到空气、烧杯与铁架台中，且燃料可能未充分燃烧",
-          "s1_w1": "因为实验室内酒精本身的热值发生了衰减变小",
-          "s1_w2": "因为水吸收的热量大于酒精放出的热量",
-          "s1_w3": "因为酒精挥发使测得值大幅偏大",
-          "ok": "存在大量热散失，空气、烧杯吸热及燃烧不充分，导致 $Q_{\\text{水吸}} \\ll Q_{\\text{燃放}}$，故测得热值明显偏小",
-          "w1": "因为酒精自身热值随质量减小而减小",
-          "w2": "测得值通常会远大于真实标准热值",
-          "w3": "只要把水温读数精确到 $0.1\\ ^\\circ\\text{C}$ 就能彻底消除偏小误差"
+          "sc": "在敞口烧杯加热水的实验记录中，未校正散热，按 $q = \\frac{c_{\\text{水}} m_{\\text{水}} \\Delta t}{m_{\\text{燃料}}}$ 粗略测算酒精热值，发现测得值远小于题中给出的参考值 $3.0\\times 10^7\\text{ J/kg}$",
+          "s1_ok": "燃料放出的能量还有一部分被容器和环境吸收。燃烧不充分也是可能的原因",
+          "s1_w1": "只要两组水质量相同，就能保证每组水都吸收了燃料完全燃烧释放的全部能量",
+          "s1_w2": "忽略散热不影响计算，用水吸收的热量就能精确表示燃料放热量",
+          "s1_w3": "只需要重测初温，不必检查燃料是否烧尽",
+          "ok": "水只吸收了部分能量，未校正这部分损失会低估热值。若发生不完全燃烧，也可能使结果偏低",
+          "w1": "只要保证每次水的质量相同，就能消除这类偏差",
+          "w2": "一次测得值偏低足以证明燃料必定未燃尽，其他原因都可排除",
+          "w3": "向空气散失的能量越多，按水温升高算出的热值反而越大"
         },
         {
           "sc": "横向对比“探究比热容实验”与“比较燃料热值实验”在器材与观测指标上的核心区别",
           "s1_ok": "比热容实验中，同样的实际加热功率下，取等质量不同液体，比同时间的温升。热值实验中，用等质量不同燃料完全燃烧，加热等质量同初温的水，比较温升",
           "s1_w1": "两个实验都需要准备不同种类的液体和不同种类的燃料",
           "s1_w2": "两个实验都必须用加热时间长短来表征吸热量",
-          "s1_w3": "比热容实验要等燃料燃尽，热值实验不需等燃料燃尽",
+          "s1_w3": "只要燃料相同，就不用比较被加热液体的质量",
           "ok": "比较比热容时，用相同热源加热不同液体，控制单位时间实际吸热量相同。比较热值时，用不同燃料加热等质量的水，比较等质量燃料完全燃烧后水的温升",
           "w1": "热值实验应控制“燃料同、液体异，水和油”",
           "w2": "热值实验用加热时间表征放热量，比热容实验必须烧干燃料",
-          "w3": "两个实验的装置与测量量完全相同"
+          "w3": "两种实验在任何情况下都能把燃料放出的能量全部算作液体吸热"
         }
       ],
       "stem_zh_template": "{sc}。判断要记录哪些量，或分析误差来源。比较温升时，假定各装置吸热效率近似相同，水未沸腾。",
@@ -7974,7 +7974,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t07.s4",
           "answer_type": "choice",
-          "prompt_zh": "区分两种实验目的，怎样安排对照或分析偏差？",
+          "prompt_zh": "要回答题中的实验问题，怎样安排对照或分析偏差？",
           "action_zh": "{s1_ok}",
           "why_zh": "先确定本次要改变燃料还是被加热的液体，再比较相同质量的样品。",
           "checker": "choice.exact_with_misconception",
@@ -7990,8 +7990,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_ctrl_var_uncontrolled",
-            "C": "jp_specific_heat_compare_err",
-            "D": "jp_heat_engine_eff_err"
+            "C": "domain_boundary_omitted",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -8002,13 +8002,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只比火焰燃烧时间，能否可靠比较热值？",
+              "prompt_zh": "用水温变化间接比较放热时，除了温度资料还要核对水的什么量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "水面形状",
+                "质量"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "质量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8023,7 +8023,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t07.s4",
           "answer_type": "choice",
-          "prompt_zh": "据此选出实验设计及误差归因完全正确的一项：",
+          "prompt_zh": "结合实验条件，哪一项有依据？",
           "action_zh": "{ok}",
           "why_zh": "若吸热效率不同，温升只反映传给水的能量，不能单独确定热值。",
           "checker": "choice.exact_with_misconception",
@@ -8039,7 +8039,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_ctrl_var_uncontrolled",
-            "C": "jp_specific_heat_compare_err",
+            "C": "domain_boundary_omitted",
             "D": "jp_heat_engine_eff_err"
           },
           "hints": [
@@ -8085,7 +8085,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -8096,7 +8096,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "热值实验取相同质量燃料并完全燃烧，吸热效率视为相同。比热容实验保证单位时间吸热相同。实验室有三套装置：甲（酒精烧 $100\\text{ g}$ 水）、乙（煤油烧 $100\\text{ g}$ 水）、丙（酒精烧 $100\\text{ g}$ 食用油）。",
+        "stem_zh": "比较时，各组样品初温相同，液体均不沸腾。热值实验取相同质量燃料并完全燃烧，吸热效率视为相同。比热容实验保证单位时间吸热相同。实验室有三套装置：甲（酒精烧 $100\\text{ g}$ 水）、乙（煤油烧 $100\\text{ g}$ 水）、丙（酒精烧 $100\\text{ g}$ 食用油）。",
         "expected_answer": "甲和丙，燃料均为酒精，仅被加热等质量液体种类不同",
         "final_answer": "甲和丙，燃料均为酒精，仅被加热等质量液体种类不同",
         "action_zh": "甲和丙，燃料均为酒精，仅被加热等质量液体种类不同",
@@ -8104,13 +8104,13 @@
         "final_options": [
           {
             "key": "A",
-            "text": "甲和乙",
+            "text": "甲和乙，改变燃料就可以测出油的比热容",
             "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "B",
-            "text": "乙和丙",
-            "misconception_code": "jp_specific_heat_compare_err"
+            "text": "乙和丙，改变两项条件更能看出温差",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
@@ -8119,8 +8119,8 @@
           },
           {
             "key": "D",
-            "text": "三套都无法比较",
-            "misconception_code": "jp_heat_engine_eff_err"
+            "text": "都不行，液体的体积也必须相同",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8147,8 +8147,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
-              "B": "jp_specific_heat_compare_err",
-              "C": "jp_heat_engine_eff_err"
+              "B": "jp_ctrl_var_uncontrolled",
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -8189,15 +8189,15 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "甲和乙",
-              "B": "乙和丙",
+              "A": "甲和乙，改变燃料就可以测出油的比热容",
+              "B": "乙和丙，改变两项条件更能看出温差",
               "C": "甲和丙，燃料均为酒精，仅被加热等质量液体种类不同",
-              "D": "三套都无法比较"
+              "D": "都不行，液体的体积也必须相同"
             },
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
-              "B": "jp_specific_heat_compare_err",
-              "D": "jp_heat_engine_eff_err"
+              "B": "jp_ctrl_var_uncontrolled",
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -8289,7 +8289,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_specific_heat_compare_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -8310,34 +8310,34 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "汽车停止牵引后在粗糙水平路面上滑行至停下",
+          "sc": "汽车停止牵引，车轮抱死，在粗糙的水平路面上滑行至停下，忽略空气阻力和声能",
           "ok": "汽车机械能减少，主要转化为轮胎、路面等的内能",
           "w1": "汽车停下后能量消失",
-          "w2": "路面摩擦使汽车机械能增加",
+          "w2": "只要车停下，它的内能就会全部消失",
           "w3": "汽车内能自动全部转为动能",
           "p": "机械能的去向"
         },
         {
-          "sc": "小块热铁放入较多冷水中，忽略向外散热",
+          "sc": "小块热铁放入较多冷水中，忽略机械作用和容器吸热，整体与外界绝热，水不发生物态变化",
           "ok": "铁放热，水吸热，整体能量不变",
-          "w1": "冷水质量大，热量自发流向铁",
-          "w2": "热铁温度传递给冷水后消失",
+          "w1": "铁块与水组成的系统能量守恒，所以铁块自己的内能一定不变",
+          "w2": "只要冷水质量更大，热量就一定自发流向热铁",
           "w3": "铁和水的内能必然相等",
           "p": "达到热平衡前的能量传递"
         },
         {
-          "sc": "弹簧小球在空气中往复运动，振幅逐渐减小",
+          "sc": "弹簧小球在水平面上受阻力往复运动，振幅逐渐减小，无外界驱动",
           "ok": "克服阻力做功，部分机械能变成内能等其他形式",
           "w1": "能量守恒保证振幅一定不变",
-          "w2": "重力做功使能量凭空消失",
-          "w3": "小球变慢说明所有能量都消失",
+          "w2": "只要弹簧能恢复原状，小球就会一直保持原振幅",
+          "w3": "小球停下后就不再有内能",
           "p": "振幅减小的原因"
         },
         {
-          "sc": "热水放在较冷的房间内，水温下降",
+          "sc": "一杯热水静放在较冷的房间内，水温下降，忽略水的蒸发和机械作用",
           "ok": "水减少的能量转移到周围环境中",
-          "w1": "周围环境变冷且水吸热",
-          "w2": "水的能量消失",
+          "w1": "能量守恒要求水本身的能量不变",
+          "w2": "室内有空气就一定是水从空气中吸热",
           "w3": "水向外传递温度，能量不变",
           "p": "水和周围环境的能量"
         },
@@ -8345,8 +8345,8 @@
           "sc": "一台没有外部能量输入的轮子声称可永久带动发电机供电且自身状态不变",
           "ok": "连续供电要有能量来源，所述装置不可行",
           "w1": "用足够光滑的轴承就能实现",
-          "w2": "发电机能不断凭空产生能量",
-          "w3": "只要轮子足够大就能实现",
+          "w2": "只要轮子足够大，就不必考虑初始储能和外部输入",
+          "w3": "可以把温度不变的轮子储存的热量无限转化为电能",
           "p": "装置的可行性"
         }
       ],
@@ -8369,7 +8369,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_mech_energy_conserv_fric",
-            "C": "jp_heat_transfer_energy_dir"
+            "C": "jp_heat_contain_temp_mix"
           },
           "hints": [
             {
@@ -8406,7 +8406,7 @@
           "answer_type": "choice",
           "prompt_zh": "关于{p}，哪个判断有依据？",
           "action_zh": "{ok}",
-          "why_zh": "计入转移到环境中的内能等各项后，封闭整体的能量总和不变。",
+          "why_zh": "计入与周围环境交换的能量及各种形式的能量变化，孤立系统的能量总和不变。",
           "checker": "check_closed_choice",
           "expected_answer": "A",
           "options": {
@@ -8417,7 +8417,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_mech_energy_conserv_fric",
-            "C": "jp_heat_transfer_energy_dir",
+            "C": "domain_boundary_omitted",
             "D": "jp_heat_contain_temp_mix"
           },
           "hints": [
@@ -8441,7 +8441,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "计入转移到环境中的内能等各项后，封闭整体的能量总和不变。逐项对照，可得“{ok}”。"
+              "prompt_zh": "计入与周围环境交换的能量及各种形式的能量变化，孤立系统的能量总和不变。由此得到“{ok}”。"
             }
           ],
           "step_index": 2,
@@ -8467,7 +8467,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -8488,7 +8488,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "小车和发电机组成的装置最初储存 200 J 机械能。断开外部电源后，灯共获得 120 J 电能，装置摩擦生热 50 J。除上述两项外，没有其他能量输出。",
+        "stem_zh": "小车和发电机组成的装置最初储存 200 J 机械能。断开外部电源后，灯共获得 120 J 电能，装置摩擦生热 50 J。装置全程无其他输入，除这两部分外，初始机械能没有转化或转移到其他地方。",
         "expected_answer": "不能，即使无后续损失也至少还差 20 J",
         "final_answer": "不能，即使无后续损失也至少还差 20 J",
         "action_zh": "不能，即使无后续损失也至少还差 20 J",
@@ -8501,7 +8501,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u09.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "装置还可能剩下多少机械能？",
+            "prompt_zh": "此时装置还剩多少机械能？",
             "action_zh": "30 J",
             "why_zh": "供灯和摩擦共转走 170 J，余下 30 J。",
             "checker": "check_closed_choice",
@@ -8516,7 +8516,7 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jp_mech_energy_conserv_fric",
-              "B": "jp_heat_transfer_energy_dir"
+              "B": "jp_mech_energy_conserv_fric"
             },
             "hints": [
               {
@@ -8548,7 +8548,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "有人想用余下的机械能再给灯提供 50 J，且不增加输入。能做到吗？",
+            "prompt_zh": "只用剩余的机械能，不增加输入，还能再给灯提供 50 J 吗？",
             "action_zh": "不能，即使无后续损失也至少还差 20 J",
             "why_zh": "余量为 30 J，即使全部给灯也达不到 50 J。只降低摩擦不能补足差额。",
             "checker": "check_closed_choice",
@@ -8563,8 +8563,8 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jp_mech_energy_conserv_fric",
-              "C": "jp_heat_transfer_energy_dir",
+              "A": "jp_heat_engine_eff_err",
+              "C": "jp_mech_energy_conserv_fric",
               "D": "jp_heat_contain_temp_mix"
             },
             "hints": [
@@ -8597,7 +8597,7 @@
           {
             "key": "A",
             "text": "能，灯耗电少就可以",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "jp_heat_engine_eff_err"
           },
           {
             "key": "B",
@@ -8607,7 +8607,7 @@
           {
             "key": "C",
             "text": "能，增加转速可凭空增加能量",
-            "misconception_code": "jp_heat_transfer_energy_dir"
+            "misconception_code": "jp_mech_energy_conserv_fric"
           },
           {
             "key": "D",
@@ -8674,7 +8674,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_heat_transfer_energy_dir"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -8699,7 +8699,7 @@
           "ok": "排汽损失 42 kJ",
           "w1": "散热损失 30 kJ",
           "w2": "有用功损失 18 kJ",
-          "w3": "摩擦损失 10 kJ",
+          "w3": "摩擦损失必然比其他损失都大，不需用到读数",
           "p": "最大损失"
         },
         {
@@ -8707,7 +8707,7 @@
           "ok": "80 kJ，40%",
           "w1": "120 kJ，60%",
           "w2": "80 kJ，80%",
-          "w3": "100 kJ，50%",
+          "w3": "不能计算，除非给出消耗的燃料质量",
           "p": "有用功和效率"
         },
         {
@@ -8715,7 +8715,7 @@
           "ok": "冷却散热最大，机械损失 6 kJ",
           "w1": "排气最大，机械损失 6 kJ",
           "w2": "冷却散热最大，机械损失 34 kJ",
-          "w3": "机械损失最大，为 72 kJ",
+          "w3": "无法判断，必须另给工作时间才能比较各项损失",
           "p": "最大损失和机械损失"
         },
         {
@@ -8731,7 +8731,7 @@
           "ok": "由 30% 提高到 33%",
           "w1": "由 30% 降到 27%",
           "w2": "始终是 30%",
-          "w3": "由 30% 提高到 42%",
+          "w3": "只要知道摩擦少了多少，就可以直接把这部分的千焦数当作提高的百分点",
           "p": "效率的变化"
         }
       ],
@@ -8742,7 +8742,7 @@
           "step_id": "s1",
           "kc_id": "j_phys.u09.t08.s2",
           "answer_type": "choice",
-          "prompt_zh": "怎么看热机的能量流向图？",
+          "prompt_zh": "解读给出的能量分配，怎样核对收支？",
           "action_zh": "输入能量等于有用功与各项损失之和",
           "why_zh": "同一时段里，所有输出、损失和储存能量的增量加起来要与输入相符。",
           "checker": "check_closed_choice",
@@ -8754,7 +8754,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_heat_engine_eff_err",
-            "B": "jp_engine_stroke_valves_mix"
+            "B": "jp_heat_engine_eff_err"
           },
           "hints": [
             {
@@ -8802,23 +8802,23 @@
           },
           "distractor_misconceptions": {
             "B": "jp_heat_engine_eff_err",
-            "C": "jp_engine_stroke_valves_mix",
-            "D": "jp_heat_engine_eff_err"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "图中每条箭头对应输入、输出还是某项损失？"
+              "prompt_zh": "把同一时间内输入的能量分项记下，逐一排查漏项。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "余热用于供暖后，能否直接全部算作发动机轴功？",
+              "prompt_zh": "能量去向中有两项不清楚时，只知道总量一般能不能求出这两项各自的值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "不能",
+                "能"
               ],
               "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
@@ -8852,13 +8852,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8901,7 +8901,7 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "jp_heat_engine_eff_err",
-              "C": "jp_engine_stroke_valves_mix"
+              "C": "jp_heat_engine_eff_err"
             },
             "hints": [
               {
@@ -8912,13 +8912,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一分钟供出的电能变了吗？",
+                "prompt_zh": "要单独考察供电效率，供暖的能量应计入供出的电能吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变了",
-                  "没有"
+                  "计入",
+                  "不计入"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不计入",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8949,25 +8949,25 @@
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "jp_heat_engine_eff_err",
-              "B": "jp_engine_stroke_valves_mix",
+              "B": "jp_heat_engine_eff_err",
               "C": "jp_heat_engine_eff_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "图中每条箭头对应输入、输出还是某项损失？"
+                "prompt_zh": "逐项核对改装后向用户提供的能量，是否有遗漏或重复？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "供暖热量来自哪一部分？",
+                "prompt_zh": "若只计回收的热量，会漏掉哪一部分对外有用输出？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "额外燃料",
-                  "原来的废热"
+                  "供出的电能",
+                  "未利用的余热"
                 ],
-                "sub_expected": "原来的废热",
+                "sub_expected": "供出的电能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8987,7 +8987,7 @@
           {
             "key": "B",
             "text": "70%",
-            "misconception_code": "jp_engine_stroke_valves_mix"
+            "misconception_code": "jp_heat_engine_eff_err"
           },
           {
             "key": "C",
@@ -9059,12 +9059,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -9080,19 +9080,19 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "有一部分蒸气绕过叶轮从管路接头漏出",
+          "sc": "记录显示部分蒸汽绕过叶轮从管路接头漏出，教师已停机并完全降温泄压。比较图纸给出的改进方案",
           "ok": "检查接头并改善密封，保留设计的排气通道",
-          "w1": "封死全部排气通道",
-          "w2": "增大漏口",
+          "w1": "只改变叶片的材料，保留原来的漏口",
+          "w2": "把接头处漏出的蒸汽能量也算成轴输出，这样就没有漏损",
           "w3": "减少叶片数一定消除漏气",
-          "p": "降低漏损"
+          "p": "怎样降低接头漏损"
         },
         {
           "sc": "输入 600 J，转轴对外做功 90 J",
           "ok": "15%",
-          "w1": "85%",
+          "w1": "只测叶轮转速，无法用能量直接计算",
           "w2": "约 667%",
-          "w3": "90%",
+          "w3": "不论输入多少焦耳，都应直接把做功的焦耳数写成百分数",
           "p": "这次能量转化效率"
         },
         {
@@ -9100,7 +9100,7 @@
           "ok": "从 20% 降至 15%",
           "w1": "从 20% 升至 22.5%",
           "w2": "做功更多就代表效率更高",
-          "w3": "两次相同",
+          "w3": "只要叶轮结构不改，两次效率就一定相同",
           "p": "效率是否提高"
         },
         {
@@ -9116,7 +9116,7 @@
           "ok": "保持供能与负载条件可比，比较改进前后有用功",
           "w1": "同时换热源和叶轮再比较转速",
           "w2": "只测空转时间，不测输入能量",
-          "w3": "只观察水蒸气颜色",
+          "w3": "只要涂过润滑剂就算能量损失全部消失",
           "p": "验证减少摩擦是否有效"
         }
       ],
@@ -9139,7 +9139,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_heat_engine_eff_err",
-            "C": "jp_engine_stroke_valves_mix"
+            "C": "jp_heat_engine_eff_err"
           },
           "hints": [
             {
@@ -9186,15 +9186,15 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_heat_engine_eff_err",
-            "C": "jp_engine_stroke_valves_mix",
-            "D": "jp_mech_energy_conserv_fric"
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "jp_heat_engine_eff_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分有效输出的大小和它占输入能量的比例。"
+              "prompt_zh": "观察转轴带动了什么负载，将供能、对外做功和损失分开。"
             },
             {
               "level": 2,
@@ -9231,19 +9231,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "jp_heat_engine_eff_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -9285,8 +9285,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_heat_engine_eff_err",
-              "B": "jp_engine_stroke_valves_mix"
+              "A": "jp_work_zero_perp_miss",
+              "B": "jp_work_zero_perp_miss"
             },
             "hints": [
               {
@@ -9334,8 +9334,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jp_heat_engine_eff_err",
-              "C": "jp_engine_stroke_valves_mix",
-              "D": "jp_mech_energy_conserv_fric"
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9377,12 +9377,12 @@
           {
             "key": "C",
             "text": "两台效率相同",
-            "misconception_code": "jp_engine_stroke_valves_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "乙，60% 大于 50%",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [
@@ -9439,17 +9439,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_heat_engine_eff_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_engine_stroke_valves_mix"
+          "misconception_code": "jp_heat_engine_eff_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     }

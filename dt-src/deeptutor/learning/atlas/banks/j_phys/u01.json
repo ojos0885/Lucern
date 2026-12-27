@@ -21,20 +21,20 @@
           "s1_w2": "长度的国际单位制基本单位是千米，且 $1\\text{ m} = 1000\\text{ dm}$",
           "s1_w3": "长度的国际单位制基本单位是毫米，且 $1\\text{ m} = 10\\text{ cm}$",
           "ok": "普通教室长度约 $8\\text{ m}$，合 $80\\text{ dm}$",
-          "w1": "普通教室长度约 $80\\text{ m}$，合 $8\\text{ dm}$",
-          "w2": "普通教室长度约 $0.8\\text{ m}$，合 $8\\text{ dm}$",
-          "w3": "普通教室长度约 $8\\text{ km}$，合 $800\\text{ dm}$"
+          "w1": "普通教室长度约 8 m，合 800 dm",
+          "w2": "普通教室长约 8 m，合 0.8 dm",
+          "w3": "把卷尺上的分米格当成米格，约有 80 格，估得教室长 80 m，合 800 dm"
         },
         {
           "sc": "估测一张标准中学生课桌的高度及换算为厘米",
-          "s1_ok": "米与厘米的进率为 $1\\text{ m} = 100\\text{ cm}$，成年人腰部以下课桌高度不足 $1\\text{ m}$",
+          "s1_ok": "米与厘米的进率为 1 m = 100 cm",
           "s1_w1": "米与厘米的进率为 $1\\text{ m} = 10\\text{ cm}$",
           "s1_w2": "米与厘米的进率为 $1\\text{ m} = 1000\\text{ cm}$",
-          "s1_w3": "课桌高度通常超过 $2\\text{ m}$",
+          "s1_w3": "米与厘米的进率为 1 m = 1 cm",
           "ok": "课桌高度约 $0.75\\text{ m}$，换算为 $75\\text{ cm}$",
-          "w1": "课桌高度约 $0.075\\text{ m}$，合 $7.5\\text{ cm}$",
-          "w2": "课桌高度约 $7.5\\text{ m}$，换算为 $750\\text{ cm}$",
-          "w3": "课桌高度约 $75\\text{ mm}$，合 $75\\text{ cm}$"
+          "w1": "课桌高度约 0.75 m，合 750 cm",
+          "w2": "课桌高度约 0.75 m，合 0.0075 cm",
+          "w3": "把卷尺上的毫米小格当厘米，约 750 格，估得课桌高 7.5 m，合 750 cm"
         },
         {
           "sc": "估测健康中学生安静状态下脉搏跳动 1 次的时间与 1 min 换算",
@@ -43,20 +43,20 @@
           "s1_w2": "时间的国际单位制基本单位是小时，且 $1\\text{ min} = 0.01\\text{ h}$",
           "s1_w3": "时间的国际单位制基本单位是毫秒，且 $1\\text{ min} = 3600\\text{ s}$",
           "ok": "安静时脉搏 $1\\text{ min}$ 约跳 75 次，跳动 1 次约用 $0.8\\text{ s}$",
-          "w1": "安静时脉搏 $1\\text{ min}$ 约跳 10 次，跳动 1 次约用 $6\\text{ s}$",
-          "w2": "安静时脉搏 $1\\text{ min}$ 约跳 600 次，跳动 1 次约用 $0.1\\text{ s}$",
-          "w3": "安静时脉搏 $1\\text{ min}$ 约跳 1 次，合 $60\\text{ s}$"
+          "w1": "安静时脉搏 1 min 约跳 75 次，按每分钟 100 秒算，每次约 1.33 s",
+          "w2": "安静时脉搏 1 min 约跳 75 次，每次约用 75 除以 60 得到的 1.25 s",
+          "w3": "把秒针走一小格当一分钟，估得安静时每分钟约跳 1 次，每次约 60 s"
         },
         {
           "sc": "估测一支新 2B 铅笔的长度及换算为毫米",
-          "s1_ok": "厘米与毫米的进率为 $1\\text{ cm} = 10\\text{ mm}$，新铅笔约一拃长",
+          "s1_ok": "厘米与毫米的进率为 1 cm = 10 mm",
           "s1_w1": "厘米与毫米的进率为 $1\\text{ cm} = 100\\text{ mm}$",
           "s1_w2": "厘米与毫米的进率为 $1\\text{ cm} = 1000\\text{ mm}$",
           "s1_w3": "毫米大于厘米，故 $1\\text{ mm} = 10\\text{ cm}$",
           "ok": "一支新 2B 铅笔长约 $18\\text{ cm}$，合 $180\\text{ mm}$",
-          "w1": "一支新 2B 铅笔长约 $180\\text{ cm}$，合 $1800\\text{ mm}$",
-          "w2": "一支新 2B 铅笔长约 $0.018\\text{ m}$，合 $180\\text{ mm}$",
-          "w3": "一支新 2B 铅笔长约 $1.8\\text{ cm}$，合 $18\\text{ mm}$"
+          "w1": "新铅笔长约 18 cm，合 1800 mm",
+          "w2": "新铅笔长约 18 cm，合 1.8 mm",
+          "w3": "把毫米格当厘米格，约有 180 格，估得铅笔长 180 cm，合 1800 mm"
         }
       ],
       "stem_zh_template": "{sc}。估测结果与换算是否合理？",
@@ -67,9 +67,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "换算长度或时间前，要先确认哪两个单位的关系？",
+          "prompt_zh": "估测前，要用到的单位关系是哪一项？",
           "action_zh": "{s1_ok}",
-          "why_zh": "SI 基本单位为米和秒，相邻十进制长度单位进率为 10，时间分秒进率为 60。",
+          "why_zh": "长度的国际单位制基本单位是米，时间的是秒。米、分米、厘米、毫米依次相邻两级之间的进率为十，分与秒之间的进率为六十。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -83,7 +83,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_si_area_vol_unit_err",
-            "C": "jp_reading_parallax_div_err",
+            "C": "jp_si_area_vol_unit_err",
             "D": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -107,7 +107,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "SI 基本单位为米和秒，相邻十进制长度单位进率为 10，时间分秒进率为 60。逐项对照，可得“{s1_ok}”。"
+              "prompt_zh": "长度的国际单位制基本单位是米，时间的是秒。米、分米、厘米、毫米依次相邻两级之间的进率为十，分与秒之间的进率为六十。由此得到“{s1_ok}”。"
             }
           ]
         },
@@ -132,8 +132,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_si_area_vol_unit_err",
-            "C": "jp_reading_parallax_div_err",
-            "D": "jp_si_area_vol_unit_err"
+            "C": "formula_misapplied",
+            "D": "jp_reading_parallax_div_err"
           },
           "hints": [
             {
@@ -144,13 +144,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一百厘米和一米相比，哪个更长？",
+              "prompt_zh": "估测时把尺上每个小格代表的长度看大了，结果会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一样长",
-                "一百厘米更长"
+                "偏大",
+                "偏小"
               ],
-              "sub_expected": "一样长",
+              "sub_expected": "偏大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -178,13 +178,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_reading_parallax_div_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_reading_parallax_div_err"
         }
       ],
       "unseen_transfer": {
@@ -203,7 +203,7 @@
           {
             "key": "B",
             "text": "$270\\text{ s}$，合 $0.75\\text{ h}$",
-            "misconception_code": "jp_reading_parallax_div_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -240,7 +240,7 @@
             },
             "distractor_misconceptions": {
               "B": "jp_si_area_vol_unit_err",
-              "C": "jp_reading_parallax_div_err",
+              "C": "formula_misapplied",
               "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
@@ -252,13 +252,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分针走过一小格的时间等于多少秒？",
+                "prompt_zh": "从分钟换算到更小的秒单位，表示同一时长的数字应该怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "60 秒",
-                  "100 秒"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "60 秒",
+                "sub_expected": "变大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -289,7 +289,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_si_area_vol_unit_err",
-              "B": "jp_reading_parallax_div_err",
+              "B": "formula_misapplied",
               "C": "jp_si_area_vol_unit_err"
             },
             "hints": [
@@ -382,12 +382,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_reading_parallax_div_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_reading_parallax_div_err"
         }
       ]
     },
@@ -483,7 +483,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步将木块长度 ${len_cm}\\text{ cm}$ 换算为毫米，数值是多少（单位：$\\text{mm}$）？",
+          "prompt_zh": "把刚才量出的木块长度改用毫米记录，数值是多少？数值框可省略末尾的零。",
           "action_zh": "厘米乘 10 换算为毫米",
           "why_zh": "$1\\text{ cm} = 10\\text{ mm}$，注意不可漏算毫米位也不可错乘 100。",
           "checker": "physics.check_instrument_reading",
@@ -505,19 +505,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "厘米化毫米应乘多少？",
+              "prompt_zh": "同一木块用毫米记录长度，数值与用厘米记录相比如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "乘 10",
-                "乘 100"
+                "变大",
+                "变小"
               ],
-              "sub_expected": "乘 10",
+              "sub_expected": "变大",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "${len_cm}\\text{ cm} = {len_mm}\\text{ mm}$"
+              "prompt_zh": "将厘米读数乘十，保留原来估读的那一位，得 ${len_cm}0\\text{ cm}={len_mm}.0\\text{ mm}$。"
             }
           ]
         }
@@ -781,8 +781,8 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t01.s3",
           "answer_type": "numeric",
-          "prompt_zh": "非零刻度起测时，该木块的准确长度值是多少（单位：$\\text{cm}$，填数值）？",
-          "action_zh": "$L = x_1 - x_0 = {x1} - {x0} = {L_cm}\\text{ cm}$。",
+          "prompt_zh": "按毫米刻度尺的读数规则，木块长度为多少厘米？数值框可省略末尾的零。",
+          "action_zh": "$L=({x1}.00-{x0}.00)\\text{ cm}={L_cm}.00\\text{ cm}$。",
           "why_zh": "从非零刻度线起测必须用末端刻度减去起始刻度。",
           "checker": "physics.check_instrument_reading",
           "enforce_target_unit": false,
@@ -791,7 +791,7 @@
           "expected_answer": "{L_cm}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_ruler_zero_offset_miss",
-            "{s1_w2}": "jp_reading_parallax_div_err",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -833,9 +833,9 @@
           "unit_suffix": "s",
           "expected_answer": "{t_tot}",
           "distractor_misconceptions": {
-            "{w1}": "jp_reading_parallax_div_err",
+            "{w1}": "jp_ruler_zero_offset_miss",
             "{w2}": "jp_si_area_vol_unit_err",
-            "{w3}": "jp_ruler_zero_offset_miss"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -874,7 +874,7 @@
           "is_correct": false,
           "text_zh": "{w1} s",
           "answer_value": "B",
-          "misconception_code": "jp_reading_parallax_div_err"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "is_correct": false,
@@ -886,7 +886,7 @@
           "is_correct": false,
           "text_zh": "{w3} s",
           "answer_value": "D",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -915,7 +915,7 @@
           {
             "key": "D",
             "text": "$212.5\\text{ s}$",
-            "misconception_code": "jp_ruler_zero_offset_miss"
+            "misconception_code": "jp_si_area_vol_unit_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -943,7 +943,7 @@
             "distractor_misconceptions": {
               "A": "jp_ruler_zero_offset_miss",
               "C": "jp_reading_parallax_div_err",
-              "D": "jp_ruler_zero_offset_miss"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -975,7 +975,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u01.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "再判断该机械停表的准确总读数是多少？",
+            "prompt_zh": "再判断这只机械停表的总读数。",
             "action_zh": "$132.5\\text{ s}$",
             "why_zh": "先把两分钟化成 120 s，再加上大盘的 12.5 s。",
             "checker": "choice.exact_with_misconception",
@@ -992,7 +992,7 @@
             "distractor_misconceptions": {
               "B": "jp_ruler_zero_offset_miss",
               "C": "jp_reading_parallax_div_err",
-              "D": "jp_ruler_zero_offset_miss"
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -1052,7 +1052,7 @@
         {
           "key": "B",
           "text": "{w1} s",
-          "misconception_code": "jp_reading_parallax_div_err"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "key": "C",
@@ -1062,7 +1062,7 @@
         {
           "key": "D",
           "text": "{w3} s",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -1079,31 +1079,31 @@
       "variant_pool": [
         {
           "sc": "用分度值为 $1\\text{ mm}$ 的刻度尺测得某木块长度为 $12.34\\text{ cm}$",
-          "ok": "该读数的准确值是 $12.3\\text{ cm}$，估读值是 $0.04\\text{ cm}$，倒数第二位“$3$”对应的单位 $\\text{mm}$ 即刻度尺分度值",
+          "ok": "12.3 cm 可从刻线上读出，另有 0.04 cm 是估读的部分",
           "w1": "该读数精确到了 $0.01\\text{ cm}$，说明刻度尺的分度值是 $0.1\\text{ mm}$",
-          "w2": "该读数多写了一位小数，应四舍五入记作 $12.3\\text{ cm}$",
-          "w3": "该读数的单位写错了，用温度计测水温才会得到 $12.34\\text{ cm}$"
+          "w2": "只凭一次规范读数就能断定它与真实长度完全一致",
+          "w3": "改用毫米记录应写成 12.34 mm"
         },
         {
-          "sc": "某刻度尺零刻度线已磨损，将木块左端对齐 $2.00\\text{ cm}$ 刻度线，右端估读为 $5.45\\text{ cm}$ ",
+          "sc": "某刻度尺零刻度线已磨损，将木块左端对齐 $2.00\\text{ cm}$ 刻度线，右端估读为 $5.45\\text{ cm}$",
           "ok": "木块长度为末刻度减初刻度即 $5.45\\text{ cm} - 2.00\\text{ cm} = 3.45\\text{ cm}$，仍需估读到分度值下一位",
-          "w1": "零刻度线磨损的刻度尺已经报废，不能再用于测量长度",
-          "w2": "直接读取右端刻度 $5.45\\text{ cm}$ 作为木块长度",
-          "w3": "相减结果应记为 $3.5\\text{ cm}$，无需保留百分位"
+          "w1": "长度只要记为 3.5 cm，无需保留估读位",
+          "w2": "无论从哪里起测，都应直接用右端读数 5.45 cm 作为长度",
+          "w3": "两端读数相减后改记为 345 mm"
         },
         {
           "sc": "四位同学用同一把毫米刻度尺测量同一物理课本宽度，记录数据分别为 $18.42\\text{ cm}$、$18.43\\text{ cm}$、$18.92\\text{ cm}$、$18.41\\text{ cm}$。回看照片确认第三位同学读错了刻线",
           "ok": "经核实，$18.92\\text{ cm}$ 是误读，排除后对三次有效读数取平均，得 $18.42\\text{ cm}$",
-          "w1": "把四个数据全部相加除以 4 得 $18.55\\text{ cm}$ 作为最终结果",
-          "w2": "四个数据不完全相同说明测量一定全部出错",
-          "w3": "平均值应写成 $18.4200\\text{ cm}$ 以提高测量精度"
+          "w1": "只保留到毫米就够了，应记为 18.4 cm",
+          "w2": "把包括误读在内的四个数据全都相加再除以四，得到 18.55 cm",
+          "w3": "有效读数的平均值换算成毫米应记为 1842 mm"
         },
         {
-          "sc": "用刻度尺测量物体长度时，眼睛斜视刻度线导致读数偏大或偏小",
+          "sc": "眼睛从一侧斜看刻度尺，记录长度为 8.51 cm。没有其他读数",
           "ok": "斜视会产生视差，需改为垂直观察后重新读数。重复同样的斜视操作再取平均，不能消除这种偏差",
-          "w1": "视线斜视属于不可避免的测量误差，只能靠求平均值消除",
-          "w2": "只要使用毫米刻度尺，斜视读数就不会产生偏差",
-          "w3": "测量误差和测量错误在物理学中是完全相同的概念"
+          "w1": "只要能估读，就不必在意视线的方向",
+          "w2": "每次都按同样的方式斜看，取平均就一定能消除视差",
+          "w3": "先正视重新读数，如果仍读作 8.51 cm，就应记成 851 mm"
         }
       ],
       "stem_zh_template": "用毫米刻度尺测长度，按估读到分度值下一位的要求记录。{sc}。怎样读数或处理这次测量更合理？",
@@ -1130,8 +1130,8 @@
           },
           "distractor_misconceptions": {
             "A": "jp_reading_parallax_div_err",
-            "B": "jp_ruler_zero_offset_miss",
-            "D": "jp_reading_parallax_div_err"
+            "B": "jp_si_area_vol_unit_err",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1179,14 +1179,14 @@
           },
           "distractor_misconceptions": {
             "A": "jp_reading_parallax_div_err",
-            "C": "jp_ruler_zero_offset_miss",
-            "D": "jp_reading_parallax_div_err"
+            "C": "domain_boundary_omitted",
+            "D": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "核对原始记录，把已证实的读数错误和正常估读差异分开。"
+              "prompt_zh": "先核对读数方法、起点和单位，再分清哪些差异来自估读，哪些确有误读证据。"
             },
             {
               "level": 2,
@@ -1225,13 +1225,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_reading_parallax_div_err"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "unseen_transfer": {
@@ -1240,7 +1240,7 @@
         "expected_answer": "$\\frac{17.52 + 17.53 + 17.51 + 17.52}{4} = 17.52\\text{ cm}$",
         "final_answer": "$\\frac{17.52 + 17.53 + 17.51 + 17.52}{4} = 17.52\\text{ cm}$",
         "action_zh": "$\\frac{17.52 + 17.53 + 17.51 + 17.52}{4} = 17.52\\text{ cm}$",
-        "why_zh": "多次测量求平均值只能减小误差，平均值保留的小数位数须与原有效测量值相同。",
+        "why_zh": "只对四次有效测量取平均，以减小随机误差。按本题用毫米刻度尺估读一位的要求，结果保留到百分之一厘米。",
         "final_options": [
           {
             "key": "A",
@@ -1250,12 +1250,12 @@
           {
             "key": "B",
             "text": "$17.32\\text{ cm}$",
-            "misconception_code": "jp_reading_parallax_div_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "$17.5\\text{ cm}$",
-            "misconception_code": "jp_ruler_zero_offset_miss"
+            "misconception_code": "jp_reading_parallax_div_err"
           },
           {
             "key": "D",
@@ -1271,7 +1271,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u01.t01.s4",
             "answer_type": "choice",
-            "prompt_zh": "这五个数据中哪一个是明显的错误数据必须先剔除？",
+            "prompt_zh": "根据原始记录，哪些数据应当排除？",
             "action_zh": "$16.52\\text{ cm}$ 已确认误读，排除这一项",
             "why_zh": "出现异常值应先查操作或记录。这里已有误读证据。",
             "checker": "choice.exact_with_misconception",
@@ -1286,8 +1286,8 @@
               "D": "$16.52\\text{ cm}$ 已确认误读，排除这一项"
             },
             "distractor_misconceptions": {
-              "A": "jp_reading_parallax_div_err",
-              "B": "jp_ruler_zero_offset_miss",
+              "A": "domain_boundary_omitted",
+              "B": "jp_reading_parallax_div_err",
               "C": "jp_reading_parallax_div_err"
             },
             "hints": [
@@ -1322,7 +1322,7 @@
             "answer_type": "choice",
             "prompt_zh": "对其余四个有效数据求平均值并按规范保留小数位：",
             "action_zh": "$\\frac{17.52 + 17.53 + 17.51 + 17.52}{4} = 17.52\\text{ cm}$",
-            "why_zh": "多次测量求平均值只能减小误差，平均值保留的小数位数须与原有效测量值相同。",
+            "why_zh": "只对四次有效测量取平均，以减小随机误差。按本题用毫米刻度尺估读一位的要求，结果保留到百分之一厘米。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1335,8 +1335,8 @@
               "D": "$17.520\\text{ cm}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_reading_parallax_div_err",
-              "C": "jp_ruler_zero_offset_miss",
+              "B": "domain_boundary_omitted",
+              "C": "jp_reading_parallax_div_err",
               "D": "jp_reading_parallax_div_err"
             },
             "hints": [
@@ -1360,7 +1360,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "多次测量求平均值只能减小误差，平均值保留的小数位数须与原有效测量值相同。逐项对照，可得“$\\frac{17.52 + 17.53 + 17.51 + 17.52}{4} = 17.52\\text{ cm}$”。"
+                "prompt_zh": "只对四次有效测量取平均，以减小随机误差。按本题用毫米刻度尺估读一位的要求，结果保留到百分之一厘米。由此得到“$\\frac{17.52 + 17.53 + 17.51 + 17.52}{4} = 17.52\\text{ cm}$”。"
               }
             ]
           }
@@ -1434,12 +1434,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_reading_parallax_div_err"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ]
     },
@@ -1455,47 +1455,47 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "一列复兴号动车正匀速驶过南京长江大桥，分析列车相对桥面和车内乘客相对列车的运动状态",
-          "s1_ok": "物体相对参照物位置发生变化则运动，位置不变则静止；列车相对桥面位置不断变化，而乘客相对列车位置不变",
-          "s1_w1": "列车过桥时列车相对桥面保持静止",
-          "s1_w2": "参照物只能选择静止在地面上的物体，不能选运动物体",
-          "s1_w3": "车内乘客相对大地是静止的",
+          "sc": "一列复兴号动车正驶过南京长江大桥，一名乘客一直坐在车厢内的固定座椅上",
+          "s1_ok": "记录车厢和桥上的同一盏灯在不同时刻的相对位置",
+          "s1_w1": "只看车厢相对轨道的高度",
+          "s1_w2": "只看乘客是否在座位上",
+          "s1_w3": "只看过桥时的一张照片",
           "ok": "以桥面为参照物列车是运动的；以列车车厢为参照物，坐在座椅上的乘客是静止的",
           "w1": "以桥面为参照物列车相对桥静止",
-          "w2": "列车和乘客相对地面都是静止的",
+          "w2": "乘客相对列车向前运动，速度大小等于列车对地速度",
           "w3": "不能选择行驶的列车作为参照物"
         },
         {
-          "sc": "观光电梯匀速竖直上升，站在电梯内的游客觉得窗外的教学楼在“向下运动”",
-          "s1_ok": "研究对象是教学楼，它相对地面静止但相对上升的电梯位置不断向下变化，故游客选电梯，或自己为参照物",
-          "s1_w1": "教学楼确实在相对地面向下移动",
-          "s1_w2": "游客选地面为参照物看到教学楼向下运动",
-          "s1_w3": "电梯内的游客相对地面是静止的",
+          "sc": "观光电梯竖直匀速上升。游客站在电梯内不走动，觉得窗外的教学楼在向下运动",
+          "s1_ok": "记录教学楼的窗户相对电梯地板的位置怎样变",
+          "s1_w1": "只看教学楼有多高",
+          "s1_w2": "只看游客是否在走动",
+          "s1_w3": "只用游客某一时刻所在楼层判断",
           "ok": "以电梯，或游客自身为参照物，教学楼向下运动；以地面为参照物，游客随电梯向上运动",
           "w1": "以地面为参照物教学楼向下运动",
           "w2": "以电梯为参照物游客在向上运动",
           "w3": "不能把电梯选为参照物"
         },
         {
-          "sc": "船上诗人写下“两岸青山相对出”。从哪个参照物看，山会迎面而来",
-          "s1_ok": "青山原本相对地面静止，诗中见“青山相对出”是以行驶的小船为参照物；孤帆“日边来”是以岸边或太阳为参照物",
-          "s1_w1": "青山相对地面正在高速运动",
-          "s1_w2": "选不同的参照物，同一物体的运动状态描述必然完全相同",
-          "s1_w3": "可以选择青山自身作为参照物来判断青山的运动",
+          "sc": "诗人坐在向前行驶的船上，看到“两岸青山相对出”",
+          "s1_ok": "看岸边同一处山峰相对船头的位置如何变化",
+          "s1_w1": "只比较山峰和船头距水面的高度",
+          "s1_w2": "只看船上诗人在不在走动",
+          "s1_w3": "只看诗人看到山峰的某一个时刻",
           "ok": "以行驶的船为参照物，山相对船的位置变化。以河岸为参照物，山静止",
           "w1": "“青山相对出”是以地面为参照物",
-          "w2": "同一物体的运动状态与所选参照物无关",
-          "w3": "可以选青山自己为参照物研究青山运动"
+          "w2": "山相对船与船相对山的运动方向相同",
+          "w3": "既然山相对地面静止，选任何物体作参照物它都必定静止"
         },
         {
           "sc": "商场自动扶梯沿直线匀速上行时，站稳的顾客相对脚下台阶和地面的运动状态",
-          "s1_ok": "顾客随扶梯同步运动，顾客相对扶梯台阶和地面分别位置不变和位置上升",
-          "s1_w1": "顾客相对扶梯台阶是运动的",
-          "s1_w2": "顾客相对商场地板是静止的",
-          "s1_w3": "运动物体绝对不能被选作参照物",
+          "s1_ok": "比较顾客相对脚下台阶和相对地面的位置如何变化",
+          "s1_w1": "只要顾客站着不走就无需选择参照物",
+          "s1_w2": "只用商场建筑的高度判断",
+          "s1_w3": "只看顾客在某一时刻脚踩哪一级台阶",
           "ok": "以扶梯台阶为参照物顾客是静止的；以商场地面为参照物顾客是向上匀速运动的",
           "w1": "顾客相对扶梯和地面都是静止的",
-          "w2": "顾客相对扶梯向上运动，相对地面静止",
+          "w2": "顾客和扶梯都相对地面上行，所以顾客相对脚下台阶也在上行",
           "w3": "只有静止的地板才能当参照物"
         }
       ],
@@ -1507,9 +1507,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "选定参照物后，应比较什么？",
+          "prompt_zh": "要判断一个物体是否运动，应当怎样比较？",
           "action_zh": "{s1_ok}",
-          "why_zh": "参照物可任选（除研究对象本身外），假定参照物静止，看研究对象相对其位置是否改变。",
+          "why_zh": "位置要相对于某个参照物来描述，判断运动状态时要在一段时间内保持参照物不变。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -1523,7 +1523,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_rel_motion_ref_swap",
-            "C": "jp_rel_motion_same_dir_err",
+            "C": "jp_rel_motion_ref_swap",
             "D": "jp_rel_motion_ref_swap"
           },
           "hints": [
@@ -1535,19 +1535,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么要看运动中间的时刻？",
+              "prompt_zh": "沿圆形跑道跑一圈后回到起点，能据此说一直静止吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "起点无法确定",
-                "可能曾离开原位"
+                "不能，还要看中间各时刻的位置",
+                "能，只需比较起点和终点"
               ],
-              "sub_expected": "可能曾离开原位",
+              "sub_expected": "不能，还要看中间各时刻的位置",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "参照物可任选（除研究对象本身外），假定参照物静止，看研究对象相对其位置是否改变。逐项对照，可得“{s1_ok}”。"
+              "prompt_zh": "位置要相对于某个参照物来描述，判断运动状态时要在一段时间内保持参照物不变。由此得到“{s1_ok}”。"
             }
           ]
         },
@@ -1558,7 +1558,7 @@
           "answer_type": "choice",
           "prompt_zh": "选出判断准确的一项。",
           "action_zh": "{ok}",
-          "why_zh": "不可说“列车过桥时相对桥静止”。",
+          "why_zh": "选定参照物后，比较前后时刻相对它的位置。与地面有相对运动的物体也可以作参照物。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -1573,7 +1573,7 @@
           "distractor_misconceptions": {
             "B": "jp_rel_motion_ref_swap",
             "C": "jp_rel_motion_same_dir_err",
-            "D": "jp_rel_motion_ref_swap"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -1596,7 +1596,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "不可说“列车过桥时相对桥静止”。逐项对照，可得“{ok}”。"
+              "prompt_zh": "选定参照物后，比较前后时刻相对它的位置。与地面有相对运动的物体也可以作参照物。由此得到“{ok}”。"
             }
           ]
         }
@@ -1624,35 +1624,35 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "甲、乙两车停在站台边。甲车乘客看着邻车，突然感到自己向后退，回头发现甲车窗框始终与站台立柱对齐。错觉来自哪个参照物？哪列车相对站台开动了？",
-        "expected_answer": "乙车相对地面向前开动",
-        "final_answer": "乙车相对地面向前开动",
-        "action_zh": "乙车相对地面向前开动",
-        "why_zh": "甲相对立柱静即甲静止，以乙为参照物甲后退说明乙在向前运动。",
+        "stem_zh": "甲、乙两列车原来同向停靠在平行轨道上。甲车里坐着的乘客只看邻车，突然觉得自己在后退。再看身旁的窗框，发现它一直与站台立柱对齐。错觉来自哪个参照物？哪列车相对站台开动了？",
+        "expected_answer": "乘客以乙为参照物，乙车相对站台向前开动",
+        "final_answer": "乘客以乙为参照物，乙车相对站台向前开动",
+        "action_zh": "乘客以乙为参照物，乙车相对站台向前开动",
+        "why_zh": "窗框与立柱保持对齐，说明甲车相对站台静止。乘客看乙车时觉得自己后退，说明乙车相对甲车向前。",
         "final_options": [
           {
             "key": "A",
-            "text": "乙车相对地面向后倒车",
-            "misconception_code": "jp_rel_motion_ref_swap"
-          },
-          {
-            "key": "B",
-            "text": "乙车相对地面静止",
+            "text": "乘客以乙为参照物，乙车相对站台向后倒车",
             "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
+            "key": "B",
+            "text": "乘客以站台为参照物，乙车相对站台静止",
+            "misconception_code": "jp_rel_motion_ref_swap"
+          },
+          {
             "key": "C",
-            "text": "无法判断乙车方向",
+            "text": "乘客以甲车座椅为参照物，无法判断乙车方向",
             "misconception_code": "jp_rel_motion_ref_swap"
           },
           {
             "key": "D",
-            "text": "乙车相对地面向前开动",
+            "text": "乘客以乙为参照物，乙车相对站台向前开动",
             "is_correct": "true"
           }
         ],
@@ -1713,23 +1713,23 @@
             "step_index": 2,
             "kc_id": "j_phys.u01.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "据此判断邻道乙车相对地面的真实运动方向是？",
-            "action_zh": "乙车相对地面向前开动",
-            "why_zh": "甲相对立柱静即甲静止，以乙为参照物甲后退说明乙在向前运动。",
+            "prompt_zh": "乘客错用了哪个参照物来判断甲车对地运动？乙车相对站台往哪边开？",
+            "action_zh": "乘客以乙为参照物，乙车相对站台向前开动",
+            "why_zh": "窗框与立柱保持对齐，说明甲车相对站台静止。乘客看乙车时觉得自己后退，说明乙车相对甲车向前。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "乙车相对地面向后倒车",
-              "B": "乙车相对地面静止",
-              "C": "无法判断乙车方向",
-              "D": "乙车相对地面向前开动"
+              "A": "乘客以乙为参照物，乙车相对站台向后倒车",
+              "B": "乘客以站台为参照物，乙车相对站台静止",
+              "C": "乘客以甲车座椅为参照物，无法判断乙车方向",
+              "D": "乘客以乙为参照物，乙车相对站台向前开动"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_rel_motion_same_dir_err",
+              "A": "jp_rel_motion_same_dir_err",
+              "B": "jp_rel_motion_ref_swap",
               "C": "jp_rel_motion_ref_swap"
             },
             "hints": [
@@ -1753,7 +1753,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "甲相对立柱静即甲静止，以乙为参照物甲后退说明乙在向前运动。逐项对照，可得“乙车相对地面向前开动”。"
+                "prompt_zh": "窗框与立柱保持对齐，说明甲车相对站台静止。乘客看乙车时觉得自己后退，说明乙车相对甲车向前。由此得到“乘客以乙为参照物，乙车相对站台向前开动”。"
               }
             ]
           }
@@ -1827,7 +1827,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -1843,32 +1843,32 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "空中加油机正在给战斗机实施空中加油，两架飞机以相同的速度和方向平稳飞行",
-          "ok": "以空中加油机为参照物，战斗机与加油机相对位置不变，因此战斗机是静止的；以地面为参照物，两架飞机都是运动的",
-          "w1": "以地面为参照物，战斗机是静止的",
-          "w2": "以加油机为参照物，战斗机正在高速前进",
-          "w3": "战斗机相对加油机静止说明它们速度均为零"
+          "sc": "自行车队沿直路行进，摄影车与领骑者始终并排，两者都在向前行驶",
+          "ok": "以摄影车为参照物，领骑者的位置不变。以路面为参照物，领骑者的位置不断变化",
+          "w1": "以路旁的标牌为参照物，领骑者保持静止",
+          "w2": "从摄影车看，领骑者以两车对地速率之和向前运动",
+          "w3": "两者相对静止，所以两者的对地速度都必须为零"
         },
         {
-          "sc": "小明乘坐在向东匀速行驶的动车车厢里，看到窗外路边的树木快速向西退去",
+          "sc": "小明坐在向东匀速行驶的动车座位上，看到窗外路边的树木向西退去",
           "ok": "小明是以向东行驶的动车车厢为参照物，才观察到静止在地面的树木相对自己向西运动",
           "w1": "小明是以地面为参照物看到树木向西运动的",
-          "w2": "树木确实相对地面正在向西高速移动",
-          "w3": "运动的动车不能被选作参照物"
+          "w2": "从车内看，树木和动车向同一方向运动",
+          "w3": "树木对地静止，所以凡是看见树木运动的人都一定乘坐动车"
         },
         {
           "sc": "联合收割机和装粮卡车在农田里并排以完全相同的速度同向匀速行驶",
           "ok": "两车之间相对位置保持不变，它们互为参照物都是静止的，便于粮食平稳落入车厢",
-          "w1": "以收割机为参照物，装粮卡车正在向前加速运动",
-          "w2": "两车相对地面静止，相对彼此运动",
-          "w3": "卡车速度必须大于收割机才能保持相对静止"
+          "w1": "以农田为参照物，卡车处于静止状态",
+          "w2": "卡车相对收割机的速度大小等于两车对地速率之和",
+          "w3": "两车相对静止，说明它们都停在农田里没有行驶"
         },
         {
-          "sc": "古诗“两岸青山相对出，孤帆一片日边来”中描述“青山相对出”",
-          "ok": "诗人以正在向前行驶的小船为参照物，看到原本固定在地面上的青山迎面“出来”",
-          "w1": "诗人是以河岸为参照物看到青山运动的",
-          "w2": "诗人是以青山为参照物判断青山运动的",
-          "w3": "说明青山在绝对意义上是运动的物体"
+          "sc": "工人站在匀速向北行驶的平板车上，车上的木箱始终紧贴车厢前挡板，路旁的灯柱看起来向南移动",
+          "ok": "以车厢为参照物，灯柱向南、木箱静止。以路面为参照物，木箱向北运动",
+          "w1": "以路面为参照物，灯柱向南运动",
+          "w2": "木箱与平板车一起向北，木箱相对车厢也向北移动",
+          "w3": "只要木箱和车厢相对静止，木箱就一定相对地面静止"
         }
       ],
       "stem_zh_template": "{sc}。相对哪个物体，位置随时间怎样改变？",
@@ -1895,7 +1895,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_rel_motion_ref_swap",
-            "C": "jp_rel_motion_same_dir_err",
+            "C": "jp_rel_motion_ref_swap",
             "D": "jp_rel_motion_ref_swap"
           },
           "hints": [
@@ -1930,7 +1930,7 @@
           "answer_type": "choice",
           "prompt_zh": "相对哪个物体，位置随时间怎样改变？",
           "action_zh": "{ok}",
-          "why_zh": "运动和静止是相对的；除研究对象本身外，任何物体都可选作参照物，常选地面为默认参照物。",
+          "why_zh": "物体相对谁的位置不变，就相对谁静止。判断两物体的相对运动时，要同时比较它们在同一段时间内运动的方向和快慢。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -1945,7 +1945,7 @@
           "distractor_misconceptions": {
             "A": "jp_rel_motion_ref_swap",
             "C": "jp_rel_motion_same_dir_err",
-            "D": "jp_rel_motion_ref_swap"
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -1968,7 +1968,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "运动和静止是相对的；除研究对象本身外，任何物体都可选作参照物，常选地面为默认参照物。逐项对照，可得“{ok}”。"
+              "prompt_zh": "物体相对谁的位置不变，就相对谁静止。判断两物体的相对运动时，要同时比较它们在同一段时间内运动的方向和快慢。由此得到“{ok}”。"
             }
           ]
         }
@@ -1996,36 +1996,36 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "甲、乙两车原来都停在站台边。此后甲车乘客只看乙车，感觉自己向南运动。若核实甲车仍停在原处，乘客选了哪个参照物，乙车向哪边开动？",
-        "expected_answer": "甲车静止未动，而乙车正相对站台向北开动",
-        "final_answer": "甲车静止未动，而乙车正相对站台向北开动",
-        "action_zh": "甲车静止未动，而乙车正相对站台向北开动",
-        "why_zh": "甲相对站台静止。甲在乙看来相对向南，说明乙相对甲向北。",
+        "stem_zh": "机场行李传送带沿直线向东运行。两只箱子放在同一段传送带上，先后经过地面的一条黄线。小林沿传送带向东步行，看到两箱都相对自己向西退，箱子之间的距离不变。箱子与传送带间不打滑。小林和箱子对地运动的快慢怎样比较？",
+        "expected_answer": "小林走得更快",
+        "final_answer": "小林走得更快",
+        "action_zh": "小林走得更快",
+        "why_zh": "箱子向东经过黄线。在同一时间内，小林比箱子更向东，才会看到箱子相对自己向西。",
         "final_options": [
           {
             "key": "A",
-            "text": "乙车正相对站台向南开动",
-            "misconception_code": "jp_rel_motion_ref_swap"
-          },
-          {
-            "key": "B",
-            "text": "甲、乙两车都向北以相同速度开动",
+            "text": "箱子对地运动更快",
             "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
+            "key": "B",
+            "text": "小林走得更快",
+            "is_correct": "true"
+          },
+          {
             "key": "C",
-            "text": "两车都静止在站台上没有动",
+            "text": "箱子相对地面静止",
             "misconception_code": "jp_rel_motion_ref_swap"
           },
           {
             "key": "D",
-            "text": "甲车静止未动，而乙车正相对站台向北开动",
-            "is_correct": "true"
+            "text": "两者对地运动一样快",
+            "misconception_code": "jp_rel_motion_same_dir_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2036,47 +2036,47 @@
             "step_index": 1,
             "kc_id": "j_phys.u01.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "甲乘客看到甲车相对哪个物体向南运动？",
-            "action_zh": "乘客无意中以旁边的乙车作为了参照物",
-            "why_zh": "乘客只用邻车的位置作比较，并没有用站台作比较。",
+            "prompt_zh": "小林说箱子在后退，又说两箱相对静止。这两句话分别以谁作比较？",
+            "action_zh": "小林自己、另一只箱子",
+            "why_zh": "箱子经过黄线说明它相对地面运动。两箱间距和方位不变，它们相对彼此静止。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "乘客一定是以站台地面作为参照物",
-              "B": "乘客是以自己乘坐的甲车座椅作为参照物",
-              "C": "乘客无意中以旁边的乙车作为了参照物",
-              "D": "这说明甲车一定已经向南启动"
+              "A": "地面、地面",
+              "B": "小林自己、另一只箱子",
+              "C": "另一只箱子、小林自己",
+              "D": "传送带、地面"
             },
             "distractor_misconceptions": {
               "A": "jp_rel_motion_ref_swap",
-              "B": "jp_rel_motion_same_dir_err",
+              "C": "jp_rel_motion_same_dir_err",
               "D": "jp_rel_motion_ref_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "说清楚谁被观察、谁被选来作比较。"
+                "prompt_zh": "找出每句话里被观察的物体和作比较的物体。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在快车里看同向慢车，慢车相对你向哪边移动？",
+                "prompt_zh": "两只箱子始终间隔两米并沿同一直线同向走，彼此相对位置变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "前方",
-                  "后方"
+                  "改变",
+                  "不变"
                 ],
-                "sub_expected": "后方",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "乘客只用邻车的位置作比较，并没有用站台作比较。由此可得“乘客无意中以旁边的乙车作为了参照物”。"
+                "prompt_zh": "箱子经过黄线说明它相对地面运动。两箱间距和方位不变，它们相对彼此静止。据此可得，小林自己、另一只箱子。"
               }
             ]
           },
@@ -2085,47 +2085,47 @@
             "step_index": 2,
             "kc_id": "j_phys.u01.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "实际上甲车相对站台仍静止不动，则此时乙车相对站台的真实运动情况是？",
-            "action_zh": "甲车静止未动，而乙车正相对站台向北开动",
-            "why_zh": "甲相对站台静止。甲在乙看来相对向南，说明乙相对甲向北。",
+            "prompt_zh": "在地面上看，小林与箱子谁前进得更快？",
+            "action_zh": "小林走得更快",
+            "why_zh": "箱子向东经过黄线。在同一时间内，小林比箱子更向东，才会看到箱子相对自己向西。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "乙车正相对站台向南开动",
-              "B": "甲、乙两车都向北以相同速度开动",
-              "C": "两车都静止在站台上没有动",
-              "D": "甲车静止未动，而乙车正相对站台向北开动"
+              "A": "箱子对地运动更快",
+              "B": "小林走得更快",
+              "C": "箱子相对地面静止",
+              "D": "两者对地运动一样快"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_rel_motion_same_dir_err",
-              "C": "jp_rel_motion_ref_swap"
+              "A": "jp_rel_motion_same_dir_err",
+              "C": "jp_rel_motion_ref_swap",
+              "D": "jp_rel_motion_same_dir_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两车交换观察位置，注意运动描述的方向。"
+                "prompt_zh": "画出一开始并排的小林和箱子。过一会儿，箱子在小林的哪一侧？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "甲相对乙向左，乙相对甲朝哪边？",
+                "prompt_zh": "两个人同向走，甲从后面赶上乙。在赶上的过程中，两人间距怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "右边",
-                  "左边"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "右边",
+                "sub_expected": "变小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "甲相对站台静止。甲在乙看来相对向南，说明乙相对甲向北。由此可得“甲车静止未动，而乙车正相对站台向北开动”。"
+                "prompt_zh": "箱子向东经过黄线。在同一时间内，小林比箱子更向东，才会看到箱子相对自己向西。据此可得，小林走得更快。"
               }
             ]
           }
@@ -2204,7 +2204,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "converse_confusion"
         }
       ]
     },
@@ -2220,51 +2220,55 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "空中加油机正在给受油战斗机在平直高空实施空中加油，受油管稳稳对接",
-          "s1_ok": "两机要保持相对静止顺利对接，必须速度大小严格相等且飞行方向完全相同",
-          "s1_w1": "两机只要速度大小相等，反向飞行也能保持相对静止",
-          "s1_w2": "空中加油时两机相对地面都悬停静止不动",
-          "s1_w3": "加油机速度必须大于受油机速度才能输油",
+          "sc": "正在直线飞行的加油机和受油机短时间内保持完全相同的相对位置，两机都在相对地面高速飞行",
+          "s1_ok": "可以比较同一段时间内两机分别向哪里前进了多远",
+          "s1_w1": "只要两机路程一样，是否相对静止就与方向无关",
+          "s1_w2": "应先把地面看成与加油机一起飞行的物体",
+          "s1_w3": "保持并排时两机之间距离应不断增加",
           "ok": "加油机与受油机同向等速飞行，二者彼此相对静止，而相对地面均在高速运动",
           "w1": "两机相对地面处于静止状态",
           "w2": "两机只需速率相等，飞行方向可以不同",
-          "w3": "加油机速度必须大于受油机"
+          "w3": "只要此刻两机并排，即使一快一慢，此后也一定保持相对静止",
+          "limit": ""
         },
         {
           "sc": "一颗地球静止卫星在赤道上空做圆周运动，公转方向和周期分别与地球自转方向和周期相同",
           "s1_ok": "赤道上空的圆轨道上，卫星与地球同向且在相同时间内转过相同角度",
-          "s1_w1": "同步卫星在宇宙中是绝对静止不动的",
+          "s1_w1": "卫星与赤道上的点到地心的距离不同，所以两者同一时间转过的角度一定不同",
           "s1_w2": "同步卫星相对地球静止，相对太阳也静止",
-          "s1_w3": "同步卫星相对地面高速自东向西划过天空",
+          "s1_w3": "在相同时间内卫星比地球少转半圈，也能保持在同一地面点上方",
           "ok": "卫星相对地面固定点静止，在以地心为原点、坐标轴指向远方恒星的参考系中做圆周运动",
           "w1": "同步卫星在太空中绝对静止",
-          "w2": "同步卫星相对太阳也是静止的",
-          "w3": "同步卫星绕地周期为 1 年"
+          "w2": "在相同时间内卫星和它正下方的赤道地面点绕地轴经过的弧长相等",
+          "w3": "只要公转周期等于地球自转周期，哪怕绕地球反向转也能相对地面静止",
+          "limit": ""
         },
         {
-          "sc": "风向判别经典题：岸边固定旗杆上的红旗明显向右飘，河面上甲船船头红旗也向右飘、乙船船头红旗却向左飘",
+          "sc": "岸边固定旗杆上的红旗向右飘，甲船船头的红旗也向右飘，乙船的却向左飘。所有方向都按岸上同一人的视角记录",
           "s1_ok": "岸旗反映对地的风，船旗反映空气相对于船的运动，需分开判断",
           "s1_w1": "乙船一定在向左航行",
-          "s1_w2": "乙船一定停泊在水面静止不动",
+          "s1_w2": "两面船旗都直接反映空气相对岸的运动",
           "s1_w3": "岸边红旗向右飘说明风是向左吹的",
           "ok": "风向右吹；乙船一定向右航行且船速大于风速，甲船可能静止、向左走，或向右走但船速小于风速",
-          "w1": "乙船一定向左航行",
+          "w1": "以河岸为参照物，空气同时向左和向右流动",
           "w2": "甲船一定向右航行且速度大于风速",
-          "w3": "风向是向左吹的"
+          "w3": "甲船旗向右就说明甲船一定静止在岸边",
+          "limit": "风速稳定，旗帜灵敏。风与船的运动沿同一条直线，忽略遮挡和扰动。"
         },
         {
           "sc": "在刮着东风（风向西吹，风速 $5\\text{ m/s}$）的河面上，一艘游船上的旗帜竟然笔直下垂完全不飘动",
           "s1_ok": "旗帜下垂不动说明船上感受不到相对风，即游船与周围空气保持相对静止",
-          "s1_w1": "说明游船一定静止停在水中",
-          "s1_w2": "说明游船正在向东顶风行驶",
+          "s1_w1": "船与空气同向但速度大小不同时，船旗总会下垂",
+          "s1_w2": "只需把河岸作为参照物就能直接判断空气相对船的运动",
           "s1_w3": "说明船速远大于风速",
           "ok": "游船正与风同向等速航行，即向西以 $5\\text{ m/s}$ 的速度顺风航行，船与风相对静止",
           "w1": "游船正静止不动",
           "w2": "游船正以 $5\\text{ m/s}$ 向东航行",
-          "w3": "游船向西行驶，速率是风速的两倍"
+          "w3": "只要船向西航行，哪怕速率是风速的两倍，船旗也会竖直下垂",
+          "limit": "风速稳定，旗帜灵敏。风与船的运动沿同一条直线，忽略遮挡和扰动。"
         }
       ],
-      "stem_zh_template": "{sc}。讨论旗帜时假定风速稳定、旗帜灵敏，风与运动在同一直线上。怎样从相对位置或相对气流判断运动？",
+      "stem_zh_template": "{sc}。{limit}哪项判断及理由成立？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2272,9 +2276,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "分析空中加油、同步卫星或风旗相对静止情境时，核心判据是什么？",
+          "prompt_zh": "根据已知的观察条件，第一步怎样分析？",
           "action_zh": "{s1_ok}",
-          "why_zh": "相对静止要求两物体速度大小相等且方向相同；判风旗必先看岸边固定旗定风向，逆风向飘旗必是顺风且船速超风速。",
+          "why_zh": "先分清相对于地面的运动和相对另一个观察点的运动。判断时要比较一段时间内的相对位置。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2287,9 +2291,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_rel_motion_ref_swap",
-            "C": "jp_rel_motion_same_dir_err",
-            "D": "jp_rel_motion_ref_swap"
+            "B": "jp_rel_motion_same_dir_err",
+            "C": "jp_rel_motion_ref_swap",
+            "D": "jp_rel_motion_same_dir_err"
           },
           "hints": [
             {
@@ -2300,19 +2304,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "固定地面风标指示空气向北流，风从哪里来？",
+              "prompt_zh": "在直路上同向匀速运动的两人，如果前后间距一直在变，能说他们相对静止吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "北方",
-                "南方"
+                "能",
+                "不能"
               ],
-              "sub_expected": "南方",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "相对静止要求两物体速度大小相等且方向相同；判风旗必先看岸边固定旗定风向，逆风向飘旗必是顺风且船速超风速。逐项对照，可得“{s1_ok}”。"
+              "prompt_zh": "先分清相对于地面的运动和相对另一个观察点的运动。判断时要比较一段时间内的相对位置。由此得到“{s1_ok}”。"
             }
           ]
         },
@@ -2321,9 +2325,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "据此选出推理完全严谨的一项：",
+          "prompt_zh": "结合题目中的观察条件，哪项推断成立？",
           "action_zh": "{ok}",
-          "why_zh": "不要忽略方向或把岸旗风向判反。",
+          "why_zh": "在地面上和随物体一起观察，看到的运动可能不同。把同一段时间里位置的变化分别画出来，再比较。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2338,7 +2342,7 @@
           "distractor_misconceptions": {
             "B": "jp_rel_motion_ref_swap",
             "C": "jp_rel_motion_same_dir_err",
-            "D": "jp_rel_motion_ref_swap"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -2349,19 +2353,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两架飞机的地速大小一样但航向相反，能否保持彼此相对静止？",
+              "prompt_zh": "两物体一度并排就能说明它们之后始终相对静止吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "能，不必继续观察",
+                "不能，还要跟踪相对位置"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不能，还要跟踪相对位置",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "不要忽略方向或把岸旗风向判反。逐项对照，可得“{ok}”。"
+              "prompt_zh": "在地面上和随物体一起观察，看到的运动可能不同。把同一段时间里位置的变化分别画出来，再比较。由此得到“{ok}”。"
             }
           ]
         }
@@ -2389,7 +2393,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -2403,7 +2407,7 @@
           {
             "key": "A",
             "text": "乙正在向南奔跑",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
             "key": "B",
@@ -2413,12 +2417,12 @@
           {
             "key": "C",
             "text": "乙站着没动",
-            "misconception_code": "jp_rel_motion_same_dir_err"
+            "misconception_code": "jp_rel_motion_ref_swap"
           },
           {
             "key": "D",
             "text": "乙向北奔跑但速度小于风速",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2444,9 +2448,9 @@
               "D": "风吹向东方"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_rel_motion_same_dir_err",
-              "D": "jp_rel_motion_ref_swap"
+              "A": "jp_rel_motion_same_dir_err",
+              "B": "jp_rel_motion_ref_swap",
+              "D": "jp_rel_motion_same_dir_err"
             },
             "hints": [
               {
@@ -2457,13 +2461,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固定地面风标指示空气向北流，风从哪里来？",
+                "prompt_zh": "判断空气相对地面的流向，应该先看谁的飘带？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "北方",
-                  "南方"
+                  "固定旗杆上的",
+                  "跑者腰间的"
                 ],
-                "sub_expected": "南方",
+                "sub_expected": "固定旗杆上的",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2493,9 +2497,9 @@
               "D": "乙向北奔跑但速度小于风速"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "C": "jp_rel_motion_same_dir_err",
-              "D": "jp_rel_motion_ref_swap"
+              "A": "jp_rel_motion_same_dir_err",
+              "C": "jp_rel_motion_ref_swap",
+              "D": "jp_rel_motion_same_dir_err"
             },
             "hints": [
               {
@@ -2592,7 +2596,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -2609,48 +2613,48 @@
       "angle": "speed_ratio_definition",
       "variant_pool": [
         {
-          "sc": "百米赛跑途中，观众看谁跑在最前面就判定谁跑得快",
+          "sc": "百米赛跑中，几名同学在同一起跑线同时起跑，跑道平直。起跑后同一时刻，观众用领先位置比较从起跑到此刻的平均快慢",
           "s1_ok": "起跑时刻相同，比赛进行中同一时刻比较的是相同时间内通过的路程",
           "s1_w1": "观众比较的是相同路程内所用的时间",
-          "s1_w2": "观众只比较步幅大小，与时间无关",
-          "s1_w3": "谁用力大谁就一定速度大",
+          "s1_w2": "只需比较一步的长度，与迈步快慢无关",
+          "s1_w3": "把已跑路程和所用时间相乘得到速度",
           "ok": "相同时间比路程，通过路程越长说明运动越快",
-          "w1": "相同路程比时间，所用时间越长说明运动越快",
-          "w2": "路程长短决定速度，与运动时间无关",
-          "w3": "时间越短速度一定越大，不必考虑路程"
+          "w1": "路程除以时间得到的是每米用时，所以要反过来用时间除以路程比较速度",
+          "w2": "允许大家先后出发时，同一时刻跑在前面的也必定有更大的平均速度",
+          "w3": "跑得越久，平均速度就必然越大"
         },
         {
           "sc": "百米赛跑终点，裁判员依据秒表读数判定用时最短的运动员获胜",
           "s1_ok": "所有运动员均跑完 100 m，裁判比较的是相同路程所用的时间",
           "s1_w1": "裁判比较的是相同时间内通过的路程",
-          "s1_w2": "裁判比较的是运动员冲线瞬间的体重",
-          "s1_w3": "用时越长代表通过路程越多",
+          "s1_w2": "只要看运动员冲线时的位置，不必记用时",
+          "s1_w3": "用所用时间除以跑道长度得到平均速度",
           "ok": "相同路程比时间，用时越短说明平均速度越大",
-          "w1": "相同路程比时间，用时越长说明平均速度越大",
-          "w2": "相同时间比路程，用时越短说明路程越长",
-          "w3": "路程相同说明所有运动员速度相等"
+          "w1": "以百米用时乘 100 得到每秒跑的米数",
+          "w2": "若跑道长短不同，也总是用时最短的人平均速度最大",
+          "w3": "跑过相同路程，平均速度就必定相同"
         },
         {
           "sc": "甲车匀速行驶 200 m 用时 10 s，乙车匀速行驶 200 m 用时 20 s",
-          "s1_ok": "两车路程相同均为 200 m，由 $v = s/t$ 可分别算出甲 $20\\text{ m/s}$、乙 $10\\text{ m/s}$",
-          "s1_w1": "乙车用时是甲车的 2 倍，故乙车速度是甲车的 2 倍",
+          "s1_ok": "甲、乙的路程相同，可直接比较用时",
+          "s1_w1": "按相同时间比较两车各自跑完 200 m 的记录",
           "s1_w2": "两车路程相等，因此速度相等",
           "s1_w3": "必须用 $t/s$ 算速度，故乙车更快",
           "ok": "甲车速度是乙车速度的 2 倍，相同路程用时越短速度越大",
-          "w1": "乙车速度是甲车速度的 2 倍",
-          "w2": "两车速度均为 $20\\text{ m/s}$",
-          "w3": "仅凭路程和时间无法比较速度大小"
+          "w1": "按时间除以路程计算，乙车速度是甲车的两倍",
+          "w2": "如果把乙的路程换成任意值而用时不变，甲仍然更快",
+          "w3": "两车通过相同路程，因此平均速度相等"
         },
         {
-          "sc": "比较路程和时间都不同的两辆汽车运动的快慢，例如甲 2 s 走 30 m，乙 5 s 走 60 m",
+          "sc": "甲车 2 s 走 30 m，乙车 5 s 走 60 m。比较这两段的平均快慢",
           "s1_ok": "物理学采用单位时间内通过的路程 $v = s/t$ 来统一比较运动快慢",
           "s1_w1": "直接比较总路程 60 m > 30 m 即可断定乙更快",
           "s1_w2": "直接比较时间 2 s < 5 s 即可断定甲慢乙快",
           "s1_w3": "把路程与时间相乘 $s \\cdot t$ 比较大小",
           "ok": "甲速度 $15\\text{ m/s}$ 大于乙速度 $12\\text{ m/s}$，甲运动得更快",
-          "w1": "乙通过的路程更长，因此乙运动得更快",
-          "w2": "甲用时短路程也短，两车快慢完全相同",
-          "w3": "乙速度为 $15\\text{ m/s}$ 大于甲速度 $12\\text{ m/s}$"
+          "w1": "乙的平均速度是 60 乘 5，即 300 m/s",
+          "w2": "乙通过的路程更长，直接按总路程可判乙更快",
+          "w3": "乙用时比甲长，所以乙必然更快"
         }
       ],
       "stem_zh_template": "{sc}。怎样比较运动快慢？",
@@ -2661,7 +2665,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "这里可以保持什么条件相同？用什么量比较快慢？",
+          "prompt_zh": "怎样利用题中已有的观察或数据比较运动快慢？",
           "action_zh": "{s1_ok}",
           "why_zh": "比较运动快慢有相同时间比路程、相同路程比时间及比值定义 v=s/t 三种规范思路。",
           "checker": "choice.exact_with_misconception",
@@ -2676,15 +2680,15 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
-            "C": "jp_si_area_vol_unit_err",
-            "D": "jp_formula_causal_reverse"
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看等式描述的是定义还是有条件的变化规律。"
+              "prompt_zh": "先对照两者的路程和用时，找比较的共同标准。"
             },
             {
               "level": 2,
@@ -2710,7 +2714,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "据此得出的速度大小与快慢比较结论哪一项完全正确？",
+          "prompt_zh": "关于这次比较，哪一项推理正确？",
           "action_zh": "{ok}",
           "why_zh": "速度等于路程与时间之比，数值上等于单位时间内通过的路程。",
           "checker": "choice.exact_with_misconception",
@@ -2725,8 +2729,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
-            "C": "jp_si_area_vol_unit_err",
+            "B": "formula_misapplied",
+            "C": "jp_ctrl_var_uncontrolled",
             "D": "jp_formula_causal_reverse"
           },
           "hints": [
@@ -2738,13 +2742,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+              "prompt_zh": "跑同样远，甲用时短，乙用时长，谁每秒平均跑得更远？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "甲",
+                "乙"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "甲",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2766,13 +2770,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -2792,12 +2796,12 @@
           {
             "key": "A",
             "text": "甲更快，因为甲通过的总路程 24 m 更长",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "B",
             "text": "一样快，因为路程与时间差值相近",
-            "misconception_code": "jp_si_area_vol_unit_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -2833,8 +2837,8 @@
               "D": "运动时间每增加 1 s，速度增加 10 m/s"
             },
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
-              "C": "jp_si_area_vol_unit_err",
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
               "D": "jp_formula_causal_reverse"
             },
             "hints": [
@@ -2882,8 +2886,8 @@
               "D": "乙更快，因为 $v_{\\text{乙}} = 7\\text{ m/s} > v_{\\text{甲}} = 6\\text{ m/s}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
-              "B": "jp_si_area_vol_unit_err",
+              "A": "jp_ctrl_var_uncontrolled",
+              "B": "formula_misapplied",
               "C": "jp_formula_causal_reverse"
             },
             "hints": [
@@ -2970,12 +2974,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
@@ -3022,7 +3026,7 @@
           "s1_w3": "int(round(v_ms * 3.6))",
           "w1": "int(round(v_ms * 3.6)) * t_s",
           "w2": "round(v_ms / t_s, 2)",
-          "w3": "int(round(v_ms * 3.6 * 3.6)) * t_s"
+          "w3": "v_ms * t_s * 100"
         }
       },
       "stem_zh_template": "一辆汽车以 $v = {v_kmh}\\text{ km/h}$ 的速度在平直公路上匀速行驶，持续时间 $t = {t_s}\\text{ s}$。请先将速度精确换算为 $\\text{m/s}$，再计算该段时间内汽车行驶的路程 $s$（单位：$\\text{m}$）。",
@@ -3033,7 +3037,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t03.s2",
           "answer_type": "numeric",
-          "prompt_zh": "利用 $1\\text{ m/s} = 3.6\\text{ km/h}$，将 ${v_kmh}\\text{ km/h}$ 精确换算为 $\\text{m/s}$（填数值）：",
+          "prompt_zh": "将题中汽车的速度改用米每秒表示，数值是多少？",
           "action_zh": "$v = {v_kmh} \\div 3.6 = {v_ms}\\text{ m/s}$。",
           "why_zh": "$1\\text{ km/h} = \\frac{1000\\text{ m}}{3600\\text{ s}} = \\frac{1}{3.6}\\text{ m/s}$，换算时应除以 $3.6$。",
           "checker": "physics.check_si_dimensions",
@@ -3043,7 +3047,7 @@
           "expected_answer": "{v_ms}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_speed_unit_unconverted",
-            "{s1_w2}": "jp_formula_causal_reverse",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -3076,7 +3080,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t03.s2",
           "answer_type": "numeric",
-          "prompt_zh": "根据 $s = vt$，计算汽车在 ${t_s}\\text{ s}$ 内通过的路程（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "按这个速度行驶 {t_s} s，汽车通过的路程是多少米？",
           "action_zh": "$s = vt = {v_ms} \\times {t_s} = {s_m}\\text{ m}$。",
           "why_zh": "单位统一为 $\\text{m/s}$ 和 $\\text{s}$ 后，直接由 $s = vt$ 得出路程（单位：$\\text{m}$）。",
           "checker": "physics.check_avg_velocity",
@@ -3086,7 +3090,7 @@
           "expected_answer": "{s_m}",
           "distractor_misconceptions": {
             "{w1}": "jp_speed_unit_unconverted",
-            "{w2}": "jp_formula_causal_reverse",
+            "{w2}": "formula_misapplied",
             "{w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -3132,7 +3136,7 @@
           "is_correct": false,
           "text_zh": "{w2} m",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -3152,7 +3156,7 @@
           {
             "key": "A",
             "text": "乙最快，甲在 $10\\text{ s}$ 内行驶 $200\\text{ m}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "B",
@@ -3162,12 +3166,12 @@
           {
             "key": "C",
             "text": "丙最快，甲在 $10\\text{ s}$ 内行驶 $150\\text{ m}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_si_area_vol_unit_err"
           },
           {
             "key": "D",
             "text": "甲最快，丙在 $10\\text{ s}$ 内行驶 $900\\text{ m}$",
-            "misconception_code": "jp_si_area_vol_unit_err"
+            "misconception_code": "jp_speed_unit_unconverted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3194,7 +3198,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_speed_unit_unconverted",
-              "B": "jp_formula_causal_reverse",
+              "B": "formula_misapplied",
               "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
@@ -3227,7 +3231,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u01.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "由此判断三者速度大小关系及甲、丙在 $10\\text{ s}$ 内行驶的路程为？",
+            "prompt_zh": "比较三者的快慢并计算最慢者在 10 s 内通过的路程。",
             "action_zh": "乙最快且甲丙等速，甲或丙在 $10\\text{ s}$ 内行驶 $150\\text{ m}$",
             "why_zh": "比较三个物体每秒的路程，再把慢的两个物体每秒的路程分别乘以 10。",
             "checker": "choice.exact_with_misconception",
@@ -3242,9 +3246,9 @@
               "D": "甲最快，丙在 $10\\text{ s}$ 内行驶 $900\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_speed_unit_unconverted",
-              "C": "jp_formula_causal_reverse",
-              "D": "jp_si_area_vol_unit_err"
+              "A": "jp_ctrl_var_uncontrolled",
+              "C": "jp_si_area_vol_unit_err",
+              "D": "jp_speed_unit_unconverted"
             },
             "hints": [
               {
@@ -3255,13 +3259,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从每秒一米换到一小时的路程，先乘多少秒？",
+                "prompt_zh": "速度一定时，行驶时间变为原来的两倍，路程怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "60",
-                  "3600"
+                  "加倍",
+                  "减半"
                 ],
-                "sub_expected": "3600",
+                "sub_expected": "加倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3308,7 +3312,7 @@
         {
           "key": "C",
           "text": "{w2} m",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -3349,12 +3353,12 @@
         "derived": {
           "v_ms": "int(round(v_kmh / 3.6))",
           "s_m": "int(round(v_kmh / 3.6)) * t_min * 60",
-          "s1_w1": "int(round(v_kmh * 3.6))",
+          "s1_w1": "round(v_kmh * 3.6, 1)",
           "s1_w2": "v_kmh",
           "s1_w3": "int(round(v_kmh / 3.6)) * 10",
           "w1": "v_kmh * t_min * 60",
           "w2": "int(round(v_kmh / 3.6)) * t_min",
-          "w3": "v_kmh * t_min * 1000"
+          "w3": "round(v_kmh / 3.6 / (t_min * 60), 6)"
         }
       },
       "stem_zh_template": "一辆城际列车以 $v = {v_kmh}\\text{ km/h}$ 的速度匀速行驶了 $t = {t_min}\\text{ min}$。请分步将速度换算为 $\\text{m/s}$、时间换算为 $\\text{s}$，求列车行驶的路程 $s$（单位：$\\text{m}$）。",
@@ -3375,8 +3379,8 @@
           "expected_answer": "{v_ms}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_speed_unit_unconverted",
-            "{s1_w2}": "jp_si_area_vol_unit_err",
-            "{s1_w3}": "jp_formula_causal_reverse"
+            "{s1_w2}": "jp_speed_unit_unconverted",
+            "{s1_w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
@@ -3408,7 +3412,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t03.s3",
           "answer_type": "numeric",
-          "prompt_zh": "再将 ${t_min}\\text{ min}$ 换算为秒并求总路程 $s = vt$（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "在题给的时间内，列车匀速行驶了多少米？",
           "action_zh": "$t = {t_min} \\times 60\\text{ s}$，$s = {v_ms} \\times ({t_min} \\times 60) = {s_m}\\text{ m}$。",
           "why_zh": "分钟必须先乘以 $60$ 换算为秒，再与 $\\text{m/s}$ 相乘得米。",
           "checker": "physics.check_si_dimensions",
@@ -3419,7 +3423,7 @@
           "distractor_misconceptions": {
             "{w1}": "jp_speed_unit_unconverted",
             "{w2}": "jp_si_area_vol_unit_err",
-            "{w3}": "jp_formula_causal_reverse"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -3470,7 +3474,7 @@
           "is_correct": false,
           "text_zh": "{w3} m",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -3489,7 +3493,7 @@
           {
             "key": "B",
             "text": "$1700\\text{ m}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_si_area_vol_unit_err"
           },
           {
             "key": "C",
@@ -3499,7 +3503,7 @@
           {
             "key": "D",
             "text": "$480\\text{ m}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_speed_unit_unconverted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -3525,15 +3529,15 @@
               "D": "电动车 $6480\\text{ m}$，自行车 $6000\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_speed_unit_unconverted",
+              "A": "jp_si_area_vol_unit_err",
               "C": "jp_si_area_vol_unit_err",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_speed_unit_unconverted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两车的路程都写成同一单位，再比较各自的行驶时间。"
+                "prompt_zh": "把两车速度和对应的行驶时间各列一行，最后统一路程单位。"
               },
               {
                 "level": 2,
@@ -3559,7 +3563,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u01.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "电动车比自行车多行驶的路程为？",
+            "prompt_zh": "两车在各自的行驶时间内通过的路程相差多少米？",
             "action_zh": "$12000\\text{ m}$",
             "why_zh": "两段路程均以米表示后，用较长的减去较短的。",
             "checker": "choice.exact_with_misconception",
@@ -3574,9 +3578,9 @@
               "D": "$480\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_speed_unit_unconverted",
+              "B": "jp_si_area_vol_unit_err",
               "C": "jp_si_area_vol_unit_err",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_speed_unit_unconverted"
             },
             "hints": [
               {
@@ -3646,7 +3650,7 @@
         {
           "key": "D",
           "text": "{w3} m",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -3663,47 +3667,47 @@
       "variant_pool": [
         {
           "sc": "某同学由 $v = \\frac{s}{t}$ 推断：做匀速直线运动的物体速度与路程成正比、与时间成反比",
-          "s1_ok": "匀速直线运动速度大小与方向均恒定，路程 $s$ 随时间 $t$ 均匀增大而比值 $s/t$ 不变",
-          "s1_w1": "只要出现分式 $v = s/t$，分子一定与商成正比",
-          "s1_w2": "匀速直线运动中时间越长速度越小",
-          "s1_w3": "匀速直线运动中路程加倍速度也加倍",
-          "ok": "该推断错误，匀速直线运动中速度 $v$ 为定值，与 $s$ 和 $t$ 无关，但 $s$ 与 $t$ 成正比",
+          "s1_ok": "选定相等的几段时间，比较各段通过的路程",
+          "s1_w1": "随意选长短不同的几段时间，直接比较各段路程",
+          "s1_w2": "用不断增长的累计路程说明速度不断增长",
+          "s1_w3": "只要速度图不是斜线就能排除匀速直线运动",
+          "ok": "在同一段匀速直线运动中，路程与所用时间成正比，二者的比值保持不变，原推断错误",
           "w1": "该推断正确，速度与路程成正比且与时间成反比",
-          "w2": "匀速直线运动中 $v$ 随 $t$ 均匀增大",
-          "w3": "匀速直线运动中路程 $s$ 保持不变"
+          "w2": "这种运动的速度图是过原点、向右上倾斜的直线",
+          "w3": "只要物体沿直线运动，上述推断就一定适用"
         },
         {
-          "sc": "每隔 $0.1\\text{ s}$ 闪光一次拍摄直线运动小球的频闪照片，发现相邻像点间距处处相等。按相邻两次曝光之间均可视为匀速且不折返的模型分析",
-          "s1_ok": "相邻闪光时间间隔相等且相邻间距相等，说明相等时间内通过的路程相等",
-          "s1_w1": "相邻间距相等说明小球静止在原地未动",
-          "s1_w2": "相邻间距相等说明小球速度正在均匀增大",
-          "s1_w3": "频闪照片只能反映路程，不能反映时间间隔",
+          "sc": "每隔 0.1 s 给沿同一直线向前滚动的小球照相，相邻像点间距均为 2 cm。按相邻两次曝光之间均可视为匀速且不折返的模型分析",
+          "s1_ok": "先看相邻曝光的时间是否相等，再比较相邻像点的距离",
+          "s1_w1": "不论曝光时间间隔怎样变化，只比较相邻距离",
+          "s1_w2": "离起点越远，速度就一定越大",
+          "s1_w3": "相邻像点间距相同，说明累计路程随时间的图线水平",
           "ok": "小球沿直线在相等时间内通过相等路程，做匀速直线运动",
-          "w1": "小球做加速直线运动",
-          "w2": "小球做减速直线运动",
-          "w3": "小球一定处于静止状态"
+          "w1": "路程不断累积，说明小球正在加速",
+          "w2": "相邻像点间距相等，所以它的路程图是水平线",
+          "w3": "即便撤去相邻曝光间匀速的假设，照片仍能证明每一瞬间速率都完全相同"
         },
         {
           "sc": "物体沿直线单向运动，路程随时间的图线为过原点、向右上方倾斜的直线",
-          "s1_ok": "$s$-$t$ 图像中纵坐标与横坐标之比 $s/t$ 即为直线斜率，代表物体速度大小",
-          "s1_w1": "$s$-$t$ 图像是一条斜线说明速度在不断增大",
-          "s1_w2": "$s$-$t$ 图像的水平直线才代表匀速直线运动",
-          "s1_w3": "$s$-$t$ 图像斜率越大说明物体速度越小",
+          "s1_ok": "在横轴上取相等时间间隔，再比较各段路程的增加量",
+          "s1_w1": "只比各段路程的增加量，不用看各段用时",
+          "s1_w2": "累计路程加倍，速度就一定加倍",
+          "s1_w3": "直接把路程图的纵坐标读成速度",
           "ok": "过原点的倾斜直线表明 $s$ 与 $t$ 成正比，物体做匀速直线运动且斜率等于速度",
-          "w1": "过原点的倾斜直线表明物体做匀加速直线运动",
-          "w2": "该图线表明物体处于静止状态",
-          "w3": "过原点的倾斜直线表明物体速度随时间减小"
+          "w1": "物体走得越久，速度就按时间的反比减小",
+          "w2": "这条图线直接给出速度的变化，纵坐标加倍说明速度加倍",
+          "w3": "单凭路程与时间成正比，即使不知运动方向也能确定物体始终沿同一条直线运动"
         },
         {
           "sc": "物体沿直线单向运动，速度随时间的图线是位于时间轴上方的水平直线",
-          "s1_ok": "$v$-$t$ 图像纵坐标直接表示速度，平行于横轴表示速度大小不随时间变化",
-          "s1_w1": "$v$-$t$ 图像水平直线表示物体静止不动",
-          "s1_w2": "$v$-$t$ 图像过原点的斜线才表示匀速直线运动",
-          "s1_w3": "$v$-$t$ 图像纵坐标代表路程大小",
+          "s1_ok": "先看速度图的纵坐标是否随时间改变",
+          "s1_w1": "取两段不同长度的时间，只按路程判断快慢",
+          "s1_w2": "时间增加时速度一定按反比减小",
+          "s1_w3": "把速度图的纵坐标差作为走过的路程",
           "ok": "物体速度保持恒定不变，做匀速直线运动",
-          "w1": "物体位置不变，处于静止状态",
-          "w2": "物体速度均匀增大，做加速运动",
-          "w3": "物体路程恒定不再增加"
+          "w1": "时间在增加，速度就必然按反比减小",
+          "w2": "水平线说明物体的路程不再增加，物体静止",
+          "w3": "只要速率不变，即使转弯也仍做匀速直线运动"
         }
       ],
       "stem_zh_template": "{sc}。说法或图像是否符合匀速直线运动？",
@@ -3714,9 +3718,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "匀速直线运动的速率和方向应满足什么条件？",
+          "prompt_zh": "要用路程和时间来判断是否做匀速直线运动，怎样取证才合理？",
           "action_zh": "{s1_ok}",
-          "why_zh": "匀速直线运动中速度恒定不随 s、t 变化；注意区分 s-t 图像与 v-t 图像的纵轴含义。",
+          "why_zh": "速率恒定时，每段等长的时间内通过的路程相同。若有转向，还需核对方向。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -3729,32 +3733,32 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
-            "C": "jp_st_vt_graph_mix",
-            "D": "jp_formula_causal_reverse"
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "jp_formula_causal_reverse",
+            "D": "jp_st_vt_graph_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照相邻两次曝光的时刻和同一标记的位置。"
+              "prompt_zh": "比较两段运动前，先看间隔怎样选，还要看是否转向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "先检查照片的哪项信息？",
+              "prompt_zh": "两人每分钟走同样远，一个走直线，一个绕圈，能断定两人都在做匀速直线运动吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "冲洗时间",
-                "拍摄间隔"
+                "能",
+                "不能"
               ],
-              "sub_expected": "拍摄间隔",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "匀速直线运动中速度恒定不随 s、t 变化；注意区分 s-t 图像与 v-t 图像的纵轴含义。逐项对照，可得“{s1_ok}”。"
+              "prompt_zh": "速率恒定时，每段等长的时间内通过的路程相同。若有转向，还需核对方向。由此得到“{s1_ok}”。"
             }
           ]
         },
@@ -3765,7 +3769,7 @@
           "answer_type": "choice",
           "prompt_zh": "根据题目中的条件，哪项判断成立？",
           "action_zh": "{ok}",
-          "why_zh": "不要把数学比值关系误读为因果正反比，并严防混淆 s-t 与 v-t 图像形状。",
+          "why_zh": "在同一条直线上同向运动时，可以比较相等时间内的路程。若依据频闪照片判断每一小段的运动，还要说清所用的近似。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -3780,7 +3784,7 @@
           "distractor_misconceptions": {
             "B": "jp_formula_causal_reverse",
             "C": "jp_st_vt_graph_mix",
-            "D": "jp_formula_causal_reverse"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -3803,7 +3807,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "不要把数学比值关系误读为因果正反比，并严防混淆 s-t 与 v-t 图像形状。逐项对照，可得“{ok}”。"
+              "prompt_zh": "在同一条直线上同向运动时，可以比较相等时间内的路程。若依据频闪照片判断每一小段的运动，还要说清所用的近似。由此得到“{ok}”。"
             }
           ]
         }
@@ -3831,7 +3835,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -3845,17 +3849,17 @@
           {
             "key": "A",
             "text": "甲做匀速直线运动，乙处于静止",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_st_vt_graph_mix"
           },
           {
             "key": "B",
             "text": "甲做减速直线运动，乙做加速直线运动",
-            "misconception_code": "jp_st_vt_graph_mix"
+            "misconception_code": "jp_formula_causal_reverse"
           },
           {
             "key": "C",
             "text": "甲、乙都做匀速直线运动",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
@@ -3886,9 +3890,9 @@
               "D": "像点越密说明时间间隔越短"
             },
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
-              "C": "jp_st_vt_graph_mix",
-              "D": "jp_formula_causal_reverse"
+              "B": "jp_ctrl_var_uncontrolled",
+              "C": "jp_formula_causal_reverse",
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -3935,9 +3939,9 @@
               "D": "在采样的相邻等时段内，甲的平均速度逐段增大，乙的平均速度相同"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
-              "B": "jp_st_vt_graph_mix",
-              "C": "jp_formula_causal_reverse"
+              "A": "jp_st_vt_graph_mix",
+              "B": "jp_formula_causal_reverse",
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -4035,7 +4039,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4077,8 +4081,8 @@
           "dt_s": "t2_s - t1_s",
           "s_seg": "v_ms * (t2_s - t1_s)",
           "s1_w1": "v_ms * t2_s",
-          "s1_w2": "round(t2_s / v_ms, 2)",
-          "s1_w3": "v_ms * 2",
+          "s1_w2": "round(1 / v_ms, 4)",
+          "s1_w3": "v_ms * 100",
           "w1": "v_ms * (t2_s + t1_s)",
           "w2": "v_ms * t2_s",
           "w3": "round(v_ms / (t2_s - t1_s), 2)"
@@ -4102,8 +4106,8 @@
           "expected_answer": "{v_ms}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_st_vt_graph_mix",
-            "{s1_w2}": "jp_formula_causal_reverse",
-            "{s1_w3}": "jp_speed_unit_unconverted"
+            "{s1_w2}": "formula_misapplied",
+            "{s1_w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
@@ -4135,7 +4139,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t04.s2",
           "answer_type": "numeric",
-          "prompt_zh": "在 $v$-$t$ 图像中，用 $t_1 = {t1_s}\\text{ s}$ 到 $t_2 = {t2_s}\\text{ s}$ 围成的矩形面积求这段时间的路程 $\\Delta s$（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "在对应的速度图中，求从 {t1_s} s 到 {t2_s} s 这段时间内通过的路程（单位为 m，填数值）。",
           "action_zh": "$\\Delta s = v(t_2 - t_1) = {v_ms} \\times ({t2_s} - {t1_s}) = {s_seg}\\text{ m}$。",
           "why_zh": "匀速直线运动的 $v$-$t$ 图像是平行于时间轴的直线，图线与时间轴在 $[t_1, t_2]$ 围成的矩形面积等于路程。",
           "checker": "physics.check_avg_velocity",
@@ -4144,9 +4148,9 @@
           "unit_suffix": "m",
           "expected_answer": "{s_seg}",
           "distractor_misconceptions": {
-            "{w1}": "jp_st_vt_graph_mix",
-            "{w2}": "jp_speed_unit_unconverted",
-            "{w3}": "jp_formula_causal_reverse"
+            "{w1}": "jp_ruler_zero_offset_miss",
+            "{w2}": "jp_st_vt_graph_mix",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4185,19 +4189,19 @@
           "is_correct": false,
           "text_zh": "{w1} m",
           "answer_value": "B",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} m",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_st_vt_graph_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -4216,17 +4220,17 @@
           {
             "key": "B",
             "text": "$42\\text{ m}$",
-            "misconception_code": "jp_st_vt_graph_mix"
+            "misconception_code": "jp_ruler_zero_offset_miss"
           },
           {
             "key": "C",
             "text": "$0\\text{ m}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_st_vt_graph_mix"
           },
           {
             "key": "D",
             "text": "$54\\text{ m}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4253,8 +4257,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_st_vt_graph_mix",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_formula_causal_reverse"
+              "C": "jp_st_vt_graph_mix",
+              "D": "jp_st_vt_graph_mix"
             },
             "hints": [
               {
@@ -4265,13 +4269,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速度图中的水平线向右延伸，表示哪个量保持不变？",
+                "prompt_zh": "判断运动性质时，要先读出图中哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "时间",
-                  "速度"
+                  "纵轴标的物理量",
+                  "图框的高度"
                 ],
-                "sub_expected": "速度",
+                "sub_expected": "纵轴标的物理量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4301,9 +4305,9 @@
               "D": "$54\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_st_vt_graph_mix",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_formula_causal_reverse"
+              "B": "jp_ruler_zero_offset_miss",
+              "C": "jp_st_vt_graph_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -4363,17 +4367,17 @@
         {
           "key": "B",
           "text": "{w1} m",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "key": "C",
           "text": "{w2} m",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_st_vt_graph_mix"
         },
         {
           "key": "D",
           "text": "{w3} m",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -4392,44 +4396,44 @@
           "sc": "$A$ 的 $s$-$t$ 图像是一条水平线，$B$ 的 $v$-$t$ 图像是一条水平线",
           "ok": "$A$ 停止不动，$B$ 匀速直线运动",
           "w1": "$A$ 和 $B$ 都匀速直线运动",
-          "w2": "$A$ 匀速直线运动，$B$ 停止不动",
-          "w3": "$A$ 和 $B$ 都停止不动",
-          "p": "$A$ 和 $B$ 的速度单位均为 $\\text{m/s}$"
+          "w2": "A 停止不动，B 以 5 km/h 的速度匀速运动",
+          "w3": "只要两图都水平，就能断定 A、B 的速度完全相同",
+          "p": "B 的速度图高度是 5 m/s"
         },
         {
           "sc": "$A$ 的 $v$-$t$ 图像是一条水平线，$B$ 的 $s$-$t$ 图像是一条水平线",
           "ok": "$A$ 匀速直线运动，$B$ 停止不动",
           "w1": "$A$ 和 $B$ 都匀速直线运动",
-          "w2": "$A$ 停止不动，$B$ 匀速直线运动",
-          "w3": "$A$ 和 $B$ 都停止不动",
-          "p": "$A$ 和 $B$ 的速度单位均为 $\\text{km/h}$"
+          "w2": "B 停止不动，A 以 18 m/s 的速度匀速运动",
+          "w3": "水平直线一定表示路程不变，所以两者都静止",
+          "p": "A 的速度图高度是 18 km/h"
         },
         {
           "sc": "$A$ 的 $s$-$t$ 图像是向右上方倾斜的直线，$B$ 的 $v$-$t$ 图像是向右上方倾斜的直线",
           "ok": "$A$ 匀速直线运动，$B$ 沿直线加速，等时段速度增加量相同",
           "w1": "$A$ 和 $B$ 都匀速直线运动",
-          "w2": "$A$ 沿直线加速，等时段速度增加量相同，$B$ 匀速直线运动",
-          "w3": "$A$ 和 $B$ 都沿直线加速，等时段速度增加量相同",
-          "p": "$A$ 的速度单位为 $\\text{m/s}$，$B$ 的速度单位为 $\\text{km/h}$"
+          "w2": "A 匀速运动，B 在这 2 s 内从 18 m/s 加速到 36 m/s",
+          "w3": "只看两线都向上倾斜就能断定两物体都在加速",
+          "p": "B 的速度在 2 s 内由 18 km/h 增至 36 km/h"
         },
         {
           "sc": "$A$ 的 $v$-$t$ 图像是向右上方倾斜的直线，$B$ 的 $s$-$t$ 图像是向右上方倾斜的直线",
           "ok": "$A$ 沿直线加速，等时段速度增加量相同，$B$ 匀速直线运动",
           "w1": "$A$ 和 $B$ 都匀速直线运动",
-          "w2": "$A$ 匀速直线运动，$B$ 沿直线加速，等时段速度增加量相同",
-          "w3": "$A$ 和 $B$ 都沿直线加速，等时段速度增加量相同",
-          "p": "$A$ 的速度单位为 $\\text{km/h}$，$B$ 的速度单位为 $\\text{m/s}$"
+          "w2": "A 在这 2 s 内从 4 km/h 增至 6 km/h，B 匀速运动",
+          "w3": "只要图线向右上方倾斜，物体就一定在加速，两者都在加速",
+          "p": "A 的速度在 2 s 内由 4 m/s 增至 6 m/s"
         },
         {
           "sc": "$A$ 的 $s$-$t$ 图像是向右上方倾斜的直线，$B$ 的 $v$-$t$ 图像是一条水平线",
           "ok": "$A$ 匀速直线运动，$B$ 匀速直线运动",
           "w1": "$A$ 沿直线加速，等时段速度增加量相同，$B$ 匀速直线运动",
-          "w2": "$A$ 停止不动，$B$ 匀速直线运动",
-          "w3": "$A$ 和 $B$ 都停止不动",
-          "p": "$A$ 和 $B$ 的速度单位均为 $\\text{m/s}$，但 $B$ 的速度值为 $A$ 的 $3.6$ 倍"
+          "w2": "A 匀速直线运动，B 的速度为 36 m/s",
+          "w3": "只要两条图线形状不同，就能判定两物体不可能都做匀速运动",
+          "p": "B 的速度图高度是 36 km/h"
         }
       ],
-      "stem_zh_template": "两物体沿直线单向运动或静止。{sc}。速度图均在时间轴上方，速度记录采用如下标度，{p}。判断各自运动状态。",
+      "stem_zh_template": "观察一段时间内两物体的运动，两者都沿直线单向运动或保持静止。{sc}。{p}。图中 $s$ 表示累计路程，$v$ 表示速度大小，$t$ 表示时间。判断两者的运动状态。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -4448,7 +4452,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_st_vt_graph_mix",
-            "B": "jp_rel_motion_ref_swap"
+            "B": "jp_st_vt_graph_mix"
           },
           "hints": [
             {
@@ -4496,8 +4500,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_st_vt_graph_mix",
-            "C": "jp_rel_motion_ref_swap",
-            "D": "jp_speed_unit_unconverted"
+            "C": "jp_speed_unit_unconverted",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4508,13 +4512,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两车速率曲线相交，可直接比较哪一项？",
+              "prompt_zh": "横轴都是时间，能否单凭图线的形状判断两物体的运动情况相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当时的快慢",
-                "当时的位置"
+                "还要核对纵轴",
+                "一定可以"
               ],
-              "sub_expected": "当时的快慢",
+              "sub_expected": "还要核对纵轴",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4546,13 +4550,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "jp_speed_unit_unconverted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4595,7 +4599,7 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "jp_st_vt_graph_mix",
-              "C": "jp_rel_motion_ref_swap"
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -4643,8 +4647,8 @@
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jp_st_vt_graph_mix",
-              "C": "jp_rel_motion_ref_swap",
-              "D": "jp_speed_unit_unconverted"
+              "C": "formula_misapplied",
+              "D": "jp_st_vt_graph_mix"
             },
             "hints": [
               {
@@ -4686,12 +4690,12 @@
           {
             "key": "C",
             "text": "会，甲到第 4 s 时两车都走了 12 m",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "不会，乙始终静止在出发点",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_st_vt_graph_mix"
           }
         ],
         "concept_rubric": [
@@ -4753,12 +4757,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "jp_speed_unit_unconverted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -4826,8 +4830,8 @@
           "expected_answer": "{s_tot}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_avg_speed_arith_mean",
-            "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_formula_causal_reverse"
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4859,9 +4863,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t05.s1",
           "answer_type": "numeric",
-          "prompt_zh": "再由 $\\bar{v} = s_\\text{总}/t_\\text{总}$ 求全程平均速度（单位：$\\text{km/h}$，填数值）：",
+          "prompt_zh": "求客车在上述全程中的平均速度（单位为 km/h，填数值）。",
           "action_zh": "$\\bar{v} = \\frac{ {s_tot} }{ {t_tot} } = {v_avg}\\text{ km/h}$。",
-          "why_zh": "变速运动全程平均速度等于总路程除以总时间，绝非两段速度的算术平均。",
+          "why_zh": "全程平均速度用全程路程除以全程用时。两段速度不同时，只有两段用时相等，才能直接取两段速度的算术平均。",
           "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4869,8 +4873,8 @@
           "expected_answer": "{v_avg}",
           "distractor_misconceptions": {
             "{w1}": "jp_avg_speed_arith_mean",
-            "{w2}": "jp_speed_unit_unconverted",
-            "{w3}": "jp_formula_causal_reverse"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4893,7 +4897,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\bar{v} = {s_tot} / {t_tot} = {v_avg}\\text{ km/h}$。"
+              "prompt_zh": "前后两段共 ${s_tot}\\text{ km}$，共用 $({t1_h}+{t2_h})\\text{ h}$。全程平均速度为 ${s_tot}/{t_tot}={v_avg}\\text{ km/h}$。"
             }
           ]
         }
@@ -4915,13 +4919,13 @@
           "is_correct": false,
           "text_zh": "{w2} km/h",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} km/h",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -4950,7 +4954,7 @@
           {
             "key": "D",
             "text": "48 m/s，表示终点速度",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_speed_unit_unconverted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4976,9 +4980,9 @@
               "D": "$72\\text{ km/h}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_avg_speed_arith_mean",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_formula_causal_reverse"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5027,7 +5031,7 @@
             "distractor_misconceptions": {
               "A": "jp_avg_speed_arith_mean",
               "B": "jp_speed_unit_unconverted",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_speed_unit_unconverted"
             },
             "hints": [
               {
@@ -5137,12 +5141,12 @@
         {
           "key": "C",
           "text": "{w2} km/h",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3} km/h",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -5176,7 +5180,7 @@
         "derived": {
           "s_half": "v1 * v2",
           "s_tot": "2 * v1 * v2",
-          "t_tot": "v1 + v2",
+          "t_tot": "int(v1 * v2 / v1 + v1 * v2 / v2)",
           "v_avg": "int(2 * v1 * v2 / (v1 + v2))",
           "s1_w1": "abs(v2 - v1)",
           "s1_w2": "v1 * v2",
@@ -5194,7 +5198,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t05.s2",
           "answer_type": "numeric",
-          "prompt_zh": "半程路程 $s = {s_half}\\text{ m}$，先分别求出前半程与后半程时间并相加，得总时间 $t_\\text{总}$（单位：$\\text{s}$，填数值）：",
+          "prompt_zh": "根据两段各自的路程和平均速度，求小车从 A 到 B 共用了多少秒。",
           "action_zh": "$t_1 = \\frac{s}{v_1} = {v2}\\text{ s}$，$t_2 = \\frac{s}{v_2} = {v1}\\text{ s}$，$t_\\text{总} = t_1 + t_2 = {t_tot}\\text{ s}$。",
           "why_zh": "等路程分段的两段时间不同，必须分别用 $t = s/v$ 求出再求和。",
           "checker": "physics.check_avg_velocity",
@@ -5203,9 +5207,9 @@
           "unit_suffix": "s",
           "expected_answer": "{t_tot}",
           "distractor_misconceptions": {
-            "{s1_w1}": "jp_avg_speed_arith_mean",
-            "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_formula_causal_reverse"
+            "{s1_w1}": "formula_misapplied",
+            "{s1_w2}": "formula_misapplied",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5228,7 +5232,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$t_\\text{总} = {v2} + {v1} = {t_tot}\\text{ s}$。"
+              "prompt_zh": "两段各长 ${s_tot}/2={s_half}\\text{ m}$。前段用时 ${s_half}/{v1}={v2}\\text{ s}$，后段用时 ${s_half}/{v2}={v1}\\text{ s}$，相加得 ${t_tot}\\text{ s}$。"
             }
           ]
         },
@@ -5237,7 +5241,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t05.s2",
           "answer_type": "numeric",
-          "prompt_zh": "用全程总路程 ${s_tot}\\text{ m}$ 除以总时间 $t_\\text{总}$，求等路程全程平均速度 $\\bar{v}$（单位：$\\text{m/s}$，填数值）：",
+          "prompt_zh": "这趟行程的全程平均速度是多少米每秒？",
           "action_zh": "$\\bar{v} = \\frac{2v_1 v_2}{v_1 + v_2} = \\frac{ {s_tot} }{ {t_tot} } = {v_avg}\\text{ m/s}$。",
           "why_zh": "等路程时，各段用时与速度成反比。由总路程和总时间算得 $\\frac{2v_1v_2}{v_1+v_2}$。两段速度不同，全程平均速度小于两速度的算术平均值。两速度相等时二者相等。",
           "checker": "physics.check_avg_velocity",
@@ -5247,8 +5251,8 @@
           "expected_answer": "{v_avg}",
           "distractor_misconceptions": {
             "{w1}": "jp_avg_speed_arith_mean",
-            "{w2}": "jp_speed_unit_unconverted",
-            "{w3}": "jp_formula_causal_reverse"
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -5293,13 +5297,13 @@
           "is_correct": false,
           "text_zh": "{w2} m/s",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m/s",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -5318,7 +5322,7 @@
           {
             "key": "B",
             "text": "乙车 $25\\text{ m/s}$，大于甲车 $20\\text{ m/s}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -5328,7 +5332,7 @@
           {
             "key": "D",
             "text": "乙车 $7.5\\text{ m/s}$，小于甲车 $20\\text{ m/s}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -5355,8 +5359,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_avg_speed_arith_mean",
-              "B": "jp_speed_unit_unconverted",
-              "C": "jp_formula_causal_reverse"
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5404,8 +5408,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_avg_speed_arith_mean",
-              "B": "jp_speed_unit_unconverted",
-              "D": "jp_formula_causal_reverse"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5470,12 +5474,12 @@
         {
           "key": "C",
           "text": "{w2} m/s",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3} m/s",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -5529,7 +5533,7 @@
           "w3": "round((v1 * t1 + v2 * t2) / (t1 + t2 + t_stop) * 3.6, 1)"
         }
       },
-      "stem_zh_template": "一列动车先以 $v_1 = {v1}\\text{ m/s}$ 匀速行驶 $t_1 = {t1}\\text{ s}$，随后在中间站停靠 $t_\\text{停} = {t_stop}\\text{ s}$，最后以 $v_2 = {v2}\\text{ m/s}$ 匀速行驶 $t_2 = {t2}\\text{ s}$ 到达终点。请先求总路程 $s_\\text{总}$，再计算包含停靠时间在内的全程平均速度 $\\bar{v}$（单位：$\\text{m/s}$）。",
+      "stem_zh_template": "用简化模型分析列车分段运行。忽略加速、减速过程所占的时间和路程。一列动车先以 $v_1 = {v1}\\text{ m/s}$ 匀速行驶 $t_1 = {t1}\\text{ s}$，随后在中间站停靠 $t_\\text{停} = {t_stop}\\text{ s}$，最后以 $v_2 = {v2}\\text{ m/s}$ 匀速行驶 $t_2 = {t2}\\text{ s}$ 到达终点。请先求总路程 $s_\\text{总}$，再计算包含停靠时间在内的全程平均速度 $\\bar{v}$（单位：$\\text{m/s}$）。",
       "final_answer_template": "{v_avg} m/s",
       "steps": [
         {
@@ -5537,7 +5541,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "计算动车行驶的全程总路程 $s_\\text{总} = v_1 t_1 + v_2 t_2$（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "从出发到终点，动车总共行驶了多少米？",
           "action_zh": "$s_\\text{总} = {v1} \\times {t1} + {v2} \\times {t2} = {s_tot}\\text{ m}$。",
           "why_zh": "停靠期间路程增量为零，总路程为两段行驶路程之和。",
           "checker": "physics.check_avg_velocity",
@@ -5546,9 +5550,9 @@
           "unit_suffix": "m",
           "expected_answer": "{s_tot}",
           "distractor_misconceptions": {
-            "{s1_w1}": "jp_avg_speed_arith_mean",
-            "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_avg_speed_arith_mean"
+            "{s1_w1}": "domain_boundary_omitted",
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5580,7 +5584,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "计入停靠时间 $t_\\text{停} = {t_stop}\\text{ s}$，求全程平均速度 $\\bar{v}$（单位：$\\text{m/s}$，填数值）：",
+          "prompt_zh": "从出发开始计时到终点，动车的全程平均速度是多少米每秒？",
           "action_zh": "$t_\\text{总} = {t1} + {t_stop} + {t2} = {t_tot}\\text{ s}$，$\\bar{v} = \\frac{ {s_tot} }{ {t_tot} } = {v_avg}\\text{ m/s}$。",
           "why_zh": "计算全程平均速度时，总时间必须包含中途停留或停靠的时间。",
           "checker": "physics.check_avg_velocity",
@@ -5589,9 +5593,9 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_avg}",
           "distractor_misconceptions": {
-            "{w1}": "jp_avg_speed_arith_mean",
-            "{w2}": "jp_speed_unit_unconverted",
-            "{w3}": "jp_avg_speed_arith_mean"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "jp_avg_speed_arith_mean",
+            "{w3}": "jp_speed_unit_unconverted"
           },
           "hints": [
             {
@@ -5630,19 +5634,19 @@
           "is_correct": false,
           "text_zh": "{w1} m/s",
           "answer_value": "B",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} m/s",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m/s",
           "answer_value": "D",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ],
       "unseen_transfer": {
@@ -5656,17 +5660,17 @@
           {
             "key": "A",
             "text": "$216\\text{ km/h}$",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "$360\\text{ km/h}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_avg_speed_arith_mean"
           },
           {
             "key": "C",
             "text": "$120\\text{ km/h}$",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "jp_si_area_vol_unit_err"
           },
           {
             "key": "D",
@@ -5697,9 +5701,9 @@
               "D": "$1.5\\text{ h}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_avg_speed_arith_mean",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_avg_speed_arith_mean"
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
+              "D": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -5746,9 +5750,9 @@
               "D": "$180\\text{ km/h}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_avg_speed_arith_mean",
-              "B": "jp_speed_unit_unconverted",
-              "C": "jp_avg_speed_arith_mean"
+              "A": "domain_boundary_omitted",
+              "B": "jp_avg_speed_arith_mean",
+              "C": "jp_si_area_vol_unit_err"
             },
             "hints": [
               {
@@ -5808,17 +5812,17 @@
         {
           "key": "B",
           "text": "{w1} m/s",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w2} m/s",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "key": "D",
           "text": "{w3} m/s",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ]
     },
@@ -5858,7 +5862,7 @@
           "w_s_1000": "round(s_cm / 1000, 3)"
         }
       },
-      "stem_zh_template": "在“测量小车运动的平均速度”实验中，斜面保持较小坡度以延长下滑时间便于计时，底端固定金属片便于准确听声停表。测得小车通过斜面全程路程为 ${s_cm}\\text{ cm}$，用时 ${t_s}\\text{ s}$。请分步求全程平均速度（单位：$\\text{m/s}$）。",
+      "stem_zh_template": "在测量小车下滑平均速度的实验中，斜面坡度较小，末端设有金属挡片。测得小车全程通过 {s_cm} cm，用时 {t_s} s。求它的全程平均速度，单位用 m/s。",
       "final_answer_template": "{v_mps} m/s",
       "steps": [
         {
@@ -5868,7 +5872,7 @@
           "answer_type": "numeric",
           "prompt_zh": "第一步将斜面全程路程 ${s_cm}\\text{ cm}$ 换算为国际单位米（$\\text{m}$），数值是多少？",
           "action_zh": "厘米除以 100 化为米",
-          "why_zh": "求国际单位 m/s 的平均速度前，必须先将路程从 cm 换算为 m。",
+          "why_zh": "本步把厘米化成米，便于结合秒表读数直接算出米每秒。也可先算厘米每秒再换算。",
           "checker": "physics.check_si_dimensions",
           "enforce_target_unit": true,
           "quantity_kind": "default",
@@ -5882,18 +5886,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按 1 m = 100 cm 换算。"
+              "prompt_zh": "看清刻度尺给出的长度单位，并和题目要求的单位对照。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "厘米换算为米应除以多少？",
+              "prompt_zh": "一米和一厘米，哪一个是更大的长度单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "除以 100",
-                "除以 10"
+                "米",
+                "厘米"
               ],
-              "sub_expected": "除以 100",
+              "sub_expected": "米",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5908,7 +5912,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t06.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由平均速度公式 $v = \\frac{s}{t}$ 计算全程平均速度（单位：$\\text{m/s}$，填数值）。",
+          "prompt_zh": "根据小车下滑的测量记录求全程平均速度（单位为 m/s，填数值）。",
           "action_zh": "全程路程除以全程总时间",
           "why_zh": "平均速度等于总路程与总时间的比值。",
           "checker": "physics.check_avg_velocity",
@@ -5917,8 +5921,8 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_mps}",
           "distractor_misconceptions": {
-            "{w_cm_s}": "jp_speed_unit_unconverted",
-            "{w_mul}": "jp_formula_causal_reverse",
+            "{w_cm_s}": "jp_si_area_vol_unit_err",
+            "{w_mul}": "formula_misapplied",
             "{w_half}": "jp_avg_speed_arith_mean"
           },
           "hints": [
@@ -5958,13 +5962,13 @@
           "is_correct": false,
           "text_zh": "{w_cm_s} m/s",
           "answer_value": "B",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w_mul} m/s",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -5984,17 +5988,17 @@
           {
             "key": "A",
             "text": "$v_1 = v_2$，因为小车做匀速运动",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "$v_1 > v_2$，因为后半程速度更慢",
-            "misconception_code": "jp_reading_parallax_div_err"
+            "misconception_code": "jp_avg_speed_arith_mean"
           },
           {
             "key": "C",
             "text": "全程平均速度一定等于 $(v_1 + v_2)/2$",
-            "misconception_code": "jp_ruler_zero_offset_miss"
+            "misconception_code": "jp_avg_speed_arith_mean"
           },
           {
             "key": "D",
@@ -6011,7 +6015,7 @@
             "kc_id": "j_phys.u01.t06.s1",
             "answer_type": "choice",
             "prompt_zh": "实验中保持较小坡度并放置金属片的共同目的是什么？",
-            "action_zh": "减慢小车下滑速度并明确终点位置，从而减小时间测量误差",
+            "action_zh": "在相同路程上延长下滑时间并使终点信号更鲜明，有助于减小计时的相对误差",
             "why_zh": "缓坡使运动时间延长，终点标记让计时区间更清楚。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6019,15 +6023,15 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "减慢小车下滑速度并明确终点位置，从而减小时间测量误差",
+              "A": "在相同路程上延长下滑时间并使终点信号更鲜明，有助于减小计时的相对误差",
               "B": "使小车做匀速直线运动",
-              "C": "增大摩擦力使小车停在半路",
-              "D": "让路程测量值变大以消除刻度尺分度值"
+              "C": "改变下滑过程中的摩擦，使小车刚好停在斜面中点",
+              "D": "让刻度尺的分度值变小，从而消除读数误差"
             },
             "distractor_misconceptions": {
-              "B": "jp_avg_speed_arith_mean",
-              "C": "jp_reading_parallax_div_err",
-              "D": "jp_ruler_zero_offset_miss"
+              "B": "domain_boundary_omitted",
+              "C": "jp_ctrl_var_uncontrolled",
+              "D": "jp_reading_parallax_div_err"
             },
             "hints": [
               {
@@ -6050,7 +6054,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "缓坡使运动时间延长，终点标记让计时区间更清楚。由此可得“减慢小车下滑速度并明确终点位置，从而减小时间测量误差”。"
+                "prompt_zh": "缓坡使运动时间延长，终点标记让计时区间更清楚。由此可得“在相同路程上延长下滑时间并使终点信号更鲜明，有助于减小计时的相对误差”。"
               }
             ]
           },
@@ -6074,9 +6078,9 @@
               "D": "$v_2 > v_1$，因为小车下滑速度越来越快"
             },
             "distractor_misconceptions": {
-              "A": "jp_avg_speed_arith_mean",
-              "B": "jp_reading_parallax_div_err",
-              "C": "jp_ruler_zero_offset_miss"
+              "A": "domain_boundary_omitted",
+              "B": "jp_avg_speed_arith_mean",
+              "C": "jp_avg_speed_arith_mean"
             },
             "hints": [
               {
@@ -6153,12 +6157,12 @@
         {
           "key": "B",
           "text": "{w_cm_s} m/s",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "key": "C",
           "text": "{w_mul} m/s",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -6202,7 +6206,7 @@
           "v1": "int(s_half / t1)",
           "v2": "int(s_half / t2)",
           "v_all": "int(2 * s_half / (t1 + t2))",
-          "s1_w1": "int(2 * s_half / t1) + 5",
+          "s1_w1": "round(s_half / (100 * t1), 4)",
           "s1_w2": "int(s_half / t2)",
           "s1_w3": "int(2 * s_half / (t1 + t2))",
           "w1": "int(s_half / t1)",
@@ -6218,7 +6222,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "斜面中点处上半程路程为 ${s_half}\\text{ cm}$，求上半程平均速度 $v_1$（单位：$\\text{cm/s}$，填数值）：",
+          "prompt_zh": "小车的上半程平均速度是多少厘米每秒？",
           "action_zh": "$v_1 = \\frac{s_\\text{半}}{t_1} = \\frac{ {s_half} }{ {t1} } = {v1}\\text{ cm/s}$。",
           "why_zh": "上半程路程为全长的一半，对应时间为 $t_1$。",
           "checker": "physics.check_avg_velocity",
@@ -6227,7 +6231,7 @@
           "unit_suffix": "cm/s",
           "expected_answer": "{v1}",
           "distractor_misconceptions": {
-            "{s1_w1}": "jp_avg_speed_arith_mean",
+            "{s1_w1}": "jp_si_area_vol_unit_err",
             "{s1_w2}": "jp_ruler_zero_offset_miss",
             "{s1_w3}": "jp_avg_speed_arith_mean"
           },
@@ -6261,18 +6265,18 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "先算下半程时间 $t_2 = t_\\text{全} - t_1$，再求下半程平均速度 $v_2$（单位：$\\text{cm/s}$，填数值）：",
+          "prompt_zh": "结合两次的测量记录求下半程的平均速度（单位为 cm/s，填数值）。",
           "action_zh": "$t_2 = {t_tot} - {t1} = {t2}\\text{ s}$，$v_2 = \\frac{ {s_half} }{ {t2} } = {v2}\\text{ cm/s}$。",
-          "why_zh": "小车沿斜面加速下滑，下半程速度大于全程平均速度，更大于上半程速度（$v_2 > v_\\text{全} > v_1$）。",
+          "why_zh": "下半程的时间用全程时间减去上半程的时间。给出的数据中，下半程比上半程用时短，而两段等长。",
           "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm/s",
           "expected_answer": "{v2}",
           "distractor_misconceptions": {
-            "{w1}": "jp_avg_speed_arith_mean",
-            "{w2}": "jp_ruler_zero_offset_miss",
-            "{w3}": "jp_avg_speed_arith_mean"
+            "{w1}": "jp_ruler_zero_offset_miss",
+            "{w2}": "jp_avg_speed_arith_mean",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6311,19 +6315,19 @@
           "is_correct": false,
           "text_zh": "{w1} cm/s",
           "answer_value": "B",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} cm/s",
           "answer_value": "C",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} cm/s",
           "answer_value": "D",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -6347,12 +6351,12 @@
           {
             "key": "C",
             "text": "完全相等",
-            "misconception_code": "jp_ruler_zero_offset_miss"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
             "text": "无法比较",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6372,32 +6376,32 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "两者在中点的初速度相同",
+              "A": "只要两次斜面相同，车在中点的速度就相同",
               "B": "连续下滑到中点已有较大初速度，而静止释放初速度为零",
-              "C": "连续下滑到中点速度为零",
-              "D": "中点速度与释放位置无关"
+              "C": "刚经过中点时要重新从零计时，所以车在该处的速度也是零",
+              "D": "从中点刚释放的车速度更大，因为它还没经历上半段的阻力"
             },
             "distractor_misconceptions": {
-              "A": "jp_avg_speed_arith_mean",
+              "A": "jp_ctrl_var_uncontrolled",
               "C": "jp_ruler_zero_offset_miss",
-              "D": "jp_avg_speed_arith_mean"
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在时间线上划出所问区段，注意有没有停留。"
+                "prompt_zh": "比较两次小车来到中点之前分别经历了什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "车头到达中点时先要记录什么？",
+                "prompt_zh": "从起点由静止释放的小车在持续加速。它到中点前是否已经运动了一段距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "经过的时刻",
-                  "车尾的质量"
+                  "否",
+                  "是"
                 ],
-                "sub_expected": "经过的时刻",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6428,8 +6432,8 @@
             },
             "distractor_misconceptions": {
               "B": "jp_avg_speed_arith_mean",
-              "C": "jp_ruler_zero_offset_miss",
-              "D": "jp_avg_speed_arith_mean"
+              "C": "jp_ctrl_var_uncontrolled",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -6490,17 +6494,17 @@
         {
           "key": "B",
           "text": "{w1} cm/s",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         },
         {
           "key": "C",
           "text": "{w2} cm/s",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "key": "D",
           "text": "{w3} cm/s",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -6516,35 +6520,35 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "某同学为了直接测量小车在斜面下半程的平均速度，把小车放在斜面中点 $B$ 处由静止释放",
-          "ok": "该操作错误：小车在真实全程中经过中点 $B$ 时已有较大速度而非静止，从中点静止释放会导致测出的下半程时间偏长、平均速度偏小",
+          "sc": "同一斜面上小车越滑越快。为了测出连续下滑过程中下半程的平均速度，某同学把小车放在斜面中点 B 处由静止释放",
+          "ok": "原来小车经过中点时已有速度。从中点静止释放，测得的下半程用时偏长，平均速度偏小",
           "w1": "该操作正确，可直接测得全程运动中下半程的真实平均速度",
           "w2": "从中点静止释放会使测得的下半程平均速度偏大",
-          "w3": "该实验是在测量小车的自由落体速度，释放位置无影响"
+          "w3": "下半程用时应从上半程开始算，因为起点才是时间零点"
         },
         {
-          "sc": "实验中某同学发现小车从斜面顶端滑到底端所用时间极短、难以准确按停秒表",
+          "sc": "实验中某同学发现小车从斜面顶端滑到底端所用时间极短、难以准确按停秒表。现有小车、计时工具和斜面长度不变，按表的时间偏差大小相近",
           "ok": "应适当减小斜面倾角，使小车下滑变慢、运动时间变长，从而减小计时相对误差",
-          "w1": "应增大斜面倾角使小车更快滑下",
-          "w2": "应撤去底端金属片让小车冲出桌面",
-          "w3": "应改用更短的斜面轨道"
+          "w1": "同时改成从中点静止释放并增大坡度，仍可当作测量原来的全程",
+          "w2": "运动时间越短，相同的计时偏差所占的比例越小，所以要增大倾角",
+          "w3": "在小车释放前多计几秒，就能得到更准确的运动时间"
         },
         {
-          "sc": "测得斜面全长 $s_{AC} = 0.8\\text{ m}$、前半程用时 $t_{AB} = 2.0\\text{ s}$、全程用时 $t_{AC} = 3.0\\text{ s}$",
-          "ok": "上半程平均速度 $0.2\\text{ m/s}$、下半程用时 $1.0\\text{ s}$ 得平均速度 $0.4\\text{ m/s}$、全程平均速度约 $0.27\\text{ m/s}$，可见小车沿斜面做变速加速直线运动",
-          "w1": "全程平均速度等于 $\\frac{0.2 + 0.4}{2} = 0.3\\text{ m/s}$",
-          "w2": "小车沿斜面做匀速直线运动",
-          "w3": "下半程用时等于全程时间 $3.0\\text{ s}$"
+          "sc": "测得斜面全长 0.80 m，前半程用时 2.0 s，全程用时 3.0 s。中点为 B",
+          "ok": "前半程平均速度为 0.20 m/s，后半程为 0.40 m/s，后者较大。全程平均速度约为 0.27 m/s",
+          "w1": "下半程可以用同一辆车从中点静止释放来复测，两次进入下半段的状态肯定相同",
+          "w2": "全程平均速度直接取两段的算术平均，得 0.30 m/s",
+          "w3": "下半程用时等于全程用时 3.0 s"
         },
         {
-          "sc": "分析实验装置中在斜面底端（及中点）放置金属挡片的作用以及“小车越过起点才开始计时”引起的误差",
+          "sc": "在斜面底端放金属挡片，碰到挡片时立即停表。计时者在小车越过起点后才开始计时，计算用的仍是全程路程",
           "ok": "金属片用来发出清脆撞击声便于准确听声停表；若小车过了起点才计时，测得时间偏小，由 $v = s/t$ 知算出的平均速度偏大",
-          "w1": "小车过了起点才计时，算出的平均速度偏小",
-          "w2": "放置金属片是为了增大小车下滑速度",
-          "w3": "如果提前按下秒表再释放小车，测得平均速度会偏大"
+          "w1": "为了测得全程平均速度，应该缩短测量路程也记下原来的全程时间",
+          "w2": "计时开始得晚，记录时间偏短，算出的平均速度偏小",
+          "w3": "晚按一会儿秒表会把运动时间记得更长，导致算出的平均速度偏小"
         }
       ],
-      "stem_zh_template": "测量斜面上小车的平均速度。{sc}。哪种操作或解释符合这个测量目的？",
+      "stem_zh_template": "要测小车从斜面顶端由静止释放、连续下滑时的平均速度。各次操作中，小车均能顺利下滑，途中没有外力推车。{sc}。哪种操作或解释有依据？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -6552,22 +6556,22 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "在“测量小车沿斜面下滑的平均速度”实验中，斜面倾角为何应调得较小？上半程、下半程与全程平均速度大小关系如何？",
-          "action_zh": "斜面倾角较小可减慢小车下滑速度、延长运动时间，便于准确用秒表计时；小车沿斜面做加速运动，故 $v_{\\text{下}} > v_{\\text{全}} > v_{\\text{上}}$",
-          "why_zh": "时间太短时，人的反应延迟相对于总时间的影响更显著。",
+          "prompt_zh": "测一段下滑过程的平均速度，要怎样确定这次测量所用的数据？",
+          "action_zh": "跟踪小车上同一标记，记录它走过这段路程所用的时间",
+          "why_zh": "同一段运动中，路程的起止位置与计时起止事件应该对应。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "斜面倾角较小可减慢小车下滑速度、延长运动时间，便于准确用秒表计时；小车沿斜面做加速运动，故 $v_{\\text{下}} > v_{\\text{全}} > v_{\\text{上}}$",
-            "B": "斜面倾角应尽量调得陡峭，以便小车迅速滑到底端减小计时误差",
-            "C": "测下半程平均速度时，应把小车从斜面中点由静止释放来测时间",
-            "D": "全程平均速度等于上半程平均速度与下半程平均速度的算术平均值"
+            "A": "跟踪小车上同一标记，记录它走过这段路程所用的时间",
+            "B": "只要斜面相同，任意位置由静止释放都能代替连续下滑",
+            "C": "从车头经过起点开始，到车尾经过终点停止，却只用两线间距离作路程",
+            "D": "取两段速度的算术平均就能得到全程平均速度，不必看各段用时"
           },
           "distractor_misconceptions": {
-            "B": "jp_avg_speed_arith_mean",
+            "B": "jp_ctrl_var_uncontrolled",
             "C": "jp_ruler_zero_offset_miss",
             "D": "jp_avg_speed_arith_mean"
           },
@@ -6575,24 +6579,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把秒表操作的反应时间看成相同，比较长短两次计时。"
+              "prompt_zh": "想想挡片发出声音时，车上的哪个点到了哪里。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "记录的路程不变而时间偏长，计算值如何变化？",
+              "prompt_zh": "若起点跟踪的是车头，到终点时应跟踪哪一点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偏大",
-                "偏小"
+                "车尾",
+                "车头"
               ],
-              "sub_expected": "偏小",
+              "sub_expected": "车头",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "时间太短时，人的反应延迟相对于总时间的影响更显著。由此可得“斜面倾角较小可减慢小车下滑速度、延长运动时间，便于准确用秒表计时；小车沿斜面做加速运动，故 $v_{\\text{下}} > v_{\\text{全}} > v_{\\text{上}}$”。"
+              "prompt_zh": "同一段运动中，路程的起止位置与计时起止事件应该对应。据此可得，跟踪小车上同一标记，记录它走过这段路程所用的时间。"
             }
           ]
         },
@@ -6603,7 +6607,7 @@
           "answer_type": "choice",
           "prompt_zh": "哪种操作或解释符合这个测量目的？",
           "action_zh": "{ok}",
-          "why_zh": "若把小车从斜面中点由静止释放测下半程，则初速度变为零不再等于通过中点时的真实速度，测得的 $v_{\\text{下}}$ 会严重偏小。",
+          "why_zh": "测量应尽量复现要研究的运动，路程读数和计时区间要对应。比较误差时，既要看偏差是多少，也要看它占总读数的比例。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6616,32 +6620,32 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "jp_avg_speed_arith_mean",
-            "B": "jp_ruler_zero_offset_miss",
-            "C": "jp_avg_speed_arith_mean"
+            "A": "jp_ctrl_var_uncontrolled",
+            "B": "jp_avg_speed_arith_mean",
+            "C": "jp_ruler_zero_offset_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "复现实验时是否保持了原来的运动过程？"
+              "prompt_zh": "把预定的起点、终点和实际按表的位置标在同一幅图中。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "研究连续下滑时，能把下半程改成在中点重新静止释放吗？",
+              "prompt_zh": "若计时的偏差都是 0.1 秒，哪一次相对误差大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "测一秒的过程",
+                "测十秒的过程"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "测一秒的过程",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "若把小车从斜面中点由静止释放测下半程，则初速度变为零不再等于通过中点时的真实速度，测得的 $v_{\\text{下}}$ 会严重偏小。逐项对照，可得“{ok}”。"
+              "prompt_zh": "测量应尽量复现要研究的运动，路程读数和计时区间要对应。比较误差时，既要看偏差是多少，也要看它占总读数的比例。由此得到“{ok}”。"
             }
           ]
         }
@@ -6657,24 +6661,24 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "在“测量小车沿斜面下滑的平均速度”实验中，若小车刚从起点释放前秒表就提前开始计时，且到达底端金属片时准确停表，则测得的平均速度与真实值相比如何？",
+        "stem_zh": "在测量小车沿斜面下滑的平均速度时，路程测量准确。小车释放前秒表已经开始计时，到达底端时准确停表。测得的平均速度会怎样偏离真实值？",
         "expected_answer": "分母 $t$ 偏大，故测得的平均速度偏小",
         "final_answer": "分母 $t$ 偏大，故测得的平均速度偏小",
         "action_zh": "分母 $t$ 偏大，故测得的平均速度偏小",
@@ -6683,7 +6687,7 @@
           {
             "key": "A",
             "text": "测得的平均速度偏大",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -6698,7 +6702,7 @@
           {
             "key": "D",
             "text": "无法判断偏大还是偏小",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6724,9 +6728,9 @@
               "D": "导致路程 $s$ 的测量值变大"
             },
             "distractor_misconceptions": {
-              "A": "jp_avg_speed_arith_mean",
+              "A": "jp_ruler_zero_offset_miss",
               "B": "jp_ruler_zero_offset_miss",
-              "D": "jp_avg_speed_arith_mean"
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -6758,7 +6762,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u01.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "在路程 $s$ 测量准确的前提下，由 $v = \\frac{s}{t}$ 判断测得的平均速度偏差：",
+            "prompt_zh": "根据路程和计时结果，怎样判断测得的平均速度是偏大还是偏小？",
             "action_zh": "分母 $t$ 偏大，故测得的平均速度偏小",
             "why_zh": "用同一路程除以偏大的时间，得到的平均速度会偏小。",
             "checker": "choice.exact_with_misconception",
@@ -6773,9 +6777,9 @@
               "D": "无法判断偏大还是偏小"
             },
             "distractor_misconceptions": {
-              "A": "jp_avg_speed_arith_mean",
+              "A": "formula_misapplied",
               "C": "jp_ruler_zero_offset_miss",
-              "D": "jp_avg_speed_arith_mean"
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -6867,17 +6871,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "jp_ruler_zero_offset_miss"
         }
       ]
     },
@@ -6893,15 +6897,15 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "水平直道上小车的 $s$-$t$ 图像呈现一条平行于时间轴的水平直线",
+          "sc": "水平直道上的小车，其累计路程图是位于时间轴上方、平行于时间轴的水平线",
           "s1_ok": "$s$-$t$ 图像水平直线表明路程随时间不变化，小车处于静止状态",
           "s1_w1": "$s$-$t$ 图像水平直线表明小车在做匀速直线运动",
           "s1_w2": "$s$-$t$ 图像水平直线表明小车在做加速直线运动",
           "s1_w3": "$s$-$t$ 图像与时间轴围成的面积表示小车走过的路程",
           "ok": "小车静止不动，速度恒为零",
           "w1": "小车匀速前进，速度保持不变",
-          "w2": "小车先加速后减速",
-          "w3": "小车路程随时间均匀增大"
+          "w2": "用两个时刻的累计路程读数相加再除以时间间隔，小车速度为正",
+          "w3": "只要图线水平，不用看纵轴标的是什么就能说物体静止"
         },
         {
           "sc": "小滑块沿光滑直斜面下滑，路程图从平缓变得越来越陡。任取前后相邻且一样长的时段，后一段通过的路程都更长",
@@ -6911,8 +6915,8 @@
           "s1_w3": "图线始终一样陡才表明速度一直在增大",
           "ok": "滑块在做加速直线运动",
           "w1": "滑块在做匀速直线运动",
-          "w2": "滑块沿弯曲轨道匀速运动",
-          "w3": "滑块速度逐渐减小直至静止"
+          "w2": "后段通过的路程更多，把用时除以路程，得到的平均速度更小",
+          "w3": "只需知道滑块沿斜面直线运动，就能判定速度不变"
         },
         {
           "sc": "遥控小车在直道上行驶，传感器绘制出 $v$-$t$ 图像是一条平行于时间轴的水平直线，且在时间轴上方",
@@ -6922,40 +6926,40 @@
           "s1_w3": "$v$-$t$ 图像纵坐标直接读出的是小车行驶的路程",
           "ok": "小车做匀速直线运动，图线与时间轴围成矩形面积等于路程",
           "w1": "小车处于静止状态，路程为零",
-          "w2": "小车速度随时间均匀增大",
-          "w3": "图像斜率表示小车走过的路程"
+          "w2": "用速度图的高度除以经过的时间，得到这段时间的路程",
+          "w3": "任何水平图线都能说明物体一直静止"
         },
         {
-          "sc": "甲、乙两同学赛跑的 $s$-$t$ 图像均为过原点倾斜直线，且甲的图线比乙更靠近纵轴",
+          "sc": "甲、乙两同学赛跑，画在同一坐标系内的路程随时间变化的图线均为过原点的上升直线，甲的图线更陡",
           "s1_ok": "相同时间内甲对应的纵坐标路程更大，甲的图线斜率更大",
           "s1_w1": "图线越靠近横轴说明运动速度越快",
           "s1_w2": "两图线都过原点说明甲乙速度完全相等",
-          "s1_w3": "交点以外任意时刻两车路程都相等",
+          "s1_w3": "除起点外任意时刻，两人通过的路程都相等",
           "ok": "甲、乙均做匀速直线运动，且甲的速度大于乙的速度",
           "w1": "甲、乙均做加速运动，且乙的速度大于甲",
-          "w2": "甲静止而乙匀速运动",
-          "w3": "两车速度相等只是出发时间不同"
+          "w2": "把时间除以路程得速度，乙用时较长所以更快",
+          "w3": "只看两线均过原点就可判定全程速度相同"
         },
         {
-          "sc": "匀速扶梯的直线段上，乘客站稳，随台阶上行的路程图是过原点的倾斜直线",
+          "sc": "乘客站稳，随自动扶梯的台阶直线上行，路程图是过原点向右上倾斜的直线",
           "s1_ok": "过原点的倾斜 $s$-$t$ 直线斜率恒定，对应路程与时间成正比",
           "s1_w1": "过原点的倾斜 $s$-$t$ 直线代表速度在不断增大",
           "s1_w2": "倾斜 $s$-$t$ 直线说明扶梯处于静止状态",
           "s1_w3": "$s$-$t$ 图像只能画匀速运动，无法表示静止",
           "ok": "扶梯做匀速直线运动，任意相等时间内通过路程相等",
           "w1": "扶梯做匀加速直线运动，速度越来越快",
-          "w2": "扶梯速度与时间成正比",
-          "w3": "扶梯路程保持不变"
+          "w2": "把图上某点的路程乘以用时作为速度，扶梯越来越快",
+          "w3": "只知道乘客站稳就能说明他相对地面静止"
         },
         {
-          "sc": "同一辆小车通过两个光电门。两门都记录了通过同一块宽 4 cm 挡光片的时间，先后为 0.04 s、0.02 s，分别用这段时间内的平均速度代表过门速度",
+          "sc": "同一辆小车依次通过两个光电门。沿运动方向宽 4 cm 的同一块挡光片，先后挡光 0.04 s、0.02 s。装置把两次挡光时间绘成柱状图，纵轴是挡光时间。分别用挡光期间的平均速度代表两处的过门速度",
           "s1_ok": "用挡光片宽度除以各次挡光时间",
-          "s1_w1": "用两门距离除以各次挡光时间",
-          "s1_w2": "用两次挡光时间差表示全程时间",
-          "s1_w3": "把过门时间直接看成速度",
+          "s1_w1": "从过门记录图上的时间直接读路程",
+          "s1_w2": "在挡光时间图上用相邻记录的高低差代表路程",
+          "s1_w3": "把挡光持续时间当成速度图上的速度值",
           "ok": "两处速度依次约为 1 m/s、2 m/s，运动并非全程匀速",
-          "w1": "先过门时的速度较大",
-          "w2": "两处都是 1 m/s",
+          "w1": "挡光时间越大速度越大，第一处更快",
+          "w2": "用时间除以宽度，算得两处速度分别为 1 m/s 和 0.5 m/s",
           "w3": "后一处速度增大，证明中间每一刻都在加速"
         }
       ],
@@ -6983,7 +6987,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_st_vt_graph_mix",
-            "C": "jp_avg_speed_arith_mean",
+            "C": "jp_st_vt_graph_mix",
             "D": "jp_st_vt_graph_mix"
           },
           "hints": [
@@ -7016,7 +7020,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t06.s4",
           "answer_type": "choice",
-          "prompt_zh": "第二步：由此得出物体的运动状态或物理量关系是？",
+          "prompt_zh": "这些记录能支持哪条关于运动情况的判断？",
           "action_zh": "{ok}",
           "why_zh": "路程图越陡，运动通常越快。直线上单向运动的速度图下方面积给出路程。两次短程测速只能比较两处的平均快慢。",
           "checker": "choice.exact_with_misconception",
@@ -7032,8 +7036,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_st_vt_graph_mix",
-            "C": "jp_avg_speed_arith_mean",
-            "D": "jp_st_vt_graph_mix"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7044,13 +7048,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "测得两段平均速度不同，能否说明整个过程始终匀速？",
+              "prompt_zh": "如果只测得某一小段的平均快慢，能确定整个过程的平均速度吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "一定能",
+                "还需要其他记录"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "还需要其他记录",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7078,13 +7082,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -7102,18 +7106,18 @@
           },
           {
             "key": "B",
-            "text": "两车都是 3 m/s",
-            "misconception_code": "jp_st_vt_graph_mix"
+            "text": "两车用时一样，所以都是 3 m/s",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
-            "text": "甲为 2 m/s、乙为 3 m/s",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "text": "甲为 300 m/s、乙为 200 m/s",
+            "misconception_code": "jp_si_area_vol_unit_err"
           },
           {
             "key": "D",
-            "text": "两车全程平均速度一定相同",
-            "misconception_code": "jp_st_vt_graph_mix"
+            "text": "只要知道两次过门的记录，就能断定甲全程的平均速度更大",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7139,9 +7143,9 @@
               "D": "各自挡光片的宽度"
             },
             "distractor_misconceptions": {
-              "A": "jp_st_vt_graph_mix",
-              "B": "jp_avg_speed_arith_mean",
-              "C": "jp_st_vt_graph_mix"
+              "A": "domain_boundary_omitted",
+              "B": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7183,14 +7187,14 @@
             "expected_answer": "A",
             "options": {
               "A": "甲为 3 m/s、乙为 2 m/s，不能由此确定全程平均速度",
-              "B": "两车都是 3 m/s",
-              "C": "甲为 2 m/s、乙为 3 m/s",
-              "D": "两车全程平均速度一定相同"
+              "B": "两车用时一样，所以都是 3 m/s",
+              "C": "甲为 300 m/s、乙为 200 m/s",
+              "D": "只要知道两次过门的记录，就能断定甲全程的平均速度更大"
             },
             "distractor_misconceptions": {
-              "B": "jp_st_vt_graph_mix",
-              "C": "jp_avg_speed_arith_mean",
-              "D": "jp_st_vt_graph_mix"
+              "B": "jp_ctrl_var_uncontrolled",
+              "C": "jp_si_area_vol_unit_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7201,13 +7205,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一段平均速度已知，另一段用时未知，能确定全程平均速度吗？",
+                "prompt_zh": "要计算包括停留在内的一次全程平均速度，除总路程外还应记录什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "途中最高速度",
+                  "从出发到到达的总时间"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "从出发到到达的总时间",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7311,12 +7315,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -7335,44 +7339,44 @@
           "sc": "列车完全过桥",
           "ok": "列车完全过桥的路程为桥长加车长，即 $s=L_\\text{桥}+L_\\text{车}$",
           "w1": "列车完全过桥的路程为桥长减车长，即 $s=L_\\text{桥}-L_\\text{车}$",
-          "w2": "列车完全过桥的路程为桥长加车长的 $3.6$ 倍，即 $s=3.6(L_\\text{桥}+L_\\text{车})$",
-          "w3": "列车完全过桥的路程为桥长减车长的 $3.6$ 倍，即 $s=3.6(L_\\text{桥}-L_\\text{车})$",
+          "w2": "从入口处的车头改看出口处的车尾，直接取桥长",
+          "w3": "路程为桥长加上两倍车长，因为车头车尾各要算一次",
           "p": "$L_\\text{桥}=100\\text{ m}$，$L_\\text{车}=20\\text{ m}$"
         },
         {
           "sc": "列车完全在桥内",
           "ok": "列车完全在桥内的路程为桥长减车长，即 $s=L_\\text{桥}-L_\\text{车}$",
           "w1": "列车完全在桥内的路程为桥长加车长，即 $s=L_\\text{桥}+L_\\text{车}$",
-          "w2": "列车完全在桥内的路程为桥长减车长的 $3.6$ 倍，即 $s=3.6(L_\\text{桥}-L_\\text{车})$",
-          "w3": "列车完全在桥内的路程为桥长加车长的 $3.6$ 倍，即 $s=3.6(L_\\text{桥}+L_\\text{车})$",
+          "w2": "从入口处的车尾改看出口处的车头，直接取桥长",
+          "w3": "路程为桥长减去两倍车长，因为车头车尾各要算一次",
           "p": "$L_\\text{桥}=120\\text{ m}$，$L_\\text{车}=30\\text{ m}$"
         },
         {
           "sc": "列车完全过隧道",
           "ok": "列车完全过隧道的路程为隧道长加车长，即 $s=L_\\text{隧道}+L_\\text{车}$",
           "w1": "列车完全过隧道的路程为隧道长减车长，即 $s=L_\\text{隧道}-L_\\text{车}$",
-          "w2": "列车完全过隧道的路程为隧道长加车长的 $3.6$ 倍，即 $s=3.6(L_\\text{隧道}+L_\\text{车})$",
-          "w3": "列车完全过隧道的路程为隧道长减车长的 $3.6$ 倍，即 $s=3.6(L_\\text{隧道}-L_\\text{车})$",
+          "w2": "从入口处的车头改看出口处的车尾，直接取隧道长",
+          "w3": "路程为隧道长加上两倍车长，因为车头车尾各要算一次",
           "p": "$L_\\text{隧道}=150\\text{ m}$，$L_\\text{车}=25\\text{ m}$"
         },
         {
           "sc": "列车完全在隧道内",
           "ok": "列车完全在隧道内的路程为隧道长减车长，即 $s=L_\\text{隧道}-L_\\text{车}$",
           "w1": "列车完全在隧道内的路程为隧道长加车长，即 $s=L_\\text{隧道}+L_\\text{车}$",
-          "w2": "列车完全在隧道内的路程为隧道长减车长的 $3.6$ 倍，即 $s=3.6(L_\\text{隧道}-L_\\text{车})$",
-          "w3": "列车完全在隧道内的路程为隧道长加车长的 $3.6$ 倍，即 $s=3.6(L_\\text{隧道}+L_\\text{车})$",
+          "w2": "从入口处的车尾改看出口处的车头，直接取隧道长",
+          "w3": "路程为隧道长减去两倍车长，因为车头车尾各要算一次",
           "p": "$L_\\text{隧道}=180\\text{ m}$，$L_\\text{车}=35\\text{ m}$"
         },
         {
           "sc": "列车完全过涵洞",
           "ok": "列车完全过涵洞的路程为涵洞长加车长，即 $s=L_\\text{涵洞}+L_\\text{车}$",
           "w1": "列车完全过涵洞的路程为涵洞长减车长，即 $s=L_\\text{涵洞}-L_\\text{车}$",
-          "w2": "列车完全过涵洞的路程为涵洞长加车长的 $3.6$ 倍，即 $s=3.6(L_\\text{涵洞}+L_\\text{车})$",
-          "w3": "列车完全过涵洞的路程为涵洞长减车长的 $3.6$ 倍，即 $s=3.6(L_\\text{涵洞}-L_\\text{车})$",
+          "w2": "从入口处的车头改看出口处的车尾，直接取涵洞长",
+          "w3": "路程为涵洞长加上两倍车长，因为车头车尾各要算一次",
           "p": "$L_\\text{涵洞}=200\\text{ m}$，$L_\\text{车}=40\\text{ m}$"
         }
       ],
-      "stem_zh_template": "轨道平直，列车单向行驶，{p}。求“{sc}”这一完整过程的路程。完全在内指从车尾刚进入到车头刚离开。",
+      "stem_zh_template": "列车沿平直轨道单向行驶，{p}。选出描述“{sc}”这一过程的路程关系。完全通过指从车头刚到入口至车尾刚出出口，完全在内指从车尾刚进入至车头刚到出口。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -7391,7 +7395,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_rel_motion_ref_swap",
-            "B": "jp_speed_unit_unconverted"
+            "B": "jp_rel_motion_same_dir_err"
           },
           "hints": [
             {
@@ -7438,9 +7442,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_rel_motion_ref_swap",
-            "C": "jp_speed_unit_unconverted",
-            "D": "jp_rel_motion_same_dir_err"
+            "B": "jp_rel_motion_same_dir_err",
+            "C": "jp_rel_motion_ref_swap",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -7483,19 +7487,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -7514,17 +7518,17 @@
           {
             "key": "B",
             "text": "480 m",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
             "key": "C",
             "text": "90 m",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "360 m",
-            "misconception_code": "jp_rel_motion_same_dir_err"
+            "misconception_code": "jp_rel_motion_ref_swap"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7540,9 +7544,9 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_rel_motion_same_dir_err"
+              "A": "formula_misapplied",
+              "C": "jp_rel_motion_same_dir_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -7589,9 +7593,9 @@
             "expected_answer": "A",
             "checker": "choice.exact_with_misconception",
             "distractor_misconceptions": {
-              "B": "jp_rel_motion_ref_swap",
-              "C": "jp_speed_unit_unconverted",
-              "D": "jp_rel_motion_same_dir_err"
+              "B": "jp_rel_motion_same_dir_err",
+              "C": "formula_misapplied",
+              "D": "jp_rel_motion_ref_swap"
             },
             "hints": [
               {
@@ -7693,17 +7697,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -7748,7 +7752,7 @@
           "s1_w3": "int(round(v_ms * 3.6)) * t_pass",
           "w1": "v_ms * t_pass",
           "w2": "v_ms * t_pass + L_bridge",
-          "w3": "int(round((v_ms * t_pass - L_bridge) / 2))"
+          "w3": "int(round(v_ms * 3.6)) * t_pass - L_bridge"
         }
       },
       "stem_zh_template": "一列火车以 $v = {v_kmh}\\text{ km/h}$ 的速度匀速通过一座长 $L_\\text{桥} = {L_bridge}\\text{ m}$ 的大桥，从车头上桥到车尾完全离桥共用时 $t = {t_pass}\\text{ s}$。请先将速度换算为 $\\text{m/s}$ 并求总行驶路程，再计算火车的车身长度 $L_\\text{车}$（单位：$\\text{m}$）。",
@@ -7768,26 +7772,26 @@
           "unit_suffix": "m",
           "expected_answer": "{s_tot}",
           "distractor_misconceptions": {
-            "{s1_w1}": "jp_speed_unit_unconverted",
-            "{s1_w2}": "jp_rel_motion_same_dir_err",
-            "{s1_w3}": "jp_rel_motion_same_dir_err"
+            "{s1_w1}": "jp_rel_motion_same_dir_err",
+            "{s1_w2}": "jp_rel_motion_ref_swap",
+            "{s1_w3}": "jp_speed_unit_unconverted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先将 $\\text{km/h}$ 除以 $3.6$ 化为 $\\text{m/s}$，再乘时间。"
+              "prompt_zh": "画出车头在两个计时点的位置，再对照车速和时间的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "完全过桥的总路程等于？",
+              "prompt_zh": "速度计用千米每小时，时间用秒，两者的数值直接相乘能得到米数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "桥长与车长之和",
-                "仅等于桥长"
+                "不能",
+                "能"
               ],
-              "sub_expected": "桥长与车长之和",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7802,7 +7806,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "由 $s_\\text{总} = L_\\text{桥} + L_\\text{车}$，求火车长度 $L_\\text{车}$（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "根据车头的行程和桥长求车身长度（单位为 m，填数值）。",
           "action_zh": "$L_\\text{车} = s_\\text{总} - L_\\text{桥} = {s_tot} - {L_bridge} = {L_train}\\text{ m}$。",
           "why_zh": "车头驶过桥长后，还需再行驶一个车身长度才能使车尾完全离开桥面。",
           "checker": "physics.check_avg_velocity",
@@ -7811,9 +7815,9 @@
           "unit_suffix": "m",
           "expected_answer": "{L_train}",
           "distractor_misconceptions": {
-            "{w1}": "jp_speed_unit_unconverted",
-            "{w2}": "jp_rel_motion_same_dir_err",
-            "{w3}": "jp_rel_motion_same_dir_err"
+            "{w1}": "jp_rel_motion_same_dir_err",
+            "{w2}": "formula_misapplied",
+            "{w3}": "jp_speed_unit_unconverted"
           },
           "hints": [
             {
@@ -7852,19 +7856,19 @@
           "is_correct": false,
           "text_zh": "{w1} m",
           "answer_value": "B",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} m",
           "answer_value": "C",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ],
       "unseen_transfer": {
@@ -7878,7 +7882,7 @@
           {
             "key": "A",
             "text": "$50\\text{ s}$ 与 $40\\text{ s}$",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
             "key": "B",
@@ -7919,8 +7923,8 @@
               "D": "$200\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_speed_unit_unconverted",
-              "B": "jp_rel_motion_same_dir_err",
+              "A": "jp_rel_motion_same_dir_err",
+              "B": "jp_rel_motion_ref_swap",
               "D": "jp_rel_motion_same_dir_err"
             },
             "hints": [
@@ -7968,7 +7972,7 @@
               "D": "$40\\text{ s}$ 与 $60\\text{ s}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_speed_unit_unconverted",
+              "A": "jp_rel_motion_same_dir_err",
               "C": "jp_rel_motion_same_dir_err",
               "D": "jp_rel_motion_same_dir_err"
             },
@@ -8030,17 +8034,17 @@
         {
           "key": "B",
           "text": "{w1} m",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "key": "C",
           "text": "{w2} m",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3} m",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ]
     },
@@ -8107,14 +8111,14 @@
           "expected_answer": "{s_react}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_speed_unit_unconverted",
-            "{s1_w2}": "jp_avg_speed_arith_mean",
-            "{s1_w3}": "jp_avg_speed_arith_mean"
+            "{s1_w2}": "domain_boundary_omitted",
+            "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把 $\\text{km/h}$ 精确除以 $3.6$ 化为 $\\text{m/s}$。"
+              "prompt_zh": "把速度和反应时间写成配套的单位，区分开始反应和开始制动。"
             },
             {
               "level": 2,
@@ -8140,9 +8144,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t07.s3",
           "answer_type": "numeric",
-          "prompt_zh": "将反应距离与制动距离相加，求汽车的总停车距离 $s_\\text{总}$（单位：$\\text{m}$，填数值）：",
+          "prompt_zh": "从发现障碍物到车辆停下，汽车共向前行驶了多少米？",
           "action_zh": "$s_\\text{总} = s_\\text{反} + s_\\text{制} = {s_react} + {s_brake} = {s_tot}\\text{ m}$。",
-          "why_zh": "总停车距离等于反应距离与制动滑行距离之和，酒驾会显著延长反应时间导致停车距离剧增。",
+          "why_zh": "在本题模型中，反应期间汽车保持原速，制动阶段的路程已经给出。两段首尾相接得到总停车距离。",
           "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -8150,8 +8154,8 @@
           "expected_answer": "{s_tot}",
           "distractor_misconceptions": {
             "{w1}": "jp_speed_unit_unconverted",
-            "{w2}": "jp_avg_speed_arith_mean",
-            "{w3}": "jp_avg_speed_arith_mean"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8196,41 +8200,41 @@
           "is_correct": false,
           "text_zh": "{w2} m",
           "answer_value": "C",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} m",
           "answer_value": "D",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "某司机正常反应时间为 $0.5\\text{ s}$，酒后反应时间延长至 $1.5\\text{ s}$。若车速为 $72\\text{ km/h}$、制动距离恒为 $25\\text{ m}$，距离障碍物 $50\\text{ m}$ 时发现险情，正常与酒后能否安全停下？",
-        "expected_answer": "正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
-        "final_answer": "正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
-        "action_zh": "正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
+        "stem_zh": "分析一组模拟数据。驾驶员清醒时的反应时间为 0.5 s，受酒精影响后为 1.5 s。发现静止障碍物时，车头距障碍物 50 m。反应期间车速保持 72 km/h，随后沿直线制动，若前方无遮挡，从开始制动到停下均需行驶 25 m。在这两种情形下，能否在接触障碍物前停下？",
+        "expected_answer": "按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
+        "final_answer": "按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
+        "action_zh": "按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
         "why_zh": "两种情况下的停车距离分居 50 m 的两侧。这里的制动距离固定，只适用于题设模型。",
         "final_options": [
           {
             "key": "A",
-            "text": "两者都能安全停下",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "text": "只看制动距离 25 m，两种情况都能停在障碍物前",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
-            "text": "两者都会发生碰撞",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "text": "把车速当作 72 m/s，两种情况都会碰到障碍物",
+            "misconception_code": "jp_speed_unit_unconverted"
           },
           {
             "key": "C",
-            "text": "酒后驾驶制动距离不变故不会碰撞",
-            "misconception_code": "jp_avg_speed_arith_mean"
+            "text": "两种情况下反应距离也应一样大，所以都能停在障碍物前",
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
-            "text": "正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
+            "text": "按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
             "is_correct": "true"
           }
         ],
@@ -8257,9 +8261,9 @@
               "D": "正常 $35\\text{ m}$，酒后 $35\\text{ m}$"
             },
             "distractor_misconceptions": {
-              "B": "jp_speed_unit_unconverted",
-              "C": "jp_avg_speed_arith_mean",
-              "D": "jp_avg_speed_arith_mean"
+              "B": "domain_boundary_omitted",
+              "C": "jp_speed_unit_unconverted",
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -8292,7 +8296,7 @@
             "kc_id": "j_phys.u01.t07.s3",
             "answer_type": "choice",
             "prompt_zh": "由此判断是否会发生碰撞？",
-            "action_zh": "正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
+            "action_zh": "按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞",
             "why_zh": "两种情况下的停车距离分居 50 m 的两侧。这里的制动距离固定，只适用于题设模型。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -8300,15 +8304,15 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "两者都能安全停下",
-              "B": "两者都会发生碰撞",
-              "C": "酒后驾驶制动距离不变故不会碰撞",
-              "D": "正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞"
+              "A": "只看制动距离 25 m，两种情况都能停在障碍物前",
+              "B": "把车速当作 72 m/s，两种情况都会碰到障碍物",
+              "C": "两种情况下反应距离也应一样大，所以都能停在障碍物前",
+              "D": "按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞"
             },
             "distractor_misconceptions": {
-              "A": "jp_speed_unit_unconverted",
-              "B": "jp_avg_speed_arith_mean",
-              "C": "jp_avg_speed_arith_mean"
+              "A": "domain_boundary_omitted",
+              "B": "jp_speed_unit_unconverted",
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -8331,7 +8335,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两种情况下的停车距离分居 50 m 的两侧。这里的制动距离固定，只适用于题设模型。由此可得“正常驾驶能安全停下，酒后驾驶因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞”。"
+                "prompt_zh": "两种情况下的停车距离分居 50 m 的两侧。这里的制动距离固定，只适用于题设模型。由此可得“按题设，清醒时能在障碍物前停下，受酒精影响时因总停车距离 $55\\text{ m} > 50\\text{ m}$ 会发生碰撞”。"
               }
             ]
           }
@@ -8373,12 +8377,12 @@
         {
           "key": "C",
           "text": "{w2} m",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3} m",
-          "misconception_code": "jp_avg_speed_arith_mean"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -8430,7 +8434,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t08.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第一步求甲车相对乙车的追及相对速度 $v_{\\text{相对}} = v_1 - v_2$（单位：$\\text{m/s}$，填数值）。",
+          "prompt_zh": "甲车每秒比乙车多行驶多少米？",
           "action_zh": "同向追及相对速度等于两车速度之差",
           "why_zh": "同向运动时，后车每秒比前车多走 $v_1 - v_2$，因此相对速度为两速度之差。",
           "checker": "physics.check_avg_velocity",
@@ -8472,7 +8476,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t08.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $t = \\frac{L}{v_1 - v_2}$ 计算甲车追上乙车所需时间（单位：$\\text{s}$，填数值）。",
+          "prompt_zh": "从初始位置到甲车追上乙车需要多少秒？",
           "action_zh": "初始间距除以相对速度",
           "why_zh": "追上时甲车路程比乙车多走 $L$，即 $(v_1 - v_2)t = L$。",
           "checker": "physics.check_avg_velocity",
@@ -8481,9 +8485,9 @@
           "unit_suffix": "s",
           "expected_answer": "{t}",
           "distractor_misconceptions": {
-            "{w1}": "jp_rel_motion_ref_swap",
-            "{w2}": "jp_st_vt_graph_mix",
-            "{w3}": "jp_rel_motion_same_dir_err"
+            "{w1}": "jp_rel_motion_same_dir_err",
+            "{w2}": "jp_rel_motion_ref_swap",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -8522,19 +8526,19 @@
           "is_correct": false,
           "text_zh": "{w1} s",
           "answer_value": "B",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} s",
           "answer_value": "C",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} s",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -8548,12 +8552,12 @@
           {
             "key": "A",
             "text": "$50\\text{ s}$",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
             "key": "B",
             "text": "$20\\text{ s}$",
-            "misconception_code": "jp_st_vt_graph_mix"
+            "misconception_code": "jp_avg_speed_arith_mean"
           },
           {
             "key": "C",
@@ -8563,7 +8567,7 @@
           {
             "key": "D",
             "text": "$25\\text{ s}$",
-            "misconception_code": "jp_rel_motion_same_dir_err"
+            "misconception_code": "jp_rel_motion_ref_swap"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8589,9 +8593,9 @@
               "D": "两车速度之和 $v_1 + v_2 = 30\\text{ m/s}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_st_vt_graph_mix",
-              "C": "jp_rel_motion_same_dir_err"
+              "A": "jp_rel_motion_same_dir_err",
+              "B": "jp_avg_speed_arith_mean",
+              "C": "jp_rel_motion_ref_swap"
             },
             "hints": [
               {
@@ -8638,9 +8642,9 @@
               "D": "$25\\text{ s}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_st_vt_graph_mix",
-              "D": "jp_rel_motion_same_dir_err"
+              "A": "jp_rel_motion_same_dir_err",
+              "B": "jp_avg_speed_arith_mean",
+              "D": "jp_rel_motion_ref_swap"
             },
             "hints": [
               {
@@ -8700,17 +8704,17 @@
         {
           "key": "B",
           "text": "{w1} s",
-          "misconception_code": "jp_rel_motion_ref_swap"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "key": "C",
           "text": "{w2} s",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "key": "D",
           "text": "{w3} s",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -8766,7 +8770,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "将两车速度分别换算为 $\\text{m/s}$ 后，求同向追及的相对速度 $v_\\text{相} = v_1 - v_2$（单位：$\\text{m/s}$，填数值）：",
+          "prompt_zh": "把两车速度统一成米每秒后，求甲相对乙的速度大小（单位为 m/s，填数值）。",
           "action_zh": "$v_1 = {v1_ms}\\text{ m/s}$，$v_2 = {v2_ms}\\text{ m/s}$，$v_\\text{相} = {v1_ms} - {v2_ms} = {v_rel}\\text{ m/s}$。",
           "why_zh": "两车同向行驶时相对速度为速度之差。",
           "checker": "physics.check_relative_motion",
@@ -8777,7 +8781,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_rel_motion_same_dir_err",
             "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_rel_motion_same_dir_err"
+            "{s1_w3}": "jp_rel_motion_ref_swap"
           },
           "hints": [
             {
@@ -8819,8 +8823,8 @@
           "expected_answer": "{t_s}",
           "distractor_misconceptions": {
             "{w1}": "jp_rel_motion_same_dir_err",
-            "{w2}": "jp_speed_unit_unconverted",
-            "{w3}": "jp_rel_motion_same_dir_err"
+            "{w2}": "jp_rel_motion_ref_swap",
+            "{w3}": "jp_speed_unit_unconverted"
           },
           "hints": [
             {
@@ -8865,13 +8869,13 @@
           "is_correct": false,
           "text_zh": "{w2} s",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} s",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ],
       "unseen_transfer": {
@@ -8885,17 +8889,17 @@
           {
             "key": "A",
             "text": "10 s",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "12 s",
-            "misconception_code": "jp_rel_motion_same_dir_err"
+            "misconception_code": "jp_rel_motion_ref_swap"
           },
           {
             "key": "C",
             "text": "24 s",
-            "misconception_code": "jp_speed_unit_unconverted"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
             "key": "D",
@@ -8926,8 +8930,8 @@
               "D": "240 m"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_rel_motion_same_dir_err",
+              "A": "domain_boundary_omitted",
+              "B": "jp_rel_motion_ref_swap",
               "C": "jp_speed_unit_unconverted"
             },
             "hints": [
@@ -8975,9 +8979,9 @@
               "D": "8 s"
             },
             "distractor_misconceptions": {
-              "A": "jp_rel_motion_ref_swap",
-              "B": "jp_rel_motion_same_dir_err",
-              "C": "jp_speed_unit_unconverted"
+              "A": "domain_boundary_omitted",
+              "B": "jp_rel_motion_ref_swap",
+              "C": "jp_rel_motion_same_dir_err"
             },
             "hints": [
               {
@@ -9042,12 +9046,12 @@
         {
           "key": "C",
           "text": "{w2} s",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_rel_motion_ref_swap"
         },
         {
           "key": "D",
           "text": "{w3} s",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ]
     },
@@ -9065,40 +9069,40 @@
         {
           "sc": "甲车以 $15\\text{ m/s}$、乙车以 $10\\text{ m/s}$ 在平直公路上同向匀速行驶，开始时乙车在甲车前方 $100\\text{ m}$ 处",
           "ok": "甲车比乙车每秒多走 $15 - 10 = 5\\text{ m}$，经过 $t = \\frac{100}{15 - 10} = 20\\text{ s}$ 甲车恰好追上乙车",
-          "w1": "两车速度相等时距离最小为 $50\\text{ m}$",
-          "w2": "甲车追上乙车用时 $t = \\frac{100}{15 + 10} = 4\\text{ s}$",
-          "w3": "乙车在前匀速行驶，甲车永远追不上"
+          "w1": "两车在 4 s 后相遇，因为它们每秒靠近 25 m",
+          "w2": "用甲相对地面的速度计算，约 6.7 s 后甲车就能追上乙车",
+          "w3": "前车只要在运动，后车就一定追不上它"
         },
         {
-          "sc": "甲、乙两同学相距 $300\\text{ m}$ 同时相向而行，甲匀速速度 $4\\text{ m/s}$，乙匀速速度 $2\\text{ m/s}$",
+          "sc": "甲、乙两同学相距 $300\\text{ m}$ 同时相向而行，甲的速度为 $4\\text{ m/s}$，乙的速度为 $2\\text{ m/s}$",
           "ok": "两同学相向而行相对速度为 $4 + 2 = 6\\text{ m/s}$，经过 $t = \\frac{300}{6} = 50\\text{ s}$ 相遇，相遇时甲走了 $200\\text{ m}$",
-          "w1": "经过 $t = \\frac{300}{4 - 2} = 150\\text{ s}$ 相遇",
-          "w2": "两人相遇时各自走过的路程相等均为 $150\\text{ m}$",
-          "w3": "甲速度大，故甲先到达相遇点等待乙"
+          "w1": "相遇用时为 150 s，因为两人每秒靠近 2 m",
+          "w2": "把乙看作不动，用甲对地速度直接算得 75 s 后相遇",
+          "w3": "同时出发就必然在中点相遇，甲乙各走 150 m"
         },
         {
           "sc": "长 $200\\text{ m}$ 的快车以 $25\\text{ m/s}$ 匀速行驶，与对面驶来长 $160\\text{ m}$、速度 $15\\text{ m/s}$ 的慢车在双轨上错车",
           "ok": "从车头相遇到车尾相离总相对路程为两车长度之和 $360\\text{ m}$，相对速度为 $40\\text{ m/s}$，错车时间 $t = \\frac{360}{40} = 9\\text{ s}$",
-          "w1": "错车时间只需用快车长除以快车速得 $8\\text{ s}$",
-          "w2": "错车相对速度为 $25 - 15 = 10\\text{ m/s}$，用时 $36\\text{ s}$",
-          "w3": "错车时间与两车车身长度无关"
+          "w1": "相对速度为 10 m/s，错车需 36 s",
+          "w2": "以慢车为参照物，仍直接用快车对地速度 25 m/s，错车需 14.4 s",
+          "w3": "只要车头相遇就可算错车全部完成，所需时间与车长无关"
         },
         {
           "sc": "骑车人速度 $6\\text{ m/s}$ 在前方 $40\\text{ m}$ 处匀速前进，后方跑步者以 $4\\text{ m/s}$ 同向匀速追赶",
           "ok": "因后方追赶者速度小于前方骑车人速度，两者间距每秒拉大 $2\\text{ m}$，无法追上，初始时刻间距 $40\\text{ m}$ 即为最小距离",
-          "w1": "经过 $20\\text{ s}$ 跑步者追上骑车人",
-          "w2": "经过 $4\\text{ s}$ 跑步者追上骑车人",
-          "w3": "两者保持 $40\\text{ m}$ 距离不变"
+          "w1": "两人每秒靠近 10 m，经过 4 s 就能追上",
+          "w2": "在骑车人看来，跑步者以 4 m/s 向自己靠近，10 s 后追上",
+          "w3": "只要是同向追赶就能相遇，经过 20 s 可追上"
         },
         {
           "sc": "前车 A 以 12 m/s 向前，B 从其后 120 m 处以 18 m/s 同向匀速追赶",
           "ok": "20 s 后相遇，B 走 360 m",
           "w1": "4 s 后相遇，B 走 72 m",
-          "w2": "20 s 后 B 只走 120 m",
-          "w3": "10 s 后 B 走 180 m 即相遇"
+          "w2": "把 B 对地走的路程当成两车间距缩短量，约 6.7 s 后相遇",
+          "w3": "前车在运动就绝不可能追上，间距一直增大"
         }
       ],
-      "stem_zh_template": "各段均按匀速直线运动处理。{sc}。两物体在同一段时间内各走多远，位置关系怎样？",
+      "stem_zh_template": "各段均按匀速直线运动处理。{sc}。关于两者的相对位置变化和所用时间，哪项推断正确？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -9106,7 +9110,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u01.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "甲、乙两车在平直公路上均做匀速直线运动，求解“相向相遇”与“同向追及”问题时，速度合成的正确关系分别是？",
+          "prompt_zh": "沿同一直线运动的两个物体，遇到相向相遇和同向追及时应怎样区别？",
           "action_zh": "相向相遇时两人共同缩短初始距离，用时 $t = \\frac{s_0}{v_{\\text{甲}} + v_{\\text{乙}}}$；同向且后车较快时，追上所用时间 $t = \\frac{s_0}{v_{\\text{后}} - v_{\\text{前}}}$",
           "why_zh": "两车要相遇，初始间距必须缩小到零。两者方向不同，每秒对间距的贡献也不同。",
           "checker": "choice.exact_with_misconception",
@@ -9115,14 +9119,14 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "两车都做匀速直线运动且速度不等时，速度相等的时刻两车距离最小",
+            "A": "只要知道两者距离和车速大小，就可以不看运动方向，用同一个算式处理所有情形",
             "B": "同向追及时追及时间等于初始距离除以两车速度之和",
-            "C": "相向相遇时两车速度差越大相遇越快",
+            "C": "相向行驶时，间距每秒减小的数值等于两车速度大小之差",
             "D": "相向相遇时两人共同缩短初始距离，用时 $t = \\frac{s_0}{v_{\\text{甲}} + v_{\\text{乙}}}$；同向且后车较快时，追上所用时间 $t = \\frac{s_0}{v_{\\text{后}} - v_{\\text{前}}}$"
           },
           "distractor_misconceptions": {
-            "A": "jp_st_vt_graph_mix",
-            "B": "jp_rel_motion_ref_swap",
+            "A": "domain_boundary_omitted",
+            "B": "jp_rel_motion_same_dir_err",
             "C": "jp_rel_motion_same_dir_err"
           },
           "hints": [
@@ -9155,7 +9159,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u01.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "两物体在同一段时间内各走多远，位置关系怎样？",
+          "prompt_zh": "根据题设的运动方向、快慢和初始位置，哪一判断成立？",
           "action_zh": "{ok}",
           "why_zh": "匀速直线运动速度恒定，只有后车速度大于前车才能追上，追上时间为 $s_0/(v_{\\text{后}} - v_{\\text{前}})$；若后车速度小于前车则越拉越远。",
           "checker": "choice.exact_with_misconception",
@@ -9170,9 +9174,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "jp_st_vt_graph_mix",
+            "A": "jp_rel_motion_same_dir_err",
             "C": "jp_rel_motion_ref_swap",
-            "D": "jp_rel_motion_same_dir_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -9211,7 +9215,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "is_correct": false,
@@ -9223,7 +9227,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -9242,17 +9246,17 @@
           {
             "key": "B",
             "text": "第 6 s 末，24 m",
-            "misconception_code": "jp_st_vt_graph_mix"
+            "misconception_code": "jp_rel_motion_same_dir_err"
           },
           {
             "key": "C",
             "text": "第 12 s 末，0 m",
-            "misconception_code": "jp_rel_motion_ref_swap"
+            "misconception_code": "jp_st_vt_graph_mix"
           },
           {
             "key": "D",
             "text": "起初，60 m",
-            "misconception_code": "jp_rel_motion_same_dir_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -9278,9 +9282,9 @@
               "D": "缩短 48 m"
             },
             "distractor_misconceptions": {
-              "A": "jp_st_vt_graph_mix",
-              "B": "jp_rel_motion_ref_swap",
-              "D": "jp_rel_motion_same_dir_err"
+              "A": "jp_rel_motion_ref_swap",
+              "B": "jp_rel_motion_same_dir_err",
+              "D": "jp_rel_motion_ref_swap"
             },
             "hints": [
               {
@@ -9327,9 +9331,9 @@
               "D": "起初，60 m"
             },
             "distractor_misconceptions": {
-              "B": "jp_st_vt_graph_mix",
-              "C": "jp_rel_motion_ref_swap",
-              "D": "jp_rel_motion_same_dir_err"
+              "B": "jp_rel_motion_same_dir_err",
+              "C": "jp_st_vt_graph_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9421,7 +9425,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_st_vt_graph_mix"
+          "misconception_code": "jp_rel_motion_same_dir_err"
         },
         {
           "key": "C",
@@ -9431,7 +9435,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_rel_motion_same_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     }
