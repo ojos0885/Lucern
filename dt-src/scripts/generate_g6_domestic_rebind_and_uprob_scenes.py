@@ -738,8 +738,14 @@ def _target_kit_template(kc: dict[str, Any]) -> str | None:
                 return "phys_modern_photoelectric_v1"
         elif cur_tpl == "phys_circuit_ohm_v1":
             # Switch faults and sensor circuits still require the general DC panel.
-            if tid_topic in ("h_phys.u07.t03", "h_phys.u07.t04", "h_phys.u07.t06", "h_phys.u07.t10") or kid in (
-                "h_phys.u07.t11.s1", "h_phys.u07.t11.s2",
+            if tid_topic in (
+                "h_phys.u07.t03",
+                "h_phys.u07.t04",
+                "h_phys.u07.t06",
+                "h_phys.u07.t10",
+            ) or kid in (
+                "h_phys.u07.t11.s1",
+                "h_phys.u07.t11.s2",
             ):
                 return "phys_wheatstone_halfdeflect_v1"
 

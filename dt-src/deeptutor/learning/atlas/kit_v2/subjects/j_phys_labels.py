@@ -1,6 +1,5 @@
 """Bilingual labels for the middle school physics experiments, grouped by builder."""
 
-
 _FOUNDATIONS = {
     # phys_mech_fbd_lever_v1
     "调整水平推力": "Set horizontal force",

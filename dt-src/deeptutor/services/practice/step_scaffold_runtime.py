@@ -411,7 +411,9 @@ def _render_step_visualizer(
         if vis_tmpl == "phys_circuit_ohm_v1" and default_params and not problem_overrides:
             from deeptutor.learning.atlas.kit_v2.subjects.h_phys_meters import legacy_circuit_lesson
 
-            vis_tmpl, default_params = legacy_circuit_lesson(str(resolved_kc_id or ""), default_params)
+            vis_tmpl, default_params = legacy_circuit_lesson(
+                str(resolved_kc_id or ""), default_params
+            )
         merged_params, was_scaled = clamp_and_validate_params(
             vis_tmpl,
             None,
@@ -3644,10 +3646,16 @@ class StepScaffoldRuntime:
             raw_answer = str(s.expected_answer or "").strip()
             answer_text = raw_answer
             step_ans = raw_answer
-            if s.answer_type == "choice" and isinstance(s.options, dict) and raw_answer in s.options:
+            if (
+                s.answer_type == "choice"
+                and isinstance(s.options, dict)
+                and raw_answer in s.options
+            ):
                 answer_text = str(s.options[raw_answer]).strip()
                 step_ans = f"{raw_answer}. {answer_text}"
-            formatted_ans = _worked_scientific_number(raw_answer) if s.answer_type == "numeric" else ""
+            formatted_ans = (
+                _worked_scientific_number(raw_answer) if s.answer_type == "numeric" else ""
+            )
             if step_ans and not formatted_ans:
                 if "$" in step_ans or "\\(" in step_ans or "\\[" in step_ans:
                     formatted_ans = _format_step_display_text(step_ans, is_chem=is_chem_worked)
@@ -3697,7 +3705,9 @@ class StepScaffoldRuntime:
             if s.answer_type == "choice" and _same_worked_text(action_txt, answer_text):
                 action_txt = ""
             if index == len(spec.steps) - 1 and formatted_ans and final_text:
-                if _same_worked_text(final_text, answer_text) or _same_worked_text(final_text, step_ans):
+                if _same_worked_text(final_text, answer_text) or _same_worked_text(
+                    final_text, step_ans
+                ):
                     final_answer_md = formatted_ans
                     formatted_ans = ""
                 elif (

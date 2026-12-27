@@ -101,7 +101,9 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     # 7 Junior Math (j_math)
     # ------------------------------------------------------------------
     "math_geom_svg_v1": _schema(
-        _p("mode", "enum", "projection", choices=("pythagoras", "similarity", "projection", "trig")),
+        _p(
+            "mode", "enum", "projection", choices=("pythagoras", "similarity", "projection", "trig")
+        ),
         _p("angle", "int", 45, 25, 65, unit_hint="deg"),
         _p("k", "float", 1.5, 0.5, 2.0),
     ),
@@ -136,7 +138,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     # 5 Junior Physics (j_phys, first 64)
     # ------------------------------------------------------------------
     "phys_measure_thermal_lab_v1": _schema(
-        _p("mode", "enum", "melting_boiling", choices=("thermometer", "melting_boiling", "specific_heat")),
+        _p(
+            "mode",
+            "enum",
+            "melting_boiling",
+            choices=("thermometer", "melting_boiling", "specific_heat"),
+        ),
         _p("temp_c", "int", -4, -20, 110, unit_hint="C"),
     ),
     "phys_optics_wave_bench_v1": _schema(
@@ -175,7 +182,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("ub_in", "enum", "long_in", choices=("long_in", "short_in", "water_short_in")),
     ),
     "jchem_acid_base_salt_wheel_v1": _schema(
-        _p("pair", "enum", "CuSO4+NaOH", choices=("CuSO4+NaOH", "FeCl3+NaOH", "BaCl2+H2SO4", "KNO3+NaCl")),
+        _p(
+            "pair",
+            "enum",
+            "CuSO4+NaOH",
+            choices=("CuSO4+NaOH", "FeCl3+NaOH", "BaCl2+H2SO4", "KNO3+NaCl"),
+        ),
         _p("drop_vol_ml", "int", 10, 0, 30, unit_hint="mL"),
     ),
     "jchem_metal_activity_rack_v1": _schema(
@@ -222,7 +234,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     "bio_photo_resp_v1": _schema(
         _p("light", "int", 60, 0, 100),
         _p("resp", "int", 4, 0, 50),
-        _p("perturb", "enum", "normal", choices=("normal", "mg_def", "co2_up", "light_off", "co2_off")),
+        _p(
+            "perturb",
+            "enum",
+            "normal",
+            choices=("normal", "mg_def", "co2_up", "light_off", "co2_off"),
+        ),
     ),
     "bio_action_potential_v1": _schema(
         _p("stim", "int", 55, 10, 90, unit_hint="mV"),
@@ -323,7 +340,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("ph", "float", 7.0, 0.0, 14.0),
     ),
     "chem_electrochem_membrane_v1": _schema(
-        _p("mode", "enum", "salt_bridge", choices=("salt_bridge", "fuel_cell", "chlor_alkali", "bipolar")),
+        _p(
+            "mode",
+            "enum",
+            "salt_bridge",
+            choices=("salt_bridge", "fuel_cell", "chlor_alkali", "bipolar"),
+        ),
         _p("medium", "enum", "base", choices=("acid", "base")),
     ),
     "chem_vsepr_crystal_cell_v1": _schema(
@@ -349,7 +371,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     ),
     "chem_organic_func_isomer_v1": _schema(
         _p("mode", "enum", "func_stoich", choices=("func_stoich", "isomer_nmr", "retrosynth")),
-        _p("preset", "enum", "phenol_ester", choices=("phenol_ester", "lipid", "aspirin", "cinnamaldehyde")),
+        _p(
+            "preset",
+            "enum",
+            "phenol_ester",
+            choices=("phenol_ester", "lipid", "aspirin", "cinnamaldehyde"),
+        ),
     ),
     # ------------------------------------------------------------------
     # 4 High School Biology (h_bio)
@@ -365,10 +392,20 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     ),
     "bio_homeostasis_loop_v1": _schema(
         _p("tab", "enum", "thyroid", choices=("thyroid", "glucose", "water_salt")),
-        _p("perturb", "enum", "normal", choices=("normal", "no_pituitary", "no_iodine", "excess_th", "high_sugar", "dehydrate")),
+        _p(
+            "perturb",
+            "enum",
+            "normal",
+            choices=("normal", "no_pituitary", "no_iodine", "excess_th", "high_sugar", "dehydrate"),
+        ),
     ),
     "bio_plasmid_digest_gel_v1": _schema(
-        _p("enzymes", "enum", "EcoRI+BamHI", choices=("EcoRI+BamHI", "EcoRI+HindIII", "BamHI+SmaI", "EcoRI_single")),
+        _p(
+            "enzymes",
+            "enum",
+            "EcoRI+BamHI",
+            choices=("EcoRI+BamHI", "EcoRI+HindIII", "BamHI+SmaI", "EcoRI_single"),
+        ),
     ),
     # ------------------------------------------------------------------
     # 6 University Calculus (u_calc, first 64)
@@ -391,7 +428,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("axis_c", "float", 0.0, -1.0, 2.0),
     ),
     "ucalc_double_int_polar_v1": _schema(
-        _p("region", "enum", "ecc_circle", choices=("triangle", "parabola", "ecc_circle", "annulus")),
+        _p(
+            "region",
+            "enum",
+            "ecc_circle",
+            choices=("triangle", "parabola", "ecc_circle", "annulus"),
+        ),
         _p("scan", "enum", "polar", choices=("x_type", "y_type", "polar")),
         _p("pos", "float", 0.5, 0.0, 1.0),
     ),
@@ -403,7 +445,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("unnormalized", "bool", False),
     ),
     "ucalc_green_gauss_hole_v1": _schema(
-        _p("scene", "enum", "origin_hole", choices=("simply_conn", "gap_close", "origin_hole", "gauss_cap")),
+        _p(
+            "scene",
+            "enum",
+            "origin_hole",
+            choices=("simply_conn", "gap_close", "origin_hole", "gauss_cap"),
+        ),
         _p("eps", "float", 0.35, 0.15, 0.80),
         _p("show_cuts", "bool", True),
     ),
@@ -428,7 +475,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("r", "int", 2, 1, 4),
     ),
     "linalg_eigen_power_iter_v1": _schema(
-        _p("preset", "enum", "sym_ortho", choices=("sym_ortho", "oblique", "shear_defective", "complex_rot")),
+        _p(
+            "preset",
+            "enum",
+            "sym_ortho",
+            choices=("sym_ortho", "oblique", "shear_defective", "complex_rot"),
+        ),
         _p("angle", "int", 45, 0, 360, unit_hint="deg"),
         _p("k_iter", "int", 1, 1, 8),
     ),
@@ -442,7 +494,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     # 5 University Probability & Statistics (u_prob, first 64)
     # ------------------------------------------------------------------
     "prob_bayes_rect_v1": _schema(
-        _p("preset", "enum", "rare_disease", choices=("rare_disease", "machine_defect", "spam_filter")),
+        _p(
+            "preset",
+            "enum",
+            "rare_disease",
+            choices=("rare_disease", "machine_defect", "spam_filter"),
+        ),
         _p("prior", "float", 1.0, 0.1, 50.0, unit_hint="%"),
         _p("tpr", "float", 99.0, 50.0, 99.9, unit_hint="%"),
         _p("fpr", "float", 5.0, 0.1, 30.0, unit_hint="%"),
@@ -578,7 +635,13 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
             "preset",
             "enum",
             "symmetric",
-            choices=("symmetric", "skew_right", "cauchy_diverge", "quadratic_uncorr", "portfolio_hedge"),
+            choices=(
+                "symmetric",
+                "skew_right",
+                "cauchy_diverge",
+                "quadratic_uncorr",
+                "portfolio_hedge",
+            ),
         ),
         _p("mu", "float", 0.0, -3.0, 3.0),
         _p("sigma", "float", 1.0, 0.4, 2.5),
@@ -587,20 +650,41 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("skew", "float", 0.0, -1.0, 1.0),
     ),
     "prob_mle_mom_estimator_v1": _schema(
-        _p("mode", "enum", "mle_curve", choices=("mle_curve", "mom_vs_mle", "criteria_target", "consistency")),
-        _p("dist", "enum", "normal", choices=("bernoulli", "poisson", "normal", "exponential", "uniform")),
+        _p(
+            "mode",
+            "enum",
+            "mle_curve",
+            choices=("mle_curve", "mom_vs_mle", "criteria_target", "consistency"),
+        ),
+        _p(
+            "dist",
+            "enum",
+            "normal",
+            choices=("bernoulli", "poisson", "normal", "exponential", "uniform"),
+        ),
         _p("theta_true", "float", 2.0, 0.2, 5.0),
         _p("theta_try", "float", 1.5, 0.2, 5.0),
         _p("n_sample", "int", 20, 5, 100),
         _p("bias", "enum", "unbiased", choices=("unbiased", "biased")),
     ),
     "prob_anova_regression_ols_v1": _schema(
-        _p("mode", "enum", "ols_residuals", choices=("ols_residuals", "r2_decomp", "leverage", "anova_1way")),
+        _p(
+            "mode",
+            "enum",
+            "ols_residuals",
+            choices=("ols_residuals", "r2_decomp", "leverage", "anova_1way"),
+        ),
         _p(
             "preset",
             "enum",
             "linear_clean",
-            choices=("linear_clean", "noisy", "nonlinear_trap", "outlier_leverage", "anova_equal_means"),
+            choices=(
+                "linear_clean",
+                "noisy",
+                "nonlinear_trap",
+                "outlier_leverage",
+                "anova_equal_means",
+            ),
         ),
         _p("slope", "float", 0.8, -2.0, 2.0),
         _p("intercept", "float", 0.5, -2.0, 2.0),
@@ -637,7 +721,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("d0", "float", 24.0, 10.0, 60.0, unit_hint="m"),
     ),
     "phys_thermo_pv_ideal_gas_v1": _schema(
-        _p("process", "enum", "isotherm", choices=("isotherm", "isobar", "isochore", "adiabatic", "carnot")),
+        _p(
+            "process",
+            "enum",
+            "isotherm",
+            choices=("isotherm", "isobar", "isochore", "adiabatic", "carnot"),
+        ),
         _p("t_k", "int", 300, 200, 600, unit_hint="K"),
         _p("v_ratio", "float", 2.0, 0.5, 3.0),
     ),
@@ -649,10 +738,21 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     ),
     "phys_wheatstone_halfdeflect_v1": _schema(
         _p(
-            "mode", "enum", "half_deflect",
+            "mode",
+            "enum",
+            "half_deflect",
             choices=(
-                "half_deflect", "wheatstone", "ohmmeter", "range_v", "range_a", "va_outer",
-                "va_inner", "va_divider", "emf_ideal", "emf_source", "emf_load",
+                "half_deflect",
+                "wheatstone",
+                "ohmmeter",
+                "range_v",
+                "range_a",
+                "va_outer",
+                "va_inner",
+                "va_divider",
+                "emf_ideal",
+                "emf_source",
+                "emf_load",
             ),
         ),
         _p("r_var", "float", 100.0, 10.0, 200.0, unit_hint="ohm"),
@@ -666,7 +766,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("v2_ml", "int", 50, 30, 95, unit_hint="mL"),
     ),
     "phys_j_sound_oscilloscope_v1": _schema(
-        _p("mode", "enum", "wave_3factors", choices=("wave_3factors", "timbre_harmonic", "echo_sonar")),
+        _p(
+            "mode",
+            "enum",
+            "wave_3factors",
+            choices=("wave_3factors", "timbre_harmonic", "echo_sonar"),
+        ),
         _p("amp", "float", 1.5, 0.5, 3.0),
         _p("freq", "int", 400, 100, 1000, unit_hint="Hz"),
         _p("timbre", "enum", "tuning_fork", choices=("tuning_fork", "flute", "violin")),
@@ -685,7 +790,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("atp_on", "bool", True),
     ),
     "bio_population_ecosystem_flow_v1": _schema(
-        _p("mode", "enum", "growth_js", choices=("growth_js", "predator_prey", "energy_pyramid", "carbon_cycle")),
+        _p(
+            "mode",
+            "enum",
+            "growth_js",
+            choices=("growth_js", "predator_prey", "energy_pyramid", "carbon_cycle"),
+        ),
         _p("r_rate", "float", 0.6, 0.2, 1.0),
         _p("k_cap", "int", 600, 200, 1000),
         _p("eff_pct", "int", 15, 10, 20, unit_hint="%"),
@@ -720,7 +830,12 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
         _p("reagent", "enum", "NaOH", choices=("BaCl2", "NaOH", "Na2CO3", "HCl")),
     ),
     "chem_conc_acid_lab_v1": _schema(
-        _p("acid", "enum", "conc_H2SO4", choices=("conc_H2SO4", "conc_HNO3", "dilute_HNO3", "dilute_H2SO4")),
+        _p(
+            "acid",
+            "enum",
+            "conc_H2SO4",
+            choices=("conc_H2SO4", "conc_HNO3", "dilute_HNO3", "dilute_H2SO4"),
+        ),
         _p("metal", "enum", "Cu", choices=("Cu", "Fe", "C")),
         _p("heated", "bool", True),
     ),

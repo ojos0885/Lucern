@@ -187,20 +187,31 @@ def test_legacy_pack_reads_the_right_instrument_and_respects_explicit_overrides(
 
     def old_render(kid, start, *, overrides=None, **changes):
         params = {
-            "meter_mode": "ideal", "emf": 3, "r_int": 1, "r1": 4, "r2": 3,
+            "meter_mode": "ideal",
+            "emf": 3,
+            "r_int": 1,
+            "r1": 4,
+            "r2": 3,
             "subtitle_zh": next(x for x in _MECHANICS_CIRCUITS if x.startswith(start)),
             **changes,
         }
         before = dict(params)
-        row = SimpleNamespace(atlas_kc_id=kid, visualizer_binding={
-            "engine": "html_kit_v2", "template_id": _CIRCUITS, "default_params": params,
-        })
+        row = SimpleNamespace(
+            atlas_kc_id=kid,
+            visualizer_binding={
+                "engine": "html_kit_v2",
+                "template_id": _CIRCUITS,
+                "default_params": params,
+            },
+        )
         html, _ = _render_step_visualizer(row, SimpleNamespace(lab_param_overrides=overrides))
         assert params == before
         return html
 
     def voltmeter(**options):
-        return old_render("h_phys.u07.t04.s1", "把两电阻合看作待测负载", meter_mode="outer", **options)
+        return old_render(
+            "h_phys.u07.t04.s1", "把两电阻合看作待测负载", meter_mode="outer", **options
+        )
 
     assert _pressed(voltmeter(), "met-connection") == "va_outer"
     assert _pressed(voltmeter(overrides={"meter_mode": "inner"}), "cir-meter") == "inner"

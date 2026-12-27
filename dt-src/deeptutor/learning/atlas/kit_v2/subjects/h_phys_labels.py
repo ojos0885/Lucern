@@ -1,6 +1,5 @@
 """Bilingual labels for the high school physics experiments, grouped by builder."""
 
-
 _MECHANICS_CIRCUITS = {
     # phys_fbd_incline_v1
     "斜面受力与动态平衡三力封闭三角形": "Forces on a slope and the equilibrium triangle",

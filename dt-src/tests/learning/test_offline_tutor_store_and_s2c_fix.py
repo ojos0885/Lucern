@@ -171,7 +171,8 @@ def test_3992_banks_152_svgs_and_offline_pack_counts() -> None:
         "j_phys.u07.t13.s2",
     }
     legacy = {
-        kid for kid in f4_ids
+        kid
+        for kid in f4_ids
         if not kid.startswith(("h_phys.", "j_phys.", "u_linalg.")) or kid in original_physics
     }
     baseline(legacy, 379, "fdf007be23241d74ca7a622eed198baabb7246b4e4fb84765f7980d451a85ad2")

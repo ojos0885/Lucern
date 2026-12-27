@@ -12,57 +12,90 @@ from .h_phys_labels import _MECHANICS_CIRCUITS
 # Each entry fixes the connection, variable resistance, device resistance and EMF.
 _LESSONS = {
     "t03.s1": (
-        "range_v", 100, 100, 1.5,
+        "range_v",
+        100,
+        100,
+        1.5,
         "先用表头的满偏电流和内阻算出满偏电压。接入附加电阻后，哪一个量仍由表头本身决定？",
         "Find the voltage at full deflection. What stays fixed when a resistor is added?",
     ),
     "t03.s2": (
-        "range_a", 50, 100, 3.0,
+        "range_a",
+        50,
+        100,
+        3.0,
         "先估计有多少电流绕过表头。调小分流电阻，量程和表针读数分别怎样变？",
         "Predict the bypass current. Reduce the shunt and compare the range with the pointer reading.",
     ),
     "t03.s3": (
-        "range_v", 150, 50, 1.5,
+        "range_v",
+        150,
+        50,
+        1.5,
         "保持表头内阻不变，把电压量程从 2 V 改到 2.5 V。需要再串联多大的电阻？",
         "Keep the coil resistance fixed. How much series resistance raises the range from 2 V to 2.5 V?",
     ),
     "t04.s1": (
-        "va_outer", 60, 100, 3.0,
+        "va_outer",
+        60,
+        100,
+        3.0,
         "保持待测电阻不变，切换内接和外接。哪次电流表多测了一条支路的电流？",
         "Keep the resistor fixed. In which connection does the ammeter also count a second branch?",
     ),
     "t04.s2": (
-        "va_inner", 90, 45, 4.5,
+        "va_inner",
+        90,
+        45,
+        4.5,
         "从 45 Ω 附近开始，比较两种接法的相对误差。待测电阻变大，哪一种误差会减小？",
         "Start near 45 Ω and compare relative errors. Which one falls as the test resistance rises?",
     ),
     "t04.s3": (
-        "va_divider", 120, 80, 3.0,
+        "va_divider",
+        120,
+        80,
+        3.0,
         "改变滑片上方的电阻。负载接入后，实际分压与空载估计相比有什么变化？",
         "Move the tap. How does the loaded output compare with the open-circuit estimate?",
     ),
     "t04.s4": (
-        "va_outer", 100, 150, 4.5,
+        "va_outer",
+        100,
+        150,
+        4.5,
         "已知电压表内阻，怎样从总电流里扣除流过电压表的部分？再用读数还原待测阻值。",
         "Subtract the voltmeter current from the total and recover the resistance from the readings.",
     ),
     "t10.s1": (
-        "emf_ideal", 120, 20, 3.0,
+        "emf_ideal",
+        120,
+        20,
+        3.0,
         "先记下两组读数，用电压差和电流差求斜率。向左延长直线，纵轴截距表示什么？",
         "Take two readings. Find the slope from the changes in voltage and current. What is the intercept?",
     ),
     "t10.s2": (
-        "emf_source", 80, 50, 4.5,
+        "emf_source",
+        80,
+        50,
+        4.5,
         "电压表跨接电源时，电流表少测了哪一路电流？比较图线截距和电源电动势。",
         "With the voltmeter across the source, which current is missed? Compare the intercept with the EMF.",
     ),
     "t10.s3": (
-        "emf_load", 50, 10, 3.0,
+        "emf_load",
+        50,
+        10,
+        3.0,
         "电压表只跨负载时，电流表内阻上的压降去了哪里？用图线斜率检查测得的内阻。",
         "With the voltmeter across the load, locate the ammeter drop. Check the slope against the source resistance.",
     ),
     "t10.s4": (
-        "emf_ideal", 160, 40, 6.0,
+        "emf_ideal",
+        160,
+        40,
+        6.0,
         "在理想表模式下改变负载，记录 R 和 1/I。用这条直线的斜率能求出电动势吗？",
         "Use ideal meters. Record R and 1/I for several loads. Can the slope give you the EMF?",
     ),
@@ -84,8 +117,18 @@ def meter_lesson(kid: str) -> dict[str, Any] | None:
 # keep the exact wiring requested by the lesson.
 _OLD_METER_DEFAULTS = {
     "t03": (("ideal", 3, 1, 4, 2), ("ideal", 3, 1, 4, 6), ("ideal", 3, 1, 4, 12)),
-    "t04": (("outer", 3, 1, 4, 3), ("inner", 3, 1, 4, 3), ("ideal", 3, 1, 6, 6), ("outer", 3, 1, 12, 12)),
-    "t10": (("ideal", 3, 2, 6, 6), ("er_out", 3, 2, 6, 6), ("er_in", 3, 2, 6, 6), ("er_out", 3, 2, 12, 6)),
+    "t04": (
+        ("outer", 3, 1, 4, 3),
+        ("inner", 3, 1, 4, 3),
+        ("ideal", 3, 1, 6, 6),
+        ("outer", 3, 1, 12, 12),
+    ),
+    "t10": (
+        ("ideal", 3, 2, 6, 6),
+        ("er_out", 3, 2, 6, 6),
+        ("er_in", 3, 2, 6, 6),
+        ("er_out", 3, 2, 12, 6),
+    ),
 }
 
 
@@ -103,7 +146,9 @@ def legacy_circuit_lesson(kid: str, defaults: dict[str, Any]) -> tuple[str, dict
         kind = {"s1": "10", "s2": "20", "s3": "screw", "s4": "50"}.get(step)
         if kind:
             return original[0], {**defaults, "study": "gauge", "gauge_kind": kind}
-    if branch in {f"h_phys.u11.t{i:02}" for i in range(1, 7)} and text.startswith(("选交流实验", "在交流实验")):
+    if branch in {f"h_phys.u11.t{i:02}" for i in range(1, 7)} and text.startswith(
+        ("选交流实验", "在交流实验")
+    ):
         ac = {**defaults, "study": "ac"}
         if branch == "h_phys.u11.t04":
             ac["ac_load"] = "open"
@@ -126,18 +171,33 @@ _MODES = {
 }
 METER_MODES = frozenset(key for choices in _MODES.values() for key, _ in choices)
 _TITLES = {
-    "range": ("表头与量程", "表头满偏电流为 10 mA。测电压时直接接理想电源，测电流时串联 200 Ω 保护电阻。"),
-    "va": ("伏安法测电阻", "电流表内阻 2 Ω，电压表内阻 1 kΩ。分压实验改用理想电表，变阻器总阻值 210 Ω。"),
-    "emf": ("用电压和电流反推电源参数", "实际电表内阻分别为 2 Ω 和 1 kΩ。虚线为理想关系，实线由电表读数拟合。"),
+    "range": (
+        "表头与量程",
+        "表头满偏电流为 10 mA。测电压时直接接理想电源，测电流时串联 200 Ω 保护电阻。",
+    ),
+    "va": (
+        "伏安法测电阻",
+        "电流表内阻 2 Ω，电压表内阻 1 kΩ。分压实验改用理想电表，变阻器总阻值 210 Ω。",
+    ),
+    "emf": (
+        "用电压和电流反推电源参数",
+        "实际电表内阻分别为 2 Ω 和 1 kΩ。虚线为理想关系，实线由电表读数拟合。",
+    ),
 }
 _LABELS = {
     **{entry[4]: entry[5] for entry in _LESSONS.values()},
     _TITLES["range"][0]: "Meter conversion",
-    _TITLES["range"][1]: "Full scale is 10 mA. An ideal supply drives the voltmeter directly and the ammeter through 200 Ω.",
+    _TITLES["range"][
+        1
+    ]: "Full scale is 10 mA. An ideal supply drives the voltmeter directly and the ammeter through 200 Ω.",
     _TITLES["va"][0]: "Measuring resistance",
-    _TITLES["va"][1]: "Ammeter 2 Ω and voltmeter 1 kΩ. The divider uses ideal meters and a 210 Ω track.",
+    _TITLES["va"][
+        1
+    ]: "Ammeter 2 Ω and voltmeter 1 kΩ. The divider uses ideal meters and a 210 Ω track.",
     _TITLES["emf"][0]: "Measuring EMF and internal resistance",
-    _TITLES["emf"][1]: "Meter resistances are 2 Ω and 1 kΩ. The dashed line is ideal. The solid line shows the readings.",
+    _TITLES["emf"][
+        1
+    ]: "Meter resistances are 2 Ω and 1 kΩ. The dashed line is ideal. The solid line shows the readings.",
     "电压量程": "Voltmeter",
     "电流量程": "Ammeter",
     "电流表外接": "A outside",
