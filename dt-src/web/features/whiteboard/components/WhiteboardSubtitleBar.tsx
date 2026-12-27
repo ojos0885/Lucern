@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -551,21 +551,19 @@ export function WhiteboardSubtitleBar({
   // Query active voice capabilities & subscribe to live updates from Settings
   useEffect(() => {
     let active = true;
-    void getCachedVoiceCapabilities(false).then((next) => {
-      if (active && next !== capabilitiesRef.current) {
-        setCapabilities(next);
-      }
-    });
-    const onCapabilitiesChanged = () => {
-      void getCachedVoiceCapabilities(true).then((next) => {
-        if (active) {
-          if (next !== capabilitiesRef.current) {
-            setCapabilities(next);
-          }
-          setTtsDegradedToFallback(false);
+    let latest = 0;
+    const refresh = (force: boolean) => {
+      const request = ++latest;
+      void getCachedVoiceCapabilities(force).then((next) => {
+        if (!active || request !== latest) return;
+        if (next !== capabilitiesRef.current) {
+          setCapabilities(next);
         }
+        if (force) setTtsDegradedToFallback(false);
       });
     };
+    refresh(false);
+    const onCapabilitiesChanged = () => refresh(true);
     if (typeof window !== "undefined") {
       window.addEventListener(VOICE_CAPABILITIES_CHANGED_EVENT, onCapabilitiesChanged);
     }
@@ -577,8 +575,8 @@ export function WhiteboardSubtitleBar({
     };
   }, []);
 
-  // Keep scheduler cache namespace, data-saver flag, pace, and playback rate synchronized
-  useEffect(() => {
+  // Play can run as soon as the voice badge commits. Select its cache before that first click.
+  useLayoutEffect(() => {
     const cacheNs =
       capabilities?.active_tts_label || capabilities?.active_voice_quality || "tts";
     schedulerRef.current?.setCacheNamespace(cacheNs);
