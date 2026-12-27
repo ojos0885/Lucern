@@ -17,6 +17,7 @@ from ..shell import (
 )
 from .h_phys_b import _experiment
 from .h_phys_labels import _LAB_EXTENSIONS as _LAB_TERMS
+from .h_phys_meters import METER_MODES, build_meter
 
 H_PHYS_G6_TEMPLATE_IDS: tuple[str, ...] = (
     "phys_connected_pulley_sys_v1",
@@ -658,6 +659,8 @@ def _build_phys_modern_photoelectric(params: dict[str, Any]) -> str:
 
 def _build_phys_wheatstone_halfdeflect(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "half_deflect")
+    if mode in METER_MODES:
+        return build_meter(mode, params)
     if mode not in ("half_deflect", "wheatstone", "ohmmeter"):
         mode = "half_deflect"
     r_var = _safe_float(params.get("r_var"), 100.0, 10.0, 200.0)

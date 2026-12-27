@@ -395,6 +395,10 @@ def _render_step_visualizer(
             else (dict(raw_default) if hasattr(raw_default, "items") else None)
         )
         problem_overrides = raw_overrides or None
+        if vis_tmpl == "phys_circuit_ohm_v1" and default_params and not problem_overrides:
+            from deeptutor.learning.atlas.kit_v2.subjects.h_phys_meters import legacy_circuit_lesson
+
+            vis_tmpl, default_params = legacy_circuit_lesson(str(resolved_kc_id or ""), default_params)
         merged_params, was_scaled = clamp_and_validate_params(
             vis_tmpl,
             None,

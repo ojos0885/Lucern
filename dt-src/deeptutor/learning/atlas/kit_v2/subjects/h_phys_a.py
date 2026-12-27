@@ -192,17 +192,26 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
         ],
         meter_mode,
     )
+    study_mode = _safe_str(params.get("study"), "dc")
+    if study_mode not in ("dc", "ac", "gauge"):
+        study_mode = "dc"
+    load = _safe_str(params.get("ac_load"), "sine")
+    if load not in ("sine", "half", "open"):
+        load = "sine"
+    gauge = _safe_str(params.get("gauge_kind"), "20")
+    if gauge not in ("10", "20", "50", "screw"):
+        gauge = "20"
     study = _seg_group(
         "cir-study",
         "选择实验",
         [("dc", "直流"), ("ac", "交流"), ("gauge", "量具")],
-        "dc",
+        study_mode,
     )
     wiring = _seg_group(
         "ac-load",
         "副边负载",
         [("sine", "电阻"), ("half", "半波整流"), ("open", "空载")],
-        "sine",
+        load,
     )
     body = f"""<section class="ctrl-bar">
   {study}
@@ -266,7 +275,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
 </div>
 <div id="cir-gauge" style="display:none">
 <section class="ctrl-bar">
-  {_seg_group("g-rule", "量具", [("10", "10"), ("20", "20"), ("50", "50"), ("screw", "螺旋测微器")], "20")}
+  {_seg_group("g-rule", "量具", [("10", "10"), ("20", "20"), ("50", "50"), ("screw", "螺旋测微器")], gauge)}
   <label for="g-span">移动量爪或测杆 <input class="lk-slider" id="g-span" type="range" min="2300" max="21000" step="1" value="7246" aria-label="改变开口大小"></label>
   <label for="g-err">零点示值 <strong id="g-err-v"></strong>
     <input class="lk-slider" id="g-err" type="range" min="-2" max="2" step="1" value="0" aria-label="调整零点偏差"></label>

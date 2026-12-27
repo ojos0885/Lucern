@@ -13,8 +13,12 @@ from ..shell import (
     _safe_str,
     _seg_group,
 )
-from .u_linalg_geometry import _build_linalg_block_matrix_inverse as _build_linalg_block_matrix_inverse
-from .u_linalg_geometry import _build_linalg_det_cofactor_volume as _build_linalg_det_cofactor_volume
+from .u_linalg_geometry import (
+    _build_linalg_block_matrix_inverse as _build_linalg_block_matrix_inverse,
+)
+from .u_linalg_geometry import (
+    _build_linalg_det_cofactor_volume as _build_linalg_det_cofactor_volume,
+)
 from .u_linalg_geometry import _build_linalg_gram_schmidt_proj as _build_linalg_gram_schmidt_proj
 from .u_linalg_geometry import _build_linalg_quad_conic_axes as _build_linalg_quad_conic_axes
 from .u_linalg_tools import _bilingual_script, _interactive
