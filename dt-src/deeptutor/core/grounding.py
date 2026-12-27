@@ -201,6 +201,7 @@ def turn_guard_notice(
     reading_material_id: Any = None,
     user_text: str = "",
     language: str = "en",
+    has_current_attachment: bool = False,
 ) -> str:
     """The per-turn notice, or ``""`` when the turn is grounded / unrelated.
 
@@ -211,6 +212,19 @@ def turn_guard_notice(
                              reading_material_id=reading_material_id):
         return ""
     text = str(user_text or "")
+    if has_current_attachment and re.search(
+        r"附件|附图|截图|照片|图中|图片|上传|\b(?:attached|attachment|image|photo|screenshot|upload)\b",
+        text,
+        re.I,
+    ):
+        # In "the first problem in this attachment" the ordinal selects
+        # local content. Preserve independent book, page and citation cues.
+        text = re.sub(
+            r"第\s*[0-9一二三四五六七八九十百零]+\s*题|\b(?:problem|exercise)\s+\d+\b",
+            " ",
+            text,
+            flags=re.I,
+        )
     strong = is_textbook_lookup_question(text)
     if strong and _QUOTED_TERM.search(text):
         # In a passage to analyse, a page number can be *part of the story*.

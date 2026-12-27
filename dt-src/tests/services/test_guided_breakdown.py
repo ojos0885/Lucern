@@ -1,0 +1,129 @@
+"""A breakdown is one guided move with a pitfall and a check, not a worked answer."""
+
+import pytest
+
+from deeptutor.core.grounding import turn_guard_notice
+from deeptutor.services.cognition.response_scope import (
+    HintBodyStream,
+    single_hint_goal,
+    turn_reply_scope,
+)
+from deeptutor.services.practice.tutor_guard import StreamingSpoilerGate, finalize_turn_tutor_guard
+
+ATTACHED = "拆解附件里的题目。若有多题，先从第一题开始。先核对题意，给一个起手式，点出一个具体易错点，再问我下一步怎么做。先不揭晓答案。看不清的地方请先问我。"
+LIMIT = r"求极限 $\lim_{x\to 0}\frac{\int_0^x (e^{t^2}-1)\sin t\,dt}{x^4}$。请陪我拆题，先别直接给答案。"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [ATTACHED, LIMIT, "带我拆一下这道题", "先别给最终答案，一步步带我判断起手式和易错点。"],
+)
+def test_a_guided_start_is_not_cut_to_one_fact(prompt):
+    assert turn_reply_scope(prompt) == "hint"
+    goal = single_hint_goal(prompt, "zh", self_doubt=False)
+    assert "易错" in goal and "追问" in goal and "35 字" not in goal
+    text = "先代入检查分子、分母。容易漏掉内层的导数，再看指数是哪一项？"
+    gate = HintBodyStream(prompt)
+    pieces = []
+    for ch in text:
+        pieces.append(gate.feed(ch, pieces))
+    pieces.append(gate.feed("", pieces, final=True))
+    assert "".join(pieces) == text
+
+
+def test_english_breakdown_and_narrower_requests():
+    p = "Help me work through the attached problem. Flag a pitfall. Withhold the answer."
+    assert turn_reply_scope(p) == "hint"
+    assert "pitfall" in single_hint_goal(p, "en", self_doubt=False)
+    for prompt in (
+        "解个方程，只给一句提示。",
+        "帮我拆题，但只说一句提示，不要追问。",
+        "不用拆题，请直接给完整推导。",
+        "这个拆题系统的按钮在哪里？",
+        "只检查我这一步，别问我下一步。",
+    ):
+        assert "易错" not in single_hint_goal(prompt, "zh", self_doubt=False)
+    assert turn_reply_scope("不用拆题，请直接给完整推导。") != "hint"
+
+
+def test_local_exercise_number_does_not_request_a_book():
+    notice = dict(language="zh", has_current_attachment=True)
+    assert not turn_guard_notice(user_text=ATTACHED, **notice)
+    assert not turn_guard_notice(user_text="帮我拆一下截图里的第2题", **notice)
+    assert not turn_guard_notice(user_text="Help me work through problem 2 in the image.", **notice)
+    for text in (
+        "对照教材第4页的第一题",
+        "附图里的问题出自哪本书？请给页码",
+        "查课本里第2题",
+        "Cite page 12.",
+    ):
+        assert turn_guard_notice(user_text=text, **notice)
+    assert turn_guard_notice(user_text="找第2题", language="zh")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("question", "reply", "hidden"),
+    [
+        (
+            ATTACHED,
+            r"先看 $\lim_{x\to 0}\frac{e^{4x}-1-4x}{x^2}$。代入 $x=0$，分子分母都趋于零，不能把 $0/0$ 当成零。先算分子的导数，你会怎么写？",
+            False,
+        ),
+        (
+            LIMIT,
+            r"先把 $x=0$ 代入分子和分母，看看能不能用洛必达。别把变上限积分直接当成被积函数。求导后上限处的值是什么？",
+            False,
+        ),
+        (
+            ATTACHED,
+            "## 题意核对\n\n图中写的是：当 $x$ 趋近于 $0$ 时，求下列式子的极限\n\n"
+            r"$$\lim_{x\to 0}\frac{e^{4x}-1-4x}{x^2}$$"
+            "\n\n先看分子。别把一次项消掉后的余项都丢了。最低还剩几次？",
+            False,
+        ),
+        (
+            ATTACHED,
+            "## 易错点\n\n这题容易错在把 $e^{4x}-1$ 整体换成 $4x$，直接约分；但分子是三段相减，一旦丢掉二阶项，极限就算错了。",
+            False,
+        ),
+        (ATTACHED, "易错点：直接给出答案是 8。", True),
+        (LIMIT, r"先看 $\lim_{x\to0}f(x)$。极限为 $\frac14$。", True),
+        (LIMIT, "先比较分子分母。答案是 $1/4$，你会验算吗？", True),
+        (LIMIT, r"先别急，$\lim_{x\to 0}f(x)=\frac14$。下一步呢？", True),
+        (LIMIT, "先代入 $x=0$ 检查。接着算出 $L=1/4$。", True),
+        ("解方程，给个提示即可。", "先代入 $x=0$ 检验。", True),
+        ("拆题，解方程。先别给答案。", "第一步，$x=0$。", True),
+        ("拆题，只提示。", "先看你给的条件，答案是 12。", True),
+    ],
+)
+async def test_identical_visibility_in_stream_and_history(tmp_path, question, reply, hidden):
+    params = dict(
+        user_prompt=question, language="zh", guidance_policy="guided_flexible", requested_step=True
+    )
+    for stride in (1, 11, len(reply)):
+        gate = StreamingSpoilerGate(**params)
+        shown = (
+            "".join(gate.feed(reply[i : i + stride]) for i in range(0, len(reply), stride))
+            + gate.flush()
+        )
+        assert gate.tripped is hidden, (gate.reasons, shown)
+        if hidden:
+            assert "1/4" not in shown and "答案是" not in shown
+        else:
+            assert shown == reply
+    result = await finalize_turn_tutor_guard(
+        tmp_path / "chat.db",
+        turn_id="t",
+        session_id="s",
+        assistant_message_id=1,
+        assistant_answer=reply,
+        pedagogy_mode="coach",
+        is_first_turn=True,
+        ref_sol={},
+        forced_fold_offset=gate.trip_offset,
+        allow_llm_judge=False,
+        **params,
+    )
+    assert result["leaked"] is hidden
+    assert result["leak_fold_char_offset"] == gate.trip_offset

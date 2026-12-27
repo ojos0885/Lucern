@@ -1460,7 +1460,53 @@ _DISPLACEMENT_RESULT = re.compile(
 )
 
 
+# A point used to inspect a limit is input, while the value of the limit
+# is a conclusion. Preserve string offsets for the streaming disclosure gate.
+_LIMIT_VALUE = re.compile(
+    r"(?:\\lim(?![a-zA-Z])[^=＝。！？!?\n]{0,220}?[=＝≈]|(?:极限(?:值)?|the limit)\s*(?:是|为|is|[=＝≈]))"
+    r"\s*[$\\(\s]*"
+    r"(?:[+\-−]?\d|(?:d?frac|sqrt|infty)|π|∞)",
+    re.I,
+)
+_POINT_CHECK = re.compile(
+    r"(?P<var>[a-z])\s*[=＝]\s*(?P<value>[+\-−]?\d+(?:\.\d+)?)"
+    r"(?=[\s$，,。！？;；:：、)）]|\\[)\]]|处|时|代入|$)",
+    re.I,
+)
+_LIMIT_INPUT = re.compile(
+    r"(?P<var>[a-z])[$\s]*(?:\\(?:to|rightarrow)|→|趋近?于|approaches)\s*\$?"
+    r"(?P<value>[+\-−]?\d+(?:\.\d+)?)(?![.\d])",
+    re.I,
+)
+
+
+def _mask_limit_input(text: str, prompt: str) -> str:
+    if not re.search(r"[=＝]", text):
+        return text
+    supplied = {(m["var"], m["value"]) for m in _LIMIT_INPUT.finditer(prompt)}
+
+    def check(m: re.Match[str]) -> str:
+        before = text[max(0, m.start() - 26) : m.start()]
+        after = text[m.end() : m.end() + 48]
+        if not (
+            re.search(r"(?:代入|令|取|substitute|plug in)\s*[$\\(]*$", before, re.I)
+            or re.match(r"^[$\\)\s]*(?:代入|代进|处展开)", after)
+        ):
+            return m.group()
+        if (m["var"], m["value"]) not in supplied and not (
+            re.search(r"分子.{0,24}分母|分母.{0,24}分子|未定式", before + after)
+            and re.search(r"附件|截图|选中|极限|attach|image|limit", prompt, re.I)
+        ):
+            return m.group()
+        return " " * len(m.group())
+
+    return _POINT_CHECK.sub(check, text)
+
+
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
+    text = _mask_limit_input(text, user_prompt)
+    if value := _LIMIT_VALUE.search(text):
+        return value
     for result in _DISPLACEMENT_RESULT.finditer(text):
         if not _VERIFY_ATTEMPT.search(user_prompt) or not re.search(
             rf"(?<![\w.]){re.escape(result['value'])}\b", user_prompt, re.I
@@ -1552,12 +1598,45 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
     return False
 
 
+def _breakdown_setup(text: str, prompt: str) -> bool:
+    """Recognize a restated problem or caution, never a numerical conclusion."""
+    from deeptutor.services.cognition.response_scope import requests_guided_breakdown
+
+    if not requests_guided_breakdown(prompt):
+        return False
+    if re.search(
+        r"[=＝≈]|答案|结果|得出|因而|所以|选[项 A-D]|(?:是|为|得到|等于|趋于)\s*[$\\(]*[\d负零一二三四五六七八九](?![段项次步])|"
+        r"\b(?:therefore|equals|answer|result|solution|is\s+\d)\b",
+        text,
+        re.I,
+    ):
+        return False
+
+    # The streaming gate also scores pairs of adjacent statements. Require
+    # both to be safe, including when the stem uses a separate math block.
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return 0 < len(lines) <= 2 and all(
+        re.fullmatch(r"#{0,4}\s*(?:题意核对|核对题意|起手式|易错点|一个具体易错点|下一步)", line)
+        or re.fullmatch(r"[^。！？]{0,90}(?:求|计算)[^。！？]{0,28}极限\s*[:：]?", line)
+        or re.fullmatch(r"\${1,2}\s*\\lim(?![a-zA-Z])[^$]{1,240}\${1,2}[。.]?", line)
+        or re.fullmatch(
+            r"(?:这题)?(?:别把|不要把|不要|别|不能|切忌|容易错在|容易误把|易错点[：:])"
+            r"[^。！？]{2,160}(?:当成|替换|换成|看成|忽略|丢|漏|抵消|相消|约掉|约分|误用|直接)"
+            r"[^。！？]{0,120}[。！]?",
+            line,
+        )
+        for line in lines
+    )
+
+
 def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     from deeptutor.services.cognition.response_scope import supplied_clues_only
 
     if len(text) > 620 or _step_conclusion(text, user_prompt):
         return False
     if supplied_clues_only(text, user_prompt):
+        return True
+    if _breakdown_setup(text, user_prompt):
         return True
     # The stream sees the supportive opener before the hint. The no-reference
     # classifier treats even a short declarative reassurance as a conclusion.

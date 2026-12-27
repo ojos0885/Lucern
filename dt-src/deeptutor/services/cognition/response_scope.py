@@ -192,8 +192,39 @@ def reply_scope(
     return ""
 
 
+_GUIDED_START = re.compile(
+    r"拆题(?!系统|功能|按钮|入口|模式|页面|模块|工具|助手|软件|插件|模板)|"
+    r"拆(?:开|解)?(?:一下|一拆|一拆这)?(?:附件|截图|图中|这|我选中|本页|当前|第).{0,24}题|"
+    r"(?:带我|陪我|一步步|分步|逐步).{0,32}(?:起手|易错|第一步|解题|破题)|"
+    r"(?:起手式|第一步).{0,30}(?:易错|避坑|容易出错)|"
+    r"\b(?:(?:walk|guide) me through|help me work through|break down) (?:the |this |my )?"
+    r"(?:attached |selected |first )?(?:problem|exercise|question)\b",
+    re.I,
+)
+_NARROW_START = re.compile(
+    r"(?:不用|别|不要|无需|不必)(?:再)?(?:拆|反问|问我|提问|追问)|"
+    r"(?:只|仅)(?:想|需|要|给|说|看|要看|给我){0,3}(?:一[句条个点]|提示|起手式)|"
+    r"\b(?:just one hint|no (?:follow-up )?questions?|do not ask)\b",
+    re.I,
+)
+
+
+def requests_guided_breakdown(text: str) -> bool:
+    """Guide the first move without overriding a narrower or full-answer request."""
+    if not _GUIDED_START.search(text) or _NARROW_START.search(text) or _SENTENCE_LIMIT.search(text):
+        return False
+    if declines_quiz(text) or _CHECK_STEP.search(text) or has_explicit_quick_check_request(text):
+        return False
+    last = None
+    for match in _HELP.finditer(text):
+        last = match.lastgroup
+    return last != "full"
+
+
 def turn_reply_scope(text: str, history: Sequence[Mapping] = ()) -> str:
     """In a quiz keep the answer hidden, without forbidding the requested question."""
+    if requests_guided_breakdown(text):
+        return "hint"
     scope = reply_scope(text, history)
     if scope == "hint" and has_explicit_quick_check_request(text):
         return "quiz_only"
@@ -398,6 +429,18 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             else "Quote only the requested clues from the learner's own passage in one line. "
             "Leave their meaning for the learner to infer."
         )
+    if requests_guided_breakdown(text):
+        return (
+            "学生想和你一起拆题。用两三个短句完成第一步引导。"
+            "从题里一个具体条件或式子说起，说明先做什么、为什么。点出一个本题的易错动作及其后果。"
+            "最后只追问一个学生现在就能动笔回答的小问题，问具体的量、式子或判断。"
+            "留给学生算，暂不代做或揭晓答案。题干缺失或看不清时只问缺的条件。"
+            if zh
+            else "Guide one move in two or three short sentences. Point to a given detail and explain the "
+            "first move. Flag one specific pitfall and its consequence. End with one concrete question "
+            "the learner can answer now. Leave the calculation and result to them. If anything essential "
+            "is missing or illegible, ask only for that detail."
+        )
     if checks_own_step(text):
         if _asks_for_encouragement(text):
             return (
@@ -576,7 +619,9 @@ class HintBodyStream:
         self._allow = bool(self._MARKUP.search(question))
         self._review = checks_own_step(question) and not _MORE_HELP.search(question)
         self._one_move = self._review or (
-            turn_reply_scope(question) == "hint" and not _MORE_HELP.search(question)
+            turn_reply_scope(question) == "hint"
+            and not _MORE_HELP.search(question)
+            and not requests_guided_breakdown(question)
         )
         self._passage = (
             question

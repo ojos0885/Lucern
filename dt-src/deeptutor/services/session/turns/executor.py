@@ -1752,6 +1752,7 @@ class TurnExecutor:
                     reading_material_id=material_id,
                     user_text=raw_user_content,
                     language=turn_lang,
+                    has_current_attachment=has_user_attachments,
                 )
                 if no_kb_guard:
                     sidebar_system_context = (
