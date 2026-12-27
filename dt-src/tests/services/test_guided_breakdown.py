@@ -46,6 +46,12 @@ def test_english_breakdown_and_narrower_requests():
     assert turn_reply_scope("不用拆题，请直接给完整推导。") != "hint"
 
 
+def test_variable_upper_bound_prompt_distinguishes_the_integral_from_its_derivative():
+    prompt = single_hint_goal(LIMIT, "zh", self_doubt=False)
+    assert "积分区间" in prompt and "导数" in prompt and "系数" in prompt
+    assert "积分区间" not in single_hint_goal(ATTACHED, "zh", self_doubt=False)
+
+
 def test_local_exercise_number_does_not_request_a_book():
     notice = dict(language="zh", has_current_attachment=True)
     assert not turn_guard_notice(user_text=ATTACHED, **notice)
@@ -87,6 +93,44 @@ def test_local_exercise_number_does_not_request_a_book():
             "## 易错点\n\n这题容易错在把 $e^{4x}-1$ 整体换成 $4x$，直接约分；但分子是三段相减，一旦丢掉二阶项，极限就算错了。",
             False,
         ),
+        (
+            LIMIT,
+            r"这题的分子是变上限积分，上限是 $x$。当 $x\to 0$ 时，分子随之趋于 0，而分母也趋于 0，所以这是 $0/0$ 型极限。"
+            r"一个常见的错误是把被积函数里的 $t$ 换成 $x$，就以为这就是分子。你能写出分子的导数吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"这道题是 $\lim\limits_{x\to 0}\dfrac{e^{4x}-1-4x}{x^{2}}$。"
+            r"把 $x=0$ 代入后，分子是 $1-1-0=0$，分母也是 $0$，所以属于 $\frac{0}{0}$ 型。"
+            r"这里有一个常见错误：只用一阶近似，看起来像“极限是 0”，但这样会把真正决定结果的项丢掉。"
+            r"因此展开必须做到与分母同阶，也就是要保留到 $x^{2}$ 项。你能写出展开式吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"这里常见的易错点是：只看到分子在 $x=0$ 处为 0，就直接开始求导，忘了检查分母。分母的导数满足什么条件？",
+            False,
+        ),
+        (
+            "我想对分子分母用洛必达，这样起手对吗？请核对我的思路，先不要说最终数值。",
+            "求导后分子分母还都趋于零吗？这个判断决定洛必达能不能再用一次。",
+            False,
+        ),
+        (ATTACHED, r"把 $x=0$ 代入 $e^{4x}-1-4x$ 和 $x^2$，它们各自的结果是多少？", False),
+        (
+            "拆解我选中的这道题。先确认条件和目标，指出第一步和一个具体易错点。",
+            r"题目 [p.1]：当 $x\to 0$ 时求 $\dfrac{e^{4x}-1-4x}{x^{2}}$。"
+            "这是 0/0 型未定式，也是使用洛必达法则要核对的前提。先检查分母导数，你会怎么写？",
+            False,
+        ),
+        (ATTACHED, r"题目 [p.1]：当 $x\to 0$ 时求 $f(x)=8$。", True),
+        (ATTACHED, r"这道题是 $\lim_{x\to 0} f(x)=8$。", True),
+        (ATTACHED, r"检查分子分母。由此极限是 0。", True),
+        (ATTACHED, "常见错误是漏掉一个因子。所以极限是 8。", True),
+        (ATTACHED, "看起来像“极限是 0”，你说对吗？", True),
+        (ATTACHED, "一个常见错误是忘了检查分母，因此解得 $x=0$。", True),
+        (LIMIT, r"先核对题目，所求极限就是 $\frac{1}{4}$。", True),
         (ATTACHED, "易错点：直接给出答案是 8。", True),
         (LIMIT, r"先看 $\lim_{x\to0}f(x)$。极限为 $\frac14$。", True),
         (LIMIT, "先比较分子分母。答案是 $1/4$，你会验算吗？", True),

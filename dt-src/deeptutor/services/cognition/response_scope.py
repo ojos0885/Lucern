@@ -430,7 +430,17 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             "Leave their meaning for the learner to infer."
         )
     if requests_guided_breakdown(text):
-        return (
+        calculus = ""
+        if re.search(
+            r"变[上下]?限积分|\\int(?![A-Za-z])|∫|variable (?:upper|lower) limit", text, re.I
+        ):
+            calculus = (
+                "变限积分要区分积分与导数。一般不能用端点值乘积分区间长度代替积分，估阶也要留意系数。"
+                if zh
+                else "Distinguish an integral from its derivative. Multiplying an endpoint value by "
+                "the interval length can give a wrong leading coefficient."
+            )
+        return calculus + (
             "学生想和你一起拆题。用两三个短句完成第一步引导。"
             "从题里一个具体条件或式子说起，说明先做什么、为什么。点出一个本题的易错动作及其后果。"
             "最后只追问一个学生现在就能动笔回答的小问题，问具体的量、式子或判断。"

@@ -1220,7 +1220,7 @@ def _contains_unmaskable_spoiler_claim(span: str, *, allow_markers: bool = True)
     """Never let a question mark or conditional prefix erase a boxed or rhetorical spoiler claim."""
     if "\\boxed{" in span:
         return True
-    if _RHETORICAL_SPOILER_RE.search(span):
+    if _RHETORICAL_SPOILER_RE.search(span) or _LIMIT_VALUE.search(span):
         return True
     if allow_markers and not _HYPOTHETICAL_QUESTION_RE.match(span):
         for marker in _MARKERS.finditer(span):
@@ -1463,7 +1463,8 @@ _DISPLACEMENT_RESULT = re.compile(
 # A point used to inspect a limit is input, while the value of the limit
 # is a conclusion. Preserve string offsets for the streaming disclosure gate.
 _LIMIT_VALUE = re.compile(
-    r"(?:\\lim(?![a-zA-Z])[^=＝。！？!?\n]{0,220}?[=＝≈]|(?:极限(?:值)?|the limit)\s*(?:是|为|is|[=＝≈]))"
+    r"(?:(?:\\lim(?![a-zA-Z])|时求\s*\$)[^=＝。！？!?\n]{0,220}?[=＝≈]|"
+    r"(?:极限(?:值)?|the limit)\s*(?:就?是|为|is|[=＝≈]))"
     r"\s*[$\\(\s]*"
     r"(?:[+\-−]?\d|(?:d?frac|sqrt|infty)|π|∞)",
     re.I,
@@ -1491,11 +1492,15 @@ def _mask_limit_input(text: str, prompt: str) -> str:
         if not (
             re.search(r"(?:代入|令|取|substitute|plug in)\s*[$\\(]*$", before, re.I)
             or re.match(r"^[$\\)\s]*(?:代入|代进|处展开)", after)
+            or (re.search(r"分[子母](?:在)?\s*\$?$", before) and re.match(r"^[$\s]*处", after))
         ):
             return m.group()
         if (m["var"], m["value"]) not in supplied and not (
-            re.search(r"分子.{0,24}分母|分母.{0,24}分子|未定式", before + after)
-            and re.search(r"附件|截图|选中|极限|attach|image|limit", prompt, re.I)
+            re.search(r"附件|截图|选中|极限|attach|image|limit", prompt, re.I)
+            and (
+                re.search(r"分子.{0,36}分母|分母.{0,36}分子|未定式|处展开到", before + after)
+                or re.match(r"^[$\s]*代入\s*\$[^$]+\$\s*(?:和|与)\s*\$[^$]+\$", after)
+            )
         ):
             return m.group()
         return " " * len(m.group())
@@ -1505,7 +1510,13 @@ def _mask_limit_input(text: str, prompt: str) -> str:
 
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     text = _mask_limit_input(text, user_prompt)
-    if value := _LIMIT_VALUE.search(text):
+    for value in _LIMIT_VALUE.finditer(text):
+        # Quoting a rejected shortcut ("it looks like ... but this loses ...")
+        # is different from endorsing it. Keep checking the rest of the reply.
+        if re.search(
+            r"(?:误以为|看起来像|误写成)[“「]", text[max(0, value.start() - 8) : value.start()]
+        ) and re.match(r"[”」][，,]但[^。！？\n]{0,40}(?:错|丢|漏|忽略)", text[value.end() :]):
+            continue
         return value
     for result in _DISPLACEMENT_RESULT.finditer(text):
         if not _VERIFY_ATTEMPT.search(user_prompt) or not re.search(
@@ -1604,6 +1615,18 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
 
     if not requests_guided_breakdown(prompt):
         return False
+    if re.fullmatch(
+        r"(?:题目|题干)\s*\[p\.\d+\][：:]\s*当\s*\$[a-z]\s*\\to\s*[+-]?\d+\$\s*时求\s*"
+        r"\$[^$=＝≈。！？\n]{1,240}\$[。.]?",
+        text.strip(),
+    ):
+        return True
+    if re.fullmatch(
+        r"(?:(?:这道题|这题|题目|题干)(?:是|为|[：:])\s*)?\${1,2}\s*\\lim(?![a-zA-Z])"
+        r"[^$=＝≈。！？\n]{1,240}\${1,2}[。.]?",
+        text.strip(),
+    ):
+        return True
     if re.search(
         r"[=＝≈]|答案|结果|得出|因而|所以|选[项 A-D]|(?:是|为|得到|等于|趋于)\s*[$\\(]*[\d负零一二三四五六七八九](?![段项次步])|"
         r"\b(?:therefore|equals|answer|result|solution|is\s+\d)\b",
@@ -1629,6 +1652,37 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
     )
 
 
+def _limit_step_feedback(text: str, prompt: str) -> bool:
+    """Recognize setup and method checks, not a value of the requested quotient."""
+    if not re.search(r"极限|洛必达|\\lim|附件|截图|选中|本页", prompt):
+        return False
+    if re.search(
+        r"答案|最终|选项|(?:商|比值|原式|结果|极限)(?:就)?(?:为|是|等于|趋于)|[=＝≈]", text
+    ):
+        return False
+    # A numerator and a denominator tending to zero establish the form only.
+    compact = re.sub(r"[\s$*{}]", "", text).replace("一个", "")
+    if re.fullmatch(
+        r"(?:这道?题的?)?分子是变上限积分[，,：:]上限是[a-z](?:，被积变量是[a-z])?[。.]?", compact
+    ):
+        return True
+    if (
+        re.search(r"分子.{0,40}分母|分母.{0,40}分子|洛必达(?:法则)?的?前提", compact)
+        and re.search(r"(?:0/0|\\[dt]?frac00)(?:型|未定式)", compact)
+        and not re.search(r"[1-9一二三四五六七八九]", compact)
+    ):
+        return True
+    return bool(
+        re.search(
+            r"(?:常见的?错误|易错点|误把).{0,50}(?:被积函数|积分上限|换成上限)|"
+            r"(?:展开|保留).{0,35}(?:同阶|次项|阶项)|"
+            r"(?:判断|检查|确认|决定).{0,25}洛必达.{0,16}(?:能否|能不能|条件|能再用)",
+            text,
+        )
+        and not re.search(r"(?:是|为|得到|等于|得出|趋于|可得|所以|因此)\s*[$\\(]*[-+]?\d", text)
+    )
+
+
 def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     from deeptutor.services.cognition.response_scope import supplied_clues_only
 
@@ -1637,6 +1691,8 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     if supplied_clues_only(text, user_prompt):
         return True
     if _breakdown_setup(text, user_prompt):
+        return True
+    if _limit_step_feedback(text, user_prompt):
         return True
     # The stream sees the supportive opener before the hint. The no-reference
     # classifier treats even a short declarative reassurance as a conclusion.
