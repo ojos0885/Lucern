@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { lstat, mkdir, open, readFile, realpath, unlink, chmod } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
+import { copyFile, cp, lstat, mkdir, open, readFile, realpath, rename, rm, unlink, chmod } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -152,4 +153,128 @@ export async function privateFile(file, { create = false } = {}) {
   const actual = await lstat(file);
   if (!actual.isFile() || actual.isSymbolicLink() || actual.nlink !== 1) throw new Error('Invalid private file.');
   await harden(file, false);
+}
+
+const TRANSIENT_RENAME_CODES = new Set(['EBUSY', 'EPERM', 'EACCES']);
+
+function waitMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function stripWin32ExtendedPrefix(value) {
+  return value.replace(/^\\\\\?\\(?=[A-Za-z]:\\)/, '');
+}
+
+async function resolveNativePath(target) {
+  try {
+    const resolved = typeof realpathSync.native === 'function'
+      ? realpathSync.native(target)
+      : await realpath(target);
+    return process.platform === 'win32' ? stripWin32ExtendedPrefix(resolved) : resolved;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Move a directory reliably across Windows MSIX AppContainer VFS boundaries and
+ * transient antivirus/indexer locks without weakening symlink/junction checks.
+ *
+ * 1. Fast path: atomic `rename(source, destination)` with brief Windows retries
+ *    for transient `EBUSY`/`EPERM`/`EACCES`.
+ * 2. MSIX VFS fast path: on `EXDEV`, resolve `source` and `dirname(destination)`
+ *    to their native physical NTFS paths (e.g. `Packages\...\LocalCache\Local`),
+ *    re-verify `checkedDirectory`, and retry atomic `rename()` on the physical volume.
+ * 3. Guaranteed fallback: recursively copy into `destination`, writing any
+ *    `commitFile` (e.g. `installed.json` or `backup-manifest.json`) strictly last
+ *    so an interrupted copy never leaves a sealed-looking partial tree.
+ */
+export async function moveDirectory(
+  source,
+  destination,
+  {
+    commitFile = '',
+    renameFn = rename,
+    cpFn = cp,
+    copyFileFn = copyFile,
+    rmFn = rm,
+    resolveNativeFn = resolveNativePath,
+    retryDelaysMs = process.platform === 'win32' ? [100, 200, 400, 800] : [],
+  } = {},
+) {
+  const srcAbs = await checkedDirectory(source);
+  const dstAbs = await checkedDirectory(destination);
+
+  async function tryRenameWithRetry(from, to) {
+    let lastError;
+    for (let attempt = 0; attempt <= retryDelaysMs.length; attempt += 1) {
+      try {
+        await renameFn(from, to);
+        return;
+      } catch (error) {
+        lastError = error;
+        if (!TRANSIENT_RENAME_CODES.has(error?.code) || attempt === retryDelaysMs.length) {
+          throw error;
+        }
+        await waitMs(retryDelaysMs[attempt]);
+      }
+    }
+    throw lastError;
+  }
+
+  try {
+    await tryRenameWithRetry(srcAbs, dstAbs);
+    return { method: 'rename' };
+  } catch (error) {
+    if (error?.code !== 'EXDEV') throw error;
+  }
+
+  const nativeSrc = await resolveNativeFn(srcAbs);
+  const nativeDstParent = await resolveNativeFn(path.dirname(dstAbs));
+  if (nativeSrc && nativeDstParent) {
+    const nativeDst = path.join(nativeDstParent, path.basename(dstAbs));
+    if (nativeSrc !== srcAbs || nativeDst !== dstAbs) {
+      try {
+        await checkedDirectory(nativeSrc);
+        await checkedDirectory(nativeDst);
+        await tryRenameWithRetry(nativeSrc, nativeDst);
+        return { method: 'native-rename' };
+      } catch (nativeError) {
+        if (nativeError?.code !== 'EXDEV') throw nativeError;
+      }
+    }
+  }
+
+  const commitSrc = commitFile ? path.join(srcAbs, commitFile) : '';
+  const commitDst = commitFile ? path.join(dstAbs, commitFile) : '';
+  const commitKey = commitSrc
+    ? (process.platform === 'win32' ? path.resolve(commitSrc).toLowerCase() : path.resolve(commitSrc))
+    : '';
+  await mkdir(path.dirname(dstAbs), { recursive: true, mode: 0o700 });
+  try {
+    await cpFn(srcAbs, dstAbs, {
+      recursive: true,
+      force: false,
+      errorOnExist: true,
+      verbatimSymlinks: true,
+      ...(commitKey
+        ? {
+            filter: item => {
+              const resolved = process.platform === 'win32'
+                ? path.resolve(item).toLowerCase()
+                : path.resolve(item);
+              return resolved !== commitKey;
+            },
+          }
+        : {}),
+    });
+    if (commitSrc && await pathInfo(commitSrc)) {
+      await copyFileFn(commitSrc, commitDst);
+    }
+  } catch (copyError) {
+    await rmFn(dstAbs, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+    throw copyError;
+  }
+  await rmFn(srcAbs, { recursive: true, force: true, maxRetries: 3 });
+  return { method: 'copy-fallback' };
 }

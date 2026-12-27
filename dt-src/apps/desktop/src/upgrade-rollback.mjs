@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants, createReadStream, lstatSync, realpathSync } from 'node:fs';
 import { copyFile, cp, lstat, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { moveDirectory } from './private-paths.mjs';
 
 const MANIFEST = 'backup-manifest.json';
 const V2 = 'core-state-v2';
@@ -427,10 +428,10 @@ export async function recoverUpgradeBackup({ transaction, beforeExchange, ...opt
     throw new Error('Legacy restore stage checksum mismatch');
   }
   const hadHome = Boolean(await inspect(runtimeHome));
-  if (hadHome) await rename(runtimeHome, previous);
-  try { await rename(stage, runtimeHome); }
+  if (hadHome) await moveDirectory(runtimeHome, previous);
+  try { await moveDirectory(stage, runtimeHome); }
   catch (error) {
-    if (hadHome) await rename(previous, runtimeHome);
+    if (hadHome) await moveDirectory(previous, runtimeHome);
     throw error;
   }
   return { kind: V1, interruptedDir: previous };

@@ -5,7 +5,7 @@ import { createReadStream } from 'node:fs';
 import { readFile, mkdir, rename, rm, open, lstat, mkdtemp, copyFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { runtimeLayout } from './platform.mjs';
-import { privateDirectory, checkedDirectory } from './private-paths.mjs';
+import { privateDirectory, checkedDirectory, moveDirectory } from './private-paths.mjs';
 import { inspectArchive, inspectLayeredArchives } from './runtime-archive.mjs';
 
 export function canonicalManifest(manifest) {
@@ -17,7 +17,7 @@ class InvalidRuntimeSignature extends Error {}
 export function stagingErrorCode(error) {
   if (error instanceof InvalidRuntimeSignature) return 'signature_invalid';
   if (['shell_incompatible', 'runtime_quarantined', 'candidate_conflict'].includes(error.code)) return error.code;
-  if (['ENOSPC', 'EPERM', 'EACCES', 'EROFS', 'EBUSY', 'EIO'].includes(error.code)) return 'disk_or_permission';
+  if (['ENOSPC', 'EPERM', 'EACCES', 'EROFS', 'EBUSY', 'EIO', 'EXDEV'].includes(error.code)) return 'disk_or_permission';
   return 'integrity_failed';
 }
 
@@ -204,12 +204,29 @@ export async function verifyRuntimeFiles(root, digests, platform = process.platf
   }
 }
 
-export async function installBundle(manifestFile, root, publicKey, progress = () => {}, selected) {
+export async function installBundle(
+  manifestFile,
+  root,
+  publicKey,
+  progress = () => {},
+  selected,
+  { moveDirectoryFn = moveDirectory } = {},
+) {
   const manifest = verifyManifest(selected ?? JSON.parse(await readFile(manifestFile, 'utf8')), publicKey);
-  return withRuntimeLease(root, () => installVerified(manifest, manifestFile, root, progress));
+  return withRuntimeLease(root, () => installVerified(manifest, manifestFile, root, progress, moveDirectoryFn));
 }
 
-async function installVerified(manifest, manifestFile, root, progress) {
+async function moveFileAcrossBoundary(source, destination) {
+  try {
+    await rename(source, destination);
+  } catch (error) {
+    if (error?.code !== 'EXDEV') throw error;
+    await copyFile(source, destination);
+    await rm(source, { force: true });
+  }
+}
+
+async function installVerified(manifest, manifestFile, root, progress, moveDirectoryFn = moveDirectory) {
   const parent = path.join(root, 'runtimes');
   const destination = path.join(parent, manifest.runtimeId);
   await checkedDirectory(destination);
@@ -250,7 +267,7 @@ async function installVerified(manifest, manifestFile, root, progress) {
         throw error;
       }
       const quarantine = path.join(parent, `.corrupt-${manifest.runtimeId}-${randomUUID().slice(0, 8)}`);
-      await rename(destination, quarantine);
+      await moveDirectoryFn(destination, quarantine);
     } else {
       if (saved.signature !== manifest.signature || canonicalManifest(saved) !== canonicalManifest(manifest)) {
         throw new Error('A different core is already installed under this runtime ID; use a new runtime ID');
@@ -300,10 +317,19 @@ async function installVerified(manifest, manifestFile, root, progress) {
     }
     await verifyRuntimeFiles(staging, manifest.criticalFiles ?? digests, process.platform, manifest);
     if (!manifest.criticalFiles && !Array.isArray(manifest.layers)) {
-      await rename(pinnedPaths[0], path.join(staging, '.verified.tar.gz'));
+      await moveFileAcrossBoundary(pinnedPaths[0], path.join(staging, '.verified.tar.gz'));
     }
     await writeFile(path.join(staging, 'installed.json'), JSON.stringify(manifest, null, 2), { flag: 'wx', mode: 0o600 });
-    await rename(staging, destination);
+    // Clear any unsealed leftover directory from an interrupted prior attempt (verified above to lack installed.json).
+    const leftover = await lstat(destination).catch(error => (error.code === 'ENOENT' ? null : Promise.reject(error)));
+    if (leftover) {
+      await checkedDirectory(destination);
+      const hasInstalled = await lstat(installedFile).then(() => true, error => (error.code === 'ENOENT' ? false : Promise.reject(error)));
+      if (!hasInstalled) {
+        await rm(destination, { recursive: true, force: true, maxRetries: 3 });
+      }
+    }
+    await moveDirectoryFn(staging, destination, { commitFile: 'installed.json' });
     return { manifest, destination };
   } finally {
     await rm(scratch, { recursive: true, force: true, maxRetries: 3 });

@@ -1,8 +1,9 @@
 import { inspectUpgradeBackup, sealFullSnapshot, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
 export { recoverCoreStateV2Backup, recoverUpgradeBackup, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
+import { moveDirectory } from './private-paths.mjs';
 import { execFile } from 'node:child_process';
-import { cp, mkdir, readdir, readFile, rename, rm, rmdir, stat } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -256,6 +257,6 @@ async function createSnapshot({
   const staging = path.join(backupsDir, '.staging-' + path.basename(backup));
   await cp(runtimeHome, staging, { recursive: true, force: false, errorOnExist: true });
   await sealFullSnapshot(staging, runtimeId, path.basename(backup));
-  await rename(staging, backup);
+  await moveDirectory(staging, backup, { commitFile: 'backup-manifest.json' });
   return finishSnapshot(backupsDir, { backup, checkpoint }, keep);
 }

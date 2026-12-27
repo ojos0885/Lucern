@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib';
 import { existsSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { localURL, externalURL, validateConfig } from '../src/config.mjs';
+import { moveDirectory } from '../src/private-paths.mjs';
 import {
   STAGING_RUNTIME_FILE,
   bundleConfig,
@@ -758,4 +759,179 @@ test('all-channel single-archive nodeRuntime=electron omits node/ and enforces >
   });
   assert.equal(cfg.nodeRunAsNode, true);
   assert.equal(cfg.nodePath, process.execPath);
+});
+
+test('moveDirectory handles transient Windows locks, MSIX native-path rename bypass, and EXDEV commit-last copy fallback', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-move-dir-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  // 1. Transient EBUSY/EPERM retry succeeds on atomic rename.
+  const src1 = path.join(root, 'src-retry');
+  const dst1 = path.join(root, 'dst-retry');
+  await mkdir(src1, { recursive: true });
+  await writeFile(path.join(src1, 'marker.txt'), 'ok', 'utf8');
+  let retryCalls = 0;
+  const res1 = await moveDirectory(src1, dst1, {
+    retryDelaysMs: [1, 1],
+    renameFn: async (from, to) => {
+      retryCalls += 1;
+      if (retryCalls <= 2) throw Object.assign(new Error('locked'), { code: retryCalls === 1 ? 'EBUSY' : 'EPERM' });
+      const { rename } = await import('node:fs/promises');
+      await rename(from, to);
+    },
+  });
+  assert.equal(res1.method, 'rename');
+  assert.equal(retryCalls, 3);
+  assert.equal(await readFile(path.join(dst1, 'marker.txt'), 'utf8'), 'ok');
+
+  // 2. MSIX VFS native-path fast bypass: virtual rename throws EXDEV, physical path rename succeeds atomically.
+  const virtualRoot = path.join(root, 'virtual');
+  const physicalRoot = path.join(root, 'physical');
+  const vSrc = path.join(virtualRoot, '.install-abc', 'runtime');
+  const vDst = path.join(virtualRoot, '1.4.6-msix');
+  const pSrc = path.join(physicalRoot, '.install-abc', 'runtime');
+  const pDst = path.join(physicalRoot, '1.4.6-msix');
+  await mkdir(vSrc, { recursive: true });
+  await mkdir(pSrc, { recursive: true });
+  await writeFile(path.join(pSrc, 'installed.json'), '{"ok":true}', 'utf8');
+  const renameAttempts = [];
+  const res2 = await moveDirectory(vSrc, vDst, {
+    retryDelaysMs: [],
+    resolveNativeFn: async target => {
+      if (path.resolve(target) === path.resolve(vSrc)) return pSrc;
+      if (path.resolve(target) === path.resolve(virtualRoot)) return physicalRoot;
+      return null;
+    },
+    renameFn: async (from, to) => {
+      renameAttempts.push([from, to]);
+      if (from === path.resolve(vSrc)) {
+        throw Object.assign(new Error('cross-device'), { code: 'EXDEV' });
+      }
+      const { rename } = await import('node:fs/promises');
+      await rename(from, to);
+    },
+  });
+  assert.equal(res2.method, 'native-rename');
+  assert.equal(renameAttempts.length, 2);
+  assert.equal(await readFile(path.join(pDst, 'installed.json'), 'utf8'), '{"ok":true}');
+
+  // 3. Persistent EXDEV falls back to recursive copy with commitFile written strictly last.
+  const src3 = path.join(root, 'src-exdev');
+  const dst3 = path.join(root, 'dst-exdev');
+  await mkdir(path.join(src3, 'sub'), { recursive: true });
+  await writeFile(path.join(src3, 'sub', 'payload.txt'), 'hello', 'utf8');
+  await writeFile(path.join(src3, 'installed.json'), '{"sealed":1}', 'utf8');
+  const events = [];
+  const { cp, copyFile } = await import('node:fs/promises');
+  const res3 = await moveDirectory(src3, dst3, {
+    commitFile: 'installed.json',
+    retryDelaysMs: [],
+    resolveNativeFn: async () => null,
+    renameFn: async () => { throw Object.assign(new Error('EXDEV'), { code: 'EXDEV' }); },
+    cpFn: async (s, d, opts) => {
+      events.push('cp');
+      await cp(s, d, opts);
+      assert.equal(existsSync(path.join(d, 'installed.json')), false, 'commitFile must be deferred until after tree copy');
+    },
+    copyFileFn: async (s, d) => {
+      events.push('commitFile');
+      await copyFile(s, d);
+    },
+  });
+  assert.equal(res3.method, 'copy-fallback');
+  assert.deepEqual(events, ['cp', 'commitFile']);
+  assert.equal(existsSync(src3), false);
+  assert.equal(await readFile(path.join(dst3, 'sub', 'payload.txt'), 'utf8'), 'hello');
+  assert.equal(await readFile(path.join(dst3, 'installed.json'), 'utf8'), '{"sealed":1}');
+
+  // 4. Interrupted EXDEV copy cleans up partial destination without leaving an unsealed runtime behind.
+  const src4 = path.join(root, 'src-fail');
+  const dst4 = path.join(root, 'dst-fail');
+  await mkdir(src4, { recursive: true });
+  await writeFile(path.join(src4, 'installed.json'), '{}', 'utf8');
+  await assert.rejects(
+    moveDirectory(src4, dst4, {
+      retryDelaysMs: [],
+      resolveNativeFn: async () => null,
+      renameFn: async () => { throw Object.assign(new Error('EXDEV'), { code: 'EXDEV' }); },
+      cpFn: async (_s, d) => {
+        await mkdir(d, { recursive: true });
+        await writeFile(path.join(d, 'partial.bin'), 'half');
+        throw Object.assign(new Error('ENOSPC'), { code: 'ENOSPC' });
+      },
+    }),
+    /ENOSPC/,
+  );
+  assert.equal(existsSync(dst4), false);
+  assert.equal(existsSync(src4), true);
+});
+
+test('installBundle recovers from MSIX EXDEV directory rename and clears unsealed leftover directories', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-install-exdev-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const runtimeSrc = path.join(root, 'runtime');
+  const seedDir = path.join(root, 'seed');
+  const userRoot = path.join(root, 'user');
+  const layout = runtimeLayout(process.platform);
+
+  for (const rel of [layout.python, 'core/deeptutor_cli/main.py', 'web/server.js']) {
+    const full = path.join(runtimeSrc, rel);
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, `msix:${rel}`, 'utf8');
+  }
+  await mkdir(seedDir, { recursive: true });
+  const { layers } = await buildMsixRuntimeLayers({ runtimeDir: runtimeSrc, outDir: seedDir });
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const critList = criticalPaths(process.platform, { nodeRuntime: 'electron' });
+  const criticalFiles = Object.fromEntries(
+    await Promise.all(critList.map(async rel => [rel, await sha256(path.join(runtimeSrc, rel))])),
+  );
+  const manifest = sealRuntimeManifest({
+    formatVersion: 1,
+    protocolVersion: 1,
+    platform: process.platform,
+    arch: process.arch,
+    nodeRuntime: 'electron',
+    criticalFiles,
+    runtimeId: '1.4.6-exdevtest-x64',
+    coreVersion: '1.4.6',
+    commit: 'abc1234567890',
+    layers,
+  }, privateKey);
+  const manifestFile = path.join(seedDir, 'runtime.json');
+  await writeFile(manifestFile, JSON.stringify(manifest, null, 2));
+
+  // Pre-seed an unsealed leftover destination (no installed.json) to simulate an interrupted prior attempt.
+  const leftoverDir = path.join(userRoot, 'runtimes', manifest.runtimeId);
+  await mkdir(leftoverDir, { recursive: true });
+  await writeFile(path.join(leftoverDir, 'stale.tmp'), 'incomplete', 'utf8');
+
+  let forcedExdevUsed = false;
+  const installed = await installBundle(
+    manifestFile,
+    userRoot,
+    publicKey,
+    () => {},
+    undefined,
+    {
+      moveDirectoryFn: (src, dst, opts) => {
+        forcedExdevUsed = true;
+        return moveDirectory(src, dst, {
+          ...opts,
+          retryDelaysMs: [],
+          resolveNativeFn: async () => null,
+          renameFn: async () => { throw Object.assign(new Error('EXDEV: cross-device link not permitted'), { code: 'EXDEV' }); },
+        });
+      },
+    },
+  );
+  assert.equal(forcedExdevUsed, true);
+  assert.equal(existsSync(path.join(installed.destination, 'stale.tmp')), false);
+  assert.equal(existsSync(path.join(installed.destination, 'installed.json')), true);
+  assert.equal(existsSync(path.join(installed.destination, layout.python)), true);
+
+  // Subsequent installBundle() detects sealed verified runtime and returns idempotently without re-moving.
+  const reused = await installBundle(manifestFile, userRoot, publicKey);
+  assert.deepEqual(reused.manifest, manifest);
+  assert.equal(stagingErrorCode(Object.assign(new Error('EXDEV'), { code: 'EXDEV' })), 'disk_or_permission');
 });
