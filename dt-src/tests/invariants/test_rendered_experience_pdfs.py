@@ -94,3 +94,28 @@ async def test_previously_installed_empty_chapter_opens_without_replacing_origin
     # A small, even byte-identical upload without an installed chapter record is a user file.
     samples._write_manifest(store.root, {})
     assert Path((await reading.get_render(mid)).path) == original
+
+
+def test_pdf_crop_supports_standalone_paths_and_respects_unavailable_render(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from deeptutor.reading.image_occlusion import detect_pdf_crop_mask_boxes
+
+    # The standalone diagram scorer only indexes real PDFs by path. It does
+    # not install a reading workspace, nor can it resolve experience packs.
+    spec = next(iter(samples.OPEN_EXPERIENCE_CHAPTERS.values()))
+    pdf = Path(samples.__file__).parent / "assets" / "experience_chapters" / spec["asset_pdf"]
+    adapter = SimpleNamespace(manifest=lambda _: SimpleNamespace(render_mode="pdf"))
+    adapter.raw_path = lambda _: pdf
+    crop = (0.0, 0.0, 1.0, 1.0)
+    detected = detect_pdf_crop_mask_boxes(adapter, "diagram", 1, crop)
+    assert detected["boxes"] and detected["tier"] == "vector_pdf"
+
+    # A desktop render lookup remains authoritative even when the source
+    # exists. Do not fall through to a real but unusable original.
+    adapter.render_path = lambda _: None
+    missing = detect_pdf_crop_mask_boxes(adapter, "diagram", 1, crop)
+    assert missing["is_raster_fallback"] and not missing["boxes"]
+    adapter.raw_path = lambda _: tmp_path / "bad.pdf"
+    adapter.render_path = lambda _: pdf
+    assert detect_pdf_crop_mask_boxes(adapter, "diagram", 1, crop) == detected

@@ -1,7 +1,7 @@
 """3-Tier Hybrid PDF Image Occlusion Auto-Masking (R82-B1 · V5 Remediated).
 
 Tier 1 (0 Token — Default):
-    Inspects the original PDF through PdfBackend visible text lines
+    Inspects the displayed PDF through PdfBackend visible text lines
     inside the user's snipped ``norm_rect``. For vector diagrams (TikZ, vector
     PDF slides, annotated charts), extracts clean label bounding boxes normalised
     to ``0..1`` inside the crop rectangle.
@@ -34,6 +34,15 @@ logger = logging.getLogger(__name__)
 
 MAX_AUTO_MASK_BOXES = 20
 _NOISE_LABEL_RE = re.compile(r"^[\W_0-9]{1,2}$")
+
+
+def _crop_pdf_path(store: ReadingStore, material_id: str) -> Path | None:
+    # Standalone diagram indexes provide paths to PDFs, without a workspace
+    # render layer. If the reader has that layer, its result is authoritative,
+    # including None. Never retry a rejected or damaged source.
+    if hasattr(store, "render_path"):
+        return store.render_path(material_id)
+    return store.raw_path(material_id)
 
 
 def _extract_vector_boxes_from_pdf(
@@ -145,7 +154,7 @@ def detect_pdf_crop_mask_boxes(
             "zero_token": True,
             "message": "Auto-masking requires a PDF material.",
         }
-    pdf_path = store.render_path(material_id)
+    pdf_path = _crop_pdf_path(store, material_id)
     if pdf_path is None or not pdf_path.is_file():
         return {
             "boxes": [],
@@ -317,7 +326,7 @@ async def detect_crop_labels_with_vlm(
     from deeptutor.services.llm.vision_bridge import describe_image_with_vlm
     from deeptutor.utils.json_parser import parse_json_response
 
-    pdf_path = store.render_path(material_id)
+    pdf_path = _crop_pdf_path(store, material_id)
     if pdf_path is None or not pdf_path.is_file():
         raise ReadingError("Original PDF file is unavailable.")
     rect = _normalize_bbox(norm_rect)
