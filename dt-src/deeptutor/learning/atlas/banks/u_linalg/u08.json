@@ -678,17 +678,17 @@
                 "prompt_zh": "二次型的秩 $r(f)$ 在任意可逆线性替换 $x = Cy$ 下会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝不改变（合同变换严格保持秩与正负惯性指数不变）",
+                  "不改变",
                   "会改变"
                 ],
-                "sub_expected": "绝不改变（合同变换严格保持秩与正负惯性指数不变）",
+                "sub_expected": "不改变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$r(A) = 2$（第 1、2 行相同，与第 3 行独立）。",
-                "prompt_zh": "$r(A) = 2$（第 1、2 行相同，与第 3 行独立）。"
+                "text_zh": "$r(A) = 2$（第 1、2 行相同，与第 3 行独立）。\n\n小问的理由　可逆线性替换将矩阵变为 $C^TAC$。左、右乘可逆矩阵都保持秩。",
+                "prompt_zh": "$r(A) = 2$（第 1、2 行相同，与第 3 行独立）。\n\n小问的理由　可逆线性替换将矩阵变为 $C^TAC$。左、右乘可逆矩阵都保持秩。"
               }
             ]
           }
@@ -1335,17 +1335,17 @@
                 "prompt_zh": "三个交叉项 $-2x_1 x_2 + 6x_1 x_3 + 4x_2 x_3$ 在 $(1, -1, 2)$ 处的值之和为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + 12 - 8 = 6$（切勿漏乘非对角元的 $2$ 倍）",
+                  "$6$",
                   "$3$"
                 ],
-                "sub_expected": "$2 + 12 - 8 = 6$（切勿漏乘非对角元的 $2$ 倍）",
+                "sub_expected": "$6$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$2 + 1 - 4 = -1$。",
-                "prompt_zh": "$2 + 1 - 4 = -1$。"
+                "text_zh": "$2 + 1 - 4 = -1$。\n\n小问的理由　三个交叉项依次为 $2,12,-8$，和为 6。用对称矩阵写二次型时，非对角元会出现两次。",
+                "prompt_zh": "$2 + 1 - 4 = -1$。\n\n小问的理由　三个交叉项依次为 $2,12,-8$，和为 6。用对称矩阵写二次型时，非对角元会出现两次。"
               }
             ]
           },
@@ -1605,17 +1605,17 @@
               "prompt_zh": "实矩阵 $B$ 与乘积 $B^T B$ 的秩恒满足什么精确关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(B^T B) = r(B)$（实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩）",
-                "$r(B^T B) = \\min\\{r(a_i)\\} = 1$"
+                "$r(B^TB)=r(B)$",
+                "$r(B^TB)=1$"
               ],
-              "sub_expected": "$r(B^T B) = r(B)$（实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩）",
+              "sub_expected": "$r(B^TB)=r(B)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$0$（因为对一切实向量 $x$ 恒有 $f(x) = \\|Bx\\|^2 \\ge 0$，半正定二次型不含任何负特征值）。",
-              "prompt_zh": "$0$（因为对一切实向量 $x$ 恒有 $f(x) = \\|Bx\\|^2 \\ge 0$，半正定二次型不含任何负特征值）。"
+              "text_zh": "$0$（因为对一切实向量 $x$ 恒有 $f(x) = \\|Bx\\|^2 \\ge 0$，半正定二次型不含任何负特征值）。\n\n小问的理由　若 $B^TBx=0$，则 $\\|Bx\\|^2=0$，所以 $Bx=0$。反过来也成立，两个矩阵的核相同。",
+              "prompt_zh": "$0$（因为对一切实向量 $x$ 恒有 $f(x) = \\|Bx\\|^2 \\ge 0$，半正定二次型不含任何负特征值）。\n\n小问的理由　若 $B^TBx=0$，则 $\\|Bx\\|^2=0$，所以 $Bx=0$。反过来也成立，两个矩阵的核相同。"
             }
           ]
         },
@@ -1648,17 +1648,17 @@
               "prompt_zh": "何时该平方和二次型 $f(x) = x^T (B^T B) x$ 是严格正定的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当且仅当 $r(B) = n$（系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零）",
-                "只要平方项个数 $k \\ge n$ 就必然正定"
+                "$B$ 必须列满秩",
+                "平方项的个数足够多就行"
               ],
-              "sub_expected": "当且仅当 $r(B) = n$（系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零）",
+              "sub_expected": "$B$ 必须列满秩",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "{rank_reason}，所以 $r(B^TB)=r(B)={ans}$。",
-              "prompt_zh": "{rank_reason}，所以 $r(B^TB)=r(B)={ans}$。"
+              "text_zh": "{rank_reason}，所以 $r(B^TB)=r(B)={ans}$。\n\n小问的理由　平方和要在非零向量处严格为正，必须让 $Bx=0$ 只有零解。",
+              "prompt_zh": "{rank_reason}，所以 $r(B^TB)=r(B)={ans}$。\n\n小问的理由　平方和要在非零向量处严格为正，必须让 $Bx=0$ 只有零解。"
             }
           ]
         }
@@ -1775,17 +1775,17 @@
                 "prompt_zh": "若只看 $f(x)$ 是三个实平方项之和就直接断定 $f$ 为正定二次型，忽略了什么关键条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提（需要 $Bx = 0$ 仅有零解，即 $r(B) = n$）",
-                  "没有任何遗漏"
+                  "还须排除非零向量让各项同时为零",
+                  "写成三个平方的和就够了"
                 ],
-                "sub_expected": "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提（需要 $Bx = 0$ 仅有零解，即 $r(B) = n$）",
+                "sub_expected": "还须排除非零向量让各项同时为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "左上角二阶子式为 $1-4=-3$，由 $\\det B=0$ 和该子式非零得 $p=r(B)=2$。",
-                "prompt_zh": "左上角二阶子式为 $1-4=-3$，由 $\\det B=0$ 和该子式非零得 $p=r(B)=2$。"
+                "text_zh": "左上角二阶子式为 $1-4=-3$，由 $\\det B=0$ 和该子式非零得 $p=r(B)=2$。\n\n小问的理由　例如 $x_1^2+x_1^2+x_1^2$ 在非零向量 $(0,1)$ 处也能取零。",
+                "prompt_zh": "左上角二阶子式为 $1-4=-3$，由 $\\det B=0$ 和该子式非零得 $p=r(B)=2$。\n\n小问的理由　例如 $x_1^2+x_1^2+x_1^2$ 在非零向量 $(0,1)$ 处也能取零。"
               }
             ]
           }
@@ -1929,7 +1929,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "令 $\\det(A) = {a}k - ({half})^2 = 0$，解出参数 $k$。",
           "action_zh": "$k = {a}({b})^2 = {k_val}$（此时 $f = {a}(x_1 + {b}x_2)^2$，秩确为 $1$）。",
-          "why_zh": "矩阵首个对角元非零，因此秩为一等价于行列式 ${a}k-({half})^2$ 为零。",
+          "why_zh": "矩阵首个对角元非零，因此秩为一等价于行列式 $\\textstyle {a}k-({half})^2$ 为零。",
           "checker": "check_rank_and_equiv_form",
           "expected_answer": "{k_val}",
           "distractor_misconceptions": {
@@ -3000,17 +3000,17 @@
               "prompt_zh": "若未反解 $x = B^{-1}y$ 而直接错算 $B^T A B$，右下角会错得什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4\\cdot {b}$（把分母 $1/4$ 错算成乘 $4$）",
+                "$4\\cdot {b}$",
                 "结果一样"
               ],
-              "sub_expected": "$4\\cdot {b}$（把分母 $1/4$ 错算成乘 $4$）",
+              "sub_expected": "$4\\cdot {b}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$C = B^{-1} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1/2 \\end{pmatrix}$。",
-              "prompt_zh": "$C = B^{-1} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1/2 \\end{pmatrix}$。"
+              "text_zh": "$C = B^{-1} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1/2 \\end{pmatrix}$。\n\n小问的理由　反解时这一分量应除以 2，平方后的系数应乘 $\\frac14$。用错变换方向就会乘 4。",
+              "prompt_zh": "$C = B^{-1} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1/2 \\end{pmatrix}$。\n\n小问的理由　反解时这一分量应除以 2，平方后的系数应乘 $\\frac14$。用错变换方向就会乘 4。"
             }
           ]
         },
@@ -3929,7 +3929,7 @@
           "w3": "l1 - l2"
         }
       },
-      "stem_zh_template": "实二次型 $f(x_1,x_2)={a}x_1^2+2bx_1x_2+cx_2^2$ 经正交变换化为 ${l1}y_1^2+{l2}y_2^2$。求参数 $c$。",
+      "stem_zh_template": "实二次型 $f(x_1,x_2)={a}x_1^2+2bx_1x_2+cx_2^2$ 经正交变换化为 $\\textstyle {l1}y_1^2+{l2}y_2^2$。求参数 $c$。",
       "final_answer_template": "{c_val}",
       "final_options": [
         {
@@ -4477,17 +4477,17 @@
                 "prompt_zh": "由此还可立即判断该二次型的定性为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正定（全部特征值 $6 > 0,\\ 1 > 0$）",
+                  "正定",
                   "不定"
                 ],
-                "sub_expected": "正定（全部特征值 $6 > 0,\\ 1 > 0$）",
+                "sub_expected": "正定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$6y_1^2 + y_2^2$。",
-                "prompt_zh": "$6y_1^2 + y_2^2$。"
+                "text_zh": "$6y_1^2 + y_2^2$。\n\n小问的理由　两个特征值分别为 6 和 1，均为正，所以二次型正定。",
+                "prompt_zh": "$6y_1^2 + y_2^2$。\n\n小问的理由　两个特征值分别为 6 和 1，均为正，所以二次型正定。"
               }
             ]
           }
@@ -4611,17 +4611,17 @@
               "prompt_zh": "检验可逆线性替换 $y_1 = x_1 + {a}x_2,\\ y_2 = x_2$ 反解出的变换矩阵 $x = Cy$ 的行列式 $\\det(C)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 \\neq 0$（三角阵满秩可逆，保证合同变换合法）",
+                "$1$",
                 "$0$"
               ],
-              "sub_expected": "$1 \\neq 0$（三角阵满秩可逆，保证合同变换合法）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$r = {a}^2$（配出完全平方时多加了 $\\textstyle {a}^2 x_2^2$，必须同步减去 $\\textstyle {a}^2 x_2^2$）。",
-              "prompt_zh": "$r = {a}^2$（配出完全平方时多加了 $\\textstyle {a}^2 x_2^2$，必须同步减去 $\\textstyle {a}^2 x_2^2$）。"
+              "text_zh": "$r = {a}^2$（配出完全平方时多加了 $\\textstyle {a}^2 x_2^2$，必须同步减去 $\\textstyle {a}^2 x_2^2$）。\n\n小问的理由　由 $x_1=y_1-\\textstyle {a}y_2$、$x_2=y_2$ 得到对角元均为 1 的三角矩阵。",
+              "prompt_zh": "$r = {a}^2$（配出完全平方时多加了 $\\textstyle {a}^2 x_2^2$，必须同步减去 $\\textstyle {a}^2 x_2^2$）。\n\n小问的理由　由 $x_1=y_1-\\textstyle {a}y_2$、$x_2=y_2$ 得到对角元均为 1 的三角矩阵。"
             }
           ]
         },
@@ -4632,7 +4632,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "合并配方后剩下的平方项，求 $d_2$。",
           "action_zh": "$d_2 = {c2} - {a}^2 = {b}$。",
-          "why_zh": "这次可逆替换保持惯性指数。原矩阵与标准形矩阵的迹相差 ${a}^2$，因此两组特征值不同。",
+          "why_zh": "这次可逆替换保持惯性指数。原矩阵与标准形矩阵的迹相差 $\\textstyle {a}^2$，因此两组特征值不同。",
           "checker": "check_quad_congruence_and_sylvester",
           "expected_answer": "{d2}",
           "distractor_misconceptions": {
@@ -4959,17 +4959,17 @@
               "prompt_zh": "检验 $C^T A C = \\Lambda$ 中，$C$ 的列对应的是 $x = Cy$ 还是 $y = Cx$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x = Cy$（从新坐标 $y$ 映射回原坐标 $x$）",
+                "$x = Cy$",
                 "$y = Cx$"
               ],
-              "sub_expected": "$x = Cy$（从新坐标 $y$ 映射回原坐标 $x$）",
+              "sub_expected": "$x = Cy$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det(C) = 1 / \\det(B) = 1 \\neq 0$，满足 $C^T A C = \\Lambda$ 严格合同。",
-              "prompt_zh": "$\\det(C) = 1 / \\det(B) = 1 \\neq 0$，满足 $C^T A C = \\Lambda$ 严格合同。"
+              "text_zh": "$\\det(C) = 1 / \\det(B) = 1 \\neq 0$，满足 $C^T A C = \\Lambda$ 严格合同。\n\n小问的理由　将 $x=Cy$ 代入 $x^TAx$，得到 $y^T(C^TAC)y$。",
+              "prompt_zh": "$\\det(C) = 1 / \\det(B) = 1 \\neq 0$，满足 $C^T A C = \\Lambda$ 严格合同。\n\n小问的理由　将 $x=Cy$ 代入 $x^TAx$，得到 $y^T(C^TAC)y$。"
             }
           ]
         }
@@ -6009,17 +6009,17 @@
               "prompt_zh": "垂直拼接 $\\begin{pmatrix}A\\\\E\\end{pmatrix}$ 追踪合同阵 $C$ 时，下方单位阵 $E$ 应该跟着做行变换还是列变换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只跟着做列变换（因为右乘 $C$ 对应列变换：$E \\to E C = C$，绝不能对下方 $E$ 也做行变换）",
-                "行变换和列变换都要跟着做"
+                "只跟随列变换",
+                "同时跟随行变换和列变换"
               ],
-              "sub_expected": "只跟着做列变换（因为右乘 $C$ 对应列变换：$E \\to E C = C$，绝不能对下方 $E$ 也做行变换）",
+              "sub_expected": "只跟随列变换",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$r_2 - {a}r_1$ 得 $\\begin{pmatrix}1&{a}\\\\0&{b}-{a}^2\\end{pmatrix}$，再 $c_2 - {a}c_1$ 得 $\\begin{pmatrix}1&0\\\\0&{b}-{a}^2\\end{pmatrix}$，故 $(2,2)$ 元为 $\\textstyle {d2}$。",
-              "prompt_zh": "$r_2 - {a}r_1$ 得 $\\begin{pmatrix}1&{a}\\\\0&{b}-{a}^2\\end{pmatrix}$，再 $c_2 - {a}c_1$ 得 $\\begin{pmatrix}1&0\\\\0&{b}-{a}^2\\end{pmatrix}$，故 $(2,2)$ 元为 $\\textstyle {d2}$。"
+              "text_zh": "$r_2 - {a}r_1$ 得 $\\begin{pmatrix}1&{a}\\\\0&{b}-{a}^2\\end{pmatrix}$，再 $c_2 - {a}c_1$ 得 $\\begin{pmatrix}1&0\\\\0&{b}-{a}^2\\end{pmatrix}$，故 $(2,2)$ 元为 $\\textstyle {d2}$。\n\n小问的理由　列变换对应右乘同一个矩阵。单位阵跟随列变换后成为 $EC=C$。",
+              "prompt_zh": "$r_2 - {a}r_1$ 得 $\\begin{pmatrix}1&{a}\\\\0&{b}-{a}^2\\end{pmatrix}$，再 $c_2 - {a}c_1$ 得 $\\begin{pmatrix}1&0\\\\0&{b}-{a}^2\\end{pmatrix}$，故 $(2,2)$ 元为 $\\textstyle {d2}$。\n\n小问的理由　列变换对应右乘同一个矩阵。单位阵跟随列变换后成为 $EC=C$。"
             }
           ]
         },
@@ -6136,17 +6136,17 @@
                 "prompt_zh": "如果只对 $A$ 做了 $r_2 - 2r_1$ 而忘了配对做 $c_2 - 2c_1$，矩阵还对称吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不再对称（得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换）",
+                  "不再对称",
                   "依然对称"
                 ],
-                "sub_expected": "不再对称（得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换）",
+                "sub_expected": "不再对称",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$7 - 2(2) = 3$。",
-                "prompt_zh": "$7 - 2(2) = 3$。"
+                "text_zh": "$7 - 2(2) = 3$。\n\n小问的理由　只作这次行变换，两个非对角元分别是 2 和 0，对称性已经丢失。",
+                "prompt_zh": "$7 - 2(2) = 3$。\n\n小问的理由　只作这次行变换，两个非对角元分别是 2 和 0，对称性已经丢失。"
               }
             ]
           },
@@ -7106,17 +7106,17 @@
               "prompt_zh": "在实数域上，能否通过实可逆缩放把 $-{c}y_3^2$ 里的负号也消成 $+z_3^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能。实数平方非负，实可逆变换绝不能改变正负号个数（复数域才可以全化为 $+1$）",
-                "可以通过令 $z_3 = \\sqrt{-{c}}y_3$ 消掉负号"
+                "不能",
+                "能"
               ],
-              "sub_expected": "绝对不能。实数平方非负，实可逆变换绝不能改变正负号个数（复数域才可以全化为 $+1$）",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$z_1^2 + z_2^2 - z_3^2$。",
-              "prompt_zh": "$z_1^2 + z_2^2 - z_3^2$。"
+              "text_zh": "$z_1^2 + z_2^2 - z_3^2$。\n\n小问的理由　非零实数的平方为正。用它缩放变量，负系数仍是负的。",
+              "prompt_zh": "$z_1^2 + z_2^2 - z_3^2$。\n\n小问的理由　非零实数的平方为正。用它缩放变量，负系数仍是负的。"
             }
           ]
         },
@@ -7149,17 +7149,17 @@
               "prompt_zh": "若把该二次型在复数域下化规范形，其复规范形是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$w_1^2 + w_2^2 + w_3^2$（复规范形只由秩 $r = 3$ 唯一决定）",
+                "$w_1^2 + w_2^2 + w_3^2$",
                 "仍为 $z_1^2 + z_2^2 - z_3^2$"
               ],
-              "sub_expected": "$w_1^2 + w_2^2 + w_3^2$（复规范形只由秩 $r = 3$ 唯一决定）",
+              "sub_expected": "$w_1^2 + w_2^2 + w_3^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$2 - 1 = 1$。",
-              "prompt_zh": "$2 - 1 = 1$。"
+              "text_zh": "$2 - 1 = 1$。\n\n小问的理由　复数域里可以用虚数单位吸收负号，因为 $i^2=-1$。因此规范形只需保留三个非零平方项。",
+              "prompt_zh": "$2 - 1 = 1$。\n\n小问的理由　复数域里可以用虚数单位吸收负号，因为 $i^2=-1$。因此规范形只需保留三个非零平方项。"
             }
           ]
         }
@@ -7233,17 +7233,17 @@
                 "prompt_zh": "为什么不能把 $2z_1^2 - 3z_2^2 - 4z_3^2$ 称为“规范形”？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$（$2, -3, -4$ 只是普通标准形）",
-                  "可以称为规范形"
+                  "非零系数必须为 $+1$ 或 $-1$",
+                  "没有交叉项就已经是规范形"
                 ],
-                "sub_expected": "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$（$2, -3, -4$ 只是普通标准形）",
+                "sub_expected": "非零系数必须为 $+1$ 或 $-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "负系数为 $-9, -16$，共 $q = 2$ 个（正惯性指数 $p = 1$）。",
-                "prompt_zh": "负系数为 $-9, -16$，共 $q = 2$ 个（正惯性指数 $p = 1$）。"
+                "text_zh": "负系数为 $-9, -16$，共 $q = 2$ 个（正惯性指数 $p = 1$）。\n\n小问的理由　这里已经消去了交叉项，得到了标准形。再把每个非零系数的绝对值化为 1，才是实规范形。",
+                "prompt_zh": "负系数为 $-9, -16$，共 $q = 2$ 个（正惯性指数 $p = 1$）。\n\n小问的理由　这里已经消去了交叉项，得到了标准形。再把每个非零系数的绝对值化为 1，才是实规范形。"
               }
             ]
           },
@@ -11282,17 +11282,17 @@
               "prompt_zh": "二阶实对称矩阵负定的顺序主子式符号条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$（偶阶必须大于 $0$）",
+                "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$",
                 "$\\Delta_1 < 0$ 且 $\\Delta_2 < 0$"
               ],
-              "sub_expected": "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$（偶阶必须大于 $0$）",
+              "sub_expected": "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\Delta_2=(-{a})(-t)-({ab})^2={a}(t-{a}\\cdot{b}^2)$。",
-              "prompt_zh": "$\\Delta_2=(-{a})(-t)-({ab})^2={a}(t-{a}\\cdot{b}^2)$。"
+              "text_zh": "$\\Delta_2=(-{a})(-t)-({ab})^2={a}(t-{a}\\cdot{b}^2)$。\n\n小问的理由　负定时，取负号后的矩阵正定。取负会改变一阶主子式符号，二阶行列式保持原值。",
+              "prompt_zh": "$\\Delta_2=(-{a})(-t)-({ab})^2={a}(t-{a}\\cdot{b}^2)$。\n\n小问的理由　负定时，取负号后的矩阵正定。取负会改变一阶主子式符号，二阶行列式保持原值。"
             }
           ]
         },
@@ -11315,8 +11315,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将二阶行列式的不等式两端除以正数 ${a}$。",
-              "prompt_zh": "将二阶行列式的不等式两端除以正数 ${a}$。"
+              "text_zh": "将二阶行列式的不等式两端除以正数 $\\textstyle {a}$。",
+              "prompt_zh": "将二阶行列式的不等式两端除以正数 $\\textstyle {a}$。"
             },
             {
               "level": 2,
@@ -11409,17 +11409,17 @@
                 "prompt_zh": "判断实对称矩阵半正定的正确主子式充要条件是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有各阶主子式全部 $\\ge 0$（不仅仅是顺序主子式）",
-                  "只需全部顺序主子式 $\\ge 0$ 即可"
+                  "所有主子式都非负",
+                  "只需所有顺序主子式非负"
                 ],
-                "sub_expected": "所有各阶主子式全部 $\\ge 0$（不仅仅是顺序主子式）",
+                "sub_expected": "所有主子式都非负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det A=0\\cdot(-2)=0$。这只能说明 $A$ 奇异。",
-                "prompt_zh": "$\\det A=0\\cdot(-2)=0$。这只能说明 $A$ 奇异。"
+                "text_zh": "$\\det A=0\\cdot(-2)=0$。这只能说明 $A$ 奇异。\n\n小问的理由　取对角阵 $\\operatorname{diag}(0,-1)$。两个顺序主子式都是零，但第二个对角元为负。",
+                "prompt_zh": "$\\det A=0\\cdot(-2)=0$。这只能说明 $A$ 奇异。\n\n小问的理由　取对角阵 $\\operatorname{diag}(0,-1)$。两个顺序主子式都是零，但第二个对角元为负。"
               }
             ]
           },
@@ -11452,17 +11452,17 @@
                 "prompt_zh": "该矩阵 $A$ 属于五类二次型中的哪一类？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半负定（$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$）",
+                  "半负定",
                   "半正定"
                 ],
-                "sub_expected": "半负定（$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$）",
+                "sub_expected": "半负定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "两根是 $0,-2$，和为 $-2$。原二次型为 $-2x_2^2$，对所有实向量非正且可在非零向量处取零，故半负定。",
-                "prompt_zh": "两根是 $0,-2$，和为 $-2$。原二次型为 $-2x_2^2$，对所有实向量非正且可在非零向量处取零，故半负定。"
+                "text_zh": "两根是 $0,-2$，和为 $-2$。原二次型为 $-2x_2^2$，对所有实向量非正且可在非零向量处取零，故半负定。\n\n小问的理由　这里 $f(x)=-2x_2^2\\le0$，取非零向量 $(1,0)$ 仍能得到零。",
+                "prompt_zh": "两根是 $0,-2$，和为 $-2$。原二次型为 $-2x_2^2$，对所有实向量非正且可在非零向量处取零，故半负定。\n\n小问的理由　这里 $f(x)=-2x_2^2\\le0$，取非零向量 $(1,0)$ 仍能得到零。"
               }
             ]
           }
@@ -12024,17 +12024,17 @@
               "prompt_zh": "若约束球面改为 $x^2 + y^2 + z^2 = 4$（半径 $r = 2$），则最大值变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4\\lambda_{\\max} = 4({lmax})$（二次齐次性乘 $r^2 = 4$）",
+                "$4\\lambda_{\\max} = 4({lmax})$",
                 "$2\\lambda_{\\max}$"
               ],
-              "sub_expected": "$4\\lambda_{\\max} = 4({lmax})$（二次齐次性乘 $r^2 = 4$）",
+              "sub_expected": "$4\\lambda_{\\max} = 4({lmax})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\textstyle {lmax}$（在单位特征向量 $x = \\pm(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{2}}, 0)^T$ 处取到）。",
-              "prompt_zh": "$\\textstyle {lmax}$（在单位特征向量 $x = \\pm(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{2}}, 0)^T$ 处取到）。"
+              "text_zh": "$\\textstyle {lmax}$（在单位特征向量 $x = \\pm(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{2}}, 0)^T$ 处取到）。\n\n小问的理由　半径从 1 变成 2，向量放大两倍。二次型的值相应放大四倍。",
+              "prompt_zh": "$\\textstyle {lmax}$（在单位特征向量 $x = \\pm(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{2}}, 0)^T$ 处取到）。\n\n小问的理由　半径从 1 变成 2，向量放大两倍。二次型的值相应放大四倍。"
             }
           ]
         }
@@ -12151,17 +12151,17 @@
                 "prompt_zh": "正交旋转矩阵 $Q$ 的行列式应取 $+1$ 还是 $-1$ 才代表刚体纯旋转（无镜像翻转）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\det(Q) = +1$（若算出 $-1$ 只需将其中一列变号即可）",
-                  "无所谓"
+                  "$+1$",
+                  "$-1$"
                 ],
-                "sub_expected": "$\\det(Q) = +1$（若算出 $-1$ 只需将其中一列变号即可）",
+                "sub_expected": "$+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$6 / 1 = 6$（短半轴平方 $b^2 = 6 / 6 = 1$）。",
-                "prompt_zh": "$6 / 1 = 6$（短半轴平方 $b^2 = 6 / 6 = 1$）。"
+                "text_zh": "$6 / 1 = 6$（短半轴平方 $b^2 = 6 / 6 = 1$）。\n\n小问的理由　行列式为正的正交矩阵保持定向。将一列变号可以把行列式的符号翻转。",
+                "prompt_zh": "$6 / 1 = 6$（短半轴平方 $b^2 = 6 / 6 = 1$）。\n\n小问的理由　行列式为正的正交矩阵保持定向。将一列变号可以把行列式的符号翻转。"
               }
             ]
           }

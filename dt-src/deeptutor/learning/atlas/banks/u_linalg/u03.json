@@ -1740,17 +1740,17 @@
               "prompt_zh": "矩阵乘法满足结合律，先算 $(P_1 A)P_2$ 与先算 $P_1(A P_2)$ 结果相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全相同（行变换与列变换互相独立可交换）",
-                "不相同"
+                "相同",
+                "不同"
               ],
-              "sub_expected": "完全相同（行变换与列变换互相独立可交换）",
+              "sub_expected": "相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。",
-              "prompt_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。"
+              "text_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。\n\n小问的理由　左右两个因子的位置不变。由矩阵乘法结合律，两种括号顺序的结果相同。",
+              "prompt_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。\n\n小问的理由　左右两个因子的位置不变。由矩阵乘法结合律，两种括号顺序的结果相同。"
             }
           ]
         }
@@ -1824,17 +1824,17 @@
                 "prompt_zh": "右乘 $E_2 = \\operatorname{diag}(1, 2)$ 对应哪种变换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "将第 2 列乘以 $2$（若误当作第 2 行乘以 $2$ 则是左乘）",
+                  "将第 2 列乘以 $2$",
                   "将第 2 行乘以 $2$"
                 ],
-                "sub_expected": "将第 2 列乘以 $2$（若误当作第 2 行乘以 $2$ 则是左乘）",
+                "sub_expected": "将第 2 列乘以 $2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。\n\n小问的理由　右乘对角阵时，第 $j$ 列乘第 $j$ 个对角元。左乘才对应行缩放。",
+                "prompt_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。\n\n小问的理由　右乘对角阵时，第 $j$ 列乘第 $j$ 个对角元。左乘才对应行缩放。"
               }
             ]
           },
@@ -2132,17 +2132,17 @@
                 "prompt_zh": "倍加阵 $E_2 = \\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ 的逆矩阵是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$（非对角元取相反数）",
+                  "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$",
                   "$\\begin{pmatrix}1&1/2\\\\0&1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$（非对角元取相反数）",
+                "sub_expected": "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　逆操作是减去刚才加上的两倍，非对角元由 2 变为 $-2$。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　逆操作是减去刚才加上的两倍，非对角元由 2 变为 $-2$。"
               }
             ]
           },
@@ -3930,17 +3930,17 @@
               "prompt_zh": "执行完 $r_3 - 2r_1$ 后，新第 3 行第 3 列元素保持为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$（因第 1 行第 3 列为 $0$）",
+                "$3$",
                 "$1$"
               ],
-              "sub_expected": "$3$（因第 1 行第 3 列为 $0$）",
+              "sub_expected": "$3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。",
-              "prompt_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。"
+              "text_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。\n\n小问的理由　第一行第三个元素为零，第三行相应位置仍为 $3-2\\times0=3$。",
+              "prompt_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。\n\n小问的理由　第一行第三个元素为零，第三行相应位置仍为 $3-2\\times0=3$。"
             }
           ]
         }
@@ -4057,17 +4057,17 @@
                 "prompt_zh": "行阶梯形矩阵是否唯一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不唯一（不同缩放倍数可得不同行阶梯形），但最简行阶梯形 RREF 唯一。",
+                  "不唯一",
                   "唯一"
                 ],
-                "sub_expected": "不唯一（不同缩放倍数可得不同行阶梯形），但最简行阶梯形 RREF 唯一。",
+                "sub_expected": "不唯一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。",
-                "prompt_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。"
+                "text_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。\n\n小问的理由　把非零行乘以不同倍数可以得到不同的行阶梯形。进一步化为最简行阶梯形后，结果才唯一。",
+                "prompt_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。\n\n小问的理由　把非零行乘以不同倍数可以得到不同的行阶梯形。进一步化为最简行阶梯形后，结果才唯一。"
               }
             ]
           }
@@ -5010,17 +5010,17 @@
                 "prompt_zh": "两步变换对应左乘初等阵乘积 $E_2 E_1$，哪一个先施加的初等阵靠 $A$ 更近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E_1$（先做的在右边靠近 $A$，后做的 $E_2$ 在最左边）",
+                  "$E_1$",
                   "$E_2$"
                 ],
-                "sub_expected": "$E_1$（先做的在右边靠近 $A$，后做的 $E_2$ 在最左边）",
+                "sub_expected": "$E_1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。\n\n小问的理由　先算 $E_1A$，再把 $E_2$ 乘在左侧，就得到 $E_2E_1A$。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。\n\n小问的理由　先算 $E_1A$，再把 $E_2$ 乘在左侧，就得到 $E_2E_1A$。"
               }
             ]
           },
@@ -5053,17 +5053,17 @@
                 "prompt_zh": "追踪矩阵 $P$ 的行列式 $\\det(P)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1$（一次换行乘 $-1$，倍加不改变行列式）",
+                  "$-1$",
                   "$0$"
                 ],
-                "sub_expected": "$-1$（一次换行乘 $-1$，倍加不改变行列式）",
+                "sub_expected": "$-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。"
+                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　一次交换使行列式变号，其余倍加变换保持行列式的值。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　一次交换使行列式变号，其余倍加变换保持行列式的值。"
               }
             ]
           }
@@ -5626,17 +5626,17 @@
               "prompt_zh": "若解 $XA = B$ 时误用水平拼接 $[A\\mid B]$ 做行变换，算出的其实是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1} B$（那是 $AX = B$ 的解，不是 $XA = B$ 的解）",
+                "$A^{-1} B$",
                 "$B A^{-1}$"
               ],
-              "sub_expected": "$A^{-1} B$（那是 $AX = B$ 的解，不是 $XA = B$ 的解）",
+              "sub_expected": "$A^{-1} B$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。",
-              "prompt_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。"
+              "text_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。\n\n小问的理由　将左块 $A$ 行化简到单位阵，右块会变成 $A^{-1}B$。它解的是 $AX=B$。",
+              "prompt_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。\n\n小问的理由　将左块 $A$ 行化简到单位阵，右块会变成 $A^{-1}B$。它解的是 $AX=B$。"
             }
           ]
         }
@@ -10098,17 +10098,17 @@
               "prompt_zh": "两个 $2\\times 3$ 矩阵 $A, B$ 等价（存在可逆 $P, Q$ 使 $PAQ = B$）的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) = r(B)$（同型且秩相等）",
+                "$r(A) = r(B)$",
                 "$A = B$"
               ],
-              "sub_expected": "$r(A) = r(B)$（同型且秩相等）",
+              "sub_expected": "$r(A) = r(B)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。",
-              "prompt_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。"
+              "text_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。\n\n小问的理由　同型矩阵能用可逆行、列变换化成同一个标准形，当且仅当它们的秩相同。",
+              "prompt_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。\n\n小问的理由　同型矩阵能用可逆行、列变换化成同一个标准形，当且仅当它们的秩相同。"
             }
           ]
         }
@@ -10182,17 +10182,17 @@
                 "prompt_zh": "任意两个 $n$ 阶可逆矩阵是否彼此等价？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的。它们都与 $E_n$ 等价（秩均为 $n$）",
+                  "一定等价",
                   "不一定等价"
                 ],
-                "sub_expected": "是的。它们都与 $E_n$ 等价（秩均为 $n$）",
+                "sub_expected": "一定等价",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。",
-                "prompt_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。"
+                "text_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。\n\n小问的理由　两个矩阵的秩都为 $n$，都能化成同一阶的单位阵。",
+                "prompt_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。\n\n小问的理由　两个矩阵的秩都为 $n$，都能化成同一阶的单位阵。"
               }
             ]
           },
@@ -11470,22 +11470,22 @@
       "final_answer_template": "{rk}",
       "final_options": [
         {
-          "text": "{rk}",
+          "text": "秩为 {rk}。在实数域上，$AA^T$ 和 $A^T$ 的核相同。",
           "is_correct": "true",
           "misconception_code": ""
         },
         {
-          "text": "{w1}",
+          "text": "秩为 {w1}。两个秩为一的外积相加，秩仍是一。",
           "is_correct": "false",
           "misconception_code": "ul_rank_ineq_dir_err"
         },
         {
-          "text": "{w2}",
+          "text": "秩为 {w2}。把 $A$ 和 $A^T$ 的秩相乘即可。",
           "is_correct": "false",
           "misconception_code": "ul_zero_divisor_cancel"
         },
         {
-          "text": "{w3}",
+          "text": "秩为 {w3}。$AA^T$ 的三行都非零，所以线性无关。",
           "is_correct": "false",
           "misconception_code": "domain_boundary_omitted"
         }
@@ -11493,25 +11493,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "{rk}",
+          "text_zh": "秩为 {rk}。在实数域上，$AA^T$ 和 $A^T$ 的核相同。",
           "answer_value": "{rk}",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "{w1}",
+          "text_zh": "秩为 {w1}。两个秩为一的外积相加，秩仍是一。",
           "answer_value": "{w1}",
           "misconception_code": "ul_rank_ineq_dir_err"
         },
         {
           "is_correct": false,
-          "text_zh": "{w2}",
+          "text_zh": "秩为 {w2}。把 $A$ 和 $A^T$ 的秩相乘即可。",
           "answer_value": "{w2}",
           "misconception_code": "ul_zero_divisor_cancel"
         },
         {
           "is_correct": false,
-          "text_zh": "{w3}",
+          "text_zh": "秩为 {w3}。$AA^T$ 的三行都非零，所以线性无关。",
           "answer_value": "{w3}",
           "misconception_code": "domain_boundary_omitted"
         }
@@ -11712,17 +11712,17 @@
                 "prompt_zh": "若 $\\alpha$ 改为复向量 $(1, i)^T$，则 $(\\alpha\\alpha^T)^2$ 的秩为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省）",
+                  "$0$",
                   "$1$"
                 ],
-                "sub_expected": "$0$（因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$M^2=\\alpha(\\alpha^T\\alpha)\\alpha^T=30M$。因此两秩之和为 $1+1=2$。",
-                "prompt_zh": "$M^2=\\alpha(\\alpha^T\\alpha)\\alpha^T=30M$。因此两秩之和为 $1+1=2$。"
+                "text_zh": "$M^2=\\alpha(\\alpha^T\\alpha)\\alpha^T=30M$。因此两秩之和为 $1+1=2$。\n\n小问的理由　这里使用普通转置，$\\alpha^T\\alpha=1+i^2=0$。因此平方后得到零矩阵。",
+                "prompt_zh": "$M^2=\\alpha(\\alpha^T\\alpha)\\alpha^T=30M$。因此两秩之和为 $1+1=2$。\n\n小问的理由　这里使用普通转置，$\\alpha^T\\alpha=1+i^2=0$。因此平方后得到零矩阵。"
               }
             ]
           }

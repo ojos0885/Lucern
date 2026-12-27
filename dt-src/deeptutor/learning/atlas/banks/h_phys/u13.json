@@ -734,10 +734,12 @@
           "s1_w3": "round(6.63e-34 * nu_coeff * 1e13, 24)",
           "w1": "round(3.0e8 / (nu_coeff * 1e14) * 2, 11)",
           "w2": "round(3.0e8 / (nu_coeff * 1e14) * 0.5, 11)",
-          "w3": "round(3.0e8 / (nu_coeff * 1e15), 12)"
+          "w3": "round(3.0e8 / (nu_coeff * 1e15), 12)",
+          "work_coeff": "round(0.663 * nu_coeff, 5)",
+          "wave_coeff": "30 / nu_coeff"
         }
       },
-      "stem_zh_template": "某阴极表面的截止频率为 ${nu_coeff}\\times10^{14}$ Hz。按题给近似值 $h=6.63\\times10^{-34}$ J·s、$c=3.0\\times10^8$ m/s 算出逸出功后求对应的真空截止波长，计算中不提前舍入。",
+      "stem_zh_template": "某阴极表面的截止频率为 $\\textstyle {nu_coeff}\\times10^{14}$ Hz。按题给近似值 $h=6.63\\times10^{-34}$ J·s、$c=3.0\\times10^8$ m/s 算出逸出功后求对应的真空截止波长，计算中不提前舍入。",
       "final_answer_template": "{lam0} m",
       "steps": [
         {
@@ -746,7 +748,7 @@
           "kc_id": "h_phys.u13.t01.s3",
           "answer_type": "numeric",
           "prompt_zh": "求逸出功（J，可用科学计数法，按题给常量直接计算）。",
-          "action_zh": "$W_0 = 6.63\\times 10^{-34} \\times {nu_coeff}\\times 10^{14} = {W0_J}\\text{ J}$。",
+          "action_zh": "$W_0 = 6.63\\times 10^{-34} \\times {nu_coeff}\\times 10^{14} = {work_coeff}\\times 10^{-19}\\text{ J}$。",
           "why_zh": "同一表面状态下，逸出功等于截止光子的能量。题给常量采用教学近似值，不能称作精确定义值。",
           "checker": "check_photoelectric",
           "enforce_target_unit": false,
@@ -779,7 +781,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$W_0 = 6.63\\times 10^{-34} \\times {nu_coeff}\\times 10^{14} = {W0_J}\\text{ J}$。"
+              "prompt_zh": "$W_0 = 6.63\\times 10^{-34} \\times {nu_coeff}\\times 10^{14} = {work_coeff}\\times 10^{-19}\\text{ J}$。"
             }
           ]
         },
@@ -789,7 +791,7 @@
           "kc_id": "h_phys.u13.t01.s3",
           "answer_type": "numeric",
           "prompt_zh": "求截止波长（m，可用科学计数法）。",
-          "action_zh": "$\\lambda_0 = \\frac{3.0\\times 10^8}{ {nu_coeff}\\times 10^{14} } = {lam0}\\text{ m}$，落在可见光至近紫外波段。",
+          "action_zh": "$\\lambda_0 = \\frac{3.0\\times 10^8}{ {nu_coeff}\\times 10^{14} } = {wave_coeff}\\times 10^{-7}\\text{ m}$，落在可见光至近紫外波段。",
           "why_zh": "同一表面的截止波长由截止频率和真空光速确定，与光强无关。题中光速取近似值。",
           "checker": "check_photoelectric",
           "enforce_target_unit": false,
@@ -822,7 +824,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\lambda_0 = \\frac{3.0\\times 10^8}{ {nu_coeff}\\times 10^{14} } = {lam0}\\text{ m}$，落在可见光至近紫外波段。"
+              "prompt_zh": "$\\lambda_0 = \\frac{3.0\\times 10^8}{ {nu_coeff}\\times 10^{14} } = {wave_coeff}\\times 10^{-7}\\text{ m}$，落在可见光至近紫外波段。"
             }
           ]
         }

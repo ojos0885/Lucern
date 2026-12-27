@@ -2860,7 +2860,7 @@
           "kc_id": "u_linalg.u09.t03.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求 $A$ 的较小特征值。",
-          "action_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 ${smaller}$。",
+          "action_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\textstyle {smaller}$。",
           "why_zh": "实对称阵可以正交对角化，相似性由按重数计的特征值决定。",
           "checker": "check_three_relations_invariants",
           "expected_answer": "{smaller}",
@@ -2888,8 +2888,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 ${smaller}$。",
-              "prompt_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 ${smaller}$。"
+              "text_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\textstyle {smaller}$。",
+              "prompt_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\textstyle {smaller}$。"
             }
           ]
         },
@@ -2922,17 +2922,17 @@
               "prompt_zh": "若再放宽为仅要求 $A$ 与 $B(t)$ 等价，则 $t$ 的取值范围是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t \\neq 0$（只要 $r(B(t)) = 2 = r(A)$ 即等价）",
+                "$t \\neq 0$",
                 "$t > 0$"
               ],
-              "sub_expected": "$t \\neq 0$（只要 $r(B(t)) = 2 = r(A)$ 即等价）",
+              "sub_expected": "$t \\neq 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。",
-              "prompt_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。"
+              "text_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。\n\n小问的理由　同型矩阵只需比较秩。当 $t$ 非零时，两个矩阵的秩都是 2。",
+              "prompt_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。\n\n小问的理由　同型矩阵只需比较秩。当 $t$ 非零时，两个矩阵的秩都是 2。"
             }
           ]
         }
@@ -3006,17 +3006,17 @@
                 "prompt_zh": "是否存在任何实数 $t$ 使 $A$ 与 $B(t) = \\operatorname{diag}(5, t, 0)$ 相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不存在。（$5$ 是 $B$ 的特征值却不是 $A$ 的特征值）",
+                  "不存在",
                   "当 $t = -3$ 时相似"
                 ],
-                "sub_expected": "不存在。（$5$ 是 $B$ 的特征值却不是 $A$ 的特征值）",
+                "sub_expected": "不存在",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。",
-                "prompt_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。"
+                "text_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。\n\n小问的理由　不论 $t$ 如何取值，5 总是 $B(t)$ 的特征值，却不在 $A$ 的特征值中。",
+                "prompt_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。\n\n小问的理由　不论 $t$ 如何取值，5 总是 $B(t)$ 的特征值，却不在 $A$ 的特征值中。"
               }
             ]
           },
@@ -3163,7 +3163,7 @@
           "kc_id": "u_linalg.u09.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "在 $t={a}$ 时，求 $r({a}E_2-A(t))$。",
-          "action_zh": "此时右上角为 ${b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
+          "action_zh": "此时右上角为 $\\textstyle {b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
           "why_zh": "相似变换保持 $r(\\lambda E-A)$，可用它比较同特征值的矩阵。",
           "checker": "check_three_relations_invariants",
           "expected_answer": "$1$",
@@ -3191,8 +3191,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "此时右上角为 ${b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
-              "prompt_zh": "此时右上角为 ${b}-{a}\\ne0$，其余元为零，所以秩为 $1$。"
+              "text_zh": "此时右上角为 $\\textstyle {b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
+              "prompt_zh": "此时右上角为 $\\textstyle {b}-{a}\\ne0$，其余元为零，所以秩为 $1$。"
             }
           ]
         },
@@ -3352,17 +3352,17 @@
                 "prompt_zh": "在 $A, B$ 同为实对称矩阵的前提下，“特征值完全相同”是否足以保证相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足以保证。（实对称阵必可对角化，故同特征值 $\\Leftrightarrow$ 相似）",
+                  "足以保证",
                   "依然不够"
                 ],
-                "sub_expected": "足以保证。（实对称阵必可对角化，故同特征值 $\\Leftrightarrow$ 相似）",
+                "sub_expected": "足以保证",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。",
-                "prompt_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。"
+                "text_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。\n\n小问的理由　把两个实对称矩阵分别正交对角化。按相同顺序排好特征值并计入重数，两个对角阵就相同了。",
+                "prompt_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。\n\n小问的理由　把两个实对称矩阵分别正交对角化。按相同顺序排好特征值并计入重数，两个对角阵就相同了。"
               }
             ]
           }
@@ -7042,17 +7042,17 @@
               "prompt_zh": "秩 $1$ 矩阵 $A = \\alpha\\beta^T$（$\\alpha, \\beta \\neq 0$）何时不可对角化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当且仅当 $\\beta^T\\alpha = \\operatorname{tr}(A) = 0$ 时。（此时全部特征值都是 $0$ 但 $A \\neq O$，故必不可对角化；当 $\\beta^T\\alpha \\neq 0$ 时恒可对角化）",
-                "凡秩 $1$ 阵不可逆，故一律不可对角化"
+                "恰在 $\\beta^T\\alpha=0$ 时",
+                "所有秩一矩阵都不能对角化"
               ],
-              "sub_expected": "当且仅当 $\\beta^T\\alpha = \\operatorname{tr}(A) = 0$ 时。（此时全部特征值都是 $0$ 但 $A \\neq O$，故必不可对角化；当 $\\beta^T\\alpha \\neq 0$ 时恒可对角化）",
+              "sub_expected": "恰在 $\\beta^T\\alpha=0$ 时",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。",
-              "prompt_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。"
+              "text_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。\n\n小问的理由　记 $c=\\beta^T\\alpha$，则 $A^2=cA$。当 $c=0$ 时，非零幂零矩阵不能对角化。当 $c\\ne0$ 时，多项式 $x(x-c)$ 的两个根互异。",
+              "prompt_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。\n\n小问的理由　记 $c=\\beta^T\\alpha$，则 $A^2=cA$。当 $c=0$ 时，非零幂零矩阵不能对角化。当 $c\\ne0$ 时，多项式 $x(x-c)$ 的两个根互异。"
             }
           ]
         },
@@ -7085,17 +7085,17 @@
               "prompt_zh": "若同时问四阶非零秩 $1$ 阵 $M = u v^T$ 与交换乘积 $v^T u$ 的非零特征值关系，一般地 $AB$ 与 $BA$ 的非零特征值满足？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AB$ 与 $BA$ 具有完全相同的非零特征值（含代数重数。仅零特征值的重数随阶数差补齐）",
+                "$AB$ 与 $BA$ 具有完全相同的非零特征值",
                 "$AB$ 与 $BA$ 的特征值完全无关"
               ],
-              "sub_expected": "$AB$ 与 $BA$ 具有完全相同的非零特征值（含代数重数。仅零特征值的重数随阶数差补齐）",
+              "sub_expected": "$AB$ 与 $BA$ 具有完全相同的非零特征值",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。",
-              "prompt_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。"
+              "text_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。\n\n小问的理由　两种乘积的非零特征值连同代数重数都相同。阶数不同时还要单独计算零特征值的重数。",
+              "prompt_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。\n\n小问的理由　两种乘积的非零特征值连同代数重数都相同。阶数不同时还要单独计算零特征值的重数。"
             }
           ]
         }
@@ -7169,17 +7169,17 @@
                 "prompt_zh": "将特征值 $\\lambda = 0$ 代入矩阵多项式 $B = A^2 + 3A + 2E$ 时，常数项 $2E$ 贡献的特征值是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0^2 + 3(0) + 2 = 2$（绝不可丢掉单位阵 $2E$ 的 $+2$ 错以为零特征值仍映射到 $0$）",
+                  "$2$",
                   "$0$"
                 ],
-                "sub_expected": "$0^2 + 3(0) + 2 = 2$（绝不可丢掉单位阵 $2E$ 的 $+2$ 错以为零特征值仍映射到 $0$）",
+                "sub_expected": "$2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。",
-                "prompt_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。"
+                "text_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。\n\n小问的理由　零特征值对应的向量被 $A$ 和 $A^2$ 映为零，但 $2E$ 仍把它放大两倍。",
+                "prompt_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。\n\n小问的理由　零特征值对应的向量被 $A$ 和 $A^2$ 映为零，但 $2E$ 仍把它放大两倍。"
               }
             ]
           },
@@ -7918,17 +7918,17 @@
                 "prompt_zh": "能否直接用广义特征方程 $\\det(\\mu A - B) = 0$ 一步求得 $\\mu_1, \\mu_2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以。（验证 $4(\\mu-1)^2 - 4 = 4\\mu(\\mu-2)=0 \\Rightarrow \\mu = 2, 0$ 完全吻合）",
+                  "可以",
                   "不可以"
                 ],
-                "sub_expected": "可以。（验证 $4(\\mu-1)^2 - 4 = 4\\mu(\\mu-2)=0 \\Rightarrow \\mu = 2, 0$ 完全吻合）",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。",
-                "prompt_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。"
+                "text_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。\n\n小问的理由　展开行列式得到 $4(\\mu-1)^2-4=4\\mu(\\mu-2)$，两根为 0 和 2。",
+                "prompt_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。\n\n小问的理由　展开行列式得到 $4(\\mu-1)^2-4=4\\mu(\\mu-2)$，两根为 0 和 2。"
               }
             ]
           }

@@ -1,0 +1,90 @@
+"""Run the student-facing diagnostic and worked steps, including parameter variations."""
+
+from __future__ import annotations
+
+import math
+import re
+
+from deeptutor.learning.atlas import get_atlas_registry, render_diagnostic_item
+
+
+def test_one_diagnostic_asks_one_question():
+    for seed in range(10):
+        particle = render_diagnostic_item("diag.h_phys.u01.t01.s1", seed=seed)
+        properties = render_diagnostic_item("diag.u_calc.u01.t01.s1", seed=seed)
+        assert particle.template_quality == properties.template_quality == "dedicated"
+        assert "质点" in particle.prompt_zh
+        assert "先判断反函数" not in properties.prompt_zh
+        assert len(set(properties.options.values())) == 4
+
+
+def test_rank_options_explain_the_dimension_instead_of_guessing_a_number():
+    for seed in range(3):
+        item = render_diagnostic_item("diag.u_linalg.u03.t10.s3", seed=seed)
+        choices = list(item.options.values())
+        assert item.template_quality == "dedicated"
+        assert len(set(choices)) == 4 and all("秩" in option for option in choices)
+        assert sum("核相同" in option for option in choices) == 1
+        lesson = get_atlas_registry().get_sub_kc_bank_spec("u_linalg.u03.t10.s3", seed=seed)
+        assert lesson is not None and str(lesson.final_answer) == "2"
+
+
+def test_photoelectric_worked_steps_show_powers_of_ten_and_keep_si_grading():
+    reg = get_atlas_registry()
+    seen = set()
+    for seed in range(32):
+        lesson = reg.get_sub_kc_bank_spec("h_phys.u13.t01.s3", seed=seed)
+        assert lesson is not None
+        params = lesson.instantiated_params
+        frequency = float(params["nu_coeff"]) * 1e14
+        seen.add(frequency)
+        for step, value, exponent in zip(
+            lesson.steps, (6.63e-34 * frequency, 3e8 / frequency), (-19, -7), strict=True
+        ):
+            assert math.isclose(float(step.expected_answer), value, rel_tol=1e-8)
+            tail = step.action_zh.split("=")[-1].strip()
+            factor = re.match(r"(\d+(?:\.\d+)?)\s*\\times\s*10\^\{(-?\d+)\}", tail)
+            assert factor and int(factor[2]) == exponent, tail
+            assert math.isclose(float(factor[1]) * 10**exponent, value, rel_tol=1e-8)
+            assert not re.search(r"\d[eE][+-]\d", step.action_zh)
+    assert len(seen) >= 4
+
+
+def test_first_step_follows_the_selected_function_property():
+    reg = get_atlas_registry()
+    checks = {
+        "对称区间": ("绝对值", "$2,0$"),
+        "[a, c]": ("距离", "$1,0,1$"),
+        "周期函数": ("横坐标", "从正侧趋近于 $0$"),
+        "外层": ("输出", "$g(x_1)>g(x_2)$"),
+    }
+    seen = set()
+    for seed in range(32):
+        spec = reg.get_sub_kc_bank_spec("u_calc.u01.t01.s1", seed=seed)
+        assert spec is not None
+        (topic,) = [name for name in checks if name in spec.stem_zh]
+        seen.add(topic)
+        cue, result = checks[topic]
+        first, last = spec.steps
+        assert cue in first.action_zh and topic in last.prompt_zh
+        assert first.options[first.expected_answer] == result
+        assert first.hints[1].sub_expected in first.hints[1].sub_options
+        assert "{first_" not in spec.model_dump_json(exclude={"instantiated_params"})
+    assert seen == set(checks)
+
+
+def test_scaffold_shuffle_keeps_the_answer_and_defers_the_reason_until_the_worked_step():
+    from deeptutor.services.practice.step_scaffold_runtime import _prepare_problem_spec
+
+    original = get_atlas_registry().get_sub_kc_bank_spec("u_linalg.u01.t01.s2", seed=2)
+    assert original is not None
+    seen = set()
+    for seed in range(12):
+        shown, _ = _prepare_problem_spec(original, seed=seed)
+        question, worked = shown.steps[1].hints[1:]
+        assert question.sub_expected == "原值乘 $-1$"
+        assert question.sub_options.count(question.sub_expected) == 1
+        seen.add(question.sub_options.index(question.sub_expected))
+        assert all("对换" not in answer for answer in question.sub_options)
+        assert "对换" in worked.prompt_zh
+    assert seen == {0, 1}

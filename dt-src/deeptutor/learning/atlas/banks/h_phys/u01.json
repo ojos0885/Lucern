@@ -63,7 +63,7 @@
           "proof": "航线图分辨率远大于船长。"
         }
       ],
-      "stem_zh_template": "研究目标是{sc}。只保留一个代表点和质量，能否满足本次研究需要？",
+      "stem_zh_template": "要{sc}，能把研究对象看作质点吗？",
       "final_answer_template": "{ok}",
       "steps": [
         {
