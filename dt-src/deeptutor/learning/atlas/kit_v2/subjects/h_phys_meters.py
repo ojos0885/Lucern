@@ -288,11 +288,13 @@ _VA_JS = """
   function update(m,R,x,E){
     var inner=m==='va_inner',div=m==='va_divider',lower=210-R;
     var branch=inner?x+2:x,other=div?lower:1000,load=branch*other/(branch+other);
-    var total=E/(R+load+(inner||div?0:2)),U=total*load,I=inner||div?U/branch:total;
+    // The ammeter reads only the load when the voltage lead splits off before it.
+    var loadOnly=inner||div;
+    var total=E/(R+load+(loadOnly?0:2)),U=total*load,I=loadOnly?U/branch:total;
     var observed=div?U:U/I,reference=div?E*lower/210:x;
     var err=100*(observed/reference-1),k=228/Math.max(observed,reference);
     var unit=div?' V':' Ω';
-    taps(!inner,div);
+    taps(loadOnly,div);
     txt('met-device','Rₓ');
     txt('met-top',div?'R₁':'R');
     txt('met-bottom',div?'R₂ = '+num(lower,0)+' Ω':'Rₐ = 2 Ω   Rᵥ = 1 kΩ');
@@ -346,10 +348,10 @@ _SOURCE_JS = """
 
 
 _METER_EVENTS = """
-  function taps(left,divider){
+  function taps(beforeAmmeter,divider){
     show('met-lower',divider);
-    draw('met-vlead',left?'M158 66 V136':'M238 66 V100 H158 V136');
-    dot('met-vtap',left?158:238,66);
+    draw('met-vlead',beforeAmmeter?'M158 66 V136':'M238 66 V100 H158 V136');
+    dot('met-vtap',beforeAmmeter?158:238,66);
   }
   function readings(U,I){
     txt('met-one','U = '+num(U,3)+' V');

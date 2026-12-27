@@ -79,6 +79,47 @@ def test_range_is_set_by_the_coil_limit_and_the_added_resistance(mode, scale):
         assert "100.0%" in readings[2]
 
 
+@pytest.mark.parametrize(
+    "start",
+    ["va_outer", "va_inner", "va_divider", "emf_source", "emf_load", "emf_ideal"],
+)
+def test_meter_lead_taps_the_drawn_wire_on_the_correct_side_of_the_ammeter(start):
+    """A correct readout alone cannot tell if the student sees the opposite circuit."""
+    before_ammeter = {"va_inner", "va_divider", "emf_source"}
+    result = _exec_single_template(_METERS, {"mode": start}, exercise_all=True)
+    mode = start
+    visited = set()
+    for frame in result["states"]:
+        if frame["tag"].startswith("seg:met-connection="):
+            mode = frame["tag"].split("=", 1)[1]
+        elif frame["tag"] == "reset":
+            mode = start
+        visited.add(mode)
+        marks = frame["elements"]
+        tap = marks["met-vtap"]["attrs"]
+        x, y = int(tap["cx"]), int(tap["cy"])
+        lead = marks["met-vlead"]["attrs"]["d"]
+        assert lead.startswith(f"M{x} {y} ") and lead.endswith("V136")
+        (ammeter,) = [
+            shape["attrs"]
+            for shape in frame["allSvgGeom"]
+            if shape["tag"] == "circle"
+            and not shape["hidden"]
+            and float(shape["attrs"]["cy"]) == y
+            and float(shape["attrs"]["r"]) >= 15
+        ]
+        center = int(ammeter["cx"])
+        radius = int(ammeter["r"])
+        if mode in before_ammeter:
+            assert 146 < x < center - radius, (mode, lead)
+            assert lead == "M158 66 V136"
+        else:
+            assert center + radius < x < 285, (mode, lead)
+            assert lead == "M238 66 V100 H158 V136"
+        assert (marks["met-lower"]["display"] != "none") == (mode == "va_divider")
+    assert len(visited) == 3 and mode == start
+
+
 @pytest.mark.parametrize("mode", ["va_outer", "va_inner", "va_divider"])
 def test_voltmeter_leads_measure_the_correct_branch(mode):
     voltage, current, computed = _experiment(mode)
