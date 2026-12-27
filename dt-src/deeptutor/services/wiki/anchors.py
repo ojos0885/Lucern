@@ -123,7 +123,7 @@ def _resolve_pdf_source_and_sha(material_id: str) -> tuple[Path | None, str]:
         if not rstore.exists(clean_mid):
             return None, ""
         manifest = rstore.manifest(clean_mid)
-        raw = rstore.raw_path(clean_mid)
+        raw = rstore.render_path(clean_mid)
         return raw, str(manifest.source_hash or "")
     except Exception:
         return None, ""

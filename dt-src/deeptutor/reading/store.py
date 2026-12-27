@@ -1425,7 +1425,7 @@ class ReadingStore:
         from deeptutor.reading.cached_ocr import cached_pdf_pages
 
         try:
-            raw = self.raw_path(material_id)
+            raw = self.render_path(material_id)
             cached = cached_pdf_pages(raw, page_count=manifest.unit_count) if raw else None
             if cached is None:
                 return []
@@ -1607,7 +1607,7 @@ class ReadingStore:
         if isinstance(cached, list):
             cleaned = tuple(str(item or "").strip() for item in cached)
             return cleaned if any(cleaned) else ()
-        raw = self.raw_path(material_id)
+        raw = self.render_path(material_id)
         if raw is None or not raw.is_file():
             return ()
         labels: list[str] = []

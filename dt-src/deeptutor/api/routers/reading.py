@@ -3197,7 +3197,7 @@ async def get_material_section_span(
     store = _store()
     try:
         assert_learning_material(material_id)
-        path = store.raw_path(material_id)
+        path = store.render_path(material_id)
         span = None
         if path is not None:
             try:

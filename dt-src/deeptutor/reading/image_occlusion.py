@@ -145,7 +145,7 @@ def detect_pdf_crop_mask_boxes(
             "zero_token": True,
             "message": "Auto-masking requires a PDF material.",
         }
-    pdf_path = store.raw_path(material_id)
+    pdf_path = store.render_path(material_id)
     if pdf_path is None or not pdf_path.is_file():
         return {
             "boxes": [],
@@ -317,7 +317,7 @@ async def detect_crop_labels_with_vlm(
     from deeptutor.services.llm.vision_bridge import describe_image_with_vlm
     from deeptutor.utils.json_parser import parse_json_response
 
-    pdf_path = store.raw_path(material_id)
+    pdf_path = store.render_path(material_id)
     if pdf_path is None or not pdf_path.is_file():
         raise ReadingError("Original PDF file is unavailable.")
     rect = _normalize_bbox(norm_rect)

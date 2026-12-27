@@ -13,6 +13,7 @@ import pytest
 from deeptutor.api.routers import reading
 from deeptutor.reading import ReadingCatalogStore, ReadingStore
 from deeptutor.reading.page_render import render_studio_region_png
+from deeptutor.reading.region_patches import detect_and_list_page_patches
 from deeptutor.services.pdf_backend import open_pdf_bytes, pypdf_ops
 from deeptutor.services.practice import sample_packs as samples
 from deeptutor.services.session.sqlite_store import SQLiteSessionStore
@@ -83,6 +84,9 @@ async def test_previously_installed_empty_chapter_opens_without_replacing_origin
     assert checked == [mid, mid]
     rendered = render_studio_region_png(mid, 2, clip_norm=(0.1, 0.2, 0.6, 0.7), dpi=96, store=store)
     assert rendered and rendered.startswith(b"\x89PNG")
+    for locator in range(1, store.manifest(mid).unit_count + 1):
+        result = detect_and_list_page_patches(store, mid, locator)
+        assert result["locator"] == locator and result["material_id"] == mid
     assert original.read_bytes() == broken
     assert store.position(mid) == saved and store.annotations(mid) == annotations
     assert catalog.get_workspace(pack["workspace_id"]).tabs[0].material.material_id == mid

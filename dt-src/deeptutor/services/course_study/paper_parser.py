@@ -187,7 +187,7 @@ def _pages(
     store: StudyStore, source: StudySource, count: int, pdf: bool
 ) -> Iterator[tuple[int, list[Row]]]:
     if pdf:
-        path = store.reader.raw_path(source.material_id)
+        path = store.reader.render_path(source.material_id)
         if path is None:
             raise StudyError("material_unavailable", 403)
         try:

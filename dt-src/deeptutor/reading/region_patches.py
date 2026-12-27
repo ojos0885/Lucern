@@ -1326,8 +1326,8 @@ def detect_page_low_confidence_regions(
     if manifest.render_mode != "pdf" or not 1 <= int(locator) <= manifest.unit_count:
         raise ReadingError("Region patch detection requires a valid PDF page locator.")
 
-    raw_pdf = store.raw_path(material_id)
-    if not raw_pdf.is_file():
+    raw_pdf = store.render_path(material_id)
+    if raw_pdf is None or not raw_pdf.is_file():
         return []
 
     page_text = store.revision_unit_text(material_id, manifest.revision, locator)
@@ -1663,7 +1663,7 @@ async def refine_region_patch(
     )
     eff_dpi = max(150, min(288, eff_dpi))
 
-    raw_pdf = store.raw_path(material_id)
+    raw_pdf = store.render_path(material_id)
     png_bytes = await asyncio.to_thread(
         render_pdf_page_png,
         raw_pdf,

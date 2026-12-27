@@ -74,8 +74,8 @@ def extract_pdf_bbox_text(
         manifest = store.manifest(mid)
         if manifest.render_mode != "pdf" or locator > manifest.unit_count:
             return "", False
-        raw_pdf = store.raw_path(mid)
-        if not raw_pdf.is_file():
+        raw_pdf = store.render_path(mid)
+        if raw_pdf is None or not raw_pdf.is_file():
             return "", False
 
         with open_pdf(raw_pdf) as doc:
