@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { request } from 'node:http';
+import { constants as osConstants } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { EventEmitter } from 'node:events';
 import { access, cp, mkdir, readFile, rm, symlink, realpath, readdir, writeFile } from 'node:fs/promises';
@@ -10,7 +11,7 @@ import { CrashLoopBreaker } from './crash-breaker.mjs';
 import { registerLogSecret } from './log-redactor.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { validateConfig } from './config.mjs';
-import { ProcessGroup, availablePort, closeProbeAgent, waitReady, waitForExit, probe } from './processes.mjs';
+import { ProcessGroup, abortable, availablePort, closeProbeAgent, waitReady, waitForExit, probe } from './processes.mjs';
 import { WINDOWS, runtimePath } from './platform.mjs';
 
 export function validatePreflightReport(report) {
@@ -102,7 +103,38 @@ export function resolveBundledFrontendNodeOptions(existing = '') {
   return trimmed ? `${trimmed} --max-old-space-size=384` : '--max-old-space-size=384';
 }
 
+const TRANSIENT_SPAWN_ERRORS = new Set(['ENOMEM', 'EAGAIN']);
+
+function errorDetails(error) {
+  if (!error) return 'error=none';
+  const name = ['TypeError', 'RangeError', 'SyntaxError', 'AbortError', 'TimeoutError'].includes(error.name)
+    ? error.name : 'Error';
+  const errno = TRANSIENT_SPAWN_ERRORS.has(error.code) || ['ENOENT', 'EACCES', 'EPERM'].includes(error.code);
+  return `error=${name}${errno ? ' errno=' + error.code : ''}`;
+}
+
+function exitDetails(child, result) {
+  const code = result?.code ?? child.exitCode;
+  const signal = result?.signal ?? child.signalCode;
+  return `code=${Number.isSafeInteger(code) ? code : 'none'} ` +
+    `signal=${typeof signal === 'string' && Object.hasOwn(osConstants.signals, signal) ? signal : 'none'} ` +
+    errorDetails(result?.error ?? child.failure);
+}
+
 export class SourceRuntime extends EventEmitter {
+  #vaultHint = { status: 'locked' };
+
+  // Never retain the bootstrap key. A replacement only needs the public ID
+  // for a later unlock/reset, or the fact that no vault has been configured.
+  set vaultHint(frame) {
+    const kid = frame?.kid;
+    if (frame?.status === 'unconfigured') this.#vaultHint = { status: 'unconfigured' };
+    else if (typeof kid === 'string' && /^[a-f0-9]{8}$/.test(kid)) this.#vaultHint = { status: 'locked', kid };
+    else this.#vaultHint = { status: 'locked' };
+  }
+
+  get vaultHint() { return { ...this.#vaultHint }; }
+
   constructor({ log = () => {} } = {}) {
     super();
     this.group = new ProcessGroup(log);
@@ -118,9 +150,9 @@ export class SourceRuntime extends EventEmitter {
     this.backendBreaker = new CrashLoopBreaker({
       windowMs: 180_000,
       maxFailures: 4,
-      backoffsMs: [1000, 2000, 5000, 10000],
+      backoffsMs: [2000, 5000, 12000],
       fastExitMs: 10_000,
-      maxConsecutiveFastExits: 2,
+      maxConsecutiveFastExits: 3,
     });
     this.frontendBreaker = new CrashLoopBreaker({
       windowMs: 180_000,
@@ -131,8 +163,15 @@ export class SourceRuntime extends EventEmitter {
     });
   }
 
+  _canContactBackend() {
+    const service = this.services.backend;
+    // A replacement may still be binding its port, or have lost it to another listener.
+    return this.settlement && !service.recovering && this.group.alive(this.backend) &&
+      (service.generation === 0 || service.verifiedGeneration === service.generation);
+  }
+
   _sendPowerEvent(payload) {
-    if (!this.settlement || !this.group.alive(this.backend)) return;
+    if (!this._canContactBackend()) return;
     const { port, instance } = this.settlement;
     void fetch(`http://127.0.0.1:${port}/internal/maintenance/power-event`, {
       method: 'POST',
@@ -168,7 +207,7 @@ export class SourceRuntime extends EventEmitter {
       void this._recoverChild('backend');
       return;
     }
-    if (this.settlement) {
+    if (this._canContactBackend()) {
       void maintenanceRequest(this.settlement, 'power-event', {
         state: 'resume',
         sleep_duration_ms: sleepDurationMs,
@@ -257,6 +296,7 @@ export class SourceRuntime extends EventEmitter {
       this.update({ step: 'startingCore', ...(config.mode === 'bundled' ? { startupZipPresent } : {}) });
       let stdinFrame;
       if (vaultBootstrap) {
+        this.vaultHint = vaultBootstrap.frame;
         stdinFrame = Buffer.from(JSON.stringify(vaultBootstrap.frame) + '\n');
         delete vaultBootstrap.frame.kek_b64;
         if (stdinFrame.length > 4096) { stdinFrame.fill(0); throw new Error('Invalid vault bootstrap.'); }
@@ -358,8 +398,7 @@ export class SourceRuntime extends EventEmitter {
         if (healthy) this[role + 'Breaker'].checkHealthyReset();
         if (state.misses >= 6) {
           state.misses = 0;
-          this.group.signal(child, 'SIGTERM');
-          await this._recoverChild(role);
+          await this._recoverChild(role, 'probe');
         }
       }));
     } finally { this.checking = false; }
@@ -367,36 +406,62 @@ export class SourceRuntime extends EventEmitter {
 
   _watchChild(role, child) {
     const state = this.services[role];
-    const generation = ++state.generation;
+    const generation = state.generation;
     child.done.then(() => {
       if (this.state.phase !== 'ready' || generation !== state.generation || this[role] !== child) return;
+      if (state.recovering) { state.pending = true; return; }
       void this._recoverChild(role);
     });
   }
 
-  async _recoverChild(role) {
+  async _recoverChild(role, reason = 'unexpected-exit') {
     if (this.state.phase !== 'ready') return;
     const state = this.services[role];
-    state.pending = true;
-    state.healthy = false;
     if (state.recovering) return;
+    state.healthy = false;
     state.recovering = true;
     const breaker = this[role + 'Breaker'];
+    const backend = role === 'backend';
+    let previous = this[role], attempt = 0, stage;
+    const context = () => `recovery role=${role} reason=${reason} attempt=${attempt}`;
+    const log = details => this.group.log(`${new Date().toISOString()} ${context()} ${details}\n`);
     try {
-      while (state.pending && this.state.phase === 'ready') {
+      while (this.state.phase === 'ready') {
+        // Retire the old watch before even a synchronous SIGTERM exit can enqueue it.
+        ++state.generation;
         state.pending = false;
-        const decision = breaker.recordFailure();
-        if (!decision.allowRestart) throw new Error(`The core ${role} process tripped its crash-loop breaker.`);
-        this.group.log(`Recovering ${role} process after ${decision.delayMs}ms backoff\n`);
-        await waitForExit(this[role].done);
+        // The original backend outage counts in the window. Only replacement
+        // processes consume the three fast-exit retries, even on an early outage.
+        const decision = breaker.recordFailure({ countFastExit: !backend || state.generation > 1 });
+        if (previous) {
+          stage = attempt ? 'respawn' : 'old-exit';
+          if (reason === 'probe') this.group.signal(previous, 'SIGTERM');
+          const result = await waitForExit(abortable(previous.done, this.controller.signal));
+          log(`stage=${stage} outcome=exited ${exitDetails(previous, result)}`);
+          if (this.state.phase !== 'ready') return;
+        }
+        // Keep backend retries bounded even when slow failures leave the rolling window.
+        if (!decision.allowRestart || (backend && attempt >= breaker.maxFailures - 1)) {
+          stage = 'breaker';
+          log(`stage=breaker outcome=tripped limit=${decision.reason ?? 'attempts'} ` +
+            `failures=${decision.failuresInWindow} fastExits=${breaker.consecutiveFastExits}`);
+          throw new Error(`The core ${role} process tripped its crash-loop breaker.`);
+        }
+        ++attempt;
+        stage = 'backoff';
+        log(`stage=backoff delayMs=${decision.delayMs}`);
         await delay(decision.delayMs, undefined, { signal: this.controller.signal });
         if (this.state.phase !== 'ready') return;
+        stage = 'spawn';
         const spec = this[role + 'LaunchSpec'];
-        const backend = role === 'backend';
         const env = { ...spec.env };
+        let stdinFrame;
         if (backend) {
           delete env.DEEPTUTOR_PREFLIGHT_DONE;
-          delete env.DEEPTUTOR_VAULT_STDIN;
+          // Re-enter managed mode without a key. The handoff follows verified readiness.
+          if (env.DEEPTUTOR_VAULT_STDIN === '1' && env.LUCERN_VAULT_PATH) {
+            stdinFrame = Buffer.from(JSON.stringify(this.vaultHint) + '\n');
+          } else delete env.DEEPTUTOR_VAULT_STDIN;
           const instance = randomUUID();
           registerLogSecret(instance);
           env.DEEPTUTOR_DESKTOP_INSTANCE = instance;
@@ -404,38 +469,62 @@ export class SourceRuntime extends EventEmitter {
           if (this.warmup) this.warmup = this.settlement;
         }
         breaker.markStarted();
-        const child = this.group.spawn(backend ? this.config.pythonPath : this.config.nodePath, spec.args,
-          { cwd: backend ? this.config.runtimeHome : spec.cwd, env });
+        let child;
+        try {
+          child = this.group.spawn(backend ? this.config.pythonPath : this.config.nodePath, spec.args,
+            { cwd: backend ? this.config.runtimeHome : spec.cwd, env, stdinFrame });
+        } catch (error) {
+          if (!backend || !TRANSIENT_SPAWN_ERRORS.has(error?.code)) throw error;
+          log(`stage=spawn outcome=failed ${errorDetails(error)}`);
+          previous = null; // No process was created. Never signal or wait on the retired worker again.
+          continue;
+        }
         this[role] = child;
         this._watchChild(role, child);
         try {
+          stage = 'readiness';
           await waitReady(backend ? spec.backendURL + '/health/ready' : spec.entryURL, {
             signal: this.controller.signal, alive: () => this.group.alive(child), timeout: backend ? 60000 : 120000,
           });
-          if (backend && !await this.ownedBackendReady()) throw new Error('The backend instance changed');
+          if (backend) {
+            stage = 'ownership';
+            if (!await this.ownedBackendReady()) throw new Error('The backend instance changed');
+          }
         } catch (error) {
-          if (!this.group.alive(child)) { state.pending = true; continue; }
-          throw error;
+          if (this.group.alive(child) && !state.pending) throw error;
         }
         if (this.state.phase !== 'ready' || this[role] !== child) return;
-        if (!this.group.alive(child) || state.pending) { state.pending = true; continue; }
+        if (!this.group.alive(child) || state.pending) {
+          reason = 'unexpected-exit';
+          previous = child;
+          continue;
+        }
         state.healthy = true;
         state.misses = 0;
-        if (backend) this.emit('backend-ready');
-        else this.pendingPageCheck = state.generation;
+        log('stage=respawn outcome=ready');
+        if (backend) {
+          state.verifiedGeneration = state.generation;
+          this.emit('backend-ready');
+          this.emit('backend-recovered', state.generation);
+        } else this.pendingPageCheck = state.generation;
         if (this.pendingPageCheck && this.services.backend.healthy && this.services.frontend.healthy) {
           this.emit('frontend-recovered', this.pendingPageCheck);
           this.pendingPageCheck = null;
         }
+        return;
       }
     } catch (error) {
-      if (this.state.phase === 'ready') await this.fail(error);
-    } finally { state.recovering = false; }
+      if (this.state.phase === 'ready' && !this.controller.signal.aborted) {
+        await this.fail(error, `${context()} stage=${stage}`);
+      }
+    } finally { state.recovering = state.pending = false; }
   }
 
-  async fail(error) {
+  async fail(error, context = 'runtime') {
     clearInterval(this.monitor);
+    this.group.log?.(`${new Date().toISOString()} ${context} outcome=failed ${errorDetails(error)}\n`);
     this.update({ phase: 'error', step: null, message: error.message });
+    this.controller.abort();
     await this.group.stop();
   }
 
@@ -459,7 +548,7 @@ export class SourceRuntime extends EventEmitter {
       } else {
         // Only a first boot of a legacy core may negotiate its older private
         // response. Never downgrade after a challenge or on a replacement port.
-        if (this.instanceProof || this.services.backend.recovering) return false;
+        if (this.instanceProof || this.services.backend.recovering || this.services.backend.generation > 0) return false;
         const legacy = await fetch(url, {
           headers: { 'x-deeptutor-instance': owner.instance }, redirect: 'error', signal,
         });
@@ -491,7 +580,7 @@ export class SourceRuntime extends EventEmitter {
 
   async contentReady() {
     const owned = this.warmup;
-    if (!owned || this.state.phase !== 'ready') return;
+    if (!owned || this.state.phase !== 'ready' || !this._canContactBackend()) return;
     this.warmup = undefined;
     try {
       const response = await fetch(`http://127.0.0.1:${owned.port}/health/desktop-home-ready`, {
@@ -507,7 +596,7 @@ export class SourceRuntime extends EventEmitter {
     clearInterval(this.monitor);
     this.update({ phase: 'stopping', step: 'stopping' });
     this.controller.abort();
-    if (this.settlement && this.group.alive(this.backend)) {
+    if (this._canContactBackend()) {
       const { port, instance } = this.settlement;
       const deadline = Date.now() + 23000;
       let status = await settlementStatus(port, instance);
@@ -516,11 +605,12 @@ export class SourceRuntime extends EventEmitter {
       let until = status === 202 ? deadline : Date.now() + 3000;
       while ((status === 202 || status === null) && Date.now() < until && this.group.alive(this.backend)) {
         await delay(120);
+        if (!this._canContactBackend()) break;
         status = await settlementStatus(port, instance);
         if (status === 202) until = deadline;
       }
     }
-    if (this.settlement && this.backend && this.group.alive(this.backend)) {
+    if (this._canContactBackend()) {
       const { port, instance } = this.settlement;
       // Lazy imports can still be in flight on an immediate quit. Keep the
       // entire drain within the supervisor's existing 39 second window.

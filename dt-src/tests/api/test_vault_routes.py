@@ -37,21 +37,21 @@ def client(app, *, peer="127.0.0.1"):
 
 
 @pytest.mark.asyncio
-async def test_only_vault_preconditions_signal_unlock_to_the_client(isolated_vault):
-    from fastapi import FastAPI, HTTPException
+async def test_only_vault_preconditions_signal_unlock_to_the_client(isolated_vault, monkeypatch):
+    from fastapi import HTTPException
 
     from deeptutor.utils.secrets_vault import SecretUnavailable
 
-    main_app, _ = isolated_vault
-    example = FastAPI(
-        exception_handlers={SecretUnavailable: main_app.exception_handlers[SecretUnavailable]}
-    )
+    # Exercise the installed error boundary. Lazy desktop mode handles this
+    # exception in middleware without eagerly importing the secret store.
+    example, _ = isolated_vault
+    monkeypatch.setattr(example.router, "routes", list(example.router.routes))
 
-    @example.get("/ordinary-precondition")
+    @example.get("/ordinary-precondition", include_in_schema=False)
     def ordinary():
         raise HTTPException(428, "Existing action needs an unrelated precondition.")
 
-    @example.get("/consumer-needing-credential")
+    @example.get("/consumer-needing-credential", include_in_schema=False)
     def consumer():
         raise SecretUnavailable("fixture-private-value")
 

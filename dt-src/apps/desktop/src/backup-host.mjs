@@ -44,7 +44,7 @@ export async function maintenanceRequest(connection, operation, payload = {}, si
   return raw ? JSON.parse(raw) : {};
 }
 
-export function supervisorRequest(child, operation, payload = {}, signal) {
+export function supervisorRequest(child, operation, payload = {}, signal, recoveryGeneration) {
   if (signal?.aborted) return Promise.reject(signal.reason);
   if (!child?.connected || (!operations.has(operation) && !['runtime-health', 'log-tail'].includes(operation)))
     return Promise.reject(new Error('Desktop service is offline.'));
@@ -72,7 +72,9 @@ export function supervisorRequest(child, operation, payload = {}, signal) {
     const timer = setTimeout(() => finish(reject, new Error('Maintenance request timed out.')), 22000);
     child.on('message', received);
     child.once('exit', gone);
-    child.send({ type: 'maintenance', id, operation, payload }, (error) => {
+    const message = { type: 'maintenance', id, operation, payload };
+    if (recoveryGeneration !== undefined) message.recoveryGeneration = recoveryGeneration;
+    child.send(message, (error) => {
       if (error) finish(reject, error);
     });
   });
