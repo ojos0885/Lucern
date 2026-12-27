@@ -1,4 +1,12 @@
 {
+  "calcDrill.insert.constant": "Integration constant +C",
+  "calcDrill.insert.exp": "Exponential eˣ",
+  "calcDrill.insert.infinity": "Infinity",
+  "calcDrill.insert.log": "Natural log of |x|",
+  "calcDrill.insert.pi": "Pi",
+  "calcDrill.insert.sqrt": "Square root",
+  "calcDrill.insert.square": "Square",
+  "calcDrill.shortcuts": "Math shortcuts",
   "calculus.M1": "Math I",
   "calculus.M2": "Math II",
   "calculus.M3": "Math III",

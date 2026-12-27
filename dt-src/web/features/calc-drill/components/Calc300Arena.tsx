@@ -208,6 +208,16 @@ function formatStudentMisconceptionLabel(
 
 const LEVEL_PAGE_SIZE = 30;
 
+const answerShortcuts = [
+  { key: "exp", label: "eˣ", prefix: "e^(", suffix: ")" },
+  { key: "log", label: "ln|x|", prefix: "ln|", suffix: "|" },
+  { key: "sqrt", label: "√x", prefix: "sqrt(", suffix: ")" },
+  { key: "square", label: "x²", prefix: "(", suffix: ")^2" },
+  { key: "pi", label: "π", prefix: "π", suffix: "" },
+  { key: "infinity", label: "∞", prefix: "∞", suffix: "" },
+  { key: "constant", label: "+C", prefix: "+C", suffix: "" },
+] as const;
+
 export function Calc300Arena({
   initialLevel = null,
   initialTrack = "M1",
@@ -243,6 +253,8 @@ export function Calc300Arena({
   const [sessionError, setSessionError] = useState<string | null>(null);
 
   const [answer, setAnswer] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [gradeResult, setGradeResult] = useState<CalcGradeResponse | null>(null);
@@ -440,6 +452,35 @@ export function Calc300Arena({
     setAnswer("");
     setShowHint(false);
   }, []);
+
+  function updateAnswer(value: string) {
+    firstInputAtRef.current ??= Date.now();
+    setAnswer(value);
+  }
+
+  function insertShortcut({ prefix, suffix }: (typeof answerShortcuts)[number]) {
+    const input = inputRef.current;
+    if (!input || submitting) return;
+    const start = input.selectionStart ?? answer.length;
+    const end = input.selectionEnd ?? start;
+    const selected = suffix ? answer.slice(start, end) : "";
+    const replacement = prefix + selected + suffix;
+    const next = answer.slice(0, start) + replacement + answer.slice(end);
+    const cursor = start + (selected ? replacement.length : prefix.length);
+    updateAnswer(next);
+    requestAnimationFrame(() => {
+      if (!input.isConnected || input.disabled || input.value !== next) return;
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  useEffect(() => {
+    const node = feedbackRef.current;
+    if (node && node.getBoundingClientRect().bottom > window.innerHeight - 16) {
+      node.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [gradeResult, gradeError]);
 
   const handleSubmit = useCallback(async () => {
     if (!activeItem || selectedLevelNo === null || submitting || !answer.trim()) {
@@ -769,7 +810,7 @@ export function Calc300Arena({
         </div>
 
         {/* Active problem & grading panel */}
-        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--background)] min-w-0 p-4 min-[1140px]:col-span-7">
+        <div className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 min-[1140px]:col-span-7">
           {currentLevelMeta ? (
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
               <div className="min-w-0">
@@ -830,10 +871,10 @@ export function Calc300Arena({
               {sessionError}
             </div>
           ) : activeItem ? (
-            <div className="space-y-4">
+            <div className="space-y-2.5">
               <div
                 data-testid="calc300-prompt"
-                className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
+                className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2"
               >
                 {promptText ? (
                   <p className="mb-2 text-[13.5px] leading-relaxed text-[var(--foreground)]">
@@ -842,14 +883,14 @@ export function Calc300Arena({
                 ) : null}
                 <div
                   data-testid="calc300-prompt-formula"
-                  className="my-2 flex min-h-[56px] w-full min-w-0 items-center justify-center overflow-x-auto rounded-lg bg-[var(--background)] px-3 py-3 text-center text-[20px] leading-relaxed text-[var(--foreground)]"
+                  className="my-1 flex min-h-[52px] w-full min-w-0 items-center justify-center overflow-x-auto rounded-lg bg-[var(--background)] px-3 py-2 text-center text-[20px] leading-relaxed text-[var(--foreground)]"
                 >
                   <div className="min-w-0 max-w-full overflow-x-auto">
                     <InlineMathText text={wrapDisplayLatex(activeItem.prompt_latex)} />
                   </div>
                 </div>
                 {formatHint ? (
-                  <p className="mt-2 text-[12px] text-[var(--muted-foreground)]">
+                  <p className="mt-1 text-[12px] text-[var(--muted-foreground)]">
                     {formatHint}
                   </p>
                 ) : null}
@@ -883,18 +924,36 @@ export function Calc300Arena({
                   e.preventDefault();
                   void handleSubmit();
                 }}
-                className="space-y-3"
+                className="space-y-1.5"
               >
+                <div
+                  role="group"
+                  aria-label={t("calcDrill.shortcuts")}
+                  data-testid="calc300-symbol-bar"
+                  className="flex flex-wrap items-center gap-1"
+                >
+                  {answerShortcuts.map((shortcut) => (
+                    <button
+                      key={shortcut.key}
+                      type="button"
+                      disabled={submitting}
+                      data-testid={`calc300-symbol-${shortcut.key}`}
+                      title={t(`calcDrill.insert.${shortcut.key}`)}
+                      aria-label={t(`calcDrill.insert.${shortcut.key}`)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => insertShortcut(shortcut)}
+                      className="inline-flex h-7 min-w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-2 font-serif text-sm text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                    >
+                      {shortcut.label}
+                    </button>
+                  ))}
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
+                    ref={inputRef}
                     type="text"
                     value={answer}
-                    onChange={(e) => {
-                      if (firstInputAtRef.current === null) {
-                        firstInputAtRef.current = Date.now();
-                      }
-                      setAnswer(e.target.value);
-                    }}
+                    onChange={(event) => updateAnswer(event.target.value)}
                     disabled={submitting}
                     data-testid="calc300-answer-input"
                     aria-label={t("calcDrill.answerAria", {
@@ -925,6 +984,7 @@ export function Calc300Arena({
 
               {gradeError ? (
                 <div
+                  ref={feedbackRef}
                   role="alert"
                   className="rounded-lg border border-[var(--destructive)] bg-[var(--card)] px-3.5 py-2.5 text-[12.5px] text-[var(--danger-text)]"
                 >
@@ -934,9 +994,10 @@ export function Calc300Arena({
 
               {gradeResult ? (
                 <div
+                  ref={feedbackRef}
                   data-testid="calc300-feedback"
                   role="status"
-                  className="space-y-2 rounded-xl border bg-[var(--card)] p-3.5"
+                  className="scroll-mb-5 space-y-1.5 rounded-xl border bg-[var(--card)] p-3"
                   style={{
                     borderColor: gradeResult.passed ? "var(--success)" : "var(--primary)",
                   }}

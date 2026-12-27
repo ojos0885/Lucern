@@ -813,6 +813,7 @@ def _preprocess_calc_latex(raw: str) -> str:
     s = re.sub(r"\\operatorname\{\s*([A-Za-z0-9_]+)\s*\}", r"\\\1", s)
     s = re.sub(r"\\(?:mathbf|boldsymbol|mathrm|text)\{([^{}]+)\}", r"\1", s)
     s = _preprocess_calc_abs(s)
+    s = s.replace("π", " pi ")
     s = s.replace(r"\left", "").replace(r"\right", "")
     s = re.sub(r"(\\infty|∞)", " oo ", s)
     # Binomial & prob bars/hats

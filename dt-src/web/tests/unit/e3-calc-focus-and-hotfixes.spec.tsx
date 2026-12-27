@@ -633,6 +633,23 @@ describe("E3 T3: P0 Director Fix, P1 Kit Labels, Calc-300 UI & Silent Focus Trac
     const promptBox = await screen.findByTestId("calc300-prompt");
     expect(promptBox.textContent).toContain("101");
 
+    const field = screen.getByTestId("calc300-answer-input") as HTMLInputElement;
+    fireEvent.change(field, { target: { value: "2*x+3" } });
+    field.setSelectionRange(2, 3);
+    fireEvent.click(screen.getByTestId("calc300-symbol-exp"));
+    expect(field).toHaveValue("2*e^(x)+3");
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field.selectionStart).toBe(7);
+    fireEvent.change(field, { target: { value: "" } });
+    fireEvent.click(screen.getByTestId("calc300-symbol-log"));
+    expect(field).toHaveValue("ln||");
+    await waitFor(() => expect(field.selectionStart).toBe(3));
+    fireEvent.change(field, { target: { value: "ln|x|" } });
+    field.setSelectionRange(5, 5);
+    fireEvent.click(screen.getByTestId("calc300-symbol-constant"));
+    expect(field).toHaveValue("ln|x|+C");
+    expect(screen.queryByTestId("calc300-feedback")).toBeNull();
+
     // Wrong answer -> zero-spoiler feedback
     fireEvent.change(screen.getByTestId("calc300-answer-input"), {
       target: { value: "wrong" },
@@ -749,7 +766,7 @@ describe("E3 T3: P0 Director Fix, P1 Kit Labels, Calc-300 UI & Silent Focus Trac
           { domain_id: "D4", title_zh: "定积分", title_en: "Def", attempts: 1, accuracy_pct: 90, avg_elapsed_sec: 10, mastery_ratio: 0.2 },
           { domain_id: "D5", title_zh: "多元微分", title_en: "MV", attempts: 1, accuracy_pct: 50, avg_elapsed_sec: 22, mastery_ratio: 0.1 },
           { domain_id: "D6", title_zh: "线代", title_en: "LinAlg", attempts: 1, accuracy_pct: 85, avg_elapsed_sec: 14, mastery_ratio: 0.2 },
-          { domain_id: "D7", title_zh: "概率", title_en: "Prob", attempts: 0, accuracy_pct: 0, avg_elapsed_sec: null, mastery_ratio: 0.0 },
+          { domain_id: "D7", title_zh: "概率论与数理统计", title_en: "Prob", attempts: 0, accuracy_pct: 0, avg_elapsed_sec: null, mastery_ratio: 0.0 },
         ],
         top_slips: [
           {
@@ -775,6 +792,8 @@ describe("E3 T3: P0 Director Fix, P1 Kit Labels, Calc-300 UI & Silent Focus Trac
 
     const svg = await screen.findByTestId("calc-radar-svg");
     expect(svg.querySelectorAll("polygon").length).toBeGreaterThanOrEqual(5);
+    expect(svg.textContent).toContain("概率论与数理统计");
+    expect(svg.textContent).not.toContain("…");
 
     fireEvent.click(screen.getByTestId("calc-radar-jump-105"));
     expect(onSelectLevel).toHaveBeenCalledWith(105);

@@ -1,4 +1,12 @@
 {
+  "calcDrill.insert.constant": "积分常数 +C",
+  "calcDrill.insert.exp": "指数 eˣ",
+  "calcDrill.insert.infinity": "无穷大 ∞",
+  "calcDrill.insert.log": "自然对数 ln|x|",
+  "calcDrill.insert.pi": "圆周率 π",
+  "calcDrill.insert.sqrt": "平方根 √x",
+  "calcDrill.insert.square": "平方 x²",
+  "calcDrill.shortcuts": "数学快捷输入",
   "calculus.M1": "数一",
   "calculus.M2": "数二",
   "calculus.M3": "数三",
