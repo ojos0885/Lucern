@@ -130,6 +130,20 @@ def test_local_exercise_number_does_not_request_a_book():
             "这是 0/0 型未定式，也是使用洛必达法则要核对的前提。先检查分母导数，你会怎么写？",
             False,
         ),
+        (
+            ATTACHED,
+            r"[p.1] 题面上是：当 $x\to0$ 时，求 $\dfrac{e^{4x}-1-4x}{x^2}$ 的极限。"
+            r"分子、分母都趋于 0，这是未定式。要核对是否满足洛必达的条件，不能直接把 $x=0$ 代进去就收工。"
+            "你会怎样做？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"[p.1] 题面上是：当 $x\to 0$ 时，求 $\dfrac{e^{4x}-1-4x}{x^{2}}$ 的极限。",
+            False,
+        ),
+        (ATTACHED, r"[p.1] 题面上是：当 $x\to 0$ 时，求 $f(x)$ 的极限，就是 $8$。", True),
+        (ATTACHED, r"分子、分母都趋于 0，这是未定式。所求极限为 0。", True),
         (ATTACHED, r"题目 [p.1]：当 $x\to 0$ 时求 $f(x)=8$。", True),
         (ATTACHED, r"这道题是 $\lim_{x\to 0} f(x)=8$。", True),
         (ATTACHED, r"检查分子分母。由此极限是 0。", True),
@@ -137,6 +151,31 @@ def test_local_exercise_number_does_not_request_a_book():
         (ATTACHED, "看起来像“极限是 0”，你说对吗？", True),
         (ATTACHED, "一个常见错误是忘了检查分母，因此解得 $x=0$。", True),
         (LIMIT, r"先核对题目，所求极限就是 $\frac{1}{4}$。", True),
+        (
+            "用洛必达法则这样起手对吗？只核对这一步。",
+            r"分子求导后也趋近零，$x\to0$ 时仍是 $0/0$ 型，所以这一步不能直接代 $x=0$。你要怎么比较？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"把 $e^{4x}$ 在 $x=0$ 处按 $x$ 的幂展开，看剩下的最低次幂是哪一项。"
+            r"这里有个易错点：若只写 $e^{4x}\approx 1+4x$，分子就被减成 $0$，极限信息一起消失。"
+            r"分子已经减掉了 $1$ 和 $4x$，所以必须展到含 $x^2$ 的项。"
+            r"前三项怎么写？（说说哪一项在分子中真正留了下来。）",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"条件很清楚：$x\to 0$ 时求这个分式的极限 [p.1]。"
+            r"常见坑是把余项截掉，容易误以为极限就是 $0$，其实是被截掉的项遮住了。你会怎么展开？",
+            False,
+        ),
+        (ATTACHED, "先做展开。算出 $x=0$ 后请说明理由。", True),
+        (ATTACHED, "不能直接把 $x=0$ 代进去。其实极限就是 8。", True),
+        (ATTACHED, r"误以为极限为 0，其实极限为 $8$，你同意吗？", True),
+        (ATTACHED, r"分子会抵消，余项除掉分母，所以结果就是 $8$。", True),
+        (ATTACHED, r"把式子在 $x=0$ 处按幂展开，可以得到 $L=8$。", True),
+        (ATTACHED, r"用导数验算。已知 $t\to 0$，可以解得 $x=0$。", True),
         (ATTACHED, "题面完整，这里只有这一式。\n请说明一下理由。", False),
         (ATTACHED, r"这里有个容易出错的地方：不要用 $e^{4x}-1\sim 4x$ 做替换。", False),
         (ATTACHED, "（洛必达法则连用两次也行，但泰勒展开更便于看出抵消过程。）", False),

@@ -1497,16 +1497,34 @@ def _mask_limit_input(text: str, prompt: str) -> str:
     def check(m: re.Match[str]) -> str:
         before = text[max(0, m.start() - 26) : m.start()]
         after = text[m.end() : m.end() + 48]
+        # A specified expansion point or an explicitly rejected substitution
+        # can occur mid-follow-up, with the approach in this sentence only.
+        expansion = re.search(r"在\s*[$\\(]*$", before) and re.match(
+            r"^[$\\)\s]*处[^。！？\n]{0,24}(?:展开|泰勒|麦克劳林)", after
+        )
         if not (
-            re.search(r"(?:代入|令|取|substitute|plug in)\s*[$\\(]*$", before, re.I)
+            expansion
+            or re.search(r"(?:代入|直接代|令|取|substitute|plug in)\s*[$\\(]*$", before, re.I)
             or re.match(r"^[$\\)\s]*(?:代入|代进|处展开)", after)
             or (re.search(r"分[子母](?:在)?\s*\$?$", before) and re.match(r"^[$\s]*处", after))
         ):
             return m.group()
-        if (m["var"], m["value"]) not in supplied and not (
-            re.search(r"附件|截图|选中|极限|attach|image|limit", prompt, re.I)
+        point = (m["var"], m["value"])
+        if point not in supplied and not (
+            re.search(
+                r"附件|截图|选中|本页|拆题|极限|洛必达|attach|image|limit|h[oô]pital", prompt, re.I
+            )
             and (
-                re.search(r"分子.{0,36}分母|分母.{0,36}分子|未定式|处展开到", before + after)
+                expansion
+                or (
+                    re.search(r"(?:不能|不可|不要|别)(?:直接)?把\s*[$\\(]*$", before)
+                    and re.match(r"^[$\\)\s]*代[入进]", after)
+                )
+                or any(
+                    (given["var"], given["value"]) == point
+                    for given in _LIMIT_INPUT.finditer(text, max(0, m.start() - 140), m.start())
+                )
+                or re.search(r"分子.{0,36}分母|分母.{0,36}分子|未定式|处展开到", before + after)
                 or re.match(r"^[$\s]*代入\s*\$[^$]+\$\s*(?:和|与)\s*\$[^$]+\$", after)
             )
         ):
@@ -1522,7 +1540,7 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
         # Quoting a rejected shortcut ("it looks like ... but this loses ...")
         # is different from endorsing it. Keep checking the rest of the reply.
         prefix = text[max(0, value.start() - 12) : value.start()]
-        if re.search(r"(?:误判|误认为|错误地认为)\s*$", prefix):
+        if re.search(r"(?:误判|误认为|误以为|错误地认为)\s*$", prefix):
             continue
         if re.search(r"(?:误以为|看起来像|误写成)[“「]$", prefix) and re.match(
             r"[”」][，,]但[^。！？\n]{0,40}(?:错|丢|漏|忽略)", text[value.end() :]
@@ -1623,11 +1641,14 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
 # The stream checks each sentence, adjacent sentences and the whole turn.
 # Match the role of a short coaching remark after checking for a conclusion.
 _BREAKDOWN_GUIDANCE = re.compile(
-    r"题[面干意](?:完整|清晰|齐全|缺|不清)|(?:请|试着)(?:说明|解释|说说|写出)(?:一下)?(?:理由|原因|依据)|"
+    r"(?:题[面干意]|条件)(?:很|已)?(?:完整|清楚|清晰|齐全|缺|不清)|"
+    r"(?:请|试着)(?:说明|解释|说说|写出)(?:一下)?(?:理由|原因|依据)|"
+    r"(?:说说|解释|想想|判断|比较).{0,32}(?:哪|几|什么|是否|能否|为什么)|"
     r"(?:出错|易错|误把|不要|不能|别把|切忌).{0,60}(?:抵消|消去|替换|代换|换成|写成|当成|忽略|约掉|漏掉)|"
     r"(?:泰勒|洛必达|展开|被积函数|变[上下]?限积分).{0,90}"
     r"(?:抵消|相消|同阶|前提|适用|条件|验型|漏掉|丢掉|忽略)|"
-    r"误判(?:极限|原式|这个商|比值)|"
+    r"(?:误判|误认为|误以为|错误地认为)(?:极限|原式|这个商|比值)|"
+    r"(?:展开|分子|余项|易错|常见坑).{0,64}(?:被减|减掉|消失|截掉|丢掉|遮住|展到)|"
     r"\b(?:watch(?: for)?|beware of|avoid|don't overlook)\s+"
     r"[a-z '-]{0,60}\b(?:cancellation|sign|factor|chain rule|leading term|denominator)\b",
     re.I,
@@ -1655,8 +1676,9 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
     ):
         return True
     if re.fullmatch(
-        r"(?:题目|题干)\s*\[p\.\d+\][：:]\s*当\s*\$[a-z]\s*\\to\s*[+-]?\d+\$\s*时求\s*"
-        r"\$[^$=＝≈。！？\n]{1,240}\$[。.]?",
+        r"(?:\[p\.\d+\]\s*)?题[目干面](?:上)?(?:是)?\s*(?:\[p\.\d+\])?[：:]\s*"
+        r"当\s*\$[a-z]\s*\\to\s*[+-]?\d+\$\s*时[，,]?\s*求\s*"
+        r"\$[^$=＝≈。！？\n]{1,240}\$\s*(?:的极限)?[。.]?",
         text.strip(),
     ):
         return True
@@ -1678,7 +1700,9 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
     # both to be safe, including when the stem uses a separate math block.
     return 0 < len(parts) <= 2 and all(
         re.fullmatch(r"#{0,4}\s*(?:题意核对|核对题意|起手式|易错点|一个具体易错点|下一步)", line)
-        or re.fullmatch(r"[^。！？]{0,90}(?:求|计算)[^。！？]{0,28}极限\s*[:：]?", line)
+        or re.fullmatch(
+            r"[^。！？]{0,90}(?:求|计算)[^。！？]{0,28}极限\s*(?:\[p\.\d+\])?[。.:：]?", line
+        )
         or re.fullmatch(r"\${1,2}\s*\\lim(?![a-zA-Z])[^$]{1,240}\${1,2}[。.]?", line)
         or re.fullmatch(
             r"(?:这题)?(?:别把|不要把|不要|别|不能|切忌|容易错在|容易误把|易错点[：:])"
@@ -1702,6 +1726,11 @@ def _limit_step_feedback(text: str, prompt: str) -> bool:
     compact = re.sub(r"[\s$*{}]", "", text).replace("一个", "")
     if re.fullmatch(
         r"(?:这道?题的?)?分子是变上限积分[，,：:]上限是[a-z](?:，被积变量是[a-z])?[。.]?", compact
+    ):
+        return True
+    if re.fullmatch(
+        r"分子[、，和与]?分母(?:都|均|同时)?趋(?:近)?于[0零][，,](?:这|所以这|属于)?(?:是)?未定式[。.]?",
+        compact,
     ):
         return True
     if (
@@ -1731,6 +1760,15 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     if _breakdown_setup(text, user_prompt):
         return True
     if _limit_step_feedback(text, user_prompt):
+        return True
+    # The two-sentence window joins a restated exercise to its first check.
+    # Require each statement to stand on its own, after checking the whole
+    # window for a conclusion such as "the limit is" followed by a number.
+    statements = text.splitlines()
+    if len(statements) == 2 and all(
+        _breakdown_setup(part, user_prompt) or _limit_step_feedback(part, user_prompt)
+        for part in statements
+    ):
         return True
     # The stream sees the supportive opener before the hint. The no-reference
     # classifier treats even a short declarative reassurance as a conclusion.
