@@ -49,7 +49,13 @@ def test_english_breakdown_and_narrower_requests():
 def test_variable_upper_bound_prompt_distinguishes_the_integral_from_its_derivative():
     prompt = single_hint_goal(LIMIT, "zh", self_doubt=False)
     assert "积分区间" in prompt and "导数" in prompt and "系数" in prompt
-    assert "积分区间" not in single_hint_goal(ATTACHED, "zh", self_doubt=False)
+    assert "1/(m+1)" in prompt
+    for other in (ATTACHED, r"请陪我拆题，计算 $\int_0^1 f(t)\,dt$。"):
+        goal = single_hint_goal(other, "zh", self_doubt=False)
+        assert "积分区间" not in goal
+    assert "独立验型" in prompt
+    assert "洛必达" not in single_hint_goal(ATTACHED, "zh", self_doubt=False)
+    assert "核对当前条件" in single_hint_goal(ATTACHED, "zh", self_doubt=False)
 
 
 def test_local_exercise_number_does_not_request_a_book():
@@ -131,6 +137,34 @@ def test_local_exercise_number_does_not_request_a_book():
         (ATTACHED, "看起来像“极限是 0”，你说对吗？", True),
         (ATTACHED, "一个常见错误是忘了检查分母，因此解得 $x=0$。", True),
         (LIMIT, r"先核对题目，所求极限就是 $\frac{1}{4}$。", True),
+        (ATTACHED, "题面完整，这里只有这一式。\n请说明一下理由。", False),
+        (ATTACHED, r"这里有个容易出错的地方：不要用 $e^{4x}-1\sim 4x$ 做替换。", False),
+        (ATTACHED, "（洛必达法则连用两次也行，但泰勒展开更便于看出抵消过程。）", False),
+        (ATTACHED, "这样会把前两项抵消，从而误判极限为 $0$。你能看出漏了什么吗？", False),
+        (
+            LIMIT,
+            r"不能把分子直接写成端点值乘区间长度。那等于默认被积函数在整个 $[0,x]$ 上恒定不变，"
+            r"但 $t\to0$ 时，被积函数也趋向 0，所以这个近似会漏掉关键的系数。能先写出首项吗？",
+            False,
+        ),
+        (
+            LIMIT,
+            r"分子是变限积分，不能把分子直接写成端点值乘区间长度 $x$。"
+            r"那等于默认被积函数在 $[0,x]$ 上恒定不变，然而它也趋近于零，这个近似会漏掉一个因子。"
+            r"你能先比较阶数吗？",
+            False,
+        ),
+        (ATTACHED, "这里误判极限为 0，但正确的极限为 8。", True),
+        (ATTACHED, "请说明理由：最后得到 8，对吗？", True),
+        (ATTACHED, "这会漏掉二阶项，所以这个商趋近于 $8$。", True),
+        (ATTACHED, "用泰勒展开，极限就是八。你能验证吗？", True),
+        (ATTACHED, "容易出错的地方：最后得到 $8$。", True),
+        (ATTACHED, "这样会误判极限为 0。实际上极限是 8。", True),
+        (ATTACHED, "要注意分子的抵消。原式趋于 $8$。", True),
+        (LIMIT, r"先看分子。这个商趋于 $\frac14$。", True),
+        (LIMIT, r"先判型。极限等于 $\frac14$，你会证明吗？", True),
+        (LIMIT, "易错点：别把 0/0 当成 0。结果是四分之一。", True),
+        (LIMIT, "先看分子，再算出极限值 0.25。", True),
         (ATTACHED, "易错点：直接给出答案是 8。", True),
         (LIMIT, r"先看 $\lim_{x\to0}f(x)$。极限为 $\frac14$。", True),
         (LIMIT, "先比较分子分母。答案是 $1/4$，你会验算吗？", True),

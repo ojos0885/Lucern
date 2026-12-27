@@ -1530,6 +1530,10 @@ class AgenticLoopPipeline:
             return False
 
     def _compose_enabled_tools(self, context: UnifiedContext) -> list[str]:
+        # The selected text / crop is the evidence boundary for this turn.
+        # A page lookup would silently add exercises outside the selection.
+        if (context.metadata or {}).get("reading_breakdown") == "selection":
+            return []
         is_partner = self._is_partner_turn(context)
         scientific = False
 

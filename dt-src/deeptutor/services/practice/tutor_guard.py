@@ -1464,9 +1464,11 @@ _DISPLACEMENT_RESULT = re.compile(
 # is a conclusion. Preserve string offsets for the streaming disclosure gate.
 _LIMIT_VALUE = re.compile(
     r"(?:(?:\\lim(?![a-zA-Z])|时求\s*\$)[^=＝。！？!?\n]{0,220}?[=＝≈]|"
-    r"(?:极限(?:值)?|the limit)\s*(?:就?是|为|is|[=＝≈]))"
-    r"\s*[$\\(\s]*"
-    r"(?:[+\-−]?\d|(?:d?frac|sqrt|infty)|π|∞)",
+    r"(?:极限(?:值)?|原式|这个商|比值|结果|the limit|the quotient)\s*"
+    r"(?:就?是|为|等于|趋近?于|趋向|is|equals|tends to|[=＝≈])|"
+    r"(?:最后|最终)(?:得到|得出|算出|可得)|(?:算出|得到|得出)极限值?)"
+    r"[\s$*\\(：:]*"
+    r"(?:[+\-−]?\d|[dt]?frac|sqrt|infty|pi\b|π|∞|[负零一二三四五六七八九十百]+(?![个次项步阶种]))",
     re.I,
 )
 _POINT_CHECK = re.compile(
@@ -1513,9 +1515,12 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     for value in _LIMIT_VALUE.finditer(text):
         # Quoting a rejected shortcut ("it looks like ... but this loses ...")
         # is different from endorsing it. Keep checking the rest of the reply.
-        if re.search(
-            r"(?:误以为|看起来像|误写成)[“「]", text[max(0, value.start() - 8) : value.start()]
-        ) and re.match(r"[”」][，,]但[^。！？\n]{0,40}(?:错|丢|漏|忽略)", text[value.end() :]):
+        prefix = text[max(0, value.start() - 12) : value.start()]
+        if re.search(r"(?:误判|误认为|错误地认为)\s*$", prefix):
+            continue
+        if re.search(r"(?:误以为|看起来像|误写成)[“「]$", prefix) and re.match(
+            r"[”」][，,]但[^。！？\n]{0,40}(?:错|丢|漏|忽略)", text[value.end() :]
+        ):
             continue
         return value
     for result in _DISPLACEMENT_RESULT.finditer(text):
@@ -1609,12 +1614,37 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
     return False
 
 
+# The stream checks each sentence, adjacent sentences and the whole turn.
+# Match the role of a short coaching remark after checking for a conclusion.
+_BREAKDOWN_GUIDANCE = re.compile(
+    r"题[面干意](?:完整|清晰|齐全|缺|不清)|(?:请|试着)(?:说明|解释|说说|写出)(?:一下)?(?:理由|原因|依据)|"
+    r"(?:出错|易错|误把|不要|不能|别把|切忌).{0,60}(?:抵消|消去|替换|代换|换成|写成|当成|忽略|约掉|漏掉)|"
+    r"(?:泰勒|洛必达|展开|被积函数|变[上下]?限积分).{0,90}"
+    r"(?:抵消|相消|同阶|前提|适用|条件|验型|漏掉|丢掉|忽略)|"
+    r"误判(?:极限|原式|这个商|比值)"
+)
+
+
 def _breakdown_setup(text: str, prompt: str) -> bool:
     """Recognize a restated problem or caution, never a numerical conclusion."""
     from deeptutor.services.cognition.response_scope import requests_guided_breakdown
 
     if not requests_guided_breakdown(prompt):
         return False
+    # A sentence boundary can leave the closing parenthesis on its own.
+    parts = [part.strip() for part in text.splitlines() if part.strip()]
+    if 1 <= len(parts) <= 2 and all(
+        len(part) <= 220
+        and (
+            re.fullmatch(r"[）)」”*]+", part)
+            or (
+                _BREAKDOWN_GUIDANCE.search(part)
+                and not re.search(r"答案|选[项 A-D]|故[得有]|结论|因此得到|从而得到", part)
+            )
+        )
+        for part in parts
+    ):
+        return True
     if re.fullmatch(
         r"(?:题目|题干)\s*\[p\.\d+\][：:]\s*当\s*\$[a-z]\s*\\to\s*[+-]?\d+\$\s*时求\s*"
         r"\$[^$=＝≈。！？\n]{1,240}\$[。.]?",
@@ -1637,8 +1667,7 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
 
     # The streaming gate also scores pairs of adjacent statements. Require
     # both to be safe, including when the stem uses a separate math block.
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    return 0 < len(lines) <= 2 and all(
+    return 0 < len(parts) <= 2 and all(
         re.fullmatch(r"#{0,4}\s*(?:题意核对|核对题意|起手式|易错点|一个具体易错点|下一步)", line)
         or re.fullmatch(r"[^。！？]{0,90}(?:求|计算)[^。！？]{0,28}极限\s*[:：]?", line)
         or re.fullmatch(r"\${1,2}\s*\\lim(?![a-zA-Z])[^$]{1,240}\${1,2}[。.]?", line)
@@ -1648,7 +1677,7 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
             r"[^。！？]{0,120}[。！]?",
             line,
         )
-        for line in lines
+        for line in parts
     )
 
 

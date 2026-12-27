@@ -150,6 +150,7 @@ async def test_breakdown_uses_only_the_supplied_crop_or_selection(monkeypatch, u
     prompt = str([m for m in messages if m.get("role") == "user"][-1]["content"])
     assert _SNIP_FAST_SOLVE_CONSTRAINTS_ZH not in prompt
     assert "选区" in prompt and "第一步" in prompt
+    assert pipeline._compose_enabled_tools(ctx) == []
     assert "3x + 2" not in prompt
     ctx.metadata.pop("reading_breakdown")
     assert not cap.skip_kb_seed(ctx)

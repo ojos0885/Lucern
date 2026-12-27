@@ -432,24 +432,37 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     if requests_guided_breakdown(text):
         calculus = ""
         if re.search(
-            r"变[上下]?限积分|\\int(?![A-Za-z])|∫|variable (?:upper|lower) limit", text, re.I
+            r"变[上下]?限积分|(?:\\int|∫)\s*[_^][{]?(?:[a-z]|[+-]?\d+[}]?\s*[_^][{]?[a-z])|"
+            r"variable (?:upper|lower) limit",
+            text,
+            re.I,
         ):
             calculus = (
-                "变限积分要区分积分与导数。一般不能用端点值乘积分区间长度代替积分，估阶也要留意系数。"
+                "区分积分与导数。内部核对用：首项为 a·t^m（m>0）时，从 0 积到 x，"
+                "端点值乘积分区间长度保留阶数，却漏了系数 1/(m+1)。别替学生算本题。"
                 if zh
-                else "Distinguish an integral from its derivative. Multiplying an endpoint value by "
-                "the interval length can give a wrong leading coefficient."
+                else "Distinguish an integral from its derivative. Check silently: for leading term "
+                "a*t^m (m>0), from 0 to x, endpoint times length preserves the order but misses "
+                "the factor 1/(m+1). Leave the calculation to the learner. "
+            )
+        if re.search(r"极限|洛必达|\\lim\b|\blimit\b|h[oô]pital", text, re.I):
+            calculus += (
+                "若用洛必达，每次使用前都要独立验型并核对适用条件。"
+                if zh
+                else "If using L'Hôpital, verify the form and conditions before each application. "
             )
         return calculus + (
             "学生想和你一起拆题。用两三个短句完成第一步引导。"
-            "从题里一个具体条件或式子说起，说明先做什么、为什么。点出一个本题的易错动作及其后果。"
-            "最后只追问一个学生现在就能动笔回答的小问题，问具体的量、式子或判断。"
-            "留给学生算，暂不代做或揭晓答案。题干缺失或看不清时只问缺的条件。"
+            "用题里一个条件说明为什么这样起手，点出一个具体易错动作及其后果。"
+            "重复使用同一方法前，每次都核对当前条件，别臆测中间结果。"
+            "最后只追问一个学生能动笔回答的量、式子或判断，问号后停笔。"
+            "学生还没做的步骤留给学生，暂不揭晓答案。缺条件或看不清时只问缺的条件。"
             if zh
-            else "Guide one move in two or three short sentences. Point to a given detail and explain the "
-            "first move. Flag one specific pitfall and its consequence. End with one concrete question "
-            "the learner can answer now. Leave the calculation and result to them. If anything essential "
-            "is missing or illegible, ask only for that detail."
+            else "Guide one move in two or three short sentences. Explain the first move using a given "
+            "detail. Flag one specific pitfall and its consequence. Before repeating a method, "
+            "check its conditions again without guessing. End with one concrete question "
+            "the learner can answer now. Stop there and leave further steps and the result to them. "
+            "If anything essential is missing or illegible, ask only for that detail."
         )
     if checks_own_step(text):
         if _asks_for_encouragement(text):
