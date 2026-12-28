@@ -1706,8 +1706,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $1.96 \\times {sd} / \\sqrt{{n}}$。",
-              "prompt_zh": "计算 $1.96 \\times {sd} / \\sqrt{{n}}$。"
+              "text_zh": "已知总体标准差时，先求样本均值的标准误，再选等尾区间使用的临界值。",
+              "prompt_zh": "已知总体标准差时，先求样本均值的标准误，再选等尾区间使用的临界值。"
             },
             {
               "level": 2,
@@ -1735,7 +1735,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u09.t02.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "写出 $\\bar{x} \\pm E$ 构成的双侧 $95\\%$ 置信区间 $[L, U]$。",
+          "prompt_zh": "写出总体均值的双侧 $95\\%$ 等尾置信区间 $[L,U]$。",
           "action_zh": "$[{lo}, {hi}]$。",
           "why_zh": "以样本均值为中心，在两侧各加减相同的半宽。",
           "checker": "check_ci_pivot",
@@ -1749,8 +1749,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {xbar} - E$ 与 $\\textstyle {xbar} + E$。",
-              "prompt_zh": "计算 $\\textstyle {xbar} - E$ 与 $\\textstyle {xbar} + E$。"
+              "text_zh": "两个端点相对样本均值有怎样的对称关系？分别计算后，再按题设精度舍入。",
+              "prompt_zh": "两个端点相对样本均值有怎样的对称关系？分别计算后，再按题设精度舍入。"
             },
             {
               "level": 2,
@@ -1833,8 +1833,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(1 - 0.90)/2$。",
-                "prompt_zh": "计算 $(1 - 0.90)/2$。"
+                "text_zh": "将置信区间之外的总概率在左右两端平均分配。",
+                "prompt_zh": "将置信区间之外的总概率在左右两端平均分配。"
               },
               {
                 "level": 2,
@@ -1862,7 +1862,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u09.t02.s1",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $30 \\pm 1.6449$ 并写出两位小数置信区间。",
+            "prompt_zh": "求双侧等尾置信区间，两个端点均保留两位小数。",
             "action_zh": "$[28.36, 31.64]$。",
             "why_zh": "置信度从 $95\\%$ 降到 $90\\%$，区间变窄（精度提高但置信水平降低）。",
             "checker": "check_ci_pivot",
@@ -1876,8 +1876,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $30 - 1.645$ 与 $30 + 1.645$。",
-                "prompt_zh": "计算 $30 - 1.645$ 与 $30 + 1.645$。"
+                "text_zh": "用总体标准差计算均值的标准误，临界值保留题设的四位小数，算出两端点后再舍入。",
+                "prompt_zh": "用总体标准差计算均值的标准误，临界值保留题设的四位小数，算出两端点后再舍入。"
               },
               {
                 "level": 2,
@@ -2019,8 +2019,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $1.96 \\times {sd} / \\sqrt{{n}}$。",
-              "prompt_zh": "计算 $1.96 \\times {sd} / \\sqrt{{n}}$。"
+              "text_zh": "暂时只求样本均值到一个端点的距离。检查标准误中样本量是以什么形式出现的。",
+              "prompt_zh": "暂时只求样本均值到一个端点的距离。检查标准误中样本量是以什么形式出现的。"
             },
             {
               "level": 2,
@@ -2048,7 +2048,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u09.t02.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "将半宽度乘以 $2$，写出 $95\\%$ 置信区间的总宽度 $W$。",
+          "prompt_zh": "求双侧 $95\\%$ 置信区间的总宽度。",
           "action_zh": "$2({w1}) = {ans}$。",
           "why_zh": "上下两端距样本均值相等，所以端点差为半宽的两倍。",
           "checker": "check_ci_pivot",
@@ -2062,8 +2062,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2 \\times {w1}$。",
-              "prompt_zh": "计算 $2 \\times {w1}$。"
+              "text_zh": "区间覆盖样本均值的两侧。用两个端点之差检查半宽与总宽的关系。",
+              "prompt_zh": "区间覆盖样本均值的两侧。用两个端点之差检查半宽与总宽的关系。"
             },
             {
               "level": 2,
@@ -2146,8 +2146,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $9.8^2$。",
-                "prompt_zh": "计算 $9.8^2$。"
+                "text_zh": "把半宽公式写成关于样本量的单调函数。达到允许误差上限时，先解出样本量的平方根。",
+                "prompt_zh": "把半宽公式写成关于样本量的单调函数。达到允许误差上限时，先解出样本量的平方根。"
               },
               {
                 "level": 2,
@@ -2325,8 +2325,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $(L + U) / 2$。",
-              "prompt_zh": "计算 $(L + U) / 2$。"
+              "text_zh": "等尾正态区间关于样本均值对称。哪一个位置到两个端点的距离相同？",
+              "prompt_zh": "等尾正态区间关于样本均值对称。哪一个位置到两个端点的距离相同？"
             },
             {
               "level": 2,
@@ -2368,8 +2368,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({k})^2$。",
-              "prompt_zh": "计算 $({k})^2$。"
+              "text_zh": "利用半宽与标准误的关系，先求标准误，再将它和总体标准差比较。",
+              "prompt_zh": "利用半宽与标准误的关系，先求标准误，再将它和总体标准差比较。"
             },
             {
               "level": 2,
@@ -2452,8 +2452,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(51.645 - 48.355) / 2$。",
-                "prompt_zh": "计算 $(51.645 - 48.355) / 2$。"
+                "text_zh": "求出半宽后还须用标准误归一化，才得到标准正态临界值。",
+                "prompt_zh": "求出半宽后还须用标准误归一化，才得到标准正态临界值。"
               },
               {
                 "level": 2,
@@ -3038,8 +3038,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {s} / \\sqrt{{n}}$。",
-              "prompt_zh": "计算 $\\textstyle {s} / \\sqrt{{n}}$。"
+              "text_zh": "用样本标准差估计总体标准差。观测值的离散程度与均值的标准误相差哪个因子？",
+              "prompt_zh": "用样本标准差估计总体标准差。观测值的离散程度与均值的标准误相差哪个因子？"
             },
             {
               "level": 2,
@@ -3067,7 +3067,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u09.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "计算 $\\bar{x} \\pm t_{0.025}({dof}) \\frac{s}{\\sqrt{n}}$ 写出 $95\\%$ 置信区间。",
+          "prompt_zh": "写出总体均值的双侧 $95\\%$ 等尾置信区间。",
           "action_zh": "$[{lo}, {hi}]$。",
           "why_zh": "总体方差未知，正态样本的标准化均值采用自由度为样本量减一的学生分布。",
           "checker": "check_ci_pivot",
@@ -3081,8 +3081,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {xbar} \\pm {tval} \\times ({s}/\\sqrt{{n}})$。",
-              "prompt_zh": "计算 $\\textstyle {xbar} \\pm {tval} \\times ({s}/\\sqrt{{n}})$。"
+              "text_zh": "结合样本均值、上一步的标准误和相应自由度的临界值。用未舍入的半宽计算两个端点。",
+              "prompt_zh": "结合样本均值、上一步的标准误和相应自由度的临界值。用未舍入的半宽计算两个端点。"
             },
             {
               "level": 2,
@@ -3165,8 +3165,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $8 / (5 - 1)$。",
-                "prompt_zh": "计算 $8 / (5 - 1)$。"
+                "text_zh": "检查哪些观测恰好等于样本均值，其对离差平方和的贡献是多少？",
+                "prompt_zh": "检查哪些观测恰好等于样本均值，其对离差平方和的贡献是多少？"
               },
               {
                 "level": 2,
@@ -3751,8 +3751,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\sqrt{({sx2} - {sx}^2/{n}) / {df}}$。",
-              "prompt_zh": "计算 $\\sqrt{({sx2} - {sx}^2/{n}) / {df}}$。"
+              "text_zh": "用原始平方和扣除均值对应的部分，得到离差平方和。再按自由度计算方差，最后还原标准差。",
+              "prompt_zh": "用原始平方和扣除均值对应的部分，得到离差平方和。再按自由度计算方差，最后还原标准差。"
             },
             {
               "level": 2,
@@ -4464,8 +4464,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({n} - 1) \\times {s2}$。",
-              "prompt_zh": "计算 $({n} - 1) \\times {s2}$。"
+              "text_zh": "先看题设的样本方差使用哪个分母，再将它还原成离差平方和。",
+              "prompt_zh": "先看题设的样本方差使用哪个分母，再将它还原成离差平方和。"
             },
             {
               "level": 2,
@@ -4507,8 +4507,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({df}\\cdot {s2}) / {q_hi}$ 与 $({df}\\cdot {s2}) / {q_lo}$。",
-              "prompt_zh": "计算 $({df}\\cdot {s2}) / {q_hi}$ 与 $({df}\\cdot {s2}) / {q_lo}$。"
+              "text_zh": "将枢轴量限制在两个分位点之间。总体方差在分母中，反解时应怎样安排两个分位数？",
+              "prompt_zh": "将枢轴量限制在两个分位点之间。总体方差在分母中，反解时应怎样安排两个分位数？"
             },
             {
               "level": 2,
@@ -4591,8 +4591,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $10 \\times 5$。",
-                "prompt_zh": "计算 $10 \\times 5$。"
+                "text_zh": "区分样本量与自由度。哪个数和无偏样本方差相乘可以还原离差平方和？",
+                "prompt_zh": "区分样本量与自由度。哪个数和无偏样本方差相乘可以还原离差平方和？"
               },
               {
                 "level": 2,
@@ -4911,8 +4911,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $10 \\times 3^2$。",
-                "prompt_zh": "计算 $10 \\times 3^2$。"
+                "text_zh": "已知的是样本标准差，恢复离差平方和之前要先把它换算成什么量？",
+                "prompt_zh": "已知的是样本标准差，恢复离差平方和之前要先把它换算成什么量？"
               },
               {
                 "level": 2,
@@ -5500,8 +5500,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\sqrt{{phat}(1-{phat})/{n}}$。",
-              "prompt_zh": "计算 $\\sqrt{{phat}(1-{phat})/{n}}$。"
+              "text_zh": "将每件产品是否为次品写成零一变量，用样本比例估计未知参数后再求均值的标准误。",
+              "prompt_zh": "将每件产品是否为次品写成零一变量，用样本比例估计未知参数后再求均值的标准误。"
             },
             {
               "level": 2,
@@ -5529,7 +5529,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u09.t05.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "写出 $\\hat{p} \\pm 1.96\\,\\mathrm{SE}(\\hat{p})$ 构成的 $95\\%$ 置信区间。",
+          "prompt_zh": "按题设的近似方法，写出双侧 $95\\%$ 置信区间。",
           "action_zh": "$[{lo}, {hi}]$。",
           "why_zh": "得到的是近似置信区间，实际覆盖率未必等于名义置信水平。",
           "checker": "check_ci_pivot",
@@ -5543,8 +5543,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {phat} \\pm 1.96\\,\\mathrm{SE}$。",
-              "prompt_zh": "计算 $\\textstyle {phat} \\pm 1.96\\,\\mathrm{SE}$。"
+              "text_zh": "以样本比例为中心，临界值与估计标准误的乘积在区间中表示哪段距离？",
+              "prompt_zh": "以样本比例为中心，临界值与估计标准误的乘积在区间中表示哪段距离？"
             },
             {
               "level": 2,
@@ -5627,8 +5627,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(1.96 / 0.05)^2 \\times 0.25$。",
-                "prompt_zh": "计算 $(1.96 / 0.05)^2 \\times 0.25$。"
+                "text_zh": "在所有可能的比例下，先找出零一变量方差的最大值，再把它代入半宽约束。",
+                "prompt_zh": "在所有可能的比例下，先找出零一变量方差的最大值，再把它代入半宽约束。"
               },
               {
                 "level": 2,
@@ -5670,8 +5670,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "取 $\\lceil 384.16 \\rceil$。",
-                "prompt_zh": "取 $\\lceil 384.16 \\rceil$。"
+                "text_zh": "样本量必须同时满足精度约束和整数约束，舍去小数部分后必然满足吗？",
+                "prompt_zh": "样本量必须同时满足精度约束和整数约束，舍去小数部分后必然满足吗？"
               },
               {
                 "level": 2,
@@ -6214,8 +6214,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\frac{{v1}}{{n1}} + \\frac{{v2}}{{n2}}$。",
-              "prompt_zh": "计算 $\\frac{{v1}}{{n1}} + \\frac{{v2}}{{n2}}$。"
+              "text_zh": "两个独立样本的均值之差，方差中会不会出现非零的交叉项？",
+              "prompt_zh": "两个独立样本的均值之差，方差中会不会出现非零的交叉项？"
             },
             {
               "level": 2,
@@ -6257,8 +6257,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {d} \\pm 1.96\\sqrt{{v1}/{n1} + {v2}/{n2}}$。",
-              "prompt_zh": "计算 $\\textstyle {d} \\pm 1.96\\sqrt{{v1}/{n1} + {v2}/{n2}}$。"
+              "text_zh": "按题设方向计算均值差作为区间中心，再用标准误和标准正态临界值确定半宽。",
+              "prompt_zh": "按题设方向计算均值差作为区间中心，再用标准误和标准正态临界值确定半宽。"
             },
             {
               "level": 2,
@@ -8144,7 +8144,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u09.t07.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "计算 $\\bar{d} \\pm t_{0.025}({dof})\\frac{s_d}{\\sqrt{{n}}}$ 写出 $95\\%$ 置信区间。",
+          "prompt_zh": "求配对差值均值的双侧 $95\\%$ 等尾置信区间。",
           "action_zh": "$[{lo}, {hi}]$。",
           "why_zh": "使用差值样本标准差构造均值的标准误，再按相应临界值确定半宽。",
           "checker": "check_ci_pivot",
@@ -8158,8 +8158,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {dbar} \\pm {tval}\\times {sd_d}/\\sqrt{{n}}$。",
-              "prompt_zh": "计算 $\\textstyle {dbar} \\pm {tval}\\times {sd_d}/\\sqrt{{n}}$。"
+              "text_zh": "把每一对的差看成一个独立观测。用这些差的标准差计算估计标准误，再选对应自由度的临界值。",
+              "prompt_zh": "把每一对的差看成一个独立观测。用这些差的标准差计算估计标准误，再选对应自由度的临界值。"
             },
             {
               "level": 2,
@@ -8242,8 +8242,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(16+4+0+4+16)/4$。",
-                "prompt_zh": "计算 $(16+4+0+4+16)/4$。"
+                "text_zh": "先求差值的平均数，再按离差的绝对值将观测分组，注意无偏方差的分母。",
+                "prompt_zh": "先求差值的平均数，再按离差的绝对值将观测分组，注意无偏方差的分母。"
               },
               {
                 "level": 2,
@@ -8417,8 +8417,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {vx} + {vy}$。",
-              "prompt_zh": "计算 $\\textstyle {vx} + {vy}$。"
+              "text_zh": "把两个指标暂时看作不相关，观察差的方差展开式会少哪一项。",
+              "prompt_zh": "把两个指标暂时看作不相关，观察差的方差展开式会少哪一项。"
             },
             {
               "level": 2,
@@ -8460,8 +8460,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {vx} + {vy} - 2 \\times {cov}$。",
-              "prompt_zh": "计算 $\\textstyle {vx} + {vy} - 2 \\times {cov}$。"
+              "text_zh": "同一对的两个观测会有协方差。展开中心化后的差的平方，检查混合项的系数和符号。",
+              "prompt_zh": "同一对的两个观测会有协方差。展开中心化后的差的平方，检查混合项的系数和符号。"
             },
             {
               "level": 2,
@@ -8544,8 +8544,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $0.8 \\times 5 \\times 5$。",
-                "prompt_zh": "计算 $0.8 \\times 5 \\times 5$。"
+                "text_zh": "从相关系数恢复协方差时，需要的是两项标准差还是两项方差？",
+                "prompt_zh": "从相关系数恢复协方差时，需要的是两项标准差还是两项方差？"
               },
               {
                 "level": 2,
@@ -8759,8 +8759,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {s1sq} / {s2sq}$。",
-              "prompt_zh": "计算 $\\textstyle {s1sq} / {s2sq}$。"
+              "text_zh": "先核实两组给定的数是方差还是标准差，再按目标参数的顺序作比。",
+              "prompt_zh": "先核实两组给定的数是方差还是标准差，再按目标参数的顺序作比。"
             },
             {
               "level": 2,
@@ -8788,7 +8788,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u09.t08.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "分别计算下限 $\\frac{s_1^2/s_2^2}{{fu}}$ 与上限 $\\frac{s_1^2}{s_2^2} \\times {fus}$，写出 $95\\%$ 置信区间 $[L, U]$。",
+          "prompt_zh": "写出总体方差比的双侧 $95\\%$ 等尾置信区间 $[L,U]$。",
           "action_zh": "$[{lo}, {hi}]$。",
           "why_zh": "样本方差比除以上尾临界值给出下限，上限可乘上交换自由度后的上尾临界值。",
           "checker": "check_ci_pivot",
@@ -8802,8 +8802,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $(s_1^2/s_2^2) / {fu}$ 与 $(s_1^2/s_2^2) \\times {fus}$。",
-              "prompt_zh": "计算 $(s_1^2/s_2^2) / {fu}$ 与 $(s_1^2/s_2^2) \\times {fus}$。"
+              "text_zh": "方差比的枢轴量要除以待估参数。使用倒数关系时，留意尾概率与两个自由度的次序如何变化。",
+              "prompt_zh": "方差比的枢轴量要除以待估参数。使用倒数关系时，留意尾概率与两个自由度的次序如何变化。"
             },
             {
               "level": 2,
@@ -8886,8 +8886,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 / 3.5118$。",
-                "prompt_zh": "计算 $3 / 3.5118$。"
+                "text_zh": "确定两组方差比的顺序，用相同自由度次序的上尾临界值反解下端点。",
+                "prompt_zh": "确定两组方差比的顺序，用相同自由度次序的上尾临界值反解下端点。"
               },
               {
                 "level": 2,
@@ -8929,8 +8929,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "组合下限 $0.854$ 与上限 $3 \\times 4.1997$。",
-                "prompt_zh": "组合下限 $0.854$ 与上限 $3 \\times 4.1997$。"
+                "text_zh": "上端点会用到小分位数的倒数。它对应哪个自由度次序的上尾临界值？",
+                "prompt_zh": "上端点会用到小分位数的倒数。它对应哪个自由度次序的上尾临界值？"
               },
               {
                 "level": 2,
