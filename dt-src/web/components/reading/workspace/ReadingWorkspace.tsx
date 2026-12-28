@@ -832,6 +832,7 @@ export function ReadingWorkspacePage() {
             workspaceId={workspaceId}
             routeSessionId={sessionIdParam}
             material={activeTab?.material ?? null}
+            unit={material && material.material_id === activeTab?.material?.material_id ? material.unit : undefined}
             activeConversation={activeConversation}
             linkedSessionIds={linkedSessionIds}
             activeLocator={activeLocator}

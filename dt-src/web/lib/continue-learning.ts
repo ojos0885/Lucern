@@ -1,6 +1,7 @@
 import type { components } from "@/contracts/generated/api";
 import { apiFetch, apiUrl } from "@/lib/api";
 import { withClientCache } from "@/lib/client-cache";
+import { unitLabel } from "@/lib/reading-unit-label";
 import { browserStorage } from "@/shared/storage";
 
 export type ContinueLearningResponse =
@@ -135,21 +136,15 @@ export function continueProgressLabel(
       : t("Page {{page}}", { page: progress.page });
   }
   if (progress?.kind === "unit") {
-    const unitLabel = t(
-      progress.unit === "chapter"
-        ? "Chapter"
-        : progress.unit === "slide"
-          ? "Slide"
-          : "Section",
-    );
+    const unit = t(unitLabel(progress.unit));
     return progress.total_units > 0
       ? t("{{unit}} {{n}} / {{total}}", {
-          unit: unitLabel,
+          unit,
           n: progress.locator,
           total: progress.total_units,
         })
       : t("{{unit}} {{locator}}", {
-          unit: unitLabel,
+          unit,
           locator: progress.locator,
         });
   }

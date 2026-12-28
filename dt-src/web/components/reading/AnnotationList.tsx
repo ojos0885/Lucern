@@ -300,7 +300,7 @@ export function AnnotationList({
           {groups.map(([locator, rows]) => (
             <section key={locator} className="mb-3 last:mb-1">
               <h4 className="sticky top-0 z-10 mb-1 bg-[var(--card)] px-1 py-1 font-mono text-xs text-[var(--muted-foreground)]">
-                {t(unitLabel(unit))} {locator}
+                {t("{{unit}} {{locator}}", { unit: t(unitLabel(unit)), locator })}
               </h4>
               <ul className="space-y-1">
                 {rows.map((annotation) => (
