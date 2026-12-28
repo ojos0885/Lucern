@@ -75,6 +75,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  BookmarkCheck,
   BookmarkPlus,
   Copy,
   AlertCircle,
@@ -2648,6 +2649,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   onJumpToCitation,
   onPedagogyAction,
   onSaveReply,
+  savedReplies,
   onQuoteReply,
 }: {
   messages: ChatMessageItem[];
@@ -2657,7 +2659,8 @@ export const ChatMessageList = memo(function ChatMessageList({
   language?: string;
   density?: "prose" | "compact";
   onCopyAssistantMessage: CopyHandler;
-  onSaveReply?: (content: string, messageId?: number) => void;
+  onSaveReply?: (content: string, messageId: number | undefined, replyKey: string) => void;
+  savedReplies?: ReadonlyMap<string, string>;
   onRegenerateMessage: (options?: { strictAnswerReview?: boolean }) => void;
   /** True when the last turn failed (not cancelled) and streaming has
    *  stopped. Drives the Resend affordance on the trailing assistant. */
@@ -3267,6 +3270,8 @@ export const ChatMessageList = memo(function ChatMessageList({
           ? (msgDone ? videoAnswerContent(renderedAssistantMsg.content, renderedAssistantMsg.events ?? []) : "")
           : renderedAssistantMsg.content;
         const showActions = msgDone && hasVisibleMarkdownContent(visibleAnswer);
+        const replyKey = turnAnchorKey(msg, i);
+        const saved = savedReplies?.get(replyKey) === visibleAnswer;
         const isLastAssistant = i === lastRenderedAssistantIndex;
         const showRegenerate =
           !isStreaming &&
@@ -3599,10 +3604,10 @@ export const ChatMessageList = memo(function ChatMessageList({
                     )}
                     {showActions && onSaveReply && visibleAnswer.trim() && (
                       <RoughActionButton
-                        icon={BookmarkPlus}
-                        label={t("notebook.clipReply")}
+                        icon={saved ? BookmarkCheck : BookmarkPlus}
+                        label={saved ? t("notebook.replySaved") : t("notebook.clipReply")}
                         testId="clip-reply-btn"
-                        onClick={() => onSaveReply(visibleAnswer, msg.id)}
+                        onClick={() => onSaveReply(visibleAnswer, msg.id, replyKey)}
                       />
                     )}
                     {showActions && onQuoteReply && visibleAnswer.trim() && (

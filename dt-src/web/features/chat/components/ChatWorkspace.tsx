@@ -223,8 +223,8 @@ import {
 } from "@/features/capabilities/presentation";
 import { useCapabilityCatalog } from "@/features/capabilities/useCapabilityCatalog";
 import { browserStorage } from "@/shared/storage";
-import { buildChatOutline, plainTextPreview, scrollToChatTurn } from "@/lib/chat-outline";
-import { buildConversationNotebookSave } from "@/lib/conversation-notebook-save";
+import { buildChatOutline, scrollToChatTurn } from "@/lib/chat-outline";
+import { buildConversationNotebookSave, notebookTitle } from "@/lib/conversation-notebook-save";
 import { isPlaceholderSessionTitle } from "@/lib/session-title";
 import type { SpaceMemoryFile } from "@/lib/space-items";
 import {
@@ -762,11 +762,15 @@ export default function ChatWorkspace() {
     capabilityConfigConfirmed,
   ]);
   const [saveTarget, setSaveTarget] = useState<
-    null | "conversation" | ReturnType<typeof buildConversationNotebookSave>
+    null | "conversation" | (ReturnType<typeof buildConversationNotebookSave> & { replyKey: string })
   >(null);
   const replyTarget = saveTarget && saveTarget !== "conversation" ? saveTarget : null;
   const showSaveModal = saveTarget !== null;
-  useEffect(() => { setSaveTarget(null); }, [state.sessionId]);
+  const [savedReplies, setSavedReplies] = useState<ReadonlyMap<string, string>>(() => new Map());
+  useEffect(() => {
+    setSaveTarget(null);
+    setSavedReplies(new Map());
+  }, [state.sessionId]);
   const [showNotebookPicker, setShowNotebookPicker] = useState(false);
   const [showBookPicker, setShowBookPicker] = useState(false);
   const [showReadingPicker, setShowReadingPicker] = useState(false);
@@ -1524,13 +1528,13 @@ export default function ChatWorkspace() {
   );
   // Freeze just the visible answer at click time. A later turn or a hidden
   // reasoning trace must never be swept into this notebook selection.
-  const handleSaveReply = useCallback((content: string, messageId?: number) => {
+  const handleSaveReply = useCallback((content: string, messageId: number | undefined, replyKey: string) => {
     if (!content.trim()) return;
     const selection = buildConversationNotebookSave(
       [{ role: "assistant", content }],
       {
         source: "chat",
-        fallbackTitle: plainTextPreview(content, 64) || t("Assistant"),
+        fallbackTitle: notebookTitle(content, 64) || t("Assistant"),
         sourceMessageId: messageId,
         activeCapability: state.activeCapability,
         language: state.language,
@@ -1538,7 +1542,7 @@ export default function ChatWorkspace() {
       },
     );
     if (selection.payload) {
-      setSaveTarget(selection);
+      setSaveTarget({ ...selection, replyKey });
     }
   }, [state.activeCapability, state.language, state.sessionId, t]);
 
@@ -3467,6 +3471,7 @@ export default function ChatWorkspace() {
                     language={state.language}
                     onCopyAssistantMessage={copyAssistantMessage}
                     onSaveReply={handleSaveReply}
+                    savedReplies={savedReplies}
                     onRegenerateMessage={handleRegenerateMessage}
                     canResendLastTurn={state.lastTurnFailed}
                     onResendLastTurn={handleResendMessage}
@@ -3783,6 +3788,15 @@ export default function ChatWorkspace() {
               showSaveModal={showSaveModal}
               chatSavePayload={replyTarget?.payload ?? chatSavePayload}
               chatSaveMessages={replyTarget?.modalMessages ?? chatSaveMessages}
+              onNotebookSaved={({ partial }) => {
+                if (replyTarget) {
+                  const content = replyTarget.modalMessages[0]?.content;
+                  if (content) {
+                    setSavedReplies((prev) => new Map(prev).set(replyTarget.replyKey, content));
+                  }
+                }
+                if (!partial) notify(t("notebook.saved"), { tone: "success" });
+              }}
               onCloseSaveModal={handleCloseSaveModal}
               previewSource={previewSource}
               onClosePreview={handleClosePreview}

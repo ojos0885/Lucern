@@ -1,6 +1,16 @@
 /** Build the shared notebook payload for transcript-based workspaces. */
 
 import type { MessageItem } from "@/features/chat/ChatStateAdapter";
+import { plainTextPreview } from "@/lib/chat-outline";
+import { plainMathLabel } from "@/lib/session-title";
+
+/** Convert complete formulas before taking a short, editable title. */
+export function notebookTitle(text: string, length = 80): string {
+  const singleLineMath = text.replace(/\\\[[\s\S]*?\\\]|\$\$[^$]+\$\$/g, (math) =>
+    math.replace(/\s+/g, " "),
+  );
+  return plainTextPreview(plainMathLabel(singleLineMath), length);
+}
 
 export interface ConversationNotebookSaveOptions {
   source: string;
@@ -27,11 +37,8 @@ export function buildConversationNotebookSave(
   }));
   if (!messages.length) return { modalMessages, payload: null };
 
-  const title =
-    messages
-      .find((message) => message.role === "user")
-      ?.content.trim()
-      .slice(0, 80) || options.fallbackTitle;
+  const question = messages.find((message) => message.role === "user");
+  const title = notebookTitle(question?.content || "") || notebookTitle(options.fallbackTitle);
 
   return {
     modalMessages,

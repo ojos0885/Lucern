@@ -15,6 +15,7 @@ import PickerShell from "@/components/common/PickerShell";
 import PickerHeader from "@/components/common/PickerHeader";
 import { apiFetch, apiUrl } from "@/lib/api";
 import { isImeComposing } from "@/lib/ime";
+import { notebookTitle } from "@/lib/conversation-notebook-save";
 import { plainMathLabel } from "@/lib/session-title";
 import {
   createNotebook,
@@ -52,7 +53,7 @@ interface SaveToNotebookModalProps {
    */
   messages?: NotebookSaveMessage[] | null;
   onClose: () => void;
-  onSaved?: (result: { summary: string }) => void;
+  onSaved?: (result: { summary: string; partial?: boolean }) => void;
 }
 
 function parseSseEvents(
@@ -112,9 +113,7 @@ function deriveTitle(
   fallback: string,
 ): string {
   const firstUser = messages.find((msg) => msg.role === "user");
-  const candidate = firstUser?.content.trim();
-  if (!candidate) return fallback;
-  return candidate.slice(0, 80);
+  return notebookTitle(firstUser?.content || "") || notebookTitle(fallback);
 }
 
 /**
@@ -409,7 +408,7 @@ export default function SaveToNotebookModal({
                 .join("、");
               setError(t("Could not save to: {{names}}", { names }));
             }
-            onSaved?.({ summary });
+            onSaved?.(rejected.length ? { summary, partial: true } : { summary });
             setIsLoading(false);
             if (!rejected.length) onClose();
             return;
@@ -473,6 +472,7 @@ export default function SaveToNotebookModal({
               {t("Title")}
             </label>
             <input
+              aria-label={t("Title")}
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);

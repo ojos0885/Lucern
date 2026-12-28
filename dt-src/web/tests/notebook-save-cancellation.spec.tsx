@@ -6,7 +6,10 @@ import { apiFetch } from "@/lib/api";
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/components/common/PickerShell", () => ({ default: ({ open, children }: { open: boolean; children: React.ReactNode }) => open ? <div>{children}</div> : null }));
 vi.mock("@/components/common/PickerHeader", () => ({ default: () => null }));
-vi.mock("@/lib/notebook-api", () => ({ listNotebooks: async () => [{ id: "notes", name: "My notes", record_count: 0 }], createNotebook: vi.fn() }));
+vi.mock("@/lib/notebook-api", () => ({ listNotebooks: async () => [
+  { id: "notes", name: "My notes", record_count: 0 },
+  { id: "other", name: "Other folder", record_count: 0 },
+], createNotebook: vi.fn() }));
 vi.mock("@/lib/api", () => ({ apiUrl: (url: string) => url, apiFetch: vi.fn() }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
@@ -77,4 +80,38 @@ it("shows a safe, persistent retry hint beside Save when the provider rejects th
   expect(JSON.parse(String(vi.mocked(apiFetch).mock.calls[0][1]?.body)).output).toContain("$x^2$");
   expect(save).toBeEnabled();
   expect(onClose).not.toHaveBeenCalled();
+});
+
+it("suggests readable math before clipping, but sends the original and any custom title unchanged", async () => {
+  const original = "先确认这是 $\\frac{0}{0}$ 型，" + "再看".repeat(28) +
+    "$$\n\\frac{\\sin x}{x}\n$$，最后检查定义域。";
+  const messages = [{ role: "user" as const, content: original }];
+  const onSaved = vi.fn();
+  const onClose = vi.fn();
+  vi.mocked(apiFetch).mockResolvedValueOnce(new Response(
+    'data: {"type":"result","added_to_notebooks":["notes"],"summary":"Worked"}\n\n',
+  ));
+  render(<SaveToNotebookModal open payload={payload} messages={messages} onClose={onClose} onSaved={onSaved} />);
+  fireEvent.click(await screen.findByText("My notes"));
+  fireEvent.click(screen.getByText("Other folder"));
+  const title = screen.getByRole("textbox", { name: "Title" }) as HTMLInputElement;
+  expect(title.value).toContain("0/0");
+  expect(title.value).toContain("sin");
+  expect(title.value).not.toMatch(/[$\\{}]/);
+  fireEvent.change(title, { target: { value: "My handwritten $x$" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ summary: "Worked", partial: true }));
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not save to");
+  const request = JSON.parse(String(vi.mocked(apiFetch).mock.calls[0][1]?.body));
+  expect(request.title).toBe("My handwritten $x$");
+  expect(JSON.stringify(request)).toContain(JSON.stringify(original).slice(1, -1));
+});
+
+it("cleans a reply-only fallback and leaves prices alone", async () => {
+  const source = "Cost $5 or $8. Compare $\\frac{1}{2}$ with \\(x^2\\).";
+  render(<SaveToNotebookModal open payload={{ ...payload, title: source }}
+    messages={[{ role: "assistant", content: source }]} onClose={vi.fn()} />);
+  await screen.findByText("My notes");
+  expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Cost $5 or $8. Compare 1/2 with x².");
 });
