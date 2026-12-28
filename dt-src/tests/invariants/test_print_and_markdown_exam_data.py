@@ -12,7 +12,12 @@ from deeptutor.services.session.sqlite_store import SQLiteSessionStore
 @pytest.mark.parametrize(("tested", "rate"), [(0, 0), (3, 0), (4, 75)])
 @pytest.mark.asyncio
 async def test_transfer_metrics_match_the_export(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, language: str, empty: str, tested: int, rate: int
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    language: str,
+    empty: str,
+    tested: int,
+    rate: int,
 ) -> None:
     db = tmp_path / "sheet.db"
     SQLiteSessionStore(db_path=db)

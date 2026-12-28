@@ -259,6 +259,7 @@ def _update_payload(
 ) -> dict[str, Any]:
     release = result.release if result is not None else None
     from deeptutor.services.repository_updates import source_status
+
     return {
         "current_version": result.current_version if result else installation.current_version,
         "check_enabled": check_enabled,
@@ -301,7 +302,8 @@ def _update_payload(
         "job": _job_payload(_stored_job(store)),
         "desktop_update": get_desktop_installer_updater().state().to_dict(),
         "desktop_installer_supported": os.name == "nt" and not _is_store_managed(),
-        "desktop_runtime_supported": sys.platform in {"win32", "darwin"} and not _is_store_managed(),
+        "desktop_runtime_supported": sys.platform in {"win32", "darwin"}
+        and not _is_store_managed(),
     }
 
 
@@ -431,19 +433,24 @@ async def apply_desktop_update(request: DesktopUpdateApplyRequest) -> dict[str, 
         and release.checksums_url
     )
     has_installer = bool(
-        os.name == "nt"
-        and release
-        and release.installer_url
-        and release.checksums_url
+        os.name == "nt" and release and release.installer_url and release.checksums_url
     )
     if release is None or (not has_runtime and not has_installer):
         raise HTTPException(
             status_code=409,
             detail="privateUpdates.installerUnavailable",
         )
-    if not target or target != release.version or not confirmed_key or confirmed_key != release.candidate_key:
+    if (
+        not target
+        or target != release.version
+        or not confirmed_key
+        or confirmed_key != release.candidate_key
+    ):
         raise HTTPException(status_code=409, detail="privateUpdates.installerUnavailable")
-    if result.desktop_status(shell=request.shell_version, core=request.core_version) != "installable":
+    if (
+        result.desktop_status(shell=request.shell_version, core=request.core_version)
+        != "installable"
+    ):
         raise HTTPException(
             status_code=409,
             detail="privateUpdates.alreadyUpToDate",
@@ -576,6 +583,7 @@ async def get_system_status():
     Returns:
         Dictionary containing status of backend, LLM, embeddings, and search
     """
+
     def _status_sync():
         result = {
             "backend": {"status": "online", "timestamp": datetime.now().isoformat()},

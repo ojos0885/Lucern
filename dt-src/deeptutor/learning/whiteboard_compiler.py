@@ -90,27 +90,132 @@ _MD_HEADING_LINE_RE = re.compile(r"^(\s{0,3}#{1,6}\s+)(.+)$")
 
 _PERIODIC_ELEMENTS = frozenset(
     {
-        "H", "He",
-        "Li", "Be", "B", "C", "N", "O", "F", "Ne",
-        "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar",
-        "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
-        "Ga", "Ge", "As", "Se", "Br", "Kr",
-        "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd",
-        "In", "Sn", "Sb", "Te", "I", "Xe",
-        "Cs", "Ba", "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy",
-        "Ho", "Er", "Tm", "Yb", "Lu",
-        "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg", "Tl", "Pb", "Bi",
-        "Po", "At", "Rn",
-        "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf",
-        "Es", "Fm", "Md", "No", "Lr",
-        "Rf", "Db", "Sg", "Bh", "Hs", "Mt", "Ds", "Rg", "Cn", "Nh", "Fl", "Mc",
-        "Lv", "Ts", "Og",
+        "H",
+        "He",
+        "Li",
+        "Be",
+        "B",
+        "C",
+        "N",
+        "O",
+        "F",
+        "Ne",
+        "Na",
+        "Mg",
+        "Al",
+        "Si",
+        "P",
+        "S",
+        "Cl",
+        "Ar",
+        "K",
+        "Ca",
+        "Sc",
+        "Ti",
+        "V",
+        "Cr",
+        "Mn",
+        "Fe",
+        "Co",
+        "Ni",
+        "Cu",
+        "Zn",
+        "Ga",
+        "Ge",
+        "As",
+        "Se",
+        "Br",
+        "Kr",
+        "Rb",
+        "Sr",
+        "Y",
+        "Zr",
+        "Nb",
+        "Mo",
+        "Tc",
+        "Ru",
+        "Rh",
+        "Pd",
+        "Ag",
+        "Cd",
+        "In",
+        "Sn",
+        "Sb",
+        "Te",
+        "I",
+        "Xe",
+        "Cs",
+        "Ba",
+        "La",
+        "Ce",
+        "Pr",
+        "Nd",
+        "Pm",
+        "Sm",
+        "Eu",
+        "Gd",
+        "Tb",
+        "Dy",
+        "Ho",
+        "Er",
+        "Tm",
+        "Yb",
+        "Lu",
+        "Hf",
+        "Ta",
+        "W",
+        "Re",
+        "Os",
+        "Ir",
+        "Pt",
+        "Au",
+        "Hg",
+        "Tl",
+        "Pb",
+        "Bi",
+        "Po",
+        "At",
+        "Rn",
+        "Fr",
+        "Ra",
+        "Ac",
+        "Th",
+        "Pa",
+        "U",
+        "Np",
+        "Pu",
+        "Am",
+        "Cm",
+        "Bk",
+        "Cf",
+        "Es",
+        "Fm",
+        "Md",
+        "No",
+        "Lr",
+        "Rf",
+        "Db",
+        "Sg",
+        "Bh",
+        "Hs",
+        "Mt",
+        "Ds",
+        "Rg",
+        "Cn",
+        "Nh",
+        "Fl",
+        "Mc",
+        "Lv",
+        "Ts",
+        "Og",
     }
 )
 _DIATOMIC_POLYATOMIC_ELEMENTS = frozenset(
     {"H2", "N2", "O2", "O3", "F2", "Cl2", "Br2", "I2", "P4", "S8", "C60"}
 )
-_DIGITLESS_CHEM_ALLOWLIST = frozenset({"KOH", "LiOH", "HCN", "KCN", "NaCN", "HBr", "KSCN", "HSCN", "NaSCN", "KOCN", "HOCN"})
+_DIGITLESS_CHEM_ALLOWLIST = frozenset(
+    {"KOH", "LiOH", "HCN", "KCN", "NaCN", "HBr", "KSCN", "HSCN", "NaSCN", "KOCN", "HOCN"}
+)
 _CHEM_TOKEN_SEGMENT_RE = re.compile(
     r"(\((?:[A-Z][a-z]?[0-9₀-₉]*)+\)[0-9₀-₉]*|[A-Z][a-z]?[0-9₀-₉]*)"
 )
@@ -151,21 +256,118 @@ _PROSE_WORDS_RE = re.compile(
 )
 _STOP_PROSE_WORDS = frozenset(
     {
-        "the", "this", "that", "with", "from", "into", "onto", "about", "above", "below",
-        "between", "which", "where", "when", "while", "should", "would", "could", "please",
-        "note", "warning", "example", "because", "therefore", "however", "is", "are", "was",
-        "were", "have", "has", "had", "can", "will", "for", "and", "not", "but", "use",
-        "using", "check", "see", "given", "then", "else", "step", "case", "let", "if",
-        "in", "on", "of", "to", "by", "at", "as", "or", "an", "be", "it", "we", "you",
-        "find", "solve", "value", "values", "true", "false", "both", "each", "only",
+        "the",
+        "this",
+        "that",
+        "with",
+        "from",
+        "into",
+        "onto",
+        "about",
+        "above",
+        "below",
+        "between",
+        "which",
+        "where",
+        "when",
+        "while",
+        "should",
+        "would",
+        "could",
+        "please",
+        "note",
+        "warning",
+        "example",
+        "because",
+        "therefore",
+        "however",
+        "is",
+        "are",
+        "was",
+        "were",
+        "have",
+        "has",
+        "had",
+        "can",
+        "will",
+        "for",
+        "and",
+        "not",
+        "but",
+        "use",
+        "using",
+        "check",
+        "see",
+        "given",
+        "then",
+        "else",
+        "step",
+        "case",
+        "let",
+        "if",
+        "in",
+        "on",
+        "of",
+        "to",
+        "by",
+        "at",
+        "as",
+        "or",
+        "an",
+        "be",
+        "it",
+        "we",
+        "you",
+        "find",
+        "solve",
+        "value",
+        "values",
+        "true",
+        "false",
+        "both",
+        "each",
+        "only",
     }
 )
 _MATH_FUNC_WORDS = frozenset(
     {
-        "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan",
-        "sinh", "cosh", "tanh", "log", "ln", "lg", "exp", "lim", "max", "min",
-        "sup", "inf", "det", "dim", "gcd", "lcm", "mod", "arg", "sqrt", "abs",
-        "sgn", "rank", "tr", "diag", "ker", "im", "span", "iff",
+        "sin",
+        "cos",
+        "tan",
+        "cot",
+        "sec",
+        "csc",
+        "arcsin",
+        "arccos",
+        "arctan",
+        "sinh",
+        "cosh",
+        "tanh",
+        "log",
+        "ln",
+        "lg",
+        "exp",
+        "lim",
+        "max",
+        "min",
+        "sup",
+        "inf",
+        "det",
+        "dim",
+        "gcd",
+        "lcm",
+        "mod",
+        "arg",
+        "sqrt",
+        "abs",
+        "sgn",
+        "rank",
+        "tr",
+        "diag",
+        "ker",
+        "im",
+        "span",
+        "iff",
     }
 )
 _STANDARD_SUBSCRIPT_WORDS = frozenset(
@@ -217,15 +419,19 @@ def _clean_board_markdown_headings(md: str) -> str:
 def _unicode_scripts_to_latex(text: str) -> str:
     out = re.sub(r"([A-Za-z0-9\u0391-\u03c9])[\u0304\u0305]+", r"\\overline{\1}", text)
     out = _UNICODE_SUB_RUN_RE.sub(
-        lambda m: f"_{m.group(0).translate(_UNICODE_SUB_MAP)}"
-        if len(m.group(0)) == 1
-        else f"_{{{m.group(0).translate(_UNICODE_SUB_MAP)}}}",
+        lambda m: (
+            f"_{m.group(0).translate(_UNICODE_SUB_MAP)}"
+            if len(m.group(0)) == 1
+            else f"_{{{m.group(0).translate(_UNICODE_SUB_MAP)}}}"
+        ),
         out,
     )
     out = _UNICODE_SUP_RUN_RE.sub(
-        lambda m: f"^{m.group(0).translate(_UNICODE_SUP_MAP)}"
-        if len(m.group(0)) == 1
-        else f"^{{{m.group(0).translate(_UNICODE_SUP_MAP)}}}",
+        lambda m: (
+            f"^{m.group(0).translate(_UNICODE_SUP_MAP)}"
+            if len(m.group(0)) == 1
+            else f"^{{{m.group(0).translate(_UNICODE_SUP_MAP)}}}"
+        ),
         out,
     )
     return out
@@ -286,7 +492,9 @@ def _convert_latex_lists_to_markdown(text: str) -> str:
         items = [it.strip() for it in re.split(r"\\item\b", body) if it.strip()]
         return "\n".join(f"- {it}" for it in items)
 
-    out = re.sub(r"(?<!\\)\$?\s*\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}\s*\$?", _rep_enum, text)
+    out = re.sub(
+        r"(?<!\\)\$?\s*\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}\s*\$?", _rep_enum, text
+    )
     out = re.sub(r"(?<!\\)\$?\s*\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}\s*\$?", _rep_item, out)
     return out
 
@@ -365,7 +573,11 @@ def _looks_like_chem_formula(formula: str) -> bool:
     if len(elements) == 1:
         if charge:
             # Ions like H⁺, Cl⁻, Fe³⁺, Cu²⁺, O₂²⁻
-            return len(elements[0]) == 2 or elements[0] in {"H", "O", "N", "S", "F", "I", "K"} or has_digit
+            return (
+                len(elements[0]) == 2
+                or elements[0] in {"H", "O", "N", "S", "F", "I", "K"}
+                or has_digit
+            )
         if not has_digit:
             return False
         return body_ascii in _DIATOMIC_POLYATOMIC_ELEMENTS
@@ -386,9 +598,11 @@ def _format_chem_latex(formula: str) -> str:
     body_ascii = body.translate(_UNICODE_SUB_MAP)
     body_tex = re.sub(
         r"([A-Za-z)])(\d+)",
-        lambda m: f"{m.group(1)}_{m.group(2)}"
-        if len(m.group(2)) == 1
-        else f"{m.group(1)}_{{{m.group(2)}}}",
+        lambda m: (
+            f"{m.group(1)}_{m.group(2)}"
+            if len(m.group(2)) == 1
+            else f"{m.group(1)}_{{{m.group(2)}}}"
+        ),
         body_ascii,
     )
     if charge:
@@ -661,10 +875,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
 
         # 7. CJK / Chinese punctuation / ASCII semicolon & colon
         ch = body[i]
-        if (
-            "\u4e00" <= ch <= "\u9fff"
-            or ch in "，。！？；：、（）【】《》“”‘’·—…;:"
-        ):
+        if "\u4e00" <= ch <= "\u9fff" or ch in "，。！？；：、（）【】《》“”‘’·—…;:":
             tokens.append(("BOUNDARY", ch, False))
             i += 1
             continue
@@ -748,7 +959,11 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                     else:
                         break
                 else:
-                    sub_pat = r"[A-Za-z0-9+\-*]+" if op_sc == "^" else r"(?:[A-Za-z0-9+\-]+|[\u4e00-\u9fff]{1,2})"
+                    sub_pat = (
+                        r"[A-Za-z0-9+\-*]+"
+                        if op_sc == "^"
+                        else r"(?:[A-Za-z0-9+\-]+|[\u4e00-\u9fff]{1,2})"
+                    )
                     m_sub = re.match(sub_pat, body[sc_pos + 1 :])
                     if op_sc == "_" and not has_script:
                         # Guard against snake_case English words like pep_2012, user_id and Atlas IDs like j_math.u01.t05
@@ -758,7 +973,10 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                             sub_val = m_sub.group(0)
                             if re.fullmatch(r"[a-z]{3,}", sub_val):
                                 after_sub = body[sc_pos + 1 + len(sub_val) :]
-                                if re.match(r"\.[a-z]\d+", after_sub) or sub_val not in _STANDARD_SUBSCRIPT_WORDS:
+                                if (
+                                    re.match(r"\.[a-z]\d+", after_sub)
+                                    or sub_val not in _STANDARD_SUBSCRIPT_WORDS
+                                ):
                                     break
                     if m_sub:
                         sc_pos = sc_pos + 1 + len(m_sub.group(0))
@@ -767,7 +985,11 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                         break
             if has_script:
                 # Include immediate single-letter factor like m in 2^(n-1)m
-                if sc_pos < n and body[sc_pos].isalpha() and (sc_pos + 1 >= n or not body[sc_pos + 1].isalpha()):
+                if (
+                    sc_pos < n
+                    and body[sc_pos].isalpha()
+                    and (sc_pos + 1 >= n or not body[sc_pos + 1].isalpha())
+                ):
                     sc_pos += 1
                 tokens.append(("SCRIPT", body[i:sc_pos], True))
                 i = sc_pos
@@ -991,7 +1213,9 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             mi += 1
             span_txt = "".join(tokens[k][1] for k in range(cur_s, cur_e))
             brace_bal = span_txt.count(r"\{") - span_txt.count(r"\}")
-            lr_bal = len(re.findall(r"\\left\b", span_txt)) - len(re.findall(r"\\right\b", span_txt))
+            lr_bal = len(re.findall(r"\\left\b", span_txt)) - len(
+                re.findall(r"\\right\b", span_txt)
+            )
         reconciled.append((cur_s, cur_e))
         mi += 1
     merged = reconciled
@@ -1117,11 +1341,51 @@ def _normalize_board_katex(text: str) -> str:
 
 _CHEM_UNAMBIGUOUS_METALS = frozenset(
     {
-        "Na", "Mg", "Al", "Si", "Cl", "Ca", "Mn", "Fe", "Cu", "Zn",
-        "Br", "Ag", "Ba", "Pt", "Au", "Hg", "Pb", "Li", "Cr", "Ni",
-        "Sn", "Sb", "He", "Ne", "Ar", "Kr", "Xe", "Be", "Sc", "Ti",
-        "Co", "Ga", "Ge", "Se", "Rb", "Sr", "Zr", "Nb", "Mo", "Pd",
-        "Cd", "Te", "Cs", "La", "Bi",
+        "Na",
+        "Mg",
+        "Al",
+        "Si",
+        "Cl",
+        "Ca",
+        "Mn",
+        "Fe",
+        "Cu",
+        "Zn",
+        "Br",
+        "Ag",
+        "Ba",
+        "Pt",
+        "Au",
+        "Hg",
+        "Pb",
+        "Li",
+        "Cr",
+        "Ni",
+        "Sn",
+        "Sb",
+        "He",
+        "Ne",
+        "Ar",
+        "Kr",
+        "Xe",
+        "Be",
+        "Sc",
+        "Ti",
+        "Co",
+        "Ga",
+        "Ge",
+        "Se",
+        "Rb",
+        "Sr",
+        "Zr",
+        "Nb",
+        "Mo",
+        "Pd",
+        "Cd",
+        "Te",
+        "Cs",
+        "La",
+        "Bi",
     }
 )
 _CHEM_PROTECTED_WRAPPER_RE = re.compile(
@@ -1270,7 +1534,10 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
                 inner
                 and " " not in inner
                 and not re.search(r"[\u4e00-\u9fff]", inner)
-                and (_CHEM_TEXT_WRAP_PURE_RE.fullmatch(inner) or _looks_like_math_chem_token(inner, ""))
+                and (
+                    _CHEM_TEXT_WRAP_PURE_RE.fullmatch(inner)
+                    or _looks_like_math_chem_token(inner, "")
+                )
             ):
                 masks.append(f"\\mathrm{{{inner}}}")
             else:
@@ -1338,8 +1605,14 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
     masked = _CHEM_INSIDE_MATH_TOKEN_RE.sub(_replace_chem_math, masked)
 
     # Step 5b: inside chemical reaction equations, wrap bare CO/NO/SO and single-letter elements (C, S, P, K, H, O, N, F, B)
-    if re.search(r"\\(?:rightarrow|rightleftharpoons|xleftarrow|xrightarrow|longrightarrow|leftrightarrow)|→|⇌", s):
-        has_concrete_species = bool(masks) or bool(re.search(r"\b(?:CO|NO|SO|HCl|NaOH|Fe|Cu|Zn|Mg|Al)\b|\d", masked))
+    if re.search(
+        r"\\(?:rightarrow|rightleftharpoons|xleftarrow|xrightarrow|longrightarrow|leftrightarrow)|→|⇌",
+        s,
+    ):
+        has_concrete_species = bool(masks) or bool(
+            re.search(r"\b(?:CO|NO|SO|HCl|NaOH|Fe|Cu|Zn|Mg|Al)\b|\d", masked)
+        )
+
         def _replace_eq_bare(match: re.Match[str]) -> str:
             stoich = match.group(1)
             sym = match.group(2)
@@ -1348,7 +1621,12 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
             idx = len(masks)
             masks.append(f"\\mathrm{{{sym}}}")
             return f"{stoich}@@CL_{idx}@@"
-        masked = re.sub(r"(?<![A-Za-z_\\@])(\d*)(CO|NO|SO|[HBCNOFPSK])(?![A-Za-z0-9_@])", _replace_eq_bare, masked)
+
+        masked = re.sub(
+            r"(?<![A-Za-z_\\@])(\d*)(CO|NO|SO|[HBCNOFPSK])(?![A-Za-z0-9_@])",
+            _replace_eq_bare,
+            masked,
+        )
 
     for idx in range(len(masks) - 1, -1, -1):
         masked = masked.replace(f"@@CL_{idx}@@", masks[idx])
@@ -1486,13 +1764,15 @@ def _normalize_micro_chart_spec(
                 "title_zh": norm_fn(_clean_student_heading(spec.title_zh)) or spec.title_zh,
                 "left": spec.left.model_copy(
                     update={
-                        "heading": norm_fn(_clean_student_heading(spec.left.heading)) or spec.left.heading,
+                        "heading": norm_fn(_clean_student_heading(spec.left.heading))
+                        or spec.left.heading,
                         "bullets": [norm_fn(b) for b in spec.left.bullets],
                     }
                 ),
                 "right": spec.right.model_copy(
                     update={
-                        "heading": norm_fn(_clean_student_heading(spec.right.heading)) or spec.right.heading,
+                        "heading": norm_fn(_clean_student_heading(spec.right.heading))
+                        or spec.right.heading,
                         "bullets": [norm_fn(b) for b in spec.right.bullets],
                     }
                 ),
@@ -1514,10 +1794,7 @@ def _normalize_micro_chart_spec(
                     for b in spec.bars
                 ],
                 "labels": [norm_fn(lbl) for lbl in spec.labels],
-                "series": [
-                    s.model_copy(update={"name": norm_fn(s.name)})
-                    for s in spec.series
-                ],
+                "series": [s.model_copy(update={"name": norm_fn(s.name)}) for s in spec.series],
                 "callout": (
                     spec.callout.model_copy(
                         update={
@@ -1531,12 +1808,17 @@ def _normalize_micro_chart_spec(
             }
         )
     if isinstance(spec, CausalDependencyTreeSpec):
+
         def _norm_node_sym(sym: str) -> str:
             if not is_chem or not sym:
                 return sym
             s0 = sym.strip()
             m_ion = re.fullmatch(r"([A-Z][A-Za-z0-9()_]*?)([0-9]*[+-])", s0)
-            if m_ion and "^" not in s0 and _looks_like_math_chem_token(m_ion.group(1), m_ion.group(2)):
+            if (
+                m_ion
+                and "^" not in s0
+                and _looks_like_math_chem_token(m_ion.group(1), m_ion.group(2))
+            ):
                 s0 = f"{m_ion.group(1)}^{{{m_ion.group(2)}}}"
             return normalize_chem_latex_inside_math(s0)
 
@@ -1565,20 +1847,14 @@ def _normalize_micro_chart_spec(
                 "title_zh": norm_fn(_clean_student_heading(spec.title_zh)) or spec.title_zh,
                 "x_label": norm_fn(spec.x_label),
                 "y_label": norm_fn(spec.y_label),
-                "curves": [
-                    c.model_copy(update={"label": norm_fn(c.label)})
-                    for c in spec.curves
-                ],
+                "curves": [c.model_copy(update={"label": norm_fn(c.label)}) for c in spec.curves],
                 "shaded_area": (
-                    spec.shaded_area.model_copy(
-                        update={"label": norm_fn(spec.shaded_area.label)}
-                    )
+                    spec.shaded_area.model_copy(update={"label": norm_fn(spec.shaded_area.label)})
                     if spec.shaded_area is not None
                     else None
                 ),
                 "annotations": [
-                    a.model_copy(update={"text": norm_fn(a.text)})
-                    for a in spec.annotations
+                    a.model_copy(update={"text": norm_fn(a.text)}) for a in spec.annotations
                 ],
                 "process_steps": [
                     s.model_copy(
@@ -1595,14 +1871,8 @@ def _normalize_micro_chart_spec(
         return spec.model_copy(
             update={
                 "title_zh": norm_fn(_clean_student_heading(spec.title_zh)) or spec.title_zh,
-                "vectors": [
-                    v.model_copy(update={"label": norm_fn(v.label)})
-                    for v in spec.vectors
-                ],
-                "angles": [
-                    a.model_copy(update={"label": norm_fn(a.label)})
-                    for a in spec.angles
-                ],
+                "vectors": [v.model_copy(update={"label": norm_fn(v.label)}) for v in spec.vectors],
+                "angles": [a.model_copy(update={"label": norm_fn(a.label)}) for a in spec.angles],
             }
         )
     if isinstance(spec, MatrixGridTransformSpec):
@@ -1611,18 +1881,12 @@ def _normalize_micro_chart_spec(
                 "title_zh": norm_fn(_clean_student_heading(spec.title_zh)) or spec.title_zh,
                 "det_caption": norm_fn(spec.det_caption),
                 "table_columns": [norm_fn(c) for c in spec.table_columns],
-                "table_rows": [
-                    [norm_fn(cell) for cell in row]
-                    for row in spec.table_rows
-                ],
+                "table_rows": [[norm_fn(cell) for cell in row] for row in spec.table_rows],
                 "display_matrices": [
                     m.model_copy(
                         update={
                             "label": norm_fn(m.label),
-                            "cells": [
-                                [norm_fn(cell) for cell in row]
-                                for row in m.cells
-                            ],
+                            "cells": [[norm_fn(cell) for cell in row] for row in m.cells],
                         }
                     )
                     for m in spec.display_matrices
@@ -1986,7 +2250,9 @@ class NarrationCue(StrictWhiteboardModel):
 
 class WhiteboardNarration(StrictWhiteboardModel):
     audio_url: str | None = None
-    tts_fallback_mode: Literal["opus_pack", "local_onnx", "web_speech", "silent_timer"] = "silent_timer"
+    tts_fallback_mode: Literal["opus_pack", "local_onnx", "web_speech", "silent_timer"] = (
+        "silent_timer"
+    )
     spoken_narration_zh: str
     subtitle_zh: str = ""
     duration_ms: int = Field(ge=0)
@@ -2115,7 +2381,27 @@ _SPOKEN_OP_ZH = {
 }
 
 _SPOKEN_KEEP_FUNCS = frozenset(
-    {"sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "ln", "log", "lg", "exp", "lim", "max", "min", "det", "dim", "rank"}
+    {
+        "sin",
+        "cos",
+        "tan",
+        "cot",
+        "sec",
+        "csc",
+        "arcsin",
+        "arccos",
+        "arctan",
+        "ln",
+        "log",
+        "lg",
+        "exp",
+        "lim",
+        "max",
+        "min",
+        "det",
+        "dim",
+        "rank",
+    }
 )
 
 
@@ -2156,13 +2442,17 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
         s = s[: m.start()] + f" 根号下 {inner} " + s[e1:]
     # Unwrap \text/\mathrm/\mathbf/\overline/\bar/\vec/\hat with balanced braces
     for _ in range(10):
-        m = re.search(r"\\(?:text|textrm|mathrm|mathbf|mathit|operatorname|boldsymbol|overline|bar|vec|hat|tilde|mathbb)\s*\{", s)
+        m = re.search(
+            r"\\(?:text|textrm|mathrm|mathbf|mathit|operatorname|boldsymbol|overline|bar|vec|hat|tilde|mathbb)\s*\{",
+            s,
+        )
         if not m:
             break
         b1 = s.find("{", m.start())
         e1 = _scan_balanced_braces(s, b1)
         inner = s[b1 + 1 : e1 - 1]
         s = s[: m.start()] + inner + s[e1:]
+
     # Replace known Greek / math operators / keep trig & log function names
     def _rep_cmd(match: re.Match[str]) -> str:
         cmd = match.group(1)
@@ -2178,10 +2468,26 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
     # Clean escaped braces / punctuation
     s = s.replace(r"\{", " ").replace(r"\}", " ").replace(r"\%", "%").replace(r"\|", " ")
     # Convert common exponent/subscript notation cleanly for TTS
-    s = re.sub(r"\^\{([^{}]*)\}", lambda m: " 的平方" if m.group(1).strip() == "2" else (" 的三次方" if m.group(1).strip() == "3" else ("" if m.group(1).strip() in ("+", "-") else f" 的 {m.group(1).strip()} 次方")), s)
+    s = re.sub(
+        r"\^\{([^{}]*)\}",
+        lambda m: (
+            " 的平方"
+            if m.group(1).strip() == "2"
+            else (
+                " 的三次方"
+                if m.group(1).strip() == "3"
+                else ("" if m.group(1).strip() in ("+", "-") else f" 的 {m.group(1).strip()} 次方")
+            )
+        ),
+        s,
+    )
     s = re.sub(r"\^2\b", " 的平方", s)
     s = re.sub(r"\^3\b", " 的三次方", s)
-    s = re.sub(r"\^([A-Za-z0-9+\-]+)", lambda m: "" if m.group(1) in ("+", "-") else f" 的 {m.group(1)} 次方", s)
+    s = re.sub(
+        r"\^([A-Za-z0-9+\-]+)",
+        lambda m: "" if m.group(1) in ("+", "-") else f" 的 {m.group(1)} 次方",
+        s,
+    )
     s = re.sub(r"_\{([^{}]*)\}", r"\1", s)
     s = re.sub(r"_([A-Za-z0-9\u4e00-\u9fff]+)", r"\1", s)
     # Remove any stray TeX grouping braces
@@ -2297,7 +2603,9 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
         masked = re.sub(r"f'\(\s*xi\s*\)", lambda _m: r"$f'(\xi)$", masked)
         masked = masked.replace("chi的平方", r"$\chi^2$").replace("sigma的平方", r"$\sigma^2$")
         for raw_vec, latex_vec in _SUBTITLE_TTS_VEC_MAP.items():
-            masked = re.sub(rf"(?<![A-Za-z\\]){re.escape(raw_vec)}\b", lambda _m, rep=latex_vec: rep, masked)
+            masked = re.sub(
+                rf"(?<![A-Za-z\\]){re.escape(raw_vec)}\b", lambda _m, rep=latex_vec: rep, masked
+            )
         masked = _SUBTITLE_TTS_BAR_RE.sub(lambda m: f"$\\bar{{{m.group(1)}}}$", masked)
 
         def _fix_tts_frac(m: re.Match[str]) -> str:
@@ -2319,9 +2627,15 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
         # Convert residual ASCII-TeX / bare script leaks in legacy narration strings
         masked = masked.replace("0cdot无穷大", r"$0\cdot\infty$")
         masked = re.sub(r"\[Amid\s+([A-Za-z0-9]+)\]", lambda m: f"$[A \\mid {m.group(1)}]$", masked)
-        masked = re.sub(r"\[Emid\s+([^\]]+)\]", lambda m: f"$[E \\mid {m.group(1).strip()}]$", masked)
-        masked = re.sub(r"\b([A-Z])\s+cup\s+([A-Z])\b", lambda m: f"${m.group(1)} \\cup {m.group(2)}$", masked)
-        masked = re.sub(r"\b([A-Z])\s+cap\s+([A-Z])\b", lambda m: f"${m.group(1)} \\cap {m.group(2)}$", masked)
+        masked = re.sub(
+            r"\[Emid\s+([^\]]+)\]", lambda m: f"$[E \\mid {m.group(1).strip()}]$", masked
+        )
+        masked = re.sub(
+            r"\b([A-Z])\s+cup\s+([A-Z])\b", lambda m: f"${m.group(1)} \\cup {m.group(2)}$", masked
+        )
+        masked = re.sub(
+            r"\b([A-Z])\s+cap\s+([A-Z])\b", lambda m: f"${m.group(1)} \\cap {m.group(2)}$", masked
+        )
         masked = re.sub(r"\boverline([A-Z])\b", lambda m: f"$\\overline{{{m.group(1)}}}$", masked)
         masked = re.sub(r"\bnabla\s+([A-Za-z])", lambda m: f"$\\nabla {m.group(1)}$", masked)
         # Normalize bare chemical/math scripts outside math spans (e.g. H_2O_2, Cl_2, Na^+)
@@ -2351,13 +2665,21 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
 
     # 1. Lagrange MVT (u_calc.u03.t03) must NEVER require f(a)=f(b) or sign change.
     if kp.startswith("u_calc.u03.t03") or ("拉格朗日中值定理" in topic):
-        if "端点函数值" in clean and "相等" in clean and not any(k in clean for k in ("不要求", "不需要", "误把", "无需")):
+        if (
+            "端点函数值" in clean
+            and "相等" in clean
+            and not any(k in clean for k in ("不要求", "不需要", "误把", "无需"))
+        ):
             return "拉格朗日中值定理仅要求在闭区间 $[a,b]$ 连续、在开区间 $(a,b)$ 可导，不要求端点函数值 $f(a)=f(b)$（端点等值是罗尔定理的额外前提）。"
         if "区间内是否存在定义点" in clean or "端点函数值符号" in clean:
             return "使用拉格朗日中值定理前需确认区间内无不可导点或间断点，但不要求端点函数值异号或相等。"
 
     # 2. Closed-interval continuity theorems (u_calc.u01.t13 / t14) do not require differentiability or endpoint equality.
-    if kp.startswith(("u_calc.u01.t13", "u_calc.u01.t14")) and "开区间可导" in clean and "端点等值" in clean:
+    if (
+        kp.startswith(("u_calc.u01.t13", "u_calc.u01.t14"))
+        and "开区间可导" in clean
+        and "端点等值" in clean
+    ):
         return "闭区间连续函数性质（最值定理、介值定理、零点定理）仅要求在闭区间 $[a,b]$ 上连续，不要求开区间可导或端点函数值相等。"
 
     # 3. Typo "有定义点 / 是否存在定义点 / 确保区间内无定义点" in u_calc.u03 / u_calc.u05 / u_calc.u09
@@ -2371,8 +2693,19 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
         clean = clean.replace("区间内定义点", "区间内无定义点")
 
     # 4. Na2O2 electron transfer (h_chem.u02.t02, h_chem.u03.t07, or anywhere): 1 mol Na2O2 transfers 1 mol e-, NOT 2!
-    if (kp.startswith(("h_chem.u02.t02", "h_chem.u03.t07")) or any(k in clean for k in ("过氧化钠", "Na2O2", "Na_2O_2"))) and any(
-        bad in clean for bad in ("不是1，而是2", "不是 1，而是 2", "转移2个电子", "转移 2 个电子", "转移2mol", "转移 2 mol")
+    if (
+        kp.startswith(("h_chem.u02.t02", "h_chem.u03.t07"))
+        or any(k in clean for k in ("过氧化钠", "Na2O2", "Na_2O_2"))
+    ) and any(
+        bad in clean
+        for bad in (
+            "不是1，而是2",
+            "不是 1，而是 2",
+            "转移2个电子",
+            "转移 2 个电子",
+            "转移2mol",
+            "转移 2 mol",
+        )
     ):
         return "$\\mathrm{Na}_2\\mathrm{O}_2$ 与 $\\mathrm{H}_2\\mathrm{O}$ 或 $\\mathrm{CO}_2$ 发生歧化反应时，$1\\,\\mathrm{mol}\\,\\mathrm{Na}_2\\mathrm{O}_2$ 仅转移 $1\\,\\mathrm{mol}\\,e^-$（不是 $2\\,\\mathrm{mol}$）。"
 
@@ -2382,12 +2715,19 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
 
     # 4c. Carbon monoxide formula misnamed as 二氧化碳（CO）(j_chem.u10.t08)
     if "二氧化碳（CO）" in clean or "二氧化碳(CO)" in clean:
-        clean = clean.replace("二氧化碳（CO）", "一氧化碳（$\\mathrm{CO}$）").replace("二氧化碳(CO)", "一氧化碳（$\\mathrm{CO}$）")
+        clean = clean.replace("二氧化碳（CO）", "一氧化碳（$\\mathrm{CO}$）").replace(
+            "二氧化碳(CO)", "一氧化碳（$\\mathrm{CO}$）"
+        )
 
     # 5. Cross-topic mismatched pitfalls on sulfuric acid (h_chem.u04.t02) and carboxylic acids (h_chem.u12.t02)
     if kp.startswith("h_chem.u04.t02") and "浓硝酸" in clean and "硫酸" not in clean:
         return "浓硫酸的强氧化性需在浓、加热条件下体现，与金属反应主要还原为 $\\mathrm{SO}_2$ 而非 $\\mathrm{H}_2$；常温下浓硫酸使铁、铝钝化。"
-    if kp.startswith("h_chem.u12.t02") and "甲醛" in clean and "银镜" in clean and "羧酸" not in clean:
+    if (
+        kp.startswith("h_chem.u12.t02")
+        and "甲醛" in clean
+        and "银镜" in clean
+        and "羧酸" not in clean
+    ):
         return "羧基中的碳氧双键受羟基共轭影响，不能与 $\\mathrm{H}_2$ 发生加成；酯化反应遵循「酸脱羟基、醇脱氢」的断键规律。"
 
     # 6. Lab safety: solid heating test tube mouth must tilt SLIGHTLY DOWNWARD, NEVER upward!
@@ -2399,7 +2739,11 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
         return "矩阵相似必等价（且同秩、同行列式、同迹、同特征多项式），但等价矩阵不一定相似。"
 
     # 8. Probability max/min order statistics (u_prob.u04.t06, both intuition & pitfalls): max is direct product, min is complement product!
-    if kp.startswith("u_prob.u04.t06") or ("最大值是补集乘积" in clean or "最小值是直接乘积" in clean or "最小值则是所有分布函数的直接乘积" in clean):
+    if kp.startswith("u_prob.u04.t06") or (
+        "最大值是补集乘积" in clean
+        or "最小值是直接乘积" in clean
+        or "最小值则是所有分布函数的直接乘积" in clean
+    ):
         if (
             "最大值是补集乘积" in clean
             or "最小值是直接乘积" in clean
@@ -2776,7 +3120,10 @@ def _format_coord_array(val: Any, *, lang: str = "zh") -> str | None:
     if not isinstance(val, list) or not val:
         return None
     if all(isinstance(pt, (list, tuple)) and len(pt) >= 2 for pt in val):
-        coords = [f"({_stringify_value(pt[0], lang=lang)}, {_stringify_value(pt[1], lang=lang)})" for pt in val[:6]]
+        coords = [
+            f"({_stringify_value(pt[0], lang=lang)}, {_stringify_value(pt[1], lang=lang)})"
+            for pt in val[:6]
+        ]
         suffix = "…" if len(val) > 6 else ""
         return sep.join(coords) + suffix
     if all(isinstance(pt, Mapping) and "x" in pt and "y" in pt for pt in val):
@@ -2851,16 +3198,30 @@ def _stringify_value(val: Any, *, lang: str = "zh") -> str:
         if "x" in clean and "y" in clean and not isinstance(clean["x"], (list, dict)):
             sx = _normalize_board_katex(_stringify_value(clean["x"], lang=lang))
             sy = _normalize_board_katex(_stringify_value(clean["y"], lang=lang))
-            lbl_keys = ("label_en", "label", "name_en", "name", "label_zh", "name_zh") if is_en else ("label_zh", "label", "name_zh", "name")
-            lbl = _stringify_value(next((clean[lk] for lk in lbl_keys if clean.get(lk)), ""), lang=lang)
+            lbl_keys = (
+                ("label_en", "label", "name_en", "name", "label_zh", "name_zh")
+                if is_en
+                else ("label_zh", "label", "name_zh", "name")
+            )
+            lbl = _stringify_value(
+                next((clean[lk] for lk in lbl_keys if clean.get(lk)), ""), lang=lang
+            )
             pt_str = f"{lbl}{colon}({sx}, {sy})" if lbl else f"({sx}, {sy})"
             if re.search(r"[\u4e00-\u9fff]", sx) and not re.search(r"^\d", sx):
                 pt_str = f"{sx}{colon}{sy}"
             return pt_str
 
         # {key/key_zh, value/value_zh/value_latex}
-        k_val = (clean.get("key_en") or clean.get("key") or clean.get("key_zh")) if is_en else (clean.get("key_zh") or clean.get("key"))
-        val_keys = ("value_en", "value_latex", "value", "value_zh") if is_en else ("value_zh", "value_latex", "value")
+        k_val = (
+            (clean.get("key_en") or clean.get("key") or clean.get("key_zh"))
+            if is_en
+            else (clean.get("key_zh") or clean.get("key"))
+        )
+        val_keys = (
+            ("value_en", "value_latex", "value", "value_zh")
+            if is_en
+            else ("value_zh", "value_latex", "value")
+        )
         if k_val is not None and any(vk in clean for vk in val_keys):
             vk = next(vk for vk in val_keys if vk in clean)
             sk_txt = _normalize_board_katex(_stringify_value(k_val, lang=lang))
@@ -2885,12 +3246,20 @@ def _stringify_value(val: Any, *, lang: str = "zh") -> str:
         if "from" in clean and "to" in clean:
             f_txt = _normalize_board_katex(_stringify_value(clean["from"], lang=lang))
             t_txt = _normalize_board_katex(_stringify_value(clean["to"], lang=lang))
-            lbl_raw = (clean.get("label_en") or clean.get("label") or clean.get("label_zh")) if is_en else (clean.get("label") or clean.get("label_zh"))
+            lbl_raw = (
+                (clean.get("label_en") or clean.get("label") or clean.get("label_zh"))
+                if is_en
+                else (clean.get("label") or clean.get("label_zh"))
+            )
             lbl = _normalize_board_katex(_stringify_value(lbl_raw or "", lang=lang))
             return f"{f_txt} —({lbl})→ {t_txt}" if lbl else f"{f_txt} → {t_txt}"
 
         # {label/name, to}
-        lbl_to_keys = ("label_en", "label", "name_en", "name", "label_zh", "name_zh") if is_en else ("label_zh", "label", "name_zh", "name")
+        lbl_to_keys = (
+            ("label_en", "label", "name_en", "name", "label_zh", "name_zh")
+            if is_en
+            else ("label_zh", "label", "name_zh", "name")
+        )
         if "to" in clean and any(lk in clean for lk in lbl_to_keys):
             lk = next(lk for lk in lbl_to_keys if lk in clean)
             return f"{_normalize_board_katex(_stringify_value(clean[lk], lang=lang))} → {_normalize_board_katex(_stringify_value(clean['to'], lang=lang))}"
@@ -2898,11 +3267,31 @@ def _stringify_value(val: Any, *, lang: str = "zh") -> str:
         # {left, right} or {left_label_zh, right_label_zh, ...} or {item_a, item_b, ...}
         if "left" in clean and "right" in clean:
             return f"{_normalize_board_katex(_stringify_value(clean['left'], lang=lang))} ↔ {_normalize_board_katex(_stringify_value(clean['right'], lang=lang))}"
-        if ("left_label_en" in clean and "right_label_en" in clean) or ("left_label_zh" in clean and "right_label_zh" in clean):
-            la = _stringify_value((clean.get("left_label_en") if is_en else None) or clean.get("left_label_zh") or "", lang=lang)
-            rb = _stringify_value((clean.get("right_label_en") if is_en else None) or clean.get("right_label_zh") or "", lang=lang)
-            da = _stringify_value((clean.get("left_description_en") if is_en else None) or clean.get("left_description_zh") or "", lang=lang)
-            db = _stringify_value((clean.get("right_description_en") if is_en else None) or clean.get("right_description_zh") or "", lang=lang)
+        if ("left_label_en" in clean and "right_label_en" in clean) or (
+            "left_label_zh" in clean and "right_label_zh" in clean
+        ):
+            la = _stringify_value(
+                (clean.get("left_label_en") if is_en else None) or clean.get("left_label_zh") or "",
+                lang=lang,
+            )
+            rb = _stringify_value(
+                (clean.get("right_label_en") if is_en else None)
+                or clean.get("right_label_zh")
+                or "",
+                lang=lang,
+            )
+            da = _stringify_value(
+                (clean.get("left_description_en") if is_en else None)
+                or clean.get("left_description_zh")
+                or "",
+                lang=lang,
+            )
+            db = _stringify_value(
+                (clean.get("right_description_en") if is_en else None)
+                or clean.get("right_description_zh")
+                or "",
+                lang=lang,
+            )
             l_part = (f"{la} ({da})" if is_en else f"{la}（{da}）") if da else la
             r_part = (f"{rb} ({db})" if is_en else f"{rb}（{db}）") if db else rb
             return f"{l_part} ↔ {r_part}"
@@ -2917,9 +3306,28 @@ def _stringify_value(val: Any, *, lang: str = "zh") -> str:
 
         # {label/name, value/description/formula...}
         label_keys = (
-            ("label_en", "label", "name_en", "name", "title_en", "title", "label_zh", "name_zh", "title_zh")
+            (
+                "label_en",
+                "label",
+                "name_en",
+                "name",
+                "title_en",
+                "title",
+                "label_zh",
+                "name_zh",
+                "title_zh",
+            )
             if is_en
-            else ("label_zh", "label_z_", "label_z-", "label", "name_zh", "name", "title_zh", "title")
+            else (
+                "label_zh",
+                "label_z_",
+                "label_z-",
+                "label",
+                "name_zh",
+                "name",
+                "title_zh",
+                "title",
+            )
         )
         content_keys = (
             "description_en" if is_en else "description_zh",
@@ -3011,7 +3419,10 @@ def _dict_to_bullets(val: Any, *, lang: str = "zh") -> list[str]:
                 sv = pos_map.get(sv.lower(), sv)
             sv = _wrap_if_formula_field(sk, sv)
             lbl_k = _translate_meta_key(sk, lang=lang)
-            if lbl_k in {"说明", "项目", "Description", "Note", "Meaning", "Item", "Key"} and len(val) == 1:
+            if (
+                lbl_k in {"说明", "项目", "Description", "Note", "Meaning", "Item", "Key"}
+                and len(val) == 1
+            ):
                 out.append(sv)
             else:
                 out.append(f"{lbl_k}{colon}{sv}")
@@ -3044,16 +3455,32 @@ def _fallback_contrast(title_zh: str, data: Any, *, lang: str = "zh") -> Contras
             ]
             return ContrastPairCardSpec(
                 title_zh=title_zh or default_title,
-                left=ContrastSideSpec(heading="Key Point A" if is_en else "核心要点 A", tone="info", bullets=left_bullets or ["—"]),
-                right=ContrastSideSpec(heading="Key Point B" if is_en else "核心要点 B", tone="ok", bullets=right_bullets or left_bullets or ["—"]),
+                left=ContrastSideSpec(
+                    heading="Key Point A" if is_en else "核心要点 A",
+                    tone="info",
+                    bullets=left_bullets or ["—"],
+                ),
+                right=ContrastSideSpec(
+                    heading="Key Point B" if is_en else "核心要点 B",
+                    tone="ok",
+                    bullets=right_bullets or left_bullets or ["—"],
+                ),
             )
     return ContrastPairCardSpec(
         title_zh=title_zh or default_title,
-        left=ContrastSideSpec(heading="Key Points" if is_en else "要点说明", tone="info", bullets=_dict_to_bullets(data, lang=lang)),
+        left=ContrastSideSpec(
+            heading="Key Points" if is_en else "要点说明",
+            tone="info",
+            bullets=_dict_to_bullets(data, lang=lang),
+        ),
         right=ContrastSideSpec(
             heading="Comparison" if is_en else "补充对比",
             tone="ok",
-            bullets=["Check boundary conditions and assumptions with examples" if is_en else "结合例题检查条件与边界"],
+            bullets=[
+                "Check boundary conditions and assumptions with examples"
+                if is_en
+                else "结合例题检查条件与边界"
+            ],
         ),
     )
 
@@ -3078,7 +3505,9 @@ class MicroChartDataNormalizer:
                 cand_t = str(raw_chart.get("title_zh") or "").strip()
                 if cand_t and not _CJK_RE.search(cand_t):
                     raw_t = cand_t
-            default_t = "Core Formula Anatomy" if chart_type == "formula_anatomy_card" else "Core Visual"
+            default_t = (
+                "Core Formula Anatomy" if chart_type == "formula_anatomy_card" else "Core Visual"
+            )
             resolved_title = raw_t or title_zh or default_t
         else:
             default_t = "核心公式解剖" if chart_type == "formula_anatomy_card" else "核心图解"
@@ -3090,7 +3519,9 @@ class MicroChartDataNormalizer:
         try:
             if chart_type == "formula_anatomy_card":
                 return cls._normalize_formula_anatomy(
-                    dict(raw_chart) if "hero_formula_latex" in raw_chart else (data if isinstance(data, Mapping) else {}),
+                    dict(raw_chart)
+                    if "hero_formula_latex" in raw_chart
+                    else (data if isinstance(data, Mapping) else {}),
                     resolved_title,
                     lang=lang,
                 )
@@ -3134,7 +3565,15 @@ class MicroChartDataNormalizer:
                         or ""
                     )
                     cand_role_s = str(cand_role).strip()
-                    role_label = cand_role_s if (cand_role_s and not _CJK_RE.search(cand_role_s) and cand_role_s != "符号") else "Symbol"
+                    role_label = (
+                        cand_role_s
+                        if (
+                            cand_role_s
+                            and not _CJK_RE.search(cand_role_s)
+                            and cand_role_s != "符号"
+                        )
+                        else "Symbol"
+                    )
                     cand_exp = (
                         item.get("explanation_en")
                         or item.get("meaning_en")
@@ -3157,7 +3596,9 @@ class MicroChartDataNormalizer:
                     exp_s = str(item.get("explanation_zh") or item.get("meaning_zh") or "").strip()
                 breakdowns.append(
                     FormulaAnatomySymbolItem(
-                        symbol_latex=_strip_outer_math(item.get("symbol_latex") or item.get("symbol") or ""),
+                        symbol_latex=_strip_outer_math(
+                            item.get("symbol_latex") or item.get("symbol") or ""
+                        ),
                         role_label_zh=str(role_label).strip(),
                         explanation_zh=exp_s,
                         semantic_tone=_norm_tone(item.get("semantic_tone"), "info"),
@@ -3198,10 +3639,20 @@ class MicroChartDataNormalizer:
                 cand_dt = str(data.get("title_zh") or "").strip()
                 if cand_dt and not _CJK_RE.search(cand_dt):
                     raw_title = cand_dt
-            resolved_title = raw_title or (title_zh if not _CJK_RE.search(title_zh) else "") or "Core Formula Anatomy"
-            intuition = str(data.get("intuition_one_liner_en") or data.get("intuition_one_liner_zh") or "").strip()
-            prob_solves = str(data.get("problem_it_solves_en") or data.get("problem_it_solves_zh") or "").strip()
-            bridge = str(data.get("prev_next_bridge_en") or data.get("prev_next_bridge_zh") or "").strip()
+            resolved_title = (
+                raw_title
+                or (title_zh if not _CJK_RE.search(title_zh) else "")
+                or "Core Formula Anatomy"
+            )
+            intuition = str(
+                data.get("intuition_one_liner_en") or data.get("intuition_one_liner_zh") or ""
+            ).strip()
+            prob_solves = str(
+                data.get("problem_it_solves_en") or data.get("problem_it_solves_zh") or ""
+            ).strip()
+            bridge = str(
+                data.get("prev_next_bridge_en") or data.get("prev_next_bridge_zh") or ""
+            ).strip()
             if _CJK_RE.search(intuition):
                 intuition = ""
             if _CJK_RE.search(prob_solves):
@@ -3225,7 +3676,9 @@ class MicroChartDataNormalizer:
         )
 
     @staticmethod
-    def _assign_levels(nodes: list[CausalNodeItem], edges: list[CausalEdgeItem]) -> list[CausalNodeItem]:
+    def _assign_levels(
+        nodes: list[CausalNodeItem], edges: list[CausalEdgeItem]
+    ) -> list[CausalNodeItem]:
         if not nodes:
             return nodes
         indeg: dict[str, int] = {n.id: 0 for n in nodes}
@@ -3329,13 +3782,19 @@ class MicroChartDataNormalizer:
                     ).strip()
                     sym = str(rn.get("symbol_latex") or rn.get("symbol") or lbl).strip()
                     raw_role = str(rn.get("role") or "intermediate")
-                    role = raw_role if raw_role in {"dependent", "intermediate", "independent", "condition"} else "intermediate"
+                    role = (
+                        raw_role
+                        if raw_role in {"dependent", "intermediate", "independent", "condition"}
+                        else "intermediate"
+                    )
                     _add_node(nid, lbl, symbol=sym, role=role, level=int(rn.get("level") or 0))
                 else:
                     _add_node(f"n{idx + 1}", str(rn))
             for re_item in raw_edges if isinstance(raw_edges, list) else ():
                 if isinstance(re_item, Mapping):
-                    src = str(re_item.get("from") or re_item.get("source") or re_item.get("从") or "").strip()
+                    src = str(
+                        re_item.get("from") or re_item.get("source") or re_item.get("从") or ""
+                    ).strip()
                     dst = str(re_item.get("to") or re_item.get("target") or "").strip()
                     if src and dst:
                         _add_node(src, src)
@@ -3351,7 +3810,9 @@ class MicroChartDataNormalizer:
                                 {
                                     "from": src,
                                     "to": dst,
-                                    "edge_latex": _strip_outer_math(re_item.get("edge_latex") or ""),
+                                    "edge_latex": _strip_outer_math(
+                                        re_item.get("edge_latex") or ""
+                                    ),
                                     "edge_label_zh": elbl,
                                     "path_group": str(re_item.get("path_group") or dst),
                                     "tone": _norm_tone(re_item.get("tone"), "info"),
@@ -3451,9 +3912,19 @@ class MicroChartDataNormalizer:
             for bi, br in enumerate(data["branches"], start=1):
                 if isinstance(br, Mapping):
                     cond_lbl = str(br.get("condition") or "").strip()
-                    prod_lbl = str(br.get("product") or br.get("result") or br.get("effect") or "").strip()
-                    if cond_lbl and prod_lbl and not (
-                        br.get("branch") or br.get("label") or br.get("node") or br.get("name") or br.get("title")
+                    prod_lbl = str(
+                        br.get("product") or br.get("result") or br.get("effect") or ""
+                    ).strip()
+                    if (
+                        cond_lbl
+                        and prod_lbl
+                        and not (
+                            br.get("branch")
+                            or br.get("label")
+                            or br.get("node")
+                            or br.get("name")
+                            or br.get("title")
+                        )
                     ):
                         b_id = _add_node(f"b{bi}", prod_lbl, role="independent", level=1)
                         _add_edge(r_id, b_id, cond_lbl)
@@ -3471,7 +3942,9 @@ class MicroChartDataNormalizer:
                     ).strip()
                     b_id = _add_node(f"b{bi}", b_lbl, level=1)
                     _add_edge(r_id, b_id)
-                    for si, sub in enumerate(br.get("subbranches") or br.get("children") or (), start=1):
+                    for si, sub in enumerate(
+                        br.get("subbranches") or br.get("children") or (), start=1
+                    ):
                         s_lbl = str(
                             (
                                 sub.get("label")
@@ -3520,7 +3993,9 @@ class MicroChartDataNormalizer:
         # Case 5: {root, dependencies} or {root, causes, effects?} or {steps}
         elif "root" in data and ("dependencies" in data or "causes" in data):
             r_id = _add_node("root", str(data["root"]), role="dependent", level=0)
-            for idx, dep in enumerate(data.get("dependencies") or data.get("causes") or (), start=1):
+            for idx, dep in enumerate(
+                data.get("dependencies") or data.get("causes") or (), start=1
+            ):
                 d_lbl = _stringify_value(dep, lang=lang)
                 if d_lbl:
                     d_id = _add_node(f"d{idx}", d_lbl, level=1)
@@ -3546,9 +4021,7 @@ class MicroChartDataNormalizer:
 
         cls._assign_levels(nodes, edges)
         sub_txt = str(
-            (raw_chart.get("subtitle_en") if is_en else None)
-            or raw_chart.get("subtitle_zh")
-            or ""
+            (raw_chart.get("subtitle_en") if is_en else None) or raw_chart.get("subtitle_zh") or ""
         ).strip()
         if is_en and _CJK_RE.search(sub_txt):
             sub_txt = ""
@@ -3582,25 +4055,35 @@ class MicroChartDataNormalizer:
                 l_payload = {
                     k: v
                     for k, v in l_raw.items()
-                    if str(k).lower() not in (_DROP_METADATA_KEYS | {"heading", "heading_en", "formula_latex"})
+                    if str(k).lower()
+                    not in (_DROP_METADATA_KEYS | {"heading", "heading_en", "formula_latex"})
                 }
             r_payload = r_raw.get("bullets")
             if r_payload is None:
                 r_payload = {
                     k: v
                     for k, v in r_raw.items()
-                    if str(k).lower() not in (_DROP_METADATA_KEYS | {"heading", "heading_en", "formula_latex"})
+                    if str(k).lower()
+                    not in (_DROP_METADATA_KEYS | {"heading", "heading_en", "formula_latex"})
                 }
             return ContrastPairCardSpec(
                 title_zh=title_zh,
                 left=ContrastSideSpec(
-                    heading=str((l_raw.get("heading_en") if is_en else None) or l_raw.get("heading") or ("Positive / Left" if is_en else "正例 / 左侧")),
+                    heading=str(
+                        (l_raw.get("heading_en") if is_en else None)
+                        or l_raw.get("heading")
+                        or ("Positive / Left" if is_en else "正例 / 左侧")
+                    ),
                     tone=_norm_tone(l_raw.get("tone"), "ok"),
                     bullets=_dict_to_bullets(l_payload, lang=lang),
                     formula_latex=_strip_outer_math(l_raw.get("formula_latex") or ""),
                 ),
                 right=ContrastSideSpec(
-                    heading=str((r_raw.get("heading_en") if is_en else None) or r_raw.get("heading") or ("Counterexample / Right" if is_en else "反例 / 右侧")),
+                    heading=str(
+                        (r_raw.get("heading_en") if is_en else None)
+                        or r_raw.get("heading")
+                        or ("Counterexample / Right" if is_en else "反例 / 右侧")
+                    ),
                     tone=_norm_tone(r_raw.get("tone"), "risk"),
                     bullets=_dict_to_bullets(r_payload, lang=lang),
                     formula_latex=_strip_outer_math(r_raw.get("formula_latex") or ""),
@@ -3625,21 +4108,59 @@ class MicroChartDataNormalizer:
                     if r_side:
                         right_bullets.append(r_side)
                     continue
-                la = str((p.get("label_a_en") if is_en else None) or p.get("label_a") or p.get("a_title") or (None if is_en else p.get("label_a_zh")) or "").strip()
-                lb = str((p.get("label_b_en") if is_en else None) or p.get("label_b") or p.get("b_title") or (None if is_en else p.get("label_b_zh")) or "").strip()
-                da = _stringify_value((p.get("description_a_en") if is_en else None) or p.get("description_a") or p.get("a") or (None if is_en else p.get("description_a_zh")) or "", lang=lang)
-                db = _stringify_value((p.get("description_b_en") if is_en else None) or p.get("description_b") or p.get("b") or (None if is_en else p.get("description_b_zh")) or "", lang=lang)
+                la = str(
+                    (p.get("label_a_en") if is_en else None)
+                    or p.get("label_a")
+                    or p.get("a_title")
+                    or (None if is_en else p.get("label_a_zh"))
+                    or ""
+                ).strip()
+                lb = str(
+                    (p.get("label_b_en") if is_en else None)
+                    or p.get("label_b")
+                    or p.get("b_title")
+                    or (None if is_en else p.get("label_b_zh"))
+                    or ""
+                ).strip()
+                da = _stringify_value(
+                    (p.get("description_a_en") if is_en else None)
+                    or p.get("description_a")
+                    or p.get("a")
+                    or (None if is_en else p.get("description_a_zh"))
+                    or "",
+                    lang=lang,
+                )
+                db = _stringify_value(
+                    (p.get("description_b_en") if is_en else None)
+                    or p.get("description_b")
+                    or p.get("b")
+                    or (None if is_en else p.get("description_b_zh"))
+                    or "",
+                    lang=lang,
+                )
                 if idx == 0 and len(pairs_list) == 1:
                     if la:
                         left_head = la
                     if lb:
                         right_head = lb
-                left_bullets.append(f"{la}{colon}{da}" if (la and da and len(pairs_list) > 1) else (da or la or _stringify_value(p, lang=lang)))
-                right_bullets.append(f"{lb}{colon}{db}" if (lb and db and len(pairs_list) > 1) else (db or lb or _stringify_value(p, lang=lang)))
+                left_bullets.append(
+                    f"{la}{colon}{da}"
+                    if (la and da and len(pairs_list) > 1)
+                    else (da or la or _stringify_value(p, lang=lang))
+                )
+                right_bullets.append(
+                    f"{lb}{colon}{db}"
+                    if (lb and db and len(pairs_list) > 1)
+                    else (db or lb or _stringify_value(p, lang=lang))
+                )
             return ContrastPairCardSpec(
                 title_zh=title_zh,
-                left=ContrastSideSpec(heading=left_head, tone="info", bullets=[b for b in left_bullets if b] or ["—"]),
-                right=ContrastSideSpec(heading=right_head, tone="ok", bullets=[b for b in right_bullets if b] or ["—"]),
+                left=ContrastSideSpec(
+                    heading=left_head, tone="info", bullets=[b for b in left_bullets if b] or ["—"]
+                ),
+                right=ContrastSideSpec(
+                    heading=right_head, tone="ok", bullets=[b for b in right_bullets if b] or ["—"]
+                ),
             )
 
         # {items: [...]} or {pair: [...]}
@@ -3649,10 +4170,28 @@ class MicroChartDataNormalizer:
                 first, second = seq[0], seq[1]
                 def_a = "Compare A" if is_en else "对照 A"
                 def_b = "Compare B" if is_en else "对照 B"
-                h1 = str(first.get("name") or first.get("label") or def_a) if isinstance(first, Mapping) else def_a
-                h2 = str(second.get("name") or second.get("label") or def_b) if isinstance(second, Mapping) else def_b
-                b1 = _dict_to_bullets(first.get("description") if isinstance(first, Mapping) and first.get("description") else first, lang=lang)
-                b2 = _dict_to_bullets(second.get("description") if isinstance(second, Mapping) and second.get("description") else second, lang=lang)
+                h1 = (
+                    str(first.get("name") or first.get("label") or def_a)
+                    if isinstance(first, Mapping)
+                    else def_a
+                )
+                h2 = (
+                    str(second.get("name") or second.get("label") or def_b)
+                    if isinstance(second, Mapping)
+                    else def_b
+                )
+                b1 = _dict_to_bullets(
+                    first.get("description")
+                    if isinstance(first, Mapping) and first.get("description")
+                    else first,
+                    lang=lang,
+                )
+                b2 = _dict_to_bullets(
+                    second.get("description")
+                    if isinstance(second, Mapping) and second.get("description")
+                    else second,
+                    lang=lang,
+                )
                 if len(seq) > 2:
                     mid = (len(seq) + 1) // 2
                     b1 = [_stringify_value(x, lang=lang) for x in seq[:mid]]
@@ -3667,11 +4206,18 @@ class MicroChartDataNormalizer:
         # Arbitrary 2-key dict
         keys = [k for k in data.keys() if str(k).strip().lower() not in _DROP_METADATA_KEYS]
         if len(keys) == 2:
-            k1, k2 = _translate_meta_key(keys[0], lang=lang), _translate_meta_key(keys[1], lang=lang)
+            k1, k2 = (
+                _translate_meta_key(keys[0], lang=lang),
+                _translate_meta_key(keys[1], lang=lang),
+            )
             return ContrastPairCardSpec(
                 title_zh=title_zh,
-                left=ContrastSideSpec(heading=k1, tone="info", bullets=_dict_to_bullets(data[keys[0]], lang=lang)),
-                right=ContrastSideSpec(heading=k2, tone="ok", bullets=_dict_to_bullets(data[keys[1]], lang=lang)),
+                left=ContrastSideSpec(
+                    heading=k1, tone="info", bullets=_dict_to_bullets(data[keys[0]], lang=lang)
+                ),
+                right=ContrastSideSpec(
+                    heading=k2, tone="ok", bullets=_dict_to_bullets(data[keys[1]], lang=lang)
+                ),
             )
 
         # Single-key list dict (e.g. {"对比": [...]})
@@ -3681,8 +4227,16 @@ class MicroChartDataNormalizer:
             hk = _translate_meta_key(keys[0], lang=lang)
             return ContrastPairCardSpec(
                 title_zh=title_zh,
-                left=ContrastSideSpec(heading=f"{hk} (Part 1)" if is_en else f"{hk}（前组）", tone="info", bullets=[_stringify_value(x, lang=lang) for x in arr[:mid]] or ["—"]),
-                right=ContrastSideSpec(heading=f"{hk} (Part 2)" if is_en else f"{hk}（后组）", tone="ok", bullets=[_stringify_value(x, lang=lang) for x in arr[mid:]] or ["—"]),
+                left=ContrastSideSpec(
+                    heading=f"{hk} (Part 1)" if is_en else f"{hk}（前组）",
+                    tone="info",
+                    bullets=[_stringify_value(x, lang=lang) for x in arr[:mid]] or ["—"],
+                ),
+                right=ContrastSideSpec(
+                    heading=f"{hk} (Part 2)" if is_en else f"{hk}（后组）",
+                    tone="ok",
+                    bullets=[_stringify_value(x, lang=lang) for x in arr[mid:]] or ["—"],
+                ),
             )
 
         return _fallback_contrast(title_zh, data, lang=lang)
@@ -3698,9 +4252,7 @@ class MicroChartDataNormalizer:
         is_en = lang == "en"
         item_pfx = "Item " if is_en else "项"
         sub_txt = str(
-            (raw_chart.get("subtitle_en") if is_en else None)
-            or raw_chart.get("subtitle_zh")
-            or ""
+            (raw_chart.get("subtitle_en") if is_en else None) or raw_chart.get("subtitle_zh") or ""
         )
         if is_en and _CJK_RE.search(sub_txt):
             sub_txt = ""
@@ -3738,9 +4290,15 @@ class MicroChartDataNormalizer:
             for ds_idx, ds in enumerate(data["datasets"]):
                 if not isinstance(ds, Mapping):
                     continue
-                ds_name = str(ds.get("label") or ds.get("name") or (f"Series {ds_idx + 1}" if is_en else f"系列 {ds_idx + 1}"))
+                ds_name = str(
+                    ds.get("label")
+                    or ds.get("name")
+                    or (f"Series {ds_idx + 1}" if is_en else f"系列 {ds_idx + 1}")
+                )
                 raw_vals = ds.get("data") or ds.get("values") or []
-                vals = [(_to_float(v) or 0.0) for v in raw_vals] if isinstance(raw_vals, list) else []
+                vals = (
+                    [(_to_float(v) or 0.0) for v in raw_vals] if isinstance(raw_vals, list) else []
+                )
                 series.append(KpiSeriesItem(name=ds_name, values=vals))
                 if ds_idx == 0:
                     first_vals = vals
@@ -3762,8 +4320,27 @@ class MicroChartDataNormalizer:
                 )
 
         # Paired array forms: {labels, values}, {periods, percentages}, {x_axis, y_axis}, {steps, progress}, etc.
-        label_keys = ("labels", "periods", "x_axis", "steps", "elements", "methods", "groups", "concentrations", "layers")
-        val_keys = ("values", "percentages", "y_axis", "progress", "scores", "pH_values", "means", "weights")
+        label_keys = (
+            "labels",
+            "periods",
+            "x_axis",
+            "steps",
+            "elements",
+            "methods",
+            "groups",
+            "concentrations",
+            "layers",
+        )
+        val_keys = (
+            "values",
+            "percentages",
+            "y_axis",
+            "progress",
+            "scores",
+            "pH_values",
+            "means",
+            "weights",
+        )
         lbl_arr = next((data[k] for k in label_keys if isinstance(data.get(k), list)), None)
         val_arr = next((data[k] for k in val_keys if isinstance(data.get(k), list)), None)
         if lbl_arr is not None and val_arr is not None:
@@ -3772,11 +4349,15 @@ class MicroChartDataNormalizer:
                 bars = [
                     KpiBarItem(
                         label=str(lbl_arr[i]) if i < len(lbl_arr) else f"{item_pfx}{i + 1}",
-                        value=parsed_vals[i] if (i < len(parsed_vals) and parsed_vals[i] is not None) else 0.0,
+                        value=parsed_vals[i]
+                        if (i < len(parsed_vals) and parsed_vals[i] is not None)
+                        else 0.0,
                     )
                     for i in range(max(len(lbl_arr), len(parsed_vals)))
                 ]
-                return KpiComparisonBarSpec(title_zh=title_zh, bars=bars, labels=[b.label for b in bars])
+                return KpiComparisonBarSpec(
+                    title_zh=title_zh, bars=bars, labels=[b.label for b in bars]
+                )
 
         # Multi-array numeric dict (e.g., {periods, chromosome_counts, chromatid_counts, dna_counts} or {labels, crystal, non_crystal})
         list_keys = [k for k, v in data.items() if isinstance(v, list) and v]
@@ -3792,7 +4373,10 @@ class MicroChartDataNormalizer:
                 else [f"{stage_pfx}{i + 1}" for i in range(len(data[numeric_series_keys[0]]))]
             )
             series = [
-                KpiSeriesItem(name=_translate_meta_key(sk, lang=lang), values=[(_to_float(v) or 0.0) for v in data[sk]])
+                KpiSeriesItem(
+                    name=_translate_meta_key(sk, lang=lang),
+                    values=[(_to_float(v) or 0.0) for v in data[sk]],
+                )
                 for sk in numeric_series_keys
             ]
             first_vals = series[0].values
@@ -3811,11 +4395,27 @@ class MicroChartDataNormalizer:
             bars = []
             for idx, item in enumerate(seq):
                 if isinstance(item, Mapping):
-                    num = next((_to_float(item[k]) for k in ("value", "score", "count", "pct") if _to_float(item.get(k)) is not None), None)
+                    num = next(
+                        (
+                            _to_float(item[k])
+                            for k in ("value", "score", "count", "pct")
+                            if _to_float(item.get(k)) is not None
+                        ),
+                        None,
+                    )
                     if num is not None:
-                        bars.append(KpiBarItem(label=str(item.get("label") or item.get("name") or f"{item_pfx}{idx + 1}"), value=num))
+                        bars.append(
+                            KpiBarItem(
+                                label=str(
+                                    item.get("label") or item.get("name") or f"{item_pfx}{idx + 1}"
+                                ),
+                                value=num,
+                            )
+                        )
             if bars:
-                return KpiComparisonBarSpec(title_zh=title_zh, bars=bars, labels=[b.label for b in bars])
+                return KpiComparisonBarSpec(
+                    title_zh=title_zh, bars=bars, labels=[b.label for b in bars]
+                )
 
         return _fallback_contrast(title_zh, data, lang=lang)
 
@@ -3863,8 +4463,22 @@ class MicroChartDataNormalizer:
                 ymax += 1.0
             return ([xmin, xmax], [ymin, ymax])
 
-        x_lbl = str(data.get("x_label") or (data.get("x_axis")[0] if isinstance(data.get("x_axis"), list) and data.get("x_axis") else data.get("x_axis") or ""))
-        y_lbl = str(data.get("y_label") or (data.get("y_axis")[0] if isinstance(data.get("y_axis"), list) and data.get("y_axis") else data.get("y_axis") or ""))
+        x_lbl = str(
+            data.get("x_label")
+            or (
+                data.get("x_axis")[0]
+                if isinstance(data.get("x_axis"), list) and data.get("x_axis")
+                else data.get("x_axis") or ""
+            )
+        )
+        y_lbl = str(
+            data.get("y_label")
+            or (
+                data.get("y_axis")[0]
+                if isinstance(data.get("y_axis"), list) and data.get("y_axis")
+                else data.get("y_axis") or ""
+            )
+        )
 
         # Canonical curves[]
         if isinstance(data.get("curves"), list) and data["curves"]:
@@ -3876,7 +4490,10 @@ class MicroChartDataNormalizer:
                         curves.append(
                             FunctionCurveItem(
                                 id=str(rc.get("id") or f"c{idx + 1}"),
-                                label=str(rc.get("label") or (f"Curve {idx + 1}" if is_en else f"曲线 {idx + 1}")),
+                                label=str(
+                                    rc.get("label")
+                                    or (f"Curve {idx + 1}" if is_en else f"曲线 {idx + 1}")
+                                ),
                                 points=pts,
                                 tone=_norm_tone(rc.get("tone"), "focal"),
                             )
@@ -3918,7 +4535,14 @@ class MicroChartDataNormalizer:
                     )
         if named_curves:
             xr, yr = _bounds(named_curves)
-            return FunctionMicroElementSpec(title_zh=title_zh, x_range=xr, y_range=yr, curves=named_curves, x_label=x_lbl, y_label=y_lbl)
+            return FunctionMicroElementSpec(
+                title_zh=title_zh,
+                x_range=xr,
+                y_range=yr,
+                curves=named_curves,
+                x_label=x_lbl,
+                y_label=y_lbl,
+            )
 
         # {points} or {data_points}
         raw_pts = data.get("points") or data.get("data_points")
@@ -3927,10 +4551,22 @@ class MicroChartDataNormalizer:
             if pts:
                 curve = FunctionCurveItem(id="c1", label=title_zh, points=pts, tone="focal")
                 xr, yr = _bounds([curve])
-                return FunctionMicroElementSpec(title_zh=title_zh, x_range=xr, y_range=yr, curves=[curve], x_label=x_lbl, y_label=y_lbl)
+                return FunctionMicroElementSpec(
+                    title_zh=title_zh,
+                    x_range=xr,
+                    y_range=yr,
+                    curves=[curve],
+                    x_label=x_lbl,
+                    y_label=y_lbl,
+                )
 
         # {x, y}, {x_values, y_values}, {x_axis, y_axis}, {labels, values}
-        for xk, yk in (("x", "y"), ("x_values", "y_values"), ("x_axis", "y_axis"), ("labels", "values")):
+        for xk, yk in (
+            ("x", "y"),
+            ("x_values", "y_values"),
+            ("x_axis", "y_axis"),
+            ("labels", "values"),
+        ):
             if isinstance(data.get(xk), list) and isinstance(data.get(yk), list):
                 xs_raw, ys_raw = data[xk], data[yk]
                 pts: list[list[float]] = []
@@ -3944,7 +4580,14 @@ class MicroChartDataNormalizer:
                 if pts:
                     curve = FunctionCurveItem(id="c1", label=title_zh, points=pts, tone="focal")
                     xr, yr = _bounds([curve])
-                    return FunctionMicroElementSpec(title_zh=title_zh, x_range=xr, y_range=yr, curves=[curve], x_label=x_lbl, y_label=y_lbl)
+                    return FunctionMicroElementSpec(
+                        title_zh=title_zh,
+                        x_range=xr,
+                        y_range=yr,
+                        curves=[curve],
+                        x_label=x_lbl,
+                        y_label=y_lbl,
+                    )
 
         # {elements: [...]}, {steps: [...]}, {functions: [...]}, {methods: [...]}, {segments: [...]}
         seq = (
@@ -3964,15 +4607,40 @@ class MicroChartDataNormalizer:
                         curves_from_elems.append(
                             FunctionCurveItem(
                                 id=f"c{idx}",
-                                label=str(item.get("label") or item.get("name") or (f"Curve {idx}" if is_en else f"曲线 {idx}")),
+                                label=str(
+                                    item.get("label")
+                                    or item.get("name")
+                                    or (f"Curve {idx}" if is_en else f"曲线 {idx}")
+                                ),
                                 points=pts,
                                 tone="focal" if idx == 1 else "info",
                             )
                         )
                     lbl_order = (
-                        ("label_en", "label", "name_en", "name", "title_en", "title", "step", "label_zh", "name_zh", "title_zh")
+                        (
+                            "label_en",
+                            "label",
+                            "name_en",
+                            "name",
+                            "title_en",
+                            "title",
+                            "step",
+                            "label_zh",
+                            "name_zh",
+                            "title_zh",
+                        )
                         if is_en
-                        else ("label_zh", "label_z_", "label_z-", "label", "name_zh", "name", "title_zh", "title", "step")
+                        else (
+                            "label_zh",
+                            "label_z_",
+                            "label_z-",
+                            "label",
+                            "name_zh",
+                            "name",
+                            "title_zh",
+                            "title",
+                            "step",
+                        )
                     )
                     lbl = str(
                         next((item.get(lk) for lk in lbl_order if item.get(lk)), None)
@@ -4044,7 +4712,11 @@ class MicroChartDataNormalizer:
                 else:
                     s = _stringify_value(item, lang=lang)
                     if s:
-                        steps_out.append(FunctionProcessStepItem(label=f"Point {idx}" if is_en else f"要点 {idx}", description=s))
+                        steps_out.append(
+                            FunctionProcessStepItem(
+                                label=f"Point {idx}" if is_en else f"要点 {idx}", description=s
+                            )
+                        )
             if curves_from_elems:
                 xr, yr = _bounds(curves_from_elems)
                 return FunctionMicroElementSpec(
@@ -4081,7 +4753,9 @@ class MicroChartDataNormalizer:
 
         arrows: list[VectorArrowItem] = []
 
-        def _rescale(raw_arrows: list[tuple[float, float, float, float, str, AnatomyTone, bool]]) -> list[VectorArrowItem]:
+        def _rescale(
+            raw_arrows: list[tuple[float, float, float, float, str, AnatomyTone, bool]],
+        ) -> list[VectorArrowItem]:
             if not raw_arrows:
                 return []
             xs = [v for a in raw_arrows for v in (a[0], a[2])]
@@ -4120,14 +4794,29 @@ class MicroChartDataNormalizer:
                 dashed = bool(v.get("dashed"))
                 lbl = str(v.get("label") or v.get("name") or f"v{idx + 1}")
                 if all(k in v for k in ("x1", "y1", "x2", "y2")):
-                    x1, y1, x2, y2 = _to_float(v["x1"]), _to_float(v["y1"]), _to_float(v["x2"]), _to_float(v["y2"])
+                    x1, y1, x2, y2 = (
+                        _to_float(v["x1"]),
+                        _to_float(v["y1"]),
+                        _to_float(v["x2"]),
+                        _to_float(v["y2"]),
+                    )
                     if None not in (x1, y1, x2, y2):
                         collected.append((x1, y1, x2, y2, lbl, tone, dashed))  # type: ignore[arg-type]
                         continue
                 start = v.get("start") or v.get("from") or v.get("tail")
                 end = v.get("end") or v.get("to") or v.get("head")
-                if isinstance(start, (list, tuple)) and isinstance(end, (list, tuple)) and len(start) >= 2 and len(end) >= 2:
-                    x1, y1, x2, y2 = _to_float(start[0]), _to_float(start[1]), _to_float(end[0]), _to_float(end[1])
+                if (
+                    isinstance(start, (list, tuple))
+                    and isinstance(end, (list, tuple))
+                    and len(start) >= 2
+                    and len(end) >= 2
+                ):
+                    x1, y1, x2, y2 = (
+                        _to_float(start[0]),
+                        _to_float(start[1]),
+                        _to_float(end[0]),
+                        _to_float(end[1]),
+                    )
                     if None not in (x1, y1, x2, y2):
                         collected.append((x1, y1, x2, y2, lbl, tone, dashed))  # type: ignore[arg-type]
                         continue
@@ -4136,9 +4825,13 @@ class MicroChartDataNormalizer:
                 ang = _to_float(v.get("angle"))
                 if ang is None:
                     d_str = str(v.get("direction") or "").lower()
-                    ang = {"right": 0.0, "up": 90.0, "left": 180.0, "down": 270.0}.get(d_str, idx * 45.0)
+                    ang = {"right": 0.0, "up": 90.0, "left": 180.0, "down": 270.0}.get(
+                        d_str, idx * 45.0
+                    )
                 rad = math.radians(ang)
-                collected.append((0.0, 0.0, length * math.cos(rad), length * math.sin(rad), lbl, tone, dashed))
+                collected.append(
+                    (0.0, 0.0, length * math.cos(rad), length * math.sin(rad), lbl, tone, dashed)
+                )
             arrows = _rescale(collected)
 
         elif isinstance(data.get("forces"), list):
@@ -4151,13 +4844,27 @@ class MicroChartDataNormalizer:
                 ang = _to_float(f.get("angle"))
                 if ang is None:
                     d_str = str(f.get("direction") or "").lower()
-                    ang = {"right": 0.0, "up": 90.0, "left": 180.0, "down": 270.0}.get(d_str, idx * 45.0)
+                    ang = {"right": 0.0, "up": 90.0, "left": 180.0, "down": 270.0}.get(
+                        d_str, idx * 45.0
+                    )
                 rad = math.radians(ang)
-                collected_f.append((0.0, 0.0, mag * math.cos(rad), mag * math.sin(rad), lbl, _norm_tone(f.get("tone"), "focal" if idx == 0 else "info"), bool(f.get("dashed"))))
+                collected_f.append(
+                    (
+                        0.0,
+                        0.0,
+                        mag * math.cos(rad),
+                        mag * math.sin(rad),
+                        lbl,
+                        _norm_tone(f.get("tone"), "focal" if idx == 0 else "info"),
+                        bool(f.get("dashed")),
+                    )
+                )
             arrows = _rescale(collected_f)
 
         if arrows:
-            return VectorForceDiagramSpec(title_zh=title_zh, view_box=[320.0, 220.0], vectors=arrows)
+            return VectorForceDiagramSpec(
+                title_zh=title_zh, view_box=[320.0, 220.0], vectors=arrows
+            )
 
         return _fallback_contrast(title_zh, data, lang=lang)
 
@@ -4183,10 +4890,17 @@ class MicroChartDataNormalizer:
             m_nums = [[_to_float(c) for c in r] for r in raw_2x2]
             if all(c is not None for r in m_nums for c in r):
                 basis = data.get("basis_labels")
-                b_labels = [str(basis[0]), str(basis[1])] if isinstance(basis, list) and len(basis) >= 2 else ["e1", "e2"]
+                b_labels = (
+                    [str(basis[0]), str(basis[1])]
+                    if isinstance(basis, list) and len(basis) >= 2
+                    else ["e1", "e2"]
+                )
                 return MatrixGridTransformSpec(
                     title_zh=title_zh,
-                    matrix_2x2=[[float(m_nums[0][0]), float(m_nums[0][1])], [float(m_nums[1][0]), float(m_nums[1][1])]],  # type: ignore[arg-type]
+                    matrix_2x2=[
+                        [float(m_nums[0][0]), float(m_nums[0][1])],
+                        [float(m_nums[1][0]), float(m_nums[1][1])],
+                    ],  # type: ignore[arg-type]
                     show_unit_square=bool(data.get("show_unit_square", True)),
                     basis_labels=b_labels,
                     det_caption=str(data.get("det_caption") or ""),
@@ -4212,7 +4926,11 @@ class MicroChartDataNormalizer:
                     cols.append(_translate_meta_key(c, lang=lang))
 
             raw_cells = data.get("cells")
-            if isinstance(raw_cells, list) and raw_cells and all(isinstance(cell, Mapping) for cell in raw_cells):
+            if (
+                isinstance(raw_cells, list)
+                and raw_cells
+                and all(isinstance(cell, Mapping) for cell in raw_cells)
+            ):
                 row_labels = [
                     _stringify_value(
                         (r.get("name_en") or r.get("label_en") if is_en else None)
@@ -4227,16 +4945,33 @@ class MicroChartDataNormalizer:
                     for r in data["rows"]
                 ]
                 n_rows = len(row_labels)
-                n_cols = len(cols) if cols else (max((int(c.get("column", 0)) for c in raw_cells), default=0) + 1)
+                n_cols = (
+                    len(cols)
+                    if cols
+                    else (max((int(c.get("column", 0)) for c in raw_cells), default=0) + 1)
+                )
                 grid: list[list[str]] = [["" for _ in range(n_cols)] for _ in range(n_rows)]
                 for cell in raw_cells:
                     ri = cell.get("row")
                     ci = cell.get("column")
-                    if isinstance(ri, int) and isinstance(ci, int) and 0 <= ri < n_rows and 0 <= ci < n_cols:
-                        c_val = (cell.get("value_en") if is_en else None) or cell.get("value") or (None if is_en else cell.get("value_zh")) or ""
+                    if (
+                        isinstance(ri, int)
+                        and isinstance(ci, int)
+                        and 0 <= ri < n_rows
+                        and 0 <= ci < n_cols
+                    ):
+                        c_val = (
+                            (cell.get("value_en") if is_en else None)
+                            or cell.get("value")
+                            or (None if is_en else cell.get("value_zh"))
+                            or ""
+                        )
                         grid[ri][ci] = _stringify_value(c_val, lang=lang)
                 if any(row_labels):
-                    table_cols = ["Item" if is_en else "项目", *(cols or [f"{col_pfx}{i + 1}" for i in range(n_cols)])]
+                    table_cols = [
+                        "Item" if is_en else "项目",
+                        *(cols or [f"{col_pfx}{i + 1}" for i in range(n_cols)]),
+                    ]
                     t_rows = [[row_labels[i], *grid[i]] for i in range(n_rows)]
                 else:
                     table_cols = cols or [f"{col_pfx}{i + 1}" for i in range(n_cols)]
@@ -4265,7 +5000,9 @@ class MicroChartDataNormalizer:
                         ]
                     if not cols:
                         cols = [_translate_meta_key(k, lang=lang) for k in raw_keys]
-                    t_rows.append([_stringify_value(r.get(c, ""), lang=lang) for c in (raw_keys or cols)])
+                    t_rows.append(
+                        [_stringify_value(r.get(c, ""), lang=lang) for c in (raw_keys or cols)]
+                    )
                 else:
                     t_rows.append([_stringify_value(r, lang=lang)])
             if not cols and t_rows:
@@ -4341,7 +5078,11 @@ def _build_narration(
             if idx < len(parts)
             else max(400, duration_ms - cursor_ms)
         )
-        end_ms = min(duration_ms, cursor_ms + span_ms) if idx < len(parts) else max(cursor_ms + 200, duration_ms)
+        end_ms = (
+            min(duration_ms, cursor_ms + span_ms)
+            if idx < len(parts)
+            else max(cursor_ms + 200, duration_ms)
+        )
         cues.append(
             NarrationCue(
                 cue_id=f"{frame_id}_cue_{idx}",
@@ -4477,7 +5218,9 @@ def _enhance_whiteboard_kit_html(html: str) -> str:
         return html
     enhanced = html
     if "</head>" in enhanced:
-        enhanced = enhanced.replace("</head>", f"{_WB_KIT_ENHANCE_MARKER}{_WB_KIT_COMPACT_CSS}</head>", 1)
+        enhanced = enhanced.replace(
+            "</head>", f"{_WB_KIT_ENHANCE_MARKER}{_WB_KIT_COMPACT_CSS}</head>", 1
+        )
     elif "<body" in enhanced:
         enhanced = f"{_WB_KIT_ENHANCE_MARKER}{_WB_KIT_COMPACT_CSS}{enhanced}"
     else:
@@ -4528,14 +5271,39 @@ def _build_default_step_keyframes(
                 "highlight_refs": ["hyp_c", "inner_sq"],
                 "values": {"a": 3.0, "b": 4.0},
             },
-            {"frame_index": 4, "reveal_aux_up_to": 2, "values": {"a": 3.0, "b": 4.0}, "highlight_refs": []},
+            {
+                "frame_index": 4,
+                "reveal_aux_up_to": 2,
+                "values": {"a": 3.0, "b": 4.0},
+                "highlight_refs": [],
+            },
         ]
     if scene_id == "h_math.u07.line_plane_parallel":
         return [
-            {"frame_index": 1, "reveal_aux_up_to": 0, "values": {"t": 0.5}, "camera": {"yaw_deg": 35, "pitch_deg": 25}},
-            {"frame_index": 2, "reveal_aux_up_to": 1, "values": {"t": 0.5}, "camera": {"yaw_deg": 50, "pitch_deg": 28}},
-            {"frame_index": 3, "reveal_aux_up_to": 2, "values": {"t": 0.25}, "camera": {"yaw_deg": 20, "pitch_deg": 32}},
-            {"frame_index": 4, "reveal_aux_up_to": 2, "values": {"t": 0.5}, "camera": {"yaw_deg": 35, "pitch_deg": 25}},
+            {
+                "frame_index": 1,
+                "reveal_aux_up_to": 0,
+                "values": {"t": 0.5},
+                "camera": {"yaw_deg": 35, "pitch_deg": 25},
+            },
+            {
+                "frame_index": 2,
+                "reveal_aux_up_to": 1,
+                "values": {"t": 0.5},
+                "camera": {"yaw_deg": 50, "pitch_deg": 28},
+            },
+            {
+                "frame_index": 3,
+                "reveal_aux_up_to": 2,
+                "values": {"t": 0.25},
+                "camera": {"yaw_deg": 20, "pitch_deg": 32},
+            },
+            {
+                "frame_index": 4,
+                "reveal_aux_up_to": 2,
+                "values": {"t": 0.5},
+                "camera": {"yaw_deg": 35, "pitch_deg": 25},
+            },
         ]
 
     if isinstance(scene, Mapping):
@@ -4547,11 +5315,15 @@ def _build_default_step_keyframes(
         for p in scene.get("params") or ():
             if isinstance(p, Mapping) and p.get("name"):
                 pname = str(p["name"])
-                val = p.get("witness_init") if p.get("witness_init") is not None else p.get("initial")
+                val = (
+                    p.get("witness_init") if p.get("witness_init") is not None else p.get("initial")
+                )
                 if val is not None:
                     std_values[pname] = val
         if default_params:
-            valid_names = {str(p.get("name")) for p in (scene.get("params") or ()) if isinstance(p, Mapping)}
+            valid_names = {
+                str(p.get("name")) for p in (scene.get("params") or ()) if isinstance(p, Mapping)
+            }
             for k, v in default_params.items():
                 if k in valid_names and v is not None:
                     std_values[k] = v
@@ -4584,8 +5356,14 @@ def _build_default_step_keyframes(
             f3["highlight_refs"] = palette_keys[1:] or [palette_keys[0]]
         if is_3d:
             f1["camera"] = {"yaw_deg": round(base_yaw, 1), "pitch_deg": round(base_pitch, 1)}
-            f2["camera"] = {"yaw_deg": round(base_yaw + 15.0, 1), "pitch_deg": round(base_pitch + 3.0, 1)}
-            f3["camera"] = {"yaw_deg": round(base_yaw - 15.0, 1), "pitch_deg": round(base_pitch + 7.0, 1)}
+            f2["camera"] = {
+                "yaw_deg": round(base_yaw + 15.0, 1),
+                "pitch_deg": round(base_pitch + 3.0, 1),
+            }
+            f3["camera"] = {
+                "yaw_deg": round(base_yaw - 15.0, 1),
+                "pitch_deg": round(base_pitch + 7.0, 1),
+            }
             f4["camera"] = {"yaw_deg": round(base_yaw, 1), "pitch_deg": round(base_pitch, 1)}
         return [f1, f2, f3, f4]
 
@@ -4599,7 +5377,12 @@ def _build_default_step_keyframes(
             "reveal_aux_up_to": 2,
             "values": dict(cex_kit_values) if cex_kit_values else dict(std_kit_values),
         },
-        {"frame_index": 4, "reveal_aux_up_to": 2, "values": dict(std_kit_values), "highlight_refs": []},
+        {
+            "frame_index": 4,
+            "reveal_aux_up_to": 2,
+            "values": dict(std_kit_values),
+            "highlight_refs": [],
+        },
     ]
 
 
@@ -4706,7 +5489,9 @@ def _resolve_pinned_lab(
                     scene_id=block.scene_id,
                     default_params=block.params,
                 )
-                return block.model_copy(update={"id": "pinned_kit", "step_keyframes": kfs}, deep=True)
+                return block.model_copy(
+                    update={"id": "pinned_kit", "step_keyframes": kfs}, deep=True
+                )
     return None
 
 
@@ -4826,7 +5611,9 @@ def _compile_source_a(
     raw_frames = [f for f in (record.get("frames") or ()) if isinstance(f, Mapping)]
     resolved_topic_id = str(record.get("topic_id") or topic_id or "").strip() or None
     resolved_subject_id = str(record.get("subject_id") or subject_id or "").strip() or None
-    is_chem = (resolved_subject_id in {"h_chem", "j_chem"}) or kp_id.startswith(("h_chem.", "j_chem."))
+    is_chem = (resolved_subject_id in {"h_chem", "j_chem"}) or kp_id.startswith(
+        ("h_chem.", "j_chem.")
+    )
     board_norm_fn = normalize_chem_board_text if is_chem else _normalize_board_katex
     raw_topic_name = _clean_student_heading(record.get("topic_name_zh") or kp_id) or kp_id
     topic_name = board_norm_fn(raw_topic_name) or raw_topic_name
@@ -4851,10 +5638,14 @@ def _compile_source_a(
     )
 
     dmc_raw = record.get("declarative_micro_chart")
-    dmc_title = _clean_student_heading((dmc_raw or {}).get("title_zh") if isinstance(dmc_raw, Mapping) else "")
+    dmc_title = _clean_student_heading(
+        (dmc_raw or {}).get("title_zh") if isinstance(dmc_raw, Mapping) else ""
+    )
     dmc_spec = (
         _normalize_micro_chart_spec(
-            MicroChartDataNormalizer.normalize(dmc_raw, title_zh=dmc_title or f"{topic_name} · 微图"),
+            MicroChartDataNormalizer.normalize(
+                dmc_raw, title_zh=dmc_title or f"{topic_name} · 微图"
+            ),
             is_chem=is_chem,
         )
         if isinstance(dmc_raw, Mapping)
@@ -4867,7 +5658,9 @@ def _compile_source_a(
     kit_block = _resolve_kit_lab_block(kp_id, "f1_kit", raw_topic_name)
     if kit_block is not None:
         kit_block = kit_block.model_copy(
-            update={"title": board_norm_fn(_clean_student_heading(kit_block.title)) or raw_topic_name}
+            update={
+                "title": board_norm_fn(_clean_student_heading(kit_block.title)) or raw_topic_name
+            }
         )
         if anatomy_spec is not None and kit_block.scene_id:
             anatomy_spec = _apply_byrne_refs_to_anatomy(anatomy_spec, kit_block.scene_id)
@@ -4886,7 +5679,10 @@ def _compile_source_a(
         ):
             diag_rec = None
         diag_svg = str((diag_rec or {}).get("rendered_svg") or "").strip()
-        clean_diag = _clean_student_heading((diag_rec or {}).get("name_zh") or raw_topic_name) or raw_topic_name
+        clean_diag = (
+            _clean_student_heading((diag_rec or {}).get("name_zh") or raw_topic_name)
+            or raw_topic_name
+        )
         diag_caption = board_norm_fn(clean_diag) or clean_diag
         # Reject mismatched IVT/continuity boilerplate diagrams stamped onto
         # unrelated topics (e.g., 函数四性 / 分段函数) when an accurate chart/anatomy exists.
@@ -4928,7 +5724,24 @@ def _compile_source_a(
         query_text = f"{heading_text or ''} {board_text or ''}"
         raw_tokens = re.findall(r"[\u4e00-\u9fff]{2,}", query_text)
         tokens: list[str] = []
-        stop_words = {"引入", "展开", "核对", "收尾", "总结", "概念", "基础", "应用", "公式", "规则", "处理", "输入", "输出", "经过", "自己", "每段"}
+        stop_words = {
+            "引入",
+            "展开",
+            "核对",
+            "收尾",
+            "总结",
+            "概念",
+            "基础",
+            "应用",
+            "公式",
+            "规则",
+            "处理",
+            "输入",
+            "输出",
+            "经过",
+            "自己",
+            "每段",
+        }
         for tok in raw_tokens:
             if tok not in stop_words and tok not in tokens:
                 tokens.append(tok)
@@ -4984,7 +5797,12 @@ def _compile_source_a(
     ) -> tuple[str, str]:
         if not matched_fc:
             return clean_base, ""
-        if len(clean_base) >= 90 or "\n-" in clean_base or "\n•" in clean_base or clean_base.lstrip().startswith("#"):
+        if (
+            len(clean_base) >= 90
+            or "\n-" in clean_base
+            or "\n•" in clean_base
+            or clean_base.lstrip().startswith("#")
+        ):
             return clean_base, ""
         sections: list[str] = []
         if clean_base:
@@ -5009,7 +5827,9 @@ def _compile_source_a(
         pitfall_txt = _extract_pitfall_text(matched_fc.get("top3_pitfalls_zh"))
 
         if intuition_txt and intuition_txt not in clean_base:
-            label = "直觉理解" if frame_idx == 1 else ("结构要点" if frame_idx == total else "拆解思路")
+            label = (
+                "直觉理解" if frame_idx == 1 else ("结构要点" if frame_idx == total else "拆解思路")
+            )
             sections.append(f"- **{label}**：{intuition_txt}")
             narration_extra = intuition_txt
         if frame_idx == 1 and why_txt and why_txt not in intuition_txt:
@@ -5072,9 +5892,15 @@ def _compile_source_a(
         else:
             phase = "p2_build"
 
-        raw_heading = _clean_student_heading(rf.get("heading_zh") or rf.get("title_zh") or raw_topic_name) or raw_topic_name
+        raw_heading = (
+            _clean_student_heading(rf.get("heading_zh") or rf.get("title_zh") or raw_topic_name)
+            or raw_topic_name
+        )
         heading_title = board_norm_fn(raw_heading) or raw_heading
-        raw_kp_zh = _clean_student_heading(rf.get("keypoint_zh") or raw_heading or raw_topic_name) or raw_heading
+        raw_kp_zh = (
+            _clean_student_heading(rf.get("keypoint_zh") or raw_heading or raw_topic_name)
+            or raw_heading
+        )
         raw_kp_zh = _truncate_preserving_math(raw_kp_zh, 24)
         keypoint_zh = board_norm_fn(raw_kp_zh) or raw_kp_zh
         subtitle_zh = board_norm_fn(_clean_student_heading(rf.get("subtitle_zh") or ""))
@@ -5124,7 +5950,9 @@ def _compile_source_a(
                     id=f"{frame_id}_chart",
                     chart_type=dmc_chart_type,
                     title_zh=dmc_spec.title_zh,
-                    subtitle_zh=board_norm_fn(_clean_student_heading((dmc_raw or {}).get("subtitle_zh") or "")),
+                    subtitle_zh=board_norm_fn(
+                        _clean_student_heading((dmc_raw or {}).get("subtitle_zh") or "")
+                    ),
                     normalized_spec=dmc_spec,
                 )
             )
@@ -5160,15 +5988,29 @@ def _compile_source_a(
             q_zh_raw = board_norm_fn(_clean_student_heading(raw_qc.get("question_zh") or ""))
             q_zh = _sanitize_offline_quick_check(q_zh_raw, expected_canon, board_md)
             if q_zh:
-                blocks.append(QuickCheckAnchorBlock(id=f"{frame_id}_qc_anchor", check_id=check_id, prompt=q_zh))
+                blocks.append(
+                    QuickCheckAnchorBlock(
+                        id=f"{frame_id}_qc_anchor", check_id=check_id, prompt=q_zh
+                    )
+                )
                 qc_spec = WhiteboardQuickCheckSpec(
                     check_id=check_id,
                     kc_id=kp_id,
                     question_zh=q_zh,
                     expected_answer_canonical=expected_canon,
-                    accepted_variants=[str(v).strip() for v in (raw_qc.get("accepted_variants") or ()) if str(v).strip()],
-                    sympy_expr=(str(raw_qc["sympy_expr"]).strip() if raw_qc.get("sympy_expr") else None),
-                    praise_zh=board_norm_fn(str(raw_qc.get("praise_zh") or raw_qc.get("praise_z_") or "思路准确！").strip()),
+                    accepted_variants=[
+                        str(v).strip()
+                        for v in (raw_qc.get("accepted_variants") or ())
+                        if str(v).strip()
+                    ],
+                    sympy_expr=(
+                        str(raw_qc["sympy_expr"]).strip() if raw_qc.get("sympy_expr") else None
+                    ),
+                    praise_zh=board_norm_fn(
+                        str(
+                            raw_qc.get("praise_zh") or raw_qc.get("praise_z_") or "思路准确！"
+                        ).strip()
+                    ),
                     gentle_nudge_zh=board_norm_fn(str(raw_qc.get("gentle_nudge_zh") or "").strip()),
                     anchor_frame_id=frame_id,
                     anchor_block_id=board_id,
@@ -5177,7 +6019,9 @@ def _compile_source_a(
         raw_spoken = str(rf.get("spoken_narration_zh") or raw_heading).strip()
         raw_sub = str(rf.get("narration_subtitle_zh") or "").strip()
         if len(raw_spoken) < 42 and narration_extra:
-            base_sub = raw_sub if raw_sub else _sanitize_subtitle_display_text(raw_spoken, is_chem=is_chem)
+            base_sub = (
+                raw_sub if raw_sub else _sanitize_subtitle_display_text(raw_spoken, is_chem=is_chem)
+            )
             raw_sub = f"{base_sub.rstrip('。')}。{board_norm_fn(narration_extra)}"
             raw_spoken = f"{raw_spoken.rstrip('。')}。{_clean_spoken_text(narration_extra)}"
         narration = _build_narration(
@@ -5222,7 +6066,9 @@ def _compile_source_a(
             id="persistent_chart",
             chart_type=dmc_chart_type,
             title_zh=dmc_spec.title_zh,
-            subtitle_zh=board_norm_fn(_clean_student_heading((dmc_raw or {}).get("subtitle_zh") or "")),
+            subtitle_zh=board_norm_fn(
+                _clean_student_heading((dmc_raw or {}).get("subtitle_zh") or "")
+            ),
             normalized_spec=dmc_spec,
         )
 
@@ -5294,16 +6140,17 @@ def _compile_source_b(
         if kit_block is None
         else None
     )
-    if (
-        diag_rec
-        and str(diag_rec.get("visual_tier") or "").strip().lower() == "semantic_blueprint"
-    ):
+    if diag_rec and str(diag_rec.get("visual_tier") or "").strip().lower() == "semantic_blueprint":
         # Source B always renders a structured KaTeX ContrastPairCardSpec; skip generic clipart.
         diag_rec = None
 
     intuition = board_norm_fn(
         _sanitize_feynman_pitfall(
-            str(feynman.get("intuition_30s_zh") or kp_desc or f"围绕「{kp_name}」建立直观物理/几何图像。").strip(),
+            str(
+                feynman.get("intuition_30s_zh")
+                or kp_desc
+                or f"围绕「{kp_name}」建立直观物理/几何图像。"
+            ).strip(),
             kp_id=kp_id,
             topic_name=raw_kp_name,
         )
@@ -5317,7 +6164,10 @@ def _compile_source_b(
     )
     boundary = board_norm_fn(
         _sanitize_feynman_pitfall(
-            str(feynman.get("boundary_counterexample_zh") or "注意前提假设与定义域边界，切勿无条件套用结论。").strip(),
+            str(
+                feynman.get("boundary_counterexample_zh")
+                or "注意前提假设与定义域边界，切勿无条件套用结论。"
+            ).strip(),
             kp_id=kp_id,
             topic_name=raw_kp_name,
         )
@@ -5341,27 +6191,37 @@ def _compile_source_b(
         if (b.get("why_this_step_zh") or b.get("everyday_analogy_zh"))
     ]
     step_md = board_norm_fn(
-        "\n".join(step_md_lines) if step_md_lines else f"1. 识别已知条件与目标量\n2. 套用「{kp_name}」核心关系并验证边界"
+        "\n".join(step_md_lines)
+        if step_md_lines
+        else f"1. 识别已知条件与目标量\n2. 套用「{kp_name}」核心关系并验证边界"
     )
 
     contrast_spec = _normalize_micro_chart_spec(
         ContrastPairCardSpec(
             title_zh=f"{kp_name} · 正误对照",
             left=ContrastSideSpec(heading="正确直觉", tone="ok", bullets=[intuition, why_invent]),
-            right=ContrastSideSpec(heading="高频易错", tone="risk", bullets=[boundary, *pitfalls[:2]]),
+            right=ContrastSideSpec(
+                heading="高频易错", tone="risk", bullets=[boundary, *pitfalls[:2]]
+            ),
         ),
         is_chem=is_chem,
     )
 
     f1_blocks: list[WhiteboardBlock] = [
         ConceptHeadingBlock(id="f1_head", title=kp_name, subtitle="核心直觉与引入动机"),
-        BoardMarkdownBlock(id="f1_board", markdown=board_norm_fn(f"{intuition}\n\n**为什么需要它**：{why_invent}"), tone="analogy"),
+        BoardMarkdownBlock(
+            id="f1_board",
+            markdown=board_norm_fn(f"{intuition}\n\n**为什么需要它**：{why_invent}"),
+            tone="analogy",
+        ),
     ]
     diag_block: DiagramSvgBlock | None = None
     if kit_block is not None:
         f1_blocks.append(kit_block)
     elif diag_rec and str(diag_rec.get("rendered_svg") or "").strip():
-        diag_cap = board_norm_fn(_clean_student_heading(diag_rec.get("name_zh") or raw_kp_name)) or kp_name
+        diag_cap = (
+            board_norm_fn(_clean_student_heading(diag_rec.get("name_zh") or raw_kp_name)) or kp_name
+        )
         diag_block = DiagramSvgBlock(
             id="f1_diag",
             svg=str(diag_rec["rendered_svg"]),
@@ -5377,7 +6237,13 @@ def _compile_source_b(
 
     f3_blocks: list[WhiteboardBlock] = [
         ConceptHeadingBlock(id="f3_head", title=f"{kp_name} · 边界与易错点", subtitle="条件核验"),
-        BoardMarkdownBlock(id="f3_board", markdown=board_norm_fn(f"**失效边界**：{boundary}\n\n" + "\n".join(f"- {p}" for p in pitfalls)), tone="pitfall"),
+        BoardMarkdownBlock(
+            id="f3_board",
+            markdown=board_norm_fn(
+                f"**失效边界**：{boundary}\n\n" + "\n".join(f"- {p}" for p in pitfalls)
+            ),
+            tone="pitfall",
+        ),
         MicroChartBlock(
             id="f3_chart",
             chart_type="contrast_pair_card",
@@ -5406,7 +6272,9 @@ def _compile_source_b(
         sympy_expr=None,
         praise_zh=board_norm_fn("抓住了核心前提，可以进入全屏闯关练习了。"),
         gentle_nudge_zh=board_norm_fn("提示：回忆一下这个知识点在什么条件下容易失效？"),
-        must_include_any=[[w for w in ("边界", "条件", "前提", "定义域", "守恒")]] if not pitfalls else [],
+        must_include_any=[[w for w in ("边界", "条件", "前提", "定义域", "守恒")]]
+        if not pitfalls
+        else [],
         anchor_frame_id="f4",
         anchor_block_id="f4_board",
     )
@@ -5432,7 +6300,12 @@ def _compile_source_b(
             lesson_phase="p2_build",
             keypoint_zh="关键推导步骤",
             blocks=f2_blocks,
-            narration=_build_narration("接下来看核心推导步骤，理清每一步为什么要这样做。", frame_id="f2", block_id="f2_board", is_chem=is_chem),
+            narration=_build_narration(
+                "接下来看核心推导步骤，理清每一步为什么要这样做。",
+                frame_id="f2",
+                block_id="f2_board",
+                is_chem=is_chem,
+            ),
         ),
         WhiteboardLessonFrame(
             frame_id="f3",
@@ -5454,7 +6327,9 @@ def _compile_source_b(
             lesson_phase="p3_l0_demo",
             keypoint_zh="快速自检收尾",
             blocks=f4_blocks,
-            narration=_build_narration("完成下面这个小检查，就能自信进入全屏闯关。", frame_id="f4", block_id="f4_board"),
+            narration=_build_narration(
+                "完成下面这个小检查，就能自信进入全屏闯关。", frame_id="f4", block_id="f4_board"
+            ),
             quick_check=qc_spec,
         ),
     ]
@@ -5482,7 +6357,9 @@ def _compile_source_b(
         source_mode="offline_compiled",
         total_frames=len(frames),
         frames=frames,
-        estimated_minutes=max(1.0, round(sum(f.narration.duration_ms for f in frames) / 60000.0, 1)),
+        estimated_minutes=max(
+            1.0, round(sum(f.narration.duration_ms for f in frames) / 60000.0, 1)
+        ),
         persistent_visual=persistent_visual,
         pinned_lab=pinned_lab,
         feynman_intuition_zh=_resolve_feynman_intuition(feynman, fallback=intuition),
@@ -5508,7 +6385,9 @@ def _compile_source_c(
         if target_kp is not None:
             break
 
-    raw_kp_title = _clean_student_heading(target_kp.name if target_kp is not None else kp_id) or kp_id
+    raw_kp_title = (
+        _clean_student_heading(target_kp.name if target_kp is not None else kp_id) or kp_id
+    )
     kp_title = _normalize_board_katex(raw_kp_title) or raw_kp_title
     kp_desc = _normalize_board_katex(
         str(getattr(target_kp, "description", "") or "")
@@ -5524,12 +6403,20 @@ def _compile_source_c(
     contrast_spec = _normalize_micro_chart_spec(
         ContrastPairCardSpec(
             title_zh=f"{kp_title} · 原书重点对照",
-            left=ContrastSideSpec(heading=f"原书核心要点 [p.{page_no}]", tone="info", bullets=[kp_desc]),
-            right=ContrastSideSpec(heading="自检抓手", tone="ok", bullets=["能用自己的话复述定义与适用条件", "能独立完成 1 道对应例题"]),
+            left=ContrastSideSpec(
+                heading=f"原书核心要点 [p.{page_no}]", tone="info", bullets=[kp_desc]
+            ),
+            right=ContrastSideSpec(
+                heading="自检抓手",
+                tone="ok",
+                bullets=["能用自己的话复述定义与适用条件", "能独立完成 1 道对应例题"],
+            ),
         )
     )
     qc_id = f"{kp_id}:f3:qc"
-    qc_prompt = _normalize_board_katex(f"结合原书 [p.{page_no}]，概括「{kp_title}」的核心结论或适用条件。")
+    qc_prompt = _normalize_board_katex(
+        f"结合原书 [p.{page_no}]，概括「{kp_title}」的核心结论或适用条件。"
+    )
 
     frames = [
         WhiteboardLessonFrame(
@@ -5538,10 +6425,23 @@ def _compile_source_c(
             lesson_phase="p1_hook",
             keypoint_zh="原书核心定位",
             blocks=[
-                ConceptHeadingBlock(id="f1_head", title=kp_title, subtitle=f"对应教材片段 [p.{page_no}]", citation=citation),
-                BoardMarkdownBlock(id="f1_board", markdown=_normalize_board_katex(f"**核心目标**：{kp_desc}"), tone="analogy"),
+                ConceptHeadingBlock(
+                    id="f1_head",
+                    title=kp_title,
+                    subtitle=f"对应教材片段 [p.{page_no}]",
+                    citation=citation,
+                ),
+                BoardMarkdownBlock(
+                    id="f1_board",
+                    markdown=_normalize_board_katex(f"**核心目标**：{kp_desc}"),
+                    tone="analogy",
+                ),
             ],
-            narration=_build_narration(f"这一节我们学习 {raw_kp_title}，对应原书第 {page_no} 页。", frame_id="f1", block_id="f1_board"),
+            narration=_build_narration(
+                f"这一节我们学习 {raw_kp_title}，对应原书第 {page_no} 页。",
+                frame_id="f1",
+                block_id="f1_board",
+            ),
         ),
         WhiteboardLessonFrame(
             frame_id="f2",
@@ -5549,11 +6449,22 @@ def _compile_source_c(
             lesson_phase="p2_build",
             keypoint_zh="重点结构对照",
             blocks=[
-                ConceptHeadingBlock(id="f2_head", title=f"{kp_title} · 结构化拆解", citation=citation),
+                ConceptHeadingBlock(
+                    id="f2_head", title=f"{kp_title} · 结构化拆解", citation=citation
+                ),
                 BoardMarkdownBlock(id="f2_board", markdown=kp_desc, tone="neutral"),
-                MicroChartBlock(id="f2_chart", chart_type="contrast_pair_card", title_zh=contrast_spec.title_zh, normalized_spec=contrast_spec),
+                MicroChartBlock(
+                    id="f2_chart",
+                    chart_type="contrast_pair_card",
+                    title_zh=contrast_spec.title_zh,
+                    normalized_spec=contrast_spec,
+                ),
             ],
-            narration=_build_narration(f"把原书第 {page_no} 页的叙述拆成概念要点和自检抓手两部分。", frame_id="f2", block_id="f2_board"),
+            narration=_build_narration(
+                f"把原书第 {page_no} 页的叙述拆成概念要点和自检抓手两部分。",
+                frame_id="f2",
+                block_id="f2_board",
+            ),
         ),
         WhiteboardLessonFrame(
             frame_id="f3",
@@ -5561,11 +6472,19 @@ def _compile_source_c(
             lesson_phase="p3_l0_demo",
             keypoint_zh="课中轻测收尾",
             blocks=[
-                ConceptHeadingBlock(id="f3_head", title=f"{kp_title} · 15 秒自检", citation=citation),
-                BoardMarkdownBlock(id="f3_board", markdown=f"回忆第 {page_no} 页的核心条件后，尝试完成下方轻测。", tone="neutral"),
+                ConceptHeadingBlock(
+                    id="f3_head", title=f"{kp_title} · 15 秒自检", citation=citation
+                ),
+                BoardMarkdownBlock(
+                    id="f3_board",
+                    markdown=f"回忆第 {page_no} 页的核心条件后，尝试完成下方轻测。",
+                    tone="neutral",
+                ),
                 QuickCheckAnchorBlock(id="f3_qc_anchor", check_id=qc_id, prompt=qc_prompt),
             ],
-            narration=_build_narration("试着用自己的话回答下面的小问题，然后进入练习。", frame_id="f3", block_id="f3_board"),
+            narration=_build_narration(
+                "试着用自己的话回答下面的小问题，然后进入练习。", frame_id="f3", block_id="f3_board"
+            ),
             quick_check=WhiteboardQuickCheckSpec(
                 check_id=qc_id,
                 kc_id=kp_id,
@@ -5573,7 +6492,9 @@ def _compile_source_c(
                 expected_answer_canonical=kp_desc,
                 accepted_variants=[kp_title, kp_desc],
                 praise_zh=_normalize_board_katex("梳理得很清晰！"),
-                gentle_nudge_zh=_normalize_board_katex(f"可以再看一眼原书第 {page_no} 页的关键定义。"),
+                gentle_nudge_zh=_normalize_board_katex(
+                    f"可以再看一眼原书第 {page_no} 页的关键定义。"
+                ),
                 anchor_frame_id="f3",
                 anchor_block_id="f3_board",
             ),
@@ -5588,7 +6509,9 @@ def _compile_source_c(
         source_mode=source_mode,
         total_frames=len(frames),
         frames=frames,
-        estimated_minutes=max(1.0, round(sum(f.narration.duration_ms for f in frames) / 60000.0, 1)),
+        estimated_minutes=max(
+            1.0, round(sum(f.narration.duration_ms for f in frames) / 60000.0, 1)
+        ),
         persistent_visual=MicroChartBlock(
             id="persistent_chart",
             chart_type="contrast_pair_card",
@@ -5812,7 +6735,9 @@ def _resolve_intl_kit_lab_block(
     engine = str(vb.get("engine") or "").strip()
     template_id = str(vb.get("template_id") or "").strip()
     scene_id = str(vb.get("scene_id") or "").strip()
-    raw_params = vb.get("param_overrides") if engine == "lucern_geom_v1" else vb.get("default_params")
+    raw_params = (
+        vb.get("param_overrides") if engine == "lucern_geom_v1" else vb.get("default_params")
+    )
     if not isinstance(raw_params, Mapping):
         raw_params = vb.get("default_params")
     default_params = dict(raw_params) if isinstance(raw_params, Mapping) else {}
@@ -5908,14 +6833,16 @@ def compile_international_whiteboard_deck(kc_id: str) -> WhiteboardLessonDeck | 
     course_en = str(record.get("course_en") or "").strip()
     unit_en = str(record.get("unit_en") or "").strip()
     en_topic_label = kc_en
-    en_subtitle_raw = f"{course_en} · {unit_en}" if (course_en and unit_en) else (course_en or unit_en)
-    en_subtitle = _normalize_board_katex(_clean_student_heading(en_subtitle_raw)) if en_subtitle_raw else ""
+    en_subtitle_raw = (
+        f"{course_en} · {unit_en}" if (course_en and unit_en) else (course_en or unit_en)
+    )
+    en_subtitle = (
+        _normalize_board_katex(_clean_student_heading(en_subtitle_raw)) if en_subtitle_raw else ""
+    )
 
     anatomy_raw = record.get("formula_anatomy_card")
     anatomy_title_hint = (
-        str(anatomy_raw.get("title_en") or "").strip()
-        if isinstance(anatomy_raw, Mapping)
-        else ""
+        str(anatomy_raw.get("title_en") or "").strip() if isinstance(anatomy_raw, Mapping) else ""
     )
     if not anatomy_title_hint and isinstance(anatomy_raw, Mapping):
         cand_a_t = str(anatomy_raw.get("title_zh") or "").strip()
@@ -5960,9 +6887,7 @@ def compile_international_whiteboard_deck(kc_id: str) -> WhiteboardLessonDeck | 
     raw_diag = str(record.get("diagram_svg") or "").strip()
     raw_problem_spec = record.get("problem_spec")
     param_spec = (
-        raw_problem_spec.get("param_spec")
-        if isinstance(raw_problem_spec, Mapping)
-        else None
+        raw_problem_spec.get("param_spec") if isinstance(raw_problem_spec, Mapping) else None
     )
     diag_svg = _instantiate_intl_diagram_svg(raw_diag, param_spec)
     raw_vb = record.get("visualizer_binding")
@@ -6010,17 +6935,19 @@ def compile_international_whiteboard_deck(kc_id: str) -> WhiteboardLessonDeck | 
         if not raw_kp:
             cand_kp = str(rf.get("heading_zh") or "").strip()
             raw_kp = cand_kp if (cand_kp and not _CJK_RE.search(cand_kp)) else en_topic_label
-        heading_title = _normalize_board_katex(
-            _clean_student_heading(raw_kp) or en_topic_label
+        heading_title = _normalize_board_katex(_clean_student_heading(raw_kp) or en_topic_label)
+        keypoint_zh = (
+            heading_title
+            if len(heading_title) <= 48
+            else _truncate_preserving_math(heading_title, 48)
         )
-        keypoint_zh = heading_title if len(heading_title) <= 48 else _truncate_preserving_math(heading_title, 48)
-        raw_bm = str(rf.get("board_markdown_en") or rf.get("board_markdown") or heading_title).strip()
+        raw_bm = str(
+            rf.get("board_markdown_en") or rf.get("board_markdown") or heading_title
+        ).strip()
         if _CJK_RE.search(raw_bm):
             raw_bm = _INTL_CJK_PAREN_RE.sub("", raw_bm).strip()
         raw_bm = _convert_latex_lists_to_markdown(raw_bm)
-        board_md = _normalize_board_katex(
-            _clean_board_markdown_headings(raw_bm)
-        )
+        board_md = _normalize_board_katex(_clean_board_markdown_headings(raw_bm))
         board_id = f"{frame_id}_board"
 
         blocks: list[WhiteboardBlock] = [
@@ -6234,10 +7161,14 @@ def _versioned_deck(
 ) -> WhiteboardLessonDeck:
     _log_whiteboard_svg_conflicts(deck, language="zh")
     # No per-user resume data or machine-dependent audio URLs in the content identity.
-    content = deck.model_dump_json(exclude={
-        "deck_id": True, "last_frame_id": True, "familiar_progress": True,
-        "frames": {"__all__": {"narration": {"audio_url", "tts_fallback_mode"}}},
-    })
+    content = deck.model_dump_json(
+        exclude={
+            "deck_id": True,
+            "last_frame_id": True,
+            "familiar_progress": True,
+            "frames": {"__all__": {"narration": {"audio_url", "tts_fallback_mode"}}},
+        }
+    )
     digest = hashlib.sha256(content.encode()).hexdigest()[:32]
     deck = deck.model_copy(update={"deck_id": f"deck:{digest}"})
     return restore_whiteboard_progress(deck, progress)
@@ -6255,7 +7186,9 @@ def compile_whiteboard_deck(
     """Compile a unified 3-source WhiteboardLessonDeck for ``kp_id`` (0 exceptions)."""
     clean_kp = str(kp_id or "").strip()
     clean_topic = str(topic_id or "").strip()
-    clean_subj = str(subject_id or (progress.atlas_subject_id if progress is not None else "") or "").strip()
+    clean_subj = str(
+        subject_id or (progress.atlas_subject_id if progress is not None else "") or ""
+    ).strip()
 
     # Source A: hydrated Stage 2D-A3 pre-baked frames (0-API)
     prebaked = offline_tutor_store.get_whiteboard_frames(clean_kp)
@@ -6278,7 +7211,9 @@ def compile_whiteboard_deck(
         )
 
     # Source C: custom PDF path (no Atlas subject)
-    if progress is not None and (not progress.atlas_subject_id or progress.atlas_subject_id == "general"):
+    if progress is not None and (
+        not progress.atlas_subject_id or progress.atlas_subject_id == "general"
+    ):
         deck = _compile_source_c(
             kp_id=clean_kp,
             path_id=path_id,
@@ -6367,9 +7302,7 @@ async def compile_ai_whiteboard_deck(
         ("h_chem.", "j_chem.")
     )
     board_norm_fn = normalize_chem_board_text if is_chem else _normalize_board_katex
-    outline_lines = [
-        f"帧{f.frame_index}：{f.keypoint_zh}" for f in base_deck.frames[:4]
-    ]
+    outline_lines = [f"帧{f.frame_index}：{f.keypoint_zh}" for f in base_deck.frames[:4]]
     base_intuition = base_deck.feynman_intuition_zh or ""
     lang_label = "English" if str(language).lower().startswith("en") else "简体中文"
 
@@ -6531,32 +7464,41 @@ async def compile_ai_whiteboard_deck(
                 if isinstance(answer, float) and not math.isfinite(answer):
                     return base_deck
                 check_id = f"{kp_id}:{frame_id}:qc"
-                blocks.append(QuickCheckAnchorBlock(
-                    id=f"{frame_id}_qc_anchor", check_id=check_id, prompt=question,
-                ))
+                blocks.append(
+                    QuickCheckAnchorBlock(
+                        id=f"{frame_id}_qc_anchor",
+                        check_id=check_id,
+                        prompt=question,
+                    )
+                )
                 qc_spec = WhiteboardQuickCheckSpec(
                     check_id=check_id,
                     kc_id=kp_id,
                     question_zh=question,
                     expected_answer_canonical=_checked_board_text(str(answer).strip()),
                     praise_zh=board_norm_fn(_ai_text(raw_qc, "praise", "思路清晰，完全正确！")),
-                    gentle_nudge_zh=board_norm_fn(_ai_text(raw_qc, "nudge", "再结合板书中的例题步骤检查一下关键条件。")),
+                    gentle_nudge_zh=board_norm_fn(
+                        _ai_text(raw_qc, "nudge", "再结合板书中的例题步骤检查一下关键条件。")
+                    ),
                     anchor_frame_id=frame_id,
                     anchor_block_id=board_id,
                 )
             spoken = _ai_text(item, "spoken_narration", kp_txt)
-            built_frames.append(WhiteboardLessonFrame(
-                frame_id=frame_id,
-                frame_index=idx,
-                lesson_phase=phase,
-                keypoint_zh=kp_txt,
-                blocks=blocks,
-                narration=_build_narration(spoken, frame_id=frame_id, block_id=board_id),
-                quick_check=qc_spec,
-            ))
-        ai_intuition = board_norm_fn(
-            _clean_student_heading(_ai_text(parsed, "feynman_intuition"))
-        ) or base_deck.feynman_intuition_zh
+            built_frames.append(
+                WhiteboardLessonFrame(
+                    frame_id=frame_id,
+                    frame_index=idx,
+                    lesson_phase=phase,
+                    keypoint_zh=kp_txt,
+                    blocks=blocks,
+                    narration=_build_narration(spoken, frame_id=frame_id, block_id=board_id),
+                    quick_check=qc_spec,
+                )
+            )
+        ai_intuition = (
+            board_norm_fn(_clean_student_heading(_ai_text(parsed, "feynman_intuition")))
+            or base_deck.feynman_intuition_zh
+        )
     except (ValueError, TypeError) as exc:
         wb_logger.warning("Rejected invalid whiteboard lesson for kp=%s: %s", kp_id, exc)
         return base_deck
@@ -6590,8 +7532,13 @@ def audit_whiteboard_deck_layout_conflicts(
     by_block: dict[str, list[str]] = {}
     blocks_to_check: list[tuple[str, str]] = []
 
-    if deck.persistent_visual is not None and getattr(deck.persistent_visual, "kind", "") == "diagram_svg":
-        blocks_to_check.append((str(deck.persistent_visual.id), str(deck.persistent_visual.svg or "")))
+    if (
+        deck.persistent_visual is not None
+        and getattr(deck.persistent_visual, "kind", "") == "diagram_svg"
+    ):
+        blocks_to_check.append(
+            (str(deck.persistent_visual.id), str(deck.persistent_visual.svg or ""))
+        )
     for frame in deck.frames:
         for block in frame.blocks:
             if getattr(block, "kind", "") == "diagram_svg":

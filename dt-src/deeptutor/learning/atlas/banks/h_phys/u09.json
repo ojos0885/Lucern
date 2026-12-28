@@ -5316,7 +5316,7 @@
       "problem_id": "bank_h_phys_u09_t05_s1",
       "atlas_kc_id": "h_phys.u09.t05.s1",
       "supports_unseen_transfer": true,
-      "diagram_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 286\" role=\"img\" aria-label=\"固定时刻与固定位置。左图横轴是位置，右图横轴是时间，间距按题设\"><rect x=\"0\" y=\"0\" width=\"480\" height=\"286\" rx=\"10\" fill=\"#FAF8F5\" stroke=\"#D9D2C5\" stroke-width=\"1.4\"/><rect x=\"10\" y=\"10\" width=\"460\" height=\"266\" rx=\"7\" fill=\"#F3EFE8\" stroke=\"#D9D2C5\" stroke-width=\"0.9\" fill-opacity=\"0.45\"/><rect x=\"23.0\" y=\"23.0\" width=\"5.0\" height=\"18.0\" rx=\"2.0\" fill=\"#A84B18\" stroke=\"none\" stroke-width=\"1.6\"/><text x=\"38.0\" y=\"38.0\" text-anchor=\"start\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"17\" font-weight=\"600\" fill=\"#26231F\">固定时刻与固定位置</text><text x=\"452.0\" y=\"37.0\" text-anchor=\"end\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"500\" fill=\"#5E574F\">示意图 · 非等比</text><line x1=\"24.0\" y1=\"54.0\" x2=\"456.0\" y2=\"54.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><line x1=\"24.0\" y1=\"240.0\" x2=\"456.0\" y2=\"240.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><text x=\"240.0\" y=\"264.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#5E574F\">左图横轴是位置，右图横轴是时间，间距按题设</text><line x1=\"240.0\" y1=\"72.0\" x2=\"240.0\" y2=\"224.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><line x1=\"52.0\" y1=\"197.0\" x2=\"52.0\" y2=\"97.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"52.0,89.0 55.6,97.0 48.4,97.0\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><line x1=\"44.0\" y1=\"146.0\" x2=\"218.0\" y2=\"146.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"226.0,146.0 218.0,149.6 218.0,142.4\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><text x=\"36.0\" y=\"92.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">y</text><text x=\"226.0\" y=\"164.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"500\" fill=\"#26231F\">x</text><polyline points=\"52.0,146.0 53.2,143.7 54.4,141.5 55.6,139.3 56.8,137.0 58.0,134.9 59.2,132.7 60.4,130.7 61.6,128.7 62.8,126.7 64.0,124.8 65.2,123.1 66.4,121.4 67.6,119.8 68.8,118.3 70.0,116.9 71.2,115.6 72.4,114.5 73.6,113.4 74.8,112.5 76.0,111.8 77.2,111.1 78.4,110.6 79.6,110.3 80.8,110.1 82.0,110.0 83.2,110.1 84.4,110.3 85.6,110.6 86.8,111.1 88.0,111.8 89.2,112.5 90.4,113.4 91.6,114.5 92.8,115.6 94.0,116.9 95.2,118.3 96.4,119.8 97.6,121.4 98.8,123.1 100.0,124.8 101.2,126.7 102.4,128.7 103.6,130.7 104.8,132.7 106.0,134.9 107.2,137.0 108.4,139.3 109.6,141.5 110.8,143.7 112.0,146.0 113.2,148.3 114.4,150.5 115.6,152.7 116.8,155.0 118.0,157.1 119.2,159.3 120.4,161.3 121.6,163.3 122.8,165.3 124.0,167.2 125.2,168.9 126.4,170.6 127.6,172.2 128.8,173.7 130.0,175.1 131.2,176.4 132.4,177.5 133.6,178.6 134.8,179.5 136.0,180.2 137.2,180.9 138.4,181.4 139.6,181.7 140.8,181.9 142.0,182.0 143.2,181.9 144.4,181.7 145.6,181.4 146.8,180.9 148.0,180.2 149.2,179.5 150.4,178.6 151.6,177.5 152.8,176.4 154.0,175.1 155.2,173.7 156.4,172.2 157.6,170.6 158.8,168.9 160.0,167.2 161.2,165.3 162.4,163.3 163.6,161.3 164.8,159.3 166.0,157.1 167.2,155.0 168.4,152.7 169.6,150.5 170.8,148.3 172.0,146.0 173.2,143.7 174.4,141.5 175.6,139.3 176.8,137.0 178.0,134.9 179.2,132.7 180.4,130.7 181.6,128.7 182.8,126.7 184.0,124.8 185.2,123.1 186.4,121.4 187.6,119.8 188.8,118.3 190.0,116.9 191.2,115.6 192.4,114.5 193.6,113.4 194.8,112.5 196.0,111.8 197.2,111.1 198.4,110.6 199.6,110.3 200.8,110.1 202.0,110.0 203.2,110.1 204.4,110.3 205.6,110.6 206.8,111.1 208.0,111.8 209.2,112.5\" fill=\"none\" stroke=\"#2A5C8A\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"82.0\" cy=\"110.0\" r=\"3.0\" fill=\"#2A5C8A\" stroke=\"#2A5C8A\" stroke-width=\"1.6\"/><line x1=\"82.0\" y1=\"110.0\" x2=\"82.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><circle cx=\"202.0\" cy=\"110.0\" r=\"3.0\" fill=\"#2A5C8A\" stroke=\"#2A5C8A\" stroke-width=\"1.6\"/><line x1=\"202.0\" y1=\"110.0\" x2=\"202.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><text x=\"128.0\" y=\"224.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">固定时刻</text><line x1=\"82.0\" y1=\"203.0\" x2=\"202.0\" y2=\"203.0\" stroke=\"#5E574F\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><line x1=\"82.0\" y1=\"198.0\" x2=\"82.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"202.0\" y1=\"198.0\" x2=\"202.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"133.0\" y=\"77.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#2A5C8A\">空间快照</text><line x1=\"273.0\" y1=\"197.0\" x2=\"273.0\" y2=\"97.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"273.0,89.0 276.6,97.0 269.4,97.0\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><line x1=\"265.0\" y1=\"146.0\" x2=\"439.0\" y2=\"146.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"447.0,146.0 439.0,149.6 439.0,142.4\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><text x=\"257.0\" y=\"92.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">y</text><text x=\"447.0\" y=\"164.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"500\" fill=\"#26231F\">t</text><polyline points=\"273.0,146.0 274.2,148.3 275.4,150.5 276.6,152.7 277.8,155.0 279.0,157.1 280.2,159.3 281.4,161.3 282.6,163.3 283.8,165.3 285.0,167.2 286.2,168.9 287.4,170.6 288.6,172.2 289.8,173.7 291.0,175.1 292.2,176.4 293.4,177.5 294.6,178.6 295.8,179.5 297.0,180.2 298.2,180.9 299.4,181.4 300.6,181.7 301.8,181.9 303.0,182.0 304.2,181.9 305.4,181.7 306.6,181.4 307.8,180.9 309.0,180.2 310.2,179.5 311.4,178.6 312.6,177.5 313.8,176.4 315.0,175.1 316.2,173.7 317.4,172.2 318.6,170.6 319.8,168.9 321.0,167.2 322.2,165.3 323.4,163.3 324.6,161.3 325.8,159.3 327.0,157.1 328.2,155.0 329.4,152.7 330.6,150.5 331.8,148.3 333.0,146.0 334.2,143.7 335.4,141.5 336.6,139.3 337.8,137.0 339.0,134.9 340.2,132.7 341.4,130.7 342.6,128.7 343.8,126.7 345.0,124.8 346.2,123.1 347.4,121.4 348.6,119.8 349.8,118.3 351.0,116.9 352.2,115.6 353.4,114.5 354.6,113.4 355.8,112.5 357.0,111.8 358.2,111.1 359.4,110.6 360.6,110.3 361.8,110.1 363.0,110.0 364.2,110.1 365.4,110.3 366.6,110.6 367.8,111.1 369.0,111.8 370.2,112.5 371.4,113.4 372.6,114.5 373.8,115.6 375.0,116.9 376.2,118.3 377.4,119.8 378.6,121.4 379.8,123.1 381.0,124.8 382.2,126.7 383.4,128.7 384.6,130.7 385.8,132.7 387.0,134.9 388.2,137.0 389.4,139.3 390.6,141.5 391.8,143.7 393.0,146.0 394.2,148.3 395.4,150.5 396.6,152.7 397.8,155.0 399.0,157.1 400.2,159.3 401.4,161.3 402.6,163.3 403.8,165.3 405.0,167.2 406.2,168.9 407.4,170.6 408.6,172.2 409.8,173.7 411.0,175.1 412.2,176.4 413.4,177.5 414.6,178.6 415.8,179.5 417.0,180.2 418.2,180.9 419.4,181.4 420.6,181.7 421.8,181.9 423.0,182.0 424.2,181.9 425.4,181.7 426.6,181.4 427.8,180.9 429.0,180.2 430.2,179.5\" fill=\"none\" stroke=\"#A84B18\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"303.0\" cy=\"182.0\" r=\"3.0\" fill=\"#A84B18\" stroke=\"#A84B18\" stroke-width=\"1.6\"/><line x1=\"303.0\" y1=\"182.0\" x2=\"303.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><circle cx=\"423.0\" cy=\"182.0\" r=\"3.0\" fill=\"#A84B18\" stroke=\"#A84B18\" stroke-width=\"1.6\"/><line x1=\"423.0\" y1=\"182.0\" x2=\"423.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><text x=\"349.0\" y=\"224.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">固定位置</text><line x1=\"303.0\" y1=\"203.0\" x2=\"423.0\" y2=\"203.0\" stroke=\"#5E574F\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><line x1=\"303.0\" y1=\"198.0\" x2=\"303.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"423.0\" y1=\"198.0\" x2=\"423.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"354.0\" y=\"77.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#A84B18\">振动记录</text></svg>",
+      "diagram_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 286\" role=\"img\" aria-label=\"固定时刻与固定位置。左图横轴是位置，右图横轴是时间，间距按题设\"><rect x=\"0\" y=\"0\" width=\"480\" height=\"286\" rx=\"10\" fill=\"#FAF8F5\" stroke=\"#D9D2C5\" stroke-width=\"1.4\"/><rect x=\"10\" y=\"10\" width=\"460\" height=\"266\" rx=\"7\" fill=\"#F3EFE8\" stroke=\"#D9D2C5\" stroke-width=\"0.9\" fill-opacity=\"0.45\"/><rect x=\"23.0\" y=\"23.0\" width=\"5.0\" height=\"18.0\" rx=\"2.0\" fill=\"#A84B18\" stroke=\"none\" stroke-width=\"1.6\"/><text x=\"38.0\" y=\"38.0\" text-anchor=\"start\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"17\" font-weight=\"600\" fill=\"#26231F\">固定时刻与固定位置</text><text x=\"452.0\" y=\"37.0\" text-anchor=\"end\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"500\" fill=\"#5E574F\">示意图 · 非等比</text><line x1=\"24.0\" y1=\"54.0\" x2=\"456.0\" y2=\"54.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><line x1=\"24.0\" y1=\"240.0\" x2=\"456.0\" y2=\"240.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><text x=\"240.0\" y=\"264.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#5E574F\">左图横轴是位置，右图横轴是时间，间距按题设</text><line x1=\"240.0\" y1=\"72.0\" x2=\"240.0\" y2=\"224.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><line x1=\"52.0\" y1=\"197.0\" x2=\"52.0\" y2=\"97.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"52.0,89.0 55.6,97.0 48.4,97.0\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><line x1=\"44.0\" y1=\"146.0\" x2=\"218.0\" y2=\"146.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"226.0,146.0 218.0,149.6 218.0,142.4\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><text x=\"36.0\" y=\"92.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">y</text><text x=\"226.0\" y=\"164.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"500\" fill=\"#26231F\">x</text><polyline points=\"52,146 54.4,141.5 56.8,137 59.2,132.7 61.6,128.7 64,124.8 66.4,121.4 68.8,118.3 71.2,115.6 73.6,113.4 76,111.8 78.4,110.6 80.8,110.1 83.2,110.1 85.6,110.6 88,111.8 90.4,113.4 92.8,115.6 95.2,118.3 97.6,121.4 100,124.8 102.4,128.7 104.8,132.7 107.2,137 109.6,141.5 112,146 114.4,150.5 116.8,155 119.2,159.3 121.6,163.3 124,167.2 126.4,170.6 128.8,173.7 131.2,176.4 133.6,178.6 136,180.2 138.4,181.4 140.8,181.9 143.2,181.9 145.6,181.4 148,180.2 150.4,178.6 152.8,176.4 155.2,173.7 157.6,170.6 160,167.2 162.4,163.3 164.8,159.3 167.2,155 169.6,150.5 172,146 174.4,141.5 176.8,137 179.2,132.7 181.6,128.7 184,124.8 186.4,121.4 188.8,118.3 191.2,115.6 193.6,113.4 196,111.8 198.4,110.6 200.8,110.1 203.2,110.1 205.6,110.6 208,111.8 209.2,112.5\" fill=\"none\" stroke=\"#2A5C8A\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"82.0\" cy=\"110.0\" r=\"3.0\" fill=\"#2A5C8A\" stroke=\"#2A5C8A\" stroke-width=\"1.6\"/><line x1=\"82.0\" y1=\"110.0\" x2=\"82.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><circle cx=\"202.0\" cy=\"110.0\" r=\"3.0\" fill=\"#2A5C8A\" stroke=\"#2A5C8A\" stroke-width=\"1.6\"/><line x1=\"202.0\" y1=\"110.0\" x2=\"202.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><text x=\"128.0\" y=\"224.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">固定时刻</text><line x1=\"82.0\" y1=\"203.0\" x2=\"202.0\" y2=\"203.0\" stroke=\"#5E574F\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><line x1=\"82.0\" y1=\"198.0\" x2=\"82.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"202.0\" y1=\"198.0\" x2=\"202.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"133.0\" y=\"77.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#2A5C8A\">空间快照</text><line x1=\"273.0\" y1=\"197.0\" x2=\"273.0\" y2=\"97.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"273.0,89.0 276.6,97.0 269.4,97.0\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><line x1=\"265.0\" y1=\"146.0\" x2=\"439.0\" y2=\"146.0\" stroke=\"#26231F\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><polygon points=\"447.0,146.0 439.0,149.6 439.0,142.4\" fill=\"#26231F\" stroke=\"#26231F\" stroke-width=\"0.8\"/><text x=\"257.0\" y=\"92.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">y</text><text x=\"447.0\" y=\"164.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"500\" fill=\"#26231F\">t</text><polyline points=\"273,146 275.4,150.5 277.8,155 280.2,159.3 282.6,163.3 285,167.2 287.4,170.6 289.8,173.7 292.2,176.4 294.6,178.6 297,180.2 299.4,181.4 301.8,181.9 304.2,181.9 306.6,181.4 309,180.2 311.4,178.6 313.8,176.4 316.2,173.7 318.6,170.6 321,167.2 323.4,163.3 325.8,159.3 328.2,155 330.6,150.5 333,146 335.4,141.5 337.8,137 340.2,132.7 342.6,128.7 345,124.8 347.4,121.4 349.8,118.3 352.2,115.6 354.6,113.4 357,111.8 359.4,110.6 361.8,110.1 364.2,110.1 366.6,110.6 369,111.8 371.4,113.4 373.8,115.6 376.2,118.3 378.6,121.4 381,124.8 383.4,128.7 385.8,132.7 388.2,137 390.6,141.5 393,146 395.4,150.5 397.8,155 400.2,159.3 402.6,163.3 405,167.2 407.4,170.6 409.8,173.7 412.2,176.4 414.6,178.6 417,180.2 419.4,181.4 421.8,181.9 424.2,181.9 426.6,181.4 429,180.2 430.2,179.5\" fill=\"none\" stroke=\"#A84B18\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"303.0\" cy=\"182.0\" r=\"3.0\" fill=\"#A84B18\" stroke=\"#A84B18\" stroke-width=\"1.6\"/><line x1=\"303.0\" y1=\"182.0\" x2=\"303.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><circle cx=\"423.0\" cy=\"182.0\" r=\"3.0\" fill=\"#A84B18\" stroke=\"#A84B18\" stroke-width=\"1.6\"/><line x1=\"423.0\" y1=\"182.0\" x2=\"423.0\" y2=\"205.0\" stroke=\"#5E574F\" stroke-width=\"1.0\" stroke-linecap=\"round\" stroke-dasharray=\"5 5\"/><text x=\"349.0\" y=\"224.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">固定位置</text><line x1=\"303.0\" y1=\"203.0\" x2=\"423.0\" y2=\"203.0\" stroke=\"#5E574F\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><line x1=\"303.0\" y1=\"198.0\" x2=\"303.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"423.0\" y1=\"198.0\" x2=\"423.0\" y2=\"208.0\" stroke=\"#5E574F\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"354.0\" y=\"77.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#A84B18\">振动记录</text></svg>",
       "audit_status": "verified",
       "final_options": [
         {
@@ -13491,11 +13491,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "偏振测量台上，理想检偏器前的线偏振光强为8个单位。光正入射，光强与振幅的平方成正比。入射光振动方向与透振轴的夹角为0°。",
+        "stem_zh": "一束光强为 32 个单位的线偏振光垂直入射理想检偏器。电场振动方向与透振轴成 60° 角。透射振幅等于入射振幅在透振轴上的投影，光强与振幅的平方成正比。透射光强为多少个单位？",
         "expected_answer": "8",
         "final_answer": "8",
-        "action_zh": "8。",
-        "why_zh": "用初始光强乘夹角余弦的平方。透振轴平行。",
+        "action_zh": "$I=32\\cos^2 60^\\circ=32\\times(1/2)^2=8$。",
+        "why_zh": "投影后，电场振幅是原来的一半。光强与振幅的平方成正比，所以只剩四分之一。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -13504,41 +13504,41 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "一束强度恒定的线偏振光正入射理想检偏器。转动检偏器，透射光的振幅由什么决定？",
-            "action_zh": "取入射光电场沿透振轴的投影，再由振幅平方换算强度。",
+            "prompt_zh": "光通过理想检偏器后，透射振幅取决于哪个量？",
+            "action_zh": "电场在透振轴方向的投影。",
             "why_zh": "透振方向与入射电场方向的夹角决定通过的振幅，光强与振幅平方成正比。",
             "checker": "check_wave_optics_multi",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "入射电场的全部振幅，与夹角无关",
-              "B": "入射振幅乘夹角余弦的平方",
+              "A": "偏振片到光源的距离本身",
+              "B": "光速与偏振片转速之比",
               "C": "电场在透振轴方向的投影",
-              "D": "电场垂直于透振轴的分量"
+              "D": "光线沿传播方向的长度"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "B": "formula_misapplied",
-              "D": "hp_optics_medium_ray_geom_err"
+              "A": "hp_optics_medium_ray_geom_err",
+              "B": "hp_refract_angle_interface_mix",
+              "D": "hp_wave_interf_path_diff_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出入射电场的振动方向和透振轴。"
+                "prompt_zh": "透振轴转过180°。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "透振轴旋转半周后，所选的振动方向与起初是否等效？",
+                "prompt_zh": "透振轴代表同一方向吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等效",
-                  "等效"
+                  "否",
+                  "是"
                 ],
-                "sub_expected": "等效",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13554,23 +13554,23 @@
             "kc_id": "h_phys.u09.t11.s3",
             "answer_type": "choice",
             "prompt_zh": "透射强度为几个单位？",
-            "action_zh": "将入射光强乘电场振动方向与透振轴夹角的余弦平方。",
-            "why_zh": "用初始光强乘夹角余弦的平方。透振轴平行。",
+            "action_zh": "$I=32\\cos^2 60^\\circ=32\\times(1/2)^2=8$。",
+            "why_zh": "投影后，电场振幅是原来的一半。光强与振幅的平方成正比，所以只剩四分之一。",
             "checker": "check_wave_optics_multi",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "4",
+              "A": "16",
               "B": "8",
-              "C": "2",
+              "C": "24",
               "D": "0"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "formula_misapplied",
-              "C": "hp_optics_medium_ray_geom_err",
-              "D": "domain_boundary_omitted"
+              "A": "hp_optics_medium_ray_geom_err",
+              "C": "hp_refract_angle_interface_mix",
+              "D": "hp_wave_interf_path_diff_err"
             },
             "hints": [
               {
@@ -13581,19 +13581,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "光强能取负值吗？",
+                "prompt_zh": "如果振幅减半，光强变为原来的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "二分之一",
+                  "四分之一"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "四分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用初始光强乘夹角余弦的平方。透振轴平行。据此可得“8”。"
+                "prompt_zh": "投影后，电场振幅是原来的一半。光强与振幅的平方成正比，所以只剩四分之一。$I=32\\cos^2 60^\\circ=32\\times(1/2)^2=8$。"
               }
             ]
           }
@@ -13601,8 +13601,8 @@
         "final_options": [
           {
             "key": "A",
-            "text": "4",
-            "misconception_code": "formula_misapplied"
+            "text": "16",
+            "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {
             "key": "B",
@@ -13611,29 +13611,29 @@
           },
           {
             "key": "C",
-            "text": "2",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "text": "24",
+            "misconception_code": "hp_refract_angle_interface_mix"
           },
           {
             "key": "D",
             "text": "0",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "hp_wave_interf_path_diff_err"
           }
         ],
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "识别检偏时强度重复的周期。",
+            "point_zh": "判断电场在透振轴上的投影方向。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "明确振动方向与透振轴夹角。",
+            "point_zh": "求出透射振幅与入射振幅的比值。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "计算透射光的强度比例。",
+            "point_zh": "将振幅比平方得到光强比，再求透射光强。",
             "required": false
           }
         ]

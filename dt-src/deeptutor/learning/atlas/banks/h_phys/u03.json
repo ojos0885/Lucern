@@ -10678,7 +10678,8 @@
           "w1": "0",
           "w2": "−1",
           "w3": "2",
-          "proof": "速度差2 m/s。"
+          "proof": "速度差2 m/s。",
+          "target_unit": "s"
         },
         {
           "sc": "块初速−1 m/s，带速+3 m/s，求共速时间，单位s",
@@ -10686,7 +10687,8 @@
           "w1": "1.5",
           "w2": "1",
           "w3": "4",
-          "proof": "速度差4 m/s。"
+          "proof": "速度差4 m/s。",
+          "target_unit": "s"
         },
         {
           "sc": "块初速−4 m/s，带速+2 m/s，求共速时间，单位s",
@@ -10694,7 +10696,8 @@
           "w1": "1",
           "w2": "−1",
           "w3": "2",
-          "proof": "速度差6 m/s。"
+          "proof": "速度差6 m/s。",
+          "target_unit": "s"
         },
         {
           "sc": "块初速−2 m/s，带速+2 m/s，求划痕长度，单位m",
@@ -10702,7 +10705,8 @@
           "w1": "0",
           "w2": "1",
           "w3": "6",
-          "proof": "相对平均速率2 m/s，历时2 s。"
+          "proof": "相对平均速率2 m/s，历时2 s。",
+          "target_unit": "m"
         },
         {
           "sc": "块初速−5 m/s，带速+1 m/s，求共速前相对路程，单位m",
@@ -10710,7 +10714,8 @@
           "w1": "6",
           "w2": "4",
           "w3": "18",
-          "proof": "相对平均速率3 m/s，历时3 s。"
+          "proof": "相对平均速率3 m/s，历时3 s。",
+          "target_unit": "m"
         }
       ],
       "stem_zh_template": "水平长带，向右为正，滑块滑动时加速度为+2 m/s²，带速恒定，均能达到共速，忽略带的回绕。{sc}。所求量的数值是多少？",
@@ -10771,7 +10776,7 @@
           "kc_id": "h_phys.u03.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "所求量的数值是多少？",
-          "action_zh": "先由初始速度差和滑动期间的加速度求共速时间，再核对题目所需的位移或速度。",
+          "action_zh": "{proof}所以结果是 {ok} {target_unit}。",
           "why_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}",
           "checker": "check_conveyor_plank_crit",
           "enforce_target_unit": false,
@@ -10779,10 +10784,10 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "{w1}",
-            "B": "{w2}",
-            "C": "{w3}",
-            "D": "{ok}"
+            "A": "{w1} {target_unit}",
+            "B": "{w2} {target_unit}",
+            "C": "{w3} {target_unit}",
+            "D": "{ok} {target_unit}"
           },
           "distractor_misconceptions": {
             "A": "hp_conveyor_scratch_vs_disp",

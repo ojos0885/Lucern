@@ -208,9 +208,11 @@ MAX_DETOUR_DEPTH = 2
 DETOUR_COOLDOWN_SECONDS = 86400.0
 
 # Math Academy FIRe circuit-breaker thresholds (equivalent to `speed < 1` drop rule)
-FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD = 0.65  # D10 >= 6.85 -> drop implicit credit, force explicit review
+FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD = (
+    0.65  # D10 >= 6.85 -> drop implicit credit, force explicit review
+)
 FIRE_HIGH_FORGETTING_RISK_THRESHOLD = 0.55  # high forgetting risk -> drop implicit credit
-FIRE_MIN_RETRIEVABILITY_FOR_CREDIT = 0.60   # deeply decayed prerequisite -> require explicit review
+FIRE_MIN_RETRIEVABILITY_FOR_CREDIT = 0.60  # deeply decayed prerequisite -> require explicit review
 FIRE_CHRONIC_LAPSE_THRESHOLD = 3
 
 
@@ -270,9 +272,7 @@ def _objective_fingerprint_or_detour(progress: LearningProgress, kp_id: str) -> 
     return objective_fingerprint(progress, kp_id)
 
 
-def _revoke_fire_evidence_for_question(
-    progress: LearningProgress, question_id: str
-) -> list[str]:
+def _revoke_fire_evidence_for_question(progress: LearningProgress, question_id: str) -> list[str]:
     """Remove any ``fire_implicit`` evidence (credit or penalty) emitted by *question_id*."""
     qid = str(question_id or "").strip()
     if not qid:
@@ -437,7 +437,10 @@ def pop_detour_frame(
         progress.consecutive_miss_streaks[frame.parent_kp_id] = 0
         virtual_id = f"detour:{frame.detour_id}:{frame.target_atlas_kc_id}"
         progress.consecutive_miss_streaks.pop(virtual_id, None)
-        if progress.pending_question is not None and progress.pending_question.knowledge_point_id == virtual_id:
+        if (
+            progress.pending_question is not None
+            and progress.pending_question.knowledge_point_id == virtual_id
+        ):
             progress.pending_question = None
         if completed and frame.target_atlas_kc_id not in progress.completed_detour_kc_ids:
             progress.completed_detour_kc_ids.append(frame.target_atlas_kc_id)
@@ -883,7 +886,9 @@ class LearningService:
                     if int(row.get("event_count") or 0) > 0:
                         mastery_by_kc[kc_id] = round(min(mastery_by_kc[kc_id], proj_score), 4)
                     else:
-                        damped = mastery_by_kc[kc_id] * ((1.0 - prerequisite_penalty_weight) ** hits)
+                        damped = mastery_by_kc[kc_id] * (
+                            (1.0 - prerequisite_penalty_weight) ** hits
+                        )
                         mastery_by_kc[kc_id] = round(max(0.0, min(1.0, damped)), 4)
                 else:
                     mastery_by_kc[kc_id] = round(proj_score, 4)
@@ -1087,6 +1092,7 @@ class LearningService:
             user, workspace = scope_keys(None, None)
             with open_sqlite(db_path, timeout=3.0) as conn:
                 ensure_cognition_schema(conn)
+
                 def _lookup_kc() -> str | None:
                     found = follow_kc(conn, user, workspace, clean_kc.casefold())
                     if found is not None:
@@ -1258,16 +1264,23 @@ class LearningService:
             ).strip()
             if ev_misc:
                 evidence.misconception_code = ev_misc
-            raw_issue_status = str(
-                (verdict or {}).get("learner_issue_status")
-                or (visual_context or {}).get("learner_issue_status")
-                or "abstained"
-            ).strip().lower()
-            raw_issue_kc = str(
-                (verdict or {}).get("learner_issue_kc")
-                or (visual_context or {}).get("learner_issue_kc")
-                or ""
-            ).strip() or None
+            raw_issue_status = (
+                str(
+                    (verdict or {}).get("learner_issue_status")
+                    or (visual_context or {}).get("learner_issue_status")
+                    or "abstained"
+                )
+                .strip()
+                .lower()
+            )
+            raw_issue_kc = (
+                str(
+                    (verdict or {}).get("learner_issue_kc")
+                    or (visual_context or {}).get("learner_issue_kc")
+                    or ""
+                ).strip()
+                or None
+            )
             if raw_issue_status == "grounded" and raw_issue_kc and evidence.result != "correct":
                 evidence.learner_issue_status = "grounded"
                 evidence.learner_issue_kc = raw_issue_kc
@@ -1440,7 +1453,9 @@ class LearningService:
                     )
                 if streak >= 2 and pushed_frame is None and misconception_code:
                     try:
-                        from deeptutor.services.practice.misconceptions import get_misconception_meta
+                        from deeptutor.services.practice.misconceptions import (
+                            get_misconception_meta,
+                        )
 
                         meta = get_misconception_meta(misconception_code) or {}
                         bridge_zh = str(meta.get("bridge_zh") or "").strip()
@@ -1687,7 +1702,9 @@ class LearningService:
                             continue
                         if (
                             question.knowledge_point_id not in known_ids
-                            and resolve_active_objective(tx.progress, question.knowledge_point_id)[0]
+                            and resolve_active_objective(tx.progress, question.knowledge_point_id)[
+                                0
+                            ]
                             is None
                         ):
                             raise MasteryInteractionError(
@@ -1724,7 +1741,9 @@ class LearningService:
 
             leaves = pending.questions or [pending]
             for question in leaves:
-                resolved_kp, _, _ = resolve_active_objective(tx.progress, question.knowledge_point_id)
+                resolved_kp, _, _ = resolve_active_objective(
+                    tx.progress, question.knowledge_point_id
+                )
                 if resolved_kp is None:
                     raise MasteryInteractionError(
                         f"Unknown objective {question.knowledge_point_id!r}; refresh mastery_status"
@@ -2287,7 +2306,10 @@ class LearningService:
         submitted = self._merge_group_answers(
             interaction, answers, allow_semantic_choice=bool(verdicts)
         )
-        if any(resolve_active_objective(tx.progress, q.knowledge_point_id)[0] is None for q in pending.questions):
+        if any(
+            resolve_active_objective(tx.progress, q.knowledge_point_id)[0] is None
+            for q in pending.questions
+        ):
             raise MasteryInteractionError("An objective changed; refresh the question group")
         from deeptutor.learning.lesson_evidence import LessonUnavailable
         from deeptutor.learning.question_card import build_grade_result
@@ -3281,11 +3303,13 @@ class LearningService:
                 "learner_answer": str(resolved_source_ev.learner_answer or ""),
                 "question_id": str(resolved_source_ev.question_id or source_question_id or ""),
                 "repeated_same_item_after_assistance": (
-                    bool(ev_vc.get("repeated_same_item_after_assistance"))
-                    or prior_assisted_same_q
+                    bool(ev_vc.get("repeated_same_item_after_assistance")) or prior_assisted_same_q
                 ),
             }
-            if classify_zpd_attempt(verification_attempt_from_event(zpd_event)) != "independent_pass":
+            if (
+                classify_zpd_attempt(verification_attempt_from_event(zpd_event))
+                != "independent_pass"
+            ):
                 return []
 
         source_kp, _, _ = find_knowledge_point(progress, source_kp_id)
@@ -3321,7 +3345,9 @@ class LearningService:
                     return False
             return True
 
-        src_mats = [mat_by_source_id[sid] for sid in source_kp.topic_source_ids if sid in mat_by_source_id]
+        src_mats = [
+            mat_by_source_id[sid] for sid in source_kp.topic_source_ids if sid in mat_by_source_id
+        ]
         if not src_mats:
             src_mats = list(mat_by_source_id.values())
         if not _material_allows_fire(src_mats):
@@ -3383,7 +3409,9 @@ class LearningService:
             if blocked:
                 continue
 
-            tgt_mats = [mat_by_source_id[sid] for sid in kp_u.topic_source_ids if sid in mat_by_source_id]
+            tgt_mats = [
+                mat_by_source_id[sid] for sid in kp_u.topic_source_ids if sid in mat_by_source_id
+            ]
             if not _material_allows_fire(tgt_mats):
                 continue
 
@@ -3483,7 +3511,9 @@ class LearningService:
                     return False
             return True
 
-        src_mats = [mat_by_source_id[sid] for sid in source_kp.topic_source_ids if sid in mat_by_source_id]
+        src_mats = [
+            mat_by_source_id[sid] for sid in source_kp.topic_source_ids if sid in mat_by_source_id
+        ]
         if not src_mats:
             src_mats = list(mat_by_source_id.values())
         if not _material_allows_fire(src_mats):
@@ -3559,7 +3589,9 @@ class LearningService:
             if state is None or int(state.review_count or 0) < 1:
                 continue
 
-            tgt_mats = [mat_by_source_id[sid] for sid in kp_u.topic_source_ids if sid in mat_by_source_id]
+            tgt_mats = [
+                mat_by_source_id[sid] for sid in kp_u.topic_source_ids if sid in mat_by_source_id
+            ]
             if not _material_allows_fire(tgt_mats):
                 continue
 
@@ -3988,8 +4020,7 @@ class LearningService:
                 else None
             )
             verdict_changed = previous_is_correct != repaired_correct or (
-                previous_result.get("result") == "incorrect"
-                and repaired_result_str == "partial"
+                previous_result.get("result") == "incorrect" and repaired_result_str == "partial"
             )
             if action_name == "void" or (
                 action_name == "correct"
@@ -4341,9 +4372,7 @@ class LearningService:
 
         cur_hints = max(int(hints_used or 0), int((verdict or {}).get("hints_used") or 0))
         cur_independent = (
-            bool(independent)
-            and bool((verdict or {}).get("independent", True))
-            and cur_hints == 0
+            bool(independent) and bool((verdict or {}).get("independent", True)) and cur_hints == 0
         )
         cur_unprompted = bool(unprompted_recall) and bool(
             (verdict or {}).get("unprompted_recall", True)
@@ -4365,9 +4394,7 @@ class LearningService:
                 continue
             vc = ev.visual_context or {}
             ev_passed: bool | float = (
-                1.0
-                if ev.result == "correct"
-                else (ev.quality if ev.quality is not None else 0.0)
+                1.0 if ev.result == "correct" else (ev.quality if ev.quality is not None else 0.0)
             )
             attempts.append(
                 VerificationAttempt(
@@ -4500,7 +4527,9 @@ class LearningService:
         Never drops any path with `completed_kps > 0`; only folds zero-progress duplicates in view.
         Returns `(progress, workspace_id, workspace_name, deduped_legacy_count)`.
         """
-        grouped: dict[str, list[tuple[int, LearningProgress, str, str, tuple[int, int, int, int, float]]]] = {}
+        grouped: dict[
+            str, list[tuple[int, LearningProgress, str, str, tuple[int, int, int, int, float]]]
+        ] = {}
         for idx, (progress, ws_id, ws_name) in enumerate(entries):
             asubj = str(getattr(progress, "atlas_subject_id", "") or "").strip()
             if not asubj:
@@ -4551,9 +4580,7 @@ class LearningService:
                 try:
                     progress = target_store.load(pid)
                 except Exception:
-                    logger.warning(
-                        "Failed to load mastery path %s, skipping", pid, exc_info=True
-                    )
+                    logger.warning("Failed to load mastery path %s, skipping", pid, exc_info=True)
                     if record_errors is not None:
                         record_errors.append({"book_id": pid, "error": "Failed to load"})
                     continue
@@ -4653,21 +4680,15 @@ class LearningService:
             # Only count KPs from current modules (exclude stale IDs)
             current_kp_ids = {kp.id for m in progress.modules for kp in m.knowledge_points}
             total_kps = len(current_kp_ids)
-            total_mastery = sum(
-                progress.mastery_levels.get(kp_id, 0) for kp_id in current_kp_ids
-            )
+            total_mastery = sum(progress.mastery_levels.get(kp_id, 0) for kp_id in current_kp_ids)
             item: dict[str, Any] = {
                 "book_id": progress.book_id,
                 "name": policy.path_display_name(progress),
                 "modules_count": len(progress.modules),
                 "kp_count": total_kps,
-                "current_stage": progress.current_stage.value
-                if progress.current_stage
-                else "",
+                "current_stage": progress.current_stage.value if progress.current_stage else "",
                 # Average mastery across current KPs (not the % of KPs mastered).
-                "avg_mastery_pct": round(total_mastery / total_kps * 100)
-                if total_kps
-                else 0,
+                "avg_mastery_pct": round(total_mastery / total_kps * 100) if total_kps else 0,
                 "updated_at": progress.updated_at,
             }
             asubj = str(getattr(progress, "atlas_subject_id", "") or "").strip()
@@ -4835,10 +4856,9 @@ class LearningService:
         if not pending.questions and pending.question_type == "choice":
             from deeptutor.learning.pending import is_readable_choice_answer
 
-            if (
-                not is_readable_choice_answer(answers[pending.question_id], pending.choice_map)
-                and kwargs.get("answer")
-            ):
+            if not is_readable_choice_answer(
+                answers[pending.question_id], pending.choice_map
+            ) and kwargs.get("answer"):
                 answers[pending.question_id] = kwargs.get("answer", "")
         verdicts, items, objectives, source_updates = {}, [], {}, {}
         try:
@@ -5040,7 +5060,6 @@ class LearningService:
             **kwargs,
         )
 
-
     def toggle_stop_line_criterion(
         self,
         book_id: str,
@@ -5058,21 +5077,13 @@ class LearningService:
             if module is None:
                 raise MasteryInteractionError(f"Module {module_id!r} not found")
             if module.stop_line is None:
-                raise MasteryInteractionError(
-                    f"Module {module_id!r} has no stop_line configured"
-                )
+                raise MasteryInteractionError(f"Module {module_id!r} has no stop_line configured")
             criterion = next(
-                (
-                    item
-                    for item in module.stop_line.criteria
-                    if item.criterion_id == criterion_id
-                ),
+                (item for item in module.stop_line.criteria if item.criterion_id == criterion_id),
                 None,
             )
             if criterion is None:
-                raise MasteryInteractionError(
-                    f"Stop-line criterion {criterion_id!r} not found"
-                )
+                raise MasteryInteractionError(f"Stop-line criterion {criterion_id!r} not found")
             criterion.checked = bool(checked)
             all_checked = all(item.checked for item in module.stop_line.criteria)
             if all_checked:
@@ -5120,9 +5131,7 @@ class LearningService:
             if module is None:
                 raise MasteryInteractionError(f"Module {module_id!r} not found")
             if module.stop_line is None:
-                raise MasteryInteractionError(
-                    f"Module {module_id!r} has no stop_line configured"
-                )
+                raise MasteryInteractionError(f"Module {module_id!r} has no stop_line configured")
             if passed:
                 module.stop_line.status = "verified"
                 module.stop_line.verified_at = (

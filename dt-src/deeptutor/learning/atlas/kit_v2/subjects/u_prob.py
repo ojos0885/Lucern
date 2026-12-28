@@ -66,6 +66,7 @@ function bind(reset,draw,change,restore){
         + "\n})();"
     )
 
+
 _DISTRIBUTION_JS = r"""
 function logGamma(z){
   const c=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,
@@ -364,7 +365,7 @@ _LESSON_SUBTITLES = {
     "观察每个点在拟合直线上方还是下方。按横坐标排列有符号残差，查看是否呈系统弯曲。若查时间依赖，应改按什么顺序？": "Record the sign of each residual and look for curvature in x order. What ordering would be needed to investigate dependence over time?",
     "改变末点，观察斜率与预测带宽。若两个变量受同一时间趋势驱动，较高的决定系数能否说明因果方向？": "Move the last observation and inspect slope and prediction width. Can high R squared establish causation when both variables share a time trend?",
     "先看斜率区间，再在平方和视图观察各点的条件均值区间。切到预测视图后，针对单个新观测应多计入哪项不确定性？": "Read the slope interval, then use the sums-of-squares view for pointwise mean intervals. Which extra uncertainty enters the prediction view for one new observation?",
-    "对比散点中心与远离中心处的预测带宽。若图中已有明显弯曲，为什么不能只凭直线模型的窄区间断定预测可靠？": "Compare pointwise prediction widths near the data center and far away. With visible curvature, why would a narrow linear-model interval give insufficient assurance?"
+    "对比散点中心与远离中心处的预测带宽。若图中已有明显弯曲，为什么不能只凭直线模型的窄区间断定预测可靠？": "Compare pointwise prediction widths near the data center and far away. With visible curvature, why would a narrow linear-model interval give insufficient assurance?",
 }
 
 
@@ -477,22 +478,22 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
       <rect width="640" height="400" rx="10" fill="url(#pbr-dots)"/>
       <g data-s="1">
         <path d="M58 64H310V316H58Z" fill="none" stroke="var(--text)" stroke-width="2"/>
-        <path id="pb-dcol" d="M58 64h{252*p_d}v{252*(1-ti/1000)}H58Z" fill="url(#pbr-g-info)"/>
+        <path id="pb-dcol" d="M58 64h{252 * p_d}v{252 * (1 - ti / 1000)}H58Z" fill="url(#pbr-g-info)"/>
         <text class="ts lk-halo" id="pb-dlbl" x="58" y="344">P(D) = {prior:.1f}%</text>
-        <text class="ts lk-halo" id="pb-ndlbl" x="310" y="344" text-anchor="end">P(D̄) = {100-prior:.1f}%</text>
+        <text class="ts lk-halo" id="pb-ndlbl" x="310" y="344" text-anchor="end">P(D̄) = {100 - prior:.1f}%</text>
       </g>
       <g data-s="2">
-        <rect id="pb-tp" x="58" y="{316-252*ti/1000}" width="{252*p_d}" height="{252*ti/1000}" fill="var(--accent)"/>
-        <rect id="pb-fp" x="{58+252*p_d}" y="{316-252*fi/1000}" width="{252*(1-p_d)}" height="{252*fi/1000}" fill="var(--text-dim)" fill-opacity="0.65"/>
-        <line id="pb-lead-tp" x1="{58+126*p_d}" y1="{316-252*ti/1000}" x2="85" y2="43" stroke="var(--accent)" stroke-width="1.2"/>
-        <text class="ts lk-halo" id="pb-tplbl" x="58" y="35">TP = {tp*100:.4f}%</text>
-        <text class="ts lk-halo" id="pb-fplbl" x="310" y="35" text-anchor="end">FP = {fp*100:.4f}%</text>
+        <rect id="pb-tp" x="58" y="{316 - 252 * ti / 1000}" width="{252 * p_d}" height="{252 * ti / 1000}" fill="var(--accent)"/>
+        <rect id="pb-fp" x="{58 + 252 * p_d}" y="{316 - 252 * fi / 1000}" width="{252 * (1 - p_d)}" height="{252 * fi / 1000}" fill="var(--text-dim)" fill-opacity="0.65"/>
+        <line id="pb-lead-tp" x1="{58 + 126 * p_d}" y1="{316 - 252 * ti / 1000}" x2="85" y2="43" stroke="var(--accent)" stroke-width="1.2"/>
+        <text class="ts lk-halo" id="pb-tplbl" x="58" y="35">TP = {tp * 100:.4f}%</text>
+        <text class="ts lk-halo" id="pb-fplbl" x="310" y="35" text-anchor="end">FP = {fp * 100:.4f}%</text>
       </g>
       <g data-s="3">
         <rect x="352" y="64" width="260" height="252" rx="8" fill="var(--bg)" fill-opacity="0.58" stroke="var(--border-bright)" stroke-width="1.4"/>
         <text class="th lk-halo" x="482" y="96" text-anchor="middle">只看阳性样本</text>
-        <rect id="pb-restbar" x="{378+2.08*post}" y="132" width="{208-2.08*post}" height="44" fill="var(--text-dim)" fill-opacity="0.55"/>
-        <rect id="pb-postbar" x="378" y="132" width="{post*2.08}" height="44" rx="0" fill="var(--accent)"/>
+        <rect id="pb-restbar" x="{378 + 2.08 * post}" y="132" width="{208 - 2.08 * post}" height="44" fill="var(--text-dim)" fill-opacity="0.55"/>
+        <rect id="pb-postbar" x="378" y="132" width="{post * 2.08}" height="44" rx="0" fill="var(--accent)"/>
         <text class="ts lk-halo" id="pb-pp" x="427" y="198" text-anchor="middle">真阳比例</text>
         <text class="ts lk-halo" id="pb-np" x="537" y="198" text-anchor="middle">假阳比例</text>
         <text class="ve-el lk-halo" id="pb-posttxt" x="482" y="246" text-anchor="middle">P(D|+) = {post:.1f}%</text>
@@ -554,35 +555,35 @@ bind('pb-reset',draw,(id,v)=>{
             lesson=params,
             labels=["Prior P(D)", "Sensitivity P(+|D)", "False positives P(+|D̄)"],
             texts={
-                'head title, .kit-head h1': "Bayes’ rule in a unit square",
-                '.kit-sub': "Vary the prior, sensitivity, and false-positive rate to see how the base rate affects the posterior",
+                "head title, .kit-head h1": "Bayes’ rule in a unit square",
+                ".kit-sub": "Vary the prior, sensitivity, and false-positive rate to see how the base rate affects the posterior",
                 '#pb-preset [data-val="rare_disease"]': "Rare disease",
                 '#pb-preset [data-val="machine_defect"]': "Defects",
                 '#pb-preset [data-val="spam_filter"]': "Spam",
-                '#pb-reset': "Reset",
-                '#pb-prior-r': "P(D) = 1.0%",
-                '#pb-pos': "P(+) = 5.94%",
-                '#pb-post': "P(D|+) = 16.7%",
-                'svg title': "Unit square and positive cases",
-                'desc': "The bar compares true and false positives after rescaling their combined area to one.",
+                "#pb-reset": "Reset",
+                "#pb-prior-r": "P(D) = 1.0%",
+                "#pb-pos": "P(+) = 5.94%",
+                "#pb-post": "P(D|+) = 16.7%",
+                "svg title": "Unit square and positive cases",
+                "desc": "The bar compares true and false positives after rescaling their combined area to one.",
                 'text[x="482"][y="96"]': "Positive cases",
-                '#pb-pp': "True positives",
-                '#pb-np': "False positives",
-                'figcaption': "Total positive area P(+) = P(D)P(+|D) + P(D̄)P(+|D̄). The posterior P(D|+) = TP / (TP + FP). Sensitivity P(+|D) alone cannot tell us how often a positive case has the target condition.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
+                "#pb-pp": "True positives",
+                "#pb-np": "False positives",
+                "figcaption": "Total positive area P(+) = P(D)P(+|D) + P(D̄)P(+|D̄). The posterior P(D|+) = TP / (TP + FP). Sensitivity P(+|D) alone cannot tell us how often a positive case has the target condition.",
+                "summary": "How to read this",
+                ".ve-cap > li": [
                     "D denotes a disease, a defect, or spam. A plus sign means the system flags the case. Widths on the left show prior probabilities. Heights show conditional probabilities.",
                     "With prior 1%, sensitivity 99% and false-positive rate 5%, true and false positives are 0.99% and 4.95% of all cases. The labels give exact areas even for regions narrower than one pixel.",
                     "On the right, TP and FP have total area one after rescaling. The TP share gives the posterior. The two conditional probabilities can agree by coincidence. Reversing them in general is invalid.",
                 ],
             },
             aria={
-                '#pb-preset': "Choose an example",
-                '#pb-prior': "Set the prior as a percentage",
-                '#pb-tpr': "Set the true-positive rate",
-                '#pb-fpr': "Set the false-positive rate",
-                '#pb-reset': "Reset",
-                'svg.ve-svg': "Prior area and posterior probability",
+                "#pb-preset": "Choose an example",
+                "#pb-prior": "Set the prior as a percentage",
+                "#pb-tpr": "Set the true-positive rate",
+                "#pb-fpr": "Set the false-positive rate",
+                "#pb-reset": "Reset",
+                "svg.ve-svg": "Prior area and posterior probability",
             },
         ),
     )
@@ -602,10 +603,23 @@ def _build_prob_dist_family_explorer(params: dict[str, Any]) -> str:
     seg_dist = _seg_group(
         "pd-dist",
         "选择经典概率分布族",
-        [("binom", "B(n,p)"), ("pois", "P(λ)"), ("exp", "E(λ)"), ("norm", "N(μ,σ²)"), ("chi2", "χ²(n)"), ("t", "t(n)"), ("f", "F(n₁,n₂)")],
+        [
+            ("binom", "B(n,p)"),
+            ("pois", "P(λ)"),
+            ("exp", "E(λ)"),
+            ("norm", "N(μ,σ²)"),
+            ("chi2", "χ²(n)"),
+            ("t", "t(n)"),
+            ("f", "F(n₁,n₂)"),
+        ],
         dist,
     )
-    seg_tail = _seg_group("pd-tail", "选择分位数尾部方向", [("left", "左尾"), ("two", "双尾"), ("right", "右尾 α")], tail)
+    seg_tail = _seg_group(
+        "pd-tail",
+        "选择分位数尾部方向",
+        [("left", "左尾"), ("two", "双尾"), ("right", "右尾 α")],
+        tail,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_dist}
   <label for="pd-p1">参数 1: <strong id="pd-v1">{p1:.1f}</strong>
@@ -854,41 +868,41 @@ bind('pd-reset',draw);
             lesson=params,
             labels=["Parameter 1", "Parameter 2", "Level α"],
             texts={
-                'head title, .kit-head h1': "Mass, density and quantiles for seven distributions",
-                '.kit-sub': "Compare means, variances and tails for binomial, Poisson, exponential, normal, chi-square, t and F distributions",
+                "head title, .kit-head h1": "Mass, density and quantiles for seven distributions",
+                ".kit-sub": "Compare means, variances and tails for binomial, Poisson, exponential, normal, chi-square, t and F distributions",
                 '#pd-tail [data-val="left"]': "Left",
                 '#pd-tail [data-val="two"]': "Both",
                 '#pd-tail [data-val="right"]': "Right α",
-                '#pd-reset': "Reset",
-                '.lk-kpi > span': [
+                "#pd-reset": "Reset",
+                ".lk-kpi > span": [
                     "Mean E(X)",
                     "Variance Var(X)",
                     "Quantiles",
                 ],
-                'svg title': "Quantiles for discrete and continuous laws",
-                'desc': "Bars show probability masses. Curves show densities which may exceed one. Markers locate the chosen quantiles.",
-                '#pd-gt1': "Distribution",
-                '#pd-ymax': "Scale",
-                '#pd-clbl': "Upper quantile",
-                '#pd-mass': "Tail probabilities",
-                'figcaption': "Vertical lines locate quantiles and any finite mean within the window. Arrows indicate off-screen quantiles. The bar uses the full distribution. A density is nonnegative and integrates to one. Its height can exceed one.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
+                "svg title": "Quantiles for discrete and continuous laws",
+                "desc": "Bars show probability masses. Curves show densities which may exceed one. Markers locate the chosen quantiles.",
+                "#pd-gt1": "Distribution",
+                "#pd-ymax": "Scale",
+                "#pd-clbl": "Upper quantile",
+                "#pd-mass": "Tail probabilities",
+                "figcaption": "Vertical lines locate quantiles and any finite mean within the window. Arrows indicate off-screen quantiles. The bar uses the full distribution. A density is nonnegative and integrates to one. Its height can exceed one.",
+                "summary": "How to read this",
+                ".ve-cap > li": [
                     "The controls show the effective parameters. Degrees of freedom and trial counts round to positive integers. Probabilities stop at one and rates start at 0.1. For a normal law, the second slider sets the standard deviation. The gray dashed reference on the t plot is the standard normal.",
                     "Use the first point whose cumulative probability reaches or exceeds the target. The targets are α on the left and 1−α on the right. For two tails use α/2 per side. Discrete shading excludes the boundary, so the shaded probability can be smaller.",
                     "Bar heights show point masses. The chart omits a small part of the Poisson tail. Densities unbounded near zero appear up to the marked height. Low degrees of freedom may preclude a finite mean or variance.",
                 ],
-                '#pd-fmax': "Peak",
-                '#pd-crit': "Quantiles",
+                "#pd-fmax": "Peak",
+                "#pd-crit": "Quantiles",
             },
             aria={
-                '#pd-dist': "Choose a distribution",
-                '#pd-p1': "Adjust the first parameter",
-                '#pd-p2': "Adjust the second parameter",
-                '#pd-tail': "Choose the tail",
-                '#pd-alpha': "Set the tail probability",
-                '#pd-reset': "Reset",
-                'svg.ve-svg': "Mass, density and tail probabilities",
+                "#pd-dist": "Choose a distribution",
+                "#pd-p1": "Adjust the first parameter",
+                "#pd-p2": "Adjust the second parameter",
+                "#pd-tail": "Choose the tail",
+                "#pd-alpha": "Set the tail probability",
+                "#pd-reset": "Reset",
+                "svg.ve-svg": "Mass, density and tail probabilities",
             },
         ),
     )
@@ -906,10 +920,17 @@ def _build_prob_2d_slice_marginal(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "p2-mode",
         "选择二维联合分布支集形状",
-        [("triangle", "三角形 0<x<y<1"), ("trapezoid", "梯形非独立域"), ("rect_indep", "独立矩形域"), ("conv_sum", "和分布卷积")],
+        [
+            ("triangle", "三角形 0<x<y<1"),
+            ("trapezoid", "梯形非独立域"),
+            ("rect_indep", "独立矩形域"),
+            ("conv_sum", "和分布卷积"),
+        ],
         mode,
     )
-    seg_axis = _seg_group("p2-axis", "选择求边缘密度方向", [("fx", "求边缘 fₓ(x)"), ("fy", "求边缘 fᵧ(y)")], axis)
+    seg_axis = _seg_group(
+        "p2-axis", "选择求边缘密度方向", [("fx", "求边缘 fₓ(x)"), ("fy", "求边缘 fᵧ(y)")], axis
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   {seg_axis}
@@ -1049,39 +1070,39 @@ bind('p2-reset',draw);
             lesson=params,
             labels=["Slice coordinate"],
             texts={
-                'head title, .kit-head h1': "Marginal densities and convolution",
-                '.kit-sub': "Move the slice to trace the integration limits, zero density and the change of formula for a sum",
+                "head title, .kit-head h1": "Marginal densities and convolution",
+                ".kit-sub": "Move the slice to trace the integration limits, zero density and the change of formula for a sum",
                 '#p2-mode [data-val="triangle"]': "Triangle 0<x<y<1",
                 '#p2-mode [data-val="trapezoid"]': "Trapezoid",
                 '#p2-mode [data-val="rect_indep"]': "Independent rectangle",
                 '#p2-mode [data-val="conv_sum"]': "Sum",
                 '#p2-axis [data-val="fx"]': "Marginal fₓ(x)",
                 '#p2-axis [data-val="fy"]': "Marginal fᵧ(y)",
-                '#p2-reset': "Reset",
-                '.lk-kpi > span': [
+                "#p2-reset": "Reset",
+                ".lk-kpi > span": [
                     "Coordinate",
                     "Integration limits",
                     "Marginal or sum density",
                 ],
-                'svg title': "Marginal densities and convolution",
-                'desc': "The moving slice at left determines the marginal or the triangular density of the sum at right.",
-                '#p2-dtitle': "Joint density",
-                '#p2-slbl': "Entry and exit points",
-                '#p2-rtitle': "Marginal density",
-                'figcaption': "Each mode samples uniformly inside the region. Fix x and integrate over y, or fix y and integrate over x. For a sum, integrate over one coordinate along the diagonal. Density is zero outside the support.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
+                "svg title": "Marginal densities and convolution",
+                "desc": "The moving slice at left determines the marginal or the triangular density of the sum at right.",
+                "#p2-dtitle": "Joint density",
+                "#p2-slbl": "Entry and exit points",
+                "#p2-rtitle": "Marginal density",
+                "figcaption": "Each mode samples uniformly inside the region. Fix x and integrate over y, or fix y and integrate over x. For a sum, integrate over one coordinate along the diagonal. Density is zero outside the support.",
+                "summary": "How to read this",
+                ".ve-cap > li": [
                     "The triangle 0 < x < y < 1 has density 2. Both coordinates range from zero to one, but the region x > y has no mass, so the coordinates are dependent.",
                     "The trapezoid 0 < x < 1, 0 < y < x + 0.5 has area one. Densities can exceed one. We use open regions and set marginal densities to zero at the projection endpoints. Open circles mark one-sided limits.",
                     "A uniform point in the unit square has independent uniform coordinates. For the sum, integrate along x + y = z. The two buttons select integration over y and x respectively. The limits change form at z = 1.",
                 ],
             },
             aria={
-                '#p2-mode': "Select the support",
-                '#p2-axis': "Select the marginal or integration direction",
-                '#p2-pos': "Move the slice",
-                '#p2-reset': "Reset",
-                'svg.ve-svg': "Support and density at the selected slice",
+                "#p2-mode": "Select the support",
+                "#p2-axis": "Select the marginal or integration direction",
+                "#p2-pos": "Move the slice",
+                "#p2-reset": "Reset",
+                "svg.ve-svg": "Support and density at the selected slice",
             },
         ),
     )
@@ -1097,7 +1118,12 @@ def _build_prob_clt_sampling_sim(params: dict[str, Any]) -> str:
     seg_pop = _seg_group(
         "pc-pop",
         "选择总体分布",
-        [("exp_skew", "指数E(1)"), ("uniform", "均匀U(0,1)"), ("bimodal", "两点等概率"), ("bernoulli", "伯努利 p=0.3")],
+        [
+            ("exp_skew", "指数E(1)"),
+            ("uniform", "均匀U(0,1)"),
+            ("bimodal", "两点等概率"),
+            ("bernoulli", "伯努利 p=0.3"),
+        ],
         pop,
     )
     body = f"""<section class="ctrl-bar">
@@ -1108,7 +1134,7 @@ def _build_prob_clt_sampling_sim(params: dict[str, Any]) -> str:
   <button type="button" id="pc-draw1" class="tab-btn" aria-label="抽取 1 组样本">抽 1 次</button>
   <button type="button" id="pc-draw500" class="tab-btn" aria-label="连抽 500 组样本均值">连抽 500 组</button>
   <label for="pc-theory">
-    <input id="pc-theory" type="checkbox"{' checked' if show_theory else ''} aria-label="叠画正态近似曲线"> 正态近似 N(μ,σ²/n)
+    <input id="pc-theory" type="checkbox"{" checked" if show_theory else ""} aria-label="叠画正态近似曲线"> 正态近似 N(μ,σ²/n)
   </label>
   <button type="button" id="pc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -1289,38 +1315,38 @@ bind('pc-reset',draw,null,()=>{seed=firstSeed;trials=500;});
             lesson=params,
             labels=["Sample size n", "Normal approximation N(μ,σ²/n)"],
             texts={
-                'head title, .kit-head h1': "Sampling means and the central limit theorem",
-                '.kit-sub': "Compare the population and sample means. The first group uses linear interpolation at zero-based rank (n−1)q for its five-number summary.",
+                "head title, .kit-head h1": "Sampling means and the central limit theorem",
+                ".kit-sub": "Compare the population and sample means. The first group uses linear interpolation at zero-based rank (n−1)q for its five-number summary.",
                 '#pc-pop [data-val="exp_skew"]': "Exp(1)",
                 '#pc-pop [data-val="uniform"]': "U(0,1)",
                 '#pc-pop [data-val="bimodal"]': "Two equal masses",
                 '#pc-pop [data-val="bernoulli"]': "Bernoulli p=0.3",
-                '#pc-draw1': "Draw once",
-                '#pc-draw500': "Draw 500",
-                '#pc-reset': "Reset",
-                '#pc-n-r': "Sample size n = 10",
-                '#pc-emp-sd': "Sample standard deviation",
-                '#pc-sample': "Mean",
-                'svg title': "Sampling distribution of the mean",
-                'desc': "Population density or mass above. A histogram, normal approximation and one standard error on either side of the mean below.",
-                '#pc-ptit': "Population",
-                '#pc-cltlbl': "Sample mean",
-                'figcaption': "For independent identically distributed observations with positive finite variance, √n(X̄ − μ)/σ converges in distribution to the standard normal, while X̄ converges in probability to μ. The dashed curve is a finite-sample approximation.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
+                "#pc-draw1": "Draw once",
+                "#pc-draw500": "Draw 500",
+                "#pc-reset": "Reset",
+                "#pc-n-r": "Sample size n = 10",
+                "#pc-emp-sd": "Sample standard deviation",
+                "#pc-sample": "Mean",
+                "svg title": "Sampling distribution of the mean",
+                "desc": "Population density or mass above. A histogram, normal approximation and one standard error on either side of the mean below.",
+                "#pc-ptit": "Population",
+                "#pc-cltlbl": "Sample mean",
+                "figcaption": "For independent identically distributed observations with positive finite variance, √n(X̄ − μ)/σ converges in distribution to the standard normal, while X̄ converges in probability to μ. The dashed curve is a finite-sample approximation.",
+                "summary": "How to read this",
+                ".ve-cap > li": [
                     "The upper plot shows a density or point masses. Below, the equal-width histogram has total area one. The vertical line marks μ and the horizontal span extends one standard error each way.",
                     "Quadrupling sample size halves the standard error. No universal cutoff guarantees a good normal approximation. With a two-point population, the mean remains discrete. Each possible mean gets its own bin.",
                     "The initial simulation uses 500 samples. One draw cannot yield a sample standard deviation across groups. Toggling the curve keeps the same draws. The exponential plot stops at 5. The histogram includes all observed means.",
                 ],
             },
             aria={
-                '#pc-pop': "Choose the population",
-                '#pc-n': "Set observations per sample",
-                '#pc-draw1': "Draw one sample",
-                '#pc-draw500': "Draw 500 sample means",
-                '#pc-theory': "Show the normal approximation",
-                '#pc-reset': "Reset",
-                'svg.ve-svg': "Population and sample means",
+                "#pc-pop": "Choose the population",
+                "#pc-n": "Set observations per sample",
+                "#pc-draw1": "Draw one sample",
+                "#pc-draw500": "Draw 500 sample means",
+                "#pc-theory": "Show the normal approximation",
+                "#pc-reset": "Reset",
+                "svg.ve-svg": "Population and sample means",
             },
         ),
     )
@@ -1338,8 +1364,15 @@ def _build_prob_ci_ht_duality_power(params: dict[str, Any]) -> str:
     delta = _safe_float(params.get("delta"), 0.8, 0.2, 2.0)
     seed = _safe_int(params.get("seed"), 11, 1, 99)
     ai, di = int(round(alpha * 100)), int(round(delta * 100))
-    seg_tab = _seg_group("ph-tab", "切换置信区间覆盖率与假设检验功效视图", [("ci", "CI 50组覆盖"), ("ht", "α/β 与功效")], tab)
-    seg_conf = _seg_group("ph-conf", "选择置信水平", [("90", "90%"), ("95", "95%"), ("99", "99%")], str(conf))
+    seg_tab = _seg_group(
+        "ph-tab",
+        "切换置信区间覆盖率与假设检验功效视图",
+        [("ci", "CI 50组覆盖"), ("ht", "α/β 与功效")],
+        tab,
+    )
+    seg_conf = _seg_group(
+        "ph-conf", "选择置信水平", [("90", "90%"), ("95", "95%"), ("99", "99%")], str(conf)
+    )
     body = f"""<section class="ctrl-bar">
   {seg_tab}
   {seg_conf}
@@ -1511,43 +1544,43 @@ bind('ph-reset',draw,null,()=>{seed=firstSeed;});
             lesson=params,
             labels=["Sample size n", "Type I error α", "Shift δ"],
             texts={
-                'head title, .kit-head h1': "Confidence intervals, tests and power",
-                '.kit-sub': "Check coverage for 50 two-sided intervals and compare the two errors of a right-tailed test",
+                "head title, .kit-head h1": "Confidence intervals, tests and power",
+                ".kit-sub": "Check coverage for 50 two-sided intervals and compare the two errors of a right-tailed test",
                 '#ph-tab [data-val="ci"]': "50 intervals",
                 '#ph-tab [data-val="ht"]': "Errors and power",
-                '#ph-resample': "Resample 50",
-                '#ph-reset': "Reset",
-                '#ph-cov': "Coverage",
-                '#ph-pair': "Critical value",
-                '#ph-dual': "Lower confidence limit",
-                '#ph-sample': "Sample mean",
-                'svg title': "Intervals and tests",
-                'desc': "Coverage in 50 samples and tail areas of two normal curves",
+                "#ph-resample": "Resample 50",
+                "#ph-reset": "Reset",
+                "#ph-cov": "Coverage",
+                "#ph-pair": "Critical value",
+                "#ph-dual": "Lower confidence limit",
+                "#ph-sample": "Sample mean",
+                "svg title": "Intervals and tests",
+                "desc": "Coverage in 50 samples and tail areas of two normal curves",
                 'text[x="220"][y="30"]': "Population mean μ = 0",
                 'text[x="518"][y="98"]': "Coverage",
-                '#ph-cov-pct': "Coverage",
-                '#ph-length': "Half-width",
+                "#ph-cov-pct": "Coverage",
+                "#ph-length": "Half-width",
                 'text[x="518"][y="256"]': "Green hits, red misses",
-                '#ph-cut': "Rejection region",
-                '#ph-s2txt': "The interval varies, μ stays fixed",
-                '#ph-s3txt': "Coverage",
-                'figcaption': "Independent observations from a normal population with known standard deviation one. The buttons set confidence for two-sided intervals. The α slider sets the right-tailed test level. Rejecting zero is equivalent to a positive one-sided lower confidence limit at level 1−α.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
+                "#ph-cut": "Rejection region",
+                "#ph-s2txt": "The interval varies, μ stays fixed",
+                "#ph-s3txt": "Coverage",
+                "figcaption": "Independent observations from a normal population with known standard deviation one. The buttons set confidence for two-sided intervals. The α slider sets the right-tailed test level. Rejecting zero is equivalent to a positive one-sided lower confidence limit at level 1−α.",
+                "summary": "How to read this",
+                ".ve-cap > li": [
                     "We simulate 50 sample means with μ = 0. Changing confidence keeps these means. The confidence level gives the long-run coverage probability. Observed coverage varies between batches.",
                     "The right-tailed test uses H₀ with μ = 0 against μ > 0. Set the true mean δ to evaluate power. Red shows the null right tail. Under the selected alternative, blue is nonrejection and green is rejection.",
                     "For fixed sample size and shift, lowering the level reduces power. For fixed level and positive shift, increasing sample size reduces β and preserves α. A two-sided equal-tail test assigns half the level to each tail.",
                 ],
             },
             aria={
-                '#ph-tab': "Switch between coverage and power",
-                '#ph-conf': "Set confidence level",
-                '#ph-n': "Set sample size",
-                '#ph-alpha': "Set the probability of a type I error",
-                '#ph-delta': "Set the true shift under the alternative",
-                '#ph-resample': "Draw 50 new intervals",
-                '#ph-reset': "Reset",
-                'svg.ve-svg': "Coverage and power of a right-tailed test",
+                "#ph-tab": "Switch between coverage and power",
+                "#ph-conf": "Set confidence level",
+                "#ph-n": "Set sample size",
+                "#ph-alpha": "Set the probability of a type I error",
+                "#ph-delta": "Set the true shift under the alternative",
+                "#ph-resample": "Draw 50 new intervals",
+                "#ph-reset": "Reset",
+                "svg.ve-svg": "Coverage and power of a right-tailed test",
             },
         ),
     )

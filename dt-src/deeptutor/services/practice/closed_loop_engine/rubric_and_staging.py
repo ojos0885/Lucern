@@ -81,6 +81,7 @@ _CHEATSHEET_CACHE: OrderedDict[tuple[Any, ...], tuple[float, dict[str, Any]]] = 
 _CHEATSHEET_CACHE_TTL_SEC = 15.0
 _CHEATSHEET_CACHE_MAXSIZE = 64
 
+
 def invalidate_exam_cheatsheet_cache() -> None:
     """Clear the in-process exam cheatsheet TTL cache."""
     with _CHEATSHEET_CACHE_LOCK:
@@ -140,7 +141,9 @@ async def capture_turn_as_mistake(
     if not q_stem:
         from deeptutor.utils.latex.text_safe import truncate_math_safe
 
-        q_stem = truncate_math_safe(u_text, 600) if len(u_text) >= 6 else _clean_snippet(a_text, 240)
+        q_stem = (
+            truncate_math_safe(u_text, 600) if len(u_text) >= 6 else _clean_snippet(a_text, 240)
+        )
     if not correct_ans:
         from deeptutor.utils.latex.text_safe import collapse_display_math
 
@@ -151,9 +154,13 @@ async def capture_turn_as_mistake(
     if not explanation:
         explanation = _clean_snippet(a_text, 420)
     if not tag:
-        tag = _clean_snippet(u_text or material_title or ("对话错题沉淀" if zh else "Chat Mistake"), 16)
+        tag = _clean_snippet(
+            u_text or material_title or ("对话错题沉淀" if zh else "Chat Mistake"), 16
+        )
 
-    q_hash = hashlib.sha256(f"{session_id}:{turn_id}:{q_stem[:160]}".encode("utf-8")).hexdigest()[:20]
+    q_hash = hashlib.sha256(f"{session_id}:{turn_id}:{q_stem[:160]}".encode("utf-8")).hexdigest()[
+        :20
+    ]
     question_id = f"turncap:{q_hash}"
     origin_ref = session_id or material_id or "chat-capture"
 
@@ -181,7 +188,9 @@ async def capture_turn_as_mistake(
     entry_id = 0
     if enforce_paper_fsrs_guard(material_id, source="deep_question").allowed:
         await store.upsert_notebook_entries(None, [entry_payload])
-        saved = await store.find_notebook_entry_by_origin("external_import", origin_ref, question_id)
+        saved = await store.find_notebook_entry_by_origin(
+            "external_import", origin_ref, question_id
+        )
         entry_id = int(saved["id"]) if saved and saved.get("id") else 0
 
     now = time.time()
@@ -224,7 +233,9 @@ async def capture_turn_as_mistake(
         "question_id": question_id,
         "blindspot_tag": tag,
         "question": q_stem,
-        "practice_href": f"/learning/practice?question={entry_id}" if entry_id > 0 else "/learning/practice",
+        "practice_href": f"/learning/practice?question={entry_id}"
+        if entry_id > 0
+        else "/learning/practice",
         "synced_mastery_kps": synced_kps,
     }
 
@@ -285,9 +296,7 @@ async def generate_exam_cheatsheet(
             l_db_resolved = str(Path(l_db).resolve()) if l_db else ""
             l_db_sig = _wal_stat_sig(Path(l_db)) if l_db else (None, None)
             legacy_sig = (
-                _stat_sig(Path(l_root) / f"{clean_pid}.json")
-                if (l_root and clean_pid)
-                else None
+                _stat_sig(Path(l_root) / f"{clean_pid}.json") if (l_root and clean_pid) else None
             )
             return (l_db_resolved, l_db_sig, legacy_sig)
 
@@ -438,7 +447,9 @@ async def generate_exam_cheatsheet(
                                 sql += " AND (n.subject_id = ? OR n.material_title LIKE ? OR n.knowledge_point_id LIKE ?)"
                                 params.extend([clean_course, like_q, like_q])
                             else:
-                                sql += " AND (n.material_title LIKE ? OR n.knowledge_point_id LIKE ?)"
+                                sql += (
+                                    " AND (n.material_title LIKE ? OR n.knowledge_point_id LIKE ?)"
+                                )
                                 params.extend([like_q, like_q])
                         sql += " ORDER BY r.lapses DESC, r.review_count DESC, n.updated_at DESC LIMIT 8"
                         for row in conn.execute(sql, params).fetchall():
@@ -477,6 +488,7 @@ async def generate_exam_cheatsheet(
         weak_kp_items: list[dict[str, str]] = []
         loaded_progress_subject = ""
         try:
+
             def _collect_weak_from_progress(prog: Any, pid_val: str) -> None:
                 nonlocal display_course, loaded_progress_subject
                 if prog is None:
@@ -555,17 +567,9 @@ async def generate_exam_cheatsheet(
         resolved_subject_id = (
             (resolved_subj_obj.subject_id if resolved_subj_obj is not None else "")
             or loaded_progress_subject
-            or (
-                clean_course.lower()
-                if clean_course.lower() in _SUBJECT_REDLINES
-                else ""
-            )
+            or (clean_course.lower() if clean_course.lower() in _SUBJECT_REDLINES else "")
         ).strip()
-        if (
-            not display_course
-            and resolved_subject_id
-            and registry is not None
-        ):
+        if not display_course and resolved_subject_id and registry is not None:
             atlas_lookup_sid = "h_bio" if resolved_subject_id == "j_bio" else resolved_subject_id
             subj_dirs = getattr(registry, "_subject_dirs", {})
             loaded_subjs = getattr(registry, "_subjects", {})
@@ -693,13 +697,10 @@ async def generate_exam_cheatsheet(
                     )
                     if p
                 )
-                kp_label = (
-                    _resolve_kp_label(
-                        str(r.get("knowledge_point_id") or ""),
-                        str(r.get("section_title") or ""),
-                    )
-                    or ("高频薄弱点" if zh else "Weak Spot")
-                )
+                kp_label = _resolve_kp_label(
+                    str(r.get("knowledge_point_id") or ""),
+                    str(r.get("section_title") or ""),
+                ) or ("高频薄弱点" if zh else "Weak Spot")
                 q_snip = _clean_snippet(str(r.get("question") or ""), 90)
                 a_snip = _clean_snippet(str(r.get("correct_answer") or ""), 90)
                 e_snip = _clean_snippet(str(r.get("explanation") or ""), 120)
@@ -716,7 +717,9 @@ async def generate_exam_cheatsheet(
         else:
             core_unit_labels: list[str] = []
             if registry is not None and resolved_subject_id:
-                atlas_lookup_sid = "h_bio" if resolved_subject_id == "j_bio" else resolved_subject_id
+                atlas_lookup_sid = (
+                    "h_bio" if resolved_subject_id == "j_bio" else resolved_subject_id
+                )
                 subj_dirs = getattr(registry, "_subject_dirs", {})
                 loaded_subjs = getattr(registry, "_subjects", {})
                 if atlas_lookup_sid in subj_dirs or atlas_lookup_sid in loaded_subjs:
@@ -752,7 +755,9 @@ async def generate_exam_cheatsheet(
                         "title": f_item["title_zh"] if zh else f_item["title_en"],
                         "source_label": unit_tag,
                         "formula_or_prompt": f_item["formula_zh"] if zh else f_item["formula_en"],
-                        "key_conclusion": f_item["conclusion_zh"] if zh else f_item["conclusion_en"],
+                        "key_conclusion": f_item["conclusion_zh"]
+                        if zh
+                        else f_item["conclusion_en"],
                         "pitfall_tip": f_item["tip_zh"] if zh else f_item["tip_en"],
                     }
                 )
@@ -789,7 +794,9 @@ async def generate_exam_cheatsheet(
                 for idx, note in enumerate(clean_pinned[:12], 1):
                     n_title = str(note.get("title") or f"课堂重点 {idx}").strip()
                     n_body = _clean_snippet(str(note.get("body") or ""), 280)
-                    kp_label = _resolve_kp_label(str(note.get("kp_id") or "")) if note.get("kp_id") else ""
+                    kp_label = (
+                        _resolve_kp_label(str(note.get("kp_id") or "")) if note.get("kp_id") else ""
+                    )
                     kp_tag = f"（{kp_label}）" if kp_label else ""
                     lines.append(f"- **[{idx}] {n_title}**{kp_tag}：{n_body}")
 
@@ -802,9 +809,7 @@ async def generate_exam_cheatsheet(
                         f"{idx}. **{rl['title']}（累计踩坑 {rl['count']} 次）** — 急救口诀：{rl['prescription']}"
                     )
                 else:
-                    habit_lines.append(
-                        f"{idx}. **{rl['title']}** — 急救口诀：{rl['prescription']}"
-                    )
+                    habit_lines.append(f"{idx}. **{rl['title']}** — 急救口诀：{rl['prescription']}")
             redline_heading = (
                 f"进考场前必须盯死的 {len(redlines_items)} 条个人思维病根红线"
                 if habits
@@ -816,12 +821,16 @@ async def generate_exam_cheatsheet(
             for idx, fm in enumerate(formula_mistake_items, 1):
                 src_part = f"（{fm['source_label']}）" if fm["source_label"] else ""
                 if fm["kind"] == "mistake":
-                    stubborn_lines.append(f"- **[{idx}] {fm['title']}**{src_part}：{fm['formula_or_prompt']}")
+                    stubborn_lines.append(
+                        f"- **[{idx}] {fm['title']}**{src_part}：{fm['formula_or_prompt']}"
+                    )
                     stubborn_lines.append(f"  - 必记结论：{fm['key_conclusion']}")
                     if fm["pitfall_tip"]:
                         stubborn_lines.append(f"  - 防坑提示：{fm['pitfall_tip']}")
                 else:
-                    stubborn_lines.append(f"- **[{idx}] {fm['title']}**{src_part}：{fm['formula_or_prompt']}")
+                    stubborn_lines.append(
+                        f"- **[{idx}] {fm['title']}**{src_part}：{fm['formula_or_prompt']}"
+                    )
                     stubborn_lines.append(f"  - 核心要点：{fm['key_conclusion']}")
                     if fm["pitfall_tip"]:
                         stubborn_lines.append(f"  - 易错提醒：{fm['pitfall_tip']}")
@@ -833,10 +842,7 @@ async def generate_exam_cheatsheet(
             zh_sections.append((formula_heading, stubborn_lines))
 
             if trap_items:
-                ill_lines = [
-                    f"- **{tr['tag']}**：{tr['detail']}"
-                    for tr in trap_items
-                ]
+                ill_lines = [f"- **{tr['tag']}**：{tr['detail']}" for tr in trap_items]
                 zh_sections.append(
                     (f"曾被抓包的「假学会」换皮陷阱警戒（{len(trap_items)} 项）", ill_lines)
                 )
@@ -844,7 +850,10 @@ async def generate_exam_cheatsheet(
             if priority_kp_items:
                 weak_lines = [f"- {kp['title']}" for kp in priority_kp_items]
                 zh_sections.append(
-                    (f"考前最后 30 分钟优先扫雷的知识节点（{len(priority_kp_items)} 项）", weak_lines)
+                    (
+                        f"考前最后 30 分钟优先扫雷的知识节点（{len(priority_kp_items)} 项）",
+                        weak_lines,
+                    )
                 )
 
             zh_numerals = ("一", "二", "三", "四", "五")
@@ -865,7 +874,9 @@ async def generate_exam_cheatsheet(
                 for idx, note in enumerate(clean_pinned[:12], 1):
                     n_title = str(note.get("title") or f"Keypoint {idx}").strip()
                     n_body = _clean_snippet(str(note.get("body") or ""), 280)
-                    kp_label = _resolve_kp_label(str(note.get("kp_id") or "")) if note.get("kp_id") else ""
+                    kp_label = (
+                        _resolve_kp_label(str(note.get("kp_id") or "")) if note.get("kp_id") else ""
+                    )
                     kp_tag = f" ({kp_label})" if kp_label else ""
                     lines.append(f"- **[{idx}] {n_title}**{kp_tag}: {n_body}")
 
@@ -878,9 +889,7 @@ async def generate_exam_cheatsheet(
                         f"{idx}. **{rl['title']} (×{rl['count']})** — Rule: {rl['prescription']}"
                     )
                 else:
-                    en_habit_lines.append(
-                        f"{idx}. **{rl['title']}** — Rule: {rl['prescription']}"
-                    )
+                    en_habit_lines.append(f"{idx}. **{rl['title']}** — Rule: {rl['prescription']}")
             en_redline_heading = (
                 f"Personal Cognitive Redlines ({len(redlines_items)} Checks)"
                 if habits
@@ -891,7 +900,9 @@ async def generate_exam_cheatsheet(
             en_stubborn_lines: list[str] = []
             for idx, fm in enumerate(formula_mistake_items, 1):
                 src_part = f" ({fm['source_label']})" if fm["source_label"] else ""
-                en_stubborn_lines.append(f"- **[{idx}] {fm['title']}**{src_part}: {fm['formula_or_prompt']}")
+                en_stubborn_lines.append(
+                    f"- **[{idx}] {fm['title']}**{src_part}: {fm['formula_or_prompt']}"
+                )
                 en_stubborn_lines.append(f"  - Key takeaway: {fm['key_conclusion']}")
                 if fm["pitfall_tip"]:
                     en_stubborn_lines.append(f"  - Watch out: {fm['pitfall_tip']}")
@@ -903,10 +914,7 @@ async def generate_exam_cheatsheet(
             en_sections.append((en_formula_heading, en_stubborn_lines))
 
             if trap_items:
-                en_ill_lines = [
-                    f"- **{tr['tag']}**: {tr['detail']}"
-                    for tr in trap_items
-                ]
+                en_ill_lines = [f"- **{tr['tag']}**: {tr['detail']}" for tr in trap_items]
                 en_sections.append(
                     (f"Illusion-of-Competence Transfer Traps ({len(trap_items)})", en_ill_lines)
                 )
@@ -914,7 +922,10 @@ async def generate_exam_cheatsheet(
             if priority_kp_items:
                 en_weak_lines = [f"- {kp['title']}" for kp in priority_kp_items]
                 en_sections.append(
-                    (f"Final 30-Minute Priority Objectives ({len(priority_kp_items)})", en_weak_lines)
+                    (
+                        f"Final 30-Minute Priority Objectives ({len(priority_kp_items)})",
+                        en_weak_lines,
+                    )
                 )
 
             for s_idx, (heading, sec_lines) in enumerate(en_sections, 1):
@@ -987,7 +998,9 @@ async def generate_reading_active_brief(
         logger.debug("rubric_and_staging:L971 fallback skipped: %s", exc)
 
     if unit_count and target_loc > unit_count:
-        raise ValueError("页码已失效，请重新打开资料。" if zh else "The page is no longer available.")
+        raise ValueError(
+            "页码已失效，请重新打开资料。" if zh else "The page is no longer available."
+        )
     excerpt, page_img_url, has_garble = _load_reading_excerpt_with_vision(
         mid, target_loc, max_chars=2400
     )
@@ -998,7 +1011,8 @@ async def generate_reading_active_brief(
         excerpt = ""
     no_text = (
         "这一页没有可核对的文字。请查看原图，或先识别本页再试。"
-        if zh else "No readable text on this page. Check the original image or recognize the page first."
+        if zh
+        else "No readable text on this page. Check the original image or recognize the page first."
     )
     if not excerpt and not page_img_url:
         raise ValueError(no_text)
@@ -1086,7 +1100,13 @@ async def generate_reading_active_brief(
     extractive_cloze: dict[str, Any] | None = None
     # Round 64 P2.2: Honest offline extractive brief fallback (full comprehension — never censor
     # reading-guide explanations with `[待下方默写]` blanks or slice across LaTeX environments!)
-    if len(skeleton) < 2 or not core_formula or not counterexample or not gate_q or len(gate_choices) < 4:
+    if (
+        len(skeleton) < 2
+        or not core_formula
+        or not counterexample
+        or not gate_q
+        or len(gate_choices) < 4
+    ):
         from deeptutor.utils.latex.text_safe import (
             has_broken_latex_env_or_braces,
             split_sentences_math_safe,
@@ -1100,12 +1120,23 @@ async def generate_reading_active_brief(
             raise ValueError(no_text)
         # Never present a partial model result as a literal excerpt.
         is_offline_fallback = True
-        skeleton, core_formula, counterexample, gate_q, gate_choices, gate_tag = [], "", "", "", [], ""
-        normalized_excerpt = stitch_formula_continuations(_normalize_inline_math_text(excerpt or ""))
+        skeleton, core_formula, counterexample, gate_q, gate_choices, gate_tag = (
+            [],
+            "",
+            "",
+            "",
+            [],
+            "",
+        )
+        normalized_excerpt = stitch_formula_continuations(
+            _normalize_inline_math_text(excerpt or "")
+        )
         extractive_cloze = _build_extractive_cloze_from_text(normalized_excerpt, language=language)
         raw_lines = [
             ln.strip()
-            for ln in split_sentences_math_safe(normalized_excerpt, min_len=8, split_pattern=r"[\n。！？!?]+")
+            for ln in split_sentences_math_safe(
+                normalized_excerpt, min_len=8, split_pattern=r"[\n。！？!?]+"
+            )
             if len(ln.strip()) >= 8
             and not re.match(r"^-{2,}\s*(?:Page|Section)\b", ln.strip(), re.I)
             and not has_unbalanced_math_or_markdown(ln.strip())
@@ -1123,7 +1154,11 @@ async def generate_reading_active_brief(
         if not clean_lines and not extractive_cloze:
             raise ValueError(no_text)
         page_label = f"{mat_title or mid} p.{target_loc}"
-        fallback_topic = f"《{mat_title or mid}》第 {target_loc} 页核心结论" if zh else f"{mat_title or mid} (p.{target_loc})"
+        fallback_topic = (
+            f"《{mat_title or mid}》第 {target_loc} 页核心结论"
+            if zh
+            else f"{mat_title or mid} (p.{target_loc})"
+        )
         lead_topic = _clean_snippet(clean_lines[0], 140) if clean_lines else fallback_topic
         if not lead_topic or r"\begin{" in lead_topic or has_broken_latex_env_or_braces(lead_topic):
             lead_topic = fallback_topic
@@ -1137,7 +1172,9 @@ async def generate_reading_active_brief(
         formula_anchor = ""
         if extractive_cloze and extractive_cloze.get("source_sentence"):
             cand_anchor = str(extractive_cloze["source_sentence"]).strip()
-            if not has_broken_latex_env_or_braces(cand_anchor) and not has_unbalanced_math_or_markdown(cand_anchor):
+            if not has_broken_latex_env_or_braces(
+                cand_anchor
+            ) and not has_unbalanced_math_or_markdown(cand_anchor):
                 formula_anchor = cand_anchor
         if not formula_anchor:
             formula_anchor = next(
@@ -1160,13 +1197,17 @@ async def generate_reading_active_brief(
                 )
             if not counterexample:
                 probe_subject = _clean_snippet(lead_topic, 64)
-                if not probe_subject or "$" in probe_subject and has_broken_latex_env_or_braces(probe_subject):
+                if (
+                    not probe_subject
+                    or "$" in probe_subject
+                    and has_broken_latex_env_or_braces(probe_subject)
+                ):
                     probe_subject = fallback_topic
-                counterexample = (
-                    f"边界自查提示：若改写或删去「{probe_subject}」中的关键约束，原文命题是否仍然成立？"
-                )
+                counterexample = f"边界自查提示：若改写或删去「{probe_subject}」中的关键约束，原文命题是否仍然成立？"
             if not gate_q or len(gate_choices) < 4:
-                gate_tag = gate_tag or _clean_snippet(mat_title or "本页原文挖空", 14) or "本页原文核心"
+                gate_tag = (
+                    gate_tag or _clean_snippet(mat_title or "本页原文挖空", 14) or "本页原文核心"
+                )
                 if extractive_cloze:
                     gate_q = extractive_cloze["prompt"]
                     gate_choices = []
@@ -1201,7 +1242,9 @@ async def generate_reading_active_brief(
                 if extractive_cloze:
                     gate_q = extractive_cloze["prompt"]
                     gate_choices = []
-                    gate_expl = f"Grounded sentence: {extractive_cloze['source_sentence']} ({page_label})"
+                    gate_expl = (
+                        f"Grounded sentence: {extractive_cloze['source_sentence']} ({page_label})"
+                    )
                 else:
                     gate_q = f"[Page {target_loc} Offline Recall] State the key premise or conclusion behind '{lead_topic}':"
                     gate_choices = []
@@ -1220,13 +1263,23 @@ async def generate_reading_active_brief(
         gate_expected = (
             extractive_cloze["expected_answer"]
             if extractive_cloze
-            else (second_pt if is_offline_fallback and second_pt else lead_topic if is_offline_fallback else "")
+            else (
+                second_pt
+                if is_offline_fallback and second_pt
+                else lead_topic
+                if is_offline_fallback
+                else ""
+            )
         )
         correct_letter = gate_expected
         gate_hint = (
             extractive_cloze["hint"]
             if extractive_cloze
-            else ("输入挖空处的关键词或核心表达式…" if zh else "Type the missing term or core expression…")
+            else (
+                "输入挖空处的关键词或核心表达式…"
+                if zh
+                else "Type the missing term or core expression…"
+            )
         )
 
     rb_check_id = "mc_rb_" + uuid.uuid4().hex[:16]
@@ -1343,16 +1396,12 @@ async def generate_video_slide_micro_check(
         slide_item = None
 
     eff_ts = float(slide_item.get("timestamp", timestamp) if slide_item else timestamp)
-    eff_label = (
-        str(slide_item.get("time_label") or "").strip()
-        if slide_item
-        else ""
-    ) or (time_label or format_media_timestamp(eff_ts))
-    eff_caption = (
-        str(slide_item.get("caption") or "").strip()
-        if slide_item
-        else ""
-    ) or (caption or "").strip()
+    eff_label = (str(slide_item.get("time_label") or "").strip() if slide_item else "") or (
+        time_label or format_media_timestamp(eff_ts)
+    )
+    eff_caption = (str(slide_item.get("caption") or "").strip() if slide_item else "") or (
+        caption or ""
+    ).strip()
     eff_locator = int(slide_item.get("locator") or 0) if slide_item else max(1, int(eff_ts))
 
     image_data_url = ""
@@ -1448,9 +1497,13 @@ async def generate_video_slide_micro_check(
                 slide_expected = extractive_cloze["expected_answer"]
                 slide_key_concepts = [slide_expected]
                 slide_hint = extractive_cloze["hint"]
-                explanation_text = f"对照视频 {eff_label} 处板书原句：{extractive_cloze['source_sentence']}"
+                explanation_text = (
+                    f"对照视频 {eff_label} 处板书原句：{extractive_cloze['source_sentence']}"
+                )
             else:
-                question_text = f"【板书 {eff_label} 主动回忆】请写出「{focus}」成立的核心条件或关键变换："
+                question_text = (
+                    f"【板书 {eff_label} 主动回忆】请写出「{focus}」成立的核心条件或关键变换："
+                )
                 slide_expected = focus
                 slide_key_concepts = list(_tokenize_keywords(focus))[:4] or [focus]
                 slide_hint = "填入板书核心公式/关键词…"
@@ -1463,7 +1516,9 @@ async def generate_video_slide_micro_check(
                 slide_expected = extractive_cloze["expected_answer"]
                 slide_key_concepts = [slide_expected]
                 slide_hint = extractive_cloze["hint"]
-                explanation_text = f"Grounded slide sentence at {eff_label}: {extractive_cloze['source_sentence']}"
+                explanation_text = (
+                    f"Grounded slide sentence at {eff_label}: {extractive_cloze['source_sentence']}"
+                )
             else:
                 question_text = f"[Slide {eff_label} Active Recall] State the key condition or step behind '{focus}':"
                 slide_expected = focus

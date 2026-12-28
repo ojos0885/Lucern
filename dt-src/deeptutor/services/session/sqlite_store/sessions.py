@@ -3,28 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-import json
 import sqlite3
 import time
 from typing import Any
 import uuid
 
-from deeptutor.services.session.protocol import (
-    SUBMISSION_ASSISTANT_FIELD,
-    SUBMISSION_PREVIOUS_TURN_FIELD,
-    SUBMISSION_REPLAY_FIELD,
-    SUBMISSION_USER_FIELD,
-    ActiveTurnConflict,
-)
-
 from ..provider_response_state import redact_private_message_metadata
 from ..search import bounded_search_excerpt, normalize_search_query
 from ..workspace_preferences import upgrade_workspace_preferences
 from .common import (
-    _escape_like,
     _json_dumps,
     _json_loads,
-    TurnRecord,
 )
 
 
@@ -329,18 +318,28 @@ class SQLiteSessionsMixin:
                 return session
         return await self.create_session()
 
-    def _update_session_title_sync(self, session_id: str, title: str, only_if_untitled: bool) -> bool:
+    def _update_session_title_sync(
+        self, session_id: str, title: str, only_if_untitled: bool
+    ) -> bool:
         query = "UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?"
         if only_if_untitled:
             # Test and write in the same statement across every SQLite connection.
-            query += " AND deleted_at IS NULL AND TRIM(COALESCE(title, '')) IN ('', 'New conversation')"
+            query += (
+                " AND deleted_at IS NULL AND TRIM(COALESCE(title, '')) IN ('', 'New conversation')"
+            )
         with self._connect() as conn:
-            cur = conn.execute(query, ((title.strip() or "New conversation")[:100], time.time(), session_id))
+            cur = conn.execute(
+                query, ((title.strip() or "New conversation")[:100], time.time(), session_id)
+            )
             conn.commit()
         return cur.rowcount > 0
 
     async def update_session_title(
-        self, session_id: str, title: str, *, only_if_untitled: bool = False,
+        self,
+        session_id: str,
+        title: str,
+        *,
+        only_if_untitled: bool = False,
     ) -> bool:
         return await self._run(self._update_session_title_sync, session_id, title, only_if_untitled)
 
@@ -563,6 +562,7 @@ class SQLiteSessionsMixin:
         self, workspace: str, after: tuple[float, str, str] | None, limit: int
     ) -> list[tuple[float, str]]:
         """Resume the global (-updated_at, workspace, id) order within one DB."""
+
         def read():
             select = "SELECT s.updated_at, s.id FROM sessions s " + self._WHERE_NATIVE
             sql = select
@@ -577,9 +577,7 @@ class SQLiteSessionsMixin:
                 sql += " AND s.updated_at <= ?" if workspace > origin else " AND s.updated_at < ?"
                 args.append(stamp)
             with self._connect() as conn:
-                rows = conn.execute(
-                    sql + " ORDER BY updated_at DESC, id LIMIT ?", (*args, limit)
-                )
+                rows = conn.execute(sql + " ORDER BY updated_at DESC, id LIMIT ?", (*args, limit))
                 return [(row[0], row[1]) for row in rows]
 
         return await self._run_read(read)
@@ -602,24 +600,29 @@ class SQLiteSessionsMixin:
 
         return await self._run_read(read)
 
-    _WHERE_PICKER = _WHERE_NATIVE + """
+    _WHERE_PICKER = (
+        _WHERE_NATIVE
+        + """
         AND COALESCE(json_extract(s.preferences_json, '$.archived'), 0) = 0
     """
-    _WHERE_WATCHING = _WHERE_PICKER + """
+    )
+    _WHERE_WATCHING = (
+        _WHERE_PICKER
+        + """
         AND (json_extract(s.preferences_json, '$.workspace_mode') = 'immersive_watching'
           OR json_extract(s.preferences_json, '$.capability') = 'immersive_watching')
     """
+    )
 
     async def watching_summaries(self) -> list[dict]:
         """Legacy navigation needs all watching rows, never unrelated chats."""
-        return await self._run_read(
-            self._list_session_summaries_sync, self._WHERE_WATCHING, -1, 0
-        )
+        return await self._run_read(self._list_session_summaries_sync, self._WHERE_WATCHING, -1, 0)
 
     async def source_session_page(
         self, *, limit: int, offset: int, search: str, watching: bool = False
     ) -> dict:
         """Filter picker rows before enriching the selected chats."""
+
         def read():
             where = self._WHERE_WATCHING if watching else self._WHERE_PICKER
             args = []
@@ -634,8 +637,13 @@ class SQLiteSessionsMixin:
             with self._connect() as conn:
                 conn.execute("BEGIN")
                 total = conn.execute("SELECT count(*) FROM sessions s " + where, args).fetchone()[0]
-                rows = conn.execute(self._SESSION_SUMMARY_SQL.format(where=where), (*args, limit, offset))
-                return {"total": total, "items": [self._session_summary_payload(row) for row in rows]}
+                rows = conn.execute(
+                    self._SESSION_SUMMARY_SQL.format(where=where), (*args, limit, offset)
+                )
+                return {
+                    "total": total,
+                    "items": [self._session_summary_payload(row) for row in rows],
+                }
 
         return await self._run_read(read)
 

@@ -172,16 +172,22 @@ def test_all_1212_whiteboard_frames_and_curriculum_markers_clean_after_compile()
 
     # Also verify all u_calc/u_prob curriculum_plan titles & j_chem pep_2012 names sanitize cleanly
     for subj in ("u_calc", "u_prob"):
-        plan = json.loads((_ATLAS_ROOT / "subjects" / subj / "curriculum_plan.json").read_text(encoding="utf-8"))
+        plan = json.loads(
+            (_ATLAS_ROOT / "subjects" / subj / "curriculum_plan.json").read_text(encoding="utf-8")
+        )
         for unit in plan.get("units", []):
             for topic in unit.get("topics", []):
                 cleaned = _clean_student_heading(topic.get("title_zh", ""))
                 assert not _FORBIDDEN_INTERNAL_MARKERS_RE.search(cleaned), f"{subj}: {cleaned}"
     for unit_name in ("u01.json", "u02.json"):
-        unit_obj = json.loads((_ATLAS_ROOT / "subjects" / "j_chem" / "units" / unit_name).read_text(encoding="utf-8"))
+        unit_obj = json.loads(
+            (_ATLAS_ROOT / "subjects" / "j_chem" / "units" / unit_name).read_text(encoding="utf-8")
+        )
         for kc in unit_obj.get("sub_kcs", []):
             cleaned = _clean_student_heading(kc.get("name_zh", ""))
-            assert not _FORBIDDEN_INTERNAL_MARKERS_RE.search(cleaned), f"j_chem/{unit_name}: {cleaned}"
+            assert not _FORBIDDEN_INTERNAL_MARKERS_RE.search(cleaned), (
+                f"j_chem/{unit_name}: {cleaned}"
+            )
 
 
 def test_retires_thin_frame_cross_frame_bleed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -210,7 +216,11 @@ def test_retires_thin_frame_cross_frame_bleed(monkeypatch: pytest.MonkeyPatch) -
             },
         },
         "frames": [
-            {"frame_id": "f1", "heading_zh": "引入", "board_markdown_zh": "## 【缺口①】第一帧板书\n\n核心直觉说明。"},
+            {
+                "frame_id": "f1",
+                "heading_zh": "引入",
+                "board_markdown_zh": "## 【缺口①】第一帧板书\n\n核心直觉说明。",
+            },
             {"frame_id": "f2", "heading_zh": "展开", "board_markdown_zh": "第二帧展开推导。"},
             {"frame_id": "f3", "heading_zh": "核对", "board_markdown_zh": "注意端点是否取等号。"},
             {"frame_id": "f4", "heading_zh": "收尾", "board_markdown_zh": "再核对一次条件。"},
@@ -300,14 +310,20 @@ def test_persistent_visual_priority_feynman_and_suggested_questions(
         "declarative_micro_chart": {
             "chart_type": "contrast_pair_card",
             "title_zh": "对照卡",
-            "data": {"left": {"heading": "A", "bullets": ["SO2"]}, "right": {"heading": "B", "bullets": ["CO2"]}},
+            "data": {
+                "left": {"heading": "A", "bullets": ["SO2"]},
+                "right": {"heading": "B", "bullets": ["CO2"]},
+            },
         },
         "frames": [
             {
                 "frame_id": "f1",
                 "heading_zh": "引入",
                 "board_markdown_zh": "SO2 与 H2O 反应",
-                "quick_check": {"question_zh": "检验 SO2 用什么试剂？", "expected_answer_canonical": "品红"},
+                "quick_check": {
+                    "question_zh": "检验 SO2 用什么试剂？",
+                    "expected_answer_canonical": "品红",
+                },
             },
             {"frame_id": "f2", "heading_zh": "深化", "board_markdown_zh": "x <= 1"},
         ],
@@ -352,7 +368,9 @@ def test_persistent_visual_priority_feynman_and_suggested_questions(
     )
     assert isinstance(dmc_deck.persistent_visual, MicroChartBlock)
     assert dmc_deck.persistent_visual.chart_type == "contrast_pair_card"
-    assert isinstance(dmc_deck.persistent_visual.normalized_spec, whiteboard_compiler.ContrastPairCardSpec)
+    assert isinstance(
+        dmc_deck.persistent_visual.normalized_spec, whiteboard_compiler.ContrastPairCardSpec
+    )
     assert r"$\mathrm{SO_2}$" in dmc_deck.persistent_visual.normalized_spec.left.bullets[0]
 
     # Source C also populates persistent_visual, feynman_intuition_zh, suggested_questions_zh
@@ -388,7 +406,10 @@ def test_normalize_board_katex_anti_split_and_exclusions() -> None:
     assert _normalize_board_katex("f(x) >= 0") == r"$$f(x) \ge 0$$"
     assert _normalize_board_katex("a != 0") == r"$$a \neq 0$$"
     assert _normalize_board_katex("|x| <= 1") == r"$$|x| \le 1$$"
-    assert _normalize_board_katex(r"\lim_{x \to 0} \frac{\sin x}{x} = 1") == r"$$\lim_{x \to 0} \frac{\sin x}{x} = 1$$"
+    assert (
+        _normalize_board_katex(r"\lim_{x \to 0} \frac{\sin x}{x} = 1")
+        == r"$$\lim_{x \to 0} \frac{\sin x}{x} = 1$$"
+    )
 
     # Prose-prefixed lines with ": " and markdown table rows must NOT be wrapped as whole-line $$...$$
     assert _normalize_board_katex("Step 1: x <= 1") == "Step 1: x <= 1"
@@ -421,7 +442,20 @@ def test_normalize_board_katex_anti_split_and_exclusions() -> None:
     mixed_out = _normalize_board_katex(mixed)
     assert "PM2.5" in mixed_out
     assert r"\mathrm{PM" not in mixed_out
-    for prose_word in ("No,", "So,", "In,", "At,", "As,", "Is,", "Of,", "To,", "By,", "Python,", "KaTeX,", "JSON."):
+    for prose_word in (
+        "No,",
+        "So,",
+        "In,",
+        "At,",
+        "As,",
+        "Is,",
+        "Of,",
+        "To,",
+        "By,",
+        "Python,",
+        "KaTeX,",
+        "JSON.",
+    ):
         assert prose_word in mixed_out
     assert r"$\mathrm{SO_2}$" in mixed_out
     assert r"$\mathrm{NO_2}$" in mixed_out
@@ -483,7 +517,10 @@ def test_normalize_board_katex_anti_split_and_exclusions() -> None:
     snake_cases = [
         ("前置概念 j_math.u01.t05 与 u_calc.u03.t02", "前置概念 j_math.u01.t05 与 u_calc.u03.t02"),
         ("参见 h_phys.u02.t01 力学模块", "参见 h_phys.u02.t01 力学模块"),
-        ("合力 F_net 与最大速度 v_max 和初值 x_0。", "合力 $F_net$ 与最大速度 $v_max$ 和初值 $x_0$。"),
+        (
+            "合力 F_net 与最大速度 v_max 和初值 x_0。",
+            "合力 $F_net$ 与最大速度 $v_max$ 和初值 $x_0$。",
+        ),
         ("速率 v_max+1 与极小值 y_min", "速率 $v_max+1$ 与极小值 $y_min$"),
     ]
     for raw, expected in snake_cases:
@@ -496,8 +533,15 @@ def test_metadata_elimination_and_source_b_boilerplate_removal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # _stringify_value & MicroChartDataNormalizer strip debug keys and translate English metadata keys
-    s_pos = whiteboard_compiler._stringify_value({"value": 3, "position": "right", "color": "#007bff", "id": "n1"})
-    assert "color" not in s_pos and "id" not in s_pos and "value:" not in s_pos and "position:" not in s_pos
+    s_pos = whiteboard_compiler._stringify_value(
+        {"value": 3, "position": "right", "color": "#007bff", "id": "n1"}
+    )
+    assert (
+        "color" not in s_pos
+        and "id" not in s_pos
+        and "value:" not in s_pos
+        and "position:" not in s_pos
+    )
     assert "数值：3" in s_pos and "位置：数轴右侧" in s_pos
 
     s_cause = whiteboard_compiler._stringify_value({"cause": "温度升高", "effect": "水解平衡右移"})
@@ -631,11 +675,17 @@ def test_full_1212_corpus_zero_bare_latex_zero_metadata_zero_inline_abs_and_idem
                     )
                     unwrapped = _strip_protected(txt)
                     bare_tex = re.findall(r"\\[A-Za-z]+", unwrapped)
-                    assert not bare_tex, f"Bare LaTeX {bare_tex} in {kid} [{field_tag}]: {unwrapped!r}"
+                    assert not bare_tex, (
+                        f"Bare LaTeX {bare_tex} in {kid} [{field_tag}]: {unwrapped!r}"
+                    )
                     meta_leak = _EN_META_LEAK_RE.search(unwrapped)
-                    assert not meta_leak, f"English metadata leak {meta_leak.group(0)!r} in {kid} [{field_tag}]: {unwrapped!r}"
+                    assert not meta_leak, (
+                        f"English metadata leak {meta_leak.group(0)!r} in {kid} [{field_tag}]: {unwrapped!r}"
+                    )
                     inline_abs = _INLINE_ABS_OUTSIDE_MATH_RE.search(unwrapped)
-                    assert not inline_abs, f"Unwrapped inline abs {inline_abs.group(0)!r} in {kid} [{field_tag}]: {unwrapped!r}"
+                    assert not inline_abs, (
+                        f"Unwrapped inline abs {inline_abs.group(0)!r} in {kid} [{field_tag}]: {unwrapped!r}"
+                    )
 
     assert compiled_count == 1212
 
@@ -649,4 +699,3 @@ def test_whiteboard_suppresses_generic_semantic_blueprint_clipart_when_micro_cha
     assert any(b.kind == "micro_chart" for b in all_blocks)
     assert deck.persistent_visual is not None
     assert deck.persistent_visual.kind == "micro_chart"
-

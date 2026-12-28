@@ -1734,7 +1734,7 @@ def test_ruler_origin_and_reading_precision():
     transfer = bank(J)["j_phys.u01.t01.s2"]["unseen_transfer"]
     # Midpoint at 143.5 mm minus an origin at 20.0 mm. The last digit is estimated.
     midpoint = (143 + 144) / 2
-    assert f"{(midpoint-20)/10:.2f}cm" == _plain(_final(transfer))
+    assert f"{(midpoint - 20) / 10:.2f}cm" == _plain(_final(transfer))
 
 
 def test_stationary_and_moving_echo_return_to_the_receiver():
@@ -1813,7 +1813,7 @@ def test_buoyancy_partial_submersion_and_hydrometer_spacing():
         assert all(word in _final(row) for word in ("更细", "增加配重", "自由漂浮"))
     transfer = bank(J)["j_phys.u07.t13.s2"]["unseen_transfer"]
     volume = Fraction("3.2") / Fraction("0.80")
-    assert _values(transfer)[:2] == [f"{volume} cm^3", f"{volume/Fraction('0.40')} cm"]
+    assert _values(transfer)[:2] == [f"{volume} cm^3", f"{volume / Fraction('0.40')} cm"]
 
 
 def test_four_stroke_engine_and_thermal_balance():
@@ -2353,9 +2353,9 @@ def test_signed_micrometer_error_and_motor_heat_without_intermediate_rounding():
         current = density * 10**28 * charge * Fraction(1, 10**19) * area * speed / 1000
         direction, resistivity, amps, heat = _values(row)
         assert direction == "由甲流向乙"
-        assert resistivity == f"{float(rho*10**8):.3g} × 10⁻⁸ Ω·m"
+        assert resistivity == f"{float(rho * 10**8):.3g} × 10⁻⁸ Ω·m"
         assert amps == format(float(current), "#.3g") + " A"
-        assert heat == f"{float(current**2*resistance):.2f} W"
+        assert heat == f"{float(current**2 * resistance):.2f} W"
         assert current * terminal > current**2 * resistance
         distinct += Fraction(heat.split()[0]) != round(
             Fraction(amps.split()[0]) ** 2 * resistance, 2
@@ -2624,7 +2624,7 @@ def test_ticker_and_gate_measurements_use_actual_distances_and_intervals():
         width = int(re.search(r"宽(\d+) mm", s)[1])
         dt = int(re.search(r"遮光(\d+) ms", s)[1])
         sign = -1 if "向左通过" in s else 1
-        assert _plain(_final(row)) == f"{sign*Fraction(width,dt)}m/s"
+        assert _plain(_final(row)) == f"{sign * Fraction(width, dt)}m/s"
     for i, row, _ in _cases(_senior_specs("u01.t03.s3")[2]):
         if i >= 0:
             assert "纸带" in row["stem_zh_template"]
@@ -2654,7 +2654,7 @@ def test_energy_loss_and_signed_area_of_electric_field():
         gravity, gain = map(Decimal, re.findall(r"([0-9.]+) J", row["stem_zh"]))
         drag = gain - gravity
         assert drag < 0
-        assert _plain(_final(row)) == f"{int(-drag*100/gravity)}%"
+        assert _plain(_final(row)) == f"{int(-drag * 100 / gravity)}%"
     seen = set()
     for row in _transfers("u06.t06.s3"):
         s = row["stem_zh"]
@@ -2680,15 +2680,15 @@ def test_loaded_divider_meter_zero_and_range_in_transfers():
     for row in _transfers("u07.t05.s3"):
         s = row["stem_zh"]
         measured, offset = map(Decimal, re.findall(r"([+-]?\d+\.\d+) mm", s.replace("−", "-")))
-        assert _plain(_final(row)) == f"{measured-offset:.3f}mm"
+        assert _plain(_final(row)) == f"{measured - offset:.3f}mm"
         offsets.add(offset)
     assert min(offsets) < 0 < max(offsets)
     for row in _transfers("u07.t06.s1"):
         s = row["stem_zh"]
         limit, unit = re.search(r"(\d+) (V|mA)挡", s).groups()
-        assert "六成" in s and _plain(_final(row)) == f"{int(limit)*0.6:g}{unit}"
+        assert "六成" in s and _plain(_final(row)) == f"{int(limit) * 0.6:g}{unit}"
         opposite = "mA" if unit == "V" else "V"
-        assert not _grade(row["steps"][-1], H, f"{int(limit)*0.6:g} {opposite}").is_correct
+        assert not _grade(row["steps"][-1], H, f"{int(limit) * 0.6:g} {opposite}").is_correct
 
 
 def test_fibre_incidence_and_critical_sidewall_limit():
@@ -2706,7 +2706,7 @@ def test_fibre_incidence_and_critical_sidewall_limit():
     assert observed == {50, 60, 70}
     for row in _transfers("u09.t07.s2"):
         old, offset, new = map(int, re.findall(r"(\d+) mm", row["stem_zh"]))
-        assert _plain(_final(row)) == f"{offset*new/old:g}mm"
+        assert _plain(_final(row)) == f"{offset * new / old:g}mm"
 
 
 def test_wire_force_cross_product_and_opposite_palm_distractor():
@@ -2880,7 +2880,7 @@ def test_turntable_and_helical_pitch_error_paths():
             speed = omega * radius
             acc = speed * speed / radius
             last = row["steps"][-1]
-            assert _plain(_final(row)) == f"{0.5*acc:g}N"
+            assert _plain(_final(row)) == f"{0.5 * acc:g}N"
             _wrong_choice(last, f"{acc:g} N", "hp_dim_homogeneity_exp_err")
             _wrong_choice(last, "0 N", "hp_accel_dir_vel_dir_mix")
     case = _transfers("u10.t03.s1")[2]
@@ -2960,7 +2960,7 @@ def test_nonzero_flux_excursion_can_have_zero_average_emf():
         per_turn = delta / Fraction(dt)
         assert Fraction(_plain(_final(row)).removesuffix("V")) == 20 * per_turn
         _wrong_choice(last, f"{float(per_turn):+g} V", "hp_faraday_turns_n_drop")
-        _wrong_choice(last, f"{float(20000*per_turn):+g} V", "hp_dim_homogeneity_exp_err")
+        _wrong_choice(last, f"{float(20000 * per_turn):+g} V", "hp_dim_homogeneity_exp_err")
 
 
 def test_steady_belt_drive_can_recover_work_when_block_is_faster():

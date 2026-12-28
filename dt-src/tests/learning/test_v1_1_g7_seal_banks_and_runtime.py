@@ -89,14 +89,19 @@ def test_two_broken_options_fixed_and_end_to_end_grading(tmp_path: Path) -> None
     assert "V_mol = M/ρ，单个分子体积 V0 = M/" not in phys_s1["options"].values()
 
     assert _sanitize_choice_option_text("S = (√2/4) · S'") == "S = (√2/4) · S'"
-    assert _sanitize_choice_option_text("V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)") == expected_phys_opt
+    assert (
+        _sanitize_choice_option_text("V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)")
+        == expected_phys_opt
+    )
     assert _sanitize_choice_option_text("答案（正确答案）") == "答案"
     assert _sanitize_choice_option_text("答案 (wrong sign)") == "答案"
     assert _sanitize_choice_option_text("S = 2 · S' [误区: 错因]") == "S = 2 · S'"
 
     runtime = _make_runtime(tmp_path)
 
-    sess_math = runtime.start_session(path_id="p_math", atlas_kc_id="h_math.u07.t01.s2", mode="L1", seed=0)
+    sess_math = runtime.start_session(
+        path_id="p_math", atlas_kc_id="h_math.u07.t01.s2", mode="L1", seed=0
+    )
     assert "S = (√2/4) · S'" in sess_math["steps"][0]["options"]
     runtime.request_hint(
         session_id=sess_math["session_id"],
@@ -123,7 +128,9 @@ def test_two_broken_options_fixed_and_end_to_end_grading(tmp_path: Path) -> None
     )
     assert res_math_ok["is_correct"] is True
 
-    sess_phys = runtime.start_session(path_id="p_phys", atlas_kc_id="h_phys.u12.t01.s2", mode="L1", seed=0)
+    sess_phys = runtime.start_session(
+        path_id="p_phys", atlas_kc_id="h_phys.u12.t01.s2", mode="L1", seed=0
+    )
     choices = sess_phys["steps"][0]["options"]
     assert set(choices) == set("ABCD")
     assert set(choices.values()) == set(phys_s1["options"].values())
@@ -163,7 +170,9 @@ def test_shuffle_choice_dict_normalizes_non_letter_keys_and_j_chem_u09(tmp_path:
     assert kmap[new_exp] == "opt_ok"
 
     runtime = _make_runtime(tmp_path)
-    sess = runtime.start_session(path_id="p_jchem", atlas_kc_id="j_chem.u09.t04.s3", mode="L1", seed=0)
+    sess = runtime.start_session(
+        path_id="p_jchem", atlas_kc_id="j_chem.u09.t04.s3", mode="L1", seed=0
+    )
     # A two-choice prerequisite now precedes the four paired observations.
     _state, prepared_spec, _extra = runtime._sessions[sess["session_id"]]
     assert len(sess["steps"]) == len(prepared_spec.steps) == 2
@@ -229,27 +238,36 @@ def test_runtime_suppresses_diagram_svg_with_visualizer_html_and_prioritizes_dia
     monkeypatch.setattr(
         rt_mod,
         "_render_step_visualizer",
-        lambda *a, **kw: ("<html><head><title>Demo</title></head><body><div>OK</div></body></html>", {}),
+        lambda *a, **kw: (
+            "<html><head><title>Demo</title></head><body><div>OK</div></body></html>",
+            {},
+        ),
     )
     monkeypatch.setattr(
         offline_tutor_store,
         "get_diagram_v2",
         lambda *a, **kw: {"rendered_svg": warm_v2_svg},
     )
-    sess_vis = runtime.start_session(path_id="p_vis", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0)
+    sess_vis = runtime.start_session(
+        path_id="p_vis", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0
+    )
     assert sess_vis["visualizer_html"].strip() != ""
     assert sess_vis["diagram_svg"] == ""
 
     # 2) When visualizer_html is empty, get_diagram_v2 takes precedence over inline spec.diagram_svg
     monkeypatch.setattr(rt_mod, "_render_step_visualizer", lambda *a, **kw: ("", {}))
-    sess_v2 = runtime.start_session(path_id="p_v2", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0)
+    sess_v2 = runtime.start_session(
+        path_id="p_v2", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0
+    )
     assert sess_v2["visualizer_html"] == ""
     assert "V2 Warm Paper" in sess_v2["diagram_svg"]
     assert "Inline Spec" not in sess_v2["diagram_svg"]
 
     # 3) Only if get_diagram_v2 is absent does valid inline spec.diagram_svg act as fallback
     monkeypatch.setattr(offline_tutor_store, "get_diagram_v2", lambda *a, **kw: None)
-    sess_fb = runtime.start_session(path_id="p_fb", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0)
+    sess_fb = runtime.start_session(
+        path_id="p_fb", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0
+    )
     assert "Inline Spec" in sess_fb["diagram_svg"]
 
     # 4) Low-primitive / legacy inline spec.diagram_svg is blocked when get_diagram_v2 is absent
@@ -261,5 +279,7 @@ def test_runtime_suppresses_diagram_svg_with_visualizer_html_and_prioritizes_dia
     )
     spec_low = base_spec.model_copy(update={"diagram_svg": low_prim_svg})
     monkeypatch.setattr(runtime.registry, "get_sub_kc_bank_spec", lambda *a, **kw: spec_low)
-    sess_blocked = runtime.start_session(path_id="p_blk", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0)
+    sess_blocked = runtime.start_session(
+        path_id="p_blk", atlas_kc_id="h_math.u05.t06.s1", mode="L1", seed=0
+    )
     assert sess_blocked["diagram_svg"] == ""

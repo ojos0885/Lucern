@@ -497,7 +497,9 @@ async def submit_quiz_answers(material_id: str, payload: QuizAnswersPayload) -> 
             if current_revision is None:
                 current_revision = ReadingStore().manifest(material_id).revision
             if source["revision"] != current_revision:
-                raise HTTPException(status_code=409, detail="The reading material changed. Generate a new quiz.")
+                raise HTTPException(
+                    status_code=409, detail="The reading material changed. Generate a new quiz."
+                )
         if isinstance(receipt, dict) and str(receipt.get("session_id") or "") != session_id:
             raise HTTPException(
                 status_code=409, detail="This quiz belongs to a different reading session."
@@ -543,8 +545,13 @@ async def submit_quiz_answers(material_id: str, payload: QuizAnswersPayload) -> 
                     question=str(question.get("prompt") or "Reading quiz"),
                     question_type="choice",
                     explanation=str(question.get("explanation") or ""),
-                    visual_context={"reading_source": dict(question.get("generation_usage_receipt", {}).get("source_reference", {}))}
-                    if isinstance(question.get("generation_usage_receipt"), dict) else {},
+                    visual_context={
+                        "reading_source": dict(
+                            question.get("generation_usage_receipt", {}).get("source_reference", {})
+                        )
+                    }
+                    if isinstance(question.get("generation_usage_receipt"), dict)
+                    else {},
                     options=options,
                     user_answer=selected_text,
                     correct_answer=correct_text,
