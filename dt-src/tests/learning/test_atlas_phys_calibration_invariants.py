@@ -1,0 +1,2801 @@
+"""初高中物理常驻校准用例。直接读取学科资源，调用原有判分器与审计入口。
+
+红线表中每行依次为标识、适用单元、错误表述、正确解释、边界或反例。
+故意构造的错误只用于测试，绝不写回课程或冻结的规则表。
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from fractions import Fraction
+from functools import cache
+from graphlib import TopologicalSorter
+import gzip
+import hashlib
+import html
+from itertools import combinations
+import json
+import math
+from pathlib import Path
+import random
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from deeptutor.learning.atlas import (
+    get_atlas_registry,
+    locate_sub_kc_in_edition,
+    project_sub_kc_order,
+)
+from deeptutor.learning.atlas import invariants as inv
+from deeptutor.learning.atlas import offline_tutor_store as tutor
+from deeptutor.learning.atlas.choice_sanitizer import detect_option_spoiler_leak
+from deeptutor.learning.atlas.diagnostic_templates import _generate_from_declarative_bank
+from deeptutor.learning.atlas.kc_templates import KC_TEMPLATE_REGISTRY, render_checkpoint_mcq
+from deeptutor.learning.atlas.kit_v2.geom_schema import validate_geom_scene
+from deeptutor.learning.atlas.kit_v2.geom_solver import solve_scene
+from deeptutor.learning.atlas.kit_v2.param_schemas import (
+    clamp_and_validate_params,
+    validate_params_strict,
+)
+from deeptutor.learning.atlas.kit_v2.scene_store import get_geom_scene
+from deeptutor.learning.atlas.loader import AtlasRegistry
+from deeptutor.learning.atlas.quality_gate import render_visualizer_template
+from deeptutor.learning.stem_placement import _grade_placement_response
+from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
+from deeptutor.services.practice.stem_verifiers import dispatch_stem_answer, physics
+from deeptutor.services.practice.step_scaffold_runtime import (
+    HintForbiddenInIndependentModeError,
+    StepScaffoldRuntime,
+    _grade_step_answer,
+    _materialize_variant_row_spec,
+    _normalize_raw_transfer_entry,
+    _render_step_visualizer,
+)
+from scripts.audit_mastery_all10 import _enumerate_full_variant_envs
+
+ATLAS = Path(inv.__file__).resolve().parent
+J, H = "j_phys", "h_phys"
+SUBJECTS = (J, H)
+
+REDLINES = (
+    (
+        "h_phys_spring_instant_zero",
+        {H: 3},
+        "拉伸弹簧上的物块被释放时弹簧弹力突变为零",
+        "理想轻弹簧在释放瞬间长度连续，形变未变，弹力大小不变。",
+        "弹簧恢复原长时，弹力可以为零。",
+    ),
+    (
+        "h_phys_xt_area_displacement",
+        {H: 1, J: 1},
+        "x-t 图像下方的面积表示位移",
+        "从位置随时间变化的图中读取末位置和初位置，再相减得到位移。",
+        "位置不变的物体在非零坐标处静止，图线下可以有面积。",
+    ),
+    (
+        "h_phys_deflection_half_chord",
+        {H: 10},
+        "劣弧的偏向角等于弦切角的一半",
+        "沿劣弧顺次比较两端切线的方向，转角等于所对圆心角。",
+        "半圆轨迹的速度反向，偏转为一百八十度。",
+    ),
+    (
+        "h_phys_ohmmeter_red_positive",
+        {H: 7},
+        "指针式欧姆表红表笔接内部电池正极",
+        "按教材指针式欧姆表模型，电流由黑表笔流出，经待测电阻流入红表笔。",
+        "测直流电压时，应按电压挡的极性判定表笔接法。",
+    ),
+    (
+        "h_phys_neutral_plane_max_emf",
+        {H: 11},
+        "正弦发电机线圈经过中性面时感应电动势最大",
+        "线圈平面垂直于磁场时，磁通量的绝对值最大，变化率为零。",
+        "线圈平面平行于匀强磁场时，磁通量为零，电动势绝对值可最大。",
+    ),
+    (
+        "h_phys_r_lt_r0_ep_decreases",
+        {H: 12},
+        "在 r<r0 时分子势能随距离增大而增大",
+        "分子间距小于平衡间距时，随间距增大，斥力做正功，势能降低。",
+        "间距略大于平衡间距时继续拉开，分子力做负功，势能增加。",
+    ),
+    (
+        "h_phys_half_deflect_plus_half_rx",
+        {H: 7},
+        "并联半偏法把并联电阻写成 r1*rx/(r1+rx+0.5*rx)",
+        "两电阻并联时，等效电阻的倒数是各支路电阻倒数之和。",
+        "两个相同的表头并联时，等效电阻等于单个表头内阻的一半。",
+    ),
+    (
+        "j_phys_inertia_is_force",
+        {H: 3, J: 6},
+        "以地面为参考，刹车时乘客受到惯性的作用",
+        "车减速时乘客上身由于惯性仍有保持原来速度的趋势。",
+        "车速不变时物体也有惯性。",
+    ),
+    (
+        "h_phys_parallel_current_proportional",
+        {H: 7, J: 10},
+        "并联支路电流与各支路电阻成正比",
+        "并联的定值电阻两端电压相同，电流与各自阻值成反比。",
+        "两支路阻值相同时电流也相同。",
+    ),
+    (
+        "h_phys_circular_vt_area_disp",
+        {H: 4},
+        "圆周运动的 v-t 速率图中，图线下的面积表示位移大小",
+        "速率随时间图线下的面积给出路程。",
+        "沿圆周走一圈回到原处，路程为周长，位移为零。",
+    ),
+    (
+        "h_phys_cap_disconnected_u_const",
+        {H: 6},
+        "断开电源后拉开两极板电容器电压保持不变",
+        "孤立且不漏电的电容器电荷量不变，极板间距增大时电容减小，电压升高。",
+        "若几何形状、介质和电荷量都不变，电压可保持原值。",
+    ),
+    (
+        "h_phys_shm_endpoint_half_t_zero",
+        {H: 9},
+        "简谐振子从端点经过 T/2 位移为零",
+        "从端点出发经过半个周期，振子到达另一端点。",
+        "从平衡位置出发，半个周期后又到平衡位置。",
+    ),
+    (
+        "j_phys_contains_heat",
+        {H: 12, J: 9},
+        "高温物体含有很多热量",
+        "内能是状态量，热量是传热过程中传递的能量。",
+        "两物体温度相同，内能仍可能不同。",
+    ),
+    (
+        "j_phys_hydrometer_scale_inverted",
+        {J: 7},
+        "常用密度计刻度上大下小",
+        "常用漂浮式密度计的密度示数向下增大。",
+        "换用密度较大的液体，密度计浸入液体的体积减小。",
+    ),
+    (
+        "j_phys_pendulum_top_uniform_motion",
+        {H: 3, J: 6},
+        "小角度单摆在最高点时所有外力突然消失，摆球将做匀速直线运动",
+        "小幅摆动的摆球在折返点瞬时静止，此刻若所有外力同时消失，它将保持静止。",
+        "若在经过最低点时所有外力同时消失，摆球沿切线做匀速直线运动。",
+    ),
+    (
+        "j_phys_headrest_braking_forward",
+        {J: 6},
+        "头枕在急刹车时能防止乘客向前倾",
+        "汽车突然向前加速时，头枕可限制头部相对躯干向后运动。",
+        "车辆制动时，乘客上身有保持原运动状态的趋势。",
+    ),
+    (
+        "j_phys_pier_buoyancy",
+        {H: 2, J: 7},
+        "竖直等截面桥墩底面密封在河床仍受到浮力",
+        "竖直柱体底面紧贴河床且没有水进入，竖直侧面所受水压的合力没有竖直分量。",
+        "底面有水接触的浸没圆柱要另算上下表面的压力差。",
+    ),
+    (
+        "h_phys_static_friction_never_works",
+        {H: 5, J: 8},
+        "静摩擦力一定不做功",
+        "箱子在加速带上无相对滑动，带给箱子的静摩擦力可对箱子做正功。",
+        "箱子在静止斜面上保持静止时，静摩擦力对箱子做功为零。",
+    ),
+    (
+        "h_phys_voltmeter_parallel_resistor",
+        {H: 7},
+        "用小量程表头改装电压表应并联电阻",
+        "表头串联适当电阻分担电压，可增大电压量程。",
+        "改装完成的电压表与被测元件并联。",
+    ),
+    (
+        "h_phys_coaxial_same_linear_v",
+        {H: 4},
+        "同轴固定的两轮边缘线速度相同",
+        "同轴刚性连接的两轮角速度相等，边缘速率与半径成正比。",
+        "两轮半径相同时，边缘速率也相同。",
+    ),
+    (
+        "h_phys_top_rope_tension_inverted",
+        {H: 4},
+        "轻绳系球在竖直圆周最高点时 T=m(g-v²/R)",
+        "最高点沿向下的半径列式 T+mg=mv²/R。",
+        "速度平方等于 gR 时恰可零张力通过最高点。",
+    ),
+    (
+        "h_phys_efield_toward_positive",
+        {H: 6},
+        "正点电荷单独产生的场强方向指向正电荷",
+        "孤立正点电荷在周围的电场方向沿半径向外。",
+        "负试探电荷在该场中所受的电场力指向场源。",
+    ),
+    (
+        "h_phys_closed_cycle_zero_net_work",
+        {H: 12},
+        "气体循环过程的净功恒为零",
+        "气体回到原态时内能变化为零，循环净功要看具体路径。",
+        "按原路往返的准静态过程，两个方向的功恰好抵消。",
+    ),
+    (
+        "h_phys_isobaric_expansion_cools",
+        {H: 12},
+        "定量理想气体等压膨胀时温度降低",
+        "一定质量理想气体等压膨胀时绝对温度升高。",
+        "若气体在等温条件下膨胀，温度保持不变。",
+    ),
+    (
+        "j_phys_water_0_to_4_density_decreases",
+        {H: 12, J: 5},
+        "通常气压下纯水从 0°C 到 4°C 密度随温度升高而减小",
+        "在通常大气压下，纯水在约四摄氏度时密度最大。",
+        "从四摄氏度升至二十摄氏度，同一质量纯水的体积增大。",
+    ),
+    (
+        "h_phys_half_life_missing_half",
+        {H: 13},
+        "按半衰期计算母核剩余质量 m=m_0^{t/T}",
+        "经过两个半衰期，原有大量母核约剩四分之一。",
+        "对单个原子核，不能预言它恰在一个半衰期内衰变。",
+    ),
+    (
+        "h_phys_current_transformer_fewer_secondary",
+        {H: 11},
+        "把大电流变为小电流的电流互感器副线圈匝数比原线圈少",
+        "理想电流互感器把大电流变为小电流时，副边匝数较多。",
+        "理想降压变压器的副边匝数可以更少。",
+    ),
+    (
+        "h_phys_electron_shorter_debroglie",
+        {H: 13},
+        "非相对论条件下动能相同时，电子的德布罗意波长比质子短",
+        "动能相同且远低于电子静能时，电子动量更小，物质波波长更长。",
+        "动量大小相同时，两者的物质波波长相等。",
+    ),
+    (
+        "j_phys_myopia_screen_forward",
+        {J: 4},
+        "原来成清晰实像，凸透镜紧贴近视眼镜后应将光屏向前移动靠近透镜",
+        "紧贴薄凹透镜后，若仍成实像，光屏需移到离镜组更远处。",
+        "若镜组总焦度过小，调整光屏也可能接不到实像。",
+    ),
+    (
+        "j_phys_b_ultrasound_energy_only",
+        {J: 2},
+        "B超检查利用的只是声波能量传递",
+        "超声成像利用返回的声信号携带的界面和位置等信息。",
+        "声波传递信息的同时也携带能量。",
+    ),
+    (
+        "j_phys_household_fuse_before_main_switch",
+        {J: 11},
+        "按教材中总开关与熔断器分设的简图，顺序是电能表→保险丝→总开关",
+        "教材中总开关和熔断器分设的简图按电能表、总开关、保险装置的顺序识读。",
+        "将开关和过流保护做在同一器件内的示意图应另读。",
+    ),
+    (
+        "j_phys_fiber_speed_equals_c",
+        {H: 9, J: 12},
+        "普通玻璃光纤中光的传播速度等于3×10⁸ m/s",
+        "按透明介质的无色散近似，折射率为一点五时速度约为每秒两亿米。",
+        "真空光速约为每秒三亿米。",
+    ),
+    (
+        "h_phys_belt_same_omega",
+        {H: 4},
+        "无滑动皮带传动的大小轮角速度相等",
+        "带不打滑时，接触处轮缘的速率相同，半径小的轮角速度较大。",
+        "若两轮半径相同，角速度大小相等。",
+    ),
+    (
+        "h_phys_ammeter_series_resistor",
+        {H: 7},
+        "用小量程表头改装电流表应串联电阻",
+        "增大量程要给原表头并联分流电阻。",
+        "改装后的整个电流表应串在待测支路中。",
+    ),
+    (
+        "h_phys_ac_heat_avg_or_peak",
+        {H: 11},
+        "交流电通过定值电阻时计算焦耳热应使用平均值",
+        "完整周期内发热量可用电流有效值的平方乘电阻和时间计算。",
+        "正弦电流整周期平均值为零，却仍可使电阻发热。",
+    ),
+    (
+        "h_phys_ac_cap_breakdown_eff_or_avg",
+        {H: 11},
+        "正弦交流电路中校核电容器耐压应使用有效值",
+        "在题设给定瞬时耐压限值的模型内，要检查两端电压绝对值的最大值。",
+        "相同有效值的方波与正弦波可以有不同峰值。",
+    ),
+    (
+        "h_phys_elastic_pe_same_sign",
+        {H: 5},
+        "弹簧弹力做功与弹性势能变化同号",
+        "理想轻弹簧弹力对外做的总功等于弹性势能减少量。",
+        "从拉长恢复到原长，弹力可对物块做正功。",
+    ),
+    (
+        "h_phys_projectile_v0_faster_land",
+        {H: 4},
+        "同一高度无阻力平抛时初速度越大落地越快",
+        "从同一高度平抛到水平地面，落地时间由竖直运动决定。",
+        "有竖直初速度时，到达地面的时间可随竖直分速度改变。",
+    ),
+    (
+        "h_phys_flux_cos_plane_angle",
+        {H: 10},
+        "单匝磁通用线圈平面与磁场夹角的余弦值乘以磁感应强度和面积",
+        "均匀磁场穿过平面时，有向磁通量用磁场与选定法线方向夹角的余弦计算。",
+        "磁场平行于线圈平面时磁通量为零。",
+    ),
+    (
+        "h_phys_photoelectric_intensity_ek",
+        {H: 13},
+        "入射光频率不变，增加光强会提高光电子最大初动能",
+        "在理想单光子模型中，固定材料和超过阈值的频率，最大初动能与光强无关。",
+        "在上述条件下增加光强，饱和光电流可以增大。",
+    ),
+    (
+        "j_phys_st_horiz_uniform",
+        {H: 1, J: 1},
+        "位置 x-t 图像的水平线表示匀速前进",
+        "位置随时间保持不变表示相对所选参考系静止。",
+        "速度图中一段非零水平线对应匀速直线运动。",
+    ),
+    (
+        "j_phys_grad_cyl_parallax_inverted",
+        {J: 5},
+        "向上增大的量筒刻度上俯视读数会偏小",
+        "常见量筒上大下小，读水的体积时视线与凹液面最低处齐平，俯视会使读数偏大。",
+        "仰视同一水面时读数偏小。",
+    ),
+    (
+        "j_phys_below_zero_count_up",
+        {J: 3},
+        "从零刻度开始读零下刻度要从下往上数",
+        "温度向上升高的液体温度计，零度线以下从零度线向下数格，温度写成负值。",
+        "负五摄氏度比负十摄氏度高。",
+    ),
+    (
+        "j_phys_infrasound_lithotripsy",
+        {J: 2},
+        "教材超声应用举例为次声波碎石",
+        "超声波的频率高于通常人耳听觉范围的上限。",
+        "次声波在通常听觉频率下限以下，不能只因听不见就当成超声波。",
+    ),
+    (
+        "j_phys_lever_same_side_same_dir",
+        {J: 8},
+        "只有两竖直力和支点作用的水平杠杆，两力要在支点同侧同向施力才能平衡",
+        "两个竖直力的作用线都在支点同一侧且力臂非零时，平衡要求转动效果相反。",
+        "若力的作用线分居支点两侧，同向的力也可能平衡。",
+    ),
+    (
+        "j_phys_total_energy_decreases",
+        {H: 5, J: 9},
+        "孤立系统机械能不守恒导致总能量减少",
+        "孤立系统中，减少的机械能可转化为内能，总能量守恒。",
+        "向外供能的非孤立系统自身能量可以减少。",
+    ),
+    (
+        "j_phys_lens_f_2f_diminished",
+        {J: 4},
+        "凸透镜成像时 f<u<2f 成倒立缩小的实像",
+        "凸透镜物距介于一倍与二倍焦距之间时，实物成倒立放大的实像。",
+        "物距大于二倍焦距时才得到倒立缩小的实像。",
+    ),
+    (
+        "h_phys_lorentz_does_work",
+        {H: 10},
+        "静磁场中的洛伦兹力会做功",
+        "只受静磁场作用时，带电粒子的速率不变。",
+        "加上电场，电场力可以改变粒子的动能。",
+    ),
+    (
+        "h_phys_tir_sparse_to_dense",
+        {H: 9},
+        "光从光疏介质射向光密介质时会发生全反射",
+        "透明介质间的全反射要求从折射率较大的介质入射，还要满足临界角条件。",
+        "由玻璃垂直射向空气时，通常仍有透射光。",
+    ),
+    (
+        "h_phys_vt_area_not_displacement",
+        {H: 1, J: 1},
+        "直线运动的 v-t 图像中有向面积不代表位移",
+        "一维速度图的有向面积等于该时间段内的位移。",
+        "若物体中途折返，路程要把各段位移大小相加。",
+    ),
+    (
+        "h_phys_downstream_shortest_crossing",
+        {H: 4},
+        "河水匀速流动时顺着水流渡河航程最短",
+        "船的静水速度大于流速时，船头适当偏向上游可使合速度垂直河岸，航程等于河宽。",
+        "船头垂直河岸时，渡河时间最短，落点可能在下游。",
+    ),
+    (
+        "h_phys_down_decel_light",
+        {H: 3},
+        "电梯内的人向下减速时失重",
+        "向下减速时加速度向上，水平秤对人的支持力大于重力。",
+        "若电梯向下加速且加速度小于重力加速度，人会处于失重状态。",
+    ),
+    (
+        "h_phys_satellite_catchup_lcm",
+        {H: 4},
+        "同向同平面圆轨道上两颗卫星相距最近的周期等于周期比的最小公倍数",
+        "相距最近到下一次相距最近，相对转角为一整圈，应用两角速度之差的绝对值。",
+        "再次相距最近时，两颗卫星不一定都回到各自原来位置。",
+    ),
+    (
+        "h_phys_flux_depends_on_turns",
+        {H: 10},
+        "求穿过线圈某一匝的磁通量必须乘以匝数",
+        "同一匝的磁通只由磁场、面及其取向决定。",
+        "每匝磁通相同时，总磁通链为单匝磁通与匝数的乘积。",
+    ),
+    (
+        "h_phys_caliper_micrometer_swapped",
+        {H: 7},
+        "用普通外径螺旋测微器量管内径",
+        "量程合适的游标卡尺可用内测量爪测量管内径。",
+        "测细金属丝直径需要更小分度值时，可选合适的外径千分尺。",
+    ),
+    (
+        "h_phys_alpha_closest_dist_inverted",
+        {H: 13},
+        "两个电荷量均为 q 的同号点电荷，固定其中一个，另一个从无穷远以动能 E 正面入射，最近距离 d=kE/q^2",
+        "从远处入射的正电荷接近固定的同号点电荷时，正碰最近距离与入射动能成反比。",
+        "若不是正面入射，最近点还可有切向速度。",
+    ),
+    (
+        "h_phys_wave_stops_when_source_stops",
+        {H: 9},
+        "弹性绳上波源停止振动后波传播也会立即停止",
+        "无耗散长绳上，已发出的波列仍会向前传播。",
+        "固定地点的振动可在最后一个波峰和波尾通过后停止。",
+    ),
+    (
+        "h_phys_nonuniform_efield_path_dependent",
+        {H: 6},
+        "在非均匀电场中，即使是静电场，路径选择会影响做功",
+        "静电场力对同一电荷所做的功只由初末位置决定。",
+        "改变终点，电势差可以改变，做功也可不同。",
+    ),
+    (
+        "h_phys_turntable_heavier_slides_first",
+        {H: 4},
+        "水平转盘上半径和摩擦条件相同，质量较大的物块会先滑动",
+        "匀速转盘上只靠静摩擦力提供向心力时，临界角速度与质量无关。",
+        "摩擦条件相同而半径不同，外侧物块的临界角速度较小。",
+    ),
+    (
+        "h_phys_force_is_scalar",
+        {H: 2, J: 6},
+        "摩擦力是标量",
+        "摩擦力既有大小又有方向。",
+        "把摩擦力的大小记为一个正数，不等于忽略其方向。",
+    ),
+    (
+        "j_phys_gravity_perp_down",
+        {J: 6},
+        "放在斜面上的物体重力方向始终垂直向下，必与斜面垂直",
+        "近地面重力方向竖直向下。",
+        "在水平面上，重力方向恰好垂直于该面。",
+    ),
+    (
+        "j_phys_motor_is_elec_to_mag",
+        {J: 12},
+        "直流电动机是电生磁现象的单独应用，无需外磁场对线圈施力",
+        "直流电动机利用通电线圈在磁场中受力转动。",
+        "电流产生磁场，可以利用这一现象制作电磁铁。",
+    ),
+    (
+        "j_phys_boiling_temp_rises",
+        {J: 3},
+        "一定气压下纯水沸腾时温度会继续上升",
+        "一定气压下纯水持续沸腾吸热，温度保持在沸点。",
+        "气压改变时沸点可能改变。",
+    ),
+    (
+        "j_phys_two_wire_rcd_imbalance",
+        {J: 11},
+        "只接触火线和零线就一定导致电流不平衡",
+        "在只有火线流入、零线返回的模型中，两线电流可能仍相等，存在触电危险。",
+        "另有电流经大地返回时，剩余电流可能非零。严禁人体试验。",
+    ),
+    (
+        "j_phys_oxygen_half_vol_half",
+        {J: 5},
+        "固定容积的钢瓶里氧气用去一半体积也减半",
+        "容积固定的氧气瓶用掉一半气体后，剩余气体仍充满整个瓶内空间。",
+        "若活塞可移动，气体所占体积可以改变。",
+    ),
+    (
+        "j_phys_four_stroke_two_strokes_work",
+        {J: 9},
+        "单缸四冲程汽油机每两个冲程完成一次做功",
+        "正常工作的单缸四冲程汽油机每四个冲程有一次做功冲程。",
+        "一个完整循环中曲轴转两周。",
+    ),
+    (
+        "j_phys_series_burn_other_lit",
+        {J: 10},
+        "两灯泡串联，一盏灯丝烧毁断路，另一灯泡仍能亮",
+        "单回路中一盏灯丝断开后，整个串联电路无持续电流。",
+        "并联电路只有一条支路断开时，其余支路仍可能通电。",
+    ),
+)
+
+# 判分器名、学段、题设、标准值、应接受的写法、应拒绝的作答。
+CHECKER_CASES = (
+    (
+        "check_ac_transformer",
+        H,
+        "理想变压器空载，原副匝比5比1，输入正弦有效值220 V，副边有效值",
+        "44 V",
+        "44000 mV",
+        "1100 V",
+    ),
+    (
+        "check_acoustics_wave",
+        J,
+        "静止接收器的回声延迟0.2 s，声速340 m/s，反射面距离",
+        "34 m",
+        "3400 cm",
+        "68 m",
+    ),
+    (
+        "check_ampere_force",
+        H,
+        "0.5 T中垂直放置0.4 m直导线，通2 A，求安培力",
+        "0.4 N",
+        "400 mN",
+        "0 N",
+    ),
+    (
+        "check_apparent_weight",
+        H,
+        "质量50 kg，向下加速度2 m/s²，g取10 m/s²，求视重",
+        "400 N",
+        "0.4 kN",
+        "600 N",
+    ),
+    (
+        "check_archimedes_vdisp",
+        J,
+        "漂浮物总体积5 L，排水2 L，水密度1000 kg/m³，g取10 N/kg，求浮力",
+        "20 N",
+        "0.02 kN",
+        "50 N",
+    ),
+    (
+        "check_avg_velocity",
+        J,
+        "物体沿同一直线同向运动，两段路程相等，速率分别为10和5 m/s，求全程平均速度大小",
+        "20/3 m/s",
+        "24 km/h",
+        "7.5 m/s",
+    ),
+    (
+        "check_boiling_crystal",
+        J,
+        "水正在沸腾，降低水面上方气压，平衡沸点怎样变化",
+        "降低",
+        "降低。",
+        "升高",
+    ),
+    (
+        "check_brake_stop_time",
+        H,
+        "小车初速8 m/s，以2 m/s²的加速度大小匀减速至停后静止，求开始制动后5 s内的路程",
+        "16 m",
+        "1600 cm",
+        "15 m",
+    ),
+    (
+        "check_buoyancy_float_sink",
+        J,
+        "实心木球密度为水的一半，浮到水面静止，忽略表面张力",
+        "漂浮",
+        "漂浮。",
+        "悬浮",
+    ),
+    (
+        "check_capacitor_dynamic",
+        H,
+        "电容器断开后绝缘，极板电荷量2 μC，电容减至0.5 μF，求电压",
+        "4 V",
+        "4000 mV",
+        "2 V",
+    ),
+    (
+        "check_centripetal_net",
+        H,
+        "质量0.5 kg，转速对应角速度2 rad/s，半径3 m，求径向合力",
+        "6 N",
+        "6000 mN",
+        "3 N",
+    ),
+    (
+        "check_circuit_experiment",
+        H,
+        "内接法测得电压3 V和电流0.5 A，电流表内阻1 Ω，求待测电阻",
+        "5 Ω",
+        "0.005 kΩ",
+        "6 Ω",
+    ),
+    (
+        "check_circuit_fault_tree",
+        J,
+        "串联两灯均不亮，连接完好，电源正常，故障灯两端电压为电源电压",
+        "断路",
+        "断路。",
+        "短路",
+    ),
+    ("check_circuit_topology", J, "两盏灯各自跨接同一对电源端子", "并联", "并联。", "串联"),
+    ("check_closed_choice", J, "同种电荷间的作用", "相互排斥", "相互排斥。", "相互吸引"),
+    (
+        "check_closed_circuit_r",
+        H,
+        "电动势6 V，内阻1 Ω，外接2 Ω，求闭合电路电流",
+        "2 A",
+        "2000 mA",
+        "3 A",
+    ),
+    (
+        "check_collision_conservation",
+        H,
+        "等质量两球一维弹性正碰，入射3 m/s，靶球初静止，求靶球末速率",
+        "3 m/s",
+        "300 cm/s",
+        "1.5 m/s",
+    ),
+    (
+        "check_conveyor_block",
+        H,
+        "水平传送带速率6 m/s，静止物块以2 m/s²加速至共速，求相对位移大小",
+        "9 m",
+        "900 cm",
+        "18 m",
+    ),
+    (
+        "check_conveyor_plank_crit",
+        H,
+        "长板固定在地面，滑块以4 m/s滑入，减速大小2 m/s²，求临界板长",
+        "4 m",
+        "400 cm",
+        "8 m",
+    ),
+    (
+        "check_convex_lens",
+        J,
+        "实物放在凸透镜焦距和二倍焦距之间，清晰像性质",
+        "倒立放大实像",
+        "倒立放大实像。",
+        "正立放大虚像",
+    ),
+    (
+        "check_dynamic_circuit_rheostat",
+        J,
+        "恒压电源串接定值电阻，滑片移动使接入电阻增大，电流如何变化",
+        "变小",
+        "变小。",
+        "变大",
+    ),
+    (
+        "check_dynamic_eq",
+        H,
+        "10 N重物用绳悬挂，受水平力静止，绳与竖直方向夹角60°，求张力",
+        "20 N",
+        "20000 mN",
+        "5 N",
+    ),
+    (
+        "check_dynamic_equilibrium",
+        H,
+        "对称双绳与水平各成30°，共同静吊重40 N物体，求单绳拉力",
+        "40 N",
+        "0.04 kN",
+        "20 N",
+    ),
+    (
+        "check_efield_deflection",
+        H,
+        "带电粒子沿垂直场强方向射入，偏转加速度4 m/s²，2 s后侧移",
+        "8 m",
+        "800 cm",
+        "16 m",
+    ),
+    (
+        "check_electric_field",
+        H,
+        "取向右为正，负2 μC电荷受向右0.006 N电场力，场强分量",
+        "−3000 N/C",
+        "-3000 V/m",
+        "3000 N/C",
+    ),
+    (
+        "check_electromagnetism_rules",
+        J,
+        "闭合线圈中感应电流驱动灯泡，判别手摇器械",
+        "发电机",
+        "发电机。",
+        "电动机",
+    ),
+    (
+        "check_electrostatic_cap",
+        H,
+        "保持电容器两端电压6 V不变，电容加倍至2 μF，正极板电荷量",
+        "12 μC",
+        "0.012 mC",
+        "6 μC",
+    ),
+    (
+        "check_em_induction_rod",
+        H,
+        "长2 m棒绕端点转动，角速度3 rad/s，0.5 T垂直转动面，求电动势",
+        "3 V",
+        "3000 mV",
+        "6 V",
+    ),
+    (
+        "check_energy_dissipation",
+        H,
+        "两物体沿直线同向滑动6 m和2 m，相对运动不反向，滑动摩擦力恒为5 N，求摩擦生热",
+        "20 J",
+        "0.020 kJ",
+        "30 J",
+    ),
+    (
+        "check_faraday_emf",
+        H,
+        "10匝线圈每匝磁通量在0.1 s内变化0.2 Wb，平均感应电动势大小",
+        "20 V",
+        "20000 mV",
+        "2 V",
+    ),
+    (
+        "check_fbd_balance",
+        H,
+        "重100 N的物体受40 N竖直向上拉力，静止于水平面，求支持力",
+        "60 N",
+        "0.06 kN",
+        "100 N",
+    ),
+    (
+        "check_float_sink",
+        J,
+        "不溶物在水中完全浸没，平均密度等于水，初速为零，忽略其他作用",
+        "悬浮",
+        "悬浮。",
+        "沉底",
+    ),
+    (
+        "check_force_friction_balance",
+        J,
+        "木块在水平面上受12 N水平拉力，保持静止，求静摩擦力大小",
+        "12 N",
+        "0.012 kN",
+        "0 N",
+    ),
+    ("check_force_superpos", H, "互相垂直的3 N和4 N两力，求合力大小", "5 N", "5000 mN", "7 N"),
+    (
+        "check_friction_dir",
+        J,
+        "传送带向右运动，静止小块刚放上去时滑动摩擦力方向",
+        "向右",
+        "向右。",
+        "向左",
+    ),
+    (
+        "check_friction_regime",
+        H,
+        "最大静摩擦力10 N，水平拉力6 N，木块保持静止，求摩擦力",
+        "6 N",
+        "6000 mN",
+        "10 N",
+    ),
+    ("check_gravity_force", J, "质量4 kg，g取9.8 N/kg，求重力", "39.2 N", "39200 mN", "4 kg"),
+    (
+        "check_heat_efficiency",
+        J,
+        "热机吸收5 kJ，向外输出1.5 kJ机械功，效率",
+        "30%",
+        "30.0 %",
+        "70%",
+    ),
+    (
+        "check_heater_joule_power",
+        J,
+        "纯电阻热丝两端电压12 V，电流2 A，通电100 s，求热量",
+        "2400 J",
+        "2.4 kJ",
+        "24 J",
+    ),
+    (
+        "check_hooke_law",
+        H,
+        "弹簧原长10 cm，现长14 cm，劲度系数100 N/m，在线性范围内求弹力",
+        "4 N",
+        "4000 mN",
+        "14 N",
+    ),
+    (
+        "check_household_wiring",
+        J,
+        "家庭照明电路中，单极开关应控制灯的哪根线",
+        "相线",
+        "相线。",
+        "中性线",
+    ),
+    (
+        "check_hydrostatic_p",
+        J,
+        "水密度1000 kg/m³，深0.3 m，g取10 N/kg，求水产生的压强",
+        "3000 Pa",
+        "3 kPa",
+        "300 Pa",
+    ),
+    (
+        "check_impulse_momentum",
+        H,
+        "沿正向的合力6 N恒定作用2 s，求动量变化",
+        "12 N·s",
+        "12 kg*m/s",
+        "-12 N·s",
+    ),
+    (
+        "check_incline_decomp",
+        H,
+        "斜面与水平成30°，重40 N，求重力沿斜面的分量大小",
+        "20 N",
+        "0.02 kN",
+        "34.64 N",
+    ),
+    (
+        "check_inelastic_collision",
+        H,
+        "1 kg滑块以4 m/s撞上静止的3 kg滑块并粘住，水平动量守恒，求共速",
+        "1 m/s",
+        "3.6 km/h",
+        "2 m/s",
+    ),
+    (
+        "check_inertia_balance",
+        J,
+        "物体速度在低速范围内变大，质量不变，惯性如何变化",
+        "不变",
+        "不变。",
+        "增大",
+    ),
+    (
+        "check_instant_accel",
+        H,
+        "竖直双球由弹簧相连并静止悬挂，剪断最上方悬线瞬间，下球加速度",
+        "0 m/s²",
+        "0 m/s^2",
+        "9.8 m/s²",
+    ),
+    (
+        "check_instrument_reading",
+        J,
+        "毫米刻度尺从0量得长度2.4 cm，末端正对刻线，估读到0.01 cm，必须保留末位",
+        "2.40 cm",
+        "2.40 cm",
+        "2.4 cm",
+    ),
+    (
+        "check_joule_heat",
+        J,
+        "直流电动机绕组电阻2 Ω，电流3 A，通电10 s，求绕组热量",
+        "180 J",
+        "0.18 kJ",
+        "60 J",
+    ),
+    (
+        "check_kinematic_graphs",
+        H,
+        "速度图像从正4 m/s线性变为负2 m/s，历时3 s，求位移",
+        "3 m",
+        "300 cm",
+        "5 m",
+    ),
+    (
+        "check_kinematic_multi_stage",
+        H,
+        "先以2 m/s匀速3 s，后同向匀加速2 s，末速6 m/s，求位移",
+        "14 m",
+        "0.014 km",
+        "18 m",
+    ),
+    (
+        "check_lenz_law",
+        H,
+        "正绕向与正法线满足右手定则，单匝磁通量每秒均匀增加3 Wb，求有向电动势",
+        "-3 V",
+        "-3000 mV",
+        "3 V",
+    ),
+    (
+        "check_lever_arm_perp",
+        J,
+        "支点到力的作用线垂距20 cm，到作用点距离30 cm，力臂",
+        "0.2 m",
+        "20 cm",
+        "30 cm",
+    ),
+    (
+        "check_lorentz_zero_work",
+        H,
+        "运动电荷只受静磁场的磁场力，半圈内该力做功",
+        "0 J",
+        "0 kJ",
+        "4 J",
+    ),
+    (
+        "check_magnetic_circle",
+        H,
+        "速度垂直于磁场，动量大小2 kg·m/s，电荷量大小2 C，磁场2 T，求半径",
+        "0.5 m",
+        "50 cm",
+        "1 m",
+    ),
+    (
+        "check_mass_balance",
+        J,
+        "左盘为物体，右盘砝码总质量50 g，游码指2 g，求质量",
+        "52 g",
+        "0.052 kg",
+        "48 g",
+    ),
+    ("check_mech_eff", J, "滑轮组的有用功80 J，克服阻力做额外功20 J，效率", "80%", "80.0%", "125%"),
+    ("check_mechanical_wave", H, "周期0.5 s，波长3 m，求波速", "6 m/s", "21.6 km/h", "1.5 m/s"),
+    (
+        "check_momentum_vector",
+        H,
+        "向右为正，质量2 kg，从向右3 m/s变为向左1 m/s，动量增量",
+        "-8 kg*m/s",
+        "-8 N*s",
+        "4 N*s",
+    ),
+    (
+        "check_motor_generator",
+        J,
+        "将电能转化为风扇叶片机械能的是哪种装置",
+        "电动机",
+        "电动机。",
+        "发电机",
+    ),
+    (
+        "check_newton_instant_cut",
+        H,
+        "两等质量小球由弹簧连接静止竖直悬挂，g取10 m/s²，剪断悬线瞬间上球向下加速度",
+        "20 m/s²",
+        "20 m/s^2",
+        "10 m/s²",
+    ),
+    (
+        "check_newton_third",
+        H,
+        "向右为正，甲给乙水平向右15 N的力，乙对甲的反作用力",
+        "-15 N",
+        "-15000 mN",
+        "15 N",
+    ),
+    (
+        "check_ohm_correspondence",
+        J,
+        "定值电阻20 Ω，其两端电压6 V，求电流",
+        "0.3 A",
+        "300 mA",
+        "3 A",
+    ),
+    ("check_optics_ray_lens", J, "光线与平面镜的夹角为30°，求入射角", "60°", "60 deg", "30°"),
+    (
+        "check_orbital_mechanics",
+        H,
+        "忽略卫星质量，比较绕同一中心天体的圆轨道，半径为原来的4倍，周期为原来多少倍",
+        "8",
+        "8.0",
+        "4",
+    ),
+    (
+        "check_phase_change",
+        J,
+        "同压下冰的熔化过程怎样交换热量",
+        "熔化吸热",
+        "熔化吸热。",
+        "熔化放热",
+    ),
+    (
+        "check_photoelectric",
+        H,
+        "光子能量3 eV，逸出功2 eV，求光电子最大初动能",
+        "1 eV",
+        "1.602176634e-19 J",
+        "3 eV",
+    ),
+    (
+        "check_plane_mirror",
+        J,
+        "物体从距平面镜2 m处沿法线向镜面移动0.5 m，求像到镜面的距离",
+        "1.5 m",
+        "150 cm",
+        "3 m",
+    ),
+    ("check_power_formula", J, "电阻两端电压10 V，电流2 A，求电功率", "20 W", "0.02 kW", "20 kWh"),
+    (
+        "check_projectile",
+        H,
+        "水平抛出，初速度5 m/s，飞行0.4 s，不计空气阻力，水平位移",
+        "2 m",
+        "200 cm",
+        "0.8 m",
+    ),
+    (
+        "check_projectile_orbit",
+        H,
+        "小船在宽60 m的河上以3 m/s静水速率横渡，不限落点，水流沿岸，最短时间",
+        "20 s",
+        "20000 ms",
+        "30 s",
+    ),
+    (
+        "check_pulley_n",
+        J,
+        "三段绳承重，动滑轮升高0.4 m，忽略伸长，绳端移动距离",
+        "1.2 m",
+        "120 cm",
+        "0.4 m",
+    ),
+    (
+        "check_relative_motion",
+        J,
+        "两车向东匀速，甲20 m/s，乙15 m/s，甲相对乙速率",
+        "5 m/s",
+        "18 km/h",
+        "35 m/s",
+    ),
+    (
+        "check_rheostat_dir",
+        J,
+        "滑片接上端接线柱，电阻丝左端接入，滑片向右，接入电阻怎样变化",
+        "增大",
+        "增大。",
+        "减小",
+    ),
+    ("check_series_parallel_r", J, "6 Ω和3 Ω电阻并联，求等效电阻", "2 Ω", "0.002 kΩ", "9 Ω"),
+    ("check_si_dimensions", H, "求与 kg*m/s^2 等价的力的单位", "kg*m/s^2", "N", "kg*m/s"),
+    (
+        "check_simple_machine_work_eff",
+        J,
+        "提升重200 N货物1 m，绳端拉力125 N移动2 m，求机械效率",
+        "80%",
+        "80.0%",
+        "160%",
+    ),
+    (
+        "check_solenoid_poles",
+        J,
+        "面对通电螺线管一端看，电流沿逆时针，判断该端磁极",
+        "N极",
+        "N 极",
+        "S极",
+    ),
+    (
+        "check_solid_liquid_pressure",
+        J,
+        "敞口容器内水深0.5 m，水密度1000 kg/m³，g取10 N/kg，求底部水压",
+        "5 kPa",
+        "5000 Pa",
+        "500 Pa",
+    ),
+    ("check_solid_pressure", J, "压力20 N，均匀作用于100 cm²，求压强", "2000 Pa", "2 kPa", "20 Pa"),
+    (
+        "check_sound_props",
+        J,
+        "同一音叉外加配重后振动频率变小，音调如何变化",
+        "降低",
+        "降低。",
+        "升高",
+    ),
+    (
+        "check_specific_heat",
+        J,
+        "1 kg水升温20 ℃，比热容4200 J/(kg·℃)，求吸收热量",
+        "84 kJ",
+        "84000 J",
+        "4200 J",
+    ),
+    (
+        "check_spring_energy",
+        H,
+        "轻弹簧一端固定，另一端沿轴线由原长拉长20 cm，在线性范围内，劲度系数200 N/m，求弹力对手做的功",
+        "-4 J",
+        "-0.004 kJ",
+        "4 J",
+    ),
+    (
+        "check_symbolic_formula",
+        J,
+        "与电压电流保持恒定的直流电功公式等价的表达式",
+        "U*I*t",
+        "t*I*U",
+        "U*I/t",
+    ),
+    (
+        "check_thermal_calorimetry",
+        J,
+        "同质量的水分别为20 ℃和40 ℃，绝热混合后的平衡温度",
+        "30 ℃",
+        "303.15 K",
+        "30 K",
+    ),
+    (
+        "check_thermo_first_law",
+        H,
+        "气体吸热50 J，对外做功30 J，求内能增量",
+        "20 J",
+        "0.02 kJ",
+        "80 J",
+    ),
+    (
+        "check_thermo_modern",
+        H,
+        "一定物质的量的理想气体容积不变，热力学温度加倍，初压100 kPa，求末压",
+        "200 kPa",
+        "200000 Pa",
+        "50 kPa",
+    ),
+    (
+        "check_uniform_accel",
+        H,
+        "初速度2 m/s，加速度3 m/s²，沿同一正方向运动2 s，末速度",
+        "8 m/s",
+        "28.8 km/h",
+        "6 m/s",
+    ),
+    (
+        "check_uniform_efield",
+        H,
+        "匀强电场中沿场强前进20 cm，场强100 V/m，电势降低多少",
+        "20 V",
+        "20000 mV",
+        "500 V",
+    ),
+    (
+        "check_vector_sign",
+        H,
+        "向右为正，初速向右5 m/s，末速向左3 m/s，求速度变化量",
+        "-8 m/s",
+        "-28.8 km/h",
+        "8 m/s",
+    ),
+    (
+        "check_vehicle_startup",
+        H,
+        "恒功率牵引40 kW，阻力恒为2000 N，沿水平直线运动的最大稳定速率",
+        "20 m/s",
+        "72 km/h",
+        "80 m/s",
+    ),
+    (
+        "check_vertical_circle",
+        H,
+        "轻绳长0.9 m，g取10 m/s²，竖直圆周最高点绳恰好不松的速率",
+        "3 m/s",
+        "300 cm/s",
+        "0 m/s",
+    ),
+    (
+        "check_wave_optics_multi",
+        H,
+        "近轴双缝，缝距0.5 mm，屏距2 m，波长600 nm，求亮纹间距",
+        "2.4 mm",
+        "0.24 cm",
+        "1.2 mm",
+    ),
+    ("check_work_dot", H, "恒力10 N，与位移成60°，位移大小2 m，做功", "10 J", "0.01 kJ", "20 J"),
+    (
+        "check_work_energy_thm",
+        H,
+        "质量2 kg，速度大小从3 m/s减到1 m/s，求合外力总功",
+        "-8 J",
+        "-0.008 kJ",
+        "8 J",
+    ),
+    ("check_work_two_cond", J, "提着箱子水平匀速行走，竖直向上的提力做功", "0 J", "0 kJ", "10 J"),
+    (
+        "check_buoyancy_float_sink",
+        J,
+        "木块漂浮时质量为300 g，g取10 N/kg，浮力",
+        "3 N",
+        "3000 mN",
+        "6 N",
+    ),
+    (
+        "check_circuit_fault_tree",
+        J,
+        "只有某支路断路，其余分支共通过0.3 A，求断开支路电流",
+        "0 A",
+        "0 mA",
+        "0.3 A",
+    ),
+    (
+        "check_dynamic_circuit_rheostat",
+        J,
+        "电源6 V，10 Ω电阻串联变阻器，接入电阻调至5 Ω，求电流",
+        "0.4 A",
+        "400 mA",
+        "0.6 A",
+    ),
+    (
+        "check_electromagnetism_rules",
+        J,
+        "理想发电机输入机械功500 J，无损耗，输出电能",
+        "500 J",
+        "0.5 kJ",
+        "0 J",
+    ),
+    (
+        "check_instrument_reading",
+        J,
+        "指针对应小量程的0.4 A，若接5倍量程，求读数",
+        "2 A",
+        "2000 mA",
+        "0.4 A",
+    ),
+    (
+        "check_thermal_calorimetry",
+        J,
+        "单缸四冲程发动机曲轴每秒转60圈，10 s内做功次数",
+        "300",
+        "300.0",
+        "600",
+    ),
+)
+
+
+def test_every_registered_physics_redline_and_checker_has_a_case():
+    observed = {
+        rule: set(subjects).intersection(SUBJECTS)
+        for rule, subjects, _, _ in inv.SUBJECT_REDLINE_RULES
+        if set(subjects).intersection(SUBJECTS)
+    }
+    expected = {rule: set(units) for rule, units, *_ in REDLINES}
+    assert len(expected) == len(REDLINES)
+    assert expected == observed
+    # A removed rule cannot disappear quietly along with its test vector.
+    assert Counter(s for ss in expected.values() for s in ss) == {J: 30, H: 50}
+    assert sum(ss == {J, H} for ss in expected.values()) == 13
+    assert {name for name, *_ in CHECKER_CASES} == set(physics.PHYSICS_CHECKER_NAMES)
+    assert len(physics.PHYSICS_CHECKER_NAMES) == 96
+
+
+@pytest.mark.parametrize(
+    "rule,subject,unit,wrong,right,contrast",
+    [
+        pytest.param(rule, s, f"{s}.u{u:02d}", bad, good, limit, id=f"{s}-{rule}")
+        for rule, units, bad, good, limit in REDLINES
+        for s, u in units.items()
+    ],
+)
+def test_physics_redline_in_context(rule, subject, unit, wrong, right, contrast):
+    def hits(text):
+        return inv.check_inv6_cross_unit_and_redlines(
+            [("statement", text)], subject_id=subject, unit_id=unit, item_id=rule
+        )
+
+    flags = hits(wrong)
+    assert any(
+        v.invariant == "INV-6" and v.code == rule and v.severity == "critical" for v in flags
+    ), (wrong, flags)
+    assert not hits(right), right
+    assert not hits(contrast), contrast
+
+
+@pytest.mark.parametrize(
+    "checker,subject,question,expected,equivalent,wrong",
+    [pytest.param(*case, id=f"{case[1]}-{case[0]}-{i}") for i, case in enumerate(CHECKER_CASES)],
+)
+def test_physics_checker_and_dispatch(checker, subject, question, expected, equivalent, wrong):
+    params = dict(subject_id=subject, checker=checker, question=question)
+    if checker == "check_thermal_calorimetry" and "混合" in question:
+        params["quantity_kind"] = "temp_point"
+    for answer, correct in [(equivalent, True), (wrong, False)]:
+        direct = physics.verify_physics_answer(expected, answer, **params)
+        routed = dispatch_stem_answer(expected, answer, verifier_plugin="physics", **params)
+        for result in (direct, routed):
+            assert result is not None and result.passed is correct, (question, answer, result)
+            if not correct:
+                assert result.misconception_code in MISCONCEPTION_TAXONOMY
+                assert result.misconception_code.startswith(subject[0] + "p_")
+
+
+@cache
+def records(subject, section):
+    stem = subject + ("_part01" if section == "variants" else "")
+    path = ATLAS / "offline_packs" / section / f"{stem}.jsonl.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        return tuple(json.loads(line) for line in stream)
+
+
+@cache
+def bank(subject):
+    return {
+        row["sub_kc_id"]: row
+        for path in sorted((ATLAS / "banks" / subject).glob("u*.json"))
+        for row in json.loads(path.read_text(encoding="utf-8"))["specs"]
+    }
+
+
+def _codes(flags):
+    return {f.code for f in flags if f.severity in {"high", "critical"}}
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_known_bad_inputs_cannot_pass_the_frozen_invariants(subject, tmp_path):
+    kid = f"{subject}.u01.t01.s2"
+    spec = get_atlas_registry().get_sub_kc_bank_spec(kid, seed=0)
+    assert spec and spec.reference_solver
+    for gate in ("INV-1", "INV-2", "INV-3", "INV-3a", "INV-3b", "INV-4", "INV-5", "INV-6", "INV-7"):
+        assert not inv.is_invariant_exempt(gate, subject)
+
+    # Change the rendered answer without changing the data from which it was calculated.
+    assert not inv.check_inv1_independent_solver(spec, require_independent_solver=True)
+    corrupted = spec.model_copy(update={"final_answer": "-137 m"})
+    assert "solver_answer_mismatch" in _codes(
+        inv.check_inv1_independent_solver(corrupted, require_independent_solver=True)
+    )
+    assert not inv.check_inv2_conservation(spec)
+    assert "physics_si_dim_mismatch" in _codes(
+        inv.check_inv2_conservation(spec.model_copy(update={"final_answer": "6 s"}))
+    )
+
+    context = dict(subject_id=subject, item_id=kid)
+    assert "derived_non_gcd_floordiv" in _codes(inv.audit_derived_ast({"v": "s // t"}, **context))
+    pool = {"params": {"s": [1, 2], "t": [0, 2]}, "derived": {"v": "s/t"}}
+    flags, n, _ = inv.audit_variant_pool_cartesian(pool, **context)
+    assert n == 4 and "derived_cartesian_crash" in _codes(flags)
+    assert inv.audit_variant_pool_cartesian({**pool, "constraint": "t>0"}, **context) == ([], 4, 2)
+
+    text = [("constant", "已知普朗克常量与入射光频率，求光子能量。")]
+    assert not inv.check_inv4_statutory_constants(text, params={"h": 6.62607015e-34}, **context)
+    assert "wrong_planck_constant_param" in _codes(
+        inv.check_inv4_statutory_constants(text, params={"h": 6}, **context)
+    )
+    assert not inv.check_inv5_spec(spec)
+    bad = spec.model_copy(
+        update={"final_answer": "A", "final_options": [{"text": "0.50"}, {"text": "1/2"}]}
+    )
+    assert {"bare_letter_final_answer", "final_options_collision"} <= _codes(
+        inv.check_inv5_spec(bad)
+    )
+    assert "unresolved_placeholder" in _codes(
+        inv.check_text_gibberish_and_placeholders(
+            [("step", "长度为 {distance_cm} cm。")], **context
+        )
+    )
+    assert "cross_unit_keyword_leak" in _codes(
+        inv.check_inv6_cross_unit_and_redlines(
+            [("stem", "本节仅讨论电磁感应。")], unit_id=f"{subject}.u01", **context
+        )
+    )
+
+    assert not inv.check_inv7_source_slices(subjects=(subject,))
+    damaged = dict(records(subject, "source_slices")[0], book_id="epmc_physics_injected")
+    with gzip.open(tmp_path / f"{subject}.jsonl.gz", "wt", encoding="utf-8") as stream:
+        stream.write(json.dumps(damaged) + "\n")
+    assert "forbidden_external_book_id" in _codes(
+        inv.check_inv7_source_slices(tmp_path, subjects=(subject,))
+    )
+
+
+def _specs(subject):
+    for identifier, row in bank(subject).items():
+        yield "main", identifier, row
+    if subject == H:
+        for row in records(subject, "variants"):
+            yield "variant", row["sub_kc_id"] + "#" + row["variant_family"], row["spec"]
+    for row in records(subject, "boss"):
+        yield "boss", row["boss_id"], row["spec"]
+
+
+def _cases(row):
+    pool = row["variant_pool"]
+    count = (
+        len(pool)
+        if isinstance(pool, list)
+        else (
+            len(pool.get("scenarios") or [{}])
+            * math.prod(len(p) for p in (pool.get("params") or {}).values() if isinstance(p, list))
+        )
+    )
+    envs, total, valid, errors = _enumerate_full_variant_envs(pool)
+    assert not errors, (row["problem_id"], errors)
+    assert total == count and 0 < len(envs) == valid <= total
+    fields = ("stem_zh_template", "final_answer_template", "eedi_choices", "final_options", "steps")
+    base = {k: row[k] for k in fields if k in row}
+    for index, (params, raw, ok, error) in enumerate(envs):
+        assert ok and not error, (row["problem_id"], index, error)
+        chosen = {k: params[k] for k in fields[:2] if k in params}
+        rendered = AtlasRegistry._format_bank_nested({**base, **chosen}, params, raw)
+        yield index, rendered, raw
+    yield -1, row["unseen_transfer"], {}
+
+
+def _plain(text):
+    # Keep signs, letter case, multiplication and exponents. U+2212 is a minus.
+    value = re.sub(r"[{}$\s“”]|\\(?:mathrm|text|left|right)|\\[,; ]", "", str(text))
+    return (
+        value.strip("。，：")
+        .replace("−", "-")
+        .replace(r"\Omega", "Ω")
+        .replace("²", "^2")
+        .replace("³", "^3")
+        .replace("*", "·")
+    )
+
+
+def _response(step):
+    key = step["expected_answer"]
+    return step["options"][key] if step["answer_type"] == "choice" else str(key)
+
+
+def _final(row):
+    return row.get("final_answer") or row["final_answer_template"]
+
+
+def _texts(options):
+    return [x.get("text") or x["text_zh"] for x in options]
+
+
+def _choice_set(texts, tag):
+    normalized = [_plain(t) for t in texts]
+    assert all(normalized) and len(normalized) == len(set(normalized)), (tag, texts)
+    for a, b in combinations(texts, 2):
+        assert not inv.options_equivalent(a, b), (tag, a, b)
+
+
+def _check_options(row, tag, *, rendered):
+    final = _final(row)
+    assert final and not inv.is_bare_letter_answer(final), tag
+    if "expected_answer" in row:
+        assert _plain(row["expected_answer"]) == _plain(final), tag
+    for field in ("eedi_choices", "final_options"):
+        opts = row.get(field)
+        if opts:
+            vals = _texts(opts)
+            _choice_set(vals, tag)
+            assert len({o.get("key", o.get("answer_value")) for o in opts}) == len(opts), tag
+            (good,) = [i for i, o in enumerate(opts) if str(o.get("is_correct")).lower() == "true"]
+            if rendered:
+                assert _plain(vals[good]) == _plain(final), (tag, vals, final)
+                assert not detect_option_spoiler_leak(vals, good, lang="zh"), (tag, vals)
+    for step in row["steps"]:
+        if step["answer_type"] == "choice":
+            opts = step["options"]
+            assert step["expected_answer"] in opts, (tag, opts)
+            assert set(opts) - {step["expected_answer"]} == set(
+                step["distractor_misconceptions"]
+            ), tag
+            _choice_set(list(opts.values()), tag)
+            if rendered:
+                assert not detect_option_spoiler_leak(
+                    list(opts.values()), list(opts).index(step["expected_answer"]), lang="zh"
+                ), tag
+
+
+def _check_support(step, tag):
+    first, second, third = step["hints"]
+    assert [(h["level"], h["kind"]) for h in step["hints"]] == [
+        (1, "text_hint"),
+        (2, "sub_scaffold"),
+        (3, "worked_step"),
+    ], tag
+    correct = _plain(_response(step))
+    assert correct and correct in _plain(third["prompt_zh"]), (tag, correct, third)
+    early = _plain(first["prompt_zh"] + second["prompt_zh"])
+    assert len(correct) == 1 or correct not in early, (tag, correct, early)
+    sub = _plain(second["sub_expected"])
+    assert sub and sub != correct, (tag, correct, second)
+    if second["sub_answer_type"] == "choice":
+        selections = second["sub_options"]
+        _choice_set(selections, tag)
+        assert second["sub_expected"] in selections, tag
+    if step["answer_type"] == "choice" and len(sub) >= 2 and sub in correct:
+        assert any(
+            sub in _plain(v) for k, v in step["options"].items() if k != step["expected_answer"]
+        ), (tag, correct, sub)
+
+
+def _check_final(row, tag):
+    final = _plain(_final(row))
+    step = row["steps"][-1]
+    value = _plain(_response(step))
+    unit = _plain(step.get("unit_suffix") or "")
+    if step["answer_type"] == "choice":
+        assert value == final, (tag, value, final)
+    elif "只填次数" in step["prompt_zh"]:
+        assert final == value + "次", (tag, value, final)
+    else:
+        assert final in {value, value + unit}, (tag, value, unit, final)
+
+
+@pytest.mark.parametrize(
+    "subject,minimum",
+    [
+        (J, {"main": 3682, "main_ut": 380, "boss": 450, "boss_ut": 95}),
+        (
+            H,
+            {
+                "main": 5298,
+                "main_ut": 435,
+                "variant": 10493,
+                "variant_ut": 859,
+                "boss": 785,
+                "boss_ut": 115,
+            },
+        ),
+    ],
+)
+def test_physics_cartesian_prompts_answers_options_and_scaffolds(subject, minimum):
+    """每个合法实例和每个迁移题都要有不同的题干及一致的选项、答案、末步和提示。"""
+    counts = Counter()
+    stems = {}
+    for layer, kid, spec in _specs(subject):
+        _check_options(spec, kid, rendered=False)
+        for i, row, _ in _cases(spec):
+            tag = (kid, i)
+            counts[layer + ("_ut" if i < 0 else "")] += 1
+            stem = _plain(row.get("stem_zh") or row["stem_zh_template"])
+            assert stem and stem not in stems, (tag, stems.get(stem), stem)
+            stems[stem] = tag
+            _check_options(row, tag, rendered=True)
+            _check_final(row, tag)
+            for step in row["steps"]:
+                _check_support(step, (kid, i, step["step_id"]))
+    assert counts >= Counter(minimum), counts
+
+
+@cache
+def _binding(kid):
+    return get_atlas_registry().get_kc(kid).verifier_binding
+
+
+def _grade(step, subject, answer):
+    binding = _binding(step["kc_id"])
+    return _grade_step_answer(
+        expected_answer=str(step["expected_answer"]),
+        user_answer=str(answer),
+        answer_type=step["answer_type"],
+        options=step.get("options") or {},
+        distractor_misconceptions=step["distractor_misconceptions"],
+        step_checker=step.get("checker") or "",
+        kc_default_checker=binding["checker"],
+        kc_default_plugin=binding["plugin"],
+        subject_id=subject,
+        prompt_zh=step["prompt_zh"],
+        language="zh",
+        quantity_kind=step.get("quantity_kind") or "default",
+        enforce_target_unit=step.get("enforce_target_unit", False),
+        unit_suffix=step.get("unit_suffix"),
+    )
+
+
+@cache
+def _followup(kid, step_id, code):
+    route = tutor.match_prebaked_reply(kid, step_id=step_id, misconception_code=code)
+    branch = tutor.get_misconception_branch(kid, code)
+    assert route and route["kind"] == "misconception" and branch, (kid, step_id, code)
+    assert route["text"] == branch["socratic_zh"] and route["text"].strip()
+    return _plain(route["text"])
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_physics_all_step_grades_and_targeted_followups(subject):
+    for _, name, spec in _specs(subject):
+        for i, row, _ in _cases(spec):
+            for step in row["steps"]:
+                opts = step.get("options") or {}
+                ans = step["expected_answer"]
+                tag = (name, i, step["step_id"])
+                for value in {ans, _response(step)}:
+                    result = _grade(step, subject, value)
+                    assert result.is_correct, (tag, value, result)
+                wrongs = step["distractor_misconceptions"]
+                assert wrongs and ans not in wrongs, tag
+                for key, code in wrongs.items():
+                    for value in {key, opts.get(key, key)}:
+                        result = _grade(step, subject, value)
+                        assert not result.is_correct, (tag, value, result)
+                        assert result.misconception_code == code, (tag, value, code, result)
+                    for kid in {spec["sub_kc_id"], step["kc_id"]}:
+                        tip = _followup(kid, step["step_id"], code)
+                        if step["answer_type"] == "choice":
+                            body = _plain(_response(step))
+                            assert len(body) == 1 or body not in tip, (tag, body, tip)
+
+
+def _bank_cases(subject, suffix):
+    for i, row, raw in _cases(bank(subject)[f"{subject}.{suffix}"]):
+        if i >= 0:
+            yield row, raw
+
+
+def _boss_cases(subject, suffix):
+    (boss,) = [b for b in records(subject, "boss") if b["boss_id"] == f"{subject}.{suffix}"]
+    for i, row, _ in _cases(boss["spec"]):
+        if i >= 0:
+            yield row
+
+
+def _values(row):
+    return [_response(t) for t in row["steps"]]
+
+
+def _numbers(row):
+    return [Fraction(str(v).split()[0]) for v in _values(row)]
+
+
+def test_ruler_origin_and_reading_precision():
+    for row, p in _bank_cases(J, "u01.t01.s2"):
+        cm, mm = _numbers(row)
+        assert mm + p["start_cm"] * 10 == p["end_cm"] * 10 + p["extra_mm"]
+        assert cm * 10 == mm
+        assert "估读" in row["stem_zh_template"]
+    transfer = bank(J)["j_phys.u01.t01.s2"]["unseen_transfer"]
+    # Midpoint at 143.5 mm minus an origin at 20.0 mm. The last digit is estimated.
+    midpoint = (143 + 144) / 2
+    assert f"{(midpoint-20)/10:.2f}cm" == _plain(_final(transfer))
+
+
+def test_stationary_and_moving_echo_return_to_the_receiver():
+    for row, p in _bank_cases(J, "u02.t05.s1"):
+        both, distance = _numbers(row)
+        assert both == 2 * distance == p["vsound"] * Fraction(str(p["t_s"]))
+    for row, p in _bank_cases(J, "u02.t05.s3"):
+        total, start = _numbers(row)
+        remaining = start - p["v_car"] * p["t_s"]
+        assert remaining > 0 and start + remaining == 340 * p["t_s"]
+        assert total == start * 2
+
+
+def test_temperature_point_change_and_specific_heat():
+    for row, p in _bank_cases(J, "u03.t01.s2"):
+        initial, final = _numbers(row)
+        assert initial == -p["below"]
+        assert final - initial == p["rise"]
+    for row, p in _bank_cases(J, "u09.t04.s1"):
+        delta, heat = _numbers(row)
+        assert p["t0"] + heat / (4200 * p["m_kg"]) == p["t_fin"]
+        assert heat / p["m_kg"] == 4200 * delta
+    transfer = bank(J)["j_phys.u09.t04.s1"]["unseen_transfer"]
+    assert 2 * 2100 * 30 == 126000 and "50" in _values(transfer)[0]
+    assert _plain(_final(transfer)) == r"1.26\times10^5J"
+
+
+def test_converging_lens_five_regimes_including_focal_plane():
+    regimes = set()
+    for row, _ in _bank_cases(J, "u04.t08.s2"):
+        obj = row["stem_zh_template"]
+        f, u = map(int, re.findall(r"[fu]\s*=\s*(\d+)", obj))
+        answer = _plain(_final(row))
+        if u == f:
+            regimes.add("parallel")
+            assert "平行" in answer and "有限距离" in answer and "v=" not in answer
+        else:
+            # An axial ray and a parallel paraxial ray from a point at height 1.
+            v = Fraction(1, 1) / (Fraction(1, f) - Fraction(1, u))
+            height = 1 - v / f
+            assert height == -v / u
+            size = "等大" if abs(height) == 1 else "缩小" if abs(height) < 1 else "放大"
+            kind = "倒立" if height < 0 else "正立"
+            regimes.add((size, kind))
+            assert size in answer and kind in answer
+            assert ("虚像" if v < 0 else "实像") in answer
+    assert len(regimes) == 5
+
+
+def test_mass_scales_and_static_friction_response():
+    for row, p in _bank_cases(J, "u05.t01.s2"):
+        first, total = _numbers(row)
+        assert first * 1000 == p["m_g"] and (total - first) / 1000 == p["m_t"]
+    for row, p in _bank_cases(J, "u06.t09.s2"):
+        first, second = _numbers(row)
+        assert first == p["f1"] and second - first == p["df"]
+        assert "静止" in row["stem_zh_template"]
+
+
+def test_buoyancy_partial_submersion_and_hydrometer_spacing():
+    for row, p in _bank_cases(J, "u07.t08.s2"):
+        full, partial, pull = _numbers(row)
+        weight = Fraction(p["g_n"])
+        assert 0 < Fraction(p["f1"]) < weight
+        assert full + Fraction(p["f1"]) == weight
+        assert partial == full * Fraction(p["ratio_str"]) and pull + partial == weight
+    for row, p in _bank_cases(J, "u07.t13.s2"):
+        mass, area = Fraction(p["m_g"]), Fraction(p["s_cm2"])
+        height = Fraction(_values(row)[1].split()[0])
+        assert mass == height * area  # density of water = 1 g/cm³
+
+        def separation(m, s):
+            return m / s * (1 / Fraction("0.8") - 1 / Fraction("1.0"))
+
+        assert separation(mass, area / 2) == separation(2 * mass, area) > separation(mass, area)
+        assert all(word in _final(row) for word in ("更细", "增加配重", "自由漂浮"))
+    transfer = bank(J)["j_phys.u07.t13.s2"]["unseen_transfer"]
+    volume = Fraction("3.2") / Fraction("0.80")
+    assert _values(transfer)[:2] == [f"{volume} cm^3", f"{volume/Fraction('0.40')} cm"]
+
+
+def test_four_stroke_engine_and_thermal_balance():
+    for row, p in _bank_cases(J, "u09.t06.s2"):
+        rotations, power_strokes = _numbers(row)
+        assert 60 * rotations == 120 * power_strokes == p["rpm"]
+    for row in _boss_cases(J, "u09.boss05"):
+        stem = row["stem_zh_template"]
+        grams = int(re.search(r"消耗 (\d+) g", stem)[1])
+        hot = int(re.search(r"升至 (\d+) ℃", stem)[1])
+        phase, heat, temperature = _values(row)
+        q = Fraction(heat.split()[0])
+        mixed = Fraction(temperature.split()[0])
+        assert "压缩" in phase and "机械能转为气体内能" in phase
+        assert q * 5 == 40 * grams and heat.endswith(" kJ")
+        capacity = q / (hot - 20)
+        assert 15 < mixed < hot and capacity * (hot - mixed) == 2 * capacity * (mixed - 15)
+        assert temperature.endswith(" ℃")
+
+
+def test_circuit_node_current_power_and_rounding():
+    for row, p in _bank_cases(J, "u10.t10.s2"):
+        conductance, resistance = _numbers(row)
+        # At 1 V the total current equals the sum of both branch currents.
+        assert conductance == 1 / resistance == 1 / Fraction(p["r1"]) + 1 / Fraction(p["r2"])
+    for row, p in _bank_cases(J, "u10.t12.s1"):
+        current, voltage = _numbers(row)
+        exact = Fraction(p["U"], p["R1"] + p["Rr"])
+        assert current == round(exact, 2)
+        assert voltage == round(p["U"] - exact * p["Rr"], 2)
+    for row, p in _bank_cases(J, "u11.t07.s2"):
+        first, second = _numbers(row)
+        assert p["P_hi"] * first == p["P_lo"] * (first + second) == 220**2
+    for row, p in _bank_cases(J, "u11.t08.s2"):
+        power, heat = _numbers(row)
+        volts = p["R_ohm"] * p["I_A"]
+        charge = p["I_A"] * p["t_s"]
+        assert volts * charge == heat == power * p["t_s"]
+
+
+def test_comparable_measurements_are_required_for_averaging():
+    lamp, fixed, curve, cold = [r for r, _ in _bank_cases(J, "u10.t11.s2")]
+
+    def resistances(row):
+        return [Fraction(v) for v in re.findall(r"(\d+\.\d+)\\ \\Omega", row["stem_zh_template"])]
+
+    for row in (lamp, fixed):
+        a, b, c, mean = resistances(row)
+        assert a + b + c == 3 * mean
+    a, b, c, _ = resistances(lamp)
+    assert 1 / a < 2 / b < Fraction("2.5") / c and a < b < c
+    assert "不合理" in _final(lamp) and "分别" in _final(lamp)
+    assert "随机误差" in _final(fixed) and "不合理" not in _final(fixed)
+    assert "电阻增大" in _final(curve)
+    assert "小于" in _final(cold) and "绝不为" in _final(cold)
+
+
+@cache
+def _senior_specs(suffix):
+    kid = f"{H}.{suffix}"
+    found = {
+        r["variant_family"]: r["spec"] for r in records(H, "variants") if r["sub_kc_id"] == kid
+    }
+    return [bank(H)[kid], found["context_transfer"], found["conceptual_trap_exam_twist"]]
+
+
+def _senior_rows(suffix):
+    for spec in _senior_specs(suffix):
+        for i, row, p in _cases(spec):
+            if i >= 0:
+                yield row, p
+
+
+def _six_significant(actual, exact):
+    assert float(actual) == float(format(float(exact), ".6g"))
+
+
+def test_direction_reversal_and_distance():
+    intervals = set()
+    for row, p in _senior_rows("u01.t01.s2"):
+        path, magnitude = _numbers(row)
+        legs = [p["x1"], p["x2"] - p["x1"]]
+        assert p["t1"] < p["t2"] < p["t3"] and legs[0] > 0 > legs[1]
+        assert path == sum(map(abs, legs)) and magnitude == abs(sum(legs))
+        intervals.add(p["x2"] > 0)
+    assert intervals == {False, True}
+
+
+def test_hemisphere_tension_and_unilateral_contact():
+    for row, p in _senior_rows("u02.t10.s3"):
+        radius, h, length, weight = (p[x] for x in ("R", "H", "L", "G"))
+        y = Fraction(h * h + radius * radius - length * length, 2 * h)
+        assert 0 < y < radius and h * y >= radius**2
+        x = math.sqrt(radius**2 - y**2)
+        normal, tension = map(float, _numbers(row))
+        assert normal > 0 and tension > 0
+        # Independent force balance at the actual contact, including the horizontal components.
+        assert abs(x * (normal / radius - tension / length)) < weight * 1e-5
+        assert normal * y / radius + tension * (h - y) / length == pytest.approx(weight, rel=1e-5)
+
+
+def test_acceleration_force_intercept_and_relative_work():
+    for row, p in _senior_rows("u03.t02.s3"):
+        slope, intercept = _numbers(row)
+        friction = 10 * p["M"] * Fraction(str(p["mu"]))
+        for force in (0, friction, 2 * friction):
+            assert p["M"] * slope * (force - intercept) == force - friction
+    for row, p in _senior_rows("u03.t10.s3"):
+        time, slip = _numbers(row)
+        speed = p["vv0"]
+        friction = 10 * Fraction(str(p["vmu"]))
+        common = friction * time
+        assert 2 * common == speed
+        assert 2 * friction * slip == speed**2 - 2 * common**2
+
+
+def test_co_motion_until_static_limit_and_vertical_circle():
+    limits = set()
+    for row, p in _senior_rows("u03.t10.s4"):
+        deceleration, speed = _numbers(row)
+        mu = Fraction(str(p["mu"]))
+        assert 3 * p["m"] * deceleration == 30 * mu * p["m"]
+        assert deceleration <= 5
+        limits.add(deceleration == 5)
+        _six_significant(speed, math.sqrt(p["v0"] ** 2 - 2 * deceleration * p["x"]))
+    assert limits == {False, True}
+    tensions = set()
+    for row, p in _senior_rows("u04.t08.s2"):
+        net, extra = _numbers(row)
+        assert extra >= 0 and net == 10 * p["m"] + extra
+        assert net * p["R"] == p["m"] * p["v"] ** 2
+        tensions.add(extra == 0)
+    assert tensions == {False, True}
+
+
+def test_micrometer_half_turn_and_zero_correction():
+    states = set()
+    for row, p in _senior_rows("u07.t02.s3"):
+        assert "螺旋测微器" in row["stem_zh_template"]
+        fixed, diameter = _numbers(row)
+        seen = p["seen"] == "已露出"
+        states.add(seen)
+        assert fixed == p["vmm"] + Fraction(int(seen), 2)
+        divisions = Fraction(str(p["vdiv"]))
+        assert divisions == Fraction(p["div_read"]) and 0 <= divisions < 50
+        assert diameter == fixed + divisions / 100
+        assert re.fullmatch(r"\d+\.\d{3}", _values(row)[1])
+    assert states == {False, True}
+    transfer = bank(H)["h_phys.u07.t02.s3"]["unseen_transfer"]
+    reading, corrected = _numbers(transfer)
+    assert reading - corrected == Fraction("0.012")
+
+
+def test_meter_loading_exact_error_on_both_sides_of_the_crossover():
+    for spec in _senior_specs("u07.t04.s2"):
+        cases = set()
+        for i, row, p in _cases(spec):
+            if i < 0:
+                continue
+            sc = p["sc"]
+            if "ΔU" in sc:
+                du, di = map(int, re.findall(r"\d+", sc))
+                # Compare relative errors with the voltage across the device held at 1 V.
+                actual = Fraction(1000000, 100 - di)
+                inside = actual * (1000 + du) / 1000 - actual
+                outside = Fraction(1000000, 100) - actual
+            else:
+                ohms = [int(x) for x in re.findall(r"(\d+)\s*Ω", sc)]
+                if "均为" in sc:
+                    ohms.insert(1, ohms[0])
+                ra, rv, rx = ohms
+                inside = ra
+                outside = 1 / (Fraction(1, rv) + Fraction(1, rx)) - rx
+            assert inside > 0 > outside
+            if inside == -outside:
+                cases.add("tie")
+                assert re.search("相同|相等|一样大", _final(row))
+            else:
+                better = "内接" if inside < -outside else "外接"
+                cases.add(better)
+                assert _final(row).startswith(better)
+        assert cases == {"tie", "内接", "外接"}
+
+
+def test_collision_ranges_require_separation_and_energy_checks():
+    for spec in _senior_specs("u08.t05.s2"):
+        regimes = set()
+        for i, row, p in _cases(spec):
+            if i < 0:
+                continue
+            m, n, pre, post = (p[x] for x in ("m1", "m2", "l_op", "l_om"))
+            previous, target = _numbers(row)
+            assert previous == m * pre == m * post + n * target
+            restitution = (target - post) / pre
+            loss = m * (pre**2 - post**2) - n * target**2
+            if restitution < 0:
+                verdict = "不满足分离条件"
+            elif restitution == 0:
+                verdict = "完全非弹性"
+            elif restitution < 1:
+                assert loss > 0
+                verdict = "总动能减小"
+            elif restitution == 1:
+                assert loss == 0
+                verdict = "弹性正碰"
+            else:
+                assert loss < 0
+                verdict = "额外能量"
+            regimes.add(verdict)
+            assert verdict in row["steps"][-1]["hints"][-1]["prompt_zh"]
+        assert len(regimes) == 5
+
+
+def test_person_and_platform_move_in_opposite_directions():
+    relations = set()
+    for row, p in _senior_rows("u08.t08.s2"):
+        person, platform = map(float, _numbers(row))
+        assert min(person, platform) > 0
+        assert person + platform == pytest.approx(p["L"], rel=5e-6)
+        assert person * p["m"] == pytest.approx(platform * p["M"], rel=1e-5)
+        relations.add(Fraction(p["M"], p["m"]))
+    assert {1, 2} <= relations
+
+
+def _given_numbers(row):
+    return [Fraction(x) for x in re.findall(r"\d+(?:\.\d+)?", row["stem_zh_template"])]
+
+
+def test_sticking_precedes_contact_with_the_wall_spring():
+    _, spec, _ = _senior_specs("u08.t07.s4")
+    for i, row, p in _cases(spec):
+        if i >= 0:
+            assert "粘在一起" in row["stem_zh_template"] and "墙" in row["stem_zh_template"]
+            speed = int(re.search(r"速率(\d+)", p["sc"])[1])
+            kinetic_before = Fraction(speed**2, 2)
+            shared_speed = Fraction(speed, 2)
+            loss = 2 * Fraction(1, 2) * shared_speed**2
+            assert Fraction(_final(row).split()[0]) == kinetic_before - loss
+
+
+def test_apparent_depth_in_paraxial_limit():
+    _, spec, _ = _senior_specs("u09.t07.s2")
+    for i, row, _ in _cases(spec):
+        if i >= 0:
+            assert "近法线" in row["stem_zh_template"]
+            index, depth = _given_numbers(row)
+            # Keep the same point on the interface and compare the two ray slopes.
+            slope = 1e-5
+            emergent = math.asin(float(index) * math.sin(math.atan(slope)))
+            apparent = float(depth) * slope / math.tan(emergent)
+            assert float(_final(row).split()[0]) == pytest.approx(apparent, rel=1e-8)
+
+
+def test_velocity_selector_and_tangency_at_a_field_boundary():
+    exits = set()
+    for row in _boss_cases(H, "u10.boss03"):
+        e, selector, width, magnet, q_m = _given_numbers(row)
+        forces, v, r, side = _values(row)
+        assert "电场力向下" in forces and "磁场力向上" in forces
+        speed, radius = Fraction(v.split()[0]), Fraction(r.split()[0])
+        assert speed * selector == e and speed**2 / radius == q_m * speed * magnet
+        assert side == ("右边界" if radius > width else "左边界")
+        exits.add((radius == width, side))
+    assert exits == {(False, "左边界"), (True, "左边界"), (False, "右边界")}
+
+
+def test_flux_linkage_lenz_polarity_and_instrument_range():
+    states = set()
+    for row in _boss_cases(H, "u10.boss08"):
+        t, start, end, turns, r, limit = _given_numbers(row)
+        assert start > end and "超量程不得接入" in row["stem_zh_template"]
+        inward = "各匝向纸内" in row["stem_zh_template"]
+        wiring, field, result = _values(row)
+        assert wiring == "顺时针"
+        assert field == ("向纸内，顺时针" if inward else "向纸外，逆时针")
+        current = Fraction(result.split()[0])
+        assert current * r * t == turns * (start - end) * 1000  # μA versus mWb
+        status = "未超量程" if current < limit else "恰达量程" if current == limit else "超量程"
+        assert result == f"{current} μA，{status}且{'右' if inward else '左'}偏"
+        states.add((status, inward))
+    assert len(states) == 6
+
+
+def test_transformer_power_balance_both_ratios_and_line_loss_threshold():
+    ratios = set()
+    for row in _boss_cases(H, "u11.boss04"):
+        primary, vin, vout, load = _given_numbers(row)
+        _, turns, current = _values(row)
+        secondary = Fraction(turns.split()[0])
+        assert vin * secondary == vout * primary
+        exact = vout**2 / load / vin
+        assert current == f"{float(exact):.3f} A"
+        assert len(current.split()[0].replace(".", "").lstrip("0")) == 3
+        ratios.add(secondary > primary)
+    assert ratios == {True, False}
+    levels = set()
+    for row in _boss_cases(H, "u11.boss07"):
+        r, u, p_kw, alarm, high, low, c_uf = _given_numbers(row)
+        loss, trigger, energy = _values(row)
+        amps = 1000 * p_kw / u
+        dissipated = p_kw * 1000 - (u - amps * r) * amps
+        assert Fraction(loss.split()[0]) == dissipated
+        volts = high if dissipated > alarm else low
+        assert trigger == ("低于报警值，10 V" if dissipated > alarm else "未低于报警值，5 V")
+        assert Fraction(energy.split()[0]) * 2 == c_uf * volts**2
+        levels.add(dissipated)
+    assert {19, 20, 21} <= levels
+
+
+def test_speed_histogram_area_and_pressure_with_acceleration():
+    rows = list(_bank_cases(H, "u12.t02.s2"))
+    (histogram,) = [row for row, p in rows if "直方图" in p["sc"]]
+    widths = [int(v) for v in re.findall(r"(\d+) m/s", histogram["stem_zh_template"])]
+    assert widths[0] * 2 == widths[1] and "柱高是乙的两倍" in histogram["stem_zh_template"]
+    assert "分子数相同" in _final(histogram)
+    _, spec, _ = _senior_specs("u12.t03.s2")
+    signs = set()
+    for i, row, p in _cases(spec):
+        if i < 0:
+            continue
+        scene = p["sc"]
+        match = re.search("加速([0-9]+)", scene)
+        axial = int(match[1]) if match else 0
+        if "向下" in scene:
+            axial = -axial
+        orientation = 0 if "水平" in scene else -1 if "活塞上" in scene else 1
+        difference = Fraction(_plain(_final(row)).removesuffix("kPa"))
+        assert 1000 * difference * Fraction("0.01") == orientation * 2 * (10 + axial)
+        signs.add(difference)
+    assert {-2, -1, 0, 1, 2, 3} <= signs
+
+
+def test_isobaric_gas_uses_absolute_temperature():
+    for row, p in _senior_rows("u12.t05.s2"):
+        t1, t2 = _numbers(row)
+        assert t1 - Fraction("273.15") == p["vt1"]
+        assert t1 * p["vV2"] == t2 * p["vV1"]
+        for step in row["steps"]:
+            assert step["quantity_kind"] == "temp_point" and step["unit_suffix"] == "K"
+            assert step["enforce_target_unit"] is True
+
+
+def test_alpha_beta_and_signed_mass_defect():
+    observed = set()
+    for row, p in _senior_rows("u13.t06.s2"):
+        alphas, betas = _numbers(row)
+        assert min(alphas, betas) >= 0 and alphas.denominator == betas.denominator == 1
+        assert p["A2"] + 4 * alphas == p["A1"]
+        assert p["Z2"] + 2 * alphas - betas == p["Z1"]
+        observed.add((alphas == 0, betas == 0))
+    assert {(True, False), (False, True), (False, False)} <= observed
+    signs = set()
+    for row, p in _senior_rows("u13.t07.s2"):
+        mass, energy = _numbers(row)
+        assert mass + Fraction(str(p["m_fin"])) == Fraction(str(p["m_init"]))
+        assert energy == mass * Fraction("931.5")
+        signs.add((energy > 0) - (energy < 0))
+    assert signs == {-1, 0, 1}
+
+
+def test_discrete_absorption_and_ionization_threshold():
+    states = set()
+    levels = {Fraction("10.20"): "第一", Fraction("12.09"): "第二"}
+    threshold = Fraction("13.60")
+    for row in _boss_cases(H, "u13.boss06"):
+        frequency = re.search(r"频率 \(?([\d./]+)\)? × 10¹⁵ Hz", row["stem_zh_template"])[1]
+        energy = Fraction(frequency) * Fraction("4.14")
+        photon, ionization, nucleus, last = _values(row)
+        assert Fraction(photon.split()[0]) == energy
+        assert "同位素" in nucleus and last == "1.11，不能"
+        if energy in levels:
+            assert levels[energy] + "激发态" in ionization and ionization.startswith("不能")
+            states.add(levels[energy])
+        elif energy >= threshold:
+            decision, excess = ionization.split("，")
+            assert decision == "能" and Fraction(excess) + threshold == energy
+            states.add("threshold" if energy == threshold else "free")
+        else:
+            assert "不匹配离散跃迁" in ionization
+            states.add("off resonance")
+    assert len(states) == 5
+
+
+@pytest.mark.parametrize(
+    "subject,n,editions",
+    [
+        (
+            J,
+            380,
+            {
+                "pep_2024": ("人民教育出版社", 3),
+                "huke_2024": ("上海科学技术出版社", 2),
+                "suke_2024": ("江苏凤凰科学技术出版社", 4),
+            },
+        ),
+        (
+            H,
+            435,
+            {
+                "pep_2019": ("人民教育出版社", 6),
+                "huke_2019": ("上海科技教育出版社", 6),
+                "luke_2019": ("山东科学技术出版社", 6),
+            },
+        ),
+    ],
+)
+def test_curriculum_bindings_and_edition_maps(subject, n, editions):
+    kcs = [
+        kc
+        for f in sorted((ATLAS / "subjects" / subject / "units").glob("*.json"))
+        for kc in json.loads(f.read_text(encoding="utf-8"))["sub_kcs"]
+    ]
+    ids = {k["sub_kc_id"] for k in kcs}
+    assert ids == set(bank(subject)) and len(ids) == len(kcs) == n
+    registry = get_atlas_registry()
+    graph = {}
+    for kc in kcs:
+        kid = kc["sub_kc_id"]
+        assert kid.startswith(kc["topic_id"] + ".") and kc["topic_id"].startswith(
+            kc["unit_id"] + "."
+        )
+        assert kc["subject_id"] == subject
+        for ref in kc["prerequisite_ids"] + kc["soft_reference_ids"]:
+            target = registry.get_kc(ref)
+            assert target
+            if ref in ids and ref in kc["prerequisite_ids"]:
+                assert target.semester_order <= kc["semester_order"]
+        assert all(registry.get_kc_or_alias(legacy) for legacy in kc["legacy_v1_kc_ids"])
+        graph[kid] = ids.intersection(kc["prerequisite_ids"])
+        vb = _binding(kid)
+        assert vb == kc["verifier_binding"] and vb["plugin"] == "physics"
+        assert vb["checker"] in physics.PHYSICS_CHECKER_NAMES
+        primary = bank(subject)[kid].get("verifier_checker") or vb["checker"]
+        assert primary in physics.PHYSICS_CHECKER_NAMES
+        assert kc["visualizer_binding"]["template_id"]
+    assert set(TopologicalSorter(graph).static_order()) == ids
+    for edition, (publisher, num) in editions.items():
+        f = ATLAS / "edition_views" / subject / f"{edition}.json"
+        view = json.loads(f.read_text(encoding="utf-8"))
+        assert view["subject_id"] == subject and view["edition_id"] == edition
+        assert view["publisher_zh"] == publisher and len(view["volumes"]) == num
+        mapped = []
+        for volume in view["volumes"]:
+            for chapter in volume["chapters"]:
+                for section in chapter["sections"]:
+                    topics = set(section["topic_ids"])
+                    for kid in section["sub_kc_ids"]:
+                        assert bank(subject)[kid]["topic_id"] in topics, (edition, kid, topics)
+                        location = locate_sub_kc_in_edition(subject, kid, edition)
+                        assert location and location["volume_id"] == volume["volume_id"]
+                        assert location["chapter_id"] == chapter["chapter_id"]
+                        assert location["section_id"] == section["section_id"]
+                        mapped.append(kid)
+        assert set(project_sub_kc_order(subject, edition)) == ids
+        assert Counter(mapped) == Counter(ids), edition
+
+
+def test_variant_families_and_unseen_entries():
+    variants = records(H, "variants")
+    keys = {(r["sub_kc_id"], r["variant_family"]) for r in variants}
+    assert len(keys) == len(variants)
+    assert Counter(family for _, family in keys) == {
+        "context_transfer": 431,
+        "conceptual_trap_exam_twist": 428,
+    }
+    missing = set(bank(H)) - {kid for kid, _ in keys}
+    assert missing == {"h_phys.u02.t01.s3", "h_phys.u12.t02.s2"}
+    for row in variants:
+        kid = row["sub_kc_id"]
+        assert row["spec"]["sub_kc_id"] == kid and row["craft_pattern_id"]
+        assert row in tutor.get_variant_specs(kid)
+    for kid in missing:
+        assert len(list(_cases(bank(H)[kid]))) > 2
+        assert bank(H)[kid]["unseen_transfer"]["steps"]
+    assert all(not tutor.get_variant_specs(k) for k in bank(J))
+
+
+@pytest.mark.parametrize("subject,n", [(J, 95), (H, 115)])
+def test_boss_fusion_and_answer_distribution(subject, n):
+    bosses = records(subject, "boss")
+    assert len({b["boss_id"] for b in bosses}) == len(bosses) == n
+    prompts = Counter()
+    keys = Counter()
+    for boss in bosses:
+        steps = boss["spec"]["steps"]
+        fused = set(boss["fused_sub_kc_ids"])
+        assert 3 <= len(fused) == len(steps) <= 4
+        assert {step["kc_id"] for step in steps} == fused <= set(bank(subject))
+        assert boss["spec"]["unseen_transfer"]["steps"]
+        prompts[_plain(steps[0]["prompt_zh"])] += 1
+        keys[steps[2]["expected_answer"]] += 1
+    assert max(prompts.values()) <= 2
+    assert set(keys) == set("ABCD") and max(keys.values()) / n <= 0.45
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_feynman_cards_and_both_tree_indices(subject):
+    ids = set(bank(subject))
+    for section in ("feynman", "trees"):
+        assert Counter(r["sub_kc_id"] for r in records(subject, section)) == Counter(ids)
+    for kid in ids:
+        card = tutor.get_feynman_card(kid)
+        tree = tutor.get_tutor_tree(kid)
+        assert card and tree and card["sub_kc_id"] == tree["sub_kc_id"] == kid
+        explanations = {
+            _plain(card[field])
+            for field in ("intuition_30s_zh", "why_invent_zh", "boundary_counterexample_zh")
+        }
+        assert len(explanations) == 3 and all(explanations)
+        for branch, index, key in (
+            ("step_branches", "step_branch_index", "step_id"),
+            ("misconception_socratic_branches", "misconception_index", "code"),
+        ):
+            assert len(tree[branch]) == len(tree[index]) > 0
+            assert {b[key]: b for b in tree[branch]} == tree[index]
+        for sid, row in tree["step_branch_index"].items():
+            assert tutor.get_step_branch(kid, sid) == row
+            assert row["why_this_step_zh"] and row["everyday_analogy_zh"]
+        for code, row in tree["misconception_index"].items():
+            assert tutor.get_misconception_branch(kid, code) == row
+            assert row["socratic_zh"].strip()
+        pitfalls = card["top3_pitfalls_zh"]
+        assert len(pitfalls) == 3 and all(
+            p["tip_zh"] and p["code"] in tree["misconception_index"] for p in pitfalls
+        )
+
+
+@pytest.mark.parametrize("subject,covered,total", [(J, 312, 656), (H, 357, 810)])
+def test_source_retrieval_order_and_pointer_identity(subject, covered, total):
+    """检查指针完整性和检索顺序。原文相关性需另查原书。"""
+    by_kid = {}
+    identity = {}
+    for r in records(subject, "source_slices"):
+        assert r["sub_kc_id"] in bank(subject) and r["subject_id"] == subject
+        by_kid.setdefault(r["sub_kc_id"], []).append(r)
+        token = (r["book_id"], r["book_title"], r["page_num"])
+        assert r["chunk_id"] and all(token) and r["page_num"] > 0
+        assert identity.setdefault(r["chunk_id"], token) == token
+    assert len(by_kid) == covered and sum(map(len, by_kid.values())) == total
+    for kid in bank(subject):
+        refs = tutor.get_source_slice_refs(kid)
+        assert refs == by_kid.get(kid, [])
+        assert [row["rank"] for row in refs] == list(range(1, len(refs) + 1))
+        scores = [row["cosine_bge_m3"] for row in refs]
+        assert scores == sorted(scores, reverse=True)
+
+
+@pytest.mark.parametrize("subject,topics,frames,checks", [(J, 116, 464, 393), (H, 128, 511, 442)])
+def test_board_sequence_and_quick_check_fields(subject, topics, frames, checks):
+    boards = records(subject, "whiteboard_frames")
+    assert len(boards) == len({b["topic_id"] for b in boards}) == topics
+    assert Counter(k for b in boards for k in b["sub_kc_ids"]) == Counter(bank(subject).keys())
+    assert sum(len(b["frames"]) for b in boards) == frames
+    actual = 0
+    for board in boards:
+        ordered = board["frames"]
+        assert [f["frame_index"] for f in ordered] == list(range(1, len(ordered) + 1))
+        assert board["formula_anatomy_card"]["top_trap"]["counterexample_zh"].strip()
+        if board["topic_id"] == "h_phys.u10.t05":
+            assert len(ordered) == 3 and len(board["sub_kc_ids"]) == 4
+        for kid in board["sub_kc_ids"]:
+            assert tutor.get_whiteboard_frames(kid) == board
+        for frame in ordered:
+            assert frame["board_markdown_zh"].strip() and frame["spoken_narration_zh"].strip()
+            if quick := frame.get("quick_check"):
+                actual += 1
+                assert quick["question_zh"] and str(quick["expected_answer_canonical"]).strip()
+                assert quick["gentle_nudge_zh"] and quick["praise_zh"]
+    assert actual == checks
+
+
+@pytest.mark.parametrize("subject,npack,ninline", [(J, 177, 32), (H, 169, 100)])
+def test_svg_digest_reference_and_rendered_markup(subject, npack, ninline):
+    def check(row):
+        xml = tutor.instantiate_diagram_v2_svg(row, params=row.get("sample_params_0") or {})
+        assert xml == row["diagram_svg"]
+        assert tutor.validate_diagram_v2_visual_quality(xml)[0]
+        root = ET.fromstring(xml)
+        assert root.attrib["viewBox"] == "0 0 480 286" and root.attrib["aria-label"]
+        assert not re.search(r"<script|javascript:|on\w+=|\b(?:NaN|Infinity)\b", xml, re.I)
+
+    images = records(subject, "diagrams_v2")
+    assert len({r["target_id"] for r in images}) == len(images) == npack
+    boss = {r["boss_id"] for r in records(subject, "boss")}
+    for image in images:
+        assert image["sub_kc_id"] in bank(subject)
+        if image["source"] == "banks_main":
+            assert image["problem_id"] == bank(subject)[image["sub_kc_id"]]["problem_id"]
+        else:
+            assert image["problem_id"] in boss
+        payload = image["diagram_svg"].encode("utf-8")
+        assert len(payload) == image["svg_bytes"]
+        assert hashlib.sha256(payload).hexdigest() == image["svg_sha256"]
+        check(image)
+    inline = [r for _, _, r in _specs(subject) if r.get("diagram_svg")]
+    assert len(inline) == ninline
+    for row in inline:
+        check(row)
+
+
+SCENE_NAMES = (
+    "lorentz_helix",
+    "lorentz_no_work",
+    "ampere_force_rail",
+    "cyclotron_spiral",
+    "hall_effect_3d",
+    "em_flux_coil_3d",
+    "faraday_rod_cut",
+    "coupled_double_rod",
+)
+
+
+def test_spatial_scene_identifiers():
+    docs = records(H, "scenes_v1")
+    assert {x["scene_id"] for x in docs} == {f"h_phys.u10.{k}" for k in SCENE_NAMES}
+    assert len(docs) == len(SCENE_NAMES)
+    for doc in docs:
+        assert not validate_geom_scene(doc)
+        assert get_geom_scene(doc["scene_id"]) == doc
+
+
+def _scene(name, **params):
+    doc = get_geom_scene(f"h_phys.u10.{name}")
+    solved = solve_scene(doc, overrides=params)
+    assert all(solved.raw_params[k] == v for k, v in params.items())
+    result = {}
+    for line in solved.readouts:
+        value = line.get("value")
+        if line["state"] == "undefined":
+            assert value is None and line["text"] == "—"
+        else:
+            assert line["state"] == "ok" and math.isfinite(value)
+        result[line["id"].removeprefix("r_")] = value
+    return solved, result
+
+
+def _vector(scene, name):
+    ends = scene.nodes[name].extra
+    return tuple(b - a for a, b in zip(ends["a3"], ends["b3"], strict=True))
+
+
+@pytest.mark.parametrize("field", [-1, 0, 1])
+def test_lorentz_velocity_is_perpendicular_to_force_and_charge_reverses_it(field):
+    vectors = []
+    for negative in (True, False):
+        scene, r = _scene("lorentz_no_work", B=field, neg=negative, time=0, phi=0)
+        v = _vector(scene, "vv")
+        assert r["pwr"] == 0 and r["f"] == pytest.approx(abs(field) * math.hypot(*v))
+        assert r["ang"] == (90 if field else None)
+        if field:
+            f = _vector(scene, "vf")
+            assert sum(a * b for a, b in zip(v, f, strict=True)) == pytest.approx(0)
+            assert f[0] * field * (-1 if negative else 1) > 0
+            vectors.append(f)
+        else:
+            # No arrow or angle can be assigned to a zero force.
+            assert scene.nodes["vf"].state == "undefined" and not scene.nodes["vf"].extra
+    if field:
+        assert vectors[0] == pytest.approx(tuple(-x for x in vectors[1]))
+
+
+@pytest.mark.parametrize("field", [-1, 0, 1])
+def test_helix_and_cyclotron_zero_field_and_pitch(field):
+    for angle in (0, 60, 90, 180):
+        _, r = _scene("lorentz_helix", B=field, th=angle, v0=2)
+        transverse = 2 * math.sin(math.radians(angle))
+        assert r["force"] == pytest.approx(abs(field) * transverse)
+        if field and angle not in (0, 180):
+            assert r["period"] == pytest.approx(2 * math.pi / abs(field))
+            assert r["rad"] == pytest.approx(transverse / abs(field))
+            assert r["pitch"] == pytest.approx(abs(2 * math.cos(math.radians(angle)) * r["period"]))
+        else:
+            assert r["rad"] is r["period"] is r["pitch"] is None
+    for share in (5, 100):
+        _, r = _scene("cyclotron_spiral", B=field, share=share, phi=90, R_m=2)
+        if field:
+            assert r["radius"] == pytest.approx(2 * math.sqrt(share / 100))
+            assert r["t"] * r["f"] == pytest.approx(0.25)
+            assert r["speed"] ** 2 / 2 == pytest.approx(r["ekm"] * share / 100000)
+        else:
+            assert all(v is None for v in r.values())
+
+
+@pytest.mark.parametrize("angle", [0, 90, 180, 270, 360])
+def test_rail_direction_signed_flux_and_projected_area(angle):
+    theta = math.radians(angle)
+    for current in (-2, 0, 2):
+        _, rail = _scene("ampere_force_rail", I_cur=current, B0=1, th=angle, t=0.5)
+        transverse = -current * 1.2 * math.sin(theta)
+        assert rail["fy"] == pytest.approx(transverse)
+        assert rail["f"] == pytest.approx(abs(transverse))
+        assert rail["y"] == pytest.approx(1000 * transverse * 0.5**2 / 2)
+    for field in (-1, 0, 1):
+        _, coil = _scene("em_flux_coil_3d", B0=field, th=angle)
+        assert coil["area"] == pytest.approx(abs(math.cos(theta)))
+        assert coil["phi"] == pytest.approx(field * math.cos(theta))
+        assert coil["change"] == pytest.approx(coil["phi"] - field)
+
+
+@pytest.mark.parametrize("field", [-1, 0, 1])
+def test_hall_sign_and_integral_of_motional_emf(field):
+    for fluid in (False, True):
+        for negative in (False, True):
+            for drive in (-1, 0, 1):
+                _, hall = _scene(
+                    "hall_effect_3d", B0=field, drive=drive, neg=negative, fluid=fluid, n=25
+                )
+                q = (-1 if negative else 1) * 1.6e-19
+                v = drive if fluid else drive / (25e22 * q * 0.001 * 0.02)
+                assert hall["v"] == pytest.approx(v)
+                assert hall["e"] == pytest.approx(1000 * field * v)
+                assert hall["uh"] == pytest.approx(0.02 * hall["e"])
+    for speed in (-2, 0, 2):
+        _, straight = _scene("faraday_rod_cut", B0=field, th=90, u=speed, spin=False)
+        _, spin = _scene("faraday_rod_cut", B0=field, th=90, u=speed, spin=True)
+        assert straight["emf"] == pytest.approx(speed * field)
+        assert spin["emf"] == pytest.approx(-speed * field / 2)
+        assert spin["end"] == pytest.approx(-2 * spin["emf"])
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_coupled_rod_momentum_energy_and_polarity(held):
+    u = 0.25
+    for time in (0, 1, 2):
+        for field in (-1, 0, 1):
+            _, out = _scene("coupled_double_rod", B0=field, u=u, t=time, one=held)
+            v1, v2 = out["v1"], out["v2"]
+            assert out["m"] == pytest.approx(v1 + v2)
+            assert 2 * out["i"] == pytest.approx(-field * (v2 - v1))
+            assert out["gap"] > 0 and out["q"] >= -1e-12
+            if held:
+                assert v1 == 0
+                work = out["gap"] - (3.5 - 1)  # 1 N pulls the moving rod.
+            else:
+                assert v1 + v2 == pytest.approx(u)
+                assert v2 - v1 == pytest.approx(u * math.exp(-(field**2) * time))
+                work = 0
+            assert (v1**2 + v2**2 - u**2) / 2 + out["q"] == pytest.approx(work)
+
+
+@pytest.mark.parametrize("subject,old,new", [(J, 42, 45), (H, 46, 47)])
+def test_old_and_new_templates_bilingual_main_and_transfer(subject, old, new):
+    entries = {k: fn for k, fn in KC_TEMPLATE_REGISTRY.items() if k.startswith(subject + ".")}
+    assert Counter(k.split(".")[1][0] for k in entries) == {"m": old, "u": new}
+    for kid, generate in entries.items():
+        for seed in range(20):
+            main = generate(random.Random(seed), unseen=False)
+            transfer = generate(random.Random(seed), unseen=True)
+            assert _plain(main.stem_zh) != _plain(transfer.stem_zh), (kid, seed)
+            for unseen, item in ((False, main), (True, transfer)):
+                assert len(item.steps_zh) == 3 and all(item.steps_zh), (kid, seed)
+                assert all(code in MISCONCEPTION_TAXONOMY for _, _, code in item.distractors)
+                for lang in ("zh", "en"):
+                    rendered = render_checkpoint_mcq(
+                        random.Random(seed),
+                        kc_id=kid,
+                        kc_name=kid,
+                        spec=item,
+                        unseen_transfer=unseen,
+                        zh=lang == "zh",
+                    )
+                    texts = list(rendered["options"].values())
+                    expected = rendered["options"][rendered["expected_answer"]]
+                    assert len(texts) == 4 and rendered["explanation"]
+                    assert _plain(expected) == _plain(getattr(item, "correct_" + lang)), (
+                        kid,
+                        seed,
+                        lang,
+                    )
+                    _choice_set(texts, (kid, seed, lang))
+                    assert not detect_option_spoiler_leak(texts, texts.index(expected), lang=lang)
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_real_placement_and_shared_fallback_twenty_seeds(subject):
+    registry = get_atlas_registry()
+    for kid, spec in bank(subject).items():
+        meta = {
+            "misconception_codes": registry.get_kc(kid).misconception_codes,
+            "atlas_kc_id": kid,
+            "unit_id": spec["unit_id"],
+        }
+        for seed in range(20):
+            fallback = _generate_from_declarative_bank(kid, subject, seed, meta)
+            diag = registry.render_diagnostic_item("diag." + kid, seed=seed)
+            assert fallback and fallback["zh"] and fallback["correct"], (kid, seed)
+            assert len(diag.options) == 4
+            _choice_set(list(diag.options.values()), (kid, seed))
+            if kid not in KC_TEMPLATE_REGISTRY:
+                assert fallback["zh"] == diag.prompt_zh
+                assert fallback["correct"] == diag.options[diag.correct_answer]
+            for key, text in diag.options.items():
+                target = key == diag.correct_answer
+                code = "" if target else diag.distractor_misconceptions[key]
+                for answer in (key, text):
+                    assert _grade_placement_response(diag, answer) == (target, code), (
+                        kid,
+                        seed,
+                        answer,
+                    )
+                if not target:
+                    assert _followup(kid, "s1", code)
+
+
+@pytest.mark.parametrize(
+    "kid,bad_diag,diag_right,wrong,code,practice,transfer",
+    [
+        ("j_phys.u04.t08.s2", "A", "D", "D", "domain_boundary_omitted", ["B", "D"], ["A", "B"]),
+        (
+            "j_phys.u07.t13.s2",
+            "A",
+            "B",
+            "A",
+            "jp_hydrometer_scale_dir_err",
+            ["C", "12.5 cm", "A"],
+            ["4 cm^3", "10 cm", "A"],
+        ),
+        (
+            "j_phys.u10.t12.s1",
+            "B",
+            "A",
+            "1.2",
+            "jp_ohm_local_mismatch",
+            ["0.72", "10.8"],
+            ["B", "C"],
+        ),
+        (
+            "j_phys.u03.t01.s2",
+            "A",
+            "B",
+            "12",
+            "jp_thermo_below_zero_read",
+            ["-12", "3"],
+            ["C", "D"],
+        ),
+        (
+            "h_phys.u01.t01.s2",
+            "A",
+            "C",
+            "30",
+            "hp_disp_vs_dist_scalar_err",
+            ["110", "30"],
+            ["1200", "0"],
+        ),
+        (
+            "h_phys.u07.t02.s3",
+            "A",
+            "B",
+            "A",
+            "hp_micrometer_half_mm_miss",
+            ["C", "8.650"],
+            ["3.734", "3.722"],
+        ),
+        (
+            "h_phys.u12.t02.s2",
+            "A",
+            "D",
+            "B",
+            "hp_brownian_thermal_motion_err",
+            ["D", "A"],
+            ["C", "A"],
+        ),
+        (
+            "h_phys.u09.t07.s2",
+            "A",
+            "C",
+            "B",
+            "hp_optics_medium_ray_geom_err",
+            ["D", "B"],
+            ["B", "C"],
+        ),
+    ],
+)
+def test_student_diagnosis_error_scaffold_correction_and_independent_transfer(
+    kid, bad_diag, diag_right, wrong, code, practice, transfer
+):
+    registry = get_atlas_registry()
+    diagnostic = registry.render_diagnostic_item("diag." + kid, seed=0)
+    rejected, diagnosis = _grade_placement_response(diagnostic, bad_diag)
+    assert rejected is False and _followup(kid, "s1", diagnosis)
+    assert _grade_placement_response(diagnostic, diag_right) == (True, "")
+    subject = kid.split(".")[0]
+    ut = _normalize_raw_transfer_entry(
+        bank(subject)[kid]["unseen_transfer"], atlas_kc_id=kid, subject_id=subject
+    )
+    assert ut
+    rt = StepScaffoldRuntime(registry=registry)
+    for mode, spec, answers in (("L1", None, practice), ("L2", ut, transfer)):
+        sid = f"physics-{kid}-{mode}"
+        view = rt.start_session(
+            atlas_kc_id=kid, mode=mode, language="zh", seed=0, session_id=sid, problem_spec=spec
+        )
+        assert len(view["steps"]) == len(answers)
+        for v in view["steps"]:
+            assert not any(
+                v.get(k) for k in ("action_zh", "why_zh", "worked_answer", "expected_answer")
+            )
+        for i, (step, answer) in enumerate(zip(view["steps"], answers, strict=True)):
+            link = dict(session_id=sid, step_id=step["step_id"])
+            if mode == "L2":
+                with pytest.raises(HintForbiddenInIndependentModeError):
+                    rt.request_hint(**link, level=1)
+            elif i == 0:
+                attempt = rt.submit_step(**link, answer=wrong)
+                assert not attempt["is_correct"] and attempt["misconception_code"] == code
+                assert _followup(kid, step["step_id"], code)
+                first = rt.request_hint(**link, level=1)
+                second = rt.request_hint(**link, level=2)
+                assert first["prompt_zh"] != second["prompt_zh"]
+                for tip in (first, second):
+                    assert tip["prompt_zh"] and not tip["worked_step"] and not tip["why_zh"]
+                scaffold = rt._sessions[sid][1].steps[i].hints[1]
+                bad = next(
+                    (v for v in scaffold.sub_options if v != scaffold.sub_expected), "-999.991"
+                )
+                for value, ok in [(bad, False), (scaffold.sub_expected, True)]:
+                    result = rt.request_hint(**link, level=2, sub_answer=value)
+                    assert result["sub_answer_correct"] is ok
+            result = rt.submit_step(**link, answer=answer, confidence="certain")
+            assert result["is_correct"], (kid, mode, i, answer)
+        assert result["session_completed"]
+        assert result["independent_pass"] is (mode == "L2")
+
+
+def test_automatic_variant_selection_and_micrometer_precision():
+    kid = "h_phys.u07.t02.s3"
+    variants = tutor.get_variant_specs(kid)
+    assert len(variants) == 2
+    for i, row in enumerate(variants):
+        seed = i + 1
+        wanted = _materialize_variant_row_spec(kid, row, seed=seed, variant_index=i)
+        assert wanted is not None
+        rt = StepScaffoldRuntime(registry=get_atlas_registry())
+        sid = f"phys-micrometer-{i}"
+        rt.start_session(atlas_kc_id=kid, mode="L1", seed=seed, language="zh", session_id=sid)
+        actual = rt._sessions[sid][1]
+        assert actual.stem_zh == wanted.stem_zh and "螺旋测微器" in actual.stem_zh
+        for step in actual.steps:
+            response = rt.submit_step(
+                session_id=sid, step_id=step.step_id, answer=step.expected_answer
+            )
+            assert response["is_correct"]
+        assert response["session_completed"]
+
+
+def test_si_bases_and_compound_dimensions():
+    bases = ("kg", "m", "s", "A", "K", "mol", "cd")
+    for i, unit in enumerate(bases):
+        meta = physics.parse_quantity_with_unit_meta("1 " + unit)
+        assert meta["dim"] == tuple(int(i == j) for j in range(7))
+        assert meta["scale"] == 1
+    for unit, dimension, scale in [
+        ("km/h", (0, 1, -1, 0, 0, 0, 0), Fraction(5, 18)),
+        ("mm²", (0, 2, 0, 0, 0, 0, 0), Fraction("1e-6")),
+        ("mL", (0, 3, 0, 0, 0, 0, 0), Fraction("1e-6")),
+        ("g/cm³", (1, -3, 0, 0, 0, 0, 0), 1000),
+        ("kPa", (1, -1, -2, 0, 0, 0, 0), 1000),
+        ("N·s", (1, 1, -1, 0, 0, 0, 0), 1),
+        ("J/(kg·K)", (0, 2, -2, 0, -1, 0, 0), 1),
+        ("kWh", (1, 2, -2, 0, 0, 0, 0), 3600000),
+        ("mW", (1, 2, -3, 0, 0, 0, 0), Fraction("0.001")),
+        ("MW", (1, 2, -3, 0, 0, 0, 0), 1000000),
+        ("mV", (1, 2, -3, -1, 0, 0, 0), Fraction("0.001")),
+        ("kΩ", (1, 2, -3, -2, 0, 0, 0), 1000),
+        ("μF", (-1, -2, 4, 2, 0, 0, 0), Fraction("1e-6")),
+        ("N/C", (1, 1, -3, -1, 0, 0, 0), 1),
+        ("Wb", (1, 2, -2, -1, 0, 0, 0), 1),
+        ("T", (1, 0, -2, -1, 0, 0, 0), 1),
+        ("MeV", (1, 2, -2, 0, 0, 0, 0), Fraction("1.602176634e-13")),
+    ]:
+        actual = physics.parse_quantity_with_unit_meta("1 " + unit)
+        assert actual and actual["dim"] == dimension and actual["scale"] == scale, (unit, actual)
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+@pytest.mark.parametrize(
+    "question,expected,equivalent,wrong",
+    [
+        ("力", "12 N", "12000 mN", "12 kg"),
+        ("速度", "10 m/s", "36 km/h", "10 m"),
+        ("速度变化量", "-6 m/s", "-21.6 km/h", "6 m/s"),
+        ("功率", "1 mW", "0.001 W", "1 MW"),
+        ("面积", "1 cm²", "0.0001 m²", "0.01 m²"),
+        ("体积", "1 cm³", "1 mL", "0.001 m³"),
+        ("温度", "20 ℃", "293.15 K", "20 K"),
+        ("功", "3 J", "3 N·m", "3 W"),
+        ("电能", "1 kWh", "3.6e6 J", "1 kW"),
+    ],
+)
+def test_answer_and_single_step_agree_on_sign_units_and_dimensions(
+    subject, question, expected, equivalent, wrong
+):
+    for value, correct in ((expected, True), (equivalent, True), (wrong, False)):
+        result = physics.verify_physics_answer(
+            expected, value, subject_id=subject, question=question
+        )
+        steps = physics.verify_physics_steps(
+            [value], expected_answer=expected, subject_id=subject, question=question
+        )
+        assert result.passed is correct and steps and steps["all_valid"] is correct, (
+            value,
+            result,
+            steps,
+        )
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_temperature_intervals_and_unit_suffix_semantics(subject):
+    for question, kind, good, bad in [
+        ("初温", "temp_point", "293.15 K", "20 K"),
+        ("温升", "temp_diff", "20 K", "293.15 K"),
+    ]:
+        for value, correct in ((good, True), (bad, False)):
+            result = physics.verify_physics_answer(
+                "20 ℃", value, quantity_kind=kind, subject_id=subject, question=question
+            )
+            assert result.passed is correct
+    for suffix in ("m/s", None):
+        for answer, ok in (
+            ("10", bool(suffix)),
+            ("10 m/s", True),
+            ("36 km/h", False),
+            ("-10 m/s", False),
+        ):
+            result = physics.verify_physics_answer(
+                "10 m/s",
+                answer,
+                subject_id=subject,
+                question="速度必须用米每秒表示",
+                unit_suffix=suffix,
+                enforce_target_unit=True,
+            )
+            assert result.passed is ok, (suffix, answer, result)
+
+
+@pytest.mark.parametrize("subject,ntemplates,nspatial", [(J, 11, 0), (H, 14, 16)])
+def test_all_lab_bindings_select_real_templates_in_both_languages(subject, ntemplates, nspatial):
+    registry = get_atlas_registry()
+    templates = set()
+    spatial = []
+    for kid in bank(subject):
+        kc = registry.get_kc(kid)
+        binding = kc.visualizer_binding
+        name = binding["template_id"]
+        templates.add(name)
+        params = binding["default_params"]
+        assert not validate_params_strict(name, params), (kid, params)
+        _, clamped = clamp_and_validate_params(name, params)
+        assert not clamped, (kid, params)
+        spec = registry.get_sub_kc_bank_spec(kid, seed=0)
+        page, _ = _render_step_visualizer(kc, spec)
+        if binding.get("scene_id"):
+            spatial.append(binding["scene_id"])
+            assert 'data-lucern-geom="v1"' in page and get_geom_scene(binding["scene_id"])
+        else:
+            assert f'data-kit-id="{name}"' in page
+            if subtitle := params.get("subtitle_zh"):
+                assert html.escape(subtitle) in page
+        en = render_visualizer_template(name, None, kc_id=kid, lang="en")
+        assert '<html lang="en"' in en and f'data-kit-id="{name}"' in en
+        for raw in (page, en):
+            assert "<svg" in raw and len(raw.encode("utf-8")) <= 65536
+            visible = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", raw)
+            assert not re.search(r"\bNaN\b|undefinedpx|\$", visible), (kid, name)
+    assert len(templates) == ntemplates and len(spatial) == nspatial
+    if subject == H:
+        assert set(spatial) == {s["scene_id"] for s in records(H, "scenes_v1")}
