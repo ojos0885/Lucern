@@ -295,6 +295,8 @@ await pruneRuntime({
   compressBanks: process.argv.includes('--compress-banks'),
   stripAtlasPacks,
 });
+// Validate the files being shipped, including a reused --assemble tree.
+run(python, ['-I', '-B', path.join(runtime, 'core/scripts/build_router_index.py'), '--check']);
 // Compile the packaged interpreter's hot modules once before signing the relocatable payload.
 run(python, [path.join(appRoot, 'scripts/compile-desktop-bytecode.py'), '--runtime', runtime]);
 // Wheel-generated console scripts otherwise retain the builder's absolute path.
