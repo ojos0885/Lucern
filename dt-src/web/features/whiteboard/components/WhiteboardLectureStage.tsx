@@ -39,6 +39,7 @@ import { normalizeChemProseAndMath } from "@/lib/katex-config";
 import { DiagramSvgFrame } from "@/components/learning/practice/DiagramSvgFrame";
 import { ProgressRing } from "@/components/space/learning/ProgressRing";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { Tooltip } from "@/shared/ui/Tooltip";
 import { notify } from "@/lib/notifications";
 import { OverlayDepth, registerOverlay } from "@/shared/ui/overlay-stack";
 import {
@@ -2177,56 +2178,60 @@ function WhiteboardLesson({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            data-testid="wb-export-offline-html-btn"
-            title={offlineExporting ? t("whiteboard.exportingOffline") : t("whiteboard.exportOfflineHtmlBtn")}
-            disabled={offlineExporting}
-            onClick={() => {
-              if (!deck || offlineExporting) return;
-              setOfflineExporting(true);
-              void import("../lib/offline-lecture-exporter")
-                .then(({ buildOfflineInteractiveHtml }) => {
-                  const html = buildOfflineInteractiveHtml(deck, {
-                    title: kpTitle || currentFrame.keypoint_zh || undefined,
-                    paperSurface,
-                    includeAnswerMask: true,
-                    language: language === "en" ? "en" : "zh",
-                  });
-                  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = `lucern-whiteboard-${(kpId || "lesson").replace(/[^a-zA-Z0-9_-]+/g, "_")}.html`;
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  URL.revokeObjectURL(url);
-                  notify(t("whiteboard.exportDoneNotice"), { tone: "success" });
-                })
-                .catch(() => {})
-                .finally(() => setOfflineExporting(false));
-            }}
-            className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] disabled:opacity-55"
-          >
-            <Download size={13} className="text-[var(--primary)]" aria-hidden="true" />
-            <span className="wb-compact-label">
-              {offlineExporting
-                ? t("whiteboard.exportingOffline")
-                : t("whiteboard.exportOfflineHtmlBtn")}
-            </span>
-          </button>
+          <Tooltip label={offlineExporting ? t("whiteboard.exportingOffline") : t("whiteboard.exportOfflineHtmlBtn")}>
+            <button
+              type="button"
+              data-testid="wb-export-offline-html-btn"
+              aria-label={offlineExporting ? t("whiteboard.exportingOffline") : t("whiteboard.exportOfflineHtmlBtn")}
+              disabled={offlineExporting}
+              onClick={() => {
+                if (!deck || offlineExporting) return;
+                setOfflineExporting(true);
+                void import("../lib/offline-lecture-exporter")
+                  .then(({ buildOfflineInteractiveHtml }) => {
+                    const html = buildOfflineInteractiveHtml(deck, {
+                      title: kpTitle || currentFrame.keypoint_zh || undefined,
+                      paperSurface,
+                      includeAnswerMask: true,
+                      language: language === "en" ? "en" : "zh",
+                    });
+                    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `lucern-whiteboard-${(kpId || "lesson").replace(/[^a-zA-Z0-9_-]+/g, "_")}.html`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    notify(t("whiteboard.exportDoneNotice"), { tone: "success" });
+                  })
+                  .catch(() => {})
+                  .finally(() => setOfflineExporting(false));
+              }}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] disabled:opacity-55"
+            >
+              <Download size={13} className="text-[var(--primary)]" aria-hidden="true" />
+              <span className="wb-compact-label">
+                {offlineExporting
+                  ? t("whiteboard.exportingOffline")
+                  : t("whiteboard.exportOfflineHtmlBtn")}
+              </span>
+            </button>
+          </Tooltip>
 
-          <button
-            type="button"
-            data-testid="wb-pin-frame-btn"
-            title={t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}
-            onClick={() => void handlePinFrameHighlight()}
-            className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)]"
-          >
-            <BookmarkPlus size={13} className="text-[var(--primary)]" aria-hidden="true" />
-            <span className="wb-compact-label">{t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}</span>
-          </button>
+          <Tooltip label={t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}>
+            <button
+              type="button"
+              data-testid="wb-pin-frame-btn"
+              aria-label={t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}
+              onClick={() => void handlePinFrameHighlight()}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)]"
+            >
+              <BookmarkPlus size={13} className="text-[var(--primary)]" aria-hidden="true" />
+              <span className="wb-compact-label">{t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}</span>
+            </button>
+          </Tooltip>
 
           {pinnedNotice ? (
             <span
@@ -2275,17 +2280,19 @@ function WhiteboardLesson({
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              data-testid="wb-zoom-toggle-btn"
-              title={t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}
-              aria-expanded={zoomControlsOpen}
-              onClick={() => setZoomControlsOpen(true)}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12px] font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-            >
-              <ZoomIn size={13} aria-hidden="true" />
-              <span className="wb-compact-label">{t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}</span>
-            </button>
+            <Tooltip label={t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}>
+              <button
+                type="button"
+                data-testid="wb-zoom-toggle-btn"
+                aria-label={t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}
+                aria-expanded={zoomControlsOpen}
+                onClick={() => setZoomControlsOpen(true)}
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12px] font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              >
+                <ZoomIn size={13} aria-hidden="true" />
+                <span className="wb-compact-label">{t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}</span>
+              </button>
+            </Tooltip>
           )}
 
           {/* Compact Class Keypoints ProgressRing */}
