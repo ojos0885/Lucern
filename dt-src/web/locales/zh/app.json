@@ -17,7 +17,7 @@
   "whiteboard.customLecture.loading": "正在打开白板…",
   "problemBreakdown.relatedMethod": "同考点例题 · 看另一道题的解法",
   "problemBreakdown.action": "拆题",
-  "problemBreakdown.attachmentPrompt": "拆解附件里的题目。按我指定的题目来，未指定时从第一题开始。先核对题意，给一个起手式，点出一个具体易错点，再问我下一步怎么做。先不揭晓答案。看不清的地方请先问我。",
+  "problemBreakdown.attachmentPrompt": "拆解附件里的题目。按我指定的题目来，没指定就从第一题开始。核对题意后，从题里挑一个地方教我起手，说清这一步容易错在哪，只问我一个接下来能动笔的问题。先不揭晓答案。看不清的地方先问我。",
   "problemBreakdown.choose": "框选题目",
   "problemBreakdown.close": "关闭拆题工具",
   "problemBreakdown.direct": "从附件里的题目开始，先看第一步",

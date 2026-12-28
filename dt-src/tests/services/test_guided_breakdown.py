@@ -106,6 +106,20 @@ def test_start_reserves_the_actual_operation_and_separates_form_from_conditions(
     assert "二次项" not in plain and "洛必达" not in plain
 
 
+def test_single_hint_keeps_the_question_and_caution_on_one_unsolved_operation():
+    zh = single_hint_goal(ATTACHED, "zh", self_doubt=False, exercise_text=LIMIT)
+    en = single_hint_goal(
+        "Help me work through the attached problem. Flag a pitfall.",
+        "en",
+        self_doubt=False,
+        exercise_text=LIMIT,
+    )
+    assert "同一步" in zh and "只问一个" in zh
+    assert "same move" in en and "one question" in en
+    assert "若选" in zh and "If using" in en
+    assert "缺" in zh and "missing" in en
+
+
 def test_coaching_a_review_distinguishes_a_legal_first_move_from_a_proven_limit():
     step = "我想对分子分母用洛必达，分母求导是 4x³。这样起手对吗？请先不要说最终数值。"
     assert turn_reply_scope(step) == "hint"

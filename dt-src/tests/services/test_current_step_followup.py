@@ -46,8 +46,11 @@ def test_ambiguous_split_requires_a_check_of_both_operations_only_for_limits():
     case = {"question": r"求极限 $\lim_{x\to0}\frac{e^{4x}-1-4x}{x^2}$，写分子的导数"}
     zh = scaffold_turn_message("为什么不能拆开算？", case, "zh")
     assert "逐项求导" in zh and "分别取极限" in zh
+    assert "恒等" in zh and "一项" in zh and "有限" in zh
+    assert "等式" not in scaffold_turn_message("为什么换元？", case, "zh")
     en = scaffold_turn_message("Why can't I split it?", case, "en")
     assert "term by term" in en and "separate limits" in en
+    assert "algebra" in en and "finite" in en
     assert "逐项求导" not in scaffold_turn_message("为什么换元？", case, "zh")
     assert "逐项求导" not in scaffold_turn_message(
         "如何拆开？", {"question": "把词组拆成音节"}, "zh"

@@ -450,14 +450,14 @@ def calculus_checks(exercise: str, language: str) -> str:
         )
     if re.search(r"极限|洛必达|(?:\\|\b)lim(?![a-z])|\blimit\b|h[oô]pital", exercise, re.I):
         checks += (
-            "内部核对当前条件。每次用洛必达先独立验型，0/0 只说明直接代值没有给出极限。"
+            "只核对所选方法涉及的条件。若选洛必达，每次独立验型，0/0 只说明代值未定。"
             "在相应去心邻域内检查两函数可导、分母导数非零。导数比有极限才能据此下结论。"
-            "尚未核实的条件不可说成已满足。相减时把截断式加括号代回，核对符号，保留余项。"
+            "尚未核实的条件不可说成已满足。若选展开，相减时把截断式加括号代回，核对符号和余项。"
             if zh
-            else "Check silently. For L'Hôpital, check the form each time, then differentiability and "
+            else "Check only the chosen method. If using L'Hôpital, check the form each time, then differentiability and "
             "a nonzero denominator derivative in the punctured neighborhood. The ratio of derivatives "
             "must have a limit to conclude. Distinguish pending checks from established facts. "
-            "Subtract in parentheses, keeping the signs and remainder. "
+            "If using series, subtract in parentheses, keeping the signs and remainder. "
         )
         if re.search(r"(?:\\?ln|\\?log|自然对数)\s*(?:\\left)?\s*[(（{]?\s*1\s*\+", exercise, re.I):
             checks += (
@@ -481,14 +481,14 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_tex
     if requests_guided_breakdown(text):
         calculus = calculus_checks(f"{text}\n{exercise_text[:4000]}", language)
         return calculus + (
-            "把下一步留空，让学生完成。核对当前条件后，用题中一个具体式子引出第一步，"
-            "指出一个易错动作会漏掉什么，最后追问一个尚未算出的量或判断。"
-            "两三句即可。只走一条路，题目、条件和答案都不用重抄。缺条件时只问缺哪一处。"
+            "核对当前条件，题意不清时只问一个缺失的条件。题意清楚就从一个式子切入，"
+            "选一条路，用两三句把第一步交给学生：说明为何从这里动笔，点出同一步的易错点和后果，"
+            "最后只追问一个能写在纸上的量或判断。把这项运算留空，问完停下。"
             if zh
-            else "Leave the next operation unanswered. Use one detail to motivate a first move, "
-            "flag one specific pitfall and what it loses, then ask the learner to do the missing "
-            "operation. Stop there. Two or three sentences, one approach, no recap or result. "
-            "If something essential is missing, ask only about that detail."
+            else "If essential data is missing, ask for that detail alone. Otherwise pick one route. "
+            "Use two or three sentences: motivate the first move from one term, identify one pitfall "
+            "in that same move and its consequence, then ask one question about a calculation or "
+            "decision. Leave it unanswered and stop."
         )
     if checks_own_step(text):
         checks = calculus_checks(text, language)
