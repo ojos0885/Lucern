@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每个小面积乘对应的函数值再求和。区分带符号的代数体积和非负几何量。"
+              "prompt_zh": "固定底面上的一点，画出上下两端之间的竖直线段，检查曲面低于平面时怎样表示长度。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个分块贡献分别为 2 和 $-2$，积分为零就能说区域面积为零吗？",
+            "point_zh": "这里高度在上半盘和下半盘有何符号差别？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正面积区域上非负连续高度恒为 $c$，积分怎样随面积变化？",
+            "point_zh": "单位圆盘里的最大高度是多少？",
             "required": true
           }
         ],
@@ -243,19 +243,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "将 $z=f(x,y)$ 与 $z=0$ 之间的几何体积写成底面上的二重积分，若 $f$ 会变号，应取哪个高度？",
-            "action_zh": "几何高度是上下两面距离。直接用函数值会把平面下方的部分作负贡献。",
-            "why_zh": "几何高度是上下两面距离。直接用函数值会把平面下方的部分作负贡献。",
+            "prompt_zh": "在单位圆盘上，令 $x=r\\cos\\theta,\\ y=r\\sin\\theta$。体积被积式 $(x^2+y^2)\\,dx\\,dy$ 连同面积元化成哪一项？",
+            "action_zh": "平方和给半径的平方，极坐标面积元还要引入一次半径，两者相乘就是所需幂次。",
+            "why_zh": "平方和给半径的平方，极坐标面积元还要引入一次半径，两者相乘就是所需幂次。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$|f|$",
-              "B": "$f$",
-              "C": "$-f$",
-              "D": "$f^2$"
+              "A": "$r^3\\,dr\\,d\\theta$",
+              "B": "$r\\,dr\\,d\\theta$",
+              "C": "零，认为上下半盘贡献相反",
+              "D": "$r^2\\,dr\\,d\\theta$"
             },
             "distractor_misconceptions": {
               "B": "uc_defint_signed_area_mix",
@@ -266,24 +266,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每个小面积乘对应的函数值再求和。区分带符号的代数体积和非负几何量。"
+                "prompt_zh": "将高度与小扇环的底面积分两行写出，再把两者合在一起。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个分块贡献分别为 2 和 $-2$，积分为零就能说区域面积为零吗？",
+                "prompt_zh": "这里高度在上半盘和下半盘有何符号差别？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，正负贡献可能抵消",
-                  "能，面积就是该积分"
+                  "在下半盘为负，纵坐标为负",
+                  "两边都非负，平方和不变号"
                 ],
-                "sub_expected": "不能，正负贡献可能抵消",
+                "sub_expected": "两边都非负，平方和不变号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "几何高度是上下两面距离。直接用函数值会把平面下方的部分作负贡献。 对应结论为“$|f|$”。"
+                "prompt_zh": "平方和给半径的平方，极坐标面积元还要引入一次半径，两者相乘就是所需幂次。 对应结论为“$r^3\\,dr\\,d\\theta$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每个小面积乘对应的函数值再求和。区分带符号的代数体积和非负几何量。"
+                "prompt_zh": "角度应覆盖整个圆盘。径向积分后，检查体积是否在零与底面面积乘最大高度之间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正面积区域上非负连续高度恒为 $c$，积分怎样随面积变化？",
+                "prompt_zh": "单位圆盘里的最大高度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于面积乘 $c$",
-                  "等于周长乘 $c$"
+                  "二，因为两坐标平方最多各为一",
+                  "一，在圆周上达到"
                 ],
-                "sub_expected": "等于面积乘 $c$",
+                "sub_expected": "一，在圆周上达到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -776,7 +776,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出不同表达式切换的位置，在每一块内固定大小关系。公共光滑边界面积为零。"
+              "prompt_zh": "把两个区域分为只属于其中一块的部分和交集，逐块数每个小片在和式中出现几次。"
             },
             {
               "level": 2,
@@ -926,12 +926,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两块区域只共享一段光滑边界，连续函数的积分可以相加吗？",
+            "point_zh": "当 $-1\\le y\\le0$ 时，$|y|$ 应写成什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在 $x\\ge y$ 时怎样去掉 $|x-y|$ 的绝对值？",
+            "point_zh": "横向积分的区间长度是多少？",
             "required": true
           }
         ],
@@ -941,47 +941,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "把积分区域分成两块后，若两块重叠部分面积为正，直接相加会发生什么？",
-            "action_zh": "每块各对公共点计一次，要得到并集积分通常需减去一次交集积分。",
-            "why_zh": "每块各对公共点计一次，要得到并集积分通常需减去一次交集积分。",
+            "prompt_zh": "在矩形 $[0,3]\\times[-1,1]$ 上积分 $|y|$，对每个固定的 $x$，内层 $\\int_{-1}^1|y|\\,dy$ 等于多少？",
+            "action_zh": "绝对值图像关于纵向变量的零点对称。负半段和正半段各给一个底和高都为一的三角形。",
+            "why_zh": "绝对值图像关于纵向变量的零点对称。负半段和正半段各给一个底和高都为一的三角形。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "重叠部分的积分计了两次",
-              "B": "两块积分仍然一般可直接相加",
-              "C": "重叠部分一定被消掉",
-              "D": "原积分一定发散"
+              "A": "三",
+              "B": "零",
+              "C": "二分之一",
+              "D": "一"
             },
             "distractor_misconceptions": {
-              "B": "uc_double_int_order_bounds",
-              "C": "uc_defint_signed_area_mix",
-              "D": "uc_piecewise_abs_domain_err"
+              "A": "uc_double_int_order_bounds",
+              "B": "uc_defint_signed_area_mix",
+              "C": "uc_piecewise_abs_domain_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出不同表达式切换的位置，在每一块内固定大小关系。公共光滑边界面积为零。"
+                "prompt_zh": "以内层变量的零点分段，两段的直线表达式分别是什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两块区域只共享一段光滑边界，连续函数的积分可以相加吗？",
+                "prompt_zh": "当 $-1\\le y\\le0$ 时，$|y|$ 应写成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，公共边界不贡献面积积分",
-                  "不可以，只能分离到完全没有公共点"
+                  "$y$，保持原符号",
+                  "$-y$，把负数变为非负数"
                 ],
-                "sub_expected": "可以，公共边界不贡献面积积分",
+                "sub_expected": "$-y$，把负数变为非负数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每块各对公共点计一次，要得到并集积分通常需减去一次交集积分。 对应结论为“重叠部分的积分计了两次”。"
+                "prompt_zh": "绝对值图像关于纵向变量的零点对称。负半段和正半段各给一个底和高都为一的三角形。 对应结论为“一”。"
               }
             ]
           },
@@ -1013,18 +1013,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出不同表达式切换的位置，在每一块内固定大小关系。公共光滑边界面积为零。"
+                "prompt_zh": "纵向积分在每条竖直截线上都相同，最后按横坐标的实际跨度累加，注意不要再重复计入负半段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在 $x\\ge y$ 时怎样去掉 $|x-y|$ 的绝对值？",
+                "prompt_zh": "横向积分的区间长度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取 $x-y$",
-                  "取 $y-x$"
+                  "二，按第二坐标的范围计算",
+                  "三，按第一坐标的范围计算"
                 ],
-                "sub_expected": "取 $x-y$",
+                "sub_expected": "三，按第一坐标的范围计算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1171,7 +1171,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "外层范围是区域在该轴上的投影，内层界由固定外变量后的截线给出，必要时按交点分块。"
+              "prompt_zh": "在给定的不等式中找出随另一个坐标变化的上下界，先设想把截线扫完，再移动截线。"
             },
             {
               "level": 2,
@@ -1280,11 +1280,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "交换累次积分 $\\int_0^1 dy \\int_{\\sqrt{y}}^1 f(x, y)\\,dx$ 的积分次序，正确结果为？",
+        "stem_zh": "设 $f$ 在单位正方形 $[0,1]^2$ 上连续。将 $\\int_0^1 dy \\int_{\\sqrt{y}}^1 f(x,y)\\,dx$ 交换积分次序，对任意这样的 $f$ 得到哪一式？",
         "expected_answer": "$\\int_0^1 dx \\int_0^{x^2} f(x, y)\\,dy$",
         "final_answer": "$\\int_0^1 dx \\int_0^{x^2} f(x, y)\\,dy$",
-        "action_zh": "原式有 $\\sqrt y\\le x\\le1$，故固定 $x\\in[0,1]$ 时，$0\\le y\\le x^2$。",
-        "why_zh": "原式有 $\\sqrt y\\le x\\le1$，故固定 $x\\in[0,1]$ 时，$0\\le y\\le x^2$。",
+        "action_zh": "原区域内 $x\\ge\\sqrt y\\ge0$，两边平方得到 $y\\le x^2$。反向也成立，因此在 $0\\le x\\le1$ 上纵向取 $0\\le y\\le x^2$。连续性保证换序有效。",
+        "why_zh": "原区域内 $x\\ge\\sqrt y\\ge0$，两边平方得到 $y\\le x^2$。反向也成立，因此在 $0\\le x\\le1$ 上纵向取 $0\\le y\\le x^2$。连续性保证换序有效。",
         "final_options": [
           {
             "key": "A",
@@ -1321,12 +1321,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若内层是关于 $y$ 的积分，写出的上限还能含自由的 $y$ 本身吗？",
+            "point_zh": "若允许横坐标为负，直接平方还能保证等价吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "外层改为 $y$ 时，内层沿什么方向扫描？",
+            "point_zh": "在 $x=0$ 处，允许的纵坐标范围如何？",
             "required": true
           }
         ],
@@ -1336,47 +1336,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $X$ 型区域 $a\\le x\\le b,\\ g(x)\\le y\\le h(x)$ 上按给出的边界积分，哪个变量先积？",
-            "action_zh": "固定外层横坐标后，竖直截段提供内层纵坐标范围。",
-            "why_zh": "固定外层横坐标后，竖直截段提供内层纵坐标范围。",
+            "prompt_zh": "在单位正方形内，原区域条件 $\\sqrt y\\le x$ 等价于哪一个不等式？",
+            "action_zh": "两个被比较的量都非负，可以同向平方，并能反向通过开主平方根恢复原式。",
+            "why_zh": "两个被比较的量都非负，可以同向平方，并能反向通过开主平方根恢复原式。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "先积 $x$，固定 $y$",
-              "B": "同时把 $x,y$ 变成常数",
-              "C": "先积 $y$，固定 $x$",
-              "D": "把 $a,b$ 作 $y$ 的上下限"
+              "A": "$y\\le x$",
+              "B": "$y\\le x^2$",
+              "C": "$y\\ge x^2$",
+              "D": "$y\\le\\sqrt x$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_order_bounds",
-              "B": "integral_bounds_not_updated",
+              "A": "integral_bounds_not_updated",
+              "C": "uc_double_int_order_bounds",
               "D": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "外层范围是区域在该轴上的投影，内层界由固定外变量后的截线给出，必要时按交点分块。"
+                "prompt_zh": "先确认横坐标的符号。只把根号不等式平方，保留原来的变量角色。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若内层是关于 $y$ 的积分，写出的上限还能含自由的 $y$ 本身吗？",
+                "prompt_zh": "若允许横坐标为负，直接平方还能保证等价吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，上限越简单越好",
-                  "不能，上限应由外层变量或常数给出"
+                  "能，平方在整个实轴严格递增",
+                  "不能，会引入横坐标为负的多余点"
                 ],
-                "sub_expected": "不能，上限应由外层变量或常数给出",
+                "sub_expected": "不能，会引入横坐标为负的多余点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "固定外层横坐标后，竖直截段提供内层纵坐标范围。 对应结论为“先积 $y$，固定 $x$”。"
+                "prompt_zh": "两个被比较的量都非负，可以同向平方，并能反向通过开主平方根恢复原式。 对应结论为“$y\\le x^2$”。"
               }
             ]
           },
@@ -1385,9 +1385,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u10.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "交换累次积分 $\\int_0^1 dy \\int_{\\sqrt{y}}^1 f(x, y)\\,dx$ 的积分次序，正确结果为？",
-            "action_zh": "原式有 $\\sqrt y\\le x\\le1$，故固定 $x\\in[0,1]$ 时，$0\\le y\\le x^2$。",
-            "why_zh": "原式有 $\\sqrt y\\le x\\le1$，故固定 $x\\in[0,1]$ 时，$0\\le y\\le x^2$。",
+            "prompt_zh": "设 $f$ 在单位正方形 $[0,1]^2$ 上连续。将 $\\int_0^1 dy \\int_{\\sqrt{y}}^1 f(x,y)\\,dx$ 交换积分次序，对任意这样的 $f$ 得到哪一式？",
+            "action_zh": "原区域内 $x\\ge\\sqrt y\\ge0$，两边平方得到 $y\\le x^2$。反向也成立，因此在 $0\\le x\\le1$ 上纵向取 $0\\le y\\le x^2$。连续性保证换序有效。",
+            "why_zh": "原区域内 $x\\ge\\sqrt y\\ge0$，两边平方得到 $y\\le x^2$。反向也成立，因此在 $0\\le x\\le1$ 上纵向取 $0\\le y\\le x^2$。连续性保证换序有效。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1408,24 +1408,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "外层范围是区域在该轴上的投影，内层界由固定外变量后的截线给出，必要时按交点分块。"
+                "prompt_zh": "用新方向的竖直截线确定每一段的上下端，再以常函数一检查换序后区域的面积是否吻合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "外层改为 $y$ 时，内层沿什么方向扫描？",
+                "prompt_zh": "在 $x=0$ 处，允许的纵坐标范围如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "竖直方向",
-                  "水平方向"
+                  "从零到一，截线占满整边",
+                  "只能为零，截线退化为一点"
                 ],
-                "sub_expected": "水平方向",
+                "sub_expected": "只能为零，截线退化为一点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "原式有 $\\sqrt y\\le x\\le1$，故固定 $x\\in[0,1]$ 时，$0\\le y\\le x^2$。 对应结论为“$\\int_0^1 dx \\int_0^{x^2} f(x, y)\\,dy$”。"
+                "prompt_zh": "原区域内 $x\\ge\\sqrt y\\ge0$，两边平方得到 $y\\le x^2$。反向也成立，因此在 $0\\le x\\le1$ 上纵向取 $0\\le y\\le x^2$。连续性保证换序有效。 对应结论为“$\\int_0^1 dx \\int_0^{x^2} f(x, y)\\,dy$”。"
               }
             ]
           }
@@ -1870,7 +1870,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对两种次序都标出截线范围，并看先积分是否能凑出外层所需的微分。"
+              "prompt_zh": "若某种次序下很难先求原函数，观察原区域在另一方向上能否用简单截线描述。"
             },
             {
               "level": 2,
@@ -2020,12 +2020,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "用较少分块的次序计算，一定比另一种次序更容易吗？",
+            "point_zh": "横向截线的左端点坐标为多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "被积函数与内层变量无关，做完内层积分会多什么因子？",
+            "point_zh": "若令 $s=y^2$，则 $y\\,dy$ 是 $ds$ 的多少倍？",
             "required": true
           }
         ],
@@ -2035,47 +2035,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "连续函数在有界闭区域内作累次积分，内层原函数不是初等函数，首先可以尝试什么？",
-            "action_zh": "积分存在性与初等表达式的可得性不同，换序后常能先积掉一个变量。",
-            "why_zh": "积分存在性与初等表达式的可得性不同，换序后常能先积掉一个变量。",
+            "prompt_zh": "在 $0\\le x\\le y\\le1$ 中固定 $0<y<1$，对 $x$ 积分后，$\\int_0^y e^{y^2}\\,dx$ 的通式是什么？",
+            "action_zh": "沿横向截线移动时，指数函数的值不变。将这个值乘横向截线的宽度即可。",
+            "why_zh": "沿横向截线移动时，指数函数的值不变。将这个值乘横向截线的宽度即可。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "直接断定积分发散",
-              "B": "令被积函数为零",
-              "C": "只把内外积分符号换位置而不改限",
-              "D": "换序，考察另一种截线长度能否简化积分"
+              "A": "$(1-y)e^{y^2}$",
+              "B": "$ye^{y^2}$",
+              "C": "$2ye^{y^2}$",
+              "D": "$e^{y^2}$"
             },
             "distractor_misconceptions": {
               "A": "uc_double_int_order_bounds",
-              "B": "integral_bounds_not_updated",
-              "C": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对两种次序都标出截线范围，并看先积分是否能凑出外层所需的微分。"
+                "prompt_zh": "只看某一条水平截线，求它的左右端点之差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用较少分块的次序计算，一定比另一种次序更容易吗？",
+                "prompt_zh": "横向截线的左端点坐标为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，与被积函数无关",
-                  "未必，还要看被积函数"
+                  "$y$，来自对角线",
+                  "零，来自纵轴边界"
                 ],
-                "sub_expected": "未必，还要看被积函数",
+                "sub_expected": "零，来自纵轴边界",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "积分存在性与初等表达式的可得性不同，换序后常能先积掉一个变量。 对应结论为“换序，考察另一种截线长度能否简化积分”。"
+                "prompt_zh": "沿横向截线移动时，指数函数的值不变。将这个值乘横向截线的宽度即可。 对应结论为“$ye^{y^2}$”。"
               }
             ]
           },
@@ -2107,18 +2107,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对两种次序都标出截线范围，并看先积分是否能凑出外层所需的微分。"
+                "prompt_zh": "观察剩余的一次因子与指数内层导数的关系，凑成完整微分后更新积分限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "被积函数与内层变量无关，做完内层积分会多什么因子？",
+                "prompt_zh": "若令 $s=y^2$，则 $y\\,dy$ 是 $ds$ 的多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "外层变量本身",
-                  "截线长度"
+                  "两倍，直接乘上幂指数",
+                  "一半，平方求导有因子二"
                 ],
-                "sub_expected": "截线长度",
+                "sub_expected": "一半，平方求导有因子二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2567,7 +2567,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每项画出所对应的区域，合并无重叠的分块后，再按新方向寻找边界的转折处。"
+              "prompt_zh": "先读积分号外层决定的投影区间，再用固定的外变量确定一条截线的两个端点。"
             },
             {
               "level": 2,
@@ -2717,12 +2717,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "换序时若新的上边界在中途换了一条曲线，能否一直沿用第一条？",
+            "point_zh": "当 $y=1$ 时，水平截线包含哪些横坐标？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个分块的公共边界是线段，连续函数在该线段上的面积积分是多少？",
+            "point_zh": "若令 $s=2y^2$，当 $y$ 从零增至一，$s$ 的新上限是多少？",
             "required": true
           }
         ],
@@ -2732,47 +2732,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "读 $\\int_a^b dx\\int_{p(x)}^{q(x)} f(x,y)\\,dy$ 的区域时，哪一项是对应的不等式组？设各下限不超过上限。",
-            "action_zh": "外层变量在常数范围内变化，每次固定它，内层两个端点才给出一条截段。",
-            "why_zh": "外层变量在常数范围内变化，每次固定它，内层两个端点才给出一条截段。",
+            "prompt_zh": "原积分区域为 $0\\le x\\le1,\\ x\\le y\\le1$，换成先积 $x$ 的次序，哪个不等式组正确？",
+            "action_zh": "区域在单位正方形对角线上方。水平截线从纵轴到达对角线，纵向投影仍覆盖整个单位区间。",
+            "why_zh": "区域在单位正方形对角线上方。水平截线从纵轴到达对角线，纵向投影仍覆盖整个单位区间。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$a\\le x\\le b,\\ p(x)\\le y\\le q(x)$",
-              "B": "$a\\le y\\le b,\\ p(x)\\le x\\le q(x)$",
-              "C": "$p(y)\\le x\\le q(y),\\ a\\le y\\le b$ 一定成立",
-              "D": "$a\\le x\\le b,\\ q(x)\\le y\\le p(x)$"
+              "A": "$0\\le y\\le1,\\ 0\\le x\\le y$",
+              "B": "$0\\le y\\le1,\\ 0\\le x\\le1$",
+              "C": "$0\\le y\\le1,\\ y\\le x\\le1$",
+              "D": "$0\\le y\\le1,\\ 0\\le x\\le y/2$"
             },
             "distractor_misconceptions": {
-              "B": "uc_double_int_order_bounds",
-              "C": "integral_bounds_not_updated",
+              "B": "integral_bounds_not_updated",
+              "C": "uc_double_int_order_bounds",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每项画出所对应的区域，合并无重叠的分块后，再按新方向寻找边界的转折处。"
+                "prompt_zh": "画出正方形的对角线，试用一个不在对角线上的点确认区域位于哪一侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "换序时若新的上边界在中途换了一条曲线，能否一直沿用第一条？",
+                "prompt_zh": "当 $y=1$ 时，水平截线包含哪些横坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要区域连通",
-                  "不能，需分块或用分段边界"
+                  "整个单位区间",
+                  "仅有横坐标一"
                 ],
-                "sub_expected": "不能，需分块或用分段边界",
+                "sub_expected": "整个单位区间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "外层变量在常数范围内变化，每次固定它，内层两个端点才给出一条截段。 对应结论为“$a\\le x\\le b,\\ p(x)\\le y\\le q(x)$”。"
+                "prompt_zh": "区域在单位正方形对角线上方。水平截线从纵轴到达对角线，纵向投影仍覆盖整个单位区间。 对应结论为“$0\\le y\\le1,\\ 0\\le x\\le y$”。"
               }
             ]
           },
@@ -2804,18 +2804,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每项画出所对应的区域，合并无重叠的分块后，再按新方向寻找边界的转折处。"
+                "prompt_zh": "将被积函数在一条水平截线上视为常量，乘上截线长度后再做指数型换元。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个分块的公共边界是线段，连续函数在该线段上的面积积分是多少？",
+                "prompt_zh": "若令 $s=2y^2$，当 $y$ 从零增至一，$s$ 的新上限是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "线段长度",
-                  "零"
+                  "二，来自平方项前的系数",
+                  "一，与旧上限相同"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "二，来自平方项前的系数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2962,7 +2962,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按区域不等式反解，通过先积掉一个变量制造所需的一阶因子。可去点按极限延拓。"
+              "prompt_zh": "把内层积分写成小矩形高度乘宽度的和，检查高度是否随内层变量变化。"
             },
             {
               "level": 2,
@@ -3112,12 +3112,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "内层不存在初等原函数能否据此断定定积分发散？",
+            "point_zh": "点 $(3/4,1/4)$ 是否在积分区域内？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "配合 $\\sin(y^3)$ 的代换 $u=y^3$，希望前面出现哪一因子？",
+            "point_zh": "当 $x\\to0$ 时，$\\sin(2x)/x$ 的极限是多少？",
             "required": true
           }
         ],
@@ -3127,47 +3127,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "计算切片上的 $\\int_0^x g(x)\\,dy$ 时，为什么能把 $g(x)$ 移到积分号外？",
-            "action_zh": "在竖直截段上 $g(x)$ 固定，内层积分给出截线长度乘函数值。",
-            "why_zh": "在竖直截段上 $g(x)$ 固定，内层积分给出截线长度乘函数值。",
+            "prompt_zh": "对 $\\int_0^1dy\\int_y^1\\sin(2x)/x\\,dx$ 换序，固定 $0<x<1$ 时，纵向截线的长度通式是什么？",
+            "action_zh": "原不等式给出纵坐标非负且不超过横坐标，下端在横轴，上端在对角线上。被积函数中的倍数不会改变几何范围。",
+            "why_zh": "原不等式给出纵坐标非负且不超过横坐标，下端在横轴，上端在对角线上。被积函数中的倍数不会改变几何范围。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "被积函数对所有 $x$ 是同一常数",
-              "B": "必须先求 $g$ 关于 $x$ 的原函数",
-              "C": "积分变量和被积函数的字母必须一致",
-              "D": "内层积分保持 $x$ 不变"
+              "A": "$x$",
+              "B": "$2x$",
+              "C": "$1-x$",
+              "D": "一"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_order_bounds",
-              "B": "integral_bounds_not_updated",
-              "C": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_double_int_order_bounds",
+              "D": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按区域不等式反解，通过先积掉一个变量制造所需的一阶因子。可去点按极限延拓。"
+                "prompt_zh": "把旧的内层下限条件改写成对纵坐标的限制，沿竖直方向寻找上下端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "内层不存在初等原函数能否据此断定定积分发散？",
+                "prompt_zh": "点 $(3/4,1/4)$ 是否在积分区域内？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，初等表示与可积性是不同问题",
-                  "能，不能写原函数就不能定积分"
+                  "在，纵坐标小于横坐标",
+                  "不在，横坐标应小于纵坐标"
                 ],
-                "sub_expected": "不能，初等表示与可积性是不同问题",
+                "sub_expected": "在，纵坐标小于横坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在竖直截段上 $g(x)$ 固定，内层积分给出截线长度乘函数值。 对应结论为“内层积分保持 $x$ 不变”。"
+                "prompt_zh": "原不等式给出纵坐标非负且不超过横坐标，下端在横轴，上端在对角线上。被积函数中的倍数不会改变几何范围。 对应结论为“$x$”。"
               }
             ]
           },
@@ -3199,18 +3199,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按区域不等式反解，通过先积掉一个变量制造所需的一阶因子。可去点按极限延拓。"
+                "prompt_zh": "用截线长度消去分母，余下定积分注意正弦中自变量前的系数。再核查原被积函数在零点的连续延拓。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "配合 $\\sin(y^3)$ 的代换 $u=y^3$，希望前面出现哪一因子？",
+                "prompt_zh": "当 $x\\to0$ 时，$\\sin(2x)/x$ 的极限是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y^2$",
-                  "$y^3$"
+                  "二，将分母补成正弦的自变量再还原因子",
+                  "一，忽略角度的倍数"
                 ],
-                "sub_expected": "$y^2$",
+                "sub_expected": "二，将分母补成正弦的自变量再还原因子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3660,7 +3660,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对点集，再核对积分元。换回直角坐标时也要把合在一起的面积微元整体替换。"
+              "prompt_zh": "用极径乘方向余弦和正弦分别表示两个坐标，再把共同的极径从线性关系中提出。"
             },
             {
               "level": 2,
@@ -3810,12 +3810,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "将 $r\\,dr\\,d\\theta$ 换成 $dx\\,dy$ 之后还需额外再乘一次 $r$ 吗？",
+            "point_zh": "在极角为直角的方向上，射线与哪个坐标轴重合？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在第一象限 $y\\ge x$ 对应的角度下界是多少？",
+            "point_zh": "固定 $x$ 后，直线 $x+y=2$ 给出的纵坐标是多少？",
             "required": true
           }
         ],
@@ -3825,47 +3825,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "在第一象限把直线 $x+y=1$ 改写为极坐标方程，射线与它相交的半径是多少？",
-            "action_zh": "代入 $x=r\\cos\\theta,\\ y=r\\sin\\theta$ 提取 $r$，第一象限分母大于零。",
-            "why_zh": "代入 $x=r\\cos\\theta,\\ y=r\\sin\\theta$ 提取 $r$，第一象限分母大于零。",
+            "prompt_zh": "在 $\\pi/4\\le\\theta\\le\\pi/2,\\ 0\\le r\\le2/(\\cos\\theta+\\sin\\theta)$ 内，哪一组直角坐标条件精确描述区域？",
+            "action_zh": "角区间夹在对角线与正纵轴之间。把极径上界的正分母乘到左边，得到两坐标之和的上界。",
+            "why_zh": "角区间夹在对角线与正纵轴之间。把极径上界的正分母乘到左边，得到两坐标之和的上界。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$\\cos\\theta+\\sin\\theta$",
-              "B": "$1/(\\cos\\theta-\\sin\\theta)$",
-              "C": "$1/(\\cos\\theta+\\sin\\theta)$",
-              "D": "$1$"
+              "A": "$x\\ge0,\\ y\\ge x,\\ x+y\\le2$",
+              "B": "$x\\ge0,\\ y\\ge x,\\ x+y\\le1$",
+              "C": "$y\\ge0,\\ x\\ge y,\\ x+y\\le2$",
+              "D": "$x\\ge0,\\ y\\ge x,\\ x^2+y^2\\le4$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_order_bounds",
-              "B": "uc_double_int_polar_r",
-              "D": "integral_bounds_not_updated"
+              "B": "integral_bounds_not_updated",
+              "C": "uc_double_int_order_bounds",
+              "D": "uc_double_int_polar_r"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对点集，再核对积分元。换回直角坐标时也要把合在一起的面积微元整体替换。"
+                "prompt_zh": "先看两条固定射线限定的角域，再将径向边界乘开，检查它是不是常半径。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将 $r\\,dr\\,d\\theta$ 换成 $dx\\,dy$ 之后还需额外再乘一次 $r$ 吗？",
+                "prompt_zh": "在极角为直角的方向上，射线与哪个坐标轴重合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要，已计入雅可比",
-                  "需要，两种坐标各乘一次"
+                  "正横轴，纵坐标为零",
+                  "正纵轴，横坐标为零"
                 ],
-                "sub_expected": "不需要，已计入雅可比",
+                "sub_expected": "正纵轴，横坐标为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "代入 $x=r\\cos\\theta,\\ y=r\\sin\\theta$ 提取 $r$，第一象限分母大于零。 对应结论为“$1/(\\cos\\theta+\\sin\\theta)$”。"
+                "prompt_zh": "角区间夹在对角线与正纵轴之间。把极径上界的正分母乘到左边，得到两坐标之和的上界。 对应结论为“$x\\ge0,\\ y\\ge x,\\ x+y\\le2$”。"
               }
             ]
           },
@@ -3897,18 +3897,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对点集，再核对积分元。换回直角坐标时也要把合在一起的面积微元整体替换。"
+                "prompt_zh": "以横坐标为外变量时，要求上边界不低于下边界。两者重合时能确定最右端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在第一象限 $y\\ge x$ 对应的角度下界是多少？",
+                "prompt_zh": "固定 $x$ 后，直线 $x+y=2$ 给出的纵坐标是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi/4$",
-                  "0"
+                  "$2-x$",
+                  "$2+x$"
                 ],
-                "sub_expected": "$\\pi/4$",
+                "sub_expected": "$2-x$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4055,7 +4055,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认对称轴后，改变垂直于它的那个坐标的符号，再分项判断是否抵消。"
+              "prompt_zh": "以对称轴为镜面，先辨认平行于轴和垂直于轴的两个分量中谁改变方向。"
             },
             {
               "level": 2,
@@ -4164,11 +4164,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在半径 2 的上半圆盘 $D$ 上积分 $x^3+y^3$，记 $D_1$ 为其右半部，怎样化简？",
+        "stem_zh": "在上半圆盘 $D:\\ x^2+y^2\\le4,\\ y\\ge0$ 上积分 $x^3+y^3$，记 $D_1$ 为其中 $x\\ge0$ 的部分。利用对称性怎样化简？",
         "expected_answer": "仅保留 $y^3$ 项，结果为 $2\\iint_{D_1}y^3\\,dx\\,dy$",
         "final_answer": "仅保留 $y^3$ 项，结果为 $2\\iint_{D_1}y^3\\,dx\\,dy$",
-        "action_zh": "左右反射使 $x^3$ 抵消，而 $y^3$ 非负，在区域内部为正，上半圆盘贡献严格为正。",
-        "why_zh": "左右反射使 $x^3$ 抵消，而 $y^3$ 非负，在区域内部为正，上半圆盘贡献严格为正。",
+        "action_zh": "关于纵轴反射时，$x^3$ 的值变号而 $y^3$ 不变，左右两半面积元相同。相加只剩右半区 $y^3$ 积分的两倍，该量严格为正。",
+        "why_zh": "关于纵轴反射时，$x^3$ 的值变号而 $y^3$ 不变，左右两半面积元相同。相加只剩右半区 $y^3$ 积分的两倍，该量严格为正。",
         "final_options": [
           {
             "key": "A",
@@ -4205,12 +4205,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若区域只有上半圆盘，$y$ 的奇次幂一定积分为零吗？",
+            "point_zh": "若将 $(x,y)$ 换为 $(x,-y)$，上半圆盘内点仍在原区域吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对一对互为镜像的点，函数值相同而非相反，面积贡献怎样合并？",
+            "point_zh": "左右两半盘公共的直径，在二重积分里具有正面积吗？",
             "required": true
           }
         ],
@@ -4220,47 +4220,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "若区域关于 $y$ 轴对称，哪种变换可在原区域内配对？",
-            "action_zh": "关于纵轴反射只改变横坐标的符号，面积保持不变。",
-            "why_zh": "关于纵轴反射只改变横坐标的符号，面积保持不变。",
+            "prompt_zh": "在上半圆盘内，把 $(x,y)$ 与 $(-x,y)$ 配对，$x^3+y^3$ 在这两点的值相加，恒等于哪一项？",
+            "action_zh": "横坐标变号使它的三次项互相抵消，纵坐标在两点不变，因此对应项出现两次。",
+            "why_zh": "横坐标变号使它的三次项互相抵消，纵坐标在两点不变，因此对应项出现两次。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$(x,y)\\mapsto(x,-y)$ 必成立",
-              "B": "$(x,y)\\mapsto(y,x)$ 必成立",
-              "C": "$(x,y)\\mapsto(-x,-y)$ 必成立",
-              "D": "$(x,y)\\mapsto(-x,y)$"
+              "A": "$4y^3$",
+              "B": "$2y^3$",
+              "C": "$2x^3$",
+              "D": "零"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_sym_region_err",
-              "B": "uc_defint_sym_wallis_err",
-              "C": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "C": "uc_defint_sym_wallis_err",
+              "D": "uc_double_int_sym_region_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认对称轴后，改变垂直于它的那个坐标的符号，再分项判断是否抵消。"
+                "prompt_zh": "先分别写两点处的表达式，注意反射只改变一个坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若区域只有上半圆盘，$y$ 的奇次幂一定积分为零吗？",
+                "prompt_zh": "若将 $(x,y)$ 换为 $(x,-y)$，上半圆盘内点仍在原区域吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，奇次幂都抵消",
-                  "不一定，此时没有下半部配对"
+                  "不在，反射到了下半盘",
+                  "仍在，只要距原点不变"
                 ],
-                "sub_expected": "不一定，此时没有下半部配对",
+                "sub_expected": "不在，反射到了下半盘",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "关于纵轴反射只改变横坐标的符号，面积保持不变。 对应结论为“$(x,y)\\mapsto(-x,y)$”。"
+                "prompt_zh": "横坐标变号使它的三次项互相抵消，纵坐标在两点不变，因此对应项出现两次。 对应结论为“$2y^3$”。"
               }
             ]
           },
@@ -4269,9 +4269,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u10.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "在半径 2 的上半圆盘 $D$ 上积分 $x^3+y^3$，记 $D_1$ 为其右半部，怎样化简？",
-            "action_zh": "左右反射使 $x^3$ 抵消，而 $y^3$ 非负，在区域内部为正，上半圆盘贡献严格为正。",
-            "why_zh": "左右反射使 $x^3$ 抵消，而 $y^3$ 非负，在区域内部为正，上半圆盘贡献严格为正。",
+            "prompt_zh": "在上半圆盘 $D:\\ x^2+y^2\\le4,\\ y\\ge0$ 上积分 $x^3+y^3$，记 $D_1$ 为其中 $x\\ge0$ 的部分。利用对称性怎样化简？",
+            "action_zh": "关于纵轴反射时，$x^3$ 的值变号而 $y^3$ 不变，左右两半面积元相同。相加只剩右半区 $y^3$ 积分的两倍，该量严格为正。",
+            "why_zh": "关于纵轴反射时，$x^3$ 的值变号而 $y^3$ 不变，左右两半面积元相同。相加只剩右半区 $y^3$ 积分的两倍，该量严格为正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -4292,24 +4292,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认对称轴后，改变垂直于它的那个坐标的符号，再分项判断是否抵消。"
+                "prompt_zh": "用右半部作为每对点的代表，确认积分面积元与对称倍数，检验剩下的被积式是否恒为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对一对互为镜像的点，函数值相同而非相反，面积贡献怎样合并？",
+                "prompt_zh": "左右两半盘公共的直径，在二重积分里具有正面积吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互抵消",
-                  "相加，相当于其中一份的两倍"
+                  "没有，线段的平面面积为零",
+                  "有，直径长度为正"
                 ],
-                "sub_expected": "相加，相当于其中一份的两倍",
+                "sub_expected": "没有，线段的平面面积为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "左右反射使 $x^3$ 抵消，而 $y^3$ 非负，在区域内部为正，上半圆盘贡献严格为正。 对应结论为“仅保留 $y^3$ 项，结果为 $2\\iint_{D_1}y^3\\,dx\\,dy$”。"
+                "prompt_zh": "关于纵轴反射时，$x^3$ 的值变号而 $y^3$ 不变，左右两半面积元相同。相加只剩右半区 $y^3$ 积分的两倍，该量严格为正。 对应结论为“仅保留 $y^3$ 项，结果为 $2\\iint_{D_1}y^3\\,dx\\,dy$”。"
               }
             ]
           }
@@ -4450,7 +4450,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先交换区域不等式中的变量，再交换被积函数。区域不变时，可把两个等值积分相加。"
+              "prompt_zh": "交换标准基的两个方向时，单位正方形的定向与几何面积分别怎样变化？"
             },
             {
               "level": 2,
@@ -4600,12 +4600,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "被积函数本身也必须关于 $y=x$ 对称吗？",
+            "point_zh": "圆盘上 $x^2-y^2$ 的积分是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "球体上的三个坐标平方积分都相等时，应把它们的和除以几？",
+            "point_zh": "由 $x^2+y^2\\le2$ 得到的最大半径是什么？",
             "required": true
           }
         ],
@@ -4615,47 +4615,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "作平面变换 $(u,v)=(y,x)$ 时，二重积分的面积缩放因子为什么取 1？",
-            "action_zh": "交换两个坐标轴的矩阵交换了单位矩阵的两行。映射反转取向但保留面积。",
-            "why_zh": "交换两个坐标轴的矩阵交换了单位矩阵的两行。映射反转取向但保留面积。",
+            "prompt_zh": "若 $D$ 是 $x^2+y^2\\le2$ 的圆盘，令 $I=\\iint_D x^2\\,dx\\,dy$。用坐标交换把 $2I$ 化成径向函数的积分，哪项正确？",
+            "action_zh": "区域在坐标交换下保持不变，两坐标平方的积分相同，因此可以用两个不同的被积函数表示两份原积分。",
+            "why_zh": "区域在坐标交换下保持不变，两坐标平方的积分相同，因此可以用两个不同的被积函数表示两份原积分。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "行列式本身为 1",
-              "B": "只要变量个数相同就一律取 1",
-              "C": "交换坐标的行列式为 $-1$，面积用绝对值",
-              "D": "两坐标相加后总和不变就保证面积不变"
+              "A": "$2I=\\iint_D(x^2+y^2)^2\\,dx\\,dy$",
+              "B": "$2I=\\tfrac12\\iint_D(x^2+y^2)\\,dx\\,dy$",
+              "C": "$2I=\\iint_D(x^2+y^2)\\,dx\\,dy$",
+              "D": "$2I=\\iint_D(x^2-y^2)\\,dx\\,dy$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_sym_region_err",
+              "A": "integral_bounds_not_updated",
               "B": "coefficient_dropped",
-              "D": "integral_bounds_not_updated"
+              "D": "uc_double_int_sym_region_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先交换区域不等式中的变量，再交换被积函数。区域不变时，可把两个等值积分相加。"
+                "prompt_zh": "先把被积函数中的横坐标换成纵坐标，检查区域和面积元，最后把两个等值积分相加。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "被积函数本身也必须关于 $y=x$ 对称吗？",
+                "prompt_zh": "圆盘上 $x^2-y^2$ 的积分是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，换元后函数形式可以变化",
-                  "必须，否则不能作代换"
+                  "零，交换坐标后被积函数变号",
+                  "正数，平方差总为正"
                 ],
-                "sub_expected": "不必，换元后函数形式可以变化",
+                "sub_expected": "零，交换坐标后被积函数变号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "交换两个坐标轴的矩阵交换了单位矩阵的两行。映射反转取向但保留面积。 对应结论为“交换坐标的行列式为 $-1$，面积用绝对值”。"
+                "prompt_zh": "区域在坐标交换下保持不变，两坐标平方的积分相同，因此可以用两个不同的被积函数表示两份原积分。 对应结论为“$2I=\\iint_D(x^2+y^2)\\,dx\\,dy$”。"
               }
             ]
           },
@@ -4687,18 +4687,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先交换区域不等式中的变量，再交换被积函数。区域不变时，可把两个等值积分相加。"
+                "prompt_zh": "将两份原积分的和改用极坐标，先确定半径，再把积分结果分回单份。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球体上的三个坐标平方积分都相等时，应把它们的和除以几？",
+                "prompt_zh": "由 $x^2+y^2\\le2$ 得到的最大半径是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "3",
-                  "2"
+                  "二，直接取等式右端",
+                  "$\\sqrt2$，半径的平方不超过二"
                 ],
-                "sub_expected": "3",
+                "sub_expected": "$\\sqrt2$，半径的平方不超过二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5124,7 +5124,7 @@
           "step_index": 1,
           "kc_id": "u_calc.u10.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "极坐标中，固定 $r>0$ 时极角改变 $d\\theta$ 对应的弧长微元是什么？",
+          "prompt_zh": "极坐标中固定 $r>0$，沿极角增大的方向取 $d\\theta>0$。对应的弧长微元通式是什么？",
           "action_zh": "弧度等于弧长与半径之比，故弧长需要乘半径。再乘径向厚度就得到面积微元。",
           "why_zh": "弧度等于弧长与半径之比，故弧长需要乘半径。再乘径向厚度就得到面积微元。",
           "checker": "choice.exact_with_misconception",
@@ -5147,7 +5147,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "圆周、过原点射线及平方和常能用半径和极角化简。换元时保留面积缩放因子。"
+              "prompt_zh": "把固定半径的圆参数化，算出沿圆周每增加一弧度对应的长度，再与单位圆比较。"
             },
             {
               "level": 2,
@@ -5256,11 +5256,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "第一象限内半径为 2 的四分之一圆盘上，求 $1/\\sqrt{x^2+y^2}$ 的反常二重积分。",
+        "stem_zh": "在 $x\\ge0,\\ y\\ge0,\\ x^2+y^2\\le4$ 的四分之一圆盘上，求 $1/\\sqrt{x^2+y^2}$ 的反常二重积分。",
         "expected_answer": "$\\pi$",
         "final_answer": "$\\pi$",
-        "action_zh": "去掉原点后 $1/r$ 与雅可比因子相消，先在 $\\varepsilon\\le r\\le2$ 上积分再令 $\\varepsilon\\to0^+$，得到 $2\\cdot\\pi/2$。",
-        "why_zh": "去掉原点后 $1/r$ 与雅可比因子相消，先在 $\\varepsilon\\le r\\le2$ 上积分再令 $\\varepsilon\\to0^+$，得到 $2\\cdot\\pi/2$。",
+        "action_zh": "先对 $0<\\varepsilon\\le r\\le2$ 的四分之一圆环积分。$1/r$ 与极坐标面积元中的半径相消，得 $(2-\\varepsilon)\\pi/2$。令 $\\varepsilon\\to0^+$，积分收敛到 $\\pi$。",
+        "why_zh": "先对 $0<\\varepsilon\\le r\\le2$ 的四分之一圆环积分。$1/r$ 与极坐标面积元中的半径相消，得 $(2-\\varepsilon)\\pi/2$。令 $\\varepsilon\\to0^+$，积分收敛到 $\\pi$。",
         "final_options": [
           {
             "key": "A",
@@ -5297,12 +5297,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "比值 $y/x$ 在 $x\\ne0$ 时换成什么？",
+            "point_zh": "保留的环形部分的径向宽度是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用极坐标积分时若被积函数就是 $r$，再乘面积元后幂次是多少？",
+            "point_zh": "当内半径缩为原来的一半时，保留区域上的积分会增大还是减小？",
             "required": true
           }
         ],
@@ -5312,47 +5312,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "极坐标中，固定 $r>0$ 时极角改变 $d\\theta$ 对应的弧长微元是什么？",
-            "action_zh": "弧度等于弧长与半径之比，故弧长需要乘半径。再乘径向厚度就得到面积微元。",
-            "why_zh": "弧度等于弧长与半径之比，故弧长需要乘半径。再乘径向厚度就得到面积微元。",
+            "prompt_zh": "在四分之一圆盘内先截去 $0\\le r<\\varepsilon$，其中 $0<\\varepsilon<2$。如何写出题给函数在余下区域上的极坐标积分通式？",
+            "action_zh": "截去原点附近的部分后半径严格为正，倒数与面积元中的半径相消。保留区域是第一象限内的圆环扇形。",
+            "why_zh": "截去原点附近的部分后半径严格为正，倒数与面积元中的半径相消。保留区域是第一象限内的圆环扇形。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$d\\theta$",
-              "B": "$r^2\\,d\\theta$",
-              "C": "$d\\theta/r$",
-              "D": "$r\\,d\\theta$"
+              "A": "$\\int_0^{2\\pi}\\int_\\varepsilon^2 1\\,dr\\,d\\theta$",
+              "B": "$\\int_0^{\\pi/2}\\int_\\varepsilon^2 (1/r)\\,dr\\,d\\theta$",
+              "C": "$\\int_0^{\\pi/2}\\int_\\varepsilon^2 1\\,dr\\,d\\theta$",
+              "D": "$\\int_0^{\\pi/2}\\int_0^\\varepsilon 1\\,dr\\,d\\theta$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_polar_r",
-              "B": "uc_double_int_polar_theta_lim",
-              "C": "integral_bounds_not_updated"
+              "A": "uc_double_int_polar_theta_lim",
+              "B": "uc_double_int_polar_r",
+              "D": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "圆周、过原点射线及平方和常能用半径和极角化简。换元时保留面积缩放因子。"
+                "prompt_zh": "将函数与面积元先相乘，再分别写出内外圆和两端射线的限制。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比值 $y/x$ 在 $x\\ne0$ 时换成什么？",
+                "prompt_zh": "保留的环形部分的径向宽度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\tan\\theta$",
-                  "$\\cot\\theta$"
+                  "$2-\\varepsilon$，从外半径减去内半径",
+                  "$\\varepsilon$，取被截去的半径"
                 ],
-                "sub_expected": "$\\tan\\theta$",
+                "sub_expected": "$2-\\varepsilon$，从外半径减去内半径",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "弧度等于弧长与半径之比，故弧长需要乘半径。再乘径向厚度就得到面积微元。 对应结论为“$r\\,d\\theta$”。"
+                "prompt_zh": "截去原点附近的部分后半径严格为正，倒数与面积元中的半径相消。保留区域是第一象限内的圆环扇形。 对应结论为“$\\int_0^{\\pi/2}\\int_\\varepsilon^2 1\\,dr\\,d\\theta$”。"
               }
             ]
           },
@@ -5361,9 +5361,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u10.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "第一象限内半径为 2 的四分之一圆盘上，求 $1/\\sqrt{x^2+y^2}$ 的反常二重积分。",
-            "action_zh": "去掉原点后 $1/r$ 与雅可比因子相消，先在 $\\varepsilon\\le r\\le2$ 上积分再令 $\\varepsilon\\to0^+$，得到 $2\\cdot\\pi/2$。",
-            "why_zh": "去掉原点后 $1/r$ 与雅可比因子相消，先在 $\\varepsilon\\le r\\le2$ 上积分再令 $\\varepsilon\\to0^+$，得到 $2\\cdot\\pi/2$。",
+            "prompt_zh": "在 $x\\ge0,\\ y\\ge0,\\ x^2+y^2\\le4$ 的四分之一圆盘上，求 $1/\\sqrt{x^2+y^2}$ 的反常二重积分。",
+            "action_zh": "先对 $0<\\varepsilon\\le r\\le2$ 的四分之一圆环积分。$1/r$ 与极坐标面积元中的半径相消，得 $(2-\\varepsilon)\\pi/2$。令 $\\varepsilon\\to0^+$，积分收敛到 $\\pi$。",
+            "why_zh": "先对 $0<\\varepsilon\\le r\\le2$ 的四分之一圆环积分。$1/r$ 与极坐标面积元中的半径相消，得 $(2-\\varepsilon)\\pi/2$。令 $\\varepsilon\\to0^+$，积分收敛到 $\\pi$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5384,24 +5384,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "圆周、过原点射线及平方和常能用半径和极角化简。换元时保留面积缩放因子。"
+                "prompt_zh": "在截断区域上完成两次积分后才让内半径趋零。检验极限是否有限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用极坐标积分时若被积函数就是 $r$，再乘面积元后幂次是多少？",
+                "prompt_zh": "当内半径缩为原来的一半时，保留区域上的积分会增大还是减小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二次",
-                  "一次"
+                  "增大，新增区域内被积函数为正",
+                  "减小，因为内半径减小"
                 ],
-                "sub_expected": "二次",
+                "sub_expected": "增大，新增区域内被积函数为正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "去掉原点后 $1/r$ 与雅可比因子相消，先在 $\\varepsilon\\le r\\le2$ 上积分再令 $\\varepsilon\\to0^+$，得到 $2\\cdot\\pi/2$。 对应结论为“$\\pi$”。"
+                "prompt_zh": "先对 $0<\\varepsilon\\le r\\le2$ 的四分之一圆环积分。$1/r$ 与极坐标面积元中的半径相消，得 $(2-\\varepsilon)\\pi/2$。令 $\\varepsilon\\to0^+$，积分收敛到 $\\pi$。 对应结论为“$\\pi$”。"
               }
             ]
           }
@@ -5542,7 +5542,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看哪些角度的射线能扫到区域，再按顺序记录穿入和穿出的半径。"
+              "prompt_zh": "将每个方向上的点沿极径由小到大列出来，记下这条射线首次接触所考察截段的位置。"
             },
             {
               "level": 2,
@@ -5692,12 +5692,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "射线在区域中出现两个不相连的截段，能直接从第一个左端积到最后一个右端吗？",
+            "point_zh": "在右下方的点，极角能否取负值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "角区间的两端重复扫到同一条射线，是否会多算正面积？",
+            "point_zh": "正横轴射线与椭圆边界的交点到原点多远？",
             "required": true
           }
         ],
@@ -5707,47 +5707,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "取 $r\\ge0$，从原点沿某方向的射线若先进入区域再离开，积分中径向下限取何值？",
-            "action_zh": "按从原点出发的顺序，积分区间从该截段的第一个点起算，区域外的半径不能计入。",
-            "why_zh": "按从原点出发的顺序，积分区间从该截段的第一个点起算，区域外的半径不能计入。",
+            "prompt_zh": "在普通极坐标中，若只扫右半椭圆且取 $r>0$，哪段连续的角度能不重不漏地覆盖其方向？",
+            "action_zh": "横坐标非负等价于方向余弦非负。椭圆两条半轴都为正，因此允许方向上都有正长度的径向截段。",
+            "why_zh": "横坐标非负等价于方向余弦非负。椭圆两条半轴都为正，因此允许方向上都有正长度的径向截段。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "射线在该段进入区域时的半径",
-              "B": "永远为零",
-              "C": "离开区域时的半径",
-              "D": "该射线所在直线与完整边界的最小带符号参数"
+              "A": "$[0,\\pi/2]$",
+              "B": "$[0,2\\pi]$",
+              "C": "$[-\\pi/2,\\pi/2]$",
+              "D": "$[0,\\pi]$"
             },
             "distractor_misconceptions": {
-              "B": "uc_double_int_polar_r",
-              "C": "uc_double_int_polar_theta_lim",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "B": "uc_double_int_polar_theta_lim",
+              "D": "uc_double_int_polar_r"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看哪些角度的射线能扫到区域，再按顺序记录穿入和穿出的半径。"
+                "prompt_zh": "先由右半平面判断方向余弦的符号，再检查上下两条竖直射线是否都在范围内。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "射线在区域中出现两个不相连的截段，能直接从第一个左端积到最后一个右端吗？",
+                "prompt_zh": "在右下方的点，极角能否取负值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，角度没有改变",
-                  "不能，会算入中间空隙"
+                  "不能，半径非负就要求极角非负",
+                  "能，可取第四象限的负角"
                 ],
-                "sub_expected": "不能，会算入中间空隙",
+                "sub_expected": "能，可取第四象限的负角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按从原点出发的顺序，积分区间从该截段的第一个点起算，区域外的半径不能计入。 对应结论为“射线在该段进入区域时的半径”。"
+                "prompt_zh": "横坐标非负等价于方向余弦非负。椭圆两条半轴都为正，因此允许方向上都有正长度的径向截段。 对应结论为“$[-\\pi/2,\\pi/2]$”。"
               }
             ]
           },
@@ -5779,18 +5779,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看哪些角度的射线能扫到区域，再按顺序记录穿入和穿出的半径。"
+                "prompt_zh": "将射线参数代入椭圆边界，提出半径平方并取非负根。把两个坐标轴方向代入复核。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "角区间的两端重复扫到同一条射线，是否会多算正面积？",
+                "prompt_zh": "正横轴射线与椭圆边界的交点到原点多远？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，一定多算一个扇形",
-                  "不会，单条射线面积为零"
+                  "距离为 $a$，等于横半轴长",
+                  "距离为 $a^2$，等于横半轴长的平方"
                 ],
-                "sub_expected": "不会，单条射线面积为零",
+                "sub_expected": "距离为 $a$，等于横半轴长",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5937,7 +5937,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "使用原点时先求每条射线的最远交点。平移到圆心后角可扫一周，注意区分面积元与弧长元。"
+              "prompt_zh": "先把横坐标的一次项移到平方项所在侧，看看为凑成平方还需同时加上什么。"
             },
             {
               "level": 2,
@@ -6046,11 +6046,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "沿边界 $r=2a\\cos\\theta$ 从 $-\\pi/2$ 到 $\\pi/2$ 计算弧长。$ds/d\\theta$ 等于多少？",
+        "stem_zh": "设 $a>0$。沿边界 $r=2a\\cos\\theta$ 令 $\\theta$ 从 $-\\pi/2$ 增至 $\\pi/2$。弧长对极角的导数 $ds/d\\theta$ 的通式是什么？",
         "expected_answer": "$2a$",
         "final_answer": "$2a$",
-        "action_zh": "极坐标弧长系数为 $\\sqrt{r^2+(r')^2}$，代入 $2a\\cos\\theta$ 与 $-2a\\sin\\theta$ 得 $2a$。积过半周得到周长 $2\\pi a$。",
-        "why_zh": "极坐标弧长系数为 $\\sqrt{r^2+(r')^2}$，代入 $2a\\cos\\theta$ 与 $-2a\\sin\\theta$ 得 $2a$。积过半周得到周长 $2\\pi a$。",
+        "action_zh": "极坐标弧长系数为 $\\sqrt{r^2+(dr/d\\theta)^2}$。代入 $r=2a\\cos\\theta$ 得 $\\sqrt{4a^2}=2a$。这里极角变化 $\\pi$，相对圆心恰好走过完整一圈。",
+        "why_zh": "极坐标弧长系数为 $\\sqrt{r^2+(dr/d\\theta)^2}$。代入 $r=2a\\cos\\theta$ 得 $\\sqrt{4a^2}=2a$。这里极角变化 $\\pi$，相对圆心恰好走过完整一圈。",
         "final_options": [
           {
             "key": "A",
@@ -6087,12 +6087,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对圆周直接用 $r=2a\\cos\\theta$，允许负半径且扫一周，会发生什么？",
+            "point_zh": "当 $\\theta=0$ 时，这条曲线上对应的点在哪里？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "平移后 $x=a+s\\cos t,\\ y=s\\sin t$ 的面积元是什么？",
+            "point_zh": "对 $\\sin(2\\theta)$ 关于极角求导，得到什么？",
             "required": true
           }
         ],
@@ -6102,47 +6102,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "设 $a>0$，将 $x^2+y^2\\le2ax$ 配方后，圆心和半径各是什么？",
-            "action_zh": "两侧同加 $a^2$ 并移项得 $(x-a)^2+y^2\\le a^2$。",
-            "why_zh": "两侧同加 $a^2$ 并移项得 $(x-a)^2+y^2\\le a^2$。",
+            "prompt_zh": "用直角坐标表示 $r=2a\\cos\\theta$ 的点。若 $a>0$，哪个参数式与原极角逐点对应？",
+            "action_zh": "将极径分别乘上方向余弦和正弦，再对余弦平方与正余弦的乘积使用倍角公式。极角与绕圆心的转角不同。",
+            "why_zh": "将极径分别乘上方向余弦和正弦，再对余弦平方与正余弦的乘积使用倍角公式。极角与绕圆心的转角不同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "圆心 $(2a,0)$，半径 $a$",
-              "B": "圆心 $(a,0)$，半径 $a$",
-              "C": "圆心在原点，半径 $2a$",
-              "D": "圆心 $(a,0)$，半径 $2a$"
+              "A": "$(a\\cos2\\theta,a\\sin2\\theta)$",
+              "B": "$(a+a\\cos2\\theta,a\\sin2\\theta)$",
+              "C": "$(2a\\cos\\theta,2a\\sin\\theta)$",
+              "D": "$(a+a\\cos\\theta,a\\sin\\theta)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_polar_theta_lim",
+              "A": "integral_bounds_not_updated",
               "C": "uc_double_int_polar_r",
-              "D": "integral_bounds_not_updated"
+              "D": "uc_double_int_polar_theta_lim"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "使用原点时先求每条射线的最远交点。平移到圆心后角可扫一周，注意区分面积元与弧长元。"
+                "prompt_zh": "先写出横、纵坐标关于同一个极角的表达式，再试用倍角公式整理。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对圆周直接用 $r=2a\\cos\\theta$，允许负半径且扫一周，会发生什么？",
+                "prompt_zh": "当 $\\theta=0$ 时，这条曲线上对应的点在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同一圆周被描两次",
-                  "得到两个互不相交的圆周"
+                  "在 $(2a,0)$，达到最右端",
+                  "在 $(a,0)$，即圆心"
                 ],
-                "sub_expected": "同一圆周被描两次",
+                "sub_expected": "在 $(2a,0)$，达到最右端",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两侧同加 $a^2$ 并移项得 $(x-a)^2+y^2\\le a^2$。 对应结论为“圆心 $(a,0)$，半径 $a$”。"
+                "prompt_zh": "将极径分别乘上方向余弦和正弦，再对余弦平方与正余弦的乘积使用倍角公式。极角与绕圆心的转角不同。 对应结论为“$(a+a\\cos2\\theta,a\\sin2\\theta)$”。"
               }
             ]
           },
@@ -6151,9 +6151,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u10.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "沿边界 $r=2a\\cos\\theta$ 从 $-\\pi/2$ 到 $\\pi/2$ 计算弧长。$ds/d\\theta$ 等于多少？",
-            "action_zh": "极坐标弧长系数为 $\\sqrt{r^2+(r')^2}$，代入 $2a\\cos\\theta$ 与 $-2a\\sin\\theta$ 得 $2a$。积过半周得到周长 $2\\pi a$。",
-            "why_zh": "极坐标弧长系数为 $\\sqrt{r^2+(r')^2}$，代入 $2a\\cos\\theta$ 与 $-2a\\sin\\theta$ 得 $2a$。积过半周得到周长 $2\\pi a$。",
+            "prompt_zh": "设 $a>0$。沿边界 $r=2a\\cos\\theta$ 令 $\\theta$ 从 $-\\pi/2$ 增至 $\\pi/2$。弧长对极角的导数 $ds/d\\theta$ 的通式是什么？",
+            "action_zh": "极坐标弧长系数为 $\\sqrt{r^2+(dr/d\\theta)^2}$。代入 $r=2a\\cos\\theta$ 得 $\\sqrt{4a^2}=2a$。这里极角变化 $\\pi$，相对圆心恰好走过完整一圈。",
+            "why_zh": "极坐标弧长系数为 $\\sqrt{r^2+(dr/d\\theta)^2}$。代入 $r=2a\\cos\\theta$ 得 $\\sqrt{4a^2}=2a$。这里极角变化 $\\pi$，相对圆心恰好走过完整一圈。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6174,24 +6174,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "使用原点时先求每条射线的最远交点。平移到圆心后角可扫一周，注意区分面积元与弧长元。"
+                "prompt_zh": "按极角求两个坐标导数并计算速度模，检查倍角求导的因子以及参数是否为正。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平移后 $x=a+s\\cos t,\\ y=s\\sin t$ 的面积元是什么？",
+                "prompt_zh": "对 $\\sin(2\\theta)$ 关于极角求导，得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$s\\,ds\\,dt$",
-                  "$(a+s)\\,ds\\,dt$"
+                  "$2\\cos(2\\theta)$",
+                  "$\\cos(2\\theta)$"
                 ],
-                "sub_expected": "$s\\,ds\\,dt$",
+                "sub_expected": "$2\\cos(2\\theta)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "极坐标弧长系数为 $\\sqrt{r^2+(r')^2}$，代入 $2a\\cos\\theta$ 与 $-2a\\sin\\theta$ 得 $2a$。积过半周得到周长 $2\\pi a$。 对应结论为“$2a$”。"
+                "prompt_zh": "极坐标弧长系数为 $\\sqrt{r^2+(dr/d\\theta)^2}$。代入 $r=2a\\cos\\theta$ 得 $\\sqrt{4a^2}=2a$。这里极角变化 $\\pi$，相对圆心恰好走过完整一圈。 对应结论为“$2a$”。"
               }
             ]
           }
@@ -6332,7 +6332,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找边界的交角，再逐段比较哪条边界离原点更近。遇到三角函数幂积分可用递推。"
+              "prompt_zh": "实极径的平方一定具有怎样的符号？检查三角函数的自变量是否含有倍角。"
             },
             {
               "level": 2,
@@ -6441,11 +6441,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在 $(x-a)^2+y^2\\le a^2$ 上积分 $x^2+y^2$，用极坐标和华里士公式求二重积分值。",
+        "stem_zh": "设 $a>0$，在圆盘 $(x-a)^2+y^2\\le a^2$ 上积分 $x^2+y^2$。用极坐标和华里士公式求积分值关于 $a$ 的通式。",
         "expected_answer": "$3\\pi a^4/2$",
         "final_answer": "$3\\pi a^4/2$",
-        "action_zh": "先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，再用对称性与华里士公式计算。",
-        "why_zh": "先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，再用对称性与华里士公式计算。",
+        "action_zh": "用非负极径，角度从 $-\\pi/2$ 到 $\\pi/2$，半径从零到 $2a\\cos\\theta$。先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，角积分由对称性和华里士公式得 $3\\pi/8$。",
+        "why_zh": "用非负极径，角度从 $-\\pi/2$ 到 $\\pi/2$，半径从零到 $2a\\cos\\theta$。先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，角积分由对称性和华里士公式得 $3\\pi/8$。",
         "final_options": [
           {
             "key": "A",
@@ -6482,12 +6482,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只计算右瓣面积，能否直接当作整个双纽线所围面积？",
+            "point_zh": "圆盘是否包含负纵坐标的点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "计算以原点为起点的扇形区域面积，要对半径做什么运算？",
+            "point_zh": "半径与圆心坐标一同放大两倍，被积函数放大四倍，面积元还放大多少倍？",
             "required": true
           }
         ],
@@ -6497,47 +6497,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "在非负极径约定下，双纽线 $r^2=a^2\\cos(2\\theta)$（$a>0$）的极角必须满足什么？",
-            "action_zh": "半径平方非负，所以右边也必须非负。允许角度分成左右两个瓣的区间。",
-            "why_zh": "半径平方非负，所以右边也必须非负。允许角度分成左右两个瓣的区间。",
+            "prompt_zh": "当 $a>0$，圆盘 $(x-a)^2+y^2\\le a^2$ 用非负极径表示时，哪组范围恰好扫过圆盘一次，允许原点重复？",
+            "action_zh": "圆心在正横轴且圆周过原点。将不等式展开，先单独保留原点，再在正半径上约去一重半径，余弦的符号给出角域。",
+            "why_zh": "圆心在正横轴且圆周过原点。将不等式展开，先单独保留原点，再在正半径上约去一重半径，余弦的符号给出角域。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$\\cos\\theta\\ge0$ 是唯一条件",
-              "B": "$\\sin(2\\theta)\\ge0$",
-              "C": "任何极角都对应实半径",
-              "D": "$\\cos(2\\theta)\\ge0$"
+              "A": "$0\\le\\theta\\le\\pi/2,\\ 0\\le r\\le2a\\cos\\theta$",
+              "B": "$-\\pi/2\\le\\theta\\le\\pi/2,\\ 0\\le r\\le2a\\cos\\theta$",
+              "C": "$-\\pi/2\\le\\theta\\le\\pi/2,\\ 0\\le r\\le a$",
+              "D": "$0\\le\\theta\\le\\pi,\\ 0\\le r\\le2a\\sin\\theta$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_polar_theta_lim",
-              "B": "uc_defint_sym_wallis_err",
-              "C": "uc_double_int_polar_r"
+              "A": "uc_defint_sym_wallis_err",
+              "C": "uc_double_int_polar_r",
+              "D": "uc_double_int_polar_theta_lim"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找边界的交角，再逐段比较哪条边界离原点更近。遇到三角函数幂积分可用递推。"
+                "prompt_zh": "标出圆心与半径，挑一条向右下方的射线，看看是否也要纳入角度范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只计算右瓣面积，能否直接当作整个双纽线所围面积？",
+                "prompt_zh": "圆盘是否包含负纵坐标的点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，右瓣本身上下对称",
-                  "不能，还要加左瓣"
+                  "包含，例如圆心正下方半个半径处",
+                  "不包含，圆心在正横轴"
                 ],
-                "sub_expected": "不能，还要加左瓣",
+                "sub_expected": "包含，例如圆心正下方半个半径处",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "半径平方非负，所以右边也必须非负。允许角度分成左右两个瓣的区间。 对应结论为“$\\cos(2\\theta)\\ge0$”。"
+                "prompt_zh": "圆心在正横轴且圆周过原点。将不等式展开，先单独保留原点，再在正半径上约去一重半径，余弦的符号给出角域。 对应结论为“$-\\pi/2\\le\\theta\\le\\pi/2,\\ 0\\le r\\le2a\\cos\\theta$”。"
               }
             ]
           },
@@ -6546,9 +6546,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u10.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "在 $(x-a)^2+y^2\\le a^2$ 上积分 $x^2+y^2$，用极坐标和华里士公式求二重积分值。",
-            "action_zh": "先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，再用对称性与华里士公式计算。",
-            "why_zh": "先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，再用对称性与华里士公式计算。",
+            "prompt_zh": "设 $a>0$，在圆盘 $(x-a)^2+y^2\\le a^2$ 上积分 $x^2+y^2$。用极坐标和华里士公式求积分值关于 $a$ 的通式。",
+            "action_zh": "用非负极径，角度从 $-\\pi/2$ 到 $\\pi/2$，半径从零到 $2a\\cos\\theta$。先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，角积分由对称性和华里士公式得 $3\\pi/8$。",
+            "why_zh": "用非负极径，角度从 $-\\pi/2$ 到 $\\pi/2$，半径从零到 $2a\\cos\\theta$。先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，角积分由对称性和华里士公式得 $3\\pi/8$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6569,24 +6569,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找边界的交角，再逐段比较哪条边界离原点更近。遇到三角函数幂积分可用递推。"
+                "prompt_zh": "将被积函数与面积元相乘后先做径向积分，把偶次余弦幂积分化到第一象限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算以原点为起点的扇形区域面积，要对半径做什么运算？",
+                "prompt_zh": "半径与圆心坐标一同放大两倍，被积函数放大四倍，面积元还放大多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直接用半径对角积分",
-                  "平方后除以 2 再对角积分"
+                  "四倍，两个坐标同时放大",
+                  "两倍，只看半径放大"
                 ],
-                "sub_expected": "平方后除以 2 再对角积分",
+                "sub_expected": "四倍，两个坐标同时放大",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，再用对称性与华里士公式计算。 对应结论为“$3\\pi a^4/2$”。"
+                "prompt_zh": "用非负极径，角度从 $-\\pi/2$ 到 $\\pi/2$，半径从零到 $2a\\cos\\theta$。先积 $r^3$ 后得 $4a^4\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta$，角积分由对称性和华里士公式得 $3\\pi/8$。 对应结论为“$3\\pi a^4/2$”。"
               }
             ]
           }
@@ -6727,7 +6727,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对平面换元取雅可比绝对值。空间中若只变换水平坐标，保持竖直微元，同时更新上下界。"
+              "prompt_zh": "把映射拆成先做普通极坐标变换、再沿两条坐标轴分别拉伸，追踪每次对小面积的影响。"
             },
             {
               "level": 2,
@@ -6877,12 +6877,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "用 $u=y,\\ v=x$ 交换两坐标，面积取负号吗？",
+            "point_zh": "若水平截面沿半径测量，取 $z=1/4$ 时最大半径为多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "映射把一个区域的内部覆盖两遍，能直接按一次覆盖的换元公式算原积分吗？",
+            "point_zh": "若把被积函数换成一，得到的三重积分表示什么？",
             "required": true
           }
         ],
@@ -6892,47 +6892,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $x=ar\\cos\\theta,\\ y=br\\sin\\theta$，$a,b,r>0$。相对普通极坐标，平面面积还应乘上什么因子？",
-            "action_zh": "两个正交轴方向分别按 $a,b$ 伸缩，矩形面积按二者的乘积变化。",
-            "why_zh": "两个正交轴方向分别按 $a,b$ 伸缩，矩形面积按二者的乘积变化。",
+            "prompt_zh": "固定高度 $0<z<1$，被 $z=x^2+y^2$ 与 $z=1$ 围成的实体，其水平截面面积通式是什么？",
+            "action_zh": "固定高度后，坐标平方和不超过该高度。它给出的是圆盘半径的平方，代入面积公式只需再乘圆周率。",
+            "why_zh": "固定高度后，坐标平方和不超过该高度。它给出的是圆盘半径的平方，代入面积公式只需再乘圆周率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$a+b$",
-              "B": "$a^2b^2$",
-              "C": "$ab$",
-              "D": "$1/(ab)$"
+              "A": "$\\pi(1-z)$",
+              "B": "$\\pi z$",
+              "C": "$\\pi z^2$",
+              "D": "$-\\pi z$"
             },
             "distractor_misconceptions": {
-              "A": "uc_double_int_polar_r",
-              "B": "uc_implicit_sys_jacobian_sign",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "C": "uc_double_int_polar_r",
+              "D": "uc_implicit_sys_jacobian_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对平面换元取雅可比绝对值。空间中若只变换水平坐标，保持竖直微元，同时更新上下界。"
+                "prompt_zh": "先找到这个高度允许的水平点集，注意方程里高度与半径谁是平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用 $u=y,\\ v=x$ 交换两坐标，面积取负号吗？",
+                "prompt_zh": "若水平截面沿半径测量，取 $z=1/4$ 时最大半径为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不取，雅可比绝对值为 1",
-                  "取，行列式为负"
+                  "四分之一，半径等于高度",
+                  "二分之一，半径平方等于四分之一"
                 ],
-                "sub_expected": "不取，雅可比绝对值为 1",
+                "sub_expected": "二分之一，半径平方等于四分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个正交轴方向分别按 $a,b$ 伸缩，矩形面积按二者的乘积变化。 对应结论为“$ab$”。"
+                "prompt_zh": "固定高度后，坐标平方和不超过该高度。它给出的是圆盘半径的平方，代入面积公式只需再乘圆周率。 对应结论为“$\\pi z$”。"
               }
             ]
           },
@@ -6964,18 +6964,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对平面换元取雅可比绝对值。空间中若只变换水平坐标，保持竖直微元，同时更新上下界。"
+                "prompt_zh": "同一高度上被积函数是常量，先乘整个截面面积后再按高度积分，注意这与求体积的区别。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "映射把一个区域的内部覆盖两遍，能直接按一次覆盖的换元公式算原积分吗？",
+                "prompt_zh": "若把被积函数换成一，得到的三重积分表示什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，要限制参数范围或处理覆盖重数",
-                  "能，绝对值可消除重复"
+                  "实体的体积",
+                  "其全部边界的面积"
                 ],
-                "sub_expected": "不能，要限制参数范围或处理覆盖重数",
+                "sub_expected": "实体的体积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7424,7 +7424,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将区域逐步扩大，先保留有限径向上界。先算平方再取正根，不将全平面和第一象限混用。"
+              "prompt_zh": "给两个相同的一重积分分别命名不同的积分变量，考察它们可以独立取值的范围。"
             },
             {
               "level": 2,
@@ -7574,12 +7574,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非负函数在越来越大的圆盘上的积分递增，是否保证极限有限？",
+            "point_zh": "此线性变换会把原来的全平面积分域变成什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "极坐标中 $e^{-r^2}$ 配合面积元，凑 $d(r^2)$ 会多出哪一系数？",
+            "point_zh": "若对 $e^{-r^2}r\\,dr$ 令 $s=r^2$，径向积分留下什么因子？",
             "required": true
           }
         ],
@@ -7589,22 +7589,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "令 $I=\\int_0^\\infty e^{-x^2}\\,dx$。把乘积 $I^2$ 化成二重积分时，自然积分区域是哪一个？",
-            "action_zh": "两份积分使用独立的非负变量，两区间直积是第一象限。非负性允许先在截断区域计算再取极限。",
-            "why_zh": "两份积分使用独立的非负变量，两区间直积是第一象限。非负性允许先在截断区域计算再取极限。",
+            "prompt_zh": "对全平面上的 $e^{-4x^2-9y^2}$ 令 $u=2x,\\ v=3y$，哪一项正确表示变换后的被积式和面积元？",
+            "action_zh": "两个新变量分别放大横纵尺度，原面积元取放大因子乘积的倒数。指数中的平方系数已吸收到新坐标内。",
+            "why_zh": "两个新变量分别放大横纵尺度，原面积元取放大因子乘积的倒数。指数中的平方系数已吸收到新坐标内。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "第一象限",
-              "B": "整个平面",
-              "C": "上半平面",
-              "D": "单位圆盘"
+              "A": "$6 e^{-u^2-v^2}\\,du\\,dv$",
+              "B": "$\\tfrac16 e^{-u^2-v^2}\\,du\\,dv$",
+              "C": "$\\tfrac16 e^{-u-v}\\,du\\,dv$",
+              "D": "$e^{-u^2-v^2}\\,du\\,dv$"
             },
             "distractor_misconceptions": {
-              "B": "uc_double_int_polar_r",
+              "A": "uc_double_int_polar_r",
               "C": "uc_improper_p_test_swap",
               "D": "integral_bounds_not_updated"
             },
@@ -7612,24 +7612,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将区域逐步扩大，先保留有限径向上界。先算平方再取正根，不将全平面和第一象限混用。"
+                "prompt_zh": "把原变量用新变量表示，检查单位小矩形的两个边长分别缩小到多少。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非负函数在越来越大的圆盘上的积分递增，是否保证极限有限？",
+                "prompt_zh": "此线性变换会把原来的全平面积分域变成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不保证，还需要有界性",
-                  "保证，单调就收敛"
+                  "第一象限，指数含平方项",
+                  "仍为全平面，两个尺度均非零"
                 ],
-                "sub_expected": "不保证，还需要有界性",
+                "sub_expected": "仍为全平面，两个尺度均非零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两份积分使用独立的非负变量，两区间直积是第一象限。非负性允许先在截断区域计算再取极限。 对应结论为“第一象限”。"
+                "prompt_zh": "两个新变量分别放大横纵尺度，原面积元取放大因子乘积的倒数。指数中的平方系数已吸收到新坐标内。 对应结论为“$\\tfrac16 e^{-u^2-v^2}\\,du\\,dv$”。"
               }
             ]
           },
@@ -7661,18 +7661,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将区域逐步扩大，先保留有限径向上界。先算平方再取正根，不将全平面和第一象限混用。"
+                "prompt_zh": "在新平面改用极坐标，完整扫过一周，保留两次换元的因子并用半径截断取极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "极坐标中 $e^{-r^2}$ 配合面积元，凑 $d(r^2)$ 会多出哪一系数？",
+                "prompt_zh": "若对 $e^{-r^2}r\\,dr$ 令 $s=r^2$，径向积分留下什么因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$",
-                  "2"
+                  "二分之一，来自平方的微分",
+                  "二，来自平方的次数"
                 ],
-                "sub_expected": "$1/2$",
+                "sub_expected": "二分之一，来自平方的微分",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7817,7 +7817,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核实区域在反射或坐标交换下不变，再逐项处理密度。非负总密度中的某个分项也可以是奇函数。"
+              "prompt_zh": "从一个小体元出发，用密度与体积的单位检查得到的是质量、体积还是一次矩。"
             },
             {
               "level": 2,
@@ -7967,12 +7967,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "关于 $z=0$ 对称的区域上，$x^2z$ 的积分若存在是否为零？",
+            "point_zh": "原点所在的竖轴是否穿过这个实体？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若球心在原点的球内三个坐标平方积分之和为 $S$，单项的积分是多少？",
+            "point_zh": "关于 $z=0$ 对称的两个等体积小块，其密度之和是多少？",
             "required": true
           }
         ],
@@ -7982,47 +7982,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "空间物体占据区域 $\\Omega$，体密度为非负函数 $\\rho$，质量应怎样表示？",
-            "action_zh": "每个体积元乘当地的体密度给出质量元，在整个物体上求和。",
-            "why_zh": "每个体积元乘当地的体密度给出质量元，在整个物体上求和。",
+            "prompt_zh": "对于 $1\\le x^2+y^2\\le4,\\ |z|\\le1$，在任何 $-1<z<1$ 的高度处，水平截面面积是多少？",
+            "action_zh": "水平截面是同心圆环。最小半径为一，最大半径为二，面积应当作两个圆面积的差。",
+            "why_zh": "水平截面是同心圆环。最小半径为一，最大半径为二，面积应当作两个圆面积的差。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\iiint_\\Omega\\rho\\,dV$",
-              "B": "$\\iiint_\\Omega 1\\,dV$ 不论密度都成立",
-              "C": "$\\iiint_\\Omega\\rho^2\\,dV$",
-              "D": "边界面积乘平均体密度"
+              "A": "零，上下反射相消",
+              "B": "$\\pi$",
+              "C": "$3\\pi$",
+              "D": "$4\\pi$"
             },
             "distractor_misconceptions": {
-              "B": "uc_double_int_sym_region_err",
-              "C": "uc_triple_int_proj_slice_err",
-              "D": "coefficient_dropped"
+              "A": "uc_double_int_sym_region_err",
+              "B": "coefficient_dropped",
+              "D": "uc_triple_int_proj_slice_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核实区域在反射或坐标交换下不变，再逐项处理密度。非负总密度中的某个分项也可以是奇函数。"
+                "prompt_zh": "用两个圆的半径平方确定截面，不要把正负高度上的面积赋予相反符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "关于 $z=0$ 对称的区域上，$x^2z$ 的积分若存在是否为零？",
+                "prompt_zh": "原点所在的竖轴是否穿过这个实体？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是，横坐标为偶次",
-                  "是，反射高度时变号"
+                  "穿过，实体关于该轴旋转对称",
+                  "不穿过，到竖轴的距离至少为一"
                 ],
-                "sub_expected": "是，反射高度时变号",
+                "sub_expected": "不穿过，到竖轴的距离至少为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每个体积元乘当地的体密度给出质量元，在整个物体上求和。 对应结论为“$\\iiint_\\Omega\\rho\\,dV$”。"
+                "prompt_zh": "水平截面是同心圆环。最小半径为一，最大半径为二，面积应当作两个圆面积的差。 对应结论为“$3\\pi$”。"
               }
             ]
           },
@@ -8054,18 +8054,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核实区域在反射或坐标交换下不变，再逐项处理密度。非负总密度中的某个分项也可以是奇函数。"
+                "prompt_zh": "按截面累加密度。先判断密度中的两项哪一个关于高度为奇函数，再计算留下的部分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若球心在原点的球内三个坐标平方积分之和为 $S$，单项的积分是多少？",
+                "prompt_zh": "关于 $z=0$ 对称的两个等体积小块，其密度之和是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$S/2$",
-                  "$S/3$"
+                  "零，整个密度都是奇函数",
+                  "四，两个高度项相消"
                 ],
-                "sub_expected": "$S/3$",
+                "sub_expected": "四，两个高度项相消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8210,7 +8210,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用平行于竖轴的直线穿过物体，先找最低和最高交点，再核对所有水平截面限制是否满足。"
+              "prompt_zh": "固定一个水平点，把两曲面给出的高度看成数轴上的两个端点。什么情况下存在可取的竖坐标？"
             },
             {
               "level": 2,
@@ -8360,12 +8360,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若一条竖直线穿过两段，中间有空洞，能只积最低到最高吗？",
+            "point_zh": "若只让 $y$ 增大且 $x=z=0$，$2y$ 的最大值是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "上下界完全相同时，该位置竖直切片的积分怎样？",
+            "point_zh": "在投影原点处，竖坐标最大能到哪里？",
             "required": true
           }
         ],
@@ -8375,47 +8375,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "已知上下曲面 $z_1(x,y),z_2(x,y)$ 围成区域且无其他限制，哪些水平坐标能出现在投影域中？",
-            "action_zh": "要存在同时高于或等于下界、低于或等于上界的点，所给竖直区间必须非空。",
-            "why_zh": "要存在同时高于或等于下界、低于或等于上界的点，所给竖直区间必须非空。",
+            "prompt_zh": "在 $x,y,z\\ge0,\\ x+2y+z\\le2$ 中，投影三角形的斜边与横、纵轴的截距依次是多少？",
+            "action_zh": "斜边由竖直截段恰好退化为一点得到。令两个水平坐标分别取零，注意各自的系数。",
+            "why_zh": "斜边由竖直截段恰好退化为一点得到。令两个水平坐标分别取零，注意各自的系数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "两曲面都有定义且 $z_1\\le z_2$",
-              "B": "仅两曲面等高处",
-              "C": "仅下曲面高度非负处",
-              "D": "水平坐标一律可任取"
+              "A": "二和二",
+              "B": "一和一",
+              "C": "一和二",
+              "D": "二和一"
             },
             "distractor_misconceptions": {
-              "B": "uc_triple_int_proj_slice_err",
-              "C": "uc_quadric_proj_cylinder_err",
-              "D": "integral_bounds_not_updated"
+              "A": "uc_quadric_proj_cylinder_err",
+              "B": "integral_bounds_not_updated",
+              "C": "uc_triple_int_proj_slice_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用平行于竖轴的直线穿过物体，先找最低和最高交点，再核对所有水平截面限制是否满足。"
+                "prompt_zh": "在底面上找出倾斜平面的截线，再分别与两轴相交。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一条竖直线穿过两段，中间有空洞，能只积最低到最高吗？",
+                "prompt_zh": "若只让 $y$ 增大且 $x=z=0$，$2y$ 的最大值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，要分段扣除空洞",
-                  "能，投影域不变"
+                  "二，达到平面边界",
+                  "一，等于纵轴截距"
                 ],
-                "sub_expected": "不能，要分段扣除空洞",
+                "sub_expected": "二，达到平面边界",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "要存在同时高于或等于下界、低于或等于上界的点，所给竖直区间必须非空。 对应结论为“两曲面都有定义且 $z_1\\le z_2$”。"
+                "prompt_zh": "斜边由竖直截段恰好退化为一点得到。令两个水平坐标分别取零，注意各自的系数。 对应结论为“二和一”。"
               }
             ]
           },
@@ -8447,18 +8447,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用平行于竖轴的直线穿过物体，先找最低和最高交点，再核对所有水平截面限制是否满足。"
+                "prompt_zh": "固定投影内的点，把原不等式视为对高度的约束，检查所得高度在斜边处是否归零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "上下界完全相同时，该位置竖直切片的积分怎样？",
+                "prompt_zh": "在投影原点处，竖坐标最大能到哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零",
-                  "等于上界"
+                  "二，两个水平坐标都为零",
+                  "零，底面上所有点高度都为零"
                 ],
-                "sub_expected": "为零",
+                "sub_expected": "二，两个水平坐标都为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8903,7 +8903,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较先求竖向高度与先求水平截面积哪个更方便。相似截面的面积按长度比的平方缩放。"
+              "prompt_zh": "把三重积分拆成水平切片内的二重积分和高度方向的一重积分，哪些量在每个切片上保持不变？"
             },
             {
               "level": 2,
@@ -9053,12 +9053,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "球体与其最大投影圆盘的各个水平截面积都相同吗？",
+            "point_zh": "在最高处，允许的水平截面包含圆心吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "四面体以底面平行平面截开，截面线性尺度减半，面积变为多少？",
+            "point_zh": "锥体内 $z$ 在哪个区间变化？",
             "required": true
           }
         ],
@@ -9068,47 +9068,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "空间区域在高度 $z$ 的截面面积已知为 $S(z)$，被积函数只依赖 $z$。截面法如何化简？",
-            "action_zh": "固定 $z$ 后，$g(z)$ 在截面上是常量，二重积分只需算面积。",
-            "why_zh": "固定 $z$ 后，$g(z)$ 在截面上是常量，二重积分只需算面积。",
+            "prompt_zh": "对于 $\\sqrt{x^2+y^2}\\le z\\le1$，对所有高度 $0<z<1$，水平截面应统一描述成哪种图形？",
+            "action_zh": "水平点到竖轴的距离至多等于高度，内部点也满足约束。高度增加时截面扩大。",
+            "why_zh": "水平点到竖轴的距离至多等于高度，内部点也满足约束。高度增加时截面扩大。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "总用最大截面面积乘 $g(z)$",
-              "B": "先把所有截面面积相加再乘任意高度的函数值",
-              "C": "只对 $S(z)$ 积分即可",
-              "D": "先在截面上积分得到 $g(z)S(z)$，再沿高度积分"
+              "A": "半径为 $\\sqrt z$ 的实心圆盘",
+              "B": "半径为 $1-z$ 的实心圆盘",
+              "C": "半径为 $z$ 的实心圆盘",
+              "D": "半径为 $z$ 的圆周，不含内部"
             },
             "distractor_misconceptions": {
               "A": "uc_triple_int_proj_slice_err",
-              "B": "uc_double_int_sym_region_err",
-              "C": "integral_bounds_not_updated"
+              "B": "integral_bounds_not_updated",
+              "D": "uc_double_int_sym_region_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较先求竖向高度与先求水平截面积哪个更方便。相似截面的面积按长度比的平方缩放。"
+                "prompt_zh": "把根式看成距离，再看给出的比较符号是否允许小于边界半径的点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球体与其最大投影圆盘的各个水平截面积都相同吗？",
+                "prompt_zh": "在最高处，允许的水平截面包含圆心吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同，只有赤道面取最大值",
-                  "相同，投影决定所有截面"
+                  "不包含，只能取边界上的点",
+                  "包含，距离零小于上界一"
                 ],
-                "sub_expected": "不同，只有赤道面取最大值",
+                "sub_expected": "包含，距离零小于上界一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "固定 $z$ 后，$g(z)$ 在截面上是常量，二重积分只需算面积。 对应结论为“先在截面上积分得到 $g(z)S(z)$，再沿高度积分”。"
+                "prompt_zh": "水平点到竖轴的距离至多等于高度，内部点也满足约束。高度增加时截面扩大。 对应结论为“半径为 $z$ 的实心圆盘”。"
               }
             ]
           },
@@ -9140,18 +9140,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较先求竖向高度与先求水平截面积哪个更方便。相似截面的面积按长度比的平方缩放。"
+                "prompt_zh": "将截面面积乘上当前高度后积分，分别核对锥顶和锥底的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "四面体以底面平行平面截开，截面线性尺度减半，面积变为多少？",
+                "prompt_zh": "锥体内 $z$ 在哪个区间变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原来的四分之一，面积按长度比的平方变化",
-                  "原来的一半，面积按长度比变化"
+                  "从零到一，底层在锥顶处退化",
+                  "从负一到一，按上下对称计算"
                 ],
-                "sub_expected": "原来的四分之一，面积按长度比的平方变化",
+                "sub_expected": "从零到一，底层在锥顶处退化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9296,7 +9296,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先认出 $r$ 是到竖轴的距离，再把水平面积微元乘高度微元。"
+              "prompt_zh": "把柱面坐标看作将每一个水平截面独立作平面极坐标变换，检查还有哪个方向没动。"
             },
             {
               "level": 2,
@@ -9446,12 +9446,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "柱面坐标的 $r$ 等于到空间原点的距离吗？",
+            "point_zh": "当上下界相遇时，$r^2$ 等于哪一个数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x^2+y^2$ 替换成什么？",
+            "point_zh": "在水平面 $z=1$ 处，这个立体的截面半径是多少？",
             "required": true
           }
         ],
@@ -9461,47 +9461,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "使用柱面坐标 $x=r\\cos\\theta,\\ y=r\\sin\\theta$ 时，哪个直角坐标保持不变？",
-            "action_zh": "柱面坐标是在水平面使用极坐标，同时保留第三个直角坐标。",
-            "why_zh": "柱面坐标是在水平面使用极坐标，同时保留第三个直角坐标。",
+            "prompt_zh": "对 $z=x^2+y^2$ 与 $z=4$ 围成的区域，先对高度积分后，体积微元如何化成关于 $r,\\theta$ 的式子？",
+            "action_zh": "两曲面高度差非负给出水平投影的最大半径。先积高度留下高度差，水平面积元还含一个半径因子。",
+            "why_zh": "两曲面高度差非负给出水平投影的最大半径。先积高度留下高度差，水平面积元还含一个半径因子。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "横坐标 $x$",
-              "B": "纵坐标 $y$",
-              "C": "高度 $z$",
-              "D": "到原点的空间距离必等于 $r$"
+              "A": "$(4-r^2)\\,dr\\,d\\theta,\\ 0\\le r\\le2$",
+              "B": "$(4-r^2)r\\,dr\\,d\\theta,\\ 0\\le r\\le2$",
+              "C": "$(4-r^2)r\\,dr\\,d\\theta,\\ 0\\le r\\le4$",
+              "D": "$(4-r^2)r^2\\,dr\\,d\\theta,\\ 0\\le r\\le2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_triple_cyl_sph_jacobian",
-              "B": "uc_double_int_polar_r",
-              "D": "integral_bounds_not_updated"
+              "A": "uc_double_int_polar_r",
+              "C": "integral_bounds_not_updated",
+              "D": "uc_triple_cyl_sph_jacobian"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先认出 $r$ 是到竖轴的距离，再把水平面积微元乘高度微元。"
+                "prompt_zh": "先写高处平面减下方曲面的差，再把水平面内的小扇环面积补上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "柱面坐标的 $r$ 等于到空间原点的距离吗？",
+                "prompt_zh": "当上下界相遇时，$r^2$ 等于哪一个数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总是相等",
-                  "未必，高度也会贡献空间距离"
+                  "四，与平面高度相同",
+                  "十六，先把平面高度平方"
                 ],
-                "sub_expected": "未必，高度也会贡献空间距离",
+                "sub_expected": "四，与平面高度相同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "柱面坐标是在水平面使用极坐标，同时保留第三个直角坐标。 对应结论为“高度 $z$”。"
+                "prompt_zh": "两曲面高度差非负给出水平投影的最大半径。先积高度留下高度差，水平面积元还含一个半径因子。 对应结论为“$(4-r^2)r\\,dr\\,d\\theta,\\ 0\\le r\\le2$”。"
               }
             ]
           },
@@ -9533,18 +9533,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先认出 $r$ 是到竖轴的距离，再把水平面积微元乘高度微元。"
+                "prompt_zh": "给定投影覆盖整圆，先积径向多项式再计入角度范围。可用水平截面面积另作检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x^2+y^2$ 替换成什么？",
+                "prompt_zh": "在水平面 $z=1$ 处，这个立体的截面半径是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r^2+z^2$",
-                  "$r^2$"
+                  "一，由半径平方等于高度得到",
+                  "三，直接用顶面高度减一"
                 ],
-                "sub_expected": "$r^2$",
+                "sub_expected": "一，由半径平方等于高度得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9989,7 +9989,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出投影圆盘后还要检查球面或抛物面对半径的限制，必要时取两上界的较小者。"
+              "prompt_zh": "把水平投影边界配方成平面圆，找出圆心相对原点的方向，比较经过圆心和偏离圆心的射线。"
             },
             {
               "level": 2,
@@ -10139,12 +10139,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "柱坐标的高度上下限可以随半径变化吗？",
+            "point_zh": "沿正横轴向右，圆柱投影最远到哪一个横坐标？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $r>0$ 时，$r^2\\le2ar\\cos\\theta$ 约去 $r$ 会不会翻转符号？",
+            "point_zh": "若只计算正极角对应的部分，负极角部分应怎样处理？",
             "required": true
           }
         ],
@@ -10154,47 +10154,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "取 $a>0$。圆柱 $x^2+y^2\\le2ax$ 在 $xOy$ 面上的投影，哪一条水平射线能到达最远的点？",
-            "action_zh": "投影圆心为 $(a,0)$、半径为 $a$。最远点 $(2a,0)$ 到原点距离为 $2a$。",
-            "why_zh": "投影圆心为 $(a,0)$、半径为 $a$。最远点 $(2a,0)$ 到原点距离为 $2a$。",
+            "prompt_zh": "对偏心圆柱 $x^2+y^2\\le2x$，在 $z=0$ 与 $z=x^2+y^2$ 之间求体积。按柱面坐标先积 $z$ 后，径向被积式和径向上界的通式依次是什么？取 $|\\theta|\\le\\pi/2$。",
+            "action_zh": "竖直厚度为极径的平方，柱面体积元再提供一次极径。平面投影边界取决于射线与正横轴的夹角。",
+            "why_zh": "竖直厚度为极径的平方，柱面体积元再提供一次极径。平面投影边界取决于射线与正横轴的夹角。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "负 $x$ 轴射线",
-              "B": "正 $x$ 轴射线",
-              "C": "正 $y$ 轴射线",
-              "D": "任意方向的最大半径相同"
+              "A": "$r^3$ 与 $2\\sin\\theta$",
+              "B": "$r^3$ 与 $2\\cos\\theta$",
+              "C": "$r^3$ 与二，所有方向相同",
+              "D": "$r^4$ 与 $2\\cos\\theta$"
             },
             "distractor_misconceptions": {
-              "A": "uc_triple_cyl_sph_jacobian",
-              "C": "uc_double_int_polar_theta_lim",
-              "D": "integral_bounds_not_updated"
+              "A": "uc_double_int_polar_theta_lim",
+              "C": "integral_bounds_not_updated",
+              "D": "uc_triple_cyl_sph_jacobian"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出投影圆盘后还要检查球面或抛物面对半径的限制，必要时取两上界的较小者。"
+                "prompt_zh": "先确定偏心圆盘在每条射线上能伸多远，再数高度与面积元合起来贡献的半径幂次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "柱坐标的高度上下限可以随半径变化吗？",
+                "prompt_zh": "沿正横轴向右，圆柱投影最远到哪一个横坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须先取常数",
-                  "可以，曲面常给出变限"
+                  "二，即边界与正横轴的非零交点",
+                  "一，即投影圆心"
                 ],
-                "sub_expected": "可以，曲面常给出变限",
+                "sub_expected": "二，即边界与正横轴的非零交点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "投影圆心为 $(a,0)$、半径为 $a$。最远点 $(2a,0)$ 到原点距离为 $2a$。 对应结论为“正 $x$ 轴射线”。"
+                "prompt_zh": "竖直厚度为极径的平方，柱面体积元再提供一次极径。平面投影边界取决于射线与正横轴的夹角。 对应结论为“$r^3$ 与 $2\\cos\\theta$”。"
               }
             ]
           },
@@ -10226,18 +10226,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出投影圆盘后还要检查球面或抛物面对半径的限制，必要时取两上界的较小者。"
+                "prompt_zh": "完成径向积分后，在有效角域积分偶次余弦幂，再检查对称倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $r>0$ 时，$r^2\\le2ar\\cos\\theta$ 约去 $r$ 会不会翻转符号？",
+                "prompt_zh": "若只计算正极角对应的部分，负极角部分应怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，约去变量必须翻转",
-                  "不会，约去正数"
+                  "再加相同的体积，区域上下镜像对称",
+                  "减去相同的体积，负角贡献为负"
                 ],
-                "sub_expected": "不会，约去正数",
+                "sub_expected": "再加相同的体积，区域上下镜像对称",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10382,7 +10382,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出包含竖轴和该点的平面，分清到原点的距离、水平投影长度与高度。"
+              "prompt_zh": "作出径向线段与正竖轴的夹角，辨认纬圆半径是直角三角形中的哪一条直角边。"
             },
             {
               "level": 2,
@@ -10532,12 +10532,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "天顶角为零时，方位角能唯一确定吗？",
+            "point_zh": "在天顶角减小至零的过程中，半径固定的纬圆周长趋于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "球面半径变为原来的一倍半，两个角增量不变，对应球面小块的面积比例是多少？",
+            "point_zh": "在上半球内绕竖轴转一圈，方位角应走过多少？",
             "required": true
           }
         ],
@@ -10547,19 +10547,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "球坐标采用天顶角 $\\varphi$。固定径向坐标 $\\rho$ 和 $\\varphi$ 后，方位角变化扫出的纬圆半径是多少？",
-            "action_zh": "半径向量在水平面上的投影长度是其模乘天顶角的正弦，垂直分量才使用余弦。",
-            "why_zh": "半径向量在水平面上的投影长度是其模乘天顶角的正弦，垂直分量才使用余弦。",
+            "prompt_zh": "采用天顶角 $\\varphi$，在单位上半球体内，题给的距离函数乘球坐标体积元得到什么？",
+            "action_zh": "距离贡献一重径向因子，球坐标体积元还有两重径向因子和天顶角的正弦。角度从竖轴量起。",
+            "why_zh": "距离贡献一重径向因子，球坐标体积元还有两重径向因子和天顶角的正弦。角度从竖轴量起。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$\\rho\\cos\\varphi$",
-              "B": "$\\rho$ 恒成立",
-              "C": "$\\rho^2\\sin\\varphi$",
-              "D": "$\\rho\\sin\\varphi$"
+              "A": "$\\rho^2\\sin\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$",
+              "B": "$\\rho^3\\,d\\rho\\,d\\varphi\\,d\\theta$",
+              "C": "$\\rho^3\\cos\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$",
+              "D": "$\\rho^3\\sin\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$"
             },
             "distractor_misconceptions": {
               "A": "uc_triple_cyl_sph_jacobian",
@@ -10570,24 +10570,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出包含竖轴和该点的平面，分清到原点的距离、水平投影长度与高度。"
+                "prompt_zh": "分开写出被积函数和体积元，核对天顶角靠近零时方位方向的小弧长度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "天顶角为零时，方位角能唯一确定吗？",
+                "prompt_zh": "在天顶角减小至零的过程中，半径固定的纬圆周长趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，正轴上所有方位角对应同一点",
-                  "能，它只能取零"
+                  "零，纬圆收缩到极点",
+                  "固定大圆的周长"
                 ],
-                "sub_expected": "不能，正轴上所有方位角对应同一点",
+                "sub_expected": "零，纬圆收缩到极点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "半径向量在水平面上的投影长度是其模乘天顶角的正弦，垂直分量才使用余弦。 对应结论为“$\\rho\\sin\\varphi$”。"
+                "prompt_zh": "距离贡献一重径向因子，球坐标体积元还有两重径向因子和天顶角的正弦。角度从竖轴量起。 对应结论为“$\\rho^3\\sin\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$”。"
               }
             ]
           },
@@ -10619,18 +10619,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出包含竖轴和该点的平面，分清到原点的距离、水平投影长度与高度。"
+                "prompt_zh": "分别确定半径、天顶角与方位角的范围，注意上半球仅限制其中一个角的范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球面半径变为原来的一倍半，两个角增量不变，对应球面小块的面积比例是多少？",
+                "prompt_zh": "在上半球内绕竖轴转一圈，方位角应走过多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$9/4$",
-                  "$3/2$"
+                  "$\\pi$，因为区域是一半",
+                  "$2\\pi$，仍是一整圈"
                 ],
-                "sub_expected": "$9/4$",
+                "sub_expected": "$2\\pi$，仍是一整圈",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10775,7 +10775,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分实体体积、固定半径的球面面积和球壳的两层边界。锥面限制天顶角。"
+              "prompt_zh": "比较圆柱坐标与球坐标中的小体元，径向距离放大时两个角方向的边长各会改变几倍？"
             },
             {
               "level": 2,
@@ -10925,12 +10925,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "算以原点为球心的固定球面求面积，还需要对径向坐标积分吗？",
+            "point_zh": "半径为一点五的点在球壳内属于什么类型？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若绕竖轴扫过一周，方位角积分给出什么因子？",
+            "point_zh": "内表面的法线与外表面的法线方向相反，计算面积时会使哪一项变成负数吗？",
             "required": true
           }
         ],
@@ -10940,47 +10940,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "在球壳 $a\\le\\rho\\le b$ 上作体积分，固定正角向范围后，哪一部分给出径向因子？",
-            "action_zh": "离原点越远，相同立体角截取的球面面积按半径平方增长，所以不能简单平移径向区间。",
-            "why_zh": "离原点越远，相同立体角截取的球面面积按半径平方增长，所以不能简单平移径向区间。",
+            "prompt_zh": "对实心球壳 $1\\le\\rho\\le2$，它的边界恰好由哪些点组成？",
+            "action_zh": "边界点的任意小邻域都要同时接触球壳与其补集。靠内的空腔与外面空间分别提供补集中的点。",
+            "why_zh": "边界点的任意小邻域都要同时接触球壳与其补集。靠内的空腔与外面空间分别提供补集中的点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\int_a^b\\rho^2\\,d\\rho$",
-              "B": "$\\int_a^b\\rho\\,d\\rho$",
-              "C": "$(b-a)^3$",
-              "D": "$\\int_0^{b-a}\\rho^2\\,d\\rho$"
+              "A": "只有半径一的内球面",
+              "B": "从半径一到半径二之间的所有点",
+              "C": "半径一的球面与半径二的球面的并集",
+              "D": "只有半径二的外球面"
             },
             "distractor_misconceptions": {
-              "B": "uc_triple_cyl_sph_jacobian",
-              "C": "uc_triple_int_proj_slice_err",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "B": "uc_triple_int_proj_slice_err",
+              "D": "uc_triple_cyl_sph_jacobian"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分实体体积、固定半径的球面面积和球壳的两层边界。锥面限制天顶角。"
+                "prompt_zh": "沿一条从原点出发的射线观察进入材料和离开材料的位置，再用边界点定义检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "算以原点为球心的固定球面求面积，还需要对径向坐标积分吗？",
+                "prompt_zh": "半径为一点五的点在球壳内属于什么类型？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，仍从零到外半径",
-                  "不需要，球面半径固定"
+                  "内点，半径离两端都有正距离",
+                  "边界点，因为它也在某个球面上"
                 ],
-                "sub_expected": "不需要，球面半径固定",
+                "sub_expected": "内点，半径离两端都有正距离",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "离原点越远，相同立体角截取的球面面积按半径平方增长，所以不能简单平移径向区间。 对应结论为“$\\int_a^b\\rho^2\\,d\\rho$”。"
+                "prompt_zh": "边界点的任意小邻域都要同时接触球壳与其补集。靠内的空腔与外面空间分别提供补集中的点。 对应结论为“半径一的球面与半径二的球面的并集”。"
               }
             ]
           },
@@ -11012,18 +11012,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分实体体积、固定半径的球面面积和球壳的两层边界。锥面限制天顶角。"
+                "prompt_zh": "用两个互不重叠的边界分量各自的球面面积求总量，别把几何面积当作有向通量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若绕竖轴扫过一周，方位角积分给出什么因子？",
+                "prompt_zh": "内表面的法线与外表面的法线方向相反，计算面积时会使哪一项变成负数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi$，方位角与天顶角的全范围相同",
-                  "$2\\pi$，对一整周的方位角积分"
+                  "不会，几何面积与法向选择无关",
+                  "会，内球面必须带负号"
                 ],
-                "sub_expected": "$2\\pi$，对一整周的方位角积分",
+                "sub_expected": "不会，几何面积与法向选择无关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11464,7 +11464,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对球冠可比较从球坐标原点发出的射线与竖直截线的进出位置。注意偏心球不能直接用固定径向坐标作上限。"
+              "prompt_zh": "在穿过球心与竖轴的平面内画截面，让球心到水平圆心的距离与截面半径构成直角边。"
             },
             {
               "level": 2,
@@ -11614,12 +11614,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从原点沿向上的射线与平面 $z=h>0$ 相交，交点到原点的距离总为 $h$ 吗？",
+            "point_zh": "在截平面上，截面半径的平方是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "以正竖轴为起点量天顶角，球体上半部的最大天顶角是多少？",
+            "point_zh": "若错把下限写成零，会多算哪一部分？",
             "required": true
           }
         ],
@@ -11629,47 +11629,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "半径为 $R$ 的原点中心球体，在高度 $z$ 的水平截面圆盘半径为多少？设 $|z|\\le R$。",
-            "action_zh": "截面半径与高度的平方和等于球半径平方，取非负根。",
-            "why_zh": "截面半径与高度的平方和等于球半径平方，取非负根。",
+            "prompt_zh": "以原点为球心、半径为二的球体被 $z=1$ 截开。对上方球冠，按高度分层时的截面积与积分区间是什么？",
+            "action_zh": "水平截面为圆盘。其半径平方加高度平方等于球半径平方，取从截平面到最高点的高度。",
+            "why_zh": "水平截面为圆盘。其半径平方加高度平方等于球半径平方，取从截平面到最高点的高度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$R-z$",
-              "B": "$R$",
-              "C": "$R^2-z^2$",
-              "D": "$\\sqrt{R^2-z^2}$"
+              "A": "$\\pi(4-z^2)$，从一到二",
+              "B": "$2\\pi(4-z^2)$，从一到二",
+              "C": "$\\pi(4-z^2)$，从零到一",
+              "D": "$\\pi(2-z)^2$，从一到二"
             },
             "distractor_misconceptions": {
-              "A": "uc_triple_cyl_sph_jacobian",
-              "B": "uc_triple_int_proj_slice_err",
-              "C": "integral_bounds_not_updated"
+              "B": "uc_triple_cyl_sph_jacobian",
+              "C": "integral_bounds_not_updated",
+              "D": "uc_triple_int_proj_slice_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对球冠可比较从球坐标原点发出的射线与竖直截线的进出位置。注意偏心球不能直接用固定径向坐标作上限。"
+                "prompt_zh": "先找最高点的高度，再用球面方程表示固定高度的水平圆盘半径。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从原点沿向上的射线与平面 $z=h>0$ 相交，交点到原点的距离总为 $h$ 吗？",
+                "prompt_zh": "在截平面上，截面半径的平方是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，平面的高度固定",
-                  "不是，随天顶角变化"
+                  "三，球半径平方减一",
+                  "一，球半径减一再平方"
                 ],
-                "sub_expected": "不是，随天顶角变化",
+                "sub_expected": "三，球半径平方减一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "截面半径与高度的平方和等于球半径平方，取非负根。 对应结论为“$\\sqrt{R^2-z^2}$”。"
+                "prompt_zh": "水平截面为圆盘。其半径平方加高度平方等于球半径平方，取从截平面到最高点的高度。 对应结论为“$\\pi(4-z^2)$，从一到二”。"
               }
             ]
           },
@@ -11701,18 +11701,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对球冠可比较从球坐标原点发出的射线与竖直截线的进出位置。注意偏心球不能直接用固定径向坐标作上限。"
+                "prompt_zh": "以水平截面积乘厚度积分，先求一般高度的原函数，再代入两个高度界，核对球冠厚度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "以正竖轴为起点量天顶角，球体上半部的最大天顶角是多少？",
+                "prompt_zh": "若错把下限写成零，会多算哪一部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi$，延伸到负竖轴",
-                  "$\\pi/2$，止于赤道面"
+                  "球心以下的整个下半球",
+                  "赤道面与截平面之间的部分"
                 ],
-                "sub_expected": "$\\pi/2$，止于赤道面",
+                "sub_expected": "赤道面与截平面之间的部分",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11857,7 +11857,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分按投影面积、曲面面积和体积计量的密度。质心用一次矩除以质量，转动惯量按到轴的距离平方加权。"
+              "prompt_zh": "看参数曲面上沿两个变量方向的切向量，问它们所张平行四边形与投影矩形面积之比。"
             },
             {
               "level": 2,
@@ -12007,12 +12007,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "曲面是水平平面时，曲面面积和水平投影面积是否相等？",
+            "point_zh": "平面高度中的常数四会改变两个切向量吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$z=x$ 上面积元比水平投影面积元大几倍，即二者之比是多少？",
+            "point_zh": "若平面倾斜且可以写为高度函数，面积与水平投影面积之比应怎样？",
             "required": true
           }
         ],
@@ -12022,47 +12022,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u10.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "用 $r=(x,y,f(x,y))$ 参数化显式曲面，求实际面积应将投影面积元乘哪个量？",
-            "action_zh": "两参数方向的切向量张成小平行四边形，其面积由叉积模确定。叉积为 $(-f_x,-f_y,1)$。",
-            "why_zh": "两参数方向的切向量张成小平行四边形，其面积由叉积模确定。叉积为 $(-f_x,-f_y,1)$。",
+            "prompt_zh": "将平面参数化为 $r(x,y)=(x,y,x+2y+4)$。按 $r_x\\times r_y$ 的顺序求叉积，结果是哪一个向量？",
+            "action_zh": "两个切向量分别是 $(1,0,1)$ 与 $(0,1,2)$。依给定次序作叉积，所得向量的第三个分量为正。",
+            "why_zh": "两个切向量分别是 $(1,0,1)$ 与 $(0,1,2)$。依给定次序作叉积，所得向量的第三个分量为正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$|r_x\\times r_y|$",
-              "B": "$|r_x\\cdot r_y|$",
-              "C": "$|r_x|+|r_y|$",
-              "D": "$|f|$"
+              "A": "$(-1,-2,1)$",
+              "B": "$(-1,-2,0)$",
+              "C": "$(1,2,-1)$",
+              "D": "$(-1,-1,1)$"
             },
             "distractor_misconceptions": {
-              "B": "uc_tangent_plane_normal_swap",
-              "C": "uc_double_int_polar_r",
+              "B": "uc_double_int_polar_r",
+              "C": "uc_tangent_plane_normal_swap",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分按投影面积、曲面面积和体积计量的密度。质心用一次矩除以质量，转动惯量按到轴的距离平方加权。"
+                "prompt_zh": "先分别求两个切向量，再按给定的先后次序写出叉积各分量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "曲面是水平平面时，曲面面积和水平投影面积是否相等？",
+                "prompt_zh": "平面高度中的常数四会改变两个切向量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等，此时两偏导均为零",
-                  "不相等，必须再乘高度"
+                  "不会，平移不改变切向方向和长度",
+                  "会，第三分量都要加四"
                 ],
-                "sub_expected": "相等，此时两偏导均为零",
+                "sub_expected": "不会，平移不改变切向方向和长度",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两参数方向的切向量张成小平行四边形，其面积由叉积模确定。叉积为 $(-f_x,-f_y,1)$。 对应结论为“$|r_x\\times r_y|$”。"
+                "prompt_zh": "两个切向量分别是 $(1,0,1)$ 与 $(0,1,2)$。依给定次序作叉积，所得向量的第三个分量为正。 对应结论为“$(-1,-2,1)$”。"
               }
             ]
           },
@@ -12094,18 +12094,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分按投影面积、曲面面积和体积计量的密度。质心用一次矩除以质量，转动惯量按到轴的距离平方加权。"
+                "prompt_zh": "用叉积的模长给水平投影面积加权。单位圆盘指的是投影域，核对实际面积是否大于投影面积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$z=x$ 上面积元比水平投影面积元大几倍，即二者之比是多少？",
+                "prompt_zh": "若平面倾斜且可以写为高度函数，面积与水平投影面积之比应怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt2$",
-                  "2"
+                  "大于一，斜面与水平面不平行",
+                  "小于一，投影会把斜面放大"
                 ],
-                "sub_expected": "$\\sqrt2$",
+                "sub_expected": "大于一，斜面与水平面不平行",
                 "sub_checker": "check_closed_choice"
               },
               {

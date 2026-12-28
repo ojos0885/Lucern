@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先定薄片的方向和跨度。若使用参数或极角，检查对应宽度或扫过的角度。"
+              "prompt_zh": "把薄片与同宽的矩形比较，思考连续性怎样控制边界在短区间内的波动。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "水平薄片的长度怎样表示？",
+            "point_zh": "只取角度从零到圆周率时，描出整条曲线了吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在参数方程中若选竖条，宽度 $dx$ 如何换成参数微元？",
+            "point_zh": "余弦平方在一个周期内的平均值是多少？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "一个薄片宽为 $\\Delta x>0$，边界高度 $h$ 连续。哪种估计能在 $\\Delta x\\to0$ 时给出该片面积的一阶微元？",
-            "action_zh": "在小区间上，高度与取样值之差趋于零。再乘宽度，误差就比宽度高阶。",
-            "why_zh": "在小区间上，高度与取样值之差趋于零。再乘宽度，误差就比宽度高阶。",
+            "prompt_zh": "对 $r=a(1+\\cos\\theta)$ 的心形线，取 $0\\le\\theta\\le2\\pi$，对所有 $a>0$ 都适用的总面积积分是哪一个？",
+            "action_zh": "每个方向从原点到非负半径形成一小扇形，面积微元为半径平方乘角度微元的一半。全程恰好扫过一周。",
+            "why_zh": "每个方向从原点到非负半径形成一小扇形，面积微元为半径平方乘角度微元的一半。全程恰好扫过一周。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "$h(x)+o(\\Delta x)$",
-              "B": "$h(x)\\Delta x+o(\\Delta x)$",
-              "C": "$h(x)(\\Delta x)^2+o(\\Delta x)$",
-              "D": "$h'(x)\\Delta x+o(\\Delta x)$ 对所有连续 $h$ 都成立"
+              "A": "$\\tfrac{a^2}{2}\\int_0^\\pi(1+\\cos\\theta)^2\\,d\\theta$",
+              "B": "$a^2\\int_0^{2\\pi}(1+\\cos\\theta)^2\\,d\\theta$",
+              "C": "$\\tfrac{a^2}{2}\\int_0^{2\\pi}(1+\\cos\\theta)^2\\,d\\theta$",
+              "D": "$a\\int_0^{2\\pi}(1+\\cos\\theta)\\,d\\theta$"
             },
             "distractor_misconceptions": {
-              "A": "uc_defint_signed_area_mix",
-              "C": "uc_riemann_sum_dx_range",
-              "D": "coefficient_dropped"
+              "A": "uc_riemann_sum_dx_range",
+              "B": "coefficient_dropped",
+              "D": "uc_defint_signed_area_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先定薄片的方向和跨度。若使用参数或极角，检查对应宽度或扫过的角度。"
+                "prompt_zh": "从圆扇形的面积公式出发，核对半径的次数、系数与角度范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水平薄片的长度怎样表示？",
+                "prompt_zh": "只取角度从零到圆周率时，描出整条曲线了吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "上边界纵坐标减下边界纵坐标",
-                  "右边界横坐标减左边界横坐标"
+                  "没有，只覆盖上半部分",
+                  "已经覆盖，因余弦是偶函数"
                 ],
-                "sub_expected": "右边界横坐标减左边界横坐标",
+                "sub_expected": "没有，只覆盖上半部分",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在小区间上，高度与取样值之差趋于零。再乘宽度，误差就比宽度高阶。 对应结论为“$h(x)\\Delta x+o(\\Delta x)$”。"
+                "prompt_zh": "每个方向从原点到非负半径形成一小扇形，面积微元为半径平方乘角度微元的一半。全程恰好扫过一周。 对应结论为“$\\tfrac{a^2}{2}\\int_0^{2\\pi}(1+\\cos\\theta)^2\\,d\\theta$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先定薄片的方向和跨度。若使用参数或极角，检查对应宽度或扫过的角度。"
+                "prompt_zh": "展开平方，把常数、一次余弦和平方余弦在完整周期内分别积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在参数方程中若选竖条，宽度 $dx$ 如何换成参数微元？",
+                "prompt_zh": "余弦平方在一个周期内的平均值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x(t)\\,dt$",
-                  "$x'(t)\\,dt$"
+                  "二分之一，由倍角公式得到",
+                  "零，正负半周抵消"
                 ],
-                "sub_expected": "$x'(t)\\,dt$",
+                "sub_expected": "二分之一，由倍角公式得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -473,7 +473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对比水平、竖直投影与斜边。将单段误差除以步长，再考察极限。"
+              "prompt_zh": "把横向步长和由斜率决定的纵向变化作直角边，先算斜边再减去投影。"
             },
             {
               "level": 2,
@@ -623,12 +623,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若长度为 1 的区间分成 $n$ 段，每段误差都是 $1/n$，误差总和会趋零吗？",
+            "point_zh": "若同时给两个纵坐标加上相同的常数，它们的差会变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "连续可导曲线在一点的斜率为零，该点处的弧长微元能否等于正向水平微元？",
+            "point_zh": "非水平且非竖直的直线段，长度与水平投影长度相比怎样？",
             "required": true
           }
         ],
@@ -638,47 +638,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "用一段斜率为 1 的直线检验弧长近似。若横向步长为 $h>0$，真实长度和水平投影之差为多少？",
-            "action_zh": "直线段长度为 $\\sqrt{h^2+h^2}$。与投影的差同样是一阶量，累加时不能忽略。",
-            "why_zh": "直线段长度为 $\\sqrt{h^2+h^2}$。与投影的差同样是一阶量，累加时不能忽略。",
+            "prompt_zh": "直线 $y=2-4x/3$ 上任取两点，横坐标之差为 $h>0$。纵向的有向变化量与竖直投影长度依次是多少？",
+            "action_zh": "两点的函数值相减会消去截距，所得有向增量为斜率乘横向增量。长度只取其绝对值。",
+            "why_zh": "两点的函数值相减会消去截距，所得有向增量为斜率乘横向增量。长度只取其绝对值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "$h^2$",
-              "B": "$(\\sqrt2-1)h$",
-              "C": "$0$",
-              "D": "$2h$"
+              "A": "$-4h^2/3,\\ 4h^2/3$",
+              "B": "$-4h/3,\\ -4h/3$",
+              "C": "$-4h/3,\\ 4h/3$",
+              "D": "$2-4h/3,\\ |2-4h/3|$"
             },
             "distractor_misconceptions": {
-              "A": "uc_arc_len_ds_missing_one",
-              "C": "uc_infinitesimal_order_swap",
+              "A": "uc_infinitesimal_order_swap",
+              "B": "uc_arc_len_ds_missing_one",
               "D": "uc_riemann_sum_dx_range"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对比水平、竖直投影与斜边。将单段误差除以步长，再考察极限。"
+                "prompt_zh": "分别代入两个横坐标再相减，区分增量与长度的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若长度为 1 的区间分成 $n$ 段，每段误差都是 $1/n$，误差总和会趋零吗？",
+                "prompt_zh": "若同时给两个纵坐标加上相同的常数，它们的差会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，总和等于 1",
-                  "会，每段的误差都趋零"
+                  "会，要加两次平移量",
+                  "不会，相同的平移量抵消"
                 ],
-                "sub_expected": "不会，总和等于 1",
+                "sub_expected": "不会，相同的平移量抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "直线段长度为 $\\sqrt{h^2+h^2}$。与投影的差同样是一阶量，累加时不能忽略。 对应结论为“$(\\sqrt2-1)h$”。"
+                "prompt_zh": "两点的函数值相减会消去截距，所得有向增量为斜率乘横向增量。长度只取其绝对值。 对应结论为“$-4h/3,\\ 4h/3$”。"
               }
             ]
           },
@@ -710,18 +710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对比水平、竖直投影与斜边。将单段误差除以步长，再考察极限。"
+                "prompt_zh": "用两段投影组成直角三角形，再以水平长度作分母约去共同的正因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续可导曲线在一点的斜率为零，该点处的弧长微元能否等于正向水平微元？",
+                "prompt_zh": "非水平且非竖直的直线段，长度与水平投影长度相比怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，局部切线水平",
-                  "不能，弧长总比投影严格大"
+                  "严格更大，斜边长于直角边",
+                  "可能更小，取决于斜率正负"
                 ],
-                "sub_expected": "能，局部切线水平",
+                "sub_expected": "严格更大，斜边长于直角边",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -867,7 +867,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把半径、厚度、弧长、提升高度等逐项标出单位，再检查相加的量是否对应目标量。"
+              "prompt_zh": "给一个面积表达式乘上无量纲常数，比较前后的单位与数值，想想还要核对什么。"
             },
             {
               "level": 2,
@@ -1017,12 +1017,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $x,y$ 同为长度，斜率 $dy/dx$ 有长度量纲吗？",
+            "point_zh": "若新增区间上高度处处为零，面积会严格增加吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "质量乘重力加速度后，还要乘什么才能表达沿重力反方向匀速提升的功？",
+            "point_zh": "若每个有限上限都得到有限值，能否据此断言总面积有限？",
             "required": true
           }
         ],
@@ -1032,47 +1032,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $x,y$ 均有长度量纲，为什么量纲检查不能单独保证面积微元正确？",
-            "action_zh": "量纲能排除单位不相容的式子，同量纲时还须由几何或物理模型确定因子。",
-            "why_zh": "量纲能排除单位不相容的式子，同量纲时还须由几何或物理模型确定因子。",
+            "prompt_zh": "令 $A(b)=\\int_0^b h(x)\\,dx$，其中 $h$ 连续非负，$b>0$。若 $c>b$，哪项必成立？",
+            "action_zh": "两段积分的公共部分相消，新增区间是从旧上限到新上限。非负高度使新增面积非负。",
+            "why_zh": "两段积分的公共部分相消，新增区间是从旧上限到新上限。非负高度使新增面积非负。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "量纲相同就一定表示同一几何量",
-              "B": "系数 2 会把长度量纲变成面积量纲",
-              "C": "微分 $dx$ 没有量纲",
-              "D": "$y\\,dx$ 与 $2y\\,dx$ 量纲相同，数值通常不同"
+              "A": "$A(c)-A(b)=\\int_b^c h(x)\\,dx\\ge0$",
+              "B": "$A(c)-A(b)=\\int_0^{c-b}h(x)\\,dx$ 对一切这样的函数成立",
+              "C": "$A(c)-A(b)<0$，右侧面积应记负",
+              "D": "$A(c)-A(b)=(c-b)h(b)$ 对一切这样的函数成立"
             },
             "distractor_misconceptions": {
-              "A": "uc_defint_signed_area_mix",
               "B": "uc_riemann_sum_dx_range",
-              "C": "coefficient_dropped"
+              "C": "uc_defint_signed_area_mix",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把半径、厚度、弧长、提升高度等逐项标出单位，再检查相加的量是否对应目标量。"
+                "prompt_zh": "在横轴上画出两段重叠的积分区间，标出差集，再用高度的符号判断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x,y$ 同为长度，斜率 $dy/dx$ 有长度量纲吗？",
+                "prompt_zh": "若新增区间上高度处处为零，面积会严格增加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，导数仍有因变量的单位",
-                  "没有，两个长度相除"
+                  "会，因为积分区间变长",
+                  "不会，新增面积为零"
                 ],
-                "sub_expected": "没有，两个长度相除",
+                "sub_expected": "不会，新增面积为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "量纲能排除单位不相容的式子，同量纲时还须由几何或物理模型确定因子。 对应结论为“$y\\,dx$ 与 $2y\\,dx$ 量纲相同，数值通常不同”。"
+                "prompt_zh": "两段积分的公共部分相消，新增区间是从旧上限到新上限。非负高度使新增面积非负。 对应结论为“$A(c)-A(b)=\\int_b^c h(x)\\,dx\\ge0$”。"
               }
             ]
           },
@@ -1104,18 +1104,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把半径、厚度、弧长、提升高度等逐项标出单位，再检查相加的量是否对应目标量。"
+                "prompt_zh": "用有限截断得到单调的面积函数，再判断它能否被同一个有限数控制。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质量乘重力加速度后，还要乘什么才能表达沿重力反方向匀速提升的功？",
+                "prompt_zh": "若每个有限上限都得到有限值，能否据此断言总面积有限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "截面积",
-                  "提升高度"
+                  "能，连续函数必在整个半轴有有限积分",
+                  "不能，例如恒为一的高度"
                 ],
-                "sub_expected": "提升高度",
+                "sub_expected": "不能，例如恒为一的高度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1294,7 +1294,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出交点，并在相邻两交点之间取一点判断曲线的次序。几何面积的各段都要非负。"
+              "prompt_zh": "沿同一条水平线从左边界走到右边界，分别确定长度和垂直于它的厚度。"
             },
             {
               "level": 2,
@@ -1439,12 +1439,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在连续边界 $l(y)\\le x\\le r(y)$、$c\\le y\\le d$ 下，按水平条计算面积时用哪个微元？",
+            "point_zh": "对 $y=x^2-2x$ 与 $y=x$，围成封闭区域的交点横坐标以及中间的上边界分别是什么？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两曲线穿过交点时上下交换，可否把两段的有向面积先相加再取绝对值？",
+            "point_zh": "在 $x=1$ 处，抛物线位于横轴的哪一侧？",
             "required": true
           },
           {
@@ -1459,47 +1459,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "在连续边界 $l(y)\\le x\\le r(y)$、$c\\le y\\le d$ 下，按水平条计算面积时用哪个微元？",
-            "action_zh": "水平条长为右横坐标减左横坐标，厚度沿纵轴测量。",
-            "why_zh": "水平条长为右横坐标减左横坐标，厚度沿纵轴测量。",
+            "prompt_zh": "对 $y=x^2-2x$ 与 $y=x$，围成封闭区域的交点横坐标以及中间的上边界分别是什么？",
+            "action_zh": "令两式相等得到两个交点。中间区间上直线值减抛物线值为两个正数之积，故上边界为直线。",
+            "why_zh": "令两式相等得到两个交点。中间区间上直线值减抛物线值为两个正数之积，故上边界为直线。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$[r(y)-l(y)]\\,dy$",
-              "B": "$[l(y)-r(y)]\\,dy$",
-              "C": "$[r(y)+l(y)]\\,dy$",
-              "D": "$[r(y)-l(y)]\\,dx$"
+              "A": "零与三，抛物线在上",
+              "B": "零与三，直线在上",
+              "C": "负三与零，抛物线在上",
+              "D": "零与二，直线在上"
             },
             "distractor_misconceptions": {
-              "B": "uc_defint_signed_area_mix",
-              "C": "integral_bounds_not_updated",
-              "D": "uc_piecewise_abs_domain_err"
+              "A": "uc_defint_signed_area_mix",
+              "C": "uc_piecewise_abs_domain_err",
+              "D": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出交点，并在相邻两交点之间取一点判断曲线的次序。几何面积的各段都要非负。"
+                "prompt_zh": "先联立两条曲线，再在交点之间选一点比较纵坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两曲线穿过交点时上下交换，可否把两段的有向面积先相加再取绝对值？",
+                "prompt_zh": "在 $x=1$ 处，抛物线位于横轴的哪一侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，应分段先取非负高度",
-                  "可以，总面积只需最后非负"
+                  "上方，平方项非负",
+                  "下方，其纵坐标为负一"
                 ],
-                "sub_expected": "不可以，应分段先取非负高度",
+                "sub_expected": "下方，其纵坐标为负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "水平条长为右横坐标减左横坐标，厚度沿纵轴测量。 对应结论为“$[r(y)-l(y)]\\,dy$”。"
+                "prompt_zh": "令两式相等得到两个交点。中间区间上直线值减抛物线值为两个正数之积，故上边界为直线。 对应结论为“零与三，直线在上”。"
               }
             ]
           },
@@ -1531,18 +1531,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出交点，并在相邻两交点之间取一点判断曲线的次序。几何面积的各段都要非负。"
+                "prompt_zh": "以两交点横坐标作界，把上边界减下边界所得的高度积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按竖直条积分时，厚度用哪个微元？",
+                "prompt_zh": "若将两函数之差写成 $x(3-x)$，从零到三是否需要在二处再变号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dx$",
-                  "$dy$"
+                  "不需要，差在内部始终为正",
+                  "需要，抛物线在二处穿过横轴"
                 ],
-                "sub_expected": "$dx$",
+                "sub_expected": "不需要，差在内部始终为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1994,7 +1994,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先画出直线和边界的交点，用几何面积的一半作为目标。检验所得参数是否保持假设的上下顺序。"
+              "prompt_zh": "把竖条与直线下方的半平面相交，分别考虑直线在条底以下、条内和条顶以上的情形。"
             },
             {
               "level": 2,
@@ -2144,12 +2144,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一条只给出平分面积条件的未定直线，能否一般地唯一确定斜率和截距？",
+            "point_zh": "若余弦在一段内为负，这段对左侧面积的贡献应如何处理？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若切线低于横轴，曲线下方且横轴上方的区域在该段能贡献负的面积吗？",
+            "point_zh": "若从一点到另一点的新增面积严格为正，累积面积能在这两点达到同一个值吗？",
             "required": true
           }
         ],
@@ -2159,47 +2159,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "曲线下方区域为 $a\\le x\\le b,\\ 0\\le y\\le f(x)$，其中 $f$ 连续非负。一条直线 $y=L(x)$ 平分区域。直线以下且在区域内的竖条高度通式是什么？",
-            "action_zh": "先将竖直截段与直线下方相交，直线在区域之下时没有贡献，在上方时整段计入。",
-            "why_zh": "先将竖直截段与直线下方相交，直线在区域之下时没有贡献，在上方时整段计入。",
+            "prompt_zh": "在 $[0,2\\pi]$ 上用累积面积求平分点，若 $0\\le c\\le2\\pi$，左侧几何面积的通式是什么？",
+            "action_zh": "每个竖条的高度是曲线与横轴之间的距离。相加得到左侧总面积，平分比例应在列方程时作用于全区间面积。",
+            "why_zh": "每个竖条的高度是曲线与横轴之间的距离。相加得到左侧总面积，平分比例应在列方程时作用于全区间面积。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\max(0,\\min(f(x),L(x)))$",
-              "B": "$L(x)$",
-              "C": "$|f(x)-L(x)|$",
-              "D": "$\\max(f(x),L(x))$"
+              "A": "$\\int_0^c\\cos x\\,dx$",
+              "B": "$\\tfrac12\\int_0^c|\\cos x|\\,dx$",
+              "C": "$|\\cos c|$",
+              "D": "$\\int_0^c|\\cos x|\\,dx$"
             },
             "distractor_misconceptions": {
-              "B": "uc_defint_signed_area_mix",
-              "C": "coefficient_dropped",
-              "D": "uc_deriv_def_h_scale_err"
+              "A": "uc_defint_signed_area_mix",
+              "B": "coefficient_dropped",
+              "C": "uc_deriv_def_h_scale_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画出直线和边界的交点，用几何面积的一半作为目标。检验所得参数是否保持假设的上下顺序。"
+                "prompt_zh": "先确定单个竖条的非负高度，从最左端开始累加，别把高度和面积混淆。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一条只给出平分面积条件的未定直线，能否一般地唯一确定斜率和截距？",
+                "prompt_zh": "若余弦在一段内为负，这段对左侧面积的贡献应如何处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，一条方程通常不足以确定两个未知量",
-                  "能，平分自动给出两个独立方程"
+                  "取距离后累加",
+                  "保留负号抵消"
                 ],
-                "sub_expected": "不能，一条方程通常不足以确定两个未知量",
+                "sub_expected": "取距离后累加",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先将竖直截段与直线下方相交，直线在区域之下时没有贡献，在上方时整段计入。 对应结论为“$\\max(0,\\min(f(x),L(x)))$”。"
+                "prompt_zh": "每个竖条的高度是曲线与横轴之间的距离。相加得到左侧总面积，平分比例应在列方程时作用于全区间面积。 对应结论为“$\\int_0^c|\\cos x|\\,dx$”。"
               }
             ]
           },
@@ -2231,18 +2231,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画出直线和边界的交点，用几何面积的一半作为目标。检验所得参数是否保持假设的上下顺序。"
+                "prompt_zh": "比较中点反射下的左右面积，或利用非负高度的周期。再检查任意非退化小区间上的面积是否为正。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若切线低于横轴，曲线下方且横轴上方的区域在该段能贡献负的面积吗？",
+                "prompt_zh": "若从一点到另一点的新增面积严格为正，累积面积能在这两点达到同一个值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，切线以下的交集为空",
-                  "能，用有向面积抵消"
+                  "可以，只要两端高度相同",
+                  "不能，后一点面积更大"
                 ],
-                "sub_expected": "不能，切线以下的交集为空",
+                "sub_expected": "不能，后一点面积更大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2440,7 +2440,7 @@
           "kc_id": "u_calc.u06.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "对极径平方展开后的各项分别积分，利用对称性求心形线的总面积。",
-          "action_zh": "$\\textstyle {a}^2\\left(\\pi + \\frac{\\pi}{2}\\right) = {area_coeff}\\pi$。",
+          "action_zh": "$\\textstyle {a}^2\\left(\\pi + \\frac{\\pi}{2}\\right) = ({area_coeff})\\pi$。",
           "why_zh": "切勿漏掉微元系数 $\\frac{1}{2}$，否则会错得 $3\\cdot {a}^2\\pi$。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "$({area_coeff})\\pi$",
@@ -3287,7 +3287,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "固定轴向坐标，找出截段覆盖的最小和最大半径，画出旋转后的并集。"
+              "prompt_zh": "把圆环看作一个大圆面挖掉一个同心小圆面，比较平方差与差的平方。"
             },
             {
               "level": 2,
@@ -3437,12 +3437,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "截段跨过旋转轴时，内半径等于较近端点到轴的距离吗？",
+            "point_zh": "旋转后横轴本身会落在这个截面内吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "绕垂直直线 $x=c$ 使用垫圈法，厚度用哪个微元？",
+            "point_zh": "原来从一到四，对应新变量的区间是什么？",
             "required": true
           }
         ],
@@ -3452,47 +3452,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "对外半径 3、内半径 2 的圆环，垂直于旋转轴的截面积是多少？",
-            "action_zh": "大圆盘去掉小圆盘，面积为两个半径平方之差再乘圆周率。",
-            "why_zh": "大圆盘去掉小圆盘，面积为两个半径平方之差再乘圆周率。",
+            "prompt_zh": "在 $1\\le x\\le4$ 处，把题设竖直截段 $1\\le y\\le\\sqrt{1+x}$ 绕横轴转一周，所得截面面积的通式是什么？",
+            "action_zh": "到横轴的最远距离为根式，最近距离为一。用两者平方之差乘圆周率才是实际截面面积。",
+            "why_zh": "到横轴的最远距离为根式，最近距离为一。用两者平方之差乘圆周率才是实际截面面积。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\pi$",
-              "B": "$13\\pi$",
-              "C": "$5\\pi$",
-              "D": "$25\\pi$"
+              "A": "$\\pi(x-1)$",
+              "B": "$\\pi(1+x)$",
+              "C": "$2\\pi x(\\sqrt{1+x}-1)$",
+              "D": "$\\pi x$"
             },
             "distractor_misconceptions": {
-              "A": "uc_rev_vol_washer_sub_err",
-              "B": "uc_rev_shell_vs_disk_mix",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "B": "uc_rev_vol_washer_sub_err",
+              "C": "uc_rev_shell_vs_disk_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定轴向坐标，找出截段覆盖的最小和最大半径，画出旋转后的并集。"
+                "prompt_zh": "先画出截段的两个端点旋转形成的圆，看看圆心附近是否填满。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "截段跨过旋转轴时，内半径等于较近端点到轴的距离吗？",
+                "prompt_zh": "旋转后横轴本身会落在这个截面内吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于，截段包含轴上的点，内半径为零",
-                  "等于，只需比较两个端点"
+                  "不会，原截段离轴至少一单位",
+                  "会，圆心位于横轴上"
                 ],
-                "sub_expected": "不等于，截段包含轴上的点，内半径为零",
+                "sub_expected": "不会，原截段离轴至少一单位",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "大圆盘去掉小圆盘，面积为两个半径平方之差再乘圆周率。 对应结论为“$5\\pi$”。"
+                "prompt_zh": "到横轴的最远距离为根式，最近距离为一。用两者平方之差乘圆周率才是实际截面面积。 对应结论为“$\\pi x$”。"
               }
             ]
           },
@@ -3524,18 +3524,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定轴向坐标，找出截段覆盖的最小和最大半径，画出旋转后的并集。"
+                "prompt_zh": "把截面面积沿横轴积分。改用 $u=1+x$ 后，积分上下限和面积中的变量要同时改变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绕垂直直线 $x=c$ 使用垫圈法，厚度用哪个微元？",
+                "prompt_zh": "原来从一到四，对应新变量的区间是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dy$，垫圈与竖轴垂直",
-                  "$dx$，垫圈需要平行于轴的竖直条"
+                  "从二到五，两端各加一",
+                  "从一到四，只改变微元"
                 ],
-                "sub_expected": "$dy$，垫圈与竖轴垂直",
+                "sub_expected": "从二到五，两端各加一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3736,7 +3736,7 @@
           "kc_id": "u_calc.u06.t04.s2",
           "answer_type": "symbolic",
           "prompt_zh": "根据圆盘截面积及交点位置写出定积分，求旋转体体积。",
-          "action_zh": "$V = \\pi\\cdot\\frac{{a}^2 {h}^5}{5} = {vol_c}\\pi$。",
+          "action_zh": "$V = \\pi\\cdot\\frac{{a}^2 {h}^5}{5} = ({vol_c})\\pi$。",
           "why_zh": "切勿漏乘前置常数 $\\pi$。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "$({vol_c})\\pi$",
@@ -4037,7 +4037,7 @@
           "kc_id": "u_calc.u06.t04.s3",
           "answer_type": "symbolic",
           "prompt_zh": "用柱壳半径和壳高写出定积分，计算体积。",
-          "action_zh": "$2\\pi\\left[\\frac{{c}}{2}x^2 - \\frac{1}{3}x^3\\right]_0^{{h}} = \\frac{{h}^2(3\\cdot {c} - 2\\cdot {h})}{3}\\pi = {vol_c}\\pi$。",
+          "action_zh": "$2\\pi\\left[\\frac{{c}}{2}x^2 - \\frac{1}{3}x^3\\right]_0^{{h}} = \\frac{{h}^2(3\\cdot {c} - 2\\cdot {h})}{3}\\pi = ({vol_c})\\pi$。",
           "why_zh": "也可用帕普斯-古尔丁定理验算：面积 $\\frac{{h}^2}{2}$ 乘形心 $\\bar{x}=\\frac{2\\cdot {h}}{3}$ 到 $x={c}$ 的周长 $2\\pi({c}-\\frac{2\\cdot {h}}{3})$。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "$({vol_c})\\pi$",
@@ -4284,7 +4284,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把面积乘以形心绕轴一周的路程，并用点到直线的垂距核对旋转半径。"
+              "prompt_zh": "试想轴穿过区域时，轴两侧的小块是否会扫到同一部分空间，这对累加体积有什么影响？"
             },
             {
               "level": 2,
@@ -4434,12 +4434,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "旋转轴在图形所在平面内时，能否把到轴的水平距离直接当作任意斜轴的半径？",
+            "point_zh": "把旋转轴从纵轴向左平移一单位，形心到轴距离如何改变？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "面积为 $S$ 的区域绕外轴旋转，形心路程已经含有 $2\\pi$，求体积还要再乘 $2\\pi$ 吗？",
+            "point_zh": "形心到轴的距离已经确定，还需乘什么才是运动一周的路程？",
             "required": true
           }
         ],
@@ -4449,47 +4449,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "使用帕普斯定理求体积时，为什么通常要求平面区域在旋转轴一侧？",
-            "action_zh": "跨轴时两侧可能扫描同一部分空间，形心的有向距离也可能抵消。",
-            "why_zh": "跨轴时两侧可能扫描同一部分空间，形心的有向距离也可能抵消。",
+            "prompt_zh": "区域 $0\\le x\\le\\pi,\\ 0\\le y\\le\\sin x$ 的形心到直线 $x=-1$ 的距离是多少？",
+            "action_zh": "正弦在补角处取相同值，形心在竖直对称轴上。到另一条竖直线的距离取两条直线横坐标差的绝对值。",
+            "why_zh": "正弦在补角处取相同值，形心在竖直对称轴上。到另一条竖直线的距离取两条直线横坐标差的绝对值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "否则形心一定不存在",
-              "B": "避免轴两侧等半径处的体积重复计入",
-              "C": "否则区域面积一定为零",
-              "D": "否则点到直线的距离没有定义"
+              "A": "$\\pi+1$",
+              "B": "$\\sqrt{1+\\pi^2/4}$",
+              "C": "$\\pi/2-1$",
+              "D": "$\\pi/2+1$"
             },
             "distractor_misconceptions": {
-              "A": "uc_rev_vol_washer_sub_err",
-              "C": "uc_arc_len_ds_missing_one",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "uc_arc_len_ds_missing_one",
+              "C": "uc_rev_vol_washer_sub_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把面积乘以形心绕轴一周的路程，并用点到直线的垂距核对旋转半径。"
+                "prompt_zh": "找一条把区域左右对称分开的直线，再量它与旋转轴的垂直距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "旋转轴在图形所在平面内时，能否把到轴的水平距离直接当作任意斜轴的半径？",
+                "prompt_zh": "把旋转轴从纵轴向左平移一单位，形心到轴距离如何改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，投影方向可以任意选",
-                  "不能，应取垂距"
+                  "减少一，轴的横坐标变小",
+                  "增加一，区域在纵轴右侧"
                 ],
-                "sub_expected": "不能，应取垂距",
+                "sub_expected": "增加一，区域在纵轴右侧",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "跨轴时两侧可能扫描同一部分空间，形心的有向距离也可能抵消。 对应结论为“避免轴两侧等半径处的体积重复计入”。"
+                "prompt_zh": "正弦在补角处取相同值，形心在竖直对称轴上。到另一条竖直线的距离取两条直线横坐标差的绝对值。 对应结论为“$\\pi/2+1$”。"
               }
             ]
           },
@@ -4521,18 +4521,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把面积乘以形心绕轴一周的路程，并用点到直线的垂距核对旋转半径。"
+                "prompt_zh": "单独积分求平面区域面积，乘上形心绕轴一周的圆周长。也可用柱壳法逐条检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "面积为 $S$ 的区域绕外轴旋转，形心路程已经含有 $2\\pi$，求体积还要再乘 $2\\pi$ 吗？",
+                "prompt_zh": "形心到轴的距离已经确定，还需乘什么才是运动一周的路程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，体积需要两次周长因子",
-                  "不用，乘一次面积即可"
+                  "$2\\pi$，按圆周长计算",
+                  "$\\pi$，只计算半周"
                 ],
-                "sub_expected": "不用，乘一次面积即可",
+                "sub_expected": "$2\\pi$，按圆周长计算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4678,7 +4678,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先固定一个半径，找出所有给出这一半径的截段。转到同一壳面后，重叠处只能计一次。"
+              "prompt_zh": "在与旋转轴垂直的方向上，从竖条向轴作线段，检查轴的位置与坐标原点是否重合。"
             },
             {
               "level": 2,
@@ -4828,12 +4828,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从轴两侧取同样高、关于轴对称的两条带，旋转后高度能直接相加吗？",
+            "point_zh": "竖条靠近最右端时，壳高有何趋向？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "柱壳法和垫圈法分别用怎样的切片方向？",
+            "point_zh": "这个圆锥的最大圆截面位于哪里？",
             "required": true
           }
         ],
@@ -4843,47 +4843,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "绕直线 $x=c$ 用柱壳法时，同一侧的竖条位于 $x$，其半径如何确定？",
-            "action_zh": "半径等于条带到轴的距离。若条带在轴的左边，半径为 $c-x$。",
-            "why_zh": "半径等于条带到轴的距离。若条带在轴的左边，半径为 $c-x$。",
+            "prompt_zh": "区域 $0\\le x\\le2,\\ 0\\le y\\le2-x$ 绕纵轴旋转时，位于 $0<x<2$ 的竖条，其壳半径和壳高的通式依次是什么？",
+            "action_zh": "横向到轴的距离给半径，原区域在该横坐标处上界减下界给壳高。两个量只在一个位置相等。",
+            "why_zh": "横向到轴的距离给半径，原区域在该横坐标处上界减下界给壳高。两个量只在一个位置相等。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$|x-c|$",
-              "B": "$|x|$",
-              "C": "$|c|$",
-              "D": "条带的高度"
+              "A": "$2-x$ 和 $x$",
+              "B": "$x$ 和 $2$",
+              "C": "$x+2$ 和 $2-x$",
+              "D": "$x$ 和 $2-x$"
             },
             "distractor_misconceptions": {
-              "B": "uc_rev_shell_vs_disk_mix",
-              "C": "uc_rev_vol_washer_sub_err",
-              "D": "integral_bounds_not_updated"
+              "A": "uc_rev_shell_vs_disk_mix",
+              "B": "uc_rev_vol_washer_sub_err",
+              "C": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定一个半径，找出所有给出这一半径的截段。转到同一壳面后，重叠处只能计一次。"
+                "prompt_zh": "沿水平方向量半径，沿平行旋转轴的方向量高度，分别看它们如何随横坐标变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从轴两侧取同样高、关于轴对称的两条带，旋转后高度能直接相加吗？",
+                "prompt_zh": "竖条靠近最右端时，壳高有何趋向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，二者扫过相同区域",
-                  "能，条带在平面上不相交"
+                  "趋于二，等于最大半径",
+                  "趋于零，两条边界相交"
                 ],
-                "sub_expected": "不能，二者扫过相同区域",
+                "sub_expected": "趋于零，两条边界相交",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "半径等于条带到轴的距离。若条带在轴的左边，半径为 $c-x$。 对应结论为“$|x-c|$”。"
+                "prompt_zh": "横向到轴的距离给半径，原区域在该横坐标处上界减下界给壳高。两个量只在一个位置相等。 对应结论为“$x$ 和 $2-x$”。"
               }
             ]
           },
@@ -4915,18 +4915,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定一个半径，找出所有给出这一半径的截段。转到同一壳面后，重叠处只能计一次。"
+                "prompt_zh": "将圆周长、壳高和厚度相乘后积分，再用所得圆锥的底面积与高检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "柱壳法和垫圈法分别用怎样的切片方向？",
+                "prompt_zh": "这个圆锥的最大圆截面位于哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行于轴、垂直于轴",
-                  "都垂直于轴"
+                  "在最高的顶点处",
+                  "在横轴所在的底面"
                 ],
-                "sub_expected": "平行于轴、垂直于轴",
+                "sub_expected": "在横轴所在的底面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5073,7 +5073,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在纵轴右侧或平移轴同一侧取竖条。曲线不单调时按半径积分仍可直接读取条高。"
+              "prompt_zh": "比较用横条和竖条描述区域时，哪一种要求从同一个高度反解两支横坐标。"
             },
             {
               "level": 2,
@@ -5223,12 +5223,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非单调曲线能否对应同一高度处的两个横坐标？",
+            "point_zh": "在开区间内，较高次数的 $x^6$ 与 $x^2$ 相比怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若旋转轴从 $x=0$ 改到 $x=-1$，右半平面相同竖条的半径怎样变化？",
+            "point_zh": "当竖条向纵轴靠近时，壳的半径如何变化？",
             "required": true
           }
         ],
@@ -5238,47 +5238,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $y=f(x)$ 非负连续且先增后减，$0\\le a\\le x\\le b$，其下方区域绕纵轴旋转。柱壳法常能减少哪一步工作？",
-            "action_zh": "每个 $x$ 已经给出壳高 $f(x)$，按 $x$ 积分无需从 $y$ 解回 $x$。",
-            "why_zh": "每个 $x$ 已经给出壳高 $f(x)$，按 $x$ 积分无需从 $y$ 解回 $x$。",
+            "prompt_zh": "对 $0<x<1$，用柱壳法处理 $0\\le y\\le x^2-x^6$ 绕纵轴旋转的问题。壳半径乘壳高的通式是哪一个函数？",
+            "action_zh": "竖条到纵轴的距离等于横坐标，条高由上边界减零得到。将半径分配到两项上即可。",
+            "why_zh": "竖条到纵轴的距离等于横坐标，条高由上边界减零得到。将半径分配到两项上即可。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "不必确定旋转轴",
-              "B": "不必逐个高度求左右两支反函数",
-              "C": "不必判断积分区间",
-              "D": "不必知道壳高"
+              "A": "$x^3+x^7$",
+              "B": "$(x^2-x^6)^2$",
+              "C": "$x^3-x^7$",
+              "D": "$(1-x)(x^2-x^6)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_rev_shell_vs_disk_mix",
-              "C": "uc_rev_vol_washer_sub_err",
+              "A": "uc_rev_vol_washer_sub_err",
+              "B": "uc_rev_shell_vs_disk_mix",
               "D": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在纵轴右侧或平移轴同一侧取竖条。曲线不单调时按半径积分仍可直接读取条高。"
+                "prompt_zh": "把竖条画在给定区间内部，判断两个幂的大小，再写出它到轴的距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非单调曲线能否对应同一高度处的两个横坐标？",
+                "prompt_zh": "在开区间内，较高次数的 $x^6$ 与 $x^2$ 相比怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，函数一定一一对应",
-                  "能，反解时可能要分支"
+                  "严格更小，因为底数介于零与一之间",
+                  "严格更大，因为幂次更大"
                 ],
-                "sub_expected": "能，反解时可能要分支",
+                "sub_expected": "严格更小，因为底数介于零与一之间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每个 $x$ 已经给出壳高 $f(x)$，按 $x$ 积分无需从 $y$ 解回 $x$。 对应结论为“不必逐个高度求左右两支反函数”。"
+                "prompt_zh": "竖条到纵轴的距离等于横坐标，条高由上边界减零得到。将半径分配到两项上即可。 对应结论为“$x^3-x^7$”。"
               }
             ]
           },
@@ -5310,18 +5310,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在纵轴右侧或平移轴同一侧取竖条。曲线不单调时按半径积分仍可直接读取条高。"
+                "prompt_zh": "以半径乘高度的函数为基础，补上周长系数和厚度。从轴到区域最右端逐层积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若旋转轴从 $x=0$ 改到 $x=-1$，右半平面相同竖条的半径怎样变化？",
+                "prompt_zh": "当竖条向纵轴靠近时，壳的半径如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减少 1",
-                  "增加 1"
+                  "趋近一，与右边界的距离增大",
+                  "趋近零，与纵轴的距离缩小"
                 ],
-                "sub_expected": "增加 1",
+                "sub_expected": "趋近零，与纵轴的距离缩小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5468,7 +5468,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "固定垂直于轴的截面。将半径写成到旋转轴的距离，比较用壳高和用截面面积两种积分。"
+              "prompt_zh": "把每一薄片近似成底为截面、高为截面间距的柱体，再对照积分范围。"
             },
             {
               "level": 2,
@@ -5618,12 +5618,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若截面为空心圆环，是否还要把内圆面积扣除？",
+            "point_zh": "区域在 $x=1$ 处的竖直截段长度为多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用 $A(y)$ 表示垂直于纵轴的截面积，平行截面的间距是哪一个微元？",
+            "point_zh": "若改取 $0<y<1$ 的水平截线，旋转后的外半径是多少？",
             "required": true
           }
         ],
@@ -5633,47 +5633,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知垂直于 $x$ 轴的平行截面面积是连续函数 $A(x)$，$a\\le x\\le b$。体积通式是什么？",
-            "action_zh": "薄片体积的一阶近似为截面面积乘厚度，面积已经包含截面形状的系数。",
-            "why_zh": "薄片体积的一阶近似为截面面积乘厚度，面积已经包含截面形状的系数。",
+            "prompt_zh": "由 $y=x,\\ y=0,\\ x=1$ 围成的区域绕 $x=-1$ 旋转。取 $0<x<1$ 的竖条，它贡献的柱壳体积微元通式是哪一项？",
+            "action_zh": "竖条平行于旋转轴，半径为横坐标到负一的距离，条高等于上边界的纵坐标，厚度为水平微元。",
+            "why_zh": "竖条平行于旋转轴，半径为横坐标到负一的距离，条高等于上边界的纵坐标，厚度为水平微元。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\pi\\int_a^b A(x)^2\\,dx$",
-              "B": "$\\int_a^b \\sqrt{A(x)}\\,dx$",
-              "C": "$(b-a)A((a+b)/2)$",
-              "D": "$\\int_a^b A(x)\\,dx$"
+              "A": "$2\\pi x^2\\,dx$",
+              "B": "$2\\pi(x+1)(-x)\\,dx$",
+              "C": "$2\\pi(x+1)x\\,dx$",
+              "D": "$2\\pi(x+1)(1-x)\\,dx$"
             },
             "distractor_misconceptions": {
               "A": "uc_rev_vol_washer_sub_err",
               "B": "uc_defint_signed_area_mix",
-              "C": "integral_bounds_not_updated"
+              "D": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定垂直于轴的截面。将半径写成到旋转轴的距离，比较用壳高和用截面面积两种积分。"
+                "prompt_zh": "写出两条竖直线之间的距离，再找竖条的上下边界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若截面为空心圆环，是否还要把内圆面积扣除？",
+                "prompt_zh": "区域在 $x=1$ 处的竖直截段长度为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，中心孔未被覆盖",
-                  "不要，外半径已决定全部面积"
+                  "一，上界一减下界零",
+                  "零，右边界是竖直线"
                 ],
-                "sub_expected": "要，中心孔未被覆盖",
+                "sub_expected": "一，上界一减下界零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "薄片体积的一阶近似为截面面积乘厚度，面积已经包含截面形状的系数。 对应结论为“$\\int_a^b A(x)\\,dx$”。"
+                "prompt_zh": "竖条平行于旋转轴，半径为横坐标到负一的距离，条高等于上边界的纵坐标，厚度为水平微元。 对应结论为“$2\\pi(x+1)x\\,dx$”。"
               }
             ]
           },
@@ -5705,18 +5705,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定垂直于轴的截面。将半径写成到旋转轴的距离，比较用壳高和用截面面积两种积分。"
+                "prompt_zh": "在横坐标的实际范围做柱壳积分。可另用水平截线绕轴后形成的垫圈检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用 $A(y)$ 表示垂直于纵轴的截面积，平行截面的间距是哪一个微元？",
+                "prompt_zh": "若改取 $0<y<1$ 的水平截线，旋转后的外半径是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dy$，面积按高度积分",
-                  "$dx$，沿截面内的横轴积分"
+                  "一，只看右边界横坐标",
+                  "二，由右边界到轴的距离决定"
                 ],
-                "sub_expected": "$dy$，面积按高度积分",
+                "sub_expected": "二，由右边界到轴的距离决定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5862,7 +5862,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把斜率平方再加 1，尝试配方，开平方时结合取值范围选符号。"
+              "prompt_zh": "将弧长根式内的常数一换成题设乘积，看看能否得到另一个完全平方。"
             },
             {
               "level": 2,
@@ -6012,12 +6012,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对任意实数 $w$，$\\sqrt{w^2}$ 都等于 $w$ 吗？",
+            "point_zh": "整段的竖直跨度是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已知 $y'(x)=k$ 是常数且水平跨度为 $L>0$，弧长是什么？",
+            "point_zh": "这里的侧面积要不要再加两个底面的圆面积？",
             "required": true
           }
         ],
@@ -6027,47 +6027,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "用 $x$ 递增的方式度量曲线 $y=f(x)$ 的弧长。若 $f'(x)=u-v$ 且 $4uv=1,\\ u,v>0$，弧长密度化简为何式？",
-            "action_zh": "因 $1+(u-v)^2=(u+v)^2$，再由两项为正确定根号的符号。",
-            "why_zh": "因 $1+(u-v)^2=(u+v)^2$，再由两项为正确定根号的符号。",
+            "prompt_zh": "直线 $y=1+3x/4$ 从 $x=0$ 走到 $x=4$，按横坐标递增取弧长，弧长与横坐标的微分之比是多少？",
+            "action_zh": "横向每走四个单位，纵向走三个单位，实际沿线走五个单位。用实际长度除以横向长度。",
+            "why_zh": "横向每走四个单位，纵向走三个单位，实际沿线走五个单位。用实际长度除以横向长度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$u-v$",
-              "B": "$u+v$",
-              "C": "$|u-v|$",
-              "D": "$1+u+v$"
+              "A": "五，直接取整段长度",
+              "B": "四分之五",
+              "C": "四分之三",
+              "D": "负四分之五"
             },
             "distractor_misconceptions": {
-              "A": "uc_arc_len_ds_missing_one",
-              "C": "uc_subst_sqrt_quad_sign",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "C": "uc_arc_len_ds_missing_one",
+              "D": "uc_subst_sqrt_quad_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把斜率平方再加 1，尝试配方，开平方时结合取值范围选符号。"
+                "prompt_zh": "用整段的水平跨度和竖直跨度作勾股计算，再换成单位水平跨度的结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对任意实数 $w$，$\\sqrt{w^2}$ 都等于 $w$ 吗？",
+                "prompt_zh": "整段的竖直跨度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，平方可以直接约掉",
-                  "不一定，是 $|w|$"
+                  "四，只看右端的高度",
+                  "三，截距在两端相减时消去"
                 ],
-                "sub_expected": "不一定，是 $|w|$",
+                "sub_expected": "三，截距在两端相减时消去",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "因 $1+(u-v)^2=(u+v)^2$，再由两项为正确定根号的符号。 对应结论为“$u+v$”。"
+                "prompt_zh": "横向每走四个单位，纵向走三个单位，实际沿线走五个单位。用实际长度除以横向长度。 对应结论为“四分之五”。"
               }
             ]
           },
@@ -6099,18 +6099,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把斜率平方再加 1，尝试配方，开平方时结合取值范围选符号。"
+                "prompt_zh": "旋转半径随横坐标线性变化，把周长和弧长微元相乘，再以整个圆台的侧面积核验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $y'(x)=k$ 是常数且水平跨度为 $L>0$，弧长是什么？",
+                "prompt_zh": "这里的侧面积要不要再加两个底面的圆面积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$L|k|$",
-                  "$L\\sqrt{1+k^2}$"
+                  "要，封闭体的表面都算进去",
+                  "不要，只计算线段扫过的曲面"
                 ],
-                "sub_expected": "$L\\sqrt{1+k^2}$",
+                "sub_expected": "不要，只计算线段扫过的曲面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6558,7 +6558,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确定旋转半径，再独立计算弧长微元。参数化时两个坐标对参数的导数都要计入。"
+              "prompt_zh": "把极短的一段母线近似成等半径的细带，想想沿圆周展开后的另一条边是什么。"
             },
             {
               "level": 2,
@@ -6708,12 +6708,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若参数恰好是横坐标，横坐标对参数的导数是多少？",
+            "point_zh": "若只把纵坐标改成 $4t$，旋转生成的曲面会变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "如果曲面被母线重复扫过，直接逐段相加会怎样？",
+            "point_zh": "母线终点到横轴的距离是多少？",
             "required": true
           }
         ],
@@ -6723,47 +6723,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "沿参数曲线 $x=\\varphi(t),y=\\psi(t)$ 取 $dt>0$。绕横轴转一周，母线长度要乘哪一个因子才能得到侧面积微元？",
-            "action_zh": "侧面积用纬圆周长乘母线长度，纬圆半径是到横轴的垂距。",
-            "why_zh": "侧面积用纬圆周长乘母线长度，纬圆半径是到横轴的垂距。",
+            "prompt_zh": "对于 $x=3t,\\ y=-4t,\\ 0\\le t\\le1$，绕横轴转动时的半径和曲线的参数速度大小依次如何表示？",
+            "action_zh": "旋转半径用纵坐标的绝对值，速度大小由两个坐标的导数作平方和再开根得到。",
+            "why_zh": "旋转半径用纵坐标的绝对值，速度大小由两个坐标的导数作平方和再开根得到。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$2\\pi|\\varphi(t)|$",
-              "B": "$\\pi\\psi^2(t)$",
-              "C": "$2\\pi|\\psi(t)|$",
-              "D": "$2\\pi\\sqrt{\\varphi^2(t)+\\psi^2(t)}$"
+              "A": "$3t$ 与五",
+              "B": "$-4t$ 与五",
+              "C": "$4t$ 与三",
+              "D": "$4t$ 与五"
             },
             "distractor_misconceptions": {
-              "A": "uc_arc_len_ds_missing_one",
-              "B": "uc_rev_shell_vs_disk_mix",
-              "D": "uc_rev_vol_washer_sub_err"
+              "A": "uc_rev_shell_vs_disk_mix",
+              "B": "uc_rev_vol_washer_sub_err",
+              "C": "uc_arc_len_ds_missing_one"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定旋转半径，再独立计算弧长微元。参数化时两个坐标对参数的导数都要计入。"
+                "prompt_zh": "把位置向量和速度向量分开，注意到轴的距离能否带负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若参数恰好是横坐标，横坐标对参数的导数是多少？",
+                "prompt_zh": "若只把纵坐标改成 $4t$，旋转生成的曲面会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零，因为参数化后横坐标保持固定",
-                  "一，因为横坐标函数是 $x(t)=t$"
+                  "不会，到轴距离和横坐标都没变",
+                  "会，原来的面积应为负"
                 ],
-                "sub_expected": "一，因为横坐标函数是 $x(t)=t$",
+                "sub_expected": "不会，到轴距离和横坐标都没变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "侧面积用纬圆周长乘母线长度，纬圆半径是到横轴的垂距。 对应结论为“$2\\pi|\\psi(t)|$”。"
+                "prompt_zh": "旋转半径用纵坐标的绝对值，速度大小由两个坐标的导数作平方和再开根得到。 对应结论为“$4t$ 与五”。"
               }
             ]
           },
@@ -6795,18 +6795,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定旋转半径，再独立计算弧长微元。参数化时两个坐标对参数的导数都要计入。"
+                "prompt_zh": "用每个参数值处的圆周长乘弧长微元，最后以圆锥侧面积公式检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果曲面被母线重复扫过，直接逐段相加会怎样？",
+                "prompt_zh": "母线终点到横轴的距离是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定不重复，弧长总是非负",
-                  "可能重复计面积，应先分清覆盖次数"
+                  "四，取末端纵坐标的绝对值",
+                  "五，取母线长度"
                 ],
-                "sub_expected": "可能重复计面积，应先分清覆盖次数",
+                "sub_expected": "四，取末端纵坐标的绝对值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6952,7 +6952,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "化简速度平方后再开根。对称区间可分成若干段，逐段判断三角函数的正负。"
+              "prompt_zh": "分别估计两个坐标在短时间内的增量，再用勾股关系合成路程。"
             },
             {
               "level": 2,
@@ -7102,12 +7102,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "参数速度大小能否因曲线回转而变成负数？",
+            "point_zh": "在 $t=\\pi$ 处，横向速度和纵向速度哪一个为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在 $0<t<2\\pi$，$\\sin(t/2)$ 的符号如何？",
+            "point_zh": "若令 $u=t/2$，从零到圆周率的两倍这一段在新变量下走过多少？",
             "required": true
           }
         ],
@@ -7117,47 +7117,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "分段光滑的平面参数曲线以 $t$ 递增描画。由速度大小计算弧长的微元是哪一个？",
-            "action_zh": "两坐标增量是一小段弦的正交分量，斜边长由平方和开方得到。",
-            "why_zh": "两坐标增量是一小段弦的正交分量，斜边长由平方和开方得到。",
+            "prompt_zh": "摆线 $x=a(t-\\sin t),\\ y=a(1-\\cos t)$，$a>0$。在 $0\\le t\\le2\\pi$ 上，参数速度大小的通式是什么？",
+            "action_zh": "两个导数的平方和化成 $2a^2(1-\\cos t)$，再用半角公式。半角在 $[0,\\pi]$ 内，正弦非负。",
+            "why_zh": "两个导数的平方和化成 $2a^2(1-\\cos t)$，再用半角公式。半角在 $[0,\\pi]$ 内，正弦非负。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$(|x'|+|y'|)\\,dt$",
-              "B": "$\\sqrt{x'(t)+y'(t)}\\,dt$",
-              "C": "$|y'(t)|\\,dt$",
-              "D": "$\\sqrt{[x'(t)]^2+[y'(t)]^2}\\,dt$"
+              "A": "$2a|\\sin t|$",
+              "B": "$-2a\\sin(t/2)$",
+              "C": "$a(1-\\cos t)$",
+              "D": "$2a\\sin(t/2)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_arc_len_ds_missing_one",
+              "A": "integral_bounds_not_updated",
               "B": "uc_subst_sqrt_quad_sign",
-              "C": "integral_bounds_not_updated"
+              "C": "uc_arc_len_ds_missing_one"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "化简速度平方后再开根。对称区间可分成若干段，逐段判断三角函数的正负。"
+                "prompt_zh": "先算平方和，把三角函数的平方项合并，开方前检查半角范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "参数速度大小能否因曲线回转而变成负数？",
+                "prompt_zh": "在 $t=\\pi$ 处，横向速度和纵向速度哪一个为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，速度模非负",
-                  "能，回转段要扣掉"
+                  "纵向速度为零",
+                  "横向速度为零"
                 ],
-                "sub_expected": "不能，速度模非负",
+                "sub_expected": "纵向速度为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两坐标增量是一小段弦的正交分量，斜边长由平方和开方得到。 对应结论为“$\\sqrt{[x'(t)]^2+[y'(t)]^2}\\,dt$”。"
+                "prompt_zh": "两个导数的平方和化成 $2a^2(1-\\cos t)$，再用半角公式。半角在 $[0,\\pi]$ 内，正弦非负。 对应结论为“$2a\\sin(t/2)$”。"
               }
             ]
           },
@@ -7189,18 +7189,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "化简速度平方后再开根。对称区间可分成若干段，逐段判断三角函数的正负。"
+                "prompt_zh": "将高度改写成半角正弦的平方，乘上速度和圆周系数，再把积分限改成半角范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在 $0<t<2\\pi$，$\\sin(t/2)$ 的符号如何？",
+                "prompt_zh": "若令 $u=t/2$，从零到圆周率的两倍这一段在新变量下走过多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为正",
-                  "前正后负"
+                  "走过 $2\\pi$，角度不变",
+                  "走过 $\\pi$，区间长度减半"
                 ],
-                "sub_expected": "为正",
+                "sub_expected": "走过 $\\pi$，区间长度减半",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7648,7 +7648,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在同一坐标系中标出出口和薄水层的位置，求高度差。截面积变化时要用薄层所在处的面积。"
+              "prompt_zh": "按体积、质量、重力的顺序写出每一层的量，找出与距离相乘能得到功的那一步。"
             },
             {
               "level": 2,
@@ -7798,12 +7798,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "出口升高一段距离，所有被抽出的水层都要多走这段距离吗？",
+            "point_zh": "最上层的水刚到桶口时提升了多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "圆锥中半径随高度成正比，水平截面积随高度的几次方变化？",
+            "point_zh": "均匀圆柱水体从桶底装至半桶，重心离桶底多高？",
             "required": true
           }
         ],
@@ -7813,47 +7813,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "一层体积为 $A(x)\\,dx$ 的水密度为 $\\rho$，重力加速度为 $g$。提升这层水至出口时，哪一项应乘以竖直提升距离才是克服重力的微元功？",
-            "action_zh": "密度乘体积是质量，质量再乘重力加速度才是重力。",
-            "why_zh": "密度乘体积是质量，质量再乘重力加速度才是重力。",
+            "prompt_zh": "从圆柱桶底向上量 $y$，桶高 $H$ 且水深 $H/2$。要抽到桶口，每层水的高度范围与提升距离怎样配对？",
+            "action_zh": "积分只覆盖有水的部分，目标高度却在桶口。两种高度要从同一个零点计量。",
+            "why_zh": "积分只覆盖有水的部分，目标高度却在桶口。两种高度要从同一个零点计量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\rho g A(x)\\,dx$",
-              "B": "$\\rho A(x)\\,dx$",
-              "C": "$\\rho g\\,dx$",
-              "D": "$g A(x)\\,dx$"
+              "A": "$0\\le y\\le H$，提升 $H-y$",
+              "B": "$0\\le y\\le H/2$，提升 $H/2-y$",
+              "C": "$0\\le y\\le H/2$，提升 $H-y$",
+              "D": "$0\\le y\\le H/2$，提升 $y$"
             },
             "distractor_misconceptions": {
-              "B": "uc_phys_work_depth_var_err",
-              "C": "coefficient_dropped",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "B": "coefficient_dropped",
+              "D": "uc_phys_work_depth_var_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在同一坐标系中标出出口和薄水层的位置，求高度差。截面积变化时要用薄层所在处的面积。"
+                "prompt_zh": "分别画出桶底、水面和桶口，用目标高度减去薄层原来的高度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "出口升高一段距离，所有被抽出的水层都要多走这段距离吗？",
+                "prompt_zh": "最上层的水刚到桶口时提升了多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，每层都要到达同一新出口",
-                  "否，只有表层需要多走"
+                  "零，水面就是桶口",
+                  "桶高的一半，起点在水面"
                 ],
-                "sub_expected": "是，每层都要到达同一新出口",
+                "sub_expected": "桶高的一半，起点在水面",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "密度乘体积是质量，质量再乘重力加速度才是重力。 对应结论为“$\\rho g A(x)\\,dx$”。"
+                "prompt_zh": "积分只覆盖有水的部分，目标高度却在桶口。两种高度要从同一个零点计量。 对应结论为“$0\\le y\\le H/2$，提升 $H-y$”。"
               }
             ]
           },
@@ -7885,18 +7885,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在同一坐标系中标出出口和薄水层的位置，求高度差。截面积变化时要用薄层所在处的面积。"
+                "prompt_zh": "先求总质量，再用水的初始重心高度计算平均提升距离，对照按层积分的结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "圆锥中半径随高度成正比，水平截面积随高度的几次方变化？",
+                "prompt_zh": "均匀圆柱水体从桶底装至半桶，重心离桶底多高？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二次方",
-                  "一次方"
+                  "桶高的四分之一",
+                  "桶高的二分之一"
                 ],
-                "sub_expected": "二次方",
+                "sub_expected": "桶高的四分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8042,7 +8042,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每个微元用自身的质量和到出口的竖直距离计算功。部分抽取时先标出实际移走的水层。"
+              "prompt_zh": "在通过竖直轴的截面上画出直角三角形，标明球半径、深度与水平截面半径各是哪一边。"
             },
             {
               "level": 2,
@@ -8192,12 +8192,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "均匀链条每段被提升的高度一定都等于链长吗？",
+            "point_zh": "当薄层接近半球底点时，水平截面面积趋向什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若水面从池口下降到深度 $h$，从池口向下量深度时移走的是哪一段？",
+            "point_zh": "若半径加倍，密度和重力加速度不变，体积与平均提升距离各放大几倍？",
             "required": true
           }
         ],
@@ -8207,47 +8207,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "对装满水的半球碗，半径为 $R$。自碗口水平面向下量深度 $x$，截面半径 $r$ 满足哪一关系？",
-            "action_zh": "球心在碗口平面上，半径、深度与截面半径构成直角三角形。",
-            "why_zh": "球心在碗口平面上，半径、深度与截面半径构成直角三角形。",
+            "prompt_zh": "以半球碗口为零点，向下深度为 $z$，其中 $0<z<R$。作功积分中的水平截面积与提升距离的乘积通式是哪一项？",
+            "action_zh": "水平截面是圆盘，半径平方由球面方程给出。水升到零深度处，经过的竖直距离就是起始深度。",
+            "why_zh": "水平截面是圆盘，半径平方由球面方程给出。水升到零深度处，经过的竖直距离就是起始深度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$r^2+x^2=R^2$",
-              "B": "$r+x=R$",
-              "C": "$r^2+(R-x)^2=R^2$",
-              "D": "$r=R$"
+              "A": "$\\pi(R-z)^2 z$",
+              "B": "$\\pi(R^2-z^2)(R-z)$",
+              "C": "$\\pi R^2 z$",
+              "D": "$\\pi(R^2-z^2)z$"
             },
             "distractor_misconceptions": {
+              "A": "uc_rev_vol_washer_sub_err",
               "B": "uc_phys_work_depth_var_err",
-              "C": "uc_rev_vol_washer_sub_err",
-              "D": "integral_bounds_not_updated"
+              "C": "integral_bounds_not_updated"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每个微元用自身的质量和到出口的竖直距离计算功。部分抽取时先标出实际移走的水层。"
+                "prompt_zh": "在轴截面中用勾股关系求圆盘半径，再确认深度的起算位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "均匀链条每段被提升的高度一定都等于链长吗？",
+                "prompt_zh": "当薄层接近半球底点时，水平截面面积趋向什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，链长固定",
-                  "不一定，要看每段初始位置"
+                  "趋于最大圆面积，水最深",
+                  "趋于零，截面缩成一点"
                 ],
-                "sub_expected": "不一定，要看每段初始位置",
+                "sub_expected": "趋于零，截面缩成一点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "球心在碗口平面上，半径、深度与截面半径构成直角三角形。 对应结论为“$r^2+x^2=R^2$”。"
+                "prompt_zh": "水平截面是圆盘，半径平方由球面方程给出。水升到零深度处，经过的竖直距离就是起始深度。 对应结论为“$\\pi(R^2-z^2)z$”。"
               }
             ]
           },
@@ -8279,18 +8279,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每个微元用自身的质量和到出口的竖直距离计算功。部分抽取时先标出实际移走的水层。"
+                "prompt_zh": "把距离与截面积之积乘单位体积的重力，从碗口积分到碗底，再用量纲检查结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若水面从池口下降到深度 $h$，从池口向下量深度时移走的是哪一段？",
+                "prompt_zh": "若半径加倍，密度和重力加速度不变，体积与平均提升距离各放大几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$[h,H]$，其中 $H$ 是池子总深度",
-                  "$[0,h]$"
+                  "体积八倍，平均距离两倍",
+                  "体积四倍，平均距离两倍"
                 ],
-                "sub_expected": "$[0,h]$",
+                "sub_expected": "体积八倍，平均距离两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8436,7 +8436,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用竖直深度计算压强，用沿板的实际长度计算面积。先确定每个坐标的原点与正方向。"
+              "prompt_zh": "先由水面以下的竖直距离确定局部表压，再判断面积怎样进入合力大小的计算。"
             },
             {
               "level": 2,
@@ -8586,12 +8586,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "斜板与水平面成角 $\\theta$，沿板向下走 $ds$，竖直水深增加多少？",
+            "point_zh": "在一半的深度，板宽应为多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从池底向上量 $y$，液面高 $H$ 时，局部水深为多少？",
+            "point_zh": "从液面下量，表压随深度怎样变化？",
             "required": true
           }
         ],
@@ -8601,47 +8601,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "水中一块浸没的平面薄板，竖直水深为 $x$ 的小片面积为 $dA$。密度恒为 $\\rho$，只计表压时，哪项表示作用于它的压力大小？",
-            "action_zh": "表压随实际竖直水深线性增加，压力大小等于压强乘受压面积。",
-            "why_zh": "表压随实际竖直水深线性增加，压力大小等于压强乘受压面积。",
+            "prompt_zh": "从液面向下量深度 $z$，三角形板在深度 $H$ 处底边长 $w$，顶点在液面。在 $0<z<H$ 处水平条的宽度通式是什么？",
+            "action_zh": "由同一顶点截出的两个三角形相似，水平边长度与距顶点的竖直距离成正比，底边给出定标值。",
+            "why_zh": "由同一顶点截出的两个三角形相似，水平边长度与距顶点的竖直距离成正比，底边给出定标值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$\\rho g\\,dA$",
-              "B": "$\\rho gx$",
-              "C": "$\\rho gx^2\\,dA$",
-              "D": "$\\rho gx\\,dA$"
+              "A": "$w$",
+              "B": "$wz/H$",
+              "C": "$wz/(2H)$",
+              "D": "$w(H-z)/H$"
             },
             "distractor_misconceptions": {
-              "A": "uc_phys_work_depth_var_err",
-              "B": "coefficient_dropped",
-              "C": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "C": "coefficient_dropped",
+              "D": "uc_phys_work_depth_var_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用竖直深度计算压强，用沿板的实际长度计算面积。先确定每个坐标的原点与正方向。"
+                "prompt_zh": "用平行于底边的线段切出小三角形，写出它的高与整块板高度之比。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "斜板与水平面成角 $\\theta$，沿板向下走 $ds$，竖直水深增加多少？",
+                "prompt_zh": "在一半的深度，板宽应为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sin\\theta\\,ds$",
-                  "$ds/\\sin\\theta$"
+                  "底边宽的四分之一，用面积比作长度比",
+                  "底边宽的一半，相似比为二分之一"
                 ],
-                "sub_expected": "$\\sin\\theta\\,ds$",
+                "sub_expected": "底边宽的一半，相似比为二分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "表压随实际竖直水深线性增加，压力大小等于压强乘受压面积。 对应结论为“$\\rho gx\\,dA$”。"
+                "prompt_zh": "由同一顶点截出的两个三角形相似，水平边长度与距顶点的竖直距离成正比，底边给出定标值。 对应结论为“$wz/H$”。"
               }
             ]
           },
@@ -8673,18 +8673,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用竖直深度计算压强，用沿板的实际长度计算面积。先确定每个坐标的原点与正方向。"
+                "prompt_zh": "先由深度确定压强，再乘条宽和厚度。沿深度积分时检查两个随深度变化的因子是否都已计入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从池底向上量 $y$，液面高 $H$ 时，局部水深为多少？",
+                "prompt_zh": "从液面下量，表压随深度怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$H-y$",
-                  "$y$"
+                  "处处相同，因为密度恒定",
+                  "与深度成正比，液面处为零"
                 ],
-                "sub_expected": "$H-y$",
+                "sub_expected": "与深度成正比，液面处为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9437,7 +9437,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先积分求区间内的变化量，再把给定的起点量加上，最后代入起点检查。"
+              "prompt_zh": "用一个带非零初值的线性总量函数作检验，看看积分结果包含哪些信息。"
             },
             {
               "level": 2,
@@ -9587,12 +9587,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "边际成本能单独确定固定成本吗？",
+            "point_zh": "从二到四，边际收益的值依次是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在利润等于收益减成本的模型中，若零产量时收益为零而固定成本为正，初始利润是什么符号？",
+            "point_zh": "起点收益已经给定，若将整条收益函数上移一单位，还满足原初值吗？",
             "required": true
           }
         ],
@@ -9602,19 +9602,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "连续的边际量是总量函数 $F(Q)$ 的导数。从 $Q_1$ 到 $Q_2$ 对边际量积分，直接得到什么？",
-            "action_zh": "导数的定积分等于函数的增量。若要知道终值，还需要起点值。",
-            "why_zh": "导数的定积分等于函数的增量。若要知道终值，还需要起点值。",
+            "prompt_zh": "已知 $R'(Q)=8-Q$，从产量二到产量四，总收益的改变量是多少？",
+            "action_zh": "边际收益随产量线性变化，取两端边际收益的平均值乘产量差，得到该段总收益的增量。",
+            "why_zh": "边际收益随产量线性变化，取两端边际收益的平均值乘产量差，得到该段总收益的增量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$F(Q_2)$",
-              "B": "$F(Q_1)-F(Q_2)$",
-              "C": "$F(Q_2)/Q_2$",
-              "D": "$F(Q_2)-F(Q_1)$"
+              "A": "四，等于终点的边际收益",
+              "B": "二十四，直接代上限到无常数的原函数",
+              "C": "十四，改从零产量开始积分到二",
+              "D": "十"
             },
             "distractor_misconceptions": {
               "A": "uc_econ_demand_elasticity_err",
@@ -9625,24 +9625,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先积分求区间内的变化量，再把给定的起点量加上，最后代入起点检查。"
+                "prompt_zh": "把边际收益图上的这部分看成梯形，先算两端的高度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "边际成本能单独确定固定成本吗？",
+                "prompt_zh": "从二到四，边际收益的值依次是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，边际成本在零点的值就是固定成本",
-                  "不能，常数求导为零"
+                  "二和四，直接读取产量",
+                  "六和四，按自变量分别代入"
                 ],
-                "sub_expected": "不能，常数求导为零",
+                "sub_expected": "六和四，按自变量分别代入",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "导数的定积分等于函数的增量。若要知道终值，还需要起点值。 对应结论为“$F(Q_2)-F(Q_1)$”。"
+                "prompt_zh": "边际收益随产量线性变化，取两端边际收益的平均值乘产量差，得到该段总收益的增量。 对应结论为“十”。"
               }
             ]
           },
@@ -9674,18 +9674,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先积分求区间内的变化量，再把给定的起点量加上，最后代入起点检查。"
+                "prompt_zh": "先确定已知收益对应的起点，再沿产量增加的方向加上这一段收益变化量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在利润等于收益减成本的模型中，若零产量时收益为零而固定成本为正，初始利润是什么符号？",
+                "prompt_zh": "起点收益已经给定，若将整条收益函数上移一单位，还满足原初值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正，未生产时固定成本记作收入",
-                  "负，初始利润是固定成本的相反数"
+                  "满足，因为导数没有变化",
+                  "不满足，起点值也会增加一"
                 ],
-                "sub_expected": "负，初始利润是固定成本的相反数",
+                "sub_expected": "不满足，起点值也会增加一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9830,7 +9830,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在均衡数量左侧，分别从支付意愿和实际价格、实际价格和供给价格的差计算剩余。"
+              "prompt_zh": "在图上分别确定成交量的宽度和单位支付价格的高度，区分实付金额与支付意愿。"
             },
             {
               "level": 2,
@@ -9980,12 +9980,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "相加两种剩余时实际支付的矩形项能否消去？",
+            "point_zh": "若一个代数根给出负的数量，它属于题设的均衡点吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "线性需求曲线与水平价格线交于均衡点时，消费者剩余区域是什么形状？",
+            "point_zh": "若在求和时将成交价上方和下方两块高度相加，成交价如何出现？",
             "required": true
           }
         ],
@@ -9995,47 +9995,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "在单一成交价 $p_0$ 下售出 $Q_0$ 个单位，消费者实际总支付在价格与数量平面上是哪一项？",
-            "action_zh": "每单位都按同一个市场价成交，实际支出等于单价乘数量。",
-            "why_zh": "每单位都按同一个市场价成交，实际支出等于单价乘数量。",
+            "prompt_zh": "对 $p_d(Q)=13-Q^2$ 和 $p_s(Q)=1+Q$，非负均衡数量与对应的价格分别是多少？",
+            "action_zh": "令两个价格相等，所得二次方程有一正一负两个根，只保留非负根。将它代入任一价格式复核。",
+            "why_zh": "令两个价格相等，所得二次方程有一正一负两个根，只保留非负根。将它代入任一价格式复核。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "需求曲线下总面积",
-              "B": "供给曲线下总面积",
-              "C": "矩形面积 $p_0Q_0$",
-              "D": "需求与供给曲线围成的面积"
+              "A": "三和十六",
+              "B": "负四和负三",
+              "C": "三和四",
+              "D": "四和三"
             },
             "distractor_misconceptions": {
-              "A": "uc_econ_surplus_integral_dir",
-              "B": "uc_econ_demand_elasticity_err",
-              "D": "uc_defint_signed_area_mix"
+              "A": "uc_defint_signed_area_mix",
+              "B": "uc_econ_surplus_integral_dir",
+              "D": "uc_econ_demand_elasticity_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在均衡数量左侧，分别从支付意愿和实际价格、实际价格和供给价格的差计算剩余。"
+                "prompt_zh": "先列同一数量下两种价格相等的方程，求出所有代数根，再按数量的范围筛选。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相加两种剩余时实际支付的矩形项能否消去？",
+                "prompt_zh": "若一个代数根给出负的数量，它属于题设的均衡点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，一项减去而另一项加上",
-                  "不能，两项均要减去"
+                  "属于，价格式相等即可",
+                  "不属于，题设限定数量非负"
                 ],
-                "sub_expected": "可以，一项减去而另一项加上",
+                "sub_expected": "不属于，题设限定数量非负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每单位都按同一个市场价成交，实际支出等于单价乘数量。 对应结论为“矩形面积 $p_0Q_0$”。"
+                "prompt_zh": "令两个价格相等，所得二次方程有一正一负两个根，只保留非负根。将它代入任一价格式复核。 对应结论为“三和四”。"
               }
             ]
           },
@@ -10067,18 +10067,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在均衡数量左侧，分别从支付意愿和实际价格、实际价格和供给价格的差计算剩余。"
+                "prompt_zh": "将两种剩余的竖条高度相加，化简后检验在均衡数量左边哪条曲线更高。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "线性需求曲线与水平价格线交于均衡点时，消费者剩余区域是什么形状？",
+                "prompt_zh": "若在求和时将成交价上方和下方两块高度相加，成交价如何出现？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直角三角形",
-                  "整个支付矩形"
+                  "一正一负，相加消去",
+                  "两次同号，结果含两倍成交价"
                 ],
-                "sub_expected": "直角三角形",
+                "sub_expected": "一正一负，相加消去",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10223,7 +10223,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把每笔现金流标到时间轴上，算清距离估值时点还有多久。极值题要同时考虑可行区间端点。"
+              "prompt_zh": "将折算所得再按同一利率向前复利增长，检查到期能否恰好恢复单位收入。"
             },
             {
               "level": 2,
@@ -10373,12 +10373,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若末期刚好收到一笔款项，求当期终值还要再计整段利息吗？",
+            "point_zh": "若在零时刻立即变现，贴现因子应是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若净现值在整个闭区间上严格递减，最大值出现在哪里？",
+            "point_zh": "在闭区间内，若一阶导数在某内点左侧严格为正、右侧严格为负，该点对应什么变化？",
             "required": true
           }
         ],
@@ -10388,47 +10388,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u06.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "连续复利年利率为常数 $r>0$，把第 $t$ 年末的单位收入折算回时刻零，应乘什么？",
-            "action_zh": "从时刻零增长到 $t$ 的倍数为 $e^{rt}$，向前折算使用它的倒数。",
-            "why_zh": "从时刻零增长到 $t$ 的倍数为 $e^{rt}$，向前折算使用它的倒数。",
+            "prompt_zh": "在时刻 $t$ 变现得到 $1+t$，连续贴现率为 $1/3$，相对时刻零的现值函数是哪一个？",
+            "action_zh": "从变现时刻折回零时刻要逆用连续复利增长因子，折算的时间长度就是变现时刻与零时刻之差。",
+            "why_zh": "从变现时刻折回零时刻要逆用连续复利增长因子，折算的时间长度就是变现时刻与零时刻之差。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$e^{rt}$",
-              "B": "$e^{-rt}$",
-              "C": "$1+rt$",
-              "D": "$e^{-r/t}$"
+              "A": "$(1+t)e^{-(4-t)/3}$",
+              "B": "$(1+t)e^{-t/3}$",
+              "C": "$(1+t)e^{t/3}$",
+              "D": "$(1+t)/3$"
             },
             "distractor_misconceptions": {
-              "A": "uc_econ_demand_elasticity_err",
-              "C": "uc_fermat_boundary_non_diff",
-              "D": "integral_bounds_not_updated"
+              "A": "integral_bounds_not_updated",
+              "C": "uc_econ_demand_elasticity_err",
+              "D": "uc_fermat_boundary_non_diff"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每笔现金流标到时间轴上，算清距离估值时点还有多久。极值题要同时考虑可行区间端点。"
+                "prompt_zh": "先写出变现时的金额，再辨认从估值时点到收到款项经过了多少时间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若末期刚好收到一笔款项，求当期终值还要再计整段利息吗？",
+                "prompt_zh": "若在零时刻立即变现，贴现因子应是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，所有存款计息时间一样",
-                  "不需要，剩余计息时间为零"
+                  "一，未发生时间折算",
+                  "零，没有经过时间"
                 ],
-                "sub_expected": "不需要，剩余计息时间为零",
+                "sub_expected": "一，未发生时间折算",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从时刻零增长到 $t$ 的倍数为 $e^{rt}$，向前折算使用它的倒数。 对应结论为“$e^{-rt}$”。"
+                "prompt_zh": "从变现时刻折回零时刻要逆用连续复利增长因子，折算的时间长度就是变现时刻与零时刻之差。 对应结论为“$(1+t)e^{-t/3}$”。"
               }
             ]
           },
@@ -10460,18 +10460,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每笔现金流标到时间轴上，算清距离估值时点还有多久。极值题要同时考虑可行区间端点。"
+                "prompt_zh": "对现值函数按乘积求导，利用指数因子恒正判断单调性，再检查两个端点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若净现值在整个闭区间上严格递减，最大值出现在哪里？",
+                "prompt_zh": "在闭区间内，若一阶导数在某内点左侧严格为正、右侧严格为负，该点对应什么变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定在内点",
-                  "左端点"
+                  "函数先减少后增加",
+                  "函数先增加后减少"
                 ],
-                "sub_expected": "左端点",
+                "sub_expected": "函数先增加后减少",
                 "sub_checker": "check_closed_choice"
               },
               {

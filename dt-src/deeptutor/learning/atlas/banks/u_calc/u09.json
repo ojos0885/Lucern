@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对根式、对数和分母分别列出约束，取交集。等号是否允许决定边界的归属。"
+              "prompt_zh": "比较圆盘的内点、圆周点与外点。将以待判定点为圆心的小邻域不断缩小，观察它与集合及补集的相交情况。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非空有界开圆盘是否包含圆周点？",
+            "point_zh": "点 $(0,-1)$ 处的实对数是否有定义？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "闭集的边界点是否一定属于闭集？",
+            "point_zh": "定义域内存在 $y=0$ 的点吗？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "一个点是集合的边界点，要求它的每个开圆邻域有什么性质？",
-            "action_zh": "边界点可属于集合也可不属于集合，但任何小邻域都无法仅落在一侧。",
-            "why_zh": "边界点可属于集合也可不属于集合，但任何小邻域都无法仅落在一侧。",
+            "prompt_zh": "实函数 $\\ln(y^2-x^2)$ 在平面上的定义域可等价地写成什么条件？",
+            "action_zh": "对数真数必须严格为正。两个平方比较大小等价于比较原数的绝对值，不能漏掉纵坐标为负的区域。",
+            "why_zh": "对数真数必须严格为正。两个平方比较大小等价于比较原数的绝对值，不能漏掉纵坐标为负的区域。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "完全包含于集合",
-              "B": "同时含集合中的点和补集中的点",
-              "C": "完全包含于补集",
-              "D": "只要求该点本身属于集合"
+              "A": "$|y|\\ge |x|$",
+              "B": "$|y|\\ne|x|$",
+              "C": "$|y|>|x|$",
+              "D": "只须 $y>x$"
             },
             "distractor_misconceptions": {
               "A": "uc_domain_comp_inv_miss",
-              "C": "uc_multivar_limit_path",
-              "D": "uc_eps_delta_quantifier"
+              "B": "uc_eps_delta_quantifier",
+              "D": "uc_multivar_limit_path"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对根式、对数和分母分别列出约束，取交集。等号是否允许决定边界的归属。"
+                "prompt_zh": "先给真数列出严格不等式，再分别试验纵坐标正、负和零的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非空有界开圆盘是否包含圆周点？",
+                "prompt_zh": "点 $(0,-1)$ 处的实对数是否有定义？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不包含",
-                  "包含全部圆周"
+                  "没有，纵坐标为负",
+                  "有，真数等于一"
                 ],
-                "sub_expected": "不包含",
+                "sub_expected": "有，真数等于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "边界点可属于集合也可不属于集合，但任何小邻域都无法仅落在一侧。 对应结论为“同时含集合中的点和补集中的点”。"
+                "prompt_zh": "对数真数必须严格为正。两个平方比较大小等价于比较原数的绝对值，不能漏掉纵坐标为负的区域。 对应结论为“$|y|>|x|$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对根式、对数和分母分别列出约束，取交集。等号是否允许决定边界的归属。"
+                "prompt_zh": "按纵坐标的符号把区域画出来，再考虑连接上下两点的连续路径是否一定穿过被排除的集合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "闭集的边界点是否一定属于闭集？",
+                "prompt_zh": "定义域内存在 $y=0$ 的点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，闭集包含所有边界点",
-                  "不一定，取决于极限方向"
+                  "存在，只要横坐标非零",
+                  "不存在，此时真数不大于零"
                 ],
-                "sub_expected": "是，闭集包含所有边界点",
+                "sub_expected": "不存在，此时真数不大于零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -473,7 +473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "存在性要控制邻域内所有点。要否定存在性，可尝试让分母中不同次项保持同阶。"
+              "prompt_zh": "允许角度随着半径变化时，同一个半径阈值要覆盖哪些方向？注意量词的先后。"
             },
             {
               "level": 2,
@@ -623,12 +623,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两条合法路径得到不同极限，重极限能存在吗？",
+            "point_zh": "若沿 $x=y$ 趋于原点，分母的两项谁是高阶无穷小？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "固定极角得到的半径阈值若随角度趋于零，可直接用作统一阈值吗？",
+            "point_zh": "只沿所有过原点直线得到同一个极限，就能保证二元极限存在吗？",
             "required": true
           }
         ],
@@ -638,47 +638,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "极坐标下想用 $r$ 的函数夹逼误差，关键在怎样选择上界？",
-            "action_zh": "趋近原点时角度也可能随半径变化。上界若只依赖半径，就能对整个去心邻域起作用。",
-            "why_zh": "趋近原点时角度也可能随半径变化。上界若只依赖半径，就能对整个去心邻域起作用。",
+            "prompt_zh": "函数 $xy^2/(x^2+y^4)$ 的分母在原点附近有两个不同次数的项。若令 $x=y^m$，$m$ 为正整数，怎样选 $m$ 才使两项同阶？",
+            "action_zh": "代换后要比较两项关于同一个变量的幂次。第一项还要平方，不能只看代入时的指数。",
+            "why_zh": "代换后要比较两项关于同一个变量的幂次。第一项还要平方，不能只看代入时的指数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "能同时控制所有允许角度并趋于零",
-              "B": "只需分别对两个坐标轴成立",
-              "C": "只需角度固定时趋于零",
-              "D": "上界只要有界即可"
+              "A": "取四，直接照抄另一项的幂次",
+              "B": "取一，直线已覆盖所有趋近方式",
+              "C": "任意正整数都行，因为两项都趋于零",
+              "D": "取二，使 $2m=4$"
             },
             "distractor_misconceptions": {
+              "A": "uc_squeeze_mono_bound_miss",
               "B": "uc_multivar_limit_path",
-              "C": "uc_squeeze_mono_bound_miss",
-              "D": "uc_eps_delta_quantifier"
+              "C": "uc_eps_delta_quantifier"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "存在性要控制邻域内所有点。要否定存在性，可尝试让分母中不同次项保持同阶。"
+                "prompt_zh": "只对分母作代入，先不计算整式的极限。将两项都写成关于纵坐标的幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两条合法路径得到不同极限，重极限能存在吗？",
+                "prompt_zh": "若沿 $x=y$ 趋于原点，分母的两项谁是高阶无穷小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取两个值的平均",
-                  "不能，违反唯一性"
+                  "四次项相对于二次项是高阶无穷小",
+                  "两项同阶，因为系数相同"
                 ],
-                "sub_expected": "不能，违反唯一性",
+                "sub_expected": "四次项相对于二次项是高阶无穷小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "趋近原点时角度也可能随半径变化。上界若只依赖半径，就能对整个去心邻域起作用。 对应结论为“能同时控制所有允许角度并趋于零”。"
+                "prompt_zh": "代换后要比较两项关于同一个变量的幂次。第一项还要平方，不能只看代入时的指数。 对应结论为“取二，使 $2m=4$”。"
               }
             ]
           },
@@ -710,18 +710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "存在性要控制邻域内所有点。要否定存在性，可尝试让分母中不同次项保持同阶。"
+                "prompt_zh": "比较这条曲线与一条坐标轴上的极限，检查路径是否在去心定义域内，并区分否定和证明存在所需的证据。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固定极角得到的半径阈值若随角度趋于零，可直接用作统一阈值吗？",
+                "prompt_zh": "只沿所有过原点直线得到同一个极限，就能保证二元极限存在吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，逐个角度都能取到阈值",
-                  "不可以，未保证正的公共下界"
+                  "能，所有斜率都检查过了",
+                  "不能，弯曲路径仍可能给不同值"
                 ],
-                "sub_expected": "不可以，未保证正的公共下界",
+                "sub_expected": "不能，弯曲路径仍可能给不同值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -868,7 +868,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试把分母两项配成同阶，保留常数参数，观察代入后是否依赖参数。"
+              "prompt_zh": "如果重极限存在，把邻域条件限制到这条路径上，会要求函数沿它具有怎样的表现？"
             },
             {
               "level": 2,
@@ -1018,12 +1018,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "验证直线和所有抛物线都给出同一极限，足以肯定重极限存在吗？",
+            "point_zh": "沿这条路径，只要 $y\\ne0$，分母会为零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "选路径前要先核对什么？",
+            "point_zh": "若换成另一条有效路径，算出的路径极限不同，能否据此否定重极限存在？",
             "required": true
           }
         ],
@@ -1033,47 +1033,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "若沿某一条定义域内的路径趋近目标点时函数值持续振荡且不收敛，能说明什么？",
-            "action_zh": "重极限若存在，同一个邻域估计也适用于这条路径，振荡无极限与此矛盾。",
-            "why_zh": "重极限若存在，同一个邻域估计也适用于这条路径，振荡无极限与此矛盾。",
+            "prompt_zh": "考虑 $xy^4/(x^2+2y^8)$ 的分母，沿 $x=y^4$ 且 $y\\ne0$ 时化成哪一个式子？",
+            "action_zh": "把路径关系代入平方项后，分母中两项都是八次幂。取极限时自变量尚未到原点，可以合并系数。",
+            "why_zh": "把路径关系代入平方项后，分母中两项都是八次幂。取极限时自变量尚未到原点，可以合并系数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "必须找到另一条路径才能下结论",
-              "B": "不存在有限重极限",
-              "C": "重极限为振幅的一半",
-              "D": "只要直线都收敛就不影响重极限"
+              "A": "恒为零，因最终会到原点",
+              "B": "$3y^8$",
+              "C": "$y^8$",
+              "D": "$y^4+2y^8$"
             },
             "distractor_misconceptions": {
-              "A": "uc_multivar_limit_path",
-              "C": "uc_comp_lim_inner_eq_miss",
-              "D": "uc_eps_delta_quantifier"
+              "A": "uc_eps_delta_quantifier",
+              "C": "uc_multivar_limit_path",
+              "D": "uc_comp_lim_inner_eq_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试把分母两项配成同阶，保留常数参数，观察代入后是否依赖参数。"
+                "prompt_zh": "代换后先计算平方的幂次，再将第二项的系数带回。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "验证直线和所有抛物线都给出同一极限，足以肯定重极限存在吗？",
+                "prompt_zh": "沿这条路径，只要 $y\\ne0$，分母会为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还可能有更高次路径",
-                  "能，已覆盖非线性"
+                  "不会，两个非负项都严格为正",
+                  "会，两个高次项相互抵消"
                 ],
-                "sub_expected": "不能，还可能有更高次路径",
+                "sub_expected": "不会，两个非负项都严格为正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "重极限若存在，同一个邻域估计也适用于这条路径，振荡无极限与此矛盾。 对应结论为“不存在有限重极限”。"
+                "prompt_zh": "把路径关系代入平方项后，分母中两项都是八次幂。取极限时自变量尚未到原点，可以合并系数。 对应结论为“$3y^8$”。"
               }
             ]
           },
@@ -1105,18 +1105,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试把分母两项配成同阶，保留常数参数，观察代入后是否依赖参数。"
+                "prompt_zh": "将路径也代入分子，在去心区间化简同次幂。注意所问的是沿这条路径的极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "选路径前要先核对什么？",
+                "prompt_zh": "若换成另一条有效路径，算出的路径极限不同，能否据此否定重极限存在？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "除终点外路径是否在定义域内并能趋近终点",
-                  "路径能否写成直线"
+                  "可以，重极限应对两条路径一致",
+                  "不可以，必须先检查完所有路径"
                 ],
-                "sub_expected": "除终点外路径是否在定义域内并能趋近终点",
+                "sub_expected": "可以，重极限应对两条路径一致",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1263,7 +1263,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把两个累次极限分别写出。等价代换时注意内变量趋向、分母非零及低阶项相消。"
+              "prompt_zh": "从最靠近函数式的极限符号读起，写出这一步完成后还剩哪个变量。"
             },
             {
               "level": 2,
@@ -1413,12 +1413,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个二重极限存在，所有附近截面的一元极限也一定存在吗？",
+            "point_zh": "固定 $x=0$ 时，这个函数对所有 $y$ 取什么值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $u\\to0$，怎样处理 $\\sin u/u$？",
+            "point_zh": "当横坐标固定为非零值时，两列得到的函数值是否相同？",
             "required": true
           }
         ],
@@ -1428,47 +1428,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t01.s4",
             "answer_type": "choice",
-            "prompt_zh": "计算 $\\lim_{x\\to0}\\lim_{y\\to0}f(x,y)$，第一步怎样处理变量？",
-            "action_zh": "从内层极限开始，先得到关于外层变量的函数，再取其极限。",
-            "why_zh": "从内层极限开始，先得到关于外层变量的函数，再取其极限。",
+            "prompt_zh": "令 $y\\ne0$ 时 $f=x\\sin(1/y)$，在 $y=0$ 处补零。对所有点都成立的估计是哪一项？",
+            "action_zh": "正弦的绝对值至多为一。补值所在的直线上左边等于零，也满足同一个估计。",
+            "why_zh": "正弦的绝对值至多为一。补值所在的直线上左边等于零，也满足同一个估计。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "直接把 $x$ 固定为零",
-              "B": "先在固定的非零 $x$ 处令 $y$ 趋于零",
-              "C": "先令 $x$ 趋零，最后令 $y$ 趋零",
-              "D": "只沿 $y=x$ 趋近原点"
+              "A": "$|f(x,y)|\\le|x|$",
+              "B": "$|f(x,y)|\\le |xy|$",
+              "C": "$|f(x,y)|\\le|y|$",
+              "D": "$|f(x,y)|\\ge |x|$"
             },
             "distractor_misconceptions": {
-              "A": "uc_multivar_limit_path",
-              "C": "uc_equiv_inf_in_sum",
+              "B": "uc_equiv_inf_in_sum",
+              "C": "uc_multivar_limit_path",
               "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两个累次极限分别写出。等价代换时注意内变量趋向、分母非零及低阶项相消。"
+                "prompt_zh": "先用三角函数的值域控制振荡，再单独核对补值所在的直线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个二重极限存在，所有附近截面的一元极限也一定存在吗？",
+                "prompt_zh": "固定 $x=0$ 时，这个函数对所有 $y$ 取什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，截面属于定义域",
-                  "未必，固定的非零截面上仍可能振荡"
+                  "没有定义，因为分母可能为零",
+                  "恒为零，振荡项的系数为零"
                 ],
-                "sub_expected": "未必，固定的非零截面上仍可能振荡",
+                "sub_expected": "恒为零，振荡项的系数为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从内层极限开始，先得到关于外层变量的函数，再取其极限。 对应结论为“先在固定的非零 $x$ 处令 $y$ 趋于零”。"
+                "prompt_zh": "正弦的绝对值至多为一。补值所在的直线上左边等于零，也满足同一个估计。 对应结论为“$|f(x,y)|\\le|x|$”。"
               }
             ]
           },
@@ -1500,18 +1500,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两个累次极限分别写出。等价代换时注意内变量趋向、分母非零及低阶项相消。"
+                "prompt_zh": "对重极限用统一估计。另将非零横坐标固定，沿正弦取正一和负一的两列纵坐标分别趋零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u\\to0$，怎样处理 $\\sin u/u$？",
+                "prompt_zh": "当横坐标固定为非零值时，两列得到的函数值是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先把分子和分母都代成零再相除",
-                  "在 $u\\ne0$ 处用一元极限，再检查 $u=0$ 处的定义"
+                  "不同，它们是互为相反数的非零常数",
+                  "相同，因为纵坐标都趋于零"
                 ],
-                "sub_expected": "在 $u\\ne0$ 处用一元极限，再检查 $u=0$ 处的定义",
+                "sub_expected": "不同，它们是互为相反数的非零常数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1658,7 +1658,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把分段点本身的值与周围表达式分开。先判断重极限是否存在，再对照函数值。"
+              "prompt_zh": "把连续性的定义拆成点值、去心极限和二者之间的关系，找出题中尚未说明的部分。"
             },
             {
               "level": 2,
@@ -1808,12 +1808,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "改变原点一处的取值会改变去心极限吗？",
+            "point_zh": "当 $y=x\\ne0$ 时，$|xy|$ 与 $x^2+y^2$ 的比值是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "函数在原点连续能否推出沿抛物线趋近时极限等于原点值？",
+            "point_zh": "上界若是固定常数乘到原点的距离，是否足以随着距离趋零而趋零？",
             "required": true
           }
         ],
@@ -1823,47 +1823,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "在原点有定义的二元函数已知去心重极限为 $L$，要使其在原点连续还需什么？",
-            "action_zh": "连续意味着函数增量趋于零，即极限值与该点的实际取值一致。",
-            "why_zh": "连续意味着函数增量趋于零，即极限值与该点的实际取值一致。",
+            "prompt_zh": "在 $r=\\sqrt{x^2+y^2}>0$ 时，用 $|xy|\\le Cr^2$ 控制分子。对所有这样的点，最小可用的常数 $C$ 是多少？",
+            "action_zh": "把两个绝对值之差平方展开，可得两倍乘积不超过平方和。取两个绝对值相等可验证常数不能更小。",
+            "why_zh": "把两个绝对值之差平方展开，可得两倍乘积不超过平方和。取两个绝对值相等可验证常数不能更小。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "原点函数值等于 $L$",
-              "B": "原点函数值为零就够了",
-              "C": "必须有两个连续偏导数",
-              "D": "要求在整个平面解析"
+              "A": "一，是最小常数",
+              "B": "零，沿坐标轴分子为零",
+              "C": "不存在统一的有限常数",
+              "D": "二分之一"
             },
             "distractor_misconceptions": {
+              "A": "uc_discontinuity_type_err",
               "B": "uc_multivar_limit_path",
-              "C": "uc_discontinuity_type_err",
-              "D": "uc_eps_delta_quantifier"
+              "C": "uc_eps_delta_quantifier"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把分段点本身的值与周围表达式分开。先判断重极限是否存在，再对照函数值。"
+                "prompt_zh": "考虑 $(|x|-|y|)^2$ 的非负性，并找一条能使不等式取等的直线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改变原点一处的取值会改变去心极限吗？",
+                "prompt_zh": "当 $y=x\\ne0$ 时，$|xy|$ 与 $x^2+y^2$ 的比值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，邻近点的取值没变",
-                  "会，任何极限都使用这一点"
+                  "二分之一，分母有两个相同的平方",
+                  "一，分子化为横坐标的平方"
                 ],
-                "sub_expected": "不会，邻近点的取值没变",
+                "sub_expected": "二分之一，分母有两个相同的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "连续意味着函数增量趋于零，即极限值与该点的实际取值一致。 对应结论为“原点函数值等于 $L$”。"
+                "prompt_zh": "把两个绝对值之差平方展开，可得两倍乘积不超过平方和。取两个绝对值相等可验证常数不能更小。 对应结论为“二分之一”。"
               }
             ]
           },
@@ -1895,18 +1895,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把分段点本身的值与周围表达式分开。先判断重极限是否存在，再对照函数值。"
+                "prompt_zh": "将分子的一致上界除以半径，再与补入的点值比较。核验所得估计是否与方向无关。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "函数在原点连续能否推出沿抛物线趋近时极限等于原点值？",
+                "prompt_zh": "上界若是固定常数乘到原点的距离，是否足以随着距离趋零而趋零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，路径上的点同样受邻域控制",
-                  "不能，定义只管坐标轴"
+                  "不够，还须逐条检查曲线",
+                  "足够，常数与方向无关"
                 ],
-                "sub_expected": "能，路径上的点同样受邻域控制",
+                "sub_expected": "足够，常数与方向无关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2053,7 +2053,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分有界、闭和连通的作用。作商与取对数时还要单独限制定义域。"
+              "prompt_zh": "将定义域看成一个整体，回忆它在连续映射下保留什么性质，以及实数轴上这种集合的端点归属。"
             },
             {
               "level": 2,
@@ -2203,12 +2203,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个互不相交的闭圆盘组成的集合还能保证连续函数取得最值吗？",
+            "point_zh": "数对 $(1,0)$ 属于这个开圆盘吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "实值连续函数在连通集上的像有什么性质？",
+            "point_zh": "实数值域有有限上确界，就能保证存在取到它的定义域点吗？",
             "required": true
           }
         ],
@@ -2218,47 +2218,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "设实函数在平面非空紧集上连续，保证取到最大最小值的理由是什么？",
-            "action_zh": "紧集的连续像仍紧，因而有界且包含其上、下确界。",
-            "why_zh": "紧集的连续像仍紧，因而有界且包含其上、下确界。",
+            "prompt_zh": "在开圆盘 $x^2+y^2<1$ 上，连续函数 $F(x,y)=x^2+y^2$ 的值域是什么？",
+            "action_zh": "原点给出零，边界不属于定义域。对介于零和一之间的任意值，取对应半径就能实现。",
+            "why_zh": "原点给出零，边界不属于定义域。对介于零和一之间的任意值，取对应半径就能实现。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "紧集一定是开圆盘",
-              "B": "连续函数的偏导数必同时为零",
-              "C": "连续像仍为非空紧集，在实轴上有最大最小元",
-              "D": "最值只能出现在内点"
+              "A": "只取零，因为沿原点附近的路径都趋零",
+              "B": "$(0,1)$",
+              "C": "$[0,1]$",
+              "D": "$[0,1)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
-              "B": "uc_multivar_limit_path",
-              "D": "uc_domain_comp_inv_miss"
+              "A": "uc_multivar_limit_path",
+              "B": "uc_domain_comp_inv_miss",
+              "C": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分有界、闭和连通的作用。作商与取对数时还要单独限制定义域。"
+                "prompt_zh": "分别检查圆心和圆周所在位置能否代入，再沿一条半径考察可取得的所有数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个互不相交的闭圆盘组成的集合还能保证连续函数取得最值吗？",
+                "prompt_zh": "数对 $(1,0)$ 属于这个开圆盘吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，非连通会破坏最值定理",
-                  "能，有限个紧集之并仍紧"
+                  "不属于，它在被排除的圆周上",
+                  "属于，因为它到圆心的距离有限"
                 ],
-                "sub_expected": "能，有限个紧集之并仍紧",
+                "sub_expected": "不属于，它在被排除的圆周上",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "紧集的连续像仍紧，因而有界且包含其上、下确界。 对应结论为“连续像仍为非空紧集，在实轴上有最大最小元”。"
+                "prompt_zh": "原点给出零，边界不属于定义域。对介于零和一之间的任意值，取对应半径就能实现。 对应结论为“$[0,1)$”。"
               }
             ]
           },
@@ -2290,18 +2290,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分有界、闭和连通的作用。作商与取对数时还要单独限制定义域。"
+                "prompt_zh": "把有界与能取到边界值分开，比较开圆盘例子与非空闭有界集上的连续函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实值连续函数在连通集上的像有什么性质？",
+                "prompt_zh": "实数值域有有限上确界，就能保证存在取到它的定义域点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只有有限个孤立值",
-                  "包含任意两值之间的所有实数"
+                  "不能，上确界可能不在值域中",
+                  "能，上确界就是最大值"
                 ],
-                "sub_expected": "包含任意两值之间的所有实数",
+                "sub_expected": "不能，上确界可能不在值域中",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2448,7 +2448,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较坐标轴上、斜率为 1 的直线上以及整个去心邻域的取值。"
+              "prompt_zh": "考虑两次各自只动一个坐标的实验，固定的坐标应与所考察点的哪一分量相同？"
             },
             {
               "level": 2,
@@ -2598,12 +2598,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若在该点二元连续，能否推出分别连续？",
+            "point_zh": "沿纵轴取非零纵坐标，分母可化成什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "有界性足以保证联合连续吗？",
+            "point_zh": "若函数在该点可微，它是否一定在该点联合连续？",
             "required": true
           }
         ],
@@ -2613,47 +2613,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "在内点 $(a,b)$ 处说 $f$ 对两个变量分别连续，是指什么？",
-            "action_zh": "分别连续只看 $f(x,b)$ 在 $a$ 与 $f(a,y)$ 在 $b$ 的一元连续性。",
-            "why_zh": "分别连续只看 $f(x,b)$ 在 $a$ 与 $f(a,y)$ 在 $b$ 的一元连续性。",
+            "prompt_zh": "令 $h=x^2y/(x^4+y^2)$ 在原点补零。沿两条坐标轴分别限制这个函数，得到哪种情况？",
+            "action_zh": "除原点外，沿任一坐标轴分子为零而分母为正，在原点还要使用单独指定的函数值。",
+            "why_zh": "除原点外，沿任一坐标轴分子为零而分母为正，在原点还要使用单独指定的函数值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "两条坐标截线上在该点连续",
-              "B": "沿所有斜率的直线都连续",
-              "C": "每条曲线上都连续",
-              "D": "两个偏导数都连续"
+              "A": "两条轴上都恒为零",
+              "B": "沿纵轴无界，分母是二次量级",
+              "C": "两条轴上的函数都因原点分母为零而无定义",
+              "D": "只有横轴上为零，纵轴上趋于一"
             },
             "distractor_misconceptions": {
-              "B": "uc_multivar_limit_path",
+              "B": "uc_squeeze_mono_bound_miss",
               "C": "uc_partial_exist_not_diff",
-              "D": "uc_squeeze_mono_bound_miss"
+              "D": "uc_multivar_limit_path"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较坐标轴上、斜率为 1 的直线上以及整个去心邻域的取值。"
+                "prompt_zh": "先取横坐标为零，再取纵坐标为零。各条直线在原点处使用补值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若在该点二元连续，能否推出分别连续？",
+                "prompt_zh": "沿纵轴取非零纵坐标，分母可化成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，固定另一变量就是一种特殊趋近方式",
-                  "不能，必须先有偏导数"
+                  "恒为零，因为横坐标为零",
+                  "纵坐标的平方，严格为正"
                 ],
-                "sub_expected": "能，固定另一变量就是一种特殊趋近方式",
+                "sub_expected": "纵坐标的平方，严格为正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分别连续只看 $f(x,b)$ 在 $a$ 与 $f(a,y)$ 在 $b$ 的一元连续性。 对应结论为“两条坐标截线上在该点连续”。"
+                "prompt_zh": "除原点外，沿任一坐标轴分子为零而分母为正，在原点还要使用单独指定的函数值。 对应结论为“两条轴上都恒为零”。"
               }
             ]
           },
@@ -2685,18 +2685,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较坐标轴上、斜率为 1 的直线上以及整个去心邻域的取值。"
+                "prompt_zh": "挑一条使分母两项同阶的曲线与轴线比较。再利用可微和连续之间的必要关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有界性足以保证联合连续吗？",
+                "prompt_zh": "若函数在该点可微，它是否一定在该点联合连续？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不足，有限跳变也有界",
-                  "足够，函数值有限"
+                  "一定，线性主部和高阶余项都趋零",
+                  "不一定，可微只控制两条坐标轴"
                 ],
-                "sub_expected": "不足，有限跳变也有界",
+                "sub_expected": "一定，线性主部和高阶余项都趋零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2843,7 +2843,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把曲面限制在经过所求点的一个平行坐标面的截面，再按一元函数求导。"
+              "prompt_zh": "先写出横向移动前后的两个有序数对，再把函数值改变量除以带符号的水平增量。"
             },
             {
               "level": 2,
@@ -2993,12 +2993,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "计算 $f_x$ 时，另一个独立变量是常量，是否意味着它必须等于零？",
+            "point_zh": "沿这条截线移动时，所给平面固定了哪个坐标？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "偏导数描述坐标截线还是任意斜截线的斜率？",
+            "point_zh": "在截面中，高度函数里的常数项对斜率贡献多少？",
             "required": true
           }
         ],
@@ -3008,47 +3008,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "求 $z=f(x,y)$ 在 $(a,b)$ 处沿 $x$ 轴正向的偏导数，取哪一个差商的双侧极限？",
-            "action_zh": "只改变第一个变量，函数增量要减去基点的值，增量 $h$ 可正可负。",
-            "why_zh": "只改变第一个变量，函数增量要减去基点的值，增量 $h$ 可正可负。",
+            "prompt_zh": "曲面 $z=x^2y+y^2$ 限制到平面 $y=3$，以 $x$ 为自变量，得到的截线高度函数是哪一个？",
+            "action_zh": "对表达式中出现的每一个纵坐标都代入三。此时横坐标仍是自由变量，不能先固定在切点。",
+            "why_zh": "对表达式中出现的每一个纵坐标都代入三。此时横坐标仍是自由变量，不能先固定在切点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$[f(a,b+h)-f(a,b)]/h$",
-              "B": "$[f(a+h,b+h)-f(a,b)]/h$",
-              "C": "$f(a+h,b)/h$ 对任意函数均可",
-              "D": "$[f(a+h,b)-f(a,b)]/h$"
+              "A": "$z=3x^2+3$",
+              "B": "$z=x^2+6$",
+              "C": "$z=12$ 恒为常数",
+              "D": "$z=3x^2+9$"
             },
             "distractor_misconceptions": {
-              "A": "uc_partial_var_not_fixed",
-              "B": "uc_partial_exist_not_diff",
-              "C": "uc_deriv_def_h_scale_err"
+              "A": "uc_deriv_def_h_scale_err",
+              "B": "uc_partial_var_not_fixed",
+              "C": "uc_partial_exist_not_diff"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把曲面限制在经过所求点的一个平行坐标面的截面，再按一元函数求导。"
+                "prompt_zh": "把常量代入两项，辨认哪个变量仍可沿截线变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算 $f_x$ 时，另一个独立变量是常量，是否意味着它必须等于零？",
+                "prompt_zh": "沿这条截线移动时，所给平面固定了哪个坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "意味着，要把含它的项全去掉",
-                  "不意味着，应固定为当前值"
+                  "$x$，保持等于一",
+                  "$y$，保持等于三"
                 ],
-                "sub_expected": "不意味着，应固定为当前值",
+                "sub_expected": "$y$，保持等于三",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "只改变第一个变量，函数增量要减去基点的值，增量 $h$ 可正可负。 对应结论为“$[f(a+h,b)-f(a,b)]/h$”。"
+                "prompt_zh": "对表达式中出现的每一个纵坐标都代入三。此时横坐标仍是自由变量，不能先固定在切点。 对应结论为“$z=3x^2+9$”。"
               }
             ]
           },
@@ -3080,18 +3080,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把曲面限制在经过所求点的一个平行坐标面的截面，再按一元函数求导。"
+                "prompt_zh": "对截线高度函数用一元导数，再将所求点的横坐标代入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "偏导数描述坐标截线还是任意斜截线的斜率？",
+                "prompt_zh": "在截面中，高度函数里的常数项对斜率贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有斜截线",
-                  "指定的坐标截线"
+                  "零，作差时消去",
+                  "等于常数项本身"
                 ],
-                "sub_expected": "指定的坐标截线",
+                "sub_expected": "零，作差时消去",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3540,7 +3540,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把横轴与纵轴分别代入，再减去单独给出的值。只要差商在两侧的极限一致即可。"
+              "prompt_zh": "把差商中的两个函数值先列出来，检查哪一个点需要使用单独给出的那一条定义。"
             },
             {
               "level": 2,
@@ -3690,12 +3690,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对实立方根，有 $\\sqrt[3]{h^3}=|h|$ 对所有实数成立吗？",
+            "point_zh": "对实数 $h\\ne0$，$h^3/h^2$ 等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两条轴上的函数若都恒为零，偏导必为多少？",
+            "point_zh": "若已经知道两个偏导数都存在，能否仅凭这一点断言可微？",
             "required": true
           }
         ],
@@ -3705,47 +3705,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "分段函数只在原点单独给值时，求原点偏导应首先确定什么？",
-            "action_zh": "原点的两个偏导分别来自坐标截线在原点的一元差商，去心处的导数公式未必适用。",
-            "why_zh": "原点的两个偏导分别来自坐标截线在原点的一元差商，去心处的导数公式未必适用。",
+            "prompt_zh": "对 $f=(2x^3+3y^3)/(x^2+y^2)$ 的去心表达式，对任意 $h\\ne0$，$f(h,0)$ 与 $f(0,h)$ 的通式依次是什么？",
+            "action_zh": "沿坐标轴代入，分母都成为增量的平方，分子留下对应的立方项。相除以后仍保留增量本身的正负号。",
+            "why_zh": "沿坐标轴代入，分母都成为增量的平方，分子留下对应的立方项。相除以后仍保留增量本身的正负号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "去心偏导公式的重极限",
-              "B": "函数是否在整个平面连续",
-              "C": "坐标截线上的函数表达式及原点函数值",
-              "D": "斜率为 1 的截线上导数"
+              "A": "$5h,\\ 5h$",
+              "B": "$2h,\\ 3h$",
+              "C": "$2,\\ 3$",
+              "D": "$2|h|,\\ 3|h|$"
             },
             "distractor_misconceptions": {
               "A": "uc_partial_var_not_fixed",
-              "B": "uc_partial_exist_not_diff",
+              "C": "uc_partial_exist_not_diff",
               "D": "uc_piecewise_abs_domain_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把横轴与纵轴分别代入，再减去单独给出的值。只要差商在两侧的极限一致即可。"
+                "prompt_zh": "一次只沿一条坐标轴移动，此时求的是函数值，尚未除以偏导差商的增量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对实立方根，有 $\\sqrt[3]{h^3}=|h|$ 对所有实数成立吗？",
+                "prompt_zh": "对实数 $h\\ne0$，$h^3/h^2$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "成立，根式总取非负值",
-                  "不成立，负数也应保留原符号"
+                  "$h$，保留一次幂的符号",
+                  "$|h|$，平方保证结果非负"
                 ],
-                "sub_expected": "不成立，负数也应保留原符号",
+                "sub_expected": "$h$，保留一次幂的符号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "原点的两个偏导分别来自坐标截线在原点的一元差商，去心处的导数公式未必适用。 对应结论为“坐标截线上的函数表达式及原点函数值”。"
+                "prompt_zh": "沿坐标轴代入，分母都成为增量的平方，分子留下对应的立方项。相除以后仍保留增量本身的正负号。 对应结论为“$2h,\\ 3h$”。"
               }
             ]
           },
@@ -3777,18 +3777,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把横轴与纵轴分别代入，再减去单独给出的值。只要差商在两侧的极限一致即可。"
+                "prompt_zh": "用两条轴线的函数值各自减去原点值，再除以各自的有向增量，同时核查两侧极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条轴上的函数若都恒为零，偏导必为多少？",
+                "prompt_zh": "若已经知道两个偏导数都存在，能否仅凭这一点断言可微？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因是分段函数无法确定",
-                  "都是零"
+                  "不能，仍需控制任意方向的总余项",
+                  "能，两个偏导就已控制所有趋近方式"
                 ],
-                "sub_expected": "都是零",
+                "sub_expected": "不能，仍需控制任意方向的总余项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3935,7 +3935,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看所需邻域上是否具有连续性。分段点按顺序逐次使用定义，不把去心处公式直接延拓到原点。"
+              "prompt_zh": "把外层偏导所需的差商写出来，观察被相减的两个一阶偏导分别在哪些点取值。"
             },
             {
               "level": 2,
@@ -4085,12 +4085,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "混合偏导都存在但不相等时，可以断言它们在该点都连续吗？",
+            "point_zh": "第一步对横坐标求偏导时，如何处理 $y^3$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对乘积 $y e^{xy}$ 关于 $y$ 求偏导，是否要对前面的因子求导？",
+            "point_zh": "两个一阶偏导都存在，是否已保证两种二阶混合偏导都存在？",
             "required": true
           }
         ],
@@ -4100,47 +4100,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "记 $f_{xy}=(f_x)_y$。按定义求 $f_{xy}(0,0)$，应先沿哪条线求出一阶偏导的值？",
-            "action_zh": "第二次求导改变 $y$ 而固定 $x=0$，所以需要整段纵轴附近的一阶偏导值。",
-            "why_zh": "第二次求导改变 $y$ 而固定 $x=0$，所以需要整段纵轴附近的一阶偏导值。",
+            "prompt_zh": "按 $f_{xy}=(f_x)_y$ 记号，取 $f(x,y)=x^2y^3$。依次求导计算 $f_{xy}$，正确的中间式与结果是哪一组？",
+            "action_zh": "先对横坐标求导，保留纵坐标的幂，再对纵坐标求导。这个多项式即使换序得到同一结果，中间步骤也不同。",
+            "why_zh": "先对横坐标求导，保留纵坐标的幂，再对纵坐标求导。这个多项式即使换序得到同一结果，中间步骤也不同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "求出 $f_y(x,0)$ 后对 $x$ 求导",
-              "B": "求出 $f_x(0,y)$ 后取关于 $y$ 的差商极限",
-              "C": "求出 $f_x(x,0)$ 后对 $x$ 求导",
-              "D": "只要知道 $f_x(0,0)$ 的数值即可"
+              "A": "$f_x=xy^3,\\ f_{xy}=3xy^2$",
+              "B": "$f_x=3x^2y^2,\\ f_{xy}=6xy^2$",
+              "C": "$f_x=2xy^3,\\ f_{xy}=6xy^2$",
+              "D": "$f_x=2xy^3,\\ f_{xy}=2y^3$"
             },
             "distractor_misconceptions": {
-              "A": "uc_mixed_partial_order_cond",
-              "C": "uc_partial_var_not_fixed",
-              "D": "chain_rule_missing_inner"
+              "A": "chain_rule_missing_inner",
+              "B": "uc_mixed_partial_order_cond",
+              "D": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看所需邻域上是否具有连续性。分段点按顺序逐次使用定义，不把去心处公式直接延拓到原点。"
+                "prompt_zh": "先核对记号约定，再将每一步保持不动的变量圈出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "混合偏导都存在但不相等时，可以断言它们在该点都连续吗？",
+                "prompt_zh": "第一步对横坐标求偏导时，如何处理 $y^3$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，否则由交换定理应当相等",
-                  "可以，存在就是连续"
+                  "也要求导成 $3y^2$",
+                  "作为常数因子保留"
                 ],
-                "sub_expected": "不能，否则由交换定理应当相等",
+                "sub_expected": "作为常数因子保留",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第二次求导改变 $y$ 而固定 $x=0$，所以需要整段纵轴附近的一阶偏导值。 对应结论为“求出 $f_x(0,y)$ 后取关于 $y$ 的差商极限”。"
+                "prompt_zh": "先对横坐标求导，保留纵坐标的幂，再对纵坐标求导。这个多项式即使换序得到同一结果，中间步骤也不同。 对应结论为“$f_x=2xy^3,\\ f_{xy}=6xy^2$”。"
               }
             ]
           },
@@ -4172,18 +4172,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看所需邻域上是否具有连续性。分段点按顺序逐次使用定义，不把去心处公式直接延拓到原点。"
+                "prompt_zh": "多项式是光滑例子，不能直接推广。逐项检查一般结论对邻域内存在性和考察点连续性的要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对乘积 $y e^{xy}$ 关于 $y$ 求偏导，是否要对前面的因子求导？",
+                "prompt_zh": "两个一阶偏导都存在，是否已保证两种二阶混合偏导都存在？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，需用乘积法则",
-                  "不需要，只对指数求导"
+                  "已经保证，可以任意继续求导",
+                  "没有保证，一阶存在不提供再次求导的条件"
                 ],
-                "sub_expected": "要，需用乘积法则",
+                "sub_expected": "没有保证，一阶存在不提供再次求导的条件",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4634,7 +4634,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清某点的性质与邻域中的性质。要推翻可微性，可以检验用偏导数构成的线性近似的误差。"
+              "prompt_zh": "先让一个坐标增量为零，把线性主部放入另一个坐标的差商，再交换两个坐标。"
             },
             {
               "level": 2,
@@ -4784,12 +4784,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两偏导在邻域存在且在该点连续，能推出该点可微吗？",
+            "point_zh": "若 $h<0$，$\\sqrt{h^2}$ 和 $h$ 相比怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "原点附近的余项为 $o(\\rho)$ 能否保证余项趋于零？其中 $\\rho$ 为增量长度。",
+            "point_zh": "沿对角线，点到原点的距离与 $|h|$ 之比是多少？",
             "required": true
           }
         ],
@@ -4799,47 +4799,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $f$ 在某内点可微，线性主部中 $\\Delta x,\\Delta y$ 的两个系数应取什么？",
-            "action_zh": "分别令另一个增量为零并除以非零增量，余项消失后系数就是对应偏导数。",
-            "why_zh": "分别令另一个增量为零并除以非零增量，余项消失后系数就是对应偏导数。",
+            "prompt_zh": "对题中的 $f_1=\\sqrt{|xy|}$ 与 $f_2=xy/(x^2+y^2)$，当 $x=y=h\\ne0$ 时，两函数的值依次是什么？",
+            "action_zh": "沿对角线，第一式对平方取非负平方根，第二式分母是分子的两倍。代入时不能用原点补值。",
+            "why_zh": "沿对角线，第一式对平方取非负平方根，第二式分母是分子的两倍。代入时不能用原点补值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "任意两个实数",
-              "B": "该点两个一阶偏导",
-              "C": "两个二阶纯偏导",
-              "D": "函数值和偏导数之和"
+              "A": "两个都为零，因为沿两条坐标轴函数值都为零",
+              "B": "$h^2$ 与 $1$",
+              "C": "两个都等于 $|h|$，因偏导数存在",
+              "D": "$|h|$ 与 $1/2$"
             },
             "distractor_misconceptions": {
               "A": "uc_partial_exist_not_diff",
-              "C": "uc_diff_vs_cont_converse",
-              "D": "uc_infinitesimal_order_swap"
+              "B": "uc_infinitesimal_order_swap",
+              "C": "uc_diff_vs_cont_converse"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清某点的性质与邻域中的性质。要推翻可微性，可以检验用偏导数构成的线性近似的误差。"
+                "prompt_zh": "先将两个变量换成同一个非零数，分别处理平方根和分母中的两个平方项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两偏导在邻域存在且在该点连续，能推出该点可微吗？",
+                "prompt_zh": "若 $h<0$，$\\sqrt{h^2}$ 和 $h$ 相比怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，这是常用充分条件",
-                  "不能，必须二阶连续"
+                  "两者互为相反数",
+                  "两者相等"
                 ],
-                "sub_expected": "能，这是常用充分条件",
+                "sub_expected": "两者互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分别令另一个增量为零并除以非零增量，余项消失后系数就是对应偏导数。 对应结论为“该点两个一阶偏导”。"
+                "prompt_zh": "沿对角线，第一式对平方取非负平方根，第二式分母是分子的两倍。代入时不能用原点补值。 对应结论为“$|h|$ 与 $1/2$”。"
               }
             ]
           },
@@ -4871,18 +4871,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清某点的性质与邻域中的性质。要推翻可微性，可以检验用偏导数构成的线性近似的误差。"
+                "prompt_zh": "先用轴向差商确定候选微分。再对第一式作统一连续性估计，用对角线路径检验可微余项和第二式的连续性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原点附近的余项为 $o(\\rho)$ 能否保证余项趋于零？其中 $\\rho$ 为增量长度。",
+                "prompt_zh": "沿对角线，点到原点的距离与 $|h|$ 之比是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，余项是长度与一个趋零量的乘积",
-                  "不能，余项除以长度才趋零，余项可以发散"
+                  "一，只用横向距离",
+                  "$\\sqrt2$，差向量有两个相同分量"
                 ],
-                "sub_expected": "能，余项是长度与一个趋零量的乘积",
+                "sub_expected": "$\\sqrt2$，差向量有两个相同分量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5029,7 +5029,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算坐标差商，再检验减去线性项的误差。一个方向失败就能否定可微，一致估计才可确证。"
+              "prompt_zh": "先把两个零偏导放入可微定义的线性项，看看函数增量只剩哪类误差。"
             },
             {
               "level": 2,
@@ -5138,11 +5138,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "令 $f(0,0)=0$，去心处 $f=2x-y+x^2\\sin(1/\\rho)$。原点可微性如何？",
+        "stem_zh": "令 $\\rho=\\sqrt{x^2+y^2}$，$f(0,0)=0$。在 $\\rho>0$ 时取 $f=2x-y+x^2\\sin(1/\\rho)$。原点可微性如何？",
         "expected_answer": "可微且微分为 $2\\,dx-dy$",
         "final_answer": "可微且微分为 $2\\,dx-dy$",
-        "action_zh": "减去 $2x-y$ 后的余项除以距离，绝对值不超过 $\\rho$，与方向无关。",
-        "why_zh": "减去 $2x-y$ 后的余项除以距离，绝对值不超过 $\\rho$，与方向无关。",
+        "action_zh": "对所有 $\\rho>0$，扣除 $2x-y$ 后误差绝对值至多为 $x^2\\le\\rho^2$。除以距离的上界为 $\\rho$，随点趋于原点而趋零，故满足可微的定义。",
+        "why_zh": "对所有 $\\rho>0$，扣除 $2x-y$ 后误差绝对值至多为 $x^2\\le\\rho^2$。除以距离的上界为 $\\rho$，随点趋于原点而趋零，故满足可微的定义。",
         "final_options": [
           {
             "key": "A",
@@ -5179,12 +5179,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若余项的绝对值不超过 $\\rho^2$，能通过检验吗？",
+            "point_zh": "当纵坐标为零时，$x^2$ 与 $\\rho^2$ 相比如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "仅知余项与距离之比有界，能断言它趋于零吗？",
+            "point_zh": "如果误差大小至多为距离平方，误差与距离的比值大小上界是什么？",
             "required": true
           }
         ],
@@ -5194,47 +5194,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "用 $\\rho=\\sqrt{h^2+k^2}$ 表示增量长度。若 $f$ 在原点可微且两偏导都为零，函数增量应满足什么？",
-            "action_zh": "可微要求减去线性部分后剩余量与距离的比趋零，两偏导为零时线性部分消失。",
-            "why_zh": "可微要求减去线性部分后剩余量与距离的比趋零，两偏导为零时线性部分消失。",
+            "prompt_zh": "设 $\\rho=\\sqrt{x^2+y^2}>0$。为了检验振荡项是否影响线性主部，哪一项是在整个去心邻域都成立的估计？",
+            "action_zh": "先用正弦的绝对值上界，再用横坐标平方不超过距离平方。要否定三次方界，可沿横轴令正弦取一并使半径趋零。",
+            "why_zh": "先用正弦的绝对值上界，再用横坐标平方不超过距离平方。要否定三次方界，可沿横轴令正弦取一并使半径趋零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "只要求 $\\Delta f=O(\\rho)$",
-              "B": "只要求 $\\Delta f\\to0$",
-              "C": "$\\Delta f=o(\\rho)$",
-              "D": "只要沿两坐标轴增量恒为零"
+              "A": "两个偏导都存在时必有 $x^2\\sin(1/\\rho)=0$",
+              "B": "仅在 $y=0$ 时才有 $|x^2\\sin(1/\\rho)|\\le\\rho^2$",
+              "C": "$|x^2\\sin(1/\\rho)|\\le\\rho^3$ 对所有充分小的正半径成立",
+              "D": "$|x^2\\sin(1/\\rho)|\\le\\rho^2$"
             },
             "distractor_misconceptions": {
               "A": "uc_partial_exist_not_diff",
               "B": "uc_multivar_limit_path",
-              "D": "uc_infinitesimal_order_swap"
+              "C": "uc_infinitesimal_order_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算坐标差商，再检验减去线性项的误差。一个方向失败就能否定可微，一致估计才可确证。"
+                "prompt_zh": "先把三角函数替换为统一的绝对值上界，再比较单个坐标与点到原点的距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若余项的绝对值不超过 $\\rho^2$，能通过检验吗？",
+                "prompt_zh": "当纵坐标为零时，$x^2$ 与 $\\rho^2$ 相比如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，必须恒为零",
-                  "能，除以 $\\rho$ 后上界趋零"
+                  "相等，说明坐标平方界可取等",
+                  "严格小于，因原点已排除"
                 ],
-                "sub_expected": "能，除以 $\\rho$ 后上界趋零",
+                "sub_expected": "相等，说明坐标平方界可取等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "可微要求减去线性部分后剩余量与距离的比趋零，两偏导为零时线性部分消失。 对应结论为“$\\Delta f=o(\\rho)$”。"
+                "prompt_zh": "先用正弦的绝对值上界，再用横坐标平方不超过距离平方。要否定三次方界，可沿横轴令正弦取一并使半径趋零。 对应结论为“$|x^2\\sin(1/\\rho)|\\le\\rho^2$”。"
               }
             ]
           },
@@ -5243,9 +5243,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u09.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "令 $f(0,0)=0$，去心处 $f=2x-y+x^2\\sin(1/\\rho)$。原点可微性如何？",
-            "action_zh": "减去 $2x-y$ 后的余项除以距离，绝对值不超过 $\\rho$，与方向无关。",
-            "why_zh": "减去 $2x-y$ 后的余项除以距离，绝对值不超过 $\\rho$，与方向无关。",
+            "prompt_zh": "令 $\\rho=\\sqrt{x^2+y^2}$，$f(0,0)=0$。在 $\\rho>0$ 时取 $f=2x-y+x^2\\sin(1/\\rho)$。原点可微性如何？",
+            "action_zh": "对所有 $\\rho>0$，扣除 $2x-y$ 后误差绝对值至多为 $x^2\\le\\rho^2$。除以距离的上界为 $\\rho$，随点趋于原点而趋零，故满足可微的定义。",
+            "why_zh": "对所有 $\\rho>0$，扣除 $2x-y$ 后误差绝对值至多为 $x^2\\le\\rho^2$。除以距离的上界为 $\\rho$，随点趋于原点而趋零，故满足可微的定义。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5266,24 +5266,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算坐标差商，再检验减去线性项的误差。一个方向失败就能否定可微，一致估计才可确证。"
+                "prompt_zh": "将线性部分单独留下，把误差除以增量长度，检验估计能否对所有方向同时成立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅知余项与距离之比有界，能断言它趋于零吗？",
+                "prompt_zh": "如果误差大小至多为距离平方，误差与距离的比值大小上界是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，有界就是高阶",
-                  "不能，常数 1 就有界"
+                  "距离本身，随点靠近原点消失",
+                  "距离的倒数，无界"
                 ],
-                "sub_expected": "不能，常数 1 就有界",
+                "sub_expected": "距离本身，随点靠近原点消失",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "减去 $2x-y$ 后的余项除以距离，绝对值不超过 $\\rho$，与方向无关。 对应结论为“可微且微分为 $2\\,dx-dy$”。"
+                "prompt_zh": "对所有 $\\rho>0$，扣除 $2x-y$ 后误差绝对值至多为 $x^2\\le\\rho^2$。除以距离的上界为 $\\rho$，随点趋于原点而趋零，故满足可微的定义。 对应结论为“可微且微分为 $2\\,dx-dy$”。"
               }
             ]
           }
@@ -5726,7 +5726,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "标出直接与间接依赖，注意同一个变量可同时直接出现并通过中间变量出现。"
+              "prompt_zh": "在依赖图上先沿一条完整路径追踪微小变化，再考虑同一个终点收到的多份贡献。"
             },
             {
               "level": 2,
@@ -5876,12 +5876,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当某分支在该点有一个因子为零，该分支的贡献如何？",
+            "point_zh": "保持 $u$ 不变时，单独一项 $u$ 对 $t$ 的偏导是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $w=f(x,x)$，两个输入变量都等于 $x$，一共几条直接路径？",
+            "point_zh": "若 $u=t^2$，在 $t=1$ 处，内变量的导数是多少？",
             "required": true
           }
         ],
@@ -5891,47 +5891,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "从因变量沿多条路径到同一个自变量，链式法则怎样组织各个导数？",
-            "action_zh": "全微分是各输入增量的一阶贡献之和，把内层微分继续代入，每条路径就给出一项乘积。",
-            "why_zh": "全微分是各输入增量的一阶贡献之和，把内层微分继续代入，每条路径就给出一项乘积。",
+            "prompt_zh": "把 $z=u+tu$ 写成外函数 $F(t,u)$。暂时把两个输入看成独立量，$F_t$ 与 $F_u$ 的通式依次是什么？",
+            "action_zh": "先对第一个输入求偏导时保持第二个不动。再对第二个求偏导时，单独的线性项也有贡献。",
+            "why_zh": "先对第一个输入求偏导时保持第二个不动。再对第二个求偏导时，单独的线性项也有贡献。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "路径内相加，路径间相乘",
-              "B": "只选经过层数最多的一条路径",
-              "C": "每条路径内相乘，再对所有路径求和",
-              "D": "只取外层的所有偏导相加"
+              "A": "$tu,\\ 1+t$",
+              "B": "$u,\\ t$",
+              "C": "$u,\\ 1+t$",
+              "D": "$2t+3t^2,\\ 1+t$"
             },
             "distractor_misconceptions": {
-              "A": "uc_partial_var_not_fixed",
-              "B": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "A": "chain_rule_missing_inner",
+              "B": "coefficient_dropped",
+              "D": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出直接与间接依赖，注意同一个变量可同时直接出现并通过中间变量出现。"
+                "prompt_zh": "先不代入 $u=t^2$，逐项计算两个固定另一个输入的偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当某分支在该点有一个因子为零，该分支的贡献如何？",
+                "prompt_zh": "保持 $u$ 不变时，单独一项 $u$ 对 $t$ 的偏导是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "全导数必定为零",
-                  "为零，其余分支仍要保留"
+                  "零，因为本步视为独立输入",
+                  "$2t$，先作复合再求导"
                 ],
-                "sub_expected": "为零，其余分支仍要保留",
+                "sub_expected": "零，因为本步视为独立输入",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "全微分是各输入增量的一阶贡献之和，把内层微分继续代入，每条路径就给出一项乘积。 对应结论为“每条路径内相乘，再对所有路径求和”。"
+                "prompt_zh": "先对第一个输入求偏导时保持第二个不动。再对第二个求偏导时，单独的线性项也有贡献。 对应结论为“$u,\\ 1+t$”。"
               }
             ]
           },
@@ -5963,18 +5963,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出直接与间接依赖，注意同一个变量可同时直接出现并通过中间变量出现。"
+                "prompt_zh": "恢复两个量之间的依赖。把直接项与经过内变量变化产生的项相加，并用代入后的一元多项式复核。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $w=f(x,x)$，两个输入变量都等于 $x$，一共几条直接路径？",
+                "prompt_zh": "若 $u=t^2$，在 $t=1$ 处，内变量的导数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一条",
-                  "两条"
+                  "一，直接取原变量的值",
+                  "二，由幂函数求导得到"
                 ],
-                "sub_expected": "两条",
+                "sub_expected": "二，由幂函数求导得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6121,7 +6121,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先给外函数的各输入编号，区分直接项和经中间变量产生的项。"
+              "prompt_zh": "给两个外层输入分别编号，写下每个输入相对于横坐标的变化率，辨认不经过中间函数的一项。"
             },
             {
               "level": 2,
@@ -6230,11 +6230,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "若 $z=f(x,x^2,xy,x+y)$，在 $(1,2)$ 的对应输入处 $f_1,f_2,f_3,f_4$ 依次为 $1,1,3,8$，求 $z_x$。",
+        "stem_zh": "设 $x,y$ 独立，$z=f(x,x^2,xy,x+y)$。外函数 $f$ 在 $(x,y)=(1,2)$ 对应的输入处可微，对四个输入的偏导数依次为 $1,1,3,8$。求 $z_x(1,2)$。",
         "expected_answer": "$17$",
         "final_answer": "$17$",
-        "action_zh": "四项贡献依次为 $1,2,6,8$，和为 17。",
-        "why_zh": "四项贡献依次为 $1,2,6,8$，和为 17。",
+        "action_zh": "在 $(1,2)$ 固定 $y$，四个内层输入关于 $x$ 的变化率依次为 $1,2,2,1$。外函数可微，故链式法则给出 $1\\cdot1+1\\cdot2+3\\cdot2+8\\cdot1=17$。",
+        "why_zh": "在 $(1,2)$ 固定 $y$，四个内层输入关于 $x$ 的变化率依次为 $1,2,2,1$。外函数可微，故链式法则给出 $1\\cdot1+1\\cdot2+3\\cdot2+8\\cdot1=17$。",
         "final_options": [
           {
             "key": "A",
@@ -6271,12 +6271,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $x,y$ 独立，求对 $y$ 的偏导时 $x$ 本身贡献几倍第一偏导？",
+            "point_zh": "固定 $y$ 时，$xy$ 的横向变化率是哪一个？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "中间变量只依赖于 $y$，它对 $x$ 的偏导是多少？",
+            "point_zh": "若只知道外层各偏导在一点存在，能否无条件对任意可微内映射套用链式法则？",
             "required": true
           }
         ],
@@ -6286,47 +6286,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $z=f(x,u(x,y))$，记外函数的两个偏导为 $f_1,f_2$。求 $z_x$ 时哪一项来自对第一个输入的直接依赖？",
-            "action_zh": "第一个输入是 $x$ 本身，其对 $x$ 的偏导为 1，故此项保留第一个偏导。",
-            "why_zh": "第一个输入是 $x$ 本身，其对 $x$ 的偏导为 1，故此项保留第一个偏导。",
+            "prompt_zh": "对输入向量 $(x,x^2,xy,x+y)$，保持 $y$ 不动，在 $(1,2)$ 对 $x$ 求偏导，依次得到哪些数？",
+            "action_zh": "固定第二个独立变量后，一次项给一，平方项给两倍横坐标，乘积项留下纵坐标，和式中的常数项消失。",
+            "why_zh": "固定第二个独立变量后，一次项给一，平方项给两倍横坐标，乘积项留下纵坐标，和式中的常数项消失。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$f_2$",
-              "B": "$f_1u_x$",
-              "C": "$f_2u_x$",
-              "D": "$f_1$"
+              "A": "$(1,2,3,2)$",
+              "B": "$(1,2,2,1)$",
+              "C": "$(1,1,2,3)$",
+              "D": "$(0,2,0,0)$"
             },
             "distractor_misconceptions": {
               "A": "uc_partial_var_not_fixed",
-              "B": "uc_multivar_chain_2nd_deriv",
-              "C": "chain_rule_missing_inner"
+              "C": "chain_rule_missing_inner",
+              "D": "uc_multivar_chain_2nd_deriv"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先给外函数的各输入编号，区分直接项和经中间变量产生的项。"
+                "prompt_zh": "只求内层的四个导数，暂不使用外函数的偏导值。分清原输入和输入的变化率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x,y$ 独立，求对 $y$ 的偏导时 $x$ 本身贡献几倍第一偏导？",
+                "prompt_zh": "固定 $y$ 时，$xy$ 的横向变化率是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零倍",
-                  "一倍"
+                  "$x+y$，同时让两个变量变化",
+                  "$y$，随之代入给定的纵坐标"
                 ],
-                "sub_expected": "零倍",
+                "sub_expected": "$y$，随之代入给定的纵坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一个输入是 $x$ 本身，其对 $x$ 的偏导为 1，故此项保留第一个偏导。 对应结论为“$f_1$”。"
+                "prompt_zh": "固定第二个独立变量后，一次项给一，平方项给两倍横坐标，乘积项留下纵坐标，和式中的常数项消失。 对应结论为“$(1,2,2,1)$”。"
               }
             ]
           },
@@ -6335,9 +6335,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u09.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $z=f(x,x^2,xy,x+y)$，在 $(1,2)$ 的对应输入处 $f_1,f_2,f_3,f_4$ 依次为 $1,1,3,8$，求 $z_x$。",
-            "action_zh": "四项贡献依次为 $1,2,6,8$，和为 17。",
-            "why_zh": "四项贡献依次为 $1,2,6,8$，和为 17。",
+            "prompt_zh": "设 $x,y$ 独立，$z=f(x,x^2,xy,x+y)$。外函数 $f$ 在 $(x,y)=(1,2)$ 对应的输入处可微，对四个输入的偏导数依次为 $1,1,3,8$。求 $z_x(1,2)$。",
+            "action_zh": "在 $(1,2)$ 固定 $y$，四个内层输入关于 $x$ 的变化率依次为 $1,2,2,1$。外函数可微，故链式法则给出 $1\\cdot1+1\\cdot2+3\\cdot2+8\\cdot1=17$。",
+            "why_zh": "在 $(1,2)$ 固定 $y$，四个内层输入关于 $x$ 的变化率依次为 $1,2,2,1$。外函数可微，故链式法则给出 $1\\cdot1+1\\cdot2+3\\cdot2+8\\cdot1=17$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6358,24 +6358,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先给外函数的各输入编号，区分直接项和经中间变量产生的项。"
+                "prompt_zh": "将内层的四个变化率按顺序与外层偏导配对。利用外函数可微的条件把各份贡献相加。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "中间变量只依赖于 $y$，它对 $x$ 的偏导是多少？",
+                "prompt_zh": "若只知道外层各偏导在一点存在，能否无条件对任意可微内映射套用链式法则？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "一"
+                  "不能，例如仅有轴向偏导不保证任意方向的线性近似",
+                  "能，轴向偏导已经确定所有方向的导数"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "不能，例如仅有轴向偏导不保证任意方向的线性近似",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "四项贡献依次为 $1,2,6,8$，和为 17。 对应结论为“$17$”。"
+                "prompt_zh": "在 $(1,2)$ 固定 $y$，四个内层输入关于 $x$ 的变化率依次为 $1,2,2,1$。外函数可微，故链式法则给出 $1\\cdot1+1\\cdot2+3\\cdot2+8\\cdot1=17$。 对应结论为“$17$”。"
               }
             ]
           }
@@ -6516,7 +6516,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "可暂用 $r,s$ 命名外层变量，求出偏导再代入 $u,v$，以免漏掉内层依赖。"
+              "prompt_zh": "将外层输入暂时换成互相独立的两个新字母，再解释下标所指定的偏导。"
             },
             {
               "level": 2,
@@ -6625,11 +6625,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "给定 $z=f(x,2x-y)$，若某点对应的外函数偏导 $f_1=3,\\ f_2=2$，求该点 $z_x$。",
+        "stem_zh": "给定 $z=f(x,2x-y)$，$x,y$ 为独立变量。若外函数 $f$ 在所求点对应的输入处可微，且第一、第二偏导数分别为 $f_1=3,\\ f_2=2$，求该点的 $z_x$。",
         "expected_answer": "$7$",
         "final_answer": "$7$",
-        "action_zh": "第一偏导贡献 3，第二偏导贡献 $2\\cdot2=4$，故 $z_x=7$。",
-        "why_zh": "第一偏导贡献 3，第二偏导贡献 $2\\cdot2=4$，故 $z_x=7$。",
+        "action_zh": "固定 $y$ 时，两个输入对 $x$ 的导数为 $1,2$。外层可微，按链式法则 $z_x=f_1+2f_2=3+2\\cdot2=7$。",
+        "why_zh": "固定 $y$ 时，两个输入对 $x$ 的导数为 $1,2$。外层可微，按链式法则 $z_x=f_1+2f_2=3+2\\cdot2=7$。",
         "final_options": [
           {
             "key": "A",
@@ -6666,12 +6666,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$f_1(u,v)$ 作为 $x,y$ 的函数再求导，仍需链式法则吗？",
+            "point_zh": "在这个变动中，$-y$ 一项贡献的增量是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $u_x f_1(u,v)$ 再求偏导要使用什么法则？",
+            "point_zh": "若只保留外函数的第一个偏导，会漏掉哪种依赖？",
             "required": true
           }
         ],
@@ -6681,47 +6681,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "对 $z=f(u(x,y),v(x,y))$，外层的记号 $f_1$ 表示什么操作？",
-            "action_zh": "下标指外函数输入位置，外层偏导只说明其中一个输入独立变化的效果。",
-            "why_zh": "下标指外函数输入位置，外层偏导只说明其中一个输入独立变化的效果。",
+            "prompt_zh": "若 $x$ 增加 $h$ 而 $y$ 固定，输入向量 $(x,2x-y)$ 的精确增量通式是什么？",
+            "action_zh": "用新输入减去旧输入。第二个分量中纵坐标保持不变会抵消，横坐标的增量仍要乘二。",
+            "why_zh": "用新输入减去旧输入。第二个分量中纵坐标保持不变会抵消，横坐标的增量仍要乘二。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "固定 $y$ 对完整复合函数求偏导",
-              "B": "把第二个输入固定，对第一个输入求偏导",
-              "C": "固定 $x$ 对完整复合函数求偏导",
-              "D": "把两个内层函数相加后求导"
+              "A": "$(h,2h^2)$",
+              "B": "$(h,0)$",
+              "C": "$(h,h)$",
+              "D": "$(h,2h)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_partial_var_not_fixed",
-              "C": "uc_multivar_chain_2nd_deriv",
-              "D": "chain_rule_missing_inner"
+              "A": "uc_multivar_chain_2nd_deriv",
+              "B": "chain_rule_missing_inner",
+              "C": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "可暂用 $r,s$ 命名外层变量，求出偏导再代入 $u,v$，以免漏掉内层依赖。"
+                "prompt_zh": "将每个横坐标替换为加上增量后的新值，做一次向量相减。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$f_1(u,v)$ 作为 $x,y$ 的函数再求导，仍需链式法则吗？",
+                "prompt_zh": "在这个变动中，$-y$ 一项贡献的增量是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要，它已是导数",
-                  "需要，两个输入仍可能变化"
+                  "负的横向增量",
+                  "零，因为纵坐标固定"
                 ],
-                "sub_expected": "需要，两个输入仍可能变化",
+                "sub_expected": "零，因为纵坐标固定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "下标指外函数输入位置，外层偏导只说明其中一个输入独立变化的效果。 对应结论为“把第二个输入固定，对第一个输入求偏导”。"
+                "prompt_zh": "用新输入减去旧输入。第二个分量中纵坐标保持不变会抵消，横坐标的增量仍要乘二。 对应结论为“$(h,2h)$”。"
               }
             ]
           },
@@ -6730,9 +6730,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u09.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "给定 $z=f(x,2x-y)$，若某点对应的外函数偏导 $f_1=3,\\ f_2=2$，求该点 $z_x$。",
-            "action_zh": "第一偏导贡献 3，第二偏导贡献 $2\\cdot2=4$，故 $z_x=7$。",
-            "why_zh": "第一偏导贡献 3，第二偏导贡献 $2\\cdot2=4$，故 $z_x=7$。",
+            "prompt_zh": "给定 $z=f(x,2x-y)$，$x,y$ 为独立变量。若外函数 $f$ 在所求点对应的输入处可微，且第一、第二偏导数分别为 $f_1=3,\\ f_2=2$，求该点的 $z_x$。",
+            "action_zh": "固定 $y$ 时，两个输入对 $x$ 的导数为 $1,2$。外层可微，按链式法则 $z_x=f_1+2f_2=3+2\\cdot2=7$。",
+            "why_zh": "固定 $y$ 时，两个输入对 $x$ 的导数为 $1,2$。外层可微，按链式法则 $z_x=f_1+2f_2=3+2\\cdot2=7$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6753,24 +6753,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "可暂用 $r,s$ 命名外层变量，求出偏导再代入 $u,v$，以免漏掉内层依赖。"
+                "prompt_zh": "使用外函数在对应输入点的一阶线性近似，将每个输入增量乘对应偏导，再除以原始横向增量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $u_x f_1(u,v)$ 再求偏导要使用什么法则？",
+                "prompt_zh": "若只保留外函数的第一个偏导，会漏掉哪种依赖？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只求 $u_x$ 的偏导",
-                  "乘积法则和链式法则"
+                  "纵坐标独立增大产生的变化",
+                  "第二个输入随横坐标的变化"
                 ],
-                "sub_expected": "乘积法则和链式法则",
+                "sub_expected": "第二个输入随横坐标的变化",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一偏导贡献 3，第二偏导贡献 $2\\cdot2=4$，故 $z_x=7$。 对应结论为“$7$”。"
+                "prompt_zh": "固定 $y$ 时，两个输入对 $x$ 的导数为 $1,2$。外层可微，按链式法则 $z_x=f_1+2f_2=3+2\\cdot2=7$。 对应结论为“$7$”。"
               }
             ]
           }
@@ -7214,7 +7214,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出一阶微分算子再用一次。变系数时，算子还要作用到这些系数上。"
+              "prompt_zh": "先计算极坐标映射的雅可比行列式，再核对极点附近能否从同一个点唯一恢复局部角度。"
             },
             {
               "level": 2,
@@ -7364,12 +7364,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对于线性坐标代换，坐标本身的二阶导数会出现非零项吗？",
+            "point_zh": "沿半径固定的圆周运动时，$r^2$ 的值怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $\\xi=x+ct$，在固定 $x$ 下其对 $t$ 的偏导是多少？",
+            "point_zh": "在平面直角坐标中，$r^2$ 关于 $x,y$ 各自的二阶偏导是否相同？",
             "required": true
           }
         ],
@@ -7379,47 +7379,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "以 $(r,\\theta)$ 表示 $x=r\\cos\\theta,\\ y=r\\sin\\theta$，在哪些点不能用此映射的局部逆来求导？",
-            "action_zh": "变换的雅可比为 $r$，在极点退化，极角也不唯一。",
-            "why_zh": "变换的雅可比为 $r$，在极点退化，极角也不唯一。",
+            "prompt_zh": "在 $r>0$ 时，若 $u=r^2$，按径向一阶、径向二阶和角向二阶偏导排序，所得是哪一组？",
+            "action_zh": "半径和角度在极坐标中作为独立变量。对半径连续求两次导数，固定半径时函数没有角向变化。",
+            "why_zh": "半径和角度在极坐标中作为独立变量。对半径连续求两次导数，固定半径时函数没有角向变化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "任意 $\\theta=0$ 的点",
-              "B": "$r=0$ 处",
-              "C": "任意 $x=0$ 的点",
-              "D": "所有 $r=1$ 的点"
+              "A": "$2r,\\ 2,\\ 0$",
+              "B": "$r,\\ 1,\\ 0$",
+              "C": "$2r,\\ 0,\\ 0$",
+              "D": "$2r,\\ 2,\\ 2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_multivar_chain_2nd_deriv",
-              "C": "uc_partial_var_not_fixed",
-              "D": "chain_rule_missing_inner"
+              "B": "chain_rule_missing_inner",
+              "C": "uc_multivar_chain_2nd_deriv",
+              "D": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出一阶微分算子再用一次。变系数时，算子还要作用到这些系数上。"
+                "prompt_zh": "先固定极角求径向偏导，再固定半径判断是否依赖极角。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对于线性坐标代换，坐标本身的二阶导数会出现非零项吗？",
+                "prompt_zh": "沿半径固定的圆周运动时，$r^2$ 的值怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，每个代换都要保留非零二阶项",
-                  "不会，系数是常量"
+                  "处处相同，与极角无关",
+                  "随极角成平方增长"
                 ],
-                "sub_expected": "不会，系数是常量",
+                "sub_expected": "处处相同，与极角无关",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "变换的雅可比为 $r$，在极点退化，极角也不唯一。 对应结论为“$r=0$ 处”。"
+                "prompt_zh": "半径和角度在极坐标中作为独立变量。对半径连续求两次导数，固定半径时函数没有角向变化。 对应结论为“$2r,\\ 2,\\ 0$”。"
               }
             ]
           },
@@ -7451,18 +7451,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出一阶微分算子再用一次。变系数时，算子还要作用到这些系数上。"
+                "prompt_zh": "用直角坐标和极坐标分别计算，对照极坐标公式中额外的径向一阶项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\xi=x+ct$，在固定 $x$ 下其对 $t$ 的偏导是多少？",
+                "prompt_zh": "在平面直角坐标中，$r^2$ 关于 $x,y$ 各自的二阶偏导是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "1",
-                  "$c$"
+                  "不同，横向变化还要固定极角",
+                  "相同，两坐标对称出现"
                 ],
-                "sub_expected": "$c$",
+                "sub_expected": "相同，两坐标对称出现",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7609,7 +7609,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把每个中间变量当独立输入写微分，再把它本身的微分展开，隐式关系则要移项。"
+              "prompt_zh": "比较先写外函数的微分再代换，与直接在底层变量上求全微分这两种做法。"
             },
             {
               "level": 2,
@@ -7759,12 +7759,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $u$ 是 $x$ 的非线性函数，求二阶微分时 $f'(u)d^2u$ 总能去掉吗？",
+            "point_zh": "若横坐标固定，纵坐标增加一个单位，$u$ 改变多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "方程右端是常数，沿解曲线微分后右端为多少？",
+            "point_zh": "当 $v$ 增加一个单位且 $u$ 不变时，按外层关系 $z$ 增加多少？",
             "required": true
           }
         ],
@@ -7774,47 +7774,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "一阶全微分的形式不变性指什么？",
-            "action_zh": "链式法则在微分记号下正好把内层各分支的贡献合并为相应输入的微分。",
-            "why_zh": "链式法则在微分记号下正好把内层各分支的贡献合并为相应输入的微分。",
+            "prompt_zh": "若 $u=2x-y,\\ v=x+y$，哪一对式子同时表示两个内变量的全微分？",
+            "action_zh": "两个内层函数都是线性组合，对自变量的微分也按相同系数组合。全微分允许两个自变量同时变化。",
+            "why_zh": "两个内层函数都是线性组合，对自变量的微分也按相同系数组合。全微分允许两个自变量同时变化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "所有阶微分都可忽略输入本身的高阶微分",
-              "B": "只要中间变量变化就不能用微分",
-              "C": "自变量改为可微中间变量时，仍用外层偏导乘对应输入的微分再相加",
-              "D": "外层各偏导始终不随输入变化"
+              "A": "$du=2\\,dx,\\ dv=dx$",
+              "B": "$du=dx-dy,\\ dv=dx+dy$",
+              "C": "$du=2\\,dx-dy,\\ dv=dx+dy$",
+              "D": "$du=2x-y,\\ dv=x+y$"
             },
             "distractor_misconceptions": {
-              "A": "uc_diff_invariance_misuse",
-              "B": "uc_partial_var_not_fixed",
-              "D": "chain_rule_missing_inner"
+              "A": "uc_partial_var_not_fixed",
+              "B": "chain_rule_missing_inner",
+              "D": "uc_diff_invariance_misuse"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把每个中间变量当独立输入写微分，再把它本身的微分展开，隐式关系则要移项。"
+                "prompt_zh": "给每个坐标项分别配上自己的微元，并检查一次项的系数与正负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u$ 是 $x$ 的非线性函数，求二阶微分时 $f'(u)d^2u$ 总能去掉吗？",
+                "prompt_zh": "若横坐标固定，纵坐标增加一个单位，$u$ 改变多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，内层二阶微分可能非零",
-                  "能，一阶形式不变可直接套用"
+                  "增加一个单位",
+                  "减少一个单位"
                 ],
-                "sub_expected": "不能，内层二阶微分可能非零",
+                "sub_expected": "减少一个单位",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "链式法则在微分记号下正好把内层各分支的贡献合并为相应输入的微分。 对应结论为“自变量改为可微中间变量时，仍用外层偏导乘对应输入的微分再相加”。"
+                "prompt_zh": "两个内层函数都是线性组合，对自变量的微分也按相同系数组合。全微分允许两个自变量同时变化。 对应结论为“$du=2\\,dx-dy,\\ dv=dx+dy$”。"
               }
             ]
           },
@@ -7846,18 +7846,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把每个中间变量当独立输入写微分，再把它本身的微分展开，隐式关系则要移项。"
+                "prompt_zh": "把内层的两个微分代入外层的线性组合，分别合并横向和纵向的系数，再用直接代入核验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方程右端是常数，沿解曲线微分后右端为多少？",
+                "prompt_zh": "当 $v$ 增加一个单位且 $u$ 不变时，按外层关系 $z$ 增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "原常数"
+                  "三个单位，读出第二项系数",
+                  "两个单位，读出第一项系数"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "三个单位，读出第二项系数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8004,7 +8004,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检验交叉偏导，再对原函数候选求两个偏导，核对给定的两个系数。"
+              "prompt_zh": "想一想对横坐标求偏导时会消去哪些附加函数。可用只含另一个变量的例子检查。"
             },
             {
               "level": 2,
@@ -8154,12 +8154,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "如果没有给出任何函数值，两个偏导能唯一确定整个函数吗？",
+            "point_zh": "若 $P=u_x$，则 $P_y$ 代表哪一个量？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在连通开集上，两函数有相同的一阶偏导，它们的差是什么？",
+            "point_zh": "若积分得到 $H(y)$，应借助哪个系数确定 $H'(y)$？",
             "required": true
           }
         ],
@@ -8169,47 +8169,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "已知 $du=P(x,y)\\,dx+Q(x,y)\\,dy$。在矩形内先对 $P$ 关于 $x$ 积分，可加的待定项应是什么？",
-            "action_zh": "固定 $y$ 时，关于 $x$ 的导数看不见任何只依赖 $y$ 的项，须用另一个偏导的信息恢复。",
-            "why_zh": "固定 $y$ 时，关于 $x$ 的导数看不见任何只依赖 $y$ 的项，须用另一个偏导的信息恢复。",
+            "prompt_zh": "若 $P,Q$ 在整个平面上具有连续一阶偏导且 $P\\,dx+Q\\,dy=du$，哪项必要条件能用于筛选候选式？",
+            "action_zh": "已知的两个系数分别是势函数的两个一阶偏导。在给定连续性下可交换混合偏导次序。",
+            "why_zh": "已知的两个系数分别是势函数的两个一阶偏导。在给定连续性下可交换混合偏导次序。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "只依赖 $y$ 的函数",
-              "B": "只能是一个数",
-              "C": "任意依赖 $x$ 的函数",
-              "D": "$yQ$ 总可以直接加入"
+              "A": "$P_y=Q_x$",
+              "B": "$P_x=Q_y$",
+              "C": "必须有 $P=Q$",
+              "D": "$P-Q$ 必为常数"
             },
             "distractor_misconceptions": {
               "B": "uc_mixed_partial_order_cond",
-              "C": "uc_indef_const_c_missing",
-              "D": "uc_partial_var_not_fixed"
+              "C": "uc_partial_var_not_fixed",
+              "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验交叉偏导，再对原函数候选求两个偏导，核对给定的两个系数。"
+                "prompt_zh": "先给两个系数分别写出它们对应势函数的哪个偏导，再向另一个方向各求导一次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果没有给出任何函数值，两个偏导能唯一确定整个函数吗？",
+                "prompt_zh": "若 $P=u_x$，则 $P_y$ 代表哪一个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，偏导已经有两项",
-                  "不能，至少可以加一个常数"
+                  "先对横坐标求偏导，再对纵坐标求偏导",
+                  "只对横坐标连续求两次偏导"
                 ],
-                "sub_expected": "不能，至少可以加一个常数",
+                "sub_expected": "先对横坐标求偏导，再对纵坐标求偏导",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "固定 $y$ 时，关于 $x$ 的导数看不见任何只依赖 $y$ 的项，须用另一个偏导的信息恢复。 对应结论为“只依赖 $y$ 的函数”。"
+                "prompt_zh": "已知的两个系数分别是势函数的两个一阶偏导。在给定连续性下可交换混合偏导次序。 对应结论为“$P_y=Q_x$”。"
               }
             ]
           },
@@ -8241,18 +8241,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验交叉偏导，再对原函数候选求两个偏导，核对给定的两个系数。"
+                "prompt_zh": "对每个选项先做交叉求导。对通过筛选的项实际还原势函数，再逐项检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在连通开集上，两函数有相同的一阶偏导，它们的差是什么？",
+                "prompt_zh": "若积分得到 $H(y)$，应借助哪个系数确定 $H'(y)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以任意依赖于第二变量",
-                  "常数"
+                  "与 $dx$ 相乘的系数",
+                  "与 $dy$ 相乘的系数"
                 ],
-                "sub_expected": "常数",
+                "sub_expected": "与 $dy$ 相乘的系数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8399,7 +8399,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查点在零水平集上，再对指定变量求偏导，隐含的 $z$ 变化贡献一项。"
+              "prompt_zh": "明确要从方程中解出哪一个变量，观察沿该变量变化时，哪一个偏导控制局部可解性。"
             },
             {
               "level": 2,
@@ -8549,12 +8549,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$F_z=0$ 是否说明一定不存在隐函数？",
+            "point_zh": "左端中 $-z$ 这一项对 $z$ 求偏导贡献多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在隐函数定理的条件满足时，求 $z_x$ 要保持哪一个独立变量不变？",
+            "point_zh": "对 $xy$ 求横向偏导时，$y$ 固定为负二，得到什么？",
             "required": true
           }
         ],
@@ -8564,47 +8564,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $F=0$ 的已知点附近，$F$ 有连续一阶偏导。欲用隐函数定理局部解出 $z=z(x,y)$，应再检查哪个条件？",
-            "action_zh": "解出哪一个变量就检查对该变量的偏导。非零条件保证局部存在唯一连续可微分支。",
-            "why_zh": "解出哪一个变量就检查对该变量的偏导。非零条件保证局部存在唯一连续可微分支。",
+            "prompt_zh": "令 $F$ 等于原方程的左端减去九。在 $(1,-2,1)$ 处，$F_z$ 是多少，是否满足局部解出 $z$ 的非零条件？",
+            "action_zh": "保留含竖坐标的平方项与一次项，分别求偏导。曲面在该点的方程值为零，与偏导数的值是两件事。",
+            "why_zh": "保留含竖坐标的平方项与一次项，分别求偏导。曲面在该点的方程值为零，与偏导数的值是两件事。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$F_x\\ne0$ 即足够",
-              "B": "$F_y\\ne0$ 即足够",
-              "C": "$F_z\\ne0$",
-              "D": "$F_z=0$"
+              "A": "负五，满足条件",
+              "B": "零，因该点在曲面上",
+              "C": "六，满足条件",
+              "D": "五，满足条件"
             },
             "distractor_misconceptions": {
               "A": "uc_implicit_sys_jacobian_sign",
               "B": "uc_implicit_y_prime_miss",
-              "D": "chain_rule_missing_inner"
+              "C": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查点在零水平集上，再对指定变量求偏导，隐含的 $z$ 变化贡献一项。"
+                "prompt_zh": "先验算所给点满足方程，再将横、纵坐标视为常数，逐项求竖坐标方向的偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$F_z=0$ 是否说明一定不存在隐函数？",
+                "prompt_zh": "左端中 $-z$ 这一项对 $z$ 求偏导贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不说明，定理在此不能直接给出保证",
-                  "说明，一定无解"
+                  "负一，保留符号",
+                  "零，因为方程右端为常数"
                 ],
-                "sub_expected": "不说明，定理在此不能直接给出保证",
+                "sub_expected": "负一，保留符号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "解出哪一个变量就检查对该变量的偏导。非零条件保证局部存在唯一连续可微分支。 对应结论为“$F_z\\ne0$”。"
+                "prompt_zh": "保留含竖坐标的平方项与一次项，分别求偏导。曲面在该点的方程值为零，与偏导数的值是两件事。 对应结论为“五，满足条件”。"
               }
             ]
           },
@@ -8636,18 +8636,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查点在零水平集上，再对指定变量求偏导，隐含的 $z$ 变化贡献一项。"
+                "prompt_zh": "固定纵坐标，收集显含横坐标的变化与通过隐函数产生的变化。用非零的竖向偏导作除数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在隐函数定理的条件满足时，求 $z_x$ 要保持哪一个独立变量不变？",
+                "prompt_zh": "对 $xy$ 求横向偏导时，$y$ 固定为负二，得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y$",
-                  "$z$"
+                  "负二，保留纵坐标的值",
+                  "正一，只看横坐标数值"
                 ],
-                "sub_expected": "$y$",
+                "sub_expected": "负二，保留纵坐标的值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9420,7 +9420,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "除基点在两零水平集上，还需检查正则性、列的顺序和行列式是否非零。"
+              "prompt_zh": "区分打算独立改变的输入和需要由方程确定的未知量。对方程作线性近似后，要解哪一组未知增量？"
             },
             {
               "level": 2,
@@ -9570,12 +9570,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若系数矩阵两行相同，主对角元非零就足以求逆吗？",
+            "point_zh": "当 $u=x$ 时，$3(u-x)^2$ 取什么值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "交换雅可比行列式两列，行列式符号怎样变化？",
+            "point_zh": "若一个判据足以推出结论，却能找到判据失效而结论成立的例子，该判据有必要性吗？",
             "required": true
           }
         ],
@@ -9585,47 +9585,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "要把 $F=G=0$ 局部解为 $(u,v)$ 关于 $(x,y)$ 的函数，应检查的二阶行列式从哪两列构造？",
-            "action_zh": "对自变量求导后，要解的未知量是 $u,v$ 的变化率，它们的系数矩阵由因变量的两列组成。",
-            "why_zh": "对自变量求导后，要解的未知量是 $u,v$ 的变化率，它们的系数矩阵由因变量的两列组成。",
+            "prompt_zh": "考察 $F=(u-x)^3,\\ G=v-y$。在满足 $F=G=0$ 的点，关于 $u,v$ 的雅可比行列式和解的唯一性如何？",
+            "action_zh": "第一式强制未知量等于对应输入，但它对该未知量的偏导在解上为零。第二式同样直接确定另一个未知量。",
+            "why_zh": "第一式强制未知量等于对应输入，但它对该未知量的偏导在解上为零。第二式同样直接确定另一个未知量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "分别关于 $x,y$ 的两列偏导",
-              "B": "只取 $F$ 的两个偏导相乘",
-              "C": "只看 $F_u,G_v$ 两个对角元的乘积",
-              "D": "分别关于 $u,v$ 的两列偏导"
+              "A": "行列式为一，因解的导数矩阵为单位阵",
+              "B": "行列式为零，但显式解 $u=x,\\ v=y$ 唯一且光滑",
+              "C": "行列式为零，因此可取任意 $u$",
+              "D": "行列式为三，因为立方求导给三"
             },
             "distractor_misconceptions": {
               "A": "uc_implicit_sys_jacobian_sign",
-              "B": "uc_partial_var_not_fixed",
-              "C": "chain_rule_missing_inner"
+              "C": "uc_partial_var_not_fixed",
+              "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "除基点在两零水平集上，还需检查正则性、列的顺序和行列式是否非零。"
+                "prompt_zh": "先把两个零方程当普通代数方程求解，再单独计算原方程组中指定的偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若系数矩阵两行相同，主对角元非零就足以求逆吗？",
+                "prompt_zh": "当 $u=x$ 时，$3(u-x)^2$ 取什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足够，主对角元非零即可",
-                  "不足，两行相关行列式仍为零"
+                  "零，因为差为零",
+                  "三，保留立方的系数"
                 ],
-                "sub_expected": "不足，两行相关行列式仍为零",
+                "sub_expected": "零，因为差为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对自变量求导后，要解的未知量是 $u,v$ 的变化率，它们的系数矩阵由因变量的两列组成。 对应结论为“分别关于 $u,v$ 的两列偏导”。"
+                "prompt_zh": "第一式强制未知量等于对应输入，但它对该未知量的偏导在解上为零。第二式同样直接确定另一个未知量。 对应结论为“行列式为零，但显式解 $u=x,\\ v=y$ 唯一且光滑”。"
               }
             ]
           },
@@ -9657,18 +9657,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "除基点在两零水平集上，还需检查正则性、列的顺序和行列式是否非零。"
+                "prompt_zh": "区分定理能保证的结论与结论成立时必须具备的条件，用刚才的方程组检查逆命题。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交换雅可比行列式两列，行列式符号怎样变化？",
+                "prompt_zh": "若一个判据足以推出结论，却能找到判据失效而结论成立的例子，该判据有必要性吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定不变",
-                  "变号"
+                  "有，充分性自动带来必要性",
+                  "没有，这个例子已否定逆命题"
                 ],
-                "sub_expected": "变号",
+                "sub_expected": "没有，这个例子已否定逆命题",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10415,7 +10415,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求基点，再把参数值代入各分量导数。写切线可用参数式，不必用零作分母。"
+              "prompt_zh": "把导向量当作参数直线中的方向，想想它在什么情况下根本不能指出一条直线的方向。"
             },
             {
               "level": 2,
@@ -10565,12 +10565,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若切向量的第一分量为零，切线上第一坐标怎样变化？",
+            "point_zh": "第二坐标随参数每增加一单位怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用切向量作法平面的法向量，是否必须单位化？",
+            "point_zh": "切线方向的第一分量为零，沿切线的横坐标怎样变化？",
             "required": true
           }
         ],
@@ -10580,47 +10580,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "参数曲线 $r(t)$ 的导向量能直接用作切线方向的正则条件是什么？",
-            "action_zh": "切向量必须有方向。若导向量为零，需另作分析，不能直接拿它写直线方程。",
-            "why_zh": "切向量必须有方向。若导向量为零，需另作分析，不能直接拿它写直线方程。",
+            "prompt_zh": "对 $r(t)=(t^2,1-t,2t)$，在 $t=0$ 时的曲线位置与导向量依次是哪一组？",
+            "action_zh": "原式直接代入求位置，各坐标分别求导后再代入求速度。第一坐标的导数在零点消失。",
+            "why_zh": "原式直接代入求位置，各坐标分别求导后再代入求速度。第一坐标的导数在零点消失。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$r'(t_0)$ 非零",
-              "B": "三个导数分量均非零才行",
-              "C": "位置向量不为零即可",
-              "D": "只需要二阶导向量存在"
+              "A": "$(0,-1,2)$ 与 $(0,1,0)$",
+              "B": "$(0,1,0)$ 与 $(0,-1,1)$",
+              "C": "$(0,1,0)$ 与 $(0,-1,2)$",
+              "D": "$(0,1,0)$ 与 $(1,0,0)$"
             },
             "distractor_misconceptions": {
-              "B": "uc_space_curve_tan_norm_swap",
-              "C": "uc_plane_line_normal_dir",
-              "D": "uc_vec_unit_dir_cos_err"
+              "A": "uc_space_curve_tan_norm_swap",
+              "B": "uc_vec_unit_dir_cos_err",
+              "D": "uc_plane_line_normal_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求基点，再把参数值代入各分量导数。写切线可用参数式，不必用零作分母。"
+                "prompt_zh": "给曲线位置与速度各写一行，注意先代数值求位置和先求导再代数值的区别。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若切向量的第一分量为零，切线上第一坐标怎样变化？",
+                "prompt_zh": "第二坐标随参数每增加一单位怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "固定为基点的第一坐标",
-                  "可任意改变"
+                  "减小一，系数为负一",
+                  "增加一，起始值为一"
                 ],
-                "sub_expected": "固定为基点的第一坐标",
+                "sub_expected": "减小一，系数为负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "切向量必须有方向。若导向量为零，需另作分析，不能直接拿它写直线方程。 对应结论为“$r'(t_0)$ 非零”。"
+                "prompt_zh": "原式直接代入求位置，各坐标分别求导后再代入求速度。第一坐标的导数在零点消失。 对应结论为“$(0,1,0)$ 与 $(0,-1,2)$”。"
               }
             ]
           },
@@ -10652,18 +10652,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求基点，再把参数值代入各分量导数。写切线可用参数式，不必用零作分母。"
+                "prompt_zh": "用新参数写出过该点的切线，令切线上的纵坐标为零，避免误将原曲线与平面的交点作为答案。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用切向量作法平面的法向量，是否必须单位化？",
+                "prompt_zh": "切线方向的第一分量为零，沿切线的横坐标怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，非零倍数给同一平面",
-                  "必须，法向量只能是单位向量"
+                  "不随参数改变，等于切点横坐标",
+                  "仍按参数的平方变化"
                 ],
-                "sub_expected": "不必，非零倍数给同一平面",
+                "sub_expected": "不随参数改变，等于切点横坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10808,7 +10808,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把曲面改写成等值面，在给定点求梯度。平面的常数项用给定点确定。"
+              "prompt_zh": "在切点沿曲面内任意可微曲线求导，想想梯度在什么情况下不能提供确定的垂直方向。"
             },
             {
               "level": 2,
@@ -10958,12 +10958,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "将显式曲面看作 $F=f(x,y)-z$ 时，$F_z$ 是多少？",
+            "point_zh": "函数在球面上的值为零，是否表示各偏导在球面上都为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "该点法线的方向与切平面的法向量有何关系？",
+            "point_zh": "将点法式中的法向量除以二，表示的平面会改变吗？",
             "required": true
           }
         ],
@@ -10973,47 +10973,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "当 $F$ 在点的邻域连续可微时，要直接以 $\\nabla F$ 为等值面法向量，需在该点验证什么？",
-            "action_zh": "沿等值面内的曲线求导，梯度与其切向量点积为零。梯度非零时才可作法向量。",
-            "why_zh": "沿等值面内的曲线求导，梯度与其切向量点积为零。梯度非零时才可作法向量。",
+            "prompt_zh": "取 $F=x^2+y^2+z^2-14$，在 $(1,2,3)$ 处，梯度的实际坐标是什么？",
+            "action_zh": "依次对三个独立坐标求偏导，再代入点。与梯度成比例的向量可以确定法向，但不一定就是梯度本身。",
+            "why_zh": "依次对三个独立坐标求偏导，再代入点。与梯度成比例的向量可以确定法向，但不一定就是梯度本身。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "三个偏导全都非零才行",
-              "B": "梯度非零",
-              "C": "梯度必须为零",
-              "D": "函数值必须为正"
+              "A": "$(1,1,-1)$",
+              "B": "$(0,0,0)$",
+              "C": "$(2,4,6)$",
+              "D": "$(1,2,3)$"
             },
             "distractor_misconceptions": {
               "A": "uc_tangent_plane_normal_swap",
-              "C": "uc_plane_line_normal_dir",
-              "D": "uc_space_curve_tan_norm_swap"
+              "B": "uc_space_curve_tan_norm_swap",
+              "D": "uc_plane_line_normal_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把曲面改写成等值面，在给定点求梯度。平面的常数项用给定点确定。"
+                "prompt_zh": "把球面写作标量函数的零水平集，分别固定另外两个坐标求导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将显式曲面看作 $F=f(x,y)-z$ 时，$F_z$ 是多少？",
+                "prompt_zh": "函数在球面上的值为零，是否表示各偏导在球面上都为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "0",
-                  "$-1$"
+                  "不表示，离开球面的方向上函数值仍可能变化",
+                  "表示，函数值为零就能消去所有导数"
                 ],
-                "sub_expected": "$-1$",
+                "sub_expected": "不表示，离开球面的方向上函数值仍可能变化",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿等值面内的曲线求导，梯度与其切向量点积为零。梯度非零时才可作法向量。 对应结论为“梯度非零”。"
+                "prompt_zh": "依次对三个独立坐标求偏导，再代入点。与梯度成比例的向量可以确定法向，但不一定就是梯度本身。 对应结论为“$(2,4,6)$”。"
               }
             ]
           },
@@ -11045,18 +11045,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把曲面改写成等值面，在给定点求梯度。平面的常数项用给定点确定。"
+                "prompt_zh": "检查题给平面左端的系数是否与梯度平行，再利用切点必在平面上确定右端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "该点法线的方向与切平面的法向量有何关系？",
+                "prompt_zh": "将点法式中的法向量除以二，表示的平面会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正交",
-                  "平行"
+                  "会，法向量必须与梯度完全相同",
+                  "不会，整个点法式同除非零数"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "不会，整个点法式同除非零数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11808,7 +11808,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分指定方向的变化率和沿参数曲线的时间变化率。使用梯度公式之前要有可微依据。"
+              "prompt_zh": "先确定要从点沿给定射线出发。比较步长为正和为负时分别走到了哪一侧。"
             },
             {
               "level": 2,
@@ -11958,12 +11958,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "沿相同射线把方向向量放大 3 倍，单位长度的方向导数改变吗？",
+            "point_zh": "将原向量除以负的模长，新向量会满足哪种情况？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "零向量能归一化为一个方向吗？",
+            "point_zh": "对 $f=xy$，在 $(1,2)$ 的横向偏导是多少？",
             "required": true
           }
         ],
@@ -11973,47 +11973,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "按单侧定义计算沿单位向量 $e$ 的方向导数，差商 $[f(P+he)-f(P)]/h$ 中 $h$ 怎样趋近？",
-            "action_zh": "向前移动的弧长是正的，取反方向时另用 $-e$。在不可微点两方向不一定互为相反数。",
-            "why_zh": "向前移动的弧长是正的，取反方向时另用 $-e$。在不可微点两方向不一定互为相反数。",
+            "prompt_zh": "要研究沿 $(-3,-4)$ 的单位距离变化率，与它同向的单位向量是哪一个？",
+            "action_zh": "由勾股关系求出向量模长，各坐标同除这个正数，方向保持不变且新模长为一。",
+            "why_zh": "由勾股关系求出向量模长，各坐标同除这个正数，方向保持不变且新模长为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "从负侧趋于零",
-              "B": "从两侧趋于零才允许定义",
-              "C": "从正侧趋于零",
-              "D": "固定为 1"
+              "A": "$(3/5,4/5)$",
+              "B": "$(2,1)$，取该点梯度",
+              "C": "$(-3/5,-4/5)$",
+              "D": "$(-3,-4)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_grad_dir_deriv_unit",
+              "A": "uc_vec_unit_dir_cos_err",
               "B": "uc_partial_exist_not_diff",
-              "D": "uc_vec_unit_dir_cos_err"
+              "D": "uc_grad_dir_deriv_unit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分指定方向的变化率和沿参数曲线的时间变化率。使用梯度公式之前要有可微依据。"
+                "prompt_zh": "分别检查模长和方向两个要求，特别留意两个坐标的负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿相同射线把方向向量放大 3 倍，单位长度的方向导数改变吗？",
+                "prompt_zh": "将原向量除以负的模长，新向量会满足哪种情况？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不改变",
-                  "扩大 3 倍"
+                  "长度为一且方向相同",
+                  "长度为一但方向相反"
                 ],
-                "sub_expected": "不改变",
+                "sub_expected": "长度为一但方向相反",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向前移动的弧长是正的，取反方向时另用 $-e$。在不可微点两方向不一定互为相反数。 对应结论为“从正侧趋于零”。"
+                "prompt_zh": "由勾股关系求出向量模长，各坐标同除这个正数，方向保持不变且新模长为一。 对应结论为“$(-3/5,-4/5)$”。"
               }
             ]
           },
@@ -12045,18 +12045,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分指定方向的变化率和沿参数曲线的时间变化率。使用梯度公式之前要有可微依据。"
+                "prompt_zh": "写出两偏导并在指定点求值，取梯度与单位方向的点积，核对沿该方向的函数增减趋势。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零向量能归一化为一个方向吗？",
+                "prompt_zh": "对 $f=xy$，在 $(1,2)$ 的横向偏导是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，没有确定的方向",
-                  "能，取长度为 1 的任意向量即可"
+                  "一，直接取横坐标",
+                  "二，取固定的纵坐标"
                 ],
-                "sub_expected": "不能，没有确定的方向",
+                "sub_expected": "二，取固定的纵坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12201,7 +12201,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "梯度用于一阶变化率。把等值线参数化，沿曲线求导，检查梯度是否为零。"
+              "prompt_zh": "利用单位向量的长度和点积的夹角表示，比较不同夹角给出的值。"
             },
             {
               "level": 2,
@@ -12351,12 +12351,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若梯度为零，能否仅凭一阶信息选出唯一最陡方向？",
+            "point_zh": "若只改变给定函数的常数项，两个偏导数如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "函数加一个常数后，梯度发生什么改变？",
+            "point_zh": "梯度非零时，沿垂直于梯度的方向，方向导数是多少？",
             "required": true
           }
         ],
@@ -12366,47 +12366,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "可微函数在点 $P$ 的梯度为非零向量 $g$。在所有单位方向 $e$ 中，$g\\cdot e$ 的最大值是多少？",
-            "action_zh": "由柯西不等式，上界是梯度模长，当单位方向和梯度同向时取到。",
-            "why_zh": "由柯西不等式，上界是梯度模长，当单位方向和梯度同向时取到。",
+            "prompt_zh": "对 $f=3x^2+4y^2-5$，在 $(1,1)$ 的梯度向量是什么？",
+            "action_zh": "分别沿横向与纵向求偏导并代入点。常数消失，平方求导产生的系数必须保留，梯度本身不做单位化。",
+            "why_zh": "分别沿横向与纵向求偏导并代入点。常数消失，平方求导产生的系数必须保留，梯度本身不做单位化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$-|g|$",
-              "B": "$|g|^2$ 总成立",
-              "C": "$|g|$",
-              "D": "1 恒成立"
+              "A": "$(-8,6)$",
+              "B": "$(3,4)$",
+              "C": "$(3/5,4/5)$",
+              "D": "$(6,8)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_grad_dir_deriv_unit",
-              "B": "uc_tangent_plane_normal_swap",
-              "D": "uc_vec_unit_dir_cos_err"
+              "A": "uc_tangent_plane_normal_swap",
+              "B": "uc_vec_unit_dir_cos_err",
+              "C": "uc_grad_dir_deriv_unit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "梯度用于一阶变化率。把等值线参数化，沿曲线求导，检查梯度是否为零。"
+                "prompt_zh": "按坐标依次写两个偏导，区分梯度、单位梯度与等值线方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若梯度为零，能否仅凭一阶信息选出唯一最陡方向？",
+                "prompt_zh": "若只改变给定函数的常数项，两个偏导数如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，必为坐标轴正向",
-                  "不能，所有方向导数都为零"
+                  "保持不变，常数求导为零",
+                  "同时增加相同的常数"
                 ],
-                "sub_expected": "不能，所有方向导数都为零",
+                "sub_expected": "保持不变，常数求导为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由柯西不等式，上界是梯度模长，当单位方向和梯度同向时取到。 对应结论为“$|g|$”。"
+                "prompt_zh": "分别沿横向与纵向求偏导并代入点。常数消失，平方求导产生的系数必须保留，梯度本身不做单位化。 对应结论为“$(6,8)$”。"
               }
             ]
           },
@@ -12438,18 +12438,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "梯度用于一阶变化率。把等值线参数化，沿曲线求导，检查梯度是否为零。"
+                "prompt_zh": "将梯度与任意单位方向作点积，用柯西不等式找上界，再核对等号是否可取。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "函数加一个常数后，梯度发生什么改变？",
+                "prompt_zh": "梯度非零时，沿垂直于梯度的方向，方向导数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有分量都加同一常数",
-                  "不变，常数项导数为零"
+                  "零，因为两向量正交",
+                  "梯度的模，因为该方向与等值线相切"
                 ],
-                "sub_expected": "不变，常数项导数为零",
+                "sub_expected": "零，因为两向量正交",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12896,7 +12896,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区分内点与边界，再看一阶必要条件是否适用。驻点处二阶型退化时回到函数值比较。"
+              "prompt_zh": "先用两个纯二阶偏导和混合偏导排出对称矩阵，再展开二阶行列式。"
             },
             {
               "level": 2,
@@ -13046,12 +13046,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "二阶型不定时驻点是严格极值点吗？",
+            "point_zh": "若固定纵坐标不变，$x^4$ 关于横坐标的二阶导数是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若内点附近函数为常数，驻点条件是否成立？",
+            "point_zh": "两个实数的四次方之和为零，需要什么条件？",
             "required": true
           }
         ],
@@ -13061,47 +13061,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $C^2$ 函数的内驻点，记 $A=f_{xx},B=f_{xy},C=f_{yy}$。二阶型矩阵的行列式是什么？",
-            "action_zh": "二阶型矩阵以两个纯偏导为对角元，混合偏导为两个非对角元。",
-            "why_zh": "二阶型矩阵以两个纯偏导为对角元，混合偏导为两个非对角元。",
+            "prompt_zh": "对 $f=x^4+y^4$，在原点的黑塞矩阵是哪一个？",
+            "action_zh": "两个纯二阶偏导都还含有相应变量的平方，混合偏导处处为零。最后代入原点。",
+            "why_zh": "两个纯二阶偏导都还含有相应变量的平方，混合偏导处处为零。最后代入原点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$AC+B^2$",
-              "B": "$A+C$",
-              "C": "$AB-C^2$",
-              "D": "$AC-B^2$"
+              "A": "对角元为零，非对角元为一",
+              "B": "对角元为十二，非对角元为零",
+              "C": "对角元分别为四和四，非对角元为零",
+              "D": "二阶零矩阵"
             },
             "distractor_misconceptions": {
-              "A": "uc_hessian_ac_b2_sign_err",
-              "B": "uc_fermat_boundary_non_diff",
+              "A": "uc_fermat_boundary_non_diff",
+              "B": "uc_hessian_ac_b2_sign_err",
               "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分内点与边界，再看一阶必要条件是否适用。驻点处二阶型退化时回到函数值比较。"
+                "prompt_zh": "先在一般点求二阶偏导，再代入原点。注意连续求导两次后剩下多少次幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二阶型不定时驻点是严格极值点吗？",
+                "prompt_zh": "若固定纵坐标不变，$x^4$ 关于横坐标的二阶导数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，正负方向抵消",
-                  "不是，附近有高有低"
+                  "$4x^2$",
+                  "$12x^2$"
                 ],
-                "sub_expected": "不是，附近有高有低",
+                "sub_expected": "$12x^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "二阶型矩阵以两个纯偏导为对角元，混合偏导为两个非对角元。 对应结论为“$AC-B^2$”。"
+                "prompt_zh": "两个纯二阶偏导都还含有相应变量的平方，混合偏导处处为零。最后代入原点。 对应结论为“二阶零矩阵”。"
               }
             ]
           },
@@ -13133,18 +13133,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分内点与边界，再看一阶必要条件是否适用。驻点处二阶型退化时回到函数值比较。"
+                "prompt_zh": "若二阶判别不能定性，直接比较函数与原点值，检查在去心邻域中不等式能否严格成立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若内点附近函数为常数，驻点条件是否成立？",
+                "prompt_zh": "两个实数的四次方之和为零，需要什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不成立，驻点必须孤立",
-                  "成立，但没有严格极值"
+                  "两个数同时为零",
+                  "两个数互为相反数即可"
                 ],
-                "sub_expected": "成立，但没有严格极值",
+                "sub_expected": "两个数同时为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13894,7 +13894,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "二阶判别退化时，试用不同方向给出异号增量，或在整个邻域建立同号不等式。"
+              "prompt_zh": "设对应特征向量为非零向量，先计算矩阵乘它的结果，再与它自己作内积。"
             },
             {
               "level": 2,
@@ -14044,12 +14044,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只看两条坐标轴上增量非负能保证极小值吗？",
+            "point_zh": "对 $-3xy$ 先求横向偏导得 $-3y$，再求纵向偏导得到什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若任意小邻域都可找到正负两种增量，是否为局部极值点？",
+            "point_zh": "黑塞矩阵行列式为负时，它的两个实特征值怎样分布？",
             "required": true
           }
         ],
@@ -14059,47 +14059,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t11.s4",
             "answer_type": "choice",
-            "prompt_zh": "在内驻点处，若黑塞矩阵有一个零特征值，沿其对应的特征方向代入二次型会怎样？",
-            "action_zh": "零特征值对应的特征向量给出二次项无法提供符号信息的方向，函数值仍可能受更高阶部分影响。",
-            "why_zh": "零特征值对应的特征向量给出二次项无法提供符号信息的方向，函数值仍可能受更高阶部分影响。",
+            "prompt_zh": "对 $f=x^3+y^3-3xy$，两纯二阶偏导和混合偏导 $(f_{xx},f_{yy},f_{xy})$ 的通式是哪一组？",
+            "action_zh": "分别对两个三次项连续求导。乘积项在纯二阶偏导中消失，对两个不同变量各求导一次时留下常系数。",
+            "why_zh": "分别对两个三次项连续求导。乘积项在纯二阶偏导中消失，对两个不同变量各求导一次时留下常系数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "二次型必为负",
-              "B": "二次型必为正",
-              "C": "二次项消失",
-              "D": "函数在该直线上恒为零"
+              "A": "$(6x,6y,0)$",
+              "B": "$(6x,6y,-3)$",
+              "C": "$(6x,6y,3)$",
+              "D": "$(3x^2,3y^2,-3)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_hessian_ac_b2_sign_err",
-              "B": "uc_multivar_limit_path",
+              "A": "uc_multivar_limit_path",
+              "C": "uc_hessian_ac_b2_sign_err",
               "D": "uc_taylor_remainder_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "二阶判别退化时，试用不同方向给出异号增量，或在整个邻域建立同号不等式。"
+                "prompt_zh": "把三个加项分开考虑，先保留乘积项系数的符号，再看混合求导会留下什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只看两条坐标轴上增量非负能保证极小值吗？",
+                "prompt_zh": "对 $-3xy$ 先求横向偏导得 $-3y$，再求纵向偏导得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，斜向的交叉项可能改变符号",
-                  "能，已看完两个变量"
+                  "零，因为横坐标已经消失",
+                  "负三，纵坐标幂次降为零"
                 ],
-                "sub_expected": "不能，斜向的交叉项可能改变符号",
+                "sub_expected": "负三，纵坐标幂次降为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "零特征值对应的特征向量给出二次项无法提供符号信息的方向，函数值仍可能受更高阶部分影响。 对应结论为“二次项消失”。"
+                "prompt_zh": "分别对两个三次项连续求导。乘积项在纯二阶偏导中消失，对两个不同变量各求导一次时留下常系数。 对应结论为“$(6x,6y,-3)$”。"
               }
             ]
           },
@@ -14131,18 +14131,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "二阶判别退化时，试用不同方向给出异号增量，或在整个邻域建立同号不等式。"
+                "prompt_zh": "逐点代入二阶判别式，先按行列式符号分流，再对正行列式检查纯二阶偏导的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若任意小邻域都可找到正负两种增量，是否为局部极值点？",
+                "prompt_zh": "黑塞矩阵行列式为负时，它的两个实特征值怎样分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是，属于非严格极值"
+                  "异号，乘积为负",
+                  "同为负，行列式带负号"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "异号，乘积为负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14289,7 +14289,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在约束成立的点检查梯度是否独立。对每个独立约束引入一个乘数，解出候选后再讨论类型。"
+              "prompt_zh": "将约束面内的一条可微曲线通过该点，沿曲线的一元函数在参数内点取得极值需满足什么？"
             },
             {
               "level": 2,
@@ -14439,12 +14439,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "得到一个乘数方程的解就证明它是全局最小点了吗？",
+            "point_zh": "点 $(0,1)$ 和 $(1,0)$ 是否都满足题设的等式及不等式？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "目标函数梯度为零，单约束正则，乘数可以为零吗？",
+            "point_zh": "只有等式约束时得到的内部驻点，能否直接排除端点产生另一种最值？",
             "required": true
           }
         ],
@@ -14454,47 +14454,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "在光滑等式约束的正则点，目标函数有局部条件极值。沿每个可行切向的导数应怎样？",
-            "action_zh": "沿约束内的光滑曲线限制成一元可导函数，曲线参数在内点取极值时导数为零。",
-            "why_zh": "沿约束内的光滑曲线限制成一元可导函数，曲线参数在内点取极值时导数为零。",
+            "prompt_zh": "在约束 $x+y=1,\\ x,y\\ge0$ 下消去 $y$，关于 $x$ 的目标函数及完整可行区间是哪一组？",
+            "action_zh": "由等式确定另一个变量，把整个差平方后代入。两个非负条件分别保留了左端点和右端点。",
+            "why_zh": "由等式确定另一个变量，把整个差平方后代入。两个非负条件分别保留了左端点和右端点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "必须严格为正",
-              "B": "都等于约束函数的梯度模长",
-              "C": "必须严格为负",
-              "D": "都等于零"
+              "A": "$x^2+(1-x)^2$，$[0,1]$",
+              "B": "$x^2+(1-x)^2$，$(0,1)$",
+              "C": "$x^2+1$，$[0,1]$",
+              "D": "$x^2+1-x^2$，$[0,1]$"
             },
             "distractor_misconceptions": {
-              "A": "uc_lagrange_boundary_miss",
-              "B": "uc_partial_var_not_fixed",
-              "C": "coefficient_dropped"
+              "B": "uc_lagrange_boundary_miss",
+              "C": "uc_partial_var_not_fixed",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在约束成立的点检查梯度是否独立。对每个独立约束引入一个乘数，解出候选后再讨论类型。"
+                "prompt_zh": "先用等式作代换，再让两个非负条件分别限制剩下的变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "得到一个乘数方程的解就证明它是全局最小点了吗？",
+                "prompt_zh": "点 $(0,1)$ 和 $(1,0)$ 是否都满足题设的等式及不等式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，所有解都是最小点",
-                  "没有，只得到一个候选"
+                  "都不满足，坐标必须严格为正",
+                  "都满足，坐标允许取零"
                 ],
-                "sub_expected": "没有，只得到一个候选",
+                "sub_expected": "都满足，坐标允许取零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿约束内的光滑曲线限制成一元可导函数，曲线参数在内点取极值时导数为零。 对应结论为“都等于零”。"
+                "prompt_zh": "由等式确定另一个变量，把整个差平方后代入。两个非负条件分别保留了左端点和右端点。 对应结论为“$x^2+(1-x)^2$，$[0,1]$”。"
               }
             ]
           },
@@ -14526,18 +14526,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在约束成立的点检查梯度是否独立。对每个独立约束引入一个乘数，解出候选后再讨论类型。"
+                "prompt_zh": "将一元函数配方，定位开区间内的驻点。再比较整段上各候选的函数值，区分两种最值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "目标函数梯度为零，单约束正则，乘数可以为零吗？",
+                "prompt_zh": "只有等式约束时得到的内部驻点，能否直接排除端点产生另一种最值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，乘数必须非零",
-                  "可以，此时恰为零"
+                  "不能，还要比较端点取值",
+                  "能，驻点已给出全部最值"
                 ],
-                "sub_expected": "可以，此时恰为零",
+                "sub_expected": "不能，还要比较端点取值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14987,7 +14987,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开列出内部、各段边界和端点的候选，最后将可行点代回同一个目标函数比较。"
+              "prompt_zh": "想一想费马必要条件要求比较点的邻域是否完整，再试想沿坐标单调变化的函数会在哪里取得最值。"
             },
             {
               "level": 2,
@@ -15137,12 +15137,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在多边形的一条边上解出极值点，是否自动覆盖角点？",
+            "point_zh": "纵坐标在零和三之间时，哪一个端点离一更远？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "连续函数在有界闭区域的最大值和最小值有可能相等吗？",
+            "point_zh": "矩形的两个坐标可以独立选择端点吗？",
             "required": true
           }
         ],
@@ -15152,47 +15152,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "在紧区域上对连续函数求全局最值，为什么不能只列内驻点？",
-            "action_zh": "内驻点条件只适用于内部且偏导存在的点，其他候选要依照定义域另查。",
-            "why_zh": "内驻点条件只适用于内部且偏导存在的点，其他候选要依照定义域另查。",
+            "prompt_zh": "在 $[0,2]\\times[0,3]$ 上，对每个可行点都成立，且分别为最佳上界的一组估计是哪一组？",
+            "action_zh": "分别比较一点到每个坐标区间两端的距离。本题比较的是到坐标值一的距离，取最远端再平方。",
+            "why_zh": "分别比较一点到每个坐标区间两端的距离。本题比较的是到坐标值一的距离，取最远端再平方。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "最值必定位于边界",
-              "B": "驻点一定是鞍点",
-              "C": "连续性无法保证最值存在",
-              "D": "最值可能位于边界或不可导点"
+              "A": "$(x-1)^2\\le1,\\ (y-1)^2\\le1$",
+              "B": "$(x-1)^2\\le1,\\ (y-1)^2\\le4$",
+              "C": "$(x-1)^2\\le0,\\ (y-1)^2\\le0$",
+              "D": "$(x-1)^2\\le4,\\ (y-1)^2\\le9$"
             },
             "distractor_misconceptions": {
               "A": "uc_lagrange_boundary_miss",
-              "B": "uc_hessian_ac_b2_sign_err",
-              "C": "uc_fermat_boundary_non_diff"
+              "C": "uc_fermat_boundary_non_diff",
+              "D": "uc_hessian_ac_b2_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开列出内部、各段边界和端点的候选，最后将可行点代回同一个目标函数比较。"
+                "prompt_zh": "分别在两个坐标区间内找离一最远的端点，注意两个区间的长度不同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在多边形的一条边上解出极值点，是否自动覆盖角点？",
+                "prompt_zh": "纵坐标在零和三之间时，哪一个端点离一更远？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，角点适用同一内点条件",
-                  "不一定，边的端点仍须另查"
+                  "零，距离为一",
+                  "三，距离为二"
                 ],
-                "sub_expected": "不一定，边的端点仍须另查",
+                "sub_expected": "三，距离为二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "内驻点条件只适用于内部且偏导存在的点，其他候选要依照定义域另查。 对应结论为“最值可能位于边界或不可导点”。"
+                "prompt_zh": "分别比较一点到每个坐标区间两端的距离。本题比较的是到坐标值一的距离，取最远端再平方。 对应结论为“$(x-1)^2\\le1,\\ (y-1)^2\\le4$”。"
               }
             ]
           },
@@ -15224,18 +15224,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开列出内部、各段边界和端点的候选，最后将可行点代回同一个目标函数比较。"
+                "prompt_zh": "把两个上界相加前后都要检查，能否在同一个可行点上同时取等。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续函数在有界闭区域的最大值和最小值有可能相等吗？",
+                "prompt_zh": "矩形的两个坐标可以独立选择端点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能，二者必须不同",
-                  "可能，常函数就是例子"
+                  "不可以，一个坐标取端点后另一个必须在内部",
+                  "可以，任意端点组合都是角点"
                 ],
-                "sub_expected": "可能，常函数就是例子",
+                "sub_expected": "可以，任意端点组合都是角点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15382,7 +15382,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写清长度、面积或体积的单位和正值范围。消去约束后还要比较边界或趋近边界时的行为。"
+              "prompt_zh": "比较任意两个非负数和它们平方的大小次序，考虑取等时是否会改变最小点集合。"
             },
             {
               "level": 2,
@@ -15532,12 +15532,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "容积给定时，敞口容器与有盖容器的用料函数一定相同吗？",
+            "point_zh": "若半径加倍而容积不变，高度为原来的多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在无界平面上求到定点的距离，是否必有最大值？",
+            "point_zh": "在半径趋于零的过程中，哪个部分的面积无界增加？",
             "required": true
           }
         ],
@@ -15547,47 +15547,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t12.s4",
             "answer_type": "choice",
-            "prompt_zh": "求两点间距离的最小值，优化中为何可先最小化距离平方？",
-            "action_zh": "距离非负，平方保持其大小关系，最后的最小距离仍需开方。",
-            "why_zh": "距离非负，平方保持其大小关系，最后的最小距离仍需开方。",
+            "prompt_zh": "有盖圆柱容积固定为 $V>0$。以半径 $r>0$ 为自变量消去高度，哪项是完整的表面积函数？",
+            "action_zh": "上下底面各贡献一个圆面积，侧面等于底面周长乘高。用体积除以底面积替换高度。",
+            "why_zh": "上下底面各贡献一个圆面积，侧面等于底面周长乘高。用体积除以底面积替换高度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "平方不改变数值",
-              "B": "平方在非负数上严格递增",
-              "C": "平方保留所有实数的大小次序",
-              "D": "平方后不必检查可行域"
+              "A": "$2\\pi r^2+V/r$",
+              "B": "$2\\pi r^2+2V/r$",
+              "C": "$\\pi r^2+2V/r$",
+              "D": "$2\\pi r^2+2Vr$"
             },
             "distractor_misconceptions": {
-              "A": "uc_lagrange_boundary_miss",
-              "C": "uc_fermat_boundary_non_diff",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "C": "uc_lagrange_boundary_miss",
+              "D": "uc_fermat_boundary_non_diff"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写清长度、面积或体积的单位和正值范围。消去约束后还要比较边界或趋近边界时的行为。"
+                "prompt_zh": "先数需要几个圆面，再用半径与体积表示高度，将侧面展开成长方形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "容积给定时，敞口容器与有盖容器的用料函数一定相同吗？",
+                "prompt_zh": "若半径加倍而容积不变，高度为原来的多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同，是否含顶面会改变面积",
-                  "相同，容积一样即可"
+                  "四分之一，底面积增为四倍",
+                  "二分之一，半径增为两倍"
                 ],
-                "sub_expected": "不同，是否含顶面会改变面积",
+                "sub_expected": "四分之一，底面积增为四倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "距离非负，平方保持其大小关系，最后的最小距离仍需开方。 对应结论为“平方在非负数上严格递增”。"
+                "prompt_zh": "上下底面各贡献一个圆面积，侧面等于底面周长乘高。用体积除以底面积替换高度。 对应结论为“$2\\pi r^2+2V/r$”。"
               }
             ]
           },
@@ -15619,18 +15619,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写清长度、面积或体积的单位和正值范围。消去约束后还要比较边界或趋近边界时的行为。"
+                "prompt_zh": "在正半轴求表面积的驻点，检查两端趋势与导数变号，再用体积关系还原高度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在无界平面上求到定点的距离，是否必有最大值？",
+                "prompt_zh": "在半径趋于零的过程中，哪个部分的面积无界增加？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，沿平面走远距离无界",
-                  "有，垂足同时给最大值"
+                  "底面积，圆半径越来越小",
+                  "侧面积，罐体越来越高"
                 ],
-                "sub_expected": "没有，沿平面走远距离无界",
+                "sub_expected": "侧面积，罐体越来越高",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15777,7 +15777,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把位移代入黑塞矩阵的二次型。在二次型不控制的方向上还要考察实际函数增量。"
+              "prompt_zh": "把沿给定方向的限制函数当作一元函数，写出它在零点的二次泰勒项，核对系数中的阶乘。"
             },
             {
               "level": 2,
@@ -15927,12 +15927,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若某一非零方向使该二次型为零，能称其正定吗？",
+            "point_zh": "对任一非零小量 $t$，点 $(t^2,t)$ 能否取到与原点相同的函数值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对称二阶矩阵的两个非对角元均为 $B$，二次型中 $hk$ 的系数是多少？",
+            "point_zh": "若每个去心邻域都含一个函数值等于中心值的点，中心能是严格极小值点吗？",
             "required": true
           }
         ],
@@ -15942,47 +15942,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t13.s1",
             "answer_type": "choice",
-            "prompt_zh": "从驻点出发定义 $g(t)=f(x_0+th,y_0+tk)$。在 $t=0$ 展开的泰勒公式中，$t^2$ 的系数是什么？",
-            "action_zh": "沿位移方向做一元泰勒展开，二次项系数除以 $2!$，两个交叉偏导对同一乘积各贡献一次。",
-            "why_zh": "沿位移方向做一元泰勒展开，二次项系数除以 $2!$，两个交叉偏导对同一乘积各贡献一次。",
+            "prompt_zh": "对 $f(x,y)=(x-y^2)^2$，哪些点组成它的整个零点集？",
+            "action_zh": "实数的平方为零要求被平方的整个表达式为零。这个关系本身已确定所有取等位置，无须再添相反数分支。",
+            "why_zh": "实数的平方为零要求被平方的整个表达式为零。这个关系本身已确定所有取等位置，无须再添相反数分支。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$g'(0)$",
-              "B": "$g''(0)$",
-              "C": "$g(0)$",
-              "D": "$g''(0)/2$"
+              "A": "抛物线 $x=y^2$ 上的全部点",
+              "B": "直线 $x=y$ 上的全部点",
+              "C": "两支 $x=\\pm y^2$ 上的点",
+              "D": "仅有原点"
             },
             "distractor_misconceptions": {
-              "A": "uc_hessian_ac_b2_sign_err",
               "B": "uc_taylor_remainder_order",
-              "C": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_hessian_ac_b2_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把位移代入黑塞矩阵的二次型。在二次型不控制的方向上还要考察实际函数增量。"
+                "prompt_zh": "先将外面的平方作为整体，找出零值条件，再查看它是否允许非零纵坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若某一非零方向使该二次型为零，能称其正定吗？",
+                "prompt_zh": "对任一非零小量 $t$，点 $(t^2,t)$ 能否取到与原点相同的函数值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，一个零方向无关",
-                  "不能，正定要求所有非零方向都严格为正"
+                  "不能，两个坐标均不为零",
+                  "能，括号内两项相消"
                 ],
-                "sub_expected": "不能，正定要求所有非零方向都严格为正",
+                "sub_expected": "能，括号内两项相消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿位移方向做一元泰勒展开，二次项系数除以 $2!$，两个交叉偏导对同一乘积各贡献一次。 对应结论为“$g''(0)/2$”。"
+                "prompt_zh": "实数的平方为零要求被平方的整个表达式为零。这个关系本身已确定所有取等位置，无须再添相反数分支。 对应结论为“抛物线 $x=y^2$ 上的全部点”。"
               }
             ]
           },
@@ -16014,18 +16014,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把位移代入黑塞矩阵的二次型。在二次型不控制的方向上还要考察实际函数增量。"
+                "prompt_zh": "结合原点周围所有函数值的符号和取等点是否孤立，区分严格与非严格极值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对称二阶矩阵的两个非对角元均为 $B$，二次型中 $hk$ 的系数是多少？",
+                "prompt_zh": "若每个去心邻域都含一个函数值等于中心值的点，中心能是严格极小值点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$B$",
-                  "$2B$"
+                  "能，只要附近没有更小的值",
+                  "不能，严格性要求近旁其他点的值都更大"
                 ],
-                "sub_expected": "$2B$",
+                "sub_expected": "不能，严格性要求近旁其他点的值都更大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16170,7 +16170,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别对两个参数求导。解正规方程前检查横坐标是否有变化。"
+              "prompt_zh": "把观测数据和截距看成固定数，找出残差里乘在斜率参数前的系数。"
             },
             {
               "level": 2,
@@ -16320,12 +16320,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "所有横坐标都等于 2 时，可以唯一确定斜率与截距吗？",
+            "point_zh": "中间样本的横坐标对离均差平方和贡献多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若包含截距项，最优拟合的残差和应是多少？",
+            "point_zh": "横坐标离均差的和为零时，逐个纵坐标减同一个数，会改变交叉乘积和吗？",
             "required": true
           }
         ],
@@ -16335,47 +16335,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t13.s2",
             "answer_type": "choice",
-            "prompt_zh": "拟合 $y=ax+b$ 的普通最小二乘直线，令 $r_i=y_i-ax_i-b$。固定数据和 $b$ 时，$r_i$ 对 $a$ 的偏导是多少？",
-            "action_zh": "拟合值中的斜率系数是横坐标，残差用观测值减去拟合值，所以符号为负。",
-            "why_zh": "拟合值中的斜率系数是横坐标，残差用观测值减去拟合值，所以符号为负。",
+            "prompt_zh": "对样本 $(0,1),(1,2),(2,4)$，作带截距的最小二乘拟合。横坐标均值与离均差平方和依次是多少？",
+            "action_zh": "先用横坐标总和除以点数，再将每个横坐标与均值的差逐一平方后相加。平方和大于零，斜率可以确定。",
+            "why_zh": "先用横坐标总和除以点数，再将每个横坐标与均值的差逐一平方后相加。平方和大于零，斜率可以确定。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$-x_i$",
-              "B": "$-1$",
-              "C": "$x_i$",
-              "D": "$y_i$"
+              "A": "三和二",
+              "B": "一和五",
+              "C": "一和零",
+              "D": "一和二"
             },
             "distractor_misconceptions": {
+              "A": "coefficient_dropped",
               "B": "uc_partial_var_not_fixed",
-              "C": "uc_hessian_ac_b2_sign_err",
-              "D": "coefficient_dropped"
+              "C": "uc_hessian_ac_b2_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别对两个参数求导。解正规方程前检查横坐标是否有变化。"
+                "prompt_zh": "列出横坐标一列，将它中心化。留意离均差的和与离均差平方和不同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "所有横坐标都等于 2 时，可以唯一确定斜率与截距吗？",
+                "prompt_zh": "中间样本的横坐标对离均差平方和贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，只能确定组合 $2a+b$",
-                  "可以，样本数够多即可"
+                  "零，恰好等于均值",
+                  "一，直接平方横坐标"
                 ],
-                "sub_expected": "不可以，只能确定组合 $2a+b$",
+                "sub_expected": "零，恰好等于均值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "拟合值中的斜率系数是横坐标，残差用观测值减去拟合值，所以符号为负。 对应结论为“$-x_i$”。"
+                "prompt_zh": "先用横坐标总和除以点数，再将每个横坐标与均值的差逐一平方后相加。平方和大于零，斜率可以确定。 对应结论为“一和二”。"
               }
             ]
           },
@@ -16407,18 +16407,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别对两个参数求导。解正规方程前检查横坐标是否有变化。"
+                "prompt_zh": "用横纵坐标的离均差乘积和除以横坐标离均差平方和。也可直接解带截距的两条正规方程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若包含截距项，最优拟合的残差和应是多少？",
+                "prompt_zh": "横坐标离均差的和为零时，逐个纵坐标减同一个数，会改变交叉乘积和吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "样本数"
+                  "会，每个乘积都减少同样的量",
+                  "不会，改变的部分加总为零"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "不会，改变的部分加总为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16561,7 +16561,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把乘子对应的约束项写成剩余预算乘以乘子。注意分清投入数量、支出比例与最优值的边际变化。"
+              "prompt_zh": "先分别确认内部点与端点的目标值能否取对数，再考察对数函数是否改变大小顺序。"
             },
             {
               "level": 2,
@@ -16711,12 +16711,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "放大目标函数为原来两倍，最优配置不变，原目标的乘子数值也不变吗？",
+            "point_zh": "对 $x$ 求偏导时，预算剩余项 $I-2x-y$ 贡献哪个系数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "做了对数变换，能否不作换算就把新乘子当成原产出的边际变化率？",
+            "point_zh": "预算全用在一种投入上时，乘积效用为多少？",
             "required": true
           }
         ],
@@ -16726,47 +16726,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u09.t13.s3",
             "answer_type": "choice",
-            "prompt_zh": "求 $x^\\alpha y^\\beta$ 在正价格、正预算的非负预算线段上的最大值，指数均为正。为什么可在相对内部改求对数的最大值？",
-            "action_zh": "两端需单独比较。内部值为正，对数严格递增而不改变最优配置。",
-            "why_zh": "两端需单独比较。内部值为正，对数严格递增而不改变最优配置。",
+            "prompt_zh": "对 $L=xy+\\lambda(I-2x-y)$，在内部最优点令关于投入的两个偏导为零，得到哪一组关系？",
+            "action_zh": "对一个投入求偏导时先固定另一个，乘数项给出各自的负价格。将两部分相加并置零。",
+            "why_zh": "对一个投入求偏导时先固定另一个，乘数项给出各自的负价格。将两部分相加并置零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "对数在零点有定义",
-              "B": "对数在正数上严格递增，两端目标为零而内部为正",
-              "C": "取对数使价格相同",
-              "D": "所有可行点的函数值都严格为正"
+              "A": "$y=\\lambda,\\ x=\\lambda$",
+              "B": "$y=2\\lambda,\\ x=\\lambda$",
+              "C": "$x=2\\lambda,\\ y=\\lambda$",
+              "D": "只需 $2x+y=I$，乘数没有限制"
             },
             "distractor_misconceptions": {
-              "A": "uc_econ_demand_elasticity_err",
-              "C": "uc_lagrange_boundary_miss",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "C": "uc_econ_demand_elasticity_err",
+              "D": "uc_lagrange_boundary_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把乘子对应的约束项写成剩余预算乘以乘子。注意分清投入数量、支出比例与最优值的边际变化。"
+                "prompt_zh": "将乘数视作固定参数，分开写目标函数的偏导和支出项的偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "放大目标函数为原来两倍，最优配置不变，原目标的乘子数值也不变吗？",
+                "prompt_zh": "对 $x$ 求偏导时，预算剩余项 $I-2x-y$ 贡献哪个系数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍保持原值",
-                  "会变为两倍"
+                  "负一，对应第二种投入的价格",
+                  "负二，对应第一种投入的价格"
                 ],
-                "sub_expected": "会变为两倍",
+                "sub_expected": "负二，对应第一种投入的价格",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两端需单独比较。内部值为正，对数严格递增而不改变最优配置。 对应结论为“对数在正数上严格递增，两端目标为零而内部为正”。"
+                "prompt_zh": "对一个投入求偏导时先固定另一个，乘数项给出各自的负价格。将两部分相加并置零。 对应结论为“$y=2\\lambda,\\ x=\\lambda$”。"
               }
             ]
           },
@@ -16798,18 +16798,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把乘子对应的约束项写成剩余预算乘以乘子。注意分清投入数量、支出比例与最优值的边际变化。"
+                "prompt_zh": "把两个内部条件带回预算，使用指定的收入。再比较端点与内部的效用确认最优性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "做了对数变换，能否不作换算就把新乘子当成原产出的边际变化率？",
+                "prompt_zh": "预算全用在一种投入上时，乘积效用为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，只要最优点相同",
-                  "不能，变换改变了目标导数的尺度"
+                  "等于全部预算",
+                  "零，另一种投入为零"
                 ],
-                "sub_expected": "不能，变换改变了目标导数的尺度",
+                "sub_expected": "零，另一种投入为零",
                 "sub_checker": "check_closed_choice"
               },
               {

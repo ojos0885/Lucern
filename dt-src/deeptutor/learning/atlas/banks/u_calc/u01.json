@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查定义域是否对称、比较的两个自变量是否都在区间内。"
+              "prompt_zh": "设想画一条水平直线穿过函数图像。若有两个交点，反解时会遇到什么困难？"
             },
             {
               "level": 2,
@@ -127,7 +127,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查定义域是否对称、比较的两个自变量是否都在区间内。"
+              "prompt_zh": "分别写下命题涉及的定义，尤其留意区间、全称量词和周期是否固定。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "连续函数有一段水平线，还能在整个值域上唯一反解吗？",
+            "point_zh": "若 $T=3$，从 $x=-1$ 移到 $[0,3]$，能只用整周期平移吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "判断函数有界需要控制哪些自变量？",
+            "point_zh": "在 $(0,1)$ 上连续就一定能取到最大值吗？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知 $f$ 在区间 $I$ 上连续，何时能在 $f(I)$ 上定义单值反函数？",
-            "action_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。",
-            "why_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。",
+            "prompt_zh": "设 $f$ 在实轴上以 $T>0$ 为周期。要把对全体实数的估计化到一个闭区间上，哪种分解适用于每个 $x$？",
+            "action_zh": "取 $k=\\lfloor x/T\\rfloor$ 可使余量落在一个周期内。负半轴要允许负整数，半个周期也不足以容纳所有余量。",
+            "why_zh": "取 $k=\\lfloor x/T\\rfloor$ 可使余量落在一个周期内。负半轴要允许负整数，半个周期也不足以容纳所有余量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "$f$ 在 $I$ 上有界",
-              "B": "$f$ 在 $I$ 上严格单调",
-              "C": "$f$ 在 $I$ 上非减",
-              "D": "$f$ 在 $I$ 上处处可导"
+              "A": "$x=kT+r$，其中 $k$ 为整数且 $0\\le r\\le T/2$",
+              "B": "$x=kT$，其中 $k$ 为整数",
+              "C": "$x=kT+r$，其中 $k$ 为整数且 $0\\le r\\le T$",
+              "D": "$x=kT+r$，其中 $k$ 为非负整数且 $0\\le r\\le T$"
             },
             "distractor_misconceptions": {
-              "A": "uc_domain_comp_inv_miss",
-              "C": "uc_piecewise_abs_domain_err",
-              "D": "coefficient_dropped"
+              "A": "uc_piecewise_abs_domain_err",
+              "B": "coefficient_dropped",
+              "D": "uc_domain_comp_inv_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查定义域是否对称、比较的两个自变量是否都在区间内。"
+                "prompt_zh": "在数轴上从零向两边依次标出周期的整数倍，任一实数在哪两个相邻刻度之间？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续函数有一段水平线，还能在整个值域上唯一反解吗？",
+                "prompt_zh": "若 $T=3$，从 $x=-1$ 移到 $[0,3]$，能只用整周期平移吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，连续性保证原像唯一",
-                  "不能，同一个值对应多个原像"
+                  "能，向右平移一个周期即可",
+                  "不能，负数只能用反射移到正半轴"
                 ],
-                "sub_expected": "不能，同一个值对应多个原像",
+                "sub_expected": "能，向右平移一个周期即可",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "反函数要求每个像只有一个原像。连续函数在区间上的单射性等价于严格单调。 对应结论为“$f$ 在 $I$ 上严格单调”。"
+                "prompt_zh": "取 $k=\\lfloor x/T\\rfloor$ 可使余量落在一个周期内。负半轴要允许负整数，半个周期也不足以容纳所有余量。 对应结论为“$x=kT+r$，其中 $k$ 为整数且 $0\\le r\\le T$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查定义域是否对称、比较的两个自变量是否都在区间内。"
+                "prompt_zh": "把周期性与连续性分开用。哪一个性质能把全局问题转到一个闭区间，另一个在这个区间上能保证什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断函数有界需要控制哪些自变量？",
+                "prompt_zh": "在 $(0,1)$ 上连续就一定能取到最大值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只需控制原点附近",
-                  "定义域中每一点"
+                  "能，只要区间有界就可以",
+                  "不能，恒等函数在该区间没有最大值"
                 ],
-                "sub_expected": "定义域中每一点",
+                "sub_expected": "不能，恒等函数在该区间没有最大值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1098,7 +1098,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把价格和数量都换成同一个变量的函数，再解非负条件。"
+              "prompt_zh": "注意单价、收入和总成本的单位。利润应由哪两个具有相同单位的总量计算？"
             },
             {
               "level": 2,
@@ -1248,12 +1248,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "给定正的固定成本，零产量是否自动推出总成本为零？",
+            "point_zh": "销量为三且每件售价为五时，销售收入是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "单价随销量变动，收入等于单价本身吗？",
+            "point_zh": "若价格恰为零，题设要求删去对应的销量吗？",
             "required": true
           }
         ],
@@ -1263,47 +1263,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t01.s4",
             "answer_type": "choice",
-            "prompt_zh": "按同一价格销售 $Q$ 件商品，单位价格 $p(Q)$、总成本 $C(Q)$，总利润怎样计算？",
-            "action_zh": "销售收入要乘销量，总成本只扣一次。",
-            "why_zh": "销售收入要乘销量，总成本只扣一次。",
+            "prompt_zh": "把曲线视为连续经济模型。当 $Q=0$ 时，单位报价与总收益依次是多少？",
+            "action_zh": "代入零销量得到报价八十。没有卖出商品，报价再高也没有销售收入。",
+            "why_zh": "代入零销量得到报价八十。没有卖出商品，报价再高也没有销售收入。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$p(Q)-C(Q)$",
-              "B": "$Q(p(Q)-C(Q))$",
-              "C": "$Qp(Q)-C(Q)$",
-              "D": "$Qp(Q)+C(Q)$"
+              "A": "$0,0$",
+              "B": "$80,80$",
+              "C": "$0,80$",
+              "D": "$80,0$"
             },
             "distractor_misconceptions": {
               "A": "uc_econ_domain_nonneg_miss",
-              "B": "uc_domain_comp_inv_miss",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_domain_comp_inv_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把价格和数量都换成同一个变量的函数，再解非负条件。"
+                "prompt_zh": "先把销量代入报价曲线，再区分单件报价和成交总额。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给定正的固定成本，零产量是否自动推出总成本为零？",
+                "prompt_zh": "销量为三且每件售价为五时，销售收入是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，固定成本仍在",
-                  "会，成本只与销量有关"
+                  "十五，按成交件数计入",
+                  "五，报价就是本次收入"
                 ],
-                "sub_expected": "不会，固定成本仍在",
+                "sub_expected": "十五，按成交件数计入",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "销售收入要乘销量，总成本只扣一次。 对应结论为“$Qp(Q)-C(Q)$”。"
+                "prompt_zh": "代入零销量得到报价八十。没有卖出商品，报价再高也没有销售收入。 对应结论为“$80,0$”。"
               }
             ]
           },
@@ -1335,18 +1335,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把价格和数量都换成同一个变量的函数，再解非负条件。"
+                "prompt_zh": "分别写出销量与价格应满足的不等式，最后看两个边界是否允许。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单价随销量变动，收入等于单价本身吗？",
+                "prompt_zh": "若价格恰为零，题设要求删去对应的销量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，还要乘销量",
-                  "总是相等"
+                  "不用，题设允许价格取零",
+                  "要，价格必须严格为正"
                 ],
-                "sub_expected": "不一定，还要乘销量",
+                "sub_expected": "不用，题设允许价格取零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1491,7 +1491,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "固定误差带以后检查整个尾部，不能只挑出一些下标。"
+              "prompt_zh": "先把截点固定，再问一个非零误差能否比所有正数都小。"
             },
             {
               "level": 2,
@@ -1641,12 +1641,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "取 $x_n=1/n$，能否给所有精度共用一个截点？",
+            "point_zh": "当 $L=-5$ 时，误差小于一能否保证尾项的绝对值小于二？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "收敛数列前面有限项会破坏有界性吗？",
+            "point_zh": "若只知所有尾项都小于十，能否单凭此断言尾项绝对值有界？",
             "required": true
           }
         ],
@@ -1656,47 +1656,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "极限定义中若把量词换为存在同一个 $N$ 使 $n>N$ 时对一切 $\\varepsilon>0$ 都有 $|x_n-L|<\\varepsilon$，会多出什么限制？",
-            "action_zh": "一个固定的非负数若比每个正数还小，就只能为零。",
-            "why_zh": "一个固定的非负数若比每个正数还小，就只能为零。",
+            "prompt_zh": "若 $|x_n-L|<1$ 对 $n>N$ 成立，用三角不等式可直接得到怎样的尾项估计？",
+            "action_zh": "把 $x_n$ 拆为 $x_n-L$ 与 $L$ 的和。误差的界不能直接当作原数列的界。",
+            "why_zh": "把 $x_n$ 拆为 $x_n-L$ 与 $L$ 的和。误差的界不能直接当作原数列的界。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "只要求数列收敛",
-              "B": "只要求有界",
-              "C": "只要求存在收敛子列",
-              "D": "从某项起恒等于 $L$"
+              "A": "$|x_n|<1$",
+              "B": "$|x_n|<|L|$",
+              "C": "$|x_n|<|L|+1$",
+              "D": "$x_n=L$"
             },
             "distractor_misconceptions": {
               "A": "uc_eps_delta_quantifier",
-              "B": "uc_seq_subseq_conv_err",
-              "C": "uc_squeeze_mono_bound_miss"
+              "B": "uc_squeeze_mono_bound_miss",
+              "D": "uc_seq_subseq_conv_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定误差带以后检查整个尾部，不能只挑出一些下标。"
+                "prompt_zh": "在数轴上画出以极限为中心、半径为一的区间，再看它离原点最远有多远。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取 $x_n=1/n$，能否给所有精度共用一个截点？",
+                "prompt_zh": "当 $L=-5$ 时，误差小于一能否保证尾项的绝对值小于二？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，数列有界",
-                  "不能，总能缩小精度"
+                  "能，误差已经小于一",
+                  "不能，这些项落在负六和负四之间"
                 ],
-                "sub_expected": "不能，总能缩小精度",
+                "sub_expected": "不能，这些项落在负六和负四之间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "一个固定的非负数若比每个正数还小，就只能为零。 对应结论为“从某项起恒等于 $L$”。"
+                "prompt_zh": "把 $x_n$ 拆为 $x_n-L$ 与 $L$ 的和。误差的界不能直接当作原数列的界。 对应结论为“$|x_n|<|L|+1$”。"
               }
             ]
           },
@@ -1728,18 +1728,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定误差带以后检查整个尾部，不能只挑出一些下标。"
+                "prompt_zh": "尾项已有共同界，剩下的是一列有限个实数。怎样把两个界取成一个？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "收敛数列前面有限项会破坏有界性吗？",
+                "prompt_zh": "若只知所有尾项都小于十，能否单凭此断言尾项绝对值有界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，有界性只对尾项成立",
-                  "不会，可把有限项绝对值的最大值纳入界"
+                  "能，十也是绝对值的上界",
+                  "不能，还缺少统一下界"
                 ],
-                "sub_expected": "不会，可把有限项绝对值的最大值纳入界",
+                "sub_expected": "不能，还缺少统一下界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2193,7 +2193,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先列出子列覆盖的下标，再比较它们的极限。"
+              "prompt_zh": "逐一检查两列遗漏的项能否组成无穷子列，再看两列能否被同一条误差带控制。"
             },
             {
               "level": 2,
@@ -2343,12 +2343,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$(-1)^n$ 的偶数项全部相同，能确定奇数项的极限也与之相同吗？",
+            "point_zh": "下标取 $3,6,9,\\ldots$ 时，原数列的第十项是该子列的第十项吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若原数列收敛，抽取严格递增的下标还会离开任意给定的极限邻域无穷多次吗？",
+            "point_zh": "数列 $(-1)^n$ 有收敛子列吗？",
             "required": true
           }
         ],
@@ -2358,47 +2358,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "想借两个子列证明原数列收敛，以下哪项条件足够？",
-            "action_zh": "给定误差，取两条子列都已进入误差带的原下标阈值，利用覆盖性控制全部尾项。",
-            "why_zh": "给定误差，取两条子列都已进入误差带的原下标阈值，利用覆盖性控制全部尾项。",
+            "prompt_zh": "设 $n_1<n_2<\\cdots$ 是正整数。给定正整数 $N$，以下哪个结论无需再了解这些下标就能保证？",
+            "action_zh": "严格递增的正整数列满足 $n_k\\ge k$，因而选足够靠后的项一定能越过原来的截点。",
+            "why_zh": "严格递增的正整数列满足 $n_k\\ge k$，因而选足够靠后的项一定能越过原来的截点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "二者极限相同且下标合起来覆盖全部充分大的整数",
-              "B": "二者的极限相同但只覆盖部分偶数下标",
-              "C": "二者各有有限极限且覆盖全部下标",
-              "D": "二者均有界且下标互补"
+              "A": "总有 $n_k=k$",
+              "B": "所有 $n_k$ 都不超过 $2k$",
+              "C": "只要 $n_k>N$ 就有 $k>N$",
+              "D": "$k>N$ 时必有 $n_k>N$"
             },
             "distractor_misconceptions": {
-              "B": "uc_seq_subseq_conv_err",
-              "C": "uc_eps_delta_quantifier",
-              "D": "uc_squeeze_mono_bound_miss"
+              "A": "uc_seq_subseq_conv_err",
+              "B": "uc_squeeze_mono_bound_miss",
+              "C": "uc_eps_delta_quantifier"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先列出子列覆盖的下标，再比较它们的极限。"
+                "prompt_zh": "从最小的正整数开始，每次至少向后走一个位置。试给第 $k$ 个下标找下界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$(-1)^n$ 的偶数项全部相同，能确定奇数项的极限也与之相同吗？",
+                "prompt_zh": "下标取 $3,6,9,\\ldots$ 时，原数列的第十项是该子列的第十项吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，偶数项已收敛",
-                  "不能，奇数项恒为负"
+                  "不是，子列第十项对应原下标三十",
+                  "是，抽取后下标位置不变"
                 ],
-                "sub_expected": "不能，奇数项恒为负",
+                "sub_expected": "不是，子列第十项对应原下标三十",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "给定误差，取两条子列都已进入误差带的原下标阈值，利用覆盖性控制全部尾项。 对应结论为“二者极限相同且下标合起来覆盖全部充分大的整数”。"
+                "prompt_zh": "严格递增的正整数列满足 $n_k\\ge k$，因而选足够靠后的项一定能越过原来的截点。 对应结论为“$k>N$ 时必有 $n_k>N$”。"
               }
             ]
           },
@@ -2430,18 +2430,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先列出子列覆盖的下标，再比较它们的极限。"
+                "prompt_zh": "先假设原数列收敛，考察同一个极限邻域对不同抽法的约束，再判断哪些情形与假设矛盾。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若原数列收敛，抽取严格递增的下标还会离开任意给定的极限邻域无穷多次吗？",
+                "prompt_zh": "数列 $(-1)^n$ 有收敛子列吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，只要间隔足够大",
-                  "不会"
+                  "有，抽出全部奇数项便是常数列",
+                  "没有，原数列不收敛"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "有，抽出全部奇数项便是常数列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2588,7 +2588,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "留意“最终”和“每一项”在量词上的区别。"
+              "prompt_zh": "将误差半径取得比极限到原点的距离小，观察收敛定义从什么位置起给出保证。"
             },
             {
               "level": 2,
@@ -2738,12 +2738,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把 $1/n$ 的第一项改为 $-5$ 会破坏收敛吗？",
+            "point_zh": "按原式，$n=10$ 时误差和十分之一是什么关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正数列的极限能否为零？",
+            "point_zh": "改变有限项会保留数列的每一项都为正这一性质吗？",
             "required": true
           }
         ],
@@ -2753,47 +2753,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "若实数列趋于 $L>0$，保号性直接控制的是哪一段？",
-            "action_zh": "取误差 $L/2$，尾项均大于 $L/2$，开头有限项没有这个限制。",
-            "why_zh": "取误差 $L/2$，尾项均大于 $L/2$，开头有限项没有这个限制。",
+            "prompt_zh": "先看改动之前的整个原数列。要保证 $|a_n-2|<1/10$，以下哪项恰好描述原公式所需的范围？",
+            "action_zh": "对正整数下标，原公式的误差是 $1/n$。严格小于十分之一要求下标严格超过十，区分这个条件与改动的范围。",
+            "why_zh": "对正整数下标，原公式的误差是 $1/n$。严格小于十分之一要求下标严格超过十，区分这个条件与改动的范围。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "充分靠后的所有项",
-              "B": "包括第一项的全部项",
-              "C": "仅偶数项且不控制奇数项",
-              "D": "仅首项到某个固定下标的项"
+              "A": "$n>100$",
+              "B": "$n<10$",
+              "C": "$n>10$",
+              "D": "$n\\ge10$"
             },
             "distractor_misconceptions": {
+              "A": "uc_limit_arith_exist_req",
               "B": "uc_local_sign_rev_strict",
-              "C": "uc_eps_delta_quantifier",
-              "D": "uc_limit_arith_exist_req"
+              "D": "uc_eps_delta_quantifier"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意“最终”和“每一项”在量词上的区别。"
+                "prompt_zh": "先单独检验原公式，化简绝对误差，再处理正数取倒数时的不等号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 $1/n$ 的第一项改为 $-5$ 会破坏收敛吗？",
+                "prompt_zh": "按原式，$n=10$ 时误差和十分之一是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，任意误差仍有相同尾部",
-                  "会，出现了负项"
+                  "恰好相等",
+                  "严格小于"
                 ],
-                "sub_expected": "不会，任意误差仍有相同尾部",
+                "sub_expected": "恰好相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取误差 $L/2$，尾项均大于 $L/2$，开头有限项没有这个限制。 对应结论为“充分靠后的所有项”。"
+                "prompt_zh": "对正整数下标，原公式的误差是 $1/n$。严格小于十分之一要求下标严格超过十，区分这个条件与改动的范围。 对应结论为“$n>10$”。"
               }
             ]
           },
@@ -2825,18 +2825,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意“最终”和“每一项”在量词上的区别。"
+                "prompt_zh": "对任意误差要求，同时越过原数列的截点和全部被改动的位置。再判断极限的符号能控制多长的一段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正数列的极限能否为零？",
+                "prompt_zh": "改变有限项会保留数列的每一项都为正这一性质吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，如 $1/n$",
-                  "不能，严格不等号会保留"
+                  "未必，改动处可以出现负数",
+                  "必然，收敛性决定每一项的符号"
                 ],
-                "sub_expected": "能，如 $1/n$",
+                "sub_expected": "未必，改动处可以出现负数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2982,7 +2982,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开看邻近点的函数值和中心点的函数值。"
+              "prompt_zh": "在极限的定义中把自变量允许的范围写全，再看看是否要代入中心点。"
             },
             {
               "level": 2,
@@ -3132,12 +3132,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只改变中心点的值，左右极限会改变吗？",
+            "point_zh": "展开 $(x-1)^2$ 后一次项是否消失？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两侧极限都为 3，中心点取 4，此点连续吗？",
+            "point_zh": "把约分所得的连续表达式用于补定义，原来的去心邻域会改变吗？",
             "required": true
           }
         ],
@@ -3147,47 +3147,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "若已知函数在去心邻域内恒等于 3，求极限还缺少什么条件？",
-            "action_zh": "极限只控制任意接近中心点且不在中心点的自变量。",
-            "why_zh": "极限只控制任意接近中心点且不在中心点的自变量。",
+            "prompt_zh": "在 $x\\ne1$ 时，要化简给定商式，分子可以怎样分解？",
+            "action_zh": "平方差分解后，两个一次因子的交叉项恰好抵消，常数项为负一。",
+            "why_zh": "平方差分解后，两个一次因子的交叉项恰好抵消，常数项为负一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "必须把中心点补成 3",
-              "B": "必须证明中心点可导",
-              "C": "必须先知道中心点处的函数图像斜率",
-              "D": "无需知道中心点的定义或取值"
+              "A": "$x(x-1)$",
+              "B": "$(x-1)^2$",
+              "C": "$(x-1)(x+1)$",
+              "D": "$(x+1)^2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_eps_delta_quantifier",
-              "B": "uc_discontinuity_type_err",
-              "C": "uc_seq_subseq_conv_err"
+              "A": "uc_seq_subseq_conv_err",
+              "B": "uc_eps_delta_quantifier",
+              "D": "uc_discontinuity_type_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开看邻近点的函数值和中心点的函数值。"
+                "prompt_zh": "把常数写成一个平方，找出与分母相同的一次因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只改变中心点的值，左右极限会改变吗？",
+                "prompt_zh": "展开 $(x-1)^2$ 后一次项是否消失？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至少一侧会",
-                  "都不会"
+                  "消失，平方只产生偶次项",
+                  "不消失，一次项为 $-2x$"
                 ],
-                "sub_expected": "都不会",
+                "sub_expected": "不消失，一次项为 $-2x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "极限只控制任意接近中心点且不在中心点的自变量。 对应结论为“无需知道中心点的定义或取值”。"
+                "prompt_zh": "平方差分解后，两个一次因子的交叉项恰好抵消，常数项为负一。 对应结论为“$(x-1)(x+1)$”。"
               }
             ]
           },
@@ -3219,18 +3219,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开看邻近点的函数值和中心点的函数值。"
+                "prompt_zh": "约去公因子时记住约分所需的条件。极限要考查哪些点，函数值又要考查哪个点？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两侧极限都为 3，中心点取 4，此点连续吗？",
+                "prompt_zh": "把约分所得的连续表达式用于补定义，原来的去心邻域会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "连续",
-                  "不连续"
+                  "不会，补定义只涉及中心点",
+                  "会，原式的邻近值也要重算"
                 ],
-                "sub_expected": "不连续",
+                "sub_expected": "不会，补定义只涉及中心点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3377,7 +3377,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出每个趋近方向，不要把正无穷远与负无穷远合在一次代入中。"
+              "prompt_zh": "让左右两侧各自趋近同一点，比较它们给出的候选值，再考虑能否统一使用一个误差界。"
             },
             {
               "level": 2,
@@ -3527,12 +3527,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "左右极限为 2 和 3，双侧极限是二者的平均数吗？",
+            "point_zh": "$M=5$ 时，$-8$ 是否符合距离要求？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$|x|\\to\\infty$ 是否允许 $x$ 从负轴远去？",
+            "point_zh": "两端各自的截点半径不同，要同时满足两个远端要求应怎样选？",
             "required": true
           }
         ],
@@ -3542,47 +3542,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "在一点两侧都有定义时，双侧有限极限存在的判据是什么？",
-            "action_zh": "双侧控制可分别限制到两边，反向取两边控制半径的较小者。",
-            "why_zh": "双侧控制可分别限制到两边，反向取两边控制半径的较小者。",
+            "prompt_zh": "若 $M>0$，条件 $|x|>M$ 在数轴上选出哪些点？",
+            "action_zh": "绝对值给出到零的距离，数轴两端都能超出给定距离。",
+            "why_zh": "绝对值给出到零的距离，数轴两端都能超出给定距离。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "左右极限存在且同号",
-              "B": "左右极限存在、有限且相等",
-              "C": "左右函数值均有界",
-              "D": "任意一侧的极限等于函数值"
+              "A": "$x>M$ 或 $x<-M$",
+              "B": "仅 $x>M$",
+              "C": "$x>M$ 且 $x<-M$",
+              "D": "$-M<x<M$"
             },
             "distractor_misconceptions": {
-              "A": "uc_one_sided_lim_sign",
-              "C": "uc_discontinuity_type_err",
-              "D": "uc_limit_arith_exist_req"
+              "B": "uc_one_sided_lim_sign",
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_discontinuity_type_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出每个趋近方向，不要把正无穷远与负无穷远合在一次代入中。"
+                "prompt_zh": "以原点为中心，在两边标出距离恰为 $M$ 的点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "左右极限为 2 和 3，双侧极限是二者的平均数吗？",
+                "prompt_zh": "$M=5$ 时，$-8$ 是否符合距离要求？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是，双侧极限不存在",
-                  "是，两侧等权"
+                  "符合，距离为八",
+                  "不符合，负数小于五"
                 ],
-                "sub_expected": "不是，双侧极限不存在",
+                "sub_expected": "符合，距离为八",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "双侧控制可分别限制到两边，反向取两边控制半径的较小者。 对应结论为“左右极限存在、有限且相等”。"
+                "prompt_zh": "绝对值给出到零的距离，数轴两端都能超出给定距离。 对应结论为“$x>M$ 或 $x<-M$”。"
               }
             ]
           },
@@ -3614,18 +3614,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出每个趋近方向，不要把正无穷远与负无穷远合在一次代入中。"
+                "prompt_zh": "把绝对值条件拆开，对同一精度分别选择两个方向的截点，再看怎样合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$|x|\\to\\infty$ 是否允许 $x$ 从负轴远去？",
+                "prompt_zh": "两端各自的截点半径不同，要同时满足两个远端要求应怎样选？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "允许",
-                  "只允许正轴"
+                  "用较小半径，只需照顾较近的一端",
+                  "用较大半径，排除两个要求中更大的中心区域"
                 ],
-                "sub_expected": "允许",
+                "sub_expected": "用较大半径，排除两个要求中更大的中心区域",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3772,7 +3772,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将 $x$ 分别换成 $h$ 和 $-h$，令 $h$ 从正侧趋于零。"
+              "prompt_zh": "从左边接近时，取一个负数试算，再看取绝对值的前后倒数符号是否相同。"
             },
             {
               "level": 2,
@@ -3922,12 +3922,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两侧只有一侧无界时，属于跳跃间断吗？",
+            "point_zh": "$-h^2$ 和 $(-h)^2$ 在正半轴上相等吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$e^{-1/h}$ 在 $h\\to0^+$ 时是否趋于零？",
+            "point_zh": "要让正数的倒数超过十，原数和十分之一应是什么关系？",
             "required": true
           }
         ],
@@ -3937,47 +3937,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "将 $1/x$ 改为 $1/|x|$，从零点左边趋近时有何变化？",
-            "action_zh": "负半轴上 $|x|=-x$，取倒数仍为正，且分母趋于零。",
-            "why_zh": "负半轴上 $|x|=-x$，取倒数仍为正，且分母趋于零。",
+            "prompt_zh": "对 $h>0$，把 $x=-h$ 代入 $x^2$ 后，分母是什么？",
+            "action_zh": "代入时负号也在平方之内，左右等距点的分母相等。",
+            "why_zh": "代入时负号也在平方之内，左右等距点的分母相等。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "由趋于负无穷改为趋于正无穷",
-              "B": "都趋于正无穷",
-              "C": "都趋于负无穷",
-              "D": "由负无穷改为零"
+              "A": "$-h^2$",
+              "B": "$0$",
+              "C": "$h$",
+              "D": "$h^2$"
             },
             "distractor_misconceptions": {
-              "B": "uc_one_sided_lim_sign",
-              "C": "uc_piecewise_abs_domain_err",
-              "D": "uc_discontinuity_type_err"
+              "A": "uc_one_sided_lim_sign",
+              "B": "uc_discontinuity_type_err",
+              "C": "uc_piecewise_abs_domain_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将 $x$ 分别换成 $h$ 和 $-h$，令 $h$ 从正侧趋于零。"
+                "prompt_zh": "把平方写成两个相同因子的乘积，逐个保留括号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两侧只有一侧无界时，属于跳跃间断吗？",
+                "prompt_zh": "$-h^2$ 和 $(-h)^2$ 在正半轴上相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "属于，只要左右不同",
-                  "不属于，跳跃要求两个有限单侧极限"
+                  "相等，两者都先将负号平方",
+                  "不等，前者负而后者正"
                 ],
-                "sub_expected": "不属于，跳跃要求两个有限单侧极限",
+                "sub_expected": "不等，前者负而后者正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "负半轴上 $|x|=-x$，取倒数仍为正，且分母趋于零。 对应结论为“由趋于负无穷改为趋于正无穷”。"
+                "prompt_zh": "代入时负号也在平方之内，左右等距点的分母相等。 对应结论为“$h^2$”。"
               }
             ]
           },
@@ -4009,18 +4009,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将 $x$ 分别换成 $h$ 和 $-h$，令 $h$ 从正侧趋于零。"
+                "prompt_zh": "分别考察分母的符号和大小，再用任意给定的大正数去比较倒数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$e^{-1/h}$ 在 $h\\to0^+$ 时是否趋于零？",
+                "prompt_zh": "要让正数的倒数超过十，原数和十分之一应是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，指数函数总是正的",
-                  "是，指数趋于负无穷"
+                  "原数严格大于十分之一",
+                  "原数严格小于十分之一"
                 ],
-                "sub_expected": "是，指数趋于负无穷",
+                "sub_expected": "原数严格小于十分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4167,7 +4167,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先在固定的小区间内给乘子找上界，或给分母绝对值找正下界。"
+              "prompt_zh": "在数轴上画出两个允许的半径范围，同时满足时应落在哪个交集内？"
             },
             {
               "level": 2,
@@ -4317,12 +4317,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "控制半径能否取为随待检验的 $x$ 而变的量？",
+            "point_zh": "当 $x<0$ 时能把 $|3x|$ 直接写成 $3x$ 吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "半径已足够小时，换成它的一半还有效吗？",
+            "point_zh": "对固定精度，选择半径时能否等看见待检验的点以后再调整？",
             "required": true
           }
         ],
@@ -4332,47 +4332,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "误差估计同时需要 $|x-a|<1$ 和 $|x-a|<\\varepsilon/K$，其中 $K>0$，哪一种半径普遍有效？",
-            "action_zh": "两个范围必须同时满足，取较小的半径能保证交集条件。",
-            "why_zh": "两个范围必须同时满足，取较小的半径能保证交集条件。",
+            "prompt_zh": "在已知不等式 $|\\sin u|\\le |u|$ 中令 $u=3x$，不再放宽估计时，右端化简成什么？",
+            "action_zh": "代换的是整个自变量，右端为系数绝对值和自变量绝对值的乘积。",
+            "why_zh": "代换的是整个自变量，右端为系数绝对值和自变量绝对值的乘积。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$\\max(1,\\varepsilon/K)$",
-              "B": "$1+\\varepsilon/K$",
-              "C": "$(1+\\varepsilon/K)/2$",
-              "D": "$\\min(1,\\varepsilon/K)$"
+              "A": "$3|\\sin x|$",
+              "B": "$3|x|$",
+              "C": "$3x$",
+              "D": "$|x|$"
             },
             "distractor_misconceptions": {
               "A": "uc_eps_delta_quantifier",
-              "B": "uc_local_sign_rev_strict",
-              "C": "coefficient_dropped"
+              "C": "uc_local_sign_rev_strict",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在固定的小区间内给乘子找上界，或给分母绝对值找正下界。"
+                "prompt_zh": "同时替换不等式的两端，再使用绝对值的乘法性质。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "控制半径能否取为随待检验的 $x$ 而变的量？",
+                "prompt_zh": "当 $x<0$ 时能把 $|3x|$ 直接写成 $3x$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，半径须先于 $x$ 确定",
-                  "可以，选好 $x$ 再定半径"
+                  "能，三是正系数",
+                  "不能，右端会变成负数"
                 ],
-                "sub_expected": "不能，半径须先于 $x$ 确定",
+                "sub_expected": "不能，右端会变成负数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个范围必须同时满足，取较小的半径能保证交集条件。 对应结论为“$\\min(1,\\varepsilon/K)$”。"
+                "prompt_zh": "代换的是整个自变量，右端为系数绝对值和自变量绝对值的乘积。 对应结论为“$3|x|$”。"
               }
             ]
           },
@@ -4404,18 +4404,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在固定的小区间内给乘子找上界，或给分母绝对值找正下界。"
+                "prompt_zh": "先让上一步的估计严格小于给定精度，再把得到的限制与题设另一条限制相交。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "半径已足够小时，换成它的一半还有效吗？",
+                "prompt_zh": "对固定精度，选择半径时能否等看见待检验的点以后再调整？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有效，范围缩小",
-                  "无效，必须取最大半径"
+                  "不能，半径要先对整个邻域选好",
+                  "可以，每个点配一个半径即可"
                 ],
-                "sub_expected": "有效，范围缩小",
+                "sub_expected": "不能，半径要先对整个邻域选好",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4561,7 +4561,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查倒数的定义域，再检查是局部无界还是绝对值最终超过每个阈值。"
+              "prompt_zh": "倒数的绝对值很小时，原函数在所有足够近的点上都应满足什么估计？"
             },
             {
               "level": 2,
@@ -4711,12 +4711,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$x\\sin(1/x)$ 在零点附近有无穷多个零点，可在整个去心邻域取倒数吗？",
+            "point_zh": "把角从 $n\\pi$ 改为 $n\\pi+\\pi/2$，正弦的平方还为零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个因子分别为 $x$ 和 $\\sin(1/x)$ 时，乘积的绝对值能被 $|x|$ 控制吗？",
+            "point_zh": "若两列正数都趋于零，函数在这两列上趋于不同的数，还能有右极限吗？",
             "required": true
           }
         ],
@@ -4726,47 +4726,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "此处无穷大指绝对值趋于无穷大。欲保证 $1/f$ 是无穷小，哪项充要？",
-            "action_zh": "不等式 $|1/f|<\\varepsilon$ 对应 $|f|>1/\\varepsilon$，这要求所有足够接近的点都满足。",
-            "why_zh": "不等式 $|1/f|<\\varepsilon$ 对应 $|f|>1/\\varepsilon$，这要求所有足够接近的点都满足。",
+            "prompt_zh": "取 $x_n=1/(n\\pi)$，$n$ 为正整数。在哪个区间内可找到这些点，且 $\\sin(1/x_n)$ 恒为何值？",
+            "action_zh": "下标增大时这些正数趋于零，取倒数得到圆周率的整数倍。",
+            "why_zh": "下标增大时这些正数趋于零，取倒数得到圆周率的整数倍。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$f$ 无界",
-              "B": "$f$ 最终为正",
-              "C": "$|f|$ 趋于无穷大",
-              "D": "$f$ 最终单调"
+              "A": "在正半轴，恒为零",
+              "B": "在负半轴，恒为零",
+              "C": "在正半轴，恒为一",
+              "D": "在正半轴，交替取正一和负一"
             },
             "distractor_misconceptions": {
-              "A": "uc_domain_comp_inv_miss",
-              "B": "uc_squeeze_mono_bound_miss",
+              "B": "uc_domain_comp_inv_miss",
+              "C": "uc_squeeze_mono_bound_miss",
               "D": "uc_eps_delta_quantifier"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查倒数的定义域，再检查是局部无界还是绝对值最终超过每个阈值。"
+                "prompt_zh": "先计算 $1/x_n$，再在单位圆上定位相应角的终边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x\\sin(1/x)$ 在零点附近有无穷多个零点，可在整个去心邻域取倒数吗？",
+                "prompt_zh": "把角从 $n\\pi$ 改为 $n\\pi+\\pi/2$，正弦的平方还为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，因它是无穷小",
-                  "不能"
+                  "不为零，正弦值的绝对值为一",
+                  "仍为零，平移后仍是零点"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不为零，正弦值的绝对值为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "不等式 $|1/f|<\\varepsilon$ 对应 $|f|>1/\\varepsilon$，这要求所有足够接近的点都满足。 对应结论为“$|f|$ 趋于无穷大”。"
+                "prompt_zh": "下标增大时这些正数趋于零，取倒数得到圆周率的整数倍。 对应结论为“在正半轴，恒为零”。"
               }
             ]
           },
@@ -4798,18 +4798,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查倒数的定义域，再检查是局部无界还是绝对值最终超过每个阈值。"
+                "prompt_zh": "让正弦的平方沿两列点分别取到最小值和最大值，比较原式取倒数后各自的极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个因子分别为 $x$ 和 $\\sin(1/x)$ 时，乘积的绝对值能被 $|x|$ 控制吗？",
+                "prompt_zh": "若两列正数都趋于零，函数在这两列上趋于不同的数，还能有右极限吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，正弦振荡就使乘积无界",
-                  "能，正弦的绝对值不超过一"
+                  "不能，右极限须与每列的极限一致",
+                  "能，取两列极限的平均即可"
                 ],
-                "sub_expected": "能，正弦的绝对值不超过一",
+                "sub_expected": "不能，右极限须与每列的极限一致",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4956,7 +4956,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从极限值到零有多大距离？距离为零时需要另找反例。"
+              "prompt_zh": "在数轴上标出负的极限值和原点，思考误差带的右端最远能到哪里。"
             },
             {
               "level": 2,
@@ -5005,7 +5005,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从极限值到零有多大距离？距离为零时需要另找反例。"
+              "prompt_zh": "把保号性用于实际知道极限的那个量，留意从和式推回每个加数是否有依据。"
             },
             {
               "level": 2,
@@ -5106,12 +5106,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$x^2$ 在零点的去心邻域内恒正，它的极限严格为正吗？",
+            "point_zh": "可否把 $h$ 取为在中心点附近无界的函数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "只知道函数值最终为正是否还需证明极限存在？",
+            "point_zh": "当 $x\\to0$ 时，$\\sin(1/x)$ 是否有有限极限？",
             "required": true
           }
         ],
@@ -5121,47 +5121,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "知道 $f(x)\\to L<0$ 后，哪种误差可直接保证邻近值严格为负？",
-            "action_zh": "在半宽为极限绝对值一半的误差带内有 $f(x)<L+|L|/2=L/2<0$。",
-            "why_zh": "在半宽为极限绝对值一半的误差带内有 $f(x)<L+|L|/2=L/2<0$。",
+            "prompt_zh": "已知 $L>0$，令 $f(x)=L+h(x)$、$g(x)=-h(x)$，其中 $h$ 在去心邻域有定义。以下哪项不依赖 $h$ 的具体选取？",
+            "action_zh": "两个式子中含 $h$ 的项恰好相消，单个加数则可随之变化。",
+            "why_zh": "两个式子中含 $h$ 的项恰好相消，单个加数则可随之变化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$|f(x)-L|<2|L|$",
-              "B": "$|f(x)|<2|L|$",
-              "C": "$|f(x)-L|<|L|/2$",
-              "D": "$f(x)<1$"
+              "A": "$h(x)$ 在中心点有极限",
+              "B": "$g(x)$ 在邻域内有界",
+              "C": "$f(x)+g(x)=L$",
+              "D": "$f(x)>0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_local_sign_rev_strict",
-              "B": "uc_eps_delta_quantifier",
+              "A": "uc_eps_delta_quantifier",
+              "B": "uc_local_sign_rev_strict",
               "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从极限值到零有多大距离？距离为零时需要另找反例。"
+                "prompt_zh": "把两个加数合并，检查任取的函数还留在哪些候选式中。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x^2$ 在零点的去心邻域内恒正，它的极限严格为正吗？",
+                "prompt_zh": "可否把 $h$ 取为在中心点附近无界的函数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，极限为零",
-                  "是，恒正就够了"
+                  "可以，去心邻域有定义不保证有界",
+                  "不可以，和为常数使每项都必须有界"
                 ],
-                "sub_expected": "否，极限为零",
+                "sub_expected": "可以，去心邻域有定义不保证有界",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在半宽为极限绝对值一半的误差带内有 $f(x)<L+|L|/2=L/2<0$。 对应结论为“$|f(x)-L|<|L|/2$”。"
+                "prompt_zh": "两个式子中含 $h$ 的项恰好相消，单个加数则可随之变化。 对应结论为“$f(x)+g(x)=L$”。"
               }
             ]
           },
@@ -5193,18 +5193,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从极限值到零有多大距离？距离为零时需要另找反例。"
+                "prompt_zh": "考虑给两个加数分别加入互相抵消的振荡项，再检查题设是否仍满足。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道函数值最终为正是否还需证明极限存在？",
+                "prompt_zh": "当 $x\\to0$ 时，$\\sin(1/x)$ 是否有有限极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，正值函数也可能振荡",
-                  "不需要，正值直接保证收敛"
+                  "有，正弦一直有界",
+                  "没有，两列趋于零的点可分别给出正一和负一"
                 ],
-                "sub_expected": "需要，正值函数也可能振荡",
+                "sub_expected": "没有，两列趋于零的点可分别给出正一和负一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5351,7 +5351,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较“能找到一点超过阈值”和“所有充分靠后的点都超过阈值”。"
+              "prompt_zh": "若要使绝对值最终超过任意常数，能否允许在任意远处仍出现零点？"
             },
             {
               "level": 2,
@@ -5501,12 +5501,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$x\\sin x$ 的振幅是否有统一上界？",
+            "point_zh": "若只知道一列点上的函数值恒定，能否推出整体有极限？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "单看 $x=n\\pi$ 这列点能证明整个函数有界吗？",
+            "point_zh": "沿一列点函数值恒为一，能否仍然趋于正无穷？",
             "required": true
           }
         ],
@@ -5516,47 +5516,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "$f(x)=x\\sin x$ 在正半轴无界，能否由此推出 $|f(x)|\\to\\infty$？",
-            "action_zh": "取 $x=2n\\pi+\\pi/2$ 得无界的正值，取 $x=n\\pi$ 得零。两条序列行为不同。",
-            "why_zh": "取 $x=2n\\pi+\\pi/2$ 得无界的正值，取 $x=n\\pi$ 得零。两条序列行为不同。",
+            "prompt_zh": "令 $x_n=n\\pi$，其中 $n$ 为正整数。沿此列点，函数 $1+x\\sin^2 x$ 的值有何规律？",
+            "action_zh": "正弦在这些点为零，因此变动项消失，常数项仍在。",
+            "why_zh": "正弦在这些点为零，因此变动项消失，常数项仍在。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "能，无界就是趋于无穷大",
-              "B": "能，因为自变量本身趋于无穷大",
-              "C": "不能，在 $x=n\\pi$ 时它恒为零",
-              "D": "不能，因为它的绝对值至多为 1"
+              "A": "恒为一",
+              "B": "在正一和负一之间交替",
+              "C": "恒为零",
+              "D": "随下标无界增大"
             },
             "distractor_misconceptions": {
-              "A": "uc_seq_subseq_conv_err",
-              "B": "uc_squeeze_mono_bound_miss",
-              "D": "uc_eps_delta_quantifier"
+              "B": "uc_eps_delta_quantifier",
+              "C": "uc_seq_subseq_conv_err",
+              "D": "uc_squeeze_mono_bound_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较“能找到一点超过阈值”和“所有充分靠后的点都超过阈值”。"
+                "prompt_zh": "分别代入常数项和乘积项，确认哪些部分随正弦一起消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x\\sin x$ 的振幅是否有统一上界？",
+                "prompt_zh": "若只知道一列点上的函数值恒定，能否推出整体有极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，正弦有界",
-                  "没有，沿正弦取 1 的点无限增长"
+                  "能，这列点已趋于无穷远",
+                  "不能，还需考察其他趋近方式"
                 ],
-                "sub_expected": "没有，沿正弦取 1 的点无限增长",
+                "sub_expected": "不能，还需考察其他趋近方式",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取 $x=2n\\pi+\\pi/2$ 得无界的正值，取 $x=n\\pi$ 得零。两条序列行为不同。 对应结论为“不能，在 $x=n\\pi$ 时它恒为零”。"
+                "prompt_zh": "正弦在这些点为零，因此变动项消失，常数项仍在。 对应结论为“恒为一”。"
               }
             ]
           },
@@ -5588,18 +5588,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较“能找到一点超过阈值”和“所有充分靠后的点都超过阈值”。"
+                "prompt_zh": "再把刚才的每个自变量右移四分之一段正弦周期。比较平移前后的函数值随下标增长的情况。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单看 $x=n\\pi$ 这列点能证明整个函数有界吗？",
+                "prompt_zh": "沿一列点函数值恒为一，能否仍然趋于正无穷？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，整数倍的点足够密",
-                  "不能，还需控制其他点"
+                  "不能，取阈值二即可否定",
+                  "可以，其他点足够大就行"
                 ],
-                "sub_expected": "不能，还需控制其他点",
+                "sub_expected": "不能，取阈值二即可否定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5746,7 +5746,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在有限点分解公因式，在无穷远除以相同的最高次幂。"
+              "prompt_zh": "从定义出发，若分母的极限与零有距离，能否保证分母在足够近处不为零？"
             },
             {
               "level": 2,
@@ -5896,12 +5896,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "分子分母同时趋于零，商一定趋于零吗？",
+            "point_zh": "$x<0$ 时，$x^2$ 的符号如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "约去 $x-a$ 后还能讨论 $x\\to a$ 的极限吗？",
+            "point_zh": "当 $x\\to-\\infty$ 时，$1/x$ 是从哪一侧趋于零的？",
             "required": true
           }
         ],
@@ -5911,22 +5911,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "对有限极限直接使用商法则，分母的极限还需满足什么要求？",
-            "action_zh": "分母极限非零能把分母绝对值从零隔开，仅逐点非零仍可能趋于零。",
-            "why_zh": "分母极限非零能把分母绝对值从零隔开，仅逐点非零仍可能趋于零。",
+            "prompt_zh": "当 $x\\to-\\infty$ 时，把原分母除以 $x^2$，得到哪个式子？",
+            "action_zh": "平方项除以自身得一，系数三保留。常数项也要除以同一因子。",
+            "why_zh": "平方项除以自身得一，系数三保留。常数项也要除以同一因子。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "不为零",
-              "B": "一定为正",
-              "C": "一定大于分子极限",
-              "D": "只要分母函数处处不为零"
+              "A": "$3+4$",
+              "B": "$3+4/x^2$",
+              "C": "$-3+4/x^2$",
+              "D": "$1+4/x^2$"
             },
             "distractor_misconceptions": {
-              "B": "uc_limit_arith_exist_req",
+              "A": "uc_limit_arith_exist_req",
               "C": "uc_eps_delta_quantifier",
               "D": "coefficient_dropped"
             },
@@ -5934,24 +5934,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在有限点分解公因式，在无穷远除以相同的最高次幂。"
+                "prompt_zh": "先在非零处写出分母的两项各自除以最高次幂的商。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分子分母同时趋于零，商一定趋于零吗？",
+                "prompt_zh": "$x<0$ 时，$x^2$ 的符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，二者可以相等",
-                  "一定"
+                  "正，两个负因子相乘",
+                  "负，保留自变量的符号"
                 ],
-                "sub_expected": "不一定，二者可以相等",
+                "sub_expected": "正，两个负因子相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分母极限非零能把分母绝对值从零隔开，仅逐点非零仍可能趋于零。 对应结论为“不为零”。"
+                "prompt_zh": "平方项除以自身得一，系数三保留。常数项也要除以同一因子。 对应结论为“$3+4/x^2$”。"
               }
             ]
           },
@@ -5983,18 +5983,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在有限点分解公因式，在无穷远除以相同的最高次幂。"
+                "prompt_zh": "对分子作相同的归一化，逐项判断哪些会趋于零，再检查商法则的分母条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "约去 $x-a$ 后还能讨论 $x\\to a$ 的极限吗？",
+                "prompt_zh": "当 $x\\to-\\infty$ 时，$1/x$ 是从哪一侧趋于零的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，去心邻域内它非零",
-                  "不能，中心点取零"
+                  "从负侧趋于零",
+                  "从正侧趋于零"
                 ],
-                "sub_expected": "能，去心邻域内它非零",
+                "sub_expected": "从负侧趋于零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6141,7 +6141,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看根式的次数，再用平方差或立方差。"
+              "prompt_zh": "把平方差写成两个一次因子的积，再对照分母找可约去的因子。"
             },
             {
               "level": 2,
@@ -6291,12 +6291,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "负数 $x$ 满足 $\\sqrt{x^2}=x$ 吗？",
+            "point_zh": "用 $2-\\sqrt x$ 代替共轭因子会得到什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "立方差分解时二次因子含 $uv$ 项吗？",
+            "point_zh": "约分后的等式在 $x=4$ 也描述原商式的函数值吗？",
             "required": true
           }
         ],
@@ -6306,47 +6306,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "$u^2-v^2$ 除以 $u-v$，在 $u\\ne v$ 时怎样化简？",
-            "action_zh": "平方差分成和与差两个因子。换成根式之差时，必须同时在分母补上共轭式。",
-            "why_zh": "平方差分成和与差两个因子。换成根式之差时，必须同时在分母补上共轭式。",
+            "prompt_zh": "要将 $\\sqrt x-2$ 有理化，应让它与哪个式子相乘才能得到 $x-4$？",
+            "action_zh": "利用两个平方的差，常数项应当是四的平方根，两个一次因子的常数项异号。",
+            "why_zh": "利用两个平方的差，常数项应当是四的平方根，两个一次因子的常数项异号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$u-v$",
-              "B": "$u+v$",
-              "C": "$u^2+v^2$",
-              "D": "$1/(u+v)$"
+              "A": "$2-\\sqrt x$",
+              "B": "$\\sqrt x+2$",
+              "C": "$\\sqrt x+4$",
+              "D": "$1/(\\sqrt x-2)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_limit_arith_exist_req",
-              "C": "uc_one_sided_lim_sign",
-              "D": "coefficient_dropped"
+              "A": "uc_one_sided_lim_sign",
+              "C": "coefficient_dropped",
+              "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看根式的次数，再用平方差或立方差。"
+                "prompt_zh": "把 $x$ 看成一个数的平方，比较乘积中的常数项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负数 $x$ 满足 $\\sqrt{x^2}=x$ 吗？",
+                "prompt_zh": "用 $2-\\sqrt x$ 代替共轭因子会得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "满足",
-                  "不满足，此时为 $-x$"
+                  "原差的平方再取负号",
+                  "两个平方之差"
                 ],
-                "sub_expected": "不满足，此时为 $-x$",
+                "sub_expected": "原差的平方再取负号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "平方差分成和与差两个因子。换成根式之差时，必须同时在分母补上共轭式。 对应结论为“$u+v$”。"
+                "prompt_zh": "利用两个平方的差，常数项应当是四的平方根，两个一次因子的常数项异号。 对应结论为“$\\sqrt x+2$”。"
               }
             ]
           },
@@ -6378,18 +6378,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看根式的次数，再用平方差或立方差。"
+                "prompt_zh": "原式上下同乘共轭因子，先在去心邻域内约分，再检查余下分母的极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "立方差分解时二次因子含 $uv$ 项吗？",
+                "prompt_zh": "约分后的等式在 $x=4$ 也描述原商式的函数值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不含",
-                  "含有，系数为正一"
+                  "描述，约分能为原式自动补值",
+                  "不描述，原商式在该点无定义"
                 ],
-                "sub_expected": "含有，系数为正一",
+                "sub_expected": "不描述，原商式在该点无定义",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6536,7 +6536,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把内层恰好等于中心值和不等于中心值的情形分开。"
+              "prompt_zh": "先写出外函数在目标点连续的定义，观察内函数恰好等于该点时误差有多大。"
             },
             {
               "level": 2,
@@ -6686,12 +6686,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只知道外层去心极限时，能推出它在中心取的值吗？",
+            "point_zh": "$g(-2)$ 与 $|-2|$ 相等吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "常值内层 $g(x)=b$ 的复合函数取什么值？",
+            "point_zh": "若内函数在一段上恒取零，计算这一段上的复合函数应用什么？",
             "required": true
           }
         ],
@@ -6701,47 +6701,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知 $g(x)\\to b$ 且 $f$ 在 $b$ 连续。若 $g$ 可取到 $b$，复合极限怎样判断？",
-            "action_zh": "内层取到中心时，外层值已经等于所求极限。其余点由连续性控制。",
-            "why_zh": "内层取到中心时，外层值已经等于所求极限。其余点由连续性控制。",
+            "prompt_zh": "对 $x<0$，题设的 $g(x)$ 将所有这些自变量送到哪里？",
+            "action_zh": "比较零和负数的大小可知，整个负半轴的像只有一个点。",
+            "why_zh": "比较零和负数的大小可知，整个负半轴的像只有一个点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "一定不存在",
-              "B": "仍趋于 $f(b)$",
-              "C": "只有 $g$ 单调时才存在",
-              "D": "只要取到一次就不能使用连续性"
+              "A": "送到各自的负值",
+              "B": "送到对应的正值",
+              "C": "都送到零点",
+              "D": "无法确定，因为零点处可能间断"
             },
             "distractor_misconceptions": {
               "A": "uc_comp_lim_inner_eq_miss",
-              "C": "uc_discontinuity_type_err",
+              "B": "uc_discontinuity_type_err",
               "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把内层恰好等于中心值和不等于中心值的情形分开。"
+                "prompt_zh": "把一个负数代入取最大值的表达式，再将这个比较推广到所有负数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道外层去心极限时，能推出它在中心取的值吗？",
+                "prompt_zh": "$g(-2)$ 与 $|-2|$ 相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，中心值可单独改变",
-                  "能，中心值必为极限"
+                  "不等，取最大值与取绝对值不同",
+                  "相等，两者都把负数变为相反数"
                 ],
-                "sub_expected": "不能，中心值可单独改变",
+                "sub_expected": "不等，取最大值与取绝对值不同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "内层取到中心时，外层值已经等于所求极限。其余点由连续性控制。 对应结论为“仍趋于 $f(b)$”。"
+                "prompt_zh": "比较零和负数的大小可知，整个负半轴的像只有一个点。 对应结论为“都送到零点”。"
               }
             ]
           },
@@ -6773,18 +6773,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把内层恰好等于中心值和不等于中心值的情形分开。"
+                "prompt_zh": "分别查负半轴和正半轴对应的外函数取值，再比较两侧极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常值内层 $g(x)=b$ 的复合函数取什么值？",
+                "prompt_zh": "若内函数在一段上恒取零，计算这一段上的复合函数应用什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$f(b)$，若该值有定义",
-                  "外层去心极限，与 $f(b)$ 无关"
+                  "外函数在零点的去心极限",
+                  "外函数在零点的实际值"
                 ],
-                "sub_expected": "$f(b)$，若该值有定义",
+                "sub_expected": "外函数在零点的实际值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6931,7 +6931,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先对振荡因子取绝对值估界，确认上下界是否趋于同一个值。"
+              "prompt_zh": "试在两条不同的常值界之间各放一个常值函数和一个振荡函数，看能否得到同样的结论。"
             },
             {
               "level": 2,
@@ -7081,12 +7081,12 @@
           },
           {
             "id": "r2",
-            "point_zh": " $|\\sin(1/x)|\\le1$ 单独能否推出正弦项有极限？",
+            "point_zh": "振荡因子的绝对值能等于一吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若误差绝对值被趋于零的量控制，误差本身也趋于零吗？",
+            "point_zh": "如果绝对值被一个趋于一的正函数控制，是否也能推出同一结论？",
             "required": true
           }
         ],
@@ -7096,47 +7096,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "夹逼证明中，若 $g\\le f\\le h$ 且两边趋于不同的有限值，能够断定什么？",
-            "action_zh": "在常数界 $-1,1$ 之间，零函数收敛而 $\\sin(1/x)$ 在零点振荡。",
-            "why_zh": "在常数界 $-1,1$ 之间，零函数收敛而 $\\sin(1/x)$ 在零点振荡。",
+            "prompt_zh": "对每个 $x\\ne0$，怎样用一个随 $x\\to0$ 而趋于零的量控制 $|x\\sin(1/x)|$？",
+            "action_zh": "正弦绝对值至多为一。乘以非负的 $|x|$ 后不等号方向不变。",
+            "why_zh": "正弦绝对值至多为一。乘以非负的 $|x|$ 后不等号方向不变。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "单靠这组界还不能决定中间函数是否收敛",
-              "B": "中间函数一定发散",
-              "C": "中间函数趋于两界的平均值",
-              "D": "中间函数趋于下界的极限"
+              "A": "用 $|x|$ 作上界",
+              "B": "用 $|\\sin(1/x)|$ 作趋零上界",
+              "C": "用 $|x|$ 作严格下界",
+              "D": "用 $x$ 作双侧上界"
             },
             "distractor_misconceptions": {
-              "B": "uc_squeeze_mono_bound_miss",
-              "C": "uc_limit_arith_exist_req",
+              "B": "uc_limit_arith_exist_req",
+              "C": "uc_squeeze_mono_bound_miss",
               "D": "uc_local_sign_rev_strict"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先对振荡因子取绝对值估界，确认上下界是否趋于同一个值。"
+                "prompt_zh": "把乘积的绝对值拆开，找出哪个因子虽振荡却可以统一估计。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": " $|\\sin(1/x)|\\le1$ 单独能否推出正弦项有极限？",
+                "prompt_zh": "振荡因子的绝对值能等于一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，有界就保证收敛",
-                  "不能，取不同子列仍可得到一和负一"
+                  "不能，所有正弦的绝对值都严格小于一",
+                  "能，例如取倒数为 $\\pi/2$ 的点"
                 ],
-                "sub_expected": "不能，取不同子列仍可得到一和负一",
+                "sub_expected": "能，例如取倒数为 $\\pi/2$ 的点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在常数界 $-1,1$ 之间，零函数收敛而 $\\sin(1/x)$ 在零点振荡。 对应结论为“单靠这组界还不能决定中间函数是否收敛”。"
+                "prompt_zh": "正弦绝对值至多为一。乘以非负的 $|x|$ 后不等号方向不变。 对应结论为“用 $|x|$ 作上界”。"
               }
             ]
           },
@@ -7168,18 +7168,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先对振荡因子取绝对值估界，确认上下界是否趋于同一个值。"
+                "prompt_zh": "把绝对值的上界同时转成原函数的上界和下界，再比较这两个界的极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若误差绝对值被趋于零的量控制，误差本身也趋于零吗？",
+                "prompt_zh": "如果绝对值被一个趋于一的正函数控制，是否也能推出同一结论？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还需误差单调",
-                  "是，上下界都趋于零"
+                  "能，界有极限即可",
+                  "不能，常数二分之一就可始终小于一"
                 ],
-                "sub_expected": "是，上下界都趋于零",
+                "sub_expected": "不能，常数二分之一就可始终小于一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7629,7 +7629,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先辨增减方向，再检查是否有防止向该方向逃逸的界。"
+              "prompt_zh": "一个非减的收敛数列能否有某一项严格超过极限？再试着把候选界往下移动一点。"
             },
             {
               "level": 2,
@@ -7779,12 +7779,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "递减数列只有上界，能排除趋于负无穷吗？",
+            "point_zh": "若相邻差总为正，必定存在有限极限吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "极限一定等于数列中的某一项吗？",
+            "point_zh": "对 $a_n=-n$，只知道上界为零能保证收敛吗？",
             "required": true
           }
         ],
@@ -7794,22 +7794,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "对非减数列，哪一项等于它收敛时的极限？",
-            "action_zh": "项不超过上确界，且任意比上确界小的数都会被某项超过，后续各项也超过它。",
-            "why_zh": "项不超过上确界，且任意比上确界小的数都会被某项超过，后续各项也超过它。",
+            "prompt_zh": "数列 $a_n=1-1/n$ 从 $n=1$ 开始。用哪一项可直接看出它的增减方向？",
+            "action_zh": "常数项相消，通分后分子为相邻正整数之差。",
+            "why_zh": "常数项相消，通分后分子为相邻正整数之差。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "任意一个上界",
-              "B": "全体项的上确界",
-              "C": "首项",
-              "D": "全体项的下确界"
+              "A": "$a_{n+1}-a_n=1/[n(n+1)]$",
+              "B": "$a_{n+1}-a_n=1$",
+              "C": "$a_{n+1}-a_n=-1/[n(n+1)]$",
+              "D": "$a_{n+1}-a_n=0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_squeeze_mono_bound_miss",
+              "B": "uc_squeeze_mono_bound_miss",
               "C": "uc_local_sign_rev_strict",
               "D": "uc_limit_arith_exist_req"
             },
@@ -7817,24 +7817,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨增减方向，再检查是否有防止向该方向逃逸的界。"
+                "prompt_zh": "先把相邻两个倒数写成同分母，留意作差的顺序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "递减数列只有上界，能排除趋于负无穷吗？",
+                "prompt_zh": "若相邻差总为正，必定存在有限极限吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能，例如 $-n$"
+                  "一定，增大就是趋向极限",
+                  "不一定，正整数列的相邻差恒为一"
                 ],
-                "sub_expected": "不能，例如 $-n$",
+                "sub_expected": "不一定，正整数列的相邻差恒为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "项不超过上确界，且任意比上确界小的数都会被某项超过，后续各项也超过它。 对应结论为“全体项的上确界”。"
+                "prompt_zh": "常数项相消，通分后分子为相邻正整数之差。 对应结论为“$a_{n+1}-a_n=1/[n(n+1)]$”。"
               }
             ]
           },
@@ -7866,18 +7866,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨增减方向，再检查是否有防止向该方向逃逸的界。"
+                "prompt_zh": "数列已沿一个方向移动，要排除它沿此方向无限远去，应该限制哪一端？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "极限一定等于数列中的某一项吗？",
+                "prompt_zh": "对 $a_n=-n$，只知道上界为零能保证收敛吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，可取最后一项",
-                  "不一定，$1/n$ 从不取零"
+                  "能，上界就是极限",
+                  "不能，数列仍可向下无界"
                 ],
-                "sub_expected": "不一定，$1/n$ 从不取零",
+                "sub_expected": "不能，数列仍可向下无界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8037,7 +8037,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用归纳法验证取值范围，再比较相邻两项。确认收敛后，连续的递推函数可用于求极限。"
+              "prompt_zh": "想两个简单例子，正整数列和它逐项取负所得的数列。它们分别缺少哪个方向的界？"
             },
             {
               "level": 2,
@@ -8182,12 +8182,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "用单调有界准则证明实数列收敛，单调方向和需要的界怎样配对？",
+            "point_zh": "设 $T(x)=3x/4+2$。已知 $x_1=1$，第二项应取何值？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "只知道递推方程有不动点，就能断言数列收敛吗？",
+            "point_zh": "若 $u<v$，则 $T(u)$ 与 $T(v)$ 的次序怎样？",
             "required": true
           },
           {
@@ -8202,47 +8202,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "用单调有界准则证明实数列收敛，单调方向和需要的界怎样配对？",
-            "action_zh": "递增有上界时趋于上确界，递减有下界时趋于下确界。",
-            "why_zh": "递增有上界时趋于上确界，递减有下界时趋于下确界。",
+            "prompt_zh": "设 $T(x)=3x/4+2$。已知 $x_1=1$，第二项应取何值？",
+            "action_zh": "由递推式把首项代入，先乘系数再加常数，得到大于首项的第二项。",
+            "why_zh": "由递推式把首项代入，先乘系数再加常数，得到大于首项的第二项。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "单调递增时证有下界，单调递减时证有上界",
-              "B": "单调递增和递减都只需要下界",
-              "C": "只要有界就收敛，单调性无关",
-              "D": "单调递增时证有上界，单调递减时证有下界"
+              "A": "$1$",
+              "B": "$11/4$",
+              "C": "$-5/4$",
+              "D": "$3/4$"
             },
             "distractor_misconceptions": {
-              "A": "uc_squeeze_mono_bound_miss",
-              "B": "uc_local_sign_rev_strict",
-              "C": "uc_limit_arith_exist_req"
+              "A": "uc_limit_arith_exist_req",
+              "C": "uc_local_sign_rev_strict",
+              "D": "uc_squeeze_mono_bound_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用归纳法验证取值范围，再比较相邻两项。确认收敛后，连续的递推函数可用于求极限。"
+                "prompt_zh": "把首项当作函数的输入，注意常数项不与输入相乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道递推方程有不动点，就能断言数列收敛吗？",
+                "prompt_zh": "若 $u<v$，则 $T(u)$ 与 $T(v)$ 的次序怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，如 $x_{n+1}=-x_n$ 有不动点 0 但非零初值时振荡",
-                  "能，不动点就是所有初值的极限"
+                  "前者较小，正斜率保持次序",
+                  "前者较大，斜率小于一会颠倒次序"
                 ],
-                "sub_expected": "不能，如 $x_{n+1}=-x_n$ 有不动点 0 但非零初值时振荡",
+                "sub_expected": "前者较小，正斜率保持次序",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "递增有上界时趋于上确界，递减有下界时趋于下确界。 对应结论为“单调递增时证有上界，单调递减时证有下界”。"
+                "prompt_zh": "由递推式把首项代入，先乘系数再加常数，得到大于首项的第二项。 对应结论为“$11/4$”。"
               }
             ]
           },
@@ -8274,18 +8274,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用归纳法验证取值范围，再比较相邻两项。确认收敛后，连续的递推函数可用于求极限。"
+                "prompt_zh": "用递推函数保序的性质传递最初的大小关系。再用不动点给出界，证明收敛后才对递推式取极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x_n\\to L$，则去掉首项后的序列是否也趋于 $L$？",
+                "prompt_zh": "用一个数作归纳上界，除了核实首项还需检查什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，删去有限项不影响极限",
-                  "不会，需要重新求不动点"
+                  "递推能把满足上界的项送到仍满足上界的项",
+                  "再检查第二项不超过它即可"
                 ],
-                "sub_expected": "会，删去有限项不影响极限",
+                "sub_expected": "递推能把满足上界的项送到仍满足上界的项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8433,7 +8433,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查趋近点、三角函数的角及其单位。"
+              "prompt_zh": "第一重要极限以弧度为单位。检查正弦内部的量是否趋于零，分母是否与这个量一致。"
             },
             {
               "level": 2,
@@ -8583,12 +8583,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "角趋于无穷时，正弦值的绝对值是否仍有统一上界？",
+            "point_zh": "在 $x>2$ 时，第一式底数与一的大小关系如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当底数趋于 1 而指数无界，取对数后研究哪个量？",
+            "point_zh": "当 $x>0$ 时，$|\\sin(3x)/x|$ 可被哪个趋零的量控制？",
             "required": true
           }
         ],
@@ -8598,47 +8598,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "当 $u(x)\\to0$ 且在去心邻域内不为零，哪一种写法可直接使用第一重要极限？",
-            "action_zh": "正弦的弧度自变量必须和分母相同，并且趋于零。",
-            "why_zh": "正弦的弧度自变量必须和分母相同，并且趋于零。",
+            "prompt_zh": "当 $x$ 充分大且为正时，第一式的自然对数怎样写？",
+            "action_zh": "底数最终为正。对数把整个指数移到前面，不能将底数中的减法拆成两个对数之差。",
+            "why_zh": "底数最终为正。对数把整个指数移到前面，不能将底数中的减法拆成两个对数之差。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$\\sin u/u^2$，角用弧度",
-              "B": "$\\sin(2u)/u$，不作补偿",
-              "C": "$\\sin u/u$，角用弧度",
-              "D": "$\\sin u/u$，角用度数"
+              "A": "$3x\\ln(1-2/x)$",
+              "B": "$3x\\ln(1)-\\ln(2/x)$",
+              "C": "$x\\ln(1-2/x)$",
+              "D": "$\\ln(3x)(1-2/x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_important_lim_form",
               "B": "uc_limit_arith_exist_req",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_important_lim_form"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查趋近点、三角函数的角及其单位。"
+                "prompt_zh": "先圈出幂的整个底数，再回想实数幂的对数法则。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "角趋于无穷时，正弦值的绝对值是否仍有统一上界？",
+                "prompt_zh": "在 $x>2$ 时，第一式底数与一的大小关系如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，随角度增长",
-                  "有，上界为 1"
+                  "介于零和一之间",
+                  "大于一"
                 ],
-                "sub_expected": "有，上界为 1",
+                "sub_expected": "介于零和一之间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正弦的弧度自变量必须和分母相同，并且趋于零。 对应结论为“$\\sin u/u$，角用弧度”。"
+                "prompt_zh": "底数最终为正。对数把整个指数移到前面，不能将底数中的减法拆成两个对数之差。 对应结论为“$3x\\ln(1-2/x)$”。"
               }
             ]
           },
@@ -8670,18 +8670,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查趋近点、三角函数的角及其单位。"
+                "prompt_zh": "先用对数在一附近的展开处理第一式。第二式的正弦自变量并不趋于零，可改用什么统一估计？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当底数趋于 1 而指数无界，取对数后研究哪个量？",
+                "prompt_zh": "当 $x>0$ 时，$|\\sin(3x)/x|$ 可被哪个趋零的量控制？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "指数加底数的对数",
-                  "指数乘底数的对数"
+                  "$1/x$，用正弦的有界性",
+                  "$3$，用角的绝对值作界"
                 ],
-                "sub_expected": "指数乘底数的对数",
+                "sub_expected": "$1/x$，用正弦的有界性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8828,7 +8828,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "令底数减去一，把所得增量和指数一起比较。"
+              "prompt_zh": "先对正的幂式取自然对数，注意原指数将变成什么因子。"
             },
             {
               "level": 2,
@@ -8978,12 +8978,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若增量趋于零，是否保证其与指数的乘积也趋于零？",
+            "point_zh": "当 $x=2$ 时，原式的指数是几？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $x\\to+\\infty$ 时，$\\ln(1+1/x)$ 与哪个量等价？",
+            "point_zh": "若底数最终大于二且指数趋于正无穷，能否用二的相应次幂作下界？",
             "required": true
           }
         ],
@@ -8993,47 +8993,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "$u(x)>0$ 时，如何把幂指函数 $u^v$ 写成指数函数？",
-            "action_zh": "用 $\\ln(u^v)=v\\ln u$，注意等价无穷小给的是极限关系。",
-            "why_zh": "用 $\\ln(u^v)=v\\ln u$，注意等价无穷小给的是极限关系。",
+            "prompt_zh": "要对每个 $x>0$ 都把 $(1+1/x)^{x^3}$ 写成 $[(1+1/x)^x]^p$，应取哪个 $p$？",
+            "action_zh": "正底数的幂再乘方时两个指数相乘，比较总指数得 $xp=x^3$。",
+            "why_zh": "正底数的幂再乘方时两个指数相乘，比较总指数得 $xp=x^3$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\exp(u\\ln v)$",
-              "B": "$\\exp(v(u-1))$ 恒成立",
-              "C": "$\\exp(v+\\ln u)$",
-              "D": "$\\exp(v\\ln u)$"
+              "A": "$x$",
+              "B": "$x^3$",
+              "C": "$x^2$",
+              "D": "$3$"
             },
             "distractor_misconceptions": {
-              "A": "uc_important_lim_form",
+              "A": "coefficient_dropped",
               "B": "uc_limit_arith_exist_req",
-              "C": "coefficient_dropped"
+              "D": "uc_important_lim_form"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "令底数减去一，把所得增量和指数一起比较。"
+                "prompt_zh": "检查嵌套幂式中所用的是指数相乘还是指数相加。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若增量趋于零，是否保证其与指数的乘积也趋于零？",
+                "prompt_zh": "当 $x=2$ 时，原式的指数是几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不保证，还要看指数增长速度",
-                  "保证，增量是无穷小"
+                  "八，先算三次幂",
+                  "六，把幂当作三倍"
                 ],
-                "sub_expected": "不保证，还要看指数增长速度",
+                "sub_expected": "八，先算三次幂",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用 $\\ln(u^v)=v\\ln u$，注意等价无穷小给的是极限关系。 对应结论为“$\\exp(v\\ln u)$”。"
+                "prompt_zh": "正底数的幂再乘方时两个指数相乘，比较总指数得 $xp=x^3$。 对应结论为“$x^2$”。"
               }
             ]
           },
@@ -9065,18 +9065,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "令底数减去一，把所得增量和指数一起比较。"
+                "prompt_zh": "内层底数的极限与一相比如何？试找到一个最终成立的、严格大于一的常数下界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $x\\to+\\infty$ 时，$\\ln(1+1/x)$ 与哪个量等价？",
+                "prompt_zh": "若底数最终大于二且指数趋于正无穷，能否用二的相应次幂作下界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/x$",
-                  "$x$"
+                  "不能，底数必须恒定才能比较",
+                  "能，指数最终为正"
                 ],
-                "sub_expected": "$1/x$",
+                "sub_expected": "能，指数最终为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9223,7 +9223,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确认趋近点及方向，注意无穷远处不能直接用原点展开。"
+              "prompt_zh": "两部分要在同一趋近方向下分别考察。先检查底数的极限，再看指数的符号。"
             },
             {
               "level": 2,
@@ -9373,12 +9373,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$1/x$ 在零点两侧是否都趋于正无穷？",
+            "point_zh": "若 $x\\to0^+$，则 $t$ 沿哪个方向变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $a>0$，$\\ln a$ 在 $a$ 靠近哪一点时才以 $a-1$ 为一阶主部？",
+            "point_zh": "已知 $\\ln y$ 有有限极限，可否对等式两边取指数后再求极限？",
             "required": true
           }
         ],
@@ -9388,47 +9388,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "$x\\to0^+$ 时，哪种表达式确实属于底数趋于 1、指数趋于正无穷的未定式？",
-            "action_zh": "先分别求底数和指数的极限。底数趋于正常数 2 或趋于零时，不能套用底数在 1 附近的展开。",
-            "why_zh": "先分别求底数和指数的极限。底数趋于正常数 2 或趋于零时，不能套用底数在 1 附近的展开。",
+            "prompt_zh": "令 $y=x^x$，$x>0$。若 $t=1/x$，则 $\\ln y$ 改写为什么？",
+            "action_zh": "代入 $x=1/t$ 时，对数的自变量和对数前的因子必须一起换。",
+            "why_zh": "代入 $x=1/t$ 时，对数的自变量和对数前的因子必须一起换。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$2^{1/x}$",
-              "B": "$(1+2x)^{1/x}$",
-              "C": "$(1+x)^x$",
-              "D": "$x^x$"
+              "A": "$(\\ln t)/t$",
+              "B": "$-\\ln t$",
+              "C": "$-t\\ln t$",
+              "D": "$-(\\ln t)/t$"
             },
             "distractor_misconceptions": {
-              "A": "uc_important_lim_form",
-              "C": "uc_one_sided_lim_sign",
-              "D": "coefficient_dropped"
+              "A": "uc_one_sided_lim_sign",
+              "B": "coefficient_dropped",
+              "C": "uc_important_lim_form"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认趋近点及方向，注意无穷远处不能直接用原点展开。"
+                "prompt_zh": "把对数前面的因子和对数里面的自变量分开替换。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$1/x$ 在零点两侧是否都趋于正无穷？",
+                "prompt_zh": "若 $x\\to0^+$，则 $t$ 沿哪个方向变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，只要绝对值无界",
-                  "否，左侧趋于负无穷"
+                  "趋于零的正侧",
+                  "趋于正无穷"
                 ],
-                "sub_expected": "否，左侧趋于负无穷",
+                "sub_expected": "趋于正无穷",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先分别求底数和指数的极限。底数趋于正常数 2 或趋于零时，不能套用底数在 1 附近的展开。 对应结论为“$(1+2x)^{1/x}$”。"
+                "prompt_zh": "代入 $x=1/t$ 时，对数的自变量和对数前的因子必须一起换。 对应结论为“$-(\\ln t)/t$”。"
               }
             ]
           },
@@ -9460,18 +9460,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认趋近点及方向，注意无穷远处不能直接用原点展开。"
+                "prompt_zh": "比较对数与一次幂在正无穷远的增长速度。求出对数的极限后，怎样回到原函数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $a>0$，$\\ln a$ 在 $a$ 靠近哪一点时才以 $a-1$ 为一阶主部？",
+                "prompt_zh": "已知 $\\ln y$ 有有限极限，可否对等式两边取指数后再求极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$",
-                  "$1$"
+                  "不可以，只有线性函数才保极限",
+                  "可以，指数函数在有限点连续"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "可以，指数函数在有限点连续",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9618,7 +9618,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求整个增长因子的对数极限，再反推利率。"
+              "prompt_zh": "把名义年利率平分到各计息期。每到下一期，计息的本金有没有变化？"
             },
             {
               "level": 2,
@@ -9768,12 +9768,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "连续复利下要取得给定的正倍数 $K$，能否直接把 $K$ 当作指数？",
+            "point_zh": "若 $q=1$，五年后的本利和会改变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一年分 $n$ 期计息，则三年一共有几期？",
+            "point_zh": "当本金和年数相同，若增长倍数大于一，连续复利率应取什么符号？",
             "required": true
           }
         ],
@@ -9783,47 +9783,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "本金为 1，名义年利率 $r$，按年内等间隔复利 $n$ 次，哪一个式子表示一年后的本利和？",
-            "action_zh": "每期利率为年利率的 $1/n$，每期乘一次增长因子。",
-            "why_zh": "每期利率为年利率的 $1/n$，每期乘一次增长因子。",
+            "prompt_zh": "按连续复利模型，若一年增长因子为 $q>0$，每年的利率相同，五年后的增长因子是多少？",
+            "action_zh": "每一年的本利和都作为下一年的本金，所以各期的增长因子相乘。",
+            "why_zh": "每一年的本利和都作为下一年的本金，所以各期的增长因子相乘。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$(1+r/n)^n$",
-              "B": "$(1+r)^n$",
-              "C": "$1+r/n$",
-              "D": "$1+nr$"
+              "A": "$q^5$",
+              "B": "$1+5(q-1)$",
+              "C": "$q/5$",
+              "D": "$5q$"
             },
             "distractor_misconceptions": {
-              "B": "uc_important_lim_form",
-              "C": "uc_limit_arith_exist_req",
-              "D": "coefficient_dropped"
+              "B": "uc_limit_arith_exist_req",
+              "C": "coefficient_dropped",
+              "D": "uc_important_lim_form"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求整个增长因子的对数极限，再反推利率。"
+                "prompt_zh": "把第一年末和第二年末的金额分别用初始本金表示，再找递推关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续复利下要取得给定的正倍数 $K$，能否直接把 $K$ 当作指数？",
+                "prompt_zh": "若 $q=1$，五年后的本利和会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，要先对倍数取自然对数",
-                  "可以，指数等于倍数"
+                  "变为五倍",
+                  "不变，每年乘一"
                 ],
-                "sub_expected": "不能，要先对倍数取自然对数",
+                "sub_expected": "不变，每年乘一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每期利率为年利率的 $1/n$，每期乘一次增长因子。 对应结论为“$(1+r/n)^n$”。"
+                "prompt_zh": "每一年的本利和都作为下一年的本金，所以各期的增长因子相乘。 对应结论为“$q^5$”。"
               }
             ]
           },
@@ -9855,18 +9855,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求整个增长因子的对数极限，再反推利率。"
+                "prompt_zh": "固定利率下，一年的连续复利增长因子可从等分计息次数趋于无穷得到。再把五年的目标倍数转换成对数等式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一年分 $n$ 期计息，则三年一共有几期？",
+                "prompt_zh": "当本金和年数相同，若增长倍数大于一，连续复利率应取什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3n$ 期",
-                  "$n/3$ 期"
+                  "负，因为对数与指数互逆",
+                  "正，因为正倍数大于一时自然对数为正"
                 ],
-                "sub_expected": "$3n$ 期",
+                "sub_expected": "正，因为正倍数大于一时自然对数为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10013,7 +10013,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用比值检验主项的系数，注意相减之后的阶数会改变。"
+              "prompt_zh": "调换分子和分母等于对原比值取倒数。倒数函数在哪一点需要排除？"
             },
             {
               "level": 2,
@@ -10163,12 +10163,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能以恒为零的函数作分母来验证等价吗？",
+            "point_zh": "当 $\\alpha=-1$ 时，$h$ 在原点附近是否可导？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一阶项恰好相消后，能否只凭一阶系数确定差的首项？",
+            "point_zh": "如果去掉参数非零的条件，$\\alpha=0$ 时可以用零函数作等价比较的分母吗？",
             "required": true
           }
         ],
@@ -10178,22 +10178,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "设两个无穷小在去心邻域内都非零。若 $\\alpha/\\beta\\to1$，那么 $\\beta/\\alpha$ 怎样变化？",
-            "action_zh": "取倒数在 1 处连续，所以等价关系可交换两边。",
-            "why_zh": "取倒数在 1 处连续，所以等价关系可交换两边。",
+            "prompt_zh": "定义 $h(x)=(1+x)^\\alpha$，其中 $\\alpha\\ne0$。在原点的导数是多少？",
+            "action_zh": "零点附近底数为正，幂函数求导后代入零点，幂因子为一，前面的系数不变。",
+            "why_zh": "零点附近底数为正，幂函数求导后代入零点，幂因子为一，前面的系数不变。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "趋于 1",
-              "B": "趋于 0",
-              "C": "趋于负无穷",
-              "D": "一定不存在极限"
+              "A": "$\\alpha-1$",
+              "B": "$\\alpha$",
+              "C": "$0$ 对所有参数都成立",
+              "D": "$1$ 对所有参数都成立"
             },
             "distractor_misconceptions": {
-              "B": "uc_infinitesimal_order_swap",
+              "A": "uc_infinitesimal_order_swap",
               "C": "uc_equiv_inf_in_sum",
               "D": "coefficient_dropped"
             },
@@ -10201,24 +10201,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用比值检验主项的系数，注意相减之后的阶数会改变。"
+                "prompt_zh": "先按幂函数求导，再代入原点。注意外面的指数与底数的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能以恒为零的函数作分母来验证等价吗？",
+                "prompt_zh": "当 $\\alpha=-1$ 时，$h$ 在原点附近是否可导？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要分子也趋于零",
-                  "不能，比值没有定义"
+                  "不可导，负指数不能求导",
+                  "可导，分母在原点附近非零"
                 ],
-                "sub_expected": "不能，比值没有定义",
+                "sub_expected": "可导，分母在原点附近非零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取倒数在 1 处连续，所以等价关系可交换两边。 对应结论为“趋于 1”。"
+                "prompt_zh": "零点附近底数为正，幂函数求导后代入零点，幂因子为一，前面的系数不变。 对应结论为“$\\alpha$”。"
               }
             ]
           },
@@ -10250,18 +10250,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用比值检验主项的系数，注意相减之后的阶数会改变。"
+                "prompt_zh": "把题中的差看成函数增量。导数不为零时，怎样由导数定义写出一阶主项？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一阶项恰好相消后，能否只凭一阶系数确定差的首项？",
+                "prompt_zh": "如果去掉参数非零的条件，$\\alpha=0$ 时可以用零函数作等价比较的分母吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，差必恒为零",
-                  "不能，还需更高阶信息"
+                  "不能，比值在去心邻域无定义",
+                  "可以，两边恒等就能作比"
                 ],
-                "sub_expected": "不能，还需更高阶信息",
+                "sub_expected": "不能，比值在去心邻域无定义",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10408,7 +10408,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较相同极限过程中两个量的比值，区分零、非零有限常数和 1。"
+              "prompt_zh": "同阶只要求比值趋于有限非零常数。若改变分母中幂的次数，比值还会有这个性质吗？"
             },
             {
               "level": 2,
@@ -10558,12 +10558,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "比值趋于负的有限非零数，能否说明二者同阶？",
+            "point_zh": "若两函数都等价于 $x$，它们的差就一定恒为零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $\\beta=o(\\alpha)$，哪个量相对更快趋于零？",
+            "point_zh": "若两个无穷小的比值趋于二，它们是什么关系？",
             "required": true
           }
         ],
@@ -10573,47 +10573,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "当 $x\\to0^+$ 且 $\\beta/x^k$ 趋于一个非零有限常数时，什么量决定 $\\beta$ 关于 $x$ 的阶数？",
-            "action_zh": "按定义，分母所用的正幂次给出阶数，极限值是对应主项的系数。",
-            "why_zh": "按定义，分母所用的正幂次给出阶数，极限值是对应主项的系数。",
+            "prompt_zh": "在零点的去心邻域中，$\\tan x-\\sin x$ 可准确分解成什么？",
+            "action_zh": "利用 $\\sin x=\\tan x\\cos x$ 提出公因子，原差式不必用相近的量逐项代替。",
+            "why_zh": "利用 $\\sin x=\\tan x\\cos x$ 提出公因子，原差式不必用相近的量逐项代替。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "分母幂次 $k$",
-              "B": "非零常数的数值",
-              "C": "该常数的符号",
-              "D": "幂次的倒数 $1/k$"
+              "A": "$\\tan x(1-\\cos x)$",
+              "B": "$\\tan x(1-\\sin x)$",
+              "C": "$2\\tan x(1-\\cos x)$",
+              "D": "$0$"
             },
             "distractor_misconceptions": {
               "B": "uc_infinitesimal_order_swap",
-              "C": "uc_equiv_inf_in_sum",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_equiv_inf_in_sum"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较相同极限过程中两个量的比值，区分零、非零有限常数和 1。"
+                "prompt_zh": "把正弦改写为含正切和余弦的乘积，再对两项提取公因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比值趋于负的有限非零数，能否说明二者同阶？",
+                "prompt_zh": "若两函数都等价于 $x$，它们的差就一定恒为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，符号不影响同阶",
-                  "不能，必须同号"
+                  "不一定，差仍可能有更高阶的非零项",
+                  "一定，等价表示邻域内处处相等"
                 ],
-                "sub_expected": "能，符号不影响同阶",
+                "sub_expected": "不一定，差仍可能有更高阶的非零项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按定义，分母所用的正幂次给出阶数，极限值是对应主项的系数。 对应结论为“分母幂次 $k$”。"
+                "prompt_zh": "利用 $\\sin x=\\tan x\\cos x$ 提出公因子，原差式不必用相近的量逐项代替。 对应结论为“$\\tan x(1-\\cos x)$”。"
               }
             ]
           },
@@ -10645,18 +10645,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较相同极限过程中两个量的比值，区分零、非零有限常数和 1。"
+                "prompt_zh": "将两个已知比值极限分别与同阶和高阶的定义对照。留意“同阶”和“等价”要求的常数是否相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\beta=o(\\alpha)$，哪个量相对更快趋于零？",
+                "prompt_zh": "若两个无穷小的比值趋于二，它们是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\beta$",
-                  "$\\alpha$"
+                  "等价且同阶",
+                  "同阶但不等价"
                 ],
-                "sub_expected": "$\\beta$",
+                "sub_expected": "同阶但不等价",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10803,7 +10803,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "相消后找第一个非零系数，保留阶乘和内函数带来的倍数。"
+              "prompt_zh": "把函数值、各阶导数与相应阶乘写进泰勒公式，找出从低到高第一个不消失的系数。"
             },
             {
               "level": 2,
@@ -10953,12 +10953,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "如果只知 $r(x)=o(x^2)$，就能肯定 $r(x)/x^3\\to0$ 吗？",
+            "point_zh": "余项中的中间点 $u$ 被限制在哪里？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin x$ 在原点的三阶导数为多少？",
+            "point_zh": "当 $x\\to0$ 时，中间点处的指数因子怎样处理？",
             "required": true
           }
         ],
@@ -10968,47 +10968,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知 $f(0)=f'(0)=0$ 且 $f''(0)\\ne0$，$f$ 在原点附近二阶连续可导。它的非零最低次项是什么？",
-            "action_zh": "二次项由二阶导数除以阶乘 $2!$ 得到。",
-            "why_zh": "二次项由二阶导数除以阶乘 $2!$ 得到。",
+            "prompt_zh": "设 $g(x)=e^{2x}$。在零点作二次泰勒展开，拉格朗日余项中用到的 $g'''(u)$ 是什么？",
+            "action_zh": "指数函数每求一次导数都多乘一次内层导数。二次多项式的三阶导数为零，不代表原函数也如此。",
+            "why_zh": "指数函数每求一次导数都多乘一次内层导数。二次多项式的三阶导数为零，不代表原函数也如此。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$f''(0)x^2$",
-              "B": "$f''(0)x^2/2$",
-              "C": "$f''(0)x/2$",
-              "D": "$f''(0)x^3/6$"
+              "A": "$4e^{2u}$",
+              "B": "$8e^{2u}$",
+              "C": "$0$",
+              "D": "$2e^{2u}$"
             },
             "distractor_misconceptions": {
-              "A": "uc_equiv_inf_in_sum",
-              "C": "uc_taylor_remainder_order",
+              "A": "uc_taylor_remainder_order",
+              "C": "uc_equiv_inf_in_sum",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相消后找第一个非零系数，保留阶乘和内函数带来的倍数。"
+                "prompt_zh": "逐次把内层系数写在外面，数清从函数本身到三阶导数经历了几次求导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果只知 $r(x)=o(x^2)$，就能肯定 $r(x)/x^3\\to0$ 吗？",
+                "prompt_zh": "余项中的中间点 $u$ 被限制在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，小量除以三次方仍趋于零",
-                  "不能，取 $r(x)=x^3$ 即可反驳"
+                  "在零与 $x$ 之间",
+                  "恒等于展开点零"
                 ],
-                "sub_expected": "不能，取 $r(x)=x^3$ 即可反驳",
+                "sub_expected": "在零与 $x$ 之间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "二次项由二阶导数除以阶乘 $2!$ 得到。 对应结论为“$f''(0)x^2/2$”。"
+                "prompt_zh": "指数函数每求一次导数都多乘一次内层导数。二次多项式的三阶导数为零，不代表原函数也如此。 对应结论为“$8e^{2u}$”。"
               }
             ]
           },
@@ -11040,18 +11040,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相消后找第一个非零系数，保留阶乘和内函数带来的倍数。"
+                "prompt_zh": "将分子的多项式与二次泰勒多项式核对。余项中除三次幂外还有哪个阶乘？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\sin x$ 在原点的三阶导数为多少？",
+                "prompt_zh": "当 $x\\to0$ 时，中间点处的指数因子怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$，来自正余弦",
-                  "$-1$，来自负余弦"
+                  "中间点也趋于零，用连续性取极限",
+                  "中间点未知，因而无法判断"
                 ],
-                "sub_expected": "$-1$，来自负余弦",
+                "sub_expected": "中间点也趋于零，用连续性取极限",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11198,7 +11198,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分解出整体因子，若是和差，先检查最低阶项会不会抵消。"
+              "prompt_zh": "把原来的比值减一，再整理成一个分式。分子正好表示哪一个替换误差？"
             },
             {
               "level": 2,
@@ -11348,12 +11348,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "直接把 $\\sin x$ 和 $x$ 都换成 $x$，能否保留 $x-\\sin x$ 的首项？",
+            "point_zh": "$x^2$ 属于 $o(x)$ 时，能推出它属于 $o(x^3)$ 吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若代换误差是代换后非零和式的高阶小量，和式是否保持等价？",
+            "point_zh": "反正弦的导数中，二次项的系数为正还是负？",
             "required": true
           }
         ],
@@ -11363,47 +11363,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $\\alpha,\\beta$ 在去心邻域内非零。若 $\\alpha\\sim\\beta$，把 $\\alpha$ 写成 $\\beta$ 加误差，误差满足什么条件？",
-            "action_zh": "将差除以 $\\beta$，得到趋于零的比值 $\\alpha/\\beta-1$。",
-            "why_zh": "将差除以 $\\beta$，得到趋于零的比值 $\\alpha/\\beta-1$。",
+            "prompt_zh": "设 $r(x)=\\sin x-\\arcsin x$。为什么只对两项保留一次项还不足以确定题设极限？",
+            "action_zh": "两函数在零点的导数都为一。各自的一阶余项除以三次幂，未必有零极限。",
+            "why_zh": "两函数在零点的导数都为一。各自的一阶余项除以三次幂，未必有零极限。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "是 $o(\\beta)$",
-              "B": "必须恒为零",
-              "C": "与 $\\beta$ 等价",
-              "D": "比 $\\beta$ 低阶"
+              "A": "任何一阶余项都比三次幂阶高",
+              "B": "两个一次项相加后成为两倍自变量",
+              "C": "反正弦在零点的一阶导数为负一",
+              "D": "一次项相消，余下误差相对三次幂的大小仍未知"
             },
             "distractor_misconceptions": {
+              "A": "uc_infinitesimal_order_swap",
               "B": "uc_equiv_inf_in_sum",
-              "C": "uc_infinitesimal_order_swap",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分解出整体因子，若是和差，先检查最低阶项会不会抵消。"
+                "prompt_zh": "先比较两个函数在零点的取值和导数，再与分母的幂次比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "直接把 $\\sin x$ 和 $x$ 都换成 $x$，能否保留 $x-\\sin x$ 的首项？",
+                "prompt_zh": "$x^2$ 属于 $o(x)$ 时，能推出它属于 $o(x^3)$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，三次项会丢失",
-                  "能，差恒为零"
+                  "能，幂次越大条件越宽松",
+                  "不能，后一个比值无界"
                 ],
-                "sub_expected": "不能，三次项会丢失",
+                "sub_expected": "不能，后一个比值无界",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "将差除以 $\\beta$，得到趋于零的比值 $\\alpha/\\beta-1$。 对应结论为“是 $o(\\beta)$”。"
+                "prompt_zh": "两函数在零点的导数都为一。各自的一阶余项除以三次幂，未必有零极限。 对应结论为“一次项相消，余下误差相对三次幂的大小仍未知”。"
               }
             ]
           },
@@ -11435,18 +11435,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分解出整体因子，若是和差，先检查最低阶项会不会抵消。"
+                "prompt_zh": "两个函数在原点附近的奇偶性如何？比较三次项时，反正弦的系数可由其导数的二次项积分得到。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若代换误差是代换后非零和式的高阶小量，和式是否保持等价？",
+                "prompt_zh": "反正弦的导数中，二次项的系数为正还是负？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持，整体相对误差趋于零",
-                  "不保持，加法绝不能代换"
+                  "负，因为根号内有减号",
+                  "正，来自 $(1-x^2)^{-1/2}$ 的展开"
                 ],
-                "sub_expected": "保持，整体相对误差趋于零",
+                "sub_expected": "正，来自 $(1-x^2)^{-1/2}$ 的展开",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11593,7 +11593,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出各个乘除因子的首项，合并时分别核对系数和幂次。"
+              "prompt_zh": "先对一个独立小量写出余弦展开式，再用给定的内层表达式替回。"
             },
             {
               "level": 2,
@@ -11743,12 +11743,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当分母为三次幂时，只知分子是二次幂的高阶小量就够吗？",
+            "point_zh": "$\\sin^2 x$ 在零点附近的一阶导数趋于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\ln(1+3x)$ 在原点的一次主部是什么？",
+            "point_zh": "乘除式等价替换时，分母中的 $\\ln(1+2x)$ 可直接换为 $x$ 吗？",
             "required": true
           }
         ],
@@ -11758,47 +11758,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "$x\\to0$ 时，如何取复合因子 $1-\\cos(ax)$ 的主项（$a\\ne0$）？",
-            "action_zh": "用 $1-\\cos u=2\\sin^2(u/2)$，把整个内函数平方。",
-            "why_zh": "用 $1-\\cos u=2\\sin^2(u/2)$，把整个内函数平方。",
+            "prompt_zh": "在零点附近用乘除因子比较阶数，$1-\\cos(2x)$ 的首项是什么？",
+            "action_zh": "恒等式 $1-\\cos(2x)=2\\sin^2x$ 将问题化为正弦与自变量的比较。原式非负，负号来自误用余弦本身的二次项。",
+            "why_zh": "恒等式 $1-\\cos(2x)=2\\sin^2x$ 将问题化为正弦与自变量的比较。原式非负，负号来自误用余弦本身的二次项。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$-a^2x^2/2$",
-              "B": "$a^2x^2$",
-              "C": "$ax$",
-              "D": "$a^2x^2/2$"
+              "A": "$2x$",
+              "B": "$-2x^2$",
+              "C": "$x^2/2$",
+              "D": "$2x^2$"
             },
             "distractor_misconceptions": {
-              "A": "coefficient_dropped",
-              "B": "uc_taylor_remainder_order",
+              "A": "uc_taylor_remainder_order",
+              "B": "coefficient_dropped",
               "C": "uc_comp_lim_inner_eq_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出各个乘除因子的首项，合并时分别核对系数和幂次。"
+                "prompt_zh": "用半角公式，留意被平方的是哪个角的正弦。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当分母为三次幂时，只知分子是二次幂的高阶小量就够吗？",
+                "prompt_zh": "$\\sin^2 x$ 在零点附近的一阶导数趋于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足够，结果必为零",
-                  "不够，还要确定三次项或给出更精确的界"
+                  "零，导数是 $2\\sin x\\cos x$",
+                  "一，正弦的一阶导数趋于一"
                 ],
-                "sub_expected": "不够，还要确定三次项或给出更精确的界",
+                "sub_expected": "零，导数是 $2\\sin x\\cos x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用 $1-\\cos u=2\\sin^2(u/2)$，把整个内函数平方。 对应结论为“$a^2x^2/2$”。"
+                "prompt_zh": "恒等式 $1-\\cos(2x)=2\\sin^2x$ 将问题化为正弦与自变量的比较。原式非负，负号来自误用余弦本身的二次项。 对应结论为“$2x^2$”。"
               }
             ]
           },
@@ -11830,18 +11830,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出各个乘除因子的首项，合并时分别核对系数和幂次。"
+                "prompt_zh": "把三个函数因子分别写成首项与趋于一的因子的乘积。先比较总幂次，再比较前面的常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\ln(1+3x)$ 在原点的一次主部是什么？",
+                "prompt_zh": "乘除式等价替换时，分母中的 $\\ln(1+2x)$ 可直接换为 $x$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x/3$",
-                  "$3x$"
+                  "不能，比值并不趋于一",
+                  "可以，只要二者同阶"
                 ],
-                "sub_expected": "$3x$",
+                "sub_expected": "不能，比值并不趋于一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11988,7 +11988,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐项相减并保留能和分母同阶比较的项。"
+              "prompt_zh": "先给整个展开式加括号再作差，尤其留意最低次剩余项的符号。"
             },
             {
               "level": 2,
@@ -12138,12 +12138,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一阶展开的余项除以三次幂后一定趋于零吗？",
+            "point_zh": "当 $x$ 变为 $2x$ 时，三次幂变成原来的几倍？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $u\\to0$，$e^u$ 和 $\\ln(1+u)$ 的二次项同号吗？",
+            "point_zh": "正弦在零点的三阶导数是什么？",
             "required": true
           }
         ],
@@ -12153,47 +12153,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $g(x)=x+cx^3+o(x^3)$，$c\\ne0$，则 $x-g(x)$ 的非零首项是什么？",
-            "action_zh": "减去整个函数，线性项抵消，三次项的系数要变号。",
-            "why_zh": "减去整个函数，线性项抵消，三次项的系数要变号。",
+            "prompt_zh": "设 $u=2x$。把 $(\\sin(2x)-2x)/x^3$ 写成 $C(\\sin u-u)/u^3$ 后，常数 $C$ 应为多少？",
+            "action_zh": "由 $x=u/2$ 得到分母的三次幂也要整体换元，提出常数因子后得到八。",
+            "why_zh": "由 $x=u/2$ 得到分母的三次幂也要整体换元，提出常数因子后得到八。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$cx^3$",
-              "B": "$x$",
-              "C": "恒为零",
-              "D": "$-cx^3$"
+              "A": "$1/8$",
+              "B": "$2$",
+              "C": "$8$",
+              "D": "$0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_equiv_inf_in_sum",
+              "A": "coefficient_dropped",
               "B": "uc_taylor_remainder_order",
-              "C": "coefficient_dropped"
+              "D": "uc_equiv_inf_in_sum"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项相减并保留能和分母同阶比较的项。"
+                "prompt_zh": "分子已经按新变量写好，只需追踪分母中每一个自变量带来的因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一阶展开的余项除以三次幂后一定趋于零吗？",
+                "prompt_zh": "当 $x$ 变为 $2x$ 时，三次幂变成原来的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，余项可含二次项",
-                  "一定，余项总比任何幂小"
+                  "八倍",
+                  "两倍"
                 ],
-                "sub_expected": "不一定，余项可含二次项",
+                "sub_expected": "八倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "减去整个函数，线性项抵消，三次项的系数要变号。 对应结论为“$-cx^3$”。"
+                "prompt_zh": "由 $x=u/2$ 得到分母的三次幂也要整体换元，提出常数因子后得到八。 对应结论为“$8$”。"
               }
             ]
           },
@@ -12225,18 +12225,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项相减并保留能和分母同阶比较的项。"
+                "prompt_zh": "按新变量把正弦展开至三次项。让余项比三次幂更高阶，再乘回常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $u\\to0$，$e^u$ 和 $\\ln(1+u)$ 的二次项同号吗？",
+                "prompt_zh": "正弦在零点的三阶导数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同号",
-                  "同号"
+                  "正一，三阶导数为余弦",
+                  "负一，三阶导数为负余弦"
                 ],
-                "sub_expected": "不同号",
+                "sub_expected": "负一，三阶导数为负余弦",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12383,7 +12383,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较总误差和替换后整体的大小，不直接丢弃同阶项。"
+              "prompt_zh": "从等价的比值定义出发，把比值与一的差通分，观察分母中保留的整体。"
             },
             {
               "level": 2,
@@ -12533,12 +12533,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $F/G\\to1$，哪一个组合可能失去首项？",
+            "point_zh": "若 $f(0)$ 未定义，还能在零点直接使用该函数的导数定义吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个误差各不为零，作差能否恰好抵消？",
+            "point_zh": "两个单项的极限都是有限实数时，求和可以逐项取极限吗？",
             "required": true
           }
         ],
@@ -12548,47 +12548,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "将 $f+g$ 替换为 $F+G$，验证二者等价所需的充要条件是什么？设 $F+G$ 在去心邻域内非零。",
-            "action_zh": "两和式之比减 1 正是总误差除以替换后的和。",
-            "why_zh": "两和式之比减 1 正是总误差除以替换后的和。",
+            "prompt_zh": "将原商拆成两项相加，对数项对应哪个函数在零点的差商？",
+            "action_zh": "函数 $\\ln(1+x)$ 在零点取零，所以它与零点值的差正是对数项的分子。",
+            "why_zh": "函数 $\\ln(1+x)$ 在零点取零，所以它与零点值的差正是对数项的分子。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "只要 $f-F\\to0,\\ g-G\\to0$",
-              "B": "必须同时有 $f=F$ 与 $g=G$",
-              "C": "必须有 $F/G\\to1$",
-              "D": "$(f-F)+(g-G)=o(F+G)$"
+              "A": "$f(x)=\\ln x$",
+              "B": "$f(x)=\\ln(1+x)$",
+              "C": "$f(x)=e^x$",
+              "D": "$f(x)=1/(1+x)$"
             },
             "distractor_misconceptions": {
               "A": "uc_equiv_inf_in_sum",
-              "B": "uc_limit_arith_exist_req",
-              "C": "uc_infinitesimal_order_swap"
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_infinitesimal_order_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较总误差和替换后整体的大小，不直接丢弃同阶项。"
+                "prompt_zh": "令候选函数先在零点取值，再检查它的增量是否与分子完全相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $F/G\\to1$，哪一个组合可能失去首项？",
+                "prompt_zh": "若 $f(0)$ 未定义，还能在零点直接使用该函数的导数定义吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F+G$",
-                  "$F-G$"
+                  "不能，差商需要中心点值",
+                  "能，极限会忽略所有点值"
                 ],
-                "sub_expected": "$F-G$",
+                "sub_expected": "不能，差商需要中心点值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两和式之比减 1 正是总误差除以替换后的和。 对应结论为“$(f-F)+(g-G)=o(F+G)$”。"
+                "prompt_zh": "函数 $\\ln(1+x)$ 在零点取零，所以它与零点值的差正是对数项的分子。 对应结论为“$f(x)=\\ln(1+x)$”。"
               }
             ]
           },
@@ -12620,18 +12620,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较总误差和替换后整体的大小，不直接丢弃同阶项。"
+                "prompt_zh": "分别化成两个熟悉的极限，注意正弦的角与原分母有一个比例因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个误差各不为零，作差能否恰好抵消？",
+                "prompt_zh": "两个单项的极限都是有限实数时，求和可以逐项取极限吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，只要误差非零就不可代换",
-                  "能，例如两误差相等"
+                  "可以，满足和的极限法则",
+                  "不可以，两项的极限必须相等"
                 ],
-                "sub_expected": "能，例如两误差相等",
+                "sub_expected": "可以，满足和的极限法则",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13085,7 +13085,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先让分子中比分母低阶的各项系数为零，再用同阶系数比确定未知数。"
+              "prompt_zh": "将商写成极限值加一个趋于零的误差，再乘回分母，比较两部分的阶。"
             },
             {
               "level": 2,
@@ -13235,12 +13235,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "分子和分母都趋于零，能唯一确定商的极限吗？",
+            "point_zh": "若 $b=-1$，正弦因子在零点附近是否有除零点外的其他零点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若分子主项为 $3x$，分母主项为 $bx$，商趋于 6，则 $b$ 为多少？",
+            "point_zh": "按弧度制，$\\sin(bx)/x$ 的极限是否与参数的符号有关？",
             "required": true
           }
         ],
@@ -13250,47 +13250,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "已知 $\\lim_{x\\to0}f(x)/x^2=L$ 为非零实数，分子必须满足什么关系？",
-            "action_zh": "把比值写成 $L+o(1)$，再乘回 $x^2$。",
-            "why_zh": "把比值写成 $L+o(1)$，再乘回 $x^2$。",
+            "prompt_zh": "暂不使用给定的极限值。仅要求商在某个去心邻域内有定义，参数应满足哪项充要条件？",
+            "action_zh": "若参数为零，分母处处为零。固定非零参数时，正弦在足够小的去心邻域内非零。",
+            "why_zh": "若参数为零，分母处处为零。固定非零参数时，正弦在足够小的去心邻域内非零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$f(x)=Lx^2+o(x^2)$",
-              "B": "$f(x)=Lx+o(x)$",
-              "C": "$f(x)=o(x^2)$",
-              "D": "$f(x)=L+o(1)$"
+              "A": "$b\\ne0$",
+              "B": "$|b|=1$ 才可约去自变量",
+              "C": "$b>0$ 才能使分母在该邻域内非零",
+              "D": "$b=0$ 才可使分母趋于零"
             },
             "distractor_misconceptions": {
-              "B": "uc_limit_arith_exist_req",
-              "C": "uc_equiv_inf_in_sum",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_equiv_inf_in_sum"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先让分子中比分母低阶的各项系数为零，再用同阶系数比确定未知数。"
+                "prompt_zh": "先检查正弦因子有没有可能恒等于零，再与整式的定义域对照。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分子和分母都趋于零，能唯一确定商的极限吗？",
+                "prompt_zh": "若 $b=-1$，正弦因子在零点附近是否有除零点外的其他零点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，商必为零",
-                  "不能，需比较主项"
+                  "有，负号使零点聚集到原点",
+                  "没有，可取半径小于圆周率的邻域"
                 ],
-                "sub_expected": "不能，需比较主项",
+                "sub_expected": "没有，可取半径小于圆周率的邻域",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把比值写成 $L+o(1)$，再乘回 $x^2$。 对应结论为“$f(x)=Lx^2+o(x^2)$”。"
+                "prompt_zh": "若参数为零，分母处处为零。固定非零参数时，正弦在足够小的去心邻域内非零。 对应结论为“$b\\ne0$”。"
               }
             ]
           },
@@ -13322,18 +13322,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先让分子中比分母低阶的各项系数为零，再用同阶系数比确定未知数。"
+                "prompt_zh": "用二倍角公式化简分子，再对分子分母同除以二次幂，由剩下的系数比解参数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若分子主项为 $3x$，分母主项为 $bx$，商趋于 6，则 $b$ 为多少？",
+                "prompt_zh": "按弧度制，$\\sin(bx)/x$ 的极限是否与参数的符号有关？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$，因为 $3b=6$",
-                  "$1/2$，因为 $3/b=6$"
+                  "有关，内层的有符号倍数会保留",
+                  "无关，结果只取绝对值"
                 ],
-                "sub_expected": "$1/2$，因为 $3/b=6$",
+                "sub_expected": "有关，内层的有符号倍数会保留",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13480,7 +13480,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先固定底数的取值范围，再看幂的模和符号。"
+              "prompt_zh": "负底数和正底数的同模幂有哪些不同？尤其检查绝对值恰好为一的两个端点。"
             },
             {
               "level": 2,
@@ -13630,12 +13630,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "负底数的幂符号交替，一定不收敛吗？",
+            "point_zh": "若 $x=2,n=1$，原式是否已经等于一？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$|x|>1$ 时 $|x|^{-n}$ 的极限是多少？",
+            "point_zh": "当 $x=1$ 时，$x^n$ 随下标增大会下降吗？",
             "required": true
           }
         ],
@@ -13645,47 +13645,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "给定一个实数 $x$，研究 $x^n$ 在正整数 $n\\to\\infty$ 时的极限，应该先按什么分区？",
-            "action_zh": "模决定衰减或增长，负底数还要检验奇偶子列。",
-            "why_zh": "模决定衰减或增长，负底数还要检验奇偶子列。",
+            "prompt_zh": "对 $x>1$，将题设分式的分子分母同除以 $x^n$，哪个表达式与原式相等？",
+            "action_zh": "分母中原来的常数项除以 $x^n$ 后仍需保留，不能提前把它的极限当作当前值。",
+            "why_zh": "分母中原来的常数项除以 $x^n$ 后仍需保留，不能提前把它的极限当作当前值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "只按 $x$ 的正负分区",
-              "B": "所有负数都按趋于负无穷处理",
-              "C": "按 $|x|$ 与 1 的大小分区，在边界再区分符号",
-              "D": "只需把 $x=0$ 单列"
+              "A": "$1+x^{-n}$",
+              "B": "$1/(1+x^{-n})$",
+              "C": "$1$",
+              "D": "$1/(1+x^n)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_piecewise_abs_domain_err",
-              "B": "uc_seq_subseq_conv_err",
-              "D": "uc_limit_arith_exist_req"
+              "A": "uc_seq_subseq_conv_err",
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_piecewise_abs_domain_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定底数的取值范围，再看幂的模和符号。"
+                "prompt_zh": "把分母中的两项各自除以同一个量，再将其中一个商写成负指数幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负底数的幂符号交替，一定不收敛吗？",
+                "prompt_zh": "若 $x=2,n=1$，原式是否已经等于一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，模可趋于零",
-                  "一定，奇偶项符号不同"
+                  "没有，分母比分子大一",
+                  "等于一，底数已经大于一"
                 ],
-                "sub_expected": "未必，模可趋于零",
+                "sub_expected": "没有，分母比分子大一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "模决定衰减或增长，负底数还要检验奇偶子列。 对应结论为“按 $|x|$ 与 1 的大小分区，在边界再区分符号”。"
+                "prompt_zh": "分母中原来的常数项除以 $x^n$ 后仍需保留，不能提前把它的极限当作当前值。 对应结论为“$1/(1+x^{-n})$”。"
               }
             ]
           },
@@ -13717,18 +13717,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定底数的取值范围，再看幂的模和符号。"
+                "prompt_zh": "在小于一和大于一的两段分别选择底数小于一的正幂。分界点要回到原式单独计算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$|x|>1$ 时 $|x|^{-n}$ 的极限是多少？",
+                "prompt_zh": "当 $x=1$ 时，$x^n$ 随下标增大会下降吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "正无穷"
+                  "会，幂最终趋于零",
+                  "不会，所有幂都等于一"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "不会，所有幂都等于一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13875,7 +13875,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较左极限、右极限和点值，先区分是否有有限单侧极限。"
+              "prompt_zh": "把连续定义中出现的等式写全，分清趋近时的值与在点上代入所得的值。"
             },
             {
               "level": 2,
@@ -14025,12 +14025,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个有限单侧极限不同，改一个点的函数值能消除间断吗？",
+            "point_zh": "指数段在零点有右极限，是否就能把零直接代进它的指数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "至少一侧无有限极限时，能否称为跳跃间断？",
+            "point_zh": "当 $x\\to0^+$ 时，$-1/x$ 的变化方向如何？",
             "required": true
           }
         ],
@@ -14040,47 +14040,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "某函数在内点 $a$ 左右极限都等于有限数 $L$。要在 $a$ 连续，还需什么条件？",
-            "action_zh": "连续要求邻近值的极限与点值相等。仅有极限无法确定单独指定的点值。",
-            "why_zh": "连续要求邻近值的极限与点值相等。仅有极限无法确定单独指定的点值。",
+            "prompt_zh": "给定分段函数在零点的实际函数值由哪一段决定？",
+            "action_zh": "零属于第一个分段的定义区间，第二段只规定严格正的自变量。",
+            "why_zh": "零属于第一个分段的定义区间，第二段只规定严格正的自变量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "只要 $f(a)$ 有定义",
-              "B": "只要 $L\\ne0$",
-              "C": "必须有 $f'(a)=0$",
-              "D": "$f(a)$ 有定义且等于 $L$"
+              "A": "两段都不能决定",
+              "B": "含等号的常值段",
+              "C": "正半轴上的指数段",
+              "D": "两段在零点的极限的平均值"
             },
             "distractor_misconceptions": {
-              "A": "uc_discontinuity_type_err",
-              "B": "uc_eps_delta_quantifier",
-              "C": "uc_one_sided_lim_sign"
+              "A": "uc_one_sided_lim_sign",
+              "C": "uc_discontinuity_type_err",
+              "D": "uc_eps_delta_quantifier"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较左极限、右极限和点值，先区分是否有有限单侧极限。"
+                "prompt_zh": "找出哪个分段条件允许把自变量直接换成零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个有限单侧极限不同，改一个点的函数值能消除间断吗？",
+                "prompt_zh": "指数段在零点有右极限，是否就能把零直接代进它的指数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取两个极限的平均数",
-                  "不能，改点值不改变单侧极限"
+                  "不能，指数里含有除以零的运算",
+                  "能，右极限存在即可代入"
                 ],
-                "sub_expected": "不能，改点值不改变单侧极限",
+                "sub_expected": "不能，指数里含有除以零的运算",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "连续要求邻近值的极限与点值相等。仅有极限无法确定单独指定的点值。 对应结论为“$f(a)$ 有定义且等于 $L$”。"
+                "prompt_zh": "零属于第一个分段的定义区间，第二段只规定严格正的自变量。 对应结论为“含等号的常值段”。"
               }
             ]
           },
@@ -14112,18 +14112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较左极限、右极限和点值，先区分是否有有限单侧极限。"
+                "prompt_zh": "分别比较点值与左右两个单侧极限。指数中的倒数应先判断符号，再判断大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "至少一侧无有限极限时，能否称为跳跃间断？",
+                "prompt_zh": "当 $x\\to0^+$ 时，$-1/x$ 的变化方向如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，只要两侧表现不同",
-                  "不能，跳跃要求两侧极限有限"
+                  "趋于正无穷",
+                  "趋于负无穷"
                 ],
-                "sub_expected": "不能，跳跃要求两侧极限有限",
+                "sub_expected": "趋于负无穷",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14875,7 +14875,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在去心邻域内分别从左右逼近，不用间断处的点值替代极限。"
+              "prompt_zh": "将左右极限各自是否存在且有限列成两项，再考虑它们是否相等。"
             },
             {
               "level": 2,
@@ -15025,12 +15025,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两侧均趋于同一个有限值却缺点值，属于哪一类？",
+            "point_zh": "当 $h<0$ 时仍能约去 $h$ 吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两侧极限为不同的有限值，间断能否靠补定义消除？",
+            "point_zh": "若改动一个点就能使函数在该点连续，是否可能存在两个不同的有限单侧极限？",
             "required": true
           }
         ],
@@ -15040,47 +15040,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "要区分第一类与第二类间断点，首先比较什么？",
-            "action_zh": "第一类要求两个有限单侧极限都存在，然后才看它们是否相等。",
-            "why_zh": "第一类要求两个有限单侧极限都存在，然后才看它们是否相等。",
+            "prompt_zh": "对任意 $h\\ne0$，把自变量写成 $1+h$。此时 $f(1+h)$ 等于什么？",
+            "action_zh": "分子展开为 $2h+h^2$，分母为 $h$，非零时约去公因子即可。",
+            "why_zh": "分子展开为 $2h+h^2$，分母为 $h$，非零时约去公因子即可。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "两侧是否都有有限极限",
-              "B": "点值是否为零",
-              "C": "两侧导数是否相同",
-              "D": "左右邻域函数值是否同号"
+              "A": "$1+h$",
+              "B": "$2+h$",
+              "C": "$2-h$",
+              "D": "$0$"
             },
             "distractor_misconceptions": {
-              "B": "uc_discontinuity_type_err",
+              "A": "uc_limit_arith_exist_req",
               "C": "uc_one_sided_lim_sign",
-              "D": "uc_limit_arith_exist_req"
+              "D": "uc_discontinuity_type_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在去心邻域内分别从左右逼近，不用间断处的点值替代极限。"
+                "prompt_zh": "先计算平方再减一，别把中心点的特殊赋值用于邻近点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两侧均趋于同一个有限值却缺点值，属于哪一类？",
+                "prompt_zh": "当 $h<0$ 时仍能约去 $h$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一类中的可去间断",
-                  "第二类中的无穷间断"
+                  "可以，约分只要求它不为零",
+                  "不能，只有正数才能约分"
                 ],
-                "sub_expected": "第一类中的可去间断",
+                "sub_expected": "可以，约分只要求它不为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一类要求两个有限单侧极限都存在，然后才看它们是否相等。 对应结论为“两侧是否都有有限极限”。"
+                "prompt_zh": "分子展开为 $2h+h^2$，分母为 $h$，非零时约去公因子即可。 对应结论为“$2+h$”。"
               }
             ]
           },
@@ -15112,18 +15112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在去心邻域内分别从左右逼近，不用间断处的点值替代极限。"
+                "prompt_zh": "让增量分别从两侧趋于零，判断能否仅修改中心点的取值使函数连续。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两侧极限为不同的有限值，间断能否靠补定义消除？",
+                "prompt_zh": "若改动一个点就能使函数在该点连续，是否可能存在两个不同的有限单侧极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，左右极限仍不同",
-                  "能，点值取两者之间"
+                  "不可能，单点改值不改变单侧极限",
+                  "可能，改值会同时改变两侧极限"
                 ],
-                "sub_expected": "不能，左右极限仍不同",
+                "sub_expected": "不可能，单点改值不改变单侧极限",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15876,7 +15876,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐层核对内函数的输入和外函数的允许输入。"
+              "prompt_zh": "先写出实对数本身的定义域，再把其自变量替换为内函数值。"
             },
             {
               "level": 2,
@@ -16026,12 +16026,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "根式 $\\sqrt{u}$ 在 $u=0$ 是否有定义且右连续？",
+            "point_zh": "两个实因子的积要严格为正，能否同时取负？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "复合函数的连续性定理要求外函数在何处连续？",
+            "point_zh": "若真数趋于零且始终为正，能把该边界点自动纳入对数的定义域吗？",
             "required": true
           }
         ],
@@ -16041,47 +16041,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t13.s1",
             "answer_type": "choice",
-            "prompt_zh": "要使实函数 $x\\mapsto\\ln(g(x))$ 有定义，应在内函数的定义域内加什么限制？",
-            "action_zh": "对数的真数必须严格为正，检查的是内函数的输出值。",
-            "why_zh": "对数的真数必须严格为正，检查的是内函数的输出值。",
+            "prompt_zh": "将对数真数分解为两个一次因子，得到什么？",
+            "action_zh": "平方差中的常数四等于二的平方，因子分别在正二和负二处变号。",
+            "why_zh": "平方差中的常数四等于二的平方，因子分别在正二和负二处变号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$g(x)>0$",
-              "B": "$x>0$ 就足够",
-              "C": "$g(x)\\ge0$ 即可",
-              "D": "只需 $g(x)\\ne0$"
+              "A": "$(x-2)(x+2)$",
+              "B": "$(x-2)^2$",
+              "C": "$(x-4)(x+4)$",
+              "D": "$(x-2)x$"
             },
             "distractor_misconceptions": {
-              "B": "uc_domain_comp_inv_miss",
-              "C": "uc_comp_lim_inner_eq_miss",
+              "B": "uc_comp_lim_inner_eq_miss",
+              "C": "uc_domain_comp_inv_miss",
               "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐层核对内函数的输入和外函数的允许输入。"
+                "prompt_zh": "看清是平方差还是差的平方，用常数项与一次项交叉检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "根式 $\\sqrt{u}$ 在 $u=0$ 是否有定义且右连续？",
+                "prompt_zh": "两个实因子的积要严格为正，能否同时取负？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，只允许正数",
-                  "是，右侧趋于零"
+                  "不能，必须同时取正",
+                  "可以，两个负数之积为正"
                 ],
-                "sub_expected": "是，右侧趋于零",
+                "sub_expected": "可以，两个负数之积为正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对数的真数必须严格为正，检查的是内函数的输出值。 对应结论为“$g(x)>0$”。"
+                "prompt_zh": "平方差中的常数四等于二的平方，因子分别在正二和负二处变号。 对应结论为“$(x-2)(x+2)$”。"
               }
             ]
           },
@@ -16113,18 +16113,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐层核对内函数的输入和外函数的允许输入。"
+                "prompt_zh": "将两个零点画在数轴上，逐段检查真数的符号，再单独核实边界点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复合函数的连续性定理要求外函数在何处连续？",
+                "prompt_zh": "若真数趋于零且始终为正，能把该边界点自动纳入对数的定义域吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原自变量处",
-                  "内函数在所考察点的函数值处"
+                  "能，只要从正侧接近",
+                  "不能，边界点仍需检验实际真数"
                 ],
-                "sub_expected": "内函数在所考察点的函数值处",
+                "sub_expected": "不能，边界点仍需检验实际真数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16271,7 +16271,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分外层只给出去心极限和已知连续两种前提。"
+              "prompt_zh": "外函数在目标点的取值与它的邻近值需要什么联系？从连续的定义考虑。"
             },
             {
               "level": 2,
@@ -16421,12 +16421,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "点值不同于外层极限且内函数恒取该点值，能直接套用外层去心极限吗？",
+            "point_zh": "若 $0<|x|<1$，能否判定对数真数严格大于一？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "内层极限为零时能用 $\\ln 0$ 代入吗？",
+            "point_zh": "如果将真数中的二换成零，还有没有整个实去心邻域可用？",
             "required": true
           }
         ],
@@ -16436,47 +16436,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t13.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $g(x)\\to a$，希望即使 $g(x)$ 反复取到 $a$ 也总有 $f(g(x))\\to f(a)$，哪个条件足够？",
-            "action_zh": "连续把点值与邻近极限统一起来，包含内函数恰等于极限值的情形。",
-            "why_zh": "连续把点值与邻近极限统一起来，包含内函数恰等于极限值的情形。",
+            "prompt_zh": "在零点的去心邻域内，$|x\\sin(1/x)|$ 有哪一个对左右两侧都适用的趋零上界？",
+            "action_zh": "由正弦的统一界可知乘积的绝对值不超过 $|x|$。上界必须同时对负数成立。",
+            "why_zh": "由正弦的统一界可知乘积的绝对值不超过 $|x|$。上界必须同时对负数成立。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "外函数只在 $a$ 有定义即可",
-              "B": "外函数在 $a$ 附近有界即可",
-              "C": "外函数在 $a$ 连续",
-              "D": "只要求外函数在 $a$ 有左极限"
+              "A": "$x$",
+              "B": "$|x|$",
+              "C": "$1/|x|$",
+              "D": "$|\\sin(1/x)|$"
             },
             "distractor_misconceptions": {
               "A": "uc_comp_lim_inner_eq_miss",
-              "B": "uc_important_lim_form",
-              "D": "uc_limit_arith_exist_req"
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_important_lim_form"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分外层只给出去心极限和已知连续两种前提。"
+                "prompt_zh": "将乘积拆开，区分哪个因子趋零，哪个因子仅仅有界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "点值不同于外层极限且内函数恒取该点值，能直接套用外层去心极限吗？",
+                "prompt_zh": "若 $0<|x|<1$，能否判定对数真数严格大于一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，复合后恒等于点值",
-                  "能，内函数有极限即可"
+                  "不能，振荡会使真数任意接近零",
+                  "能，偏离二的距离严格小于一"
                 ],
-                "sub_expected": "不能，复合后恒等于点值",
+                "sub_expected": "能，偏离二的距离严格小于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "连续把点值与邻近极限统一起来，包含内函数恰等于极限值的情形。 对应结论为“外函数在 $a$ 连续”。"
+                "prompt_zh": "由正弦的统一界可知乘积的绝对值不超过 $|x|$。上界必须同时对负数成立。 对应结论为“$|x|$”。"
               }
             ]
           },
@@ -16508,18 +16508,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分外层只给出去心极限和已知连续两种前提。"
+                "prompt_zh": "先由误差界得到内函数极限，再确认它是实对数的连续点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "内层极限为零时能用 $\\ln 0$ 代入吗？",
+                "prompt_zh": "如果将真数中的二换成零，还有没有整个实去心邻域可用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，零不在对数定义域",
-                  "能，对数是初等函数"
+                  "没有，正弦项有趋于原点的零点",
+                  "有，任何趋零量都能取实对数"
                 ],
-                "sub_expected": "不能，零不在对数定义域",
+                "sub_expected": "没有，正弦项有趋于原点的零点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16666,7 +16666,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查连续性要求的距离能否对整个区间统一选取。"
+              "prompt_zh": "固定一个小于一的误差要求。若有统一距离，你能否让给出的两点比它更近？"
             },
             {
               "level": 2,
@@ -16816,12 +16816,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "函数在开区间上连续，就自动有统一距离吗？",
+            "point_zh": "若延拓时不改变原区间内的值，原来的成对距离估计会失效吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "导数无界本身足以否定一致连续吗？",
+            "point_zh": "若两列自变量都趋于同一有限端点，它们之差能否保持非零常数？",
             "required": true
           }
         ],
@@ -16831,47 +16831,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t13.s3",
             "answer_type": "choice",
-            "prompt_zh": "在区间 $I$ 上找出 $x_n,y_n$ 满足 $|x_n-y_n|\\to0$ 而 $|f(x_n)-f(y_n)|\\ge1$，可以推出什么？",
-            "action_zh": "取误差 1，任意公共半径都被足够靠近的一对点违反。",
-            "why_zh": "取误差 1，任意公共半径都被足够靠近的一对点违反。",
+            "prompt_zh": "判断一个开区间上的连续函数是否一致连续时，以下哪种附加证据足以保证一致连续？",
+            "action_zh": "延拓后可在紧区间上使用一致连续性定理。限制回原区间时，同样的距离仍然有效。",
+            "why_zh": "延拓后可在紧区间上使用一致连续性定理。限制回原区间时，同样的距离仍然有效。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$f$ 在 $I$ 上不可能处处连续",
-              "B": "$f$ 在 $I$ 上不一致连续",
-              "C": "$f$ 在 $I$ 上一定无界",
-              "D": "$f$ 在每一点都间断"
+              "A": "每点都能单独选到所需的距离",
+              "B": "在原开区间内处处可导",
+              "C": "沿一列趋近端点的自变量取值收敛",
+              "D": "它能连续延拓到一个包含原区间的有界闭区间"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
-              "C": "uc_eps_delta_quantifier",
-              "D": "uc_seq_subseq_conv_err"
+              "A": "uc_eps_delta_quantifier",
+              "B": "uc_ivt_rolle_endpt_miss",
+              "C": "uc_seq_subseq_conv_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查连续性要求的距离能否对整个区间统一选取。"
+                "prompt_zh": "想想闭区间上的连续函数能否对所有点共同选用一个距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "函数在开区间上连续，就自动有统一距离吗？",
+                "prompt_zh": "若延拓时不改变原区间内的值，原来的成对距离估计会失效吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，逐点连续就够",
-                  "不一定，靠近缺失的端点可能变得很陡"
+                  "会，端点变化使内部距离失效",
+                  "不会，原区间内的点对仍在延拓域内"
                 ],
-                "sub_expected": "不一定，靠近缺失的端点可能变得很陡",
+                "sub_expected": "不会，原区间内的点对仍在延拓域内",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取误差 1，任意公共半径都被足够靠近的一对点违反。 对应结论为“$f$ 在 $I$ 上不一致连续”。"
+                "prompt_zh": "延拓后可在紧区间上使用一致连续性定理。限制回原区间时，同样的距离仍然有效。 对应结论为“它能连续延拓到一个包含原区间的有界闭区间”。"
               }
             ]
           },
@@ -16903,18 +16903,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查连续性要求的距离能否对整个区间统一选取。"
+                "prompt_zh": "对无法连续补齐的端点，试找两列自变量，距离趋零而对应函数值仍分离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "导数无界本身足以否定一致连续吗？",
+                "prompt_zh": "若两列自变量都趋于同一有限端点，它们之差能否保持非零常数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足够，导数有界是必要条件",
-                  "不足，平方根在正半轴是一例"
+                  "不能，由差的极限法则可知差趋零",
+                  "能，只要端点不在定义域内"
                 ],
-                "sub_expected": "不足，平方根在正半轴是一例",
+                "sub_expected": "不能，由差的极限法则可知差趋零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -17060,7 +17060,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先查区间端点和内部每一点，再讨论上下界能否实际达到。"
+              "prompt_zh": "检查区间的端点是否包括在内，并把端点处的连续性也算进去。"
             },
             {
               "level": 2,
@@ -17210,12 +17210,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "有上确界是否就必有最大值？",
+            "point_zh": "把两端点的值都改为二，会不会引入新的函数值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "最值定理要求函数可导吗？",
+            "point_zh": "定义域为闭区间，若端点不连续，还能直接引用闭区间最值定理吗？",
             "required": true
           }
         ],
@@ -17225,22 +17225,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t14.s1",
             "answer_type": "choice",
-            "prompt_zh": "闭区间最值定理何时保证实函数取到最大值和最小值？",
-            "action_zh": "有限闭区间紧且非空，连续像也是非空紧集，所以包含自身的上下确界。",
-            "why_zh": "有限闭区间紧且非空，连续像也是非空紧集，所以包含自身的上下确界。",
+            "prompt_zh": "题设函数在开区间 $(0,1)$ 内是否已经取到两个端点共同的函数值？",
+            "action_zh": "对内点解 $x=1/2$，解确实落在区间内部，端点的特殊规定没有增加新的函数值。",
+            "why_zh": "对内点解 $x=1/2$，解确实落在区间内部，端点的特殊规定没有增加新的函数值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "定义域只需有界",
-              "B": "在非空有限闭区间上连续",
-              "C": "在任一开区间上连续",
-              "D": "在整个实轴上连续"
+              "A": "已取到，在 $x=1/2$ 处",
+              "B": "未取到，端点不属于开区间",
+              "C": "未取到，端点处存在间断",
+              "D": "已取到，在每个内点都取到"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
+              "B": "uc_ivt_rolle_endpt_miss",
               "C": "uc_discontinuity_type_err",
               "D": "uc_domain_comp_inv_miss"
             },
@@ -17248,24 +17248,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查区间端点和内部每一点，再讨论上下界能否实际达到。"
+                "prompt_zh": "只取开区间上的表达式，令它等于端点的赋值，再检查解的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有上确界是否就必有最大值？",
+                "prompt_zh": "把两端点的值都改为二，会不会引入新的函数值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，上确界可能不在值域内",
-                  "是，二者总相同"
+                  "会，二超出了内段的值域",
+                  "不会，改动有限点不影响值域"
                 ],
-                "sub_expected": "否，上确界可能不在值域内",
+                "sub_expected": "会，二超出了内段的值域",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "有限闭区间紧且非空，连续像也是非空紧集，所以包含自身的上下确界。 对应结论为“在非空有限闭区间上连续”。"
+                "prompt_zh": "对内点解 $x=1/2$，解确实落在区间内部，端点的特殊规定没有增加新的函数值。 对应结论为“已取到，在 $x=1/2$ 处”。"
               }
             ]
           },
@@ -17297,18 +17297,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查区间端点和内部每一点，再讨论上下界能否实际达到。"
+                "prompt_zh": "求出完整值域，逐一判断上界与下界能否由定义域中的点取得。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最值定理要求函数可导吗？",
+                "prompt_zh": "定义域为闭区间，若端点不连续，还能直接引用闭区间最值定理吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要求，连续已足够",
-                  "要求，每个内点都可导"
+                  "不能，连续性的条件未满足",
+                  "能，只需定义域是有界闭区间"
                 ],
-                "sub_expected": "不要求，连续已足够",
+                "sub_expected": "不能，连续性的条件未满足",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -17455,7 +17455,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "构造方程左端减右端的连续函数，分开处理存在性与唯一性。"
+              "prompt_zh": "已有条件能保证至少一个根。再想怎样防止图像第二次回到同一高度。"
             },
             {
               "level": 2,
@@ -17605,12 +17605,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "连续函数端点同号能否排除区间内的零点？",
+            "point_zh": "$\\ln e$ 与 $\\ln 1$ 相差多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "只有导数恒正，够不够保证区间内部有根？",
+            "point_zh": "严格递增的函数能有两个不同的零点吗？",
             "required": true
           }
         ],
@@ -17620,19 +17620,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t14.s2",
             "answer_type": "choice",
-            "prompt_zh": "连续实函数满足 $f(a)f(b)<0$，在 $[a,b]$ 上再具备什么性质就可以保证零点唯一？",
-            "action_zh": "异号保证存在。严格单调保证不同的点不能对应同一函数值。",
-            "why_zh": "异号保证存在。严格单调保证不同的点不能对应同一函数值。",
+            "prompt_zh": "题设区间两端的函数值依次是什么？",
+            "action_zh": "自然对数在 $x=1$ 处为零，在自然常数处为一。代回时还要加上自变量并减二。",
+            "why_zh": "自然对数在 $x=1$ 处为零，在自然常数处为一。代回时还要加上自变量并减二。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "严格单调",
-              "B": "有界",
-              "C": "二阶可导",
-              "D": "在区间内可积"
+              "A": "$-1,e-1$",
+              "B": "$0,e-2$",
+              "C": "$-1,1-e$",
+              "D": "在 $x=1$ 处对数无定义"
             },
             "distractor_misconceptions": {
               "B": "uc_ivt_rolle_endpt_miss",
@@ -17643,24 +17643,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "构造方程左端减右端的连续函数，分开处理存在性与唯一性。"
+                "prompt_zh": "把对数项和一次项分别在两个端点代值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续函数端点同号能否排除区间内的零点？",
+                "prompt_zh": "$\\ln e$ 与 $\\ln 1$ 相差多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，零点必引起端点异号",
-                  "不能，图像可能与横轴相切"
+                  "一，指数从零变为一",
+                  "零，两点都为正数"
                 ],
-                "sub_expected": "不能，图像可能与横轴相切",
+                "sub_expected": "一，指数从零变为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "异号保证存在。严格单调保证不同的点不能对应同一函数值。 对应结论为“严格单调”。"
+                "prompt_zh": "自然对数在 $x=1$ 处为零，在自然常数处为一。代回时还要加上自变量并减二。 对应结论为“$-1,e-1$”。"
               }
             ]
           },
@@ -17692,18 +17692,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "构造方程左端减右端的连续函数，分开处理存在性与唯一性。"
+                "prompt_zh": "一方面检查能否在端点之间应用零点定理，另一方面由导数的符号限制根的个数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只有导数恒正，够不够保证区间内部有根？",
+                "prompt_zh": "严格递增的函数能有两个不同的零点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足够，严格递增就必过零",
-                  "不够，还要验证函数值能经过零"
+                  "能，端点异号就会产生两个零点",
+                  "不能，两个零点的函数值相同"
                 ],
-                "sub_expected": "不够，还要验证函数值能经过零",
+                "sub_expected": "不能，两个零点的函数值相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -17850,7 +17850,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把加权平均夹在函数的最小值与最大值之间，再利用连续性。"
+              "prompt_zh": "先令所有函数值都等于一，考察权重和。再让某一项单独取最大值，检查负权的影响。"
             },
             {
               "level": 2,
@@ -18000,12 +18000,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否总用自变量的加权平均作中值点？",
+            "point_zh": "若两个端点的函数值恰好相等，加权后会变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "权重之和等于 1 能否自动保证没有负权？",
+            "point_zh": "平方函数在所给区间内是否可能给出两个不同的正根？",
             "required": true
           }
         ],
@@ -18015,47 +18015,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t14.s3",
             "answer_type": "choice",
-            "prompt_zh": "怎样让 $\\sum_i c_i f(x_i)$ 化成保证落在各函数值最小值与最大值之间的加权平均？",
-            "action_zh": "先用每个非负权乘上下界，求和后除以正的权重和，不等号方向不变。",
-            "why_zh": "先用每个非负权乘上下界，求和后除以正的权重和，不等号方向不变。",
+            "prompt_zh": "将等式右端按两个函数值作线性组合，$f(0)$ 与 $f(1)$ 的权重分别是多少？",
+            "action_zh": "将分母四分别分配给两个加数，两个权重和为一，靠左的权重较大。",
+            "why_zh": "将分母四分别分配给两个加数，两个权重和为一，靠左的权重较大。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "只要权重和不为零即可，允许负权",
-              "B": "权重都为正就无需归一化",
-              "C": "把所有权重取倒数直接求和",
-              "D": "取非负权、总和为正，再除以权重之和"
+              "A": "$1/4,3/4$",
+              "B": "$3/4,1/4$",
+              "C": "$3,1$",
+              "D": "$3/4,1$"
             },
             "distractor_misconceptions": {
               "A": "uc_ivt_rolle_endpt_miss",
-              "B": "uc_squeeze_mono_bound_miss",
-              "C": "coefficient_dropped"
+              "C": "uc_squeeze_mono_bound_miss",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把加权平均夹在函数的最小值与最大值之间，再利用连续性。"
+                "prompt_zh": "先不代入函数值，按分配律分别查看两个加数前面的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否总用自变量的加权平均作中值点？",
+                "prompt_zh": "若两个端点的函数值恰好相等，加权后会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，非线性函数一般不保持平均",
-                  "可以，加权总能穿过函数"
+                  "会，较大的权重总会放大结果",
+                  "不会，权重之和为一"
                 ],
-                "sub_expected": "不能，非线性函数一般不保持平均",
+                "sub_expected": "不会，权重之和为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先用每个非负权乘上下界，求和后除以正的权重和，不等号方向不变。 对应结论为“取非负权、总和为正，再除以权重之和”。"
+                "prompt_zh": "将分母四分别分配给两个加数，两个权重和为一，靠左的权重较大。 对应结论为“$3/4,1/4$”。"
               }
             ]
           },
@@ -18087,18 +18087,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把加权平均夹在函数的最小值与最大值之间，再利用连续性。"
+                "prompt_zh": "先求出加权后的函数值，再在指定区间内寻找原像。不要把函数值当成横坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "权重之和等于 1 能否自动保证没有负权？",
+                "prompt_zh": "平方函数在所给区间内是否可能给出两个不同的正根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，例如 2 和 $-1$",
-                  "能，所有权重都在零和一之间"
+                  "不能，它在该区间严格递增",
+                  "能，开平方时总有两个正根"
                 ],
-                "sub_expected": "不能，例如 2 和 $-1$",
+                "sub_expected": "不能，它在该区间严格递增",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -18245,7 +18245,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看端点是否已经给出解，再决定能否在开区间内用零点定理。"
+              "prompt_zh": "从映入自身分别推出左、右端点的像与这两个端点的大小关系，再选相减次序。"
             },
             {
               "level": 2,
@@ -18395,12 +18395,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "连续自映射的不动点一定在内部吗？",
+            "point_zh": "若 $g(a)=0$，原函数在 $a$ 处满足什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "证明两函数相等的点存在，差函数需要处处可导吗？",
+            "point_zh": "本题的差函数严格递减，零点至多有几个？",
             "required": true
           }
         ],
@@ -18410,47 +18410,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u01.t14.s4",
             "answer_type": "choice",
-            "prompt_zh": "连续函数 $f$ 把 $[a,b]$ 映入自身。要找它的不动点，哪一个差函数在端点一定先非负、后非正？",
-            "action_zh": "代入两个端点，利用 $a\\le f(a)$ 及 $f(b)\\le b$。差函数的零点正是不动点。",
-            "why_zh": "代入两个端点，利用 $a\\le f(a)$ 及 $f(b)\\le b$。差函数的零点正是不动点。",
+            "prompt_zh": "取 $g(x)=f(x)-x$。在本题的两个端点，$g(0),g(1)$ 依次是多少？",
+            "action_zh": "先求端点的函数值，再各自减去横坐标。右端的像为零，但对应的差还要减一。",
+            "why_zh": "先求端点的函数值，再各自减去横坐标。右端的像为零，但对应的差还要减一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$x-f(x)$",
-              "B": "$f(x)-a$",
-              "C": "$f(x)-x$",
-              "D": "$b-f(x)$"
+              "A": "$-1/2,1$",
+              "B": "$1/2,-1$",
+              "C": "$0,1/2$",
+              "D": "$1/2,0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
-              "B": "uc_local_sign_rev_strict",
-              "D": "uc_one_sided_lim_sign"
+              "A": "uc_local_sign_rev_strict",
+              "C": "uc_one_sided_lim_sign",
+              "D": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看端点是否已经给出解，再决定能否在开区间内用零点定理。"
+                "prompt_zh": "在右端点特别核实所求是原函数的值还是差函数的值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续自映射的不动点一定在内部吗？",
+                "prompt_zh": "若 $g(a)=0$，原函数在 $a$ 处满足什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，端点都不是解",
-                  "未必，常值 $a$ 的不动点只在左端"
+                  "$f(a)=-a$ 必然成立",
+                  "$f(a)=a$"
                 ],
-                "sub_expected": "未必，常值 $a$ 的不动点只在左端",
+                "sub_expected": "$f(a)=a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "代入两个端点，利用 $a\\le f(a)$ 及 $f(b)\\le b$。差函数的零点正是不动点。 对应结论为“$f(x)-x$”。"
+                "prompt_zh": "先求端点的函数值，再各自减去横坐标。右端的像为零，但对应的差还要减一。 对应结论为“$1/2,-1$”。"
               }
             ]
           },
@@ -18482,18 +18482,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看端点是否已经给出解，再决定能否在开区间内用零点定理。"
+                "prompt_zh": "把不动点条件写成差函数等于零，清去分母，再验证解是否属于原区间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "证明两函数相等的点存在，差函数需要处处可导吗？",
+                "prompt_zh": "本题的差函数严格递减，零点至多有几个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须，零点定理需要导数",
-                  "不必，连续且端点异号即可"
+                  "可以有两个，端点有两个",
+                  "至多一个，严格递减保证单射"
                 ],
-                "sub_expected": "不必，连续且端点异号即可",
+                "sub_expected": "至多一个，严格递减保证单射",
                 "sub_checker": "check_closed_choice"
               },
               {

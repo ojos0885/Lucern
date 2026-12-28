@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "依次检查点是否在内部、是否取局部极值、差商是否有有限双侧极限。"
+              "prompt_zh": "从局部极大值的比较式出发，分别判断差商的分子和分母。"
             },
             {
               "level": 2,
@@ -187,15 +187,15 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $f$ 在 $[a,b]$ 连续。为找出全部最值点，下列哪个判断成立？",
+        "stem_zh": "设 $a<b$，$f$ 在 $[a,b]$ 上连续。记 $x_0$ 为该闭区间上任一达到最大值或最小值的点。下列判断哪项一定成立？",
         "expected_answer": "$x_0$ 必属于「开区间内的驻点、开区间内的不可导点、闭区间两端点 $a, b$」三类候选点之一",
         "final_answer": "$x_0$ 必属于「开区间内的驻点、开区间内的不可导点、闭区间两端点 $a, b$」三类候选点之一",
-        "action_zh": "若某最值点既不是端点又可导，费马引理说明这里必为驻点。还需保留不可导内点和端点。",
-        "why_zh": "若某最值点既不是端点又可导，费马引理说明这里必为驻点。还需保留不可导内点和端点。",
+        "action_zh": "将端点和不可导内点先列为候选。任一可导内点若取得最值，费马定理给出导数为零。反过来，$f(x)=x^3$ 在 $[-1,1]$ 严格递增，内部驻点零并不取得极值。",
+        "why_zh": "将端点和不可导内点先列为候选。任一可导内点若取得最值，费马定理给出导数为零。反过来，$f(x)=x^3$ 在 $[-1,1]$ 严格递增，内部驻点零并不取得极值。",
         "final_options": [
           {
             "key": "A",
-            "text": "若 $x_0 \\in (a, b)$ 且 $f'(x_0) = 0$，则 $x_0$ 必然是极值点",
+            "text": "任意 $c\\in(a,b)$ 只要满足 $f'(c)=0$，就一定是局部极值点",
             "is_correct": "false",
             "misconception_code": "uc_fermat_boundary_non_diff"
           },
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "内点导数为零就能排除水平拐点吗？",
+            "point_zh": "在左端点能否取足够小的负增量并留在区间内？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "闭区间端点如果取到最大值，能直接要求导数为零吗？",
+            "point_zh": "$|x|$ 在 $[-1,1]$ 取得最小值的位置有什么特征？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "在内点 $a$ 取局部极大值时，充分小的正增量 $h$ 对应的差商有什么符号限制？",
-            "action_zh": "分子 $f(a+h)-f(a)$ 非正，分母为正，允许相邻点取同一个值。",
-            "why_zh": "分子 $f(a+h)-f(a)$ 非正，分母为正，允许相邻点取同一个值。",
+            "prompt_zh": "记 $x_0$ 为闭区间上的一个最值点。下列哪个函数以左端点为唯一最小值点 $x_0$ 且处处有正的导数？",
+            "action_zh": "一次函数的斜率为正时函数严格递增，左端点最小，其导数仍为正。另两条对称曲线都在中间取得最小值。",
+            "why_zh": "一次函数的斜率为正时函数严格递增，左端点最小，其导数仍为正。另两条对称曲线都在中间取得最小值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "严格小于零",
-              "B": "大于或等于零",
-              "C": "小于或等于零",
-              "D": "只能等于零"
+              "A": "$f(x)=|x|$，区间 $[-1,1]$",
+              "B": "$f(x)=-x$，区间 $[0,1]$",
+              "C": "$f(x)=x$，区间 $[0,1]$",
+              "D": "$f(x)=x^2$，区间 $[-1,1]$"
             },
             "distractor_misconceptions": {
-              "A": "uc_fermat_boundary_non_diff",
-              "B": "uc_diff_vs_cont_converse",
+              "A": "uc_diff_vs_cont_converse",
+              "B": "uc_fermat_boundary_non_diff",
               "D": "uc_deriv_def_h_scale_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "依次检查点是否在内部、是否取局部极值、差商是否有有限双侧极限。"
+                "prompt_zh": "同时检查变化方向与最小值位置，留意端点能否在区间内作双向比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "内点导数为零就能排除水平拐点吗？",
+                "prompt_zh": "在左端点能否取足够小的负增量并留在区间内？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，如 $x^3$ 在零点",
-                  "能，必为极值"
+                  "能，只要增量绝对值足够小",
+                  "不能，负增量会越过边界"
                 ],
-                "sub_expected": "不能，如 $x^3$ 在零点",
+                "sub_expected": "不能，负增量会越过边界",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分子 $f(a+h)-f(a)$ 非正，分母为正，允许相邻点取同一个值。 对应结论为“小于或等于零”。"
+                "prompt_zh": "一次函数的斜率为正时函数严格递增，左端点最小，其导数仍为正。另两条对称曲线都在中间取得最小值。 对应结论为“$f(x)=x$，区间 $[0,1]$”。"
               }
             ]
           },
@@ -292,16 +292,16 @@
             "step_index": 2,
             "kc_id": "u_calc.u03.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $f$ 在 $[a,b]$ 连续。为找出全部最值点，下列哪个判断成立？",
-            "action_zh": "若某最值点既不是端点又可导，费马引理说明这里必为驻点。还需保留不可导内点和端点。",
-            "why_zh": "若某最值点既不是端点又可导，费马引理说明这里必为驻点。还需保留不可导内点和端点。",
+            "prompt_zh": "设 $a<b$，$f$ 在 $[a,b]$ 上连续。记 $x_0$ 为该闭区间上任一达到最大值或最小值的点。下列判断哪项一定成立？",
+            "action_zh": "将端点和不可导内点先列为候选。任一可导内点若取得最值，费马定理给出导数为零。反过来，$f(x)=x^3$ 在 $[-1,1]$ 严格递增，内部驻点零并不取得极值。",
+            "why_zh": "将端点和不可导内点先列为候选。任一可导内点若取得最值，费马定理给出导数为零。反过来，$f(x)=x^3$ 在 $[-1,1]$ 严格递增，内部驻点零并不取得极值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "若 $x_0 \\in (a, b)$ 且 $f'(x_0) = 0$，则 $x_0$ 必然是极值点",
+              "A": "任意 $c\\in(a,b)$ 只要满足 $f'(c)=0$，就一定是局部极值点",
               "B": "只要 $f(x)$ 在 $(a, b)$ 内可导，最大值与最小值就一定都在驻点处取得",
               "C": "$x_0$ 必属于「开区间内的驻点、开区间内的不可导点、闭区间两端点 $a, b$」三类候选点之一",
               "D": "$x_0$ 必然满足 $f'(x_0) = 0$"
@@ -315,24 +315,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "依次检查点是否在内部、是否取局部极值、差商是否有有限双侧极限。"
+                "prompt_zh": "把所有可能的最值点 $x_0$ 按所在位置和可导性分类，逐项核对必要条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "闭区间端点如果取到最大值，能直接要求导数为零吗？",
+                "prompt_zh": "$|x|$ 在 $[-1,1]$ 取得最小值的位置有什么特征？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，缺少另一侧约束",
-                  "能，端点和内点一样"
+                  "在内点，两侧导数不同",
+                  "在端点，导数为零"
                 ],
-                "sub_expected": "不能，缺少另一侧约束",
+                "sub_expected": "在内点，两侧导数不同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "若某最值点既不是端点又可导，费马引理说明这里必为驻点。还需保留不可导内点和端点。 对应结论为“$x_0$ 必属于「开区间内的驻点、开区间内的不可导点、闭区间两端点 $a, b$」三类候选点之一”。"
+                "prompt_zh": "将端点和不可导内点先列为候选。任一可导内点若取得最值，费马定理给出导数为零。反过来，$f(x)=x^3$ 在 $[-1,1]$ 严格递增，内部驻点零并不取得极值。 对应结论为“$x_0$ 必属于「开区间内的驻点、开区间内的不可导点、闭区间两端点 $a, b$」三类候选点之一”。"
               }
             ]
           }
@@ -473,7 +473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐项检查闭区间连续、开区间可导和端点值的关系。"
+              "prompt_zh": "把罗尔定理与一般中值定理对照，想想割线有什么几何特征时，平行切线才会水平。"
             },
             {
               "level": 2,
@@ -623,12 +623,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "端点处不可导就一定不能用罗尔定理吗？",
+            "point_zh": "在右端点哪个因子为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用罗尔定理能确定驻点个数恰好为一吗？",
+            "point_zh": "将原函数展开后求导，二次项的次数如何变化？",
             "required": true
           }
         ],
@@ -638,19 +638,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $f$ 在有限闭区间连续且在内部可导。哪一个附加条件使罗尔定理能直接给出水平切线？",
-            "action_zh": "当割线斜率为零，罗尔定理保证内部至少一点的切线与它平行。",
-            "why_zh": "当割线斜率为零，罗尔定理保证内部至少一点的切线与它平行。",
+            "prompt_zh": "把 $f(x)=x(x-6)$ 代入区间两端，哪一项正确说明了端点条件？",
+            "action_zh": "左端使第一个因子为零，右端使第二个因子为零。导数在端点的值与这个条件无关。",
+            "why_zh": "左端使第一个因子为零，右端使第二个因子为零。导数在端点的值与这个条件无关。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "端点函数值异号",
-              "B": "左端点导数为零",
-              "C": "端点函数值相等",
-              "D": "区间长度为 1"
+              "A": "$f(0)=0,\\ f(6)=6$，只需一端为零",
+              "B": "只要函数连续，任意两端的值都相等",
+              "C": "$f(0)=f(6)=0$，两端高度相同",
+              "D": "两端导数均为零，所以函数值相等"
             },
             "distractor_misconceptions": {
               "A": "uc_ivt_rolle_endpt_miss",
@@ -661,24 +661,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项检查闭区间连续、开区间可导和端点值的关系。"
+                "prompt_zh": "把左右端点分别代入乘积的两个因子，直接计算高度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "端点处不可导就一定不能用罗尔定理吗？",
+                "prompt_zh": "在右端点哪个因子为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，端点也必须可导",
-                  "不一定，端点只要求相应的连续性"
+                  "$x-6$",
+                  "$x$"
                 ],
-                "sub_expected": "不一定，端点只要求相应的连续性",
+                "sub_expected": "$x-6$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "当割线斜率为零，罗尔定理保证内部至少一点的切线与它平行。 对应结论为“端点函数值相等”。"
+                "prompt_zh": "左端使第一个因子为零，右端使第二个因子为零。导数在端点的值与这个条件无关。 对应结论为“$f(0)=f(6)=0$，两端高度相同”。"
               }
             ]
           },
@@ -710,18 +710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项检查闭区间连续、开区间可导和端点值的关系。"
+                "prompt_zh": "定理给出内点存在性，再解导数等于零的方程，检验是否位于开区间中。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用罗尔定理能确定驻点个数恰好为一吗？",
+                "prompt_zh": "将原函数展开后求导，二次项的次数如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只有一个水平切点",
-                  "不能，只保证至少一个"
+                  "降为一次，原指数移到系数中",
+                  "保持二次，只改变系数"
                 ],
-                "sub_expected": "不能，只保证至少一个",
+                "sub_expected": "降为一次，原指数移到系数中",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1169,7 +1169,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把目标等式写成某个函数的导数为零，再查两端值是否相等。"
+              "prompt_zh": "对候选乘积逐项求导，检查目标中的未求导项由哪个因子产生。"
             },
             {
               "level": 2,
@@ -1319,12 +1319,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若辅助函数的导数是目标式乘一个非零因子，零点还能保留吗？",
+            "point_zh": "只看 $f(0)=0$ 的例子能唯一确定乘子的右端值吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "只知辅助函数端点同号，能保证内部导数有零点吗？",
+            "point_zh": "若乘子在内点可能等于零，从乘积为零能否直接推出另一因子为零？",
             "required": true
           }
         ],
@@ -1334,22 +1334,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "逆推辅助函数时，哪个导数展开式直接给出 $xf'(x)+f(x)$？",
-            "action_zh": "按乘积法则，求导落在 $x$ 上给出 $f$，落在 $f$ 上给出 $xf'$。",
-            "why_zh": "按乘积法则，求导落在 $x$ 上给出 $f$，落在 $f$ 上给出 $xf'$。",
+            "prompt_zh": "为对 $F=wf$ 应用罗尔定理，设 $w(0)=1$ 且 $f(1)=e^2 f(0)$。若要对所有这样的 $f$ 保证两端等高，应取哪个 $w(1)$？",
+            "action_zh": "右端是乘子值乘原函数的右端值。要对任意初值保持同一高度，乘子须抵消原先的放大倍数。",
+            "why_zh": "右端是乘子值乘原函数的右端值。要对任意初值保持同一高度，乘子须抵消原先的放大倍数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$[f(x)/x]'$",
-              "B": "$[xf(x)]'$",
-              "C": "$[xf'(x)]'$",
-              "D": "$[e^xf(x)]'$"
+              "A": "$e^{-2}$",
+              "B": "$1$",
+              "C": "$e^2$",
+              "D": "$-2e^{-2}$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
+              "B": "uc_ivt_rolle_endpt_miss",
               "C": "uc_ineq_mono_endpt_sign",
               "D": "chain_rule_missing_inner"
             },
@@ -1357,24 +1357,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把目标等式写成某个函数的导数为零，再查两端值是否相等。"
+                "prompt_zh": "在两端分别写出乘积，先拿初值为一的例子确定必要的比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若辅助函数的导数是目标式乘一个非零因子，零点还能保留吗？",
+                "prompt_zh": "只看 $f(0)=0$ 的例子能唯一确定乘子的右端值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须导数完全相同",
-                  "可以，因子不产生新零点"
+                  "不能，此时两端原函数都为零",
+                  "能，此时乘子右端也必须为零"
                 ],
-                "sub_expected": "可以，因子不产生新零点",
+                "sub_expected": "不能，此时两端原函数都为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按乘积法则，求导落在 $x$ 上给出 $f$，落在 $f$ 上给出 $xf'$。 对应结论为“$[xf(x)]'$”。"
+                "prompt_zh": "右端是乘子值乘原函数的右端值。要对任意初值保持同一高度，乘子须抵消原先的放大倍数。 对应结论为“$e^{-2}$”。"
               }
             ]
           },
@@ -1406,18 +1406,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把目标等式写成某个函数的导数为零，再查两端值是否相等。"
+                "prompt_zh": "同时检验端点高度与求导后的两项系数，最后确认能约去公共因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知辅助函数端点同号，能保证内部导数有零点吗？",
+                "prompt_zh": "若乘子在内点可能等于零，从乘积为零能否直接推出另一因子为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，同号可以替代相等",
-                  "不能，端点值可能不同"
+                  "能，乘积为零要求每个因子都为零",
+                  "不能，还要排除乘子为零"
                 ],
-                "sub_expected": "不能，端点值可能不同",
+                "sub_expected": "不能，还要排除乘子为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1564,7 +1564,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "展开候选辅助函数的导数，检查非零因子以及辅助函数本身的端点值。"
+              "prompt_zh": "把乘积的导数展开，与目标式中乘在函数及其导数前的两个系数逐一对齐。"
             },
             {
               "level": 2,
@@ -1714,12 +1714,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $a>0$，实指数幂 $x^k$ 在 $[a,b]$ 上能否作为非零乘子？",
+            "point_zh": "取 $m=1$ 时，若 $f(0)=7$，乘积在零点等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "推出某点导数为零之前，罗尔定理要求谁的端点值相等？",
+            "point_zh": "若 $0<\\xi<1$，能否将等式两边除以 $\\xi$？",
             "required": true
           }
         ],
@@ -1729,47 +1729,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "想把 $f'+p(x)f$ 乘以处处非零的 $\\mu$ 后写成 $(\\mu f)'$，$\\mu$ 应满足哪一个恒等式？",
-            "action_zh": "展开得到 $\\mu f'+\\mu'f$，逐项比较 $f$ 的系数即可。",
-            "why_zh": "展开得到 $\\mu f'+\\mu'f$，逐项比较 $f$ 的系数即可。",
+            "prompt_zh": "设 $F(x)=x^m f(x)$，$m$ 为正整数。已知 $f$ 在 $[0,1]$ 连续且 $f(1)=0$，为何这族构造都满足罗尔定理的端点条件？",
+            "action_zh": "乘积在两端可以依靠不同因子取零。正整数幂在零点也有定义，无需端点导数。",
+            "why_zh": "乘积在两端可以依靠不同因子取零。正整数幂在零点也有定义，无需端点导数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$\\mu'=-p\\mu$",
-              "B": "$\\mu'=p\\mu$",
-              "C": "$\\mu'=p$",
-              "D": "$\\mu=p'$"
+              "A": "左端幂因子为零，右端函数因子为零",
+              "B": "由右端函数值为零可推出左端导数为零，故端点等高",
+              "C": "左端幂因子无定义，应取其倒数",
+              "D": "左端和右端的幂因子都为零"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
+              "B": "chain_rule_missing_inner",
               "C": "uc_domain_comp_inv_miss",
-              "D": "chain_rule_missing_inner"
+              "D": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "展开候选辅助函数的导数，检查非零因子以及辅助函数本身的端点值。"
+                "prompt_zh": "分别看两个端点处能够控制哪个因子的值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $a>0$，实指数幂 $x^k$ 在 $[a,b]$ 上能否作为非零乘子？",
+                "prompt_zh": "取 $m=1$ 时，若 $f(0)=7$，乘积在零点等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，正底数的实幂恒正",
-                  "不可以，仅整数次幂可用"
+                  "七，直接代入原函数",
+                  "零，幂因子为零"
                 ],
-                "sub_expected": "可以，正底数的实幂恒正",
+                "sub_expected": "零，幂因子为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "展开得到 $\\mu f'+\\mu'f$，逐项比较 $f$ 的系数即可。 对应结论为“$\\mu'=p\\mu$”。"
+                "prompt_zh": "乘积在两端可以依靠不同因子取零。正整数幂在零点也有定义，无需端点导数。 对应结论为“左端幂因子为零，右端函数因子为零”。"
               }
             ]
           },
@@ -1801,18 +1801,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "展开候选辅助函数的导数，检查非零因子以及辅助函数本身的端点值。"
+                "prompt_zh": "把候选乘积求导后提取公共幂因子，比较括号内的系数，再在开区间检查可否约去。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "推出某点导数为零之前，罗尔定理要求谁的端点值相等？",
+                "prompt_zh": "若 $0<\\xi<1$，能否将等式两边除以 $\\xi$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "构造出的辅助函数",
-                  "原函数的导数"
+                  "不能，因为原闭区间包含零点",
+                  "能，中值点严格为正"
                 ],
-                "sub_expected": "构造出的辅助函数",
+                "sub_expected": "能，中值点严格为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2263,7 +2263,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把每一层找到的不同零点按大小排列，再对相邻两个作下一轮。"
+              "prompt_zh": "先在数轴上标出三个点，注意由定理得到的新点是否可能落在公用端点上。"
             },
             {
               "level": 2,
@@ -2413,12 +2413,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "如果只知道两个不同零点，能否普遍推出二阶导数也有零点？",
+            "point_zh": "若两个区间只在闭包中共享一个端点，该点可同时充当两个罗尔中值点吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从 $m$ 个不同的零点出发相邻配对，共有几个小区间？",
+            "point_zh": "$x^3-x$ 的三阶导数有何符号？",
             "required": true
           }
         ],
@@ -2428,47 +2428,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "若一个二阶可导函数有三个不同零点 $a<b<c$，第一次对相邻零点间的区间应用罗尔定理，至少得到什么？",
-            "action_zh": "分别在 $(a,b)$ 与 $(b,c)$ 获得一阶导数的零点。开区间不相交，两点一定不同。",
-            "why_zh": "分别在 $(a,b)$ 与 $(b,c)$ 获得一阶导数的零点。开区间不相交，两点一定不同。",
+            "prompt_zh": "暂不限制三阶导数的符号。若三阶可导函数有四个不同实零点 $a<b<c<d$，在相邻零点间分别使用罗尔定理，对一阶导数的不同零点数可得的最优下界是多少？",
+            "action_zh": "依次取相邻两点作端点，所得内点严格落在各自区间内。其他配对产生的点未必是新的。取以这四个数为根的四次多项式，其导函数为三次，说明下界可以达到。",
+            "why_zh": "依次取相邻两点作端点，所得内点严格落在各自区间内。其他配对产生的点未必是新的。取以这四个数为根的四次多项式，其导函数为三次，说明下界可以达到。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "一个同时属于两个开区间的点",
-              "B": "三个不同的二阶导数零点",
-              "C": "两个函数极大值点",
-              "D": "两个不同的一阶导数零点"
+              "A": "零个，原函数的导数可能为零使定理失效",
+              "B": "六个，每对零点一定产生互不相同的新点",
+              "C": "三个，三个开区间互不相交",
+              "D": "一个，相邻区间可共用同一个中值点"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
-              "B": "uc_cauchy_mvt_g_prime_zero",
-              "C": "uc_leibniz_binom_miss"
+              "A": "uc_cauchy_mvt_g_prime_zero",
+              "B": "uc_leibniz_binom_miss",
+              "D": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每一层找到的不同零点按大小排列，再对相邻两个作下一轮。"
+                "prompt_zh": "写出相邻配对形成的开区间，比较它们有无公共内点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果只知道两个不同零点，能否普遍推出二阶导数也有零点？",
+                "prompt_zh": "若两个区间只在闭包中共享一个端点，该点可同时充当两个罗尔中值点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，二次多项式可反驳",
-                  "能，反复使用两次即可"
+                  "不可以，中值点必须在内部",
+                  "可以，只要该点导数为零"
                 ],
-                "sub_expected": "不能，二次多项式可反驳",
+                "sub_expected": "不可以，中值点必须在内部",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分别在 $(a,b)$ 与 $(b,c)$ 获得一阶导数的零点。开区间不相交，两点一定不同。 对应结论为“两个不同的一阶导数零点”。"
+                "prompt_zh": "依次取相邻两点作端点，所得内点严格落在各自区间内。其他配对产生的点未必是新的。取以这四个数为根的四次多项式，其导函数为三次，说明下界可以达到。 对应结论为“三个，三个开区间互不相交”。"
               }
             ]
           },
@@ -2500,18 +2500,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每一层找到的不同零点按大小排列，再对相邻两个作下一轮。"
+                "prompt_zh": "逐轮把不同零点数的下界传给更高阶导数，再找一个三次多项式检验界能否达到。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 $m$ 个不同的零点出发相邻配对，共有几个小区间？",
+                "prompt_zh": "$x^3-x$ 的三阶导数有何符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$m-1$",
-                  "$m$"
+                  "恒正，等于六",
+                  "变号，随自变量变化"
                 ],
-                "sub_expected": "$m-1$",
+                "sub_expected": "恒正，等于六",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2658,7 +2658,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先验证连续性与内部可导性，再用端点计算割线斜率，解方程时保留内点。"
+              "prompt_zh": "根据中值点的导数公式，把差商解释成图上两点连线的斜率。"
             },
             {
               "level": 2,
@@ -2808,12 +2808,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一般情形下能否事先指定中值点为区间中点？",
+            "point_zh": "函数在两端的纵坐标差是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若每个内点导数都为零，任意两个不同点间割线斜率怎样？",
+            "point_zh": "若一个根为负数，它能作为此区间的中值点吗？",
             "required": true
           }
         ],
@@ -2823,47 +2823,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $[a,b]$ 上满足拉格朗日中值定理的函数，所保证的切线与哪条直线平行或重合？",
-            "action_zh": "中值点的导数等于两端函数增量与自变量增量的比值，即割线的斜率。",
-            "why_zh": "中值点的导数等于两端函数增量与自变量增量的比值，即割线的斜率。",
+            "prompt_zh": "函数 $f(x)=x^3$ 在区间 $[0,2]$ 上两端点连成的割线斜率是多少？",
+            "action_zh": "先计算两个函数值之差，再除以两个横坐标之差。端点切线斜率无需代入。",
+            "why_zh": "先计算两个函数值之差，再除以两个横坐标之差。端点切线斜率无需代入。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "横轴，无论端点值如何",
-              "B": "左端点的法线",
-              "C": "经过区间中点的竖线",
-              "D": "连接两个端点的割线"
+              "A": "$3$，连续就能直接取中点的导数",
+              "B": "$4$",
+              "C": "$8$，把右端点的纵坐标直接当斜率",
+              "D": "$1/4$，用横坐标差除以纵坐标差"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
-              "B": "uc_diff_vs_cont_converse",
-              "C": "uc_deriv_def_h_scale_err"
+              "A": "uc_diff_vs_cont_converse",
+              "C": "uc_ivt_rolle_endpt_miss",
+              "D": "uc_deriv_def_h_scale_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先验证连续性与内部可导性，再用端点计算割线斜率，解方程时保留内点。"
+                "prompt_zh": "列出两端点坐标，辨别横向跨度和纵向跨度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般情形下能否事先指定中值点为区间中点？",
+                "prompt_zh": "函数在两端的纵坐标差是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，区间中点总满足",
-                  "不能，中值点由函数决定"
+                  "六，即三倍横坐标差",
+                  "八，即二的三次方"
                 ],
-                "sub_expected": "不能，中值点由函数决定",
+                "sub_expected": "八，即二的三次方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "中值点的导数等于两端函数增量与自变量增量的比值，即割线的斜率。 对应结论为“连接两个端点的割线”。"
+                "prompt_zh": "先计算两个函数值之差，再除以两个横坐标之差。端点切线斜率无需代入。 对应结论为“$4$”。"
               }
             ]
           },
@@ -2895,18 +2895,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先验证连续性与内部可导性，再用端点计算割线斜率，解方程时保留内点。"
+                "prompt_zh": "将内点导数与割线斜率相等的关系写成方程，解完按开区间筛选。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若每个内点导数都为零，任意两个不同点间割线斜率怎样？",
+                "prompt_zh": "若一个根为负数，它能作为此区间的中值点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以为任意常数",
-                  "恒为零"
+                  "不能，必须严格在零与二之间",
+                  "可以，只要导数值相同"
                 ],
-                "sub_expected": "恒为零",
+                "sub_expected": "不能，必须严格在零与二之间",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3053,7 +3053,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出中值点所在的严格范围，再比较该点的导数与两端界。"
+              "prompt_zh": "先把函数增量与某个内点处的导数联系起来，再注意区间长度的符号。"
             },
             {
               "level": 2,
@@ -3203,12 +3203,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对正数取倒数，不等号方向会变吗？",
+            "point_zh": "左端点的高度是正还是负？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若要用导数上界控制函数增量绝对值，应当控制哪个量？",
+            "point_zh": "在零点两侧，图像沿自变量增大的方向分别怎样变化？",
             "required": true
           }
         ],
@@ -3218,47 +3218,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $a<b$，若 $f$ 在闭区间连续且内部满足 $m<f'(t)<M$，则 $f(b)-f(a)$ 应落在哪个区间内？",
-            "action_zh": "由中值定理，增量等于某个内部导数乘正的区间长度，乘法不改变不等号方向。",
-            "why_zh": "由中值定理，增量等于某个内部导数乘正的区间长度，乘法不改变不等号方向。",
+            "prompt_zh": "对于 $f(x)=|x|$ 在 $[-1,2]$ 上的割线，端点代入和区间长度应如何组合？",
+            "action_zh": "先分别计算绝对值，再用右端横坐标减去负的左端横坐标求跨度。",
+            "why_zh": "先分别计算绝对值，再用右端横坐标减去负的左端横坐标求跨度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$(m,M)$ 对任意区间长均成立",
-              "B": "$(m/(b-a),M/(b-a))$",
-              "C": "$(m(a-b),M(a-b))$",
-              "D": "$(m(b-a),M(b-a))$"
+              "A": "$(2-1)/3$",
+              "B": "$(2-1)/3^2$",
+              "C": "$(2-1)/2$",
+              "D": "$(2+1)/3$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ivt_rolle_endpt_miss",
               "B": "coefficient_dropped",
-              "C": "uc_ineq_mono_endpt_sign"
+              "C": "uc_ivt_rolle_endpt_miss",
+              "D": "uc_ineq_mono_endpt_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出中值点所在的严格范围，再比较该点的导数与两端界。"
+                "prompt_zh": "分开计算高度和横坐标差，负号经绝对值作用后还保留吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对正数取倒数，不等号方向会变吗？",
+                "prompt_zh": "左端点的高度是正还是负？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，倒数在正半轴递减",
-                  "不会，正数保序"
+                  "负，横坐标为负",
+                  "正，绝对值为一"
                 ],
-                "sub_expected": "会，倒数在正半轴递减",
+                "sub_expected": "正，绝对值为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由中值定理，增量等于某个内部导数乘正的区间长度，乘法不改变不等号方向。 对应结论为“$(m(b-a),M(b-a))$”。"
+                "prompt_zh": "先分别计算绝对值，再用右端横坐标减去负的左端横坐标求跨度。 对应结论为“$(2-1)/3$”。"
               }
             ]
           },
@@ -3290,18 +3290,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出中值点所在的严格范围，再比较该点的导数与两端界。"
+                "prompt_zh": "即使割线斜率算对了，也要逐点核验中值定理前提，重点看绝对值改变表达式的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若要用导数上界控制函数增量绝对值，应当控制哪个量？",
+                "prompt_zh": "在零点两侧，图像沿自变量增大的方向分别怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "导数的绝对值",
-                  "仅导数的正值部分"
+                  "先减后增，两段斜率相反",
+                  "始终递增，两段斜率相同"
                 ],
-                "sub_expected": "导数的绝对值",
+                "sub_expected": "先减后增，两段斜率相反",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4068,7 +4068,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定哪一个函数在分母，并检查是否需要同一个中值点。"
+              "prompt_zh": "检查商式的两侧各有一个什么分母。若函数端点值相等，其导数在内部会怎样？"
             },
             {
               "level": 2,
@@ -4218,12 +4218,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "分别对两个函数使用拉格朗日中值定理会保证同一中值点吗？",
+            "point_zh": "对正自变量，$1/x$ 的一阶导数符号怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "参数曲线的横坐标是 $g$，纵坐标是 $f$，斜率写成哪种商？",
+            "point_zh": "$f(x)=x$ 从一到三的改变量是多少？",
             "required": true
           }
         ],
@@ -4233,47 +4233,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "柯西中值定理的比值形式中，为什么假定开区间内 $g'$ 处处非零？",
-            "action_zh": "若 $g$ 连续且两端同值，便有内点导数为零，与假设矛盾。函数的值与导数是否为零需分开。",
-            "why_zh": "若 $g$ 连续且两端同值，便有内点导数为零，与假设矛盾。函数的值与导数是否为零需分开。",
+            "prompt_zh": "设 $g(x)=-1/x$，在 $[1,3]$ 上把 $g$ 用作柯西中值定理比值形式的分母函数，哪项检查正确？",
+            "action_zh": "负号与倒数求导产生的负号相消。将右端值减去左端值，结果的符号与单调性一致。",
+            "why_zh": "负号与倒数求导产生的负号相消。将右端值减去左端值，结果的符号与单调性一致。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "只保证 $f(a)\\ne f(b)$",
-              "B": "能保证中值点唯一",
-              "C": "既保证可除以 $g'(\\xi)$，又能由罗尔定理排除 $g(a)=g(b)$",
-              "D": "保证 $g$ 在区间内处处不为零"
+              "A": "内点处 $g'=-1/x^2$，函数递减",
+              "B": "内点处 $g'$ 有零点，但可先约去",
+              "C": "$g(3)-g(1)=-4/3$，端点差非零",
+              "D": "内点处 $g'=1/x^2>0$，且 $g(3)-g(1)=2/3$"
             },
             "distractor_misconceptions": {
-              "A": "uc_cauchy_mvt_g_prime_zero",
-              "B": "uc_ivt_rolle_endpt_miss",
-              "D": "uc_quotient_rule_sign_denom"
+              "A": "uc_quotient_rule_sign_denom",
+              "B": "uc_cauchy_mvt_g_prime_zero",
+              "C": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定哪一个函数在分母，并检查是否需要同一个中值点。"
+                "prompt_zh": "先把负号提到求导符号外，再独立计算两个端点值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分别对两个函数使用拉格朗日中值定理会保证同一中值点吗？",
+                "prompt_zh": "对正自变量，$1/x$ 的一阶导数符号怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，区间相同就够",
-                  "不会，中值点可能不同"
+                  "负，正半轴上为 $-1/x^2$",
+                  "正，倒数为正"
                 ],
-                "sub_expected": "不会，中值点可能不同",
+                "sub_expected": "负，正半轴上为 $-1/x^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "若 $g$ 连续且两端同值，便有内点导数为零，与假设矛盾。函数的值与导数是否为零需分开。 对应结论为“既保证可除以 $g'(\\xi)$，又能由罗尔定理排除 $g(a)=g(b)$”。"
+                "prompt_zh": "负号与倒数求导产生的负号相消。将右端值减去左端值，结果的符号与单调性一致。 对应结论为“内点处 $g'=1/x^2>0$，且 $g(3)-g(1)=2/3$”。"
               }
             ]
           },
@@ -4305,18 +4305,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定哪一个函数在分母，并检查是否需要同一个中值点。"
+                "prompt_zh": "两端差值的比要与同一点的两个导数之比相等。解出候选值后检查区间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "参数曲线的横坐标是 $g$，纵坐标是 $f$，斜率写成哪种商？",
+                "prompt_zh": "$f(x)=x$ 从一到三的改变量是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$g'/f'$",
-                  "$f'/g'$"
+                  "三，只看右端",
+                  "二，右端减左端"
                 ],
-                "sub_expected": "$f'/g'$",
+                "sub_expected": "二，右端减左端",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4766,7 +4766,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分要求同一点、允许不同点和必须互异三种结论。"
+              "prompt_zh": "把中值点所在的开区间标出来，哪些区间关系能从位置上排除重合？"
             },
             {
               "level": 2,
@@ -4916,12 +4916,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对 $x^2$ 在 $[0,1]$ 上用两次拉格朗日定理，能得到两个不同的点吗？",
+            "point_zh": "从 $x=2$ 走到 $x=4$，平方值增加多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "要得到两个函数在同一点的导数比，优先选哪个定理？",
+            "point_zh": "在这个例子中，每个斜率能对应两个不同内点吗？",
             "required": true
           }
         ],
@@ -4931,47 +4931,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "要用两次拉格朗日中值定理保证两个中值点一定不同，哪一种选区间的方法足够？",
-            "action_zh": "中值点位于所选区间内部。两个开区间不相交就能排除相同的中值点。",
-            "why_zh": "中值点位于所选区间内部。两个开区间不相交就能排除相同的中值点。",
+            "prompt_zh": "对 $f(x)=x^2$，区间 $[0,2]$ 和 $[2,4]$ 的割线斜率依次是多少？",
+            "action_zh": "两段横向跨度相同，纵向增量却不同。逐段用高度差除以相应长度。",
+            "why_zh": "两段横向跨度相同，纵向增量却不同。逐段用高度差除以相应长度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "把原区间分成两个内部不相交的相邻子区间，各用一次",
-              "B": "在同一区间用两次并写成不同字母",
-              "C": "把两次中值点都取成区间中点",
-              "D": "分别用原区间的左、右端点作中值点"
+              "A": "$4,12$",
+              "B": "$4,8$",
+              "C": "$2,6$",
+              "D": "$2,2$"
             },
             "distractor_misconceptions": {
-              "B": "uc_cauchy_mvt_g_prime_zero",
-              "C": "uc_ivt_rolle_endpt_miss",
-              "D": "uc_deriv_def_h_scale_err"
+              "A": "uc_deriv_def_h_scale_err",
+              "B": "uc_ivt_rolle_endpt_miss",
+              "D": "uc_cauchy_mvt_g_prime_zero"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分要求同一点、允许不同点和必须互异三种结论。"
+                "prompt_zh": "写出三个端点的纵坐标，中间一个在两个差商中分别扮演什么角色？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $x^2$ 在 $[0,1]$ 上用两次拉格朗日定理，能得到两个不同的点吗？",
+                "prompt_zh": "从 $x=2$ 走到 $x=4$，平方值增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取点可以任意改变",
-                  "不能，方程 $2\\xi=1$ 只有一个解"
+                  "十六，直接取右端高度",
+                  "十二，十六减四"
                 ],
-                "sub_expected": "不能，方程 $2\\xi=1$ 只有一个解",
+                "sub_expected": "十二，十六减四",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "中值点位于所选区间内部。两个开区间不相交就能排除相同的中值点。 对应结论为“把原区间分成两个内部不相交的相邻子区间，各用一次”。"
+                "prompt_zh": "两段横向跨度相同，纵向增量却不同。逐段用高度差除以相应长度。 对应结论为“$2,6$”。"
               }
             ]
           },
@@ -5003,18 +5003,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分要求同一点、允许不同点和必须互异三种结论。"
+                "prompt_zh": "分别解两个切线斜率方程，按各自的开区间选取中值点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要得到两个函数在同一点的导数比，优先选哪个定理？",
+                "prompt_zh": "在这个例子中，每个斜率能对应两个不同内点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "分别对两函数用拉格朗日定理",
-                  "柯西中值定理的比值形式"
+                  "不能，导函数严格递增",
+                  "能，因为两个闭区间有公共端点"
                 ],
-                "sub_expected": "柯西中值定理的比值形式",
+                "sub_expected": "不能，导函数严格递增",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5161,7 +5161,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "判别的是分子和分母各自的趋向，每次求导后都需重新判断。"
+              "prompt_zh": "分别检查求导后商的定义域和趋向，注意去心邻域与中心点的区别。"
             },
             {
               "level": 2,
@@ -5311,12 +5311,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "导数比没有极限能否断言原来的商没有极限？",
+            "point_zh": "第一次变换后，新的分母在哪些点非零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "求导后分母趋于非零常数，能否继续不验型就再用一次法则？",
+            "point_zh": "求到 $\\cos x/2$ 后还能以零比零型为由继续求导吗？",
             "required": true
           }
         ],
@@ -5326,47 +5326,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "处理 $0/0$ 型时，除分子分母在去心邻域内可导，还需核查哪个条件才能按常用洛必达法则取导数比极限？",
-            "action_zh": "分母导数在去心邻域非零才能直接作商，且所用结论的依据是导数比的极限。",
-            "why_zh": "分母导数在去心邻域非零才能直接作商，且所用结论的依据是导数比的极限。",
+            "prompt_zh": "对 $(1-\\cos x)/x^2$ 在零点附近做第一轮洛必达变换，新的商和它的极限类型是什么？",
+            "action_zh": "分子分母分别求导后，各自仍趋于零。此时只完成了验型，极限值还需要继续求。",
+            "why_zh": "分子分母分别求导后，各自仍趋于零。此时只完成了验型，极限值还需要继续求。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "只要原函数在趋近点连续",
-              "B": "要求分子导数也处处不为零，导数比可振荡",
-              "C": "分子分母在趋近点本身都必须可导",
-              "D": "分母导数非零，导数比有有限或确定的无穷极限"
+              "A": "$\\sin x/(2x)$，仍为零比零型",
+              "B": "$\\sin x/(2x)$，属于非零常数比零型",
+              "C": "$\\sin x/x^2$，只需对趋于零的分子求导",
+              "D": "$\\sin x/(2x)$，在零点无定义就没有极限"
             },
             "distractor_misconceptions": {
-              "A": "uc_lhopital_not_indet",
-              "B": "uc_lhopital_dne_converse",
-              "C": "uc_limit_arith_exist_req"
+              "B": "uc_lhopital_not_indet",
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_lhopital_dne_converse"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "判别的是分子和分母各自的趋向，每次求导后都需重新判断。"
+                "prompt_zh": "先核对余弦求导的负号，再分别代入两部分考察趋向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "导数比没有极限能否断言原来的商没有极限？",
+                "prompt_zh": "第一次变换后，新的分母在哪些点非零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，须换方法检验原商",
-                  "能，法则给出充要关系"
+                  "只在原点非零",
+                  "所有非零实数点"
                 ],
-                "sub_expected": "不能，须换方法检验原商",
+                "sub_expected": "所有非零实数点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分母导数在去心邻域非零才能直接作商，且所用结论的依据是导数比的极限。 对应结论为“分母导数非零，导数比有有限或确定的无穷极限”。"
+                "prompt_zh": "分子分母分别求导后，各自仍趋于零。此时只完成了验型，极限值还需要继续求。 对应结论为“$\\sin x/(2x)$，仍为零比零型”。"
               }
             ]
           },
@@ -5398,18 +5398,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "判别的是分子和分母各自的趋向，每次求导后都需重新判断。"
+                "prompt_zh": "再次检查分母的导数和商的极限。能直接代入时就停止变换。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求导后分母趋于非零常数，能否继续不验型就再用一次法则？",
+                "prompt_zh": "求到 $\\cos x/2$ 后还能以零比零型为由继续求导吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，要重新判断",
-                  "能，多次使用不受限制"
+                  "不能，分母为非零常数",
+                  "能，只要原商曾是零比零型"
                 ],
-                "sub_expected": "不能，要重新判断",
+                "sub_expected": "不能，分母为非零常数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5858,7 +5858,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直接检验分母和导数比的条件，方法失效时回到原商分析。"
+              "prompt_zh": "检查商在所讨论点是否可以直接应用连续函数的四则运算法则。"
             },
             {
               "level": 2,
@@ -6008,12 +6008,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两函数同趋于无穷时，导数的比是否必有极限？",
+            "point_zh": "$x+\\cos x$ 在正半轴上有没有一个随 $x$ 增大而趋于正无穷的下界？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x\\to+\\infty$ 时 $|\\cos x/x|$ 可以怎样估计？",
+            "point_zh": "若导数比在一列趋于无穷的点上无定义，原商还能否另用代数化简求极限？",
             "required": true
           }
         ],
@@ -6023,47 +6023,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "如果原商代入后分母非零，分子和分母都连续，一般应怎样求极限？",
-            "action_zh": "商的连续性已给出极限，分别求导通常会改变该值。",
-            "why_zh": "商的连续性已给出极限，分别求导通常会改变该值。",
+            "prompt_zh": "令 $g(x)=x+\\cos x$。当 $x$ 趋于正无穷时，关于 $g$ 与其导数哪项正确？",
+            "action_zh": "余弦有界，线性项控制函数的增长。导数含一减正弦，在每个周期内都可以取到零。",
+            "why_zh": "余弦有界，线性项控制函数的增长。导数含一减正弦，在每个周期内都可以取到零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "直接取函数值之商",
-              "B": "先对分子分母各求一次导数",
-              "C": "只对分子求导",
-              "D": "必先化成无穷大之比"
+              "A": "$g'$ 不收敛，所以 $g$ 没有确定趋向",
+              "B": "$g$ 趋于正无穷，但 $g'$ 有任意大的零点",
+              "C": "$|\\sin x|<1$ 恒成立，所以 $g'>0$ 处处成立",
+              "D": "$g$ 有界振荡，因此不能构成无穷比无穷型"
             },
             "distractor_misconceptions": {
-              "B": "uc_lhopital_not_indet",
-              "C": "uc_lhopital_dne_converse",
-              "D": "uc_squeeze_mono_bound_miss"
+              "A": "uc_lhopital_dne_converse",
+              "C": "uc_squeeze_mono_bound_miss",
+              "D": "uc_lhopital_not_indet"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直接检验分母和导数比的条件，方法失效时回到原商分析。"
+                "prompt_zh": "分开研究有界扰动对函数值和对导数的影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两函数同趋于无穷时，导数的比是否必有极限？",
+                "prompt_zh": "$x+\\cos x$ 在正半轴上有没有一个随 $x$ 增大而趋于正无穷的下界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，导数仍可能振荡",
-                  "必然，增长函数的导数比总收敛"
+                  "没有，余弦反复变号",
+                  "有，可取 $x-1$"
                 ],
-                "sub_expected": "未必，导数仍可能振荡",
+                "sub_expected": "有，可取 $x-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "商的连续性已给出极限，分别求导通常会改变该值。 对应结论为“直接取函数值之商”。"
+                "prompt_zh": "余弦有界，线性项控制函数的增长。导数含一减正弦，在每个周期内都可以取到零。 对应结论为“$g$ 趋于正无穷，但 $g'$ 有任意大的零点”。"
               }
             ]
           },
@@ -6095,18 +6095,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直接检验分母和导数比的条件，方法失效时回到原商分析。"
+                "prompt_zh": "从原商提取同阶主项，对剩余振荡项作绝对值估计，再判断导数比能说明什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x\\to+\\infty$ 时 $|\\cos x/x|$ 可以怎样估计？",
+                "prompt_zh": "若导数比在一列趋于无穷的点上无定义，原商还能否另用代数化简求极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不超过 $1/x$",
-                  "始终等于 1"
+                  "不能，原商也必在这些点无定义",
+                  "仍可，需单独检查原商"
                 ],
-                "sub_expected": "不超过 $1/x$",
+                "sub_expected": "仍可，需单独检查原商",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6253,7 +6253,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看实变量延拓在充分大的区间是否可导，再利用归结原理回到整数点。"
+              "prompt_zh": "洛必达法则需要怎样的自变量取值范围？比较离散下标和实数区间。"
             },
             {
               "level": 2,
@@ -6403,12 +6403,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "某一个延拓在无穷远处没有极限，能否否定整数子列收敛？",
+            "point_zh": "若把底数改成 $1$，分母导数还处处非零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "奇偶子列分别收敛且极限相同，能否推出整列收敛？",
+            "point_zh": "对实变量函数有了极限后，取正整数依次代入是否仍趋于该极限？",
             "required": true
           }
         ],
@@ -6418,47 +6418,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "要用洛必达法则求数列 $a_n=F(n)/G(n)$ 的极限，一般先做什么？",
-            "action_zh": "导数需要邻域中的取值。若实变量函数极限存在，沿整数趋于无穷也有同一极限。",
-            "why_zh": "导数需要邻域中的取值。若实变量函数极限存在，沿整数趋于无穷也有同一极限。",
+            "prompt_zh": "对实变量延拓 $F(x)=x/2^x$，哪一项正确核验了第一轮洛必达法则的前提？",
+            "action_zh": "线性函数与底大于一的指数函数在实轴上可导且都无界增长。导数比是衰减的指数函数乘正常数。",
+            "why_zh": "线性函数与底大于一的指数函数在实轴上可导且都无界增长。导数比是衰减的指数函数乘正常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "把下标视作实数直接对任何数列求导",
-              "B": "只看整数点之间的差值就可直接用导数比",
-              "C": "找在连续实变量上定义且满足法则条件的延拓，求其实变量极限",
-              "D": "只对偶数下标验证"
+              "A": "分子分母均趋于正无穷，分母导数 $2^x\\ln 2$ 为正，导数比有极限",
+              "B": "导数比中还有指数，因而导数比一定振荡",
+              "C": "分子有界，因而是零比无穷型",
+              "D": "只需在正整数处检查可导性"
             },
             "distractor_misconceptions": {
-              "A": "uc_lhopital_dne_converse",
-              "B": "uc_seq_subseq_conv_err",
-              "D": "uc_lhopital_not_indet"
+              "B": "uc_lhopital_dne_converse",
+              "C": "uc_lhopital_not_indet",
+              "D": "uc_seq_subseq_conv_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看实变量延拓在充分大的区间是否可导，再利用归结原理回到整数点。"
+                "prompt_zh": "确定实变量的变化范围，区分指数函数的导数和幂函数的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某一个延拓在无穷远处没有极限，能否否定整数子列收敛？",
+                "prompt_zh": "若把底数改成 $1$，分母导数还处处非零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，数列与延拓总是同时发散",
-                  "不能，整数点可能恰好避开振荡"
+                  "不会，常数的导数为零",
+                  "会，底数为正"
                 ],
-                "sub_expected": "不能，整数点可能恰好避开振荡",
+                "sub_expected": "不会，常数的导数为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "导数需要邻域中的取值。若实变量函数极限存在，沿整数趋于无穷也有同一极限。 对应结论为“找在连续实变量上定义且满足法则条件的延拓，求其实变量极限”。"
+                "prompt_zh": "线性函数与底大于一的指数函数在实轴上可导且都无界增长。导数比是衰减的指数函数乘正常数。 对应结论为“分子分母均趋于正无穷，分母导数 $2^x\\ln 2$ 为正，导数比有极限”。"
               }
             ]
           },
@@ -6490,18 +6490,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看实变量延拓在充分大的区间是否可导，再利用归结原理回到整数点。"
+                "prompt_zh": "求导数比的极限后，再说明整数点数列为何继承这个结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "奇偶子列分别收敛且极限相同，能否推出整列收敛？",
+                "prompt_zh": "对实变量函数有了极限后，取正整数依次代入是否仍趋于该极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还需其他子列",
-                  "能，两条尾部合起来覆盖全部尾项"
+                  "是，正整数也是趋于正无穷的取值序列",
+                  "否，必须在整数点另做一次求导"
                 ],
-                "sub_expected": "能，两条尾部合起来覆盖全部尾项",
+                "sub_expected": "是，正整数也是趋于正无穷的取值序列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6648,7 +6648,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用乘除恒等式、有理化或通分消除未定式的外层结构。"
+              "prompt_zh": "把一个因子移到分母需要对它取倒数，先检查哪一个因子最终一定非零。"
             },
             {
               "level": 2,
@@ -6798,12 +6798,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个量都趋于正无穷，它们的差能否直接写成零？",
+            "point_zh": "实对数在哪个正数处取零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x\\to0^+$ 时 $\\ln x/(1/x)$ 中分母的导数是多少？",
+            "point_zh": "若以 $t$ 为自变量，$1+2t$ 的变化率是什么？",
             "required": true
           }
         ],
@@ -6813,47 +6813,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "如何把乘积 $f(x)g(x)$ 原样化成商以便处理 $f\\to0,\\ g\\to+\\infty$，且不要求 $f$ 非零？",
-            "action_zh": "$g$ 最终为正，所以可把它的倒数放在分母。原乘积就变成零比零型。",
-            "why_zh": "$g$ 最终为正，所以可把它的倒数放在分母。原乘积就变成零比零型。",
+            "prompt_zh": "当 $x\\to+\\infty$ 时，如何把 $x\\ln(1+2/x)$ 恒等改写成零比零型？",
+            "action_zh": "将发散的正因子换成分母中的倒数。对数的真数趋于一，所以新分子也趋于零。",
+            "why_zh": "将发散的正因子换成分母中的倒数。对数的真数趋于一，所以新分子也趋于零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$(1/f)/g$",
-              "B": "$f/g$",
-              "C": "$g/f$",
-              "D": "$f/(1/g)$"
+              "A": "$\\ln(1+2/x)/(1/x)$",
+              "B": "$(1/x)/\\ln(1+2/x)$",
+              "C": "$\\ln(2/x)/(1/x)$，删掉真数中的常数项",
+              "D": "$\\ln(1+2/x)/x$"
             },
             "distractor_misconceptions": {
-              "A": "uc_lhopital_not_indet",
               "B": "uc_limit_arith_exist_req",
-              "C": "uc_equiv_inf_in_sum"
+              "C": "uc_equiv_inf_in_sum",
+              "D": "uc_lhopital_not_indet"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用乘除恒等式、有理化或通分消除未定式的外层结构。"
+                "prompt_zh": "先看对数本身趋于什么值，再想怎样利用外部的乘数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个量都趋于正无穷，它们的差能否直接写成零？",
+                "prompt_zh": "实对数在哪个正数处取零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，例如 $x+1$ 与 $x$ 的差恒为 1",
-                  "可以，两个无穷总相消"
+                  "在 $1$ 处",
+                  "在自然常数 $e$ 处"
                 ],
-                "sub_expected": "不能，例如 $x+1$ 与 $x$ 的差恒为 1",
+                "sub_expected": "在 $1$ 处",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$g$ 最终为正，所以可把它的倒数放在分母。原乘积就变成零比零型。 对应结论为“$f/(1/g)$”。"
+                "prompt_zh": "将发散的正因子换成分母中的倒数。对数的真数趋于一，所以新分子也趋于零。 对应结论为“$\\ln(1+2/x)/(1/x)$”。"
               }
             ]
           },
@@ -6885,18 +6885,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用乘除恒等式、有理化或通分消除未定式的外层结构。"
+                "prompt_zh": "可令 $t=1/x$，对所得商检查对数真数和内层导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x\\to0^+$ 时 $\\ln x/(1/x)$ 中分母的导数是多少？",
+                "prompt_zh": "若以 $t$ 为自变量，$1+2t$ 的变化率是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1/x^2$",
-                  "$1/x$"
+                  "变量 $2t$",
+                  "常数二"
                 ],
-                "sub_expected": "$-1/x^2$",
+                "sub_expected": "常数二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7043,7 +7043,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判断底数与指数各自趋向，再看对数乘积是否仍是不定式。"
+              "prompt_zh": "把整个幂写成以自然常数为底的指数式，再辨认指数中有哪些因子。"
             },
             {
               "level": 2,
@@ -7193,12 +7193,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若底数趋于正无穷而指数也趋于正无穷，乘积 $v\\ln u$ 是否还有不确定性？",
+            "point_zh": "若 $u=e^{-t}$ 且 $v=1/t$，则 $v\\ln u$ 是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "将 $\\ln u$ 换成 $u-1$ 的一阶近似要求 $u$ 趋近何值？",
+            "point_zh": "正底数趋于一时，单靠底数的极限能判定其无穷大次幂的极限吗？",
             "required": true
           }
         ],
@@ -7208,22 +7208,22 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $u(x)>0$ 的幂指型极限，取自然对数后要先研究哪个量？",
-            "action_zh": "指数作为乘数提出。若所得极限为有限数 $L$，原式的极限为 $e^L$。",
-            "why_zh": "指数作为乘数提出。若所得极限为有限数 $L$，原式的极限为 $e^L$。",
+            "prompt_zh": "只按趋向分类，对正底数 $u\\to0^+$、指数 $v\\to0^+$，哪种判断正确？",
+            "action_zh": "令 $v=1/t$ 且 $t\\to+\\infty$，分别取 $u=e^{-t}$ 与 $u=e^{-2t}$ 就得到两个不同的常数极限。",
+            "why_zh": "令 $v=1/t$ 且 $t\\to+\\infty$，分别取 $u=e^{-t}$ 与 $u=e^{-2t}$ 就得到两个不同的常数极限。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$v(x)\\ln u(x)$",
-              "B": "$u(x)\\ln v(x)$",
-              "C": "$v(x)/\\ln u(x)$",
-              "D": "$\\ln u(x)+\\ln v(x)$"
+              "A": "结果恒为零，因底数趋零",
+              "B": "单凭这两个趋向不能确定 $u^v$ 的极限",
+              "C": "结果恒为一，因指数趋零",
+              "D": "结果恒为 $1/e$，因对数趋于负无穷"
             },
             "distractor_misconceptions": {
-              "B": "uc_lhopital_power_indet_direct",
+              "A": "uc_lhopital_power_indet_direct",
               "C": "uc_important_lim_form",
               "D": "uc_limit_arith_exist_req"
             },
@@ -7231,24 +7231,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断底数与指数各自趋向，再看对数乘积是否仍是不定式。"
+                "prompt_zh": "写成指数形式，比较一个趋零量与一个绝对值发散量相乘时的不同速度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若底数趋于正无穷而指数也趋于正无穷，乘积 $v\\ln u$ 是否还有不确定性？",
+                "prompt_zh": "若 $u=e^{-t}$ 且 $v=1/t$，则 $v\\ln u$ 是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，属于零乘无穷型",
-                  "没有，两因子都趋于正无穷"
+                  "恒为负一",
+                  "恒为零"
                 ],
-                "sub_expected": "没有，两因子都趋于正无穷",
+                "sub_expected": "恒为负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "指数作为乘数提出。若所得极限为有限数 $L$，原式的极限为 $e^L$。 对应结论为“$v(x)\\ln u(x)$”。"
+                "prompt_zh": "令 $v=1/t$ 且 $t\\to+\\infty$，分别取 $u=e^{-t}$ 与 $u=e^{-2t}$ 就得到两个不同的常数极限。 对应结论为“单凭这两个趋向不能确定 $u^v$ 的极限”。"
               }
             ]
           },
@@ -7280,18 +7280,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断底数与指数各自趋向，再看对数乘积是否仍是不定式。"
+                "prompt_zh": "逐项列出底数和指数的趋向。分清底数趋零时指数也趋零与指数增大的两种情况。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将 $\\ln u$ 换成 $u-1$ 的一阶近似要求 $u$ 趋近何值？",
+                "prompt_zh": "正底数趋于一时，单靠底数的极限能判定其无穷大次幂的极限吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "趋于零，这时对数也趋于零",
-                  "趋于一，这时对数本身趋于零"
+                  "不能，趋近速度仍有影响",
+                  "能，一定得到一"
                 ],
-                "sub_expected": "趋于一，这时对数本身趋于零",
+                "sub_expected": "不能，趋近速度仍有影响",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7438,7 +7438,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "优先寻找恒等化简，再看导数比是否更简单，连续求导时逐次检验前提。"
+              "prompt_zh": "回想怎样用两个根式的和与差构造平方差，并保持原式的值不变。"
             },
             {
               "level": 2,
@@ -7588,12 +7588,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$0^0$ 型底数为正，能否对底数、指数各求导一次当成原极限？",
+            "point_zh": "当 $x<0$ 且趋近零时，$1-2x$ 在一的哪一侧？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "经过一次洛必达后分子趋于 2、分母趋于 3，下一步如何做？",
+            "point_zh": "若 $\\ln y$ 趋于有限实数 $L$，则 $y$ 趋于什么？",
             "required": true
           }
         ],
@@ -7603,47 +7603,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "处理 $\\infty-\\infty$ 型根式差，哪一种操作能在保持等值的同时消除分子中的根式相减？",
-            "action_zh": "利用平方差公式可以保留被抵消的下一阶量，避免把两个无穷大当作普通数。",
-            "why_zh": "利用平方差公式可以保留被抵消的下一阶量，避免把两个无穷大当作普通数。",
+            "prompt_zh": "在原点附近，令 $y=(1-2x)^{1/x}$。当 $x\\ne0$ 且底数为正，哪个式子等于 $\\ln y$ 并适合按零比零型处理？",
+            "action_zh": "对数把幂指数移为乘数，真数需保留整个底数。分子分母在原点两侧均趋于零。",
+            "why_zh": "对数把幂指数移为乘数，真数需保留整个底数。分子分母在原点两侧均趋于零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "把两个根式的极限直接相减",
-              "B": "分别对两根式求导取差",
-              "C": "同乘并同除共轭式，要求共轭式非零",
-              "D": "把差移入同一个根号内"
+              "A": "$(1-2x)/x$",
+              "B": "$\\ln(1-2x)/x$",
+              "C": "$\\ln(2x)/x$",
+              "D": "$\\ln(1-2x)/\\ln x$"
             },
             "distractor_misconceptions": {
               "A": "uc_lhopital_not_indet",
-              "B": "uc_lhopital_power_indet_direct",
-              "D": "uc_equiv_inf_in_sum"
+              "C": "uc_equiv_inf_in_sum",
+              "D": "uc_lhopital_power_indet_direct"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "优先寻找恒等化简，再看导数比是否更简单，连续求导时逐次检验前提。"
+                "prompt_zh": "对幂的整体取对数，确认化简后仍能在原点左右两侧讨论。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$0^0$ 型底数为正，能否对底数、指数各求导一次当成原极限？",
+                "prompt_zh": "当 $x<0$ 且趋近零时，$1-2x$ 在一的哪一侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，要处理对数乘积",
-                  "可以，仿照商求导"
+                  "大于一",
+                  "小于一"
                 ],
-                "sub_expected": "不能，要处理对数乘积",
+                "sub_expected": "大于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用平方差公式可以保留被抵消的下一阶量，避免把两个无穷大当作普通数。 对应结论为“同乘并同除共轭式，要求共轭式非零”。"
+                "prompt_zh": "对数把幂指数移为乘数，真数需保留整个底数。分子分母在原点两侧均趋于零。 对应结论为“$\\ln(1-2x)/x$”。"
               }
             ]
           },
@@ -7675,18 +7675,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "优先寻找恒等化简，再看导数比是否更简单，连续求导时逐次检验前提。"
+                "prompt_zh": "求对数极限时跟踪仿射内层的符号，最后记得还原原式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "经过一次洛必达后分子趋于 2、分母趋于 3，下一步如何做？",
+                "prompt_zh": "若 $\\ln y$ 趋于有限实数 $L$，则 $y$ 趋于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直接作商",
-                  "继续对分子分母求导"
+                  "$L$",
+                  "$e^L$"
                 ],
-                "sub_expected": "直接作商",
+                "sub_expected": "$e^L$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7833,7 +7833,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先明确展开中心及截断次数。要求误差上界时，再看高阶导数的界。"
+              "prompt_zh": "先把小量换成到展开中心的有向距离，再回忆小量符号的比值定义。"
             },
             {
               "level": 2,
@@ -7983,12 +7983,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只知道局部的高阶无穷小关系，就能直接读出指定远点的误差上界吗？",
+            "point_zh": "对指数函数求三次导数，函数形式怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "展开至二次项，拉格朗日余项中的分母是多少？",
+            "point_zh": "若距离缩为一半且沿用相同导数界，这个三阶余项界缩为原来的多少？",
             "required": true
           }
         ],
@@ -7998,47 +7998,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $x_0$ 附近，若 $R_n(x)=o((x-x_0)^n)$，应如何检验这个余项？",
-            "action_zh": "小量记号指定的是相对于 $n$ 次幂的衰减速度，既不要求恒为零，也不直接给出数值上界。",
-            "why_zh": "小量记号指定的是相对于 $n$ 次幂的衰减速度，既不要求恒为零，也不直接给出数值上界。",
+            "prompt_zh": "将 $e^x$ 在零点截到二次项，用拉格朗日余项估计 $x=0.1$ 处的误差，余项本身应写成哪一式？其中 $0<\\xi<0.1$。",
+            "action_zh": "第一项未保留的幂是三次幂。中值点决定高阶导数的取值，幂因子使用待估点到展开中心的距离。",
+            "why_zh": "第一项未保留的幂是三次幂。中值点决定高阶导数的取值，幂因子使用待估点到展开中心的距离。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "只要 $R_n(x)\\to0$",
-              "B": "$R_n(x)/(x-x_0)^n\\to1$",
-              "C": "$R_n(x)/(x-x_0)^n\\to0$",
-              "D": "余项在整个区间恒为零"
+              "A": "$e^\\xi(0.1)^2/2!$",
+              "B": "$e^\\xi(0.1)^3$",
+              "C": "$e^\\xi(0.1)^3/3!$",
+              "D": "$e^\\xi(0.1-\\xi)^3/3!$"
             },
             "distractor_misconceptions": {
               "A": "uc_taylor_remainder_order",
-              "B": "uc_taylor_center_shift_err",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "D": "uc_taylor_center_shift_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先明确展开中心及截断次数。要求误差上界时，再看高阶导数的界。"
+                "prompt_zh": "分别写出截断次数、下一阶导数、展开中心和待估点，避免把中值点作展开中心。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道局部的高阶无穷小关系，就能直接读出指定远点的误差上界吗？",
+                "prompt_zh": "对指数函数求三次导数，函数形式怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，余项在各点都极小",
-                  "不能，缺少在整段上的定量控制"
+                  "变为原式的三倍",
+                  "保持原式"
                 ],
-                "sub_expected": "不能，缺少在整段上的定量控制",
+                "sub_expected": "保持原式",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "小量记号指定的是相对于 $n$ 次幂的衰减速度，既不要求恒为零，也不直接给出数值上界。 对应结论为“$R_n(x)/(x-x_0)^n\\to0$”。"
+                "prompt_zh": "第一项未保留的幂是三次幂。中值点决定高阶导数的取值，幂因子使用待估点到展开中心的距离。 对应结论为“$e^\\xi(0.1)^3/3!$”。"
               }
             ]
           },
@@ -8070,18 +8070,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先明确展开中心及截断次数。要求误差上界时，再看高阶导数的界。"
+                "prompt_zh": "把题设给的导数上界代入余项，再分别计算距离的幂和阶乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开至二次项，拉格朗日余项中的分母是多少？",
+                "prompt_zh": "若距离缩为一半且沿用相同导数界，这个三阶余项界缩为原来的多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2!$",
-                  "$3!$"
+                  "八分之一",
+                  "二分之一"
                 ],
-                "sub_expected": "$3!$",
+                "sub_expected": "八分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8828,7 +8828,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找准幂次和中心，区分导数值与除以阶乘后的系数。"
+              "prompt_zh": "写出标准二次泰勒多项式，对齐同一展开中心的平方项，观察分母。"
             },
             {
               "level": 2,
@@ -8978,12 +8978,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "比较局部展开时，能否把两个不同的最低次系数之差包含在更高阶余项里？",
+            "point_zh": "原多项式最高次是五次，乘以一次多项式后最高能出现几次？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "比较 $x^3$ 项系数时，对应导数需要乘回的阶乘是什么？",
+            "point_zh": "若五次项系数为 $c$，五阶导数在零点的值与它是什么关系？",
             "required": true
           }
         ],
@@ -8993,47 +8993,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $f$ 在 $a$ 附近足够光滑，写作 $f(a+h)=c_0+c_1h+c_2h^2+o(h^2)$，如何由 $c_2$ 还原二阶导数？",
-            "action_zh": "按泰勒公式二次系数为 $f''(a)/2!$，利用展开的唯一性还原。",
-            "why_zh": "按泰勒公式二次系数为 $f''(a)/2!$，利用展开的唯一性还原。",
+            "prompt_zh": "在原点以 $1+x+\\cdots+x^5$ 近似 $1/(1-x)$，两者按“原函数减多项式”作差，精确余项是什么？",
+            "action_zh": "把差乘以 $1-x$ 后，相邻各次幂相消，只剩下一项。再除回原来的因子即可。",
+            "why_zh": "把差乘以 $1-x$ 后，相邻各次幂相消，只剩下一项。再除回原来的因子即可。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$f''(a)=c_2/2$",
-              "B": "$f''(a)=c_2$",
-              "C": "$f''(a)=2c_2$",
-              "D": "$f''(a)=2c_1$"
+              "A": "$(x-1)^6/(1-x)$",
+              "B": "$x^6/[6!(1-x)]$",
+              "C": "$x^6/(1-x)$",
+              "D": "$x^5/(1-x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_taylor_remainder_order",
-              "B": "uc_taylor_center_shift_err",
-              "D": "coefficient_dropped"
+              "A": "uc_taylor_center_shift_err",
+              "B": "coefficient_dropped",
+              "D": "uc_taylor_remainder_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找准幂次和中心，区分导数值与除以阶乘后的系数。"
+                "prompt_zh": "先将多项式与分母相乘，把同次数的两项上下对齐。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较局部展开时，能否把两个不同的最低次系数之差包含在更高阶余项里？",
+                "prompt_zh": "原多项式最高次是五次，乘以一次多项式后最高能出现几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，除以最低次幂就会出现非零常数",
-                  "可以，余项能吸收任意系数"
+                  "五次",
+                  "六次"
                 ],
-                "sub_expected": "不能，除以最低次幂就会出现非零常数",
+                "sub_expected": "六次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按泰勒公式二次系数为 $f''(a)/2!$，利用展开的唯一性还原。 对应结论为“$f''(a)=2c_2$”。"
+                "prompt_zh": "把差乘以 $1-x$ 后，相邻各次幂相消，只剩下一项。再除回原来的因子即可。 对应结论为“$x^6/(1-x)$”。"
               }
             ]
           },
@@ -9065,18 +9065,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找准幂次和中心，区分导数值与除以阶乘后的系数。"
+                "prompt_zh": "把几何展开中指定幂的系数与泰勒公式对照，注意求的是导数值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较 $x^3$ 项系数时，对应导数需要乘回的阶乘是什么？",
+                "prompt_zh": "若五次项系数为 $c$，五阶导数在零点的值与它是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘 $3!$，阶数与次数对应",
-                  "乘 $2!$，把常数项也计入求导次数"
+                  "等于 $c/5!$",
+                  "等于 $5!c$"
                 ],
-                "sub_expected": "乘 $3!$，阶数与次数对应",
+                "sub_expected": "等于 $5!c$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9223,7 +9223,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用对称性判断允许出现的幂次，再用导数确定符号和分母。"
+              "prompt_zh": "在展开式里把自变量换成它的相反数，比较相同幂的系数。"
             },
             {
               "level": 2,
@@ -9373,12 +9373,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "正弦展开中的三次项和反正切展开中的三次项系数相同吗？",
+            "point_zh": "若 $\\alpha=1$，原函数的二阶导数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两次求导后代入零点得到的数，还要除以多少才是二次项系数？",
+            "point_zh": "以 $\\alpha=2$ 反查，直接展开后的平方项系数是多少？",
             "required": true
           }
         ],
@@ -9388,47 +9388,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "在原点附近，关于偶函数的麦克劳林多项式，哪个判断总是成立？设所需各阶导数存在。",
-            "action_zh": "用 $f(-x)=f(x)$，展开后比较两边奇数次幂的系数，它们既互为相反数又必须相等。",
-            "why_zh": "用 $f(-x)=f(x)$，展开后比较两边奇数次幂的系数，它们既互为相反数又必须相等。",
+            "prompt_zh": "在零点附近令 $f(x)=(1+x)^\\alpha$。对任意实数 $\\alpha$，哪一式给出二阶导函数的通式？",
+            "action_zh": "每求一次导数，当前指数变成乘数并减少一，内层斜率一直为一。",
+            "why_zh": "每求一次导数，当前指数变成乘数并减少一，内层斜率一直为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "所有偶次项系数为零",
-              "B": "所有奇次项系数为零",
-              "C": "常数项一定为零",
-              "D": "二次项系数一定为正"
+              "A": "$\\alpha(1+x)^{\\alpha-2}$",
+              "B": "$\\alpha(\\alpha+1)(1+x)^{\\alpha-2}$",
+              "C": "$\\alpha(\\alpha-1)(1+x)^{\\alpha-1}$",
+              "D": "$\\alpha(\\alpha-1)(1+x)^{\\alpha-2}$"
             },
             "distractor_misconceptions": {
-              "A": "uc_taylor_remainder_order",
-              "C": "uc_equiv_inf_in_sum",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "uc_equiv_inf_in_sum",
+              "C": "uc_taylor_remainder_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用对称性判断允许出现的幂次，再用导数确定符号和分母。"
+                "prompt_zh": "把第一次求导后的指数写在旁边，下一次要用哪个数作乘数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦展开中的三次项和反正切展开中的三次项系数相同吗？",
+                "prompt_zh": "若 $\\alpha=1$，原函数的二阶导数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同，都为 $-1/3$",
-                  "不同，分别为 $-1/6,-1/3$"
+                  "恒为零，原函数为一次函数",
+                  "恒为一，一阶导数为一"
                 ],
-                "sub_expected": "不同，分别为 $-1/6,-1/3$",
+                "sub_expected": "恒为零，原函数为一次函数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用 $f(-x)=f(x)$，展开后比较两边奇数次幂的系数，它们既互为相反数又必须相等。 对应结论为“所有奇次项系数为零”。"
+                "prompt_zh": "每求一次导数，当前指数变成乘数并减少一，内层斜率一直为一。 对应结论为“$\\alpha(\\alpha-1)(1+x)^{\\alpha-2}$”。"
               }
             ]
           },
@@ -9460,18 +9460,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用对称性判断允许出现的幂次，再用导数确定符号和分母。"
+                "prompt_zh": "先令自变量为零，再看从导数值转成幂的系数还需要哪一步。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两次求导后代入零点得到的数，还要除以多少才是二次项系数？",
+                "prompt_zh": "以 $\\alpha=2$ 反查，直接展开后的平方项系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三，分母是从常数项起的总项数",
-                  "二，二次幂求两次导产生 $2!$"
+                  "二，来自两个交叉项",
+                  "一，来自 $x$ 与 $x$ 相乘"
                 ],
-                "sub_expected": "二，二次幂求两次导产生 $2!$",
+                "sub_expected": "一，来自 $x$ 与 $x$ 相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9618,7 +9618,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看分母阶数。逐项相减时特别检查负号和阶乘。"
+              "prompt_zh": "把每个未抵消的幂与分母比较，哪些项在作商后会留下非零常数？"
             },
             {
               "level": 2,
@@ -9768,12 +9768,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两项都与 $x$ 等价时，能只用一次项确定差与 $x^3$ 的比值吗？",
+            "point_zh": "正弦在原点的五阶导数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\cos x$ 与 $1-x^2/2$ 的差在零点的首项为哪一个？",
+            "point_zh": "正弦的七阶导函数与三阶导函数有什么关系？",
             "required": true
           }
         ],
@@ -9783,47 +9783,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "在零点附近用佩亚诺型展开计算 $\\lim N(x)/x^m$，若低于 $m$ 次的项都已抵消，知道什么就能直接读出有限极限？",
-            "action_zh": "将含有系数 $c$ 的展开式除以 $x^m$ 后等于 $c+o(1)$。仅控制更低阶的误差还可能漏掉主项。",
-            "why_zh": "将含有系数 $c$ 的展开式除以 $x^m$ 后等于 $c+o(1)$。仅控制更低阶的误差还可能漏掉主项。",
+            "prompt_zh": "把正弦的麦克劳林多项式取到五次，加上题设中的另外三项，和多项式是什么？",
+            "action_zh": "正弦在原点的一、三、五阶导数依次为正一、负一、正一，对应项恰好逐项抵消。",
+            "why_zh": "正弦在原点的一、三、五阶导数依次为正一、负一、正一，对应项恰好逐项抵消。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "只知 $N(x)=o(x^{m-1})$",
-              "B": "$N(x)=cx^m+o(x^m)$",
-              "C": "只知 $N(x)\\to0$",
-              "D": "只知 $N(x)/x^m$ 有界"
+              "A": "零多项式",
+              "B": "$-x^5/120$",
+              "C": "$-x+x^3/6-x^5/120$",
+              "D": "$x^5/120$"
             },
             "distractor_misconceptions": {
-              "A": "uc_taylor_remainder_order",
+              "B": "coefficient_dropped",
               "C": "uc_equiv_inf_in_sum",
-              "D": "coefficient_dropped"
+              "D": "uc_taylor_remainder_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看分母阶数。逐项相减时特别检查负号和阶乘。"
+                "prompt_zh": "把正弦多项式与另外三项分成两行，相同幂次对齐。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两项都与 $x$ 等价时，能只用一次项确定差与 $x^3$ 的比值吗？",
+                "prompt_zh": "正弦在原点的五阶导数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还需判断高阶项",
-                  "能，差必恒为零"
+                  "负一，奇数阶导数都为负",
+                  "正一，四阶导后回到正弦"
                 ],
-                "sub_expected": "不能，还需判断高阶项",
+                "sub_expected": "正一，四阶导后回到正弦",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "将含有系数 $c$ 的展开式除以 $x^m$ 后等于 $c+o(1)$。仅控制更低阶的误差还可能漏掉主项。 对应结论为“$N(x)=cx^m+o(x^m)$”。"
+                "prompt_zh": "正弦在原点的一、三、五阶导数依次为正一、负一、正一，对应项恰好逐项抵消。 对应结论为“零多项式”。"
               }
             ]
           },
@@ -9855,18 +9855,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看分母阶数。逐项相减时特别检查负号和阶乘。"
+                "prompt_zh": "在低次项消去后，把正弦继续展开到分母的阶数，并保留比它更高阶的余项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\cos x$ 与 $1-x^2/2$ 的差在零点的首项为哪一个？",
+                "prompt_zh": "正弦的七阶导函数与三阶导函数有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x^4/24$",
-                  "$-x^4/24$"
+                  "相反，阶数相差四",
+                  "相同，阶数相差四"
                 ],
-                "sub_expected": "$x^4/24$",
+                "sub_expected": "相同，阶数相差四",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10021,7 +10021,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出需要的最高阶，再逐项追踪内层幂的最低次数。合并同阶项后用奇偶性检查。"
+              "prompt_zh": "估算内层的每个幂最多能保留到什么量级，再用一个恰为二阶的小量检验截断是否足够。"
             },
             {
               "level": 2,
@@ -10166,12 +10166,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在零点附近若 $u(x)=O(x^2)$，需展开 $\\ln(1+u(x))$ 到四次精度。对一般这样的 $u$，至少应保留到 $u$ 的几次项？",
+            "point_zh": "令 $u=\\cos x-1$。当 $x\\to0$ 时，$u^2$ 的首个非零项是哪一项？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "若函数为偶函数，零点的麦克劳林多项式可以含非零奇次项吗？",
+            "point_zh": "二次项与四次项相乘，可影响几次项？",
             "required": true
           },
           {
@@ -10186,47 +10186,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "在零点附近若 $u(x)=O(x^2)$，需展开 $\\ln(1+u(x))$ 到四次精度。对一般这样的 $u$，至少应保留到 $u$ 的几次项？",
-            "action_zh": "$u^2$ 可能贡献四次项，$u^3=O(x^6)$，已经不影响四次系数。",
-            "why_zh": "$u^2$ 可能贡献四次项，$u^3=O(x^6)$，已经不影响四次系数。",
+            "prompt_zh": "令 $u=\\cos x-1$。当 $x\\to0$ 时，$u^2$ 的首个非零项是哪一项？",
+            "action_zh": "内层的首项为负的二次项。平方使幂次加倍、系数也平方，内层四次项只有与其他项相乘才会进入平方。",
+            "why_zh": "内层的首项为负的二次项。平方使幂次加倍、系数也平方，内层四次项只有与其他项相乘才会进入平方。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "二次项",
-              "B": "一次项就够了",
-              "C": "三次项才够",
-              "D": "四次项才够"
+              "A": "$-x^2/2$",
+              "B": "$x^4/4$",
+              "C": "$x^4/2$",
+              "D": "$x^4/24$"
             },
             "distractor_misconceptions": {
-              "B": "uc_taylor_remainder_order",
-              "C": "uc_equiv_inf_in_sum",
-              "D": "coefficient_dropped"
+              "A": "uc_taylor_remainder_order",
+              "C": "coefficient_dropped",
+              "D": "uc_equiv_inf_in_sum"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出需要的最高阶，再逐项追踪内层幂的最低次数。合并同阶项后用奇偶性检查。"
+                "prompt_zh": "写出余弦与一之差的最低次项，将整个首项用括号包住再平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若函数为偶函数，零点的麦克劳林多项式可以含非零奇次项吗？",
+                "prompt_zh": "二次项与四次项相乘，可影响几次项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，四阶展开必须含一次项",
-                  "不可以，存在的奇阶导数在零点为零"
+                  "四次项",
+                  "六次项"
                 ],
-                "sub_expected": "不可以，存在的奇阶导数在零点为零",
+                "sub_expected": "六次项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$u^2$ 可能贡献四次项，$u^3=O(x^6)$，已经不影响四次系数。 对应结论为“二次项”。"
+                "prompt_zh": "内层的首项为负的二次项。平方使幂次加倍、系数也平方，内层四次项只有与其他项相乘才会进入平方。 对应结论为“$x^4/4$”。"
               }
             ]
           },
@@ -10258,18 +10258,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出需要的最高阶，再逐项追踪内层幂的最低次数。合并同阶项后用奇偶性检查。"
+                "prompt_zh": "用 $u$ 展开对数，来自内层本身与内层平方的四次项都要计入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u=x+O(x^3)$，则 $u^4$ 展开到四阶是什么？",
+                "prompt_zh": "$\\ln(1+u)$ 的二次项系数由哪一个值给出？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$o(x^4)$",
-                  "$x^4+o(x^4)$"
+                  "二阶导数在零点的值除以二",
+                  "一阶导数在零点的值除以二"
                 ],
-                "sub_expected": "$x^4+o(x^4)$",
+                "sub_expected": "二阶导数在零点的值除以二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10417,7 +10417,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先由有限性消去低次项，再设同次项的系数等于目标极限。"
+              "prompt_zh": "若相除后存在有限极限，分子能否含有低于分母次数的非零项？再看极限值提供的约束。"
             },
             {
               "level": 2,
@@ -10567,12 +10567,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "目标极限非零，还要把与分母同次的分子系数设成零吗？",
+            "point_zh": "若 $r=o(x^3)$，则 $r/x^3$ 在零点的极限怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "展开 $\\ln(1+x)$ 时，二次项系数的符号是什么？",
+            "point_zh": "若常数项已消掉而一次项系数非零，用三次幂去除会怎样？",
             "required": true
           }
         ],
@@ -10582,47 +10582,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "设 $c_0+c_1x+c_2x^2+o(x^2)$ 除以 $x^2$ 后趋于 3，系数必须满足什么条件？",
-            "action_zh": "有限极限排除所有比二次幂低的非零项，二次系数则要等于目标极限。",
-            "why_zh": "有限极限排除所有比二次幂低的非零项，二次系数则要等于目标极限。",
+            "prompt_zh": "对一般函数 $n$ 和任意给定的实数 $L$，哪一种写法与 $n(x)/x^3$ 在零点有极限 $L$ 等价？",
+            "action_zh": "将商写成极限值加一个趋零量，乘回分母后，误差就是比分母更高阶的小量。",
+            "why_zh": "将商写成极限值加一个趋零量，乘回分母后，误差就是比分母更高阶的小量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$c_0=3,\\ c_1=c_2=0$",
-              "B": "$c_0=c_1=c_2=0$",
-              "C": "$c_0=c_1=0,\\ c_2=3$",
-              "D": "只要 $c_2=3$ 即可"
+              "A": "$n(x)=Lx^2+o(x^2)$",
+              "B": "$n(x)=L+o(1)$",
+              "C": "$n(x)=6Lx^3+o(x^3)$",
+              "D": "$n(x)=Lx^3+o(x^3)$"
             },
             "distractor_misconceptions": {
               "A": "uc_taylor_remainder_order",
               "B": "uc_equiv_inf_in_sum",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先由有限性消去低次项，再设同次项的系数等于目标极限。"
+                "prompt_zh": "先把商与极限的差记为一个无穷小，再把分母乘回。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "目标极限非零，还要把与分母同次的分子系数设成零吗？",
+                "prompt_zh": "若 $r=o(x^3)$，则 $r/x^3$ 在零点的极限怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要，同次项决定非零极限",
-                  "要，所有已写项都必须消失"
+                  "只保证有界",
+                  "等于零"
                 ],
-                "sub_expected": "不要，同次项决定非零极限",
+                "sub_expected": "等于零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "有限极限排除所有比二次幂低的非零项，二次系数则要等于目标极限。 对应结论为“$c_0=c_1=0,\\ c_2=3$”。"
+                "prompt_zh": "将商写成极限值加一个趋零量，乘回分母后，误差就是比分母更高阶的小量。 对应结论为“$n(x)=Lx^3+o(x^3)$”。"
               }
             ]
           },
@@ -10654,18 +10654,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先由有限性消去低次项，再设同次项的系数等于目标极限。"
+                "prompt_zh": "逐次比较给定多项式与三次量级，若某项次数更低，检查更高次项能否抵消它。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开 $\\ln(1+x)$ 时，二次项系数的符号是什么？",
+                "prompt_zh": "若常数项已消掉而一次项系数非零，用三次幂去除会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负",
-                  "正"
+                  "一次项本身趋零，所以商也趋零",
+                  "主项的绝对值无界"
                 ],
-                "sub_expected": "负",
+                "sub_expected": "主项的绝对值无界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11114,7 +11114,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查展开点、目标点和二者之间的距离，注意使用哪一阶余项。"
+              "prompt_zh": "从展开中心的函数值开始，写出一阶项，再定位第一项未被保留的导数。"
             },
             {
               "level": 2,
@@ -11264,12 +11264,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从区间内一点向较近的端点展开，距离最多为区间长度的多少？",
+            "point_zh": "左右两次展开中的二次余项，其距离平方是否相同？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "二次泰勒多项式的拉格朗日余项用几阶导数？",
+            "point_zh": "若两个实数的平均数为负，它们能否都严格大于这个平均数？",
             "required": true
           }
         ],
@@ -11279,47 +11279,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $f'(c)=0$ 且 $f$ 在区间上二阶连续可导，向另一点 $x$ 展开，$f(x)-f(c)$ 可以写成什么形式？",
-            "action_zh": "展开到一次项，再用介于两点间的二阶导数表示拉格朗日余项，一次项因驻点条件消失。",
-            "why_zh": "展开到一次项，再用介于两点间的二阶导数表示拉格朗日余项，一次项因驻点条件消失。",
+            "prompt_zh": "从 $1$ 向 $0$ 和 $2$ 分别作一阶泰勒展开。按左、右顺序，一阶项的通式分别是什么？",
+            "action_zh": "两个增量大小相等、方向相反。一阶项以同一中心的一阶导数乘各自的有向增量。",
+            "why_zh": "两个增量大小相等、方向相反。一阶项以同一中心的一阶导数乘各自的有向增量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$f''(\\xi)(x-c)^2/6$",
-              "B": "$f''(\\xi)(x-c)^2/2$",
-              "C": "$f'(\\xi)(x-c)^2/2$",
-              "D": "$f''(c)(x-c)^2/2$ 恒成立"
+              "A": "$0$ 与 $2f'(1)$",
+              "B": "$-f'(1)$ 与 $f'(1)$",
+              "C": "$f''(1)/2$ 与 $f''(1)/2$",
+              "D": "$f'(1)$ 与 $f'(1)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_taylor_remainder_order",
-              "C": "uc_taylor_center_shift_err",
+              "A": "uc_taylor_center_shift_err",
+              "C": "uc_taylor_remainder_order",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查展开点、目标点和二者之间的距离，注意使用哪一阶余项。"
+                "prompt_zh": "先只计算两个目标点减去中心的差，保留它们的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从区间内一点向较近的端点展开，距离最多为区间长度的多少？",
+                "prompt_zh": "左右两次展开中的二次余项，其距离平方是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一半",
-                  "四分之一"
+                  "相反，目标点位于不同方向",
+                  "相同，两次距离均为一"
                 ],
-                "sub_expected": "一半",
+                "sub_expected": "相同，两次距离均为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "展开到一次项，再用介于两点间的二阶导数表示拉格朗日余项，一次项因驻点条件消失。 对应结论为“$f''(\\xi)(x-c)^2/2$”。"
+                "prompt_zh": "两个增量大小相等、方向相反。一阶项以同一中心的一阶导数乘各自的有向增量。 对应结论为“$-f'(1)$ 与 $f'(1)$”。"
               }
             ]
           },
@@ -11351,18 +11351,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查展开点、目标点和二者之间的距离，注意使用哪一阶余项。"
+                "prompt_zh": "将两个展开相加来消去未知斜率。比较两个中值点处二阶导数的平均值与其中较小者。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二次泰勒多项式的拉格朗日余项用几阶导数？",
+                "prompt_zh": "若两个实数的平均数为负，它们能否都严格大于这个平均数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三阶",
-                  "二阶"
+                  "不能，两者的和会超过平均数的两倍",
+                  "能，因为平均数为负"
                 ],
-                "sub_expected": "三阶",
+                "sub_expected": "不能，两者的和会超过平均数的两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11509,7 +11509,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从导数已知的点展开，用距离平方和阶乘估计另一点的函数值。"
+              "prompt_zh": "先在极值点应用一阶必要条件，看看展开式中哪些未知量能消去。"
             },
             {
               "level": 2,
@@ -11659,12 +11659,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "极值点在区间内部，是否自动到两端距离相等？",
+            "point_zh": "点一是否是原区间的内点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从两端向中点展开时，两个余项里的中值点需要相同吗？",
+            "point_zh": "左端值减中心值的差为负，二阶余项中的平方因子会改变这个符号吗？",
             "required": true
           }
         ],
@@ -11674,19 +11674,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "在区间内部取到最大值且可导，为什么适宜选该点为泰勒展开中心？",
-            "action_zh": "内部极值且可导使 $f'(c)=0$。于是函数差可直接由二阶导数的中值表示。",
-            "why_zh": "内部极值且可导使 $f'(c)=0$。于是函数差可直接由二阶导数的中值表示。",
+            "prompt_zh": "已知 $f\\in C^2[0,2]$ 且在 $1$ 处取最大值。向左端点作一阶泰勒展开时，一阶项为什么为零？",
+            "action_zh": "展开中心位于区间内部，可以从两侧考察导数，费马定理适用。一次项虽然消去，距离仍为一。",
+            "why_zh": "展开中心位于区间内部，可以从两侧考察导数，费马定理适用。一次项虽然消去，距离仍为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "二阶导数必为零",
-              "B": "费马引理使一次项系数为零",
-              "C": "该点必是区间中点",
-              "D": "任意高阶余项自动消失"
+              "A": "一阶泰勒公式本来就不含一次项",
+              "B": "中心为可导内点极大值点，故 $f'(1)=0$",
+              "C": "左端点取到最小值，故 $f'(0)=0$",
+              "D": "展开点和目标点重合，增量为零"
             },
             "distractor_misconceptions": {
               "A": "uc_taylor_remainder_order",
@@ -11697,24 +11697,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从导数已知的点展开，用距离平方和阶乘估计另一点的函数值。"
+                "prompt_zh": "先画出整个给定区间，再对照真正的展开中心与左端点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "极值点在区间内部，是否自动到两端距离相等？",
+                "prompt_zh": "点一是否是原区间的内点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，所有极值点都在中点",
-                  "不一定，只知较近距离不超过半个区间长度"
+                  "否，它是向左展开时的右端点",
+                  "是，严格位于零与二之间"
                 ],
-                "sub_expected": "不一定，只知较近距离不超过半个区间长度",
+                "sub_expected": "是，严格位于零与二之间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "内部极值且可导使 $f'(c)=0$。于是函数差可直接由二阶导数的中值表示。 对应结论为“费马引理使一次项系数为零”。"
+                "prompt_zh": "展开中心位于区间内部，可以从两侧考察导数，费马定理适用。一次项虽然消去，距离仍为一。 对应结论为“中心为可导内点极大值点，故 $f'(1)=0$”。"
               }
             ]
           },
@@ -11746,18 +11746,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从导数已知的点展开，用距离平方和阶乘估计另一点的函数值。"
+                "prompt_zh": "将左端函数值与中心函数值作差，保留带阶乘的二阶余项，并核对中值点的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从两端向中点展开时，两个余项里的中值点需要相同吗？",
+                "prompt_zh": "左端值减中心值的差为负，二阶余项中的平方因子会改变这个符号吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，才能相减",
-                  "不需要，分别估计即可"
+                  "会，向左展开要额外取负号",
+                  "不会，距离平方为正"
                 ],
-                "sub_expected": "不需要，分别估计即可",
+                "sub_expected": "不会，距离平方为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12498,7 +12498,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认最值是否取得、区间是否含端点，以及方程要求多少个不同的根。"
+              "prompt_zh": "找出离违反严格不等式最近的那个函数值，确认它能否真的取到。"
             },
             {
               "level": 2,
@@ -12648,12 +12648,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "水平线与曲线相切时，一个二重根能否算作两个不同实根？",
+            "point_zh": "去分母后，零会成为二次方程的根吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在开区间只有下确界但取不到时，严格不等式的阈值能否等于下确界？",
+            "point_zh": "当判别式等于零时，二次方程提供几个不同的实根？",
             "required": true
           }
         ],
@@ -12663,47 +12663,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "设 $g$ 在闭区间上连续，最小值为 $m$。欲使 $g(x)>s$ 在该区间恒成立，参数应满足什么条件？",
-            "action_zh": "最小值在某点达到，该点排除了 $s=m$。若 $s<m$，其余各点也都满足不等式。",
-            "why_zh": "最小值在某点达到，该点排除了 $s=m$。若 $s<m$，其余各点也都满足不等式。",
+            "prompt_zh": "将 $x+1/x=2n$ 限制于 $x>0$ 并去分母，所得二次方程若有两个不同实根，两根之和与积分别是多少？",
+            "action_zh": "把等式乘以正的未知数并移项，首项系数与常数项都是一。根之和为一次项系数的相反数。",
+            "why_zh": "把等式乘以正的未知数并移项，首项系数与常数项都是一。根之和为一次项系数的相反数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$s\\le m$",
-              "B": "$s<m$",
-              "C": "$s>m$",
-              "D": "只需 $s$ 小于最大值"
+              "A": "和为 $2n$，积为负一",
+              "B": "和为 $2n$，积为零",
+              "C": "和为 $-2n$，积为一",
+              "D": "和为 $2n$，积为一"
             },
             "distractor_misconceptions": {
-              "A": "uc_ineq_mono_endpt_sign",
-              "C": "uc_fermat_boundary_non_diff",
-              "D": "uc_domain_comp_inv_miss"
+              "A": "uc_domain_comp_inv_miss",
+              "B": "uc_fermat_boundary_non_diff",
+              "C": "uc_ineq_mono_endpt_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认最值是否取得、区间是否含端点，以及方程要求多少个不同的根。"
+                "prompt_zh": "先标明自变量的取值范围，再用两个一次因子相乘来对照系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水平线与曲线相切时，一个二重根能否算作两个不同实根？",
+                "prompt_zh": "去分母后，零会成为二次方程的根吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，只有一个横坐标",
-                  "能，重数为二就有两个点"
+                  "会，两边都乘过未知数",
+                  "不会，代入后常数项非零"
                 ],
-                "sub_expected": "不能，只有一个横坐标",
+                "sub_expected": "不会，代入后常数项非零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "最小值在某点达到，该点排除了 $s=m$。若 $s<m$，其余各点也都满足不等式。 对应结论为“$s<m$”。"
+                "prompt_zh": "把等式乘以正的未知数并移项，首项系数与常数项都是一。根之和为一次项系数的相反数。 对应结论为“和为 $2n$，积为一”。"
               }
             ]
           },
@@ -12735,18 +12735,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认最值是否取得、区间是否含端点，以及方程要求多少个不同的根。"
+                "prompt_zh": "结合判别式、两根的符号和是否重合，分别测试参数的两个临界值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在开区间只有下确界但取不到时，严格不等式的阈值能否等于下确界？",
+                "prompt_zh": "当判别式等于零时，二次方程提供几个不同的实根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，区间内所有值都比它大",
-                  "不能，仍必须严格小于"
+                  "两个，按重数计",
+                  "一个，重合的根只计一次"
                 ],
-                "sub_expected": "能，区间内所有值都比它大",
+                "sub_expected": "一个，重合的根只计一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12893,7 +12893,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确认函数在考察点连续，分清一阶导数变号和曲线改变凹凸性。"
+              "prompt_zh": "二阶导数判别法失效时，回到邻域内的函数值比较或导数符号，注意应考察哪一阶导数。"
             },
             {
               "level": 2,
@@ -13043,12 +13043,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一阶导数由负变正，函数先减后增，对应哪种局部极值？",
+            "point_zh": "当 $x<0$ 时，$x^5$ 的符号怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当一阶与二阶导数均为零，$x^4$ 和 $x^3$ 在原点的极值性质相同吗？",
+            "point_zh": "非零实数的六次幂可能等于零吗？",
             "required": true
           }
         ],
@@ -13058,47 +13058,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "可导函数在内点 $a$ 取得局部极值时，若 $f''(a)=0$，还能怎样进一步判断极值类型？",
-            "action_zh": "二阶判据在此不提供类型信息。两侧的一阶导数若严格变号，就能判断先增后减还是先减后增。",
-            "why_zh": "二阶判据在此不提供类型信息。两侧的一阶导数若严格变号，就能判断先增后减还是先减后增。",
+            "prompt_zh": "在零点左右分别考察 $y=-x^6$ 的一阶导数，正确的符号顺序是哪一个？",
+            "action_zh": "一阶导数含负的常数因子与奇次幂。奇次幂过原点变号，再由负号翻转两侧符号。",
+            "why_zh": "一阶导数含负的常数因子与奇次幂。奇次幂过原点变号，再由负号翻转两侧符号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "仅由二阶导数为零断定极大",
-              "B": "只看函数值是否为零",
-              "C": "只看三阶导数是否存在",
-              "D": "比较 $f'$ 在该点左右的符号"
+              "A": "左正右负",
+              "B": "两侧都为零，因原点是驻点",
+              "C": "左负右正",
+              "D": "两侧均为负，因二阶导数不为正"
             },
             "distractor_misconceptions": {
-              "A": "uc_fermat_boundary_non_diff",
-              "B": "uc_inflection_f2_zero_only",
-              "C": "uc_ineq_mono_endpt_sign"
+              "B": "uc_fermat_boundary_non_diff",
+              "C": "uc_ineq_mono_endpt_sign",
+              "D": "uc_inflection_f2_zero_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认函数在考察点连续，分清一阶导数变号和曲线改变凹凸性。"
+                "prompt_zh": "先写出幂次降低后是奇数还是偶数，再把原有负号带回。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一阶导数由负变正，函数先减后增，对应哪种局部极值？",
+                "prompt_zh": "当 $x<0$ 时，$x^5$ 的符号怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "极大值",
-                  "极小值"
+                  "负，奇次幂保留符号",
+                  "正，乘方后都非负"
                 ],
-                "sub_expected": "极小值",
+                "sub_expected": "负，奇次幂保留符号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "二阶判据在此不提供类型信息。两侧的一阶导数若严格变号，就能判断先增后减还是先减后增。 对应结论为“比较 $f'$ 在该点左右的符号”。"
+                "prompt_zh": "一阶导数含负的常数因子与奇次幂。奇次幂过原点变号，再由负号翻转两侧符号。 对应结论为“左正右负”。"
               }
             ]
           },
@@ -13130,18 +13130,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认函数在考察点连续，分清一阶导数变号和曲线改变凹凸性。"
+                "prompt_zh": "比较零点值和两侧邻点的值，区分严格极值与拐点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当一阶与二阶导数均为零，$x^4$ 和 $x^3$ 在原点的极值性质相同吗？",
+                "prompt_zh": "非零实数的六次幂可能等于零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同，都是极小值",
-                  "不同，一个有极小值，一个没有极值"
+                  "不可能，必为正数",
+                  "可能，两个异号数的幂会抵消"
                 ],
-                "sub_expected": "不同，一个有极小值，一个没有极值",
+                "sub_expected": "不可能，必为正数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13288,7 +13288,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出全部内点候选，再把两端函数值加入同一张比较表。"
+              "prompt_zh": "按候选点是否存在有限导数来分类，只在适用的情况下使用费马定理。"
             },
             {
               "level": 2,
@@ -13438,12 +13438,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "没有内部驻点时，就可以只看两个端点吗？",
+            "point_zh": "在 $x<-1$ 的区段，原式化为何式？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "同一个最大值能同时在端点与内点取得吗？",
+            "point_zh": "区间左右端点到折点的距离相同吗？",
             "required": true
           }
         ],
@@ -13453,47 +13453,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t11.s2",
             "answer_type": "choice",
-            "prompt_zh": "在闭区间上连续的函数若在内部点达到绝对最小值，该点必须满足哪个条件？",
-            "action_zh": "费马引理只对可导内点给出驻点条件，内部的尖点也可能使函数值最小。",
-            "why_zh": "费马引理只对可导内点给出驻点条件，内部的尖点也可能使函数值最小。",
+            "prompt_zh": "在 $[-2,2]$ 上对 $f(x)=|x+1|$ 分段，唯一的内部折点在哪里，左右斜率如何？",
+            "action_zh": "绝对值内的线性式为零时换段，左段取相反数，右段取原式，故斜率不同。",
+            "why_zh": "绝对值内的线性式为零时换段，左段取相反数，右段取原式，故斜率不同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "若导数存在则为零，也可能不可导",
-              "B": "必定具有正的二阶导数",
-              "C": "一定是驻点",
-              "D": "只可能是不可导点"
+              "A": "在 $-1$，左负右正",
+              "B": "在 $1$，左正右负",
+              "C": "没有折点，因为分段处连续",
+              "D": "在 $-2$，两侧斜率互为相反数"
             },
             "distractor_misconceptions": {
-              "B": "uc_fermat_boundary_non_diff",
-              "C": "uc_ineq_mono_endpt_sign",
+              "B": "uc_ineq_mono_endpt_sign",
+              "C": "uc_fermat_boundary_non_diff",
               "D": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出全部内点候选，再把两端函数值加入同一张比较表。"
+                "prompt_zh": "找到绝对值内部表达式变号的位置，再去掉两段上的绝对值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "没有内部驻点时，就可以只看两个端点吗？",
+                "prompt_zh": "在 $x<-1$ 的区段，原式化为何式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，内部还可能有不可导点",
-                  "可以，无驻点必然单调"
+                  "$-x-1$",
+                  "$x+1$"
                 ],
-                "sub_expected": "不一定，内部还可能有不可导点",
+                "sub_expected": "$-x-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "费马引理只对可导内点给出驻点条件，内部的尖点也可能使函数值最小。 对应结论为“若导数存在则为零，也可能不可导”。"
+                "prompt_zh": "绝对值内的线性式为零时换段，左段取相反数，右段取原式，故斜率不同。 对应结论为“在 $-1$，左负右正”。"
               }
             ]
           },
@@ -13525,18 +13525,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出全部内点候选，再把两端函数值加入同一张比较表。"
+                "prompt_zh": "把折点和两个端点逐个代入，再利用每一段的斜率排除遗漏。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一个最大值能同时在端点与内点取得吗？",
+                "prompt_zh": "区间左右端点到折点的距离相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，函数值可能相同",
-                  "不能，最大值点总唯一"
+                  "相同，区间关于原点对称",
+                  "不同，折点在区间中点左边"
                 ],
-                "sub_expected": "能，函数值可能相同",
+                "sub_expected": "不同，折点在区间中点左边",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13683,7 +13683,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写明可行区间，检验驻点两侧的单调性，不把解方程当成最终证明。"
+              "prompt_zh": "以驻点为分界，要让它的函数值小于任一侧的所有其他值，两侧分别怎样变化就足够？"
             },
             {
               "level": 2,
@@ -13833,12 +13833,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "驻点唯一时有无可能是水平拐点？",
+            "point_zh": "当 $x=1$ 时，原多项式的值是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正容积的方底水箱，若底边趋于零，高将如何变化？",
+            "point_zh": "小的正数 $h$ 与 $-h$ 的三次幂有什么关系？",
             "required": true
           }
         ],
@@ -13848,19 +13848,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "在开区间内 $f$ 可导，且只有一个驻点 $c$。下列哪一个条件足以使 $c$ 是唯一全局最小值点？",
-            "action_zh": "对整个可行区间用导数符号建立单调性，先严格递减再严格递增便能作全局比较。",
-            "why_zh": "对整个可行区间用导数符号建立单调性，先严格递减再严格递增便能作全局比较。",
+            "prompt_zh": "把 $f(x)=x^3-3x^2+3x+1$ 写成以 $1$ 为中心的形式，哪一项给出精确恒等式？",
+            "action_zh": "展开平移后的立方可重现全部非常数项，剩余常数用中心的函数值确定。",
+            "why_zh": "展开平移后的立方可重现全部非常数项，剩余常数用中心的函数值确定。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "仅知 $f'(c)=0$",
-              "B": "$c$ 左侧导数恒负，右侧恒正",
-              "C": "$c$ 两侧导数均为正",
-              "D": "$f''(c)=0$"
+              "A": "$(x-1)^2+2$",
+              "B": "$(x-1)^3+2$",
+              "C": "$x^3+1$",
+              "D": "$-(x-1)^3+2$"
             },
             "distractor_misconceptions": {
               "A": "uc_fermat_boundary_non_diff",
@@ -13871,24 +13871,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写明可行区间，检验驻点两侧的单调性，不把解方程当成最终证明。"
+                "prompt_zh": "令 $h=x-1$，写出 $x=1+h$ 并按 $h$ 的次数合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "驻点唯一时有无可能是水平拐点？",
+                "prompt_zh": "当 $x=1$ 时，原多项式的值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，必为极值点",
-                  "有，立方函数就是一例"
+                  "二，代入后为 $1-3+3+1$",
+                  "零，驻点处函数值为零"
                 ],
-                "sub_expected": "有，立方函数就是一例",
+                "sub_expected": "二，代入后为 $1-3+3+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对整个可行区间用导数符号建立单调性，先严格递减再严格递增便能作全局比较。 对应结论为“$c$ 左侧导数恒负，右侧恒正”。"
+                "prompt_zh": "展开平移后的立方可重现全部非常数项，剩余常数用中心的函数值确定。 对应结论为“$(x-1)^3+2$”。"
               }
             ]
           },
@@ -13920,18 +13920,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写明可行区间，检验驻点两侧的单调性，不把解方程当成最终证明。"
+                "prompt_zh": "比较驻点两侧函数值相对中心高度的符号，别只考察斜率在中心的取值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正容积的方底水箱，若底边趋于零，高将如何变化？",
+                "prompt_zh": "小的正数 $h$ 与 $-h$ 的三次幂有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "趋于零",
-                  "趋于正无穷"
+                  "相等，都是正数",
+                  "互为相反数"
                 ],
-                "sub_expected": "趋于正无穷",
+                "sub_expected": "互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14078,7 +14078,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查产量是否可行，注意总利润与单位产量平均成本的定义域不同。"
+              "prompt_zh": "先用总量写出利润的定义，再按产量求导，分清总量和平均量。"
             },
             {
               "level": 2,
@@ -14228,12 +14228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "平均成本 $C(Q)/Q$ 能否直接在零产量代入？",
+            "point_zh": "若正产量加倍，单位产品分担的固定成本如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若利润导数在整个可行区间内部恒正，最大利润在何处取得（闭区间且利润连续）？",
+            "point_zh": "从候选产量中筛选时，负的代数根能作为答案吗？",
             "required": true
           }
         ],
@@ -14243,19 +14243,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t11.s4",
             "answer_type": "choice",
-            "prompt_zh": "在产量 $Q$ 的内部可导点，若总收益为 $R(Q)$、总成本为 $C(Q)$，利润的一阶导数是什么？",
-            "action_zh": "利润是总收益减总成本，分别求导得到边际收益减边际成本。",
-            "why_zh": "利润是总收益减总成本，分别求导得到边际收益减边际成本。",
+            "prompt_zh": "对 $Q>0$ 和 $C(Q)=100+Q^2$，哪一个式子表示平均成本，且定义域正确？",
+            "action_zh": "将总成本按单位产量分摊，固定部分和变动部分都要除以正的产量。",
+            "why_zh": "将总成本按单位产量分摊，固定部分和变动部分都要除以正的产量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$R(Q)-C(Q)$",
-              "B": "$R'(Q)-C'(Q)$",
-              "C": "$R'(Q)+C'(Q)$",
-              "D": "$R(Q)/Q-C(Q)/Q$"
+              "A": "$2Q$，要求 $Q>0$",
+              "B": "$100/Q+Q$，要求 $Q>0$",
+              "C": "$100+Q^2$，要求 $Q>0$",
+              "D": "$100/Q+Q$，允许 $Q=0$"
             },
             "distractor_misconceptions": {
               "A": "uc_econ_demand_elasticity_err",
@@ -14266,24 +14266,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查产量是否可行，注意总利润与单位产量平均成本的定义域不同。"
+                "prompt_zh": "把总额分给每件产品，注意固定成本如何随产量摊薄。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平均成本 $C(Q)/Q$ 能否直接在零产量代入？",
+                "prompt_zh": "若正产量加倍，单位产品分担的固定成本如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，分母为零",
-                  "能，零产量的平均成本为零"
+                  "不变，因为固定成本不变",
+                  "变为原来的一半"
                 ],
-                "sub_expected": "不能，分母为零",
+                "sub_expected": "变为原来的一半",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利润是总收益减总成本，分别求导得到边际收益减边际成本。 对应结论为“$R'(Q)-C'(Q)$”。"
+                "prompt_zh": "将总成本按单位产量分摊，固定部分和变动部分都要除以正的产量。 对应结论为“$100/Q+Q$，要求 $Q>0$”。"
               }
             ]
           },
@@ -14315,18 +14315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查产量是否可行，注意总利润与单位产量平均成本的定义域不同。"
+                "prompt_zh": "分析正半轴上的导数符号，或对两个正项作均值不等式估计，确认等号何时可取。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若利润导数在整个可行区间内部恒正，最大利润在何处取得（闭区间且利润连续）？",
+                "prompt_zh": "从候选产量中筛选时，负的代数根能作为答案吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "右端点",
-                  "左端点"
+                  "不能，它超出可行范围",
+                  "能，只要满足驻点方程"
                 ],
-                "sub_expected": "右端点",
+                "sub_expected": "不能，它超出可行范围",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14471,7 +14471,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查曲线在候选点是否连续，再考察两边的弯曲方向。"
+              "prompt_zh": "想象沿曲线从左向右移动。弯曲的方向由候选点本身决定，还是要比较两侧的一段曲线？"
             },
             {
               "level": 2,
@@ -14621,12 +14621,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若一阶导数变号，能否据此直接断定存在拐点？",
+            "point_zh": "直线的斜率沿横轴怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x^3$ 在原点两侧的二阶导数是什么符号？",
+            "point_zh": "若二阶导函数是一条斜率非零的直线，它在横轴交点两侧的符号如何？",
             "required": true
           }
         ],
@@ -14636,19 +14636,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "设二阶导数在 $a$ 两边都存在且严格同号。若 $f''(a)=0$，该零点本身能否表明凹凸性改变？",
-            "action_zh": "例如 $x^4$ 在零点二阶导数为零，邻近两侧却同为正。判断拐点要看曲线的凹凸性是否改变。",
-            "why_zh": "例如 $x^4$ 在零点二阶导数为零，邻近两侧却同为正。判断拐点要看曲线的凹凸性是否改变。",
+            "prompt_zh": "给曲线 $(x-2)^3$ 加上线性项 $x$，会怎样影响二阶导数？",
+            "action_zh": "求导运算对和式可逐项进行，线性项仅在一阶导数中贡献常数，继续求导后消失。",
+            "why_zh": "求导运算对和式可逐项进行，线性项仅在一阶导数中贡献常数，继续求导后消失。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "能，二阶导数为零就等于变号",
-              "B": "能，且必为水平拐点",
-              "C": "不能，两边弯曲方向相同",
-              "D": "能，且一阶导数也必为零"
+              "A": "整体加一，因为加项的一阶导数为一",
+              "B": "变成零，因为线性项没有弯曲",
+              "C": "完全不变，因为加项的二阶导数为零",
+              "D": "两侧交换符号，因为曲线发生平移"
             },
             "distractor_misconceptions": {
               "A": "uc_inflection_f2_zero_only",
@@ -14659,24 +14659,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查曲线在候选点是否连续，再考察两边的弯曲方向。"
+                "prompt_zh": "分开处理两个加项，看看每一项还能保留到第几次求导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一阶导数变号，能否据此直接断定存在拐点？",
+                "prompt_zh": "直线的斜率沿横轴怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，单调性变化等于凹凸性变化",
-                  "不能，它通常用于判断极值"
+                  "随横坐标线性增加",
+                  "为常数，没有变化"
                 ],
-                "sub_expected": "不能，它通常用于判断极值",
+                "sub_expected": "为常数，没有变化",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "例如 $x^4$ 在零点二阶导数为零，邻近两侧却同为正。判断拐点要看曲线的凹凸性是否改变。 对应结论为“不能，两边弯曲方向相同”。"
+                "prompt_zh": "求导运算对和式可逐项进行，线性项仅在一阶导数中贡献常数，继续求导后消失。 对应结论为“完全不变，因为加项的二阶导数为零”。"
               }
             ]
           },
@@ -14708,18 +14708,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查曲线在候选点是否连续，再考察两边的弯曲方向。"
+                "prompt_zh": "找出二阶导函数变号的点，并确认曲线在这里连续。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x^3$ 在原点两侧的二阶导数是什么符号？",
+                "prompt_zh": "若二阶导函数是一条斜率非零的直线，它在横轴交点两侧的符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两边都为正",
-                  "左负右正"
+                  "两侧同号",
+                  "严格相反"
                 ],
-                "sub_expected": "左负右正",
+                "sub_expected": "严格相反",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14866,7 +14866,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开计算正负无穷两端，同时在有限的可疑点检查单侧无穷极限。"
+              "prompt_zh": "斜率只决定方向。把相同斜率的过原点直线作为参照，观察两条曲线的高度差。"
             },
             {
               "level": 2,
@@ -15016,12 +15016,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "函数在某点有一侧趋于正无穷，另一侧趋于零，还能有铅直渐近线吗？",
+            "point_zh": "把 $f(x)$ 再除以 $x$，新的分母展开是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若水平渐近线为 $y=3$，同一方向上 $f(x)/x$ 的极限是多少？",
+            "point_zh": "长除法中最后若只余 $3/(x+1)$，这一部分在正无穷远处会怎样？",
             "required": true
           }
         ],
@@ -15031,47 +15031,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "已知 $x\\to+\\infty$ 时 $f(x)/x\\to k\\ne0$，还需什么条件才能确定斜渐近线 $y=kx+b$？",
-            "action_zh": "到候选直线的距离为 $|f(x)-kx-b|/\\sqrt{1+k^2}$，它趋于零才给出所需渐近线。",
-            "why_zh": "到候选直线的距离为 $|f(x)-kx-b|/\\sqrt{1+k^2}$，它趋于零才给出所需渐近线。",
+            "prompt_zh": "对 $f(x)=(2x^2+x+2)/(x+1)$，先求正无穷处 $f(x)/x$ 的极限，结果是多少？",
+            "action_zh": "将外面的自变量乘入分母后，分子分母同为二次多项式，比值由最高次项系数决定。",
+            "why_zh": "将外面的自变量乘入分母后，分子分母同为二次多项式，比值由最高次项系数决定。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "只要 $f(x)$ 无界",
-              "B": "$f(x)-kx\\to b$ 且 $b$ 有限",
-              "C": "$f(x)-kx$ 有界就够",
-              "D": "$f(x)-kx\\to+\\infty$"
+              "A": "负一",
+              "B": "二",
+              "C": "发散到正无穷",
+              "D": "负二"
             },
             "distractor_misconceptions": {
               "A": "uc_asymptote_oblique_miss",
-              "C": "uc_one_sided_lim_sign",
-              "D": "uc_limit_arith_exist_req"
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开计算正负无穷两端，同时在有限的可疑点检查单侧无穷极限。"
+                "prompt_zh": "把商写成一个分式，检查分母的最高次数和系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "函数在某点有一侧趋于正无穷，另一侧趋于零，还能有铅直渐近线吗？",
+                "prompt_zh": "把 $f(x)$ 再除以 $x$，新的分母展开是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，一侧无穷已足够",
-                  "不能，必须两侧均无穷"
+                  "$x+1$",
+                  "$x^2+x$"
                 ],
-                "sub_expected": "能，一侧无穷已足够",
+                "sub_expected": "$x^2+x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "到候选直线的距离为 $|f(x)-kx-b|/\\sqrt{1+k^2}$，它趋于零才给出所需渐近线。 对应结论为“$f(x)-kx\\to b$ 且 $b$ 有限”。"
+                "prompt_zh": "将外面的自变量乘入分母后，分子分母同为二次多项式，比值由最高次项系数决定。 对应结论为“二”。"
               }
             ]
           },
@@ -15103,18 +15103,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开计算正负无穷两端，同时在有限的可疑点检查单侧无穷极限。"
+                "prompt_zh": "已有斜率后，从原函数中减去对应的一次项，检验余下部分是否趋于常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若水平渐近线为 $y=3$，同一方向上 $f(x)/x$ 的极限是多少？",
+                "prompt_zh": "长除法中最后若只余 $3/(x+1)$，这一部分在正无穷远处会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "0",
-                  "3"
+                  "趋于三，成为截距",
+                  "趋于零，不再影响直线"
                 ],
-                "sub_expected": "0",
+                "sub_expected": "趋于零，不再影响直线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15261,7 +15261,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在每一个候选点和每个无穷方向分别列出极限，不把不同方向的结论合并。"
+              "prompt_zh": "在分母零点附近分别数一数分子和分母中相同因子的重数，约去后再求极限。"
             },
             {
               "level": 2,
@@ -15411,12 +15411,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在一侧有有限极限就能排除另一侧有无穷极限吗？",
+            "point_zh": "分母在 $x=2$ 时是什么值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\arctan x$ 在正负无穷远处的极限相同吗？",
+            "point_zh": "分子与分母次数相同且首项系数相等，无穷远处的比值有什么特征？",
             "required": true
           }
         ],
@@ -15426,47 +15426,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "有理函数在分母零点附近怎样区别可去间断和铅直渐近线？",
-            "action_zh": "分子分母同时为零时，要比较零因子的重数。约分只改变可能的缺点，保留去心极限。",
-            "why_zh": "分子分母同时为零时，要比较零因子的重数。约分只改变可能的缺点，保留去心极限。",
+            "prompt_zh": "在原定义域内，$(x^2-4)/(x^2-3x+2)$ 化简后应保留哪个表达式和范围？",
+            "action_zh": "分母分解为两个一次因子的积，分子与它只共享一个因子。代数约分不补回原先缺失的点。",
+            "why_zh": "分母分解为两个一次因子的积，分子与它只共享一个因子。代数约分不补回原先缺失的点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "分母为零就必有铅直渐近线",
-              "B": "分子也为零时必有可去间断",
-              "C": "在去心邻域约去公因式，检查单侧极限",
-              "D": "只比较无穷远处的最高次项系数"
+              "A": "$(x+2)/(x-1)$，排除一和二",
+              "B": "$x+2$，排除一和二",
+              "C": "$(x+2)/(x-1)$，只排除一",
+              "D": "$(x-2)/(x-1)$，排除一和二"
             },
             "distractor_misconceptions": {
-              "A": "uc_asymptote_oblique_miss",
-              "B": "uc_inflection_f2_zero_only",
+              "B": "uc_asymptote_oblique_miss",
+              "C": "uc_inflection_f2_zero_only",
               "D": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在每一个候选点和每个无穷方向分别列出极限，不把不同方向的结论合并。"
+                "prompt_zh": "先分解分子中的平方差，再从分母中寻找相同因子，保留原定义域。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在一侧有有限极限就能排除另一侧有无穷极限吗？",
+                "prompt_zh": "分母在 $x=2$ 时是什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，左右极限总相等",
-                  "不能，例如 $e^{1/x}$"
+                  "不为零，约分后分母不为零",
+                  "为零，该点原式无定义"
                 ],
-                "sub_expected": "不能，例如 $e^{1/x}$",
+                "sub_expected": "为零，该点原式无定义",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分子分母同时为零时，要比较零因子的重数。约分只改变可能的缺点，保留去心极限。 对应结论为“在去心邻域约去公因式，检查单侧极限”。"
+                "prompt_zh": "分母分解为两个一次因子的积，分子与它只共享一个因子。代数约分不补回原先缺失的点。 对应结论为“$(x+2)/(x-1)$，排除一和二”。"
               }
             ]
           },
@@ -15498,18 +15498,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在每一个候选点和每个无穷方向分别列出极限，不把不同方向的结论合并。"
+                "prompt_zh": "逐一考察两个原分母零点处的单侧极限，再比较正负无穷远处的增长阶数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\arctan x$ 在正负无穷远处的极限相同吗？",
+                "prompt_zh": "分子与分母次数相同且首项系数相等，无穷远处的比值有什么特征？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同，函数有界",
-                  "不同，一个为正一个为负"
+                  "无界，存在非水平斜渐近线",
+                  "趋于一，存在水平渐近线"
                 ],
-                "sub_expected": "不同，一个为正一个为负",
+                "sub_expected": "趋于一，存在水平渐近线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15656,7 +15656,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算一阶与二阶导数。把对横坐标的变化率换成对弧长的变化率。"
+              "prompt_zh": "先说明沿曲线走过的路程，再比较切线方向的改变量，注意转动方向是否计入符号。"
             },
             {
               "level": 2,
@@ -15806,12 +15806,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "直线斜率非零是否意味着曲率非零？",
+            "point_zh": "若曲线有水平切线，在该点沿横坐标增大方向的 $ds/dx$ 应是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "非负曲率与曲率半径在曲率大于零时满足什么关系？",
+            "point_zh": "在原点求得的二阶导数为负，所求非负曲率能取负数吗？",
             "required": true
           }
         ],
@@ -15821,47 +15821,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u03.t13.s1",
             "answer_type": "choice",
-            "prompt_zh": "平面正则曲线的非负曲率怎样由切线转角 $\\theta$ 和弧长 $s$ 定义？",
-            "action_zh": "曲率度量单位弧长上切线方向的变化快慢，水平位移通常不等于弧长。",
-            "why_zh": "曲率度量单位弧长上切线方向的变化快慢，水平位移通常不等于弧长。",
+            "prompt_zh": "对曲线 $y=x-x^2$，沿着 $x$ 增大的方向取弧长参数，在原点 $ds/dx$ 等于什么？",
+            "action_zh": "横向单位变化和相应的纵向变化构成切向量，弧长的变化率为该向量的长度。原点处两分量相等。",
+            "why_zh": "横向单位变化和相应的纵向变化构成切向量，弧长的变化率为该向量的长度。原点处两分量相等。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$|d\\theta/dx|$ 对任意曲线均可",
-              "B": "$|dy/dx|$",
-              "C": "$|d^2y/dx^2|$ 恒成立",
-              "D": "$|d\\theta/ds|$"
+              "A": "$2\\sqrt2$",
+              "B": "$1$",
+              "C": "$\\sqrt2$",
+              "D": "零"
             },
             "distractor_misconceptions": {
               "A": "uc_curvature_denom_power",
               "B": "uc_diff_invariance_misuse",
-              "C": "chain_rule_missing_inner"
+              "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算一阶与二阶导数。把对横坐标的变化率换成对弧长的变化率。"
+                "prompt_zh": "先求切线斜率，再把横向和纵向的微小增量合成路程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "直线斜率非零是否意味着曲率非零？",
+                "prompt_zh": "若曲线有水平切线，在该点沿横坐标增大方向的 $ds/dx$ 应是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不意味着，方向恒定",
-                  "意味着，斜率越大曲率越大"
+                  "一，局部只有水平分量",
+                  "零，纵向变化率为零"
                 ],
-                "sub_expected": "不意味着，方向恒定",
+                "sub_expected": "一，局部只有水平分量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "曲率度量单位弧长上切线方向的变化快慢，水平位移通常不等于弧长。 对应结论为“$|d\\theta/ds|$”。"
+                "prompt_zh": "横向单位变化和相应的纵向变化构成切向量，弧长的变化率为该向量的长度。原点处两分量相等。 对应结论为“$\\sqrt2$”。"
               }
             ]
           },
@@ -15893,18 +15893,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算一阶与二阶导数。把对横坐标的变化率换成对弧长的变化率。"
+                "prompt_zh": "先对斜率的反正切求导，再换成每单位弧长的转角变化量，最后核对符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非负曲率与曲率半径在曲率大于零时满足什么关系？",
+                "prompt_zh": "在原点求得的二阶导数为负，所求非负曲率能取负数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两者乘积为 1",
-                  "两者之差为 0"
+                  "能，符号应与二阶导数相同",
+                  "不能，须取转角变化率的绝对值"
                 ],
-                "sub_expected": "两者乘积为 1",
+                "sub_expected": "不能，须取转角变化率的绝对值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16490,7 +16490,7 @@
             "action_zh": "$y'=1/x,\\ y''=-1/x^2$，分子分母同乘 $x^3$ 得 $K(x) = \\frac{x}{(x^2+1)^{3/2}}$。",
             "why_zh": "化去繁分式后再求导找驻点最清晰。",
             "checker": "univ_stem.check_calc_equiv",
-            "expected_answer": "$x/(x^2 + 1)^(3/2)$",
+            "expected_answer": "$\\frac{x}{(x^2+1)^{3/2}}$",
             "distractor_misconceptions": {},
             "hints": [
               {
