@@ -51,6 +51,17 @@ class Line:
     entry_id: str | None = None  # for bullet lines, the m_xxx id
     section: str | None = None  # for bullet lines, owning section name
 
+    @property
+    def display_text(self) -> str:
+        """The editor already has entry_id. Audit and dedup still use the anchored text."""
+        if self.kind != "bullet" or not self.entry_id:
+            return self.text
+        marker = f"[^{self.entry_id}]"
+        text = self.text.rstrip()
+        while text.endswith(marker):
+            text = text.removesuffix(marker).rstrip()
+        return text
+
 
 @dataclass(frozen=True)
 class LineView:

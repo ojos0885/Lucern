@@ -71,7 +71,13 @@ export function MemoryLedgerCard({ kind, epoch, onError }: {
               lines.map((line) => {
                 const eid = line.entry_id || "";
                 const isEditing = editingId === eid;
-                const cleanText = line.text.replace(/^\s*-\s+/, "").trim();
+                // Older servers may append the line's edit anchor to its text.
+                // Strip only matching suffixes, leaving human citations intact.
+                const marker = "[^" + eid + "]";
+                let cleanText = line.text.replace(/^\s*-\s+/, "").trim();
+                while (eid.startsWith("m_") && cleanText.endsWith(marker)) {
+                  cleanText = cleanText.slice(0, -marker.length).trimEnd();
+                }
                 return (
                   <li
                     key={eid}
@@ -81,6 +87,7 @@ export function MemoryLedgerCard({ kind, epoch, onError }: {
                     {isEditing ? (
                       <div className="flex min-w-0 flex-1 items-center gap-1.5">
                         <input
+                          aria-label={t("Edit")}
                           value={editingText}
                           onChange={(e) => setEditingText(e.target.value)}
                           onKeyDown={(e) => {
@@ -161,7 +168,7 @@ export function MemoryLedgerCard({ kind, epoch, onError }: {
               className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-45"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>{(isProfile ? t("Add note") : t("Add"))}</span>
+              <span>{t("Add")}</span>
             </button>
           </form>
         </section>
