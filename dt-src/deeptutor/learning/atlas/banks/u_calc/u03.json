@@ -16608,7 +16608,7 @@
           "action_zh": "$y'(0) = 0,\\ y''(0) = {two_a}$，故 $K = {two_a}$。",
           "why_zh": "顶点处切线水平 $y'(0)=0$，曲率直接等于 $|y''(0)|$。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "${two_a}$",
+          "expected_answer": "{two_a}",
           "distractor_misconceptions": {},
           "hints": [
             {

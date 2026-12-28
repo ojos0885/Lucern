@@ -8488,7 +8488,7 @@
           "action_zh": "求导得 $\\textstyle {two_a}x + {c}(y + xy') + {two_b}yy' = 0$，代入 $(1,1)$ 得 $y'$ 的系数为 $\\textstyle {two_b} + {c}$。",
           "why_zh": "含 $y$ 的每一项对 $x$ 求导时均须由链式法则乘上 $y'$，乘积项 $xy$ 须用乘积法则。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "${slope_c}$",
+          "expected_answer": "{slope_c}",
           "distractor_misconceptions": {},
           "hints": [
             {
