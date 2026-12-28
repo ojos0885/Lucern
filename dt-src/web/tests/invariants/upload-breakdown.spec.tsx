@@ -59,6 +59,32 @@ describe("uploaded question access", () => {
     expect(m.upload).not.toHaveBeenCalled();
   });
 
+  it.each(["breakdown", "read"])("keeps progress on the selected %s action until the reader opens", async (choice) => {
+    let finish!: (value: unknown) => void;
+    m.open.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    const send = vi.fn();
+    render(<BareDropActionChips attachments={[pdf]} onTriggerPrompt={send} />);
+    const breakdown = screen.getByTestId("attachment-breakdown");
+    const read = screen.getByRole("button", { name: "Read & summarize key points" });
+    const [selected, other] = choice === "breakdown" ? [breakdown, read] : [read, breakdown];
+
+    fireEvent.click(selected);
+    await waitFor(() => expect(m.open).toHaveBeenCalledOnce());
+    expect(selected).toBeDisabled();
+    expect(other).toBeDisabled();
+    expect(other.querySelector(".animate-spin")).toBeNull();
+    expect(selected.querySelector(".animate-spin")).not.toBeNull();
+    expect(selected).toHaveAttribute("aria-busy", "true");
+    expect(other).not.toHaveAttribute("aria-busy", "true");
+
+    await act(async () => finish({ workspace_id: "study" }));
+    expect(m.push).toHaveBeenCalledOnce();
+    expect(selected).toBeEnabled();
+    expect(selected).not.toHaveAttribute("aria-busy", "true");
+    expect(selected.querySelector(".animate-spin")).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("does not silently send the whole PDF if importing a document fails", async () => {
     m.upload.mockRejectedValueOnce(new Error("Unavailable"));
     const send = vi.fn();
