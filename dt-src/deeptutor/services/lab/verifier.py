@@ -250,7 +250,15 @@ def get_lab_runtime_status() -> dict[str, Any]:
     try:
         from deeptutor.runtime.resource_guard import get_resource_guard
 
-        raw_level = str(get_resource_guard().level or "NORMAL").upper()
+        guard = get_resource_guard()
+        # A released worker no longer contributes telemetry. Sample again, but
+        # preserve the guard's recovery hold and never override power suspend.
+        raw_level = str(guard.level or "NORMAL").upper()
+        if raw_level in {"PRESSURE", "CRITICAL"}:
+            try:
+                raw_level = guard.evaluate()
+            except (OSError, RuntimeError, ValueError):
+                pass  # A failed probe cannot lift an existing restriction.
         if raw_level in {"NORMAL", "PRESSURE", "CRITICAL", "SUSPENDED"}:
             level = raw_level
     except Exception:
@@ -260,8 +268,14 @@ def get_lab_runtime_status() -> dict[str, Any]:
 
     local_pyodide_hint = False
     try:
-        repo_web_public = Path(__file__).resolve().parents[3] / "web" / "public" / "pyodide" / "pyodide-lock.json"
-        local_pyodide_hint = repo_web_public.is_file()
+        core = Path(__file__).resolve().parents[3]
+        # The packaged core/ and web/ are siblings. Development uses dt-src/web.
+        root = core.parent if core.name == "core" else core
+        dist = root / "web" / "public" / "pyodide"
+        local_pyodide_hint = all(
+            (dist / name).is_file()
+            for name in ("pyodide-lock.json", "pyodide.js", "pyodide.asm.wasm")
+        )
     except Exception:
         local_pyodide_hint = False
 

@@ -9,6 +9,7 @@ import { LearningShell } from "@/components/learning/LearningShell";
 import { notify } from "@/lib/notifications";
 import { notifySnapshotSaved } from "@/features/lab/components/notify-snapshot-saved";
 import {
+  abortCurrentPyodideRun,
   resetPyodideWorker,
   subscribePyodideKernelState,
   type PyodideKernelState,
@@ -150,40 +151,52 @@ function LabPageContent() {
   }, [target, restoredIntent?.rawLatexExpr, restoredIntent?.mathPayload]);
   const [kernelActive, setKernelActive] = useState<boolean>(false);
 
-  // Track Pyodide kernel liveness so we poll `/api/lab/runtime-status` ONLY while active (0 req when idle)
+  const [offlineAvailable, setOfflineAvailable] = useState<boolean>();
+  const statusRequest = useRef(0);
+  const refreshRuntime = useCallback(async () => {
+    const request = ++statusRequest.current;
+    try {
+      const status = await getLabRuntimeStatus();
+      if (request !== statusRequest.current) return;
+      setOfflineAvailable(status.local_pyodide_hint);
+      setPressureLevel(status.pressure_level);
+      if (status.pressure_level === "CRITICAL" || status.pressure_level === "SUSPENDED") {
+        abortCurrentPyodideRun();
+        resetPyodideWorker();
+      }
+    } catch {
+      // Retain the last measured pressure when the service is unavailable.
+    }
+  }, []);
+  useEffect(() => () => { statusRequest.current++; }, []);
+
   useEffect(() => {
     return subscribePyodideKernelState((state: PyodideKernelState) => {
       setKernelActive(state.status !== "idle");
     });
   }, []);
 
+  // A critical sample releases the kernel. Observe recovery until the guard
+  // clears it, then return to zero requests while idle.
+  const recovering = pressureLevel !== "NORMAL";
   useEffect(() => {
-    if (!kernelActive) return;
+    if (!kernelActive && !recovering) return;
     let active = true;
-    let timer: number | null = null;
-
-    const poll = async () => {
-      try {
-        const st = await getLabRuntimeStatus();
-        if (!active) return;
-        setPressureLevel(st.pressure_level);
-        if (st.pressure_level === "CRITICAL" || st.pressure_level === "SUSPENDED") {
-          resetPyodideWorker();
-        }
-      } catch {
-        // non-blocking offline tolerance
-      }
-      if (!active) return;
-      const delay = typeof document !== "undefined" && document.hidden ? 60_000 : 15_000;
-      timer = window.setTimeout(() => void poll(), delay);
+    let timer: number;
+    const schedule = () => {
+      timer = window.setTimeout(poll, document.hidden ? 60_000 : 15_000);
     };
-
-    void poll();
+    async function poll() {
+      await refreshRuntime();
+      if (active) schedule();
+    }
+    if (kernelActive) void poll();
+    else schedule();
     return () => {
       active = false;
-      if (timer !== null) window.clearTimeout(timer);
+      window.clearTimeout(timer);
     };
-  }, [kernelActive]);
+  }, [kernelActive, recovering, refreshRuntime]);
 
   // Reconcile the URL before committing children. A save updates the address
   // of the current workspace without replacing edits made during the POST.
@@ -330,6 +343,8 @@ function LabPageContent() {
             key={intentKey}
             initialIntent={restoredIntent}
             pressureLevel={pressureLevel}
+            offlineAvailable={offlineAvailable}
+            onRefreshRuntime={refreshRuntime}
             offlineSympySlot={
               <OfflineSympyVerifierCard
                 initialExprA={restoredIntent?.pyodide?.verifyPair?.exprA}

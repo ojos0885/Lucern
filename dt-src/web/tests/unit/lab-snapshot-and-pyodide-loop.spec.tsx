@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   copy: vi.fn(),
   run: vi.fn(),
   kernel: vi.fn(),
+  runtime: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -27,7 +28,7 @@ vi.mock("@/components/learning/LearningShell", () => ({
   LearningShell: ({ children }: React.PropsWithChildren) => <>{children}</>,
 }));
 vi.mock("@/features/lab/transport/lab-client", () => ({
-  getLabSnapshot: api.get, createLabSnapshot: api.create, getLabRuntimeStatus: vi.fn(),
+  getLabSnapshot: api.get, createLabSnapshot: api.create, getLabRuntimeStatus: api.runtime,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyText: api.copy }));
 vi.mock("@/lib/notifications", () => ({ notify: api.notify }));
@@ -279,6 +280,46 @@ describe("Snapshot navigation and live save", () => {
 async function advance(ms: number) {
   await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 }
+
+describe("Lab memory recovery and offline availability", () => {
+  async function openPython() {
+    api.get.mockResolvedValueOnce(record(A, { code: "print(1)" }, "pyodide"));
+    render(<LabPage />);
+    await screen.findByTestId("lab-mode-pyodide", {}, { timeout: 6000 });
+    return screen.getByRole("button", { name: /free memory|释放内存/i });
+  }
+
+  it("reads actual pressure on release, ignores stale responses and does not run a script", async () => {
+    const release = await openPython();
+    const slow = deferred<{ pressure_level: string }>();
+    api.runtime.mockResolvedValueOnce({ pressure_level: "CRITICAL", local_pyodide_hint: false })
+      .mockReturnValueOnce(slow.promise)
+      .mockResolvedValueOnce({ pressure_level: "NORMAL", local_pyodide_hint: false });
+    fireEvent.click(release);
+    expect(await screen.findByText(/CRITICAL/)).toBeInTheDocument();
+    fireEvent.click(release);
+    fireEvent.click(release);
+    await waitFor(() => expect(screen.queryByText(/CRITICAL/)).toBeNull());
+    await act(async () => slow.resolve({ pressure_level: "CRITICAL" }));
+    expect(screen.queryByText(/CRITICAL/)).toBeNull();
+    expect(api.runtime).toHaveBeenCalledTimes(3);
+    expect(api.run).not.toHaveBeenCalled();
+  });
+
+  it("does not offer a broken local mirror, but finds a later installation", async () => {
+    await openPython();
+    api.runtime.mockResolvedValueOnce({ pressure_level: "NORMAL", local_pyodide_hint: false })
+      .mockResolvedValueOnce({ pressure_level: "NORMAL", local_pyodide_hint: true });
+    const toggle = screen.getByRole("button", { name: /runtime source|运行源设置/i });
+    fireEvent.click(toggle);
+    expect(await screen.findByText(/no local runtime|未检测到本地计算包/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /\/pyodide\// })).toBeNull();
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    expect(await screen.findByRole("button", { name: /\/pyodide\// })).toBeInTheDocument();
+    expect(api.run).not.toHaveBeenCalled();
+  });
+});
 
 describe("Warm Pyodide input scheduling", () => {
   beforeEach(() => vi.useFakeTimers());

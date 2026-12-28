@@ -62,23 +62,6 @@ export function buildPyodideChecklist(params: {
         retry: "Retry",
       };
 
-  const order = ["probe_source", "fetch_runtime", "init_wasm", "load_packages", "execute", "done"] as const;
-  const idx = order.indexOf(stage as (typeof order)[number]);
-
-  const statusFor = (stepIdx: number): ProgressStepItem["status"] => {
-    if (stage === "paused") {
-      return stepIdx === 0 ? "done" : stepIdx === 1 ? "paused" : "pending";
-    }
-    if (stage === "error") {
-      return stepIdx === 0 ? "done" : stepIdx === 1 ? "failed" : "pending";
-    }
-    if (stage === "done") return "done";
-    if (idx < 0) return "pending";
-    if (idx > stepIdx) return "done";
-    if (idx === stepIdx) return "in_progress";
-    return "pending";
-  };
-
   const pauseReasonCode: ProgressPauseReasonCode | undefined =
     stage === "paused"
       ? pressureLevel === "SUSPENDED"
@@ -88,69 +71,33 @@ export function buildPyodideChecklist(params: {
           : "memory_pressure"
       : undefined;
 
-  const runtimeStepStatus: ProgressStepItem["status"] =
-    stage === "fetch_runtime" || stage === "init_wasm"
-      ? "in_progress"
-      : stage === "paused"
-        ? "paused"
-        : stage === "error"
-          ? "failed"
-          : idx > 2 || stage === "done"
-            ? "done"
-            : "pending";
-
-  const steps: ProgressStepItem[] = [
-    {
-      id: "probe",
-      title: titles.probe,
-      status: statusFor(0),
-    },
-    {
-      id: "runtime",
-      title: titles.runtime,
-      status: runtimeStepStatus,
-      reason: stage === "error" || stage === "paused" ? errorMessage || event.detail : undefined,
-      technicalDetail:
-        stage === "error" || stage === "paused"
-          ? `${isLocal ? "local /pyodide/ WASM" : "allowlisted mirror"}${event.detail ? ` — ${event.detail}` : ""}`
-          : undefined,
-      actions:
-        runtimeStepStatus === "in_progress"
-          ? [{ kind: "cancel_job", label: titles.stop }]
-          : runtimeStepStatus === "failed" || runtimeStepStatus === "paused"
-            ? [{ kind: "retry_step", label: titles.retry, primary: true }]
-            : undefined,
-    },
-  ];
-
-  if (needsPackages) {
-    const pkgStatus =
-      stage === "load_packages"
-        ? "in_progress"
-        : idx > 3 || stage === "done"
-          ? "done"
-          : "pending";
-    steps.push({
-      id: "packages",
-      title: titles.packages,
-      status: pkgStatus,
-      actions:
-        pkgStatus === "in_progress"
-          ? [{ kind: "cancel_job", label: titles.stop }]
-          : undefined,
-    });
-  }
-
-  const execStatus =
-    stage === "execute" ? "in_progress" : stage === "done" ? "done" : "pending";
-  steps.push({
-    id: "execute",
-    title: titles.execute,
-    status: execStatus,
-    actions:
-      execStatus === "in_progress"
-        ? [{ kind: "cancel_job", label: titles.stop }]
+  const point = stage === "error" ? event.failedStage : stage;
+  const current = point === "execute" ? "execute"
+    : point === "load_packages" && needsPackages ? "packages"
+    : point === "probe_source" ? "probe" : "runtime";
+  const order = needsPackages ? (["probe", "runtime", "packages", "execute"] as const)
+    : (["probe", "runtime", "execute"] as const);
+  const currentIndex = order.findIndex(id => id === current);
+  const steps: ProgressStepItem[] = order.map((id, index) => {
+    const status: ProgressStepItem["status"] =
+      stage === "done" || index < currentIndex ? "done"
+        : index > currentIndex ? "pending"
+        : stage === "paused" ? "paused"
+        : stage === "error" ? "failed"
+        : "in_progress";
+    const blocked = status === "paused" || status === "failed";
+    return {
+      id,
+      title: titles[id],
+      status,
+      reason: blocked ? errorMessage || event.detail : undefined,
+      technicalDetail: blocked && id !== "execute"
+        ? (isLocal ? "local /pyodide/ WASM" : "allowlisted mirror")
         : undefined,
+      actions: status === "in_progress"
+        ? [{ kind: "cancel_job", label: titles.stop }]
+        : blocked ? [{ kind: "retry_step", label: titles.retry, primary: true }] : undefined,
+    };
   });
 
   return {
