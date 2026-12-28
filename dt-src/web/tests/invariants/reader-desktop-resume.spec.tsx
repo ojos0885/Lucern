@@ -1,6 +1,6 @@
 import React, { useLayoutEffect } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getPdfInkModeSnapshot,
   getServerPdfInkModeSnapshot,
@@ -12,6 +12,7 @@ import { ReadingRangeRegion } from "@/components/reading/workspace/ReadingLocato
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   window.localStorage.removeItem("deeptutor.studio.pdfInkMode");
   resetStudioChromeForTest();
 });
@@ -28,6 +29,40 @@ describe("PDF desktop resume", () => {
     hydrateStudioChrome();
     expect(getPdfInkModeSnapshot()).toBe("paper");
     expect(document.documentElement.dataset.pdfInk).toBeUndefined();
+  });
+
+  it("cancels pending chapter updates when switching documents", () => {
+    vi.useFakeTimers();
+    function makeStore(initial: number) {
+      let page = initial;
+      const listeners = new Set<() => void>();
+      return {
+        get: () => page,
+        set(next: number) { page = next; listeners.forEach(notify => notify()); },
+        subscribe(notify: () => void) {
+          listeners.add(notify);
+          return () => { listeners.delete(notify); };
+        },
+      };
+    }
+    const a = makeStore(1);
+    const b = makeStore(7);
+    const view = (store: typeof a) => (
+      <ReadingRangeRegion store={store} material={null}>
+        {locator => <output>{locator}</output>}
+      </ReadingRangeRegion>
+    );
+    const { rerender } = render(view(a));
+    act(() => a.set(5));
+    rerender(view(b));
+    expect(screen.getByRole("status")).toHaveTextContent("7");
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole("status")).toHaveTextContent("7");
+    act(() => b.set(9));
+    act(() => vi.advanceTimersByTime(299));
+    expect(screen.getByRole("status")).toHaveTextContent("7");
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole("status")).toHaveTextContent("9");
   });
 
   it("does not miss a restore that completes between render and subscription", () => {
