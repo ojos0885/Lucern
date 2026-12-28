@@ -8512,7 +8512,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "对比切比雪夫界与 CLT 近似在样本量规划中的保守度差异",
+      "name_zh": "样本量规划中的切比雪夫界与正态近似",
       "problem_id": "bank_u_prob_u06_t07_s3",
       "atlas_kc_id": "u_prob.u06.t07.s3",
       "supports_unseen_transfer": true,

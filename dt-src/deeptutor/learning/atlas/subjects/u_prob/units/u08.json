@@ -1111,7 +1111,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t08",
-      "name_zh": "独立样本方差线性组合 $c_1 S_1^2+c_2 S_2^2$ 无偏性与最小方差权重",
+      "name_zh": "独立样本方差的无偏组合与最小方差权重",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
