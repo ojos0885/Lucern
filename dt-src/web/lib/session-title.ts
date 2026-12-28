@@ -18,7 +18,11 @@ export function displaySessionTitle(
   placeholderLabel: string,
 ): string {
   if (isPlaceholderSessionTitle(title)) return placeholderLabel;
-  const text = (title ?? "").trim();
+  return plainMathLabel((title ?? "").trim());
+}
+
+/** Use a compact preview inside buttons. Do not change the stored Markdown. */
+export function plainMathLabel(text: string): string {
   return text.replace(
     /(?<!\\)(?:\$\$[^$\n]+\$\$|\$(?!\s)[^$\n]+?(?<![\s\\])\$(?!\d)|\\\([^\n]*?\\\)|\\\[[^\n]*?\\\])/g,
     (formula) => {

@@ -1969,6 +1969,8 @@
   "Failed to save learner profile": "Failed to save learner profile",
   "Failed to save network settings.": "Failed to save network settings.",
   "Failed to save starter settings.": "Failed to save starter settings.",
+  "Check your model provider credentials and try saving again.": "Check your model provider credentials and try saving again.",
+  "Could not create the notebook. Please try again.": "Could not create the notebook. Please try again.",
   "Failed to save to notebook.": "Failed to save to favorites.",
   "Failed to save.": "Failed to save.",
   "Failed to start installation.": "Failed to start installation.",

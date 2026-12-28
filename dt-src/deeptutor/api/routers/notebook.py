@@ -14,6 +14,8 @@ from deeptutor.agents.notebook import NotebookSummarizeAgent
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import notebook as notebook_responses
 from deeptutor.services.llm import clean_thinking_tags
+from deeptutor.services.llm.error_mapping import http_status
+from deeptutor.services.llm.exceptions import LLMAuthenticationError
 from deeptutor.services.notebook import notebook_manager
 from deeptutor.services.notebook.service import NotebookCorruptedError
 
@@ -135,7 +137,6 @@ async def _stream_add_record_with_summary(
     request: AddRecordRequest,
 ) -> AsyncGenerator[str, None]:
     try:
-        agent = NotebookSummarizeAgent(language=str(request.metadata.get("ui_language", "en")))
         summary_parts: list[str] = []
         if request.summary.strip():
             summary = clean_thinking_tags(request.summary).strip()
@@ -143,6 +144,7 @@ async def _stream_add_record_with_summary(
             if summary:
                 yield f"data: {json.dumps({'type': 'summary_chunk', 'content': summary}, ensure_ascii=False)}\n\n"
         else:
+            agent = NotebookSummarizeAgent(language=str(request.metadata.get("ui_language", "en")))
             async for chunk in agent.stream_summary(
                 title=request.title,
                 record_type=request.record_type,
@@ -178,7 +180,14 @@ async def _stream_add_record_with_summary(
         }
         yield f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
     except Exception as exc:
-        payload = {"type": "error", "detail": str(exc)}
+        # Provider diagnostics can contain headers, prompts or fragments of credentials.
+        # Keep the stream contract while sending only a stable, actionable category.
+        auth = isinstance(exc, LLMAuthenticationError) or http_status(exc) in (401, 403)
+        payload = {
+            "type": "error",
+            "code": "summary_auth" if auth else "notebook_save",
+            "detail": "Check the model provider credentials." if auth else "Notebook save failed.",
+        }
         yield f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
