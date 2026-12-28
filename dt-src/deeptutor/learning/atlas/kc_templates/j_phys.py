@@ -3476,10 +3476,11 @@ def _jp_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     weights = rng.choice([(50, 10), (20, 10, 5)])
     rider = rng.choice([2.4, 3.6])
     m_total = sum(weights) + rider
+    weights_label = "、".join(rf"${w}\text{{ g}}$" for w in weights)
     if unseen:
         # Swapped pans (right object, left weights) or forgotten rider zeroing!
         return kc_spec(
-            stem_zh=f"托盘天平已归零调平，某同学误将物体放在右盘、砝码（{'、'.join(f'${w}\\text{{ g}}$' for w in weights)}）放在左盘，游码左侧对齐 ${rider:.1f}\\text{{ g}}$ 时天平恰平衡。该物体的真实质量应为：",
+            stem_zh=f"托盘天平已归零调平，某同学误将物体放在右盘、砝码（{weights_label}）放在左盘，游码左侧对齐 ${rider:.1f}\\text{{ g}}$ 时天平恰平衡。该物体的真实质量应为：",
             stem_en=f"On a correctly zeroed balance a student accidentally puts the object on the RIGHT pan and {sum(weights)} g weights on the LEFT pan, with rider at {rider:.1f} g. Find true object mass:",
             correct_zh=f"${sum(weights) - rider:.1f}\\text{{ g}}$",
             correct_en=f"${sum(weights) - rider:.1f}\\text{{ g}}$",
@@ -3507,7 +3508,7 @@ def _jp_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ),
         )
     return kc_spec(
-        stem_zh=f"使用已调平的托盘天平按“左物右码”称量矿石质量：右盘所加砝码有 {'、'.join(f'${w}\\text{{ g}}$' for w in weights)}，标尺分度值为 $0.2\\text{{ g}}$，游码左侧边缘对齐 ${rider:.1f}\\text{{ g}}$ 刻度线，横梁平衡。矿石质量为：",
+        stem_zh=f"使用已调平的托盘天平按“左物右码”称量矿石质量：右盘所加砝码有 {weights_label}，标尺分度值为 $0.2\\text{{ g}}$，游码左侧边缘对齐 ${rider:.1f}\\text{{ g}}$ 刻度线，横梁平衡。矿石质量为：",
         stem_en=f"With the object on the left of a zeroed balance, weights on the right pan total {sum(weights)} g and the rider's left edge aligns at {rider:.1f} g. Both pans balance. Find the mass:",
         correct_zh=f"${m_total:.1f}\\text{{ g}}$",
         correct_en=f"${m_total:.1f}\\text{{ g}}$",
