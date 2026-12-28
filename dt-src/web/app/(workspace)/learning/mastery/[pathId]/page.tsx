@@ -1927,10 +1927,11 @@ export default function MasteryTopicPage() {
               {/* The outline is the tall thing on this page, so it is the one
                   that scrolls. Everything else keeps its place. */}
               <div
-                className={`min-h-0 min-w-0 lg:min-h-[260px] lg:flex-1 ${
+                data-testid="mastery-outline-scroll"
+                className={`min-h-0 min-w-0 lg:flex-1 ${
                   topicView === "board"
-                    ? "flex flex-col"
-                    : "lg:overflow-y-auto lg:pr-1"
+                    ? "flex flex-col lg:min-h-[260px]"
+                    : "lg:overflow-y-auto lg:scroll-pb-28 lg:pr-1 lg:pb-28"
                 }`}
               >
                 {topicView === "edition" && availableEditions.length > 0 ? (

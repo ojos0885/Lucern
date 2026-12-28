@@ -3008,7 +3008,7 @@ export function MasteryStudy({
               {composerVisible ? (
                 <div
                   data-testid="mastery-composer-panel"
-                  className="mx-auto w-full max-w-[780px]"
+                  className="mx-auto max-h-[min(52dvh,460px)] w-full max-w-[780px] overflow-y-auto overscroll-contain pb-3"
                 >
                   {isFoldableStemStudy ? (
                     <div className="flex justify-end px-4 pt-1.5 sm:px-7">
@@ -3030,6 +3030,7 @@ export function MasteryStudy({
                     })}
                     askHint={inPractice ? "" : askHint}
                     stepQuestion={stepQuestion}
+                    activePointId={activeKcId || waypoint.id}
                     disabled={sessionLoading || Boolean(sessionError)}
                     prefillInputRef={prefillInputRef}
                     focusInputRef={focusComposerRef}

@@ -1,3 +1,5 @@
+import { stripMathDelimitersToPlainText } from "./math-plain-text";
+
 const DEFAULT_SESSION_TITLE = "New conversation";
 
 export function isPlaceholderSessionTitle(
@@ -9,12 +11,16 @@ export function isPlaceholderSessionTitle(
 
 /**
  * Swap the backend sentinel (or empty title) for a localized sidebar label.
- * Real user/LLM titles pass through unchanged.
+ * Flatten formula markup only for display. Editing uses the original title.
  */
 export function displaySessionTitle(
   title: string | null | undefined,
   placeholderLabel: string,
 ): string {
   if (isPlaceholderSessionTitle(title)) return placeholderLabel;
-  return (title ?? "").trim();
+  const text = (title ?? "").trim();
+  return text.replace(
+    /\$\$[^$\n]+\$\$|(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$|\\\([^()\n]*\\\)|\\\[[^\]\n]*\\\]/g,
+    (formula) => stripMathDelimitersToPlainText(formula) || formula,
+  );
 }

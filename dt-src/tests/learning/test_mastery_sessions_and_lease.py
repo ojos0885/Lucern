@@ -323,3 +323,85 @@ def test_put_learner_profile_persists_and_injects_into_mastery_snapshot(
     tool_res = asyncio.run(MasteryStatusTool().execute(_mastery_path_id="topic_profile_test"))
     assert "考前提分" in tool_res.content
     assert "subject_context" in tool_res.content
+
+
+@pytest.mark.asyncio
+async def test_mastery_title_tracks_confirmed_course_points_but_not_manual_titles(
+    isolated_user_tree,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session_store = SQLiteSessionStore(isolated_user_tree / "chat_history.db")
+    learning = LearningStore()
+    path = "calculus-title"
+    learning.save(
+        LearningProgress(
+            book_id=path,
+            name="高数",
+            modules=[
+                LearningModule(
+                    id="limits",
+                    name="极限",
+                    order=1,
+                    knowledge_points=[
+                        KnowledgePoint(
+                            id=key, name=name, type=KnowledgeType.CONCEPT, module_id="limits"
+                        )
+                        for key, name in [
+                            ("seq", "数列极限"),
+                            ("der", "洛必达法则"),
+                            ("int", "变上限积分"),
+                        ]
+                    ],
+                )
+            ],
+        )
+    )
+    session_id = (await session_store.create_session())["id"]
+    learning.bind_session(path, session_id, owns_path=True)
+    runtime = TurnRuntimeManager(session_store)
+    gate = asyncio.Event()
+
+    async def finish_without_model(execution):
+        await runtime._flush_buffered_events(execution)
+        await session_store.update_turn_status(execution.turn_id, "completed")
+        gate.set()
+
+    monkeypatch.setattr(runtime, "_run_turn", finish_without_model)
+
+    async def send(*, config=None, followup=None):
+        started, turn = await runtime.start_turn(
+            {
+                "session_id": session_id,
+                "content": "这一步为什么可行？",
+                "capability": "mastery_path",
+                "mastery_path_id": path,
+                "tools": [],
+                "config": config or {},
+                "followup_question_context": followup,
+            }
+        )
+        await asyncio.wait_for(gate.wait(), timeout=5)
+        learning.release_path_lease(path, turn_id=turn["id"])
+        gate.clear()
+        persisted = await session_store.get_session(session_id)
+        assert persisted["title"] == started["title"]
+        return persisted["title"]
+
+    # Old clients already send the active exercise, even if policy recommends chapter 1.
+    assert (
+        await send(
+            followup={
+                "question_type": "step_scaffold",
+                "atlas_kc_id": "der",
+                "question": "未定式",
+                "title": "untrusted",
+            }
+        )
+        == "高数 · 洛必达法则"
+    )
+    # No active exercise card. A navigation hint may select only an existing objective.
+    assert await send(config={"mastery_view_kc_id": "int"}) == "高数 · 变上限积分"
+    assert await send(config={"mastery_view_kc_id": "not-in-course"}) == "高数 · 变上限积分"
+    assert await send() == "高数 · 变上限积分"
+    await session_store.update_session_title(session_id, "我的复习课")
+    assert await send(config={"mastery_view_kc_id": "der"}) == "我的复习课"

@@ -103,6 +103,16 @@ describe("MasteryComposer resource wiring", () => {
     expect(captured.sendMessage.mock.calls[1]?.[2]).toBeUndefined();
   });
 
+  it("sends only the current point identifier when no exercise is active", () => {
+    const view = render(<MasteryComposer placeholder="Ask" activePointId="der" />);
+    captured.props?.onSubmit?.({ content: "Why?" });
+    view.rerender(<MasteryComposer placeholder="Ask" activePointId="int" />);
+    captured.props?.onSubmit?.({ content: "Why?" });
+    expect(captured.sendMessage.mock.calls.map((args) => args[2])).toEqual([
+      { mastery_view_kc_id: "der" }, { mastery_view_kc_id: "int" },
+    ]);
+  });
+
   it("passes catalog, selection, and the session setter through to the composer", () => {
     render(<MasteryComposer placeholder="Ask" />);
     expect(captured.props?.resourceCatalog).toEqual(captured.catalog);
