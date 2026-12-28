@@ -6196,13 +6196,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "重力方向不变时，它的力臂取哪段距离？",
+              "prompt_zh": "若一条直线是竖直的，从支点到这条直线的最短线段应沿什么方向？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "沿杆距离",
-                "支点到重力线的水平距离"
+                "竖直方向",
+                "水平方向"
               ],
-              "sub_expected": "支点到重力线的水平距离",
+              "sub_expected": "水平方向",
               "sub_checker": "check_closed_choice"
             },
             {
