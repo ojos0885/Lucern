@@ -184,6 +184,16 @@ export default function StarterSettingsPage() {
               />
             }
           />
+          <p className="mt-2 pb-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
+            {t("These lines are written by the active model unless you pin one.")}{" "}
+            <Link
+              href="/settings/routing"
+              className="inline-flex items-center gap-1 text-[var(--foreground)] underline-offset-2 hover:underline"
+            >
+              {t("Model routing")}
+              <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </p>
         </SettingSection>
       )}
 
@@ -221,19 +231,6 @@ export default function StarterSettingsPage() {
             }
           />
         </SettingSection>
-      )}
-
-      {!loading && payload && (
-        <p className="mt-5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
-          {t("These lines are written by the active model unless you pin one.")}{" "}
-          <Link
-            href="/settings/routing"
-            className="inline-flex items-center gap-1 text-[var(--foreground)] underline-offset-2 hover:underline"
-          >
-            {t("Model routing")}
-            <ArrowUpRight className="h-3 w-3" />
-          </Link>
-        </p>
       )}
     </div>
   );
