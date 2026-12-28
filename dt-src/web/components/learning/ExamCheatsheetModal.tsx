@@ -30,6 +30,7 @@ import {
   type MaterialSubjectId,
 } from "@/lib/material-subjects";
 import { listMaterials, type MaterialInfo } from "@/lib/reading-api";
+import { masterySessionsRoute } from "@/lib/learning-routes";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { Dialog } from "@/shared/ui/Dialog";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -1053,26 +1054,27 @@ export function ExamCheatsheetModal({
                                       </span>
                                     </>
                                   );
-                                  if (pathId && kp.kp_id) {
-                                    return (
-                                      <Link
-                                        key={`${kp.kp_id}-${idx}`}
-                                        href={scopedUrl(
-                                          `/learning/mastery/${encodeURIComponent(pathId)}/sessions/study?kc=${encodeURIComponent(kp.kp_id)}&stage=practice`,
-                                          wsId,
-                                        )}
-                                        className={chipClass}
-                                      >
-                                        {content}
-                                      </Link>
-                                    );
-                                  }
                                   return (
                                     <span
                                       key={`${kp.kp_id}-${idx}`}
-                                      className={chipClass}
+                                      className={`${chipClass} relative`}
                                     >
                                       {content}
+                                      {pathId && kp.kp_id ? (
+                                        <Link
+                                          aria-label={kp.title}
+                                          href={masterySessionsRoute(
+                                            pathId,
+                                            new URLSearchParams({
+                                              mode: "study",
+                                              stage: "practice",
+                                              kc: kp.kp_id,
+                                            }),
+                                            wsId,
+                                          )}
+                                          className="dt-cheatsheet-no-print absolute inset-0 rounded-lg focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                                        />
+                                      ) : null}
                                     </span>
                                   );
                                 })}

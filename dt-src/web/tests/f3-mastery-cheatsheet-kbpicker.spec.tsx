@@ -441,7 +441,18 @@ describe("Batch F3: KBPicker Loading, 2-Mode Schedule Switcher & Editorial Exam 
     expect(formulasCard).toHaveTextContent("首平方尾平方，积的二倍放中央");
     expect(formulasCard).toHaveTextContent("切勿漏掉中间项 2ab");
     expect(formulasCard.querySelector(".katex")).not.toBeNull();
-    expect(screen.getByTestId("cheatsheet-priority-kps")).toHaveTextContent("绝对值与相反数");
+    const priority = screen.getByTestId("cheatsheet-priority-kps");
+    expect(priority).toHaveTextContent("绝对值与相反数");
+    const link = screen.getByRole("link", { name: /绝对值与相反数/ });
+    const dest = new URL(link.getAttribute("href")!, "http://localhost");
+    expect(dest.pathname).toBe("/learning/mastery/path_j_math/sessions");
+    expect(Object.fromEntries(dest.searchParams)).toMatchObject({
+      mode: "study",
+      stage: "practice",
+      kc: "j_math.u01.t01.s1",
+    });
+    expect(link).toHaveClass("dt-cheatsheet-no-print");
+    expect(screen.getByText("绝对值与相反数").closest(".dt-cheatsheet-no-print")).toBeNull();
     expect(screen.getByTestId("cheatsheet-copy-btn")).toBeInTheDocument();
     expect(screen.getByTestId("cheatsheet-print-a4-btn")).toBeInTheDocument();
     expect(screen.getByTestId("cheatsheet-save-outcome-btn")).toBeInTheDocument();
