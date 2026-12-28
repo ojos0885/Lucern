@@ -5087,6 +5087,604 @@ def test_h_retained_misconception_queries_stay_with_the_current_model(
         assert _followup(kid, step_id, code) == _plain(text)
 
 
+def test_strobe_exposure_and_observed_mean_speeds():
+    item = bank(J)["j_phys.u01.t04.s1"]["unseen_transfer"]
+    stem = item["stem_zh"]
+    times = [Decimal(t) for t in re.findall(r"\d+(?:\.\d+)?", stem)]
+    assert len(times) == 4
+    intervals = [v - u for u, v in zip(times, times[1:])]
+    assert set(intervals) == {Decimal("0.05")}
+    first, last = _values(item)
+    assert "时间间隔完全相等" in first
+    assert re.search("相邻等时段.*甲的平均速度逐段增大.*乙的平均速度相同", last)
+    assert "不能证明" in item["steps"][-1]["why_zh"]
+
+
+def test_sliding_mirror_uses_two_reference_frames():
+    (spec,) = [b["spec"] for b in records(J, "boss") if b["boss_id"] == "j_phys.u04.boss04"]
+    transfer = spec["unseen_transfer"]
+    d, minimum = map(int, re.findall(r"(\d+)\s*cm", transfer["stem_zh"]))
+    gap, correction = _values(transfer)
+    assert "到玻璃板" in transfer["steps"][0]["prompt_zh"]
+    assert "视差" in transfer["steps"][1]["prompt_zh"]
+    # 以灯 A 为原点，朝板为正。镜像与物体在镜面两侧等距。
+    for x in (minimum + 1, 2 * minimum, 27):
+        before, after = x, x - d
+        assert after > 0
+        delta_gap = (after * 2 - after) - (before * 2 - before)
+        delta_image = 2 * after - 2 * before
+        assert delta_gap < 0 and delta_image == 2 * delta_gap
+        assert f"减小 {-delta_gap} cm" in gap
+        assert f"向 A 移 {-delta_image} cm" in correction
+        assert str(-delta_image) not in gap
+
+
+def test_inverse_moment_arm_and_off_centre_pivot():
+    cases = [row for row, _ in _bank_cases(J, "u08.t05.s3")]
+    (row,) = [r for r in cases if "右上方" in r["stem_zh_template"]]
+    answer = _plain(_final(row))
+    assert "垂直于OC" in answer and "P点" in answer and "左上" in answer and "逆时针" in answer
+    # C=(a,b), P=(p,0). OC·CP=0. At P the vertical component controls the torque.
+    for a, b in [(3, 4), (2, 1), (5, 12)]:
+        p = Fraction(a * a + b * b, a)
+        dx, dy = a - p, b
+        assert dx < 0 and dy > 0 and a * dx + b * dy == 0 and p * dy > 0
+    items = [r for r, _ in _bank_cases(J, "u08.t06.s1")]
+    (lever,) = [r for r in items if "中点偏左" in r["stem_zh_template"]]
+    v = _plain(_final(lever))
+    assert "支点O到最右端的距离" in v and "向下" in v and "顺时针" in v
+    assert "半杆长" not in v
+    # 左臂 2、右臂 4 时，左端 6 N 对应右端最小力 3 N。
+    assert 6 * 2 == 3 * 4 and 6 * 2 != 3 * (2 + 4) / 2
+    for r in items:
+        first, last = r["steps"]
+        early = first["hints"][1]
+        assert "沿" in early["prompt_zh"] and "作用线" in early["prompt_zh"]
+        assert early["prompt_zh"] != last["hints"][1]["prompt_zh"]
+        assert "长过" not in early["prompt_zh"]
+
+
+def test_lever_perturbations_change_a_product_not_a_sum():
+    cases = [r for r, _ in _bank_cases(J, "u08.t07.s4")]
+    assert len(cases) == 4
+    for row, (n, d) in zip(cases, [(1, 0), (-1, 0), (0, 1), (0, -1)], strict=True):
+        a, x, b, y = 2 + n, 3 + d, 3 + n, 2 + d
+        result = _final(row)
+        assert a * x - b * y == n - d
+        assert ("左端下沉" if a * x > b * y else "右端下沉") in result
+        assert "下沉" not in _values(row)[0]
+        if n + d == 1:
+            # 错项可以选错物理运算，但不能连加法也算错。
+            sums = re.findall(
+                r"(\d+)\+(\d+)=(\d+)",
+                " ".join(_plain(v) for v in row["steps"][1]["options"].values()),
+            )
+            assert len(sums) == 2
+            assert all(int(u) + int(v) == int(w) == a + x == b + y for u, v, w in sums)
+
+
+def test_two_range_limits_and_their_intersection():
+    transfer = bank(J)["j_phys.u10.t12.s3"]["unseen_transfer"]
+    first, last = transfer["steps"]
+    assert "3V" in _plain(first["prompt_zh"]) and "0.6A" in _plain(last["prompt_zh"])
+    assert "6V" in _plain(transfer["stem_zh"]) and "5Ω" in _plain(transfer["stem_zh"])
+
+    def inside(r):
+        current = 6 / (5 + r)
+        return current * r <= 3, current <= Fraction(3, 5)
+
+    step = Fraction(1, 10000)
+    assert inside(5 - step) == (True, False)
+    assert inside(Fraction(5)) == (True, True)
+    assert inside(5 + step) == (False, True)
+    for answer in _values(transfer):
+        assert _plain(answer).startswith("5Ω")
+    assert "同时满足" in _final(transfer)
+
+
+def test_motor_heat_and_parallel_measurements_are_not_interchangeable():
+    cases = [r for r, _ in _bank_cases(J, "u11.t09.s1")]
+    motor, battery = cases[:2]
+    first, last = _values(motor)
+    assert "做功" in first and "发热" in first and "UIt" not in first
+    assert "UIt-I^2Rt" in _plain(last)
+    assert "化学能" in _values(battery)[0] and "W-Q" in _plain(_final(battery))
+    transfer = bank(J)["j_phys.u11.t09.s1"]["unseen_transfer"]
+    assert "2.5W" in _plain(_final(transfer)) and "0.5W" in _plain(_final(transfer))
+    assert 6 * Fraction(1, 2) - 2 * Fraction(1, 2) ** 2 == Fraction(5, 2)
+    experiment = bank(J)["j_phys.u11.t05.s4"]["unseen_transfer"]
+    parallel_voltage = Fraction(5, 2)
+    lamp_current = Fraction(8, 10) - parallel_voltage / 5
+    assert lamp_current * parallel_voltage == Fraction(3, 4)
+    assert "0.75W" in _plain(_final(experiment))
+    assert "保持" in experiment["steps"][1]["prompt_zh"]
+
+
+def test_radio_and_fibre_can_arrive_together_at_different_speeds():
+    transfer = bank(J)["j_phys.u12.t06.s1"]["unseen_transfer"]
+    speed, arrival = transfer["steps"]
+    fast, slow = map(int, re.findall(r"(\d+) m", arrival["prompt_zh"]))
+    c = 300_000_000
+    assert fast > slow and Fraction(fast, c) == Fraction(3 * slow, 2 * c) == Fraction(3, 10**6)
+    assert "同时" not in _response(speed)
+    correct = _display(_response(arrival))
+    assert "无线电波>光纤玻璃中激光>空气中测距声脉冲" in correct
+    assert "同时到" in correct
+    (premature,) = [answer for answer in arrival["options"].values() if "一定先到" in answer]
+    assert not _grade(arrival, J, premature).is_correct
+
+
+def test_meter_and_power_distractors_differ_across_both_grading_entries():
+    for key in ("j_phys.u11.t01.s2", "j_phys.u11.t06.s4"):
+        transfer = bank(J)[key]["unseen_transfer"]
+        step = transfer["steps"][0]
+        for letter, value in step["options"].items():
+            good = letter == step["expected_answer"]
+            assert _grade(step, J, value).is_correct == good
+            direct = physics.verify_physics_answer(
+                _response(step),
+                value,
+                subject_id=J,
+                checker=_binding(key)["checker"],
+                answer_type="choice",
+                question=transfer["stem_zh"],
+            )
+            assert direct.passed == good, (key, value, direct)
+    meter = bank(J)["j_phys.u11.t01.s2"]["unseen_transfer"]
+    for response in ["1225 kWh，9787 - 8562", "12.25 kWh"]:
+        assert not _grade(meter["steps"][0], J, response).is_correct
+
+
+def _check_closed_physics_case(row, n, original_wrong):
+    """字母、完整正文和旧错例分别走实用判分。另验所给选项经过底层函数的结果。"""
+    step = row["steps"][n]
+    correct = _response(step)
+    checker = step.get("checker") or _binding(step["kc_id"])["checker"]
+    for letter, body in step["options"].items():
+        expected = letter == step["expected_answer"]
+        for reply in [letter, body]:
+            outcome = _grade(step, H, reply)
+            assert outcome.is_correct == expected and outcome.chosen_key == letter
+            assert outcome.misconception_code == step["distractor_misconceptions"].get(letter, "")
+        verdict = physics.verify_physics_answer(
+            correct,
+            body,
+            subject_id=H,
+            checker=checker,
+            answer_type="choice",
+            question=row["stem_zh_template"],
+        )
+        assert verdict.passed == expected, (correct, body, verdict)
+    for reply in original_wrong:
+        assert not _grade(step, H, reply).is_correct, (correct, reply)
+
+
+def test_charge_transfer_and_conductor_centre_encode_opposite_fields():
+    cases = list(_boss_cases(H, "u06.boss01"))
+    (row,) = [
+        z
+        for z in cases
+        if "转移出 3 个电子" in z["stem_zh_template"] and "3.6×10⁻¹⁷" in z["stem_zh_template"]
+    ]
+    stem = row["stem_zh_template"]
+    assert "向右" in stem and "球心" in stem
+    electron = Fraction("1.6e-19")
+    q = 3 * electron
+    E = Fraction("3.6e-17") / q
+    assert E == 75 and 3 * E == 225
+    charge, field, induced = _values(row)
+    assert charge == "+3e" and field == "75 N/C，向右" and induced == "75 N/C，向左"
+    _check_closed_physics_case(row, 1, ["7.5 N/C，向右", "75 N/C，向左", "75 C/N，向右"])
+
+
+def test_slider_sensor_millivolts_milliamperes_and_overload():
+    predicted = []
+    for row in _boss_cases(H, "u07.boss02"):
+        zero, dx, dv, tick, n, span, main, j, coil, limit, series = _given_numbers(row)
+        assert (tick, n, span) == (1, 50, 49) and 0 <= j < n
+        correction = j * (tick - span / n)
+        extension = (main + correction - zero) / 10
+        mV = extension * dv * 1000 / dx
+        mA = mV / (coil + series)
+        assert mA * coil + mA * series == mV
+        first, second, final = _values(row)
+        assert _magnitude(first, "mm") == correction and _magnitude(second, "cm") == extension
+        decision, voltage, current = final.split("，")
+        assert _magnitude(voltage, "mV") == mV and _magnitude(current, "mA") == mA
+        assert decision == ("会" if mA > limit else "不会")
+        predicted.append((mA, mA > limit))
+        assert "不得实际接入" in row["steps"][-1]["prompt_zh"]
+        _check_closed_physics_case(
+            row, 2, [f"会，{float(10*mA):g} mA", f"会，{int(mV)} mV，{float(10*mA):g} mA"]
+        )
+    assert len(predicted) == 8 and sum(b for _, b in predicted) == 2
+    assert max(i for i, b in predicted if not b) == Fraction(964, 1000)
+    assert min(i for i, b in predicted if b) == Fraction(1176, 1000)
+
+
+def test_radius_from_chord_uses_half_angle_and_centimetres():
+    checked = set()
+    for stem, row, last in _contexts("u10.t03.s4"):
+        length, angle = map(float, re.findall(r"(\d+)(?: mm|°)", stem))
+        centre_angle = angle if "圆心角" in stem else angle * 2
+        radius = length / 10 / (2 * math.sin(math.radians(centre_angle / 2)))
+        value = float(_magnitude(_response(last), "cm"))
+        assert value == float(f"{radius:.3g}")
+        assert "三位有效数字" in last["prompt_zh"]
+        assert "不平行" in row["steps"][0]["prompt_zh"]
+        if centre_angle == 180:
+            assert "直径" in last["why_zh"] and value * 2 == length / 10
+        _check_closed_physics_case(row, 1, [f"约{10*value:g} cm", f"{10*value:g} cm"])
+        checked.add(centre_angle)
+    assert checked == {60, 90, 120, 180}
+
+
+def test_no_slip_requires_a_common_nonnegative_tension():
+    count = 0
+    for row, params in _bank_cases(H, "u04.t07.s4"):
+        condition = params["sc"]
+        masses = [Fraction(x) for x in re.findall(r"([\d.]+)\s*kg", condition)]
+        near, far = masses[0], masses[-1]
+        side = 1 if "异侧" in condition else -1
+
+        def feasible(w, near=near, far=far, side=side):
+            # w 表示角速度的平方。同一绳力须同时满足两块的静摩擦界限。
+            lower = max(0, near * (side * w - 3), far * (2 * w - 3))
+            upper = min(near * (side * w + 3), far * (2 * w + 3))
+            return lower <= upper
+
+        assert "有无有限上限" in row["stem_zh_template"]
+        demand = abs(2 * far - side * near)
+        if demand:
+            limit = 3 * (near + far) / demand
+            assert Fraction(_final(row)) == limit
+            assert feasible(limit) and feasible(limit - Fraction(1, 1000))
+            assert not feasible(limit + Fraction(1, 1000))
+        else:
+            assert _final(row) == "没有有限上限" and side == 1
+            assert all(feasible(w) for w in [0, 1, 100, 10**9])
+            count += 1
+    assert count == 1
+
+
+def test_launch_speed_vs_circular_and_escape_speeds():
+    states = set()
+    for stem, answer, _, _ in _trap_rows("u04.t11.s1"):
+        r = float(re.search(r"半径\s*(\d+) km", stem)[1]) * 1000
+        g = float(re.search(r"加速度\s*([\d.]+) m/s", stem)[1])
+        vc2 = g * r
+        if "恰为" in stem:
+            v2 = vc2
+        else:
+            v2 = (1000 * float(re.search(r"速率([\d.]+) km/s", stem)[1])) ** 2
+        # 过近地点还是远地点由径向曲率决定。比机械能非负才可逃逸。
+        state = (
+            "切入地面"
+            if v2 < vc2
+            else "近地圆轨道"
+            if v2 == vc2
+            else "有界椭圆"
+            if v2 / 2 < vc2
+            else "不再受地球束缚"
+        )
+        assert state in answer
+        if v2 < vc2:
+            assert "不切入" not in answer
+        states.add(state)
+    assert len(states) == 4
+
+
+def test_contact_reaction_changes_sign_on_vertical_inner_track():
+    outcomes = []
+    for stem, answer, _, _ in _trap_rows("u05.t04.s4"):
+        assert "单侧" in stem and "1 kg" in stem and "半径1 m" in stem
+        v = float(re.search(r"速率(?:平方)?(\d+)", stem)[1])
+        radial = v if "速率平方" in stem else v**2
+        reaction = radial + (10 if "最低点" in stem else -10)
+        if reaction < 0:
+            assert "无法保持" in answer
+        else:
+            assert answer == f"{reaction:g}N"
+        outcomes.append(reaction)
+    assert set(outcomes) == {14, 6, 0, -6}
+
+
+def test_bob_restoring_force_and_wave_polarizer_limits():
+    _, row, _ = next(z for z in _contexts("u09.t03.s4") if "等于重力" in z[0])
+    assert "没有重力摆式回复" in _final(row)
+    assert "不能把零代入" in row["steps"][1]["why_zh"]
+    assert "车" in row["steps"][0]["prompt_zh"] and "电场" in row["steps"][1]["prompt_zh"]
+    outcomes = []
+    for r in _transfers("u09.t11.s3"):
+        stem = r["stem_zh"]
+        intensity, *angles = map(int, re.findall(r"(\d+)(?:个单位|°)", stem))
+        if "完全消光" in stem:
+            assert len(angles) == 1
+            angles[0] += 90
+        for angle in angles:
+            intensity *= math.cos(math.radians(angle)) ** 2
+        assert math.isclose(float(_final(r)), intensity, rel_tol=1e-10)
+        outcomes.append(round(intensity, 8))
+    assert outcomes == [8, 4, 1]
+
+
+def test_prism_edge_with_air_water_and_index_matching():
+    results = []
+    for stem, answer, _, _ in _trap_rows("u09.t08.s3"):
+        assert "正入射" in stem and "45°" in stem and "1.50" in stem
+        n = (
+            1
+            if "外为空气" in stem
+            else 1.5
+            if "同种玻璃" in stem
+            else float(re.search(r"为折射率([\d.]+)", stem)[1])
+        )
+        k = 1.5 * math.sin(math.pi / 4)
+        expected = (
+            "超过临界角"
+            if k > n
+            else "未到临界"
+            if n < 1.5
+            else "等折射率"
+            if n == 1.5
+            else "光疏到光密"
+        )
+        assert expected in answer
+        if n < 1.5:
+            c = math.degrees(math.asin(n / 1.5))
+            assert (c < 45) == (n == 1)
+        results.append(n)
+    assert sorted(results) == [1, 1.33, 1.5, 1.6]
+
+
+def test_accelerating_cylinder_uses_pressure_at_the_piston():
+    values = []
+    for row in _transfers("u12.t03.s2"):
+        stem = row["stem_zh"]
+        force, mass, area, *extra = map(Fraction, re.findall(r"(\d+)\s*(?:N|kg|cm²|m/s²)", stem))
+        assert "沿轴只受" in stem and "平均压强" in row["steps"][1]["prompt_zh"]
+        a = 0 if "匀速" in stem else extra[0] * (-1 if "加速度向左" in stem else 1)
+        p = _magnitude(_final(row), "kPa")
+        assert p * 1000 * area / 10000 - force == mass * a
+        values.append(p)
+    assert values == [101, 99, 100]
+
+
+def test_hose_volume_and_fitted_pressure_axis_intercept():
+    for row in _transfers("u12.t03.s4"):
+        stem = row["stem_zh"]
+        assert "容积恒为" in stem and "等温" in stem
+        before, p0, extra, after = map(Fraction, re.findall(r"(\d+) (?:mL|kPa)", stem))
+        p = _magnitude(_final(row), "kPa")
+        # 从 (1/p, 读数) 直线上两点重建隐藏容积。
+        slope = (before - after) / (1 / p0 - 1 / p)
+        assert after - slope / p == -extra and p > p0
+        assert "少一个常量" in _values(row)[0] and "为负" in row["steps"][0]["why_zh"]
+
+
+def test_transformer_opens_removes_or_adds_a_secondary_branch():
+    currents = []
+    for row in _transfers("u11.t05.s1"):
+        stem = row["stem_zh"]
+        u1, u2, r = map(Fraction, re.findall(r"(\d+) (?:V|Ω)", stem))
+        assert "保持为" in stem and "忽略励磁" in stem and "两只" in stem
+        n = (
+            0
+            if "全部断开" in stem
+            else 1
+            if "拆去一支" in stem
+            else 3
+            if "第三只" in stem
+            else None
+        )
+        i1 = _magnitude(_final(row), "A")
+        assert i1 * u1 == n * u2 * u2 / r
+        assert "对照" in row["steps"][0]["prompt_zh"] and "题干" in row["steps"][1]["prompt_zh"]
+        currents.append(10 * i1)
+    assert currents == [1, 3, 0]
+
+
+def test_radiant_power_and_emission_threshold_are_separate():
+    for row in _transfers("u13.t01.s1"):
+        first, last = map(int, re.findall(r"(\d+) K", row["stem_zh"]))
+        assert "表面积不变" in row["stem_zh"]
+        assert Fraction(_final(row).removesuffix("倍")) == Fraction(last, first) ** 4
+    stem, ans, step, _ = next(r for r in _trap_rows("u13.t05.s4") if "第三级跃迁到第二级" in r[0])
+    w = Fraction(re.search(r"逸出功为([\d.]+) eV", stem)[1])
+    photon = Fraction("13.6") * (Fraction(1, 4) - Fraction(1, 9))
+    assert ans.endswith(f"{float(photon-w):.2f}eV") and "漏计" in ans
+    (decoy,) = [v for v in step["options"].values() if "1.89 eV" in v]
+    assert not _grade(step, H, decoy).is_correct
+
+
+def test_vacuum_displacement_samples_do_not_identify_the_only_force():
+    observations = list(_trap_rows("u01.t08.s1"))
+    assert len(observations) == 5
+    for s, answer, step, _ in observations:
+        hint = step["hints"][1]
+        assert "光滑斜槽" in hint["prompt_zh"] and hint["sub_expected"] == "未必消失"
+        if "比值恒定" in s:
+            # 真空斜面支持力不为零。静止释放的滑块沿面路程仍正比于时间平方。
+            sin_theta = Fraction(3, 5)
+            x = [Fraction(1, 2) * 10 * sin_theta * t**2 for t in [1, 2, 3]]
+            assert x == [3, 12, 27] and sin_theta < 1 and "不能单凭" in answer
+        elif "一对高度" in s:
+            assert "仍需更多观测" in answer
+        elif "三个相等" in s:
+            assert [t**2 - (t - 1) ** 2 for t in [1, 2, 3]] == [1, 3, 5]
+            assert "不符合" in answer
+        elif "纸片" in s:
+            assert "阻力差异" in answer
+        else:
+            assert "分辨率以内" in s and "无明显关联" in answer
+
+
+def test_nonzero_tension_can_differ_from_the_weight_even_with_a_light_cord():
+    (row,) = [r for r, _ in _bank_cases(H, "u03.t02.s4") if "大于m" in r["stem_zh_template"]]
+    assert "阻力已补偿" in row["stem_zh_template"]
+    correct = r"张力占悬挂端重力的比例为 $\frac{M}{M+m}$"
+    assert _final(row) == correct
+    options = set(row["steps"][-1]["options"].values())
+    complement = r"张力占悬挂端重力的比例为 $1-\frac{M}{M+m}$"
+    assert complement in options
+    assert not _grade(row["steps"][-1], H, complement).is_correct
+    for M, m in [(4, 3), (10, 1), (999, 1)]:
+        acceleration = Fraction(m * 10, M + m)
+        tension = m * (10 - acceleration)
+        ratio = tension / (m * 10)
+        assert tension == M * acceleration and ratio == Fraction(M, M + m)
+        assert 1 - ratio < ratio < 1 < 1 / ratio
+
+
+def test_square_field_graphs_distinguish_signed_areas():
+    cases = [r for i, r, _ in _cases(_senior_specs("u06.t10.s1")[2]) if i >= 0]
+    # 起速 1，先加速再减速。加速度图有向面积为零，位移仍为正。
+    v = [1, 3, 1]
+    assert v[2] - v[0] == 0 and sum(a + b for a, b in zip(v[:-1], v[1:], strict=True)) / 2 == 4
+    # 速度从 +2 匀变到 -2，有向面积为零，速度变化不为零。
+    initial, final = 2, -2
+    assert (initial + final) / 2 == 0 and final - initial == -4
+    assert [_final(r) for r in cases] == [
+        "初末速度相同",
+        "初末位置重合",
+        "必有方向反转",
+        "始终向右",
+        "初末速度相同",
+    ]
+    for row in cases:
+        first = row["steps"][0]
+        hint = first["hints"][1]
+        assert "方波" in first["prompt_zh"] and "等大反向" in _response(first)
+        assert "大小加倍" in hint["prompt_zh"] and hint["sub_expected"] == "加倍"
+
+
+def test_meter_bias_from_two_synthetic_load_settings():
+    rows = [r for r, _ in _bank_cases(H, "u07.t10.s2")]
+    # Each pair is (ammeter current, voltmeter reading).
+    E, r = 6, 2
+    for row in rows:
+        stem = row["stem_zh_template"]
+        first = row["steps"][0]
+        assert "电压表直接跨电源" in first["prompt_zh"] and "读数加上" in _response(first)
+        branch = any(x in stem for x in ["负载支路", "只测另一支路", "只测负载。"])
+        Ra = 0 if "理想电流表" in stem else 1
+        Rv = 9 * r if "九倍" in stem else 12
+        conductance = 0 if "电压表理想" in stem else Fraction(1, Rv)
+        readings = []
+        for load in [3, 9]:
+            if branch:
+                equivalent = 1 / (conductance + Fraction(1, load + Ra))
+                u = E * equivalent / (equivalent + r)
+                i = u / (load + Ra)
+                assert i + u * conductance == (E - u) / r
+            else:
+                assert "总电流" in stem and "只测负载" in stem
+                equivalent = 1 / (conductance + Fraction(1, load))
+                i = E / (r + Ra + equivalent)
+                u = i * equivalent
+            readings.append((i, u))
+        (i1, u1), (i2, u2) = readings
+        fitted_r = (u1 - u2) / (i2 - i1)
+        fitted_e = u1 + i1 * fitted_r
+        if not conductance or Ra == 0:
+            assert fitted_e == E and fitted_r == r and _final(row) == "两者均无偏"
+        elif branch:
+            if Rv == 9 * r:
+                assert fitted_r / r == fitted_e / E == Fraction(9, 10)
+            assert fitted_e < E and fitted_r < r and _final(row) == "两者都偏小"
+        else:
+            assert fitted_e == E and fitted_r == r + Ra and _final(row) == "电动势无偏，内阻偏大"
+    assert len(rows) == 5
+    answers = [ans for _, ans, _, _ in _trap_rows("u07.t10.s2")]
+    assert "重复测量去除系统偏差" in answers[2] and answers[-1] == "结论成立"
+
+
+def test_relative_and_ground_velocities_are_distinct_in_ejection():
+    speeds = []
+    for row in _transfers("u08.t08.s3"):
+        stem = row["stem_zh"]
+        initial, car, load, speed = map(Fraction, re.findall(r"(\d+) (?:m/s|kg)", stem))
+        v = -speed if "配重对地向左" in stem else speed
+        final = _magnitude(_final(row), "m/s")
+        assert (car + load) * initial == car * final + load * v
+        assert initial - load * (v - final) / (car + load) == final
+        assert "若给的是" in row["steps"][0]["prompt_zh"] and "相对" in _values(row)[0]
+        assert "对地速度" in row["steps"][1]["prompt_zh"]
+        speeds.append(final)
+    assert speeds == [2, 4, 5]
+
+
+def test_drift_velocity_cancels_both_forces_for_either_charge_sign():
+    for spec in _senior_specs("u10.t06.s3"):
+        step = spec["steps"][0]
+        prompt = step["prompt_zh"]
+        hint = step["hints"][1]
+        assert "向下" in prompt and "向里" in prompt and "向右" in prompt
+        assert "正电荷" in hint["prompt_zh"] and "向里" in hint["prompt_zh"]
+        assert "两种力同时反向" in step["why_zh"]
+        for q in [1, -1]:
+            ey, bz = -6, -2
+            vx = Fraction(ey, bz)
+            magnetic = -q * vx * bz
+            assert magnetic + q * ey == 0 and vx > 0
+            assert ("向上" if magnetic > 0 else "向下") == (
+                hint["sub_expected"] if q > 0 else "向下"
+            )
+            assert q * (ey - 2 * vx * bz) != 0
+        assert "抵消电场力" in _response(step)
+
+
+def test_plane_wave_review_uses_its_own_experiment_for_each_second_hint():
+    prompts = set()
+    cases = _cases(_senior_specs("u11.t07.s3")[2])
+    for i, row, _ in cases:
+        if i < 0:
+            continue
+        stem = row["stem_zh_template"]
+        first, second = row["steps"]
+        q = second["hints"][1]["prompt_zh"]
+        assert "稳定的直流" in first["prompt_zh"] and "变化电场" in _response(first)
+        assert "{" not in q and q not in prompts
+        prompts.add(q)
+        right = _final(row)
+        if "无线通信" in stem:
+            assert "机械波" in right and "声音" in q and "传播不要求" in second["why_zh"]
+        elif "紫外线" in stem:
+            assert "频率高" in right and "波峰" in q and "速率相同" not in q
+        elif "水平向右" in stem:
+            assert "垂直" in right and "绳波" in q
+        elif "调幅" in stem:
+            assert "这是解调" in right and "选台" in q
+        else:
+            assert "折射率" in stem and "距离变短" in right and "周期" in q
+    assert len(prompts) == 5
+
+
+def test_stopping_voltage_threshold_and_counting_rate():
+    endpoints = set()
+    emitted = dark = 0
+    for row in _boss_cases(H, "u13.boss02"):
+        stem = row["stem_zh_template"]
+        f1, f2, f = map(Fraction, re.findall(r"([\d.]+) × 10¹⁴ Hz", stem))
+        v1, v2 = map(Fraction, re.findall(r"([\d.]+) V", stem))
+        slope = (v2 - v1) / (f2 - f1)
+        cutoff = f1 - v1 / slope
+        assert slope == Fraction(414, 1000) and slope * (f2 - cutoff) == v2
+        first, second, third = _values(row)
+        assert Fraction(first.removesuffix(" × 10¹⁴ Hz")) == cutoff
+        energy = slope * (f - cutoff)
+        if energy > 0:
+            assert "能发射" in second and Fraction(re.search(r"([\d.]+) eV", second)[1]) == energy
+            assert "期望加倍" in third and "能量上限不变" in third
+            emitted += 1
+        else:
+            assert energy < 0 and second.startswith("不能发射") and "两次均无计数" in third
+            dark += 1
+        endpoints.add(f - cutoff)
+    assert emitted == 6 and dark == 2
+    assert {Fraction(1, 100), Fraction(-1, 100)} <= endpoints
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
