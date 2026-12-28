@@ -94,7 +94,7 @@ async function assertVisualCombo(
   );
 }
 
-async function installBatchAMockBackend(page: Page) {
+async function installBatchAMockBackend(page: Page, withPrerequisites = false) {
   await page.routeWebSocket("**/ws/**", (ws) => {
     ws.onMessage(() => {});
   });
@@ -174,12 +174,36 @@ async function installBatchAMockBackend(page: Page) {
     },
   };
 
+  if (withPrerequisites) {
+    const unit = topicHmInWsB.map.modules[0];
+    unit.id = "m0";
+    unit.name = "先修知识补给";
+    unit.total = 6;
+    unit.knowledge_points = Array.from({ length: 6 }, (_, index) => ({
+      ...unit.knowledge_points[0],
+      id: "prereq-" + index,
+      name: "先修知识点 " + (index + 1),
+    }));
+    topicHmInWsB.map.counts = { mastered: 0, learning: 6, new: 0, total: 6 };
+  }
+
   await page.route("**/api/**", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const pathname = url.pathname;
     const method = req.method().toUpperCase();
     const wsParam = url.searchParams.get("dt_workspace") ?? "";
+
+    if (withPrerequisites && pathname.endsWith("/stem-atlas/subjects/h_math/outline")) {
+      return route.fulfill({
+        json: {
+          editions: [{ edition_id: "pep_a_2019", edition_name_zh: "人教A版（2019）", is_default: true }],
+          default_edition_id: "pep_a_2019",
+          active_edition: null,
+          modules: [],
+        },
+      });
+    }
 
     if (pathname.endsWith("/auth/status")) {
       return route.fulfill({
@@ -621,6 +645,44 @@ async function installBatchAMockBackend(page: Page) {
     return route.fulfill({ json: {} });
   });
 }
+
+test("Desktop outline first screen fits the six prerequisites above review", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("deeptutor-language", "zh");
+    localStorage.setItem("deeptutor-response-language", "zh");
+  });
+  await installBatchAMockBackend(page, true);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/learning/mastery/stem_h_math_b?dt_workspace=ws_b", {
+    waitUntil: "domcontentloaded",
+  });
+  await page.getByTestId("path-tab-outline").click();
+  await expect(page.getByTestId("mastery-edition-switcher")).toBeVisible();
+  await page.getByTestId("mastery-outline-mode-outline").click();
+
+  const scroll = page.getByTestId("mastery-outline-scroll");
+  const items = scroll.locator("#mastery-outline-start .dt-outline-module:first-child li button");
+  await expect(items).toHaveCount(6);
+  const review = page.getByTestId("review-plan-collapse-btn");
+  await expect(review).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await scroll.evaluate((el) => { el.scrollTop = 0; });
+    await expect.poll(async () => {
+      const [container, last, footer] = await Promise.all([
+        scroll.boundingBox(), items.last().boundingBox(), review.boundingBox(),
+      ]);
+      if (!container || !last || !footer) return -Infinity;
+      const bottom = Math.min(container.y + container.height, footer.y, viewport.height);
+      return bottom - (last.y + last.height);
+    }, { message: "All six prerequisites visible at " + viewport.width }).toBeGreaterThanOrEqual(0);
+  }
+});
 
 test.describe("Phase 4.5 Batch A 4-Combo Visual & Functional Audit", () => {
   for (const combo of [

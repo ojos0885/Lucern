@@ -1197,6 +1197,17 @@ export default function MasteryTopicPage() {
       ? "concept_written"
       : "stem_symbolic";
 
+  const activeEditionId =
+    selectedEditionId || availableEditions[0]?.edition_id || "";
+  const activeEdition = availableEditions.find(
+    (ed) => ed.edition_id === activeEditionId,
+  );
+  const activeEditionTitle = activeEdition
+    ? zh
+      ? activeEdition.edition_name_zh
+      : activeEdition.edition_name_en || activeEdition.edition_name_zh
+    : undefined;
+
   return (
     // One screen, not a scroll. A goal's dashboard answers "where am I and
     // what is next", and that answer stops being an answer the moment it is
@@ -1685,75 +1696,6 @@ export default function MasteryTopicPage() {
           </div>
         )}
 
-        {!needsRouteRepair && mainTab === "outline" && (
-          availableEditions.length > 0 ? atlasSubjectId !== "u_calc" : atlasSubjectId && editionError
-        ) ? (
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-            {availableEditions.length > 0 ? (() => {
-              const activeEditionId =
-                selectedEditionId || availableEditions[0]?.edition_id || "";
-              const activeEdition = availableEditions.find(
-                (ed) => ed.edition_id === activeEditionId,
-              );
-              const activeEditionTitle = activeEdition
-                ? zh
-                  ? activeEdition.edition_name_zh
-                  : activeEdition.edition_name_en || activeEdition.edition_name_zh
-                : undefined;
-              return (
-                <div className="inline-flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] pl-2 pr-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
-                  <button
-                    type="button"
-                    data-testid="mastery-edition-open-btn"
-                    aria-label={t("Textbook")}
-                    onClick={() => {
-                      setMainTab("outline");
-                      setTopicView("edition");
-                    }}
-                    className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--primary)] transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
-                  >
-                    <BookOpen size={14} aria-hidden="true" />
-                  </button>
-                  <select
-                    data-testid="mastery-edition-switcher"
-                    aria-label={t("Choose textbook")}
-                    title={activeEditionTitle}
-                    value={activeEditionId}
-                    onChange={(event) =>
-                      handleSelectEdition(event.target.value, {
-                        openOutline: true,
-                      })
-                    }
-                    className="h-full min-w-0 max-w-[260px] cursor-pointer truncate whitespace-nowrap bg-transparent pl-0.5 pr-7 text-[12.5px] font-medium text-[var(--foreground)] focus:outline-none sm:max-w-[320px]"
-                  >
-                    {availableEditions.map((ed) => (
-                      <option
-                        key={ed.edition_id}
-                        value={ed.edition_id}
-                        className="bg-[var(--popover)] text-[var(--popover-foreground)]"
-                      >
-                        {zh
-                          ? ed.edition_name_zh
-                          : ed.edition_name_en || ed.edition_name_zh}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              );
-            })() : (
-              <button
-                type="button"
-                data-testid="mastery-edition-toolbar-retry"
-                onClick={() => setEditionReloadNonce((n) => n + 1)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)]"
-              >
-                <BookOpen size={14} aria-hidden="true" />
-                <span>{t("Try again")}</span>
-              </button>
-            )}
-          </div>
-        ) : null}
-
         {!needsRouteRepair && mainTab === "map" ? (
           <div className="mt-3 flex flex-col gap-4">
             {knowledgeMapLoading && !knowledgeMap ? (
@@ -1836,7 +1778,7 @@ export default function MasteryTopicPage() {
             )}
           </div>
         ) : (
-        <div className="mt-6 grid grid-cols-1 items-start gap-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-stretch">
+        <div className="mt-6 grid grid-cols-1 items-start gap-7 lg:mt-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-stretch">
           {needsRouteRepair ? (
             // A goal starts without an outline: the first session is where the
             // tutor asks about the learner and designs one with them. Writing
@@ -1878,15 +1820,75 @@ export default function MasteryTopicPage() {
               </button>
             </section>
           ) : (
-            <div className="flex min-w-0 flex-col gap-5 lg:h-full lg:min-h-0">
+            <div className="flex min-w-0 flex-col gap-5 lg:h-full lg:min-h-0 lg:gap-3">
               {/* The three things a mastery goal owns — outline, review plan,
                   sessions — are named the same way and sit at the same level,
                   so the page reads as one goal's assets rather than a map with
                   two widgets hanging off it. */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="px-2.5 text-[13px] font-semibold text-[var(--foreground)]">
+              <div
+                role="group"
+                aria-label={t("Mastery outline")}
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <h2 className="shrink-0 px-2.5 text-[13px] font-semibold text-[var(--foreground)]">
                   {t("Mastery outline")}
                 </h2>
+                {mainTab === "outline" && (
+                  availableEditions.length > 0 ? atlasSubjectId !== "u_calc" : atlasSubjectId && editionError
+                ) ? (
+                  <div className="ml-auto flex min-w-36 flex-1 justify-end">
+                    {availableEditions.length > 0 ? (
+                      <div className="inline-flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] pl-2 pr-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
+                        <button
+                          type="button"
+                          data-testid="mastery-edition-open-btn"
+                          aria-label={t("Textbook")}
+                          onClick={() => {
+                            setMainTab("outline");
+                            setTopicView("edition");
+                          }}
+                          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--primary)] transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                        >
+                          <BookOpen size={14} aria-hidden="true" />
+                        </button>
+                        <select
+                          data-testid="mastery-edition-switcher"
+                          aria-label={t("Choose textbook")}
+                          title={activeEditionTitle}
+                          value={activeEditionId}
+                          onChange={(event) =>
+                            handleSelectEdition(event.target.value, {
+                              openOutline: true,
+                            })
+                          }
+                          className="h-full min-w-0 max-w-[260px] cursor-pointer truncate whitespace-nowrap bg-transparent pl-0.5 pr-7 text-[12.5px] font-medium text-[var(--foreground)] focus:outline-none sm:max-w-[320px]"
+                        >
+                          {availableEditions.map((ed) => (
+                            <option
+                              key={ed.edition_id}
+                              value={ed.edition_id}
+                              className="bg-[var(--popover)] text-[var(--popover-foreground)]"
+                            >
+                              {zh
+                                ? ed.edition_name_zh
+                                : ed.edition_name_en || ed.edition_name_zh}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="mastery-edition-toolbar-retry"
+                        onClick={() => setEditionReloadNonce((n) => n + 1)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)]"
+                      >
+                        <BookOpen size={14} aria-hidden="true" />
+                        <span>{t("Try again")}</span>
+                      </button>
+                    )}
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-0.5 rounded-lg bg-[var(--muted)] p-0.5">
                   {(
                     [
@@ -2023,7 +2025,7 @@ export default function MasteryTopicPage() {
               />
             </div>
           )}
-          <div className="flex min-w-0 flex-col gap-5 lg:h-full lg:min-h-0">
+          <div className="flex min-w-0 flex-col gap-5 lg:h-full lg:min-h-0 lg:gap-3">
             <SessionCamp
               pathId={pathId}
               workspaceId={topicWorkspaceId}
