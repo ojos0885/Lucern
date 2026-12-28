@@ -214,7 +214,7 @@ export function QuickPdfDropEntry({
         <div className="space-y-1">
           <p className="text-[15px] font-medium text-[var(--foreground)]">
             {t("onboarding.deskDropTitle", {
-              defaultValue: "教材、论文或讲义都可以",
+              defaultValue: "上传教材或试卷，翻到题目页就能拆题",
             })}
           </p>
           <p role="status" className="text-[13px] text-[var(--muted-foreground)]">
