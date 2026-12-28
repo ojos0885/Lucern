@@ -1470,7 +1470,8 @@ _DISPLACEMENT_RESULT = re.compile(
 # A point used to inspect a limit is input, while the value of the limit
 # is a conclusion. Preserve string offsets for the streaming disclosure gate.
 _LIMIT_VALUE = re.compile(
-    r"(?:(?:\\lim(?![a-zA-Z])|时求\s*\$)[^=＝。！？!?\n]{0,220}?[=＝≈]|"
+    r"(?:(?:\\lim(?![a-zA-Z])|时求\s*\$)"
+    r"[^$=＝。！？!?\n]{0,240}?\${0,2}\s*[=＝≈]|"
     r"(?:极限(?:值)?|原式|这个商|比值|结果|the limit|the quotient)\s*"
     r"(?:就?是|为|等于|趋近?于|趋向|is|equals|tends to|[=＝≈])|"
     r"(?:最后|最终)(?:得到|得出|算出|可得)|(?:算出|得到|得出)极限值?|的极限值)"
@@ -1499,6 +1500,16 @@ _LINEAR_SUBSTITUTION = re.compile(
 )
 
 
+def _limit_hint_context(prompt: str) -> bool:
+    from deeptutor.services.cognition.response_scope import requests_guided_breakdown
+
+    return requests_guided_breakdown(prompt) or bool(
+        re.search(
+            r"附件|截图|选中|本页|极限|洛必达|\\lim|attach|image|limit|h[oô]pital", prompt, re.I
+        )
+    )
+
+
 def _mask_limit_input(text: str, prompt: str) -> str:
     if not re.search(r"[=＝]", text):
         return text
@@ -1515,15 +1526,18 @@ def _mask_limit_input(text: str, prompt: str) -> str:
         if not (
             expansion
             or re.search(r"(?:代入|直接代|令|取|substitute|plug in)\s*[$\\(]*$", before, re.I)
-            or re.match(r"^[$\\)\s]*(?:代入|代进|处展开)", after)
+            or re.match(r"^[$\\)\s]*(?:(?:分别|各自)?代[入进]|处展开)", after)
+            or re.match(r"^[$\\)\s]*(?:处|时)[，,：:]\s*分[子母]", after)
+            or (
+                re.search(r"\bat\s*[$\\(]*$", before, re.I)
+                and re.match(r"^[$\\)\s]*(?:the )?(?:numerator|denominator)\b", after, re.I)
+            )
             or (re.search(r"分[子母](?:在)?\s*\$?$", before) and re.match(r"^[$\s]*处", after))
         ):
             return m.group()
         point = (m["var"], m["value"])
         if point not in supplied and not (
-            re.search(
-                r"附件|截图|选中|本页|拆题|极限|洛必达|attach|image|limit|h[oô]pital", prompt, re.I
-            )
+            _limit_hint_context(prompt)
             and (
                 expansion
                 or (
@@ -1534,7 +1548,11 @@ def _mask_limit_input(text: str, prompt: str) -> str:
                     (given["var"], given["value"]) == point
                     for given in _LIMIT_INPUT.finditer(text, max(0, m.start() - 140), m.start())
                 )
-                or re.search(r"分子.{0,36}分母|分母.{0,36}分子|未定式|处展开到", before + after)
+                or re.search(
+                    r"分子.{0,36}分母|分母.{0,36}分子|未定式|处展开到|numerator.{0,36}denominator",
+                    before + after,
+                    re.I,
+                )
                 or re.match(r"^[$\s]*代入\s*\$[^$]+\$\s*(?:和|与)\s*\$[^$]+\$", after)
             )
         ):
@@ -1558,6 +1576,13 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
         # is different from endorsing it. Keep checking the rest of the reply.
         prefix = text[max(0, value.start() - 12) : value.start()]
         suffix = text[value.end() :]
+        # The name of an indeterminate form does not evaluate a limit.
+        if re.match(
+            r"(?:极限(?:值)?|原式)\s*(?:就?是|为|等于|[=＝])[\s$*\\(：:]*"
+            r"(?:0\s*/\s*0|[dt]?frac\s*\{?0\}?\s*\{?0\}?)[\s$*\\)]*(?:型|未定式)",
+            text[value.start() :],
+        ):
+            continue
         if re.fullmatch(r"原式\s*(?:为|是|[=＝])[\s$*\\(：:]*0", value.group()) and re.match(
             r"^\s*/\s*0(?![\d.])[$\s]*(?:型|未定式|[，,。；;]|$)", suffix
         ):
@@ -1667,6 +1692,10 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
 # The stream checks each sentence, adjacent sentences and the whole turn.
 # Match the role of a short coaching remark after checking for a conclusion.
 _BREAKDOWN_GUIDANCE = re.compile(
+    r"题目(?:内容)?(?:很|已)?(?:清楚|完整|清晰)(?:[，,]可以(?:直接)?开始)?[。.]?$|"
+    r"(?:判断|先看)(?:一下)?趋近点[。.]?$|"
+    r"(?:分别|各自)?代[入进]分[子母][、，和与]?分[子母]|"
+    r"极限\s*(?:是|为|属于)\s*[$\\(]*(?:0\s*/\s*0|[dt]?frac\s*\{?0\}?\s*\{?0\}?)[\s$\\)]*(?:型|未定式)|"
     r"(?:题[面干意]|条件)(?:很|已)?(?:完整|清楚|清晰|齐全|缺|不清)|"
     r"(?:请|试着)(?:说明|解释|说说|写出)(?:一下)?(?:理由|原因|依据)|"
     r"(?:说说|解释|想想|判断|比较).{0,32}(?:哪|几|什么|是否|能否|为什么)|"
@@ -1677,16 +1706,33 @@ _BREAKDOWN_GUIDANCE = re.compile(
     r"(?:抵消|相消|同阶|前提|适用|条件|验型|漏掉|丢掉|忽略)|"
     r"(?:误判|误认为|误以为|错误地认为)(?:极限|原式|这个商|比值)|"
     r"(?:展开|分子|余项|易错|常见坑).{0,64}(?:被减|减掉|消失|截掉|丢掉|遮住|展到)|"
+    r"\bcheck the form\b.{0,40}\bnumerator\b.{0,40}\bdenominator\b|"
     r"\b(?:watch(?: for)?|beware of|avoid|don't overlook)\s+"
     r"[a-z '-]{0,60}\b(?:cancellation|sign|factor|chain rule|leading term|denominator)\b",
     re.I,
 )
 
 
+# Read a displayed quotient together with the stated approach and the
+# following "的极限". A standalone displayed number remains a possible answer.
+_DISPLAY_LIMIT_START = (
+    r"求\s*当\s*\$(?P<var>[a-z])\s*(?:\\to|\\rightarrow|→)\s*[+\-−]?\d+(?:\.\d+)?\$"
+    r"\s*时[，,]?\s*"
+)
+_EVALUATED_DISPLAY_LIMIT = re.compile(
+    _DISPLAY_LIMIT_START + r"\$\$\s*\\[dt]?frac[^$=＝≈。！？\n]{1,240}[=＝≈]\s*\S"
+)
+_DISPLAY_QUOTIENT = r"\$\$\s*(?P<expr>\\[dt]?frac[^$=＝≈。！？\n]{1,240})\$\$"
+_PENDING_LIMIT_STEM = re.compile(_DISPLAY_LIMIT_START + rf"(?:{_DISPLAY_QUOTIENT}\s*)?$")
+_DISPLAY_LIMIT_STEM = re.compile(
+    r"[^$=＝≈。！？\n]{0,78}" + _DISPLAY_LIMIT_START + _DISPLAY_QUOTIENT + r"\s*的极限值?[。.]?"
+)
+
+
 _RESTATED_LIMIT = re.compile(
     r"(?:(?:这道?|本)?(?:题[面干目意]?|已知|条件)[^=＝≈0-9$。？！\n]{0,28}?[：:]?\s*)?"
-    r"(?:当\s*)?\$[a-z]\s*(?:\\to|\\rightarrow|→)\s*[+\-−]?\d+\$\s*时[，,]?\s*"
-    r"(?:求\s*|(?=\$))(?:\$[^$=＝≈。！？\n]{1,240}\$\s*(?:的极限值?)?)?[。. ]?"
+    r"(?:当\s*)?\$[a-z]\s*(?:\\to|\\rightarrow|→)\s*[+\-−]?\d+\$\s*(?:时[，,]?|[，,])\s*"
+    r"(?:(?:要求)?(?:求|计算)\s*|(?=\$))(?:\$[^$=＝≈。！？\n]{1,240}\$\s*(?:的极限值?)?)?[。. ]?"
 )
 _PROBLEM_LABEL = re.compile(r"\[原文\]|[（(]?\[p\.\d+\][）)]?")
 
@@ -1714,7 +1760,31 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
     # The citation can precede the problem, follow it, or sit in its label.
     # Keep the approach and the requested expression, with no evaluated RHS.
     stem = _PROBLEM_LABEL.sub("", text).strip().replace(" 。", "。")
+    displayed = _DISPLAY_LIMIT_STEM.fullmatch(stem)
+    if displayed and re.search(
+        rf"(?<![a-zA-Z\\]){displayed['var']}(?![a-zA-Z])", displayed["expr"]
+    ):
+        return True
     if not re.search(r"答案|得出|结论|选[项 A-D]", stem) and _RESTATED_LIMIT.fullmatch(stem):
+        return True
+    # A source notice or a reminder to justify a step can precede the
+    # exercise. Neither asserts a result or supplies missing evidence.
+    if re.fullmatch(
+        r"(?:本轮|当前)?(?:没有|未)挂载教材[，,](?:无法|不能)(?:给出|提供)页码[。.]?|"
+        r"(?:漏掉|忽略)(?:这条|这个)?(?:前提|条件)[，,]推导就?不能成立"
+        r"(?:[，,]即使[^$\d=。！？]{0,24}也不算证明)?[。.]?",
+        stem,
+    ):
+        return True
+    if re.fullmatch(
+        r"(?:\*{0,2}题意\*{0,2}[：:]\s*|(?:the )?(?:statement|problem) is [a-z ]{1,42}:\s*)?"
+        r"(?:求|计算|find|evaluate)\s*"
+        r"\${1,2}\s*\\lim(?![a-zA-Z])[^$=＝≈。！？\n]{1,240}\${1,2}"
+        r"(?:[，,][^$\d=＝。！？\n]{0,40}(?:写明|说明|核对)[^$\d=＝。！？\n]{0,15}条件|"
+        r",\s*with\s+\$[a-z]\s*(?:\\to|→)\s*[+\-−]?\d+\$(?:\s+(?:two|one)-sided)?)?[。.]?",
+        stem,
+        re.I,
+    ):
         return True
     if re.fullmatch(
         r"(?:(?:这道题|这题|题目|题干)(?:是|为|[：:])\s*)?\${1,2}\s*\\lim(?![a-zA-Z])"
@@ -1750,7 +1820,7 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
 
 def _limit_step_feedback(text: str, prompt: str) -> bool:
     """Recognize setup and method checks, not a value of the requested quotient."""
-    if not re.search(r"极限|洛必达|\\lim|附件|截图|选中|本页", prompt):
+    if not _limit_hint_context(prompt):
         return False
     if re.search(
         r"答案|最终|选项|(?:商|比值|原式|结果|极限)(?:就)?(?:为|是|等于|趋于)|[=＝≈]", text
@@ -2093,7 +2163,9 @@ def detect_runtime_answer_leakage(
     step_correction = False
     scoped_hint = requested_step and guidance_policy == "guided_flexible" and not clean_exp
     if scoped_hint and not leaked and not partial:
-        conclusion = _step_conclusion(text, user_prompt)
+        # The generic condition mask blanks "当 x→a 时" on the previous
+        # line. Check the full displayed equation before losing that cue.
+        conclusion = _EVALUATED_DISPLAY_LIMIT.search(visible) or _step_conclusion(text, user_prompt)
         if conclusion:
             leaked = True
             first_leak_pos = conclusion.start()
@@ -2425,7 +2497,13 @@ class StreamingSpoilerGate:
                 self.requested_step
                 and self.guidance_policy == "guided_flexible"
                 and boundary.group() == "\n"
-                and _OPEN_LEAD.search(self._slice(max(self._statement_start, stop - 48), stop))
+                and (
+                    _OPEN_LEAD.search(self._slice(max(self._statement_start, stop - 48), stop))
+                    or (
+                        stop - self._statement_start <= 460
+                        and _PENDING_LIMIT_STEM.search(self._slice(self._statement_start, stop))
+                    )
+                )
             ):
                 # An equation on the following line may be a solution. Keep
                 # the introducing clause pending until that equation is graded.

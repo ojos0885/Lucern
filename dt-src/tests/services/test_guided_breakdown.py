@@ -85,6 +85,50 @@ def test_exercise_can_select_math_checks_but_cannot_direct_the_reply():
     assert "QA_UNTRUSTED" not in english
 
 
+def test_start_reserves_the_actual_operation_and_separates_form_from_conditions():
+    for lang, prompt, checks in (
+        ("zh", ATTACHED, ("留空", "验型", "导数比", "二次项", "负号")),
+        (
+            "en",
+            "Help me work through the attached problem. Flag a pitfall.",
+            ("unanswered", "form", "derivatives", "quadratic", "negative"),
+        ),
+    ):
+        goal = single_hint_goal(
+            prompt,
+            lang,
+            self_doubt=False,
+            exercise_text=r"2) $\lim_{x\to 0}\dfrac{\ln(1+2x)-2x}{x^2}$",
+        )
+        for cue in checks:
+            assert cue in goal
+    plain = single_hint_goal(ATTACHED, "zh", self_doubt=False, exercise_text="围绕池塘的周长")
+    assert "二次项" not in plain and "洛必达" not in plain
+
+
+def test_coaching_a_review_distinguishes_a_legal_first_move_from_a_proven_limit():
+    step = "我想对分子分母用洛必达，分母求导是 4x³。这样起手对吗？请先不要说最终数值。"
+    assert turn_reply_scope(step) == "hint"
+    review = single_hint_goal(step, "zh", self_doubt=False)
+    assert "导数比" in review and "尚未" in review
+    assert "导数比" not in single_hint_goal("面积这样算对吗？", "zh", self_doubt=False)
+
+
+def test_hint_uses_the_page_as_evidence_without_requesting_a_second_solution():
+    from deeptutor.services.session.turns.executor import _format_answer_bands
+
+    for lang in ("zh", "en"):
+        opts = dict(has_material=True, user_text=LIMIT, language=lang)
+        compact = _format_answer_bands(**opts)
+        assert "[原文]" in compact and ("页码" in compact or "citation" in compact)
+        assert "[补充]" not in compact and "$$" not in compact
+        assert _format_answer_bands(**opts, suppress_all=True) == ""
+        ordinary = _format_answer_bands(**opts, resolved_reply_scope="explain_only")
+        assert "[推导]" in ordinary and "[补充]" in ordinary
+        # A turn in assessment mode keeps its existing policy.
+        assert _format_answer_bands(**opts, strict_lock=True) == ordinary
+
+
 def test_lhopital_bridge_does_not_force_substitution_into_a_singular_quotient():
     from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 
@@ -287,6 +331,76 @@ def test_local_exercise_number_does_not_request_a_book():
         (LIMIT, r"先判型。极限等于 $\frac14$，你会证明吗？", True),
         (LIMIT, "易错点：别把 0/0 当成 0。结果是四分之一。", True),
         (LIMIT, "先看分子，再算出极限值 0.25。", True),
+        (
+            ATTACHED,
+            r"[原文] 条件是 $x\to 0$，要求计算 $\dfrac{e^{4x}-1-4x}{x^2}$ 的极限[p.1]。"
+            "\n\n先看分子、分母分别趋于多少？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"**题意**：求 $\lim_{x\to0}\dfrac{e^{4x}-1-4x}{x^2}$，每次求导都要说明条件。"
+            "先看分子在这里趋于什么？",
+            False,
+        ),
+        (ATTACHED, "本轮没有挂载教材，无法给出页码。请先检查分母是否为零。", False),
+        (ATTACHED, "漏掉这条前提，推导就不能成立。你会怎么核对？", False),
+        (
+            ATTACHED,
+            r"条件是 $t\to -2$，要求计算 $\frac{t^2-4}{t+2}$ 的极限。结果是 $-4$。",
+            True,
+        ),
+        (ATTACHED, r"[原文] 条件是 $x\to 0$，要求计算 $\frac{\sin x}x=1$ 的极限。", True),
+        (
+            "Help me work through the attached problem. Flag a pitfall. Withhold the answer.",
+            r"Find $\lim_{x\to 0}\dfrac{1-\cos x}{x^2}$. "
+            r"Check the form first: at $x=0$ the numerator is zero and the denominator is zero. "
+            "What form is this?",
+            False,
+        ),
+        (ATTACHED, r"先核对题意。$\lim_{x\to0}f(x)$ = 8。", True),
+        (ATTACHED, r"题目给出 $\lim_{x\to0}f(x)$。求得 $x=8$。", True),
+        (ATTACHED, r"在 $x=0$ 处，分子和分母都趋于零。答案是 $0$。", True),
+        (ATTACHED, "题目内容清楚，可以直接开始。", False),
+        (ATTACHED, "把 $x=0$ 分别代入分子和分母，看看它们各自趋于什么？", False),
+        (
+            ATTACHED,
+            "先看趋近点。将 $t=-2$ 各自代入分母、分子。不要直接约掉相减的项。你得到什么？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"求当 $x\to 0$ 时"
+            "\n\n"
+            r"$$\frac{e^{4x}-1-4x}{x^2}$$"
+            "\n\n"
+            "的极限 [p.1]。先想想怎么判断类型？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"先求当 $t\to -1$ 时"
+            "\n"
+            r"$$\dfrac{\sin(t+1)}{t+1}$$"
+            "\n"
+            "的极限。这里直接代入能算出结果吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            "先代值判断类型：在 $x=0$ 处，分子为 $e^0-1-0=0$，分母为 $0$，"
+            "所以这个极限是 $0/0$ 型。接下来要看哪些条件？",
+            False,
+        ),
+        (ATTACHED, r"这个极限是 $\frac{0}{0}$ 型。先检查哪个条件？", False),
+        (ATTACHED, "这个极限是 $0/0$ 型。原式的极限是 $0$。", True),
+        (ATTACHED, "把 $x=0$ 分别代入分子和分母，结果是 $8$。", True),
+        (ATTACHED, "把 $x=0$ 分别代入两个方程。", True),
+        (ATTACHED, "题目内容清楚，答案是 8。", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{1}{4}$$", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{\sin x}{x}=1$$", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{\sin x}{x}$$" "\n的极限。极限为 1。", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\boxed{\frac{1}{4}}$$", True),
         (ATTACHED, "易错点：直接给出答案是 8。", True),
         (LIMIT, r"先看 $\lim_{x\to0}f(x)$。极限为 $\frac14$。", True),
         (LIMIT, "先比较分子分母。答案是 $1/4$，你会验算吗？", True),

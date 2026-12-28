@@ -85,14 +85,14 @@ _EVIDENCE_CUE = (
 _HELP = re.compile(
     r"(?P<hint>"
     rf"(?:{_CHECK_ONLY})|(?:{_EVIDENCE_CUE})|"
-    r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法|解出)|"
+    r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终数值|最后的?数值|(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法|解出))|"
     r"(?:^|[\s，,。;；！!？?]|请|先)不给(?:出|我)?(?:最终|完整|正确)?(?:答案|解答|结果)|"
     r"(?<!别)(?<!不)(?<!不要)(?<!不用)(?<!不必)(?<!无需)(?:只要|只想要|只需|我需要|我想要|给|来)(?:我)?"
     r"(?:(?:一|个|步|条|点|句|简短的|小){0,4}|一[条个句点][^\n。！？，、；,.!?;]{1,16}的(?:小|简短)?)"
     r"提示(?!词|信息|音|符)|"
     r"(?:^|[\s，,。;；！!？?]|请|只)提示(?:我)?一句|"
     r"\b(?:(?:don['’]t|do not|never|without)\s+(?:give|giving|tell|show|reveal)(?:\s+me)?|not|no)"
-    r"\s+(?:the\s+)?(?:full\s+|final\s+)?(?:answer|solution)\b|"
+    r"\s+(?:the\s+)?(?:final (?:numeric(?:al)? )?(?:value|result)|(?:full\s+|final\s+)?(?:answer|solution))\b|"
     r"(?:只|仅|就)(?:给|告诉)(?:我)?(?:一[个条点步])?(?:能|可以|让|帮)[^？?，,。！!\n]{0,15}小?提示|"
     r"\b(?:(?:just|only|want|give me|offer|(?:can|could|may) I (?:have|get))\s+(?:a|one|a single)|one|a single)\s+(?:(?:small|short)\s+)?(?:hint|clue)\b"
     r")|(?P<full>直接(?:给|告诉|算|解答)|完整(?:推导|解析|解答|答案|解出)|告诉我答案|"
@@ -450,15 +450,21 @@ def calculus_checks(exercise: str, language: str) -> str:
         )
     if re.search(r"极限|洛必达|(?:\\|\b)lim(?![a-z])|\blimit\b|h[oô]pital", exercise, re.I):
         checks += (
-            "仅内部核对与本步有关的条件。用洛必达前每次独立验型，0/0 本身不够。"
-            "要核对相应去心邻域内两函数可导、分母导数非零，导数比有极限才能据此下结论。"
-            "遇到相减，把截断式加括号代回，逐项核对常数和一次项的抵消，别把舍去的余项当成零。"
+            "内部核对当前条件。每次用洛必达先独立验型，0/0 只说明直接代值没有给出极限。"
+            "在相应去心邻域内检查两函数可导、分母导数非零。导数比有极限才能据此下结论。"
+            "尚未核实的条件不可说成已满足。相减时把截断式加括号代回，核对符号，保留余项。"
             if zh
-            else "Check only what this step uses, silently. For each use of L'Hôpital, check the form, "
-            "differentiability and a nonzero denominator derivative in the punctured neighborhood. "
-            "A conclusion requires a limit of the ratio of derivatives. For subtraction, substitute "
-            "the expansion in parentheses and check which terms cancel. Keep the remainder. "
+            else "Check silently. For L'Hôpital, check the form each time, then differentiability and "
+            "a nonzero denominator derivative in the punctured neighborhood. The ratio of derivatives "
+            "must have a limit to conclude. Distinguish pending checks from established facts. "
+            "Subtract in parentheses, keeping the signs and remainder. "
         )
+        if re.search(r"(?:\\?ln|\\?log|自然对数)\s*(?:\\left)?\s*[(（{]?\s*1\s*\+", exercise, re.I):
+            checks += (
+                "核对 ln(1+u) 的二次项时保留负号，平方整个 u。"
+                if zh
+                else "The quadratic term of ln(1+u) is negative. Square the entire argument increment. "
+            )
     return checks
 
 
@@ -475,21 +481,19 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_tex
     if requests_guided_breakdown(text):
         calculus = calculus_checks(f"{text}\n{exercise_text[:4000]}", language)
         return calculus + (
-            "学生想和你一起拆题。用两三个短句完成第一步引导。"
-            "用题里一个条件说明为什么这样起手，点出一个具体易错动作及其后果。"
-            "先在心里代回验算，核对当前条件是否充分。讲错法只说漏掉什么，别编出假结果。"
-            "最后只追问一个学生能动笔回答的量、式子或判断，问号后停笔。"
-            "学生还没做的步骤留给学生，暂不揭晓答案。缺条件或看不清时只问缺的条件。"
+            "把下一步留空，让学生完成。核对当前条件后，用题中一个具体式子引出第一步，"
+            "指出一个易错动作会漏掉什么，最后追问一个尚未算出的量或判断。"
+            "两三句即可。只走一条路，题目、条件和答案都不用重抄。缺条件时只问缺哪一处。"
             if zh
-            else "Guide one move in two or three short sentences. Explain the first move using a given "
-            "detail. Check the conditions and arithmetic silently. Flag one specific pitfall "
-            "and what it misses, without inventing a false result. End with one concrete question "
-            "the learner can answer now. Stop there and leave further steps and the result to them. "
-            "If anything essential is missing or illegible, ask only for that detail."
+            else "Leave the next operation unanswered. Use one detail to motivate a first move, "
+            "flag one specific pitfall and what it loses, then ask the learner to do the missing "
+            "operation. Stop there. Two or three sentences, one approach, no recap or result. "
+            "If something essential is missing, ask only about that detail."
         )
     if checks_own_step(text):
+        checks = calculus_checks(text, language)
         if _asks_for_encouragement(text):
-            return (
+            return checks + (
                 "学生还希望听到一句鼓励。先点出改写中真正保留对的部分，再用一个依据核对整步。"
                 "只评价写出来的动作，不猜测努力程度或用时。两句内停下，把订正留给学生。"
                 if zh
@@ -497,7 +501,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_tex
                 "then give a verdict on this step with one check. No guesses about time spent or effort. "
                 "Stop within two sentences before giving a correction."
             )
-        return (
+        return checks + (
             "用一两句短话核对学生写出的这一步。直接判断，给一个可当场检验的理由，算式写在句内。"
             "学生主动要鼓励时，点出做对的具体动作。别推测用时、掌握程度或情绪。说到这里就停，订正留给学生。"
             if zh

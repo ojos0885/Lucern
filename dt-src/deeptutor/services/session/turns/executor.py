@@ -1260,18 +1260,16 @@ class TurnExecutor:
                         )
                 return resolved_side
 
-            async def _p0_attachments() -> (
-                tuple[
-                    list[dict[str, Any]],
-                    set[str],
-                    list[dict[str, Any]],
-                    list[str],
-                    bool,
-                    bool,
-                    list[Attachment],
-                    list[dict[str, Any]],
-                ]
-            ):
+            async def _p0_attachments() -> tuple[
+                list[dict[str, Any]],
+                set[str],
+                list[dict[str, Any]],
+                list[str],
+                bool,
+                bool,
+                list[Attachment],
+                list[dict[str, Any]],
+            ]:
                 import base64 as _b64
                 import uuid as _uuid
 
@@ -1613,16 +1611,14 @@ class TurnExecutor:
                 a_persona = requested_persona if p_ctx else ""
                 return p_ctx, a_persona, skill_manifest()
 
-            async def _p0_mastery() -> (
-                tuple[
-                    dict[str, Any] | None,
-                    dict[str, Any] | None,
-                    dict[str, Any] | None,
-                    str,
-                    str,
-                    tuple[str, ...],
-                ]
-            ):
+            async def _p0_mastery() -> tuple[
+                dict[str, Any] | None,
+                dict[str, Any] | None,
+                dict[str, Any] | None,
+                str,
+                str,
+                tuple[str, ...],
+            ]:
                 card_grade: dict[str, Any] | None = None
                 card_rejection: dict[str, Any] | None = None
                 card_skip: dict[str, Any] | None = None
@@ -2738,6 +2734,7 @@ class TurnExecutor:
                         explanation_move is not None
                         or (
                             not _is_tired_farewell
+                            and not step_question
                             and cognitive_lens is None
                             and material_kind != "paper"
                             and video_study_task == ""
@@ -4601,13 +4598,23 @@ def _format_answer_bands(
         word in lowered for word in _THEOREM_WORDS_EN
     )
     zh = not str(language or "en").lower().startswith("en")
-    if not has_material and not theorem:
-        from deeptutor.services.cognition.response_scope import (
-            solution_with_check,
-            turn_reply_scope,
-        )
+    from deeptutor.services.cognition.response_scope import solution_with_check, turn_reply_scope
 
-        scope = turn_reply_scope(text) if resolved_reply_scope is None else resolved_reply_scope
+    scope = turn_reply_scope(text) if resolved_reply_scope is None else resolved_reply_scope
+    if scope == "hint" and not strict_lock:
+        if has_material:
+            return (
+                "使用题中条件时随句保留真实页码。只有逐字引文才标 [原文]，用自己的话给提示即可。"
+                if zh
+                else "Keep the page citation with the relevant detail. Reserve [原文] for exact quotations. "
+                "Give the hint in your own words."
+            )
+        return (
+            "直接用给出的题目，无需说明教材状态。不要编造 [原文] 标签或页码。"
+            if zh
+            else "Use the supplied problem without a source-status preamble. Never invent [原文] or page citations."
+        )
+    if not has_material and not theorem:
         check_solution = solution_with_check(text)
         if scope or check_solution:
             no_book = (

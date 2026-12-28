@@ -79,3 +79,37 @@ def test_asking_about_the_next_move_does_not_suppress_an_additional_explicit_qui
     for quiz in ("再出一道练习题。", "然后考考我。", "再来一道随堂测验。"):
         assert has_explicit_quick_check_request(guide + quiz)
         assert not requests_guided_breakdown(guide + quiz)
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [p for f in sorted(_LOCALES.glob("*/app.json")) for p in _prompts(f.parent.name).values()],
+)
+def test_every_upload_entry_distinguishes_form_from_answer_across_stream_chunks(prompt):
+    setup = (
+        r"求当 $x\to 0$ 时"
+        "\n\n"
+        r"$$\frac{e^{4x}-1-4x}{x^2}$$"
+        "\n\n"
+        "的极限 [p.1]。把 $x=0$ 分别代入分子和分母。这个极限是 $0/0$ 型。"
+        "要是只保留一次项，它就被减掉了。你会留到几阶？"
+    )
+    for suffix in ("", "所求极限为 8。", "答案是 $8$。"):
+        gate = StreamingSpoilerGate(
+            user_prompt=prompt, guidance_policy="guided_flexible", requested_step=True
+        )
+        shown = "".join(gate.feed(ch) for ch in setup + suffix) + gate.flush()
+        assert shown == setup
+        assert gate.tripped == bool(suffix)
+
+
+@pytest.mark.parametrize(
+    "instruction,change",
+    [
+        ("帮我核对这一步，先别给最终数值。", "现在直接给我完整推导。"),
+        ("Check this step. Don't reveal the final value.", "Give me the full solution."),
+    ],
+)
+def test_a_later_full_solution_request_supersedes_a_hint(instruction, change):
+    assert turn_reply_scope(instruction) == "hint"
+    assert turn_reply_scope(instruction + " " + change) != "hint"
