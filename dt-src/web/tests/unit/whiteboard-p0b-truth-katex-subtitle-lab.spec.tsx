@@ -375,6 +375,11 @@ describe("P0-B: Subtitle display vs TTS spoken text separation", () => {
     expect(caption.className).toContain("overflow-x-clip");
     expect(caption.className).toContain("overflow-y-visible");
     expect(caption.className).not.toContain("truncate");
+    // The qualifier after a formula must wrap instead of disappearing behind an ellipsis.
+    expect(caption).not.toHaveClass("whitespace-nowrap");
+    expect(caption).not.toHaveClass("text-ellipsis");
+    expect(caption).toHaveClass("whitespace-normal", "min-w-min");
+    expect(caption.parentElement).toHaveClass("overflow-auto");
 
     fireEvent.click(screen.getByTestId("wb-subtitle-play-btn"));
     expect(speakSpy).toHaveBeenCalled();

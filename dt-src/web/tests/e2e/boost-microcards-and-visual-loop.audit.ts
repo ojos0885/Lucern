@@ -1084,7 +1084,7 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
                 block_id: "blk_anatomy_1",
                 start_ms: 0,
                 end_ms: 25000,
-                text: "合外力与加速度严格同向且瞬时对应。",
+                text: "斜面倾角为 $\\theta$ 时，重力沿斜面的分力大小是 $mg\\sin\\theta$，垂直于斜面的分力大小是 $mg\\cos\\theta$。",
               },
             ],
           },
@@ -1215,6 +1215,22 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
       timeout: 15_000,
     });
     await expect(page.getByTestId("wb-subtitle-frame-counter")).toHaveText("1 / 2");
+
+    // A formula must not push the second condition out of the subtitle row.
+    const caption = page.getByTestId("wb-subtitle-caption");
+    await expect(caption).toContainText("垂直于斜面");
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: width === 1280 ? 800 : 900 });
+      await expect.poll(() => caption.evaluate(async (el) => {
+        await document.fonts.ready;
+        const region = el.parentElement!;
+        return [el, region].every((node) =>
+          node.clientWidth > 0 && node.scrollWidth <= node.clientWidth + 1 &&
+          node.scrollHeight <= node.clientHeight + 1,
+        );
+      })).toBe(true);
+    }
+    await page.setViewportSize({ width: 1360, height: 900 });
 
     // 1. Start playing narration
     const playBtn = page.getByTestId("wb-subtitle-play-btn");
