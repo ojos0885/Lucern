@@ -3768,18 +3768,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一次电流相等能否排除其他接法？试画出反例。"
+              "prompt_zh": "先弄清题中已知的是接法还是电流，哪一项还需推断？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较两个位置每秒流过的电荷量，是否需要先把时间单位统一？",
+              "prompt_zh": "电流相同的两根导线，比较一段时间内通过的电荷量还要知道什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要",
-                "需要"
+                "各自通电时间",
+                "导线外皮颜色"
               ],
-              "sub_expected": "需要",
+              "sub_expected": "各自通电时间",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7048,7 +7048,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把三盏灯串联电压画成三段，标明两只表各覆盖哪几段。"
+                "prompt_zh": "把三盏灯的串联电压画成三段，标明每次读数覆盖哪几段。"
               },
               {
                 "level": 2,

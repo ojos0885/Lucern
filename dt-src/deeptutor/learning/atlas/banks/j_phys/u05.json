@@ -823,7 +823,7 @@
           "kc_id": "j_phys.u05.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "质量的物理意义是什么？",
-          "action_zh": "辨认读数对应的是哪个物体及其中所含的物质。",
+          "action_zh": "确定研究对象及其中所含的物质，把物体的质量和其他属性分开。",
           "why_zh": "质量反映研究对象含有多少物质，形状和物态本身并不直接给出质量。",
           "checker": "check_closed_choice",
           "expected_answer": "A",
@@ -840,7 +840,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出称量前后所研究的对象。"
+              "prompt_zh": "先明确研究的是哪个物体，或一组中的几件物体。"
             },
             {
               "level": 2,
@@ -870,7 +870,7 @@
           "kc_id": "j_phys.u05.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "怎样判断所研究的质量？",
-          "action_zh": "将物质的得失与秤上实际称到的物体对应起来。",
+          "action_zh": "检查物质有无增减。涉及称量时，再按天平读数和物品件数求所问的质量。",
           "why_zh": "先确定材料有无增减。求单件平均值要用总质量除以个数。使用已调平的托盘天平，物体在左盘、砝码在右盘时，还要在砝码质量上加游码示数。",
           "checker": "check_closed_choice",
           "expected_answer": "A",
@@ -889,7 +889,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "核对材料的进出和天平的读数对象。"
+              "prompt_zh": "是否有物质进入或离开？若题中有天平读数，它包含几件物体？"
             },
             {
               "level": 2,

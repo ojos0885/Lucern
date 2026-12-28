@@ -2323,7 +2323,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定研究对象的质量有没有改变，比较速度和高度。"
+              "prompt_zh": "对照两个状态，找出质量、速度大小、高度或形变中与所问能量有关的量。"
             },
             {
               "level": 2,
@@ -3550,8 +3550,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u08.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "两次小球减少的重力势能怎样比较？",
-            "action_zh": "按竖直下降距离和球的重力比较两次重力势能的减少量。",
+            "prompt_zh": "两次滑块减少的重力势能怎样比较？",
+            "action_zh": "用滑块的重力和两条轨道起终点的竖直高度差分别求出重力势能的减少量。",
             "why_zh": "质量相同，高度差相同，重力势能的改变量相同。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -3620,18 +3620,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "依次标出最高、最低和所考察的位置，查看能量能否转到系统之外。"
+                "prompt_zh": "比较两条轨道上的受力，哪些力在滑动过程中做功？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乙经过有摩擦的粗糙段时机械能是否全部保留？",
+                "prompt_zh": "同一物体的末动能更大时，末速度的大小怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不保留",
-                  "全部保留"
+                  "更小",
+                  "更大"
                 ],
-                "sub_expected": "不保留",
+                "sub_expected": "更大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3850,7 +3850,7 @@
           "kc_id": "j_phys.u08.t04.s2",
           "answer_type": "choice",
           "prompt_zh": "选出关于机械能守恒与能量转化正确的一项。",
-          "action_zh": "合并动能和势能的改变量，检查减少的机械能转化或转移到了哪里。",
+          "action_zh": "把动能和势能的变化合起来。若机械能减少，再查这部分能量转移或转化到了哪里。",
           "why_zh": "不要把“机械能不守恒”误认为“能量不守恒”。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -3872,7 +3872,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "速度大小不变时，重心高度有没有变化？"
+              "prompt_zh": "对照起点和终点的速度大小、高度，再查过程中有哪些力做功。"
             },
             {
               "level": 2,
@@ -4648,7 +4648,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定支点、两力的作用线和到它们的垂距。"
+              "prompt_zh": "先找支点，逐个标明题中各力作用在哪个物体上，作用线经过哪里。"
             },
             {
               "level": 2,
@@ -5170,7 +5170,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u08.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "此时该拉力的力臂长度与木棒长 $2\\text{ m}$ 相比如何？",
+            "prompt_zh": "此时该拉力的力臂长度与直杆 OB 的长度 $2\\text{ m}$ 相比如何？",
             "action_zh": "把斜杆与实际力臂放在同一个直角三角形中，比较斜边与直角边的长度。",
             "why_zh": "斜杆长度是所成直角三角形的斜边，力臂是其中一条直角边，因此比杆短。",
             "checker": "choice.exact_with_misconception",
@@ -6117,15 +6117,15 @@
           "p": "所需动力"
         }
       ],
-      "stem_zh_template": "轻直杆左端为支点，重物挂在杆中点，右端施加动力。支点摩擦忽略，重物始终竖直悬挂，杆缓慢转动，各位置按平衡处理，杆与水平面夹角不足 90°。{sc}。比较{p}。",
+      "stem_zh_template": "轻直杆左端为支点，重物挂在杆中点，右端施加动力。支点摩擦忽略，重物始终竖直悬挂。缓慢改变杆的位置或动力方向，随时调节动力大小，各状态均按平衡处理，杆与水平面夹角不足 90°。{sc}。比较{p}。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "j_phys.u08.t06.s2",
           "answer_type": "choice",
-          "prompt_zh": "缓慢改变杆的位置时，怎样确定两个力臂？",
-          "action_zh": "在两个杆位分别作动力臂和阻力臂，对照各自变化。",
+          "prompt_zh": "改变杆的位置或施力方向时，怎样确定两个力臂？",
+          "action_zh": "分别从支点向两力的作用线作垂线，比较调整前后的力臂。",
           "why_zh": "力臂是支点到力所在直线的最短距离，杆转动时应重新画出两条作用线。",
           "checker": "check_lever_arm_perp",
           "expected_answer": "B",
@@ -6142,7 +6142,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用尺在两个位置画出力的作用线。"
+              "prompt_zh": "分别画出调整前后杆的位置和两个力的作用线。"
             },
             {
               "level": 2,
@@ -6172,8 +6172,8 @@
           "kc_id": "j_phys.u08.t06.s2",
           "answer_type": "choice",
           "prompt_zh": "根据两力臂的变化，应怎样判断？",
-          "action_zh": "跟踪转动中两力的作用线，用力臂之比确定近似平衡所需的力。",
-          "why_zh": "近似平衡时，两侧力与各自力臂的乘积相等。改变方向可能改变力臂。",
+          "action_zh": "比较调整前后的动力臂与阻力臂之比，再由平衡条件判断需要多大的力。",
+          "why_zh": "动力与动力臂的乘积等于阻力与阻力臂的乘积。力臂会随杆的位置或力的方向改变。",
           "checker": "check_lever_arm_perp",
           "expected_answer": "A",
           "options": {
@@ -6191,7 +6191,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "抬杆时，力的方向是否也在跟着杆转动？"
+              "prompt_zh": "调整前后，重物的悬线和动力的作用线各与杆成什么角？"
             },
             {
               "level": 2,
@@ -6208,7 +6208,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "近似平衡时，两侧力与各自力臂的乘积相等。改变方向可能改变力臂。逐项对照，可得“{ok}”。"
+              "prompt_zh": "动力与动力臂的乘积等于阻力与阻力臂的乘积。力臂会随杆的位置或力的方向改变。逐项对照，可得“{ok}”。"
             }
           ],
           "step_index": 2,
@@ -6977,18 +6977,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "哪一端原先偏低？想一想空载时为什么要先调平。"
+              "prompt_zh": "先区分调整空杆和挂上钩码两个阶段，再核对各次操作的目的。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "挂上钩码后还应靠调螺母来收集平衡数据吗？",
+              "prompt_zh": "同样重的钩码挂在杠杆不同位置，产生的转动效果一定相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不应",
-                "应当"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "不应",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {

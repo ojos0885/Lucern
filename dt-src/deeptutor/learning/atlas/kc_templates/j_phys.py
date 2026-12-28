@@ -1535,7 +1535,7 @@ def _jp_m7_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _jp_m8_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        solution_zh = '右手大拇指指向右端 N 极，弯曲四指环绕显示正面导线电流向下；内部磁感线从 S 极指向 N 极（外部从 N 极回 S 极）。'
+        solution_zh = '右手大拇指指向右端 N 极，弯曲的四指在正面指向下方，这就是正面电流方向。管内中央的磁场沿轴线由 S 极端指向 N 极端。'
         return kc_spec(
             stem_zh='正视轴线水平、密绕的通电螺线管，忽略螺距，已知它的右端为 N 极、左端为 S 极，若用右手握住该螺线管使大拇指指向右端，则靠近观察者的正面中央导线上电流方向及管内磁感线方向分别是：',
             stem_en='Viewed from the front, a horizontal tightly wound solenoid has N pole on the right and S on the left. Pointing the right thumb right gives the current on the near side (neglect pitch) and internal field direction:',
@@ -1544,12 +1544,12 @@ def _jp_m8_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             distractors_zh=['正面电流方向向上，管内磁感线从左指向右', '正面电流方向向下，管内磁感线从右（N）指向左（S）', '正面电流方向向上，管内磁感线从右指向左'],
             distractors_en=['Front current up, internal field to the right', 'Front current down, internal field to the left', 'Front current up, internal field to the left'],
             explanation_zh=solution_zh,
-            explanation_en='Right thumb right means front current goes downward; internal field lines always run S to N.',
+            explanation_en='With the right thumb pointing right, the curled fingers point down on the near side. The central field points along the axis from the south end to the north end.',
             misc_codes=('jp_ampere_right_hand_err', 'jp_mag_field_line_geomag_err', 'sign_inversion'),
             steps_zh=(
                 '第1步，将螺线管轴线画成水平，标明靠近观察者的一侧。',
                 '第2步，用右手四指沿绕线方向弯曲，观察正面四指指向。',
-                '第3步，把管内、管外磁感线接成闭合曲线，核对管内方向。' + solution_zh,
+                '第3步，在管内中央画出沿管轴的磁场箭头，核对它指向哪一端。' + solution_zh,
             ),
         )
     solution_zh = '右手握住螺线管，四指顺电流环绕方向，大拇指所指端即内部磁感线穿出的 N 极。'

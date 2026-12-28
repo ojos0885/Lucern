@@ -613,7 +613,7 @@
             "kc_id": "j_phys.u12.t01.s2",
             "answer_type": "choice",
             "prompt_zh": "电流反向前，管内中心处的磁场方向怎样？",
-            "action_zh": "沿管外磁感线走到南极端，再沿管内轴线补全同一条闭合曲线。",
+            "action_zh": "根据两端极性，在管内中央沿轴线画出由南极端指向北极端的箭头。",
             "why_zh": "管内中心处的磁场沿轴线从 S 极端指向 N 极端，初始 S 极端在左、N 极端在右。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -635,7 +635,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画出管外的一段磁感线并标明方向，再想象它从内部返回。"
+                "prompt_zh": "先标出管的两端和磁针所在的位置，再区分管内中心与管外的磁场。"
               },
               {
                 "level": 2,
@@ -1686,13 +1686,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "沿同一闭合曲线，往程和回程是否都指向同一端？",
+              "prompt_zh": "画磁针所在位置的磁场箭头时，取磁针稳定后哪一极的指向？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "北极",
+                "南极"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "北极",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1976,8 +1976,8 @@
           "step_index": 1,
           "kc_id": "j_phys.u12.t02.s3",
           "answer_type": "choice",
-          "prompt_zh": "从已知的磁极或磁针方向出发，哪一步推断成立？",
-          "action_zh": "把已知的磁极或磁针指向换成管内轴线方向，再核对右手握法。",
+          "prompt_zh": "从已知的磁极、磁针方向或线圈绕向出发，哪一步推断成立？",
+          "action_zh": "根据磁针的指向或磁极间的作用确定管的极性。若改动线圈或电源，就比较电流绕行方向。",
           "why_zh": "先区分测点与磁极的相对位置。若要改变极性，再检查是否改变了线圈中电流的绕行方向。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -1999,7 +1999,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认从哪一端观察，沿线圈画出常规电流的绕行方向。"
+              "prompt_zh": "先分清已知的是测点方向、磁极间的作用，还是绕组和电源的变化。"
             },
             {
               "level": 2,
@@ -2026,7 +2026,7 @@
           "kc_id": "j_phys.u12.t02.s3",
           "answer_type": "choice",
           "prompt_zh": "选出逆推正确的一项。",
-          "action_zh": "沿管轴标出北极所在的一端，用右手握法核对绕组中电流的环绕方向。",
+          "action_zh": "让拇指指向管的北极端，核对四指表示的绕行方向。涉及改接时，分别比较改动前后的绕向。",
           "why_zh": "用右手大拇指指向管的 N 极，四指弯曲方向表示常规电流的绕行方向。要确定哪一端接电源正极，还需知道绕线接法。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -2048,7 +2048,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先根据测点位置确定磁场方向，再由北极反推正面导线中的电流。"
+              "prompt_zh": "选定同一个观察方向，核对北极所在的一端和绕组中的电流绕向。"
             },
             {
               "level": 2,
@@ -2134,7 +2134,7 @@
             "kc_id": "j_phys.u12.t02.s3",
             "answer_type": "choice",
             "prompt_zh": "该通电螺线管的哪一端是 N 极？",
-            "action_zh": "在管内和管外正上方沿同一条闭合磁感线标出两个测点的方向。",
+            "action_zh": "由管内中心的场方向推断两端极性，再用管外中点正上方的磁针指向独立核对。",
             "why_zh": "管内中部与管外正上方的磁场方向相反。管内小磁针北极向右，说明右端是螺线管北极。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -2156,7 +2156,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别画出两个测点的场方向，检查它们是否属于同一闭合回路。"
+                "prompt_zh": "在各自的测点标出小磁针的指向，注意两个测点与管轴的相对位置。"
               },
               {
                 "level": 2,
@@ -2205,18 +2205,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先根据测点位置确定磁场方向，再由北极反推正面导线中的电流。"
+                "prompt_zh": "把自己面对的这一侧和管的背面分开，在正面中央标出导线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿电流反向从绕线追到电源，先找到的是哪一极？",
+                "prompt_zh": "用右手握住螺线管时，表示常规电流绕向的是哪部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负极",
-                  "正极"
+                  "伸直的拇指",
+                  "弯曲的四指"
                 ],
-                "sub_expected": "正极",
+                "sub_expected": "弯曲的四指",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2436,7 +2436,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把磁铁的重力、磁力、测力计拉力标在一张图上。"
+              "prompt_zh": "把悬挂物的重力、所受磁力和测力计拉力标在同一张图上。"
             },
             {
               "level": 2,

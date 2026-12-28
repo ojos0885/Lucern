@@ -4813,7 +4813,7 @@
           "kc_id": "j_phys.u07.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "从记录中应如何判断{p}？",
-          "action_zh": "根据液柱两侧的压强差，检查不同记录中的高度差能否直接比较。",
+          "action_zh": "排查初始偏差和漏气，再用指示液的密度与液面高度差核对压强差。",
           "why_zh": "装置调零且无泄漏时，液柱压强差与所测压强差平衡。相同指示液的高度差与压强差成正比。",
           "checker": "check_closed_choice",
           "expected_answer": "A",
@@ -4832,7 +4832,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两次比较时，U 形管里用的指示液相同吗？"
+              "prompt_zh": "先核对调零和气密性。要比较两次液面高度差，还需要知道指示液的哪些情况？"
             },
             {
               "level": 2,
@@ -10640,7 +10640,7 @@
           "kc_id": "j_phys.u07.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "要比较浮力和排开液体的重力，测量时需注意什么？",
-          "action_zh": "用测力计示数差独立求浮力，另检查溢水是否全部收集、称重时是否扣除了空桶重力。",
+          "action_zh": "检查测力计读数是否受额外支撑影响，再核查溢水的收集和称量。",
           "why_zh": "浮力应由独立的受力关系确定，排开液体的重力则由另一次测量得到。检查各次称量有无多算或漏算。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -10662,7 +10662,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "标出液面下真正占据液体空间的部分。"
+              "prompt_zh": "分别列出测浮力和测排开水重时要记录的量。"
             },
             {
               "level": 2,
@@ -10690,7 +10690,7 @@
           "answer_type": "choice",
           "prompt_zh": "选出操作规范与误差分析正确的一项。",
           "action_zh": "分别核查浮力测量和溢水收集的条件，判断操作会使哪项结果发生偏差。",
-          "why_zh": "用称重法测浮力，用接水后与空桶读数之差求溢出水重。比较两者并对不同排液体积重复。",
+          "why_zh": "物体仅受重力、拉力和浮力而静止时，可用重力减拉力求浮力。溢水完整收集后，用接水前后的桶重之差求溢出水重。还应改变排液体积等条件重复实验。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10711,7 +10711,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "所收集的水能否代表全部排开的水？用力的大小作比较。"
+              "prompt_zh": "检查是哪一步可能多算或漏算了力。要检验结论是否普遍，还应改变哪些条件？"
             },
             {
               "level": 2,
@@ -10728,7 +10728,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "用称重法测浮力，用接水后与空桶读数之差求溢出水重。比较两者并对不同排液体积重复。逐项对照，可得“{ok}”。"
+              "prompt_zh": "物体仅受重力、拉力和浮力而静止时，可用重力减拉力求浮力。溢水完整收集后，用接水前后的桶重之差求溢出水重。还应改变排液体积等条件重复实验。逐项对照，可得“{ok}”。"
             }
           ]
         }
@@ -15683,7 +15683,7 @@
           "answer_type": "choice",
           "prompt_zh": "下列操作与读数的解释中哪项正确？",
           "action_zh": "把直接测量的数据和需要用差值计算的量分栏记录。",
-          "why_zh": "量筒“一漂一沉/一压”靠漂浮测质量、全浸测体积；测力计“双提法”适合沉水固体，靠 $G$ 与 $G-F_{\\text{示}}$ 求密度。",
+          "why_zh": "物体漂浮时，排水的质量等于物体质量。完全浸没时，排液体积等于物体体积。若只受重力、拉力和浮力而静止，还可用重力减拉力测浮力。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -15704,24 +15704,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先列举能直接读取的量，注意哪次是漂浮，哪次是浸没。"
+              "prompt_zh": "按题给仪器列出各次测量能直接读出的量，再标出对应的浸入状态。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实心均匀长方体漂浮时，要求它占据的水下体积，底面积应乘哪个高度？",
+              "prompt_zh": "同一物体在同种液体中完全浸没时，移得更深会改变它排开液体的体积吗？假设物体体积不变。",
               "sub_answer_type": "choice",
               "sub_options": [
-                "入水部分的高度",
-                "露出水面的高度"
+                "不会",
+                "会"
               ],
-              "sub_expected": "入水部分的高度",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "量筒“一漂一沉/一压”靠漂浮测质量、全浸测体积；测力计“双提法”适合沉水固体，靠 $G$ 与 $G-F_{\\text{示}}$ 求密度。逐项对照，可得“{s1_ok}”。"
+              "prompt_zh": "物体漂浮时，排水的质量等于物体质量。完全浸没时，排液体积等于物体体积。若只受重力、拉力和浮力而静止，还可用重力减拉力测浮力。逐项对照，可得“{s1_ok}”。"
             }
           ]
         },
@@ -15753,18 +15753,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "漂浮和完全浸入各给出了哪个独立的测量量？"
+              "prompt_zh": "用量筒时，哪两次读数可以作差？用测力计时，各次示数反映的是哪种力？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若压入液体的细杆也有部分浸入，排开的水都来自被测物体吗？",
+              "prompt_zh": "若物体没有完全浸没，能直接把排液体积当成整个物体的体积吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "全是",
-                "不全是"
+                "能",
+                "不能"
               ],
-              "sub_expected": "不全是",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
