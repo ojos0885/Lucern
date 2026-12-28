@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from decimal import Decimal
 from fractions import Fraction
 from functools import cache
 from graphlib import TopologicalSorter
@@ -1396,6 +1397,84 @@ def test_known_bad_inputs_cannot_pass_the_frozen_invariants(subject, tmp_path):
     )
 
 
+def _display(text):
+    """统一数学排版，保留正负号、大小写、物理单位及幂。"""
+    value = _plain(text).replace(r"\cdot", "·").replace("kWh", "kW·h")
+    value = value.replace("℃", "°C").replace(r"^\circ", "°").replace(r"\%", "%")
+    value = value.replace("⁻¹", "^-1").replace("⁻^3", "^-3")
+    return re.sub(r"(\d+(?:\.\d+)?)\\times10\^([+-]?\d+)", r"\1e\2", value)
+
+
+def _assert_method(step, tag):
+    # 展示范例时，运行时会另附参考结果，方法行要解释如何求解。
+    method = step["action_zh"]
+    if step["answer_type"] == "choice":
+        lines = [step["why_zh"], step["prompt_zh"], *step["options"].values()]
+        lines.extend(h["prompt_zh"] for h in step["hints"])
+        assert _plain(method) and _plain(method) not in {_plain(x) for x in lines}, (tag, method)
+        return
+    unit = step.get("unit_suffix")
+    if not unit:
+        return
+    suffix = _display("°" if unit == "deg" else unit)
+    for line in (method, step["hints"][2]["prompt_zh"]):
+        value = _display(line)
+        assert suffix in value, (tag, suffix, line)
+        if step["answer_type"] == "numeric":
+            target = _display(step["expected_answer"])
+            expected = Decimal(target.removesuffix(suffix))
+            matches = re.findall(
+                r"(?<![\d.+-])([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)"
+                + re.escape(suffix)
+                + r"(?![a-zA-Z0-9μΩ/^·])",
+                value,
+            )
+            assert expected in map(Decimal, matches), (tag, expected, suffix, value)
+
+
+@pytest.mark.parametrize(
+    "answer,unit,worked,incorrect",
+    [
+        (
+            "-3",
+            "m/s",
+            r"终点速度为 $-3\,\text{m/s}$。",
+            ["3 m/s", "−3 m/s²", "−3 cm/s", "−3.1 m/s", "−13 m/s"],
+        ),
+        (
+            "2.5e+22",
+            "m⁻³",
+            r"$2.5\times10^{22}$ m⁻³",
+            [r"$2.5\times10^{23}$ m⁻³", "2.5e22 m³", "2.5e22 m^-32"],
+        ),
+        ("1.2", "A", "电流为 1.20 A。", ["先换成 A，电流约为 1.2。", "1.2 mA", "−1.2 A"]),
+        ("0.4", "°C", r"$0.4\,^\circ\text{C}$", ["0.4 °C/格", "4 ℃", "−0.4 ℃"]),
+    ],
+)
+def test_worked_value_requires_sign_scale_and_unit(answer, unit, worked, incorrect):
+    step = dict(
+        answer_type="numeric",
+        unit_suffix=unit,
+        expected_answer=answer,
+        action_zh=worked,
+        hints=[{}, {}, {"prompt_zh": worked}],
+    )
+    _assert_method(step, answer)
+    for line in incorrect:
+        with pytest.raises(AssertionError):
+            _assert_method({**step, "action_zh": line}, line)
+        with pytest.raises(AssertionError):
+            _assert_method({**step, "hints": [{}, {}, {"prompt_zh": line}]}, line)
+
+
+def test_choice_method_cannot_copy_hint_prompt_reason_or_answer():
+    step = next(_boss_cases(J, "u11.boss05"))["steps"][2]
+    _assert_method(step, "发热量相同")
+    for line in (step["prompt_zh"], step["why_zh"], _response(step), step["hints"][1]["prompt_zh"]):
+        with pytest.raises(AssertionError):
+            _assert_method({**step, "action_zh": f" {line} "}, line)
+
+
 def _specs(subject):
     for identifier, row in bank(subject).items():
         yield "main", identifier, row
@@ -1498,6 +1577,7 @@ def _check_support(step, tag):
         (2, "sub_scaffold"),
         (3, "worked_step"),
     ], tag
+    _assert_method(step, tag)
     correct = _plain(_response(step))
     assert correct and correct in _plain(third["prompt_zh"]), (tag, correct, third)
     early = _plain(first["prompt_zh"] + second["prompt_zh"])
@@ -1558,6 +1638,8 @@ def test_physics_cartesian_prompts_answers_options_and_scaffolds(subject, minimu
             stems[stem] = tag
             _check_options(row, tag, rendered=True)
             _check_final(row, tag)
+            methods = [_plain(t["action_zh"]) for t in row["steps"]]
+            assert all(methods) and len(set(methods)) == len(methods), (tag, methods)
             for step in row["steps"]:
                 _check_support(step, (kid, i, step["step_id"]))
     assert counts >= Counter(minimum), counts
@@ -2113,6 +2195,212 @@ def test_discrete_absorption_and_ionization_threshold():
             assert "不匹配离散跃迁" in ionization
             states.add("off resonance")
     assert len(states) == 5
+
+
+def test_thermometer_calibration_is_an_interval():
+    for row, p in _bank_cases(J, "u03.t01.s4"):
+        per_step, temperature = _numbers(row)
+        assert per_step * (p["t100"] - p["t0"]) == 100
+        assert (p["t100"] - p["t_meas"]) * per_step == 100 - temperature
+        assert _display(row["steps"][0]["unit_suffix"]) == "°C"
+
+
+def test_round_only_the_quantity_requested():
+    def check(step, actual, exact):
+        prompt = step["prompt_zh"]
+        assert "四舍五入" in prompt and "两位小数" in prompt and "不能整除" not in prompt
+        assert exact > 0
+        assert actual == Fraction(math.floor(100 * exact + Fraction(1, 2)), 100)
+
+    for row, p in _bank_cases(J, "u08.t11.s2"):
+        load, percent = _numbers(row)
+        # At the lift-off threshold the man's normal force vanishes.
+        assert load + p["Gd"] == p["n"] * p["G_man"]
+        check(row["steps"][1], percent, 100 * load / (load + p["Gd"]))
+    for row, p in _bank_cases(J, "u10.t10.s3"):
+        resistance, drop = _numbers(row)
+        assert resistance == p["R1"] + p["R2"]
+        check(row["steps"][1], drop, p["U"] - p["U"] * p["R2"] / resistance)
+    changed = 0
+    for row, p in _bank_cases(J, "u10.t12.s1"):
+        current, drop = _numbers(row)
+        exact = Fraction(p["U"], p["R1"] + p["Rr"])
+        check(row["steps"][0], current, exact)
+        check(row["steps"][1], drop, p["U"] - p["Rr"] * exact)
+        changed += drop != round(current * p["R1"], 2)
+        assert "未舍入" in row["steps"][1]["action_zh"]
+    assert changed > 0
+
+
+def test_heater_time_ratio_requires_equal_heat_across_both_resistors():
+    ratios = {"四分之一": Fraction(1, 4), "九分之二": Fraction(2, 9), "十六分之三": Fraction(3, 16)}
+    seen = set()
+    for row in _boss_cases(J, "u11.boss05"):
+        s = row["stem_zh_template"]
+        voltage = Fraction(re.search(r"用 ([\d.]+) V", s)[1])
+        resistors = [Fraction(x) for x in re.findall(r"([\d.]+) Ω", s)]
+        if len(resistors) == 1:
+            assert "两只 " in s
+            resistors *= 2
+        a, b = resistors
+        direction, power_text, ratio_text = _values(row)
+        assert ("左移" if "左端" in s else "右移") in direction
+        low, high = [Fraction(x) for x in re.findall(r"([\d.]+) W", power_text)]
+        assert low * (a + b) == voltage**2
+        assert high * a * b == voltage**2 * (a + b)
+        assert ratios[ratio_text] * high == low
+        seen.add(ratio_text)
+        method = row["steps"][2]["action_zh"]
+        assert "发热量相等" in method and "相同时间" not in method
+    assert seen == ratios.keys()
+
+
+def test_no_slip_belt_keeps_edge_speed_and_six_significant_figures():
+    repeating = 0
+    for row, p in _senior_rows("u04.t06.s2"):
+        ratio, omega = _numbers(row)
+        r1, r2, w1 = map(Fraction, (p["r1"], p["r2"], p["w1_in"]))
+        _six_significant(ratio, r1 / r2)
+        _six_significant(omega, r1 * w1 / r2)
+        if r1 * w1 / r2 == Fraction(4, 3):
+            step = row["steps"][1]
+            for ans in ("4/3", "1.33333", "1.333333 rad/s"):
+                assert _grade(step, H, ans).is_correct
+            for ans in ("1.33", "1.333333 m/s", "−1.33333 rad/s"):
+                assert not _grade(step, H, ans).is_correct
+            repeating += 1
+    assert repeating >= 3
+
+
+def test_inverse_hall_voltage_density_and_exponent():
+    transfer = _senior_specs("u10.t05.s4")[1]["unseen_transfer"]
+    coefficient, density = _numbers(transfer)
+    # |U|=20 mV, d=1 mm, I=0.2 A, B=0.4 T. Back substitute without rounding.
+    assert coefficient * Fraction("0.2") * Fraction("0.4") == Fraction(20 * 1, 10**6)
+    assert density * coefficient * Fraction("1.6e-19") == 1
+    assert "2.5e22" in _display(transfer["steps"][1]["action_zh"])
+
+
+def test_compare_forces_before_dividing_by_the_resultant():
+    spec = _senior_specs("u06.t09.s1")[2]
+    ratios = set()
+    for i, row, _ in _cases(spec):
+        if i < 0:
+            continue
+        text = row["stem_zh_template"]
+        step = row["steps"][1]
+        assert "严格小于1%" in text
+        assert "合力非零" in step["action_zh"]
+        if "未知" in text:
+            assert _response(step) == "还缺力的量级"
+            continue
+        if "恰为物重" in text:
+            magnitude = 1
+        elif "一千倍" in text:
+            magnitude = 1000
+        elif "十倍" in text:
+            magnitude = 10
+        else:
+            magnitude = int(re.search(r"(\d+)倍", text)[1])
+        upward = magnitude if "向上" in text else -magnitude
+        ratios.add(upward)
+        net = upward - 1
+        if not net:
+            assert _response(step) == "两力平衡"
+        else:
+            relative_error = Fraction(1, abs(net))
+            assert _response(step) == (
+                "可以近似忽略" if relative_error < Fraction(1, 100) else "合力非零且不能忽略"
+            )
+    assert {1, 101, 102, -99, -100} <= ratios
+
+
+def test_circle_exit_switches_with_charge_or_field_but_not_both():
+    spec = _senior_specs("u10.t04.s2")[1]
+    polarities = set()
+    for i, row, _ in _cases(spec):
+        if i < 0:
+            continue
+        s = row["stem_zh_template"]
+        q = -1 if "负粒子" in s else 1
+        bz = 1 if "反转磁场" in s else -1
+        polarities.add((q, bz))
+        # Incoming v along +x, radius one, centre directly above/below entry.
+        sign = -q * bz
+        for y in (-0.5, 0, 0.5):
+            x = -math.sqrt(1 - y * y)
+            assert math.dist((x, y + sign), (0, sign)) == pytest.approx(1)
+        assert _values(row)[1] == ("场区最上点" if sign > 0 else "场区最下点")
+        assert "电性" in row["steps"][1]["action_zh"]
+    assert len(polarities) == 4
+
+
+def test_signed_micrometer_error_and_motor_heat_without_intermediate_rounding():
+    corrections = set()
+    distinct = 0
+    for row in _boss_cases(H, "u07.boss06"):
+        s = row["stem_zh_template"].replace("−", "-")
+        assert "× 10²⁸" in s and "× 10⁻¹⁹" in s
+        s = s.replace("× 10²⁸", "").replace("× 10⁻¹⁹", "")
+        length, error, reading, resistance, terminal, density, charge, speed, pi = map(
+            Fraction, re.findall(r"[+-]?\d+(?:\.\d+)?", s)
+        )
+        corrections.add(error)
+        diameter = (reading - error) / 1000
+        assert diameter == Fraction(4, 10000)
+        area = pi * (diameter / 2) ** 2
+        rho = area * resistance / length
+        current = density * 10**28 * charge * Fraction(1, 10**19) * area * speed / 1000
+        direction, resistivity, amps, heat = _values(row)
+        assert direction == "由甲流向乙"
+        assert resistivity == f"{float(rho*10**8):.3g} × 10⁻⁸ Ω·m"
+        assert amps == format(float(current), "#.3g") + " A"
+        assert heat == f"{float(current**2*resistance):.2f} W"
+        assert current * terminal > current**2 * resistance
+        distinct += Fraction(heat.split()[0]) != round(
+            Fraction(amps.split()[0]) ** 2 * resistance, 2
+        )
+        assert "带正负号" in row["steps"][1]["action_zh"]
+    assert corrections == {Fraction("-0.020"), Fraction("0.020")}
+    assert distinct > 0
+
+
+def test_initial_normal_sign_period_mean_and_dissipation():
+    polarities = set()
+    for row in _boss_cases(H, "u11.boss01"):
+        s = row["stem_zh_template"]
+        peak, resistance, period, cycles = _given_numbers(row)
+        sign = 1 if "同向" in s else -1
+        polarities.add(sign)
+        initial, voltages, heat = _values(row)
+        assert initial == (
+            "磁通量为正的最大值，电动势为零" if sign > 0 else "磁通量为负且绝对值最大，电动势为零"
+        )
+        rms_coefficient = Fraction(re.fullmatch(r"0 V，(\d+)√2 V", voltages)[1])
+        assert 2 * rms_coefficient**2 == peak**2 / 2
+        assert Fraction(heat.split()[0]) * resistance == 2 * rms_coefficient**2 * period * cycles
+        assert "反向" in row["steps"][0]["action_zh"]
+    assert polarities == {-1, 1}
+
+
+def test_single_photon_cutoff_depends_on_frequency_not_number_of_open_slits():
+    observed = {}
+    for row in _boss_cases(H, "u13.boss01"):
+        s = row["stem_zh_template"]
+        assert "× 10¹⁴" in s and "× 10⁻¹⁵" in s
+        freq, planck, work = map(
+            Fraction, re.findall(r"\d+(?:\.\d+)?", s.replace("× 10¹⁴", "").replace("× 10⁻¹⁵", ""))
+        )
+        photon, cutoff, record = _values(row)
+        v = Fraction(cutoff.split()[0])
+        assert Fraction(photon.split()[0]) == planck * freq / 10 == work + v
+        blocked = "遮住一条缝" in s
+        observed.setdefault(freq, {})[blocked] = v
+        assert "遏止电压不变" in record and "局域" in record
+        assert ("单缝衍射" if blocked else "条纹") in record
+        assert "通光" in row["steps"][2]["action_zh"]
+    assert len(observed) == 4
+    assert all(values[True] == values[False] for values in observed.values())
 
 
 @pytest.mark.parametrize(
