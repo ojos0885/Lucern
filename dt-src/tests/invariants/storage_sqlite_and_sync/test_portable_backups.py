@@ -50,6 +50,9 @@ def test_packaged_http_export_verify_restore_without_source_tools(tmp_path, monk
     # Packaged Python must find the installed core even without the source
     # checkout on PYTHONPATH. Keep the restore drill and staging isolated.
     monkeypatch.delenv("PYTHONPATH", raising=False)
+    # Match the shipped Electron process: Python must not import from cwd or a user site.
+    monkeypatch.setenv("PYTHONSAFEPATH", "1")
+    monkeypatch.setenv("PYTHONNOUSERSITE", "1")
     for name in ("TEMP", "TMP", "TMPDIR"):
         monkeypatch.setenv(name, str(tmp_path))
 
