@@ -5141,7 +5141,7 @@
             "distractor_misconceptions": {
               "0": "hp_inelastic_loss_err",
               "30": "formula_misapplied",
-              "7.5": "formula_misapplied"
+              "3": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -5187,8 +5187,8 @@
           },
           {
             "key": "D",
-            "text": "7.5 J",
-            "misconception_code": "formula_misapplied"
+            "text": "3 J",
+            "misconception_code": "hp_vector_sign_unassigned"
           }
         ],
         "reference_solver": "ast:str(int(round((u-v)**2/(2*(1/m+1/M))))) + ' J'",
@@ -9501,9 +9501,9 @@
           "x2": "m*L/(m+M)",
           "s1_w1": "m*L/(m+M) if m!=M else 0",
           "s1_w2": "L",
-          "s1_w3": "L/2 if m!=M else L/4",
+          "s1_w3": "L/2 if m!=M else M*L/(2*m+M)",
           "w1": "M*L/(m+M) if m!=M else 0",
-          "w2": "m*L/M if m!=M else L/4",
+          "w2": "m*L/M if m!=M else m*L/(m+2*M)",
           "w3": "L"
         }
       },

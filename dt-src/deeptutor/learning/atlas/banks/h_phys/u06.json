@@ -7713,8 +7713,8 @@
           },
           {
             "key": "D",
-            "text": "4比1",
-            "misconception_code": "converse_confusion"
+            "text": "3比1",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7786,12 +7786,12 @@
               "A": "2比1",
               "B": "1比2",
               "C": "1比1",
-              "D": "4比1"
+              "D": "3比1"
             },
             "distractor_misconceptions": {
               "B": "formula_misapplied",
               "C": "hp_cap_const_q_vs_u",
-              "D": "converse_confusion"
+              "D": "formula_misapplied"
             },
             "hints": [
               {

@@ -7342,10 +7342,10 @@
           "I": "E/(R+r)",
           "U": "E*R/(R+r)",
           "s1_w1": "E/R",
-          "s1_w2": "E/r if R!=r else E/(R+r)/2",
+          "s1_w2": "E/r if R!=r else E/(R+r/2)",
           "s1_w3": "E/(R+2*r)",
           "w1": "round(E, 4)",
-          "w2": "E*r/(R+r) if R!=r else E/4",
+          "w2": "E*r/(R+r) if R!=r else E*R/(R+2*r)",
           "w3": "E*(R+r)/R"
         }
       },

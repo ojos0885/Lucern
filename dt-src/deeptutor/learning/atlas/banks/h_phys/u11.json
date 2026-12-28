@@ -3720,12 +3720,12 @@
         "derived": {
           "ratio": "round(n2 / n1, 4)",
           "U2": "round(U1 * n2 / n1, 4)",
-          "s1_w1": "n1/n2 if n1!=n2 else 0.5",
-          "s1_w2": "(n2/n1)**2 if n1!=n2 else 2",
+          "s1_w1": "n1/n2 if n1!=n2 else n2/(n1+n2)",
+          "s1_w2": "(n2/n1)**2 if n1!=n2 else (n2/(n1+n2))**2",
           "s1_w3": "round(n2 - n1, 4)",
-          "w1": "U1*n1/n2 if n1!=n2 else U1/2",
-          "w2": "U1 if n1!=n2 else 2*U1",
-          "w3": "U1*(n2/n1)**2 if n1!=n2 else 0"
+          "w1": "U1*n1/n2 if n1!=n2 else U1*n2/(n1+n2)",
+          "w2": "0",
+          "w3": "U1*(n2/n1)**2 if n1!=n2 else U1*(n2/(n1+n2))**2"
         }
       },
       "stem_zh_template": "理想变压器原线圈 {n1} 匝，副线圈 {n2} 匝。原线圈接电压有效值为 {U1} V 的正弦交流电源。由副、原线圈匝数之比求副线圈的空载电压有效值。",
@@ -3745,9 +3745,9 @@
           "unit_suffix": null,
           "expected_answer": "{ratio}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_trans_dc_or_causal_order",
+            "{s1_w1}": "formula_misapplied",
             "{s1_w2}": "hp_trans_equiv_r_turns_sq",
-            "{s1_w3}": "hp_faraday_turns_n_drop"
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -3788,8 +3788,8 @@
           "unit_suffix": "V",
           "expected_answer": "{U2}",
           "distractor_misconceptions": {
-            "{w1}": "hp_trans_dc_or_causal_order",
-            "{w2}": "hp_faraday_turns_n_drop",
+            "{w1}": "formula_misapplied",
+            "{w2}": "hp_trans_dc_or_causal_order",
             "{w3}": "hp_trans_equiv_r_turns_sq"
           },
           "hints": [
@@ -3829,13 +3829,13 @@
           "text_zh": "{w1} V",
           "is_correct": false,
           "answer_value": "{w1} V",
-          "misconception_code": "hp_trans_dc_or_causal_order"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text_zh": "{w2} V",
           "is_correct": false,
           "answer_value": "{w2} V",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_trans_dc_or_causal_order"
         },
         {
           "text_zh": "{w3} V",
@@ -4033,12 +4033,12 @@
         {
           "key": "B",
           "text": "{w1} V",
-          "misconception_code": "hp_trans_dc_or_causal_order"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w2} V",
-          "misconception_code": "hp_faraday_turns_n_drop"
+          "misconception_code": "hp_trans_dc_or_causal_order"
         },
         {
           "key": "D",

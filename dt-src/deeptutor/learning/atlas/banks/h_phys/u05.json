@@ -406,8 +406,8 @@
         {
           "sc": "木箱在粗糙水平面向右移3 m，水平向右拉力4 N，求拉力功",
           "ok": "12 J",
-          "w1": "−12 J",
-          "w2": "0",
+          "w1": "0 J",
+          "w2": "−12 J",
           "w3": "7 J",
           "proof": "两者同向。"
         },
@@ -423,16 +423,16 @@
           "sc": "20 N的斜向上恒力与前进方向成60°，水平位移5 m，求拉力功",
           "ok": "50 J",
           "w1": "100 J",
-          "w2": "25 J",
-          "w3": "−50 J",
+          "w2": "−50 J",
+          "w3": "约86.6 J",
           "proof": "水平分量10 N。"
         },
         {
           "sc": "只有两个力做功，分别为+6 J、−10 J，求总功",
           "ok": "−4 J",
-          "w1": "+4 J",
-          "w2": "16 J",
-          "w3": "−16 J",
+          "w1": "16 J",
+          "w2": "+4 J",
+          "w3": "−10 J",
           "proof": "直接代数相加。"
         }
       ],
@@ -461,7 +461,7 @@
           "distractor_misconceptions": {
             "A": "hp_work_angle_cos_omitted",
             "B": "hp_work_angle_cos_omitted",
-            "C": "hp_kinetic_thm_frame_err"
+            "C": "hp_work_angle_cos_omitted"
           },
           "hints": [
             {
@@ -510,7 +510,7 @@
           "distractor_misconceptions": {
             "A": "hp_work_angle_cos_omitted",
             "B": "sign_inversion",
-            "C": "hp_kinetic_thm_frame_err"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -555,7 +555,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -765,7 +765,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
