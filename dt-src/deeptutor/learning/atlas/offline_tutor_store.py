@@ -96,7 +96,7 @@ _WHY_STEP_RE = re.compile(
     re.IGNORECASE,
 )
 _ANALOGY_RE = re.compile(
-    r"换.*类比|生活类比|举个例子|打个比方|大白话|通俗解释|analogy|example",
+    r"换.*类比|生活类比|举个例子|打个比方|大白话|通俗解释|analogy|(?<!counter)example",
     re.IGNORECASE,
 )
 _WHY_INVENT_RE = re.compile(

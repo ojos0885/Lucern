@@ -1670,15 +1670,20 @@ def _build_suggested_questions(
     *,
     is_intl: bool = False,
 ) -> list[str]:
-    clean_name = _clean_student_heading(kp_name) or "本知识点"
-    if len(clean_name) > 26:
-        clean_name = _truncate_preserving_math(clean_name, 26)
+    # These are sent verbatim, with the frame id. Name the topic once and
+    # keep a whole label instead of cutting a formula or its enclosing brackets.
+    clean_name = _clean_student_heading(kp_name)
+    short = re.match(r"^([\w ·-]{3,26})【", clean_name)
+    if short:
+        clean_name = short.group(1).strip()
+    if not clean_name or len(clean_name) > 96:
+        clean_name = "the idea in this step" if is_intl else "这一步的思路"
 
     if is_intl:
         questions = [
             f"Can you explain {clean_name} with an everyday analogy?",
-            f"What boundary conditions or assumptions matter most for {clean_name}?",
-            f"What is the most common mistake when applying {clean_name}?",
+            "Can you give a counterexample that shows why the assumptions matter?",
+            "What common mistake should I look for when I check my work?",
         ]
         return [_normalize_board_katex(q) for q in questions]
 
@@ -1688,15 +1693,15 @@ def _build_suggested_questions(
         for p in ((feynman or {}).get("top3_pitfalls_zh") or ())
         if isinstance(p, Mapping) and str(p.get("tip_zh") or "").strip()
     ]
-    q1 = f"用大白话打个比方：为什么需要「{clean_name}」？"
+    q1 = f"能举个例子讲清「{clean_name}」吗？"
     if boundary:
-        q2 = f"「{clean_name}」在什么前提或边界条件下容易失效？"
+        q2 = "少了哪个条件，结论就可能不成立？能给个反例吗？"
     else:
-        q2 = f"「{clean_name}」最核心的成立条件是什么？"
+        q2 = "这个结论的适用边界在哪？"
     if pitfalls:
-        q3 = f"做「{clean_name}」相关题目时最容易踩什么坑，如何排查？"
+        q3 = "这一步有哪些常见误区？我该怎么检查？"
     else:
-        q3 = f"遇到「{clean_name}」的典型考题，第一步该如何切入？"
+        q3 = "解这类题的思路是什么？第一步该做什么？"
     return [_normalize_board_katex(_clean_student_heading(q)) for q in (q1, q2, q3)]
 
 

@@ -47,6 +47,53 @@ _FORBIDDEN_INTERNAL_MARKERS_RE = re.compile(
 )
 
 
+def test_suggested_questions_keep_complete_labels_and_offline_follow_ups() -> None:
+    card = {"boundary_counterexample_zh": "反例", "top3_pitfalls_zh": [{"tip_zh": "先查条件"}]}
+    questions = whiteboard_compiler._build_suggested_questions(
+        r"洛必达法则【$0/0, \infty/\infty$】前提检验与失效陷阱", card
+    )
+    assert "洛必达法则" in questions[0]
+    assert "反例" in questions[1]
+    assert "误区" in questions[2]
+    assert all(store.PREBAKED_INTENT_RE.search(q) for q in questions)
+    assert all("…" not in q and q.count("【") == q.count("】") for q in questions)
+
+    english = whiteboard_compiler._build_suggested_questions(
+        r"Implicit differentiation (with $x^2+y^2=1$)", is_intl=True
+    )
+    assert "Implicit differentiation" in english[0]
+    assert all("…" not in q and q.count("(") == q.count(")") for q in english)
+    assert all(store.PREBAKED_INTENT_RE.search(q) for q in english)
+    for prompts in (questions, english):
+        for q, kind in zip(prompts, ("everyday_analogy", "boundary", "top3_pitfalls"), strict=True):
+            reply = store.match_prebaked_reply("u_calc.u03.t05.s1", "s1", q)
+            assert reply and reply["kind"] == kind, (q, (reply or {}).get("kind"))
+    for query, kind in (("Give an example", "everyday_analogy"), ("Counterexamples?", "boundary")):
+        reply = store.match_prebaked_reply("u_calc.u03.t05.s1", "s1", query)
+        assert reply and reply["kind"] == kind
+
+    # Free-form material titles can be much longer than the curriculum.
+    long_name = "下列几种直线的位置关系与判别条件" * 31
+    assert all(len(q) <= 120 for q in whiteboard_compiler._build_suggested_questions(long_name))
+
+
+def test_suggested_questions_never_cut_curriculum_titles_in_mid_expression() -> None:
+    subjects = _ATLAS_ROOT / "subjects"
+    plans = sorted(subjects.glob("*/curriculum_plan.json"))
+    assert subjects / "u_calc/curriculum_plan.json" in plans
+    for path in plans:
+        for unit in json.loads(path.read_text(encoding="utf-8"))["units"]:
+            for topic in unit["topics"]:
+                title = topic["title_zh"]
+                questions = whiteboard_compiler._build_suggested_questions(title)
+                assert len(questions) == 3
+                for q in questions:
+                    assert not ("…" in q and "…" not in title), (title, q)
+                    assert q.count("$") % 2 == 0, (title, q)
+                    assert q.count("【") == q.count("】"), (title, q)
+                    assert q.count("（") == q.count("）"), (title, q)
+
+
 def test_whiteboard_compiler_zero_heavy_or_api_top_level_imports() -> None:
     src = Path(whiteboard_compiler.__file__).read_text(encoding="utf-8")
     tree = ast.parse(src)
