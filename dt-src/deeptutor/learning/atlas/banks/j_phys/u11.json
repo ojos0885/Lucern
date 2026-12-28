@@ -201,9 +201,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$1\\text{ kW}\\cdot\\text{h}$，$0.5\\text{ kW} \\times 2\\text{ h}$",
-              "B": "$1000\\text{ kW}\\cdot\\text{h}$",
-              "C": "$0.25\\text{ kW}\\cdot\\text{h}$",
-              "D": "0.5 kW·h"
+              "B": "$1000\\text{ kW}\\cdot\\text{h}$，$500\\times 2$",
+              "C": "$0.25\\text{ kW}\\cdot\\text{h}$，$0.5/2$",
+              "D": "0.5 kW·h，把 $0.5\\text{ kW}$ 直接记为耗电量"
             },
             "distractor_misconceptions": {
               "B": "jp_si_area_vol_unit_err",
@@ -532,9 +532,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$1225\\text{ kW}\\cdot\\text{h}$",
-              "B": "$12.25\\text{ kW}\\cdot\\text{h}$",
-              "C": "$1834.9\\text{ kW}\\cdot\\text{h}$",
+              "A": "$1225\\text{ kW}\\cdot\\text{h}$，末位也作整度相减",
+              "B": "$12.25\\text{ kW}\\cdot\\text{h}$，$(978.7-856.2)/10$",
+              "C": "$1834.9\\text{ kW}\\cdot\\text{h}$，$978.7+856.2$",
               "D": "$122.5\\text{ kW}\\cdot\\text{h}$，$978.7 - 856.2$"
             },
             "distractor_misconceptions": {
@@ -831,17 +831,17 @@
           },
           {
             "key": "B",
-            "text": "4000 W",
+            "text": "4000 W，把总能量除以 60 s",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "200 W",
+            "text": "200 W，按 $2.4\\times10^5\\text{ J}/1200\\text{ s}$ 计算",
             "misconception_code": "jp_si_area_vol_unit_err"
           },
           {
             "key": "D",
-            "text": "240000 W",
+            "text": "240000 W，把两分钟内消耗电能的焦耳数作为瓦数",
             "misconception_code": "jp_power_vs_work_mix"
           }
         ],
@@ -862,10 +862,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$2.4\\times 10^4\\text{ J}$",
+              "A": "$2.4\\times 10^4\\text{ J}$，$\\frac{200}{3000}\\times3.6\\times10^5$",
               "B": "$2.4\\times 10^5\\text{ J}$，$\\frac{200}{3000} \\times 3.6\\times 10^6$",
-              "C": "$1.5\\times 10^5\\text{ J}$",
-              "D": "$7.2\\times 10^5\\text{ J}$"
+              "C": "$5.4\\times10^7\\text{ J}$，$\\frac{3000}{200}\\times3.6\\times10^6$",
+              "D": "$2.4\\times10^2\\text{ J}$，$\\frac{200}{3000}\\times3600$"
             },
             "distractor_misconceptions": {
               "A": "jp_si_area_vol_unit_err",
@@ -912,9 +912,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$2000\\text{ W}$，$2.4\\times 10^5\\text{ J} / 120\\text{ s}$",
-              "B": "4000 W",
-              "C": "200 W",
-              "D": "240000 W"
+              "B": "4000 W，把总能量除以 60 s",
+              "C": "200 W，按 $2.4\\times10^5\\text{ J}/1200\\text{ s}$ 计算",
+              "D": "240000 W，把两分钟内消耗电能的焦耳数作为瓦数"
             },
             "distractor_misconceptions": {
               "B": "domain_boundary_omitted",
@@ -1031,7 +1031,7 @@
           "s1_ok": "铭牌给出的是额定条件下的功率，还需考虑实际工作时间",
           "s1_w1": "表示该电热水器通电后总共消耗 $2000\\text{ J}$ 电能",
           "s1_w2": "表示该电热水器每小时消耗 $2000\\text{ kW}\\cdot\\text{h}$ 电能",
-          "s1_w3": "额定功率适用于接上任意电压的情况",
+          "s1_w3": "无论接入的电压多大，只要通电实际功率都为 2000 W",
           "ok": "额定电压下每秒耗电 2000 J，十分钟耗电 1200 kJ",
           "w1": "表示该电热水器只能消耗 $2000\\text{ J}$ 电能",
           "w2": "额定电压下十分钟消耗 20 kJ 电能",
@@ -1192,12 +1192,12 @@
           },
           {
             "key": "B",
-            "text": "数十瓦的台式电风扇",
+            "text": "额定功率在数十瓦量级的台式电风扇",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "不到一瓦的电子石英钟",
+            "text": "正常工作功率不到一瓦的电子石英钟",
             "misconception_code": "domain_boundary_omitted"
           },
           {
@@ -1224,9 +1224,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$1100\\text{ W}$，$220\\text{ V} \\times 5\\text{ A}$",
-              "B": "$44\\text{ W}$",
-              "C": "$225\\text{ W}$",
-              "D": "$11000\\text{ W}$"
+              "B": "$44\\text{ W}$，$220/5=44$",
+              "C": "$225\\text{ W}$，$220+5=225$",
+              "D": "$11000\\text{ W}$，$2.2\\times10^3\\times5=11000$"
             },
             "distractor_misconceptions": {
               "B": "formula_misapplied",
@@ -1273,8 +1273,8 @@
             "expected_answer": "D",
             "options": {
               "A": "额定功率十几瓦的卧室 LED 灯",
-              "B": "数十瓦的台式电风扇",
-              "C": "不到一瓦的电子石英钟",
+              "B": "额定功率在数十瓦量级的台式电风扇",
+              "C": "正常工作功率不到一瓦的电子石英钟",
               "D": "千瓦级电热水壶，电功率与估算的量级相符"
             },
             "distractor_misconceptions": {
@@ -1894,17 +1894,17 @@
           },
           {
             "key": "B",
-            "text": "$16 : 3$",
+            "text": "$16 : 3$，$R_{\\text{串}}=16\\ \\Omega$，$R_{\\text{并}}=3\\ \\Omega$，按电阻正比分配功率，得 $P_{\\text{串}}/P_{\\text{并}}=16/3$",
             "misconception_code": "jp_power_series_parallel"
           },
           {
             "key": "C",
-            "text": "$1 : 4$",
+            "text": "$1 : 4$，用平均电阻 $8\\ \\Omega$ 代替每只电阻，串联得 $16\\ \\Omega$，并联得 $4\\ \\Omega$，按阻值反比算得",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "1∶1",
+            "text": "$1:1$，两次都用了同样的两只电阻，并联和串联的总电阻均为 $4+12=16\\ \\Omega$，同压下总功率就相同",
             "misconception_code": "jp_parallel_r_sum_trap"
           }
         ],
@@ -1925,10 +1925,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "串联 $3 : 1$，并联 $1 : 3$",
+              "A": "串联 $3:1$，反比于电阻，并联 $1:3$，正比于电阻",
               "B": "串联 $1 : 3$，正比于电阻，并联 $3 : 1$，反比于电阻",
-              "C": "串联和并联都是 $1 : 3$",
-              "D": "串联和并联都是 $3 : 1$"
+              "C": "串联和并联都是 $1 : 3$，不论接法都正比于电阻",
+              "D": "串联和并联都是 $3 : 1$，不论接法都反比于电阻"
             },
             "distractor_misconceptions": {
               "A": "jp_power_series_parallel",
@@ -1975,9 +1975,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$3 : 16$，$R_{\\text{串}} = 16\\ \\Omega$，$R_{\\text{并}} = 3\\ \\Omega$，同压下 $P_{\\text{串}}/P_{\\text{并}} = R_{\\text{并}}/R_{\\text{串}} = 3:16$",
-              "B": "$16 : 3$",
-              "C": "$1 : 4$",
-              "D": "1∶1"
+              "B": "$16 : 3$，$R_{\\text{串}}=16\\ \\Omega$，$R_{\\text{并}}=3\\ \\Omega$，按电阻正比分配功率，得 $P_{\\text{串}}/P_{\\text{并}}=16/3$",
+              "C": "$1 : 4$，用平均电阻 $8\\ \\Omega$ 代替每只电阻，串联得 $16\\ \\Omega$，并联得 $4\\ \\Omega$，按阻值反比算得",
+              "D": "$1:1$，两次都用了同样的两只电阻，并联和串联的总电阻均为 $4+12=16\\ \\Omega$，同压下总功率就相同"
             },
             "distractor_misconceptions": {
               "B": "jp_power_series_parallel",
@@ -2508,9 +2508,9 @@
           "expected_answer": "A",
           "options": {
             "A": "因 $P_{1\\text{额}} < P_{2\\text{额}}$ 故 $R_1 > R_2$，串联时小额定功率的 $L_1$ 实际功率更大、更亮，并联时则 $L_2$ 更亮",
-            "B": "无论串联还是并联，都是额定功率更大的 $L_2$ 更亮",
-            "C": "因 $P_{1\\text{额}} < P_{2\\text{额}}$ 故 $R_1 < R_2$，串联时 $L_2$ 更亮",
-            "D": "两灯串联接在同一电路中，电流相等故两灯一样亮"
+            "B": "两灯额定电压相同，$R_1>R_2$，但 $L_2$ 的额定功率更大，无论串联还是并联都由额定功率决定亮度，所以都是 $L_2$ 更亮",
+            "C": "因 $P_{1\\text{额}} < P_{2\\text{额}}$ 故 $R_1 < R_2$，串联时 $L_2$ 更亮，并联时 $L_1$ 电阻更小、功率更大，$L_1$ 更亮",
+            "D": "由铭牌看 $R_1>R_2$，两灯串联电流相等，故两灯一样亮，并联时两端电压相等，两灯也一样亮"
           },
           "distractor_misconceptions": {
             "B": "jp_rated_actual_bright_err",
@@ -2957,7 +2957,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$12\\text{ V}$",
+            "text": "$12\\text{ V}$，灯泡的额定电压均为 $6\\text{ V}$，串联时总电压等于两灯电压之和，故最大值为 $6+6=12\\text{ V}$，两灯都能在该状态正常发光",
             "misconception_code": "jp_rated_actual_bright_err"
           },
           {
@@ -2967,12 +2967,12 @@
           },
           {
             "key": "C",
-            "text": "$6\\text{ V}$",
+            "text": "$6\\text{ V}$，串联时两只灯的电流相同，两端电压也就相同，两灯都不能超过 $6\\text{ V}$，所以电源的最大电压也等于一只灯的额定电压",
             "misconception_code": "jp_series_parallel_id_err"
           },
           {
             "key": "D",
-            "text": "$18\\text{ V}$",
+            "text": "$18\\text{ V}$，$R_1=12\\ \\Omega$，$R_2=6\\ \\Omega$，两灯中较大的额定电流为 $1\\text{ A}$，按它确定总电压上限 $1\\times(12+6)=18\\text{ V}$",
             "misconception_code": "domain_boundary_omitted"
           }
         ],
@@ -3042,10 +3042,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$12\\text{ V}$",
+              "A": "$12\\text{ V}$，灯泡的额定电压均为 $6\\text{ V}$，串联时总电压等于两灯电压之和，故最大值为 $6+6=12\\text{ V}$，两灯都能在该状态正常发光",
               "B": "$9\\text{ V}$，$R_1=12\\ \\Omega, I_1=0.5\\text{ A}$；$R_2=6\\ \\Omega, I_2=1\\text{ A}$；取 $I_{\\max}=0.5\\text{ A}$，得 $U=0.5\\times(12+6)=9\\text{ V}$",
-              "C": "$6\\text{ V}$",
-              "D": "$18\\text{ V}$"
+              "C": "$6\\text{ V}$，串联时两只灯的电流相同，两端电压也就相同，两灯都不能超过 $6\\text{ V}$，所以电源的最大电压也等于一只灯的额定电压",
+              "D": "$18\\text{ V}$，$R_1=12\\ \\Omega$，$R_2=6\\ \\Omega$，两灯中较大的额定电流为 $1\\text{ A}$，按它确定总电压上限 $1\\times(12+6)=18\\text{ V}$"
             },
             "distractor_misconceptions": {
               "A": "jp_rated_actual_bright_err",
@@ -3283,17 +3283,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$50\\text{ W}$",
+            "text": "$50\\text{ W}$，电压减半，电阻不变，功率与电压成正比，也减半",
             "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "$100\\text{ W}$",
+            "text": "$100\\text{ W}$，灯泡和灯丝电阻都没换，电功率保持为额定值",
             "misconception_code": "jp_rated_actual_bright_err"
           },
           {
             "key": "C",
-            "text": "$200\\text{ W}$",
+            "text": "$200\\text{ W}$，电压减半，电阻不变，功率与电压成反比，要加倍",
             "misconception_code": "formula_misapplied"
           },
           {
@@ -3320,9 +3320,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$484\\ \\Omega$，$220^2 / 100$",
-              "B": "$2.2\\ \\Omega$",
-              "C": "$220\\ \\Omega$",
-              "D": "$100\\ \\Omega$"
+              "B": "$2.2\\ \\Omega$，$220/100$",
+              "C": "$220\\ \\Omega$，电阻取铭牌上的电压数值",
+              "D": "$100\\ \\Omega$，电阻取铭牌上的功率数值"
             },
             "distractor_misconceptions": {
               "B": "formula_misapplied",
@@ -3368,9 +3368,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$50\\text{ W}$",
-              "B": "$100\\text{ W}$",
-              "C": "$200\\text{ W}$",
+              "A": "$50\\text{ W}$，电压减半，电阻不变，功率与电压成正比，也减半",
+              "B": "$100\\text{ W}$，灯泡和灯丝电阻都没换，电功率保持为额定值",
+              "C": "$200\\text{ W}$，电压减半，电阻不变，功率与电压成反比，要加倍",
               "D": "$25\\text{ W}$，电压减半，由 $P=U^2/R$ 知实际功率变为原来的 $1/4$"
             },
             "distractor_misconceptions": {
@@ -3949,12 +3949,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$0.8\\text{ W}$",
+            "text": "$0.8\\text{ W}$，$P_{\\text{总}}=2\\times0.4\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "B",
-            "text": "$1.6\\text{ W}$",
+            "text": "$1.6\\text{ W}$，$P_{\\text{总}}=4\\times0.4\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
@@ -3964,7 +3964,7 @@
           },
           {
             "key": "D",
-            "text": "$4.8\\text{ W}$",
+            "text": "$4.8\\text{ W}$，$P_{\\text{总}}=6\\times(0.4+0.4)\\text{ W}$",
             "misconception_code": "jp_series_parallel_id_err"
           }
         ],
@@ -3985,9 +3985,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$0.8\\text{ A}$",
-              "B": "$0.2\\text{ A}$",
-              "C": "无法从图像读出",
+              "A": "$0.8\\text{ A}$，两灯各通过 $0.4\\text{ A}$，电压总和等于 $6\\text{ V}$，总电流应将两灯电流相加",
+              "B": "$0.2\\text{ A}$，电压之和为 $6\\text{ V}$ 时两灯共用 $0.4\\text{ A}$，串联后每盏灯只得到一半电流",
+              "C": "无法从图像读出，两灯串联必须各分 $3\\text{ V}$，要先找两条曲线上电压相同而且电流也相同的点",
               "D": "$0.4\\text{ A}$，电流相等均为 $0.4\\text{ A}$，且两灯电压之和 $2\\text{ V} + 4\\text{ V} = 6\\text{ V}$ 恰等于电源电压"
             },
             "distractor_misconceptions": {
@@ -4034,10 +4034,10 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$0.8\\text{ W}$",
-              "B": "$1.6\\text{ W}$",
+              "A": "$0.8\\text{ W}$，$P_{\\text{总}}=2\\times0.4\\text{ W}$",
+              "B": "$1.6\\text{ W}$，$P_{\\text{总}}=4\\times0.4\\text{ W}$",
               "C": "$2.4\\text{ W}$，$P_{\\text{总}} = U I = 6 \\times 0.4$",
-              "D": "$4.8\\text{ W}$"
+              "D": "$4.8\\text{ W}$，$P_{\\text{总}}=6\\times(0.4+0.4)\\text{ W}$"
             },
             "distractor_misconceptions": {
               "A": "jp_ohm_local_mismatch",
@@ -4286,17 +4286,17 @@
           },
           {
             "key": "B",
-            "text": "两组功率的平均值 0.855 W 才是额定功率",
+            "text": "两次测量属于同一盏灯，应当取平均值减小误差，额定功率为 $(0.75+0.96)/2=0.855\\text{ W}$",
             "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
-            "text": "应选最亮时的 0.96 W",
+            "text": "取仿真中较亮时的读数，同一盏灯的额定功率应等于实测的最大功率，即 $3.0\\times0.32=0.96\\text{ W}$",
             "misconception_code": "jp_rated_actual_bright_err"
           },
           {
             "key": "D",
-            "text": "只要是同一盏灯，两次实际功率就一定一样",
+            "text": "同一盏灯的功率是确定的，两次计算结果不相等说明仪表出错，不能用这些数据确定额定功率",
             "misconception_code": "jp_rated_actual_bright_err"
           }
         ],
@@ -4317,10 +4317,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "向增大滑动变阻器阻值的方向移动",
+              "A": "向增大变阻器接入阻值的方向移动，使灯泡分压升到 $2.5\\text{ V}$ 时停止",
               "B": "向减小滑动变阻器接入阻值的方向移动，同时眼睛注视电压表直至示数达到 $2.5\\text{ V}$",
-              "C": "保持滑片不动直接乘以电流",
-              "D": "减少干电池节数"
+              "C": "保持滑片不动，用 $1.8\\text{ V}$ 乘以此时的灯电流就得到额定功率",
+              "D": "保持滑片不动，降低仿真电源电压，使灯泡的分压上升到 $2.5\\text{ V}$"
             },
             "distractor_misconceptions": {
               "A": "jp_rheostat_slide_dir_err",
@@ -4367,9 +4367,9 @@
             "expected_answer": "A",
             "options": {
               "A": "取 2.5 V 时的读数，额定功率为 0.75 W。3.0 V 时的 0.96 W 是超出额定电压时的实际功率",
-              "B": "两组功率的平均值 0.855 W 才是额定功率",
-              "C": "应选最亮时的 0.96 W",
-              "D": "只要是同一盏灯，两次实际功率就一定一样"
+              "B": "两次测量属于同一盏灯，应当取平均值减小误差，额定功率为 $(0.75+0.96)/2=0.855\\text{ W}$",
+              "C": "取仿真中较亮时的读数，同一盏灯的额定功率应等于实测的最大功率，即 $3.0\\times0.32=0.96\\text{ W}$",
+              "D": "同一盏灯的功率是确定的，两次计算结果不相等说明仪表出错，不能用这些数据确定额定功率"
             },
             "distractor_misconceptions": {
               "B": "jp_ctrl_var_uncontrolled",
@@ -4483,8 +4483,8 @@
           "sc": "若要在较宽的电压范围内探究电阻一定时电流与电压的关系，能否用工作温度明显变化的钨丝灯代替保持恒温的定值电阻",
           "ok": "探究电流与电压正比关系必须控制电阻不变；而小灯泡电阻随温度变化不能保持恒定，故不能用小灯泡替代定值电阻",
           "w1": "小灯泡发光太亮会干扰电压表读数，除此以外完全可以替代定值电阻",
-          "w2": "定值电阻的阻值随电压增大而增大",
-          "w3": "只要电流随电压增大，就能断言二者成正比"
+          "w2": "可以替代，定值电阻的阻值也随电压增大而增大，二者在探究电流与电压关系时作用一样",
+          "w3": "可以替代，只要看到灯两端电压升高时电流也随之增大，就足以说明电流与电压成正比"
         }
       ],
       "stem_zh_template": "只分析低压仿真记录，不进行实物超压试验。钨丝灯在各工作点均已稳定，温度随功率升高，温度变化会明显影响灯丝电阻。{sc}。根据题意，怎样分析实验结果？",
@@ -4623,17 +4623,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "两个实验多次测量都是为了求电阻平均值减小误差",
+            "text": "两个实验中所用元件各自都没换，多次测量都应求平均值来减小误差。灯丝在不同亮度下的阻值差异应当归因于读数误差",
             "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "B",
-            "text": "测定值电阻不可求平均，测小灯泡电阻必须求平均",
+            "text": "定值电阻不同电压下的阻值不可求平均。灯丝温度变化大，测得的阻值分散，更要用平均值作为灯丝的固定阻值",
             "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
-            "text": "两次实验多次测量都是为了求电功率平均值",
+            "text": "两个实验都测了多组电压和电流，应分别计算电功率后求平均。用平均功率就能直接比较这两个元件的电阻大小",
             "misconception_code": "jp_power_vs_work_mix"
           },
           {
@@ -4659,9 +4659,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "两者电阻都不随温度变化",
-              "B": "定值电阻阻值随温度变化更剧烈",
-              "C": "小灯泡灯丝温度越高电阻越小",
+              "A": "定值电阻和灯丝的阻值都不受温度影响，各次测量都应基本相同",
+              "B": "定值电阻在各工作点的阻值变化比灯丝更大，灯丝阻值基本不变",
+              "C": "定值电阻基本不变，灯丝则随温度的升高而阻值减小",
               "D": "定值电阻阻值基本恒定不变，而小灯泡灯丝电阻随温度升高而明显增大"
             },
             "distractor_misconceptions": {
@@ -4708,9 +4708,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "两个实验多次测量都是为了求电阻平均值减小误差",
-              "B": "测定值电阻不可求平均，测小灯泡电阻必须求平均",
-              "C": "两次实验多次测量都是为了求电功率平均值",
+              "A": "两个实验中所用元件各自都没换，多次测量都应求平均值来减小误差。灯丝在不同亮度下的阻值差异应当归因于读数误差",
+              "B": "定值电阻不同电压下的阻值不可求平均。灯丝温度变化大，测得的阻值分散，更要用平均值作为灯丝的固定阻值",
+              "C": "两个实验都测了多组电压和电流，应分别计算电功率后求平均。用平均功率就能直接比较这两个元件的电阻大小",
               "D": "定值电阻可以用平均值减小随机误差的影响。小灯泡要分别保留各工作点的数据，结合现象研究灯丝电阻随工作状态的变化"
             },
             "distractor_misconceptions": {
@@ -5025,9 +5025,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "分压 $3.8\\text{ V}$，阻值 $12.7\\ \\Omega$",
-              "B": "分压 $6\\text{ V}$，阻值 $20\\ \\Omega$",
-              "C": "分压 $2.2\\text{ V}$，阻值 $0.66\\ \\Omega$",
+              "A": "分压 $3.8\\text{ V}$，阻值 $12.7\\ \\Omega$，只有乙可用",
+              "B": "分压 $6\\text{ V}$，阻值 $20\\ \\Omega$，只有乙可用",
+              "C": "分压 $2.2\\text{ V}$，阻值 $0.66\\ \\Omega$，甲乙均可用",
               "D": "分压 2.2 V，需约 7.3 Ω。甲乙均可在工作点接入"
             },
             "distractor_misconceptions": {
@@ -5174,16 +5174,16 @@
           "s1_w2": "测完 $I_0$ 后把滑动变阻器调到最小再测干路总电流 $I$",
           "s1_w3": "把 $I_0/R_0$ 的值与额定电压相比较",
           "ok": "先调滑变使 $R_0$ 支路电流 $I_0 = \\frac{U_{\\text{额}}}{R_0}$，保证 $U_L = U_{\\text{额}}$，保持滑片不动测出干路电流 $I$，则 $I_L = I - I_0$，得 $P_{\\text{额}} = U_{\\text{额}}(I - \\frac{U_{\\text{额}}}{R_0})$",
-          "w1": "表达式为 $P_{\\text{额}} = U_{\\text{额}} I$",
-          "w2": "由 $P_{\\text{额}} = U_{\\text{额}} / (I-I_0)$ 计算",
-          "w3": "测得指定支路电流后，应再移动滑片改变总电流，将新旧电流读数相减"
+          "w1": "两支路接通，先测得 $I_0=U_{\\text{额}}/R_0$ 时灯泡达到额定电压，滑片不动，改测干路电流 $I$。因灯压与支路电压相同，灯的额定功率为 $P_{\\text{额}}=U_{\\text{额}} I$",
+          "w2": "调节变阻器使 $I_0 R_0=U_{\\text{额}}$，滑片位置不变时再测干路电流 $I$，由 $I_L=I-I_0$ 得额定功率 $P_{\\text{额}}=U_{\\text{额}}/(I-I_0)$",
+          "w3": "先调到 $I_0=U_{\\text{额}}/R_0$，换测干路电流时再移动滑片，增大变阻器的接入电阻以减小读数。用新读数 $I'$ 与原读数 $I_0$ 算 $P_{\\text{额}}=U_{\\text{额}}(I'-I_0)$"
         },
         {
           "sc": "【伏阻法测已知 $U_{\\text{额}}$ 灯泡额定功率】只有电压表、已知定值电阻 $R_0$ 和滑动变阻器：将 $R_0$、灯泡 $L$ 与滑变串联。记灯和 $R_0$ 这一串联部分的总电压为 $U$",
-          "s1_ok": "先将电压表并联在灯两端，把灯的端电压调到额定值，再保持滑片位置改测灯和定值电阻这一部分的总电压",
-          "s1_w1": "只要定值电阻两端为灯的额定电压，灯就正常发光",
-          "s1_w2": "改接电压表测总电压 $U$ 时需要重新大幅移动滑片",
-          "s1_w3": "用额定电压乘以 $R_0$ 直接求出灯的额定电流",
+          "s1_ok": "电压表并联在灯两端，调节变阻器直到读数等于灯的额定电压",
+          "s1_w1": "将表并联在 $R_0$ 两端，读数等于灯的额定电压就达到额定状态",
+          "s1_w2": "先使灯两端电压达到额定值，改测总电压 $U$ 时再调滑片使 $U$ 也达到灯的额定电压",
+          "s1_w3": "用灯的额定电压乘以 $R_0$ 得到额定电流，再据此调节滑片",
           "ok": "调滑变使 $U_L = U_{\\text{额}}$，保持滑片不动测得 $L$ 与 $R_0$ 总电压 $U$，则串联电流 $I = \\frac{U - U_{\\text{额}}}{R_0}$，得 $P_{\\text{额}} = U_{\\text{额}} \\cdot \\frac{U - U_{\\text{额}}}{R_0}$",
           "w1": "表达式为 $P_{\\text{额}} = U_{\\text{额}} \\cdot \\frac{U}{R_0}$",
           "w2": "由 $P_{\\text{额}} = (U-U_{\\text{额}}) U_{\\text{额}} R_0$ 计算",
@@ -5191,21 +5191,21 @@
         },
         {
           "sc": "【伏阻法测已知 $I_{\\text{额}}$ 灯泡额定功率】只有电压表、已知 $R_0$ 和滑变，将 $L$、$R_0$、滑变串联",
-          "s1_ok": "测 $R_0$ 的端电压，把它调到 $I_{\\text{额}}R_0$，再保持滑片不动测灯电压",
-          "s1_w1": "先把电压表并灯泡调至 $I_{\\text{额}} R_0$",
-          "s1_w2": "改测灯电压时需再次改变变阻器接入电阻",
-          "s1_w3": "定值电阻两端电压应为 $I_{\\text{额}}/R_0$",
+          "s1_ok": "灯与定值电阻串联，测 $R_0$ 两端电压，调到 $I_{\\text{额}}R_0$",
+          "s1_w1": "测灯泡两端电压，将示数调到 $I_{\\text{额}} R_0$",
+          "s1_w2": "测定值电阻电压调准电流，改测灯压时还须改变滑片位置",
+          "s1_w3": "测定值电阻电压，目标读数为 $I_{\\text{额}}/R_0$",
           "ok": "由 $U_0=I_{\\text{额}}R_0$ 调准电流，保持滑片不动测出灯电压 $U_L$，得 $P_{\\text{额}}=U_L I_{\\text{额}}$",
-          "w1": "表达式为 $P_{\\text{额}} = I_{\\text{额}}^2 R_0$",
-          "w2": "表达式为 $P_{\\text{额}} = U_L / I_{\\text{额}}$",
-          "w3": "不需要保持滑片不动，任意位置测 $U_L$ 均可"
+          "w1": "调到 $U_0=I_{\\text{额}}R_0$ 时电流已经确定，把串联的定值电阻代入，得灯的 $P_{\\text{额}}=I_{\\text{额}}^2 R_0$",
+          "w2": "由 $U_0=I_{\\text{额}}R_0$ 调准电流，滑片不动，改测灯电压 $U_L$，得 $P_{\\text{额}}=U_L/I_{\\text{额}}$",
+          "w3": "调好 $U_0=I_{\\text{额}}R_0$，测灯电压时可再移动滑片，任选位置读出 $U_L$，算 $P_{\\text{额}}=U_L I_{\\text{额}}$"
         },
         {
           "sc": "【等效替代法测已知 $U_{\\text{额}}$ 灯泡额定功率】用一只电压表、电阻箱 $R$、滑动变阻器和单刀双掷开关。开关选择灯或电阻箱与变阻器串联，变阻器接入电阻非零，电压表测被选元件的电压",
-          "s1_ok": "先接灯泡调滑变使电压表示数为 $U_{\\text{额}}$，保持滑变滑片不动，再切向电阻箱调节电阻箱使电压表示数仍为 $U_{\\text{额}}$，此时电阻箱示数 $R$ 等于正常发光灯丝电阻 $R_L$",
-          "s1_w1": "先将滑动变阻器的分压调到灯的额定电压，就能确定灯正常发光",
-          "s1_w2": "替换灯后，电阻箱的阻值可任选，只调滑动变阻器复现灯端电压",
-          "s1_w3": "电阻箱的阻值直接表示灯的额定功率",
+          "s1_ok": "先选灯泡支路，调节滑动变阻器，使并在灯两端的表读 $U_{\\text{额}}$",
+          "s1_w1": "先把电压表并在滑动变阻器两端，调节滑片使它分得灯的额定电压",
+          "s1_w2": "接入任意电阻箱阻值，调滑片使箱端电压为 $U_{\\text{额}}$，再换灯即可",
+          "s1_w3": "把电阻箱读数当作灯的额定功率，用它除以额定电压确定表的目标电压",
           "ok": "保持滑变滑片不动调电阻箱复现电压 $U_{\\text{额}}$，得灯正常发光阻值 $R_L = R$，再由 $P_{\\text{额}} = \\frac{U_{\\text{额}}^2}{R}$ 求得额定功率",
           "w1": "复现灯电压后，要用变阻器的接入阻值代替 $R$ 计算灯功率",
           "w2": "功率为 $U_{\\text{额}} R$",
@@ -5350,7 +5350,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$2.0\\text{ W}$",
+            "text": "$2.0\\text{ W}$，两支路电压相同，直接用干路电流求灯功率 $P_{\\text{额}}=2.5\\times0.8=2.0\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
@@ -5360,12 +5360,12 @@
           },
           {
             "key": "C",
-            "text": "$1.25\\text{ W}$",
+            "text": "$1.25\\text{ W}$，用定值电阻支路的电流当灯电流，得 $P_{\\text{额}}=2.5\\times0.5=1.25\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "D",
-            "text": "$3.25\\text{ W}$",
+            "text": "$3.25\\text{ W}$，$I_L=0.8+0.5=1.3\\text{ A}$，$P_{\\text{额}}=2.5\\times1.3=3.25\\text{ W}$",
             "misconception_code": "formula_misapplied"
           }
         ],
@@ -5435,10 +5435,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$2.0\\text{ W}$",
+              "A": "$2.0\\text{ W}$，两支路电压相同，直接用干路电流求灯功率 $P_{\\text{额}}=2.5\\times0.8=2.0\\text{ W}$",
               "B": "$0.75\\text{ W}$，$I_L = 0.8 - 0.5 = 0.3\\text{ A}$，$P_{\\text{额}} = 2.5 \\times 0.3 = 0.75\\text{ W}$",
-              "C": "$1.25\\text{ W}$",
-              "D": "$3.25\\text{ W}$"
+              "C": "$1.25\\text{ W}$，用定值电阻支路的电流当灯电流，得 $P_{\\text{额}}=2.5\\times0.5=1.25\\text{ W}$",
+              "D": "$3.25\\text{ W}$，$I_L=0.8+0.5=1.3\\text{ A}$，$P_{\\text{额}}=2.5\\times1.3=3.25\\text{ W}$"
             },
             "distractor_misconceptions": {
               "A": "jp_ohm_local_mismatch",
@@ -5709,12 +5709,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "等于，两者均为 0.9 W",
+            "text": "等于，$P_0=U_0I$，把电压与电流都换成各自的变化量可得 $\\Delta P_0=\\Delta U_0\\cdot\\Delta I=3\\times0.3=0.9\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "B",
-            "text": "不等于，变化量为 2.5 W，即末态功率",
+            "text": "不等于，电流变化后 $R_0$ 消耗的功率为 $0.5^2\\times10=2.5\\text{ W}$，所以 $\\Delta P_0=2.5\\text{ W}$，不用扣掉原先的功率",
             "misconception_code": "domain_boundary_omitted"
           },
           {
@@ -5724,7 +5724,7 @@
           },
           {
             "key": "D",
-            "text": "不等于，变化量为 1.8 W，用电源电压乘电流变化量",
+            "text": "不等于，定值电阻所在电路的电源电压一直为 $6\\text{ V}$，取 $\\Delta P_0=U\\Delta I=6\\times(0.5-0.2)=1.8\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           }
         ],
@@ -5794,10 +5794,10 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "等于，两者均为 0.9 W",
-              "B": "不等于，变化量为 2.5 W，即末态功率",
+              "A": "等于，$P_0=U_0I$，把电压与电流都换成各自的变化量可得 $\\Delta P_0=\\Delta U_0\\cdot\\Delta I=3\\times0.3=0.9\\text{ W}$",
+              "B": "不等于，电流变化后 $R_0$ 消耗的功率为 $0.5^2\\times10=2.5\\text{ W}$，所以 $\\Delta P_0=2.5\\text{ W}$，不用扣掉原先的功率",
               "C": "不等于。真实 $\\Delta P_0 = (0.5^2 - 0.2^2)\\times 10 = 2.1\\text{ W}$，而 $\\Delta U_0 \\cdot \\Delta I = 3 \\times 0.3 = 0.9\\text{ W}$",
-              "D": "不等于，变化量为 1.8 W，用电源电压乘电流变化量"
+              "D": "不等于，定值电阻所在电路的电源电压一直为 $6\\text{ V}$，取 $\\Delta P_0=U\\Delta I=6\\times(0.5-0.2)=1.8\\text{ W}$"
             },
             "distractor_misconceptions": {
               "A": "jp_ohm_local_mismatch",
@@ -6042,17 +6042,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$6\\text{ V}$",
+            "text": "$6\\text{ V}$，在最大功率处由 $U^2=P_{\\max}R_{\\text{滑}}=3.6\\times10=36$ 求得 $U=6\\text{ V}$，这就是电源电压",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "B",
-            "text": "$24\\text{ V}$",
+            "text": "$24\\text{ V}$，最大功率处有 $P_{\\max}=(U/4)^2/R_0=3.6\\text{ W}$，由此算得 $U=4\\sqrt{3.6\\times10}=24\\text{ V}$",
             "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "$36\\text{ V}$",
+            "text": "$36\\text{ V}$，由 $P_{\\max}=U/R_0$ 得到电源电压 $U=P_{\\max}R_0=3.6\\times10=36\\text{ V}$，无需考虑分压",
             "misconception_code": "formula_misapplied"
           },
           {
@@ -6079,9 +6079,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$10\\ \\Omega$，当 $R_{\\text{滑}} = R_0$ 时取唯一极大值",
-              "B": "$5\\ \\Omega$",
-              "C": "$20\\ \\Omega$",
-              "D": "$40\\ \\Omega$"
+              "B": "$5\\ \\Omega$，峰值阻值应为定值电阻的两倍",
+              "C": "$20\\ \\Omega$，峰值阻值只占定值电阻的一半",
+              "D": "$40\\ \\Omega$，峰值公式分母有 $4$，所以横坐标要乘 $4$"
             },
             "distractor_misconceptions": {
               "B": "jp_ohm_local_mismatch",
@@ -6127,9 +6127,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$6\\text{ V}$",
-              "B": "$24\\text{ V}$",
-              "C": "$36\\text{ V}$",
+              "A": "$6\\text{ V}$，在最大功率处由 $U^2=P_{\\max}R_{\\text{滑}}=3.6\\times10=36$ 求得 $U=6\\text{ V}$，这就是电源电压",
+              "B": "$24\\text{ V}$，最大功率处有 $P_{\\max}=(U/4)^2/R_0=3.6\\text{ W}$，由此算得 $U=4\\sqrt{3.6\\times10}=24\\text{ V}$",
+              "C": "$36\\text{ V}$，由 $P_{\\max}=U/R_0$ 得到电源电压 $U=P_{\\max}R_0=3.6\\times10=36\\text{ V}$，无需考虑分压",
               "D": "$12\\text{ V}$，由 $P_{\\max} = \\frac{U^2}{4 R_0} = 3.6\\text{ W}$ 得 $U^2 = 4 \\times 10 \\times 3.6 = 144 \\Rightarrow U = 12\\text{ V}$"
             },
             "distractor_misconceptions": {
@@ -6552,17 +6552,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$6\\text{ V}$",
+            "text": "$6\\text{ V}$，闭合时保护电阻两端为电源电压，$U=0.6\\times10=6\\text{ V}$",
             "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "$2\\text{ V}$",
+            "text": "$2\\text{ V}$，断开时只计算保护电阻分压，$U=0.2\\times10=2\\text{ V}$",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "$9\\text{ V}$",
+            "text": "$9\\text{ V}$，闭合时两电阻仍串联，$U=0.6\\times(10+5)=9\\text{ V}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
@@ -6589,9 +6589,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$5\\ \\Omega$，$0.4 R_x = 2 \\Rightarrow R_x = 5\\ \\Omega$",
-              "B": "$10\\ \\Omega$",
-              "C": "$15\\ \\Omega$",
-              "D": "$2.5\\ \\Omega$"
+              "B": "$10\\ \\Omega$，两次电路中的电阻取相同数值，$R_x=10\\ \\Omega$",
+              "C": "$15\\ \\Omega$，$0.4R_x=0.6\\times10$，故 $R_x=15\\ \\Omega$",
+              "D": "$2.5\\ \\Omega$，$0.8R_x=0.2\\times10$，故 $R_x=2.5\\ \\Omega$"
             },
             "distractor_misconceptions": {
               "B": "domain_boundary_omitted",
@@ -6637,9 +6637,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$6\\text{ V}$",
-              "B": "$2\\text{ V}$",
-              "C": "$9\\text{ V}$",
+              "A": "$6\\text{ V}$，闭合时保护电阻两端为电源电压，$U=0.6\\times10=6\\text{ V}$",
+              "B": "$2\\text{ V}$，断开时只计算保护电阻分压，$U=0.2\\times10=2\\text{ V}$",
+              "C": "$9\\text{ V}$，闭合时两电阻仍串联，$U=0.6\\times(10+5)=9\\text{ V}$",
               "D": "$3\\text{ V}$，$0.6 \\times 5 = 3\\text{ V}$，验算 $0.2 \\times 15 = 3\\text{ V}$"
             },
             "distractor_misconceptions": {
@@ -6733,9 +6733,9 @@
         {
           "sc": "两个不同阻值的定值电阻 $R_1 = 5\\ \\Omega$ 与 $R_2 = 15\\ \\Omega$ 串联在恒压电路中，比较两者消耗的实际电功率大小",
           "s1_ok": "两只电阻串联时，通过它们的电流相同，分别用各自的阻值和共同的电流计算功率",
-          "s1_w1": "串联时阻值小的电阻实际功率比大电阻更大",
-          "s1_w2": "串联总电压与总电流的乘积就是每一只电阻的功率",
-          "s1_w3": "必须另知道两个额定功率才能比较实际功率",
+          "s1_w1": "同一恒压电源下，每个电阻都分得电源电压，串联时小电阻的功率更大",
+          "s1_w2": "串联时总电压固定，总电压与串联电流的乘积就是每一只电阻的功率",
+          "s1_w3": "两个电阻的电流相同，仍须另知道两个额定功率才能比较实际功率",
           "ok": "串联时大电阻 $R_2$ 的实际电功率更大，$P_2 = 3 P_1$，不要把并联的“电阻较小的支路功率较大”错用到串联中",
           "w1": "串联时小电阻 $R_1$ 的电功率比大电阻 $R_2$ 更大",
           "w2": "把整个电路的功率都算给第二只电阻，得到第二只功率是第一只的四倍",
@@ -6744,13 +6744,13 @@
         {
           "sc": "用 6 V 恒压电源给灯和 0 到 30 Ω 的变阻器串联供电。灯的电流随灯压升高而增大。电压表与变阻器并联，量程上限为 3 V。灯的特性曲线上 1 V、3 V、6 V 分别对应 0.13 A、0.25 A、0.40 A。只考虑此量程限制，求最小总功率",
           "s1_ok": "变阻器分压到量程上限时灯压最低，对应允许的最小电流。要算整条电路的功率还需使用电源端电压",
-          "s1_w1": "电路最小总功率出现在滑动变阻器阻值最小时",
-          "s1_w2": "算总功率时，电压只取灯两端的",
+          "s1_w1": "电源电压一定，变阻器接入阻值最小时它不分压，整个电路的总功率也一定最小",
+          "s1_w2": "电源电压一定，总电流与灯的电流相等，所以总功率可直接用灯的电压乘总电流",
           "s1_w3": "为了让功率最小，直接把变阻器调到 30 Ω，不必考虑电压表量程",
           "ok": "灯的最低电压是 3 V，对应 0.25 A，变阻器接入 12 Ω 可以实现。最小总功率为 1.5 W",
-          "w1": "变阻器接入零电阻时总功率最小，为 2.4 W",
-          "w2": "电路最小总功率等于 3 V 乘以 0.25 A，即 0.75 W",
-          "w3": "灯端电压可降至 1 V，所以最小总功率是 0.78 W"
+          "w1": "变阻器接入零电阻时自身不发热，电路总功率也最小，为 $6\\times0.40=2.4\\text{ W}$",
+          "w2": "灯的最低电压是 3 V，此时灯电流是 0.25 A，用灯压乘以电流得最小总功率 0.75 W",
+          "w3": "取特性曲线上的最低一点 1 V、0.13 A，就得到电路最小总功率 $6\\times0.13=0.78\\text{ W}$"
         },
         {
           "sc": "同类白炽灯甲、乙的额定电压都为 220 V，功率分别为 40 W、100 W。按恒定电阻、实际功率越大越亮的简化模型，比较它们串联接到 220 V 电源时的亮度",
@@ -6759,20 +6759,20 @@
           "s1_w2": "可直接把电源总电压和甲灯电流相乘，求甲灯实际功率",
           "s1_w3": "无须知道工作电压，额定功率大的灯总是更亮",
           "ok": "$40\\text{ W}$ 甲灯因电阻更大，在串联等流条件下按 $P = I^2 R$ 获得更大实际功率而更亮，绝非小电阻功率大。",
-          "w1": "$40\\text{ W}$ 甲灯因电阻更小而串联功率更大",
-          "w2": "两只灯分别得到电源的全部电压，所以乙更亮",
-          "w3": "不知道两灯的额定电流就无法比较灯丝的阻值"
+          "w1": "$40\\text{ W}$ 甲灯的额定功率较小，电阻就更小，串联电流相等时电阻小的灯分得更大的功率，甲更亮",
+          "w2": "串联时两灯分别得到电源的全部电压，各自都在额定状态，乙的实际功率为 $100\\text{ W}$，因此乙更亮",
+          "w3": "两灯的额定电压相同，还要另给各自额定电流才能算出灯丝电阻，仅凭铭牌中的电压和功率无法比较亮度"
         },
         {
           "sc": "小灯泡（标有“$6\\text{ V}\\ 3\\text{ W}$”）与滑动变阻器串联在 $9\\text{ V}$ 电源上，当安全电流取最大值 $I_{\\max} = I_{\\text{额}} = 0.5\\text{ A}$ 时求电路最大总功率。变阻器阻值范围和额定电流足够",
-          "s1_ok": "恒压电源下电路最大总功率 $P_{\\text{总}\\max} = U I_{\\max}$，必须用电源总电压 $9\\text{ V}$ 乘以最大安全电流 $0.5\\text{ A}$",
+          "s1_ok": "灯与变阻器都消耗电功率，计算总功率用恒定的电源电压和通过两者的电流",
           "s1_w1": "变阻器接入越大，回路电流越小，总功率就越大",
           "s1_w2": "求总功率只需考虑变阻器分得的电压",
           "s1_w3": "只要变阻器的允许电流足够大，就不必考虑通过灯的电流上限",
           "ok": "当灯泡正常发光达最大安全电流 $0.5\\text{ A}$ 时，电路最大总功率 $P_{\\text{总}\\max} = 9 \\times 0.5 = 4.5\\text{ W}$，含灯泡 $3\\text{ W}$ 与滑变 $1.5\\text{ W}$",
-          "w1": "灯正常发光时变阻器电压也一定是 6 V，所以总功率是 6 W",
-          "w2": "最大总功率为 $1.5\\text{ W}$",
-          "w3": "最大总功率为 $9^2 / 12 = 6.75\\text{ W}$"
+          "w1": "灯正常发光时灯与变阻器的电流相同，两者电压也必定都是 $6\\text{ V}$，所以最大总功率是 $2\\times6\\times0.5=6\\text{ W}$",
+          "w2": "当电流达到 $0.5\\text{ A}$ 时，变阻器两端电压为 $9-6=3\\text{ V}$，因此最大总功率为 $3\\times0.5=1.5\\text{ W}$",
+          "w3": "灯的额定电阻为 $6^2/3=12\\ \\Omega$，让变阻器接入零电阻时总功率最大，不必另查灯的安全电流，得 $9^2/12=6.75\\text{ W}$"
         }
       ],
       "stem_zh_template": "电路仿真，电表理想，电源电压恒定且为正，忽略导线电阻。{sc}。如何比较功率或确定允许的功率范围？",
@@ -6950,9 +6950,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$P_{\\min} = 4.5 \\times 0.2 = 0.9\\text{ W}$，$P_{\\max} = 4.5 \\times 0.5 = 2.25\\text{ W}$",
-              "B": "$P_{\\min} = 2.25\\text{ W}$，$P_{\\max} = 0.9\\text{ W}$",
-              "C": "$P_{\\min} = 0.45\\text{ W}$，$P_{\\max} = 4.5\\text{ W}$",
-              "D": "功率变化范围无法计算"
+              "B": "$0.18\\text{ W}$ 到 $1.125\\text{ W}$，以 $4.5$ 乘相应电流的平方",
+              "C": "$9\\text{ W}$ 到 $22.5\\text{ W}$，按 $4.5/0.5$ 和 $4.5/0.2$ 求范围",
+              "D": "没有给出灯泡的电阻和变阻器接入的阻值，所以最小和最大总功率均无法计算"
             },
             "distractor_misconceptions": {
               "B": "formula_misapplied",
@@ -7172,8 +7172,8 @@
           "checker": "check_heater_joule_power",
           "expected_answer": "C",
           "options": {
-            "A": "直接比较发热丝根数",
-            "B": "电压相同功率必定相等",
+            "A": "只数发热丝的根数，根数越多功率越大",
+            "B": "电压相同就可判定各挡总功率都相等",
             "C": "比较等效电阻，再用电压平方除以等效电阻"
           },
           "distractor_misconceptions": {
@@ -7365,10 +7365,10 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "总功率为 440 W",
-              "B": "总功率为零",
+              "A": "总功率为 440 W，只算乙支路",
+              "B": "总功率为零，甲支路也停止加热",
               "C": "总功率只有 1100 W，和低挡相同",
-              "D": "仍为 1540 W"
+              "D": "仍为 1540 W，高挡功率不变"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
@@ -7405,12 +7405,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "总功率为 440 W",
+            "text": "总功率为 440 W，只算乙支路",
             "misconception_code": "jp_circuit_fault_open_short"
           },
           {
             "key": "B",
-            "text": "总功率为零",
+            "text": "总功率为零，甲支路也停止加热",
             "misconception_code": "jp_short_open_state_mix"
           },
           {
@@ -7420,7 +7420,7 @@
           },
           {
             "key": "D",
-            "text": "仍为 1540 W",
+            "text": "仍为 1540 W，高挡功率不变",
             "misconception_code": "domain_boundary_omitted"
           }
         ],
@@ -7652,12 +7652,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$4 : 2 : 1$",
+            "text": "$4 : 2 : 1$，$2200\\text{ W}:1100\\text{ W}:550\\text{ W}$",
             "misconception_code": "jp_multi_gear_heater_swap"
           },
           {
             "key": "B",
-            "text": "$1 : 2 : 3$",
+            "text": "$1 : 2 : 3$，$550\\text{ W}:1100\\text{ W}:1650\\text{ W}$",
             "misconception_code": "formula_misapplied"
           },
           {
@@ -7667,7 +7667,7 @@
           },
           {
             "key": "D",
-            "text": "$1 : 1 : 2$",
+            "text": "$1 : 1 : 2$，$1100\\text{ W}:1100\\text{ W}:2200\\text{ W}$",
             "misconception_code": "jp_parallel_r_sum_trap"
           }
         ],
@@ -7688,9 +7688,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "串联为高温挡、并联为低温挡",
-              "B": "三挡总功率相等",
-              "C": "单接一根为高温挡",
+              "A": "串联 $88\\ \\Omega$ 是高温挡，单接 $44\\ \\Omega$ 是中温挡，并联 $22\\ \\Omega$ 是低温挡，电阻越大功率越大",
+              "B": "三种接法下的电源电压都是 $220\\text{ V}$，无论串联、单接或并联，总功率相等，没有高低之分",
+              "C": "单接 $44\\ \\Omega$ 是高温挡，并联后两根发热丝分流，为中温挡，串联 $88\\ \\Omega$ 为低温挡",
               "D": "串联总阻最大，$88\\ \\Omega$为低温挡，单接，$44\\ \\Omega$为中温挡，并联总阻最小，$22\\ \\Omega$为高温挡"
             },
             "distractor_misconceptions": {
@@ -7737,10 +7737,10 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$4 : 2 : 1$",
-              "B": "$1 : 2 : 3$",
+              "A": "$4 : 2 : 1$，$2200\\text{ W}:1100\\text{ W}:550\\text{ W}$",
+              "B": "$1 : 2 : 3$，$550\\text{ W}:1100\\text{ W}:1650\\text{ W}$",
               "C": "$1 : 2 : 4$，$550\\text{ W} : 1100\\text{ W} : 2200\\text{ W}$",
-              "D": "$1 : 1 : 2$"
+              "D": "$1 : 1 : 2$，$1100\\text{ W}:1100\\text{ W}:2200\\text{ W}$"
             },
             "distractor_misconceptions": {
               "A": "jp_multi_gear_heater_swap",
@@ -7987,7 +7987,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$240\\text{ s}$",
+            "text": "$240\\text{ s}$，按效率为 100% 计算",
             "misconception_code": "domain_boundary_omitted"
           },
           {
@@ -7997,12 +7997,12 @@
           },
           {
             "key": "C",
-            "text": "$192\\text{ s}$",
+            "text": "$192\\text{ s}$，用吸热量乘效率再除以功率",
             "misconception_code": "jp_mech_efficiency_err"
           },
           {
             "key": "D",
-            "text": "$500\\text{ s}$",
+            "text": "$375\\text{ s}$，按温升 100 ℃ 计算",
             "misconception_code": "formula_misapplied"
           }
         ],
@@ -8072,10 +8072,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$240\\text{ s}$",
+              "A": "$240\\text{ s}$，按效率为 100% 计算",
               "B": "$300\\text{ s}$，即 $5\\text{ min}$",
-              "C": "$192\\text{ s}$",
-              "D": "$500\\text{ s}$"
+              "C": "$192\\text{ s}$，用吸热量乘效率再除以功率",
+              "D": "$375\\text{ s}$，按温升 100 ℃ 计算"
             },
             "distractor_misconceptions": {
               "A": "domain_boundary_omitted",
@@ -8183,9 +8183,9 @@
           "s1_w2": "只要把两个盒子接在同一电源上，就能控制两个盒内的电流相同",
           "s1_w3": "右边两只等值电阻并联，总电阻是其中一只的两倍",
           "ok": "电阻和时间相同，左盒发热量为右盒的四倍。左侧液面高度差较大，未标定时不能断言高度差之比为四",
-          "w1": "外部并联电阻应放进右盒内部加热空气",
-          "w2": "不经标定就能断言两侧液面高度差一定相差两倍",
-          "w3": "电流之比为二比一，故左盒产热为右盒的两倍"
+          "w1": "右盒外的电阻也应放在右盒内给空气加热，这样才能保证两侧只有盒内电流这一项不同",
+          "w2": "左盒电流为右盒的两倍，液面高度差一定也是两倍，无需标定液面高度差与产热量的关系",
+          "w3": "电阻和通电时间相同，左盒电流为右盒的两倍，发热量与电流成正比，故左盒产热也为两倍"
         },
         {
           "sc": "热量计模型中有等质量的水与煤油，均匀吸收相同热量，不发生物态变化。煤油的比热容约为水的一半",
@@ -8200,10 +8200,10 @@
         },
         {
           "sc": "空气盒连接一支 U 形管，另一端通大气。若一组装置漏气严重，压强很快就能和外界平衡，会如何影响观察",
-          "s1_ok": "密闭空气受热时压强增大，推动 U 形管内液体移动。严重漏气时，盒内压强接近大气压，高度差很小",
-          "s1_w1": "比较电热时，气密性不属于需要检查的条件",
-          "s1_w2": "不管如何漏气，盒内气压都只由通电时间决定",
-          "s1_w3": "只根据高度差就可以直接算出电阻丝阻值",
+          "s1_ok": "U 形管一端通盒内，另一端通大气，观察的是两端压强之差引起的液面变化",
+          "s1_w1": "空气受热形成的压强差能推动液面移动，压强差能否保持与空气有没有逸出无关",
+          "s1_w2": "只要通电时间相同，盒内空气压强就相同，和空气量及温度都没有关系",
+          "s1_w3": "知道 U 形管液面高度差就能直接算出电阻丝阻值，无需测量电流和时间",
           "ok": "盒内空气受热膨胀，部分空气从缝隙逸出，很难维持压强差，液面高度差变得很小，实验前须检查气密性",
           "w1": "两盒气密性不同也能只根据高度差大小判断产热多少",
           "w2": "漏气不会破坏读数与吸热量之间原有的对应关系",
@@ -8348,17 +8348,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "4∶3",
+            "text": "4∶3，电阻和时间相同，所以产热之比等于通过电阻丝的电流之比",
             "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "9∶16",
+            "text": "9∶16，右盒内电流大于左盒内电流，产热比按 $3^2:4^2$ 计算",
             "misconception_code": "jp_series_parallel_id_err"
           },
           {
             "key": "C",
-            "text": "4∶1",
+            "text": "4∶1，右侧两并联支路等分干路电流，产热比为 $2^2:1^2$",
             "misconception_code": "jp_series_parallel_id_err"
           },
           {
@@ -8385,9 +8385,9 @@
             "expected_answer": "A",
             "options": {
               "A": "4∶3，右盒内电流为该处分流前总电流的四分之三",
-              "B": "3∶4",
-              "C": "1∶1",
-              "D": "16∶9"
+              "B": "3∶4，右盒内电流是干路电流，左盒内只取其中四分之三",
+              "C": "1∶1，两盒内的电阻相等，流过它们的电流也一定相等",
+              "D": "16∶9，按 $4^2:3^2$ 作为两盒内电阻丝的电流比"
             },
             "distractor_misconceptions": {
               "B": "jp_series_parallel_id_err",
@@ -8433,9 +8433,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "4∶3",
-              "B": "9∶16",
-              "C": "4∶1",
+              "A": "4∶3，电阻和时间相同，所以产热之比等于通过电阻丝的电流之比",
+              "B": "9∶16，右盒内电流大于左盒内电流，产热比按 $3^2:4^2$ 计算",
+              "C": "4∶1，右侧两并联支路等分干路电流，产热比为 $2^2:1^2$",
               "D": "16∶9，盒内电阻相同，通电时间相同，产热比等于电流比的平方"
             },
             "distractor_misconceptions": {
@@ -8708,17 +8708,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "铜的比热容较大，所以电流在铜导线中产生的热量一定更多",
+            "text": "串联时通电时间相同，决定产热量的主要因素是比热容，铜导线温升小就说明铜的比热容大，导线中产生的热量更多",
             "misconception_code": "jp_specific_heat_compare_err"
           },
           {
             "key": "B",
-            "text": "因为电热丝中的电流比铜线大得多",
+            "text": "电热丝电阻很大，所以通过电热丝的电流比铜线中的电流大得多，这个电流差才是电热丝产热较多的原因",
             "misconception_code": "jp_series_current_attenuate"
           },
           {
             "key": "C",
-            "text": "铜导线直接把电能转化为机械能，只有电热丝会产生热量",
+            "text": "铜导线的作用是输送电能，其中的电流把电能转为电子运动的机械能，不会产生焦耳热，只有电热丝产生热量",
             "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
@@ -8745,9 +8745,9 @@
             "expected_answer": "A",
             "options": {
               "A": "严格相等，两者串联在同一电路中，电流处处相等",
-              "B": "电热丝电流大得多",
-              "C": "铜导线电流大得多",
-              "D": "铜导线没有电流通过"
+              "B": "电热丝明显发红，说明其中电流比导线中的大得多",
+              "C": "铜线电阻小，分得的电流要比电热丝大得多",
+              "D": "供电铜导线温升不明显，说明其中没有电流通过"
             },
             "distractor_misconceptions": {
               "B": "jp_series_current_attenuate",
@@ -8793,9 +8793,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "铜的比热容较大，所以电流在铜导线中产生的热量一定更多",
-              "B": "因为电热丝中的电流比铜线大得多",
-              "C": "铜导线直接把电能转化为机械能，只有电热丝会产生热量",
+              "A": "串联时通电时间相同，决定产热量的主要因素是比热容，铜导线温升小就说明铜的比热容大，导线中产生的热量更多",
+              "B": "电热丝电阻很大，所以通过电热丝的电流比铜线中的电流大得多，这个电流差才是电热丝产热较多的原因",
+              "C": "铜导线的作用是输送电能，其中的电流把电能转为电子运动的机械能，不会产生焦耳热，只有电热丝产生热量",
               "D": "两者串联电流 $I$ 和通电时间 $t$ 相同，但电热丝电阻远大于铜导线电阻，由 $Q = I^2 R t$ 知电热丝产热多得多"
             },
             "distractor_misconceptions": {
@@ -9610,26 +9610,26 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "一台正常匀速转动提升重物的直流电动机（电压 $U$、电流 $I$、线圈电阻 $R$）",
-          "s1_ok": "电动机把一部分电能转化为机械能，还有一部分转为线圈内能。输入电功为 $W=UIt$，发热为 $Q=I^2Rt$，此时 $W>Q$",
-          "s1_w1": "电动机消耗的电能等于线圈产生的热量，可用 $Q = U^2 t / R$ 计算发热",
-          "s1_w2": "电动机正常工作时满足欧姆定律 $I = U / R$",
-          "s1_w3": "提升重物只发生机械能转化，可以完全忽略线圈发热",
-          "ok": "非纯电阻电路：$W = UIt > Q = I^2Rt$，输出机械功 $W_{\\text{机}} = UIt - I^2Rt$，严禁使用 $I = U/R$ 或 $U^2t/R$",
-          "w1": "纯电阻电路：$W = Q = U^2 t / R$",
-          "w2": "有机械输出，所以不再产生焦耳热",
-          "w3": "输出机械功为 $UIt+I^2Rt$"
+          "sc": "一台正常匀速转动提升重物的直流电动机（电压 $U$、电流 $I$、线圈电阻 $R$）。电动机只有线圈电阻发热这一项损耗",
+          "s1_ok": "电动机转动时能对重物做功，线圈中也有电流通过且会发热",
+          "s1_w1": "电动机消耗的电能全部转化为热，提升重物不需要另外供能",
+          "s1_w2": "电动机正常转动时全部端电压都对应线圈电阻，故 $I=U/R$",
+          "s1_w3": "提升重物时输入电能全部变为机械能，通电线圈不发热",
+          "ok": "非纯电阻，$W=UIt$，线圈发热 $Q=I^2Rt$，输出机械功 $W_{\\text{机}}=UIt-I^2Rt$",
+          "w1": "按纯电阻计算，$I=U/R$，输入的电能全部发热，$W=Q=U^2t/R$",
+          "w2": "提升重物时有机械输出，故不再产生焦耳热，$Q=0$，$W_{\\text{机}}=UIt$",
+          "w3": "非纯电阻，线圈发热 $Q=I^2Rt$，输出机械功 $W_{\\text{机}}=UIt+I^2Rt$"
         },
         {
-          "sc": "正在充电的手机锂电池或电动车蓄电池（充电电压 $U$、充电电流 $I$、电池内阻 $r$）",
-          "s1_ok": "充电时一部分电能以化学能的形式储存，另有一部分使内阻生热，属于非纯电阻电路",
-          "s1_w1": "充电电池消耗的电能全部转化为内能，属于纯电阻",
-          "s1_w2": "充电电流严格等于 $U / r$",
-          "s1_w3": "电池一旦能够储能，充电过程中就没有内阻损耗",
-          "ok": "非纯电阻电路：总输入电能 $W = UIt$，内阻发热 $Q = I^2 r t$，储存化学能 $E_{\\text{化}} = W - Q$，禁用 $U^2 t / r$",
-          "w1": "纯电阻电路，所有电能都变成热量",
-          "w2": "由电池处于充电状态可知输入电能完全储存为化学能",
-          "w3": "储存化学能等于 $UIt+I^2rt$"
+          "sc": "正在充电的手机锂电池或电动车蓄电池（充电电压 $U$、充电电流 $I$、电池内阻 $r$）。按稳定直流充电模型，电池正在储能，只有内阻发热这一项损耗",
+          "s1_ok": "一部分电能转为化学能储存在电池中，另有一部分用于内阻发热",
+          "s1_w1": "充电电池相当于一个发热电阻，消耗的电能全部转为内能",
+          "s1_w2": "充电电压全部加在内阻上，电流严格等于 $U/r$",
+          "s1_w3": "充电能增加储存的能量，说明内部没有电阻损耗",
+          "ok": "非纯电阻，输入 $W=UIt$，内阻发热 $Q=I^2rt$，储存的化学能增加 $W-Q$",
+          "w1": "纯电阻，电能都转变为热量，$Q=U^2t/r$，储存的化学能不变",
+          "w2": "非纯电阻，充电时全部输入电能都储存为化学能，$Q=0$，储能增加 $UIt$",
+          "w3": "非纯电阻，内阻发热 $Q=I^2rt$，储存的化学能增加 $UIt+I^2rt$"
         },
         {
           "sc": "电热水壶中的电阻丝（阻值为 R），按电阻不变的纯电阻模型计算。若使用交流电，电压和电流取电表显示的有效值",
@@ -9643,7 +9643,7 @@
           "w3": "纯电阻电路中 $Q=IRt$"
         },
         {
-          "sc": "在题给模型中，直流风扇和开热风挡的直流吹风机都在驱动扇叶转动。吹风机另有电热丝与电动机并联，比较两者的电能去向",
+          "sc": "在题给模型中，直流风扇和开热风挡的直流吹风机都在驱动扇叶转动。吹风机另有电热丝与电动机并联，比较两者的电能去向。只计电阻发热和电动机的机械输出",
           "s1_ok": "两台电动机都在驱动扇叶，分析电能去向要计入对空气做的功",
           "s1_w1": "电风扇通电后外壳也会发热，所以电风扇属于纯电阻用电器",
           "s1_w2": "吹风机并联的电热丝通过的是整机总电流",
@@ -9654,7 +9654,7 @@
           "w3": "两台电动机各自消耗的总电能都应等于机械输出减去线圈发热量"
         }
       ],
-      "stem_zh_template": "分析稳态模型。{sc}。用 $U$、$I$ 表示所研究对象的端电压和电流，$t$ 为工作时间，$W$ 为输入电能，$Q$ 为电阻产生的热量。电动机与正在储能的充电电池按直流模型，仅计电阻发热这一项损耗。",
+      "stem_zh_template": "分析稳态模型。{sc}。用 $U$、$I$ 表示所研究对象的端电压和电流，$t$ 为工作时间，$W$ 为输入电能，$Q$ 为电阻产生的热量。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -9792,17 +9792,17 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$P_{\\text{总}} = P_{\\text{热}} = 18\\text{ W}$",
+            "text": "电动机为纯电阻，没有机械输出，$P_{\\text{总}}=P_{\\text{热}}=6^2/2=18\\text{ W}$",
             "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "B",
-            "text": "$P_{\\text{总}} = 0.5\\text{ W}$，$P_{\\text{热}} = 3.0\\text{ W}$",
+            "text": "$P_{\\text{总}}=I^2r=0.5\\text{ W}$，$P_{\\text{热}}=UI=3.0\\text{ W}$",
             "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "$P_{\\text{总}} = 3.0\\text{ W}$，$P_{\\text{热}} = 18\\text{ W}$",
+            "text": "$P_{\\text{总}}=UI=3.0\\text{ W}$，$P_{\\text{热}}=U^2/r=18\\text{ W}$",
             "misconception_code": "jp_ohm_local_mismatch"
           },
           {
@@ -9829,9 +9829,9 @@
             "expected_answer": "A",
             "options": {
               "A": "电动机正常转动时是非纯电阻电路，欧姆定律 $I = U / r$ 不成立，$I = 0.5\\text{ A} < 3\\text{ A}$ 完全正常",
-              "B": "题干数据确实印错了",
-              "C": "应算成 $I = U \\cdot r = 12\\text{ A}$",
-              "D": "电动机电阻在转动时变为 $0$"
+              "B": "该同学的计算适用于正常转动的电机，电流应为 $3\\text{ A}$，题中 $0.5\\text{ A}$ 确实印错了",
+              "C": "该同学把乘法写成除法，电流与电阻成正比，正确结果应为 $I=U\\cdot r=12\\text{ A}$",
+              "D": "该同学没有考虑转动对电阻的影响，电动机一旦转动，线圈电阻就从 $2\\ \\Omega$ 降为零"
             },
             "distractor_misconceptions": {
               "B": "jp_joule_non_pure_r_err",
@@ -9877,9 +9877,9 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$P_{\\text{总}} = P_{\\text{热}} = 18\\text{ W}$",
-              "B": "$P_{\\text{总}} = 0.5\\text{ W}$，$P_{\\text{热}} = 3.0\\text{ W}$",
-              "C": "$P_{\\text{总}} = 3.0\\text{ W}$，$P_{\\text{热}} = 18\\text{ W}$",
+              "A": "电动机为纯电阻，没有机械输出，$P_{\\text{总}}=P_{\\text{热}}=6^2/2=18\\text{ W}$",
+              "B": "$P_{\\text{总}}=I^2r=0.5\\text{ W}$，$P_{\\text{热}}=UI=3.0\\text{ W}$",
+              "C": "$P_{\\text{总}}=UI=3.0\\text{ W}$，$P_{\\text{热}}=U^2/r=18\\text{ W}$",
               "D": "$P_{\\text{总}} = UI = 3.0\\text{ W}$，$P_{\\text{热}} = I^2 r = 0.5\\text{ W}$，输出机械功率 $2.5\\text{ W}$"
             },
             "distractor_misconceptions": {
@@ -10154,17 +10154,17 @@
           },
           {
             "key": "B",
-            "text": "20%",
+            "text": "20%，$8/40$",
             "misconception_code": "jp_mech_efficiency_err"
           },
           {
             "key": "C",
-            "text": "100%",
+            "text": "100%，$40/40$",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "125%",
+            "text": "125%，$40/32$",
             "misconception_code": "formula_misapplied"
           }
         ],
@@ -10235,9 +10235,9 @@
             "expected_answer": "A",
             "options": {
               "A": "$80\\%$，$32 / 40$",
-              "B": "20%",
-              "C": "100%",
-              "D": "125%"
+              "B": "20%，$8/40$",
+              "C": "100%，$40/40$",
+              "D": "125%，$40/32$"
             },
             "distractor_misconceptions": {
               "B": "jp_mech_efficiency_err",
@@ -10484,7 +10484,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$3\\text{ W}$，扩大 $6$ 倍",
+            "text": "$3\\text{ W}$，扩大 $6$ 倍，电流增大几倍，发热功率就增大几倍",
             "misconception_code": "formula_misapplied"
           },
           {
@@ -10494,12 +10494,12 @@
           },
           {
             "key": "C",
-            "text": "$0.5\\text{ W}$，不变",
+            "text": "$0.5\\text{ W}$，不变，线圈阻值和电源电压都没有变化，发热功率也不变",
             "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "D",
-            "text": "$0\\text{ W}$",
+            "text": "$0\\text{ W}$，不再转动，消耗的电功率和线圈发热功率都降为零",
             "misconception_code": "jp_short_open_state_mix"
           }
         ],
@@ -10520,10 +10520,10 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$0.5\\text{ A}$，不变",
-              "B": "$0\\text{ A}$，电流归零",
+              "A": "$0.5\\text{ A}$，不变，电源电压没有改变",
+              "B": "$0\\text{ A}$，电流归零，转子停转相当于断路",
               "C": "$3\\text{ A}$，$6 / 2$，电流扩大为正常时的 $6$ 倍",
-              "D": "$0.25\\text{ A}$，电流减半"
+              "D": "$0.25\\text{ A}$，电流减半，线圈阻值加倍"
             },
             "distractor_misconceptions": {
               "A": "jp_joule_non_pure_r_err",
@@ -10569,10 +10569,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$3\\text{ W}$，扩大 $6$ 倍",
+              "A": "$3\\text{ W}$，扩大 $6$ 倍，电流增大几倍，发热功率就增大几倍",
               "B": "$18\\text{ W}$，$3^2 \\times 2$，发热功率激增为正常时的 $36$ 倍，极易烧毁线圈",
-              "C": "$0.5\\text{ W}$，不变",
-              "D": "$0\\text{ W}$"
+              "C": "$0.5\\text{ W}$，不变，线圈阻值和电源电压都没有变化，发热功率也不变",
+              "D": "$0\\text{ W}$，不再转动，消耗的电功率和线圈发热功率都降为零"
             },
             "distractor_misconceptions": {
               "A": "formula_misapplied",
@@ -10686,9 +10686,9 @@
         {
           "sc": "观察传统氖管式试电笔的剖面图，分析尾部金属接点与内部高值电阻的作用",
           "ok": "尾部接点属于检测回路，高值电阻用于限流。笔尖是可能带电的端部，不能用手触碰",
-          "w1": "尾部接点只供装饰，与检测回路没有关联",
-          "w2": "高值电阻与氖管并联，作用是分流使氖管更亮",
-          "w3": "氖管一次不发光就能排除所有带电情况"
+          "w1": "只有金属笔尖与氖管组成检测回路，尾部金属接点与这个回路没有关联",
+          "w2": "高值电阻与氖管并联，使更多的电流通过氖管，从而提高了氖管的亮度",
+          "w3": "高值电阻使氖管不发光时电流恒为零，因此凭一次不亮的记录就能确认没有危险"
         }
       ],
       "stem_zh_template": "只分析教材示意图，市电检查和维修应由专业人员完成。{sc}。判断接线关系或保护原理。",
@@ -10708,8 +10708,8 @@
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "认为保护接地线承担正常工作回流",
-            "B": "用电器能够启动即可证明保护完善",
+            "A": "保护地线与工作零线在正常工作时均分负载电流",
+            "B": "用电器能启动就能证明保护接地和过流保护都完善",
             "C": "沿火线和零线找正常工作电流路径，另查保护接地和保护装置"
           },
           "distractor_misconceptions": {
@@ -10863,8 +10863,8 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "灯座所有部分的电压一定为零",
-              "B": "开关代替了保护接地",
+              "A": "断开开关使灯座的任何接点对地电压都变为零",
+              "B": "开关代替了保护接地，使灯丝无法通电",
               "C": "工作回路断开，没有持续的工作电流"
             },
             "distractor_misconceptions": {
@@ -11024,23 +11024,38 @@
       "variant_pool": [
         {
           "appliances": "大功率空调、照明吊灯与三孔插座",
-          "branch_rule": "空调宜用专用支路，由专业人员按负载等条件选择导线和保护装置"
+          "branch_rule": "空调宜用专用支路，由专业人员按负载等条件选择导线和保护装置",
+          "trap_A": "空调和照明应当按同一电流串联供电，只有这样才能保证各自都分得 220 V，过流保护也可按这个共同电流选配",
+          "trap_C": "空调和照明并联，若专业人员核实各件单独工作都不过载，就能确定空调和灯同时使用时也不会过载",
+          "trap_D": "空调和照明可独立控制，插座的保护地线一旦可靠接通，就能代替对这两条支路的过流保护"
         },
         {
           "appliances": "带单极开关的电灯及给Ⅰ类金属外壳洗衣机供电的三孔插座",
-          "branch_rule": "Ⅰ类洗衣机可触及的金属外壳经插座上方的保护接地触点可靠接地，照明开关控制火线"
+          "branch_rule": "Ⅰ类洗衣机可触及的金属外壳经插座上方的保护接地触点可靠接地，照明开关控制火线",
+          "trap_A": "洗衣机外壳有保护接地，照明开关控制火线，但洗衣机和灯只有按串联方式供电，才能各自获得 220 V",
+          "trap_C": "洗衣机和电灯分别有独立的并联支路，若两台单独使用时都正常，即可确认同时使用时总电流也一定在允许范围内",
+          "trap_D": "洗衣机和照明支路并联，照明开关控制火线，保护接地能在干路电流过大时代替过流保护装置切断电路"
         },
         {
           "appliances": "带保护接地端的Ⅰ类电热水器插座与客厅吸顶灯支路",
-          "branch_rule": "电热水器金属外壳应可靠接入保护地线，并按规范配置过流和剩余电流保护，照明另设支路"
+          "branch_rule": "电热水器金属外壳应可靠接入保护地线，并按规范配置过流和剩余电流保护，照明另设支路",
+          "trap_A": "电热水器金属外壳有保护接地，并有过流和剩余电流保护，但热水器与吸顶灯必须串联才能保证两者取得全部电源电压",
+          "trap_C": "电热水器和照明支路并联，保护装置按各支路条件选配。只要支路各自不过载，就能证明同时工作时干路一定不过载",
+          "trap_D": "电热水器和客厅照明并联，照明开关控制火线，只要热水器金属外壳可靠接地，就可以判定所有过流保护都是多余的"
         },
         {
           "appliances": "单相三孔插座与带单极开关的螺口壁灯",
-          "branch_rule": "壁灯的单极开关控制火线，螺口灯的中心触点接开关控制端，螺旋套接零线"
+          "branch_rule": "壁灯的单极开关控制火线，螺口灯的中心触点接开关控制端，螺旋套接零线",
+          "trap_A": "壁灯开关控制火线，螺旋套接零线。插座负载和壁灯应当串联，才能使两者都取得完整的电源电压",
+          "trap_C": "壁灯和插座负载并联，单极开关控制壁灯的火线。只要两者分别工作正常，就说明同时使用时干路也不会过载",
+          "trap_D": "壁灯和插座负载并联，壁灯开关控制火线，插座上孔的保护接地能检测出所有过载，作用和过流保护完全相同"
         },
         {
           "appliances": "电冰箱专用三孔插座与书房台灯支路",
-          "branch_rule": "冰箱和照明可分别控制，支路与干路的过流保护按相应线路条件选配"
+          "branch_rule": "冰箱和照明可分别控制，支路与干路的过流保护按相应线路条件选配",
+          "trap_A": "冰箱和书房台灯应串联在同一支路，共用这一支路的过流保护，这样每件电器都能取得全部电源电压",
+          "trap_C": "冰箱和书房台灯分别有独立的并联支路，只要分别开机时均不过载，就表示同时使用时总电流也不会超出允许值",
+          "trap_D": "冰箱与照明分别接入两条并联支路，插座保护接地可靠就能同时保护两条支路免受过载，作用等同过流保护装置"
         }
       ],
       "stem_zh_template": "只分析教材示意图，市电检查和维修应由专业人员完成。一张中国大陆的 220 V 家庭用电示意图中有{appliances}。插座为单相三孔，观察插座正面，上方为单孔。判断单极照明开关和各支路应怎样安排。",
@@ -11137,10 +11152,10 @@
           "quantity_kind": "default",
           "enforce_target_unit": false,
           "options": {
-            "A": "各台用电器串联才能保证各自取得电源电压",
+            "A": "{trap_A}",
             "B": "{branch_rule}，各用电器并联，总电流应在供电设施允许范围内",
-            "C": "每件电器单独启动时无故障，就能判定同时使用也不过载",
-            "D": "可靠的保护接地能够代替所有过流保护"
+            "C": "{trap_C}",
+            "D": "{trap_D}"
           },
           "unit_suffix": null
         }
@@ -11290,7 +11305,7 @@
       "eedi_choices": [
         {
           "is_correct": false,
-          "text_zh": "各台用电器串联才能保证各自取得电源电压",
+          "text_zh": "{trap_A}",
           "answer_value": "A",
           "misconception_code": "jp_series_parallel_id_err"
         },
@@ -11302,13 +11317,13 @@
         },
         {
           "is_correct": false,
-          "text_zh": "每件电器单独启动时无故障，就能判定同时使用也不过载",
+          "text_zh": "{trap_C}",
           "answer_value": "C",
           "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
-          "text_zh": "可靠的保护接地能够代替所有过流保护",
+          "text_zh": "{trap_D}",
           "answer_value": "D",
           "misconception_code": "jp_house_circuit_safe_err"
         }
@@ -11317,7 +11332,7 @@
       "final_options": [
         {
           "key": "A",
-          "text": "各台用电器串联才能保证各自取得电源电压",
+          "text": "{trap_A}",
           "misconception_code": "jp_series_parallel_id_err"
         },
         {
@@ -11327,12 +11342,12 @@
         },
         {
           "key": "C",
-          "text": "每件电器单独启动时无故障，就能判定同时使用也不过载",
+          "text": "{trap_C}",
           "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
-          "text": "可靠的保护接地能够代替所有过流保护",
+          "text": "{trap_D}",
           "misconception_code": "jp_house_circuit_safe_err"
         }
       ],
@@ -11377,9 +11392,9 @@
         {
           "sc": "图中尾部有金属接点，另一端是金属笔尖",
           "ok": "传统笔尾接点参与检测回路，笔尖可能带电，不能触碰",
-          "w1": "笔尖和尾部金属接点没有任何电气区别",
-          "w2": "两端在任何情况下都保持等电位",
-          "w3": "笔尖是金属就能断定它一直带电",
+          "w1": "笔尖和尾部接点之间没有其他元件，作用完全相同",
+          "w2": "检测回路中即使有电流，两端也保持等电位",
+          "w3": "笔尖由金属制成，据此就能断定它一直带电",
           "p": "端部的区别"
         },
         {
@@ -11420,8 +11435,8 @@
           "checker": "check_closed_choice",
           "expected_answer": "C",
           "options": {
-            "A": "只取决于插座孔的位置",
-            "B": "只取决于用电器的额定功率",
+            "A": "只取决于被测插孔在插座正面的位置",
+            "B": "只取决于该线路上用电器的额定功率",
             "C": "检测回路有足以使氖管发光的电压和微小电流"
           },
           "distractor_misconceptions": {
@@ -11614,9 +11629,9 @@
             "unit_suffix": null,
             "options": {
               "A": "同一现象可以有不同原因，设备异常应停用并请专业人员检查",
-              "B": "不亮能排除所有触电危险",
-              "C": "不亮能证明保护地线完好",
-              "D": "电阻越大越容易发光"
+              "B": "两次都不亮，说明氖管不亮足以排除检测点的所有触电危险",
+              "C": "两次都不亮，说明检测点都有保护地线且地线完好",
+              "D": "两次都不亮是电阻太小的结果，检测电阻越大越容易发光"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -11658,17 +11673,17 @@
           },
           {
             "key": "B",
-            "text": "不亮能排除所有触电危险",
+            "text": "两次都不亮，说明氖管不亮足以排除检测点的所有触电危险",
             "misconception_code": "jp_house_circuit_safe_err"
           },
           {
             "key": "C",
-            "text": "不亮能证明保护地线完好",
+            "text": "两次都不亮，说明检测点都有保护地线且地线完好",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "电阻越大越容易发光",
+            "text": "两次都不亮是电阻太小的结果，检测电阻越大越容易发光",
             "misconception_code": "formula_misapplied"
           }
         ],
@@ -12139,13 +12154,13 @@
         {
           "sc": "入户火线或零线中只有一根断开。开关闭合，灯丝完好，灯和双孔插座并联，插座没有负载，灯灭。模拟检测显示灯座两端及插座两孔相对地均接近火线电位",
           "s1_ok": "灯两端都接近火线电位，说明火线仍连通，灯丝两端几乎没有电压",
-          "s1_w1": "进户火线发生了断路",
-          "s1_w2": "火线与零线发生了短路",
-          "s1_w3": "灯泡灯丝烧断了",
+          "s1_w1": "灯已经熄灭，说明进户火线已断开，各接点都处于零电位",
+          "s1_w2": "灯两端对地等电位，说明进户火线和零线已直接短接",
+          "s1_w3": "灯泡不亮说明灯丝已经断开，断点两边都处于火线电位",
           "ok": "给定模型下是进户零线断路，负载侧的零线经灯丝连到火线，并不安全",
-          "w1": "进户火线断路",
-          "w2": "火线与零线直接短路",
-          "w3": "电灯灯丝烧断断路"
+          "w1": "进户火线断路，零线经完好的灯丝使两个接点都达到火线电位",
+          "w2": "火线与零线直接短路，两根进线紧接在一起使两端对地电位升高",
+          "w3": "灯丝烧断，进户火线和零线都完好，所以灯灭且两端都为火线电位"
         },
         {
           "sc": "照明灯和进户线路正常，只有灯开关或灯座有一处断路。开关置于接通位置，记录显示开关进线端为火线电位，出线端和灯座两端均近零电位",
@@ -12165,16 +12180,16 @@
           "s1_w2": "校验灯正常发光说明该支路发生了断路",
           "s1_w3": "进户线已断开，两灯都不应有电流",
           "ok": "在这个仿真图中 L₁ 被短路。若仅断路，则两灯都没有电流",
-          "w1": "证明支路 $L_1$ 完好正常",
-          "w2": "证明支路 $L_1$ 发生断路",
-          "w3": "证明进户零线断路"
+          "w1": "$L_1$ 完好，两灯串联时 $L_0$ 正常就能说明 $L_1$ 正常",
+          "w2": "$L_1$ 断路，串联的 $L_0$ 仍能独自得到全部供电电压",
+          "w3": "进线断路，所以只有校验灯能靠近电源而发光"
         },
         {
           "sc": "双极开关完好并断开的台灯在接入时引起瞬时短路保护动作，台灯以外线路完好。只可能是台灯插头、开关前的电源线或开关后的灯座中一处两线短接",
           "s1_ok": "双极开关断开时，开关后面的灯座已与两根进线隔离",
-          "s1_w1": "台灯灯泡功率太大导致总功率过大跳闸",
-          "s1_w2": "台灯灯座内部发生短路",
-          "s1_w3": "进户零线发生了断路",
+          "s1_w1": "灯泡额定功率太大，开关断开时也能使干路过载",
+          "s1_w2": "接入时保护动作就足以证明是开关后面的灯座短路",
+          "s1_w3": "进户零线断路，台灯接入后引起短路保护动作",
           "ok": "短接在插头或开关之前的电源线上，现有记录不足以细分",
           "w1": "双极开关已断开，仍能由隔离的灯座短路直接引起这次故障",
           "w2": "台灯灯丝断路引起干路短路保护动作",
@@ -12356,8 +12371,8 @@
             "expected_answer": "A",
             "options": {
               "A": "乙完好，处于低于额定电压的状态",
-              "B": "乙断路",
-              "C": "乙短路"
+              "B": "乙断路，只得到部分电压",
+              "C": "乙短路，电流流过灯丝而变暗"
             },
             "distractor_misconceptions": {
               "B": "jp_circuit_fault_open_short",
@@ -12548,13 +12563,13 @@
         {
           "sc": "远处有高压线断落地面，现场尚未确认停电",
           "s1_ok": "落地点附近地面各点电位可不同，两脚之间可能存在跨步电压，高压还可能造成电弧伤害",
-          "s1_w1": "只要是同一块地面，各点的电位就一定相等",
-          "s1_w2": "跨步电压就是家用断路器的额定工作电压",
-          "s1_w3": "人没有碰到断线就说明断线已经停电",
+          "s1_w1": "只要是同一块连续的地面，各点就会自动保持等电位，脚间不可能有电压",
+          "s1_w2": "跨步电压就是家庭断路器的额定工作电压，与落地点附近的地面无关",
+          "s1_w3": "人没有碰到导线便不会有电流经过人体，这种情况就能证明线路停电",
           "ok": "保持远离，提醒他人不要靠近，在安全处报警并通知供电部门。即使没有碰到导线也存在危险",
-          "w1": "未看到火花是已经验明停电的证据",
-          "w2": "住宅内保护装置能测出远处地面的跨步电压",
-          "w3": "因为有的断线事故会停电，所以断线后的线路必定已停电"
+          "w1": "保持距离并提醒他人避开，但只要远处看不到火花就能判定线路已经停电",
+          "w2": "在安全地点报警，还能通过附近住宅内保护装置的读数确定落地点周围的跨步电压",
+          "w3": "断线可能使供电保护动作，所以只要确认导线已经断落，就能确认没有电压"
         },
         {
           "sc": "学生在安全位置发现有人疑似触电，或发现家用电器起火，尚未确认断电",
@@ -12563,9 +12578,9 @@
           "s1_w2": "家中有过流保护就说明事故发生时所有线路都已自动断电",
           "s1_w3": "没有发现明显外伤，就说明没有发生触电",
           "ok": "先确保自身安全，远离危险并呼救。疑似触电立即拨打 120，未隔离电源时不接触伤者。火灾迅速撤离并在安全处拨 119，不向带电设备泼水。由能确保安全的人员切断电源",
-          "w1": "人已倒地就表明其身体已与电源分离",
-          "w2": "判断触电危险只需知道电器有无保险装置",
-          "w3": "火势较小就足以证明起火电器已经断电"
+          "w1": "留在安全处呼救，但人倒地已足以证明身体和电源分离，电器没有明火也足以证明设备断电",
+          "w2": "远离现场并求助，只要图上标有保险装置就能确认电器起火时保护已动作，设备已断电",
+          "w3": "避免直接接触伤者并提醒其他人远离，只要观察到家用电器的火势正在变小，就能确定电源已切断"
         }
       ],
       "stem_zh_template": "只阅读案例，不模拟触电，不接触实物。{sc}。哪项符合安全用电原理？",
@@ -12742,9 +12757,9 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "取代所有保护器",
+              "A": "承担过流与漏电检测，取代所有保护器",
               "B": "提供故障电流通路，配合保护装置降低触电风险",
-              "C": "增加电器正常工作功率"
+              "C": "增大正常电流，使电器工作功率上升"
             },
             "distractor_misconceptions": {
               "A": "jp_house_circuit_safe_err",
