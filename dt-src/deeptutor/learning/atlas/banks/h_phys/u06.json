@@ -10736,14 +10736,14 @@
             "options": {
               "A": "0.5倍",
               "B": "2倍",
-              "C": "3倍",
-              "D": "1倍"
+              "C": "0.25倍",
+              "D": "无法确定"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "formula_misapplied",
               "C": "hp_e_particle_parabola_err",
-              "D": "hp_projectile_vx_vy_mix"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -10784,13 +10784,13 @@
           },
           {
             "key": "C",
-            "text": "3倍",
+            "text": "0.25倍",
             "misconception_code": "hp_e_particle_parabola_err"
           },
           {
             "key": "D",
-            "text": "1倍",
-            "misconception_code": "hp_projectile_vx_vy_mix"
+            "text": "无法确定",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "concept_rubric": [
@@ -11100,7 +11100,7 @@
             "distractor_misconceptions": {
               "6": "hp_projectile_vx_vy_mix",
               "4": "hp_e_particle_parabola_err",
-              "3": "domain_boundary_omitted"
+              "9": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -11141,7 +11141,7 @@
           },
           {
             "key": "C",
-            "text": "3 cm",
+            "text": "9 cm",
             "misconception_code": "domain_boundary_omitted"
           },
           {

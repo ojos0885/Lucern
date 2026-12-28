@@ -1062,13 +1062,13 @@
               "A": "−2 m/s",
               "B": "+2 m/s",
               "C": "+6 m/s",
-              "D": "−6 m/s"
+              "D": "+102 m/s"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_vector_sign_unassigned",
               "B": "hp_accel_dir_vel_dir_mix",
-              "D": "hp_vector_sign_unassigned"
+              "D": "hp_incline_sin_cos_swap"
             },
             "hints": [
               {
@@ -1114,8 +1114,8 @@
           },
           {
             "key": "D",
-            "text": "−6 m/s",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "text": "+102 m/s",
+            "misconception_code": "hp_incline_sin_cos_swap"
           }
         ],
         "concept_rubric": [

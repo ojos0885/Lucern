@@ -1069,41 +1069,41 @@
         {
           "sc": "甲沿坡滑，速度与绳正向成30°，速率为2√3 m/s",
           "ok": "+3 m/s",
-          "w1": "+2 m/s",
-          "w2": "+1 m/s",
-          "w3": "0",
+          "w1": "+2√3 m/s",
+          "w2": "+√3 m/s",
+          "w3": "−3 m/s",
           "proof": "取余弦后为3 m/s。"
         },
         {
           "sc": "甲沿坡滑，速度与杆正向成45°，速率为2√2 m/s",
           "ok": "+2 m/s",
-          "w1": "+1 m/s",
-          "w2": "0",
+          "w1": "+2√2 m/s",
+          "w2": "+4 m/s",
           "w3": "−2 m/s",
           "proof": "投影系数为二分之根号二。"
         },
         {
           "sc": "甲水平滑，速度与绳正向成60°，速率为2 m/s",
           "ok": "+1 m/s",
-          "w1": "0",
-          "w2": "−2 m/s",
-          "w3": "+3 m/s",
+          "w1": "+2 m/s",
+          "w2": "+√3 m/s",
+          "w3": "−1 m/s",
           "proof": "取一半。"
         },
         {
           "sc": "甲水平运动，杆此刻竖直",
           "ok": "0",
-          "w1": "−2 m/s",
-          "w2": "+3 m/s",
-          "w3": "+2 m/s",
+          "w1": "与甲的速率相等",
+          "w2": "还需知道甲的速率",
+          "w3": "一定为负值",
           "proof": "两方向正交。"
         },
         {
           "sc": "甲竖直下落，速度与绳正向成120°，速率为4 m/s",
           "ok": "−2 m/s",
-          "w1": "+3 m/s",
-          "w2": "+2 m/s",
-          "w3": "+1 m/s",
+          "w1": "+4 m/s",
+          "w2": "+2√3 m/s",
+          "w3": "+2 m/s",
           "proof": "余弦为负二分之一。"
         }
       ],
@@ -1176,7 +1176,7 @@
           },
           "distractor_misconceptions": {
             "A": "hp_rope_proj_vel_decomp",
-            "C": "hp_incline_sin_cos_swap",
+            "C": "formula_misapplied",
             "D": "hp_vector_sign_unassigned"
           },
           "hints": [
@@ -1226,7 +1226,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -1435,7 +1435,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_incline_sin_cos_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -2401,8 +2401,8 @@
           },
           {
             "key": "B",
-            "text": "0.9 m",
-            "misconception_code": "hp_ticker_period_count_err"
+            "text": "0.05 m",
+            "misconception_code": "hp_projectile_vx_vy_mix"
           },
           {
             "key": "C",
@@ -2411,7 +2411,7 @@
           },
           {
             "key": "D",
-            "text": "1.2 m",
+            "text": "0.1 m",
             "misconception_code": "hp_projectile_vx_vy_mix"
           }
         ],
@@ -2482,13 +2482,13 @@
             "expected_answer": "C",
             "options": {
               "A": "0.6 m",
-              "B": "0.9 m",
+              "B": "0.05 m",
               "C": "0.3 m",
-              "D": "1.2 m"
+              "D": "0.1 m"
             },
             "distractor_misconceptions": {
               "A": "hp_kinematics_avg_v_err",
-              "B": "hp_ticker_period_count_err",
+              "B": "hp_projectile_vx_vy_mix",
               "D": "hp_projectile_vx_vy_mix"
             },
             "hints": [
@@ -7186,7 +7186,7 @@
               "A": "0.5 kg",
               "B": "0.25 kg",
               "C": "1 kg",
-              "D": "2 kg"
+              "D": "250 kg"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -7238,7 +7238,7 @@
           },
           {
             "key": "D",
-            "text": "2 kg",
+            "text": "250 kg",
             "misconception_code": "hp_si_base_unit_mix"
           }
         ],

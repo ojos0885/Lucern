@@ -15709,14 +15709,14 @@
             "options": {
               "A": "1倍",
               "B": "0.5倍",
-              "C": "1.5倍",
+              "C": "无法确定",
               "D": "2倍"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "formula_misapplied",
-              "C": "hp_photoelectric_hnu_err",
-              "D": "hp_optics_medium_ray_geom_err"
+              "A": "hp_photoelectric_hnu_err",
+              "C": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -15748,7 +15748,7 @@
           {
             "key": "A",
             "text": "1倍",
-            "misconception_code": "formula_misapplied"
+            "misconception_code": "hp_photoelectric_hnu_err"
           },
           {
             "key": "B",
@@ -15757,13 +15757,13 @@
           },
           {
             "key": "C",
-            "text": "1.5倍",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "text": "无法确定",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "2倍",
-            "misconception_code": "hp_optics_medium_ray_geom_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "concept_rubric": [

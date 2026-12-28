@@ -2973,10 +2973,10 @@
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "0.20 m",
-              "B": "0.30 m",
+              "A": "0.05 m",
+              "B": "100 m",
               "C": "0.10 m",
-              "D": "0.40 m"
+              "D": "0 m"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
@@ -3013,12 +3013,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "0.20 m",
+            "text": "0.05 m",
             "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "0.30 m",
+            "text": "100 m",
             "misconception_code": "hp_dim_homogeneity_exp_err"
           },
           {
@@ -3028,7 +3028,7 @@
           },
           {
             "key": "D",
-            "text": "0.40 m",
+            "text": "0 m",
             "misconception_code": "domain_boundary_omitted"
           }
         ],

@@ -7568,23 +7568,23 @@
           "sc": "电感从2 H调到8 H",
           "ok": "2倍",
           "w1": "1/2倍",
-          "w2": "1倍",
-          "w3": "3倍",
+          "w2": "3倍",
+          "w3": "4倍",
           "proof": "电感增至四倍。"
         },
         {
           "sc": "电感3 H固定，电容从12 μF改到3 μF",
           "ok": "1/2倍",
-          "w1": "1倍",
-          "w2": "3倍",
-          "w3": "1/3倍",
+          "w1": "2倍",
+          "w2": "0.75倍",
+          "w3": "1/4倍",
           "proof": "电容为原来的四分之一。"
         },
         {
           "sc": "电感从4 H改为8 H，同时电容减半",
           "ok": "1倍",
-          "w1": "3倍",
-          "w2": "1/3倍",
+          "w1": "约0.71倍",
+          "w2": "约1.41倍",
           "w3": "2倍",
           "proof": "乘积不变。"
         },
@@ -7592,16 +7592,16 @@
           "sc": "插入铁芯后实测电感从5 H升至45 H",
           "ok": "3倍",
           "w1": "1/3倍",
-          "w2": "2倍",
-          "w3": "1/2倍",
+          "w2": "1倍",
+          "w3": "9倍",
           "proof": "电感增至九倍。"
         },
         {
           "sc": "电感6 H固定，平行板间距增为九倍",
           "ok": "1/3倍",
-          "w1": "2倍",
-          "w2": "1/2倍",
-          "w3": "1倍",
+          "w1": "3倍",
+          "w2": "1倍",
+          "w3": "1/9倍",
           "proof": "电容减为原来的九分之一。"
         }
       ],
@@ -7674,7 +7674,7 @@
           },
           "distractor_misconceptions": {
             "A": "formula_misapplied",
-            "B": "hp_cap_const_q_vs_u",
+            "B": "formula_misapplied",
             "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -7718,7 +7718,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -7928,7 +7928,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_cap_const_q_vs_u"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
