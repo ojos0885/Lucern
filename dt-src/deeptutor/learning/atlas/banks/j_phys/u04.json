@@ -9940,13 +9940,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较像的高度，能否只根据到达屏上的光的多少来判断？",
+              "prompt_zh": "从同一物点出发的光经透镜后发生变化，用什么判断成像位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "光线或其反向延长线的交点",
+                "光屏上最亮的区域"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "光线或其反向延长线的交点",
               "sub_checker": "check_closed_choice"
             },
             {

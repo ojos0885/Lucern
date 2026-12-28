@@ -572,13 +572,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只知道一种固体和一种液体的声速，能据此为所有固体和液体的声速排序吗？",
+              "prompt_zh": "要比较声音在两种材料中的传播速度，会选择哪一种实验记录？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "传播路程与传播用时",
+                "听到的响度和音调"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "传播路程与传播用时",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6211,13 +6211,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只测到某处的声级，能知道一个人每天在那里停留多久吗？",
+              "prompt_zh": "研究某处的噪声对人的影响，除现场声级外还要收集哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能确定",
-                "可以确定"
+                "人在该处停留的时长",
+                "监测设备安装了多久"
               ],
-              "sub_expected": "不能确定",
+              "sub_expected": "人在该处停留的时长",
               "sub_checker": "check_closed_choice"
             },
             {

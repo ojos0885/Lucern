@@ -1286,13 +1286,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一大杯水与一小杯水温度相同，能确定内能也相等吗？",
+              "prompt_zh": "比较温度相同的两杯水，要讨论内能，除了温度还应该核对什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "温度计上限",
+                "水量与状态"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "水量与状态",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1848,13 +1848,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用温度计测量两个物体，能直接读出传递的能量是多少焦耳吗？",
+                "prompt_zh": "在一段热传递过程中，先确认哪一个条件有助于判断能量转移方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "两物体外形谁更大",
+                  "两物体最初谁更热"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "两物体最初谁更热",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2467,13 +2467,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "相同加热时间能否自动保证两种物质吸热相等？",
+              "prompt_zh": "两台加热器给两杯液体加热相同时间。要利用时间比较吸热量，先核查哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "实际功率与散热条件",
+                "仅核对两只烧杯的容积"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "实际功率与散热条件",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8002,13 +8002,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用水温变化间接比较放热时，除了温度资料还要核对水的什么量？",
+              "prompt_zh": "若用水的温度变化比较吸热量，拿到一只装水的烧杯，怎样核实其中有多少水？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "水面形状",
-                "质量"
+                "只读温度计末示数",
+                "称出总量并扣除空杯"
               ],
-              "sub_expected": "质量",
+              "sub_expected": "称出总量并扣除空杯",
               "sub_checker": "check_closed_choice"
             },
             {

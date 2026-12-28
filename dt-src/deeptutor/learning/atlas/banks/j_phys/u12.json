@@ -2970,13 +2970,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用吸引的大头针数目表示磁性强弱时，大头针的规格应怎样选择？",
+                "prompt_zh": "先给两组电磁铁分配待吸引的物品，怎样做才有可比性？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "随意"
+                  "一组用曲别针，另一组用大头针",
+                  "从同一批同规格大头针中分取足量样品"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "从同一批同规格大头针中分取足量样品",
                 "sub_checker": "check_closed_choice"
               },
               {

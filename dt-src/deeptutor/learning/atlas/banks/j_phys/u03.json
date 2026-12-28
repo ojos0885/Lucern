@@ -3977,13 +3977,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若要研究表面积对蒸发的影响，能让其中一组单独吹风吗？",
+              "prompt_zh": "只研究蒸发快慢与液面大小的关系，怎样安排两组的气流？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "两组气流条件保持一致",
+                "只给大液面吹风"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "两组气流条件保持一致",
               "sub_checker": "check_closed_choice"
             },
             {

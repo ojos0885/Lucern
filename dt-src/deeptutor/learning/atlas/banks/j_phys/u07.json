@@ -2496,13 +2496,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一池中两个点位于同一水平面，池底一侧更深，这两点的深度相同吗？",
+              "prompt_zh": "要比较液体内部两点的深度，应从哪里量到各测量点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不同",
-                "相同"
+                "从容器最低点沿壁量上来",
+                "从自由液面竖直量下去"
               ],
-              "sub_expected": "相同",
+              "sub_expected": "从自由液面竖直量下去",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5232,13 +5232,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若一侧液面上方气压增大，另一侧不变，两边还能只靠一样高的同种液柱达到平衡吗？",
+              "prompt_zh": "要用静止液柱比较两边的压强，应该先选取怎样的比较位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "连通的同种液体内等高处",
+                "两侧管口"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "连通的同种液体内等高处",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10667,13 +10667,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一组实验中，收集液体与称量物体承担的任务相同吗？",
+              "prompt_zh": "收集溢水后称得桶和水的总重，还需要哪一个读数才能求出水重？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "不同"
+                "空桶的重力",
+                "装满溢水杯时杯子的总重"
               ],
-              "sub_expected": "不同",
+              "sub_expected": "空桶的重力",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15709,13 +15709,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "完全浸没且无气泡时，水能否占据实心物体本身的空间？",
+              "prompt_zh": "实心均匀长方体漂浮时，要求它占据的水下体积，底面积应乘哪个高度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "入水部分的高度",
+                "露出水面的高度"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "入水部分的高度",
               "sub_checker": "check_closed_choice"
             },
             {

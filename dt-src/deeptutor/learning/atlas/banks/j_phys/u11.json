@@ -6860,13 +6860,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要检查计算出的总功率，能否在同一状态下把各用电器的功率相加？",
+              "prompt_zh": "电源电压固定，若要由电源端直接求用电器总功率，还缺哪项信息？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以",
-                "不可以"
+                "干路电流",
+                "任一支路的额定电压"
               ],
-              "sub_expected": "可以",
+              "sub_expected": "干路电流",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8295,13 +8295,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如果实验条件同时改变了两项，能只凭一次比较确定是哪一项起作用吗？",
+              "prompt_zh": "通过空气盒观察电流的热效应，实验前怎样检查装置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "只检查两个电阻的外观",
+                "检查两盒的气密性"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "检查两盒的气密性",
               "sub_checker": "check_closed_choice"
             },
             {

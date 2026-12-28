@@ -482,13 +482,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "写电子运动方向时，应标出无规则热运动还是定向移动？",
+              "prompt_zh": "金属导线接入低压直流电路后，判断电流方向时，应跟踪电荷运动中的哪种变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "无规则热运动",
-                "定向移动"
+                "任一电子一次碰撞后的朝向",
+                "许多电子共同的漂移趋势"
               ],
-              "sub_expected": "定向移动",
+              "sub_expected": "许多电子共同的漂移趋势",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3930,13 +3930,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "稳定工作时灯泡内会不断积累越来越多的电荷吗？",
+                "prompt_zh": "稳定工作时考虑电路中的一个汇合点，流入该点的总电流与流出的总电流有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "流出的较小",
+                  "两者相等"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "两者相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14679,13 +14679,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较两类故障时，电流表和电压表中，哪一个应串入被测支路？",
+                "prompt_zh": "在等效电路中比较两种故障，要不要把理想电压表所在支路当作能导通的路径？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "电流表",
-                  "电压表"
+                  "视为无阻导线",
+                  "视为不通电流"
                 ],
-                "sub_expected": "电流表",
+                "sub_expected": "视为不通电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14910,13 +14910,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若所有灯都不亮，能否立刻锁定某一支路断开？",
+              "prompt_zh": "用检测器判断故障位置之前，要先核查它接入后对哪一项有影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "电源两端的正负极是否因表笔调换而改变",
+                "电路通断和电流分配"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "电路通断和电流分配",
               "sub_checker": "check_closed_choice"
             },
             {

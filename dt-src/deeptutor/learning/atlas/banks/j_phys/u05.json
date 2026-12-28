@@ -106,13 +106,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "质量和体积的国际单位相同吗？",
+              "prompt_zh": "用天平和量筒测同一块小石头，得到了两类数据。把克换成千克时要换算哪一类？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "不同"
+                "量筒两次读数之差",
+                "天平的称量结果"
               ],
-              "sub_expected": "不同",
+              "sub_expected": "天平的称量结果",
               "sub_checker": "check_closed_choice"
             },
             {

@@ -4425,13 +4425,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质量与重力的单位是否相同？",
+                "prompt_zh": "把同一块矿石从地球带到月球表面，哪个量能用来比较两地的引力作用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "不同"
+                  "同一测力计上静止悬挂的示数",
+                  "矿石的体积"
                 ],
-                "sub_expected": "不同",
+                "sub_expected": "同一测力计上静止悬挂的示数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8908,13 +8908,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "球向上飞时受到向下的合力，速率怎么变？",
+              "prompt_zh": "物体沿直线运动，只知道当前的合力方向，还需要知道什么，才能判断它此刻是加速还是减速？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减小",
-                "增大"
+                "当前的运动方向",
+                "此前走过的路程"
               ],
-              "sub_expected": "减小",
+              "sub_expected": "当前的运动方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9482,13 +9482,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "小球正在向下运动时，若合力向下，球速有怎样的变化？",
+                "prompt_zh": "小球仍保持向下运动时，哪一项能区分它正加速还是减速？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大",
-                  "减小"
+                  "相反方向的两力谁更大",
+                  "已下降的距离长短"
                 ],
-                "sub_expected": "增大",
+                "sub_expected": "相反方向的两力谁更大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10892,13 +10892,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如果两个条件同时改变，能把结果差异归给其中一个吗？",
+              "prompt_zh": "若压力和接触面粗糙程度同时改变，怎样单独研究粗糙程度的影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "补做等压力对照",
+                "只把原来两组各重复一次"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "补做等压力对照",
               "sub_checker": "check_closed_choice"
             },
             {

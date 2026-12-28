@@ -2711,13 +2711,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若碰撞后小球仍在运动，能否断定它碰前全部动能都给了木块？",
+              "prompt_zh": "碰撞后如果小球仍在运动，做能量记录时还要留出哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "木块增加的重力势能",
+                "小球剩下的动能"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "小球剩下的动能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3093,13 +3093,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一物体的质量不变，仅改变速度，高度不变，重力势能变吗？",
+              "prompt_zh": "在地面附近只改变一个物体的高度而保持速率，比较它的重力势能前，先应选好什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变",
-                "变大"
+                "共同的参考高度",
+                "共同的出发时间"
               ],
-              "sub_expected": "不变",
+              "sub_expected": "共同的参考高度",
               "sub_checker": "check_closed_choice"
             },
             {
