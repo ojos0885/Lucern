@@ -550,8 +550,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}\\cdot{d} - {b}\\cdot{c}$。",
-              "prompt_zh": "计算 $\\textstyle {a}\\cdot{d} - {b}\\cdot{c}$。"
+              "text_zh": "另一条对角线的乘积要以什么符号计入行列式？",
+              "prompt_zh": "另一条对角线的乘积要以什么符号计入行列式？"
             },
             {
               "level": 2,
@@ -4573,8 +4573,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $-{k} \\times {d0}$。",
-              "prompt_zh": "计算 $-{k} \\times {d0}$。"
+              "text_zh": "把三次变换积累的总乘数乘回原值。比较前后的符号是否符合换行次数和倍乘因子。",
+              "prompt_zh": "把三次变换积累的总乘数乘回原值。比较前后的符号是否符合换行次数和倍乘因子。"
             },
             {
               "level": 2,
@@ -4657,8 +4657,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(-1)^2 \\times 3 \\times (-2)$。",
-                "prompt_zh": "计算 $(-1)^2 \\times 3 \\times (-2)$。"
+                "text_zh": "分别记录各次变换对行列式的乘数，注意倍加一行与倍乘一行的区别。",
+                "prompt_zh": "分别记录各次变换对行列式的乘数，注意倍加一行与倍乘一行的区别。"
               },
               {
                 "level": 2,
@@ -4700,8 +4700,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $-6 \\times 4$。",
-                "prompt_zh": "计算 $-6 \\times 4$。"
+                "text_zh": "用总乘数和原行列式的值求新行列式，检查有没有重复计算某一次操作。",
+                "prompt_zh": "用总乘数和原行列式的值求新行列式，检查有没有重复计算某一次操作。"
               },
               {
                 "level": 2,
@@ -5275,8 +5275,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $-{a} \\times ({sub})$。",
-              "prompt_zh": "计算 $-{a} \\times ({sub})$。"
+              "text_zh": "注意行号与列号之和的奇偶性。要把余子式转为代数余子式后，才能配上对应的元素。",
+              "prompt_zh": "注意行号与列号之和的奇偶性。要把余子式转为代数余子式后，才能配上对应的元素。"
             },
             {
               "level": 2,
@@ -5359,8 +5359,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3\\times 2 - 1\\times 1$。",
-                "prompt_zh": "计算 $3\\times 2 - 1\\times 1$。"
+                "text_zh": "先在删行删列后得到的三阶行列式中找零元较多的行或列，再继续展开。",
+                "prompt_zh": "先在删行删列后得到的三阶行列式中找零元较多的行或列，再继续展开。"
               },
               {
                 "level": 2,
@@ -5402,8 +5402,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2\\times 5$。",
-                "prompt_zh": "计算 $2\\times 5$。"
+                "text_zh": "由非零元素的位置确定代数余子式的符号，再按该行展开。",
+                "prompt_zh": "由非零元素的位置确定代数余子式的符号，再按该行展开。"
               },
               {
                 "level": 2,
@@ -7051,7 +7051,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u01.t06.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "计算替换第一行后的新行列式 $\\det\\begin{pmatrix} 1 & 1 & 1 \\\\ {a} & 1 & 0 \\\\ {b} & 0 & 1 \\end{pmatrix}$ 得 $M_{11} - M_{12} + M_{13}$。",
+          "prompt_zh": "给第一行选取合适的替换元素，利用展开式计算所求余子式组合的值。",
           "action_zh": "$1(1) - 1({a}) + 1(-{b}) = 1 - {a} - {b} = {val}$。",
           "why_zh": "检验 $M_{11}=1,\\ M_{12}={a},\\ M_{13}=-{b}$ 算得 $1 - {a} + (-{b}) = {val}$ 吻合。 换第一行时也要保留第一个余子式。",
           "checker": "check_det_exact_symbolic",
@@ -7065,8 +7065,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "按第一行展开 $\\det\\begin{pmatrix}1&1&1\\\\{a}&1&0\\\\{b}&0&1\\end{pmatrix}$。",
-              "prompt_zh": "按第一行展开 $\\det\\begin{pmatrix}1&1&1\\\\{a}&1&0\\\\{b}&0&1\\end{pmatrix}$。"
+              "text_zh": "这里给出的是普通余子式的组合。替换行元素前，先把所有符号转成代数余子式所需的形式。",
+              "prompt_zh": "这里给出的是普通余子式的组合。替换行元素前，先把所有符号转成代数余子式所需的形式。"
             },
             {
               "level": 2,
@@ -7718,8 +7718,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {k}^3 \\times {d}$。",
-              "prompt_zh": "计算 $\\textstyle {k}^3 \\times {d}$。"
+              "text_zh": "转置对行列式的值有什么影响？数乘整个矩阵时，逐行看一共有多少个倍乘因子。",
+              "prompt_zh": "转置对行列式的值有什么影响？数乘整个矩阵时，逐行看一共有多少个倍乘因子。"
             },
             {
               "level": 2,
@@ -7761,8 +7761,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "对 $\\textstyle {w2}$ 取负号。",
-              "prompt_zh": "对 $\\textstyle {w2}$ 取负号。"
+              "text_zh": "最后的操作是交换两行，单独判断它对前一个行列式符号的影响。",
+              "prompt_zh": "最后的操作是交换两行，单独判断它对前一个行列式符号的影响。"
             },
             {
               "level": 2,
@@ -7845,8 +7845,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(-2)^4$。",
-                "prompt_zh": "计算 $(-2)^4$。"
+                "text_zh": "把负的数乘因子分别从各行提出，符号由行数的奇偶性决定。",
+                "prompt_zh": "把负的数乘因子分别从各行提出，符号由行数的奇偶性决定。"
               },
               {
                 "level": 2,
@@ -7888,8 +7888,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $16 \\times 3$。",
-                "prompt_zh": "计算 $16 \\times 3$。"
+                "text_zh": "按上一步得到的整体乘数换算，转置本身不引入额外因子。",
+                "prompt_zh": "按上一步得到的整体乘数换算，转置本身不引入额外因子。"
               },
               {
                 "level": 2,
@@ -8063,8 +8063,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({k} + 1)\\times {d}$。",
-              "prompt_zh": "计算 $({k} + 1)\\times {d}$。"
+              "text_zh": "注意系数矩阵乘在原矩阵的哪一侧。核实同阶后，用行列式的乘法性质。",
+              "prompt_zh": "注意系数矩阵乘在原矩阵的哪一侧。核实同阶后，用行列式的乘法性质。"
             },
             {
               "level": 2,
@@ -8324,8 +8324,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a} + {b} + {b}$。",
-              "prompt_zh": "计算 $\\textstyle {a} + {b} + {b}$。"
+              "text_zh": "相加的是对应行的元素。比较每一行中两类元素各出现几次。",
+              "prompt_zh": "相加的是对应行的元素。比较每一行中两类元素各出现几次。"
             },
             {
               "level": 2,
@@ -8451,8 +8451,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 + 1 + 1 + 1$。",
-                "prompt_zh": "计算 $3 + 1 + 1 + 1$。"
+                "text_zh": "将四列相加到同一列时，各行出现的不同数值及其重数是否相同？",
+                "prompt_zh": "将四列相加到同一列时，各行出现的不同数值及其重数是否相同？"
               },
               {
                 "level": 2,
@@ -10213,8 +10213,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $m \\times n = {m} \\times {n}$。",
-              "prompt_zh": "计算 $m \\times n = {m} \\times {n}$。"
+              "text_zh": "每一条待移动的行都要跨过另一块的全部行，按相邻行互换计数。",
+              "prompt_zh": "每一条待移动的行都要跨过另一块的全部行，按相邻行互换计数。"
             },
             {
               "level": 2,
@@ -10340,8 +10340,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算组合数 $C_4^2 = 4\\times 3 / 2$。",
-                "prompt_zh": "计算组合数 $C_4^2 = 4\\times 3 / 2$。"
+                "text_zh": "每个差因子对应一对不同列，较大的列号排在差的前面，反向组合不能重复计数。",
+                "prompt_zh": "每个差因子对应一对不同列，较大的列号排在差的前面，反向组合不能重复计数。"
               },
               {
                 "level": 2,
@@ -10929,8 +10929,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2\\cdot {a} - 1\\cdot 1$。",
-              "prompt_zh": "计算 $2\\cdot {a} - 1\\cdot 1$。"
+              "text_zh": "两个对角线乘积按什么次序相减？先核实行列式非零，再使用克拉默法则。",
+              "prompt_zh": "两个对角线乘积按什么次序相减？先核实行列式非零，再使用克拉默法则。"
             },
             {
               "level": 2,
@@ -11056,8 +11056,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $k(k-1) - 2\\cdot 3$。",
-                "prompt_zh": "计算 $k(k-1) - 2\\cdot 3$。"
+                "text_zh": "展开对角线上的一次式乘积后，注意副对角线乘积的符号。",
+                "prompt_zh": "展开对角线上的一次式乘积后，注意副对角线乘积的符号。"
               },
               {
                 "level": 2,

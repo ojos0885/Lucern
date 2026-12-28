@@ -500,8 +500,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {c1} + 2\\cdot {c2}$。",
-              "prompt_zh": "计算 $\\textstyle {c1} + 2\\cdot {c2}$。"
+              "text_zh": "取两个列向量的第一分量，按题设系数做相同的线性组合。",
+              "prompt_zh": "取两个列向量的第一分量，按题设系数做相同的线性组合。"
             },
             {
               "level": 2,
@@ -627,8 +627,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $0 - 2 + 3$。",
-                "prompt_zh": "计算 $0 - 2 + 3$。"
+                "text_zh": "只取三个向量的第二个分量，注意第二个向量的系数为负。",
+                "prompt_zh": "只取三个向量的第二个分量，注意第二个向量的系数为负。"
               },
               {
                 "level": 2,
@@ -1594,8 +1594,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {b2} - {b1}$。",
-              "prompt_zh": "计算 $\\textstyle {b2} - {b1}$。"
+              "text_zh": "对增广矩阵作行变换时，最右一列也要作同样的操作。",
+              "prompt_zh": "对增广矩阵作行变换时，最右一列也要作同样的操作。"
             },
             {
               "level": 2,
@@ -1637,8 +1637,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $x_1 = {b1} - {c2}$ 并组合 $(x_1, x_2)$。",
-              "prompt_zh": "计算 $x_1 = {b1} - {c2}$ 并组合 $(x_1, x_2)$。"
+              "text_zh": "已知第二个系数后，回到首个方程求另一个系数。最后按原列顺序组装。",
+              "prompt_zh": "已知第二个系数后，回到首个方程求另一个系数。最后按原列顺序组装。"
             },
             {
               "level": 2,
@@ -1721,8 +1721,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2 - 3 - (-1)$。",
-                "prompt_zh": "计算 $2 - 3 - (-1)$。"
+                "text_zh": "注意最后一列中有负数。先算前两行之和，再从第三行减去。",
+                "prompt_zh": "注意最后一列中有负数。先算前两行之和，再从第三行减去。"
               },
               {
                 "level": 2,
@@ -1914,8 +1914,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "先算 $r_2 - r_1$ 得右侧 $\\textstyle {b}$，再算 $(t - {a}) - 2\\cdot {b}$。",
-              "prompt_zh": "先算 $r_2 - r_1$ 得右侧 $\\textstyle {b}$，再算 $(t - {a}) - 2\\cdot {b}$。"
+              "text_zh": "分步记录右端列。第二次消元要用第一次操作后的行，检查参数项的符号。",
+              "prompt_zh": "分步记录右端列。第二次消元要用第一次操作后的行，检查参数项的符号。"
             },
             {
               "level": 2,
@@ -2623,8 +2623,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $k - {a} - {b}$。",
-              "prompt_zh": "计算 $k - {a} - {b}$。"
+              "text_zh": "将前两行相加再从第三行减去，跟踪含参列的变化。",
+              "prompt_zh": "将前两行相加再从第三行减去，跟踪含参列的变化。"
             },
             {
               "level": 2,
@@ -2666,8 +2666,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $k - {k_dep} = 0$。",
-              "prompt_zh": "解 $k - {k_dep} = 0$。"
+              "text_zh": "先确认已有两个固定主元，再判断第三列还能否提供一个主元。",
+              "prompt_zh": "先确认已有两个固定主元，再判断第三列还能否提供一个主元。"
             },
             {
               "level": 2,
@@ -2750,8 +2750,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "按第一行展开得 $1\\cdot\\det\\begin{pmatrix}1&0&0\\\\1&1&0\\\\0&1&1\\end{pmatrix} - 1\\cdot\\det\\begin{pmatrix}1&1&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$。",
-                "prompt_zh": "按第一行展开得 $1\\cdot\\det\\begin{pmatrix}1&0&0\\\\1&1&0\\\\0&1&1\\end{pmatrix} - 1\\cdot\\det\\begin{pmatrix}1&1&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$。"
+                "text_zh": "先找出第一行的非零位置。两个余子式可以用三角结构计算，注意代数余子式的符号。",
+                "prompt_zh": "先找出第一行的非零位置。两个余子式可以用三角结构计算，注意代数余子式的符号。"
               },
               {
                 "level": 2,
@@ -9403,7 +9403,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t08.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "对 $B$ 执行 $r_1 - 2r_2$ 得表出矩阵 $C$。",
+            "prompt_zh": "用刚求出的逆矩阵和右块 $B$ 求出表出矩阵 $C$。",
             "action_zh": "$\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$。",
             "why_zh": "用原矩阵 $A$ 乘回所得的两列，分别得到 $(5,2)^T$ 和 $(4,1)^T$。",
             "checker": "check_matrix_eq_and_block_inv",
@@ -9417,8 +9417,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $B$ 的第 1 行减 $2$ 倍第 2 行。",
-                "prompt_zh": "计算 $B$ 的第 1 行减 $2$ 倍第 2 行。"
+                "text_zh": "把每一列当作一组方程的右端，确保同一个行变换作用在所有列上。",
+                "prompt_zh": "把每一列当作一组方程的右端，确保同一个行变换作用在所有列上。"
               },
               {
                 "level": 2,
@@ -13536,8 +13536,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "执行矩阵乘法 $P_1 P_2$。",
-              "prompt_zh": "执行矩阵乘法 $P_1 P_2$。"
+              "text_zh": "按题目中过渡矩阵的定义连续写出两次基变换，沿着等式代入，检查矩阵乘法次序。",
+              "prompt_zh": "按题目中过渡矩阵的定义连续写出两次基变换，沿着等式代入，检查矩阵乘法次序。"
             },
             {
               "level": 2,
@@ -13620,8 +13620,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1(1) + 1(2)$。",
-                "prompt_zh": "计算 $1(1) + 1(2)$。"
+                "text_zh": "用第一个过渡矩阵的首行与第二个过渡矩阵的首列相乘，注意不要把过渡方向颠倒。",
+                "prompt_zh": "用第一个过渡矩阵的首行与第二个过渡矩阵的首列相乘，注意不要把过渡方向颠倒。"
               },
               {
                 "level": 2,
@@ -13837,8 +13837,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({x1} - {x2},\\ {x2})$。",
-              "prompt_zh": "计算 $({x1} - {x2},\\ {x2})$。"
+              "text_zh": "坐标变换与基的变换方向相反。把求得的坐标代回原来的基变换关系检验。",
+              "prompt_zh": "坐标变换与基的变换方向相反。把求得的坐标代回原来的基变换关系检验。"
             },
             {
               "level": 2,
@@ -14006,11 +14006,11 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "固定 $m\\times n$ 的 $A$，允许 $C$ 遍历 $n\\times p$ 矩阵（$p>0$），以 $B=AC$ 判别 $A$ 的列相关性",
-          "ok": "矩阵 $A$ 的列向量组线性相关当且仅当 $B=AC$ 时存在非零矩阵 $C$ 使得 $B=0$",
-          "w1": "矩阵 $A$ 的列向量组线性无关当且仅当 $B=AC$ 时存在非零矩阵 $C$ 使得 $B=0$",
-          "w2": "矩阵 $A$ 的列向量组线性相关当且仅当 $B=AC$ 时存在非零矩阵 $C$ 使得 $B$ 不为零",
-          "w3": "矩阵 $A$ 的列向量组线性相关当且仅当 $B=AC$ 时矩阵 $C$ 必须为零矩阵",
+          "sc": "固定 $m\\times n$ 矩阵 $A$，允许 $C$ 遍历 $n\\times p$ 矩阵（$m,n,p$ 为正整数）。用 $C$ 的每列作系数对 $A$ 的列作线性组合，将结果依次排成 $B$，判别 $A$ 的列相关性",
+          "ok": "矩阵 $A$ 的列向量组线性相关当且仅当 存在非零矩阵 $C$ 使得 $B=0$",
+          "w1": "矩阵 $A$ 的列向量组线性无关当且仅当 存在非零矩阵 $C$ 使得 $B=0$",
+          "w2": "矩阵 $A$ 的列向量组线性相关当且仅当 存在非零矩阵 $C$ 使得 $B$ 不为零",
+          "w3": "矩阵 $A$ 的列向量组线性相关当且仅当使 $B=0$ 的系数矩阵只有零矩阵",
           "reason": "非平凡零组合可作 $C$ 的一列，其余列填零。反向取 $C$ 的任一非零列即得非平凡关系。"
         },
         {
@@ -14038,7 +14038,7 @@
           "reason": "全零系数对任何向量组都成立，只有非零的系数列才能给出相关性证据。"
         }
       ],
-      "stem_zh_template": "在实数域上，讨论矩阵乘积 $B=AC$ 与向量组的关系。关于「{sc}」，哪项成立？",
+      "stem_zh_template": "在实数域上，讨论矩阵乘法与向量组。关于「{sc}」，哪项成立？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -14069,7 +14069,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查系数矩阵中是否能找到至少一个非零列。"
+              "prompt_zh": "先只看第 $j$ 列，找出这列所需的系数向量。矩阵乘积怎样把这组系数对应到一个结果列？"
             },
             {
               "level": 2,
@@ -14095,7 +14095,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u04.t12.s1",
           "answer_type": "choice",
-          "prompt_zh": "在实数域上，讨论矩阵乘积 $B=AC$ 与向量组的关系。关于「{sc}」，哪项成立？",
+          "prompt_zh": "在实数域上，讨论矩阵乘法与向量组。关于「{sc}」，哪项成立？",
           "action_zh": "{reason}",
           "why_zh": "{reason}",
           "checker": "choice.exact_with_misconception",
@@ -14118,18 +14118,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查系数矩阵中是否能找到至少一个非零列。"
+              "prompt_zh": "从列向量的线性组合出发，核实乘法的维数要求，再检查给定的关系能否反向推出。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用 $A$ 的列表示 $B$ 的每一列，所得系数列按顺序并成 $C$，哪个等式描述这种表示？",
+              "prompt_zh": "对左因子做列的线性组合，结果列的分量个数取决于左因子的哪一个维度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$B=AC$",
-                "$C=AB$"
+                "左因子的行数，每个原列有这么多个分量",
+                "左因子的列数，每个原列有这么多个分量"
               ],
-              "sub_expected": "$B=AC$",
+              "sub_expected": "左因子的行数，每个原列有这么多个分量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14257,7 +14257,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查系数矩阵中是否能找到至少一个非零列。"
+                "prompt_zh": "分别写出同一向量的两种线性组合，让相同的右端相消。"
               },
               {
                 "level": 2,
@@ -14306,7 +14306,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查系数矩阵中是否能找到至少一个非零列。"
+                "prompt_zh": "右乘可逆阵后，新列可用原列表示。想想能否把原列也用新列表示。"
               },
               {
                 "level": 2,
@@ -14423,7 +14423,7 @@
           "w3": "a + b"
         }
       },
-      "stem_zh_template": "设抽象向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关，构造新向量组 $\\beta_1 = \\alpha_1 + {a}\\alpha_2,\\ \\beta_2 = \\alpha_2 + {b}\\alpha_3,\\ \\beta_3 = \\alpha_3 + \\alpha_1$。写成 $(\\beta_1, \\beta_2, \\beta_3) = (\\alpha_1, \\alpha_2, \\alpha_3) C$，求系数矩阵 $C$ 的行列式 $\\det(C)$（从而判定新组线性无关）。",
+      "stem_zh_template": "设抽象向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关，构造新向量组 $\\beta_1 = \\alpha_1 + {a}\\alpha_2,\\ \\beta_2 = \\alpha_2 + {b}\\alpha_3,\\ \\beta_3 = \\alpha_3 + \\alpha_1$。写成 $(\\beta_1, \\beta_2, \\beta_3) = (\\alpha_1, \\alpha_2, \\alpha_3) C$，求系数矩阵 $C$ 的行列式 $\\det(C)$，据此判断新向量组是否线性无关。",
       "final_answer_template": "{detc}",
       "final_options": [
         {
@@ -14489,8 +14489,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\det\\begin{pmatrix}{a}&1\\\\0&{b}\\end{pmatrix}$。",
-              "prompt_zh": "计算 $\\det\\begin{pmatrix}{a}&1\\\\0&{b}\\end{pmatrix}$。"
+              "text_zh": "先读第一行第三列的元素，将它所在的行列删去，用剩余子式的结构确定乘积。",
+              "prompt_zh": "先读第一行第三列的元素，将它所在的行列删去，用剩余子式的结构确定乘积。"
             },
             {
               "level": 2,
@@ -14532,8 +14532,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $1 + {a}\\cdot {b}$。",
-              "prompt_zh": "计算 $1 + {a}\\cdot {b}$。"
+              "text_zh": "合并第一行所有非零项的展开结果。线性无关的原向量组经可逆的系数矩阵变换后会怎样？",
+              "prompt_zh": "合并第一行所有非零项的展开结果。线性无关的原向量组经可逆的系数矩阵变换后会怎样？"
             },
             {
               "level": 2,
@@ -14569,7 +14569,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $\\alpha_1, \\alpha_2, \\alpha_3, \\alpha_4$ 线性无关，构造循环和向量组 $\\beta_1 = \\alpha_1+\\alpha_2,\\ \\beta_2 = \\alpha_2+\\alpha_3,\\ \\beta_3 = \\alpha_3+\\alpha_4,\\ \\beta_4 = \\alpha_4+\\alpha_1$，求系数矩阵 $C$ 的行列式 $\\det(C)$（注意奇数阶与偶数阶循环和的截然不同结局）。",
+        "stem_zh": "设 $\\alpha_1, \\alpha_2, \\alpha_3, \\alpha_4$ 线性无关，构造循环和向量组 $\\beta_1 = \\alpha_1+\\alpha_2,\\ \\beta_2 = \\alpha_2+\\alpha_3,\\ \\beta_3 = \\alpha_3+\\alpha_4,\\ \\beta_4 = \\alpha_4+\\alpha_1$，求系数矩阵 $C$ 的行列式 $\\det(C)$。",
         "expected_answer": "$0$",
         "final_answer": "$0$",
         "action_zh": "$0$（故偶数阶循环和 $\\beta_1,\\beta_2,\\beta_3,\\beta_4$ 必线性相关）。",
@@ -14616,8 +14616,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(-1)^{1+4}$。",
-                "prompt_zh": "计算 $(-1)^{1+4}$。"
+                "text_zh": "符号因子由行号与列号之和的奇偶性确定。",
+                "prompt_zh": "符号因子由行号与列号之和的奇偶性确定。"
               },
               {
                 "level": 2,

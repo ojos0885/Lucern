@@ -1857,8 +1857,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "把第 2 列元素 $4, 2$ 乘以 $2$。",
-                "prompt_zh": "把第 2 列元素 $4, 2$ 乘以 $2$。"
+                "text_zh": "先辨别右乘初等矩阵对应哪一种列变换，再对上一步的矩阵执行它。",
+                "prompt_zh": "先辨别右乘初等矩阵对应哪一种列变换，再对上一步的矩阵执行它。"
               },
               {
                 "level": 2,
@@ -2165,8 +2165,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "将第 2 列乘以 $1/3$。",
-                "prompt_zh": "将第 2 列乘以 $1/3$。"
+                "text_zh": "左右两侧的初等矩阵应分别从哪边消去？右边的数乘变换需要用逆变换还原。",
+                "prompt_zh": "左右两侧的初等矩阵应分别从哪边消去？右边的数乘变换需要用逆变换还原。"
               },
               {
                 "level": 2,
@@ -3877,8 +3877,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "用待消元元素 $2$ 除以主元 $1$。",
-              "prompt_zh": "用待消元元素 $2$ 除以主元 $1$。"
+              "text_zh": "先按题设完成换行，令目标行首元在消元后等于零，再求乘数。",
+              "prompt_zh": "先按题设完成换行，令目标行首元在消元后等于零，再求乘数。"
             },
             {
               "level": 2,
@@ -3920,8 +3920,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {b} - 2\\cdot {a}$。",
-              "prompt_zh": "计算 $\\textstyle {b} - 2\\cdot {a}$。"
+              "text_zh": "消去第一列时要对整行执行相同操作，使用上一步求出的倍数更新第二列。",
+              "prompt_zh": "消去第一列时要对整行执行相同操作，使用上一步求出的倍数更新第二列。"
             },
             {
               "level": 2,
@@ -4004,8 +4004,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $8 - 3\\times 2$。",
-                "prompt_zh": "计算 $8 - 3\\times 2$。"
+                "text_zh": "确认用于消元的主行没有改变，再对第二列做相同的倍加运算。",
+                "prompt_zh": "确认用于消元的主行没有改变，再对第二列做相同的倍加运算。"
               },
               {
                 "level": 2,
@@ -4207,7 +4207,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u03.t04.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "执行向上清零 $r_1 - {a}r_2$，写出唯一的 RREF。",
+          "prompt_zh": "将第二列主元上方的元素消为零，写出行最简形。",
           "action_zh": "$\\begin{pmatrix} 1 & 0 & {r02} \\\\ 0 & 1 & 1 \\end{pmatrix}$。",
           "why_zh": "切勿漏减第 3 列元素：$\\textstyle {b} - {a}(1) = {r02}$。",
           "checker": "check_matrix_eq_and_block_inv",
@@ -4221,8 +4221,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "从第 1 行减去 $\\textstyle {a}$ 倍第 2 行。",
-              "prompt_zh": "从第 1 行减去 $\\textstyle {a}$ 倍第 2 行。"
+              "text_zh": "检查第二个主元是否为一，利用该主元所在的行向上消元。",
+              "prompt_zh": "检查第二个主元是否为一，利用该主元所在的行向上消元。"
             },
             {
               "level": 2,
@@ -4334,7 +4334,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u03.t04.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "执行 $r_1 - 2r_2$，写出最终 RREF。",
+            "prompt_zh": "对规范化后的矩阵继续向上消元，写出行最简形。",
             "action_zh": "$\\begin{pmatrix} 1 & 0 & 1 \\\\ 0 & 1 & 2 \\end{pmatrix}$。",
             "why_zh": "验算 $5 - 2(2) = 1$。",
             "checker": "check_matrix_eq_and_block_inv",
@@ -4348,8 +4348,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $r_1 - 2r_2$。",
-                "prompt_zh": "计算 $r_1 - 2r_2$。"
+                "text_zh": "用下一个主元清除它上方的非零元素，保持主行不变。",
+                "prompt_zh": "用下一个主元清除它上方的非零元素，保持主行不变。"
               },
               {
                 "level": 2,
@@ -5029,7 +5029,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u03.t04.s4",
             "answer_type": "symbolic",
-            "prompt_zh": "再对 $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 执行 $r_2 - 2r_1$，写出最终累计矩阵 $P$。",
+            "prompt_zh": "对刚得到的右块同步执行 $r_2\\leftarrow r_2-2r_1$，写出最终累计矩阵 $P$。",
             "action_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。",
             "why_zh": "验证 $PA = \\begin{pmatrix}1&2\\\\0&0\\end{pmatrix}$。",
             "checker": "check_matrix_eq_and_block_inv",
@@ -5043,8 +5043,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "第 2 行减去 $2$ 倍第 1 行。",
-                "prompt_zh": "第 2 行减去 $2$ 倍第 1 行。"
+                "text_zh": "用换行后的第一行更新第二行。用累计变换左乘原矩阵，检查变换次序。",
+                "prompt_zh": "用换行后的第一行更新第二行。用累计变换左乘原矩阵，检查变换次序。"
               },
               {
                 "level": 2,
@@ -9346,8 +9346,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $k - {b}\\cdot {a}$。",
-              "prompt_zh": "计算 $k - {b}\\cdot {a}$。"
+              "text_zh": "第二列也要同步进行消元。把新第二行中含参数的元素与首列消去的过程对照。",
+              "prompt_zh": "第二列也要同步进行消元。把新第二行中含参数的元素与首列消去的过程对照。"
             },
             {
               "level": 2,
@@ -9389,8 +9389,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解方程 $k - {ab} = 0$。",
-              "prompt_zh": "解方程 $k - {ab} = 0$。"
+              "text_zh": "第一行已经非零。要使秩恰好为一，另外两行在消元后应有什么特征？",
+              "prompt_zh": "第一行已经非零。要使秩恰好为一，另外两行在消元后应有什么特征？"
             },
             {
               "level": 2,
@@ -9473,8 +9473,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $t - 2\\times 3$。",
-                "prompt_zh": "计算 $t - 2\\times 3$。"
+                "text_zh": "将第一列使用的消元倍数用于整行，关注第三列中的参数。",
+                "prompt_zh": "将第一列使用的消元倍数用于整行，关注第三列中的参数。"
               },
               {
                 "level": 2,
@@ -9516,8 +9516,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $t - 6 = 0$。",
-                "prompt_zh": "解 $t - 6 = 0$。"
+                "text_zh": "先确认第三行与第一行的关系，再判断第二行消元后能否留下新主元。",
+                "prompt_zh": "先确认第三行与第一行的关系，再判断第二行消元后能否留下新主元。"
               },
               {
                 "level": 2,
@@ -11466,7 +11466,7 @@
           "w3": "3"
         }
       },
-      "stem_zh_template": "设 $A=\\begin{pmatrix}1&0\\\\{a}&{b}\\\\0&1\\end{pmatrix}$ 为实矩阵。求 $AA^T$ 的秩，并说明实数条件在证明中起了什么作用。",
+      "stem_zh_template": "设 $A=\\begin{pmatrix}1&0\\\\{a}&{b}\\\\0&1\\end{pmatrix}$ 为实矩阵。填写 $AA^T$ 的秩，并在草稿中说明实数条件在证明中的作用。",
       "final_answer_template": "{rk}",
       "final_options": [
         {
@@ -11575,8 +11575,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "验证 $AA^Tv=0$ 是否等价于 $A^Tv=0$。",
-              "prompt_zh": "验证 $AA^Tv=0$ 是否等价于 $A^Tv=0$。"
+              "text_zh": "在实数域上，考察 $v^TAA^Tv$ 与向量 $A^Tv$ 各分量平方和的关系。再由零空间的维数比较秩。",
+              "prompt_zh": "在实数域上，考察 $v^TAA^Tv$ 与向量 $A^Tv$ 各分量平方和的关系。再由零空间的维数比较秩。"
             },
             {
               "level": 2,

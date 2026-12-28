@@ -3025,7 +3025,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t03.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "要使 $B(t)$ 也具有 $(p, q) = (1, 1)$ 与 $A$ 合同，必须满足 $t < t_0$，写出上界 $t_0$。",
+            "prompt_zh": "要使两矩阵合同但不相似，参数 $t$ 必须小于哪个临界值 $t_0$？",
             "action_zh": "$t_0 = 0$（即任意 $t < 0$ 均与 $A$ 合同但不相似）。",
             "why_zh": "若 $t > 0$ 则 $B(t)$ 与 $A$ 仅等价（秩同为 $2$）却不合同。",
             "checker": "check_three_relations_invariants",
@@ -3039,8 +3039,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "看 $B(t)$ 中还缺哪种符号的特征值。",
-                "prompt_zh": "看 $B(t)$ 中还缺哪种符号的特征值。"
+                "text_zh": "用惯性指数确定参数的符号，再核实两个矩阵的特征值能否完全相同。",
+                "prompt_zh": "用惯性指数确定参数的符号，再核实两个矩阵的特征值能否完全相同。"
               },
               {
                 "level": 2,
@@ -7032,8 +7032,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a} + {b} + {c}$。",
-              "prompt_zh": "计算 $\\textstyle {a} + {b} + {c}$。"
+              "text_zh": "逐项配对取内积，注意第二个向量各分量在求和中起什么作用。",
+              "prompt_zh": "逐项配对取内积，注意第二个向量各分量在求和中起什么作用。"
             },
             {
               "level": 2,
@@ -7075,8 +7075,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "利用 $\\operatorname{tr}(\\alpha\\beta^T)=\\beta^T\\alpha$。",
-              "prompt_zh": "利用 $\\operatorname{tr}(\\alpha\\beta^T)=\\beta^T\\alpha$。"
+              "text_zh": "先给 $A^2$ 中间的两个因子加括号，找出可以提到矩阵外的标量，再用同样的办法处理三次方。",
+              "prompt_zh": "先给 $A^2$ 中间的两个因子加括号，找出可以提到矩阵外的标量，再用同样的办法处理三次方。"
             },
             {
               "level": 2,
@@ -7738,8 +7738,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $1 / \\sqrt{{a1}}$。",
-              "prompt_zh": "计算 $1 / \\sqrt{{a1}}$。"
+              "text_zh": "对角阵作合同变换时，每个对角元被缩放几次？利用新对角元为一的条件和正号要求。",
+              "prompt_zh": "对角阵作合同变换时，每个对角元被缩放几次？利用新对角元为一的条件和正号要求。"
             },
             {
               "level": 2,
@@ -7781,8 +7781,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $(1/{s1})^2 \\cdot {b1}$。",
-              "prompt_zh": "计算 $(1/{s1})^2 \\cdot {b1}$。"
+              "text_zh": "用同一个坐标变换分别处理两个二次型，比较第一个平方项变换前后的系数比。",
+              "prompt_zh": "用同一个坐标变换分别处理两个二次型，比较第一个平方项变换前后的系数比。"
             },
             {
               "level": 2,
@@ -7865,8 +7865,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\operatorname{diag}(1/2, 1) B \\operatorname{diag}(1/2, 1)$。",
-                "prompt_zh": "计算 $\\operatorname{diag}(1/2, 1) B \\operatorname{diag}(1/2, 1)$。"
+                "text_zh": "左乘对角阵改变行，右乘对角阵改变列。哪些位置会被缩放两次？",
+                "prompt_zh": "左乘对角阵改变行，右乘对角阵改变列。哪些位置会被缩放两次？"
               },
               {
                 "level": 2,
@@ -7908,8 +7908,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "求 $\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$ 的最大特征值。",
-                "prompt_zh": "求 $\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$ 的最大特征值。"
+                "text_zh": "使第一个二次型成为单位阵后，正交变换会保留它。利用另一个新矩阵的迹和秩求较大根。",
+                "prompt_zh": "使第一个二次型成为单位阵后，正交变换会保留它。利用另一个新矩阵的迹和秩求较大根。"
               },
               {
                 "level": 2,

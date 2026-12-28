@@ -502,8 +502,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\sqrt{{a}^2 + ({a2})^2 + ({a3})^2}$。",
-              "prompt_zh": "计算 $\\sqrt{{a}^2 + ({a2})^2 + ({a3})^2}$。"
+              "text_zh": "坐标中若有负数，平方后符号会怎样？求和以后别忘了把长度平方还原为长度。",
+              "prompt_zh": "坐标中若有负数，平方后符号会怎样？求和以后别忘了把长度平方还原为长度。"
             },
             {
               "level": 2,
@@ -629,8 +629,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1+1+0+0$。",
-                "prompt_zh": "计算 $1+1+0+0$。"
+                "text_zh": "只需保留第二个向量非零坐标所在位置的乘积。",
+                "prompt_zh": "只需保留第二个向量非零坐标所在位置的乘积。"
               },
               {
                 "level": 2,
@@ -672,8 +672,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\frac{2}{2\\sqrt{2}}$。",
-                "prompt_zh": "计算 $\\frac{2}{2\\sqrt{2}}$。"
+                "text_zh": "将内积除以两个向量的长度之积，检查结果是否在 $[-1,1]$ 内。",
+                "prompt_zh": "将内积除以两个向量的长度之积，检查结果是否在 $[-1,1]$ 内。"
               },
               {
                 "level": 2,
@@ -1993,8 +1993,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\sqrt{{a}^2 + {b}^2}$。",
-              "prompt_zh": "计算 $\\sqrt{{a}^2 + {b}^2}$。"
+              "text_zh": "系数向量与受约束向量各有一个长度。先分清题设直接给出了哪一个。",
+              "prompt_zh": "系数向量与受约束向量各有一个长度。先分清题设直接给出了哪一个。"
             },
             {
               "level": 2,
@@ -2120,20 +2120,20 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\sqrt{1+4+4}$。",
-                "prompt_zh": "计算 $\\sqrt{1+4+4}$。"
+                "text_zh": "将三项的系数依次写出。哪两个分量对长度平方的贡献相同？",
+                "prompt_zh": "将三项的系数依次写出。哪两个分量对长度平方的贡献相同？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "半径约束 $x^2+y^2+z^2 = 9$ 对应的向量范数 $\\|\\beta\\|$ 是 $9$ 还是 $3$？",
-                "prompt_zh": "半径约束 $x^2+y^2+z^2 = 9$ 对应的向量范数 $\\|\\beta\\|$ 是 $9$ 还是 $3$？",
+                "text_zh": "设 $u=(x,y,z)^T$ 满足 $x^2+y^2+z^2=r^2$，且 $r>0$。在柯西不等式的长度乘积中，向量 $u$ 贡献哪个因子？",
+                "prompt_zh": "设 $u=(x,y,z)^T$ 满足 $x^2+y^2+z^2=r^2$，且 $r>0$。在柯西不等式的长度乘积中，向量 $u$ 贡献哪个因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3$（$\\sqrt{9}=3$，切忌直接乘 $9$）",
-                  "$9$"
+                  "$r$，取平方和的算术平方根",
+                  "$r^2$，保留平方和"
                 ],
-                "sub_expected": "$3$（$\\sqrt{9}=3$，切忌直接乘 $9$）",
+                "sub_expected": "$r$，取平方和的算术平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3088,8 +3088,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}\\cdot 1 + {b}\\cdot 1$。",
-              "prompt_zh": "计算 $\\textstyle {a}\\cdot 1 + {b}\\cdot 1$。"
+              "text_zh": "只看第一条基向量，把它与待展开向量的对应坐标相乘后相加。",
+              "prompt_zh": "只看第一条基向量，把它与待展开向量的对应坐标相乘后相加。"
             },
             {
               "level": 2,
@@ -3098,10 +3098,10 @@
               "prompt_zh": "在标准正交基（既正交又单位化）下，坐标公式的分母 $[\\beta_i, \\beta_i]$ 恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（只有此时才简化为 $c_i = [\\alpha, \\beta_i]$）",
+                "$1$（此时对每个待展开向量都有 $c_i=[\\alpha,\\beta_i]$）",
                 "$2$"
               ],
-              "sub_expected": "$1$（只有此时才简化为 $c_i = [\\alpha, \\beta_i]$）",
+              "sub_expected": "$1$（此时对每个待展开向量都有 $c_i=[\\alpha,\\beta_i]$）",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3131,20 +3131,20 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {dot1} / 2$。",
-              "prompt_zh": "计算 $\\textstyle {dot1} / 2$。"
+              "text_zh": "在向量的基展开式两边与第一条基向量取内积，用正交性消去另一项，留意第一条基向量的长度。",
+              "prompt_zh": "在向量的基展开式两边与第一条基向量取内积，用正交性消去另一项，留意第一条基向量的长度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若忘了除以 $[\\beta_1, \\beta_1] = 2$ 而误答 $c_1 = {dot1}$，会造成坐标放大几倍？",
-              "prompt_zh": "若忘了除以 $[\\beta_1, \\beta_1] = 2$ 而误答 $c_1 = {dot1}$，会造成坐标放大几倍？",
+              "text_zh": "本题中若直接把 $[\\alpha,\\beta_1]$ 当作第一坐标，所得值是正确坐标的几倍？",
+              "prompt_zh": "本题中若直接把 $[\\alpha,\\beta_1]$ 当作第一坐标，所得值是正确坐标的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "放大了 $2$ 倍（即 $\\|\\beta_1\\|^2$ 倍）",
+                "正确坐标的 $2$ 倍，即放大因子为 $\\|\\beta_1\\|^2$",
                 "不会有误差"
               ],
-              "sub_expected": "放大了 $2$ 倍（即 $\\|\\beta_1\\|^2$ 倍）",
+              "sub_expected": "正确坐标的 $2$ 倍，即放大因子为 $\\|\\beta_1\\|^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3215,8 +3215,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1^2 + 1^2 + 1^2$。",
-                "prompt_zh": "计算 $1^2 + 1^2 + 1^2$。"
+                "text_zh": "分母是基向量与自身的内积，和待展开向量的分量无关。",
+                "prompt_zh": "分母是基向量与自身的内积，和待展开向量的分量无关。"
               },
               {
                 "level": 2,
@@ -5761,8 +5761,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a} / (1^2 + 1^2)$。",
-              "prompt_zh": "计算 $\\textstyle {a} / (1^2 + 1^2)$。"
+              "text_zh": "先看哪几个位置对分子有贡献，再检查分母用的是长度还是长度的平方。",
+              "prompt_zh": "先看哪几个位置对分子有贡献，再检查分母用的是长度还是长度的平方。"
             },
             {
               "level": 2,
@@ -5790,7 +5790,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u06.t05.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "计算 $\\beta_2 = ({a}, 0, {b}, 0)^T - ({proj_c})(1, 1, 0, 0)^T$，写出坐标四元组。",
+          "prompt_zh": "从 $\\alpha_2$ 减去它沿 $\\beta_1$ 的投影，写出所得 $\\beta_2$ 的坐标四元组。",
           "action_zh": "$({b2_1}, {b2_2}, {b}, 0)$。",
           "why_zh": "验算 $[\\beta_2, \\beta_1] = {b2_1} + ({b2_2}) = 0$，严格正交。",
           "checker": "check_matmul_dims",
@@ -5804,8 +5804,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "逐分量相减。",
-              "prompt_zh": "逐分量相减。"
+              "text_zh": "先用投影系数恢复投影向量，再逐分量相减。用内积检验正交性。",
+              "prompt_zh": "先用投影系数恢复投影向量，再逐分量相减。用内积检验正交性。"
             },
             {
               "level": 2,
@@ -5888,8 +5888,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "减去 $(1,0,0,0)^T$ 和 $(0,1,0,0)^T$。",
-                "prompt_zh": "减去 $(1,0,0,0)^T$ 和 $(0,1,0,0)^T$。"
+                "text_zh": "前两条正交向量分别沿哪条坐标轴？检查去掉这两个方向的分量后，还剩下哪些坐标。",
+                "prompt_zh": "前两条正交向量分别沿哪条坐标轴？检查去掉这两个方向的分量后，还剩下哪些坐标。"
               },
               {
                 "level": 2,
@@ -5931,8 +5931,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "除以范数 $2$。",
-                "prompt_zh": "除以范数 $2$。"
+                "text_zh": "要在保留方向的同时把长度调成一，所乘的正数与原长度有什么关系？",
+                "prompt_zh": "要在保留方向的同时把长度调成一，所乘的正数与原长度有什么关系？"
               },
               {
                 "level": 2,
@@ -11170,7 +11170,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u06.t09.s4",
           "answer_type": "symbolic",
-          "prompt_zh": "由上三角方程组 $R\\hat{x} = Q^T b$ 的第二行 $2\\hat{x}_2 = {b}$，直接回代解出 $\\hat{x}_2$。",
+          "prompt_zh": "用三角方程组 $R\\hat x=Q^Tb$ 回代，先求第二个分量 $\\hat x_2$。",
           "action_zh": "$\\hat{x}_2 = \\frac{{b}}{2} = {x2}$。",
           "why_zh": "用 $A = QR$ 代入正规方程 $A^T A\\hat{x} = A^T b$ 得 $R^T Q^T Q R\\hat{x} = R^T Q^T b$，消去可逆 $R^T$ 即得 $R\\hat{x} = Q^T b$。",
           "checker": "check_least_squares_projection",
@@ -11180,8 +11180,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $2\\hat{x}_2 = {b}$。",
-              "prompt_zh": "解 $2\\hat{x}_2 = {b}$。"
+              "text_zh": "看第二行主元在右端向量里对应哪一个分量，再用这个主元作除数。",
+              "prompt_zh": "看第二行主元在右端向量里对应哪一个分量，再用这个主元作除数。"
             },
             {
               "level": 2,
@@ -11223,8 +11223,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a} - {x2}$ 并组合。",
-              "prompt_zh": "计算 $\\textstyle {a} - {x2}$ 并组合。"
+              "text_zh": "用第一行求出剩余分量，再按原始未知量的顺序写答案，别按回代的先后排列。",
+              "prompt_zh": "用第一行求出剩余分量，再按原始未知量的顺序写答案，别按回代的先后排列。"
             },
             {
               "level": 2,
