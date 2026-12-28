@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { DESKTOP_SETTLING_SELECTOR, DESKTOP_USABLE_SELECTOR } from './content-ready.mjs';
+import { DESKTOP_SETTLING_SELECTOR, DESKTOP_USABLE_SELECTOR, hasControlPixels, isControlRect } from './content-ready.mjs';
 import net from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
+export { captureControlPixels } from './content-ready.mjs';
 
 export function isAbortedNavigationError(error) {
   if (!error) return false;
@@ -12,14 +13,14 @@ export function isAbortedNavigationError(error) {
 export async function safeLoadDesktopURL(
   contents,
   targetUrl,
-  { maxRetries = 2, retryDelayMs = 200, settleDelayMs = 60 } = {},
+  { maxRetries = 2, retryDelayMs = 200, settleDelayMs = 60, forceReload = false } = {},
 ) {
   if (!contents || contents.isDestroyed?.()) return false;
   const target = new URL(targetUrl);
   const currentUrl = contents.getURL?.() || '';
   try {
     const cur = new URL(currentUrl);
-    if (cur.origin === target.origin && cur.pathname === target.pathname && !contents.isLoadingMainFrame?.()) {
+    if (!forceReload && cur.origin === target.origin && cur.pathname === target.pathname && !contents.isLoadingMainFrame?.()) {
       return true;
     }
   } catch { /* Blank or unparseable URL proceeds to loadURL. */ }
@@ -34,7 +35,8 @@ export async function safeLoadDesktopURL(
       if (settleDelayMs > 0) await delay(settleDelayMs);
       if (contents.isDestroyed?.()) return false;
       const settledUrl = contents.getURL?.() || '';
-      if (settledUrl.startsWith(target.origin + '/')) return true;
+      // A cancelled reload can leave the old URL and document in place.
+      if (!forceReload && settledUrl.startsWith(target.origin + '/')) return true;
       if (attempt < maxRetries) {
         if (retryDelayMs > 0) await delay(retryDelayMs);
         continue;
@@ -82,32 +84,6 @@ export async function waitForLearningPage(url, signal = AbortSignal.timeout(1200
   return false;
 }
 
-// WebContentsView can have a visible learning control before Windows supplies
-// a display surface. Request a real Chromium composited frame in that case.
-export async function captureControlPixels(contents, rect, decode) {
-  try {
-    return (await contents.capturePage(rect)).toBitmap();
-  } catch (error) {
-    const debuggerSession = contents.debugger;
-    if (!debuggerSession || debuggerSession.isAttached() || contents.isDevToolsOpened()) throw error;
-    debuggerSession.attach('1.3');
-    try {
-      const { cssVisualViewport } = await debuggerSession.sendCommand('Page.getLayoutMetrics');
-      const clip = { ...rect, x: rect.x + cssVisualViewport.pageX, y: rect.y + cssVisualViewport.pageY, scale: 1 };
-      const { data } = await debuggerSession.sendCommand('Page.captureScreenshot', {
-        format: 'png', fromSurface: true, captureBeyondViewport: false, clip,
-      });
-      if (!data || data.length > 524288) throw new Error('Invalid startup control frame');
-      const png = Buffer.from(data, 'base64');
-      if (decode) return decode(png);
-      const { nativeImage } = await import('electron');
-      return nativeImage.createFromBuffer(png).toBitmap();
-    } finally {
-      if (debuggerSession.isAttached()) debuggerSession.detach();
-    }
-  }
-}
-
 // Keep background readers out of the first six loopback connections. They
 // share the same host as auth, appearance, the workspace and the model picker.
 // Only the initial chat page's non-interactive reads can wait, never mutations.
@@ -124,7 +100,7 @@ const CHAT_BACKGROUND_READS = new Set([
  * Only release the renderer's API calls once the native host admits the page.
  * External websites and the learning browser have their own session partitions.
  */
-export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSignal.timeout(15000)) {
+export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSignal.timeout(240000)) {
   const entry = new URL(url);
   const frontend = entry.origin;
   const prioritizeChat = entry.pathname === '/chat' && !entry.search && !entry.hash;
@@ -133,9 +109,18 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const id = randomUUID();
   let painted;
   const frame = new Promise(resolve => { painted = resolve; });
-  const watch = () => contents.send('desktop:observe-content', id, DESKTOP_USABLE_SELECTOR, DESKTOP_SETTLING_SELECTOR);
+  const controller = new AbortController();
+  let invalidate;
+  const invalidated = new Promise(resolve => { invalidate = resolve; });
+  const usable = () => !controller.signal.aborted && !signal.aborted && !contents.isDestroyed();
   let observing = true;
   let pending = true;
+  let domReady = false;
+  const watch = () => {
+    domReady = true;
+    // The renderer has its own observation timeout. Start it only on admission.
+    if (!pending && observing && usable()) contents.send('desktop:observe-content', id, DESKTOP_USABLE_SELECTOR, DESKTOP_SETTLING_SELECTOR);
+  };
   const trusted = (event, nonce) => observing && !pending && nonce === id && !contents.isDestroyed() &&
     event.sender === contents && event.senderFrame === contents.mainFrame &&
     event.senderFrame?.url.startsWith(frontend + '/');
@@ -152,28 +137,17 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   };
   let capturing = false;
   const verifyControl = async (event, nonce, rect) => {
-    if (capturing || !trusted(event, nonce) || !rect || ![rect.x, rect.y, rect.width, rect.height].every(Number.isInteger) ||
-        rect.x < 0 || rect.y < 0 || rect.width < 1 || rect.width > 256 || rect.height < 1 || rect.height > 96) return;
+    if (capturing || !trusted(event, nonce) || !isControlRect(rect)) return;
     capturing = true;
     try {
-      // A child WebContentsView can have a visible control while Chromium parks
-      // its RAF callbacks. Ask the compositor for that actual control's pixels.
-      // No pixels leave this function; an empty/solid canvas is not a rendered control.
-      const bitmap = await captureControlPixels(contents, rect);
-      for (let offset = 4; offset + 3 < bitmap.length; offset += 4) {
-        if (bitmap[offset + 3] && (bitmap[offset] !== bitmap[0] || bitmap[offset + 1] !== bitmap[1] ||
-            bitmap[offset + 2] !== bitmap[2])) {
-          observe(event, nonce);
-          return;
-        }
-      }
+      if (await hasControlPixels(contents, rect)) observe(event, nonce);
     } catch { /* Navigation may have replaced that frame. */ }
     finally { capturing = false; }
   };
   function dispose() {
     if (pending) { release(false); return; }
-    finishReads(!signal.aborted && !contents.isDestroyed());
-    signal.removeEventListener('abort', dispose);
+    finishReads(usable());
+    signal.removeEventListener('abort', cancel);
     stopObserving();
   }
   function stopObserving() {
@@ -188,8 +162,6 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   contents.on('dom-ready', watch);
   ipc.on('desktop:usable-frame', observe);
   ipc.on('desktop:visible-control', verifyControl);
-  signal.addEventListener('abort', dispose, { once: true });
-  const controller = new AbortController();
   let navigating = false;
   let settle;
   const admission = new Promise(resolve => { settle = resolve; });
@@ -203,24 +175,25 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     settleReads = null;
   }
   function release(allowed) {
-    if (!pending) {
-      if (!allowed) finishReads(false);
-      return;
+    if (!allowed && !controller.signal.aborted) {
+      // This is irreversible even if loadURL or an earlier frame already succeeded.
+      controller.abort();
+      invalidate(false);
+      signal.removeEventListener('abort', cancel);
+      stopObserving();
+      finishReads(false);
+      if (navigating && !contents.isDestroyed()) contents.stop();
     }
+    if (!pending) return;
     pending = false;
     if (allowed && prioritizeChat) {
       // A redirect or failed picker must never stall the rest of the shell.
       readsTimer = setTimeout(() => finishReads(true), 6000);
     } else finishReads(allowed);
-    signal.removeEventListener('abort', cancel);
-    if (!allowed) {
-      dispose();
-      controller.abort();
-      if (navigating && !contents.isDestroyed()) contents.stop();
-    }
     settle(allowed);
+    if (allowed && domReady) watch();
   }
-  function cancel() { controller.abort(); release(false); }
+  function cancel() { release(false); }
   signal.addEventListener('abort', cancel, { once: true });
   requests.onBeforeRequest({ urls: ['http://127.0.0.1/*', 'ws://127.0.0.1/*'] }, (details, done) => {
     const request = new URL(details.url);
@@ -228,7 +201,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     const serviceCall = origin === api || (origin === frontend && /^\/(?:api|ws|health)(?:\/|$)/.test(request.pathname));
     if (details.webContentsId !== contents.id || !serviceCall) return done({ cancel: false });
     const background = prioritizeChat && details.method === 'GET' && CHAT_BACKGROUND_READS.has(request.pathname);
-    void (background ? reads : admission).then(allowed => done({ cancel: !allowed || contents.isDestroyed() }));
+    void (background ? reads : admission).then(allowed => done({ cancel: !allowed || !usable() }));
   });
   if (signal.aborted) cancel();
   const available = waitForFrontend(url, controller.signal);
@@ -248,7 +221,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
       navigating = false;
     }
   }).catch(() => false);
-  return { available, loaded, release, frame, dispose };
+  return { available, loaded, release, frame, usable, invalidated, dispose };
 }
 
 export async function handoffDesktopPage({ preload, navigate, paint, health, runtimeId, current, mount, timeout = 30000 }) {
@@ -266,27 +239,47 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
   });
   const positive = async promise => {
     if (await promise !== true) throw new Error('No usable frame');
+    return true;
   };
-  const load = async () => {
-    if (!preload || !await preload.loaded) {
-      assertCurrent();
-      if (!await navigate()) throw new Error('Desktop navigation failed');
-    }
+  const reusable = () => preload?.usable?.() === true;
+  const loadedFrame = async () => {
+    if (!await preload.loaded || !reusable() || stage !== 'navigation') return false;
     assertCurrent();
     stage = 'first paint';
-    await positive(paint());
+    return positive(paint());
   };
   const handoff = async () => {
-    const candidates = [load()];
-    if (preload) candidates.push(positive(preload.frame));
-    try { await Promise.any(candidates); }
-    catch { throw new Error(`No usable desktop frame during ${stage}`); }
-    assertCurrent();
-    stage = 'backend health';
-    const result = await health();
-    assertCurrent();
-    if (!runtimeId || result?.runtimeId !== runtimeId || result.healthy !== true) {
-      throw new Error('Desktop runtime health or identity mismatch');
+    // At most two attempts under the same deadline: an admitted preview,
+    // then (only if invalidated) a new document with its own health check.
+    for (let reuse = reusable(); ; reuse = false) {
+      assertCurrent();
+      stage = 'navigation';
+      try {
+        if (reuse) {
+          // A trusted frame can precede loadURL. Cancellation must also wake
+          // a handoff stuck waiting for navigation or a parked frame.
+          const first = Promise.any([loadedFrame(), positive(preload.frame)]);
+          const painted = await (preload.invalidated ? Promise.race([first, preload.invalidated]) : first);
+          if (!painted || !reusable()) continue;
+        } else {
+          preload?.release?.(false);
+          if (!await navigate({ forceReload: Boolean(preload) })) throw new Error('Desktop navigation failed');
+          assertCurrent();
+          stage = 'first paint';
+          await positive(paint());
+        }
+      } catch {
+        assertCurrent();
+        throw new Error(`No usable desktop frame during ${stage}`);
+      }
+      assertCurrent();
+      stage = 'backend health';
+      const result = await health();
+      assertCurrent();
+      if (!runtimeId || result?.runtimeId !== runtimeId || result.healthy !== true) {
+        throw new Error('Desktop runtime health or identity mismatch');
+      }
+      if (!reuse || reusable()) break;
     }
     stage = 'mount';
     await mount(assertCurrent);

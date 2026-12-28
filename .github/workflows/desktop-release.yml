@@ -83,6 +83,17 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       targets: ${{ steps.plan.outputs.targets }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            dt-src/deeptutor/api
+            dt-src/deeptutor/runtime
+            dt-src/deeptutor/services/net
+            dt-src/scripts
+      - name: Verify the lazy API router index before building desktop packages
+        run: python -I -B dt-src/scripts/build_router_index.py --check
       - name: Compute build matrix
         id: plan
         env:

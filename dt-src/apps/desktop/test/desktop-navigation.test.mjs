@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { test } from 'node:test';
 import {
   captureControlPixels,
+  handoffDesktopPage,
   isAbortedNavigationError,
   prepareDesktopPage,
   safeLoadDesktopURL,
@@ -34,6 +35,7 @@ test('a prepared renderer waits for an admitted service and its own painted fram
     });
     assert.deepEqual(await observe({ url: origin + '/api/settings', webContentsId: 24 }), { cancel: false });
     assert.equal(admitted, false);
+    assert.equal(nonce, undefined, 'the renderer observation timer must not run during backend startup');
     // Any frame notification sent before admission release (while /api/* is blocked) must be ignored.
     let earlyConfirmed = false;
     void page.frame.then(() => { earlyConfirmed = true; });
@@ -41,6 +43,7 @@ test('a prepared renderer waits for an admitted service and its own painted fram
     await Promise.resolve();
     assert.equal(earlyConfirmed, false);
     page.release(true);
+    assert.ok(nonce);
     await request;
     let confirmed = false;
     void page.frame.then(() => { confirmed = true; });
@@ -128,6 +131,94 @@ test('only background reads for the initial chat wait for handoff, and cancellat
     assert.equal(attempt.released(), true);
     assert.equal(await attempt.page.frame, false);
   }
+});
+
+test('cancelled API reads force a clean same-URL navigation even after loaded or a positive preload frame', async t => {
+  const server = createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const url = origin + '/chat';
+  for (const mode of ['abort', 'release', 'after-frame']) {
+    const ipc = new EventEmitter();
+    const controller = new AbortController();
+    let listener, nonce;
+    const calls = [];
+    const contents = Object.assign(new EventEmitter(), {
+      id: 19, mainFrame: { url }, getURL: () => url, isDestroyed: () => false,
+      session: { webRequest: { onBeforeRequest(_filter, fn) { listener = fn; } } },
+      send: (_channel, id) => { nonce = id; },
+      loadURL: async next => { assert.equal(next, url); calls.push('load'); contents.emit('dom-ready'); },
+    });
+    const preload = prepareDesktopPage(contents, url, origin, ipc, controller.signal);
+    assert.equal(await preload.loaded, true);
+    const path = mode === 'after-frame' ? '/api/sessions' : '/api/modules?view=navigation';
+    const queued = new Promise(done => listener({ url: origin + path, method: 'GET', webContentsId: 19 }, done));
+    if (mode === 'after-frame') {
+      preload.release(true);
+      ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce);
+      assert.equal(await preload.frame, true);
+    }
+    if (mode === 'release') preload.release(false);
+    else controller.abort();
+    assert.deepEqual(await queued, { cancel: true });
+    assert.equal(listener, undefined);
+    preload.release(true); // a late backend-ready must never revive the old document
+    assert.equal(await handoffDesktopPage({
+      preload, current: () => true, runtimeId: 'new', timeout: 500,
+      navigate: options => safeLoadDesktopURL(contents, url, options),
+      paint: async () => { calls.push('paint'); return true; },
+      health: async () => { calls.push('health'); return { healthy: true, runtimeId: 'new' }; },
+      mount: () => { calls.push('mount'); },
+    }), true);
+    assert.deepEqual(calls, ['load', 'load', 'paint', 'health', 'mount'], mode);
+    assert.equal(preload.usable(), false);
+    assert.equal(ipc.listenerCount('desktop:visible-control'), 0);
+  }
+});
+
+test('cancellation during paint or the identity check cannot authorize a stale mount', async () => {
+  for (const cancelAt of ['paint', 'health']) {
+    const calls = [];
+    let cancel;
+    let usable = true;
+    const invalidated = new Promise(resolve => { cancel = () => { usable = false; resolve(false); }; });
+    const preload = {
+      loaded: Promise.resolve(true), frame: new Promise(() => {}), invalidated,
+      usable: () => usable, dispose() {},
+    };
+    const result = await handoffDesktopPage({
+      preload, current: () => true, runtimeId: 'new', timeout: 500,
+      navigate: async options => { assert.equal(options.forceReload, true); calls.push('load'); return true; },
+      paint: async () => {
+        calls.push('paint');
+        if (usable && cancelAt === 'paint') { cancel(); return new Promise(() => {}); }
+        return true;
+      },
+      health: async () => {
+        calls.push('health');
+        if (usable && cancelAt === 'health') cancel();
+        return { healthy: true, runtimeId: 'new' };
+      },
+      mount: () => { calls.push('mount'); },
+    });
+    assert.equal(result, true);
+    const prior = cancelAt === 'health' ? ['paint', 'health'] : ['paint'];
+    assert.deepEqual(calls, [...prior, 'load', 'paint', 'health', 'mount']);
+  }
+});
+
+test('forced navigation cannot accept the dirty URL left behind by ERR_ABORTED', async () => {
+  const url = 'http://127.0.0.1:41234/chat';
+  let loads = 0;
+  const contents = {
+    isDestroyed: () => false, getURL: () => url,
+    loadURL: async () => { loads++; throw new Error('ERR_ABORTED (-3)'); },
+  };
+  await assert.rejects(safeLoadDesktopURL(contents, url, {
+    forceReload: true, maxRetries: 1, retryDelayMs: 0, settleDelayMs: 0,
+  }), /ERR_ABORTED/);
+  assert.equal(loads, 2);
 });
 
 test('a mixed-ownership host waits for usable HTML or its same-origin login redirect', async t => {
