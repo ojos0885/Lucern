@@ -6118,41 +6118,41 @@
         {
           "sc": "相距1 m，Q向上过零比P向上过零晚0.5 s",
           "ok": "2 m/s",
-          "w1": "4 m/s",
-          "w2": "6 m/s",
-          "w3": "8 m/s",
+          "w1": "0.4 m/s",
+          "w2": "0.5 m/s",
+          "w3": "约0.667 m/s",
           "proof": "两位移记录的时间差为0.5 s。"
         },
         {
           "sc": "相距2 m，Q正速度峰比P正速度峰晚0.5 s",
           "ok": "4 m/s",
-          "w1": "6 m/s",
-          "w2": "8 m/s",
-          "w3": "10 m/s",
+          "w1": "0.8 m/s",
+          "w2": "1 m/s",
+          "w3": "约1.33 m/s",
           "proof": "两速度峰是同相事件。"
         },
         {
           "sc": "相距3 m，Q正速度峰比P位移向上过零晚0.5 s",
           "ok": "6 m/s",
-          "w1": "8 m/s",
-          "w2": "10 m/s",
-          "w3": "2 m/s",
+          "w1": "1.2 m/s",
+          "w2": "1.5 m/s",
+          "w3": "约2 m/s",
           "proof": "两个标记对应同一相位。"
         },
         {
           "sc": "相距4 m，Q负加速度峰比P正位移峰晚0.5 s",
           "ok": "8 m/s",
-          "w1": "10 m/s",
+          "w1": "1.6 m/s",
           "w2": "2 m/s",
-          "w3": "4 m/s",
+          "w3": "约2.67 m/s",
           "proof": "加速度与位移反相。"
         },
         {
           "sc": "相距5 m，Q加速度从正到负过零比P正速度峰晚0.5 s",
           "ok": "10 m/s",
           "w1": "2 m/s",
-          "w2": "4 m/s",
-          "w3": "6 m/s",
+          "w2": "2.5 m/s",
+          "w3": "约3.33 m/s",
           "proof": "简谐运动的加速度与位移符号相反。加速度从正到负过零时，位移向上过零，速度分量达到正的最大值。"
         }
       ],
@@ -6226,7 +6226,7 @@
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
             "B": "formula_misapplied",
-            "D": "domain_boundary_omitted"
+            "D": "hp_wave_multi_sol_dir_err"
           },
           "hints": [
             {
@@ -6281,7 +6281,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hp_wave_multi_sol_dir_err"
         }
       ],
       "unseen_transfer": {
@@ -6489,7 +6489,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hp_wave_multi_sol_dir_err"
         }
       ]
     },
