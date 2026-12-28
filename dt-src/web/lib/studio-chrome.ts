@@ -26,7 +26,7 @@ const EMPTY_TASK: StudioTaskSnapshot = {
 };
 
 let zenModeState = false;
-let pdfInkState: PdfInkMode = "paper";
+let pdfInkState: PdfInkMode = "adaptive";
 let taskSnapshot: StudioTaskSnapshot = EMPTY_TASK;
 let hydrated = false;
 let detachDesktopTheme: (() => void) | null = null;
@@ -79,7 +79,7 @@ export function hydrateStudioChrome(): void {
   hydrated = true;
   zenModeState = browserStorage.readRaw("local", ZEN_MODE_KEY) === "1";
   const rawInk = browserStorage.readRaw("local", PDF_INK_KEY);
-  pdfInkState = rawInk === "adaptive" ? "adaptive" : "paper";
+  pdfInkState = rawInk === "paper" ? "paper" : "adaptive";
   syncDocumentAttributes();
   zenListeners.forEach((listener) => listener());
   pdfInkListeners.forEach((listener) => listener());
@@ -123,7 +123,7 @@ export function getPdfInkModeSnapshot(): PdfInkMode {
 }
 
 export function getServerPdfInkModeSnapshot(): PdfInkMode {
-  return "paper";
+  return "adaptive";
 }
 
 export function subscribePdfInkMode(listener: () => void): () => void {
@@ -233,7 +233,7 @@ export function triggerStudioPalette(action: "open" | "toggle" | "close" = "open
 /** Test-only helper to reset singleton module state cleanly between specs. */
 export function resetStudioChromeForTest(): void {
   zenModeState = false;
-  pdfInkState = "paper";
+  pdfInkState = "adaptive";
   taskSnapshot = EMPTY_TASK;
   paletteContextActions = EMPTY_PALETTE_CONTEXT_ACTIONS;
   hydrated = false;

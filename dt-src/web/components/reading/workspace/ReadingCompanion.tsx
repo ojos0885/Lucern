@@ -53,6 +53,8 @@ import { buildChatOutline, scrollToChatTurn } from "@/lib/chat-outline";
 import { copyText } from "@/lib/clipboard";
 import { buildConversationNotebookSave } from "@/lib/conversation-notebook-save";
 import { setReadingViewport } from "@/lib/reading-turn-state";
+import type { ReadingLocatorStore } from "./reading-locator";
+import { ReadingLocatorRegion } from "./ReadingLocatorRegion";
 import {
   buildSearchScopePayload,
   readSearchScope,
@@ -232,6 +234,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   activeConversation,
   linkedSessionIds,
   activeLocator,
+  pageStore,
   selection,
   onClearSelection,
   onOpenLinker,
@@ -257,6 +260,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   linkedSessionIds: string[];
   /** Where the reader is, used to write a placeholder about this page. */
   activeLocator: number;
+  pageStore?: ReadingLocatorStore;
   selection: { quote: string; locator: number } | null;
   onClearSelection: () => void;
   onOpenLinker: () => void;
@@ -404,6 +408,15 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const viewerPanelRef = useRef<SessionViewerPanelHandle | null>(null);
 
   const currentPage = Math.max(1, Math.floor(activeLocator || 1));
+  // Only the page link follows every viewport notification. The composer and
+  // section lookups keep the workspace's settled-page cadence.
+  const pageLink = (page: number) => (
+    <button type="button" onClick={() => onJumpToLocator?.(page)}
+      disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page })}
+      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground hover:text-primary">
+      {t(material?.render_mode === "pdf" ? "reader.margin.page" : "reader.margin.section", { page })}
+    </button>
+  );
   const sectionCheckpointKey =
     !isVideo && material && scopePageRange && scopePageRange.pageTo > scopePageRange.pageFrom
       ? `${material.material_id}:${scopePageRange.pageFrom}-${scopePageRange.pageTo}`
@@ -1141,11 +1154,9 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => onJumpToLocator?.(currentPage)}
-            disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page: currentPage })}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted-foreground hover:text-primary">
-            {t(material.render_mode === "pdf" ? "reader.margin.page" : "reader.margin.section", { page: currentPage })}
-          </button>
+          {pageStore ? (
+            <ReadingLocatorRegion store={pageStore}>{pageLink}</ReadingLocatorRegion>
+          ) : pageLink(currentPage)}
         </div>
       )}
       <div id={`${tabId}-panel`} className="flex min-h-0 min-w-0 flex-1 flex-col"

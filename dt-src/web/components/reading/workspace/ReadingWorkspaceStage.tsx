@@ -60,6 +60,7 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
   onHeadingsChange,
   onActiveHeadingChange,
   onLocatorChange,
+  onSearchOpen,
   reportViewportLocator,
   headingJump,
   cameFromQuestions,
@@ -112,6 +113,7 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
   onHeadingsChange: (headings: ReaderHeading[]) => void;
   onActiveHeadingChange: (id: string | null) => void;
   onLocatorChange: (locator: number) => void;
+  onSearchOpen?: () => void;
   reportViewportLocator: (locator: number) => void;
   headingJump: {
     id: string;
@@ -196,6 +198,8 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
             onHeadingsChange={onHeadingsChange}
             onActiveHeadingChange={onActiveHeadingChange}
             onLocatorChange={onLocatorChange}
+            onSearchOpen={onSearchOpen}
+            workspaceId={workspaceId}
             headingJump={headingJump}
             ownAnnotationList={cameFromQuestions}
             bookmarks={bookmarks}

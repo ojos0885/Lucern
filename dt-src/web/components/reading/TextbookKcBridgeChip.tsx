@@ -4,7 +4,10 @@ import Tooltip from "@/shared/ui/Tooltip";
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { readSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
+import { textbookSubject } from "./textbook-subject";
+import type { AtlasPackCatalogItem } from "@/features/pedagogy/transport/atlas-packs-api";
 import { ArrowUpRight, BookOpen, Link2, Loader2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { StemSubjectCatalogItem } from "@/features/pedagogy/data/stem-atlas-catalog";
@@ -14,6 +17,11 @@ import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { normalizeWorkspaceId } from "@/shared/reading/pdf-precise-anchor";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+
+const TextbookPackDownload = dynamic(
+  () => import("./TextbookPackDownload").then((m) => m.TextbookPackDownload),
+  { ssr: false },
+);
 
 const LazyDialog = dynamic(
   () => import("@/shared/ui/Dialog").then((m) => m.Dialog),
@@ -46,8 +54,9 @@ export function TextbookKcBridgeChip({
   const [open, setOpen] = useState(false);
   const [subjects, setSubjects] = useState<readonly StemSubjectCatalogItem[]>([]);
   const [links, setLinks] = useState<TextbookKcLinkResponse[]>([]);
-  const [loadingLinks, setLoadingLinks] = useState(false);
-  const [subjectId, setSubjectId] = useState<string>("j_chem");
+  const [loadingLinks, setLoadingLinks] = useState(true);
+  const [chosenSubject, setChosenSubject] = useState("");
+  const [focus, setFocus] = useState("");
   const [outline, setOutline] = useState<AtlasSubjectOutlineResponse | null>(
     null,
   );
@@ -58,60 +67,69 @@ export function TextbookKcBridgeChip({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refreshLinks = useCallback(async () => {
-    if (!materialId) return;
-    setLoadingLinks(true);
-    try {
-      const { listTextbookKcLinks } = await import("@/lib/learning-api");
-      const items = await listTextbookKcLinks(materialId, workspaceId);
-      setLinks(items);
-    } catch {
-      // Keep chip usable even if links fail to load initially.
-    } finally {
-      setLoadingLinks(false);
-    }
-  }, [materialId, workspaceId]);
-
+  const [packs, setPacks] = useState<readonly AtlasPackCatalogItem[]>([]);
+  const [attempt, retry] = useState(0);
+  const [outlineFailed, setOutlineFailed] = useState(false);
   useEffect(() => {
-    if (!open) return;
+    if (!open || !materialId) return;
     let cancelled = false;
-    void import("@/features/pedagogy/data/stem-atlas-catalog").then((mod) => {
-      if (!cancelled) {
-        setSubjects(mod.STEM_ATLAS_SUBJECTS);
-      }
+    setLoadingLinks(true);
+    setError(null);
+    setOutlineFailed(false);
+    // Course packs are optional desktop downloads. Never install one or request
+    // a missing outline just because the reader opened the link dialog.
+    void Promise.all([
+      import("@/features/pedagogy/data/stem-atlas-catalog"),
+      import("@/lib/learning-api").then((mod) => mod.listTextbookKcLinks(materialId, workspaceId)).catch(() => []),
+      import("@/features/pedagogy/transport/atlas-packs-api").then((mod) => mod.fetchAtlasPackCatalog()).catch(() => null),
+    ]).then(([catalog, items, installed]) => {
+      if (cancelled) return;
+      setSubjects(catalog.STEM_ATLAS_SUBJECTS);
+      setLinks(items);
+      setPacks(installed?.packs ?? []);
+      setFocus(readSubjectFocusScope(workspaceId));
+    }).catch(() => {
+      if (!cancelled) setOutlineFailed(true);
+    }).finally(() => {
+      if (!cancelled) setLoadingLinks(false);
     });
-    void refreshLinks();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, refreshLinks]);
+    return () => { cancelled = true; };
+  }, [open, materialId, workspaceId, attempt]);
 
+  const subjectId = chosenSubject || textbookSubject(subjects, links, currentLocator, materialTitle ?? "", focus);
+  const missingPack = packs.find((p) => p.subject_id === subjectId && !p.installed);
   useEffect(() => {
-    if (!open || !subjectId) return;
+    if (!open || loadingLinks) return;
+    setOutline(null);
+    setUnitId("");
+    setAtlasKcId("");
+    setLoadingOutline(false);
+    if (!subjectId || missingPack) return;
+    setOutlineFailed(false);
     let cancelled = false;
     setLoadingOutline(true);
     void import("@/features/pedagogy/transport/stem-atlas-api")
       .then((mod) => mod.fetchStemSubjectOutline(subjectId, { workspaceId }))
       .then((res) => {
         if (cancelled) return;
+        if (res.subject_id !== subjectId || !res.units?.length) {
+          setOutlineFailed(true);
+          return;
+        }
         setOutline(res);
-        const firstUnit = res.units?.[0];
+        const firstUnit = res.units[0];
         const firstKc = firstUnit?.topics?.[0]?.sub_kcs?.[0];
         setUnitId(firstUnit?.unit_id ?? "");
         setAtlasKcId(firstKc?.sub_kc_id ?? "");
       })
       .catch(() => {
-        if (!cancelled) {
-          setOutline(null);
-        }
+        if (!cancelled) setOutlineFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoadingOutline(false);
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, subjectId, workspaceId]);
+    return () => { cancelled = true; };
+  }, [open, loadingLinks, subjectId, missingPack, workspaceId]);
 
   const activeUnit = outline?.units?.find((u) => u.unit_id === unitId);
   const unitKcs =
@@ -123,8 +141,10 @@ export function TextbookKcBridgeChip({
       currentLocator >= item.locator_from && currentLocator <= item.locator_to,
   ).length;
 
+  const canBind = !saving && !loadingLinks && !loadingOutline && !missingPack && !outlineFailed &&
+    !!materialId && !!subjectId && !!selectedKc && outline?.subject_id === subjectId;
   const handleSaveLink = async () => {
-    if (!materialId || !subjectId || !atlasKcId || saving) return;
+    if (!canBind) return;
     setSaving(true);
     setError(null);
     try {
@@ -173,7 +193,10 @@ export function TextbookKcBridgeChip({
           type="button"
           data-testid="textbook-kc-bridge-trigger"
           aria-label={t("phase1_ui.textbookBridge.chipLabel")}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setLoadingLinks(true);
+            setOpen(true);
+          }}
           className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--dt-radius-md)] border px-2 text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
             currentPageLinkCount > 0
               ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
@@ -218,6 +241,17 @@ export function TextbookKcBridgeChip({
               </div>
             ) : null}
 
+            {missingPack && !loadingLinks ? (
+              <TextbookPackDownload
+                key={missingPack.subject_id}
+                pack={missingPack}
+                onInstalled={(id) => setPacks((rows) => rows.filter((p) => p.subject_id !== id))}
+              />
+            ) : outlineFailed && !loadingLinks ? (
+              <button type="button" className="text-sm underline" onClick={() => retry((n) => n + 1)}>
+                {t("phase1_ui.textbookBridge.retryOutline")}
+              </button>
+            ) : null}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
                 <span className="text-[12.5px] font-medium text-[var(--foreground-secondary)]">
@@ -226,9 +260,14 @@ export function TextbookKcBridgeChip({
                 <select
                   data-testid="bridge-subject-select"
                   value={subjectId}
-                  onChange={(event) => setSubjectId(event.target.value)}
+                  disabled={loadingLinks || saving}
+                  onChange={(event) => {
+                    setChosenSubject(event.target.value);
+                    setError(null);
+                  }}
                   className="min-h-[44px] rounded-[var(--dt-radius-md)] border border-[var(--input)] bg-[var(--background)] px-2.5 text-[13px] text-[var(--foreground)]"
                 >
+                  <option value="" disabled>{t("phase1_ui.textbookBridge.subjectLabel")}</option>
                   {subjects.map((subj) => (
                     <option key={subj.subjectId} value={subj.subjectId}>
                       {zh ? subj.nameZh : subj.nameEn}
@@ -308,7 +347,7 @@ export function TextbookKcBridgeChip({
               <button
                 type="button"
                 data-testid="bridge-save-btn"
-                disabled={saving || !atlasKcId}
+                disabled={!canBind}
                 onClick={() => void handleSaveLink()}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-4 text-[13px] font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
               >

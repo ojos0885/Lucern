@@ -58,6 +58,9 @@ export function ReadingRangeRegion({ store, material, children }: {
         setDebouncedLocator(store.get());
       }, 300);
     });
+    // Restore can land in a sibling's layout effect before the subscription.
+    // Keep later section lookup and composer updates debounced.
+    setDebouncedLocator(store.get());
     return () => {
       if (timer !== null) {
         window.clearTimeout(timer);

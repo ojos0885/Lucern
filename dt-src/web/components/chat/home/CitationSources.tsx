@@ -490,12 +490,13 @@ export default function CitationSources({
       Boolean(citation.documentKey) &&
       visualInspected.has(`${citation.documentKey}:${citation.readerPage}`);
     return (
-    <div key={citation.key} className="flex max-w-full flex-col items-start gap-0.5">
+    <div key={citation.key} className="flex min-w-0 max-w-full flex-col items-start gap-0.5">
       {/* The excerpt rides on BOTH the hover tooltip and the native title: the
           title is what accessibility tooling and the citation acceptance reader
           (dt-flash-accept) use to state which text the card claims. */}
       <Tooltip
         label={citation.title}
+        className="min-w-0 max-w-full"
         description={citation.excerpt || undefined}
         as="span"
       >
@@ -521,11 +522,11 @@ export default function CitationSources({
         onBlur={cancelHover}
         style={{ viewTransitionName: flipKey === citation.key ? "dt-citation-open" : undefined }}
         disabled={busy === citation.key}
-        className="group flex max-w-full items-center gap-2 rounded-lg border border-[color-mix(in_srgb,var(--foreground)_12%,var(--border))] px-2.5 py-1.5 text-left text-xs transition hover:border-[var(--primary)] hover:bg-[color-mix(in_srgb,var(--primary)_6%,transparent)] disabled:opacity-60"
+        className="group flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--foreground)_12%,var(--border))] px-2.5 py-1.5 text-left text-xs transition hover:border-[var(--primary)] hover:bg-[color-mix(in_srgb,var(--primary)_6%,transparent)] disabled:opacity-60"
       >
         <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--muted-foreground)]" />
         <span className="min-w-0 truncate font-medium text-[var(--foreground)]">{citation.title}</span>
-        <span className="shrink-0 text-[var(--muted-foreground)]">
+        <span className="shrink-0 whitespace-nowrap text-[var(--muted-foreground)]">
           {t("Page {{page}}", { page: citation.page })}
           {citation.printedPage ? ` ${t("(printed p.{{p}})", { p: citation.printedPage })}` : ""}
         </span>
@@ -576,24 +577,26 @@ export default function CitationSources({
   }
 
   return (
-    <div data-study-actions="" className="mt-3 flex flex-wrap items-center gap-2">
-      {primary.map(renderCard)}
-      {extra.length > 0 ? (
-        showAll ? (
-          extra.map(renderCard)
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowAll(true)}
-            className="text-xs text-[var(--muted-foreground)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
-          >
-            {primary.length > 0 || answerHasCitedPages
-              ? t("{{total}} additional retrieved sources", { total: extra.length })
-              : t("No page cited in the answer · {{total}} retrieved sources", { total: extra.length })}
-          </button>
-        )
-      ) : null}
-      {pageCitations.length > 0 && (<div ref={compareRef} className="relative w-fit max-w-full text-xs text-muted-foreground">
+    <div data-study-actions="" className="mt-3 flex min-w-0 max-w-full items-start gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {primary.map(renderCard)}
+        {extra.length > 0 ? (
+          showAll ? (
+            extra.map(renderCard)
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="text-xs text-[var(--muted-foreground)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
+            >
+              {primary.length > 0 || answerHasCitedPages
+                ? t("{{total}} additional retrieved sources", { total: extra.length })
+                : t("No page cited in the answer · {{total}} retrieved sources", { total: extra.length })}
+            </button>
+          )
+        ) : null}
+      </div>
+      {pageCitations.length > 0 && (<div ref={compareRef} className="relative w-fit shrink-0 whitespace-nowrap text-xs text-muted-foreground">
         <Tooltip label={t("Compare")} description={t("Formula areas may be garbled — trust the original page image.")} suppressed={compareOpen} side="top">
           <button
             type="button"

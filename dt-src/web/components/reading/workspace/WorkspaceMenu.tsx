@@ -125,8 +125,12 @@ export function WorkspaceMenu({
               role="menu"
               data-no-drag="true"
               aria-label={t("More")}
-              style={{ top: `${menuPos.top}px`, right: `${menuPos.right}px` }}
-              className="fixed z-modal max-h-[calc(100vh-4rem)] w-64 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-[12px] shadow-md dark:bg-[var(--popover)]"
+              style={{
+                top: menuPos.top,
+                right: menuPos.right,
+                maxHeight: `min(560px, 76dvh, calc(100dvh - ${menuPos.top + 12}px))`,
+              }}
+              className="fixed z-modal w-64 overflow-y-auto overscroll-contain rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-[12px] shadow-md dark:bg-[var(--popover)]"
             >
               {groups.map(([key, heading, items], index) => {
                 if (!items?.length) return null;

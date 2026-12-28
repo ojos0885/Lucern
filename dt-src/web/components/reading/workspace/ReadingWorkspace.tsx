@@ -530,6 +530,11 @@ export function ReadingWorkspacePage() {
     [reportViewport, setActiveLocator, setDocumentJump],
   );
 
+  const dismissOverlays = useCallback(() => {
+    if (!isDocked || panels.navigatorOverlay) setNavigatorOpen(false);
+    if (!companionDocked) setCompanionOpen(false);
+  }, [isDocked, panels.navigatorOverlay, companionDocked, setNavigatorOpen, setCompanionOpen]);
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center gap-2 bg-[var(--background)] text-[12px] text-[var(--muted-foreground)] dark:bg-[var(--background)]">
@@ -684,15 +689,7 @@ export function ReadingWorkspacePage() {
           <button
             type="button"
             className="absolute inset-0 z-20 bg-[var(--overlay)]"
-            onClick={() => {
-              // Only dismiss overlay sheets; docked companion stays open when closing an overlaid TOC.
-              if (!isDocked || panels.navigatorOverlay) {
-                setNavigatorOpen(false);
-              }
-              if (!companionDocked) {
-                setCompanionOpen(false);
-              }
-            }}
+            onClick={dismissOverlays}
             aria-label={t("Close panels")}
           />
         )}
@@ -789,6 +786,7 @@ export function ReadingWorkspacePage() {
               onHeadingsChange={setPageHeadings}
               onActiveHeadingChange={setActiveHeadingId}
               onLocatorChange={setActiveLocator}
+              onSearchOpen={dismissOverlays}
               reportViewportLocator={handleReportViewportLocator}
               headingJump={headingJump}
               cameFromQuestions={cameFromQuestions}
@@ -826,6 +824,7 @@ export function ReadingWorkspacePage() {
         {isDesktopWide !== null && companionOpen && (
           <ReadingRangeRegion store={locator} material={material}>{(activeLocator, scopePageRange) => (
           <ReadingCompanion
+            pageStore={locator}
             docked={companionDocked}
             onCloseSheet={handleToggleCompanion}
             briefSession={briefSession}
