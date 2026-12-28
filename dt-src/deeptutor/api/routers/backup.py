@@ -371,11 +371,7 @@ async def verify_backup(payload: VerifyRequest) -> dict[str, Any]:
         target, skipped = _resolve_backup_only_finished(home, payload.file)
         process = _run_tool(home, "verify", str(target))
         lines = _lines(process)
-        problems = [
-            line.strip()[2:]
-            for line in lines
-            if line.strip().startswith("- ")
-        ]
+        problems = [line.strip()[2:] for line in lines if line.strip().startswith("- ")]
         return {
             "ok": process.returncode == 0,
             "file": target.name,
@@ -410,11 +406,7 @@ async def restore_backup(payload: RestoreRequest) -> dict[str, Any]:
         target, skipped = _resolve_backup_only_finished(home, payload.file)
         process = _run_tool(home, "restore", str(target))
         lines = _lines(process)
-        problems = [
-            line.strip()[2:]
-            for line in lines
-            if line.strip().startswith("- ")
-        ]
+        problems = [line.strip()[2:] for line in lines if line.strip().startswith("- ")]
         restored_to = None
         verification = None
         for line in lines:
@@ -507,8 +499,6 @@ def download_backup(filename: str) -> FileResponse:
         media_type="application/zip",
         filename=target.name,
     )
-
-
 
 
 _tickets: dict[str, tuple[str, float]] = {}

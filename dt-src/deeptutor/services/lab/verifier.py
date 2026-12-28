@@ -162,7 +162,11 @@ async def verify_lab_equation(
         "equivalent": verdict,
         "reason": str(
             reason
-            or ("equivalent" if verdict is True else ("inequivalent" if verdict is False else "inconclusive"))
+            or (
+                "equivalent"
+                if verdict is True
+                else ("inequivalent" if verdict is False else "inconclusive")
+            )
         ),
         "normalized_a": latex_to_python_expr(clean_a) or clean_a,
         "normalized_b": latex_to_python_expr(clean_b) or clean_b,
@@ -237,7 +241,9 @@ async def verify_lab_steps(
     return {
         "steps": typed_steps,
         "earliest_error_step": earliest if confirmed_error else None,
-        "error_category": str(result.get("error_category")) if confirmed_error or complete else "unverified",
+        "error_category": str(result.get("error_category"))
+        if confirmed_error or complete
+        else "unverified",
         "socratic_followup": str(result.get("socratic_followup") or ""),
         "all_valid": complete,
         "verification_tier": str(result.get("verification_tier") or "deterministic_sympy"),

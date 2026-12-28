@@ -986,6 +986,7 @@ async def get_temporal_cognition(sync: bool = False):
     Read-only by default so repeated GET requests never mutate temporal_cognition.json.
     """
     import asyncio
+
     from deeptutor.services.memory.temporal_cognition import (
         get_temporal_cognition_snapshot,
     )
@@ -1005,6 +1006,7 @@ async def get_temporal_cognition(sync: bool = False):
 async def post_temporal_cognition(payload: TemporalCognitiveRecordRequest):
     """Record a learner epistemic state transition, preserving invalidated history."""
     import asyncio
+
     from deeptutor.services.memory.temporal_cognition import record_cognitive_state
 
     if payload.valid_from is not None and not payload.valid_from.strip():
@@ -1102,6 +1104,7 @@ async def get_memory_blindspots():
 async def dismiss_memory_blindspot(payload: BlindspotTagRequest):
     """Mark a blindspot mastered/dismissed without mutating FSRS scheduling state."""
     import asyncio
+
     from deeptutor.services.practice.closed_loop_engine import dismiss_blindspot_tag
     from deeptutor.services.session.sqlite_store import get_sqlite_session_store
 
@@ -1123,6 +1126,7 @@ async def dismiss_memory_blindspot(payload: BlindspotTagRequest):
 async def restore_memory_blindspot(payload: BlindspotTagRequest):
     """Restore a previously dismissed blindspot back into active awareness."""
     import asyncio
+
     from deeptutor.services.practice.closed_loop_engine import restore_dismissed_blindspot_tag
     from deeptutor.services.session.sqlite_store import get_sqlite_session_store
 

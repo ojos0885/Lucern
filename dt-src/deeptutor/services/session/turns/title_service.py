@@ -71,18 +71,30 @@ class SessionTitleService:
         return set()
 
     async def _maybe_generate_session_title(
-        self, *, execution: _TurnExecution, session_id: str, ui_language: str, allow_llm: bool = True,
+        self,
+        *,
+        execution: _TurnExecution,
+        session_id: str,
+        ui_language: str,
+        allow_llm: bool = True,
     ) -> None:
         if not session_id or session_id in self._titles_in_progress:
             return
         self._titles_in_progress.add(session_id)
         try:
-            await self._generate_session_title(execution, session_id, ui_language, allow_llm=allow_llm)
+            await self._generate_session_title(
+                execution, session_id, ui_language, allow_llm=allow_llm
+            )
         finally:
             self._titles_in_progress.discard(session_id)
 
     async def _generate_session_title(
-        self, execution: _TurnExecution, session_id: str, ui_language: str, *, allow_llm: bool = True,
+        self,
+        execution: _TurnExecution,
+        session_id: str,
+        ui_language: str,
+        *,
+        allow_llm: bool = True,
     ) -> None:
         """Generate a short LLM-written title for a freshly-named session.
 
@@ -168,7 +180,9 @@ class SessionTitleService:
                 # collector retains the real owning turn in the ledger without
                 # mutating that already-published summary. wait_for copies scope.
                 usage_token = current_usage.set(
-                    TurnUsage(session_id=session_id, turn_id=execution.turn_id, source="session_title")
+                    TurnUsage(
+                        session_id=session_id, turn_id=execution.turn_id, source="session_title"
+                    )
                 )
                 try:
                     with (
@@ -203,9 +217,7 @@ class SessionTitleService:
                     if progress is not None:
                         topic_name = learning_policy.path_display_name(progress).strip()
                         nxt = learning_policy.next_objective(progress)
-                        obj_name = str(
-                            nxt.knowledge_point_name or nxt.module_name or ""
-                        ).strip()
+                        obj_name = str(nxt.knowledge_point_name or nxt.module_name or "").strip()
                         if topic_name and obj_name:
                             title = _clip_generated_title(f"{topic_name} · {obj_name}")
                         elif topic_name or obj_name:

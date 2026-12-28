@@ -138,6 +138,7 @@ def bilingual_stem_fallback_queries(query: str) -> list[str]:
 
 _bilingual_stem_fallback_queries = bilingual_stem_fallback_queries
 
+
 def format_epistemic_margin_notes(hits: Sequence[dict[str, Any]]) -> str:
     """Format recalled user margin notes / handwritten derivations with strict epistemic XML tags (RT-06)."""
     if not hits:
@@ -160,9 +161,6 @@ def format_epistemic_margin_notes(hits: Sequence[dict[str, Any]]) -> str:
 
 class ReadingFtsIndex(DocumentFtsIndex):
     """Per-user/workspace SQLite FTS5 index for instant cross-book & epistemic margin-note recall."""
-
-
-
 
     def sync_from_reading_store(
         self,
@@ -238,7 +236,9 @@ class ReadingFtsIndex(DocumentFtsIndex):
             live_ready_ids.add(mid)
             if allowed_material_ids is not None and mid not in allowed_material_ids:
                 continue
-            rev = str(getattr(manifest, "revision", "") or getattr(manifest, "source_hash", "") or "1")
+            rev = str(
+                getattr(manifest, "revision", "") or getattr(manifest, "source_hash", "") or "1"
+            )
             title = str(getattr(manifest, "title", "") or getattr(manifest, "filename", "") or mid)
             unit_count = int(getattr(manifest, "unit_count", 0) or 0)
             candidates.append((mid, title, rev, unit_count))
@@ -246,7 +246,9 @@ class ReadingFtsIndex(DocumentFtsIndex):
         with closing(self._connect()) as conn:
             existing = {
                 str(r["material_id"]): str(r["revision"])
-                for r in conn.execute("SELECT material_id, revision FROM fts_indexed_materials").fetchall()
+                for r in conn.execute(
+                    "SELECT material_id, revision FROM fts_indexed_materials"
+                ).fetchall()
             }
 
         orphans = [mid for mid in existing if mid not in live_ready_ids]
@@ -259,7 +261,9 @@ class ReadingFtsIndex(DocumentFtsIndex):
         with _WRITE_LOCK, closing(self._connect()) as conn:
             for orphan_mid in orphans:
                 conn.execute("DELETE FROM doc_units_fts WHERE material_id = ?", (orphan_mid,))
-                conn.execute("DELETE FROM fts_indexed_materials WHERE material_id = ?", (orphan_mid,))
+                conn.execute(
+                    "DELETE FROM fts_indexed_materials WHERE material_id = ?", (orphan_mid,)
+                )
             for mid, title, rev, unit_count in stale:
                 rows_to_insert: list[tuple[str, str, int, str]] = []
                 for loc in range(1, min(unit_count, max_units_per_material) + 1):
@@ -268,7 +272,11 @@ class ReadingFtsIndex(DocumentFtsIndex):
                             text = str(store.unit_text(mid, loc) or "").strip()
                         else:
                             unit = store.read_unit(mid, loc)
-                            text = str(getattr(unit, "text", "") or "").strip() if unit is not None else ""
+                            text = (
+                                str(getattr(unit, "text", "") or "").strip()
+                                if unit is not None
+                                else ""
+                            )
                     except Exception:
                         text = ""
                     if text:
@@ -455,7 +463,7 @@ class ReadingFtsIndex(DocumentFtsIndex):
                     f"""
                     SELECT COUNT(DISTINCT material_id) AS cnt
                     FROM doc_units_fts
-                    WHERE {' AND '.join(clauses)}
+                    WHERE {" AND ".join(clauses)}
                     """,  # nosec B608
                     params,
                 ).fetchone()
@@ -463,8 +471,6 @@ class ReadingFtsIndex(DocumentFtsIndex):
         return counts
 
     # ── Epistemically Isolated User Annotations & Handwritten Derivations (RT-06) ──
-
-
 
     def sync_annotations_from_reading_store(self, store: ReadingStore) -> int:
         """Rebuild learner annotations from their canonical per-copy or legacy JSON."""
@@ -500,9 +506,9 @@ class ReadingFtsIndex(DocumentFtsIndex):
                     )
             return count
 
-
-
-    def scoped(self, allowed_material_ids: set[str] | None) -> "ReadingFtsIndex | ScopedReadingFtsIndex":
+    def scoped(
+        self, allowed_material_ids: set[str] | None
+    ) -> "ReadingFtsIndex | ScopedReadingFtsIndex":
         """Return an access-scoped proxy that enforces `allowed_material_ids` in SQL BEFORE `LIMIT`."""
         if allowed_material_ids is None:
             return self
@@ -546,9 +552,13 @@ def indexed_text_hits(
 class ScopedReadingFtsIndex:
     """Read-only access-controlled wrapper around `ReadingFtsIndex` enforcing SQL-level `material_id IN (...)`."""
 
-    def __init__(self, inner: ReadingFtsIndex, allowed_material_ids: set[str] | frozenset[str]) -> None:
+    def __init__(
+        self, inner: ReadingFtsIndex, allowed_material_ids: set[str] | frozenset[str]
+    ) -> None:
         self._inner = inner
-        self._allowed: frozenset[str] = frozenset(str(mid).strip() for mid in allowed_material_ids if str(mid).strip())
+        self._allowed: frozenset[str] = frozenset(
+            str(mid).strip() for mid in allowed_material_ids if str(mid).strip()
+        )
 
     @property
     def allowed_material_ids(self) -> set[str]:

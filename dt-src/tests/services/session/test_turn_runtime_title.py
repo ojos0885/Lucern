@@ -80,21 +80,32 @@ async def test_title_usage_retains_owning_turn_without_mutating_answer_usage(
         if failure:
             meter.finish(status="interrupted" if failure is asyncio.CancelledError else "failed")
             raise failure("fixture")
-        meter.finish(SimpleNamespace(usage={"prompt_tokens": 4, "completion_tokens": 2}, model="fixture-model"))
+        meter.finish(
+            SimpleNamespace(
+                usage={"prompt_tokens": 4, "completion_tokens": 2}, model="fixture-model"
+            )
+        )
         yield "概率密度归一化"
 
     monkeypatch.setattr(llm, "stream", stream)
     service = SessionTitleService()
     service.store = SimpleNamespace(
         get_session=AsyncMock(return_value={"title": "New conversation"}),
-        get_messages=AsyncMock(return_value=[{"role": "user", "content": "求常数"}, {"role": "assistant", "content": "归一化"}]),
+        get_messages=AsyncMock(
+            return_value=[
+                {"role": "user", "content": "求常数"},
+                {"role": "assistant", "content": "归一化"},
+            ]
+        ),
         update_session_title=AsyncMock(),
     )
     service._publish_live_event = AsyncMock()
     token = metrics.current_usage.set(parent)
     try:
         call = service._maybe_generate_session_title(
-            execution=SimpleNamespace(turn_id="real-turn"), session_id="real-session", ui_language="zh"
+            execution=SimpleNamespace(turn_id="real-turn"),
+            session_id="real-session",
+            ui_language="zh",
         )
         if failure is asyncio.CancelledError:
             with pytest.raises(asyncio.CancelledError):
@@ -105,7 +116,9 @@ async def test_title_usage_retains_owning_turn_without_mutating_answer_usage(
         assert parent.calls == [{"call_id": "existing-answer"}]
         assert len(observed) == 1
         with sqlite3.connect(ledger) as conn:
-            rows = conn.execute("SELECT session_id,turn_id,source,usage_json FROM llm_calls").fetchall()
+            rows = conn.execute(
+                "SELECT session_id,turn_id,source,usage_json FROM llm_calls"
+            ).fetchall()
         assert len(rows) == 1
         session, turn, source, raw = rows[0]
         assert (session, turn, source) == ("real-session", "real-turn", "session_title")
@@ -145,7 +158,9 @@ async def test_inflight_automatic_title_respects_the_live_session(tmp_path, monk
 
     def title(turn):
         return service._maybe_generate_session_title(
-            execution=SimpleNamespace(turn_id=turn), session_id=session_id, ui_language="en",
+            execution=SimpleNamespace(turn_id=turn),
+            session_id=session_id,
+            ui_language="en",
         )
 
     first = asyncio.create_task(title("first"))

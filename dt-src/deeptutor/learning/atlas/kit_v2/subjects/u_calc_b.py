@@ -14,7 +14,6 @@ from ..shell import (
     _seg_group_extra,
     _slider,
 )
-
 from .u_calc_a import _bilingual_script
 
 
@@ -92,8 +91,9 @@ def _build_ucalc_deriv_tangent_mvt(
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sa=document.getElementById('udm-a'),sb=document.getElementById('udm-b'),sx=document.getElementById('udm-x0'),sh=document.getElementById('udm-h'),"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + "var sa=document.getElementById('udm-a'),sb=document.getElementById('udm-b'),sx=document.getElementById('udm-x0'),sh=document.getElementById('udm-h'),"
         "av=document.getElementById('udm-av'),bv=document.getElementById('udm-bv'),xv=document.getElementById('udm-xv'),hv=document.getElementById('udm-hv'),"
         "cv=document.getElementById('udm-curve'),bw=document.getElementById('udm-bow'),sc=document.getElementById('udm-sec'),tr=document.getElementById('udm-tri'),"
         "pa=document.getElementById('udm-pa'),pb=document.getElementById('udm-pb'),pxi=document.getElementById('udm-pxi'),hl=document.getElementById('udm-halo-c'),"
@@ -261,8 +261,9 @@ def _build_ucalc_antideriv_ftc_area(
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sx=document.getElementById('uft-x'),sc=document.getElementById('uft-c'),sd=document.getElementById('uft-dx'),"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + "var sx=document.getElementById('uft-x'),sc=document.getElementById('uft-c'),sd=document.getElementById('uft-dx'),"
         "xv=document.getElementById('uft-xv'),cv=document.getElementById('uft-cv'),dxv=document.getElementById('uft-dxv'),"
         "pF=document.getElementById('uft-F'),g1=document.getElementById('uft-g1'),g2=document.getElementById('uft-g2'),"
         "pf=document.getElementById('uft-f'),ar=document.getElementById('uft-area'),st=document.getElementById('uft-strip'),"
@@ -389,8 +390,9 @@ def _build_ucalc_ode_slope_field(
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sy=document.getElementById('uos-y0'),sk=document.getElementById('uos-k'),sz=document.getElementById('uos-zeta'),"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + "var sy=document.getElementById('uos-y0'),sk=document.getElementById('uos-k'),sz=document.getElementById('uos-zeta'),"
         "yv=document.getElementById('uos-yv'),kv=document.getElementById('uos-kv'),zv=document.getElementById('uos-zv'),"
         "fg=document.getElementById('uos-field'),sl=document.getElementById('uos-sol'),f1=document.getElementById('uos-fam1'),f2=document.getElementById('uos-fam2'),"
         "ay=document.getElementById('uos-asym'),iso=document.getElementById('uos-iso'),p0=document.getElementById('uos-p0'),"
@@ -570,8 +572,9 @@ def _build_ucalc_series_convergence_radius(
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sn=document.getElementById('usr-n'),sp=document.getElementById('usr-p'),sx=document.getElementById('usr-x'),"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + "var sn=document.getElementById('usr-n'),sp=document.getElementById('usr-p'),sx=document.getElementById('usr-x'),"
         "nv=document.getElementById('usr-nv'),pv=document.getElementById('usr-pv'),xv=document.getElementById('usr-xv'),"
         "bg=document.getElementById('usr-bars'),lm=document.getElementById('usr-lim'),rm=document.getElementById('usr-rem'),"
         "spth=document.getElementById('usr-sn'),pN=document.getElementById('usr-pN'),hl=document.getElementById('usr-halo-c'),"

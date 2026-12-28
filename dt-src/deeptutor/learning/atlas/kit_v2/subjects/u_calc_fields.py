@@ -50,7 +50,7 @@ def _build_ucalc_grad_contour(params: dict[str, Any]) -> str:
     <input class="lk-slider" id="ug-ang" type="range" min="0" max="360" value="{alpha}" aria-label="调整方向角 alpha">
   </label>
   <label for="ug-unnorm">
-    <input id="ug-unnorm" type="checkbox"{' checked' if unnormalized else ''} aria-label="切换未单位化向量误区"> 未单位化 2eₗ 误区
+    <input id="ug-unnorm" type="checkbox"{" checked" if unnormalized else ""} aria-label="切换未单位化向量误区"> 未单位化 2eₗ 误区
   </label>
   <button type="button" id="ug-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -202,7 +202,7 @@ def _build_ucalc_green_gauss_hole(params: dict[str, Any]) -> str:
     <input class="lk-slider" id="uh-eps" type="range" min="15" max="80" value="{eps_i}" aria-label="调整内洞半径 epsilon">
   </label>
   <label for="uh-cuts">
-    <input id="uh-cuts" type="checkbox"{' checked' if show_cuts else ''} aria-label="切换显示正反割线抵消"> 显示正反割线抵消
+    <input id="uh-cuts" type="checkbox"{" checked" if show_cuts else ""} aria-label="切换显示正反割线抵消"> 显示正反割线抵消
   </label>
   <button type="button" id="uh-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>

@@ -249,7 +249,10 @@ class CustomLectureResponse(WhiteboardLessonDeck):
 # Text Sanitization & Iron Law #6 Helpers
 # ---------------------------------------------------------------------------
 
-_THINK_TAG_RE = re.compile(r"<(?:think|thought|reasoning|analysis)>[\s\S]*?</(?:think|thought|reasoning|analysis)>", re.IGNORECASE)
+_THINK_TAG_RE = re.compile(
+    r"<(?:think|thought|reasoning|analysis)>[\s\S]*?</(?:think|thought|reasoning|analysis)>",
+    re.IGNORECASE,
+)
 _COT_LINE_RE = re.compile(
     r"(?im)^(?:\s*(?:thinking process|internal reasoning|chain of thought|scratchpad)\s*[:：].*)$"
 )
@@ -264,12 +267,41 @@ _INTERNAL_ID_LEAK_RE = re.compile(
 )
 _CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 _LATIN_WORD_RE = re.compile(r"\b[A-Za-z]{3,}\b")
-_MATH_SEGMENT_STRIP_RE = re.compile(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]")
+_MATH_SEGMENT_STRIP_RE = re.compile(
+    r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]"
+)
 _MATH_TOKEN_ALLOW_EN = frozenset(
     {
-        "sin", "cos", "tan", "cot", "sec", "csc", "exp", "log", "sqrt", "abs", "lim", "max", "min",
-        "det", "rank", "sympy", "pdf", "katex", "ohm", "emf", "mol", "ph", "net", "ext", "tot",
-        "true", "false", "null", "var", "const",
+        "sin",
+        "cos",
+        "tan",
+        "cot",
+        "sec",
+        "csc",
+        "exp",
+        "log",
+        "sqrt",
+        "abs",
+        "lim",
+        "max",
+        "min",
+        "det",
+        "rank",
+        "sympy",
+        "pdf",
+        "katex",
+        "ohm",
+        "emf",
+        "mol",
+        "ph",
+        "net",
+        "ext",
+        "tot",
+        "true",
+        "false",
+        "null",
+        "var",
+        "const",
     }
 )
 
@@ -291,9 +323,7 @@ def _looks_like_degraded_english_prose(text: str) -> bool:
     stripped = _MATH_SEGMENT_STRIP_RE.sub(" ", text or "")
     cjk_count = len(_CJK_CHAR_RE.findall(stripped))
     en_words = [
-        w.lower()
-        for w in _LATIN_WORD_RE.findall(stripped)
-        if w.lower() not in _MATH_TOKEN_ALLOW_EN
+        w.lower() for w in _LATIN_WORD_RE.findall(stripped) if w.lower() not in _MATH_TOKEN_ALLOW_EN
     ]
     if len(en_words) >= 18 and cjk_count < 6:
         return True
@@ -312,9 +342,7 @@ def _format_number_clean(value: float, digits: int = 4) -> str:
 
 _UNICODE_SUP_TRANS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", "0123456789+-")
 _UNICODE_SUP_RUN_RE = re.compile(r"([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)")
-_ION_CHARGE_SUP_RE = re.compile(
-    r"(?<=[A-Za-z)])([⁺⁻])(?![⁰¹²³⁴⁵⁶⁷⁸⁹])"
-)
+_ION_CHARGE_SUP_RE = re.compile(r"(?<=[A-Za-z)])([⁺⁻])(?![⁰¹²³⁴⁵⁶⁷⁸⁹])")
 _VULGAR_FRACTION_MAP = {
     "½": "(1/2)",
     "⅓": "(1/3)",
@@ -339,6 +367,7 @@ def _normalize_stem_text(text: str) -> str:
     s = str(text or "")
     # Preserve chemical ion charges like H⁺ -> H+, OH⁻ -> OH- before exponent grouping
     s = _ION_CHARGE_SUP_RE.sub(lambda m: "+" if m.group(1) == "⁺" else "-", s)
+
     # Convert contiguous Unicode superscript runs (e.g. 10⁻³ -> 10^(-3), x² -> x^2)
     def _sup_to_caret(m: re.Match[str]) -> str:
         ascii_exp = m.group(1).translate(_UNICODE_SUP_TRANS)
@@ -485,7 +514,17 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
             ),
             raw,
         )
-        for src, dst in (("−", "-"), ("–", "-"), ("—", "-"), ("－", "-"), ("＋", "+"), ("×", "*"), ("·", "*"), ("÷", "/"), ("π", r"\pi")):
+        for src, dst in (
+            ("−", "-"),
+            ("–", "-"),
+            ("—", "-"),
+            ("－", "-"),
+            ("＋", "+"),
+            ("×", "*"),
+            ("·", "*"),
+            ("÷", "/"),
+            ("π", r"\pi"),
+        ):
             pre_tex = pre_tex.replace(src, dst)
         converted = latex_to_python_expr(pre_tex)
     else:
@@ -543,7 +582,9 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
             if isinstance(node.op, ast.Div):
                 return f"({left} / {right})"
             if isinstance(node.op, ast.Pow):
-                if isinstance(node.right, ast.Constant) and isinstance(node.right.value, (int, float)):
+                if isinstance(node.right, ast.Constant) and isinstance(
+                    node.right.value, (int, float)
+                ):
                     if abs(float(node.right.value)) > _MAX_EXPR_EXPONENT:
                         return None
                 return f"({left} ** {right})"
@@ -570,6 +611,7 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
 # Stage 1: Multi-Domain Problem Extraction & Isolated SymPy Execution
 # ---------------------------------------------------------------------------
 
+
 def _combine_input_text(req: CustomLectureRequest) -> str:
     parts: list[str] = []
     if req.question_text.strip():
@@ -585,8 +627,7 @@ def _extract_physics_inclined_plane_spec(text: str, subject_hint: str) -> dict[s
     norm = _normalize_stem_text(text)
     lower = norm.lower()
     is_incline = any(
-        kw in lower
-        for kw in ("斜面", "倾角", "inclined plane", "incline", "slope", "滑块", "下滑")
+        kw in lower for kw in ("斜面", "倾角", "inclined plane", "incline", "slope", "滑块", "下滑")
     )
     if not is_incline:
         return None
@@ -669,7 +710,9 @@ def _extract_physics_inclined_plane_spec(text: str, subject_hint: str) -> dict[s
     if g_match:
         g_val = float(g_match.group(1))
     else:
-        g_unit_match = re.search(r"(9\.81|9\.80|9\.8|10(?:\.0)?)\s*m\s*/\s*s(?:\^2|\*\*2|2)?", norm, re.IGNORECASE)
+        g_unit_match = re.search(
+            r"(9\.81|9\.80|9\.8|10(?:\.0)?)\s*m\s*/\s*s(?:\^2|\*\*2|2)?", norm, re.IGNORECASE
+        )
         g_val = float(g_unit_match.group(1)) if g_unit_match else 10.0
 
     length_match = re.search(
@@ -723,8 +766,19 @@ def _extract_physics_circuit_spec(text: str, subject_hint: str) -> dict[str, Any
     is_circuit = any(
         kw in lower
         for kw in (
-            "电路", "电阻", "电动势", "内阻", "串联", "并联", "欧姆定律",
-            "circuit", "resistor", "series", "parallel", "emf", "ohm",
+            "电路",
+            "电阻",
+            "电动势",
+            "内阻",
+            "串联",
+            "并联",
+            "欧姆定律",
+            "circuit",
+            "resistor",
+            "series",
+            "parallel",
+            "emf",
+            "ohm",
         )
     )
     if not is_circuit:
@@ -884,10 +938,7 @@ def _extract_matrix_spec(text: str, subject_hint: str) -> dict[str, Any] | None:
             else:
                 parsed_rows = []
                 break
-        if (
-            2 <= len(parsed_rows) <= 3
-            and all(len(r) == len(parsed_rows) for r in parsed_rows)
-        ):
+        if 2 <= len(parsed_rows) <= 3 and all(len(r) == len(parsed_rows) for r in parsed_rows):
             rows = parsed_rows
 
     # Format 2: \begin{pmatrix} a & b \\ c & d \end{pmatrix} or bmatrix (supports fractions & LaTeX)
@@ -907,10 +958,7 @@ def _extract_matrix_spec(text: str, subject_hint: str) -> dict[str, Any] | None:
                 else:
                     parsed_rows = []
                     break
-            if (
-                2 <= len(parsed_rows) <= 3
-                and all(len(r) == len(parsed_rows) for r in parsed_rows)
-            ):
+            if 2 <= len(parsed_rows) <= 3 and all(len(r) == len(parsed_rows) for r in parsed_rows):
                 rows = parsed_rows
 
     if rows is None:
@@ -987,7 +1035,9 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
         var = m.group(1) or "x"
         rhs = m.group(2).strip().strip("$").strip()
         rhs = re.sub(r"\\[\)\]]+$", "", rhs).strip()
-        rhs = re.split(r"(?:[\u4e00-\u9fff]|(?:\s+(?:on|in|for|at|where|find|求|的|在)\b))", rhs, maxsplit=1)[0].strip()
+        rhs = re.split(
+            r"(?:[\u4e00-\u9fff]|(?:\s+(?:on|in|for|at|where|find|求|的|在)\b))", rhs, maxsplit=1
+        )[0].strip()
         rhs = rhs.rstrip(".,;:?)") if rhs.count("(") < rhs.count(")") else rhs.rstrip(".,;:?")
         if rhs and var in rhs:
             candidates.append((var, rhs))
@@ -1023,7 +1073,9 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
             rf"(?:在|at)\s*(?:点\s*)?(?:\$|\\\(|\\\[)?\s*{var}\s*=\s*"
             r"([-+]?\d+(?:\.\d+)?(?:/\d+)?|\\frac\{[^{}]+\}\{[^{}]+\}|\\pi|pi)"
         )
-        m_pt = re.search(eval_pt_pat, text, re.IGNORECASE) or re.search(eval_pt_pat, norm, re.IGNORECASE)
+        m_pt = re.search(eval_pt_pat, text, re.IGNORECASE) or re.search(
+            eval_pt_pat, norm, re.IGNORECASE
+        )
         if m_pt:
             eval_at = _compile_safe_sympy_expr(m_pt.group(1), set())
 
@@ -1053,8 +1105,12 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
     ):
         lhs = m.group(1).strip()
         rhs = m.group(2).strip()
-        lhs = re.sub(r"^(?:solve|equation|given|if|let|find|roots|of|the)\s+", "", lhs, flags=re.IGNORECASE).strip()
-        rhs = re.split(r"\s+(?:find|solve|where|for|and|then|求|的)\b", rhs, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+        lhs = re.sub(
+            r"^(?:solve|equation|given|if|let|find|roots|of|the)\s+", "", lhs, flags=re.IGNORECASE
+        ).strip()
+        rhs = re.split(
+            r"\s+(?:find|solve|where|for|and|then|求|的)\b", rhs, maxsplit=1, flags=re.IGNORECASE
+        )[0].strip()
         if lhs and rhs:
             raw_eqs.append(f"{lhs} = {rhs}")
 
@@ -1069,7 +1125,9 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
         if not lhs_raw or not rhs_raw:
             continue
         # Reject physics unit assignments like "m = 2 kg" or "g = 10"
-        if re.fullmatch(r"[mMgGrREUIVLht]", lhs_raw) and re.fullmatch(r"[-+]?\d+(?:\.\d+)?(?:\s*[A-Za-z/]+)?", rhs_raw):
+        if re.fullmatch(r"[mMgGrREUIVLht]", lhs_raw) and re.fullmatch(
+            r"[-+]?\d+(?:\.\d+)?(?:\s*[A-Za-z/]+)?", rhs_raw
+        ):
             continue
         lhs_sp = _compile_safe_sympy_expr(lhs_raw, candidate_vars)
         rhs_sp = _compile_safe_sympy_expr(rhs_raw, candidate_vars)
@@ -1080,15 +1138,16 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
         used_vars = lhs_vars | rhs_vars
         if not used_vars:
             continue
-        is_trivial_assign = (
-            (lhs_sp in candidate_vars and not rhs_vars)
-            or (rhs_sp in candidate_vars and not lhs_vars)
+        is_trivial_assign = (lhs_sp in candidate_vars and not rhs_vars) or (
+            rhs_sp in candidate_vars and not lhs_vars
         )
         key = f"{lhs_sp}=={rhs_sp}"
         if key in seen_raw:
             continue
         seen_raw.add(key)
-        compiled_eqs.append((f"{lhs_raw} = {rhs_raw}", lhs_sp, rhs_sp, used_vars, is_trivial_assign))
+        compiled_eqs.append(
+            (f"{lhs_raw} = {rhs_raw}", lhs_sp, rhs_sp, used_vars, is_trivial_assign)
+        )
 
     if not compiled_eqs:
         return None
@@ -1129,7 +1188,10 @@ def _extract_chemistry_spec(text: str, subject_hint: str) -> dict[str, Any] | No
     chem_norm = re.sub(r"10\s*\^\s*\{([^}]+)\}", r"10^(\1)", chem_norm)
     chem_norm = re.sub(r"H\s*\^\s*\{\s*\+\s*\}|H\s*\^\s*\+", "H+", chem_norm)
     lower = chem_norm.lower()
-    is_chem = any(kw in lower for kw in ("ph", "物质的量", "摩尔", "mol", "溶液", "浓度", "h+")) or "chem" in subject_hint.lower()
+    is_chem = (
+        any(kw in lower for kw in ("ph", "物质的量", "摩尔", "mol", "溶液", "浓度", "h+"))
+        or "chem" in subject_hint.lower()
+    )
     if not is_chem:
         return None
 
@@ -1146,7 +1208,10 @@ def _extract_chemistry_spec(text: str, subject_hint: str) -> dict[str, Any] | No
             return {"kind": "chemistry_ph", "coeff": coeff, "exp": exp}
 
     # Molar calculation n = m / M (and optional c = n / V)
-    m_mass = re.search(r"(?:质量\s*(?:为)?\s*m?\s*=?\s*|(?<![A-Za-z])m\s*=\s*)(\d+(?:\.\d+)?)\s*g(?![A-Za-z/])", norm)
+    m_mass = re.search(
+        r"(?:质量\s*(?:为)?\s*m?\s*=?\s*|(?<![A-Za-z])m\s*=\s*)(\d+(?:\.\d+)?)\s*g(?![A-Za-z/])",
+        norm,
+    )
     m_molar = re.search(
         r"(?:摩尔质量\s*(?:为)?\s*M?\s*=?\s*|(?<![A-Za-z])M\s*=\s*)(\d+(?:\.\d+)?)\s*(?:g/mol)?",
         norm,
@@ -1154,13 +1219,21 @@ def _extract_chemistry_spec(text: str, subject_hint: str) -> dict[str, Any] | No
     if m_mass and m_molar:
         mass_g = float(m_mass.group(1))
         molar_m = float(m_molar.group(1))
-        m_vol = re.search(r"(?:体积\s*(?:为)?\s*V?\s*=?\s*|(?<![A-Za-z])V\s*=\s*)(\d+(?:\.\d+)?)\s*(mL|ml|L)", norm)
+        m_vol = re.search(
+            r"(?:体积\s*(?:为)?\s*V?\s*=?\s*|(?<![A-Za-z])V\s*=\s*)(\d+(?:\.\d+)?)\s*(mL|ml|L)",
+            norm,
+        )
         vol_l = None
         if m_vol:
             v_val = float(m_vol.group(1))
             vol_l = v_val / 1000.0 if m_vol.group(2).lower() == "ml" else v_val
         if mass_g > 0 and molar_m > 0:
-            return {"kind": "chemistry_molar", "mass_g": mass_g, "molar_mass": molar_m, "volume_l": vol_l}
+            return {
+                "kind": "chemistry_molar",
+                "mass_g": mass_g,
+                "molar_mass": molar_m,
+                "volume_l": vol_l,
+            }
     return None
 
 
@@ -1495,7 +1568,11 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
         g_s = repr(str(spec["g"]))
         len_s = repr(str(spec["length"])) if spec.get("length") is not None else None
         uniform_sliding = bool(spec.get("uniform_sliding"))
-        mu_expr = "sp.simplify(sp.tan(theta))" if uniform_sliding else (spec.get("mu_sympy") or "sp.Integer(0)")
+        mu_expr = (
+            "sp.simplify(sp.tan(theta))"
+            if uniform_sliding
+            else (spec.get("mu_sympy") or "sp.Integer(0)")
+        )
         lines = [
             "import sympy as sp",
             f"m = sp.Rational({m_s})",
@@ -1575,9 +1652,13 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
     if kind == "physics_circuit":
         emf_s = repr(str(spec["emf"]))
         r_int_s = repr(str(spec["r_int"]))
-        res_lit = "[" + ", ".join(
-            f"({lbl!r}, sp.Rational({repr(str(val))}))" for lbl, val in spec["resistors"]
-        ) + "]"
+        res_lit = (
+            "["
+            + ", ".join(
+                f"({lbl!r}, sp.Rational({repr(str(val))}))" for lbl, val in spec["resistors"]
+            )
+            + "]"
+        )
         topo = spec["topology"]
         grouped_pair = spec.get("grouped_pair") or []
         lines = [
@@ -1770,9 +1851,17 @@ def _summarize_verified_facts(
         for pt in crits:
             nature = pt.get("nature", "stationary")
             if is_en:
-                lbl = "local min" if nature == "local_min" else ("local max" if nature == "local_max" else "stationary point")
+                lbl = (
+                    "local min"
+                    if nature == "local_min"
+                    else ("local max" if nature == "local_max" else "stationary point")
+                )
             else:
-                lbl = "极小值点" if nature == "local_min" else ("极大值点" if nature == "local_max" else "驻点")
+                lbl = (
+                    "极小值点"
+                    if nature == "local_min"
+                    else ("极大值点" if nature == "local_max" else "驻点")
+                )
             coords.append(
                 VerifiedFactCoordinate(
                     x=float(pt["x_float"]),
@@ -1785,21 +1874,31 @@ def _summarize_verified_facts(
         gmin = computed.get("global_min")
         if gmax and gmin:
             if is_en:
-                parts.append(f"interval max = {gmax['y']} (at {var}={gmax['x']}), min = {gmin['y']} (at {var}={gmin['x']})")
+                parts.append(
+                    f"interval max = {gmax['y']} (at {var}={gmax['x']}), min = {gmin['y']} (at {var}={gmin['x']})"
+                )
             else:
-                parts.append(f"区间最大值 {gmax['y']}（{var}={gmax['x']}），最小值 {gmin['y']}（{var}={gmin['x']}）")
+                parts.append(
+                    f"区间最大值 {gmax['y']}（{var}={gmax['x']}），最小值 {gmin['y']}（{var}={gmin['x']}）"
+                )
         eval_pt = computed.get("eval_point")
         if eval_pt:
             if is_en:
-                parts.append(f"at {var}={eval_pt['x']}: f({eval_pt['x']})={eval_pt['y']}, tangent slope f'({eval_pt['x']})={eval_pt['slope']}")
+                parts.append(
+                    f"at {var}={eval_pt['x']}: f({eval_pt['x']})={eval_pt['y']}, tangent slope f'({eval_pt['x']})={eval_pt['slope']}"
+                )
             else:
-                parts.append(f"在 {var}={eval_pt['x']} 处：f({eval_pt['x']})={eval_pt['y']}，切线斜率 f'({eval_pt['x']})={eval_pt['slope']}")
+                parts.append(
+                    f"在 {var}={eval_pt['x']} 处：f({eval_pt['x']})={eval_pt['y']}，切线斜率 f'({eval_pt['x']})={eval_pt['slope']}"
+                )
         final_plain = "; ".join(parts) if parts else f"f'({var}) = {computed.get('derivative')}"
         final_latex = f"f'({var}) = {d1_tex}"
         if is_en:
             summary = f"SymPy verified: f'({var}) = {computed.get('derivative')}; {final_plain}."
         else:
-            summary = f"SymPy 已精确验算：导数 f'({var}) = {computed.get('derivative')}；{final_plain}。"
+            summary = (
+                f"SymPy 已精确验算：导数 f'({var}) = {computed.get('derivative')}；{final_plain}。"
+            )
         return expressions, coords, summary, final_plain, final_latex
 
     if kind == "calculus_integral":
@@ -1857,10 +1956,12 @@ def _summarize_verified_facts(
                     label=f"{'vertex' if is_en else '顶点'} ({vtx['x']}, {vtx['y']})",
                 )
             )
-        root_str = ", ".join(f"{var} = {r['exact']}" for r in roots) or ("no solution" if is_en else "无实根")
+        root_str = ", ".join(f"{var} = {r['exact']}" for r in roots) or (
+            "no solution" if is_en else "无实根"
+        )
         root_tex = ",\\; ".join(f"{var} = {r['latex']}" for r in roots)
         disc = computed.get("discriminant")
-        disc_part = (f" (Δ = {disc})" if disc is not None else "")
+        disc_part = f" (Δ = {disc})" if disc is not None else ""
         final_plain = root_str
         final_latex = root_tex
         summary = (
@@ -1895,7 +1996,12 @@ def _summarize_verified_facts(
     if kind == "linear_algebra_matrix":
         eigs = computed.get("eigenvalues") or []
         eig_str = ", ".join(
-            f"λ = {e['value']}" + (f" (重数 {e['multiplicity']})" if (not is_en and e["multiplicity"] > 1) else (f" (mult {e['multiplicity']})" if e["multiplicity"] > 1 else ""))
+            f"λ = {e['value']}"
+            + (
+                f" (重数 {e['multiplicity']})"
+                if (not is_en and e["multiplicity"] > 1)
+                else (f" (mult {e['multiplicity']})" if e["multiplicity"] > 1 else "")
+            )
             for e in eigs
         )
         expressions = [
@@ -1914,12 +2020,19 @@ def _summarize_verified_facts(
 
     if kind == "physics_inclined_plane":
         acc = computed["acceleration_m_s2"]
-        mass_explicit = bool(computed.get("mass_explicit", True)) and computed.get("parallel_component_N") is not None
+        mass_explicit = (
+            bool(computed.get("mass_explicit", True))
+            and computed.get("parallel_component_N") is not None
+        )
         g_par = computed.get("parallel_component_N")
         n_f = computed.get("normal_force_N")
         f_f = computed.get("friction_force_N")
         th_str = _format_number_clean(float(computed["theta_deg"]), 3)
-        mu_ex = computed.get("mu_exact") or {"exact": str(computed.get("mu", 0)), "latex": str(computed.get("mu", 0)), "float": float(computed.get("mu", 0))}
+        mu_ex = computed.get("mu_exact") or {
+            "exact": str(computed.get("mu", 0)),
+            "latex": str(computed.get("mu", 0)),
+            "float": float(computed.get("mu", 0)),
+        }
         if computed.get("uniform_sliding"):
             if mass_explicit and g_par and n_f:
                 expressions = [
@@ -1935,13 +2048,18 @@ def _summarize_verified_facts(
                     f"支持力 N = {n_f['exact']} N，动摩擦因数 μ = tan({th_str}°) = {mu_ex['exact']}（≈{_format_number_clean(mu_ex['float'], 3)}），a = 0。"
                 )
             else:
-                expressions = [f"\\mu = \\tan({th_str}^\\circ) = {mu_ex['latex']}", "a = 0\\,\\text{m/s}^2"]
+                expressions = [
+                    f"\\mu = \\tan({th_str}^\\circ) = {mu_ex['latex']}",
+                    "a = 0\\,\\text{m/s}^2",
+                ]
                 summary = (
                     f"SymPy verified uniform sliding (mass cancels out): μ = tan({th_str}°) = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0."
                     if is_en
                     else f"SymPy 已精确验算斜面匀速下滑（质量 m 消去）：动摩擦因数 μ = tan({th_str}°) = {mu_ex['exact']}（≈{_format_number_clean(mu_ex['float'], 3)}），a = 0。"
                 )
-            final_plain = f"μ = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0 m/s^2"
+            final_plain = (
+                f"μ = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0 m/s^2"
+            )
             final_latex = f"\\mu = {mu_ex['latex']}"
             return expressions, coords, summary, final_plain, final_latex
 
@@ -2225,6 +2343,7 @@ async def compute_verified_fact_sheet(
 # SymPy -> Whiteboard MicroChart Builders (Zero Hallucinated Coordinates)
 # ---------------------------------------------------------------------------
 
+
 def _build_sympy_micro_chart(
     facts: VerifiedFactSheet,
     language: CustomLectureLanguage,
@@ -2334,7 +2453,11 @@ def _build_sympy_micro_chart(
                 normalized_spec=spec,
             )
 
-    if domain == "physics_mechanics" and cv.get("parallel_component_N") is not None and cv.get("gravity_N") is not None:
+    if (
+        domain == "physics_mechanics"
+        and cv.get("parallel_component_N") is not None
+        and cv.get("gravity_N") is not None
+    ):
         g_par = cv["parallel_component_N"]["float"]
         n_val = cv["normal_force_N"]["float"]
         f_val = cv["friction_force_N"]["float"]
@@ -2352,17 +2475,26 @@ def _build_sympy_micro_chart(
         title = "SymPy Verified Force Diagram" if is_en else "SymPy 核验斜面受力分解图"
         vectors = [
             VectorArrowItem(
-                x1=cx, y1=cy, x2=cx, y2=cy + float(cv["gravity_N"]["float"]) * scale,
+                x1=cx,
+                y1=cy,
+                x2=cx,
+                y2=cy + float(cv["gravity_N"]["float"]) * scale,
                 label=f"G = {_format_number_clean(cv['gravity_N']['float'], 2)} N",
                 tone="info",
             ),
             VectorArrowItem(
-                x1=cx, y1=cy, x2=round(cx + dx_par * g_par * scale, 1), y2=round(cy + dy_par * g_par * scale, 1),
+                x1=cx,
+                y1=cy,
+                x2=round(cx + dx_par * g_par * scale, 1),
+                y2=round(cy + dy_par * g_par * scale, 1),
                 label=f"G∥ = {_format_number_clean(g_par, 2)} N",
                 tone="focal",
             ),
             VectorArrowItem(
-                x1=cx, y1=cy, x2=round(cx + dx_n * n_val * scale, 1), y2=round(cy + dy_n * n_val * scale, 1),
+                x1=cx,
+                y1=cy,
+                x2=round(cx + dx_n * n_val * scale, 1),
+                y2=round(cy + dy_n * n_val * scale, 1),
                 label=f"N = {_format_number_clean(n_val, 2)} N",
                 tone="ok",
             ),
@@ -2370,7 +2502,10 @@ def _build_sympy_micro_chart(
         if f_val > 1e-6:
             vectors.append(
                 VectorArrowItem(
-                    x1=cx, y1=cy, x2=round(cx - dx_par * f_val * scale, 1), y2=round(cy - dy_par * f_val * scale, 1),
+                    x1=cx,
+                    y1=cy,
+                    x2=round(cx - dx_par * f_val * scale, 1),
+                    y2=round(cy - dy_par * f_val * scale, 1),
                     label=f"f = {_format_number_clean(f_val, 2)} N",
                     tone="risk",
                 )
@@ -2380,7 +2515,9 @@ def _build_sympy_micro_chart(
             view_box=[320.0, 220.0],
             vectors=vectors,
             angles=[
-                VectorAngleItem(cx=cx, cy=cy, r=28.0, start_deg=0.0, end_deg=theta, label=f"θ={th_str}°")
+                VectorAngleItem(
+                    cx=cx, cy=cy, r=28.0, start_deg=0.0, end_deg=theta, label=f"θ={th_str}°"
+                )
             ],
         )
         return MicroChartBlock(
@@ -2426,10 +2563,15 @@ def _build_sympy_micro_chart(
     if domain == "linear_algebra":
         mat = cv.get("matrix") or []
         if len(mat) == 2 and all(len(r) == 2 for r in mat):
-            title = "SymPy Verified 2×2 Matrix Transform" if is_en else "SymPy 核验二阶矩阵变换与特征值"
+            title = (
+                "SymPy Verified 2×2 Matrix Transform" if is_en else "SymPy 核验二阶矩阵变换与特征值"
+            )
             spec = MatrixGridTransformSpec(
                 title_zh=title,
-                matrix_2x2=[[float(mat[0][0]), float(mat[0][1])], [float(mat[1][0]), float(mat[1][1])]],
+                matrix_2x2=[
+                    [float(mat[0][0]), float(mat[0][1])],
+                    [float(mat[1][0]), float(mat[1][1])],
+                ],
                 show_unit_square=True,
                 basis_labels=["Ae₁", "Ae₂"],
                 det_caption=f"det(A) = {cv.get('determinant', '')} · {cv.get('final_answer', '')}",
@@ -2471,6 +2613,7 @@ def _build_sympy_micro_chart(
 # ---------------------------------------------------------------------------
 # Stage 2: Reasoning Effort Floor, Error Classification & Deterministic Compiler
 # ---------------------------------------------------------------------------
+
 
 def _resolve_custom_lecture_reasoning_effort(client: Any) -> str:
     """Enforce ``reasoning_effort >= medium`` red line (never downgrade to none/minimal/low)."""
@@ -2567,7 +2710,9 @@ def _derive_lecture_title(req: CustomLectureRequest, facts: VerifiedFactSheet) -
     }
     if req.source_kind == "wrong_question" and facts.solver_domain == "conceptual":
         return "Mistake Review Walkthrough" if is_en else "错题诊断精讲"
-    en_t, zh_t = domain_titles.get(facts.solver_domain, ("Custom Problem Walkthrough", "定制白板精讲"))
+    en_t, zh_t = domain_titles.get(
+        facts.solver_domain, ("Custom Problem Walkthrough", "定制白板精讲")
+    )
     return en_t if is_en else zh_t
 
 
@@ -2593,8 +2738,11 @@ def _build_pdf_anchor(
         page_number=base_page,
         excerpt_text=_strip_cot_and_internal_ids(ctx.excerpt_text.strip()),
         quote_locator=ctx.quote_locator.strip(),
-        title=_strip_cot_and_internal_ids(ctx.title.strip()) or (
-            f"Source PDF · p.{base_page}" if req.language == "en" else f"原书参考 · 第 {base_page} 页"
+        title=_strip_cot_and_internal_ids(ctx.title.strip())
+        or (
+            f"Source PDF · p.{base_page}"
+            if req.language == "en"
+            else f"原书参考 · 第 {base_page} 页"
         ),
         frame_page_map=frame_page_map,
     )
@@ -2607,11 +2755,7 @@ def _build_closure_seed(
 ) -> ClosureSeedSpec:
     is_en = req.language == "en"
     final_ans = str(facts.computed_values.get("final_answer") or "").strip()
-    summary = (
-        f"{title} — {final_ans}"
-        if final_ans
-        else (facts.verification_summary or title)
-    )
+    summary = f"{title} — {final_ans}" if final_ans else (facts.verification_summary or title)
     variant_hint = (
         f"Generate an isomorphic practice variant preserving the {facts.solver_domain} structure with fresh numerical parameters."
         if is_en
@@ -2721,8 +2865,12 @@ def _build_quick_check_from_facts(
                 expected_answer_canonical=deriv,
                 accepted_variants=variants,
                 sympy_expr=deriv,
-                praise_zh="导数求得非常准确，接下来直接令导数为 0 即可锁定驻点！" if not is_en else f"Spot on! Now set f'({var})=0 to pinpoint critical points.",
-                gentle_nudge_zh="逐项按幂函数求导法则检查系数与次数变化。" if not is_en else "Check each term's power rule coefficient and exponent.",
+                praise_zh="导数求得非常准确，接下来直接令导数为 0 即可锁定驻点！"
+                if not is_en
+                else f"Spot on! Now set f'({var})=0 to pinpoint critical points.",
+                gentle_nudge_zh="逐项按幂函数求导法则检查系数与次数变化。"
+                if not is_en
+                else "Check each term's power rule coefficient and exponent.",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2739,10 +2887,16 @@ def _build_quick_check_from_facts(
                     else f"10 秒快检：将驻点 {var} = {first_c['x']} 代回原函数，函数值 f({first_c['x']}) 是多少？"
                 ),
                 expected_answer_canonical=ans,
-                accepted_variants=list(dict.fromkeys([ans, _format_number_clean(float(first_c["y_float"]), 4)])),
+                accepted_variants=list(
+                    dict.fromkeys([ans, _format_number_clean(float(first_c["y_float"]), 4)])
+                ),
                 sympy_expr=ans,
-                praise_zh="代回无误，极值点坐标已经牢牢锁住！" if not is_en else "Exact value confirmed!",
-                gentle_nudge_zh=f"把驻点横坐标代回原函数 f({var})（注意不是代回导函数）。" if not is_en else f"Substitute back into original f({var}), not f'({var}).",
+                praise_zh="代回无误，极值点坐标已经牢牢锁住！"
+                if not is_en
+                else "Exact value confirmed!",
+                gentle_nudge_zh=f"把驻点横坐标代回原函数 f({var})（注意不是代回导函数）。"
+                if not is_en
+                else f"Substitute back into original f({var}), not f'({var}).",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2757,10 +2911,18 @@ def _build_quick_check_from_facts(
                     else "10 秒快检：用牛顿-莱布尼茨公式 F(b) - F(a) 计算，定积分最终值是多少？"
                 ),
                 expected_answer_canonical=val,
-                accepted_variants=list(dict.fromkeys([val, _format_number_clean(float(cv.get("definite_value_float", 0.0)), 4)])),
+                accepted_variants=list(
+                    dict.fromkeys(
+                        [val, _format_number_clean(float(cv.get("definite_value_float", 0.0)), 4)]
+                    )
+                ),
                 sympy_expr=val,
-                praise_zh="上下限代入精准无误！" if not is_en else "Exact definite integral verified!",
-                gentle_nudge_zh="核对上限代入值减去下限代入值的符号。" if not is_en else "Double-check F(upper) minus F(lower).",
+                praise_zh="上下限代入精准无误！"
+                if not is_en
+                else "Exact definite integral verified!",
+                gentle_nudge_zh="核对上限代入值减去下限代入值的符号。"
+                if not is_en
+                else "Double-check F(upper) minus F(lower).",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2780,8 +2942,12 @@ def _build_quick_check_from_facts(
                 expected_answer_canonical=disc,
                 accepted_variants=[disc],
                 sympy_expr=disc,
-                praise_zh="判别式精确无误，根的个数和形式立刻明朗！" if not is_en else "Correct discriminant!",
-                gentle_nudge_zh="注意常数项 c 和一次项系数 b 的正负号。" if not is_en else "Watch the signs of b and c.",
+                praise_zh="判别式精确无误，根的个数和形式立刻明朗！"
+                if not is_en
+                else "Correct discriminant!",
+                gentle_nudge_zh="注意常数项 c 和一次项系数 b 的正负号。"
+                if not is_en
+                else "Watch the signs of b and c.",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2812,7 +2978,9 @@ def _build_quick_check_from_facts(
                 expected_answer_canonical=canon,
                 accepted_variants=variants,
                 praise_zh="解集完整精确！" if not is_en else "All roots match!",
-                gentle_nudge_zh="检查因式分解后每个因式等于 0 对应的解。" if not is_en else "Check each factor set to zero.",
+                gentle_nudge_zh="检查因式分解后每个因式等于 0 对应的解。"
+                if not is_en
+                else "Check each factor set to zero.",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2830,10 +2998,14 @@ def _build_quick_check_from_facts(
                     else "10 秒拐点微测：重力沿斜面向下的分力 mg sinθ 是多少牛（N）？"
                 ),
                 expected_answer_canonical=str(gp["exact"]),
-                accepted_variants=list(dict.fromkeys([str(gp["exact"]), gp_num, f"{gp['exact']}N", f"{gp_num}N"])),
+                accepted_variants=list(
+                    dict.fromkeys([str(gp["exact"]), gp_num, f"{gp['exact']}N", f"{gp_num}N"])
+                ),
                 sympy_expr=str(gp["exact"]),
                 praise_zh="沿斜面分力分解完全正确！" if not is_en else "Force projection spot on!",
-                gentle_nudge_zh="平行斜面用 sinθ，垂直斜面用 cosθ，切勿弄反。" if not is_en else "Parallel uses sin(θ), normal uses cos(θ).",
+                gentle_nudge_zh="平行斜面用 sinθ，垂直斜面用 cosθ，切勿弄反。"
+                if not is_en
+                else "Parallel uses sin(θ), normal uses cos(θ).",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2849,10 +3021,16 @@ def _build_quick_check_from_facts(
                     else "10 秒快检：物块沿斜面匀速下滑时，动摩擦因数 μ = tanθ 等于多少？"
                 ),
                 expected_answer_canonical=str(mu_ex["exact"]),
-                accepted_variants=list(dict.fromkeys([*_expr_human_variants(str(mu_ex["exact"])), mu_num])),
+                accepted_variants=list(
+                    dict.fromkeys([*_expr_human_variants(str(mu_ex["exact"])), mu_num])
+                ),
                 sympy_expr=str(mu_ex["exact"]),
-                praise_zh="匀速受力平衡，μ = tanθ 精准无误！" if not is_en else "Exact equilibrium μ = tan(θ)!",
-                gentle_nudge_zh="匀速时合外力为 0：mg sinθ = μ mg cosθ，消去 mg 得 μ = tanθ。" if not is_en else "At constant velocity, mg sin(θ) = μ mg cos(θ), so μ = tan(θ).",
+                praise_zh="匀速受力平衡，μ = tanθ 精准无误！"
+                if not is_en
+                else "Exact equilibrium μ = tan(θ)!",
+                gentle_nudge_zh="匀速时合外力为 0：mg sinθ = μ mg cosθ，消去 mg 得 μ = tanθ。"
+                if not is_en
+                else "At constant velocity, mg sin(θ) = μ mg cos(θ), so μ = tan(θ).",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2867,16 +3045,24 @@ def _build_quick_check_from_facts(
                 else "10 秒快检：物体沿斜面的加速度 a 是多少（单位 m/s²）？"
             ),
             expected_answer_canonical=str(acc["exact"]),
-            accepted_variants=list(dict.fromkeys([
-                *_expr_human_variants(str(acc["exact"])),
-                acc_num,
-                f"{acc['exact']}m/s^2",
-                f"{acc_num}m/s^2",
-                f"{acc_num}m/s²",
-            ])),
+            accepted_variants=list(
+                dict.fromkeys(
+                    [
+                        *_expr_human_variants(str(acc["exact"])),
+                        acc_num,
+                        f"{acc['exact']}m/s^2",
+                        f"{acc_num}m/s^2",
+                        f"{acc_num}m/s²",
+                    ]
+                )
+            ),
             sympy_expr=str(acc["exact"]),
-            praise_zh="牛顿第二定律列式与数值完全吻合！" if not is_en else "Verified acceleration confirmed!",
-            gentle_nudge_zh="用合外力 F_合 = G∥ - f 除以质量 m 再核对一遍。" if not is_en else "Compute a = (G_parallel - f) / m.",
+            praise_zh="牛顿第二定律列式与数值完全吻合！"
+            if not is_en
+            else "Verified acceleration confirmed!",
+            gentle_nudge_zh="用合外力 F_合 = G∥ - f 除以质量 m 再核对一遍。"
+            if not is_en
+            else "Compute a = (G_parallel - f) / m.",
             anchor_frame_id=frame_id,
             anchor_block_id=board_id,
         )
@@ -2894,10 +3080,14 @@ def _build_quick_check_from_facts(
                     else "10 秒拐点微测：外电路的等效电阻 R_外 是多少欧（Ω）？"
                 ),
                 expected_answer_canonical=str(r_ext["exact"]),
-                accepted_variants=list(dict.fromkeys([str(r_ext["exact"]), r_num, f"{r_num}Ω", f"{r_num}ohm"])),
+                accepted_variants=list(
+                    dict.fromkeys([str(r_ext["exact"]), r_num, f"{r_num}Ω", f"{r_num}ohm"])
+                ),
                 sympy_expr=str(r_ext["exact"]),
                 praise_zh="等效电阻一步到位！" if not is_en else "Equivalent resistance exact!",
-                gentle_nudge_zh="并联阻值满足 1/R_并 = 1/R1 + 1/R2，串联直接相加。" if not is_en else "Parallel adds reciprocals; series adds directly.",
+                gentle_nudge_zh="并联阻值满足 1/R_并 = 1/R1 + 1/R2，串联直接相加。"
+                if not is_en
+                else "Parallel adds reciprocals; series adds directly.",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2912,10 +3102,14 @@ def _build_quick_check_from_facts(
                 else "10 秒快检：闭合电路的总电流 I 是多少安（A）？"
             ),
             expected_answer_canonical=str(i_tot["exact"]),
-            accepted_variants=list(dict.fromkeys([str(i_tot["exact"]), i_num, f"{i_tot['exact']}A", f"{i_num}A"])),
+            accepted_variants=list(
+                dict.fromkeys([str(i_tot["exact"]), i_num, f"{i_tot['exact']}A", f"{i_num}A"])
+            ),
             sympy_expr=str(i_tot["exact"]),
             praise_zh="干路电流计算精准无误！" if not is_en else "Total current exact!",
-            gentle_nudge_zh="别漏掉电源内阻 r：I = E / (R_外 + r)。" if not is_en else "Include internal resistance r: I = E / (R_ext + r).",
+            gentle_nudge_zh="别漏掉电源内阻 r：I = E / (R_外 + r)。"
+            if not is_en
+            else "Include internal resistance r: I = E / (R_ext + r).",
             anchor_frame_id=frame_id,
             anchor_block_id=board_id,
         )
@@ -2929,15 +3123,51 @@ def _build_quick_check_from_facts(
             if is_en
             else "10 秒概念快检：用一句话说出这一步最关键的成立条件或因果关系："
         ),
-        expected_answer_canonical="核心条件与因果机制" if not is_en else "key condition and causal mechanism",
+        expected_answer_canonical="核心条件与因果机制"
+        if not is_en
+        else "key condition and causal mechanism",
         accepted_variants=[],
         must_include_any=(
-            [["condition", "cause", "law", "because", "force", "mass", "energy", "limit", "slope", "rate", "equal", "conserve"]]
+            [
+                [
+                    "condition",
+                    "cause",
+                    "law",
+                    "because",
+                    "force",
+                    "mass",
+                    "energy",
+                    "limit",
+                    "slope",
+                    "rate",
+                    "equal",
+                    "conserve",
+                ]
+            ]
             if is_en
-            else [["条件", "前提", "原因", "因为", "机制", "因果", "质量", "力", "守恒", "平衡", "导数", "斜率", "极限", "边界"]]
+            else [
+                [
+                    "条件",
+                    "前提",
+                    "原因",
+                    "因为",
+                    "机制",
+                    "因果",
+                    "质量",
+                    "力",
+                    "守恒",
+                    "平衡",
+                    "导数",
+                    "斜率",
+                    "极限",
+                    "边界",
+                ]
+            ]
         ),
         praise_zh="抓住了概念的本质脉络！" if not is_en else "You captured the core mechanism!",
-        gentle_nudge_zh="回顾板书中加粗的前提条件，再对比反例。" if not is_en else "Re-read the highlighted precondition on the board.",
+        gentle_nudge_zh="回顾板书中加粗的前提条件，再对比反例。"
+        if not is_en
+        else "Re-read the highlighted precondition on the board.",
         anchor_frame_id=frame_id,
         anchor_block_id=board_id,
     )
@@ -3000,9 +3230,7 @@ def _format_verified_derivation_markdown(
                     f"$$\\int_{{{lo}}}^{{{hi}}} ({expr_tex})\\,d{var} = F({hi}) - F({lo}) = {val_tex}$$"
                 )
             else:
-                step_md = (
-                    f"$$\\int ({expr_tex})\\,d{var} = {anti_tex} + C$$"
-                )
+                step_md = f"$$\\int ({expr_tex})\\,d{var} = {anti_tex} + C$$"
             pitfall_md = (
                 f"### Pitfall Check\n- Verify the derivative $F'({var})$ matches the integrand and check the sign of $F(b)-F(a)$."
                 if is_en
@@ -3020,9 +3248,17 @@ def _format_verified_derivation_markdown(
         for p in crits:
             nature = p["nature"]
             tag = (
-                ("Local Minimum" if nature == "local_min" else ("Local Maximum" if nature == "local_max" else "Stationary Point"))
+                (
+                    "Local Minimum"
+                    if nature == "local_min"
+                    else ("Local Maximum" if nature == "local_max" else "Stationary Point")
+                )
                 if is_en
-                else ("极小值点" if nature == "local_min" else ("极大值点" if nature == "local_max" else "驻点"))
+                else (
+                    "极小值点"
+                    if nature == "local_min"
+                    else ("极大值点" if nature == "local_max" else "驻点")
+                )
             )
             if is_en:
                 crit_lines.append(
@@ -3032,7 +3268,11 @@ def _format_verified_derivation_markdown(
                 crit_lines.append(
                     f"- ${var} = {p['x_latex']}$：$f({p['x_latex']}) = {p['y_latex']}$，$f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
                 )
-        crit_block = "\n".join(crit_lines) if crit_lines else ("- No real stationary points." if is_en else "- 无实数驻点，函数全局单调。")
+        crit_block = (
+            "\n".join(crit_lines)
+            if crit_lines
+            else ("- No real stationary points." if is_en else "- 无实数驻点，函数全局单调。")
+        )
         extra_calc = ""
         gmax = cv.get("global_max")
         gmin = cv.get("global_min")
@@ -3081,7 +3321,9 @@ def _format_verified_derivation_markdown(
     if domain == "algebra":
         if cv.get("kind") == "system":
             sols = cv.get("solutions") or []
-            sol_lines = "\n".join(f"- $x = {s['x_latex']},\\; y = {s['y_latex']}$" for s in sols) or ("- No solution" if is_en else "- 无解")
+            sol_lines = "\n".join(
+                f"- $x = {s['x_latex']},\\; y = {s['y_latex']}$" for s in sols
+            ) or ("- No solution" if is_en else "- 无解")
             step_md = (
                 f"### System Solution (SymPy Verified)\n{sol_lines}"
                 if is_en
@@ -3100,7 +3342,11 @@ def _format_verified_derivation_markdown(
         roots = cv.get("roots") or []
         var = cv.get("variable", "x")
         root_tex = ",\\quad ".join(f"{var} = {r['latex']}" for r in roots)
-        disc_line = (f"\n- **判别式**：$\\Delta = {disc}$" if (disc is not None and not is_en) else (f"\n- **Discriminant**: $\\Delta = {disc}$" if disc is not None else ""))
+        disc_line = (
+            f"\n- **判别式**：$\\Delta = {disc}$"
+            if (disc is not None and not is_en)
+            else (f"\n- **Discriminant**: $\\Delta = {disc}$" if disc is not None else "")
+        )
         if is_en:
             step_md = (
                 f"### Algebraic Solution (SymPy Verified)\n"
@@ -3153,7 +3399,9 @@ def _format_verified_derivation_markdown(
         return step_md, pitfall_md
 
     if domain == "physics_mechanics":
-        mass_explicit = bool(cv.get("mass_explicit", True)) and cv.get("parallel_component_N") is not None
+        mass_explicit = (
+            bool(cv.get("mass_explicit", True)) and cv.get("parallel_component_N") is not None
+        )
         g_par = cv.get("parallel_component_N")
         n_f = cv.get("normal_force_N")
         f_f = cv.get("friction_force_N")
@@ -3335,9 +3583,7 @@ def _source_context_intro_md(req: CustomLectureRequest) -> str:
     if q_clean:
         lines.append(q_clean)
     if img_clean:
-        lines.append(
-            f"\n> Image details: {img_clean}" if is_en else f"\n> 题图信息：{img_clean}"
-        )
+        lines.append(f"\n> Image details: {img_clean}" if is_en else f"\n> 题图信息：{img_clean}")
     if pdf_clean and pdf_clean != q_clean:
         truncated_pdf = _truncate_preserving_math(pdf_clean, 280)
         lines.append(
@@ -3474,14 +3720,23 @@ def _compile_deterministic_custom_deck(
         )
     )
 
-    sympy_chart = None if req.data_saver_mode else _build_sympy_micro_chart(facts, req.language, frame_id="cf2")
+    sympy_chart = (
+        None
+        if req.data_saver_mode
+        else _build_sympy_micro_chart(facts, req.language, frame_id="cf2")
+    )
     frames: list[WhiteboardLessonFrame] = []
 
     if req.pace_mode == "fast_45s":
         # Strictly 3 crisp frames (~15s each = 45s)
-        frame_specs: list[tuple[str, LessonPhaseLiteral, str, str, str, bool, Literal["none", "inflection", "final"]]] = [
+        frame_specs: list[
+            tuple[
+                str, LessonPhaseLiteral, str, str, str, bool, Literal["none", "inflection", "final"]
+            ]
+        ] = [
             (
-                "cf1", "p1_hook",
+                "cf1",
+                "p1_hook",
                 "破题与条件锁定" if not is_en else "Problem Framing",
                 intro_md,
                 (
@@ -3489,10 +3744,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else f"45-second express frame 1: Lock onto the given conditions and target. {facts.verification_summary}"
                 ),
-                False, "none",
+                False,
+                "none",
             ),
             (
-                "cf2", "p2_build",
+                "cf2",
+                "p2_build",
                 "核心一步推导" if not is_en else "Core Verified Step",
                 step_md,
                 (
@@ -3500,10 +3757,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else "Frame 2 hits the core derivation directly with exact symbolic verification."
                 ),
-                True, "none",
+                True,
+                "none",
             ),
             (
-                "cf3", "p3_l0_demo",
+                "cf3",
+                "p3_l0_demo",
                 "结论与避坑速记" if not is_en else "Takeaway & Pitfall",
                 f"{conclusion_md}\n\n{pitfall_md}",
                 (
@@ -3511,14 +3770,16 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else f"Final takeaway: {final_ans or 'Keep the governing conditions and pitfalls in mind'}."
                 ),
-                False, "none",
+                False,
+                "none",
             ),
         ]
     elif req.pace_mode == "standard":
         # 4 complete derivation frames
         frame_specs = [
             (
-                "cf1", "p1_hook",
+                "cf1",
+                "p1_hook",
                 "题意拆解与模型识别" if not is_en else "Problem & Model Identification",
                 intro_md,
                 (
@@ -3526,10 +3787,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else "Let us first extract the givens, identify the target unknown, and select the governing model."
                 ),
-                False, "none",
+                False,
+                "none",
             ),
             (
-                "cf2", "p2_build",
+                "cf2",
+                "p2_build",
                 "主干公式与精确求解" if not is_en else "Core Equations & Exact Solving",
                 step_md,
                 (
@@ -3537,10 +3800,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else f"Now we carry out the main derivation. {facts.verification_summary}"
                 ),
-                True, "none",
+                True,
+                "none",
             ),
             (
-                "cf3", "p2_build",
+                "cf3",
+                "p2_build",
                 "易错点辨析与验算" if not is_en else "Pitfalls & Sanity Verification",
                 pitfall_md,
                 (
@@ -3548,10 +3813,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else "Before finishing, let us check the highest-frequency traps and verify boundary behavior."
                 ),
-                False, "final",
+                False,
+                "final",
             ),
             (
-                "cf4", "p3_l0_demo",
+                "cf4",
+                "p3_l0_demo",
                 "方法总结与同构迁移" if not is_en else "Synthesis & Transfer",
                 conclusion_md,
                 (
@@ -3559,7 +3826,8 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else f"To wrap up: {final_ans or 'Follow the model-solve-verify loop on isomorphic variants'}."
                 ),
-                False, "none",
+                False,
+                "none",
             ),
         ]
     else:
@@ -3577,7 +3845,8 @@ def _compile_deterministic_custom_deck(
         )
         frame_specs = [
             (
-                "cf1", "p1_hook",
+                "cf1",
+                "p1_hook",
                 "苏格拉底破题发问" if not is_en else "Socratic Problem Framing",
                 intro_md,
                 (
@@ -3585,10 +3854,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else "Pause for a moment: which condition in the stem gives you the cleanest entry point?"
                 ),
-                False, "none",
+                False,
+                "none",
             ),
             (
-                "cf2", "p2_build",
+                "cf2",
+                "p2_build",
                 "关键拐点 · 微停顿思考" if not is_en else "Inflection Point · Micro-Pause",
                 pause_md,
                 (
@@ -3596,10 +3867,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else "Here is the first turning point. Take 10 seconds to compute the key intermediate quantity yourself."
                 ),
-                False, "inflection",
+                False,
+                "inflection",
             ),
             (
-                "cf3", "p2_build",
+                "cf3",
+                "p2_build",
                 "精确推导与图像核验" if not is_en else "Exact Derivation & Visual Check",
                 step_md,
                 (
@@ -3607,10 +3880,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else f"Now let us walk through the exact verified derivation. {facts.verification_summary}"
                 ),
-                True, "none",
+                True,
+                "none",
             ),
             (
-                "cf4", "p2_build",
+                "cf4",
+                "p2_build",
                 "反例辨析与 10 秒快检" if not is_en else "Trap Check & 10s Checkpoint",
                 pitfall_md,
                 (
@@ -3618,10 +3893,12 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else "Here is the classic trap. Complete the 10-second checkpoint to confirm mastery."
                 ),
-                False, "final",
+                False,
+                "final",
             ),
             (
-                "cf5", "p3_l0_demo",
+                "cf5",
+                "p3_l0_demo",
                 "迁移收束与变式预告" if not is_en else "Closure & Isomorphic Transfer",
                 conclusion_md,
                 (
@@ -3629,7 +3906,8 @@ def _compile_deterministic_custom_deck(
                     if not is_en
                     else f"Well done! Key result: {final_ans or 'grounded in first principles'}. You are ready for an isomorphic variant."
                 ),
-                False, "none",
+                False,
+                "none",
             ),
         ]
 
@@ -3684,7 +3962,9 @@ def _compile_deterministic_custom_deck(
             "none",
         )
 
-    for idx, (fid, phase, kp_title, md_body, spoken_txt, attach_chart, qc_role) in enumerate(frame_specs, start=1):
+    for idx, (fid, phase, kp_title, md_body, spoken_txt, attach_chart, qc_role) in enumerate(
+        frame_specs, start=1
+    ):
         board_id = f"{fid}_board"
         blocks: list[WhiteboardBlock] = [
             ConceptHeadingBlock(
@@ -3696,7 +3976,9 @@ def _compile_deterministic_custom_deck(
             BoardMarkdownBlock(
                 id=board_id,
                 markdown=md_body,
-                tone="pitfall" if "易错" in kp_title or "Pitfall" in kp_title or "Trap" in kp_title else "neutral",
+                tone="pitfall"
+                if "易错" in kp_title or "Pitfall" in kp_title or "Trap" in kp_title
+                else "neutral",
             ),
         ]
         if attach_chart and sympy_chart is not None:
@@ -3721,7 +4003,11 @@ def _compile_deterministic_custom_deck(
                     )
                 )
 
-        target_ms = 14_500 if req.pace_mode == "fast_45s" else (18_000 if req.pace_mode == "standard" else 20_000)
+        target_ms = (
+            14_500
+            if req.pace_mode == "fast_45s"
+            else (18_000 if req.pace_mode == "standard" else 20_000)
+        )
         if req.data_saver_mode:
             target_ms = min(target_ms, 12_000)
         narration = _build_narration(
@@ -3746,7 +4032,9 @@ def _compile_deterministic_custom_deck(
 
     frames = _protect_custom_checks(frames, facts, req.language)
     total_ms = sum(f.narration.duration_ms for f in frames)
-    estimated_minutes = 0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
+    estimated_minutes = (
+        0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
+    )
     pdf_anchor = _build_pdf_anchor(req, frames)
     closure_seed = _build_closure_seed(req, facts, title)
     suggested_qs = (
@@ -3910,7 +4198,9 @@ def _parse_and_validate_llm_lecture(
     deck_id = f"deck:custom:{short_hash}"
 
     title_raw = _strip_cot_and_internal_ids(str(parsed.get("title") or ""))
-    title = _truncate_preserving_math(title_raw, 32) if title_raw else _derive_lecture_title(req, facts)
+    title = (
+        _truncate_preserving_math(title_raw, 32) if title_raw else _derive_lecture_title(req, facts)
+    )
     if not is_en and _looks_like_degraded_english_prose(title):
         return None
 
@@ -3923,7 +4213,11 @@ def _parse_and_validate_llm_lecture(
             page=pg,
         )
 
-    sympy_chart = None if req.data_saver_mode else _build_sympy_micro_chart(facts, req.language, frame_id="cf2")
+    sympy_chart = (
+        None
+        if req.data_saver_mode
+        else _build_sympy_micro_chart(facts, req.language, frame_id="cf2")
+    )
     built_frames: list[WhiteboardLessonFrame] = []
     combined_student_text: list[str] = []
 
@@ -3942,9 +4236,13 @@ def _parse_and_validate_llm_lecture(
         else:
             phase = "p2_build"
 
-        kp_raw = _strip_cot_and_internal_ids(str(item.get("keypoint") or item.get("keypoint_zh") or ""))
+        kp_raw = _strip_cot_and_internal_ids(
+            str(item.get("keypoint") or item.get("keypoint_zh") or "")
+        )
         md_raw = _strip_cot_and_internal_ids(str(item.get("board_markdown") or ""))
-        spoken_raw = _strip_cot_and_internal_ids(str(item.get("spoken_narration") or item.get("spoken_narration_zh") or kp_raw))
+        spoken_raw = _strip_cot_and_internal_ids(
+            str(item.get("spoken_narration") or item.get("spoken_narration_zh") or kp_raw)
+        )
         if not kp_raw or not md_raw:
             return None
 
@@ -4004,7 +4302,11 @@ def _parse_and_validate_llm_lecture(
                     anchor_frame_id=fid,
                     anchor_block_id=board_id,
                 )
-                blocks.append(QuickCheckAnchorBlock(id=f"{fid}_qc_anchor", check_id=check_id, prompt=qc_spec.question_zh))
+                blocks.append(
+                    QuickCheckAnchorBlock(
+                        id=f"{fid}_qc_anchor", check_id=check_id, prompt=qc_spec.question_zh
+                    )
+                )
 
         narration = _build_narration(
             spoken_raw,
@@ -4037,7 +4339,9 @@ def _parse_and_validate_llm_lecture(
 
     # Iron Law #6: Reject LLM output that degraded into long English prose on a Chinese prompt
     if not is_en and _looks_like_degraded_english_prose("\n".join(combined_student_text)):
-        logger.warning("CustomLecture rejected LLM output: degraded into English prose on zh prompt")
+        logger.warning(
+            "CustomLecture rejected LLM output: degraded into English prose on zh prompt"
+        )
         return None
 
     # Ensure socratic mode always carries at least one quick_check anchor
@@ -4091,7 +4395,11 @@ def _parse_and_validate_llm_lecture(
                 update={"blocks": [*sol_frame.blocks, verified_note]}
             )
 
-    intuition = _strip_cot_and_internal_ids(str(parsed.get("feynman_intuition") or "")) or facts.verification_summary or title
+    intuition = (
+        _strip_cot_and_internal_ids(str(parsed.get("feynman_intuition") or ""))
+        or facts.verification_summary
+        or title
+    )
     raw_sq = parsed.get("suggested_questions")
     suggested = (
         [_strip_cot_and_internal_ids(str(q)) for q in raw_sq if str(q).strip()][:3]
@@ -4100,7 +4408,9 @@ def _parse_and_validate_llm_lecture(
     )
     built_frames = _protect_custom_checks(built_frames, facts, req.language)
     total_ms = sum(f.narration.duration_ms for f in built_frames)
-    estimated_minutes = 0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
+    estimated_minutes = (
+        0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
+    )
     pdf_anchor = _build_pdf_anchor(req, built_frames)
     closure_seed = _build_closure_seed(req, facts, title)
 

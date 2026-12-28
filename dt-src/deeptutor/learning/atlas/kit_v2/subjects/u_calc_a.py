@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import json
 from functools import cache
+import json
 from pathlib import Path
 from typing import Any
 
@@ -81,7 +81,12 @@ def _build_ucalc_eps_delta(params: dict[str, Any]) -> str:
     delta = _safe_float(params.get("delta"), 0.25, 0.02, 0.80)
     eps_i = int(round(eps * 100))
     del_i = int(round(delta * 100))
-    seg_fn = _seg_group("ue-fn", "选择极限函数类型", [("linear", "连续 f=x+1"), ("removable", "可去间断"), ("jump", "跳跃间断")], fn_mode)
+    seg_fn = _seg_group(
+        "ue-fn",
+        "选择极限函数类型",
+        [("linear", "连续 f=x+1"), ("removable", "可去间断"), ("jump", "跳跃间断")],
+        fn_mode,
+    )
     body = f"""<section class="ctrl-bar">
   <label>函数类型: {seg_fn}</label>
   <label for="ue-eps">误差带 &epsilon;: <strong id="ue-ev">{eps:.2f}</strong>
@@ -218,7 +223,12 @@ def _build_ucalc_taylor_approx(params: dict[str, Any]) -> str:
     x0 = _safe_float(params.get("x0"), 0.80, -2.20, 2.20)
     zoom_cancel = _parse_flag(params.get("zoom_cancel"), False)
     x0_i = int(round(x0 * 100))
-    seg_fn = _seg_group("ut-fn", "选择麦克劳林展开函数", [("sin", "sin(x)"), ("cos", "cos(x)"), ("exp", "eˣ"), ("ln1p", "ln(1+x)")], fn)
+    seg_fn = _seg_group(
+        "ut-fn",
+        "选择麦克劳林展开函数",
+        [("sin", "sin(x)"), ("cos", "cos(x)"), ("exp", "eˣ"), ("ln1p", "ln(1+x)")],
+        fn,
+    )
     body = f"""<section class="ctrl-bar">
   <label>展开函数: {seg_fn}</label>
   <label for="ut-n">阶数 <i>n</i>: <strong id="ut-nv">{order}</strong>
@@ -228,7 +238,7 @@ def _build_ucalc_taylor_approx(params: dict[str, Any]) -> str:
     <input class="lk-slider" id="ut-x" type="range" min="-220" max="220" value="{x0_i}" aria-label="调整评估点 x0">
   </label>
   <label for="ut-zoom">
-    <input id="ut-zoom" type="checkbox"{' checked' if zoom_cancel else ''} aria-label="叠加相消误差放大对比"> 对比 (x-sin x)/x³ 相消
+    <input id="ut-zoom" type="checkbox"{" checked" if zoom_cancel else ""} aria-label="叠加相消误差放大对比"> 对比 (x-sin x)/x³ 相消
   </label>
   <button type="button" id="ut-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -288,9 +298,7 @@ def _build_ucalc_taylor_approx(params: dict[str, Any]) -> str:
         "wt=document.getElementById('ut-wtxt'),gap=document.getElementById('ut-gap'),pfp=document.getElementById('ut-ptf'),"
         "pnp=document.getElementById('ut-ptn'),zt=document.getElementById('ut-ztxt'),o1=document.getElementById('ut-ord'),"
         "o2=document.getElementById('ut-poly'),o3=document.getElementById('ut-err'),o4=document.getElementById('ut-cancel'),"
-        "btn=document.getElementById('ut-reset'),fn="
-        + _js_str(fn)
-        + ";"
+        "btn=document.getElementById('ut-reset'),fn=" + _js_str(fn) + ";"
         "function sync(){if(!sf)return;sf.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===fn?'true':'false');});}"
         "function fact(k){var r=1;for(var i=2;i<=k;i++)r*=i;return r;}"
         "function trueF(f,x){if(f==='sin')return Math.sin(x);if(f==='cos')return Math.cos(x);"
@@ -388,8 +396,18 @@ def _build_ucalc_riemann_rev_3d(params: dict[str, Any]) -> str:
         rule = "mid"
     axis_c = _safe_float(params.get("axis_c"), 0.0, -1.0, 2.0)
     axis_i = int(round(axis_c * 10))
-    seg_mode = _seg_group("ur-mode", "选择黎曼和或旋转体微元模式", [("riemann", "黎曼和"), ("washer", "圆盘垫圈"), ("shell", "柱壳法")], mode)
-    seg_rule = _seg_group("ur-rule", "选择子区间样本点规则", [("left", "左端点"), ("mid", "中点"), ("right", "右端点")], rule)
+    seg_mode = _seg_group(
+        "ur-mode",
+        "选择黎曼和或旋转体微元模式",
+        [("riemann", "黎曼和"), ("washer", "圆盘垫圈"), ("shell", "柱壳法")],
+        mode,
+    )
+    seg_rule = _seg_group(
+        "ur-rule",
+        "选择子区间样本点规则",
+        [("left", "左端点"), ("mid", "中点"), ("right", "右端点")],
+        rule,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   <label for="ur-n">分割数 <i class="lk-var">n</i>: <strong id="ur-nv">{n_val}</strong>
@@ -449,7 +467,11 @@ def _build_ucalc_riemann_rev_3d(params: dict[str, Any]) -> str:
         "c2=document.getElementById('ur-c2'),els=document.getElementById('ur-elems'),sl=document.getElementById('ur-steplbl'),"
         "zm=document.getElementById('ur-zoom'),zt=document.getElementById('ur-ztitle'),zf=document.getElementById('ur-zform'),"
         "o1=document.getElementById('ur-n-r'),o2=document.getElementById('ur-sn'),o3=document.getElementById('ur-exact'),"
-        "o4=document.getElementById('ur-rel'),btn=document.getElementById('ur-reset'),md='" + mode + "',rl='" + rule + "';"
+        "o4=document.getElementById('ur-rel'),btn=document.getElementById('ur-reset'),md='"
+        + mode
+        + "',rl='"
+        + rule
+        + "';"
         "var NS=(document.querySelector('svg')||{}).namespaceURI||'';"
         "function mk(tag,at){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,String(at[k]));return e;}"
         "function upd(){var n=sn?(+sn.value):8,c=sc?(+sc.value)/10:0;"
@@ -579,7 +601,12 @@ def _build_ucalc_double_int_polar(params: dict[str, Any]) -> str:
     seg_reg = _seg_group(
         "ud-reg",
         "选择二重积分区域形状",
-        [("triangle", "三角形域"), ("parabola", "抛物线-直线"), ("ecc_circle", "偏心圆 2a·cosθ"), ("annulus", "第一象限圆环")],
+        [
+            ("triangle", "三角形域"),
+            ("parabola", "抛物线-直线"),
+            ("ecc_circle", "偏心圆 2a·cosθ"),
+            ("annulus", "第一象限圆环"),
+        ],
         region,
     )
     seg_scan = _seg_group(

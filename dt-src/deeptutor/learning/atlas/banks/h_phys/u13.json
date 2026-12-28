@@ -739,11 +739,11 @@
           "w1": "round(3.0e8 / (nu_coeff * 1e14) * 2, 11)",
           "w2": "round(3.0e8 / (nu_coeff * 1e14) * 0.5, 11)",
           "w3": "round(3.0e8 / (nu_coeff * 1e15), 12)",
-          "work_coeff": "round(0.663 * nu_coeff, 5)",
-          "wave_coeff": "30 / nu_coeff"
+          "energy_coeff": "round(0.663 * nu_coeff, 6)",
+          "length_coeff": "round(30 / nu_coeff, 4)"
         }
       },
-      "stem_zh_template": "某阴极表面的截止频率为 $\\textstyle {nu_coeff}\\times10^{14}$ Hz。按题给近似值 $h=6.63\\times10^{-34}$ J·s、$c=3.0\\times10^8$ m/s 算出逸出功后求对应的真空截止波长，计算中不提前舍入。",
+      "stem_zh_template": "某阴极表面的截止频率为 ${nu_coeff}\\times10^{14}$ Hz。按题给近似值 $h=6.63\\times10^{-34}$ J·s、$c=3.0\\times10^8$ m/s 算出逸出功后求对应的真空截止波长，计算中不提前舍入。",
       "final_answer_template": "{lam0} m",
       "steps": [
         {
@@ -752,7 +752,7 @@
           "kc_id": "h_phys.u13.t01.s3",
           "answer_type": "numeric",
           "prompt_zh": "求逸出功（J，可用科学计数法，按题给常量直接计算）。",
-          "action_zh": "$W_0 = 6.63\\times 10^{-34} \\times {nu_coeff}\\times 10^{14} = {work_coeff}\\times 10^{-19}\\text{ J}$。",
+          "action_zh": "用题给的近似常量，$W_0=h\\nu_0=6.63\\times10^{-34}\\times {nu_coeff}\\times10^{14}\\,\\mathrm{J}={energy_coeff}\\times10^{-19}\\,\\mathrm{J}$，输入时可写作 {W0_J} J。",
           "why_zh": "同一表面状态下，逸出功等于截止光子的能量。题给常量采用教学近似值，不能称作精确定义值。",
           "checker": "check_photoelectric",
           "enforce_target_unit": false,
@@ -761,7 +761,7 @@
           "expected_answer": "{W0_J}",
           "distractor_misconceptions": {
             "{s1_w1}": "hp_photoelectric_hnu_err",
-            "{s1_w2}": "hp_photoelectric_hnu_err",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_si_base_unit_mix"
           },
           "hints": [
@@ -785,7 +785,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$W_0 = 6.63\\times 10^{-34} \\times {nu_coeff}\\times 10^{14} = {work_coeff}\\times 10^{-19}\\text{ J}$。"
+              "prompt_zh": "用题给的近似常量，$W_0=h\\nu_0=6.63\\times10^{-34}\\times {nu_coeff}\\times10^{14}\\,\\mathrm{J}={energy_coeff}\\times10^{-19}\\,\\mathrm{J}$，输入时可写作 {W0_J} J。"
             }
           ]
         },
@@ -795,7 +795,7 @@
           "kc_id": "h_phys.u13.t01.s3",
           "answer_type": "numeric",
           "prompt_zh": "求截止波长（m，可用科学计数法）。",
-          "action_zh": "$\\lambda_0 = \\frac{3.0\\times 10^8}{ {nu_coeff}\\times 10^{14} } = {wave_coeff}\\times 10^{-7}\\text{ m}$，落在可见光至近紫外波段。",
+          "action_zh": "真空中 $\\lambda_0=c/\\nu_0=\\frac{3.0\\times10^8}{ {nu_coeff}\\times10^{14} }\\,\\mathrm{m}={length_coeff}\\times10^{-7}\\,\\mathrm{m}$，输入时可写作 {lam0} m。",
           "why_zh": "同一表面的截止波长由截止频率和真空光速确定，与光强无关。题中光速取近似值。",
           "checker": "check_photoelectric",
           "enforce_target_unit": false,
@@ -803,15 +803,15 @@
           "unit_suffix": "m",
           "expected_answer": "{lam0}",
           "distractor_misconceptions": {
-            "{w1}": "hp_photoelectric_hnu_err",
-            "{w2}": "hp_photoelectric_hnu_err",
+            "{w1}": "hp_optics_medium_ray_geom_err",
+            "{w2}": "formula_misapplied",
             "{w3}": "hp_si_base_unit_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "这里问的是真空中的波长。"
+              "prompt_zh": "把本题中的截止频率和真空中的传播速度标在同一行，再配上单位。"
             },
             {
               "level": 2,
@@ -828,7 +828,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\lambda_0 = \\frac{3.0\\times 10^8}{ {nu_coeff}\\times 10^{14} } = {wave_coeff}\\times 10^{-7}\\text{ m}$，落在可见光至近紫外波段。"
+              "prompt_zh": "真空中 $\\lambda_0=c/\\nu_0=\\frac{3.0\\times10^8}{ {nu_coeff}\\times10^{14} }\\,\\mathrm{m}={length_coeff}\\times10^{-7}\\,\\mathrm{m}$，输入时可写作 {lam0} m。"
             }
           ]
         }
@@ -868,7 +868,7 @@
             "expected_answer": "2.48",
             "distractor_misconceptions": {
               "3.1": "hp_photoelectric_hnu_err",
-              "0.403226": "hp_photoelectric_hnu_err"
+              "0.403226": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
@@ -911,7 +911,7 @@
             "distractor_misconceptions": {
               "3.1": "hp_photoelectric_hnu_err",
               "2.48": "hp_photoelectric_hnu_err",
-              "0.25": "hp_photoelectric_hnu_err"
+              "0.25": "formula_misapplied"
             },
             "hints": [
               {
@@ -958,7 +958,7 @@
           {
             "key": "D",
             "text": "0.25 eV",
-            "misconception_code": "hp_photoelectric_hnu_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "reference_solver": "ast:str(round(h*(L-l)/(l*L), 2)) + ' eV'",

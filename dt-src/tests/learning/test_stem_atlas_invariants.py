@@ -1600,7 +1600,9 @@ class TestBoost2PhysicsHardBlockAndRedlines:
         br_u10 = ots.get_misconception_branch("h_phys.u10.t04.s1", "hp_mag_circle_center_geom_err")
         assert br_u10 is not None
         assert "偏向角θ是弦切角的一半" not in br_u10["socratic_zh"]
-        assert "弦切角" in br_u10["socratic_zh"] and "圆心角" in br_u10["socratic_zh"]
+        assert (
+            "弦切角" in br_u10["socratic_zh"] or "切线与弦" in br_u10["socratic_zh"]
+        ) and "圆心角" in br_u10["socratic_zh"]
 
         br_cap = ots.get_misconception_branch("h_phys.u07.t09.s3", "hp_cap_const_q_vs_u")
         assert br_cap is not None
