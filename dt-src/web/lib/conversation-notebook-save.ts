@@ -8,6 +8,7 @@ export interface ConversationNotebookSaveOptions {
   activeCapability: string | null;
   language: string;
   sessionId: string | null;
+  sourceMessageId?: number;
 }
 
 /**
@@ -45,6 +46,7 @@ export function buildConversationNotebookSave(
         capability: options.activeCapability || options.source,
         ui_language: options.language,
         session_id: options.sessionId,
+        ...(options.sourceMessageId !== undefined ? { source_message_id: options.sourceMessageId } : {}),
         total_message_count: messages.length,
       },
     },

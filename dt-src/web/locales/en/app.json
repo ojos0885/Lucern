@@ -9443,6 +9443,7 @@
   "no paper": "no paper",
   "not available yet": "not available yet",
   "not built": "not built",
+  "notebook.clipReply": "Save reply to notebook",
   "notebook.emptyDetail": "Save something to it from a chat or reading session.",
   "notebooks.courseLoadFailed": "Could not load collections for this course.",
   "notebooks.exportAndSync": "Export and sync",

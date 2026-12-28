@@ -75,6 +75,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  BookmarkPlus,
   Copy,
   AlertCircle,
   Database,
@@ -2646,6 +2647,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   onPeekCitation,
   onJumpToCitation,
   onPedagogyAction,
+  onSaveReply,
   onQuoteReply,
 }: {
   messages: ChatMessageItem[];
@@ -2655,6 +2657,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   language?: string;
   density?: "prose" | "compact";
   onCopyAssistantMessage: CopyHandler;
+  onSaveReply?: (content: string, messageId?: number) => void;
   onRegenerateMessage: (options?: { strictAnswerReview?: boolean }) => void;
   /** True when the last turn failed (not cancelled) and streaming has
    *  stopped. Drives the Resend affordance on the trailing assistant. */
@@ -3587,11 +3590,19 @@ export const ChatMessageList = memo(function ChatMessageList({
             {(hasReplyControls || costSummary) && (
               <div data-study-actions="" className="mt-3 flex flex-wrap items-center gap-1">
                 {hasReplyControls && (
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1">
                     {showActions && (
                       <CopyActionButton
                         content={visibleAnswer}
                         onCopy={onCopyAssistantMessage}
+                      />
+                    )}
+                    {showActions && onSaveReply && visibleAnswer.trim() && (
+                      <RoughActionButton
+                        icon={BookmarkPlus}
+                        label={t("notebook.clipReply")}
+                        testId="clip-reply-btn"
+                        onClick={() => onSaveReply(visibleAnswer, msg.id)}
                       />
                     )}
                     {showActions && onQuoteReply && visibleAnswer.trim() && (
