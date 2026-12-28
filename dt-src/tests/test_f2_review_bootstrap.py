@@ -256,3 +256,53 @@ async def test_today_queue_reads_cards_while_legacy_staged_cards_await_migration
                 r[1] for r in conn.execute("PRAGMA table_info(practice_staged_cards)")
             }
         assert client.get("/api/question-notebook/practice/today-queue").status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_today_queue_counts_legacy_transfers_before_and_after_migration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from deeptutor.services.practice.closed_loop_engine.pedagogy import ensure_closed_loop_tables
+    from deeptutor.services.practice.learner_model import (
+        compute_kc_mastery_states,
+        get_unified_today_queue,
+    )
+
+    _setup_isolated_workspaces(tmp_path, monkeypatch)
+    db_path = Path(SQLiteSessionStore().db_path)
+    now = time.time()
+    await _seed_sample_practice_data(db_path, now)
+    with sqlite3.connect(db_path) as conn:
+        ensure_closed_loop_tables(conn)
+        conn.executescript("""
+            ALTER TABLE practice_transfer_challenges DROP COLUMN question_mode;
+            ALTER TABLE practice_transfer_challenges DROP COLUMN expected_answer;
+            ALTER TABLE practice_transfer_challenges DROP COLUMN key_concepts_json;
+            ALTER TABLE practice_transfer_challenges DROP COLUMN prompt_hint;
+        """)
+        conn.execute(
+            """
+            INSERT INTO practice_transfer_challenges
+                (challenge_id,entry_id,question,options_json,correct_answer,verified,passed,created_at)
+            SELECT 'legacy',id,'Transfer','[]','A',1,1,? FROM notebook_entries WHERE question_id='hm_q1'
+            """,
+            (now - 30,),
+        )
+    assert get_unified_today_queue(db_path, now=now)["breakdown"]["practice"] >= 1
+    before = compute_kc_mastery_states(db_path, now=now)
+    assert sum(item["verified_attempts"] for item in before.values()) == 1
+    with sqlite3.connect(db_path) as conn:
+        assert "question_mode" not in {
+            r[1] for r in conn.execute("PRAGMA table_info(practice_transfer_challenges)")
+        }
+    with _build_client() as client:
+        response = client.get("/api/question-notebook/practice/today-queue")
+        assert response.status_code == 200, response.text
+    with sqlite3.connect(db_path) as conn:
+        ensure_closed_loop_tables(conn)
+        ensure_closed_loop_tables(conn)
+        assert conn.execute(
+            "SELECT question_mode,expected_answer,key_concepts_json,prompt_hint "
+            "FROM practice_transfer_challenges WHERE challenge_id='legacy'"
+        ).fetchone() == ("choice", "", "[]", "")
+    assert compute_kc_mastery_states(db_path, now=now) == before
