@@ -27,6 +27,7 @@ import {
   PYODIDE_LAB_PRESETS,
   REACTIVE_LAB_PRESETS,
   getReactiveLabPresetPayload,
+  matchBuiltinMathPresetId,
   matchBuiltinReactivePresetId,
 } from "@/features/lab/model/lab-presets";
 import { LabSamplerContext, type LabSampler } from "@/features/lab/model/lab-live-store";
@@ -118,32 +119,25 @@ export function LabWorkspaceShell({
     initialIntent?.origin.source === "practice_remediation" ||
     initialIntent?.origin.source === "practice_step_audit";
 
-  const [mode, setMode] = useState<LabMode>(() => {
-    if (initialIntent?.mode) return initialIntent.mode;
-    const draft = browserStorage.read(LAB_DRAFT_STATE_KEY);
-    return draft?.mode ?? "math";
-  });
-
-  const [mathPresetId, setMathPresetId] = useState<string>(
-    initialIntent?.mathPayload ? "" : MATH_LAB_PRESETS[0].id,
+  const [draft] = useState(() => initialIntent ? null : browserStorage.read(LAB_DRAFT_STATE_KEY));
+  const [mode, setMode] = useState<LabMode>(initialIntent?.mode ?? draft?.mode ?? "math");
+  const [initialMath] = useState(() =>
+    initialIntent?.mathPayload ?? draft?.mathPayload ?? MATH_LAB_PRESETS[0].payload,
   );
-  const [mathPayload, setMathPayload] = useState<MathLabPayloadV2>(() => {
-    if (initialIntent?.mathPayload) return initialIntent.mathPayload;
-    const draft = browserStorage.read(LAB_DRAFT_STATE_KEY);
-    if (!initialIntent && draft?.mathPayload) return draft.mathPayload;
-    return MATH_LAB_PRESETS[0].payload;
-  });
+  const [mathPresetId, setMathPresetId] = useState(() =>
+    initialIntent?.mathPayload && initialIntent.origin.source !== "note_snapshot"
+      ? "" : matchBuiltinMathPresetId(initialMath) ?? "",
+  );
+  const [mathPayload, setMathPayload] = useState<MathLabPayloadV2>(initialMath);
 
   const [reactivePresetId, setReactivePresetId] = useState<string>(() => {
     if (initialIntent?.reactivePayload) return "";
-    const draft = !initialIntent ? browserStorage.read(LAB_DRAFT_STATE_KEY) : null;
     const matched = matchBuiltinReactivePresetId(draft?.reactivePayload);
     return matched ?? REACTIVE_LAB_PRESETS[0].id;
   });
   const [reactivePayload, setReactivePayload] = useState<ReactiveNotebookPayloadV2>(() => {
     if (initialIntent?.reactivePayload) return initialIntent.reactivePayload;
-    const draft = browserStorage.read(LAB_DRAFT_STATE_KEY);
-    if (!initialIntent && draft?.reactivePayload) {
+    if (draft?.reactivePayload) {
       const matched = matchBuiltinReactivePresetId(draft.reactivePayload);
       if (matched) return getReactiveLabPresetPayload(matched, zh);
       return draft.reactivePayload;
@@ -164,8 +158,7 @@ export function LabWorkspaceShell({
 
   const [pyodideCode, setPyodideCode] = useState<string>(() => {
     if (typeof initialIntent?.pyodide?.code === "string") return initialIntent.pyodide.code;
-    const draft = browserStorage.read(LAB_DRAFT_STATE_KEY);
-    if (!initialIntent && draft?.pyodideCode) return draft.pyodideCode;
+    if (draft?.pyodideCode) return draft.pyodideCode;
     return PYODIDE_LAB_PRESETS[0].code;
   });
 
@@ -180,11 +173,11 @@ export function LabWorkspaceShell({
   );
 
   const activeMathPreset =
-    MATH_LAB_PRESETS.find((p) => p.id === mathPresetId) ?? MATH_LAB_PRESETS[0];
+    MATH_LAB_PRESETS.find((p) => p.id === mathPresetId);
   const activeTitle =
-    initialIntent?.title ||
+    (mode === "math" && activeMathPreset ? t(activeMathPreset.titleKey) : initialIntent?.title) ||
     (mode === "math"
-      ? t(activeMathPreset.titleKey)
+      ? t("lab.modes.math")
       : mode === "reactive"
         ? reactivePayload.title || t("lab.modes.reactive")
         : t("lab.modes.pyodide"));
@@ -222,7 +215,7 @@ export function LabWorkspaceShell({
 
   const handleResetActiveMode = useCallback(() => {
     if (mode === "math") {
-      setMathPayload((!mathPresetId && initialIntent?.mathPayload) || activeMathPreset.payload);
+      setMathPayload(activeMathPreset?.payload ?? initialMath);
     } else if (mode === "reactive") {
       setReactivePayload((!reactivePresetId && initialIntent?.reactivePayload) ||
         getReactiveLabPresetPayload(reactivePresetId, zh));
@@ -231,7 +224,7 @@ export function LabWorkspaceShell({
       setLastPyResult(null);
     }
     setResetNonce((n) => n + 1);
-  }, [activeMathPreset.payload, initialIntent, mathPresetId, mode, reactivePresetId, zh]);
+  }, [activeMathPreset, initialIntent, initialMath, mode, reactivePresetId, zh]);
 
   const handleSave = useCallback(async () => {
     if (!onSaveSnapshot || savingSnapshot) return;

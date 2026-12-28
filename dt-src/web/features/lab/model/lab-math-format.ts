@@ -461,3 +461,22 @@ export function formatTangentEquation(point: {
   const rhs = Number(m) === 0 ? math(b) : `${math(m)}x${term}`;
   return `$y ${relation} ${rhs}$`;
 }
+
+// Keep stored identifiers and saved slider values stable. Only the visual
+// field translates a labelled parameter, in both directions.
+export function mapLabParameterSymbols(
+  input: string,
+  params: readonly { name: string; label: string }[] | undefined,
+  direction: "display" | "source",
+): string {
+  if (!params?.length) return input;
+  let result = input;
+  for (const [key, symbol, command] of [["m", "μ", "mu"], ["s", "σ", "sigma"], ["w", "ω", "omega"]]) {
+    if (!params.some((p) => p.name === key && p.label === symbol) ||
+        params.some((p) => p.name === command)) continue;
+    result = direction === "display"
+      ? result.replace(new RegExp("(?<!\\\\)\\b" + key + "\\b", "g"), "\\" + command)
+      : result.replace(new RegExp("\\\\" + command + "\\b|" + symbol, "g"), key);
+  }
+  return result;
+}
