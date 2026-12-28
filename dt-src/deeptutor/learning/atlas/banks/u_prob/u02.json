@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查各点质量或密度的符号，再核对总质量。"
+              "prompt_zh": "想到每个阈值都要能定义一个概率，回到样本空间，考虑函数值不超过这个阈值的所有结果组成的集合。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "给单点赋质量与给单点指定密度值是一回事吗？",
+            "point_zh": "若前两个取值的概率和已为一，第三个值还有可能占正概率吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "有密度的随机变量在指定一点的概率是多少？",
+            "point_zh": "抽到两只不同红球的两个先后次序算作几个无序组合？",
             "required": true
           }
         ],
@@ -243,7 +243,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "若离散变量只可能取零、一、二，前两个取值的概率是 $p_0,p_1$，第三个取值的概率怎样求？",
+            "prompt_zh": "若离散变量只可能取零、一、二，前两项概率为 $p_0,p_1$，第三项概率的通式是什么？",
             "action_zh": "这三个取值对应的事件两两不交且穷尽样本空间。",
             "why_zh": "这三个取值对应的事件两两不交且穷尽样本空间。",
             "checker": "choice.exact_with_misconception",
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查各点质量或密度的符号，再核对总质量。"
+                "prompt_zh": "写出三个取值事件的并与交。对照概率归一化条件，保留未知的那一项再解方程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给单点赋质量与给单点指定密度值是一回事吗？",
+                "prompt_zh": "若前两个取值的概率和已为一，第三个值还有可能占正概率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，概率就是该点的函数值",
-                  "不是，连续密度需积分才给出概率"
+                  "不可能，三个互斥取值的概率和不能超过一",
+                  "可能，列出三个取值就都必须有正概率"
                 ],
-                "sub_expected": "不是，连续密度需积分才给出概率",
+                "sub_expected": "不可能，三个互斥取值的概率和不能超过一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查各点质量或密度的符号，再核对总质量。"
+                "prompt_zh": "给两只红球分别编号，列出等可能的两球集合，再按其中红球个数汇总。检查有无不可实现的个数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有密度的随机变量在指定一点的概率是多少？",
+                "prompt_zh": "抽到两只不同红球的两个先后次序算作几个无序组合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于该点的密度",
-                  "零，单点长度为零"
+                  "两个，因为红球编号不同",
+                  "一个，两个次序包含完全相同的编号"
                 ],
-                "sub_expected": "零，单点长度为零",
+                "sub_expected": "一个，两个次序包含完全相同的编号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -772,7 +772,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判断事先固定的是抽取总数还是首次成功的位置。"
+              "prompt_zh": "将前几次结果和最后这一次分段记录。假设某一次更早的试验成功了，核对它是否符合“首次”的含义。"
             },
             {
               "level": 2,
@@ -881,7 +881,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "盒中有 $3$ 件次品与 $7$ 件正品，逐件不放回检验，求恰好在第 $3$ 次检验时首次发现次品的精确概率。",
+        "stem_zh": "盒中有三件次品与七件正品。每次从余下产品中等可能取一件检验，不放回。恰在第三次检验时首次发现次品的概率是多少？",
         "expected_answer": "$\\frac{7}{10}\\times\\frac{6}{9}\\times\\frac{3}{8} = \\frac{7}{40}$",
         "final_answer": "$\\frac{7}{10}\\times\\frac{6}{9}\\times\\frac{3}{8} = \\frac{7}{40}$",
         "action_zh": "先连续抽到两件正品再抽次品，前两件未消耗次品，故概率为 $(7/10)(6/9)(3/8)$。",
@@ -922,12 +922,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "不放回一直抽到红球，抽取次数是否有有限上界？",
+            "point_zh": "已取出的两件都是正品，剩余正品还有多少件？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "计首次成功的试验次数是否包含成功当次？",
+            "point_zh": "如果只数前三件中恰有一件次品，有没有把某些不合题意的序列也算进去？",
             "required": true
           }
         ],
@@ -960,18 +960,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断事先固定的是抽取总数还是首次成功的位置。"
+                "prompt_zh": "先按已给条件剔除抽到的两件，重新数剩余次品和剩余产品总量。这一步只问新的比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不放回一直抽到红球，抽取次数是否有有限上界？",
+                "prompt_zh": "已取出的两件都是正品，剩余正品还有多少件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，可能一直摸白球",
-                  "有，至多抽尽白球后再抽一次"
+                  "七件，因为次品数未变",
+                  "五件，原来的七件中少了两件"
                 ],
-                "sub_expected": "有，至多抽尽白球后再抽一次",
+                "sub_expected": "五件，原来的七件中少了两件",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -986,7 +986,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "盒中有 $3$ 件次品与 $7$ 件正品，逐件不放回检验，求恰好在第 $3$ 次检验时首次发现次品的精确概率。",
+            "prompt_zh": "盒中有三件次品与七件正品。每次从余下产品中等可能取一件检验，不放回。恰在第三次检验时首次发现次品的概率是多少？",
             "action_zh": "先连续抽到两件正品再抽次品，前两件未消耗次品，故概率为 $(7/10)(6/9)(3/8)$。",
             "why_zh": "先连续抽到两件正品再抽次品，前两件未消耗次品，故概率为 $(7/10)(6/9)(3/8)$。",
             "checker": "choice.exact_with_misconception",
@@ -1009,18 +1009,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断事先固定的是抽取总数还是首次成功的位置。"
+                "prompt_zh": "把首次出现的位置翻译成一条确定的品质序列。逐步计算有先后条件的概率，注意前两步也属于目标事件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计首次成功的试验次数是否包含成功当次？",
+                "prompt_zh": "如果只数前三件中恰有一件次品，有没有把某些不合题意的序列也算进去？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不包含，等于此前的失败次数",
-                  "包含，比此前的失败次数多一"
+                  "有，次品出现在前两个位置也会被算进来",
+                  "没有，恰有一次就保证它排在第三"
                 ],
-                "sub_expected": "包含，比此前的失败次数多一",
+                "sub_expected": "有，次品出现在前两个位置也会被算进来",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1169,7 +1169,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别检查单调性、连续方向和无穷远处的极限。"
+              "prompt_zh": "画出两个阈值对应的累积事件，从较大的集合中删去较小的集合。两个端点分别属于哪一个集合？"
             },
             {
               "level": 2,
@@ -1319,12 +1319,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "全轴单调递增的函数能否只凭这一点就作分布函数？",
+            "point_zh": "若零点处有正的概率质量，分布函数的左右极限哪一个较大？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分段表达式只在一个点有歧义时，可否随意选这个点的函数值？",
+            "point_zh": "按题给函数，零处的值由哪一段决定？",
             "required": true
           }
         ],
@@ -1334,7 +1334,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $F$ 是分布函数且 $P(X=0)>0$，这个点的质量如何由左右极限表示？",
+            "prompt_zh": "对任意分布函数 $F(x)=P(X\\le x)$，若 $P(X=0)>0$，哪个通式能由左右极限给出零点的概率质量？",
             "action_zh": "约定包含等号，原子质量计入函数值和右极限，但不计入左极限。",
             "why_zh": "约定包含等号，原子质量计入函数值和右极限，但不计入左极限。",
             "checker": "choice.exact_with_misconception",
@@ -1357,18 +1357,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别检查单调性、连续方向和无穷远处的极限。"
+                "prompt_zh": "从两侧靠近零点，辨认哪一侧的累积概率已经包括等于零的结果。点质量应当非负。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "全轴单调递增的函数能否只凭这一点就作分布函数？",
+                "prompt_zh": "若零点处有正的概率质量，分布函数的左右极限哪一个较大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，两端极限等也要符合要求",
-                  "能，单调就足够"
+                  "右极限较大，它包含该点的概率",
+                  "左极限较大，因为从负数逼近"
                 ],
-                "sub_expected": "不能，两端极限等也要符合要求",
+                "sub_expected": "右极限较大，它包含该点的概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1406,18 +1406,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别检查单调性、连续方向和无穷远处的极限。"
+                "prompt_zh": "检查分段交界点。先按定义取出该点的函数值，再从它右侧逐渐靠近，判断极限与点值是否相等。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分段表达式只在一个点有歧义时，可否随意选这个点的函数值？",
+                "prompt_zh": "按题给函数，零处的值由哪一段决定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，取值须等于右极限",
-                  "可以，单点总是无关紧要"
+                  "正半轴那一段，因为分布函数右连续",
+                  "包含等号的非正半轴那一段"
                 ],
-                "sub_expected": "不可以，取值须等于右极限",
+                "sub_expected": "包含等号的非正半轴那一段",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2143,7 +2143,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t02.s4",
           "answer_type": "choice",
-          "prompt_zh": "对常系数 $a,b$，考察 $aF_1+bF_2$ 在正无穷处的极限，得到什么？",
+          "prompt_zh": "不预设线性组合仍是分布函数。对任意实常数 $a,b$，函数 $aF_1+bF_2$ 在正无穷处的极限通式是什么？",
           "action_zh": "两个给定分布函数在正无穷处的极限为一，按有限线性组合的极限法则合并。",
           "why_zh": "两个给定分布函数在正无穷处的极限为一，按有限线性组合的极限法则合并。",
           "checker": "choice.exact_with_misconception",
@@ -2166,7 +2166,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算两端极限，再检查不同区间上的增量。"
+              "prompt_zh": "单独写出每个分布函数的右端极限，再使用有限和的极限法则。检查题目是否预设了系数的和。"
             },
             {
               "level": 2,
@@ -2283,7 +2283,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "是合法分布函数，且对应随机变量 $2X_1 - X_2$ 的分布函数",
+            "text": "是合法分布函数，因为任意两个分布函数作系数和为一的线性组合都保持单调性",
             "is_correct": "false",
             "misconception_code": "up_cdf_three_props_miss"
           },
@@ -2316,12 +2316,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非负权重会把非负的增量变为负数吗？",
+            "point_zh": "若 $h>0$，真正的分布函数能否有 $F(x+h)<F(x)$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个右连续函数作有限线性组合是否保持右连续？",
+            "point_zh": "对于标准正态密度，$\\varphi(2)/\\varphi(0)$ 等于什么？",
             "required": true
           }
         ],
@@ -2354,18 +2354,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算两端极限，再检查不同区间上的增量。"
+                "prompt_zh": "从单调不减的定义出发，观察一个点右侧的差商符号，再问它们的极限可能落在哪一侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非负权重会把非负的增量变为负数吗？",
+                "prompt_zh": "若 $h>0$，真正的分布函数能否有 $F(x+h)<F(x)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，只要权重不同",
-                  "不会，乘积与和均非负"
+                  "不能，阈值增大时已包含的结果不会被移除",
+                  "可以，只要下降后仍大于零"
                 ],
-                "sub_expected": "不会，乘积与和均非负",
+                "sub_expected": "不能，阈值增大时已包含的结果不会被移除",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2389,7 +2389,7 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "是合法分布函数，且对应随机变量 $2X_1 - X_2$ 的分布函数",
+              "A": "是合法分布函数，因为任意两个分布函数作系数和为一的线性组合都保持单调性",
               "B": "不是合法分布函数，因为 $F(+\\infty) = 2 > 1$ 违反规范性",
               "C": "是合法分布函数，因为 $F(-\\infty) = 0$、$F(+\\infty) = 2 - 1 = 1$ 且处处连续",
               "D": "不是合法分布函数，求导得 $F'(x) = 2\\varphi(x) - \\varphi(x - 2)$ 在 $x = 2$ 处为 $2\\varphi(2) - \\varphi(0) < 0$，违反单调非降性"
@@ -2403,18 +2403,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算两端极限，再检查不同区间上的增量。"
+                "prompt_zh": "先看两端极限能否排除，再试着在平移后的密度取峰值的位置检查导数。注意标准正态密度随距离中心变远而减小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个右连续函数作有限线性组合是否保持右连续？",
+                "prompt_zh": "对于标准正态密度，$\\varphi(2)/\\varphi(0)$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅正系数时保持",
-                  "保持，右极限与有限线性运算可交换"
+                  "$e^{-1}$，只需将距离除以二再取负号",
+                  "$e^{-2}$，指数来自负的距离平方的一半"
                 ],
-                "sub_expected": "保持，右极限与有限线性运算可交换",
+                "sub_expected": "$e^{-2}$，指数来自负的距离平方的一半",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2562,7 +2562,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别写出要算入和要排除的端点。"
+              "prompt_zh": "对每一个小于阈值的数写出对应的累积事件。让这些数从左边递增，检查并起来能否包括正好等于阈值的结果。"
             },
             {
               "level": 2,
@@ -2712,12 +2712,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "左端点被保留时，应排除到哪里？",
+            "point_zh": "恰好等于右端点的结果属于原来的开区间吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "每个分布函数都满足哪一方向的连续性？",
+            "point_zh": "题中恰好等于 $a$ 的概率是多少？",
             "required": true
           }
         ],
@@ -2727,7 +2727,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $P(X=b)>0$，将区间的右端点从不含改成包含，概率怎样改变？",
+            "prompt_zh": "对任意 $a<b$，若 $P(X=b)>0$，把区间 $(a,b)$ 改为 $(a,b]$，其概率总会怎样变化？",
             "action_zh": "新增部分恰是一个与原区间不交的单点事件。",
             "why_zh": "新增部分恰是一个与原区间不交的单点事件。",
             "checker": "choice.exact_with_misconception",
@@ -2750,18 +2750,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别写出要算入和要排除的端点。"
+                "prompt_zh": "列出改变前后只属于其中一个区间的那些点。把它们单独视为事件，再看新旧区间是否能作不交分解。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "左端点被保留时，应排除到哪里？",
+                "prompt_zh": "恰好等于右端点的结果属于原来的开区间吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只排除严格小于左端点的部分",
-                  "还要排除等于左端点的部分"
+                  "属于，因为分布函数本身包含等号",
+                  "不属于，原区间内每个数都严格小于该端点"
                 ],
-                "sub_expected": "只排除严格小于左端点的部分",
+                "sub_expected": "不属于，原区间内每个数都严格小于该端点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2799,18 +2799,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别写出要算入和要排除的端点。"
+                "prompt_zh": "先写出满足右边界的全部结果，再从中去掉没有达到左边界的结果。将两个条件分别对应到累积量或左极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每个分布函数都满足哪一方向的连续性？",
+                "prompt_zh": "题中恰好等于 $a$ 的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "右连续",
-                  "左连续"
+                  "零点二，左端点处函数值减去左极限",
+                  "零点三，直接读取函数值就得到单点质量"
                 ],
-                "sub_expected": "右连续",
+                "sub_expected": "零点二，左端点处函数值减去左极限",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3567,7 +3567,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分单次结果、成功总次数及不同组的成功概率。"
+              "prompt_zh": "先问每次试验如何记成零或一。再查总次数、各次机会和此前结果对下一次的影响，辨别能否沿用同一模型。"
             },
             {
               "level": 2,
@@ -3717,12 +3717,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "单次的成功指示变量可取哪些值？",
+            "point_zh": "两个方差有限且相互独立的变量，其协方差是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "估计最可能的次数时可以只查数学期望吗？",
+            "point_zh": "若两个随机变量同分布且方差存在，它们的方差能否不同？",
             "required": true
           }
         ],
@@ -3755,18 +3755,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分单次结果、成功总次数及不同组的成功概率。"
+                "prompt_zh": "展开两个中心化变量相加后的平方，查看交叉项的期望在独立假设下有何特点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单次的成功指示变量可取哪些值？",
+                "prompt_zh": "两个方差有限且相互独立的变量，其协方差是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零到试验总数的所有整数",
-                  "仅零和一"
+                  "零，乘积期望等于两个期望之积",
+                  "一，因为独立时相关系数达到最大值"
                 ],
-                "sub_expected": "仅零和一",
+                "sub_expected": "零，乘积期望等于两个期望之积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3804,18 +3804,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分单次结果、成功总次数及不同组的成功概率。"
+                "prompt_zh": "分别求出两个分组的均值和方差，再和候选的统一成功率模型比较。均值相同只能作为一项必要检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "估计最可能的次数时可以只查数学期望吗？",
+                "prompt_zh": "若两个随机变量同分布且方差存在，它们的方差能否不同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取期望的整数部分即可",
-                  "不能，要比较相邻概率"
+                  "能，只要它们是在不同样本空间上定义的",
+                  "不能，二阶中心矩由分布决定"
                 ],
-                "sub_expected": "不能，要比较相邻概率",
+                "sub_expected": "不能，二阶中心矩由分布决定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3964,7 +3964,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把文字翻译成整数不等式，注意阈值是否计入。"
+              "prompt_zh": "把两个累积事件各自允许的整数逐项写下，删去相同的次数后还剩哪些？"
             },
             {
               "level": 2,
@@ -4114,12 +4114,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在计数变量中，严格少于三次允许两次吗？",
+            "point_zh": "已确定了每个位置的成败后，还应给这条指定序列另乘选位置的组合数吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "将多个可能的成功次数合并时，各单点概率怎样运算？",
+            "point_zh": "恰好零次成功是否也属于本题所求事件？",
             "required": true
           }
         ],
@@ -4129,7 +4129,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "若一次成功概率为 $p$，固定 $i$ 个位置成功、其余位置失败时，任一指定失败位置给概率乘积贡献什么？",
+            "prompt_zh": "在 $n$ 次独立伯努利试验中，每次成功概率为 $0<p<1$。指定 $i$ 个位置成功、其余位置失败（$1\\le i<n$）。乘积中每个失败位置贡献的因子通式是什么？",
             "action_zh": "固定位置若要求失败，就使用与成功互补的概率。",
             "why_zh": "固定位置若要求失败，就使用与成功互补的概率。",
             "checker": "choice.exact_with_misconception",
@@ -4152,18 +4152,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把文字翻译成整数不等式，注意阈值是否计入。"
+                "prompt_zh": "把一次试验的两种互斥结果写全，总概率应当是一。这里每一步给出的因子来自单次结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在计数变量中，严格少于三次允许两次吗？",
+                "prompt_zh": "已确定了每个位置的成败后，还应给这条指定序列另乘选位置的组合数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "允许，二是小于三的整数",
-                  "不允许，需再减一"
+                  "需要，每一条序列也要按全部位置选择数重复计次",
+                  "不需要，位置已经固定，组合数用来数多条序列"
                 ],
-                "sub_expected": "允许，二是小于三的整数",
+                "sub_expected": "不需要，位置已经固定，组合数用来数多条序列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4201,18 +4201,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把文字翻译成整数不等式，注意阈值是否计入。"
+                "prompt_zh": "从最小可能的成功次数开始，按不同次数列出互斥事件。构造每项时同时核对成功位置数、成功因子和失败因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将多个可能的成功次数合并时，各单点概率怎样运算？",
+                "prompt_zh": "恰好零次成功是否也属于本题所求事件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相加，各次数互斥",
-                  "相乘，各次数独立"
+                  "不属于，求和必须从首次成功开始",
+                  "属于，零不超过给定的正整数上界"
                 ],
-                "sub_expected": "相加，各次数互斥",
+                "sub_expected": "属于，零不超过给定的正整数上界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4663,7 +4663,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清单件合格概率、抽检件数和接收门槛。"
+              "prompt_zh": "逐个列出合格数可能的整数值，标出刚达到门槛与超过门槛时分别是否接收。"
             },
             {
               "level": 2,
@@ -4813,12 +4813,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "给定总体很大就能保证独立吗？",
+            "point_zh": "四件都合格的补事件包含恰有一件不合格吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "恰好三件合格时，不合格件可以在哪几个位置出现？",
+            "point_zh": "当四件全部合格时，能选出多少种不同的成败序列？",
             "required": true
           }
         ],
@@ -4828,7 +4828,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "逐件独立抽检时，单件不合格率为 $q$，四件全合格的概率是多少？",
+            "prompt_zh": "四件产品的合格状态相互独立，每件不合格概率为 $q$。四件全部合格的概率通式是什么？",
             "action_zh": "各件合格的概率取补后相乘，得到全部合格的概率。",
             "why_zh": "各件合格的概率取补后相乘，得到全部合格的概率。",
             "checker": "choice.exact_with_misconception",
@@ -4851,18 +4851,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清单件合格概率、抽检件数和接收门槛。"
+                "prompt_zh": "先把不合格率换成单件合格率，再写出四个事件之间的逻辑关系。注意区分“全部合格”和“至少一个合格”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给定总体很大就能保证独立吗？",
+                "prompt_zh": "四件都合格的补事件包含恰有一件不合格吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还要明确抽样过程",
-                  "能，规模大就严格独立"
+                  "包含，任一件不合格都会使原事件不成立",
+                  "不包含，补事件只能是四件都不合格"
                 ],
-                "sub_expected": "不能，还要明确抽样过程",
+                "sub_expected": "包含，任一件不合格都会使原事件不成立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4900,18 +4900,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清单件合格概率、抽检件数和接收门槛。"
+                "prompt_zh": "按不合格件数拆开接收事件。若只有一件不合格，逐一数它可占的位置，再与全合格的情况合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "恰好三件合格时，不合格件可以在哪几个位置出现？",
+                "prompt_zh": "当四件全部合格时，能选出多少种不同的成败序列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四个位置都可以",
-                  "只能在最后一次"
+                  "四种，任一位置均可指定为合格",
+                  "一种，所有位置都是合格"
                 ],
-                "sub_expected": "四个位置都可以",
+                "sub_expected": "一种，所有位置都是合格",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5037,7 +5037,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "用泊松分布近似二项计数并要求均值相同，参数应取什么？",
+          "prompt_zh": "用泊松分布近似 $B(n,p)$ 的成功次数，其中 $n$ 是正整数，$0<p<1$。要求两者均值相同，泊松参数的通式是什么？",
           "action_zh": "累加各次成功指示变量的均值得到平均总次数，泊松参数与这个数匹配。",
           "why_zh": "累加各次成功指示变量的均值得到平均总次数，泊松参数与这个数匹配。",
           "checker": "choice.exact_with_misconception",
@@ -5060,7 +5060,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对取值范围，再辨认单项、部分和与全部项之和。"
+              "prompt_zh": "把二项计数拆成一组成功指示量，将它们的期望相加。再找出泊松模型中哪个量表示平均次数。"
             },
             {
               "level": 2,
@@ -5210,12 +5210,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "计数只取非负整数，计算总概率应从哪项开始？",
+            "point_zh": "次数恰好为一属于“至少一次”的范围吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分布律中的阶乘取决于哪一个量？",
+            "point_zh": "这里分别写下“恰好一次”和“至少一次”，两者的交是哪一个事件？",
             "required": true
           }
         ],
@@ -5248,18 +5248,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对取值范围，再辨认单项、部分和与全部项之和。"
+                "prompt_zh": "把所有可能次数按非负整数依次排列，再划掉所有至少发生一次的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计数只取非负整数，计算总概率应从哪项开始？",
+                "prompt_zh": "次数恰好为一属于“至少一次”的范围吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一次，只累计出现过的情形",
-                  "零次，未出现也是可能结果"
+                  "属于，下界一包含在内",
+                  "不属于，只有两次或更多才符合"
                 ],
-                "sub_expected": "零次，未出现也是可能结果",
+                "sub_expected": "属于，下界一包含在内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5297,18 +5297,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对取值范围，再辨认单项、部分和与全部项之和。"
+                "prompt_zh": "把条件事件写作分母。分子要同时满足两个要求，先判断它们之间是否有包含关系，最后再代入泊松概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分布律中的阶乘取决于哪一个量？",
+                "prompt_zh": "这里分别写下“恰好一次”和“至少一次”，两者的交是哪一个事件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "单位时段的平均次数",
-                  "事件出现次数"
+                  "恰好一次，满足它的结果也满足条件事件",
+                  "至少一次，交集应取范围更大的那个"
                 ],
-                "sub_expected": "事件出现次数",
+                "sub_expected": "恰好一次，满足它的结果也满足条件事件",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5752,7 +5752,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "设 $X$ 服从泊松分布。把 $P(X=k+1)$ 除以 $P(X=k)$，哪个与次数无关的因子会约去？",
+          "prompt_zh": "设 $X\\sim\\mathrm{Pois}(\\lambda)$，$k$ 为非负整数。化简 $P(X=k+1)/P(X=k)$ 时，分子分母中的哪个公共指数因子与 $k$ 无关？",
           "action_zh": "所有非负整数点的质量都有同一个归一化因子，且它不为零。",
           "why_zh": "所有非负整数点的质量都有同一个归一化因子，且它不为零。",
           "checker": "choice.exact_with_misconception",
@@ -5775,7 +5775,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较给定整数处的质量，消去非零的公共因子。"
+              "prompt_zh": "把两个单点概率写完整，再比较指数函数、参数幂和阶乘三部分。注意同底数的幂次未必相同。"
             },
             {
               "level": 2,
@@ -5925,12 +5925,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "求解得到参数的平方时可取负根吗？",
+            "point_zh": "化简 $4!/3!$ 的结果是几？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "假定一人占用一个窗口，为同时到达的顾客准备 $k$ 个窗口，全部有窗口对应什么条件？",
+            "point_zh": "能否把参数取成零，理由是两个非零次数的概率都可同时变成零？",
             "required": true
           }
         ],
@@ -5963,18 +5963,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较给定整数处的质量，消去非零的公共因子。"
+                "prompt_zh": "把分子从四开始连续展开，遇到和分母相同的阶乘就停下来，看看还剩哪些因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求解得到参数的平方时可取负根吗？",
+                "prompt_zh": "化简 $4!/3!$ 的结果是几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，平方不受影响",
-                  "不可以，参数为正"
+                  "一，因为两个阶乘符号相消",
+                  "四，约去共有的三个因子"
                 ],
-                "sub_expected": "不可以，参数为正",
+                "sub_expected": "四，约去共有的三个因子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6012,18 +6012,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较给定整数处的质量，消去非零的公共因子。"
+                "prompt_zh": "先把两个概率的公共指数因子约去。再整理剩下的参数幂与阶乘，检查约去因子和选根时用到了哪些条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "假定一人占用一个窗口，为同时到达的顾客准备 $k$ 个窗口，全部有窗口对应什么条件？",
+                "prompt_zh": "能否把参数取成零，理由是两个非零次数的概率都可同时变成零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "到达人数恰为 $k$",
-                  "到达人数至多为 $k$"
+                  "能，等式成立就不必再管参数范围",
+                  "不能，参数的题设范围明确排除了零"
                 ],
-                "sub_expected": "到达人数至多为 $k$",
+                "sub_expected": "不能，参数的题设范围明确排除了零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6149,7 +6149,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "若首次成功前已经失败 $j$ 次，首次成功发生在第几次试验？",
+          "prompt_zh": "已知首次成功之前一共失败了 $j$ 次。对任意非负整数 $j$，哪一个表达式总能给出首次成功的试验序号？",
           "action_zh": "在此前的失败之后还需要计入成功当次。",
           "why_zh": "在此前的失败之后还需要计入成功当次。",
           "checker": "choice.exact_with_misconception",
@@ -6172,7 +6172,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把关于首次成功时刻的不等式改写为连续失败次数。"
+              "prompt_zh": "把首次试验标为一，从头写一串失败标记，再把第一次成功接到末尾。核对记录的是总长度还是失败个数。"
             },
             {
               "level": 2,
@@ -6281,7 +6281,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "射手每次独立射击，命中率均为 $0.2$，记首次命中的总次数为 $X$。已知前五次均未命中，求 $P(X>8\\mid X>5)$。",
+        "stem_zh": "每次射击命中概率均为 $0.2$，各次相互独立。令 $X$ 表示直到首次命中为止的射击总次数，包括命中当次。已知前五次均未命中，求 $P(X>8\\mid X>5)$。",
         "expected_answer": "$(1 - 0.2)^3 = 0.512$",
         "final_answer": "$(1 - 0.2)^3 = 0.512$",
         "action_zh": "第六到第八次均未命中，条件概率为 $0.8^3$。若只要求至少再试三次，则仅需接下来两次失败。",
@@ -6322,12 +6322,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "已知前面若干次未成功，后一次的成功概率改变吗？",
+            "point_zh": "若第八次恰好成功且前面均失败，是否属于 $X>8$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若改为记录成功前的失败次数，方差是否改变？",
+            "point_zh": "给定前五次失败后，第六次失败的概率是多少？",
             "required": true
           }
         ],
@@ -6360,18 +6360,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把关于首次成功时刻的不等式改写为连续失败次数。"
+                "prompt_zh": "把大于八的限制改成前八次的成败记录要求，再剔除条件里已经确定的几次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知前面若干次未成功，后一次的成功概率改变吗？",
+                "prompt_zh": "若第八次恰好成功且前面均失败，是否属于 $X>8$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变，试验独立",
-                  "会改变，失败越多概率越大"
+                  "属于，记录时要在成功序号上再加一",
+                  "不属于，首次成功的序号恰等于八"
                 ],
-                "sub_expected": "不变，试验独立",
+                "sub_expected": "不属于，首次成功的序号恰等于八",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6386,7 +6386,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "射手每次独立射击，命中率均为 $0.2$，记首次命中的总次数为 $X$。已知前五次均未命中，求 $P(X>8\\mid X>5)$。",
+            "prompt_zh": "每次射击命中概率均为 $0.2$，各次相互独立。令 $X$ 表示直到首次命中为止的射击总次数，包括命中当次。已知前五次均未命中，求 $P(X>8\\mid X>5)$。",
             "action_zh": "第六到第八次均未命中，条件概率为 $0.8^3$。若只要求至少再试三次，则仅需接下来两次失败。",
             "why_zh": "第六到第八次均未命中，条件概率为 $0.8^3$。若只要求至少再试三次，则仅需接下来两次失败。",
             "checker": "choice.exact_with_misconception",
@@ -6409,18 +6409,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把关于首次成功时刻的不等式改写为连续失败次数。"
+                "prompt_zh": "用交集概率除以已知事件的概率。把连续失败写成幂并相除，也可以只考察已经知道的五次之后的新试验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若改为记录成功前的失败次数，方差是否改变？",
+                "prompt_zh": "给定前五次失败后，第六次失败的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变，因为只减去一",
-                  "减少一"
+                  "零点二，连续失败会让下一次更容易命中",
+                  "零点八，各次相互独立"
                 ],
-                "sub_expected": "不变，因为只减去一",
+                "sub_expected": "零点八，各次相互独立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7152,9 +7152,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t07.s1",
           "answer_type": "choice",
-          "prompt_zh": "某小区间上密度恒为 $c$，区间长 $h>0$。落在该区间的概率是多少？",
-          "action_zh": "该区间的概率等于密度与横轴围成的矩形面积。",
-          "why_zh": "该区间的概率等于密度与横轴围成的矩形面积。",
+          "prompt_zh": "若密度在某个长度为 $h>0$ 的区间内恒为 $c\\ge0$，下列哪一个通式给出落入该区间的概率？",
+          "action_zh": "落在区间内的概率等于密度在该区间的积分。密度为常数时，矩形面积是高度与宽度的乘积。",
+          "why_zh": "落在区间内的概率等于密度在该区间的积分。密度为常数时，矩形面积是高度与宽度的乘积。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -7164,7 +7164,7 @@
             "A": "$c$",
             "B": "$c/h$",
             "C": "$ch$",
-            "D": "$h/c$"
+            "D": "$c+h$"
           },
           "distractor_misconceptions": {
             "A": "up_pdf_gt1_illegal_myth",
@@ -7175,7 +7175,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把密度函数的高度和取值落入区间的概率分开。"
+              "prompt_zh": "先写区间概率的积分表达式，画出积分所覆盖的形状，分别标记函数值和区间长度。"
             },
             {
               "level": 2,
@@ -7192,7 +7192,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "该区间的概率等于密度与横轴围成的矩形面积。 对应结论为“$ch$”。"
+              "prompt_zh": "落在区间内的概率等于密度在该区间的积分。密度为常数时，矩形面积是高度与宽度的乘积。 对应结论为“$ch$”。"
             }
           ]
         },
@@ -7325,12 +7325,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在宽度为四分之一的区间上恒取二，对总概率贡献是多少？",
+            "point_zh": "同一段上常函数若整体变号，定积分如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "只检查整个实轴的积分能否保证所有区间的概率非负？",
+            "point_zh": "把题设两段的定积分相加得到多少？",
             "required": true
           }
         ],
@@ -7363,18 +7363,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把密度函数的高度和取值落入区间的概率分开。"
+                "prompt_zh": "用定积分计算候选函数的带符号面积，再判断结果能否作为概率。不要先对函数取绝对值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在宽度为四分之一的区间上恒取二，对总概率贡献是多少？",
+                "prompt_zh": "同一段上常函数若整体变号，定积分如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二，直接读高度",
-                  "二分之一，按面积算"
+                  "也取相反数，定积分对常数因子线性",
+                  "保持原值，定积分的结果从来不会为负"
                 ],
-                "sub_expected": "二分之一，按面积算",
+                "sub_expected": "也取相反数，定积分对常数因子线性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7412,18 +7412,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把密度函数的高度和取值落入区间的概率分开。"
+                "prompt_zh": "分别检验归一化和非负性。总面积即便满足要求，也要查看能否找到一个区间令积分不符合概率要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只检查整个实轴的积分能否保证所有区间的概率非负？",
+                "prompt_zh": "把题设两段的定积分相加得到多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，积分为一就够",
-                  "不能，还要限制密度的符号"
+                  "三，两段都应按无符号面积相加",
+                  "一，两段的贡献为负一和二"
                 ],
-                "sub_expected": "不能，还要限制密度的符号",
+                "sub_expected": "一，两段的贡献为负一和二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8774,7 +8774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写生存函数，区分累计失效概率和单位时间失效率。"
+              "prompt_zh": "指数函数中的整个指数不能带单位。检查时间改按小时计算时，与它相乘的参数要怎样抵消时间单位。"
             },
             {
               "level": 2,
@@ -8883,7 +8883,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某仪器由三个独立元件串联而成，任一元件损坏即停机。各元件的寿命均服从均值为六百小时的指数分布。仪器平均无故障工作时间是多少？",
+        "stem_zh": "某仪器由三个独立元件串联，同时启用，任一损坏即停机。各寿命均服从均值为六百小时的指数分布，单个元件的失效率记为 $\\lambda$。仪器平均无故障工作时间是多少？",
         "expected_answer": "$200$ 小时，因串联后的失效率为 $3/600$ 每小时",
         "final_answer": "$200$ 小时，因串联后的失效率为 $3/600$ 每小时",
         "action_zh": "系统的生存函数为 $(e^{-t/600})^3=e^{-t/200}$。在非负半轴积分得到平均寿命两百小时。",
@@ -8924,12 +8924,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当时间增大时，生存函数沿哪个方向变化？",
+            "point_zh": "若只知道三个寿命的总和很大，能否保证最短寿命也很大？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "独立元件同时工作的概率怎样合成？",
+            "point_zh": "三个元件同时启用，系统工作时间能否超过其中最早损坏元件的寿命？",
             "required": true
           }
         ],
@@ -8962,18 +8962,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写生存函数，区分累计失效概率和单位时间失效率。"
+                "prompt_zh": "把每个元件是否已损坏列成真假值。试让其中恰好一个在指定时刻以前失效，再判断串联系统能否继续运行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当时间增大时，生存函数沿哪个方向变化？",
+                "prompt_zh": "若只知道三个寿命的总和很大，能否保证最短寿命也很大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "递减到零",
-                  "递增到一"
+                  "不能，一个寿命可以很短而另两个很长",
+                  "能，最短寿命不会小于三者的平均值"
                 ],
-                "sub_expected": "递减到零",
+                "sub_expected": "不能，一个寿命可以很短而另两个很长",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8988,7 +8988,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "某仪器由三个独立元件串联而成，任一元件损坏即停机。各元件的寿命均服从均值为六百小时的指数分布。仪器平均无故障工作时间是多少？",
+            "prompt_zh": "某仪器由三个独立元件串联，同时启用，任一损坏即停机。各寿命均服从均值为六百小时的指数分布，单个元件的失效率记为 $\\lambda$。仪器平均无故障工作时间是多少？",
             "action_zh": "系统的生存函数为 $(e^{-t/600})^3=e^{-t/200}$。在非负半轴积分得到平均寿命两百小时。",
             "why_zh": "系统的生存函数为 $(e^{-t/600})^3=e^{-t/200}$。在非负半轴积分得到平均寿命两百小时。",
             "checker": "choice.exact_with_misconception",
@@ -9011,18 +9011,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写生存函数，区分累计失效概率和单位时间失效率。"
+                "prompt_zh": "先求系统寿命超过任意时刻的概率，利用独立性合并各因子，再辨认所得指数分布的参数和均值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "独立元件同时工作的概率怎样合成？",
+                "prompt_zh": "三个元件同时启用，系统工作时间能否超过其中最早损坏元件的寿命？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "各元件工作概率连乘",
-                  "各失效概率相乘再取补"
+                  "能，剩余元件的寿命会依次接上",
+                  "不能，最早的故障就会停机"
                 ],
-                "sub_expected": "各元件工作概率连乘",
+                "sub_expected": "不能，最早的故障就会停机",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9456,7 +9456,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t08.s4",
           "answer_type": "choice",
-          "prompt_zh": "在时刻 $t>0$ 之前及该时刻尚无到达，等价于哪个事件？",
+          "prompt_zh": "对 $t>0$，要将首次到达时间事件 $\\{T>t\\}$ 改写成关于计数 $N(t)$ 的事件，应选哪一项？",
           "action_zh": "计数从零起，首次到达才使计数第一次增加。",
           "why_zh": "计数从零起，首次到达才使计数第一次增加。",
           "checker": "choice.exact_with_misconception",
@@ -9479,7 +9479,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先选定时间跨度，再联系零次到达与等待时间。"
+              "prompt_zh": "从第一次到达的定义出发，检查截至给定时刻是否还允许出现第一次或更晚的到达。留意等号归属。"
             },
             {
               "level": 2,
@@ -9629,12 +9629,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "速率不变，观察长度加倍，期望到达数如何变化？",
+            "point_zh": "上述级数中二次项的系数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "相邻不重叠时段内的新增到达数有什么关系？",
+            "point_zh": "按题给的单位，两分钟内的期望到达数是多少？",
             "required": true
           }
         ],
@@ -9644,7 +9644,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "泊松分布对所有可能次数的概率求和，使用哪一个函数的幂级数最方便？",
+            "prompt_zh": "将泊松概率中的公共因子 $e^{-\\lambda}$ 提出后，剩下的无穷和 $\\sum_{j=0}^{\\infty}\\lambda^j/j!$ 是哪个函数在 $\\lambda$ 处的幂级数？",
             "action_zh": "各项中的阶乘来自指数函数的展开，级数可抵消分布律中的归一化因子。",
             "why_zh": "各项中的阶乘来自指数函数的展开，级数可抵消分布律中的归一化因子。",
             "checker": "choice.exact_with_misconception",
@@ -9667,18 +9667,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先选定时间跨度，再联系零次到达与等待时间。"
+                "prompt_zh": "观察级数起始项和相邻两项的比值。回忆哪个函数的各阶导数在展开中心都取一。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速率不变，观察长度加倍，期望到达数如何变化？",
+                "prompt_zh": "上述级数中二次项的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增为两倍",
-                  "变为一半"
+                  "二分之一，须除以二的阶乘",
+                  "一，所有幂次系数都相同"
                 ],
-                "sub_expected": "增为两倍",
+                "sub_expected": "二分之一，须除以二的阶乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9716,18 +9716,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先选定时间跨度，再联系零次到达与等待时间。"
+                "prompt_zh": "把等待时间改写成一个固定时段内的计数事件。先将每分钟的速率换成整个时段的平均次数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相邻不重叠时段内的新增到达数有什么关系？",
+                "prompt_zh": "按题给的单位，两分钟内的期望到达数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "独立增量",
-                  "必然相等"
+                  "三次，泊松过程的速率不变所以累计均值不变",
+                  "六次，由每分钟三次乘两分钟"
                 ],
-                "sub_expected": "独立增量",
+                "sub_expected": "六次，由每分钟三次乘两分钟",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9876,7 +9876,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "观察指数项中偏移量与标准差的比值。"
+              "prompt_zh": "比较观测值、标准差与方差的量纲，再检查标准差的符号限制。考虑一般方差，不能只试方差为一的情况。"
             },
             {
               "level": 2,
@@ -9985,7 +9985,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $X\\sim N(2,0.01)$，取其连续密度 $f$。关于中心点，哪项正确？",
+        "stem_zh": "设 $X\\sim N(2,0.01)$，第二个参数表示方差，取通常的连续密度 $f$。关于分布中心，哪项正确？",
         "expected_answer": "$f(2)>1$ 且 $P(X=2)=0$",
         "final_answer": "$f(2)>1$ 且 $P(X=2)=0$",
         "action_zh": "标准差为 $0.1$，故中心密度为 $10/\\sqrt{2\\pi}$，但单点的积分质量仍为零。",
@@ -10026,12 +10026,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "改变均值而保持方差不变时，曲线形状变化吗？",
+            "point_zh": "把自变量取为正态分布的均值时，密度公式中的指数函数因子等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "密度关于一条竖直线对称就能断定该线处有正的单点概率吗？",
+            "point_zh": "本题正态分布的标准差是多少？",
             "required": true
           }
         ],
@@ -10064,18 +10064,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "观察指数项中偏移量与标准差的比值。"
+                "prompt_zh": "先将方差的变化换算成标准差的变化，再把均值代入正态密度，观察峰值中哪一部分会变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改变均值而保持方差不变时，曲线形状变化吗？",
+                "prompt_zh": "把自变量取为正态分布的均值时，密度公式中的指数函数因子等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会改变高度和横向尺度",
-                  "不变，只发生水平平移"
+                  "一，指数为零",
+                  "零，偏离均值的距离为零"
                 ],
-                "sub_expected": "不变，只发生水平平移",
+                "sub_expected": "一，指数为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10090,7 +10090,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $X\\sim N(2,0.01)$，取其连续密度 $f$。关于中心点，哪项正确？",
+            "prompt_zh": "设 $X\\sim N(2,0.01)$，第二个参数表示方差，取通常的连续密度 $f$。关于分布中心，哪项正确？",
             "action_zh": "标准差为 $0.1$，故中心密度为 $10/\\sqrt{2\\pi}$，但单点的积分质量仍为零。",
             "why_zh": "标准差为 $0.1$，故中心密度为 $10/\\sqrt{2\\pi}$，但单点的积分质量仍为零。",
             "checker": "choice.exact_with_misconception",
@@ -10113,18 +10113,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "观察指数项中偏移量与标准差的比值。"
+                "prompt_zh": "用标准差计算中心处的密度高度，再用概率的积分定义考察一个没有宽度的单点。这两个量要分别判断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "密度关于一条竖直线对称就能断定该线处有正的单点概率吗？",
+                "prompt_zh": "本题正态分布的标准差是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，对称轴处聚积正概率",
-                  "不能，有密度时单点概率为零"
+                  "零点零一，第二个参数就是标准差",
+                  "零点一，给出的是方差"
                 ],
-                "sub_expected": "不能，有密度时单点概率为零",
+                "sub_expected": "零点一，给出的是方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11481,7 +11481,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t10.s2",
           "answer_type": "choice",
-          "prompt_zh": "对 $z>0$，按标准正态密度的对称性，$\\Phi(-z)$ 等于什么？",
+          "prompt_zh": "对所有 $z>0$，按标准正态密度的对称性，哪个式子恒等于 $\\Phi(-z)$？",
           "action_zh": "零点左侧的尾部与对应右尾面积相等，单点的质量为零。",
           "why_zh": "零点左侧的尾部与对应右尾面积相等，单点的质量为零。",
           "checker": "choice.exact_with_misconception",
@@ -11504,7 +11504,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清一侧尾部概率、中心区域概率和密度高度。"
+              "prompt_zh": "把负阈值左边的阴影绕中心反射到另一侧。分清反射后的尾部面积与整个正半轴的面积。"
             },
             {
               "level": 2,
@@ -11654,12 +11654,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若中心对称区间覆盖概率为 $0.95$，每侧尾部面积是多少？",
+            "point_zh": "将一对对称点的累积概率相加，与将两点的密度高度相加，有相同的固定结果吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分位数表中常用的十进制数通常是精确值吗？",
+            "point_zh": "若把正确的标准正态密度处处乘 $\\sqrt{2}$，整条实轴上的积分会是多少？",
             "required": true
           }
         ],
@@ -11692,18 +11692,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清一侧尾部概率、中心区域概率和密度高度。"
+                "prompt_zh": "写出原点两边等距离的一对自变量，核对密度中的指数部分和常数因子是否随变号而改变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若中心对称区间覆盖概率为 $0.95$，每侧尾部面积是多少？",
+                "prompt_zh": "将一对对称点的累积概率相加，与将两点的密度高度相加，有相同的固定结果吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0.025$，两尾均分其余概率",
-                  "$0.05$，一侧取全部余量"
+                  "有，两者都恒为一",
+                  "没有，累积概率互补，两个密度之和随距离变化"
                 ],
-                "sub_expected": "$0.025$，两尾均分其余概率",
+                "sub_expected": "没有，累积概率互补，两个密度之和随距离变化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11741,18 +11741,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清一侧尾部概率、中心区域概率和密度高度。"
+                "prompt_zh": "从一般正态密度代入标准参数，核对归一化因子和指数中的幂次。也可以对负自变量试算来排除不对称的式子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分位数表中常用的十进制数通常是精确值吗？",
+                "prompt_zh": "若把正确的标准正态密度处处乘 $\\sqrt{2}$，整条实轴上的积分会是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通常经过舍入",
-                  "均为无误差的精确值"
+                  "$\\sqrt{2}$，常数可提出积分号",
+                  "一，密度对称就能保证积分为一"
                 ],
-                "sub_expected": "通常经过舍入",
+                "sub_expected": "$\\sqrt{2}$，常数可提出积分号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12244,7 +12244,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出原取值及其对应的新取值，再合并相同列。"
+              "prompt_zh": "同一次试验中原变量能否同时取两个不同值？先比较这些原像事件的关系，再选择合并概率的运算。"
             },
             {
               "level": 2,
@@ -12394,12 +12394,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "多个值被并到同一处后，总概率会变小吗？",
+            "point_zh": "若取 $X=1$，两个因子分别是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若变换在原取值集合上一一对应，各点质量是否改变？",
+            "point_zh": "把一和二分别代入题中变换，所得结果彼此如何？",
             "required": true
           }
         ],
@@ -12432,18 +12432,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出原取值及其对应的新取值，再合并相同列。"
+                "prompt_zh": "将右端看成两个因子的乘积，分别考察每个因子为零的条件，并与原变量可取的值核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "多个值被并到同一处后，总概率会变小吗？",
+                "prompt_zh": "若取 $X=1$，两个因子分别是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，原概率都被计入一次",
-                  "会，取值数减少"
+                  "一和二，乘积非零",
+                  "一和零，乘积为零"
                 ],
-                "sub_expected": "不会，原概率都被计入一次",
+                "sub_expected": "一和二，乘积非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12481,18 +12481,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出原取值及其对应的新取值，再合并相同列。"
+                "prompt_zh": "逐项列表并按输出值归组。除了核实每组的概率和，还要检查所列的新取值是否真的能由原值产生。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若变换在原取值集合上一一对应，各点质量是否改变？",
+                "prompt_zh": "把一和二分别代入题中变换，所得结果彼此如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不改变，只换了取值位置",
-                  "要乘以斜率绝对值"
+                  "相同，两个因子只交换了次序",
+                  "不同，因为原来的两个值不同"
                 ],
-                "sub_expected": "不改变，只换了取值位置",
+                "sub_expected": "相同，两个因子只交换了次序",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12618,9 +12618,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t11.s2",
           "answer_type": "choice",
-          "prompt_zh": "当 $g$ 在原区间严格递减时，求 $P(g(X)\\le y)$ 所对应的原变量条件是什么？设 $y$ 位于值域内，反函数为 $h$。",
-          "action_zh": "严格递减使不等号方向翻转，阈值要用反函数求出。",
-          "why_zh": "严格递减使不等号方向翻转，阈值要用反函数求出。",
+          "prompt_zh": "设 $X$ 的取值落在区间 $I$ 内，$g$ 在 $I$ 上严格递减，反函数为 $h$。对值域内的 $y$，事件 $g(X)\\le y$ 与哪个条件逐点等价？",
+          "action_zh": "以 $h(y)$ 为分界，递减性使较大的输入对应较小的输出，等于分界时也满足原条件。",
+          "why_zh": "以 $h(y)$ 为分界，递减性使较大的输入对应较小的输出，等于分界时也满足原条件。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -12629,7 +12629,7 @@
           "options": {
             "A": "$X\\le h(y)$",
             "B": "$X\\ge h(y)$",
-            "C": "$X\\ge g(y)$",
+            "C": "$X<h(y)$",
             "D": "$X=h(y)$"
           },
           "distractor_misconceptions": {
@@ -12641,7 +12641,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找新变量能取到的范围，再作反向换元。"
+              "prompt_zh": "先令一个输入恰好映到阈值。将输入往两侧移动，分别检查输出与阈值的大小，并单独检查等号。"
             },
             {
               "level": 2,
@@ -12658,7 +12658,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "严格递减使不等号方向翻转，阈值要用反函数求出。 对应结论为“$X\\ge h(y)$”。"
+              "prompt_zh": "以 $h(y)$ 为分界，递减性使较大的输入对应较小的输出，等于分界时也满足原条件。 对应结论为“$X\\ge h(y)$”。"
             }
           ]
         },
@@ -12791,12 +12791,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "反函数的导数为负时，密度可以照着取负吗？",
+            "point_zh": "当输入从小于二的一侧接近二时，其倒数怎样接近二分之一？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若原分布只在一个区间上有密度质量，新值域之外的密度可以取什么？",
+            "point_zh": "在题设范围内，满足 $1/X\\le y$ 时，原变量靠近一还是靠近二的一段会被保留？",
             "required": true
           }
         ],
@@ -12829,18 +12829,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找新变量能取到的范围，再作反向换元。"
+                "prompt_zh": "在原区间的两端分别看倒数的极限，再结合单调方向判断新范围的左右顺序，注意原端点没有取到。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "反函数的导数为负时，密度可以照着取负吗？",
+                "prompt_zh": "当输入从小于二的一侧接近二时，其倒数怎样接近二分之一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，负号表示递减",
-                  "不可以，换元时取导数绝对值"
+                  "从上方接近，输入仍比二小",
+                  "从下方接近，倒数与原数同向变化"
                 ],
-                "sub_expected": "不可以，换元时取导数绝对值",
+                "sub_expected": "从上方接近，输入仍比二小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12878,18 +12878,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找新变量能取到的范围，再作反向换元。"
+                "prompt_zh": "可以先把新变量的累积分布写成原变量落入某个区间的概率，再对区间内部的阈值求导。检查所得密度的符号和总积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若原分布只在一个区间上有密度质量，新值域之外的密度可以取什么？",
+                "prompt_zh": "在题设范围内，满足 $1/X\\le y$ 时，原变量靠近一还是靠近二的一段会被保留？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取一，对应分布函数上界",
-                  "取零，外部区域不提供概率质量"
+                  "靠近一的一段，输入越小倒数越小",
+                  "靠近二的一段，较大的输入有较小的倒数"
                 ],
-                "sub_expected": "取零，外部区域不提供概率质量",
+                "sub_expected": "靠近二的一段，较大的输入有较小的倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13015,7 +13015,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t11.s3",
           "answer_type": "choice",
-          "prompt_zh": "若 $U\\sim U(0,1)$，则对 $0<u<1$，$P(U\\le u)$ 是多少？",
+          "prompt_zh": "若 $U$ 在 $(0,1)$ 内均匀分布，对全部 $0<u<1$，$P(U\\le u)$ 的通式是什么？",
           "action_zh": "长度为一的区间内，阈值左侧部分的长度为阈值本身。",
           "why_zh": "长度为一的区间内，阈值左侧部分的长度为阈值本身。",
           "checker": "choice.exact_with_misconception",
@@ -13038,7 +13038,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写概率事件，再确认分布函数是否有平坦段或跳点。"
+              "prompt_zh": "画出单位区间，标出阈值左侧被保留的那一段。这里是均匀取点，区间概率与长度的关系是什么？"
             },
             {
               "level": 2,
@@ -13188,12 +13188,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "分布函数连续且严格递增时，普通反函数能否用于区间内部概率水平？",
+            "point_zh": "正速率的指数寿命已经在零时刻或之前结束的概率是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若原变量有正质量的单点，直接代入自身分布函数仍必然得到连续均匀变量吗？",
+            "point_zh": "用 $U$ 和 $1-U$ 分别代入同一严格递增的分位数函数，会得到同一个实现值吗？",
             "required": true
           }
         ],
@@ -13226,18 +13226,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写概率事件，再确认分布函数是否有平坦段或跳点。"
+                "prompt_zh": "把指数分布的生存概率从一中减去，再核对结果在原点及正无穷处的取值或极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分布函数连续且严格递增时，普通反函数能否用于区间内部概率水平？",
+                "prompt_zh": "正速率的指数寿命已经在零时刻或之前结束的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，每个内部概率水平唯一对应一个位置",
-                  "不能，必须先求密度的逆"
+                  "一，因为生存函数在原点取一",
+                  "零，分布在零点没有原子"
                 ],
-                "sub_expected": "能，每个内部概率水平唯一对应一个位置",
+                "sub_expected": "零，分布在零点没有原子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13275,18 +13275,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写概率事件，再确认分布函数是否有平坦段或跳点。"
+                "prompt_zh": "将指数分布的累积概率等于给定分位水平的方程解出，再检查候选值的范围以及速率在分子还是分母。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若原变量有正质量的单点，直接代入自身分布函数仍必然得到连续均匀变量吗？",
+                "prompt_zh": "用 $U$ 和 $1-U$ 分别代入同一严格递增的分位数函数，会得到同一个实现值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，单点会映到单点并保留质量",
-                  "一定，无论分布如何"
+                  "必然相同，只要两个输入都均匀分布",
+                  "通常不同，但两输入同分布，输出也同分布"
                 ],
-                "sub_expected": "不必，单点会映到单点并保留质量",
+                "sub_expected": "通常不同，但两输入同分布，输出也同分布",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13434,7 +13434,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将跳跃质量与有密度部分分开核算。"
+              "prompt_zh": "先求落入该分支且取得指定值的联合概率。混合时其他分支能不能用负的质量将它抵消？"
             },
             {
               "level": 2,
@@ -13488,13 +13488,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算混合分布的有限期望前，两种分支都需要检查可积性吗？",
+              "prompt_zh": "混合权重严格在零和一之间，若一个分支的一阶绝对矩发散，另一个分支绝对可积，总体的一阶绝对矩有多大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "都需要，两种权重都为正",
-                "不需要，只检查连续分支"
+                "一定有限，另一分支可用负值将发散部分抵消",
+                "仍为无穷，正权重不能抵消非负量的发散"
               ],
-              "sub_expected": "都需要，两种权重都为正",
+              "sub_expected": "仍为无穷，正权重不能抵消非负量的发散",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13584,12 +13584,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "仅对分布函数的连续片段求导，会保留跳跃质量吗？",
+            "point_zh": "若分布函数在某点连续，该点的单点概率有多大？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "计算混合分布的有限期望前，两种分支都需要检查可积性吗？",
+            "point_zh": "若将左端的一改成严格不含，其余不变，哪个分支的贡献会改变？",
             "required": true
           }
         ],
@@ -13599,7 +13599,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知混合分布在某点左极限与函数值，如何求该点质量？",
+            "prompt_zh": "对任意混合分布，已知分布函数在某点的左极限和该点函数值，按什么通式求该点的概率质量？",
             "action_zh": "分布函数已把该点计入，左极限还没计入。",
             "why_zh": "分布函数已把该点计入，左极限还没计入。",
             "checker": "choice.exact_with_misconception",
@@ -13622,18 +13622,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将跳跃质量与有密度部分分开核算。"
+                "prompt_zh": "写出小于这个位置和小于等于这个位置的两个累积事件，检查二者相差哪些结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅对分布函数的连续片段求导，会保留跳跃质量吗？",
+                "prompt_zh": "若分布函数在某点连续，该点的单点概率有多大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，跳点处高度自动计入",
-                  "不会，普通导数积分遗漏原子"
+                  "等于函数值，因为右极限与点值一致",
+                  "零，点值与左极限一致"
                 ],
-                "sub_expected": "不会，普通导数积分遗漏原子",
+                "sub_expected": "零，点值与左极限一致",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13671,18 +13671,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将跳跃质量与有密度部分分开核算。"
+                "prompt_zh": "先判断离散分支是否命中闭区间，再将连续分支的区间长度除以取样总长。回到总体时别漏掉选择分支的概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算混合分布的有限期望前，两种分支都需要检查可积性吗？",
+                "prompt_zh": "若将左端的一改成严格不含，其余不变，哪个分支的贡献会改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要，只检查连续分支",
-                  "都需要，两种权重都为正"
+                  "离散分支，连续分支的单点质量为零",
+                  "只有连续分支，因为积分下限发生变化"
                 ],
-                "sub_expected": "都需要，两种权重都为正",
+                "sub_expected": "离散分支，连续分支的单点质量为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13707,7 +13707,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "计算混合分布的有限期望前，两种分支都需要检查可积性吗？",
+          "point_zh": "混合权重严格在零和一之间，若一个分支的一阶绝对矩发散，另一个分支绝对可积，总体的一阶绝对矩有多大？",
           "required": true
         }
       ],
@@ -14133,7 +14133,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "沿损失轴分成不赔、按差额赔和封顶三段。"
+              "prompt_zh": "观察赔付函数的图像，找出输出不随输入移动的水平段。考虑整段损失事件的概率如何出现在输出轴上。"
             },
             {
               "level": 2,
@@ -14283,12 +14283,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当损失不超过免赔额，实际赔付是多少？",
+            "point_zh": "当损失刚好等于免赔额时，赔付额已经达到正上限吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "赔付坐标中的上限和损失坐标中的封顶门槛相同吗？",
+            "point_zh": "在损失超过五的区间，赔付对期望的贡献怎样求？",
             "required": true
           }
         ],
@@ -14298,7 +14298,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "若免赔额为二、赔付上限为三，损失至少达到多少才能得到封顶赔付？",
+            "prompt_zh": "非负损失 $X$ 的赔付为 $\\min\\{\\max(X-2,0),3\\}$。损失至少达到多少才取得封顶赔付？",
             "action_zh": "先扣除免赔额，余下的损失达到上限才会封顶。",
             "why_zh": "先扣除免赔额，余下的损失达到上限才会封顶。",
             "checker": "choice.exact_with_misconception",
@@ -14321,18 +14321,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "沿损失轴分成不赔、按差额赔和封顶三段。"
+                "prompt_zh": "先找超过免赔额后赔付开始增加的位置，再沿斜率为一的区段移动，直至碰到给定上限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当损失不超过免赔额，实际赔付是多少？",
+                "prompt_zh": "当损失刚好等于免赔额时，赔付额已经达到正上限吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于免赔额",
-                  "零，尚未越过免赔额"
+                  "已经达到，达到免赔额就会获得最高赔付",
+                  "还没有，超过免赔额的部分此时为零"
                 ],
-                "sub_expected": "零，尚未越过免赔额",
+                "sub_expected": "还没有，超过免赔额的部分此时为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14370,18 +14370,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "沿损失轴分成不赔、按差额赔和封顶三段。"
+                "prompt_zh": "在损失区间上把赔付函数分段，对每段按原密度求加权面积。注意封顶之后函数保持常数，这一段仍有贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "赔付坐标中的上限和损失坐标中的封顶门槛相同吗？",
+                "prompt_zh": "在损失超过五的区间，赔付对期望的贡献怎样求？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同，都是赔付上限",
-                  "不相同，二者相差免赔额"
+                  "把固定的赔付金额乘以该区间的概率",
+                  "只计算超过五的损失额的均值"
                 ],
-                "sub_expected": "不相同，二者相差免赔额",
+                "sub_expected": "把固定的赔付金额乘以该区间的概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14530,7 +14530,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先画阈值水平线，分区间解不等式。"
+              "prompt_zh": "把累积概率写成变换值满足不等式的事件。由输出的条件反查输入时，需要保留哪些区间？"
             },
             {
               "level": 2,
@@ -14680,12 +14680,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "原变量正负两个区间都可能取值时，可只查绝对值的正分支吗？",
+            "point_zh": "在这个开区间内，绝对值有最大值吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若一段原像落在密度恒为零的区间，它给结果贡献多少？",
+            "point_zh": "在所问区间里，正的候选原像是否仍在原来取值范围内？",
             "required": true
           }
         ],
@@ -14718,18 +14718,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画阈值水平线，分区间解不等式。"
+                "prompt_zh": "分别比较原区间两个端点到零的距离。即使一个端点没有取到，也可以让输入任意靠近它。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原变量正负两个区间都可能取值时，可只查绝对值的正分支吗？",
+                "prompt_zh": "在这个开区间内，绝对值有最大值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可，负分支也可能贡献质量",
-                  "可以，结果非负"
+                  "有，开区间的两个端点都可以直接取",
+                  "没有，趋向较远端时可无限接近上界却取不到它"
                 ],
-                "sub_expected": "不可，负分支也可能贡献质量",
+                "sub_expected": "没有，趋向较远端时可无限接近上界却取不到它",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14767,18 +14767,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画阈值水平线，分区间解不等式。"
+                "prompt_zh": "对区间内任意给定的 $y$ 逐个检查候选原像。只有落在原均匀分布范围内的点才可能贡献密度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一段原像落在密度恒为零的区间，它给结果贡献多少？",
+                "prompt_zh": "在所问区间里，正的候选原像是否仍在原来取值范围内？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有概率贡献",
-                  "按该区间的长度直接计入"
+                  "不在，它已超过原区间的右端点",
+                  "在，原区间长度为三就能容纳所有小于三的数"
                 ],
-                "sub_expected": "没有概率贡献",
+                "sub_expected": "不在，它已超过原区间的右端点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14904,7 +14904,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t13.s2",
           "answer_type": "choice",
-          "prompt_zh": "对正数 $y$，方程 $x^2=y$ 的全部实根是什么？",
+          "prompt_zh": "对任意正数 $y$，哪个表达式给出方程 $x^2=y$ 的全部实根？",
           "action_zh": "同一正平方值有两个符号相反的原像。",
           "why_zh": "同一正平方值有两个符号相反的原像。",
           "checker": "choice.exact_with_misconception",
@@ -14927,18 +14927,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出反函数的全部分支及各自的导数绝对值。"
+              "prompt_zh": "把方程两边的项移到同一侧后用平方差因式分解。看正数的算术平方根与求方程全部实根分别要求什么。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两根贡献可以合并成正根的两倍吗？",
+              "prompt_zh": "若原变量的正态分布均值非零，能否总把平方变换的负根贡献直接换为正根贡献？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不能，非零均值时密度未必关于零对称",
-                "总可以，绝对雅可比相等"
+                "不能，两个原像离分布中心的距离不同",
+                "能，只要两个原像的绝对值相等即可"
               ],
-              "sub_expected": "一般不能，非零均值时密度未必关于零对称",
+              "sub_expected": "不能，两个原像离分布中心的距离不同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15077,12 +15077,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两根贡献可以合并成正根的两倍吗？",
+            "point_zh": "标准正态密度在原点两侧等距离处同为正数，能否互为相反数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若求平方变量在负半轴的密度，可取哪个值？",
+            "point_zh": "在正半轴上，$\\sqrt y$ 与 $-\\sqrt y$ 的导数绝对值是否相同？",
             "required": true
           }
         ],
@@ -15092,7 +15092,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t13.s2",
             "answer_type": "choice",
-            "prompt_zh": "标准正态密度在 $\\sqrt y$ 与 $-\\sqrt y$ 处的值有什么关系？",
+            "prompt_zh": "对任意 $y>0$，标准正态密度在 $\\sqrt y$ 与 $-\\sqrt y$ 处的值总有什么关系？",
             "action_zh": "密度只通过自变量的平方依赖自变量。",
             "why_zh": "密度只通过自变量的平方依赖自变量。",
             "checker": "choice.exact_with_misconception",
@@ -15115,18 +15115,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出反函数的全部分支及各自的导数绝对值。"
+                "prompt_zh": "将两个自变量分别代入指数部分，比较它们平方后的结果，再看前面的常数是否含自变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两根贡献可以合并成正根的两倍吗？",
+                "prompt_zh": "标准正态密度在原点两侧等距离处同为正数，能否互为相反数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总可以，绝对雅可比相等",
-                  "一般不能，非零均值时密度未必关于零对称"
+                  "不能，两个严格正数的和不为零",
+                  "能，对称就要求左右两侧一正一负"
                 ],
-                "sub_expected": "一般不能，非零均值时密度未必关于零对称",
+                "sub_expected": "不能，两个严格正数的和不为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15164,18 +15164,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出反函数的全部分支及各自的导数绝对值。"
+                "prompt_zh": "列出平方变换的两个逆分支。对每一支用原密度乘逆导数的绝对值，再看两项中有无可合并的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若求平方变量在负半轴的密度，可取哪个值？",
+                "prompt_zh": "在正半轴上，$\\sqrt y$ 与 $-\\sqrt y$ 的导数绝对值是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "沿用正态变量的密度",
-                  "取零，平方不能为负"
+                  "相同，整体负号经绝对值后去掉",
+                  "不相同，负分支的导数要保留负号"
                 ],
-                "sub_expected": "取零，平方不能为负",
+                "sub_expected": "相同，整体负号经绝对值后去掉",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15195,7 +15195,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "两根贡献可以合并成正根的两倍吗？",
+          "point_zh": "若原变量的正态分布均值非零，能否总把平方变换的负根贡献直接换为正根贡献？",
           "required": true
         },
         {
@@ -15301,7 +15301,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t13.s3",
           "answer_type": "choice",
-          "prompt_zh": "哪个性质决定对变换后一点需要把多个密度贡献相加？",
+          "prompt_zh": "对有密度的实随机变量作分段单调变换。在各分支可微、原像处导数非零且原像个数有限时，哪一条性质决定需为某个输出值分别列出多项密度贡献？",
           "action_zh": "把原取值范围切成单调区间，各段贡献对应不交的原像区域。",
           "why_zh": "把原取值范围切成单调区间，各段贡献对应不交的原像区域。",
           "checker": "choice.exact_with_misconception",
@@ -15324,7 +15324,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出给定取值区间，按单调段分别回查原像。"
+              "prompt_zh": "把输出值固定，沿水平线寻找与各条单调曲线的交点。逐个检查它们是否属于原来的取样范围。"
             },
             {
               "level": 2,
@@ -15474,12 +15474,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "不同区间上的贡献可因斜率相反而互相抵消吗？",
+            "point_zh": "若 $y<0$，实立方根的符号如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "为得到密度，换元时应该乘哪个因子？",
+            "point_zh": "题中的原均匀变量在内部的密度为多少？",
             "required": true
           }
         ],
@@ -15512,18 +15512,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出给定取值区间，按单调段分别回查原像。"
+                "prompt_zh": "分别考虑负输入和正输入时立方的符号，再检查函数在各处是否有来回折返的区间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不同区间上的贡献可因斜率相反而互相抵消吗？",
+                "prompt_zh": "若 $y<0$，实立方根的符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可，概率质量均非负",
-                  "可以，正负斜率直接相加"
+                  "不存在，任何幂函数都不能取负值",
+                  "负数，负数的三次方仍为负"
                 ],
-                "sub_expected": "不可，概率质量均非负",
+                "sub_expected": "负数，负数的三次方仍为负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15561,18 +15561,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出给定取值区间，按单调段分别回查原像。"
+                "prompt_zh": "写出实数范围内的反函数，避开导数退化的位置。把输入区间的总长度用于计算原密度，再乘逆导数绝对值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "为得到密度，换元时应该乘哪个因子？",
+                "prompt_zh": "题中的原均匀变量在内部的密度为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对应反函数导数的绝对值",
-                  "对应正向函数导数的绝对值"
+                  "二分之一，取样区间总长是二",
+                  "一，区间左右各有一单位长度"
                 ],
-                "sub_expected": "对应反函数导数的绝对值",
+                "sub_expected": "二分之一，取样区间总长是二",
                 "sub_checker": "check_closed_choice"
               },
               {

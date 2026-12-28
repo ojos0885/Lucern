@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看全域的笛卡尔积与实际联合质量，再核对边缘乘积。"
+              "prompt_zh": "用两个阈值定义各自的累积事件，再把这两个事件的交和边缘概率联系起来。注意阈值能否各自独立变化。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在各边平行于坐标轴的非退化矩形内均匀取点，两个坐标独立吗？",
+            "point_zh": "离散随机变量的单点事件能否有严格正的概率？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "有密度的变量在某条直线上的密度改为零，是否一定破坏独立性？",
+            "point_zh": "单位正方形的对角线具有正长度，它的平面面积也为正吗？",
             "required": true
           }
         ],
@@ -243,7 +243,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u04.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "若独立的离散变量都在指定取值上有正质量，则这一对取值的联合质量有什么特征？",
+            "prompt_zh": "两个独立的离散随机变量在各自指定的取值上都有正概率。该取值对的联合概率必然满足什么关系？",
             "action_zh": "独立时对应格子的概率按边缘概率相乘，两个正因子的积严格为正。",
             "why_zh": "独立时对应格子的概率按边缘概率相乘，两个正因子的积严格为正。",
             "checker": "choice.exact_with_misconception",
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看全域的笛卡尔积与实际联合质量，再核对边缘乘积。"
+                "prompt_zh": "把每个坐标取到指定数值都看成一个事件。对这两个独立事件，可用什么关系算出同时发生的概率？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在各边平行于坐标轴的非退化矩形内均匀取点，两个坐标独立吗？",
+                "prompt_zh": "离散随机变量的单点事件能否有严格正的概率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不独立，知道横坐标一定改变纵坐标范围",
-                  "独立，密度可分解为两个均匀密度的乘积"
+                  "能，点质量来自分布律，不按平面面积计",
+                  "不能，任何单点在平面上的面积都为零"
                 ],
-                "sub_expected": "独立，密度可分解为两个均匀密度的乘积",
+                "sub_expected": "能，点质量来自分布律，不按平面面积计",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看全域的笛卡尔积与实际联合质量，再核对边缘乘积。"
+                "prompt_zh": "比较改动前后在任意矩形上的积分。还要分清一个版本的密度在个别位置的值和由它定义的概率分布。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有密度的变量在某条直线上的密度改为零，是否一定破坏独立性？",
+                "prompt_zh": "单位正方形的对角线具有正长度，它的平面面积也为正吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，因为非零点集出现缺口",
-                  "不会，零面积集合上的改动不影响分布"
+                  "面积为零，它可以包在面积任意小的细带内",
+                  "面积为正，正长度就能保证正面积"
                 ],
-                "sub_expected": "不会，零面积集合上的改动不影响分布",
+                "sub_expected": "面积为零，它可以包在面积任意小的细带内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -779,7 +779,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较实际区域与两个边缘密度同时为正的区域。"
+              "prompt_zh": "把“联合密度等于边缘的乘积”还原为两个变量同落在某些区间的概率等式，问是否能忽略整个支集外有正面积的区域。"
             },
             {
               "level": 2,
@@ -888,7 +888,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "考察定义在三角形域 $D = \\{(x, y) \\mid 0 < x < y < 1\\}$ 上的均匀分布 $f(x, y) = 2$，分别计算边缘密度 $f_X(x)$、$f_Y(y)$，检验 $f_X(x) f_Y(y)$ 与 $f(x, y)$ 的关系是？",
+        "stem_zh": "在三角形 $0<x<y<1$ 内联合密度为二，其他处为零。求两个坐标的边缘密度，并判断它们是否独立。",
         "expected_answer": "单位区间内 $f_X(x)=2(1-x),f_Y(y)=2y$，两者不独立",
         "final_answer": "单位区间内 $f_X(x)=2(1-x),f_Y(y)=2y$，两者不独立",
         "action_zh": "竖直截线长 $1-x$，水平截线长 $y$，分别乘密度二。两边缘乘积还在 $0<y<x<1$ 上为正，与实际联合密度不符。",
@@ -929,12 +929,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "独立的两个连续变量的边缘都必须是均匀分布吗？",
+            "point_zh": "当横坐标是四分之三，纵坐标能取二分之一吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个一维密度相乘作为联合密度，是否自动归一？",
+            "point_zh": "在三角形区域中，横坐标越接近一，可用的纵向长度如何变化？",
             "required": true
           }
         ],
@@ -967,18 +967,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较实际区域与两个边缘密度同时为正的区域。"
+                "prompt_zh": "先固定横坐标，向上移动纵坐标。找出可以开始取值的一侧，再从常数边界确定另一侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "独立的两个连续变量的边缘都必须是均匀分布吗？",
+                "prompt_zh": "当横坐标是四分之三，纵坐标能取二分之一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须，乘积只能是常数",
-                  "不必，独立指数变量也能构成乘积密度"
+                  "不能，纵坐标必须严格大于横坐标",
+                  "能，两者都在单位区间就足够"
                 ],
-                "sub_expected": "不必，独立指数变量也能构成乘积密度",
+                "sub_expected": "不能，纵坐标必须严格大于横坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -993,7 +993,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u04.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "考察定义在三角形域 $D = \\{(x, y) \\mid 0 < x < y < 1\\}$ 上的均匀分布 $f(x, y) = 2$，分别计算边缘密度 $f_X(x)$、$f_Y(y)$，检验 $f_X(x) f_Y(y)$ 与 $f(x, y)$ 的关系是？",
+            "prompt_zh": "在三角形 $0<x<y<1$ 内联合密度为二，其他处为零。求两个坐标的边缘密度，并判断它们是否独立。",
             "action_zh": "竖直截线长 $1-x$，水平截线长 $y$，分别乘密度二。两边缘乘积还在 $0<y<x<1$ 上为正，与实际联合密度不符。",
             "why_zh": "竖直截线长 $1-x$，水平截线长 $y$，分别乘密度二。两边缘乘积还在 $0<y<x<1$ 上为正，与实际联合密度不符。",
             "checker": "choice.exact_with_misconception",
@@ -1016,18 +1016,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较实际区域与两个边缘密度同时为正的区域。"
+                "prompt_zh": "沿两条坐标方向分别积分，检验各自归一化。再检查单位正方形的另一半上联合密度与边缘乘积是否一致。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个一维密度相乘作为联合密度，是否自动归一？",
+                "prompt_zh": "在三角形区域中，横坐标越接近一，可用的纵向长度如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，还要除以二",
-                  "是，两个一维积分的乘积为一"
+                  "趋近零，最大与最小可逼近的纵坐标之差趋零",
+                  "趋近一，两个坐标的边缘密度必须相同"
                 ],
-                "sub_expected": "是，两个一维积分的乘积为一",
+                "sub_expected": "趋近零，最大与最小可逼近的纵坐标之差趋零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1176,7 +1176,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检验各二元子族，再寻找三者一起受到的限制。"
+              "prompt_zh": "先把前两个变量作为一个整体。思考相互独立时，仅由这组变量决定的信息能否影响只涉及另一组的事件。"
             },
             {
               "level": 2,
@@ -1326,12 +1326,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两两独立时，任意有二阶矩的一对的协方差是多少？",
+            "point_zh": "首枚朝向已知以后，第二枚会不会被迫取同样的朝向？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若一个变量等于另两个变量的乘积，已知另两个后其条件分布如何？",
+            "point_zh": "已知前两事件都发生，第三事件是否还可能不发生？",
             "required": true
           }
         ],
@@ -1364,18 +1364,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验各二元子族，再寻找三者一起受到的限制。"
+                "prompt_zh": "列出首枚已经确定后的全部等可能结果，数出其中哪些能使两枚同向。无需再为已经确定的条件赋权。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两两独立时，任意有二阶矩的一对的协方差是多少？",
+                "prompt_zh": "首枚朝向已知以后，第二枚会不会被迫取同样的朝向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零，乘积期望可分解",
-                  "必为一，方差已归一"
+                  "不会，第二枚的方向仍然随机",
+                  "会，独立性会让两个结果始终一致"
                 ],
-                "sub_expected": "为零，乘积期望可分解",
+                "sub_expected": "不会，第二枚的方向仍然随机",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1413,18 +1413,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验各二元子族，再寻找三者一起受到的限制。"
+                "prompt_zh": "写出三个事件在四种等可能结果下的记录。检查完每一对后，再把三个同时发生的概率与各自概率乘积比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一个变量等于另两个变量的乘积，已知另两个后其条件分布如何？",
+                "prompt_zh": "已知前两事件都发生，第三事件是否还可能不发生？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "集中在所确定的乘积上",
-                  "必与原边缘分布相同"
+                  "可能，第三事件有一半机会不发生",
+                  "不可能，两枚都为正面便已同向"
                 ],
-                "sub_expected": "集中在所确定的乘积上",
+                "sub_expected": "不可能，两枚都为正面便已同向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1572,7 +1572,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将目标事件画到原取值区域中，检查是否确有交换对称性。"
+              "prompt_zh": "先用独立性处理小矩形内的概率，再考虑将目标区域由许多小块拼起来。区分累积概率和单位面积上的概率密度。"
             },
             {
               "level": 2,
@@ -1722,12 +1722,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两变量独立同分布且有密度，出现平局的概率是多少？",
+            "point_zh": "这个取样区域的总面积是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "区域上均匀取点时，仅知道有利部分面积就能直接将它当作概率吗？",
+            "point_zh": "若横坐标已经大于三，是否还可能选到满足条件的纵坐标？",
             "required": true
           }
         ],
@@ -1760,18 +1760,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将目标事件画到原取值区域中，检查是否确有交换对称性。"
+                "prompt_zh": "设方形内部的常数高度为未知数，把它在整个正方形上积分。注意边长与面积在归一化中扮演的不同角色。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两变量独立同分布且有密度，出现平局的概率是多少？",
+                "prompt_zh": "这个取样区域的总面积是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一半，因为两变量分布相同",
-                  "零，因为对角线平面面积为零"
+                  "十，两个边长相加",
+                  "二十五，两个边长相乘"
                 ],
-                "sub_expected": "零，因为对角线平面面积为零",
+                "sub_expected": "二十五，两个边长相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1809,18 +1809,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将目标事件画到原取值区域中，检查是否确有交换对称性。"
+                "prompt_zh": "将满足不等式的部分画在联合取样区域内。找到斜线与边界相交的两点，确定有利区域在斜线哪一边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "区域上均匀取点时，仅知道有利部分面积就能直接将它当作概率吗？",
+                "prompt_zh": "若横坐标已经大于三，是否还可能选到满足条件的纵坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总能，均匀时密度都为一",
-                  "还要除以区域总面积"
+                  "可以，纵坐标只要比横坐标大即可",
+                  "不可能，所需纵坐标超过取样上界五"
                 ],
-                "sub_expected": "还要除以区域总面积",
+                "sub_expected": "不可能，所需纵坐标超过取样上界五",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1946,7 +1946,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u04.t02.s2",
           "answer_type": "choice",
-          "prompt_zh": "事件 $\\{g(X)\\le a\\}$ 只依赖什么信息？",
+          "prompt_zh": "给定实值可测函数 $g$ 和实数 $a$。对任意这样的 $g,a$，只观察哪一个变量就足以判断事件 $\\{g(X)\\le a\\}$ 是否发生？",
           "action_zh": "该事件可以写成原变量落在某个可测逆像中的事件。",
           "why_zh": "该事件可以写成原变量落在某个可测逆像中的事件。",
           "checker": "choice.exact_with_misconception",
@@ -1969,7 +1969,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查两个变换分别使用哪些随机变量。"
+              "prompt_zh": "把函数取值与阈值的比较换成对原变量所在集合的判断。检查写出这个集合时用没用到另一变量。"
             },
             {
               "level": 2,
@@ -2119,12 +2119,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "可测函数是否非得单调才能保留两组的独立性？",
+            "point_zh": "一个有有限方差的变量同它自己的协方差等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "某一变换同时用了两个输入，还能直接套用分组独立定理吗？",
+            "point_zh": "若两个零一变量的和是零，它们的差还可能为一吗？",
             "required": true
           }
         ],
@@ -2157,18 +2157,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查两个变换分别使用哪些随机变量。"
+                "prompt_zh": "按协方差的双线性展开四项，分别核实两个交叉项和两个自身项的符号，再代入相同方差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "可测函数是否非得单调才能保留两组的独立性？",
+                "prompt_zh": "一个有有限方差的变量同它自己的协方差等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，逆像可测已足够",
-                  "必须，独立性要求可逆"
+                  "它的方差，两个中心化因子相同",
+                  "总是零，因为每个中心化因子的均值都为零"
                 ],
-                "sub_expected": "不必，逆像可测已足够",
+                "sub_expected": "它的方差，两个中心化因子相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2206,18 +2206,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查两个变换分别使用哪些随机变量。"
+                "prompt_zh": "把各个表达式所依赖的原变量列出来。对有共同输入的组合，可以试独立的公平零一变量，检查取值是否受另一组合约束。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某一变换同时用了两个输入，还能直接套用分组独立定理吗？",
+                "prompt_zh": "若两个零一变量的和是零，它们的差还可能为一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要看另一个变换是否共用输入，不能直接推断",
-                  "总能，原输入独立即可"
+                  "不可能，此时两者都只能取零",
+                  "可能，原变量的独立性保证任意和与差都可同时出现"
                 ],
-                "sub_expected": "要看另一个变换是否共用输入，不能直接推断",
+                "sub_expected": "不可能，此时两者都只能取零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3556,9 +3556,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u04.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "把 $(X,Y)$ 变换为 $(X,Z)$，固定 $Z=z,X=x$ 时，原来 $Y$ 的取值是多少？",
-          "action_zh": "由和的定义解出第二变量即可。",
-          "why_zh": "由和的定义解出第二变量即可。",
+          "prompt_zh": "将 $(X,Y)$ 变为 $(X,Z)$，其中 $Z=X+Y$。对任意实数 $x,z$，从 $X=x,\\ Z=z$ 恢复 $Y$ 的坐标公式是什么？",
+          "action_zh": "固定第一坐标后，由 $z=x+y$ 移项恢复第二坐标。和变量需要减去已知的坐标，乘积变量才需要另行考虑除法及零点。",
+          "why_zh": "固定第一坐标后，由 $z=x+y$ 移项恢复第二坐标。和变量需要减去已知的坐标，乘积变量才需要另行考虑除法及零点。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -3568,7 +3568,7 @@
             "A": "$z-x$",
             "B": "$x-z$",
             "C": "$z+x$",
-            "D": "$z/x$"
+            "D": "$zx$"
           },
           "distractor_misconceptions": {
             "B": "up_conv_z_bounds_err",
@@ -3579,7 +3579,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分联合密度和边缘乘积，再检查代换后的原像。"
+              "prompt_zh": "写出新旧坐标的两条等式。先保留不变的那一项，用另一条等式解出缺少的原坐标。"
             },
             {
               "level": 2,
@@ -3596,7 +3596,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "由和的定义解出第二变量即可。 对应结论为“$z-x$”。"
+              "prompt_zh": "固定第一坐标后，由 $z=x+y$ 移项恢复第二坐标。和变量需要减去已知的坐标，乘积变量才需要另行考虑除法及零点。 对应结论为“$z-x$”。"
             }
           ]
         },
@@ -3729,12 +3729,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "全轴上已按规定将密度补零，积分是否仍可写在全轴？",
+            "point_zh": "若 $x=z$，能否使 $z-x$ 落在严格正的区间内？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "自变量之和的可能范围能否照抄第一变量的范围？",
+            "point_zh": "若横坐标为八分之一而和为四分之九，第二个变量会不会超过它的上界？",
             "required": true
           }
         ],
@@ -3744,7 +3744,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u04.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $Y$ 只取 $(0,2)$ 内的值，令 $Y=z-x$ 后，这一条件怎样限制 $x$？",
+            "prompt_zh": "固定实数 $z$。仅用 $0<z-x<2$ 限制 $x$，哪一个区间表达式对每个 $z$ 都成立？",
             "action_zh": "把两个不等式都移项，乘负一时方向反转。",
             "why_zh": "把两个不等式都移项，乘负一时方向反转。",
             "checker": "choice.exact_with_misconception",
@@ -3767,18 +3767,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分联合密度和边缘乘积，再检查代换后的原像。"
+                "prompt_zh": "分别处理正数条件和上限条件。移项时若将不等式两边乘负一，还需怎样处理方向？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "全轴上已按规定将密度补零，积分是否仍可写在全轴？",
+                "prompt_zh": "若 $x=z$，能否使 $z-x$ 落在严格正的区间内？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须显式分段才成立",
-                  "可以，区域外不贡献积分"
+                  "能，零是正数区间的内点",
+                  "不能，两者相等时差为零"
                 ],
-                "sub_expected": "可以，区域外不贡献积分",
+                "sub_expected": "不能，两者相等时差为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3816,18 +3816,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分联合密度和边缘乘积，再检查代换后的原像。"
+                "prompt_zh": "先将给定的和代入第二个变量的取值条件，再与第一变量本身的区间取交。用该段长度乘联合密度的常值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "自变量之和的可能范围能否照抄第一变量的范围？",
+                "prompt_zh": "若横坐标为八分之一而和为四分之九，第二个变量会不会超过它的上界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总能，积分变量就是第一变量",
-                  "一般不能，要检查两个变量的可行组合"
+                  "不会，两个变量的和允许超过二就足够",
+                  "会，所需取值大于二"
                 ],
-                "sub_expected": "一般不能，要检查两个变量的可行组合",
+                "sub_expected": "会，所需取值大于二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3976,7 +3976,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将条件整理为积分变量的上下界，比较各个界的大小。"
+              "prompt_zh": "先把含 $x$ 的项单独放在同一侧。将所得端点各自代回，核对与原式的零和一分别对应哪一个。"
             },
             {
               "level": 2,
@@ -4126,12 +4126,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只核对截线长度，能否保证非恒定密度的卷积结果正确？",
+            "point_zh": "两个开区间若只在端点接触，交集能否提供正长度的积分段？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个变量都非负时，和的密度在负半轴如何取值？",
+            "point_zh": "候选值 $x=4$ 虽然会使第二变量为零，它能否进入本题积分段？",
             "required": true
           }
         ],
@@ -4164,18 +4164,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将条件整理为积分变量的上下界，比较各个界的大小。"
+                "prompt_zh": "要使一个数同时留在两个区间内，需要同时满足两条下界和两条上界。想一想哪一条会约束得更紧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只核对截线长度，能否保证非恒定密度的卷积结果正确？",
+                "prompt_zh": "两个开区间若只在端点接触，交集能否提供正长度的积分段？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还要核对截线的位置和被积函数",
-                  "能，截长相同就给出相同权重"
+                  "能，接触意味着存在一个正长度的共同区间",
+                  "不能，共同的长度为零"
                 ],
-                "sub_expected": "不能，还要核对截线的位置和被积函数",
+                "sub_expected": "不能，共同的长度为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4213,18 +4213,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将条件整理为积分变量的上下界，比较各个界的大小。"
+                "prompt_zh": "把第二个变量写成四减第一变量，解出它对积分变量的限制后不要停下，还需核对第一变量的范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个变量都非负时，和的密度在负半轴如何取值？",
+                "prompt_zh": "候选值 $x=4$ 虽然会使第二变量为零，它能否进入本题积分段？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可取零，事件不可能发生",
-                  "应取正值以保证积分为一"
+                  "能，只要第二变量落在其范围内就可以",
+                  "不能，第一变量只能在一与三之间取值"
                 ],
-                "sub_expected": "可取零，事件不可能发生",
+                "sub_expected": "不能，第一变量只能在一与三之间取值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4724,7 +4724,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将两分支按概率加权，求所问密度。",
           "action_zh": "第二支密度为零，总密度为 $({q})/2+({p})\\cdot 0={ans}$。",
-          "why_zh": "同理在 $z \\in (2, 4)$ 上仅第二分支非零，$f_Z(z) = {p}/2$；总积分 $= {q} + {p} = 1$。",
+          "why_zh": "同理在 $z \\in (2, 4)$ 上仅第二分支非零，$f_Z(z) = ({p})/2$；总积分 $= {q} + {p} = 1$。",
           "checker": "check_convolution",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -4946,7 +4946,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u04.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "两个均匀变量的区间长度分别为 $a,b>0$，在有效截段上，两密度的乘积是多少？",
+          "prompt_zh": "两个独立均匀变量分别在长度 $a,b>0$ 的有限区间上取值。卷积的有效区间内，两个常数密度乘积的通式是什么？",
           "action_zh": "在各自区间内，常密度分别为区间长度的倒数。",
           "why_zh": "在各自区间内，常密度分别为区间长度的倒数。",
           "checker": "choice.exact_with_misconception",
@@ -4969,7 +4969,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出原区间与平移、反射后区间的交，密度随交叠长度变化。"
+              "prompt_zh": "先分别用归一化写出每个区间上的密度常数，区分两者的乘积与和变量的整个密度。"
             },
             {
               "level": 2,
@@ -5119,12 +5119,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当两个均匀区间长度不同时，和的密度是否会有平顶段？",
+            "point_zh": "当两个加数都严格大于负一时，能否使和恰好等于负二？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个相同宽度的区间卷积后，最高处对应怎样的重合？",
+            "point_zh": "和为零时，第一变量在原区间内任取，第二变量所需的相反数是否合法？",
             "required": true
           }
         ],
@@ -5157,18 +5157,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出原区间与平移、反射后区间的交，密度随交叠长度变化。"
+                "prompt_zh": "靠近两个区间的同侧端点取值，观察和可以逼近哪里。再试把一个给定的和均分给两坐标，检验中间有无空缺。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当两个均匀区间长度不同时，和的密度是否会有平顶段？",
+                "prompt_zh": "当两个加数都严格大于负一时，能否使和恰好等于负二？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，始终只有一个尖峰",
-                  "会，短区间有一段完全落在长区间内"
+                  "不能，只能从上方接近这个端点",
+                  "能，只要两个加数足够接近负一"
                 ],
-                "sub_expected": "会，短区间有一段完全落在长区间内",
+                "sub_expected": "不能，只能从上方接近这个端点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5206,18 +5206,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出原区间与平移、反射后区间的交，密度随交叠长度变化。"
+                "prompt_zh": "把一个区间反射后沿着和的取值平移。先求零处的重叠长度，再观察离开中心后长度如何变化，并核查积分为一。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个相同宽度的区间卷积后，最高处对应怎样的重合？",
+                "prompt_zh": "和为零时，第一变量在原区间内任取，第二变量所需的相反数是否合法？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个区间刚开始相交",
-                  "两个区间完全重合"
+                  "合法，原区间关于原点对称",
+                  "不合法，必须两个加数同时为零"
                 ],
-                "sub_expected": "两个区间完全重合",
+                "sub_expected": "合法，原区间关于原点对称",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5366,7 +5366,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "梳理截段长度，再看被积函数中横坐标的系数。"
+              "prompt_zh": "用和减去第一个坐标表示第二个坐标。把两项指数都展开，比较与第一个坐标相乘的两个系数。"
             },
             {
               "level": 2,
@@ -5516,12 +5516,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "原来两个变量都为正时，和可以取负值吗？",
+            "point_zh": "在 $-3(z-x)$ 中，展开后 $x$ 的系数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "同速率时直接代入含速率差作分母的异速率公式可行吗？",
+            "point_zh": "速率分别为一和三的指数密度相乘，指数函数外的常数为多少？",
             "required": true
           }
         ],
@@ -5554,18 +5554,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "梳理截段长度，再看被积函数中横坐标的系数。"
+                "prompt_zh": "把两个指数相加，先把括号外的负三分配到括号中的每一项，再合并同类项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原来两个变量都为正时，和可以取负值吗？",
+                "prompt_zh": "在 $-3(z-x)$ 中，展开后 $x$ 的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，非正处密度可置零",
-                  "可以，卷积会向两边延伸"
+                  "负三，括号外的系数直接保留",
+                  "正三，负号与括号中的减号相消"
                 ],
-                "sub_expected": "不可以，非正处密度可置零",
+                "sub_expected": "正三，负号与括号中的减号相消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5603,18 +5603,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "梳理截段长度，再看被积函数中横坐标的系数。"
+                "prompt_zh": "先标出两个寿命都为正的积分范围，再把真正的概率密度相乘。除指数项外，还有速率给出的常数因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同速率时直接代入含速率差作分母的异速率公式可行吗？",
+                "prompt_zh": "速率分别为一和三的指数密度相乘，指数函数外的常数为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能直接代入，可以重新积分或取极限",
-                  "可以，分子也为零就相消"
+                  "三，两个速率相乘",
+                  "四，两个速率相加"
                 ],
-                "sub_expected": "不能直接代入，可以重新积分或取极限",
+                "sub_expected": "三，两个速率相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5763,7 +5763,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把归一化与连续性分开核验，看原密度在边界附近是否有界。"
+              "prompt_zh": "固定平移参数，在整个实轴的内层积分里换元，检查积分区间是否改变以及变量微分的系数。"
             },
             {
               "level": 2,
@@ -5872,7 +5872,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两个变量独立，密度均为 $f(x)=1/(2\\sqrt{x})$（$0<x<1$），其余处为零。和的密度在 $0<z<1$ 上如何？",
+        "stem_zh": "实变量 $X,Y$ 独立，密度都在 $0<x<1$ 取 $1/(2\\sqrt{x})$，其余处取零。按卷积积分这一版本，和的密度在 $0<z<1$ 上怎样取值？",
         "expected_answer": "恒为 $\\pi/4$，零点左右极限不同",
         "final_answer": "恒为 $\\pi/4$，零点左右极限不同",
         "action_zh": "卷积为 $\\frac14\\int_0^1du/\\sqrt{u(1-u)}=\\pi/4$，可取 $u=\\sin^2\\theta$ 验算。负半轴密度为零，两侧极限不同，仍然是归一的密度。",
@@ -5913,12 +5913,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "改变普通密度在有限个点的值会改变分布吗？",
+            "point_zh": "正数 $z$ 满足 $\\sqrt{z^2}$ 等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "发现一个候选密度总积分为一，足以证明是指定和的分布吗？",
+            "point_zh": "令 $u=\\sin^2\\theta$ 且 $0<\\theta<\\pi/2$ 时，$\\sqrt{u(1-u)}$ 怎样简化？",
             "required": true
           }
         ],
@@ -5951,18 +5951,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把归一化与连续性分开核验，看原密度在边界附近是否有界。"
+                "prompt_zh": "分子里的微分与根号内的两个因子都要换元。提出纵坐标的尺度时，留意题设保证它为正。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改变普通密度在有限个点的值会改变分布吗？",
+                "prompt_zh": "正数 $z$ 满足 $\\sqrt{z^2}$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，分布逐点读取密度值",
-                  "不会，概率由积分确定"
+                  "等于 $z^2$，根号不作用于共同因子",
+                  "等于 $z$，本题可去掉绝对值"
                 ],
-                "sub_expected": "不会，概率由积分确定",
+                "sub_expected": "等于 $z$，本题可去掉绝对值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5977,7 +5977,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u04.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "两个变量独立，密度均为 $f(x)=1/(2\\sqrt{x})$（$0<x<1$），其余处为零。和的密度在 $0<z<1$ 上如何？",
+            "prompt_zh": "实变量 $X,Y$ 独立，密度都在 $0<x<1$ 取 $1/(2\\sqrt{x})$，其余处取零。按卷积积分这一版本，和的密度在 $0<z<1$ 上怎样取值？",
             "action_zh": "卷积为 $\\frac14\\int_0^1du/\\sqrt{u(1-u)}=\\pi/4$，可取 $u=\\sin^2\\theta$ 验算。负半轴密度为零，两侧极限不同，仍然是归一的密度。",
             "why_zh": "卷积为 $\\frac14\\int_0^1du/\\sqrt{u(1-u)}=\\pi/4$，可取 $u=\\sin^2\\theta$ 验算。负半轴密度为零，两侧极限不同，仍然是归一的密度。",
             "checker": "choice.exact_with_misconception",
@@ -6000,18 +6000,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把归一化与连续性分开核验，看原密度在边界附近是否有界。"
+                "prompt_zh": "在给定的范围先找出两个原像同时有效的区间，再将积分上下限缩放到零与一。剩余反常积分可用三角代换。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "发现一个候选密度总积分为一，足以证明是指定和的分布吗？",
+                "prompt_zh": "令 $u=\\sin^2\\theta$ 且 $0<\\theta<\\pi/2$ 时，$\\sqrt{u(1-u)}$ 怎样简化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足够，总质量唯一确定形状",
-                  "不够，还需核对推导与非负性"
+                  "$\\sin\\theta\\cos\\theta$，两因子均正",
+                  "$\\sin\\theta+\\cos\\theta$，平方根使乘法变成加法"
                 ],
-                "sub_expected": "不够，还需核对推导与非负性",
+                "sub_expected": "$\\sin\\theta\\cos\\theta$，两因子均正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6160,7 +6160,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用“全都满足”表达交事件，必要时先取补。"
+              "prompt_zh": "要让最小的数达到一个上界，对那些比较大的数有没有同样要求？可以先试一个数较小、其余数都很大的例子。"
             },
             {
               "level": 2,
@@ -6310,12 +6310,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "最大值超过一个阈值要求每个变量都超过吗？",
+            "point_zh": "若有一个变量恰好等于阈值，三个都严格超过阈值的事件还能发生吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若所有变量实际是同一个变量的复制，可以仅凭同分布作独立连乘吗？",
+            "point_zh": "只有一个变量不超过阈值时，最大值和最小值分别在阈值哪一侧？",
             "required": true
           }
         ],
@@ -6348,18 +6348,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用“全都满足”表达交事件，必要时先取补。"
+                "prompt_zh": "先写单个变量严格超过阈值的概率。把三者同时超过的要求写成事件交集，再利用独立性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最大值超过一个阈值要求每个变量都超过吗？",
+                "prompt_zh": "若有一个变量恰好等于阈值，三个都严格超过阈值的事件还能发生吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要求，有一个超过即可",
-                  "要求全部超过"
+                  "不能，等于阈值已使条件失败",
+                  "能，等号不应计入累积概率"
                 ],
-                "sub_expected": "不要求，有一个超过即可",
+                "sub_expected": "不能，等于阈值已使条件失败",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6397,18 +6397,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用“全都满足”表达交事件，必要时先取补。"
+                "prompt_zh": "区分最大值的累积事件和最小值的生存事件。检查每一次取补是在独立连乘之前，还是在乘完后。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若所有变量实际是同一个变量的复制，可以仅凭同分布作独立连乘吗？",
+                "prompt_zh": "只有一个变量不超过阈值时，最大值和最小值分别在阈值哪一侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，可能完全依赖",
-                  "可以，分布函数都相同即可"
+                  "两者都不超过阈值，只需有一个较小值",
+                  "最大值超过阈值，最小值不超过阈值"
                 ],
-                "sub_expected": "不能，可能完全依赖",
+                "sub_expected": "最大值超过阈值，最小值不超过阈值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6854,7 +6854,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找超过阈值的联合事件，再处理指数函数的乘积。"
+              "prompt_zh": "考虑两件同时工作且系统没有备用元件。让其中一个先失效，观察系统还能否满足工作时间的要求。"
             },
             {
               "level": 2,
@@ -7004,12 +7004,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在串联中多加一个独立元件，平均寿命会怎样？",
+            "point_zh": "两个指数寿命中，平均寿命更长的那个具有怎样的速率？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在系统已工作一段时间后，求剩余寿命时要做条件化吗？",
+            "point_zh": "若已知系统在二十小时后还在运行的概率，怎样求不超过二十小时失效的概率？",
             "required": true
           }
         ],
@@ -7042,18 +7042,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找超过阈值的联合事件，再处理指数函数的乘积。"
+                "prompt_zh": "先查时间单位。速率乘时间应当是没有量纲的量，再利用指数分布的均值公式做换算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在串联中多加一个独立元件，平均寿命会怎样？",
+                "prompt_zh": "两个指数寿命中，平均寿命更长的那个具有怎样的速率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变短，因为总失效率增大",
-                  "增加，因为寿命相加"
+                  "较大的速率，平均寿命和速率成正比",
+                  "较小的速率，平均寿命是正速率的倒数"
                 ],
-                "sub_expected": "变短，因为总失效率增大",
+                "sub_expected": "较小的速率，平均寿命是正速率的倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7091,18 +7091,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找超过阈值的联合事件，再处理指数函数的乘积。"
+                "prompt_zh": "按独立性写系统仍在工作的概率，合并指数后读出参数。最后核对题目要的是已失效还是尚未失效的概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在系统已工作一段时间后，求剩余寿命时要做条件化吗？",
+                "prompt_zh": "若已知系统在二十小时后还在运行的概率，怎样求不超过二十小时失效的概率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，除以已工作至今的概率",
-                  "不用，取从零起算的两个时长之和"
+                  "直接使用已知概率，两者都是在二十小时处求值",
+                  "从一中减去已知概率"
                 ],
-                "sub_expected": "要，除以已工作至今的概率",
+                "sub_expected": "从一中减去已知概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7251,7 +7251,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写每个坐标必须满足的条件，再检查独立性与区间方向。"
+              "prompt_zh": "分别把最小值的下界、最大值的上界转成对每个原始观测的限制，核对两个端点的等号。"
             },
             {
               "level": 2,
@@ -7401,12 +7401,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "不同分布的独立变量能把共同落入区间的概率写成乘积吗？",
+            "point_zh": "对可能含原子的变量，若用 $F_X(x^-)$ 代替 $F_X(x)$ 作减数，会多保留哪部分？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $x\\ge y$，最小值大于 $x$ 且最大值不超过 $y$ 能发生吗？",
+            "point_zh": "第一变量能在二和三之间提供正的概率质量吗？",
             "required": true
           }
         ],
@@ -7416,7 +7416,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u04.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $X$ 可能在 $x$ 处有原子，区间 $(x,y]$ 的质量如何计算？",
+            "prompt_zh": "设 $F_X(t)=P(X\\le t)$，$x<y$。需要兼顾任意端点质量时，如何计算半开区间 $(x,y]$ 的概率？",
             "action_zh": "下端点不计入，应扣除直到该点的累计质量，上端点则应计入。",
             "why_zh": "下端点不计入，应扣除直到该点的累计质量，上端点则应计入。",
             "checker": "choice.exact_with_misconception",
@@ -7439,18 +7439,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写每个坐标必须满足的条件，再检查独立性与区间方向。"
+                "prompt_zh": "写出从负无穷开始、到上端点为止的事件。再检查为了删去左端点本身，减去的累积事件是否也应包含该点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不同分布的独立变量能把共同落入区间的概率写成乘积吗？",
+                "prompt_zh": "对可能含原子的变量，若用 $F_X(x^-)$ 代替 $F_X(x)$ 作减数，会多保留哪部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，必须同分布",
-                  "能，各用自己的区间概率"
+                  "恰好等于右端点的概率质量",
+                  "恰好等于左端点的概率质量"
                 ],
-                "sub_expected": "能，各用自己的区间概率",
+                "sub_expected": "恰好等于左端点的概率质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7488,18 +7488,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写每个坐标必须满足的条件，再检查独立性与区间方向。"
+                "prompt_zh": "让两个变量各自与目标区间求交，比较交集长度时别漏掉各自原区间的宽度不同。最后再使用独立性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x\\ge y$，最小值大于 $x$ 且最大值不超过 $y$ 能发生吗？",
+                "prompt_zh": "第一变量能在二和三之间提供正的概率质量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只需各自边缘概率为正",
-                  "不能，最小值不能超过最大值"
+                  "能，题目允许最大值不超过三",
+                  "不能，它本身只在零到二之间均匀取值"
                 ],
-                "sub_expected": "不能，最小值不能超过最大值",
+                "sub_expected": "不能，它本身只在零到二之间均匀取值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8253,7 +8253,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同时更新面积因子和积分范围。"
+              "prompt_zh": "写出新坐标中一个小矩形的原像，判断把哪一套面积元换回原来积分使用的面积元。注意概率对定向没有要求。"
             },
             {
               "level": 2,
@@ -8403,12 +8403,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "可直接将商不等式两边乘以分母而不看其符号吗？",
+            "point_zh": "半径变成原来的三分之一，圆盘的面积比是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "极角若用半开区间覆盖整圆，一般取多长？",
+            "point_zh": "将圆盘和内部的同心目标圆盘都限制在第一象限，原有面积比会变吗？",
             "required": true
           }
         ],
@@ -8418,7 +8418,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u04.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "在以原点为圆心的单位圆盘中按面积均匀取一点，半径不超过 $r\\in(0,1)$ 的概率是多少？",
+            "prompt_zh": "在以原点为圆心的单位圆盘内按面积均匀取点。对所有 $0<r<1$，到原点距离不超过 $r$ 的概率通式是什么？",
             "action_zh": "同心小圆盘与原圆盘的面积比是半径比的平方。",
             "why_zh": "同心小圆盘与原圆盘的面积比是半径比的平方。",
             "checker": "choice.exact_with_misconception",
@@ -8441,18 +8441,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同时更新面积因子和积分范围。"
+                "prompt_zh": "在按面积均匀的模型中，画出所有离原点不超过给定距离的点。用它们组成的区域与取样区域作比。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "可直接将商不等式两边乘以分母而不看其符号吗？",
+                "prompt_zh": "半径变成原来的三分之一，圆盘的面积比是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，负分母会反转不等号",
-                  "可以，只要分母不等于零"
+                  "九分之一，面积随半径平方改变",
+                  "三分之一，面积随半径一次方改变"
                 ],
-                "sub_expected": "不可以，负分母会反转不等号",
+                "sub_expected": "九分之一，面积随半径平方改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8490,18 +8490,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同时更新面积因子和积分范围。"
+                "prompt_zh": "先在第一象限中求累积概率，再对半径求导。扇形只占整圆的一部分，这对分子和分母有什么共同影响？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "极角若用半开区间覆盖整圆，一般取多长？",
+                "prompt_zh": "将圆盘和内部的同心目标圆盘都限制在第一象限，原有面积比会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\pi$，覆盖一周",
-                  "$\\pi$，覆盖半周"
+                  "会，只把分子的面积除以四即可",
+                  "不变，两块面积都乘以同一个比例"
                 ],
-                "sub_expected": "$2\\pi$，覆盖一周",
+                "sub_expected": "不变，两块面积都乘以同一个比例",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8649,7 +8649,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "不相关只约束协方差，独立还要检查其他事件。"
+              "prompt_zh": "从独立给出的联合分布出发，考虑分别只含第一变量和第二变量的两个可积因子。独立会限制各变量自己的均值吗？"
             },
             {
               "level": 2,
@@ -8799,12 +8799,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若一对正概率事件互斥，能否独立？",
+            "point_zh": "如果横坐标必须小于纵坐标，能否让横坐标大于一半又让纵坐标小于一半？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "除联合正态外，是否还有不相关足以推出独立的模型？",
+            "point_zh": "单位正方形中按面积均匀抽取一点，任意内部横坐标的竖截线有多长？",
             "required": true
           }
         ],
@@ -8837,18 +8837,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不相关只约束协方差，独立还要检查其他事件。"
+                "prompt_zh": "把每对事件画成两个坐标限制，再同取样区域的斜边比较。先各自检验面积，再把两个条件叠加检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一对正概率事件互斥，能否独立？",
+                "prompt_zh": "如果横坐标必须小于纵坐标，能否让横坐标大于一半又让纵坐标小于一半？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，没有交集就不会影响",
-                  "不能，乘积正而交集概率为零"
+                  "不能，两个要求会让坐标的顺序颠倒",
+                  "能，因为每个坐标单独都可以落在对应的半区间"
                 ],
-                "sub_expected": "不能，乘积正而交集概率为零",
+                "sub_expected": "不能，两个要求会让坐标的顺序颠倒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8886,18 +8886,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不相关只约束协方差，独立还要检查其他事件。"
+                "prompt_zh": "分别在两幅图形内考察横坐标改变后纵向可取范围会不会改变。可用密度乘积或两事件不能同时发生来核实。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "除联合正态外，是否还有不相关足以推出独立的模型？",
+                "prompt_zh": "单位正方形中按面积均匀抽取一点，任意内部横坐标的竖截线有多长？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，联合正态是唯一情形",
-                  "有，例如两个零一变量"
+                  "等于该横坐标，越靠近右侧就越长",
+                  "一，长度不随横坐标变化"
                 ],
-                "sub_expected": "有，例如两个零一变量",
+                "sub_expected": "一，长度不随横坐标变化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9023,7 +9023,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u04.t08.s2",
           "answer_type": "choice",
-          "prompt_zh": "对称的随机变量与其平方可能不相关，关键用到哪些矩？假定四阶矩有限。",
+          "prompt_zh": "若 $X$ 的分布关于原点对称且四阶矩有限，利用对称性证明 $X$ 与 $X^2$ 的协方差为零，关键是哪些原点矩消失？",
           "action_zh": "关于零对称时一阶、三阶矩均为零，故原变量与其平方的协方差为零。",
           "why_zh": "关于零对称时一阶、三阶矩均为零，故原变量与其平方的协方差为零。",
           "checker": "choice.exact_with_misconception",
@@ -9046,7 +9046,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照线性相关与事件独立的判据，尝试找有共同限制的取值对。"
+              "prompt_zh": "把两个变量代入协方差定义。先将它们相乘，再列出需要计算的各个期望，在奇偶性上逐一分类。"
             },
             {
               "level": 2,
@@ -9196,12 +9196,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "正态边缘是否自动给出联合正态？",
+            "point_zh": "若第一个变量为零，第二个变量是否还有可能使乘积为一？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $Y$ 是 $X$ 的非常值可测函数且方差为正，它们能否独立？",
+            "point_zh": "第一变量只取零和一且期望为零点四，它取零的概率是多少？",
             "required": true
           }
         ],
@@ -9234,18 +9234,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照线性相关与事件独立的判据，尝试找有共同限制的取值对。"
+                "prompt_zh": "列一个二乘二乘法表，检查乘积为一的格子。零一变量的期望怎样从这个表中读出？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正态边缘是否自动给出联合正态？",
+                "prompt_zh": "若第一个变量为零，第二个变量是否还有可能使乘积为一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，边缘不记录两者的配对方式",
-                  "能，两个边缘唯一决定联合"
+                  "不能，任一因子为零都会让乘积为零",
+                  "可以，第二个变量为一就足够"
                 ],
-                "sub_expected": "不能，边缘不记录两者的配对方式",
+                "sub_expected": "不能，任一因子为零都会让乘积为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9283,18 +9283,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照线性相关与事件独立的判据，尝试找有共同限制的取值对。"
+                "prompt_zh": "用协方差求出一个联合格子的值，再利用边缘概率填满其余格子。对每一格比较联合质量和两个边缘质量的乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $Y$ 是 $X$ 的非常值可测函数且方差为正，它们能否独立？",
+                "prompt_zh": "第一变量只取零和一且期望为零点四，它取零的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，否则 $Y$ 与自身独立使方差为零",
-                  "可以，只需斜率为零"
+                  "零点六，是取一概率的补数",
+                  "零点四，零一变量的均值总是取零的概率"
                 ],
-                "sub_expected": "不能，否则 $Y$ 与自身独立使方差为零",
+                "sub_expected": "零点六，是取一概率的补数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9443,7 +9443,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判明联合分布类型，再将协方差逐项展开。"
+              "prompt_zh": "将变换后向量的任意线性组合写回原向量的线性组合。留意某些线性映射可能把输入压到低维空间。"
             },
             {
               "level": 2,
@@ -9593,12 +9593,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个新变量都出现同一个原变量就一定有依赖吗？",
+            "point_zh": "同一变量分别乘以 $a,c$ 后，两者的协方差要给原方差乘什么因子？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个均值不同的正态变量能否独立？",
+            "point_zh": "这里 $X$ 在两个组合中的系数各为一，这一项对总协方差贡献多少？",
             "required": true
           }
         ],
@@ -9631,18 +9631,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判明联合分布类型，再将协方差逐项展开。"
+                "prompt_zh": "先将协方差分成四个配对项。看哪些由独立性消去，再逐个核对其余项的前后系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个新变量都出现同一个原变量就一定有依赖吗？",
+                "prompt_zh": "同一变量分别乘以 $a,c$ 后，两者的协方差要给原方差乘什么因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，信息来源有重叠",
-                  "未必，协方差贡献可以相消"
+                  "乘 $a+c$，两个线性组合叠加系数",
+                  "乘 $ac$，两个位置各有自己的倍率"
                 ],
-                "sub_expected": "未必，协方差贡献可以相消",
+                "sub_expected": "乘 $ac$，两个位置各有自己的倍率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9680,18 +9680,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判明联合分布类型，再将协方差逐项展开。"
+                "prompt_zh": "判断两个输出是否联合正态。再把独立要求化为可检验的协方差条件，核对每个变量的方差与它的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个均值不同的正态变量能否独立？",
+                "prompt_zh": "这里 $X$ 在两个组合中的系数各为一，这一项对总协方差贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，独立要求均值一致",
-                  "可以，均值不同不妨碍联合分解"
+                  "二，它的标准差直接进入协方差",
+                  "四，即 $X$ 自身的方差"
                 ],
-                "sub_expected": "可以，均值不同不妨碍联合分解",
+                "sub_expected": "四，即 $X$ 自身的方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9817,7 +9817,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u04.t09.s1",
           "answer_type": "choice",
-          "prompt_zh": "若元件只有在上一个失效后才启动，系统持续工作的总时间怎样计算？",
+          "prompt_zh": "在理想冷储备系统中，首个元件立即启动，此后每个元件只在前一个失效后才启动。各段之间无等待时，总工作时间怎样计算？",
           "action_zh": "各工作时间段首尾相接，既没有重叠也没有间隙。",
           "why_zh": "各工作时间段首尾相接，既没有重叠也没有间隙。",
           "checker": "choice.exact_with_misconception",
@@ -9840,7 +9840,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出每个元件实际工作的时间段，再区分最小值、最大值与和。"
+              "prompt_zh": "在同一条时间线上标出首个元件开始、各次切换和系统停机的时刻，检查是否有两段寿命相互重叠。"
             },
             {
               "level": 2,
@@ -9990,12 +9990,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "冷储备的备用元件在等待期间会消耗工作寿命吗？",
+            "point_zh": "若两条并联支路都不再工作，系统是否还能通过这两条支路维持运行？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若元件工作寿命不独立，是否仍可无条件乘边缘生存概率？",
+            "point_zh": "对这两个元件，第一件给出的是零点八的生存概率。该元件在同一时刻的失效概率是多少？",
             "required": true
           }
         ],
@@ -10028,18 +10028,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出每个元件实际工作的时间段，再区分最小值、最大值与和。"
+                "prompt_zh": "想象两条并排的通路连接同一对端点。当一条通路中断时，另一条能否单独接通这两个端点？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "冷储备的备用元件在等待期间会消耗工作寿命吗？",
+                "prompt_zh": "若两条并联支路都不再工作，系统是否还能通过这两条支路维持运行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "按本模型不消耗",
-                  "与并联相同，一直消耗"
+                  "能，并联表示总有一条正常支路",
+                  "不能，已没有可用的完整支路"
                 ],
-                "sub_expected": "按本模型不消耗",
+                "sub_expected": "不能，已没有可用的完整支路",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10077,18 +10077,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出每个元件实际工作的时间段，再区分最小值、最大值与和。"
+                "prompt_zh": "先用生存事件或失效事件分别表示两种系统的目标，再按独立性相乘。检查算出的两个数都是失效概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若元件工作寿命不独立，是否仍可无条件乘边缘生存概率？",
+                "prompt_zh": "对这两个元件，第一件给出的是零点八的生存概率。该元件在同一时刻的失效概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，需由联合分布求交事件的概率",
-                  "能，串联结构本身保证独立"
+                  "零点二，失效和生存互补",
+                  "零点八，系统结构不改变单个元件的数值"
                 ],
-                "sub_expected": "不能，需由联合分布求交事件的概率",
+                "sub_expected": "零点二，失效和生存互补",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10387,12 +10387,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$X_{(k)}\\le t$ 表示多少个样本值不超过 $t$？",
+            "point_zh": "最短寿命超过某时刻与两个元件各自超过该时刻有何关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在独立同分布且有连续密度的情形，第 $k$ 小值在 $t$ 附近取值时，密度中 $F(t)$ 的幂次是多少？",
+            "point_zh": "在同一时刻，最小值的分布函数会小于最大值的分布函数吗？",
             "required": true
           }
         ],
@@ -10402,7 +10402,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u04.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "两独立同分布的连续寿命排序，已知单个寿命的密度为 $f$、分布函数为 $F$。较短寿命的密度通式是什么？",
+            "prompt_zh": "两个独立同分布的寿命有连续密度 $f$ 和分布函数 $F$。两者最小值的密度通式是什么？",
             "action_zh": "对最小值的分布函数求导，两个元件都可能先失效，另一元件需存活到该时刻。",
             "why_zh": "对最小值的分布函数求导，两个元件都可能先失效，另一元件需存活到该时刻。",
             "checker": "choice.exact_with_misconception",
@@ -10425,18 +10425,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将顺序统计量与落在阈值左侧的个数联系起来。"
+                "prompt_zh": "先写两个寿命都超过给定时刻的概率。由生存函数改成分布函数后，求导时留意两个负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$X_{(k)}\\le t$ 表示多少个样本值不超过 $t$？",
+                "prompt_zh": "最短寿命超过某时刻与两个元件各自超过该时刻有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至多 $k$ 个",
-                  "至少 $k$ 个"
+                  "两个条件都要满足，少一个也不行",
+                  "任意一个满足即可，早失效的不用算"
                 ],
-                "sub_expected": "至少 $k$ 个",
+                "sub_expected": "两个条件都要满足，少一个也不行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10474,18 +10474,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将顺序统计量与落在阈值左侧的个数联系起来。"
+                "prompt_zh": "求最小值时可先看两者都存活的事件，求最大值时可直接看两者都已失效的事件。检查两个表达式是否保持应有的大小关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在独立同分布且有连续密度的情形，第 $k$ 小值在 $t$ 附近取值时，密度中 $F(t)$ 的幂次是多少？",
+                "prompt_zh": "在同一时刻，最小值的分布函数会小于最大值的分布函数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n-k$，计较大的取值",
-                  "$k-1$，计较小的取值"
+                  "会，最小值数值较小就意味着分布函数也较小",
+                  "不会，最大值已不超过阈值时最小值也不超过阈值"
                 ],
-                "sub_expected": "$k-1$，计较小的取值",
+                "sub_expected": "不会，最大值已不超过阈值时最小值也不超过阈值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10636,18 +10636,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "连同取值约束一起写出联合密度，再检查分解是否成立。"
+              "prompt_zh": "先从联合落入一组小区间的概率考虑。若要将它拆成每一维概率的乘积，需要的是哪一级别的独立性？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "样本两两独立是否已经足以保证多元分解？",
+              "prompt_zh": "三个变量给出的每一对都独立，能否只靠这些信息保证三元联合密度一定可以拆成三项之积？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "足以，逐对验证就够了",
-                "未必，需要相互独立"
+                "能，一个三元组只含三个二元子族，因此无需其他条件",
+                "不能，还要检验三个变量共同的依赖结构"
               ],
-              "sub_expected": "未必，需要相互独立",
+              "sub_expected": "不能，还要检验三个变量共同的依赖结构",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10786,12 +10786,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "样本两两独立是否已经足以保证多元分解？",
+            "point_zh": "一个因子只随观测而变、与参数无关，能否在分母含该因子且非零时同时约去这项公因子？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对若干个正的密度值连乘再取对数，如何运算？",
+            "point_zh": "若参数小于样本最大值而大于样本最小值，似然可能为正吗？",
             "required": true
           }
         ],
@@ -10801,7 +10801,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u04.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "独立样本的联合密度视为参数的函数时，哪类因子一定可以从似然比中约去？",
+            "prompt_zh": "比较同一组固定观测在两个参数取值下的似然，且分母为正。下列哪类因子可保证在似然比中约去？",
             "action_zh": "分子分母对同一组观测取值，公共的正因子在比值有定义时相消。",
             "why_zh": "分子分母对同一组观测取值，公共的正因子在比值有定义时相消。",
             "checker": "choice.exact_with_misconception",
@@ -10824,18 +10824,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "连同取值约束一起写出联合密度，再检查分解是否成立。"
+                "prompt_zh": "先固定观测，再给参数选两个可能取值，检查相同因子能否同时出现。别忽略某个参数下似然可能为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "样本两两独立是否已经足以保证多元分解？",
+                "prompt_zh": "一个因子只随观测而变、与参数无关，能否在分母含该因子且非零时同时约去这项公因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，需要相互独立",
-                  "足以，逐对验证就够了"
+                  "能，对同一批观测它是同一个非零数",
+                  "不能，所有与观测有关的因子必须无条件保留"
                 ],
-                "sub_expected": "未必，需要相互独立",
+                "sub_expected": "能，对同一批观测它是同一个非零数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10873,18 +10873,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "连同取值约束一起写出联合密度，再检查分解是否成立。"
+                "prompt_zh": "为每个样本写出密度的高度及它何时非零。将这些范围条件同时满足的参数整理出来，再检查题给端点约定。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对若干个正的密度值连乘再取对数，如何运算？",
+                "prompt_zh": "若参数小于样本最大值而大于样本最小值，似然可能为正吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "各自先取对数再相加",
-                  "先相加再取对数"
+                  "可能，只要有一个观测落在区间内就行",
+                  "不可能，至少有一个观测超出允许的上界"
                 ],
-                "sub_expected": "各自先取对数再相加",
+                "sub_expected": "不可能，至少有一个观测超出允许的上界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10904,7 +10904,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "样本两两独立是否已经足以保证多元分解？",
+          "point_zh": "三个变量给出的每一对都独立，能否只靠这些信息保证三元联合密度一定可以拆成三项之积？",
           "required": true
         },
         {

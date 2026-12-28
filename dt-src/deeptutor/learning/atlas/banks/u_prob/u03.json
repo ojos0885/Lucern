@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先查每一格，再按不相交事件相加。"
+              "prompt_zh": "固定一个行标和一个列标。问这个位置需要试验同时满足两个条件，还是满足其中任意一个即可。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "格子概率之和为一，能否允许一个负数？",
+            "point_zh": "四格总概率已经固定，某一格增大而其余格都不动，是否仍是一张合法的联合表？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "联合概率表中每一行是否都要求和为一？",
+            "point_zh": "求 $Y=1$ 的概率时，$X$ 还需要固定在哪一个值吗？",
             "required": true
           }
         ],
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查每一格，再按不相交事件相加。"
+                "prompt_zh": "把四格视为样本空间内不重叠的区域，先合并已知三格，再用归一化找出缺少的概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "格子概率之和为一，能否允许一个负数？",
+                "prompt_zh": "四格总概率已经固定，某一格增大而其余格都不动，是否仍是一张合法的联合表？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，仅全表和受限",
-                  "不能，每格都是概率"
+                  "是，只要各格仍然小于一即可",
+                  "不是，总和将超过一"
                 ],
-                "sub_expected": "不能，每格都是概率",
+                "sub_expected": "不是，总和将超过一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查每一格，再按不相交事件相加。"
+                "prompt_zh": "先给表的两条轴写上变量名，找出所问事件对应哪些格子。补表后求和，也可以用互补的那一列做检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "联合概率表中每一行是否都要求和为一？",
+                "prompt_zh": "求 $Y=1$ 的概率时，$X$ 还需要固定在哪一个值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要求，各行各自归一",
-                  "不要求，行和是对应行事件的概率"
+                  "不需要，两个可能行都要纳入",
+                  "需要，必须同时令 $X=1$"
                 ],
-                "sub_expected": "不要求，行和是对应行事件的概率",
+                "sub_expected": "不需要，两个可能行都要纳入",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1115,7 +1115,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把大矩形拆成四块，核对每块出现几次。"
+              "prompt_zh": "分别画出两个累积事件，让纵坐标的限制保持不动。横轴上哪些点被较小的事件删去了？"
             },
             {
               "level": 2,
@@ -1265,12 +1265,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "左边界点满足严格大于左端点的条件吗？",
+            "point_zh": "若在 $Y=c$ 上可能有概率质量，去掉 $Y<c$ 的部分能否保证只剩 $Y>c$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "计算四角概率差需要两个坐标独立吗？",
+            "point_zh": "先减左侧再减下侧时，左下角同时满足两种排除条件的那块被减了几次？",
             "required": true
           }
         ],
@@ -1280,7 +1280,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "先算出 $P(a<X\\le b,Y\\le d)$，还要减去什么才留下 $c<Y\\le d$ 的部分？",
+            "prompt_zh": "对任意联合分布，设 $a<b,\\ c<d$。要从 $P(a<X\\le b,Y\\le d)$ 中只留下同一竖带内 $c<Y\\le d$ 的概率，必须减去哪一项？",
             "action_zh": "只减去同一条竖带中高度不超过下边界的部分，不能多减竖带以外的质量。",
             "why_zh": "只减去同一条竖带中高度不超过下边界的部分，不能多减竖带以外的质量。",
             "checker": "choice.exact_with_misconception",
@@ -1303,18 +1303,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把大矩形拆成四块，核对每块出现几次。"
+                "prompt_zh": "把竖带上方的界限从 $d$ 降到 $c$，检查得到的部分是否包含整条下边界，横向的两个端点不变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "左边界点满足严格大于左端点的条件吗？",
+                "prompt_zh": "若在 $Y=c$ 上可能有概率质量，去掉 $Y<c$ 的部分能否保证只剩 $Y>c$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不满足，等号处被排除",
-                  "满足，分布函数总含等号"
+                  "能，边界在任何分布下都没有概率",
+                  "不能，等于下界的结果还会留在内侧"
                 ],
-                "sub_expected": "不满足，等号处被排除",
+                "sub_expected": "不能，等于下界的结果还会留在内侧",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1352,18 +1352,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把大矩形拆成四块，核对每块出现几次。"
+                "prompt_zh": "分别对上、下两个高度作一次横向累积差。再用同一横向范围内的两项作纵向差，核对左下角的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算四角概率差需要两个坐标独立吗？",
+                "prompt_zh": "先减左侧再减下侧时，左下角同时满足两种排除条件的那块被减了几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要，可按区域作差",
-                  "需要，否则不允许相减"
+                  "一次，两个坐标阈值不能同时满足",
+                  "两次，合并时要补回一次"
                 ],
-                "sub_expected": "不需要，可按区域作差",
+                "sub_expected": "两次，合并时要补回一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1512,7 +1512,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定是要消除一个坐标的限制，还是要取两个坐标上的局部变化率。"
+              "prompt_zh": "把联合分布函数写成两个上界同时成立的概率。要放宽第二个上界，让它逐步涵盖所有实数，应往哪边移动？"
             },
             {
               "level": 2,
@@ -1662,12 +1662,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把两个阈值同时送向正无穷会得到什么？",
+            "point_zh": "求关于 $x$ 的一次偏导时，$y^3$ 这个因子如何处理？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "只知道存在分布函数，是否一定存在普通联合密度？",
+            "point_zh": "在单位方形内固定 $x$，将联合分布函数中的 $y$ 设为一能读出什么？",
             "required": true
           }
         ],
@@ -1700,18 +1700,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定是要消除一个坐标的限制，还是要取两个坐标上的局部变化率。"
+                "prompt_zh": "一次偏导只对一个变量作微小改变。把不随这个变量改变的因子临时当成常数，核对幂指数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把两个阈值同时送向正无穷会得到什么？",
+                "prompt_zh": "求关于 $x$ 的一次偏导时，$y^3$ 这个因子如何处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "某一个变量的密度",
-                  "整个空间的概率"
+                  "保持原值，与正在求导的变量无关",
+                  "同时对它求导，将幂次降一"
                 ],
-                "sub_expected": "整个空间的概率",
+                "sub_expected": "保持原值，与正在求导的变量无关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1749,18 +1749,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定是要消除一个坐标的限制，还是要取两个坐标上的局部变化率。"
+                "prompt_zh": "单位正方形内给出的函数光滑，取两个方向的混合偏导。随后可对密度在内部积分，检查全体概率质量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道存在分布函数，是否一定存在普通联合密度？",
+                "prompt_zh": "在单位方形内固定 $x$，将联合分布函数中的 $y$ 设为一能读出什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，形式求偏导即可",
-                  "不一定，概率可以集中在直线上"
+                  "第一坐标的边缘分布函数",
+                  "第一坐标的边缘密度"
                 ],
-                "sub_expected": "不一定，概率可以集中在直线上",
+                "sub_expected": "第一坐标的边缘分布函数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1909,7 +1909,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "核对两端极限、右连续和所有半开矩形上的混合增量。"
+              "prompt_zh": "写出对应的累积事件序列。若上界向左越过任意实数，检查是否仍有一个固定的实数结果能始终留下。"
             },
             {
               "level": 2,
@@ -2059,12 +2059,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "出现一个负的四角差，是否足以否定候选函数？",
+            "point_zh": "只在某一对阈值上验证乘积等式就能推出两个变量独立吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "二维分布函数能否有跳跃？",
+            "point_zh": "当两阈值都为零时，题给函数与两个独立标准正态变量的联合分布函数值是否相同？",
             "required": true
           }
         ],
@@ -2097,18 +2097,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "核对两端极限、右连续和所有半开矩形上的混合增量。"
+                "prompt_zh": "将给出的乘积分解按阈值事件写开。注意这里要求等式对所有实数阈值同时成立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "出现一个负的四角差，是否足以否定候选函数？",
+                "prompt_zh": "只在某一对阈值上验证乘积等式就能推出两个变量独立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足以，该矩形不可能有负概率",
-                  "不足，需所有矩形都为负"
+                  "不能，单独一次相等可能只是巧合",
+                  "能，只要在同一对阈值上两个边缘概率均非零"
                 ],
-                "sub_expected": "足以，该矩形不可能有负概率",
+                "sub_expected": "不能，单独一次相等可能只是巧合",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2146,18 +2146,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "核对两端极限、右连续和所有半开矩形上的混合增量。"
+                "prompt_zh": "试着用一个标准正态变量构造两个坐标，让同时满足两个阈值条件等价于满足较严格的那个。再与独立构造对比。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二维分布函数能否有跳跃？",
+                "prompt_zh": "当两阈值都为零时，题给函数与两个独立标准正态变量的联合分布函数值是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，离散分布会出现跳跃",
-                  "不能，必须光滑"
+                  "相同，边缘都是标准正态就能决定此处的值",
+                  "不同，前者为二分之一，后者为四分之一"
                 ],
-                "sub_expected": "能，离散分布会出现跳跃",
+                "sub_expected": "不同，前者为二分之一，后者为四分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2924,7 +2924,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试把同一组边缘变量配成独立情形与完全相关情形。"
+              "prompt_zh": "在表上标出边缘信息，观察它规定的是某一个格子还是若干格子的总和。试将概率在一条对角线与另一条之间挪动。"
             },
             {
               "level": 2,
@@ -2973,7 +2973,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试把同一组边缘变量配成独立情形与完全相关情形。"
+              "prompt_zh": "尝试用边缘均为公平零一分布的两个变量举例，比较不同联合结构给出的同值概率。"
             },
             {
               "level": 2,
@@ -3074,12 +3074,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只给行和与列和，能否默认每个格子是行和乘列和？",
+            "point_zh": "特征函数在所有频率均取零的位置应等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若另有独立性，两个边缘分布是否足够确定联合分布？",
+            "point_zh": "将 $Z$ 换成 $-Z$ 后，单个坐标的概率分布有何变化？",
             "required": true
           }
         ],
@@ -3112,18 +3112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试把同一组边缘变量配成独立情形与完全相关情形。"
+                "prompt_zh": "把目标函数的指数写出来，找出需要保留和需要消去的项。代入后检查是否对全部频率都成立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只给行和与列和，能否默认每个格子是行和乘列和？",
+                "prompt_zh": "特征函数在所有频率均取零的位置应等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，行和列和相乘总成立",
-                  "不能，需额外验证独立性"
+                  "一，指数为零，随机量恒为一",
+                  "零，指数中的随机变量系数都为零"
                 ],
-                "sub_expected": "不能，需额外验证独立性",
+                "sub_expected": "一，指数为零，随机量恒为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3161,18 +3161,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试把同一组边缘变量配成独立情形与完全相关情形。"
+                "prompt_zh": "分别代入两组坐标，化简每个指数里 $Z$ 的系数，再对两种等可能符号取平均。比较时可选两个都不为零的频率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若另有独立性，两个边缘分布是否足够确定联合分布？",
+                "prompt_zh": "将 $Z$ 换成 $-Z$ 后，单个坐标的概率分布有何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍不够，必须再知道协方差",
-                  "足够，联合分布函数取边缘分布函数的乘积"
+                  "没有变化，正一与负一仍然等可能",
+                  "变成只取负一，因为加了一个负号"
                 ],
-                "sub_expected": "足够，联合分布函数取边缘分布函数的乘积",
+                "sub_expected": "没有变化，正一与负一仍然等可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4523,7 +4523,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "固定需要留下的那个坐标，联立所有区域约束。"
+              "prompt_zh": "先在平面上找出横坐标始终等于同一固定值的点，再把取样区域叠上去。观察这条线上哪一部分可能有密度。"
             },
             {
               "level": 2,
@@ -4673,12 +4673,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "求纵坐标的边缘密度时，对哪个变量积分？",
+            "point_zh": "当 $y=1/4$ 时，平方函数在正半轴上与这条水平线的交点横坐标是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "圆环内孔把截线分成两段时，怎样合并？",
+            "point_zh": "当 $0<y<1$ 时，$y$ 和 $\\sqrt y$ 哪个数较小？",
             "required": true
           }
         ],
@@ -4688,7 +4688,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "在正数范围内，固定 $0<y<1$ 时，$x^2<y$ 对 $x$ 有什么限制？",
+            "prompt_zh": "固定 $0<y<1$，只考虑 $x>0$ 和 $x^2<y$。这一组不等式对 $x$ 的完整限制是什么？",
             "action_zh": "正半轴上平方严格递增，所以不等式可直接开方。",
             "why_zh": "正半轴上平方严格递增，所以不等式可直接开方。",
             "checker": "choice.exact_with_misconception",
@@ -4711,18 +4711,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定需要留下的那个坐标，联立所有区域约束。"
+                "prompt_zh": "在正半轴画出平方函数与高度为 $y$ 的水平线。检查曲线在哪一侧低于这条线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求纵坐标的边缘密度时，对哪个变量积分？",
+                "prompt_zh": "当 $y=1/4$ 时，平方函数在正半轴上与这条水平线的交点横坐标是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "横坐标变量",
-                  "纵坐标变量"
+                  "二分之一，平方后等于四分之一",
+                  "十六分之一，需要将给定高度再平方"
                 ],
-                "sub_expected": "横坐标变量",
+                "sub_expected": "二分之一，平方后等于四分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4760,18 +4760,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定需要留下的那个坐标，联立所有区域约束。"
+                "prompt_zh": "除平方不等式外，还有一个关乎两个坐标大小次序的限制。把所有条件取交集，再检查下限是否确实小于上限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "圆环内孔把截线分成两段时，怎样合并？",
+                "prompt_zh": "当 $0<y<1$ 时，$y$ 和 $\\sqrt y$ 哪个数较小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两段积分相加",
-                  "只保留较长的一段"
+                  "$y$ 较小，正数在这个区间内平方后变小",
+                  "$\\sqrt y$ 较小，开平方总会使数值变小"
                 ],
-                "sub_expected": "两段积分相加",
+                "sub_expected": "$y$ 较小，正数在这个区间内平方后变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5195,9 +5195,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "在面积为 $A>0$ 的有限区域上均匀取点，固定 $x$ 时截线总长记为 $\\ell(x)$。边缘密度的通式是什么？",
-          "action_zh": "联合密度为区域面积的倒数，纵向积分再乘截线长度。",
-          "why_zh": "联合密度为区域面积的倒数，纵向积分再乘截线长度。",
+          "prompt_zh": "在面积 $A$ 满足 $0<A<\\infty$ 的平面区域上均匀取点。记竖直截线总长为 $\\ell(x)$。当此长度有限时，按截线积分求 $X$ 的边缘密度，通式是什么？",
+          "action_zh": "区域内的联合密度是面积的倒数。沿竖直截线积分就将它乘以该截线的总长度，截线为空处取零。",
+          "why_zh": "区域内的联合密度是面积的倒数。沿竖直截线积分就将它乘以该截线的总长度，截线为空处取零。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -5205,7 +5205,7 @@
           "expected_answer": "D",
           "options": {
             "A": "$A\\ell(x)$",
-            "B": "$1/\\ell(x)$",
+            "B": "$1/A$",
             "C": "$\\ell(x)$",
             "D": "$\\ell(x)/A$"
           },
@@ -5218,7 +5218,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先投影，再比较不同位置截线的长度。"
+              "prompt_zh": "先确定均匀分布对每个单位面积给出的密度，再考察一条很窄的竖带内有多少面积。"
             },
             {
               "level": 2,
@@ -5235,7 +5235,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "联合密度为区域面积的倒数，纵向积分再乘截线长度。 对应结论为“$\\ell(x)/A$”。"
+              "prompt_zh": "区域内的联合密度是面积的倒数。沿竖直截线积分就将它乘以该截线的总长度，截线为空处取零。 对应结论为“$\\ell(x)/A$”。"
             }
           ]
         },
@@ -5368,12 +5368,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "边缘密度在投影之外该如何取值？",
+            "point_zh": "这个三角形占边长为五的外接正方形的几分之几？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "梯形 $0\\le x\\le2,\\ 0\\le y\\le\\min(1,2-x)$ 中，纵向截长在哪里切换公式？",
+            "point_zh": "即使 $X$ 自身在二处没有原子，经过取较小值的变换后，横坐标大于二的点会被送到哪里？",
             "required": true
           }
         ],
@@ -5406,18 +5406,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先投影，再比较不同位置截线的长度。"
+                "prompt_zh": "把取样区域画出来，标出它与两坐标轴的截距。均匀取点时，常数密度乘整个区域面积要满足什么条件？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "边缘密度在投影之外该如何取值？",
+                "prompt_zh": "这个三角形占边长为五的外接正方形的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可取零，那里的截线为空",
-                  "仍延用内部多项式"
+                  "四分之一，因为只取第一象限",
+                  "二分之一，一条对角线将正方形等分"
                 ],
-                "sub_expected": "可取零，那里的截线为空",
+                "sub_expected": "二分之一，一条对角线将正方形等分",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5455,18 +5455,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先投影，再比较不同位置截线的长度。"
+                "prompt_zh": "求每条竖直截线的长度，再检查所有哪些横坐标会被变换映到二。可以用相似三角形的面积比复核。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "梯形 $0\\le x\\le2,\\ 0\\le y\\le\\min(1,2-x)$ 中，纵向截长在哪里切换公式？",
+                "prompt_zh": "即使 $X$ 自身在二处没有原子，经过取较小值的变换后，横坐标大于二的点会被送到哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "在 $x=1$，先为一再降至零",
-                  "在 $x=1/2$，取最长截线即可"
+                  "都送到二，这些点可以共同形成点质量",
+                  "仍保留原横坐标，因为连续变量不能产生原子"
                 ],
-                "sub_expected": "在 $x=1$，先为一再降至零",
+                "sub_expected": "都送到二，这些点可以共同形成点质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5615,7 +5615,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将每次固定的变量当成参数，重新解另一坐标的范围。"
+              "prompt_zh": "固定纵坐标，在横轴上同时标出正数限制和由斜线提供的限制，检查交集有几个端点。"
             },
             {
               "level": 2,
@@ -5765,12 +5765,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "支撑区域无界是否意味着每一条截线都无限长？",
+            "point_zh": "函数 $e^{-2y}$ 关于 $y$ 求导会额外产生哪个因子？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若边缘密度在整个正半轴恒为正常数，能否归一？",
+            "point_zh": "当 $x$ 增大时，新截线的下界如何变化？",
             "required": true
           }
         ],
@@ -5780,7 +5780,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "当 $a>0$ 时，指数核的尾积分 $\\int_a^\\infty e^{-2y}\\,dy$ 是多少？",
+            "prompt_zh": "对所有 $a>0$，尾积分 $\\int_a^\\infty e^{-2y}\\,dy$ 的通式是什么？",
             "action_zh": "原函数为 $-e^{-2y}/2$，上限处极限为零。",
             "why_zh": "原函数为 $-e^{-2y}/2$，上限处极限为零。",
             "checker": "choice.exact_with_misconception",
@@ -5803,18 +5803,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将每次固定的变量当成参数，重新解另一坐标的范围。"
+                "prompt_zh": "先写一个原函数并求导检查常数倍，再把上端点向正无穷推动，留意代入下端点时的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支撑区域无界是否意味着每一条截线都无限长？",
+                "prompt_zh": "函数 $e^{-2y}$ 关于 $y$ 求导会额外产生哪个因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必定如此",
-                  "不一定，截线还取决于方向"
+                  "负二，来自内层线性函数的导数",
+                  "负二分之一，来自指数中的系数倒数"
                 ],
-                "sub_expected": "不一定，截线还取决于方向",
+                "sub_expected": "负二，来自内层线性函数的导数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5852,18 +5852,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将每次固定的变量当成参数，重新解另一坐标的范围。"
+                "prompt_zh": "现在改为保留横坐标，重新找纵坐标的下界和上界。把常数因子提出后，检查所需的是尾积分还是累积积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若边缘密度在整个正半轴恒为正常数，能否归一？",
+                "prompt_zh": "当 $x$ 增大时，新截线的下界如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只需调整常数",
-                  "不能，全积分发散"
+                  "随之减小，因为横向范围变宽",
+                  "随之增大，更多靠近零的纵坐标被排除"
                 ],
-                "sub_expected": "不能，全积分发散",
+                "sub_expected": "随之增大，更多靠近零的纵坐标被排除",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6298,7 +6298,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t06.s2",
           "answer_type": "choice",
-          "prompt_zh": "给定某一行的条件分布已归一，若该行的边缘概率为 $r$，恢复各格联合概率应做什么？",
+          "prompt_zh": "给定 $X$ 所在行后，行内的条件分布已归一。若该行的边缘概率为 $r>0$，哪种运算能对所有这样的行恢复联合概率？",
           "action_zh": "恢复后行和须为原行概率，按同一比例缩放时乘条件事件的概率即可。",
           "why_zh": "恢复后行和须为原行概率，按同一比例缩放时乘条件事件的概率即可。",
           "checker": "choice.exact_with_misconception",
@@ -6321,7 +6321,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找条件分布的方向，再用对应边缘概率恢复每一格。"
+              "prompt_zh": "把条件表中的每个数看作该行内部的比例。恢复为整个样本空间中的份额后，检查这一行相加应等于多少。"
             },
             {
               "level": 2,
@@ -6471,12 +6471,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把每行都已归一的条件表直接当成联合表，两行之和是多少？",
+            "point_zh": "已知第一变量只有两个取值，这两行的边缘概率之和是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若还给出另一变量的边缘分布，要怎样复核？",
+            "point_zh": "对 $Y=1$ 的那一列求和时，只需计入 $X=1$ 的行吗？",
             "required": true
           }
         ],
@@ -6509,18 +6509,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找条件分布的方向，再用对应边缘概率恢复每一格。"
+                "prompt_zh": "只考虑第一个变量，画出两个可能取值所对应的互斥事件。先不要引入任何关于第二变量的条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把每行都已归一的条件表直接当成联合表，两行之和是多少？",
+                "prompt_zh": "已知第一变量只有两个取值，这两行的边缘概率之和是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一，与行数无关",
-                  "二，每行各为一"
+                  "一，两个取值事件互斥且穷尽全部结果",
+                  "二，表中每行都必须单独归一"
                 ],
-                "sub_expected": "二，每行各为一",
+                "sub_expected": "一，两个取值事件互斥且穷尽全部结果",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6558,18 +6558,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找条件分布的方向，再用对应边缘概率恢复每一格。"
+                "prompt_zh": "根据两行各自的权重恢复两个联合概率，再以目标条件所在列的总和为基准计算。留意最后所问条件的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若还给出另一变量的边缘分布，要怎样复核？",
+                "prompt_zh": "对 $Y=1$ 的那一列求和时，只需计入 $X=1$ 的行吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅看全表之和",
-                  "沿另一方向求和比较各项"
+                  "只需这一行，目标里出现了 $X=1$",
+                  "不够，另一行也能产生 $Y=1$"
                 ],
-                "sub_expected": "沿另一方向求和比较各项",
+                "sub_expected": "不够，另一行也能产生 $Y=1$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6718,7 +6718,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先固定试验总数，最后再对可能的总数加权。"
+              "prompt_zh": "在知道总数之后，只数这批对象中能被选中的个数。先检查全部落选与全部入选两种端点。"
             },
             {
               "level": 2,
@@ -6868,12 +6868,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否把随机次数直接换成均值当固定试验次数来求精确分布？",
+            "point_zh": "若条件给定这一小时没有任何来电，需要转接的个数会怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "求 $P(X=k)$ 时，总数的求和下限能否取 $k$？",
+            "point_zh": "如果正好有两次来电，在该条件下两次都不转接的概率是多少？",
             "required": true
           }
         ],
@@ -6883,9 +6883,9 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "给定总数为 $n$，若每个对象独立地以概率 $p$ 入选，条件均值是多少？",
-            "action_zh": "入选数是 $n$ 个独立指示变量之和，每个的条件期望为 $p$。",
-            "why_zh": "入选数是 $n$ 个独立指示变量之和，每个的条件期望为 $p$。",
+            "prompt_zh": "设总数 $N$ 服从均值为 $\\lambda>0$ 的泊松分布。给定 $N=n$ 后，每个对象以概率 $0<p<1$ 独立入选。对所有非负整数 $n$，入选数的条件均值通式是什么？",
+            "action_zh": "给定总数后，入选数是 $n$ 个指示变量之和，每项的条件均值为 $p$。总数为零时和为零。只有再对总数取期望，才得到无条件均值 $\\lambda p$。",
+            "why_zh": "给定总数后，入选数是 $n$ 个指示变量之和，每项的条件均值为 $p$。总数为零时和为零。只有再对总数取期望，才得到无条件均值 $\\lambda p$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6895,7 +6895,7 @@
               "A": "$\\lambda p$",
               "B": "$np$",
               "C": "$n(1-p)$",
-              "D": "$p/n$"
+              "D": "$p^n$"
             },
             "distractor_misconceptions": {
               "A": "up_binom_poisson_param",
@@ -6906,24 +6906,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定试验总数，最后再对可能的总数加权。"
+                "prompt_zh": "按对象写出一组入选指示量，在已知总数的条件下数有几项。确认现在计算的是某个固定分支，还是全部分支的混合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否把随机次数直接换成均值当固定试验次数来求精确分布？",
+                "prompt_zh": "若条件给定这一小时没有任何来电，需要转接的个数会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，均值甚至可能不是整数",
-                  "可以，均值决定试验总数"
+                  "必为零，即使每次转接概率为正也无来电可选",
+                  "均值仍为三，不能因为条件改变"
                 ],
-                "sub_expected": "不能，均值甚至可能不是整数",
+                "sub_expected": "必为零，即使每次转接概率为正也无来电可选",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "入选数是 $n$ 个独立指示变量之和，每个的条件期望为 $p$。 对应结论为“$np$”。"
+                "prompt_zh": "给定总数后，入选数是 $n$ 个指示变量之和，每项的条件均值为 $p$。总数为零时和为零。只有再对总数取期望，才得到无条件均值 $\\lambda p$。 对应结论为“$np$”。"
               }
             ]
           },
@@ -6955,18 +6955,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定试验总数，最后再对可能的总数加权。"
+                "prompt_zh": "先固定来电总数，写出每一个都不转接的条件概率，再把所有总数下的结果按泊松分布加权。别遗漏没有来电的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求 $P(X=k)$ 时，总数的求和下限能否取 $k$？",
+                "prompt_zh": "如果正好有两次来电，在该条件下两次都不转接的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，总数不足时该项为零",
-                  "不能，只允许总数等于成功数"
+                  "$(3/4)^2$，两次都走不转接分支",
+                  "$(1/4)^2$，两次都走转接分支"
                 ],
-                "sub_expected": "能，总数不足时该项为零",
+                "sub_expected": "$(3/4)^2$，两次都走不转接分支",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7091,7 +7091,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t07.s1",
           "answer_type": "choice",
-          "prompt_zh": "求给定 $X=x$ 的 $Y$ 的条件密度，哪个量是这条截线上要分配的质量因子？",
+          "prompt_zh": "在 $0<f_X(x)<\\infty$ 处，用密度比求给定 $X=x$ 的 $Y$ 的条件密度。竖直截线上联合密度应除以哪个归一化因子？",
           "action_zh": "固定横坐标后，纵向积分得到横坐标的边缘密度。它在可用的截线上用于归一。",
           "why_zh": "固定横坐标后，纵向积分得到横坐标的边缘密度。它在可用的截线上用于归一。",
           "checker": "choice.exact_with_misconception",
@@ -7114,7 +7114,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定已给定的是哪个坐标，固定它再归一化截线。"
+              "prompt_zh": "把待求密度看作一个关于纵坐标的函数。要使它的总积分为一，原截线上的函数应当除以怎样的量？"
             },
             {
               "level": 2,
@@ -7223,7 +7223,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在 $0<x<y<1$ 上均匀取点。采用按纵向截线归一的条件密度版本，给定 $X=x\\in(0,1)$，求 $Y$ 的条件分布与条件期望。",
+        "stem_zh": "在 $0<x<y<1$ 上均匀取点，采用将竖直截线上密度归一化的版本。给定 $X=x$ 时，哪一项给出的条件分布与条件期望对所有 $0<x<1$ 成立？",
         "expected_answer": "$Y \\mid (X = x) \\sim U(x, 1)$，故 $E(Y \\mid X = x) = \\frac{1 + x}{2}$",
         "final_answer": "$Y \\mid (X = x) \\sim U(x, 1)$，故 $E(Y \\mid X = x) = \\frac{1 + x}{2}$",
         "action_zh": "边缘密度为 $2(1-x)$。在 $x<y<1$ 上除得 $1/(1-x)$，积分求均值得上下端点的中点。",
@@ -7264,12 +7264,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "已知某点的边缘密度为零时，能否直接用密度比？",
+            "point_zh": "固定的 $x$ 逼近一时，这条截线的长度会怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "指定密度比版本的条件分布是否等于对单点事件直接套初等概率比？",
+            "point_zh": "给定 $x$ 后，能否将整个单位区间都当作纵坐标的均匀取样范围？",
             "required": true
           }
         ],
@@ -7302,18 +7302,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定已给定的是哪个坐标，固定它再归一化截线。"
+                "prompt_zh": "在固定横坐标处画一条竖直线，分别读出它进入和离开三角形的纵坐标，再求两端之差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知某点的边缘密度为零时，能否直接用密度比？",
+                "prompt_zh": "固定的 $x$ 逼近一时，这条截线的长度会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，默认条件密度为零",
-                  "不能，该比值没有定义"
+                  "趋向一，截线始终覆盖整个纵轴单位区间",
+                  "趋向零，两个端点越来越接近"
                 ],
-                "sub_expected": "不能，该比值没有定义",
+                "sub_expected": "趋向零，两个端点越来越接近",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7328,7 +7328,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u03.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $0<x<y<1$ 上均匀取点。采用按纵向截线归一的条件密度版本，给定 $X=x\\in(0,1)$，求 $Y$ 的条件分布与条件期望。",
+            "prompt_zh": "在 $0<x<y<1$ 上均匀取点，采用将竖直截线上密度归一化的版本。给定 $X=x$ 时，哪一项给出的条件分布与条件期望对所有 $0<x<1$ 成立？",
             "action_zh": "边缘密度为 $2(1-x)$。在 $x<y<1$ 上除得 $1/(1-x)$，积分求均值得上下端点的中点。",
             "why_zh": "边缘密度为 $2(1-x)$。在 $x<y<1$ 上除得 $1/(1-x)$，积分求均值得上下端点的中点。",
             "checker": "choice.exact_with_misconception",
@@ -7351,18 +7351,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定已给定的是哪个坐标，固定它再归一化截线。"
+                "prompt_zh": "沿这一条竖线确定允许区间，在其上用同一常数密度归一。再由对称性或积分求横坐标给定后的平均纵坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "指定密度比版本的条件分布是否等于对单点事件直接套初等概率比？",
+                "prompt_zh": "给定 $x$ 后，能否将整个单位区间都当作纵坐标的均匀取样范围？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于，单点概率就是密度",
-                  "不等于，连续变量的单点事件概率为零"
+                  "不能，还要满足纵坐标大于该横坐标",
+                  "能，原来纵坐标在零和一之间即可"
                 ],
-                "sub_expected": "不等于，连续变量的单点事件概率为零",
+                "sub_expected": "不能，还要满足纵坐标大于该横坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7511,7 +7511,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "固定条件变量后画截线，先确定位置，再判断高度。"
+              "prompt_zh": "设截线上有效部分总长已知，将待求高度记成常数。要求它在整条截线的积分满足条件分布的归一化。"
             },
             {
               "level": 2,
@@ -7661,12 +7661,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若把区间扩展到原区域之外，条件密度在多出的部分怎么办？",
+            "point_zh": "当横坐标为二分之一时，下边界纵坐标是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "同一模型把条件方向交换，归一化分母是否仍为原边缘密度？",
+            "point_zh": "在这个给定区间以外，沿同一竖线的条件密度应如何设置？",
             "required": true
           }
         ],
@@ -7676,7 +7676,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $0<x<1$，由 $x^2<y<x$ 给出的纵向截线长度是多少？",
+            "prompt_zh": "对所有 $0<x<1$，由 $x^2<y<x$ 给出的竖直截线长度通式是什么？",
             "action_zh": "上边是直线，下边是抛物线，相减得到竖向距离。",
             "why_zh": "上边是直线，下边是抛物线，相减得到竖向距离。",
             "checker": "choice.exact_with_misconception",
@@ -7699,18 +7699,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定条件变量后画截线，先确定位置，再判断高度。"
+                "prompt_zh": "在零和一之间任选一个横坐标，将上下两条曲线在同一处的高度作差。先辨别哪条曲线更高。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若把区间扩展到原区域之外，条件密度在多出的部分怎么办？",
+                "prompt_zh": "当横坐标为二分之一时，下边界纵坐标是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取零，那里没有质量",
-                  "继续沿用区间内的正值"
+                  "四分之一，由横坐标平方给出",
+                  "二分之一，下边界就是直线"
                 ],
-                "sub_expected": "取零，那里没有质量",
+                "sub_expected": "四分之一，由横坐标平方给出",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7748,18 +7748,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "固定条件变量后画截线，先确定位置，再判断高度。"
+                "prompt_zh": "把联合密度记为未知常数，先求该横坐标的边缘密度，再取比值。看最后是否还依赖整个区域的面积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一模型把条件方向交换，归一化分母是否仍为原边缘密度？",
+                "prompt_zh": "在这个给定区间以外，沿同一竖线的条件密度应如何设置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通常要换为另一变量的边缘密度",
-                  "始终沿用原分母"
+                  "取零，因为原来区域不含这些点",
+                  "也取区间内的常数，保证函数连续"
                 ],
-                "sub_expected": "通常要换为另一变量的边缘密度",
+                "sub_expected": "取零，因为原来区域不含这些点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8210,7 +8210,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先恢复每个位置的联合密度，再按目标坐标确定积分截线。"
+              "prompt_zh": "用全概率的思路先看离散分组，问每组的条件概率应乘上谁的概率。再把分组求和改成对连续变量积分。"
             },
             {
               "level": 2,
@@ -8360,12 +8360,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把已给定的坐标积掉会留下哪个边缘？",
+            "point_zh": "若纵坐标已固定为四分之三，横坐标取二分之一是否还在区域内？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "不同截线上的条件密度若都已归一，还需乘边缘密度吗？",
+            "point_zh": "当 $X=x$ 时，条件均匀分布的区间长度随 $x$ 改变，密度高度是否始终为一？",
             "required": true
           }
         ],
@@ -8398,18 +8398,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先恢复每个位置的联合密度，再按目标坐标确定积分截线。"
+                "prompt_zh": "把纵坐标看作常数，将相邻的两个不等式连起来，找出横坐标的下限和上限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把已给定的坐标积掉会留下哪个边缘？",
+                "prompt_zh": "若纵坐标已固定为四分之三，横坐标取二分之一是否还在区域内？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未给定坐标的边缘",
-                  "原先给定坐标的边缘"
+                  "不在，横坐标需要大于给定纵坐标",
+                  "在，横坐标只要处于单位区间即可"
                 ],
-                "sub_expected": "未给定坐标的边缘",
+                "sub_expected": "不在，横坐标需要大于给定纵坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8447,18 +8447,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先恢复每个位置的联合密度，再按目标坐标确定积分截线。"
+                "prompt_zh": "先将一维条件密度按相应边缘密度加权，得到联合密度，再对给定纵坐标对应的横向区间积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不同截线上的条件密度若都已归一，还需乘边缘密度吗？",
+                "prompt_zh": "当 $X=x$ 时，条件均匀分布的区间长度随 $x$ 改变，密度高度是否始终为一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，归一没有包含分支权重",
-                  "无需，归一后各分支等权"
+                  "是，均匀分布总具有单位高度",
+                  "不是，区间越短，所需高度越高"
                 ],
-                "sub_expected": "需要，归一没有包含分支权重",
+                "sub_expected": "不是，区间越短，所需高度越高",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8607,7 +8607,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将对角元、非对角元分别与尺度和线性相关程度对应。"
+              "prompt_zh": "先写协方差矩阵的行列式，将各自标准差提出。看非退化条件会让通常的相关系数端点发生什么变化。"
             },
             {
               "level": 2,
@@ -8757,12 +8757,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "取一个坐标是否也是对原向量作线性变换？",
+            "point_zh": "若第一坐标整体放大两倍，其方差与标准差各放大多少倍？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "方差改变时，概率密度在全空间的积分会变化吗？",
+            "point_zh": "给定矩阵的行列式是否为正？",
             "required": true
           }
         ],
@@ -8795,18 +8795,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将对角元、非对角元分别与尺度和线性相关程度对应。"
+                "prompt_zh": "区分协方差矩阵对角元和用于标准化的尺度，分别用两个对角元作一次量纲换算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取一个坐标是否也是对原向量作线性变换？",
+                "prompt_zh": "若第一坐标整体放大两倍，其方差与标准差各放大多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是，系数不能为零",
-                  "是，可只保留一个分量"
+                  "方差四倍，标准差两倍",
+                  "两者均为两倍，因为都衡量分散程度"
                 ],
-                "sub_expected": "是，可只保留一个分量",
+                "sub_expected": "方差四倍，标准差两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8844,18 +8844,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将对角元、非对角元分别与尺度和线性相关程度对应。"
+                "prompt_zh": "先用非对角元和两个标准差得到无量纲相关系数。随后分清均值处的密度值与该点事件的概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方差改变时，概率密度在全空间的积分会变化吗？",
+                "prompt_zh": "给定矩阵的行列式是否为正？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "随两个标准差成比例增大",
-                  "不变，正规化后总质量为一"
+                  "是，主对角元乘积大于非对角元平方",
+                  "否，非对角元为负会使行列式为负"
                 ],
-                "sub_expected": "不变，正规化后总质量为一",
+                "sub_expected": "是，主对角元乘积大于非对角元平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9322,7 +9322,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "只查边缘会漏掉依赖，尝试检查和、差或共同取值的限制。"
+              "prompt_zh": "取任意两个实系数合并两个坐标。也要考虑两系数都为零或某个组合的方差恰为零的情形。"
             },
             {
               "level": 2,
@@ -9472,12 +9472,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个独立的一维正态变量能组成联合正态向量吗？",
+            "point_zh": "独立的符号变为负一后，原变量的绝对值是否发生变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在已知联合正态时，零协方差能否推出独立？",
+            "point_zh": "若随机符号等于正一，这两个坐标的和在这个条件下有什么形式？",
             "required": true
           }
         ],
@@ -9510,18 +9510,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只查边缘会漏掉依赖，尝试检查和、差或共同取值的限制。"
+                "prompt_zh": "先按随机符号分两支。比较标准正态变量与其相反数的分布，再思考混合后是否仍有同一个分布函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个独立的一维正态变量能组成联合正态向量吗？",
+                "prompt_zh": "独立的符号变为负一后，原变量的绝对值是否发生变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，需要非零相关",
-                  "可以，独立时联合由两边缘确定"
+                  "改变，负符号会将全部取值移到零点",
+                  "不变，只反向，距离零点的远近相同"
                 ],
-                "sub_expected": "可以，独立时联合由两边缘确定",
+                "sub_expected": "不变，只反向，距离零点的远近相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9559,18 +9559,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只查边缘会漏掉依赖，尝试检查和、差或共同取值的限制。"
+                "prompt_zh": "把公共随机因子提出，逐个代入两种符号。检查和会不会既在某个点集中正概率，又能在该点以外取值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在已知联合正态时，零协方差能否推出独立？",
+                "prompt_zh": "若随机符号等于正一，这两个坐标的和在这个条件下有什么形式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还要求两变量方差相等",
-                  "可以，联合的特征函数可分离"
+                  "两个独立的新正态变量之和",
+                  "两倍的原正态变量，仍非常数"
                 ],
-                "sub_expected": "可以，联合的特征函数可分离",
+                "sub_expected": "两倍的原正态变量，仍非常数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9695,7 +9695,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t09.s1",
           "answer_type": "choice",
-          "prompt_zh": "将 $Y-\\mu_2$ 写成 $b(X-\\mu_1)+R$。若希望残差与 $X$ 不相关，$b$ 应如何求？",
+          "prompt_zh": "写 $Y-\\mu_2=b(X-\\mu_1)+R$。为使 $R$ 与 $X$ 不相关，下列哪个求 $b$ 的公式对任意非退化二维正态分布都成立？",
           "action_zh": "令残差与第一坐标的协方差为零，解方程 $\\mathrm{Cov}(X,Y)-bD(X)=0$。",
           "why_zh": "令残差与第一坐标的协方差为零，解方程 $\\mathrm{Cov}(X,Y)-bD(X)=0$。",
           "checker": "choice.exact_with_misconception",
@@ -9718,7 +9718,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用线性预测加正态残差分解，分清均值项和残差的方差。"
+              "prompt_zh": "用原来的两个中心化变量写出残差，再对整个等式与第一坐标取协方差。确认未知系数乘的是谁的方差。"
             },
             {
               "level": 2,
@@ -9868,12 +9868,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "不相关的残差与第一坐标在此为何独立？",
+            "point_zh": "两个标准差的比会不会改变相关系数的正负号？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "如果相关系数为零，此时条件方差和边缘方差的关系是什么？",
+            "point_zh": "本题观测到 $X=3$，它比自己的均值高出几个标准差？",
             "required": true
           }
         ],
@@ -9883,7 +9883,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "若相关系数为负，已知第一坐标高于均值，线性回归给出的第二坐标的条件均值相对其边缘均值如何变化？",
+            "prompt_zh": "在非退化二维正态模型中，相关系数为负。按通常的连续条件分布，若给定第一坐标高于其均值，第二坐标的条件均值相对其边缘均值如何变化？",
             "action_zh": "回归斜率与相关系数同号，正的横向偏移产生负的纵向偏移。",
             "why_zh": "回归斜率与相关系数同号，正的横向偏移产生负的纵向偏移。",
             "checker": "choice.exact_with_misconception",
@@ -9906,18 +9906,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用线性预测加正态残差分解，分清均值项和残差的方差。"
+                "prompt_zh": "把条件均值减去原来的边缘均值。先判断回归斜率的符号，再判断已知坐标偏离均值的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不相关的残差与第一坐标在此为何独立？",
+                "prompt_zh": "两个标准差的比会不会改变相关系数的正负号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二者是联合正态向量的线性变换",
-                  "所有不相关变量均独立"
+                  "不会，非退化情形中比值严格为正",
+                  "会，只要分子小于分母就会反号"
                 ],
-                "sub_expected": "二者是联合正态向量的线性变换",
+                "sub_expected": "不会，非退化情形中比值严格为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9955,18 +9955,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用线性预测加正态残差分解，分清均值项和残差的方差。"
+                "prompt_zh": "先把观测值化为偏离均值的标准差个数，再换算到目标变量的尺度。检验方差时注意平方的是哪一个标准差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果相关系数为零，此时条件方差和边缘方差的关系是什么？",
+                "prompt_zh": "本题观测到 $X=3$，它比自己的均值高出几个标准差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等，条件分布保持不变",
-                  "前者严格小于后者"
+                  "一个，差为二，标准差也是二",
+                  "两个，差为二就代表高出两个标准差"
                 ],
-                "sub_expected": "相等，条件分布保持不变",
+                "sub_expected": "一个，差为二，标准差也是二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10399,9 +10399,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "$Y$ 的方差中由条件均值解释的比例如何求？",
-          "action_zh": "总变异中随条件均值变化的部分是组间变异，应以它和总方差作比。",
-          "why_zh": "总变异中随条件均值变化的部分是组间变异，应以它和总方差作比。",
+          "prompt_zh": "设 $m(X)=E(Y\\mid X)$。在 $Y$ 的总方差中，条件均值的变化所解释的比例通式是什么？",
+          "action_zh": "条件均值的方差表示不同条件引起的组间变化。把它除以总方差，才能得到解释比例。若只用标准差作比，会得到这个比例的平方根。",
+          "why_zh": "条件均值的方差表示不同条件引起的组间变化。把它除以总方差，才能得到解释比例。若只用标准差作比，会得到这个比例的平方根。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10409,7 +10409,7 @@
           "expected_answer": "D",
           "options": {
             "A": "残差方差除以 $D(Y)$",
-            "B": "条件均值除以总体均值",
+            "B": "条件均值的标准差除以 $Y$ 的标准差",
             "C": "预测斜率的绝对值",
             "D": "条件均值的方差除以 $D(Y)$"
           },
@@ -10422,7 +10422,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开计算回归线的变化方向和未被解释的波动。"
+              "prompt_zh": "把因变量拆成条件均值和剩余误差。考虑两项互不相关时，总方差中的各份额怎样换成无量纲比例。"
             },
             {
               "level": 2,
@@ -10439,7 +10439,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "总变异中随条件均值变化的部分是组间变异，应以它和总方差作比。 对应结论为“条件均值的方差除以 $D(Y)$”。"
+              "prompt_zh": "条件均值的方差表示不同条件引起的组间变化。把它除以总方差，才能得到解释比例。若只用标准差作比，会得到这个比例的平方根。 对应结论为“条件均值的方差除以 $D(Y)$”。"
             }
           ]
         },
@@ -10572,12 +10572,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把相关系数改成相反数，剩余方差改变吗？",
+            "point_zh": "给定 $X$ 时，$Y-E(Y\\mid X)$ 的条件均值是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "相关系数为零时还能进一步降低正态条件方差吗？",
+            "point_zh": "把第一坐标乘以 $b$，其方差会乘哪个因子？",
             "required": true
           }
         ],
@@ -10587,7 +10587,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知 $D(Y)=25$，回归残差的方差为九。条件均值的方差是多少？",
+            "prompt_zh": "设 $D(Y)=25$，且 $D(Y-E(Y\\mid X))=9$。条件均值 $E(Y\\mid X)$ 的方差是多少？",
             "action_zh": "将总方差分为预测部分与独立残差部分，相减得到预测部分。",
             "why_zh": "将总方差分为预测部分与独立残差部分，相减得到预测部分。",
             "checker": "choice.exact_with_misconception",
@@ -10610,18 +10610,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开计算回归线的变化方向和未被解释的波动。"
+                "prompt_zh": "把残差与条件均值相乘再取期望，先在条件组内计算。交叉项消失后，总方差还剩哪两项？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把相关系数改成相反数，剩余方差改变吗？",
+                "prompt_zh": "给定 $X$ 时，$Y-E(Y\\mid X)$ 的条件均值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不改变，只依赖平方",
-                  "也跟着变号"
+                  "九，题目已经给出残差的方差",
+                  "零，减去的正是该组均值"
                 ],
-                "sub_expected": "不改变，只依赖平方",
+                "sub_expected": "零，减去的正是该组均值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10659,18 +10659,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开计算回归线的变化方向和未被解释的波动。"
+                "prompt_zh": "把条件均值写成斜率乘第一坐标再加常数。用方差关系确定斜率的大小，再用题设决定正负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相关系数为零时还能进一步降低正态条件方差吗？",
+                "prompt_zh": "把第一坐标乘以 $b$，其方差会乘哪个因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，两个变量独立",
-                  "能，总能降低一半"
+                  "$b$，均值和方差同时这样缩放",
+                  "$b^2$，标准差才乘 $|b|$"
                 ],
-                "sub_expected": "不能，两个变量独立",
+                "sub_expected": "$b^2$，标准差才乘 $|b|$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11118,7 +11118,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先固定条件计算，再对条件本身的分布加权。"
+              "prompt_zh": "比较先选定一个条件值与观察条件值之前这两种状态。条件值变化时，按分组求得的均值会不会跟着变化？"
             },
             {
               "level": 2,
@@ -11268,12 +11268,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "单个分支的条件均值能够取负数吗？",
+            "point_zh": "给一条生产线更高的条件均值，会不会自动让它更容易被抽中？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "随机变量本身若已由条件完全决定，进一步求条件均值有什么结果？",
+            "point_zh": "若把两条线的选择概率互换，原来较常被选的生产线还占优势吗？",
             "required": true
           }
         ],
@@ -11283,7 +11283,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "一个产量模型先等可能选一条生产线，再在该线上抽一个时段求产量。两条线平均产量为六和十，总体均值是多少？",
+            "prompt_zh": "先研究等权抽样。甲、乙两条生产线等可能地被选中一次，给定生产线后的产量均值分别为六和十。这种抽样的总体均值是多少？",
             "action_zh": "两条线被选中的概率相同，按相同权重对各自均值求平均。",
             "why_zh": "两条线被选中的概率相同，按相同权重对各自均值求平均。",
             "checker": "choice.exact_with_misconception",
@@ -11306,18 +11306,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定条件计算，再对条件本身的分布加权。"
+                "prompt_zh": "将两条生产线各当作一个分支，写出该分支被选中的概率。检查两项权重相加是否恰好为一。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单个分支的条件均值能够取负数吗？",
+                "prompt_zh": "给一条生产线更高的条件均值，会不会自动让它更容易被抽中？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取决于被平均的变量",
-                  "不能，均值也是概率"
+                  "不会，抽取办法已规定了每条线的概率",
+                  "会，产量高的线总会获得更高的抽样权重"
                 ],
-                "sub_expected": "能，取决于被平均的变量",
+                "sub_expected": "不会，抽取办法已规定了每条线的概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11355,18 +11355,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定条件计算，再对条件本身的分布加权。"
+                "prompt_zh": "回到题给的非等权抽样，逐条对应产量均值与被抽取的概率。结果应位于两个均值之间，并更靠近权重较大的一端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "随机变量本身若已由条件完全决定，进一步求条件均值有什么结果？",
+                "prompt_zh": "若把两条线的选择概率互换，原来较常被选的生产线还占优势吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "几乎处处保持该变量本身",
-                  "变为无条件期望"
+                  "不再占优势，权重会转到另一条线",
+                  "仍占优势，条件均值决定抽样概率"
                 ],
-                "sub_expected": "几乎处处保持该变量本身",
+                "sub_expected": "不再占优势，权重会转到另一条线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11817,7 +11817,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把总离差写成偏离条件均值与条件均值偏离总体均值之和。"
+              "prompt_zh": "先设想组的规模明显不同。若只求组内波动对总体的贡献，应当用哪一个变量的分布给各组赋权？"
             },
             {
               "level": 2,
@@ -11967,12 +11967,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "给定 $X$ 后，第一部分离差的条件期望是什么？",
+            "point_zh": "单次伯努利指示量的平方与它本身是什么关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若各组的条件均值都相同，组间部分如何变化？",
+            "point_zh": "当总次数在二和六之间切换时，条件均值会始终相同吗？",
             "required": true
           }
         ],
@@ -11982,7 +11982,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t10.s4",
             "answer_type": "choice",
-            "prompt_zh": "给定 $N=n$，若 $Y\\sim B(n,p)$，条件方差是多少？",
+            "prompt_zh": "给定 $N=n$ 时，$Y$ 的条件分布为 $B(n,p)$。哪一个公式对所有正整数 $n$ 和 $0<p<1$ 都给出条件方差？",
             "action_zh": "二项计数是独立的成功指示变量之和，方差逐项相加。",
             "why_zh": "二项计数是独立的成功指示变量之和，方差逐项相加。",
             "checker": "choice.exact_with_misconception",
@@ -12005,18 +12005,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把总离差写成偏离条件均值与条件均值偏离总体均值之和。"
+                "prompt_zh": "给定总次数以后，用成功指示量表示次数。先算一个指示量的方差，再按条件独立性合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给定 $X$ 后，第一部分离差的条件期望是什么？",
+                "prompt_zh": "单次伯努利指示量的平方与它本身是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零，按条件均值中心化",
-                  "原变量的均值"
+                  "平方总等于成功概率的平方",
+                  "总相等，零和一的平方都不变"
                 ],
-                "sub_expected": "零，按条件均值中心化",
+                "sub_expected": "总相等，零和一的平方都不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12054,18 +12054,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把总离差写成偏离条件均值与条件均值偏离总体均值之和。"
+                "prompt_zh": "分别对两个可能的总次数列出条件均值与条件方差。一个部分求平均，另一个部分要计算不同组的均值有多分散。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若各组的条件均值都相同，组间部分如何变化？",
+                "prompt_zh": "当总次数在二和六之间切换时，条件均值会始终相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于零，条件均值不再波动",
-                  "等于总方差"
+                  "相同，每次试验的成功概率都为二分之一",
+                  "不同，给定的成功概率相同但试验总数不同"
                 ],
-                "sub_expected": "等于零，条件均值不再波动",
+                "sub_expected": "不同，给定的成功概率相同但试验总数不同",
                 "sub_checker": "check_closed_choice"
               },
               {
