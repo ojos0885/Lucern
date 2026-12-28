@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, Compass, Loader2, SkipForward, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Compass, SkipForward, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -57,7 +57,10 @@ export function AdaptivePlacementDialog({
     setHydrated(true);
   }, []);
   const [phase, setPhase] = useState<PlacementPhase>("launch");
-  const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState<
+    "zero" | "start" | "skip" | "submit" | "shortcut" | null
+  >(null);
+  const busy = pendingAction !== null;
   const [error, setError] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState("");
   const [currentItem, setCurrentItem] = useState<StemPlacementItem | null>(null);
@@ -67,7 +70,6 @@ export function AdaptivePlacementDialog({
   const [shortAnswer, setShortAnswer] = useState("");
   const [confidence, setConfidence] = useState<CbmConfidence | null>(null);
   const [consecutiveSkips, setConsecutiveSkips] = useState(0);
-  const [optimisticAction, setOptimisticAction] = useState<"idle" | "skip" | "submit">("idle");
   const [leapPrereqCount, setLeapPrereqCount] = useState(0);
   const [nonlinearProgressPct, setNonlinearProgressPct] = useState(0);
   const [lastFeedback, setLastFeedback] =
@@ -77,7 +79,7 @@ export function AdaptivePlacementDialog({
   useEffect(() => {
     if (!open) return;
     setPhase("launch");
-    setBusy(false);
+    setPendingAction(null);
     setError(null);
     setSessionToken("");
     setCurrentItem(null);
@@ -87,7 +89,6 @@ export function AdaptivePlacementDialog({
     setShortAnswer("");
     setConfidence(null);
     setConsecutiveSkips(0);
-    setOptimisticAction("idle");
     setLeapPrereqCount(0);
     setNonlinearProgressPct(0);
     setLastFeedback(null);
@@ -97,7 +98,7 @@ export function AdaptivePlacementDialog({
   const handleStart = useCallback(
     async (zeroBaseFastStart: boolean) => {
       if (busy) return;
-      setBusy(true);
+      setPendingAction(zeroBaseFastStart ? "zero" : "start");
       setError(null);
       try {
         const res = await startStemPlacement(
@@ -144,7 +145,7 @@ export function AdaptivePlacementDialog({
             : t("pedagogy.stem.placement.startError"),
         );
       } finally {
-        setBusy(false);
+        setPendingAction(null);
       }
     },
     [busy, language, onApplied, pathId, subjectId, t, workspaceId],
@@ -152,7 +153,7 @@ export function AdaptivePlacementDialog({
 
   const handleZeroBaseShortcut = useCallback(async () => {
     if (busy) return;
-    setBusy(true);
+    setPendingAction("shortcut");
     setError(null);
     try {
       const committed = await commitStemPlacement(
@@ -175,7 +176,7 @@ export function AdaptivePlacementDialog({
           : t("pedagogy.stem.placement.commitError"),
       );
     } finally {
-      setBusy(false);
+      setPendingAction(null);
     }
   }, [busy, language, onApplied, pathId, sessionToken, subjectId, t, workspaceId]);
 
@@ -194,8 +195,7 @@ export function AdaptivePlacementDialog({
           ? '[data-testid="stem-placement-skip-item-btn"]'
           : '[data-testid="stem-placement-submit-item-btn"]',
       );
-      setOptimisticAction(skipped ? "skip" : "submit");
-      setBusy(true);
+      setPendingAction(skipped ? "skip" : "submit");
       setError(null);
       try {
         const res = await answerStemPlacement(
@@ -272,8 +272,7 @@ export function AdaptivePlacementDialog({
             : t("pedagogy.stem.placement.answerError"),
         );
       } finally {
-        setOptimisticAction("idle");
-        setBusy(false);
+        setPendingAction(null);
       }
     },
     [
@@ -375,12 +374,13 @@ export function AdaptivePlacementDialog({
           type="button"
           variant="secondary"
           disabled={busy}
-          data-optimistic-pending={optimisticAction === "skip" ? "true" : undefined}
+          icon={<SkipForward size={15} className="shrink-0" aria-hidden="true" />}
+          loading={pendingAction === "skip"}
+          data-optimistic-pending={pendingAction === "skip" ? "true" : undefined}
           data-testid="stem-placement-skip-item-btn"
           onClick={() => void submitAnswerOrSkip(true)}
           className="min-h-[42px] w-full min-w-0 px-3 text-center whitespace-normal leading-tight"
         >
-          <SkipForward size={15} className="shrink-0" aria-hidden="true" />
           <span className="break-words">{t("pedagogy.stem.placement.skipItemBtn")}</span>
         </Button>
 
@@ -388,7 +388,8 @@ export function AdaptivePlacementDialog({
           type="button"
           variant="primary"
           data-tactile="commit"
-          data-optimistic-pending={optimisticAction === "submit" ? "true" : undefined}
+          loading={pendingAction === "submit"}
+          data-optimistic-pending={pendingAction === "submit" ? "true" : undefined}
           disabled={
             busy ||
             (currentItem.question_type === "choice"
@@ -399,9 +400,6 @@ export function AdaptivePlacementDialog({
           onClick={() => void submitAnswerOrSkip(false)}
           className="min-h-[42px] w-full min-w-0 px-3 text-center whitespace-normal leading-tight"
         >
-          {busy ? (
-            <Loader2 size={15} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          ) : null}
           <span className="break-words">{t("pedagogy.stem.placement.submitItemBtn")}</span>
         </Button>
       </div>
@@ -457,6 +455,7 @@ export function AdaptivePlacementDialog({
                 type="button"
                 variant="secondary"
                 disabled={!hydrated || busy}
+                loading={pendingAction === "zero"}
                 data-testid="stem-placement-zero-base-launch-btn"
                 onClick={() => void handleStart(true)}
                 className="min-h-[44px] w-full sm:w-auto"
@@ -466,13 +465,14 @@ export function AdaptivePlacementDialog({
               <Button
                 type="button"
                 variant="primary"
-                loading={!hydrated || busy}
+                disabled={!hydrated || busy}
+                loading={pendingAction === "start"}
                 data-testid="stem-placement-start-btn"
                 onClick={() => void handleStart(false)}
                 className="min-h-[44px] w-full sm:w-auto"
               >
                 <span>{t("pedagogy.stem.placement.startBtn")}</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                {pendingAction !== "start" && <ArrowRight size={15} aria-hidden="true" />}
               </Button>
             </div>
           </div>
@@ -555,6 +555,7 @@ export function AdaptivePlacementDialog({
                     variant="secondary"
                     size="sm"
                     disabled={busy}
+                    loading={pendingAction === "shortcut"}
                     data-testid="stem-placement-zero-base-skip-btn"
                     onClick={() => void handleZeroBaseShortcut()}
                     className="min-h-[44px]"
