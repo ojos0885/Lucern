@@ -120,6 +120,26 @@ def test_single_hint_keeps_the_question_and_caution_on_one_unsolved_operation():
     assert "缺" in zh and "missing" in en
 
 
+@pytest.mark.parametrize(
+    "lang,prompt,checks",
+    [
+        ("zh", ATTACHED, ("原式", "连减", "A−(B+C)", "尚未", "重复", "留空")),
+        (
+            "en",
+            "Help me work through the attached problem.",
+            ("expression", "A−(B+C)", "already", "unanswered"),
+        ),
+    ],
+)
+def test_attachment_preserves_the_target_and_reserves_a_new_operation(lang, prompt, checks):
+    # If a crop has no OCR text, the model can still see the expression.
+    for source in ("", r"题 1. $\lim_{x\to0}\frac{\cos(2x)-1-3x}{x}$"):
+        goal = single_hint_goal(prompt, lang, self_doubt=False, exercise_text=source)
+        assert all(cue in goal for cue in checks)
+        assert "cos(2x)" not in goal
+    assert "A−(B+C)" not in single_hint_goal("这段话的主题是什么？", lang, self_doubt=False)
+
+
 def test_coaching_a_review_distinguishes_a_legal_first_move_from_a_proven_limit():
     step = "我想对分子分母用洛必达，分母求导是 4x³。这样起手对吗？请先不要说最终数值。"
     assert turn_reply_scope(step) == "hint"
