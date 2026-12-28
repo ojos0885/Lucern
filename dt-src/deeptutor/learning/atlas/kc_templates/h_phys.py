@@ -1128,7 +1128,7 @@ def _hp_m6_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _hp_m6_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        solution_zh = r"固定装置施加水平外力，滑块的水平动量在变而斜劈不动。固定处无位移，支持力也不对滑块做功，机械能守恒。"
+        solution_zh = r"固定装置施加水平外力，滑块的水平动量在变而斜劈不动。固定处无位移，斜面对滑块的支持力垂直于瞬时速度，二者做功均为零，机械能守恒。"
         return kc_spec(
             stem_zh=r"水平地面上的光滑斜劈被固定住，滑块沿直斜面从静止下滑。对滑块和斜劈组成的系统，计入重力势能，不计空气阻力。下滑时，水平动量和机械能各是否守恒？",
             correct_zh=r"水平动量不守恒，机械能守恒",
@@ -3746,27 +3746,27 @@ def _hp_u05_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ),
         )
     return kc_spec(
-        stem_zh=rf"在判断复杂多物体系统（如高 $h = {h}\text{{ m}}$ 处物体带弹簧下落或沿可动斜面滑下）机械能是否守恒时，计入重力势能和系统内的弹性势能。下列哪项给出了守恒的充分条件：",
-        stem_en=rf"With gravity and elastic potential energies included, which is a sufficient condition for mechanical energy conservation (drop height $h={h}\text{{ m}}$):",
+        stem_zh=rf"在判断复杂多物体系统（如高 $h = {h}\text{{ m}}$ 处物体带弹簧下落或沿可动斜面滑下）机械能是否守恒时，计入重力势能和系统内的弹性势能。以下哪项条件足以保证所讨论系统的机械能守恒？",
+        stem_en=rf"Consider a system such as a block falling ${h}\text{{ m}}$ with a spring attached or sliding on a movable wedge. Include gravitational and internal elastic potential energies. Which condition guarantees conservation of mechanical energy?",
         correct_zh="只有重力和系统内理想弹簧的弹力做功，系统内只有动能与相应势能相互转化",
         correct_en="Only gravity and internal ideal spring forces do work, converting kinetic and the corresponding potential energies into one another",
         distractors_zh=[
             "只要系统所受合外力为零，系统机械能就一定守恒",
-            "只要有静摩擦，系统的机械能一定会减少",
+            "水平传送带通过静摩擦带动物块，只要不打滑就能保证物块的机械能守恒",
             "光滑可动斜面开始后退时，滑块自身动能与重力势能的和也一定守恒",
         ],
         distractors_en=[
             "Zero net external force guarantees mechanical energy conservation",
-            "Static friction always decreases the mechanical energy of the system",
+            "A horizontal belt acts on a block through static friction. No slipping guarantees conservation of the block’s mechanical energy",
             "The sum of the block’s kinetic and gravitational potential energies is conserved even as a smooth wedge starts to recoil",
         ],
         misc_codes=('hp_energy_conserv_noncons', 'domain_boundary_omitted', 'hp_kinetic_thm_frame_err'),
-        explanation_zh="在这里，重力和弹簧弹力做的功可用相应势能的减少量计算。其他力做功之和为零，机械能守恒。仅知合外力为零还不够，两物体相对滑动生热就能使系统机械能减少。",
-        explanation_en="The kinetic energy gained equals the potential energy lost when other forces do no net work. Zero net external force alone permits internal sliding and dissipation.",
+        explanation_zh="在这里，重力和弹簧弹力做的功可用相应势能的减少量计算。其他力做功之和为零，机械能守恒。仅知合外力为零还不够，两物体相对滑动生热就能使系统机械能减少。即使没有滑动，运动的传送带也能通过静摩擦给物块传递能量。",
+        explanation_en="The kinetic energy gained equals the potential energy lost when other forces do no net work. Internal sliding can dissipate energy even with zero net external force. Without slipping, static friction from an accelerating belt can still transfer energy to the block.",
         steps_zh=(
             "先划定系统，写出题中计入机械能的各项。",
             "想象两个物块在光滑地面上相互摩擦生热。合外力和机械能的变化能否由同一个条件判断？",
-            "在这里，重力和弹簧弹力做的功可用相应势能的减少量计算。其他力做功之和为零，机械能守恒。仅知合外力为零还不够，两物体相对滑动生热就能使系统机械能减少。",
+            "在这里，重力和弹簧弹力做的功可用相应势能的减少量计算。其他力做功之和为零，机械能守恒。仅知合外力为零还不够，两物体相对滑动生热就能使系统机械能减少。即使没有滑动，运动的传送带也能通过静摩擦给物块传递能量。",
         ),
     )
 
@@ -4450,16 +4450,16 @@ def _hp_u10_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Identify the instantaneous magnetic power, the speed after half a turn and whether the force on a moving current-carrying wire can do mechanical work."
         ),
         correct_zh=rf"功率恒为零，速率为 ${v_val}\text{{ m/s}}$，安培力可以做功",
-        correct_en=rf"Power is always zero, speed is ${v_val}\text{{ m/s}}$, the force on the wire can do work",
+        correct_en=rf"Instantaneous power stays zero, the speed remains ${v_val}\text{{ m/s}}$, the force on the wire can do work",
         distractors_zh=[
             rf"功率始终为正，速率增至 ${2*v_val}\text{{ m/s}}$，安培力可以做功",
             rf"功率有正有负，速率降至 ${v_val//2}\text{{ m/s}}$，安培力可以做功",
             rf"功率恒为零，速率为 ${v_val}\text{{ m/s}}$，安培力也不能做功",
         ],
         distractors_en=[
-            rf"Power is always positive, speed rises to ${2*v_val}\text{{ m/s}}$, the force on the wire can do work",
-            rf"Power changes sign, speed drops to ${v_val//2}\text{{ m/s}}$, the force on the wire can do work",
-            rf"Power is always zero, speed is ${v_val}\text{{ m/s}}$, the force on the wire cannot do work",
+            rf"Power stays positive, the speed rises to ${2*v_val}\text{{ m/s}}$, the force on the wire can do work",
+            rf"Power changes sign, the speed drops to ${v_val//2}\text{{ m/s}}$, the force on the wire can do work",
+            rf"Instantaneous power stays zero, the speed remains ${v_val}\text{{ m/s}}$, the force on the wire cannot do work",
         ],
         misc_codes=('hp_lorentz_work_nonzero', 'hp_work_angle_cos_omitted', 'domain_boundary_omitted'),
         explanation_zh=solution,
