@@ -557,8 +557,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
-        "up_reg_r2_causation_trap",
-        "domain_boundary_omitted"
+        "up_reg_r2_causation_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -599,8 +598,7 @@
       ],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
-        "up_expect_var_e_x2_err",
-        "formula_misapplied"
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

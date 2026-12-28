@@ -32,8 +32,7 @@
       ],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_sample_var_n_vs_n1",
-        "domain_boundary_omitted"
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -283,8 +282,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_hist_height_vs_freq",
-        "up_edf_step_height_err",
-        "domain_boundary_omitted"
+        "up_edf_step_height_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -365,7 +363,6 @@
       ],
       "misconception_codes": [
         "up_boxplot_iqr_outlier",
-        "domain_boundary_omitted",
         "up_hist_height_vs_freq"
       ],
       "verifier_binding": {
@@ -405,7 +402,6 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_boxplot_iqr_outlier",
-        "converse_confusion",
         "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
@@ -448,8 +444,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_edf_step_height_err",
-        "up_cdf_left_vs_right_cont",
-        "formula_misapplied"
+        "up_cdf_left_vs_right_cont"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -493,8 +488,7 @@
       ],
       "misconception_codes": [
         "up_edf_step_height_err",
-        "up_conv_prob_vs_sure",
-        "converse_confusion"
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -536,7 +530,6 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "formula_misapplied",
         "up_edf_step_height_err"
       ],
       "verifier_binding": {
@@ -1459,8 +1452,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_normal_sample_indep_general",
-        "up_uncorr_vs_indep_trap",
-        "converse_confusion"
+        "up_uncorr_vs_indep_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

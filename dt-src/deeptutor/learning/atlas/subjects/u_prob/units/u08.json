@@ -31,8 +31,7 @@
       ],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_mom_vs_mle_confuse",
-        "domain_boundary_omitted"
+        "up_mom_vs_mle_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -74,8 +73,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_conv_prob_vs_sure",
-        "converse_confusion"
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -159,8 +157,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_exp_memoryless_err",
-        "formula_misapplied"
+        "up_exp_memoryless_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -523,8 +520,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_second_deriv_skip",
-        "up_mle_log_deriv_miss",
-        "domain_boundary_omitted"
+        "up_mle_log_deriv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -565,8 +561,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_vs_mle_confuse",
-        "up_mle_log_prod_to_sum",
-        "formula_misapplied"
+        "up_mle_log_prod_to_sum"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1004,8 +999,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_vs_mle_confuse",
-        "up_mle_log_deriv_miss",
-        "domain_boundary_omitted"
+        "up_mle_log_deriv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1048,8 +1042,7 @@
       ],
       "misconception_codes": [
         "up_sample_var_n_vs_n1",
-        "up_mle_var_biased_n",
-        "domain_boundary_omitted"
+        "up_mle_var_biased_n"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1092,8 +1085,7 @@
       ],
       "misconception_codes": [
         "up_unbiased_lin_comb_sum1",
-        "up_var_scale_no_square",
-        "domain_boundary_omitted"
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

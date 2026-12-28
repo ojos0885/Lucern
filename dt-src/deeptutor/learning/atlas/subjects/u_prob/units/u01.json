@@ -29,8 +29,7 @@
       ],
       "misconception_codes": [
         "up_event_op_demorgan_err",
-        "up_prob_out_of_bounds",
-        "domain_boundary_omitted"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -514,8 +513,7 @@
       ],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_sampling_replace_mix",
-        "domain_boundary_omitted"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -642,8 +640,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_sampling_replace_mix",
-        "up_hypergeom_vs_binom_cond",
-        "domain_boundary_omitted"
+        "up_hypergeom_vs_binom_cond"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -773,8 +770,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_pmf_pdf_norm_const",
-        "domain_boundary_omitted"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -860,8 +856,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_joint_pdf_region_lim",
-        "domain_boundary_omitted"
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -926,8 +921,7 @@
       ],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_bayes_inverse_confusion",
-        "domain_boundary_omitted"
+        "up_bayes_inverse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1055,8 +1049,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_sampling_replace_mix",
-        "converse_confusion"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1547,8 +1540,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_prob_out_of_bounds",
-        "converse_confusion"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1592,8 +1584,7 @@
       ],
       "misconception_codes": [
         "up_pairwise_vs_mutual_indep",
-        "up_indep_vs_mut_excl",
-        "converse_confusion"
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1721,8 +1712,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_bernoulli_order_combo_miss",
-        "up_sampling_replace_mix",
-        "domain_boundary_omitted"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

@@ -163,8 +163,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_joint_cdf_rect_sign",
-        "up_cdf_left_vs_right_cont",
-        "converse_confusion"
+        "up_cdf_left_vs_right_cont"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -393,8 +392,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_discrete_marginal_row_col",
-        "up_uncorr_vs_indep_trap",
-        "converse_confusion"
+        "up_uncorr_vs_indep_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -438,8 +436,7 @@
       ],
       "misconception_codes": [
         "up_joint_pdf_region_lim",
-        "up_pmf_pdf_norm_const",
-        "domain_boundary_omitted"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1158,8 +1155,7 @@
       ],
       "misconception_codes": [
         "up_biv_normal_param_read",
-        "up_normal_std_var_sd",
-        "sign_inversion"
+        "up_normal_std_var_sd"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1200,8 +1196,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_biv_normal_param_read",
-        "up_uncorr_vs_indep_trap",
-        "converse_confusion"
+        "up_uncorr_vs_indep_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1424,8 +1419,7 @@
       ],
       "misconception_codes": [
         "up_total_expect_var_drop",
-        "up_cond_pdf_denom_miss",
-        "domain_boundary_omitted"
+        "up_cond_pdf_denom_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1469,8 +1463,7 @@
       ],
       "misconception_codes": [
         "up_total_expect_var_drop",
-        "up_expect_var_e_x2_err",
-        "domain_boundary_omitted"
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1513,8 +1506,7 @@
       ],
       "misconception_codes": [
         "up_total_expect_var_drop",
-        "up_expect_var_e_x2_err",
-        "domain_boundary_omitted"
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

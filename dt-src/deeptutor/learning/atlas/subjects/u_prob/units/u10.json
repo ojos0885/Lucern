@@ -30,8 +30,7 @@
       ],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_accept_h0_proves_true",
-        "domain_boundary_omitted"
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1426,8 +1425,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_gof_dof_param_miss",
-        "up_chi2_t_f_dof_err",
-        "domain_boundary_omitted"
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

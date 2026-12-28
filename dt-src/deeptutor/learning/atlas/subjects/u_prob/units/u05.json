@@ -32,8 +32,7 @@
       ],
       "misconception_codes": [
         "up_expect_var_e_x2_err",
-        "up_pmf_pdf_norm_const",
-        "domain_boundary_omitted"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -262,7 +261,6 @@
       ],
       "misconception_codes": [
         "up_expect_prod_nonindep",
-        "formula_misapplied",
         "up_var_scale_no_square"
       ],
       "verifier_binding": {
@@ -394,8 +392,7 @@
       ],
       "misconception_codes": [
         "up_expect_prod_nonindep",
-        "up_sampling_replace_mix",
-        "formula_misapplied"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -788,8 +785,7 @@
       ],
       "misconception_codes": [
         "up_var_scale_no_square",
-        "up_expect_var_e_x2_err",
-        "formula_misapplied"
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1141,8 +1137,7 @@
       ],
       "misconception_codes": [
         "up_var_sum_drop_cov",
-        "up_var_scale_no_square",
-        "sign_inversion"
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

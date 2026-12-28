@@ -31,8 +31,7 @@
       ],
       "misconception_codes": [
         "up_ci_prob_interp_fallacy",
-        "up_param_vs_stat_confuse",
-        "domain_boundary_omitted"
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -536,7 +535,6 @@
       ],
       "misconception_codes": [
         "up_ci_var_chi2_bounds_swap",
-        "formula_misapplied",
         "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
@@ -829,8 +827,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ht_ci_duality_mismatch",
-        "up_ci_prob_interp_fallacy",
-        "converse_confusion"
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

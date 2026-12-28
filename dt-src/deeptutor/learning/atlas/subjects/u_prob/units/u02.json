@@ -31,8 +31,7 @@
       ],
       "misconception_codes": [
         "up_pmf_pdf_norm_const",
-        "up_prob_out_of_bounds",
-        "domain_boundary_omitted"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -571,8 +570,7 @@
       ],
       "misconception_codes": [
         "up_binom_poisson_param",
-        "up_bernoulli_order_combo_miss",
-        "domain_boundary_omitted"
+        "up_bernoulli_order_combo_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -767,7 +765,6 @@
       ],
       "misconception_codes": [
         "up_binom_poisson_param",
-        "domain_boundary_omitted",
         "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
@@ -1003,8 +1000,7 @@
       ],
       "misconception_codes": [
         "up_pmf_pdf_norm_const",
-        "up_pdf_gt1_illegal_myth",
-        "domain_boundary_omitted"
+        "up_pdf_gt1_illegal_myth"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1048,8 +1044,7 @@
       ],
       "misconception_codes": [
         "up_pmf_pdf_norm_const",
-        "up_cdf_left_vs_right_cont",
-        "domain_boundary_omitted"
+        "up_cdf_left_vs_right_cont"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1234,8 +1229,7 @@
       ],
       "misconception_codes": [
         "up_exp_memoryless_err",
-        "up_cond_vs_joint_swap",
-        "domain_boundary_omitted"
+        "up_cond_vs_joint_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1367,8 +1361,7 @@
       ],
       "misconception_codes": [
         "up_normal_std_var_sd",
-        "up_var_scale_no_square",
-        "formula_misapplied"
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1411,8 +1404,7 @@
       ],
       "misconception_codes": [
         "up_var_scale_no_square",
-        "up_normal_std_var_sd",
-        "sign_inversion"
+        "up_normal_std_var_sd"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1623,8 +1615,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_pmf_pdf_norm_const",
-        "up_rv_func_support_drop",
-        "domain_boundary_omitted"
+        "up_rv_func_support_drop"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

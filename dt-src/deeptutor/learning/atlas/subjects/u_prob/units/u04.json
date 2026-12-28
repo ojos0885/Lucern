@@ -250,8 +250,7 @@
       ],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_pairwise_vs_mutual_indep",
-        "converse_confusion"
+        "up_pairwise_vs_mutual_indep"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -340,8 +339,7 @@
       ],
       "misconception_codes": [
         "up_binom_poisson_param",
-        "up_indep_vs_mut_excl",
-        "domain_boundary_omitted"
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -748,8 +746,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_pmf_pdf_norm_const",
-        "domain_boundary_omitted"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1204,8 +1201,7 @@
       ],
       "misconception_codes": [
         "up_uncorr_vs_indep_trap",
-        "up_biv_normal_param_read",
-        "formula_misapplied"
+        "up_biv_normal_param_read"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1295,8 +1291,7 @@
       ],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_bernoulli_order_combo_miss",
-        "domain_boundary_omitted"
+        "up_bernoulli_order_combo_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
