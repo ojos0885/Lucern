@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t01",
-      "name_zh": "多组均值比较禁用两两 $t$ 检验的家族错误率膨胀 $1-(1-\\alpha)^{\\binom{r}{2}}$ 直觉",
+      "name_zh": "多组两两比较的家族错误率与总体检验",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -28,7 +28,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_type1_alpha_type2_beta",
-        "up_anova_f_two_sided_trap"
+        "up_anova_f_two_sided_trap",
+        "up_one_vs_two_tail_crit"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -37,7 +38,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":1.2,"outlier_y":-2.4}
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"outlier_y":-2.4,"subtitle_zh":"比较一次总体 F 检验与三次两两比较的原假设。若整体检验拒绝，能否直接指出具体哪两组不同？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -46,7 +47,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t01",
-      "name_zh": "单因素 ANOVA 统计模型 $X_{ij}=\\mu+\\alpha_i+\\varepsilon_{ij}$ 与三前提（独立、正态、等方差）",
+      "name_zh": "单因素方差分析的模型、假设与分解",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -68,7 +69,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_anova_ss_decomp_err",
-        "up_ci_pooled_var_sw_err"
+        "up_ci_pooled_var_sw_err",
+        "up_type1_alpha_type2_beta"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -86,7 +88,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t01",
-      "name_zh": "单因素 ANOVA 原假设 $H_0:\\mu_1=\\dots=\\mu_r$ vs $H_1:$ “至少有两组均值不全相等”",
+      "name_zh": "全局均值检验的原假设、备择和结论",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -108,7 +110,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_anova_f_two_sided_trap"
+        "up_anova_f_two_sided_trap",
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -117,7 +120,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0.3,"intercept":-1.6}
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0,"intercept":-1.6,"subtitle_zh":"选择等均值预设观察 F，切换到其他预设后再增大组间差距。未拒绝总体零假设时能否证明所有均值相等？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -126,7 +129,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t02",
-      "name_zh": "组间离差 $S_A$（因子效应+误差）与组内离差 $S_E$（纯随机误差）几何与统计直觉",
+      "name_zh": "组间与组内平方和的几何分解和含义",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -147,7 +150,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_anova_ss_decomp_err",
-        "up_anova_f_ms_vs_ss"
+        "up_anova_f_ms_vs_ss",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -165,7 +169,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t02",
-      "name_zh": "精确计算 $S_T=S_A+S_E$ 离差分解、自由度 $(r-1, n-r)$ 与均方 $MS_A, MS_E$",
+      "name_zh": "单因素平方和、自由度与均方计算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -188,7 +192,7 @@
       "misconception_codes": [
         "up_anova_ss_decomp_err",
         "up_anova_f_ms_vs_ss",
-        "up_sample_var_n_vs_n1"
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -206,7 +210,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t02",
-      "name_zh": "$H_0$ 下 $E(MS_A)=E(MS_E)=\\sigma^2$ 与 $H_1$ 下 $E(MS_A)>\\sigma^2$ 推导（解释为何仅右尾拒绝）",
+      "name_zh": "组间与组内均方的期望和方差分析右尾检验",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -228,7 +232,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_anova_f_two_sided_trap",
-        "up_anova_f_ms_vs_ss"
+        "up_anova_f_ms_vs_ss",
+        "up_anova_ss_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -246,7 +251,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t02",
-      "name_zh": "非平衡样本（各水平样本量 $n_i$ 不等）下的单因素离差分解精确计算",
+      "name_zh": "不等样本量下的单因素平方和",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -267,7 +272,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_anova_ss_decomp_err",
-        "up_anova_f_ms_vs_ss"
+        "up_anova_f_ms_vs_ss",
+        "up_ci_pooled_var_sw_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -276,7 +282,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"noise":1.62}
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"noise":1.6,"subtitle_zh":"图中三组人数相同。若只给第一组增加观测，总均值与组间平方和中的权重都要怎样改？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -285,7 +291,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t03",
-      "name_zh": "构造 $F=MS_A/MS_E\\sim F(r-1,n-r)$ 并按严格右尾 $F>F_\\alpha(r-1,n-r)$ 做出决策",
+      "name_zh": "单因素方差分析的 F 统计量与右尾检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -306,8 +312,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_anova_f_two_sided_trap",
-        "up_anova_f_ms_vs_ss"
+        "up_anova_f_ms_vs_ss",
+        "up_chi2_t_f_dof_err",
+        "up_anova_f_two_sided_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -325,7 +332,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t03",
-      "name_zh": "补全缺失单元格的残缺 ANOVA 方差分析表（给定部分 $SS/df/MS/F$ 反推全表）",
+      "name_zh": "补全单因素方差分析表中的平方和、均方与比值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -345,8 +352,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_anova_ss_decomp_err",
-        "up_anova_f_ms_vs_ss"
+        "up_anova_f_ms_vs_ss",
+        "up_chi2_t_f_dof_err",
+        "up_anova_ss_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -355,7 +363,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":-2.0,"noise":1.62}
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":-2.0,"noise":1.6}
       },
       "template_quality": "dedicated_verified"
     },
@@ -364,7 +372,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t03",
-      "name_zh": "$r=2$ 水平时单因素 ANOVA $F=t^2$ 与等方差双样本 $t$ 检验的精确等价验证",
+      "name_zh": "两水平单因素 F 检验与合并双样本 t 检验的关系",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -386,8 +394,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_anova_f_ms_vs_ss",
         "up_anova_f_two_sided_trap",
-        "up_chi2_t_f_dof_err"
+        "up_ci_pooled_var_sw_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -396,7 +405,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"noise":1.43}
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"noise":1.4,"subtitle_zh":"仅保留前两组。比较 t 的平方与两组 F，再对照图中保留三组时的分子、分母自由度。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -425,6 +434,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_chi2_t_f_dof_err",
         "up_anova_ss_decomp_err",
         "up_anova_f_ms_vs_ss"
       ],
@@ -435,7 +445,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0.3,"noise":1.62}
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0,"noise":1.6,"subtitle_zh":"图演示单因素分解。另将三组看成三行、同一列视为同一区组。每格仅一项且采用可加模型时，列效应会从哪部分平方和中分出？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -444,7 +454,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t04",
-      "name_zh": "识别两因素交互效应（等重复双因素均值折线不平行直觉与 $S_{A\\times B}$）",
+      "name_zh": "双因素交互作用的均值对比与显著性",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -465,7 +475,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_anova_ss_decomp_err",
-        "up_anova_f_two_sided_trap"
+        "up_anova_f_two_sided_trap",
+        "up_anova_f_ms_vs_ss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -474,7 +485,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"preset":"noisy"}
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"preset":"noisy","subtitle_zh":"图中只比较一个因素。若每组再按另一因素分层，哪些均值差的变化构成交互作用？检验交互作用需要怎样的组内重复？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -483,7 +494,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t04",
-      "name_zh": "工艺配方多水平对比试验方案设计（区组控制误差与因子选择）",
+      "name_zh": "配方比较中的随机化、完整区组与误差自由度",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -505,7 +516,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_anova_ss_decomp_err",
-        "up_type1_alpha_type2_beta"
+        "up_type1_alpha_type2_beta",
+        "up_anova_f_two_sided_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -514,7 +526,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":2.4,"slope":0.6,"noise":1.05}
+        "default_params": {"mode":"anova_1way","group_gap":2.4,"slope":0.6,"noise":1.0,"subtitle_zh":"把图中的三组看作三种配方。若每批原料都试用三种配方，如何在批次内随机分配？区组项会占去几个自由度？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -523,7 +535,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t05",
-      "name_zh": "一元线性回归模型 $Y=\\beta_0+\\beta_1 x+\\varepsilon$（$\\varepsilon\\sim N(0,\\sigma^2)$ 独立同分布）假设辨析",
+      "name_zh": "一元回归中的模型误差、样本残差与估计条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -544,8 +556,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_ols_reg_slope_denom",
         "up_reg_r2_causation_trap",
-        "up_ols_reg_slope_denom"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -554,7 +567,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"ols_residuals","intercept":1.6}
+        "default_params": {"mode":"ols_residuals","intercept":1.6,"subtitle_zh":"纵线表示观测对指定直线的偏离。将试探线调到拟合线，比较可计算的残差与相对真实回归线的随机误差。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -563,7 +576,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t05",
-      "name_zh": "最小二乘准则最小化 $\\sum(y_i-\\beta_0-\\beta_1 x_i)^2$ 求偏导导出正规方程组",
+      "name_zh": "由最小二乘准则推出正规方程",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -586,7 +599,8 @@
       ],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
-        "up_expect_var_e_x2_err"
+        "up_expect_var_e_x2_err",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -604,7 +618,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t05",
-      "name_zh": "散点图线性趋势预判与强非线性/异常杠杆点预警",
+      "name_zh": "利用散点图识别非线性和高杠杆点",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -626,7 +640,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_reg_r2_causation_trap",
-        "up_boxplot_iqr_outlier"
+        "up_corr_linear_scale_sign",
+        "up_ols_reg_slope_denom"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -635,7 +650,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"leverage","preset":"outlier_leverage","outlier_y":2.0,"noise":1.05}
+        "default_params": {"mode":"leverage","preset":"outlier_leverage","outlier_y":2.0,"noise":1.0}
       },
       "template_quality": "dedicated_verified"
     },
@@ -644,7 +659,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t06",
-      "name_zh": "精确计算 $S_{xx}, S_{xy}, S_{yy}$ 与斜率 $\\hat{\\beta}_1=S_{xy}/S_{xx}$（严防分母错用 $S_{yy}$！）",
+      "name_zh": "从离差平方和与交叉乘积和求回归斜率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -667,7 +682,8 @@
       ],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
-        "up_var_sum_drop_cov"
+        "up_corr_linear_scale_sign",
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -685,7 +701,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t06",
-      "name_zh": "利用回归线恒过样本重心 $(\\bar{x},\\bar{y})$ 算截距 $\\hat{\\beta}_0=\\bar{y}-\\hat{\\beta}_1\\bar{x}$ 与点预测",
+      "name_zh": "从样本重心求截距与拟合值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -708,7 +724,8 @@
       ],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
-        "up_reg_pred_vs_conf_band"
+        "up_reg_pred_vs_conf_band",
+        "up_reg_r2_causation_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -726,7 +743,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t06",
-      "name_zh": "区分 $y$ 对 $x$ 回归与 $x$ 对 $y$ 回归斜率关系（$\\hat{\\beta}_{1,y\\mid x}\\cdot\\hat{\\beta}_{1,x\\mid y}=r^2\\le 1$）",
+      "name_zh": "两个回归方向的斜率与相关系数平方",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -750,6 +767,7 @@
       ],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
+        "up_corr_linear_scale_sign",
         "up_reg_r2_causation_trap"
       ],
       "verifier_binding": {
@@ -759,7 +777,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"r2_decomp","slope":0.6,"noise":0.29,"alpha_pct":2}
+        "default_params": {"mode":"r2_decomp","slope":0.6,"noise":0.3,"alpha_pct":2,"subtitle_zh":"先从图中读取决定系数，再在纸上交换横纵变量计算反向回归斜率。两条斜率之积为何等于相关系数平方？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -768,7 +786,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t06",
-      "name_zh": "可线性化非线性回归（指数 $y=ae^{bx}$、幂函数 $y=ax^b$ 对数变换 OLS 拟合）",
+      "name_zh": "正值指数与幂函数模型的对数线性化",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -789,6 +807,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
+        "up_reg_r2_causation_trap",
         "up_lotus_nonlinear_swap"
       ],
       "verifier_binding": {
@@ -798,7 +817,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"ols_residuals","preset":"nonlinear_trap","slope":0.6,"outlier_y":0.6,"intercept":-1.0}
+        "default_params": {"mode":"ols_residuals","preset":"nonlinear_trap","slope":0.6,"outlier_y":0.6,"intercept":-1.0,"subtitle_zh":"当前散点用于识别弯曲，可能含非正坐标。另取满足正值条件的数据，比较指数模型与幂模型分别应对哪一轴取对数。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -807,7 +826,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t07",
-      "name_zh": "回归平方和正交分解 $\\mathrm{SST}=\\mathrm{SSR}+\\mathrm{SSE}$ 与自由度 $(n-1)=1+(n-2)$",
+      "name_zh": "含截距一元回归的平方和分解与自由度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -828,8 +847,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_anova_ss_decomp_err",
         "up_reg_resid_dof_n2",
-        "up_anova_ss_decomp_err"
+        "up_ols_reg_slope_denom"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -838,7 +858,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":1.2,"intercept":1.2,"alpha_pct":3}
+        "default_params": {"mode":"r2_decomp","group_gap":1.2,"intercept":1.2,"alpha_pct":3}
       },
       "template_quality": "dedicated_verified"
     },
@@ -847,7 +867,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t07",
-      "name_zh": "决定系数 $R^2=\\mathrm{SSR}/\\mathrm{SST}=1-\\mathrm{SSE}/\\mathrm{SST}=r^2$ 计算与解释变异比例含义",
+      "name_zh": "一元回归决定系数与样本相关系数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -871,7 +891,7 @@
       "misconception_codes": [
         "up_reg_r2_causation_trap",
         "up_ols_reg_slope_denom",
-        "up_reg_resid_dof_n2"
+        "up_anova_ss_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -889,7 +909,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t07",
-      "name_zh": "误差方差无偏估计 $\\hat{\\sigma}^2=\\mathrm{SSE}/(n-2)$（截距与斜率共占 2 个自由度）",
+      "name_zh": "一元回归的残差自由度与误差方差无偏估计",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -911,7 +931,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_reg_resid_dof_n2",
-        "up_sample_var_n_vs_n1"
+        "up_mle_var_biased_n",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -920,7 +941,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"ols_residuals","group_gap":0.9}
+        "default_params": {"mode":"ols_residuals","group_gap":0.9,"subtitle_zh":"用图中的 14 个观测拟合含截距直线。求残差平方和后为何要除以 12？若再添一个独立解释变量，自由度怎样变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -929,7 +950,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t07",
-      "name_zh": "残差恒等式 $\\sum e_i=0$ 与 $\\sum x_i e_i=0$ 自检与快速排错",
+      "name_zh": "用两条残差正交等式核对最小二乘结果",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -951,7 +972,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ols_reg_slope_denom",
-        "up_reg_resid_dof_n2"
+        "up_reg_resid_dof_n2",
+        "up_anova_ss_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -960,7 +982,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"r2_decomp","slope":0.6,"preset":"nonlinear_trap","intercept":-2.0}
+        "default_params": {"mode":"r2_decomp","slope":0.6,"preset":"nonlinear_trap","intercept":-2.0,"subtitle_zh":"观察过重心的拟合线。将残差求和，再分别乘横坐标后求和。为什么两式都为零仍不足以判定真实关系线性？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -969,7 +991,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t08",
-      "name_zh": "回归方程显著性 $F=\\frac{\\mathrm{SSR}/1}{\\mathrm{SSE}/(n-2)}\\sim F(1,n-2)$ 与斜率 $t(n-2)$ 检验（$F=t^2$）",
+      "name_zh": "一元回归的全局 F 检验与零斜率双侧 t 检验",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -990,6 +1012,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_anova_f_ms_vs_ss",
         "up_reg_resid_dof_n2",
         "up_anova_f_two_sided_trap"
       ],
@@ -1000,7 +1023,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"alpha_pct":10}
+        "default_params": {"mode":"r2_decomp","group_gap":2.0,"slope":0.6,"alpha_pct":10,"subtitle_zh":"比较零斜率 t 的平方和回归 F。注意区分回归的一个分子自由度与上方三组方差分析的两个分子自由度。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1009,7 +1032,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t08",
-      "name_zh": "残差图诊断（异方差喇叭形、二次曲线残差模式识别）",
+      "name_zh": "残差图中的曲率、异方差和时间结构",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1031,8 +1054,9 @@
         "u_prob.m9.k6"
       ],
       "misconception_codes": [
-        "up_reg_r2_causation_trap",
-        "up_reg_resid_dof_n2"
+        "up_reg_resid_dof_n2",
+        "up_ols_reg_slope_denom",
+        "up_reg_r2_causation_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1041,7 +1065,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"r2_decomp","slope":0.6,"intercept":0.4}
+        "default_params": {"mode":"r2_decomp","slope":0.6,"intercept":0.4,"preset":"nonlinear_trap","subtitle_zh":"观察每个点在拟合直线上方还是下方。按横坐标排列有符号残差，查看是否呈系统弯曲。若查时间依赖，应改按什么顺序？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1050,7 +1074,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t08",
-      "name_zh": "高 $R^2$ 强相关不等于因果关系（混杂变量/伪回归）与样本区间外推风险辨析",
+      "name_zh": "观察性回归的混杂、共同趋势与外推风险",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1071,6 +1095,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_reg_r2_causation_trap",
+        "up_reg_pred_vs_conf_band",
         "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
@@ -1080,7 +1105,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"leverage","slope":1.0,"noise":1.81}
+        "default_params": {"mode":"leverage","slope":1.0,"noise":1.8,"subtitle_zh":"改变末点，观察斜率与预测带宽。若两个变量受同一时间趋势驱动，较高的决定系数能否说明因果方向？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1089,7 +1114,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t09",
-      "name_zh": "斜率 $\\beta_1$ 置信区间与条件均值 $E(Y\\mid x_0)$ 的 $t(n-2)$ 置信区间计算",
+      "name_zh": "回归斜率与指定位置条件均值的置信区间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1110,6 +1135,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_ci_one_sided_alpha_half",
         "up_reg_pred_vs_conf_band",
         "up_reg_resid_dof_n2"
       ],
@@ -1120,7 +1146,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"leverage","slope":0.6,"noise":0.29,"intercept":-2.0}
+        "default_params": {"mode":"leverage","slope":0.6,"noise":0.3,"intercept":-2.0,"subtitle_zh":"先看斜率区间，再在平方和视图观察各点的条件均值区间。切到预测视图后，针对单个新观测应多计入哪项不确定性？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1129,7 +1155,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t09",
-      "name_zh": "新观测值 $Y_0$ 预测区间（根号内多出 $+1$ 项、恒宽于均值置信区间）",
+      "name_zh": "独立新观测的预测误差与预测区间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1151,8 +1177,9 @@
         "u_prob.m9.k6"
       ],
       "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
         "up_reg_pred_vs_conf_band",
-        "up_ci_known_vs_unknown_s"
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1170,7 +1197,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u11",
       "topic_id": "u_prob.u11.t09",
-      "name_zh": "预测区间在 $x_0=\\bar{x}$ 处最窄、远离 $\\bar{x}$ 呈双曲线扩张的实验设计启示",
+      "name_zh": "一元回归预测区间的宽度和设计点位置",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1191,7 +1218,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_reg_pred_vs_conf_band",
-        "up_reg_r2_causation_trap"
+        "up_reg_r2_causation_trap",
+        "up_reg_resid_dof_n2"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1200,7 +1228,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"leverage","slope":0.6,"preset":"nonlinear_trap"}
+        "default_params": {"mode":"leverage","slope":0.6,"preset":"nonlinear_trap","subtitle_zh":"对比散点中心与远离中心处的预测带宽。若图中已有明显弯曲，为什么不能只凭直线模型的窄区间断定预测可靠？"}
       },
       "template_quality": "dedicated_verified"
     }

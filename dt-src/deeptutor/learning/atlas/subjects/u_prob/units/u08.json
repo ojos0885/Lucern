@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t01",
-      "name_zh": "点估计本质：区分估计量 $\\hat{\\theta}(X_1,\\dots,X_n)$ 与估计值 $\\hat{\\theta}(x_1,\\dots,x_n)$",
+      "name_zh": "点估计中的参数、估计量与估计值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -31,7 +31,8 @@
       ],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_mom_vs_mle_confuse"
+        "up_mom_vs_mle_confuse",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -40,7 +41,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":20,"bias":"biased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":20,"bias":"biased","subtitle_zh":"移动真实参数和试探参数，区分固定的模型真值、依赖全样本的估计规则和这次样本得到的数值。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -49,7 +50,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t01",
-      "name_zh": "矩估计法“大数定律支撑样本矩逼近总体矩”核心原理",
+      "name_zh": "矩估计中样本矩的收敛与参数求解",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -73,7 +74,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_conv_prob_vs_sure"
+        "up_conv_prob_vs_sure",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -82,7 +84,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":30,"theta_try":1.16}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":30,"theta_try":1.2}
       },
       "template_quality": "dedicated_verified"
     },
@@ -91,7 +93,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t01",
-      "name_zh": "给定总体分布列出所需 $k$ 阶总体原点矩的解析表达式",
+      "name_zh": "从总体分布求原点矩并反解参数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -114,8 +116,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_origin_vs_central_moment",
-        "up_expect_var_e_x2_err"
+        "up_mom_sample_moment_err",
+        "up_mom_vs_mle_confuse",
+        "up_origin_vs_central_moment"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -124,7 +127,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":5,"theta_try":2.12}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":5,"theta_try":2.1}
       },
       "template_quality": "dedicated_verified"
     },
@@ -133,7 +136,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t02",
-      "name_zh": "单参数离散/连续分布（泊松/指数/几何/幂函数密度）一阶矩估计",
+      "name_zh": "单参数模型的一阶矩估计与参数范围",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -156,7 +159,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_exp_memoryless_err"
+        "up_exp_memoryless_err",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -165,7 +169,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"exponential","n_sample":20,"theta_try":0.68}
+        "default_params": {"mode":"mom_vs_mle","dist":"exponential","n_sample":20,"theta_try":0.7}
       },
       "template_quality": "dedicated_verified"
     },
@@ -174,7 +178,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t02",
-      "name_zh": "一阶总体矩为 0 或不含待估参数时自动升用二阶原点矩 $A_2=\\frac{1}{n}\\sum X_i^2$",
+      "name_zh": "一阶矩不识别参数时改用更高阶矩",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -199,7 +203,8 @@
       ],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_origin_vs_central_moment"
+        "up_origin_vs_central_moment",
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -208,7 +213,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":30,"bias":"unbiased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":30,"bias":"unbiased","subtitle_zh":"若正态均值已知，一阶矩不再包含方差信息。比较样本一阶与二阶矩，哪个能识别未知方差？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -217,7 +222,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t02",
-      "name_zh": "均匀分布 $U(0,\\theta)$ 矩估计 $\\hat{\\theta}_{\\text{MoM}}=2\\bar{X}$ 与合理性边界检验",
+      "name_zh": "均匀上界的矩估计与样本可行性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -240,7 +245,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_vs_mle_confuse",
-        "up_mle_log_deriv_miss"
+        "up_mle_log_deriv_miss",
+        "up_mom_sample_moment_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -249,7 +255,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":40,"theta_try":1.64}
+        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":40,"theta_try":1.6}
       },
       "template_quality": "dedicated_verified"
     },
@@ -258,7 +264,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t03",
-      "name_zh": "双参数分布（正态、$U(a,b)$、Gamma）联立 $E(X)=A_1, E(X^2)=A_2$ 求解",
+      "name_zh": "正态、均匀与伽马模型的双参数矩估计",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -280,8 +286,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_normal_std_var_sd",
         "up_mom_sample_moment_err",
-        "up_sample_var_n_vs_n1"
+        "up_origin_vs_central_moment"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -290,7 +297,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":30,"theta_true":3.08}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":30,"theta_true":3.1,"subtitle_zh":"从正态样本的一、二阶矩建立两个方程。切到均匀模型后，若两个端点都未知，还需检查哪种取值约束？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -299,7 +306,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t03",
-      "name_zh": "矩估计方差项为二阶中心矩 $B_2=\\frac{1}{n}\\sum(X_i-\\bar{X})^2$（非无偏 $S^2$！）",
+      "name_zh": "方差的二阶矩估计与无偏估计",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -325,7 +332,8 @@
       ],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_mle_var_biased_n"
+        "up_mle_var_biased_n",
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -334,7 +342,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":40,"theta_try":1.64}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":40,"theta_try":1.6,"subtitle_zh":"估计方差时比较两种分母。把离差平方和除以 n 是正态均值未知时的极大似然估计。改成 n−1 后，期望如何变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -343,7 +351,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t03",
-      "name_zh": "含双参数截断/混合分布的矩估计方程组代数消元",
+      "name_zh": "平移指数与混合分布的双参数矩方程",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -365,7 +373,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_sample_moment_err",
-        "up_expect_var_e_x2_err"
+        "up_mom_vs_mle_confuse",
+        "up_normal_std_var_sd"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -374,7 +383,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":40,"theta_try":3.08}
+        "default_params": {"mode":"mom_vs_mle","dist":"exponential","n_sample":40,"theta_try":3.1,"subtitle_zh":"图为起点固定在零的指数模型。若还允许未知平移量，均值和方差两个方程应怎样反解位置与率？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -383,7 +392,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t04",
-      "name_zh": "极大似然“最可能产生当前观测样本的参数”直觉与连乘 $L(\\theta)$ 构造",
+      "name_zh": "从联合密度或概率质量构造似然",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -407,7 +416,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_log_prod_to_sum",
-        "up_param_vs_stat_confuse"
+        "up_param_vs_stat_confuse",
+        "up_mom_vs_mle_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -416,7 +426,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":20,"theta_true":1.64}
+        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":20,"theta_true":1.6}
       },
       "template_quality": "dedicated_verified"
     },
@@ -425,7 +435,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t04",
-      "name_zh": "单参数对数似然 $\\ell(\\theta)=\\ln L(\\theta)$ 求导解驻点并检二阶符号（含离散/连续）",
+      "name_zh": "对数似然的内点与边界极大值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -471,7 +481,8 @@
       ],
       "misconception_codes": [
         "up_mle_log_prod_to_sum",
-        "up_mle_second_deriv_skip"
+        "up_mle_second_deriv_skip",
+        "up_mle_log_deriv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -480,7 +491,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":20,"bias":"biased"}
+        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":20,"bias":"biased","subtitle_zh":"先看正态均值的内点极大，再切到均匀上界。为什么后一种模型的最大值可能出现在可行域边界？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -489,7 +500,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t04",
-      "name_zh": "驻点超出参数可行域时的截断边界修正（如截断泊松或 $\\theta\\in(0,1)$ 约束）",
+      "name_zh": "受限似然的端点、可行性与最大值存在性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -512,7 +523,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_second_deriv_skip",
-        "up_mle_log_deriv_miss"
+        "up_mle_log_deriv_miss",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -521,7 +533,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"poisson","n_sample":40,"bias":"biased"}
+        "default_params": {"mode":"mle_curve","dist":"uniform","n_sample":40,"bias":"biased","subtitle_zh":"把试探上界移到样本最大值两边。若模型规定支集必须严格小于上界，原来的端点还能取到吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -530,7 +542,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t04",
-      "name_zh": "离散二项/几何与连续指数/Rayleigh 分布 MLE 完整推导与矩估计对比",
+      "name_zh": "不同模型的矩估计与极大似然估计",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -553,7 +565,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_vs_mle_confuse",
-        "up_mle_log_prod_to_sum"
+        "up_mle_log_prod_to_sum",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -562,7 +575,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"exponential","n_sample":40,"theta_try":1.64}
+        "default_params": {"mode":"mom_vs_mle","dist":"exponential","n_sample":40,"theta_try":1.6}
       },
       "template_quality": "dedicated_verified"
     },
@@ -571,7 +584,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t05",
-      "name_zh": "双参数正态总体对数似然偏导联立导出 $\\hat{\\mu}=\\bar{X}, \\hat{\\sigma}^2_{\\text{MLE}}=\\frac{1}{n}\\sum(X_i-\\bar{X})^2$",
+      "name_zh": "均值与方差均未知时的正态极大似然估计",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -605,7 +618,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_var_biased_n",
-        "up_mle_log_prod_to_sum"
+        "up_mle_log_prod_to_sum",
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -614,7 +628,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":30,"bias":"biased"}
+        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":30,"bias":"biased","subtitle_zh":"曲线按已知标准差 0.85 画出。另把方差也作为未知参数，由完整似然先求均值，再检验方差估计使用哪个分母。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -623,7 +637,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t05",
-      "name_zh": "已知 $\\mu$ 求 $\\sigma^2$ MLE（分母 $n$ 却无偏！）vs 未知 $\\mu$ 时 MLE 有偏对比",
+      "name_zh": "正态总体均值信息对方差估计的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -649,7 +663,8 @@
       ],
       "misconception_codes": [
         "up_mle_var_biased_n",
-        "up_sample_var_n_vs_n1"
+        "up_sample_var_n_vs_n1",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -658,7 +673,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":40,"theta_true":1.16}
+        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":40,"theta_true":1.2,"subtitle_zh":"观察同一组样本的两种方差估计。总体均值已知时应围绕哪个值求平方和？比较相应的期望。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -667,7 +682,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t05",
-      "name_zh": "一般双参数密度族（如对数正态、双参指数）偏导联立求 MLE",
+      "name_zh": "平移指数与对数正态模型的双参数似然",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -688,8 +703,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_mle_log_prod_to_sum",
-        "up_mle_second_deriv_skip"
+        "up_mle_log_deriv_miss",
+        "up_mom_vs_mle_confuse",
+        "up_mle_log_prod_to_sum"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -698,7 +714,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"exponential","n_sample":15,"bias":"biased"}
+        "default_params": {"mode":"mle_curve","dist":"exponential","n_sample":15,"bias":"biased","subtitle_zh":"从无平移指数似然开始。若增加位置参数，支集约束会如何改变？对数正态模型则先检查所有观测是否为正。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -707,7 +723,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t06",
-      "name_zh": "识别参数出现在支集边界的非正则似然函数（严禁盲目令 $\\ell'(\\theta)=0$！）",
+      "name_zh": "参数影响支集时的似然最大化",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -730,7 +746,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_log_deriv_miss",
-        "up_mle_second_deriv_skip"
+        "up_mle_second_deriv_skip",
+        "up_rv_func_support_drop"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -739,7 +756,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":20,"bias":"biased","theta_true":0.2}
+        "default_params": {"mode":"mle_curve","dist":"uniform","n_sample":20,"bias":"biased","theta_true":2,"subtitle_zh":"先找让所有样本都落在闭支集内的上界范围。从范围左端开始，增大上界时均匀似然如何变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -748,7 +765,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t06",
-      "name_zh": "$U(0,\\theta)$ 与 $U(\\theta_1,\\theta_2)$ 指示域约束转化及单调极值 $\\hat{\\theta}=\\max X_i$ 推导",
+      "name_zh": "单端与双端未知的均匀分布似然",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -774,7 +791,8 @@
       ],
       "misconception_codes": [
         "up_mle_log_deriv_miss",
-        "up_mom_vs_mle_confuse"
+        "up_mom_vs_mle_confuse",
+        "up_rv_func_support_drop"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -783,7 +801,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":20,"bias":"biased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":20,"bias":"biased","subtitle_zh":"先固定左端为 0，再允许两个闭端点都未知。哪一个最短区间能包含全部样本？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -792,7 +810,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t06",
-      "name_zh": "平移指数分布 $f(x)=\\lambda e^{-\\lambda(x-\\theta)}\\mathbf{1}_{x\\ge\\theta}$ 边界+导数混合型 MLE",
+      "name_zh": "平移指数分布的位置与率的联合估计",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -815,7 +833,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_log_deriv_miss",
-        "up_exp_memoryless_err"
+        "up_exp_memoryless_err",
+        "up_mle_log_prod_to_sum"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -824,7 +843,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"exponential","n_sample":40,"theta_true":4.04}
+        "default_params": {"mode":"mle_curve","dist":"exponential","n_sample":40,"theta_true":4.0,"subtitle_zh":"图中起点为零。若改成未知起点且包含左端，样本最小值如何约束它？选好起点后再估计指数率。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -833,7 +852,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t06",
-      "name_zh": "截尾寿命数据（右删失试验）下的混合似然函数构造与参数 MLE 建模",
+      "name_zh": "指数寿命的右删失似然与失效率估计",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -856,7 +875,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_log_prod_to_sum",
-        "up_mle_log_deriv_miss"
+        "up_mle_log_deriv_miss",
+        "up_exp_memoryless_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -865,7 +885,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":60,"theta_true":3.08}
+        "default_params": {"mode":"mle_curve","dist":"exponential","n_sample":60,"theta_true":3.1,"subtitle_zh":"比较完整样本与时刻 1 右删失的失效率估计。未失效的样本只贡献观察时长。若无失效，正率范围内有无极大值？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -874,7 +894,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t07",
-      "name_zh": "MLE 替换不变性：$\\widehat{g(\\theta)}_{\\text{MLE}}=g(\\hat{\\theta}_{\\text{MLE}})$（如求 $P(X>c)$ 或 $\\sigma$ 的 MLE）",
+      "name_zh": "极大似然估计的函数不变性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -897,7 +917,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mle_invariance_miss",
-        "up_mom_vs_mle_confuse"
+        "up_mom_vs_mle_confuse",
+        "up_lotus_nonlinear_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -906,7 +927,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":40,"theta_try":3.08,"theta_true":0.2}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":40,"theta_try":3.1,"theta_true":0.2,"subtitle_zh":"估计均值的平方时，把极大似然估计代入平方函数。即使变换非单射，如何用参数原像上的似然上确界说明结论？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -915,7 +936,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t07",
-      "name_zh": "警示无偏性不具备非线性不变性（$E(\\hat{\\theta})=\\theta \\not\\implies E(\\hat{\\theta}^2)=\\theta^2$）",
+      "name_zh": "极大似然不变性与非线性变换后的偏差",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -941,7 +962,8 @@
       ],
       "misconception_codes": [
         "up_mle_invariance_miss",
-        "up_lotus_nonlinear_swap"
+        "up_lotus_nonlinear_swap",
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -950,7 +972,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":30,"theta_try":1.16}
+        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":30,"theta_try":1.2,"subtitle_zh":"正态均值的样本均值估计无偏。将它平方，比较平方的期望与均值的平方。差值与样本量有何关系？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -959,7 +981,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t07",
-      "name_zh": "矩估计可能落在参数可行域外或无解（如 $U(0,\\theta)$ 出现 $2\\bar{x}<\\max x_i$）辨析",
+      "name_zh": "矩方程有无解与观测约束",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -982,7 +1004,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_vs_mle_confuse",
-        "up_mle_log_deriv_miss"
+        "up_mle_log_deriv_miss",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -991,7 +1014,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":40,"theta_try":1.64,"theta_true":0.2}
+        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":40,"theta_try":1.6,"theta_true":0.2,"subtitle_zh":"比较均匀分布的矩估计与样本最大值。方程有解是否就能保证估出的支集包含全部样本？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1000,7 +1023,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t08",
-      "name_zh": "无偏性 $E(\\hat{\\theta})=\\theta$ 检验与给有偏估计（如 $X_{(n)}$ 估 $U(0,\\theta)$）乘常数纠偏",
+      "name_zh": "无偏性与比例偏差的校正",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1025,7 +1048,8 @@
       ],
       "misconception_codes": [
         "up_sample_var_n_vs_n1",
-        "up_mle_var_biased_n"
+        "up_mle_var_biased_n",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1043,7 +1067,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t08",
-      "name_zh": "线性组合估计 $\\sum c_i X_i$ 无偏充要条件 $\\sum c_i=1$ 判定",
+      "name_zh": "线性组合对任意总体均值无偏的权重条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1068,7 +1092,8 @@
       ],
       "misconception_codes": [
         "up_unbiased_lin_comb_sum1",
-        "up_sample_var_n_vs_n1"
+        "up_var_scale_no_square",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1077,7 +1102,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":6,"bias":"unbiased"}
+        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":6,"bias":"unbiased","subtitle_zh":"从图中的样本均值出发。若改用带权和，要对所有均值都无偏，所有权重之和应满足什么条件？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1108,8 +1133,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_unbiased_lin_comb_sum1",
-        "up_var_scale_no_square"
+        "up_ci_pooled_var_sw_err",
+        "up_sample_var_n_vs_n1",
+        "up_unbiased_lin_comb_sum1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1118,7 +1144,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":40,"bias":"biased"}
+        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":40,"bias":"biased","subtitle_zh":"用图中的 S² 表示一组的无偏方差估计。再取独立第二组。要最小化无偏加权估计的方差，应比较哪两个估计方差？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1127,7 +1153,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t08",
-      "name_zh": "检验二次型统计量 $c\\sum(X_{i+1}-X_i)^2$ 或无偏估 $\\mu^2$ 的偏差校正",
+      "name_zh": "相邻差平方和与均值平方的无偏估计",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -1148,8 +1174,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_expect_var_e_x2_err",
-        "up_mle_invariance_miss"
+        "up_var_scale_no_square",
+        "up_sample_var_n_vs_n1",
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1158,7 +1185,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mle_curve","dist":"normal","n_sample":10,"bias":"unbiased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","n_sample":10,"bias":"unbiased","subtitle_zh":"用离差平方和核对 S²，再把相邻差平方展开。相邻两项可能共享观测，求期望时是否需要它们独立？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1167,7 +1194,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t09",
-      "name_zh": "有效性：同为无偏估计时比较 $\\mathrm{Var}(\\hat{\\theta}_1)<\\mathrm{Var}(\\hat{\\theta}_2)$（等权 $\\bar{X}$ 最优）",
+      "name_zh": "同方差独立观测的线性无偏估计与等权最优性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1189,8 +1216,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_var_scale_no_square",
         "up_unbiased_lin_comb_sum1",
-        "up_var_scale_no_square"
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1199,7 +1227,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":20,"bias":"biased"}
+        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":20,"bias":"biased","subtitle_zh":"对独立同方差观测，先限定线性估计无偏，再比较权重平方和。图中的等权均值为何能达到下界？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1208,7 +1236,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t09",
-      "name_zh": "均方误差 $\\mathrm{MSE}(\\hat{\\theta})=\\mathrm{Var}(\\hat{\\theta})+[\\mathrm{Bias}(\\hat{\\theta})]^2$ 偏差-方差权衡计算",
+      "name_zh": "用均方误差比较有偏与无偏估计",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1232,7 +1260,8 @@
       ],
       "misconception_codes": [
         "up_mle_var_biased_n",
-        "up_expect_var_e_x2_err"
+        "up_expect_var_e_x2_err",
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1241,7 +1270,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":40,"theta_try":3.08}
+        "default_params": {"mode":"criteria_target","dist":"normal","n_sample":40,"theta_try":3.1}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1250,7 +1279,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t09",
-      "name_zh": "比较 $U(0,\\theta)$ 纠偏 MLE $\\frac{n+1}{n}X_{(n)}$ 与矩估计 $2\\bar{X}$ 的方差量级（$O(n^{-2})$ vs $O(n^{-1})$）",
+      "name_zh": "均匀上界的校正极值估计与矩估计",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1272,7 +1301,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_mom_vs_mle_confuse",
-        "up_max_min_cdf_power"
+        "up_max_min_cdf_power",
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1281,7 +1311,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":60,"theta_try":2.12}
+        "default_params": {"mode":"mom_vs_mle","dist":"uniform","n_sample":60,"theta_try":2.1}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1290,7 +1320,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t10",
-      "name_zh": "相合性 $\\hat{\\theta}_n\\xrightarrow{P}\\theta$ 定义与切比雪夫充分条件（渐近无偏+方差趋零）",
+      "name_zh": "相合性的定义、充分判据与反例",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1313,7 +1343,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_consistency_vs_unbiased",
-        "up_chebyshev_bound_dir"
+        "up_chebyshev_bound_dir",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1322,7 +1353,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"consistency","bias":"unbiased","dist":"normal","n_sample":30,"theta_true":3.56}
+        "default_params": {"mode":"consistency","bias":"unbiased","dist":"normal","n_sample":30,"theta_true":3.6}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1331,7 +1362,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t10",
-      "name_zh": "证明 $\\bar{X}$、$S^2$ 与有偏 $\\hat{\\sigma}^2_{\\text{MLE}}$ 的相合性及反例 $X_1$（无偏不相合）",
+      "name_zh": "均值、方差和极值估计的相合性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1355,7 +1386,8 @@
       ],
       "misconception_codes": [
         "up_consistency_vs_unbiased",
-        "up_mle_var_biased_n"
+        "up_mle_var_biased_n",
+        "up_chebyshev_bound_dir"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1364,7 +1396,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"consistency","bias":"biased","dist":"normal","n_sample":30,"theta_try":2.6}
+        "default_params": {"mode":"consistency","bias":"biased","dist":"normal","n_sample":30,"theta_try":2.6,"subtitle_zh":"先跟踪正态样本均值和方差估计。再换成均匀模型，观察极值随样本量变化。有限路径是否足以证明相合性？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1373,7 +1405,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u08",
       "topic_id": "u_prob.u08.t10",
-      "name_zh": "综合评选多候选估计量的无偏、有效、相合三维诊断决策",
+      "name_zh": "比较估计量的无偏性、方差与相合性",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1396,7 +1428,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_consistency_vs_unbiased",
-        "up_unbiased_lin_comb_sum1"
+        "up_unbiased_lin_comb_sum1",
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1405,7 +1438,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"consistency","bias":"unbiased","dist":"normal","n_sample":60,"theta_try":1.64}
+        "default_params": {"mode":"consistency","bias":"unbiased","dist":"normal","n_sample":60,"theta_try":1.6}
       },
       "template_quality": "dedicated_verified"
     }

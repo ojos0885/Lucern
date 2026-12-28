@@ -31,7 +31,8 @@
       ],
       "misconception_codes": [
         "up_pmf_pdf_norm_const",
-        "up_discrete_marginal_row_col"
+        "up_discrete_marginal_row_col",
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -75,8 +76,9 @@
         "u_prob.m3.k1"
       ],
       "misconception_codes": [
-        "up_discrete_marginal_row_col",
-        "up_sampling_replace_mix"
+        "up_cond_vs_joint_swap",
+        "up_sampling_replace_mix",
+        "up_discrete_marginal_row_col"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -85,7 +87,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"c_sum":0.8},
+        "default_params": {"c_sum":2},
         "scene_id": "u_prob.u03.t01.joint_pmf_grid"
       },
       "template_quality": "dedicated_verified"
@@ -117,7 +119,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_joint_pdf_region_lim",
+        "up_cdf_left_vs_right_cont",
+        "up_discrete_marginal_row_col",
         "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
@@ -127,7 +130,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"c_sum":1.0},
+        "default_params": {"c_sum":2.4},
         "scene_id": "u_prob.u03.t01.joint_pmf_grid"
       },
       "template_quality": "dedicated_verified"
@@ -160,7 +163,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_joint_cdf_rect_sign",
-        "up_cdf_left_vs_right_cont"
+        "up_cdf_left_vs_right_cont",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -179,7 +183,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u03",
       "topic_id": "u_prob.u03.t02",
-      "name_zh": "联合 CDF 求极限得边缘 CDF 及二阶混合偏导 $\\frac{\\partial^2 F}{\\partial x\\partial y}=f(x,y)$",
+      "name_zh": "联合分布函数的边缘极限与连续密度的混合偏导恢复",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -216,7 +220,8 @@
       ],
       "misconception_codes": [
         "up_joint_cdf_mixed_deriv",
-        "up_joint_cdf_rect_sign"
+        "up_joint_cdf_rect_sign",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -257,7 +262,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_joint_cdf_rect_sign",
-        "up_cdf_three_props_miss"
+        "up_cdf_three_props_miss",
+        "up_cdf_left_vs_right_cont"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -276,7 +282,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u03",
       "topic_id": "u_prob.u03.t03",
-      "name_zh": "离散联合表行汇总得 $P(X=x_i)$、列汇总得 $P(Y=y_j)$",
+      "name_zh": "二维离散表的行列标记与边缘概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -301,7 +307,8 @@
       ],
       "misconception_codes": [
         "up_discrete_marginal_row_col",
-        "up_pmf_pdf_norm_const"
+        "up_pmf_pdf_norm_const",
+        "up_cond_vs_joint_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -343,7 +350,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_discrete_marginal_row_col",
-        "up_prob_out_of_bounds"
+        "up_pmf_pdf_norm_const",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -385,7 +393,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_discrete_marginal_row_col",
-        "up_uncorr_vs_indep_trap"
+        "up_uncorr_vs_indep_trap",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -429,7 +438,8 @@
       ],
       "misconception_codes": [
         "up_joint_pdf_region_lim",
-        "up_pmf_pdf_norm_const"
+        "up_pmf_pdf_norm_const",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -438,7 +448,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"rect_indep","axis":"fx","pos":1.0}
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.4,"subtitle_zh":"图中单位正方形内密度为 1。改变切片方向，比较两个边缘密度的积分。再改为三角形，解释常数为何变为 2。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -493,7 +503,8 @@
       ],
       "misconception_codes": [
         "up_joint_pdf_region_lim",
-        "up_marginal_int_var_swap"
+        "up_marginal_int_var_swap",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -502,7 +513,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":1.0}
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.6,"subtitle_zh":"用切片穿入与穿出的坐标描述支集。再加上 X+Y≤1，哪一段要保留？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -535,8 +546,9 @@
         "u_prob.m3.k2"
       ],
       "misconception_codes": [
+        "up_geom_prob_measure_err",
         "up_joint_pdf_region_lim",
-        "up_geom_prob_measure_err"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -545,7 +557,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":0.3}
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.3,"subtitle_zh":"将三角形内每条竖切片的长度与联合密度 2 相乘。如何用面积比直接求 X≤0.3 的概率？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -576,7 +588,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_joint_pdf_region_lim",
-        "up_marginal_int_var_swap"
+        "up_marginal_int_var_swap",
+        "up_geom_prob_measure_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -585,7 +598,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.69}
+        "default_params": {"mode":"trapezoid","axis":"fx","pos":0.69,"subtitle_zh":"先用梯形练习从边界读出切片上下限。若上界换成抛物线，改用横向切片时要怎样求交点？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -619,7 +632,8 @@
       ],
       "misconception_codes": [
         "up_marginal_int_var_swap",
-        "up_joint_pdf_region_lim"
+        "up_joint_pdf_region_lim",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -662,7 +676,8 @@
       ],
       "misconception_codes": [
         "up_marginal_int_var_swap",
-        "up_joint_pdf_region_lim"
+        "up_joint_pdf_region_lim",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -705,7 +720,8 @@
       ],
       "misconception_codes": [
         "up_marginal_int_var_swap",
-        "up_rv_func_support_drop"
+        "up_rv_func_support_drop",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -746,7 +762,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_marginal_int_var_swap",
-        "up_exp_memoryless_err"
+        "up_exp_memoryless_err",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -755,7 +772,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":0.1}
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.1,"subtitle_zh":"图上的三角形有界。若改成第一象限中 y 大于 x 的无界区域，为什么常密度不再可行？请给出指数衰减时的竖向积分限。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -788,7 +805,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_discrete_marginal_row_col",
-        "up_cond_vs_joint_swap"
+        "up_cond_vs_joint_swap",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -832,7 +850,8 @@
       ],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_discrete_marginal_row_col"
+        "up_discrete_marginal_row_col",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -874,7 +893,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_binom_poisson_param",
-        "up_cond_vs_joint_swap"
+        "up_cond_vs_joint_swap",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -918,7 +938,8 @@
       ],
       "misconception_codes": [
         "up_cond_pdf_denom_miss",
-        "up_marginal_int_var_swap"
+        "up_marginal_int_var_swap",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -927,7 +948,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":1.76}
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.76,"subtitle_zh":"用左图的联合密度除以右图的正边缘密度，得到竖切片上的条件密度。若切片为空，这个比值还能用吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -961,7 +982,8 @@
       ],
       "misconception_codes": [
         "up_cond_pdf_denom_miss",
-        "up_joint_pdf_region_lim"
+        "up_joint_pdf_region_lim",
+        "up_marginal_int_var_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -970,7 +992,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"rect_indep","axis":"fx","pos":1.38}
+        "default_params": {"mode":"trapezoid","axis":"fx","pos":0.38,"subtitle_zh":"把横坐标固定在梯形底边内部。先读出竖向切片长度，再写出条件均匀密度及其取值范围。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1004,7 +1026,8 @@
       ],
       "misconception_codes": [
         "up_cond_pdf_denom_miss",
-        "up_cond_vs_joint_swap"
+        "up_cond_vs_joint_swap",
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1013,7 +1036,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":0.15}
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.15,"subtitle_zh":"给定图中的横坐标，求纵坐标不超过 0.8 的条件概率。先裁剪竖切片，再与完整切片比较。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1045,7 +1068,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_cond_pdf_denom_miss",
-        "up_marginal_int_var_swap"
+        "up_marginal_int_var_swap",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1054,7 +1078,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fy","pos":0.3}
+        "default_params": {"mode":"triangle","axis":"fy","pos":0.3,"subtitle_zh":"先沿竖切片写出边缘与条件密度的乘积，再切回横切片，核对另一边缘。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1089,7 +1113,8 @@
       ],
       "misconception_codes": [
         "up_biv_normal_param_read",
-        "up_normal_std_var_sd"
+        "up_normal_std_var_sd",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1133,7 +1158,8 @@
       ],
       "misconception_codes": [
         "up_biv_normal_param_read",
-        "up_normal_std_var_sd"
+        "up_normal_std_var_sd",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1174,7 +1200,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_biv_normal_param_read",
-        "up_uncorr_vs_indep_trap"
+        "up_uncorr_vs_indep_trap",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1183,7 +1210,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"rho":-0.8},
+        "default_params": {"rho":0.0,"subtitle_zh":"图从标准边缘且相关系数为零的联合正态开始。另取 Y=SX，S 为独立、公平的随机符号。两个边缘是否改变？在图上画出新支撑，检查联合正态性。","subtitle_en":"Begin with a joint normal law with standard marginals and zero correlation. Now set Y=SX with an independent fair random sign S. Do the marginals change? Sketch the new support and check joint normality."},
         "scene_id": "u_prob.u03.t08.bivar_norm_contours"
       },
       "template_quality": "dedicated_verified"
@@ -1217,7 +1244,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_biv_normal_cond_var",
-        "up_biv_normal_param_read"
+        "up_biv_normal_param_read",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1262,6 +1290,7 @@
       ],
       "misconception_codes": [
         "up_biv_normal_cond_var",
+        "up_biv_normal_param_read",
         "up_normal_std_var_sd"
       ],
       "verifier_binding": {
@@ -1281,7 +1310,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u03",
       "topic_id": "u_prob.u03.t09",
-      "name_zh": "条件方差缩小因子 $(1-\\rho^2)$ 与线性回归直觉衔接",
+      "name_zh": "联合正态的条件方差与线性回归",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -1304,7 +1333,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_biv_normal_cond_var",
-        "up_reg_r2_causation_trap"
+        "up_reg_r2_causation_trap",
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1349,7 +1379,8 @@
       ],
       "misconception_codes": [
         "up_total_prob_branch_miss",
-        "up_cond_pdf_denom_miss"
+        "up_cond_pdf_denom_miss",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1393,7 +1424,8 @@
       ],
       "misconception_codes": [
         "up_total_expect_var_drop",
-        "up_cond_pdf_denom_miss"
+        "up_cond_pdf_denom_miss",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1437,7 +1469,8 @@
       ],
       "misconception_codes": [
         "up_total_expect_var_drop",
-        "up_expect_var_e_x2_err"
+        "up_expect_var_e_x2_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1446,7 +1479,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"p_mix":0.15},
+        "default_params": {"p_mix":0.15,"subtitle_zh":"两条虚线为标准差均为 1 的正态密度分别乘权重 p、1−p，均值为 −μ 与 μ。先按分支取条件均值，再类比随机项数之和如何先对项数条件化。","subtitle_en":"Dashed densities with unit standard deviation and means −μ and μ have weights p and 1−p. Average the conditional means, then consider how to condition on the number of terms in a random sum."},
         "scene_id": "u_prob.u03.t10.total_expectation_var"
       },
       "template_quality": "dedicated_verified"
@@ -1480,7 +1513,8 @@
       ],
       "misconception_codes": [
         "up_total_expect_var_drop",
-        "up_expect_var_e_x2_err"
+        "up_expect_var_e_x2_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",

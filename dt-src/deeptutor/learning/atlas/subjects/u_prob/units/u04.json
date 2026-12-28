@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t01",
-      "name_zh": "独立充要条件 $F(x,y)=F_X(x)F_Y(y)$ 与支撑域必为矩形的秒判法",
+      "name_zh": "独立性的分解判据与联合支撑范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -32,7 +32,8 @@
       ],
       "misconception_codes": [
         "up_indep_nonrect_support",
-        "up_uncorr_vs_indep_trap"
+        "up_uncorr_vs_indep_trap",
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -76,7 +77,8 @@
       ],
       "misconception_codes": [
         "up_discrete_marginal_row_col",
-        "up_indep_nonrect_support"
+        "up_indep_nonrect_support",
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -85,7 +87,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.05}
+        "default_params": {"mode":"rect_indep","axis":"fy","pos":0.5,"subtitle_zh":"把单位正方形分成等面积小格。比较每格概率与相应行列边缘之积。换成三角形后哪些格会失去这种性质？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -94,7 +96,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t01",
-      "name_zh": "连续联合密度因子分解检验 $f(x,y)=g(x)h(y)$（含矩形域与非矩形陷阱）",
+      "name_zh": "联合密度的乘积分解与支集条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -119,7 +121,8 @@
       ],
       "misconception_codes": [
         "up_indep_nonrect_support",
-        "up_marginal_int_var_swap"
+        "up_marginal_int_var_swap",
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -160,7 +163,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_pairwise_vs_mutual_indep",
-        "up_indep_nonrect_support"
+        "up_indep_nonrect_support",
+        "up_uncorr_vs_indep_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -169,7 +173,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.3}
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.3,"subtitle_zh":"图中两个坐标独立。各按是否超过 0.5 记为一位，再补一位表示前两位是否相同。三位两两独立能否推出相互独立？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -201,7 +205,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_joint_pdf_region_lim",
-        "up_indep_nonrect_support"
+        "up_indep_nonrect_support",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -245,7 +250,8 @@
       ],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_pairwise_vs_mutual_indep"
+        "up_pairwise_vs_mutual_indep",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -288,7 +294,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_exp_memoryless_err",
-        "up_joint_pdf_region_lim"
+        "up_joint_pdf_region_lim",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -333,7 +340,8 @@
       ],
       "misconception_codes": [
         "up_binom_poisson_param",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -342,8 +350,8 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {},
-        "scene_id": "u_prob.u04.t03.indep_norm_sum"
+        "default_params": {"bias":0.3,"subtitle_zh":"两骰独立，第二枚掷出 j 的概率为 [6+(2j−7)b]/36。柱高为 36 倍概率。固定总和，沿所有拆分累加乘积。若换成两个独立泊松计数，可以怎样用二项式定理合并？","subtitle_en":"The dice are independent. Die two rolls j with probability [6+(2j−7)b]/36. Heights show 36 times probabilities. Add products over splits of each sum. How would the binomial theorem help for two independent Poisson counts?"},
+        "scene_id": "u_prob.u01.t04.classical_counting"
       },
       "template_quality": "dedicated_verified"
     },
@@ -352,7 +360,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t03",
-      "name_zh": "二项可加性（严守同参数 $p$ 且独立！）与独立正态线性组合（方差相加非标准差）",
+      "name_zh": "独立同成功率二项分布的可加性与独立正态线性组合的方差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -378,7 +386,8 @@
       ],
       "misconception_codes": [
         "up_binom_add_diff_p",
-        "up_normal_add_sd_not_var"
+        "up_normal_add_sd_not_var",
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -397,7 +406,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t03",
-      "name_zh": "给定 $X+Y=k$ 时独立泊松条件分布退化为二项分布 $B(k,\\frac{\\lambda_1}{\\lambda_1+\\lambda_2})$",
+      "name_zh": "给定总数时独立泊松计数的二项条件分布",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -421,8 +430,9 @@
         "u_prob.m4.k2"
       ],
       "misconception_codes": [
+        "up_cond_vs_joint_swap",
         "up_binom_poisson_param",
-        "up_cond_vs_joint_swap"
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -431,8 +441,8 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"s1":0.7},
-        "scene_id": "u_prob.u04.t03.indep_norm_sum"
+        "default_params": {"p":0.6,"subtitle_zh":"两个独立泊松计数的率分别为 λ₁ 与 λ₂。给定总数为 4，令 p=λ₁/(λ₁+λ₂)。从联合概率除以总数概率出发，检查图中第一种计数的五个柱高。","subtitle_en":"Two independent Poisson counts have rates λ₁ and λ₂. Given a total of 4, set p=λ₁/(λ₁+λ₂). Divide each joint probability by the probability of the total and check all five bars for the first count."},
+        "scene_id": "u_prob.u03.t06.hier_poisson_binom"
       },
       "template_quality": "dedicated_verified"
     },
@@ -441,7 +451,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t04",
-      "name_zh": "卷积公式 $f_Z(z)=\\int f_X(x)f_Y(z-x)\\,dx$ 推导与支集联立不等式组",
+      "name_zh": "和密度的联合积分与独立条件下的卷积",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -467,7 +477,8 @@
       ],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_joint_pdf_region_lim"
+        "up_joint_pdf_region_lim",
+        "up_indep_nonrect_support"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -521,7 +532,8 @@
       ],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_rv_func_support_drop"
+        "up_rv_func_support_drop",
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -564,7 +576,8 @@
       ],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_rv_func_jacobian_err"
+        "up_rv_func_jacobian_err",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -573,7 +586,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.3}
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.3,"subtitle_zh":"图画 X+Y=z。若改成 X−Y=z，直线斜率如何改变？再用直线与正方形的交点定限。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -605,7 +618,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_total_prob_branch_miss",
-        "up_conv_z_bounds_err"
+        "up_conv_z_bounds_err",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -614,7 +628,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"conv_sum","axis":"fx","pos":1.0}
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":1.0,"subtitle_zh":"图中两个变量都连续。把 X 改成两点变量后，哪两条平移密度应按点概率加权？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -623,7 +637,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t05",
-      "name_zh": "两独立均匀分布之和导出对称/梯形三角分布完整分段密度",
+      "name_zh": "独立均匀变量之和的三角形与梯形密度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -647,7 +661,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_pdf_gt1_illegal_myth"
+        "up_pdf_gt1_illegal_myth",
+        "up_rv_func_support_drop"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -656,7 +671,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.24}
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":1.53,"subtitle_zh":"图中两区间长度均为 1。若把其中一个区间加长，斜切线段的有效横向投影何时不再增长？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -665,7 +680,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t05",
-      "name_zh": "独立均匀+指数与独立同参/异参指数之和（$\\Gamma(2,\\lambda)$ 分布）卷积",
+      "name_zh": "均匀与指数变量的卷积、同率与异率指数变量之和",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -691,7 +706,8 @@
       ],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_exp_memoryless_err"
+        "up_exp_memoryless_err",
+        "up_rv_func_support_drop"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -700,7 +716,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.05}
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.05,"subtitle_zh":"先从两个单位均匀变量的和看卷积定限。若两者改为正半轴上的指数变量，哪些上限会消失？同率时被积式怎样化简？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -709,7 +725,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t05",
-      "name_zh": "卷积结果必做端点连续性与全实轴积分归一自检",
+      "name_zh": "卷积归一化与端点连续性条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -732,7 +748,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_conv_z_bounds_err",
-        "up_pmf_pdf_norm_const"
+        "up_pmf_pdf_norm_const",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -775,7 +792,8 @@
       ],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_event_op_demorgan_err"
+        "up_event_op_demorgan_err",
+        "up_pairwise_vs_mutual_indep"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -819,7 +837,8 @@
       ],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_rv_func_support_drop"
+        "up_pmf_pdf_norm_const",
+        "up_exp_memoryless_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -864,7 +883,8 @@
       ],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_exp_memoryless_err"
+        "up_exp_memoryless_err",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -873,8 +893,8 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n":3},
-        "scene_id": "u_prob.u04.t06.order_stat_minmax"
+        "default_params": {"n":3,"lam":0.8},
+        "scene_id": "u_prob.u04.t09.series_parallel_life"
       },
       "template_quality": "dedicated_verified"
     },
@@ -883,7 +903,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t06",
-      "name_zh": "非同分布独立极值及 $M$ 与 $N$ 联合分布函数 $P(N>x,M\\le y)$ 推导",
+      "name_zh": "非同分布独立变量的极值及联合概率",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -905,7 +925,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_joint_cdf_rect_sign"
+        "up_joint_cdf_rect_sign",
+        "up_pairwise_vs_mutual_indep"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -914,7 +935,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n":4},
+        "default_params": {"n":4,"subtitle_zh":"图中独立样本均服从 [0,1] 上的均匀分布。最大值的分布函数在下方。若各样本仍独立、分布却不同，应把同一概率的 n 次幂换成什么？","subtitle_en":"The independent observations are uniform on [0,1]. The lower CDF is for their maximum. If they remain independent but have different distributions, what replaces the nth power of one probability?"},
         "scene_id": "u_prob.u04.t06.order_stat_minmax"
       },
       "template_quality": "dedicated_verified"
@@ -947,6 +968,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_quotient_prod_jacobian",
+        "up_rv_func_support_drop",
         "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
@@ -956,7 +978,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":0.2}
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.2,"subtitle_zh":"先在正坐标的三角形内按切片定限。对商事件 Y/X≤z，若另一块支集上 X 为负，乘回 X 时怎样改写不等式？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -991,7 +1013,8 @@
       ],
       "misconception_codes": [
         "up_joint_pdf_region_lim",
-        "up_conv_z_bounds_err"
+        "up_conv_z_bounds_err",
+        "up_indep_nonrect_support"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1000,7 +1023,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.1}
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.1,"subtitle_zh":"图示独立均匀情形。对一般联合密度，沿和固定的直线求积分时，为何不能总把被积式拆成边缘密度之积？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1025,7 +1048,8 @@
       ],
       "prerequisite_ids": [
         "u_prob.u04.t07.s1",
-        "u_prob.u02.t09.s1"
+        "u_prob.u02.t09.s1",
+        "u_prob.u04.t02.s1"
       ],
       "soft_reference_ids": [
         "u_calc.u10.t05.s2"
@@ -1044,7 +1068,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_quotient_prod_jacobian",
-        "up_rv_func_jacobian_err"
+        "up_rv_func_jacobian_err",
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1053,7 +1078,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_2d_slice_marginal_v1",
-        "default_params": {"mode":"triangle","axis":"fx","pos":0.69}
+        "default_params": {"mode":"triangle","axis":"fy","pos":0.69,"subtitle_zh":"沿切片求坐标范围，再想象改用半径和极角。同样的半径增量在外圈扫过的面积为何更大？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1088,7 +1113,8 @@
       ],
       "misconception_codes": [
         "up_uncorr_vs_indep_trap",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1107,7 +1133,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u04",
       "topic_id": "u_prob.u04.t08",
-      "name_zh": "经典反例构造：$X\\sim U(-1,1), Y=X^2$ 与单位圆均匀分布不相关但不独立",
+      "name_zh": "平方变换与单位圆盘均匀分布的不相关但不独立反例",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1132,7 +1158,8 @@
       ],
       "misconception_codes": [
         "up_uncorr_vs_indep_trap",
-        "up_indep_nonrect_support"
+        "up_indep_nonrect_support",
+        "up_biv_normal_param_read"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1177,7 +1204,8 @@
       ],
       "misconception_codes": [
         "up_uncorr_vs_indep_trap",
-        "up_biv_normal_param_read"
+        "up_biv_normal_param_read",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1186,8 +1214,8 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a_lim":0.9},
-        "scene_id": "u_prob.u04.t08.uncorr_not_indep"
+        "default_params": {"rho":0.0,"x0":0.6,"subtitle_zh":"X、Y 联合正态，边缘均为标准正态。将 ρ 调至 0，再移动切片 x₀。检查条件均值和方差是否随 x₀ 改变。为什么去掉联合正态假设就不能照此推理？","subtitle_en":"X and Y are jointly normal with standard normal marginals. Set ρ=0 and move the slice x₀. Do the conditional mean and variance change? Why do we need joint normality for this argument?"},
+        "scene_id": "u_prob.u03.t09.bivar_norm_cond"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1222,7 +1250,8 @@
       ],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_conv_z_bounds_err"
+        "up_conv_z_bounds_err",
+        "up_indep_nonrect_support"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1266,7 +1295,8 @@
       ],
       "misconception_codes": [
         "up_max_min_cdf_power",
-        "up_bernoulli_order_combo_miss"
+        "up_bernoulli_order_combo_miss",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1275,7 +1305,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n":2},
+        "default_params": {"n":2,"subtitle_zh":"n 个元件独立且失效率同为 λ。图为至少 1 个存活和全部存活两种极端。若需至少 k 个存活，把时刻 t 的存活件数写成二项变量，应该从哪一项累加？","subtitle_en":"For n independent components with rate λ, the curves show at least one survivor and all surviving. If at least k survivors are required, express the number alive at t as a binomial variable. Where should the sum start?"},
         "scene_id": "u_prob.u04.t09.series_parallel_life"
       },
       "template_quality": "dedicated_verified"
@@ -1310,17 +1340,17 @@
       ],
       "misconception_codes": [
         "up_indep_nonrect_support",
-        "up_mle_log_prod_to_sum"
+        "up_mle_log_prod_to_sum",
+        "up_pairwise_vs_mutual_indep"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
         "checker": "check_uncorr_indep"
       },
       "visualizer_binding": {
-        "engine": "lucern_geom_v1",
-        "template_id": null,
-        "default_params": {"n":3},
-        "scene_id": "u_prob.u04.t09.series_parallel_life"
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"mle_curve","dist":"exponential","theta_true":1.5,"theta_try":1.0,"n_sample":12,"subtitle_zh":"指数样本独立同分布，图上比较不同的率。将联合密度写成乘积再取对数。若存在共同故障原因，哪一步需要重新检查？"}
       },
       "template_quality": "dedicated_verified"
     }

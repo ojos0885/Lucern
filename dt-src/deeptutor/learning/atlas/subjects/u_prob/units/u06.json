@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t01",
-      "name_zh": "依概率收敛 $P(\\lvert Y_n-a\\rvert\\ge\\varepsilon)\\to 0$ 含义与非必然收敛辨析",
+      "name_zh": "依概率收敛与几乎必然收敛",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -31,7 +31,8 @@
       ],
       "misconception_codes": [
         "up_conv_prob_vs_sure",
-        "up_lln_vs_clt_confuse"
+        "up_lln_vs_clt_confuse",
+        "up_chebyshev_bound_dir"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -40,7 +41,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":10}
+        "default_params": {"pop":"exp_skew","n":10,"subtitle_zh":"用多次重复抽样观察同一 n 下偏差超过阈值的频率。要判断几乎必然收敛，还须追踪哪一种无限样本路径？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -74,6 +75,7 @@
       ],
       "misconception_codes": [
         "up_conv_prob_vs_sure",
+        "up_lln_vs_clt_confuse",
         "up_chebyshev_bound_dir"
       ],
       "verifier_binding": {
@@ -83,7 +85,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":2,"seed":9}
+        "default_params": {"pop":"exp_skew","n":2,"seed":9,"subtitle_zh":"先观察均值趋近的常数，再把均值平方。若想改取倒数，还要排除哪种极限值？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -92,7 +94,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t01",
-      "name_zh": "用大数定律破除“连出十次正面下一次必出反面”赌徒谬误",
+      "name_zh": "独立投币的条件概率与赌徒谬误",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -116,7 +118,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_conv_prob_vs_sure",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "up_lln_vs_clt_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -125,7 +128,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":20,"seed":8}
+        "default_params": {"pop":"bernoulli","n":20,"seed":8,"subtitle_zh":"这里独立投币的正面概率为 0.3。比较第 n 次前从未成功和第 n 次首次成功的概率。已知此前全败，下一次的成功概率改变了吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -134,7 +137,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t02",
-      "name_zh": "切比雪夫大数定律条件（独立/不相关且方差一致有界）与证明链",
+      "name_zh": "用切比雪夫不等式证明弱大数定律",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -160,7 +163,8 @@
       ],
       "misconception_codes": [
         "up_chebyshev_bound_dir",
-        "up_lln_vs_clt_confuse"
+        "up_lln_vs_clt_confuse",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -169,7 +173,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":10,"seed":67}
+        "default_params": {"pop":"exp_skew","n":10,"seed":67,"subtitle_zh":"用总体方差除以 n 得到均值方差。对固定正误差套用切比雪夫不等式，为什么上界会趋向零？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -178,7 +182,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t02",
-      "name_zh": "判定给定非同分布序列（如 $\\mathrm{Var}(X_k)=k^\\alpha$）是否服从切比雪夫 LLN",
+      "name_zh": "方差随下标增长时的弱大数定律判据",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -203,7 +207,8 @@
       ],
       "misconception_codes": [
         "up_chebyshev_bound_dir",
-        "up_clt_finite_var_cond"
+        "up_clt_finite_var_cond",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -212,7 +217,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":30,"seed":9}
+        "default_params": {"pop":"exp_skew","n":30,"seed":9,"subtitle_zh":"图中各项方差相同。若换成相互独立但方差不同的观测，应把哪些方差相加再除以 n²？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -243,8 +248,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_expect_var_e_x2_err",
         "up_origin_vs_central_moment",
-        "up_conv_prob_vs_sure"
+        "up_lln_vs_clt_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -253,7 +259,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":1,"seed":9}
+        "default_params": {"pop":"exp_skew","n":1,"seed":9,"subtitle_zh":"想象先将每次观测平方再求均值。应用大数定律需要哪个矩有限？切勿把这一步与样本均值平方混淆。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -262,7 +268,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t03",
-      "name_zh": "伯努利大数定律：频率 $f_n=S_n/n \\xrightarrow{P} p$ 的理论基石",
+      "name_zh": "成功频率的伯努利大数定律",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -288,7 +294,8 @@
       ],
       "misconception_codes": [
         "up_conv_prob_vs_sure",
-        "up_lln_vs_clt_confuse"
+        "up_lln_vs_clt_confuse",
+        "up_chebyshev_bound_dir"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -306,7 +313,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t03",
-      "name_zh": "辛钦大数定律条件（i.i.d. 仅需有限期望 $\\mu$，无需方差存在）辨析",
+      "name_zh": "辛钦大数定律的矩条件与适用范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -331,7 +338,8 @@
       ],
       "misconception_codes": [
         "up_lln_vs_clt_confuse",
-        "up_clt_finite_var_cond"
+        "up_clt_finite_var_cond",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -340,7 +348,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":1}
+        "default_params": {"pop":"exp_skew","n":1,"subtitle_zh":"先看指数样本均值。若换成一阶绝对矩有限而方差无穷的独立同分布样本，大数定律与图中的标准误公式分别还能否使用？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -349,7 +357,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t03",
-      "name_zh": "蒙特卡洛随机投点法积分近似的辛钦大数定律原理",
+      "name_zh": "用独立均匀采样估计定积分",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -374,8 +382,9 @@
         "u_prob.m6.k2"
       ],
       "misconception_codes": [
+        "up_lln_vs_clt_confuse",
         "up_conv_prob_vs_sure",
-        "up_geom_prob_measure_err"
+        "up_expect_abs_conv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -384,7 +393,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":40,"seed":9}
+        "default_params": {"pop":"uniform","n":40,"seed":9,"subtitle_zh":"用单位区间均匀抽样，图中均值对应对函数 f(x)=x 的积分估计。若要求平方函数的积分，样本应先怎样变换？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -393,7 +402,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t04",
-      "name_zh": "林德伯格-莱维 CLT 条件（i.i.d. + 有限非零方差 $\\sigma^2$）与标准化形式",
+      "name_zh": "林德伯格–莱维中心极限定理的条件与收敛形式",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -419,7 +428,8 @@
       ],
       "misconception_codes": [
         "up_clt_finite_var_cond",
-        "up_clt_sqrt_n_scale_err"
+        "up_clt_sqrt_n_scale_err",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -437,7 +447,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t04",
-      "name_zh": "区分样本和 $\\sum X_i\\approx N(n\\mu,n\\sigma^2)$ 与样本均值 $\\bar{X}\\approx N(\\mu,\\sigma^2/n)$ 标准化",
+      "name_zh": "样本和与样本均值的标准化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -463,7 +473,8 @@
       ],
       "misconception_codes": [
         "up_clt_sqrt_n_scale_err",
-        "up_normal_std_var_sd"
+        "up_normal_std_var_sd",
+        "up_lln_vs_clt_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -472,7 +483,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":16,"seed":63}
+        "default_params": {"pop":"exp_skew","n":16,"seed":63,"subtitle_zh":"图中给出均值标准误。改用总和时，中心和标准差要同时乘以多少？比较两个标准化结果。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -481,7 +492,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t04",
-      "name_zh": "电梯载重/零件总长/机器总耗电求和型 CLT 正态查表近似",
+      "name_zh": "用中心极限定理近似总量超限概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -505,8 +516,9 @@
         "u_prob.m6.k3"
       ],
       "misconception_codes": [
+        "up_normal_sym_quantile_err",
         "up_clt_sqrt_n_scale_err",
-        "up_normal_sym_quantile_err"
+        "up_clt_finite_var_cond"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -515,7 +527,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":49}
+        "default_params": {"pop":"exp_skew","n":49,"subtitle_zh":"将总量阈值除以 n 后在均值图上定位。使用正态近似前，检查偏度、样本量和所问尾部。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -524,7 +536,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t04",
-      "name_zh": "利用 CLT 求和分布极限 $\\lim_{n\\to\\infty} P(\\sum X_i \\le n\\mu + c\\sqrt{n})$ 考研压轴题",
+      "name_zh": "样本和在平方根尺度下的概率极限",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -545,8 +557,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_clt_sqrt_n_scale_err",
-        "up_lln_vs_clt_confuse"
+        "up_normal_sym_quantile_err",
+        "up_lln_vs_clt_confuse",
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -555,7 +568,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":3,"seed":9}
+        "default_params": {"pop":"exp_skew","n":3,"seed":9,"subtitle_zh":"将图中均值偏差乘以 √n，比较不同样本量下的理论标准差。若遗漏中心化，会多出什么项？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -564,7 +577,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t05",
-      "name_zh": "LLN（依概率缩向单点 $\\mu$）与 CLT（放大 $\\sqrt{n}$ 现正态钟形）对比",
+      "name_zh": "大数定律与中心极限定理的对象和尺度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -588,7 +601,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_lln_vs_clt_confuse",
-        "up_clt_sqrt_n_scale_err"
+        "up_clt_sqrt_n_scale_err",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -597,7 +611,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":1,"seed":8}
+        "default_params": {"pop":"exp_skew","n":1,"seed":8,"subtitle_zh":"增大样本量，一边看均值如何集中，一边用标准误作单位比较形状。两种观察分别对应什么极限定理？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -606,7 +620,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t05",
-      "name_zh": "柯西分布等方差无穷分布不满足经典 CLT 的边界失效辨析",
+      "name_zh": "柯西分布与强偏态样本的正态近似边界",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -632,7 +646,8 @@
       ],
       "misconception_codes": [
         "up_clt_finite_var_cond",
-        "up_expect_abs_conv_miss"
+        "up_expect_abs_conv_miss",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -641,7 +656,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":16,"seed":8}
+        "default_params": {"pop":"exp_skew","n":16,"seed":8,"subtitle_zh":"图中的指数总体偏斜但方差有限。改成独立标准柯西样本时，为什么连标准误都无法照搬？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -650,7 +665,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t05",
-      "name_zh": "结合交互直方图解释偏态母体经抽样均值快速正态化的经验门槛（$n\\ge 30$）",
+      "name_zh": "从抽样直方图判断正态近似的局限",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -673,7 +688,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_clt_finite_var_cond",
-        "up_clt_sqrt_n_scale_err"
+        "up_clt_sqrt_n_scale_err",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -691,7 +707,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t06",
-      "name_zh": "棣莫弗-拉普拉斯定理：$B(n,p)$ 标准化分母 $\\sqrt{np(1-p)}$（勿漏开方）",
+      "name_zh": "二项计数与成功频率的正态近似",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -717,7 +733,8 @@
       ],
       "misconception_codes": [
         "up_de_moivre_npq_sqrt",
-        "up_clt_sqrt_n_scale_err"
+        "up_clt_sqrt_n_scale_err",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -726,7 +743,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":10,"seed":76}
+        "default_params": {"pop":"bernoulli","n":10,"seed":76}
       },
       "template_quality": "dedicated_verified"
     },
@@ -735,7 +752,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t06",
-      "name_zh": "大样本比例/合格率 $\\hat{p}=S_n/n\\approx N(p, p(1-p)/n)$ 概率近似",
+      "name_zh": "大样本比例的标准误与正态近似",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -759,8 +776,9 @@
         "u_prob.m6.k4"
       ],
       "misconception_codes": [
-        "up_de_moivre_npq_sqrt",
-        "up_normal_std_var_sd"
+        "up_normal_sym_quantile_err",
+        "up_clt_sqrt_n_scale_err",
+        "up_de_moivre_npq_sqrt"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -769,7 +787,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":40,"seed":55}
+        "default_params": {"pop":"bernoulli","n":40,"seed":55}
       },
       "template_quality": "dedicated_verified"
     },
@@ -803,7 +821,8 @@
       ],
       "misconception_codes": [
         "up_clt_continuity_corr_dir",
-        "up_de_moivre_npq_sqrt"
+        "up_de_moivre_npq_sqrt",
+        "up_cdf_left_vs_right_cont"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -812,7 +831,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":30,"seed":80}
+        "default_params": {"pop":"bernoulli","n":30,"seed":80,"subtitle_zh":"用 n 乘图中的成功频率还原整数计数。对计数至多为 k 的事件，正态近似应把上界放在相邻两整数之间的哪里？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -821,7 +840,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t06",
-      "name_zh": "二项分布近似方法决策：泊松近似（$p$ 极小）vs 正态近似（$np,nq\\ge 5$）",
+      "name_zh": "在二项模型中选择正态或泊松近似",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -844,8 +863,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
         "up_binom_poisson_param",
-        "up_de_moivre_npq_sqrt"
+        "up_clt_continuity_corr_dir"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -854,7 +874,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"bernoulli","n":30,"seed":9}
+        "default_params": {"pop":"bernoulli","n":30,"seed":9,"subtitle_zh":"图中成功概率固定为 0.3。若让 n 增大且成功概率逐渐减小，使期望次数保持不变，哪种近似更合适？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -863,7 +883,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t07",
-      "name_zh": "由 CLT 给定误差限 $\\lvert\\bar{X}-\\mu\\rvert\\le\\varepsilon$ 与保证率反求最小样本量 $n$",
+      "name_zh": "用双侧正态近似规划均值估计的样本量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -888,8 +908,9 @@
         "u_prob.m6.k5"
       ],
       "misconception_codes": [
+        "up_ci_sample_size_floor",
         "up_clt_sqrt_n_scale_err",
-        "up_ci_sample_size_floor"
+        "up_upper_vs_lower_quantile"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -898,7 +919,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":4,"seed":9}
+        "default_params": {"pop":"exp_skew","n":4,"seed":9,"subtitle_zh":"将误差限与理论标准误比较。若保持双侧置信水平，想把半宽减半，样本量约需怎样改变？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -907,7 +928,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u06",
       "topic_id": "u_prob.u06.t07",
-      "name_zh": "航班超售/考场座位/共享设备冗余容量设计与风险概率平衡",
+      "name_zh": "二项需求的超载概率与容量设计",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -932,7 +953,8 @@
       ],
       "misconception_codes": [
         "up_de_moivre_npq_sqrt",
-        "up_clt_continuity_corr_dir"
+        "up_clt_continuity_corr_dir",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -941,7 +963,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":16,"seed":9}
+        "default_params": {"pop":"bernoulli","n":16,"seed":9,"subtitle_zh":"把 n 次试验中的成功解释为有需求。超过容量 k 对应的均值阈值是多少？连续性修正后再换算一次。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -976,7 +998,8 @@
       ],
       "misconception_codes": [
         "up_chebyshev_bound_dir",
-        "up_clt_sqrt_n_scale_err"
+        "up_clt_sqrt_n_scale_err",
+        "up_conv_prob_vs_sure"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -985,7 +1008,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":5,"seed":9}
+        "default_params": {"pop":"exp_skew","n":5,"seed":9,"subtitle_zh":"同一个均值误差限，分别用方差上界和正态分位数规划样本量。哪一种需要近似分布足够准确？"}
       },
       "template_quality": "dedicated_verified"
     }
