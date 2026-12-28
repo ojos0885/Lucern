@@ -4,6 +4,7 @@ import { masterySessionRoute, masterySessionsRoute } from "@/lib/learning-routes
 
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { displaySessionTitle } from "@/lib/session-title";
 import { ArrowRight, Loader2, MessageCircle, Plus, Radio } from "lucide-react";
 
 import type { TopicSession } from "@/lib/learning-api";
@@ -119,7 +120,7 @@ export function SessionCamp({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-medium text-[var(--foreground)]">
-                      {session.title || t("Untitled session")}
+                      {displaySessionTitle(session.title, t("Untitled session"))}
                     </span>
                     <span className="mt-0.5 block truncate text-[11px] text-[var(--muted-foreground)]">
                       {running

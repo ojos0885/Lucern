@@ -5,6 +5,7 @@ import { useState } from "react";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { displaySessionTitle } from "@/lib/session-title";
 import {
   Bookmark,
   CheckCheck,
@@ -226,7 +227,7 @@ export default function QuestionCard({
     entry.source !== "mastery_path"
       ? entry.material_title ||
         entry.section_title ||
-        (entry.source === "partner_chat" ? entry.session_title : "") ||
+        (entry.source === "partner_chat" ? displaySessionTitle(entry.session_title, "") : "") ||
         entry.origin_ref ||
         ""
       : "";
@@ -675,7 +676,7 @@ export default function QuestionCard({
             ) : null}
             {showSessionLink ? (
               sessionHref ? (
-                <Tooltip label={session?.title || entry.session_title || t("Original conversation")}>
+                <Tooltip label={displaySessionTitle(session?.title || entry.session_title, t("Original conversation"))}>
                   <Link
                     href={sessionHref}
                     data-chain-link="message"
@@ -768,7 +769,7 @@ export default function QuestionCard({
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-muted/40 px-2 py-0.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
               >
                 <ExternalLink size={10} />
-                {entry.session_title || t("Original Session")}
+                {displaySessionTitle(entry.session_title, t("Original Session"))}
               </Link>
             )}
             {independentProvenance && (

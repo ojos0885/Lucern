@@ -17,12 +17,33 @@ it("keeps curriculum math readable in recents without changing the stored or edi
   const label = displaySessionTitle(original, "新对话");
   expect(label).not.toMatch(/[$\\]/);
   expect(label).toMatch(/(ε|ϵ)-N/);
-  render(<OrganizedSessionList sessions={[session]} recents activeSessionId={null}
-    onSelect={vi.fn()} onRename={vi.fn()} onDelete={vi.fn()} onOrganize={vi.fn()} />);
+  const props = {
+    sessions: [session], activeSessionId: null,
+    onSelect: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(), onOrganize: vi.fn(),
+  };
+  const { rerender } = render(<OrganizedSessionList {...props} recents />);
   expect(screen.getByText(label)).toBeVisible();
+  const timeline = {
+    sort: "updatedAt" as const, searching: true, limit: 30,
+    setSort: vi.fn(), setSearching: vi.fn(), setQuery: vi.fn(), more: vi.fn(),
+  };
+  for (const query of ["\\varepsilon", label]) {
+    rerender(<OrganizedSessionList {...props} timeline={{ ...timeline, query }} />);
+    expect(screen.getByText(label)).toBeVisible();
+  }
+  rerender(<OrganizedSessionList {...props} timeline={{ ...timeline, query: "polar" }} />);
+  expect(screen.queryByText(label)).toBeNull();
   expect(session.title).toBe(original);
   for (const plain of ["C:\\Users\\class_A", "Budget $10 to $20", "Lab_report_03"]) {
     expect(displaySessionTitle(plain, "New")).toBe(plain);
   }
   expect(displaySessionTitle("model_v2 (cost $12)", "新对话")).toBe("model_v2 (cost $12)");
+});
+
+it("renders grouped function arguments without treating two prices as math", () => {
+  expect(displaySessionTitle(String.raw`导数 \(f(x)=x^2\)`, "New")).toBe("导数 f(x)=x²");
+  expect(displaySessionTitle(String.raw`值域 \[f([0,1])\]`, "New")).toBe("值域 f([0,1])");
+  for (const title of ["$10+$20", "A_$12/$18", "Cost $3.50 to $4.50", "C:\\class_A\\unit_1"]) {
+    expect(displaySessionTitle(title, "New")).toBe(title);
+  }
 });

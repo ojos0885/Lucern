@@ -521,7 +521,7 @@ export default function OrganizedSessionList({
             />
           ) : (
             <Tooltip
-              label={`${t("Conversation")}: ${isPlaceholderSessionTitle(session.title) ? placeholderLabel : session.title}`}
+              label={`${t("Conversation")}: ${displaySessionTitle(session.title, placeholderLabel)}`}
               side="top"
               className="min-w-0 flex-1"
             >

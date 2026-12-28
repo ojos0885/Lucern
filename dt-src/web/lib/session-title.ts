@@ -20,7 +20,11 @@ export function displaySessionTitle(
   if (isPlaceholderSessionTitle(title)) return placeholderLabel;
   const text = (title ?? "").trim();
   return text.replace(
-    /\$\$[^$\n]+\$\$|(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$|\\\([^()\n]*\\\)|\\\[[^\]\n]*\\\]/g,
-    (formula) => stripMathDelimitersToPlainText(formula) || formula,
+    /(?<!\\)(?:\$\$[^$\n]+\$\$|\$(?!\s)[^$\n]+?(?<![\s\\])\$(?!\d)|\\\([^\n]*?\\\)|\\\[[^\n]*?\\\])/g,
+    (formula) => {
+      // Only the escaped delimiters are special. Keep parentheses in f(x).
+      const body = formula.startsWith("\\") ? formula.slice(2, -2) : formula;
+      return stripMathDelimitersToPlainText(body) || formula;
+    },
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowRight, BookOpen, MessageSquare, PlayCircle, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { displaySessionTitle } from "@/lib/session-title";
 import {
   clearContinueDismissed,
   continueActionLabelKey,
@@ -165,7 +166,7 @@ function ContinueLearningForOwner({
         data-resume-session=""
       >
         <MessageSquare size={15} aria-hidden="true" className="shrink-0" />
-        <span className="min-w-0 truncate">{session.title || t("Continue conversation")}</span>
+        <span className="min-w-0 truncate">{displaySessionTitle(session.title, t("Continue conversation"))}</span>
         <span className="shrink-0 text-xs text-[var(--muted-foreground)]">{t("Continue conversation")}</span>
       </Link>
     ) : null;
@@ -248,7 +249,7 @@ function ContinueLearningForOwner({
               </div>
             ) : session ? (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="min-w-0 flex-1 truncate text-xs text-[var(--foreground)]">{session.title}</span>
+                <span className="min-w-0 flex-1 truncate text-xs text-[var(--foreground)]">{displaySessionTitle(session.title, t("Continue conversation"))}</span>
                 <Link className={`${linkClass} text-[var(--primary)] hover:bg-[var(--muted)]`} href={`/chat/${encodeURIComponent(session.session_id)}`}>{t("Continue conversation")}<ArrowRight size={15} aria-hidden="true" /></Link>
               </div>
             ) : (
@@ -317,7 +318,7 @@ function ContinueLearningForOwner({
           </div>
         ) : session ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="min-w-0 flex-1 break-words text-sm text-[var(--foreground)]">{session.title}</span>
+            <span className="min-w-0 flex-1 break-words text-sm text-[var(--foreground)]">{displaySessionTitle(session.title, t("Continue conversation"))}</span>
             <Link className={`${linkClass} text-[var(--primary)] hover:bg-[var(--muted)]`} href={`/chat/${encodeURIComponent(session.session_id)}`}>{t("Continue conversation")}<ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
         ) : hideNetworkWelcome ? (

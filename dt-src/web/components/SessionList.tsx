@@ -17,7 +17,7 @@ import {
   getDayGroupKey,
   type DayGroupKey,
 } from "@/lib/relative-time";
-import { isPlaceholderSessionTitle } from "@/lib/session-title";
+import { displaySessionTitle, isPlaceholderSessionTitle } from "@/lib/session-title";
 
 interface SessionListProps {
   sessions: SessionSummary[];
@@ -197,7 +197,7 @@ export default function SessionList({
                 <span
                   className={`min-w-0 flex-1 truncate text-[13px] ${active ? "font-medium" : ""}`}
                 >
-                  {session.title}
+                  {displaySessionTitle(session.title, placeholderLabel)}
                 </span>
               )}
               <div className="flex shrink-0 items-center gap-px opacity-0 transition-opacity group-hover:opacity-100">
@@ -313,7 +313,7 @@ export default function SessionList({
                                 active ? "font-medium" : "font-normal"
                               }`}
                             >
-                              {session.title}
+                              {displaySessionTitle(session.title, placeholderLabel)}
                             </span>
                           )}
                         </div>
