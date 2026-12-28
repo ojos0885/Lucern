@@ -1020,6 +1020,7 @@ export function ClassicSidebarShell({
                       </div>
                       <SessionList
                         sessions={domainSessions.slice(0, domainLimit)}
+                        masteryTopics={masteryTopics}
                         activeSessionId={activeSessionId}
                         onSelect={onSelectSession}
                         onSelectRow={selectSessionRow}

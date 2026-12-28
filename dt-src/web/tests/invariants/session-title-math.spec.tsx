@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import SessionList from "@/components/SessionList";
 import { expect, it, vi } from "vitest";
 import OrganizedSessionList from "@/components/sessions/OrganizedSessionList";
 import { displaySessionTitle } from "@/lib/session-title";
@@ -46,4 +47,32 @@ it("renders grouped function arguments without treating two prices as math", () 
   for (const title of ["$10+$20", "A_$12/$18", "Cost $3.50 to $4.50", "C:\\class_A\\unit_1"]) {
     expect(displaySessionTitle(title, "New")).toBe(title);
   }
+});
+
+it("leads with the chapter only for a matching course in compact recents", () => {
+  const course = "大学微积分/高等数学";
+  const original = course + " · 逐次核验 $0/0$ 与 $\\infty/\\infty$ 的洛必达法则";
+  const session = {
+    id: "s", session_id: "s", title: original, created_at: 1, updated_at: 1,
+    message_count: 2, last_message: "", content_workspace_id: "math",
+    preferences: { workspace_mode: "mastery_path" as const, mastery_path_id: "course" },
+  };
+  const props = {
+    compact: true, sessions: [session], activeSessionId: "s",
+    masteryTopics: [{ path_id: "course", name: course, content_workspace_id: "math", emoji: "" }],
+    onSelect: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(),
+  };
+  const { rerender } = render(<SessionList {...props} />);
+  const chapter = screen.getByText("逐次核验 0/0 与 ∞/∞ 的洛必达法则");
+  expect(chapter).toBeVisible();
+  expect(chapter.nextElementSibling).toHaveTextContent(course);
+  fireEvent.click(screen.getByRole("button", { name: "Rename chat" }));
+  expect(screen.getByRole("textbox")).toHaveValue(original);
+  fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+  rerender(<SessionList {...props} sessions={[{ ...session, title: "我的错题 · 待订正" }]} />);
+  expect(screen.getByText("我的错题 · 待订正")).toBeVisible();
+  rerender(<SessionList {...props} sessions={[{ ...session, preferences: {} }]} />);
+  expect(screen.getByText(displaySessionTitle(original, ""))).toBeVisible();
+  rerender(<SessionList {...props} sessions={[{ ...session, content_workspace_id: "elsewhere" }]} />);
+  expect(screen.getByText(displaySessionTitle(original, ""))).toBeVisible();
 });
