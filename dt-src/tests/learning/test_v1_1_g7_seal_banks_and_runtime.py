@@ -80,9 +80,13 @@ def test_two_broken_options_fixed_and_end_to_end_grading(tmp_path: Path) -> None
     phys_spec = next(sp for sp in u12["specs"] if sp.get("sub_kc_id") == "h_phys.u12.t01.s2")
     phys_s1 = phys_spec["steps"][0]
     expected_phys_opt = "V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)"
-    assert phys_s1["expected_answer"] == expected_phys_opt
-    assert expected_phys_opt in phys_s1["options"]
-    assert "V_mol = M/ρ，单个分子体积 V0 = M/" not in phys_s1["options"]
+    # Current packs store the complete formula behind a choice key. Keep the
+    # old plain-text sanitizer assertion below for already-installed packs.
+    expected_formula = r"$V_m=M/\rho$，$V_0=M/(\rho N_A)$"
+    wrong_formula = r"$V_m=M\rho$，$V_0=M\rho/N_A$"
+    assert phys_s1["options"][phys_s1["expected_answer"]] == expected_formula
+    assert len(set(phys_s1["options"].values())) == 4
+    assert "V_mol = M/ρ，单个分子体积 V0 = M/" not in phys_s1["options"].values()
 
     assert _sanitize_choice_option_text("S = (√2/4) · S'") == "S = (√2/4) · S'"
     assert _sanitize_choice_option_text("V_mol = M/ρ，单个分子体积 V0 = M/(ρ·N_A)") == expected_phys_opt
@@ -120,18 +124,21 @@ def test_two_broken_options_fixed_and_end_to_end_grading(tmp_path: Path) -> None
     assert res_math_ok["is_correct"] is True
 
     sess_phys = runtime.start_session(path_id="p_phys", atlas_kc_id="h_phys.u12.t01.s2", mode="L1", seed=0)
-    assert expected_phys_opt in sess_phys["steps"][0]["options"]
+    choices = sess_phys["steps"][0]["options"]
+    assert set(choices) == set("ABCD")
+    assert set(choices.values()) == set(phys_s1["options"].values())
+    keys = {text: key for key, text in choices.items()}
     res_phys_wrong = runtime.submit_step(
         session_id=sess_phys["session_id"],
         step_id=sess_phys["steps"][0]["step_id"],
-        answer="V_mol = M·ρ",
+        answer=keys[wrong_formula],
     )
     assert res_phys_wrong["is_correct"] is False
     assert res_phys_wrong["misconception_code"] == "hp_si_base_unit_mix"
     res_phys_ok = runtime.submit_step(
         session_id=sess_phys["session_id"],
         step_id=sess_phys["steps"][0]["step_id"],
-        answer=expected_phys_opt,
+        answer=keys[expected_formula],
     )
     assert res_phys_ok["is_correct"] is True
 
