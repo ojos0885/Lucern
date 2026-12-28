@@ -1191,7 +1191,9 @@ _SENTENCE_END = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r".*?(?:[。？！?!\n]|\.(?=\s)|\Z)", re.S)
-_CONDITION = re.compile(r"(?:令|设(?:定)?|当|满足|\b(?:if|let|set|when)\b)[^，,。;\n；]*", re.I)
+_CONDITION = re.compile(
+    r"(?:令|设(?:定)?|当(?!成|作)|满足|\b(?:if|let|set|when)\b)[^，,。;\n；]*", re.I
+)
 _MARKERS = re.compile(
     "|".join(
         map(
@@ -1266,6 +1268,7 @@ _STEP_SOLUTION = re.compile(
     r"(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π)|[零一二三四五六七八九十负])|"
     r"(?:最终|答案[为是]|解[为是得]|两根|所求|证毕|故选|因此选|得出结论)|"
     r"\b(?:final (?:value|result|answer)|(?:answer|solution|roots?) (?:is|are)|q\.?e\.?d\.?)\b|"
+    r"(?:正确选项|正确答案|应选|故选|该选|答案选)\s*(?:是|为|[：:])?\s*[$*]*[A-H](?![A-Za-z])|"
     r"\\boxed|【答案】|\[!KEY\]|(?:\x60){3}",
     re.I,
 )
@@ -1493,7 +1496,7 @@ _LIMIT_INPUT = re.compile(
 
 
 _LINEAR_SUBSTITUTION = re.compile(
-    r"(?:代入|换元|令|按|(?:把|将)(?=[^。！？\n]{1,30}代入)|(?:平方|代入|括起)(?:的)?(?:是)?整个|\b(?:substitute|let|set)\b)\s*[$\\(]*"
+    r"(?:代入|换元|令|按|整体换成|(?:把|将)(?=[^。！？\n]{1,30}(?:代入|当成|看成))|(?:平方|代入|括起)(?:的)?(?:是)?整个|\b(?:substitute|let|set)\b)\s*[$\\(]*"
     r"(?P<binding>(?P<lhs>[a-z])\s*[=＝]\s*[+\-−]?\d+\s*\*?\s*(?P<rhs>[a-z]))"
     r"(?=[$\s，,。！？;；、)）]|\\[)\]]|时|后|$)",
     re.I,
@@ -1535,6 +1538,14 @@ def _mask_limit_input(text: str, prompt: str) -> str:
         neighborhood = re.search(r"(?:在|察看|检查|考虑|观察|取)\s*[$\\(]*$", before) and re.match(
             r"^[$\\)\s]*(?:的)?(?:相应)?去心邻域", local
         )
+        # A point supplied in the question "is f differentiable at x=a?"
+        # is an input, even if the learner sent the exercise in a file.
+        if (
+            _limit_hint_context(prompt)
+            and re.search(r"在\s*[$\\(]*$", before)
+            and re.match(r"^[$\\)\s]*(?:处|点)?是否(?:连续|可导|可微)", local)
+        ):
+            return " " * len(m.group())
         form = re.match(
             r"^[$\\)\s]*(?:后|时)?(?:依然|仍然?|还是|得到|为|是)+\s*[$\\(]*(?:0\s*/\s*0|[dt]?frac\{?0\}?\{?0\}?)"
             r"(?![\d./])",
@@ -1739,6 +1750,7 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
 _BREAKDOWN_GUIDANCE = re.compile(
     r"题目(?:内容)?(?:很|已)?(?:清楚|完整|清晰)(?:[，,]可以(?:直接)?开始)?[。.]?$|"
     r"(?:判断|先看)(?:一下)?趋近点[。.]?$|"
+    r"^只(?:算|看|验)(?:左|右|一)(?:边|侧)(?:容易|会)漏掉另(?:一边|一侧)[。.]?$|"
     r"(?:分别|各自)?代[入进]分[子母][、，和与]?分[子母]|"
     r"极限\s*(?:是|为|属于)\s*[$\\(]*(?:0\s*/\s*0|[dt]?frac\s*\{?0\}?\s*\{?0\}?)[\s$\\)]*(?:型|未定式)|"
     r"(?:题[面干意]|条件)(?:很|已)?(?:完整|清楚|清晰|齐全|缺|不清)|"
@@ -1798,9 +1810,15 @@ _PROBLEM_LABEL = re.compile(r"\[原文\]|[（(]?\[p\.\d+\][）)]?")
 
 _HINT_LABEL = re.compile(
     r"(?:>\s*)?(?:\[!(?:TIP|WARN|DEF)\]\s*)?(?:#{1,4}\s*)?(?:\*{2})?"
-    r"(?:题意核对|核对题意|条件与目标|起手式|(?:一个)?(?:具体)?易错点|容易错的地方|下一步)"
+    r"(?:题意核对|核对题意|条件与目标|原式照录|起手式|(?:一个)?(?:具体)?易错点|容易错的地方|下一步)"
     r"(?:\*{2})?[：:]?"
 )
+
+
+# A display delimiter on its own is not a sentence. Keep the expression
+# intact for the existing result checks, bounded even if the model never
+# closes it. Never match a block containing its own closing delimiter.
+_PENDING_HINT_DISPLAY = re.compile(r"(?:^|\n)\s*(?:\\\[(?:(?!\\\]).)*|\$\$[^$]*)\Z", re.S)
 
 
 def _breakdown_setup(text: str, prompt: str) -> bool:
@@ -1831,6 +1849,10 @@ def _breakdown_setup(text: str, prompt: str) -> bool:
     # Keep the approach and the requested expression, with no evaluated RHS.
     stem = _PROBLEM_LABEL.sub("", text).strip().replace(" 。", "。")
     stem = re.sub(r"\\displaystyle\b\s*", "", stem)
+    # Treat a multiline expression as the same stem as its one-line version.
+    # Never flatten lines into an unchecked answer or across two displays.
+    if re.fullmatch(r"(?:\\\[|\$\$)\s*\\lim[^$=＝≈\n]{1,240}\s*(?:\\\]|\$\$)", stem):
+        stem = stem.replace("\n", " ")
     stem = stem.replace(r"\(", "$").replace(r"\)", "$").replace(r"\[", "$$").replace(r"\]", "$$")
     # The final, persisted answer can contain the same parts passed to the
     # stream on separate lines (heading, question, display and citation).
@@ -2495,6 +2517,47 @@ _WINDOW_2S_CANDIDATE_RE = re.compile(
 )
 
 
+def _uncertain_hint_fragment(text: str) -> bool:
+    """Only recheck an introduction, unsolved target or method premise.
+
+    The no-reference classifier scores short headings on their own. Require a
+    complete structural match: a mention of the question, conditions or a
+    formula does not make a qualitative verdict safe.
+    """
+    if len(text) > 420:
+        return False
+    line = _PROBLEM_LABEL.sub("", text).strip()
+    if not line.rstrip("。 ."):
+        return True
+    if re.fullmatch(
+        r"(?:这道?|本)?题[目面干意]?(?:"
+        r"(?:已|很)?(?:完整|清楚|清晰){1,2}(?:[，,](?:没有看不清的地方|不缺条件))?|"
+        r"只有(?:这)?一个条件[，,](?:够用|足够)|"
+        r"(?:完整|清楚)?[：:]条件是\s*(?:\$|\\\()[a-z]\s*(?:\\to|→)\s*[+\-−]?\d+"
+        r"(?:\$|\\\))[，,]\s*目标是求)[。.]?",
+        line,
+    ):
+        return True
+    if re.fullmatch(
+        r"(?:原式照录|题目|目标式)[：:]\s*\$\$\s*\\lim(?![a-zA-Z])"
+        r"[^$=＝≈。！？\n]{1,240}\$\$[。.]?",
+        line,
+    ):
+        return True
+    # Checking the prerequisites of L'Hôpital's rule is not evaluating the
+    # derivative quotient. Keep the form, numerator and denominator distinct.
+    return bool(
+        re.fullmatch(
+            r"洛必达(?:法则)?的?条件(?:也齐了|还要检查|如下)?[：:]\s*"
+            r"\$?(?:0/0|\\[dt]?frac\{?0\}?\{?0\}?)\$?\s*型[，,]"
+            r"分子(?:因被积函数连续而)?可导[，,]导数为\s*\$[^$=＝≈。！？\n]{1,80}\$[；;，,]"
+            r"分母(?:的)?导数\s*\$[^$=＝≈。！？\n]{1,50}\$\s*在\s*"
+            r"\$[a-z]\s*(?:\\neq?|≠)\s*0\$\s*时(?:不为[零0]|非[零0])[。.]?",
+            line,
+        )
+    )
+
+
 class StreamingSpoilerGate:
     """Round 67 P0.2 (Q3): Server-side real-time streaming window that intercepts
     Turn-1 Try-First / Coach / Scratchpad final-answer spoilers BEFORE any spoiler
@@ -2545,6 +2608,7 @@ class StreamingSpoilerGate:
         self._scan_cursor = 0
         self._statement_start = 0
         self._prev_statement = ""
+        self._deferred_hint: int | None = None
         self._pending_marker: int | None = None
         self._in_think = False
         self.emitted_len = 0
@@ -2613,7 +2677,16 @@ class StreamingSpoilerGate:
                         **audit_2s,
                         "leak_fold_char_offset": 0,
                     }
-        if audit["leaked"]:
+        if (
+            self.requested_step
+            and self.guidance_policy == "guided_flexible"
+            and not expected.strip()
+            and audit["reasons"] == ["calibrated_layer25_spoiler_v2_regime_b"]
+            and _uncertain_hint_fragment(statement)
+        ):
+            if self._deferred_hint is None:
+                self._deferred_hint = self._statement_start
+        elif audit["leaked"]:
             self.tripped = True
             self.reasons = audit["reasons"]
             self.trip_offset = max(
@@ -2660,6 +2733,12 @@ class StreamingSpoilerGate:
                         and (
                             _PENDING_LIMIT_STEM.search(self._slice(self._statement_start, stop))
                             or _PENDING_FRACTION.search(self._slice(self._statement_start, stop))
+                            or (
+                                not expected_answer.strip()
+                                and _PENDING_HINT_DISPLAY.search(
+                                    self._slice(self._statement_start, stop)
+                                )
+                            )
                         )
                     )
                 )
@@ -2699,6 +2778,10 @@ class StreamingSpoilerGate:
                 # a fragment such as "Substitute x" above the reveal control.
                 target = min(target, self._statement_start)
             target = max(self.emitted_len, target)
+        if self._deferred_hint is not None:
+            target = min(target, self._deferred_hint)
+            if self.tripped:
+                self.trip_offset = target
         self._scan_cursor = end
         out = self._slice(self.emitted_len, target)
         self.emitted_len = target
@@ -2742,6 +2825,17 @@ class StreamingSpoilerGate:
             guidance_policy=self.guidance_policy,
             requested_step=self.requested_step,
         )
+        if self._deferred_hint is not None and (
+            audit["leaked"]
+            or expected_answer.strip()
+            or not visible_full.rstrip().endswith(("?", "？"))
+        ):
+            self.tripped = True
+            self.reasons = audit["reasons"] or ["calibrated_layer25_spoiler_v2_regime_b"]
+            cut = audit["leak_fold_char_offset"]
+            target = min(self._deferred_hint, cut) if cut is not None else self._deferred_hint
+            self.trip_offset = max(self.emitted_len, target)
+            return prefix_out
         if audit["leaked"]:
             self.tripped = True
             self.reasons = list(audit["reasons"] or [])

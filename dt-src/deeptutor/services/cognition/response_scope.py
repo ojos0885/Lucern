@@ -58,7 +58,7 @@ def has_explicit_quick_check_request(text: str) -> bool:
         # A prompt to attempt this step belongs to the exercise in view.
         # Keep a separately requested quiz, even in the same sentence.
         cleaned = re.sub(
-            r"(?:给|留)我?\s*(?:一|1)个(?:小|具体的?)?问题(?:让|给)我(?:试|答|接着做)",
+            r"(?:给|留)我?\s*(?:一|1)个(?:小|具体的?)?问题(?:让|给)我(?:试|答|动笔|接着做)",
             " ",
             cleaned,
         )
@@ -208,6 +208,8 @@ _GUIDED_START = re.compile(
     r"拆(?:开|解)?(?:一下|一拆|一拆这)?(?:附件|截图|图中|这|我选中|本页|当前|第).{0,24}题|"
     r"(?:带我|陪我|一步步|分步|逐步).{0,32}(?:起手|易错|第一步|解题|破题)|"
     r"(?:起手式|第一步).{0,30}(?:易错|避坑|容易出错)|"
+    r"\bhelp me with (?:the |this )?(?:first )?(?:problem|exercise|question)\b"
+    r"(?=[\s\S]{0,128}\b(?:first move|pitfall)\b)|"
     r"\b(?:(?:walk|guide) me through|help me work through|break down) (?:the |this |my )?"
     r"(?:attached |selected |first )?(?:problem|exercise|question)\b",
     re.I,
@@ -472,17 +474,20 @@ def guided_first_move(language: str) -> str:
     """One unsolved move, including for a selected image with no extracted text."""
     if language.startswith("zh"):
         return (
-            "先核对当前条件。题干不全只问一个缺失条件。题目清楚时，有公式就用一行照录目标原式。"
-            "在心里核对符号，尤其连减 A−B−C=A−(B+C)。"
-            "接着只用两三句，选一条路解释第一步为何这样做，点出同一步的易错点和后果。"
-            "末句只追问一个尚未算过的量或判断，把它留空。不要重复问刚讲过的结论。"
+            "先在心里核对当前条件。题干不全时只问一个缺失条件。清楚时直接从原式或题里的量说起，"
+            "原式至多一行，连减按 A−B−C=A−(B+C) 核对。"
+            "接着像在学生草稿旁写三句短批注。第一句指明起手动作及理由，第二句提醒同一步的一个易错点和后果，"
+            "末句只追问这个动作中尚未做的那一步。把运算和关键系数留空，别重复问已给出的量。"
+            "从头到尾只用一种方法，追问也沿用它。省去备选方法、错误算式和后续推导。"
         )
     return (
-        "If a condition is missing, ask for that detail alone. When clear, copy any target "
-        "expression on one line. Check signs silently, especially A−B−C=A−(B+C). "
-        "Use two or three sentences on one route: motivate the first move and explain one "
-        "pitfall in that same move and its consequence. End with one question about an "
-        "operation or decision not already covered. Leave it unanswered."
+        "Check the givens silently. If something is missing, ask only for that detail. "
+        "Otherwise start with the expression from the problem in at most one line. "
+        "Check signs silently, especially A−B−C=A−(B+C). "
+        "Write three short sentences. Motivate a first move. Explain one pitfall in that same move. "
+        "Ask one question about the next unwritten operation in that method. Leave it unanswered. "
+        "Keep the key coefficient for the student. Do not switch methods in the question, "
+        "supply wrong equations or ask for a value already given."
     )
 
 
@@ -498,7 +503,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_tex
         )
     if requests_guided_breakdown(text):
         calculus = calculus_checks(f"{text}\n{exercise_text[:4000]}", language)
-        return calculus + guided_first_move(language)
+        return (calculus + "\n" if calculus else "") + guided_first_move(language)
     if checks_own_step(text):
         checks = calculus_checks(text, language)
         if _asks_for_encouragement(text):
@@ -512,7 +517,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_tex
             )
         return checks + (
             "用一两句短话核对学生写出的这一步。直接判断，给一个可当场检验的理由，算式写在句内。"
-            "学生主动要鼓励时，点出做对的具体动作。别推测用时、掌握程度或情绪。说到这里就停，订正留给学生。"
+            "学生主动要鼓励时，点出做对的具体动作。别推测用时、掌握程度或情绪。说到这里就停，订正留给学生。核对已有步骤时省去追问和后续计算。"
             if zh
             else "In one or two short sentences, give a verdict on the written step and one checkable reason, with math inline. "
             "If asked for encouragement, name one thing the learner did well. "
