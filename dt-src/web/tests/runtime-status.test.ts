@@ -92,3 +92,23 @@ test("multi-worker validation requires Redis and disables development reload", (
     "Recovery interval must be between 1 and 60 seconds.",
   ]);
 });
+
+test("a desktop worker needs no leader, even for an older false flag", () => {
+  const local = parseRuntimeStatus({
+    ...healthyPayload,
+    worker_count: 1,
+    coordination_mode: "memory",
+    redis_configured: false,
+    redis_status: "not_configured",
+    leader_id: null,
+    leader_healthy: null,
+  });
+  assert.equal(runtimeHealth(local), "healthy");
+  assert.equal(runtimeHealth({ ...local, leaderHealthy: false }), "healthy");
+  assert.equal(runtimeHealth({ ...local, recoveryBacklog: 1 }), "recovering");
+  assert.equal(runtimeHealth({ ...local, workerCount: 2 }), "degraded");
+  assert.equal(
+    runtimeHealth({ ...local, coordinationMode: "redis" }),
+    "degraded",
+  );
+});
