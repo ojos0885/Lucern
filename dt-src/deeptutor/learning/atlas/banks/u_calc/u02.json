@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "保持一个点固定，让横坐标增量分别从正侧和负侧趋于零。"
+              "prompt_zh": "先连接固定点和邻近点，分清斜率的分子是纵向增量还是纵坐标本身。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两侧的割线斜率分别有极限但不同，能得到一个切线斜率吗？",
+            "point_zh": "纵向增量能否在一般情况下直接当成割线斜率？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "差商有有限极限时，函数增量本身趋于什么？",
+            "point_zh": "把横坐标二代入候选切线式，纵坐标必须等于什么？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "用极限定义计算 $f'(a)$ 时，下列哪个量必须在 $h\\to0$ 时有有限双侧极限？",
-            "action_zh": "导数是经过固定点与邻近点的割线斜率的有限极限。",
-            "why_zh": "导数是经过固定点与邻近点的割线斜率的有限极限。",
+            "prompt_zh": "从 $(2,4)$ 到横坐标为 $2+h$ 的曲线上另一点，纵坐标的增量是什么？",
+            "action_zh": "将新纵坐标展开后减去原纵坐标，常数项抵消，交叉项保留。",
+            "why_zh": "将新纵坐标展开后减去原纵坐标，常数项抵消，交叉项保留。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$f(a+h)/h$",
-              "B": "$(f(a+h)-f(a-h))/h^2$",
-              "C": "$(f(a+h)-f(a))/h^2$",
-              "D": "$(f(a+h)-f(a))/h$"
+              "A": "$2h+h^2$",
+              "B": "$(2+h)^2$",
+              "C": "$4h-h^2$",
+              "D": "$4h+h^2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_diff_vs_cont_converse",
-              "B": "uc_deriv_def_h_scale_err",
+              "A": "uc_deriv_def_h_scale_err",
+              "B": "uc_diff_vs_cont_converse",
               "C": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "保持一个点固定，让横坐标增量分别从正侧和负侧趋于零。"
+                "prompt_zh": "展开平方时交叉项有几份？再扣去原来点的纵坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两侧的割线斜率分别有极限但不同，能得到一个切线斜率吗？",
+                "prompt_zh": "纵向增量能否在一般情况下直接当成割线斜率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，两个方向给出不同结果",
-                  "能，取两者平均数"
+                  "能，横向增量会趋于零",
+                  "不能，还须除以非零的横向增量"
                 ],
-                "sub_expected": "不能，两个方向给出不同结果",
+                "sub_expected": "不能，还须除以非零的横向增量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "导数是经过固定点与邻近点的割线斜率的有限极限。 对应结论为“$(f(a+h)-f(a))/h$”。"
+                "prompt_zh": "将新纵坐标展开后减去原纵坐标，常数项抵消，交叉项保留。 对应结论为“$4h+h^2$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "保持一个点固定，让横坐标增量分别从正侧和负侧趋于零。"
+                "prompt_zh": "先对差商取极限得到切线方向，再写出过给定点的直线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "差商有有限极限时，函数增量本身趋于什么？",
+                "prompt_zh": "把横坐标二代入候选切线式，纵坐标必须等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "一定趋于导数值"
+                  "零，切线必过横轴上同横坐标的点",
+                  "四，切点在切线上"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "四，切点在切线上",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -788,7 +788,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "反推可导时注意有无固定点，以及增量覆盖了一个方向还是两个方向。"
+              "prompt_zh": "用内层增量作为新的分母，再比较原分母与它的比例。注意两侧是否都能到达。"
             },
             {
               "level": 2,
@@ -938,12 +938,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "中心差分的两个端点是否都随 $h$ 变动？",
+            "point_zh": "换成负的 $t$，还存在实数原像吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$h^2$ 在 $h\\to0$ 时能取遍零点附近的负增量吗？",
+            "point_zh": "连续性对左右斜率相等有强制要求吗？",
             "required": true
           }
         ],
@@ -953,47 +953,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知 $f$ 在 $a$ 可导。一般地，$\\lim_{h\\to0}(f(a+3h)-f(a))/h$ 是多少？",
-            "action_zh": "分母配成真实增量 $3h$ 后必须在差商外补上因子 3。",
-            "why_zh": "分母配成真实增量 $3h$ 后必须在差商外补上因子 3。",
+            "prompt_zh": "给定任意充分小的正数 $t$，是否能在零点附近找到实数 $h$ 使 $h^2=t$？",
+            "action_zh": "正平方根随正数一起趋于零，这说明平方增量能覆盖完整的右侧邻域。",
+            "why_zh": "正平方根随正数一起趋于零，这说明平方增量能覆盖完整的右侧邻域。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$f'(a)/3$",
-              "B": "$f'(3a)$",
-              "C": "$f'(a)$",
-              "D": "$3f'(a)$"
+              "A": "不能，开平方使步长远离零",
+              "B": "只能在 $t$ 为整数时找到",
+              "C": "只有负的 $t$ 才行",
+              "D": "能，取 $h=\\sqrt t$ 即可"
             },
             "distractor_misconceptions": {
-              "A": "uc_deriv_def_h_scale_err",
-              "B": "uc_diff_vs_cont_converse",
+              "A": "uc_diff_vs_cont_converse",
+              "B": "uc_deriv_def_h_scale_err",
               "C": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反推可导时注意有无固定点，以及增量覆盖了一个方向还是两个方向。"
+                "prompt_zh": "从实数平方根的定义出发，既要找到原像，又要确认原像本身趋于零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "中心差分的两个端点是否都随 $h$ 变动？",
+                "prompt_zh": "换成负的 $t$，还存在实数原像吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，都随 $h$ 变动",
-                  "否，其中一个固定"
+                  "存在，取负的平方根即可",
+                  "不存在，实数平方非负"
                 ],
-                "sub_expected": "是，都随 $h$ 变动",
+                "sub_expected": "不存在，实数平方非负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分母配成真实增量 $3h$ 后必须在差商外补上因子 3。 对应结论为“$3f'(a)$”。"
+                "prompt_zh": "正平方根随正数一起趋于零，这说明平方增量能覆盖完整的右侧邻域。 对应结论为“能，取 $h=\\sqrt t$ 即可”。"
               }
             ]
           },
@@ -1025,18 +1025,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反推可导时注意有无固定点，以及增量覆盖了一个方向还是两个方向。"
+                "prompt_zh": "把给定极限改写为单侧差商，再构造两侧斜率不同且接得上的分段直线试试。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$h^2$ 在 $h\\to0$ 时能取遍零点附近的负增量吗？",
+                "prompt_zh": "连续性对左右斜率相等有强制要求吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，仅为非负数",
-                  "能，因为 $h$ 有正有负"
+                  "有，连续就能消去斜率的跳变",
+                  "没有，绝对值函数提供一个反例"
                 ],
-                "sub_expected": "不能，仅为非负数",
+                "sub_expected": "没有，绝对值函数提供一个反例",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1076,7 +1076,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "导数增量配比 $\\lim\\frac{f(x_0+ah)-f(x_0+bh)}{h}$ 与定点锚定陷阱",
+      "name_zh": "定点差商的两种增量与比例系数",
       "problem_id": "bank_u_calc_u02_t01_s3",
       "atlas_kc_id": "u_calc.u02.t01.s3",
       "supports_unseen_transfer": true,
@@ -1183,7 +1183,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "拆出绝对值因子后，把右侧的正号和左侧的负号保留下来。"
+              "prompt_zh": "先算中心点值，再将绝对值因子单独提到差商前面，观察增量符号的影响。"
             },
             {
               "level": 2,
@@ -1333,12 +1333,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "即使绝对值本身在零点不可导，与另一函数相乘后可否可导？",
+            "point_zh": "若 $\\psi$ 在零连续且取零，$|\\psi(h)|$ 的极限是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $\\varphi$ 在 $a$ 连续，则左差商极限为多少？",
+            "point_zh": "在 $x=1$ 处提出 $|x-1|$ 后，剩余因子在该点能否为零？",
             "required": true
           }
         ],
@@ -1348,47 +1348,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t01.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $f(x)=|x-a|\\varphi(x)$ 且 $\\varphi(a)$ 为有限实数，当 $h\\ne0$ 时 $f$ 在 $a$ 的差商是哪一个？",
-            "action_zh": "因 $f(a)=0$，差商只有绝对值带来的符号和邻近的因子值。",
-            "why_zh": "因 $f(a)=0$，差商只有绝对值带来的符号和邻近的因子值。",
+            "prompt_zh": "把题中函数写成 $|x|\\psi(x)$，其中 $\\psi(x)=|x-1|\\sin x$。$\\psi(0)$ 的值是多少？",
+            "action_zh": "正弦在零点为零，另一因子取一，乘积为零。",
+            "why_zh": "正弦在零点为零，另一因子取一，乘积为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$|h|\\varphi(a+h)$",
-              "B": "$\\varphi(a+h)$ 对两侧都成立",
-              "C": "$(\\varphi(a+h)-\\varphi(a))/h$",
-              "D": "$(|h|/h)\\varphi(a+h)$"
+              "A": "$1$",
+              "B": "$\\sin 1$",
+              "C": "$0$",
+              "D": "$-1$"
             },
             "distractor_misconceptions": {
               "A": "uc_diff_vs_cont_converse",
               "B": "uc_deriv_def_h_scale_err",
-              "C": "uc_one_sided_lim_sign"
+              "D": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "拆出绝对值因子后，把右侧的正号和左侧的负号保留下来。"
+                "prompt_zh": "分别代入两个因子。不要因为一个因子有绝对值就忽略另一个因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "即使绝对值本身在零点不可导，与另一函数相乘后可否可导？",
+                "prompt_zh": "若 $\\psi$ 在零连续且取零，$|\\psi(h)|$ 的极限是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能，折角总保留",
-                  "可能，另一个因子可消除折角"
+                  "一，模会消除零因子",
+                  "零，绝对值连续"
                 ],
-                "sub_expected": "可能，另一个因子可消除折角",
+                "sub_expected": "零，绝对值连续",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "因 $f(a)=0$，差商只有绝对值带来的符号和邻近的因子值。 对应结论为“$(|h|/h)\\varphi(a+h)$”。"
+                "prompt_zh": "正弦在零点为零，另一因子取一，乘积为零。 对应结论为“$0$”。"
               }
             ]
           },
@@ -1420,18 +1420,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "拆出绝对值因子后，把右侧的正号和左侧的负号保留下来。"
+                "prompt_zh": "在两个候选点分别提出到该点距离的绝对值，检查剩余连续因子是否消去左右差商的符号差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\varphi$ 在 $a$ 连续，则左差商极限为多少？",
+                "prompt_zh": "在 $x=1$ 处提出 $|x-1|$ 后，剩余因子在该点能否为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\varphi'(a)$",
-                  "$-\\varphi(a)$"
+                  "不能，剩余因子在该点取 $\\sin 1\\ne0$",
+                  "能，原函数在 $x=1$ 处取零"
                 ],
-                "sub_expected": "$-\\varphi(a)$",
+                "sub_expected": "不能，剩余因子在该点取 $\\sin 1\\ne0$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1471,7 +1471,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "连续因子下 $|x-a|\\varphi(x)$ 在折点可导的判据",
+      "name_zh": "绝对值乘连续因子在折点可导的判据",
       "problem_id": "bank_u_calc_u02_t01_s4",
       "atlas_kc_id": "u_calc.u02.t01.s4",
       "supports_unseen_transfer": true,
@@ -1578,7 +1578,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清函数值的极限、差商的极限以及邻近导数的极限。"
+              "prompt_zh": "先分别写出 $|h|$ 和 $|h|/h$，再让增量从两侧趋近零。"
             },
             {
               "level": 2,
@@ -1728,12 +1728,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "原点导数存在，邻近点的导数就要趋于这个值吗？",
+            "point_zh": "一对关于纵轴对称的点若高度相同，连接它们的割线方向如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "可导时写成 $f(a+h)-f(a)=h(f'(a)+o(1))$，能得出连续吗？",
+            "point_zh": "若比较 $f(h)$ 与 $f(0)$，绝对值项能直接消去吗？",
             "required": true
           }
         ],
@@ -1743,47 +1743,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $x=0$ 取值 0 的 $f(x)=|x|$，哪个量从两侧趋于不同的有限数？",
-            "action_zh": "差商 $|h|/h$ 在零点两边分别等于 $-1$ 和 1，另外三个量都趋于零。",
-            "why_zh": "差商 $|h|/h$ 在零点两边分别等于 $-1$ 和 1，另外三个量都趋于零。",
+            "prompt_zh": "题中函数对任意实数 $h$ 满足哪一项？",
+            "action_zh": "反射不改变绝对值，也不改变平方，两项都是偶函数。",
+            "why_zh": "反射不改变绝对值，也不改变平方，两项都是偶函数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$f(h)$",
-              "B": "$f(h)^2/h$",
-              "C": "$f(h)/h$",
-              "D": "$h f(h)$"
+              "A": "$f(-h)=f(h)-2h$",
+              "B": "$f(-h)=f(h)+2h^2$",
+              "C": "$f(-h)=f(h)$",
+              "D": "$f(-h)=-f(h)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_diff_vs_cont_converse",
-              "B": "uc_deriv_func_lim_converse",
-              "D": "uc_deriv_def_h_scale_err"
+              "A": "uc_deriv_func_lim_converse",
+              "B": "uc_deriv_def_h_scale_err",
+              "D": "uc_diff_vs_cont_converse"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清函数值的极限、差商的极限以及邻近导数的极限。"
+                "prompt_zh": "在每个加数中将自变量换成相反数，先不求导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原点导数存在，邻近点的导数就要趋于这个值吗？",
+                "prompt_zh": "一对关于纵轴对称的点若高度相同，连接它们的割线方向如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，导函数可以振荡",
-                  "必须，导函数总连续"
+                  "水平，两点的纵坐标差为零",
+                  "竖直，两点的横坐标相反"
                 ],
-                "sub_expected": "不必，导函数可以振荡",
+                "sub_expected": "水平，两点的纵坐标差为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "差商 $|h|/h$ 在零点两边分别等于 $-1$ 和 1，另外三个量都趋于零。 对应结论为“$f(h)/h$”。"
+                "prompt_zh": "反射不改变绝对值，也不改变平方，两项都是偶函数。 对应结论为“$f(-h)=f(h)$”。"
               }
             ]
           },
@@ -1815,18 +1815,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清函数值的极限、差商的极限以及邻近导数的极限。"
+                "prompt_zh": "对称差商用的是哪两个点？再分别计算固定原点时的左右差商。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "可导时写成 $f(a+h)-f(a)=h(f'(a)+o(1))$，能得出连续吗？",
+                "prompt_zh": "若比较 $f(h)$ 与 $f(0)$，绝对值项能直接消去吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，右端趋于零",
-                  "不能，还需二阶导数"
+                  "不能，非零增量处该项为正",
+                  "能，偶函数在所有点都取同一个值"
                 ],
-                "sub_expected": "能，右端趋于零",
+                "sub_expected": "不能，非零增量处该项为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1866,7 +1866,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "可导必连续、连续未必可导与可导未必导函数连续反例辨析",
+      "name_zh": "可导、连续与导函数连续的关系及反例",
       "problem_id": "bank_u_calc_u02_t02_s1",
       "atlas_kc_id": "u_calc.u02.t02.s1",
       "supports_unseen_transfer": true,
@@ -1985,7 +1985,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先辨别所求是切线还是法线，求出切线斜率后再选方向，最后检查给定点在直线上。"
+              "prompt_zh": "法线既要过给定点，又要和切线垂直。将这两个要求分别写成代数条件。"
             },
             {
               "level": 2,
@@ -2130,12 +2130,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "可导函数图线在 $(a,b)$ 的切线斜率为 $m\\ne0$。哪一条是该点法线的通式？",
+            "point_zh": "曲线 $y=x^3-2x$ 在 $x=1$ 处的切线斜率是多少？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "切线水平时法线是什么方向？",
+            "point_zh": "若一条直线斜率为一，哪一个向量沿该直线方向？",
             "required": true
           },
           {
@@ -2150,47 +2150,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "可导函数图线在 $(a,b)$ 的切线斜率为 $m\\ne0$。哪一条是该点法线的通式？",
-            "action_zh": "切线和法线通过同一点，方向向量 $(1,m)$ 与 $(1,-1/m)$ 点积为零。",
-            "why_zh": "切线和法线通过同一点，方向向量 $(1,m)$ 与 $(1,-1/m)$ 点积为零。",
+            "prompt_zh": "曲线 $y=x^3-2x$ 在 $x=1$ 处的切线斜率是多少？",
+            "action_zh": "求导得 $3x^2-2$，代入一得切线斜率。点的纵坐标不表示切线斜率。",
+            "why_zh": "求导得 $3x^2-2$，代入一得切线斜率。点的纵坐标不表示切线斜率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$y-b=m(x-a)$",
-              "B": "$y-b=(x-a)/m$",
-              "C": "$y-a=-m(x-b)$",
-              "D": "$y-b=-(x-a)/m$"
+              "A": "$0$，仅凭曲线连续就能断定切线水平",
+              "B": "$1$",
+              "C": "$2$，用横向增量 $2h$ 计算纵向增量却除以 $h$",
+              "D": "$3$，只对最高次项求导"
             },
             "distractor_misconceptions": {
               "A": "uc_diff_vs_cont_converse",
-              "B": "uc_deriv_def_h_scale_err",
-              "C": "coefficient_dropped"
+              "C": "uc_deriv_def_h_scale_err",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨别所求是切线还是法线，求出切线斜率后再选方向，最后检查给定点在直线上。"
+                "prompt_zh": "逐项求导后再代值，别把一次项当成常数项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "切线水平时法线是什么方向？",
+                "prompt_zh": "若一条直线斜率为一，哪一个向量沿该直线方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "水平，斜率也为零",
-                  "竖直，应写为 $x=a$"
+                  "$(1,1)$",
+                  "$(1,0)$"
                 ],
-                "sub_expected": "竖直，应写为 $x=a$",
+                "sub_expected": "$(1,1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "切线和法线通过同一点，方向向量 $(1,m)$ 与 $(1,-1/m)$ 点积为零。 对应结论为“$y-b=-(x-a)/m$”。"
+                "prompt_zh": "求导得 $3x^2-2$，代入一得切线斜率。点的纵坐标不表示切线斜率。 对应结论为“$1$”。"
               }
             ]
           },
@@ -2222,18 +2222,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨别所求是切线还是法线，求出切线斜率后再选方向，最后检查给定点在直线上。"
+                "prompt_zh": "求出法线的方向后，用点斜式代入切点，检查纵坐标的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一条直线只具有正确斜率是否足够？",
+                "prompt_zh": "在两条直线斜率均存在时，垂直要求斜率乘积是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足够，截距任取",
-                  "不够，还需经过指定点"
+                  "一，斜率互为倒数",
+                  "负一，由方向向量内积为零得到"
                 ],
-                "sub_expected": "不够，还需经过指定点",
+                "sub_expected": "负一，由方向向量内积为零得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2273,7 +2273,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "显式曲线切线与法线方程计算（含水平/铅直切线特例）",
+      "name_zh": "显式曲线的切线、法线与水平或铅直特例",
       "problem_id": "bank_u_calc_u02_t02_s2",
       "atlas_kc_id": "u_calc.u02.t02.s2",
       "supports_unseen_transfer": true,
@@ -2699,7 +2699,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先识别基本函数的种类和可导区间。反函数可用原函数的导数检验，双曲函数可还原成指数函数。"
+              "prompt_zh": "把原函数和局部反函数复合得到恒等映射，再对两边求导。"
             },
             {
               "level": 2,
@@ -2844,12 +2844,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "若 $f$ 在附近连续可导且 $f'(a)\\ne0$，$g$ 为局部反函数。求 $g'(f(a))$ 的通式。",
+            "point_zh": "若 $y=\\ln x$ 且 $x>0$，哪个指数关系在整个定义域内成立？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "$\\cosh x$ 与 $\\cos x$ 在求导时符号是否完全相同？",
+            "point_zh": "在 $x=1$ 处，相应的 $y$ 取什么值？",
             "required": true
           },
           {
@@ -2864,47 +2864,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $f$ 在附近连续可导且 $f'(a)\\ne0$，$g$ 为局部反函数。求 $g'(f(a))$ 的通式。",
-            "action_zh": "对 $g(f(x))=x$ 求导，两导数的乘积为 1。",
-            "why_zh": "对 $g(f(x))=x$ 求导，两导数的乘积为 1。",
+            "prompt_zh": "若 $y=\\ln x$ 且 $x>0$，哪个指数关系在整个定义域内成立？",
+            "action_zh": "自然对数以自然常数为底。将对数式改写成指数式时，原真数放在等号的另一边。",
+            "why_zh": "自然对数以自然常数为底。将对数式改写成指数式时，原真数放在等号的另一边。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$1/f'(a)$",
-              "B": "$-1/f'(a)$",
-              "C": "$f'(a)$",
-              "D": "$1/f(a)$"
+              "A": "$e^y=x$",
+              "B": "$e^y=1/x$",
+              "C": "$e^x=y$",
+              "D": "$e^{2y}=x$"
             },
             "distractor_misconceptions": {
               "B": "uc_quotient_rule_sign_denom",
-              "C": "coefficient_dropped",
-              "D": "trig_function_swap"
+              "C": "trig_function_swap",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先识别基本函数的种类和可导区间。反函数可用原函数的导数检验，双曲函数可还原成指数函数。"
+                "prompt_zh": "从对数的定义辨别谁是底数、指数和真数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\cosh x$ 与 $\\cos x$ 在求导时符号是否完全相同？",
+                "prompt_zh": "在 $x=1$ 处，相应的 $y$ 取什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同，二者导数都带负号",
-                  "不同，前者导数为 $\\sinh x$，后者为 $-\\sin x$"
+                  "零，自然常数的零次幂为一",
+                  "一，指数与真数相同"
                 ],
-                "sub_expected": "不同，前者导数为 $\\sinh x$，后者为 $-\\sin x$",
+                "sub_expected": "零，自然常数的零次幂为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对 $g(f(x))=x$ 求导，两导数的乘积为 1。 对应结论为“$1/f'(a)$”。"
+                "prompt_zh": "自然对数以自然常数为底。将对数式改写成指数式时，原真数放在等号的另一边。 对应结论为“$e^y=x$”。"
               }
             ]
           },
@@ -2936,18 +2936,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先识别基本函数的种类和可导区间。反函数可用原函数的导数检验，双曲函数可还原成指数函数。"
+                "prompt_zh": "对刚才的指数恒等式两边同时关于 $x$ 求导，别漏掉 $y$ 对 $x$ 的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $\\tan x$ 用商法则时，分母是什么？",
+                "prompt_zh": "指数关系中的 $e^y$ 在正半轴能否作除数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sin^2 x$",
-                  "$\\cos^2 x$"
+                  "可以，实指数函数恒正",
+                  "不能，对数可能取零"
                 ],
-                "sub_expected": "$\\cos^2 x$",
+                "sub_expected": "可以，实指数函数恒正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3095,7 +3095,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "辨认最外层的运算，分别写出左右两因子的导数。"
+              "prompt_zh": "可从 $u=(u/v)v$ 出发对等式求导，再移项，核对分母的总次数。"
             },
             {
               "level": 2,
@@ -3245,12 +3245,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "乘积求导是否对两个因子同时求导再相乘？",
+            "point_zh": "当 $x=0$ 时，指数因子本身为零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\cos x$ 对 $x$ 的导数是哪一个？",
+            "point_zh": "如果只对指数因子求导，在哪个位置能看出漏项？",
             "required": true
           }
         ],
@@ -3260,47 +3260,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $u,v$ 可导且 $v\\ne0$，哪一个是 $(u/v)'$ 的一般公式？",
-            "action_zh": "由 $u=(u/v)v$ 对两边求导，移项后再除以 $v$。",
-            "why_zh": "由 $u=(u/v)v$ 对两边求导，移项后再除以 $v$。",
+            "prompt_zh": "求乘积的导数前，先判断 $e^{2x}$ 对 $x$ 的导数是什么？",
+            "action_zh": "外层指数函数求导保留函数本身，内层一次函数的导数是二。",
+            "why_zh": "外层指数函数求导保留函数本身，内层一次函数的导数是二。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$(uv'-u'v)/v^2$",
-              "B": "$(u'v-uv')/v$",
-              "C": "$(u'v-uv')/v^2$",
-              "D": "$u'/v'$"
+              "A": "$-2e^{2x}$",
+              "B": "$2e^{2x}$",
+              "C": "$e^{2x}$",
+              "D": "$2xe^{2x}$"
             },
             "distractor_misconceptions": {
               "A": "uc_quotient_rule_sign_denom",
-              "B": "trig_function_swap",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "trig_function_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨认最外层的运算，分别写出左右两因子的导数。"
+                "prompt_zh": "写出内层变量，再考虑内层每增加一个单位对应多大的横坐标变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乘积求导是否对两个因子同时求导再相乘？",
+                "prompt_zh": "当 $x=0$ 时，指数因子本身为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，每项只对其中一个因子求导",
-                  "是，对两个因子同时求导"
+                  "不为零，$e^0=1$",
+                  "为零，因为指数为零"
                 ],
-                "sub_expected": "否，每项只对其中一个因子求导",
+                "sub_expected": "不为零，$e^0=1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由 $u=(u/v)v$ 对两边求导，移项后再除以 $v$。 对应结论为“$(u'v-uv')/v^2$”。"
+                "prompt_zh": "外层指数函数求导保留函数本身，内层一次函数的导数是二。 对应结论为“$2e^{2x}$”。"
               }
             ]
           },
@@ -3332,18 +3332,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨认最外层的运算，分别写出左右两因子的导数。"
+                "prompt_zh": "分别对两个因子求导，每次只对其中一个求导。合并前先找两项的公共因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\cos x$ 对 $x$ 的导数是哪一个？",
+                "prompt_zh": "如果只对指数因子求导，在哪个位置能看出漏项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-\\sin x$",
-                  "$\\sin x$"
+                  "没有遗漏，另一个因子可当作常数",
+                  "原点，含 $x$ 的那一项在原点消失"
                 ],
-                "sub_expected": "$-\\sin x$",
+                "sub_expected": "原点，含 $x$ 的那一项在原点消失",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3796,7 +3796,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出从 $x$ 到中间变量再到 $y$ 的依赖顺序，每一步贡献一个因子。"
+              "prompt_zh": "写出从自变量到因变量的箭头，在每个箭头上标出对应的局部变化率。"
             },
             {
               "level": 2,
@@ -3946,12 +3946,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "即使内层导数为零，外层导数非零就能保证复合导数非零吗？",
+            "point_zh": "若只知道 $f'(1)$，能否据此确定 $f(1)$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $u=2x$，$du$ 应写作什么？",
+            "point_zh": "在余弦复合项的导数中，倍角带来的因子会作用到哪一项？",
             "required": true
           }
         ],
@@ -3961,47 +3961,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "写 $y=f(u),\\ u=g(v),\\ v=h(x)$，各层可导。求 $dy/dx$ 时哪一组因子按一般链式法则相乘？",
-            "action_zh": "逐层求导时，外层导函数的自变量保留为内层函数值。",
-            "why_zh": "逐层求导时，外层导函数的自变量保留为内层函数值。",
+            "prompt_zh": "求导前先看内函数 $u=\\cos(2x)$。当 $x=0$ 时，外函数的导数应在哪一点取值？",
+            "action_zh": "外层要在内层的输出处求导。内层的自变量取零时，余弦值为一。",
+            "why_zh": "外层要在内层的输出处求导。内层的自变量取零时，余弦值为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$f'(u),g(v),h(x)$",
-              "B": "$f'(x),g'(x),h'(x)$",
-              "C": "$f'(u),g'(v),h(x)$",
-              "D": "$f'(u),g'(v),h'(x)$"
+              "A": "$u=0$",
+              "B": "$u=1$",
+              "C": "$u=-1$",
+              "D": "$u=2$"
             },
             "distractor_misconceptions": {
               "A": "chain_rule_missing_inner",
-              "B": "trig_function_swap",
-              "C": "coefficient_dropped"
+              "C": "trig_function_swap",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出从 $x$ 到中间变量再到 $y$ 的依赖顺序，每一步贡献一个因子。"
+                "prompt_zh": "先计算角，再取余弦，最后把所得数当作外函数的输入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "即使内层导数为零，外层导数非零就能保证复合导数非零吗？",
+                "prompt_zh": "若只知道 $f'(1)$，能否据此确定 $f(1)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，乘积此时为零",
-                  "能，外层起决定作用"
+                  "能，导数值唯一决定函数值",
+                  "不能，给函数加常数不影响导数"
                 ],
-                "sub_expected": "不能，乘积此时为零",
+                "sub_expected": "不能，给函数加常数不影响导数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "逐层求导时，外层导函数的自变量保留为内层函数值。 对应结论为“$f'(u),g'(v),h'(x)$”。"
+                "prompt_zh": "外层要在内层的输出处求导。内层的自变量取零时，余弦值为一。 对应结论为“$u=1$”。"
               }
             ]
           },
@@ -4033,18 +4033,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出从 $x$ 到中间变量再到 $y$ 的依赖顺序，每一步贡献一个因子。"
+                "prompt_zh": "将内层导数与外层导数分开计算，最后才代入零点并相乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u=2x$，$du$ 应写作什么？",
+                "prompt_zh": "在余弦复合项的导数中，倍角带来的因子会作用到哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\,dx$",
-                  "$dx/2$"
+                  "作用到求导产生的正弦因子上",
+                  "直接改变外函数导数的取值点"
                 ],
-                "sub_expected": "$2\\,dx$",
+                "sub_expected": "作用到求导产生的正弦因子上",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4195,7 +4195,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用中间变量分清正余弦在哪一层，逐层写出导数后再合并正负号。"
+              "prompt_zh": "沿着内层的输出追踪外函数导数的取值点，注意取值点与内层导数是两件事。"
             },
             {
               "level": 2,
@@ -4340,12 +4340,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对复合函数 $f(x)=g(h(x))$，假定内外函数在对应点可导，哪一项是导数通式？",
+            "point_zh": "设 $u=\\ln x$，则对 $u$ 求导时，$\\cos u$ 的导数是什么？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "余弦在最外层时，外层求导是否改变自变量的表达式？",
+            "point_zh": "在 $u=\\pi/2$ 处，余弦曲线的切线斜率带什么符号？",
             "required": true
           },
           {
@@ -4360,47 +4360,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "对复合函数 $f(x)=g(h(x))$，假定内外函数在对应点可导，哪一项是导数通式？",
-            "action_zh": "外函数的导数在内函数值处计算，再乘内函数对原自变量的导数。",
-            "why_zh": "外函数的导数在内函数值处计算，再乘内函数对原自变量的导数。",
+            "prompt_zh": "设 $u=\\ln x$，则对 $u$ 求导时，$\\cos u$ 的导数是什么？",
+            "action_zh": "对中间变量求导时，余弦变为负正弦，自变量依然是中间变量。",
+            "why_zh": "对中间变量求导时，余弦变为负正弦，自变量依然是中间变量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$g'(h(x))$",
-              "B": "$g'(x)h'(x)$",
-              "C": "$g'(h(x))h'(x)$",
-              "D": "$g(h'(x))$"
+              "A": "$-\\sin u$",
+              "B": "$-\\sin x$",
+              "C": "$-\\cos u$",
+              "D": "$\\sin u$"
             },
             "distractor_misconceptions": {
-              "A": "chain_rule_missing_inner",
-              "B": "trig_function_swap",
-              "D": "coefficient_dropped"
+              "B": "chain_rule_missing_inner",
+              "C": "coefficient_dropped",
+              "D": "trig_function_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用中间变量分清正余弦在哪一层，逐层写出导数后再合并正负号。"
+                "prompt_zh": "先把中间变量看作自变量，回忆余弦在第一象限内的增减方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "余弦在最外层时，外层求导是否改变自变量的表达式？",
+                "prompt_zh": "在 $u=\\pi/2$ 处，余弦曲线的切线斜率带什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直接把内层值替换成它的导数",
-                  "保留内层表达式，只把余弦换成负正弦"
+                  "负，曲线在这里向下穿过横轴",
+                  "正，正弦在这里取一"
                 ],
-                "sub_expected": "保留内层表达式，只把余弦换成负正弦",
+                "sub_expected": "负，曲线在这里向下穿过横轴",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "外函数的导数在内函数值处计算，再乘内函数对原自变量的导数。 对应结论为“$g'(h(x))h'(x)$”。"
+                "prompt_zh": "对中间变量求导时，余弦变为负正弦，自变量依然是中间变量。 对应结论为“$-\\sin u$”。"
               }
             ]
           },
@@ -4432,18 +4432,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用中间变量分清正余弦在哪一层，逐层写出导数后再合并正负号。"
+                "prompt_zh": "将中间变量换回原来的表达式，并补上它对横坐标的变化率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若内层为 $x^2$，内层导数带来什么乘子？",
+                "prompt_zh": "若只作自变量替换而漏掉链式因子，何处会碰巧看不出错误？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x^2$",
-                  "$2x$"
+                  "$x=e$，该处内层函数值等于一",
+                  "$x=1$，该处内层导数等于一"
                 ],
-                "sub_expected": "$2x$",
+                "sub_expected": "$x=1$，该处内层导数等于一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4591,7 +4591,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分内函数本身、内函数的一阶导数和二阶导数。"
+              "prompt_zh": "先在一阶导数的乘积上使用乘积法则，标出哪一部分还是函数的复合。"
             },
             {
               "level": 2,
@@ -4741,12 +4741,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若内层是直线 $2x+1$，二次求导时内层的一阶系数需出现几次？",
+            "point_zh": "若试取 $f(u)=u$，一阶导数应是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$f'(g(x))$ 的导数中，$f''$ 在何处取值？",
+            "point_zh": "当外函数本身为一次函数时，复合函数的二阶导数一定为零吗？",
             "required": true
           }
         ],
@@ -4756,47 +4756,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知 $y'=f'(g(x))g'(x)$ 且各层二阶可导，求 $y''$ 时哪一个因子必须继续按链式法则展开？",
-            "action_zh": "一阶导数已是乘积。前一因子依赖复合自变量，后一因子求导给出二阶导数。",
-            "why_zh": "一阶导数已是乘积。前一因子依赖复合自变量，后一因子求导给出二阶导数。",
+            "prompt_zh": "若 $u=x^2$，那么一阶导数 $y'$ 的普遍表达式是什么？",
+            "action_zh": "外函数在平方处求导，再乘平方函数的导数，两个因子都可能随横坐标改变。",
+            "why_zh": "外函数在平方处求导，再乘平方函数的导数，两个因子都可能随横坐标改变。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$g'(x)$ 的导数恒为 1",
-              "B": "只对 $f'$ 求导且省去内层因子",
-              "C": "$f'(g(x))$ 需再乘 $g'(x)$",
-              "D": "整个乘积的导数是两因子导数的积"
+              "A": "$2f'(x^2)$",
+              "B": "$f'(x^2)$",
+              "C": "$2x f'(x^2)$",
+              "D": "$2x f(x^2)$"
             },
             "distractor_misconceptions": {
-              "A": "chain_rule_missing_inner",
-              "B": "uc_diff_vs_cont_converse",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "chain_rule_missing_inner",
+              "D": "uc_diff_vs_cont_converse"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分内函数本身、内函数的一阶导数和二阶导数。"
+                "prompt_zh": "从外向内分别写出一次求导要用的两个量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若内层是直线 $2x+1$，二次求导时内层的一阶系数需出现几次？",
+                "prompt_zh": "若试取 $f(u)=u$，一阶导数应是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两次，产生因子 4",
-                  "一次，产生因子 2"
+                  "$2x$，此时复合函数为平方函数",
+                  "$1$，只需计算外函数的导数"
                 ],
-                "sub_expected": "两次，产生因子 4",
+                "sub_expected": "$2x$，此时复合函数为平方函数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "一阶导数已是乘积。前一因子依赖复合自变量，后一因子求导给出二阶导数。 对应结论为“$f'(g(x))$ 需再乘 $g'(x)$”。"
+                "prompt_zh": "外函数在平方处求导，再乘平方函数的导数，两个因子都可能随横坐标改变。 对应结论为“$2x f'(x^2)$”。"
               }
             ]
           },
@@ -4828,18 +4828,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分内函数本身、内函数的一阶导数和二阶导数。"
+                "prompt_zh": "第二次求导时，对乘积的两个因子分别求导。检查哪一项还会再乘一次内层导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$f'(g(x))$ 的导数中，$f''$ 在何处取值？",
+                "prompt_zh": "当外函数本身为一次函数时，复合函数的二阶导数一定为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$g(x)$",
-                  "$g'(x)$"
+                  "不一定，内层平方函数的二阶导数不为零",
+                  "一定，一次函数的二阶导数为零"
                 ],
-                "sub_expected": "$g(x)$",
+                "sub_expected": "不一定，内层平方函数的二阶导数不为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4879,7 +4879,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "抽象复合函数 $f(\\varphi(x))$ 一/二阶求导与链式乘积混算",
+      "name_zh": "抽象复合函数的一、二阶链式求导",
       "problem_id": "bank_u_calc_u02_t04_s3",
       "atlas_kc_id": "u_calc.u02.t04.s3",
       "supports_unseen_transfer": true,
@@ -4986,7 +4986,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出对称或平移恒等式，对两边求导，检查内层导数的符号。"
+              "prompt_zh": "把 $-x$ 作为中间变量。注意在负点求原函数的导数与对整个复合函数求导的区别。"
             },
             {
               "level": 2,
@@ -5136,12 +5136,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从 $f'$ 的性质反推 $f$ 时，加一个常数会改变导数吗？",
+            "point_zh": "若 $f(2)=5$，则 $f(-2)$ 等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若奇函数在零点有定义，点值应满足哪个约束？",
+            "point_zh": "实轴上偶函数在零点若可导，导数必须为零吗？",
             "required": true
           }
         ],
@@ -5151,47 +5151,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "对可导函数 $f$，将 $f(-x)$ 视为 $x$ 的函数，一般求导公式是什么？",
-            "action_zh": "求导时保留外层导数的自变量，内层 $-x$ 的导数给出负号。",
-            "why_zh": "求导时保留外层导数的自变量，内层 $-x$ 的导数给出负号。",
+            "prompt_zh": "哪条等式对任意实轴上的奇函数都成立，可作为求导的起点？",
+            "action_zh": "图像关于原点对称。横坐标换成相反数时，纵坐标也要换成相反数。",
+            "why_zh": "图像关于原点对称。横坐标换成相反数时，纵坐标也要换成相反数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$f'(-x)$",
-              "B": "$-f'(-x)$",
-              "C": "$-f'(x)$",
-              "D": "$f'(x)$"
+              "A": "$f(-x)=f(x)$",
+              "B": "$f(-x)=-f(x)$",
+              "C": "$f(-x)=-f(-x)$",
+              "D": "$f(-x)=-2f(x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_diff_vs_cont_converse",
-              "C": "chain_rule_missing_inner",
+              "A": "chain_rule_missing_inner",
+              "C": "uc_diff_vs_cont_converse",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出对称或平移恒等式，对两边求导，检查内层导数的符号。"
+                "prompt_zh": "选取恒等函数作具体例子，检验候选恒等式能否适用于任意奇函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 $f'$ 的性质反推 $f$ 时，加一个常数会改变导数吗？",
+                "prompt_zh": "若 $f(2)=5$，则 $f(-2)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，平移会改变斜率",
-                  "不会，常数的导数为零"
+                  "负五，两坐标一起变号",
+                  "五，只有横坐标变号"
                 ],
-                "sub_expected": "不会，常数的导数为零",
+                "sub_expected": "负五，两坐标一起变号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "求导时保留外层导数的自变量，内层 $-x$ 的导数给出负号。 对应结论为“$-f'(-x)$”。"
+                "prompt_zh": "图像关于原点对称。横坐标换成相反数时，纵坐标也要换成相反数。 对应结论为“$f(-x)=-f(x)$”。"
               }
             ]
           },
@@ -5223,18 +5223,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出对称或平移恒等式，对两边求导，检查内层导数的符号。"
+                "prompt_zh": "将对称恒等式连续求导两次，分别记录每一次的内层负号。最后把自变量取零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若奇函数在零点有定义，点值应满足哪个约束？",
+                "prompt_zh": "实轴上偶函数在零点若可导，导数必须为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可为任意实数",
-                  "只能是零"
+                  "未必，只能断言函数值为零",
+                  "必须，左右导数相等且互为相反数"
                 ],
-                "sub_expected": "只能是零",
+                "sub_expected": "必须，左右导数相等且互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5381,7 +5381,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找到反函数输入所对应的原自变量，再检查原导数是否为零。"
+              "prompt_zh": "从两个方向分别复合原函数与反函数，检查哪个变量回到了起点。"
             },
             {
               "level": 2,
@@ -5531,12 +5531,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "严格单调能保证每个内点的导数都不为零吗？",
+            "point_zh": "原函数的导数在实轴上可否为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "原函数在对应点导数为 $-2$，反函数导数若存在等于多少？",
+            "point_zh": "若只把内层 $2t$ 换成 $t+1$，在 $t=1$ 处外层的取值点会变吗？",
             "required": true
           }
         ],
@@ -5546,47 +5546,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $y=f(x)$ 可逆，反函数为 $g$，则从哪个恒等式可推得两者在对应点处的导数乘积为 1（设都可导）？",
-            "action_zh": "反函数抵消原来的映射。对复合恒等式求导，得到 $g'(f(x))f'(x)=1$。",
-            "why_zh": "反函数抵消原来的映射。对复合恒等式求导，得到 $g'(f(x))f'(x)=1$。",
+            "prompt_zh": "求 $g(2t)$ 在 $t=1$ 处的导数前，要先确定 $g(2)$。哪个输入通过 $f(x)=x^3+x$ 后得到二？",
+            "action_zh": "代入可知 $1^3+1=2$。原函数严格递增，因而找不到第二个原像。",
+            "why_zh": "代入可知 $1^3+1=2$。原函数严格递增，因而找不到第二个原像。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$g(x)f(x)=1$",
-              "B": "$g(x)+f(x)=0$",
-              "C": "$g(f(x))=x$",
-              "D": "$g(f(x))=1$"
+              "A": "$1/4$，把外层在 $x=2$ 处的导数当成函数值",
+              "B": "$1$",
+              "C": "正负一都可以，函数连续就有两个对称原像",
+              "D": "$2$，把输出直接当作原函数的输入"
             },
             "distractor_misconceptions": {
-              "A": "uc_inv_func_deriv_var_swap",
-              "B": "uc_diff_vs_cont_converse",
-              "D": "chain_rule_missing_inner"
+              "A": "chain_rule_missing_inner",
+              "C": "uc_diff_vs_cont_converse",
+              "D": "uc_inv_func_deriv_var_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到反函数输入所对应的原自变量，再检查原导数是否为零。"
+                "prompt_zh": "把反函数取值的问题换成关于原函数的方程，先尝试简单的整数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "严格单调能保证每个内点的导数都不为零吗？",
+                "prompt_zh": "原函数的导数在实轴上可否为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，立方函数在零点导数为零",
-                  "能，导数为零就不单调"
+                  "可以，三次函数在原点导数总为零",
+                  "不能，平方项非负且另有正的常数项"
                 ],
-                "sub_expected": "不能，立方函数在零点导数为零",
+                "sub_expected": "不能，平方项非负且另有正的常数项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "反函数抵消原来的映射。对复合恒等式求导，得到 $g'(f(x))f'(x)=1$。 对应结论为“$g(f(x))=x$”。"
+                "prompt_zh": "代入可知 $1^3+1=2$。原函数严格递增，因而找不到第二个原像。 对应结论为“$1$”。"
               }
             ]
           },
@@ -5618,18 +5618,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到反函数输入所对应的原自变量，再检查原导数是否为零。"
+                "prompt_zh": "先求反函数本身在二处的导数，随后处理它的输入随 $t$ 变化产生的因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原函数在对应点导数为 $-2$，反函数导数若存在等于多少？",
+                "prompt_zh": "若只把内层 $2t$ 换成 $t+1$，在 $t=1$ 处外层的取值点会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1/2$，取原斜率的倒数",
-                  "$1/2$，应取原切线的垂线斜率"
+                  "不会，但内层的导数变了",
+                  "会，因为两个内层公式不同"
                 ],
-                "sub_expected": "$-1/2$，取原斜率的倒数",
+                "sub_expected": "不会，但内层的导数变了",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5669,7 +5669,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "区间上连续严格单调函数在导数存在且非零处的反函数求导",
+      "name_zh": "连续严格单调函数在非零导数点的反函数求导",
       "problem_id": "bank_u_calc_u02_t05_s1",
       "atlas_kc_id": "u_calc.u02.t05.s1",
       "supports_unseen_transfer": true,
@@ -6084,7 +6084,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对倒数先求关于原自变量的导数，再换算自变量。"
+              "prompt_zh": "将 $H$ 看作 $x$ 的函数，再把 $x$ 看作 $y$ 的函数。哪一步要用反函数求导公式？"
             },
             {
               "level": 2,
@@ -6234,12 +6234,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$d/dx$ 与 $d/dy$ 能在一般情形下直接互换吗？",
+            "point_zh": "此反函数在正半轴递增还是递减？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "如果原函数二阶导数为零、一阶导数非零，反函数对应的二阶导数呢？",
+            "point_zh": "对 $y^{-2}$ 求导后，幂指数变为多少？",
             "required": true
           }
         ],
@@ -6249,47 +6249,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "$y=f(x)$ 在区间上二阶连续可导，$f'(x)\\ne0$。用 $x$ 表示的量 $H(x)$ 如何对 $y$ 求导？",
-            "action_zh": "对 $H(x(y))$ 用链式法则，内层反函数求导贡献 $1/f'(x)$。",
-            "why_zh": "对 $H(x(y))$ 用链式法则，内层反函数求导贡献 $1/f'(x)$。",
+            "prompt_zh": "在正半轴上解出反函数后，它关于 $y$ 的一阶导数是什么？",
+            "action_zh": "互换输入与输出后仍是取倒数。用 $y$ 写成负一次幂，求导使指数再减一。",
+            "why_zh": "互换输入与输出后仍是取倒数。用 $y$ 写成负一次幂，求导使指数再减一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$H'(x)f'(x)$",
-              "B": "$H'(x)$",
-              "C": "$H'(x)/f'(x)$",
-              "D": "$H(x)/f''(x)$"
+              "A": "$-2/y^3$",
+              "B": "$-1/x^2$，其中 $x=1/y$",
+              "C": "$1/y^2$",
+              "D": "$-1/y^2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_inv_func_deriv_var_swap",
-              "B": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "uc_inv_func_deriv_var_swap",
+              "C": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对倒数先求关于原自变量的导数，再换算自变量。"
+                "prompt_zh": "先把原自变量单独放在等号左边，求导时辨清现在的自变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$d/dx$ 与 $d/dy$ 能在一般情形下直接互换吗？",
+                "prompt_zh": "此反函数在正半轴递增还是递减？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还差一个换元因子",
-                  "可以，两者都是求导"
+                  "递减，正数越大倒数越小",
+                  "递增，倒数仍然是正数"
                 ],
-                "sub_expected": "不能，还差一个换元因子",
+                "sub_expected": "递减，正数越大倒数越小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对 $H(x(y))$ 用链式法则，内层反函数求导贡献 $1/f'(x)$。 对应结论为“$H'(x)/f'(x)$”。"
+                "prompt_zh": "互换输入与输出后仍是取倒数。用 $y$ 写成负一次幂，求导使指数再减一。 对应结论为“$-1/y^2$”。"
               }
             ]
           },
@@ -6321,18 +6321,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对倒数先求关于原自变量的导数，再换算自变量。"
+                "prompt_zh": "对一阶导数再求一次关于 $y$ 的导数，注意原有负号和新的幂指数同时参与。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果原函数二阶导数为零、一阶导数非零，反函数对应的二阶导数呢？",
+                "prompt_zh": "对 $y^{-2}$ 求导后，幂指数变为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为零",
-                  "一定不存在"
+                  "负一，原指数加一",
+                  "负三，原指数减一"
                 ],
-                "sub_expected": "为零",
+                "sub_expected": "负三，原指数减一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6372,7 +6372,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "原函数二阶可导且 $y'\\ne0$ 时的反函数二阶导数 $-\\frac{y''}{(y')^3}$",
+      "name_zh": "原函数一阶导数非零时的反函数二阶导数",
       "problem_id": "bank_u_calc_u02_t05_s3",
       "atlas_kc_id": "u_calc.u02.t05.s3",
       "supports_unseen_transfer": true,
@@ -6479,7 +6479,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先验证一、二阶的模式，再看每次求导怎样改变系数、相位或指数。"
+              "prompt_zh": "先写两次具体求导的式子。每次求导，仿射内层提供的变化率是否相同？"
             },
             {
               "level": 2,
@@ -6629,12 +6629,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "正弦每求导一次相位应增加多少（把内层常系数单独提出）？",
+            "point_zh": "若两次求导各落在一个因子上，两个求导次序合并后系数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "负一次幂在连续求导时，幂指数如何更新？",
+            "point_zh": "总共求导 $n$ 次，正弦承担 $k$ 次，指数因子承担几次？",
             "required": true
           }
         ],
@@ -6644,47 +6644,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $F(ax+b)$ 连续求 $n$ 阶导数，每次内函数产生的系数相乘后是多少？设 $F$ 足够光滑。",
-            "action_zh": "内函数每次求导都贡献同一个常数因子，经过 $n$ 次累乘即得。",
-            "why_zh": "内函数每次求导都贡献同一个常数因子，经过 $n$ 次累乘即得。",
+            "prompt_zh": "按乘积求导法则展开，若 $n$ 次求导中恰有一次落在正弦因子上，对任意正整数 $n$ 都适用的安排数通式是哪一个？",
+            "action_zh": "在全部求导位置中选出一个留给正弦，其余位置都作用于指数。合并相同项时仍要计入次数。",
+            "why_zh": "在全部求导位置中选出一个留给正弦，其余位置都作用于指数。合并相同项时仍要计入次数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$na$",
-              "B": "$a$",
-              "C": "$n!a$",
-              "D": "$a^n$"
+              "A": "$2n$ 种",
+              "B": "一种",
+              "C": "$n$ 种",
+              "D": "$n!$ 种"
             },
             "distractor_misconceptions": {
-              "A": "uc_leibniz_binom_miss",
-              "B": "coefficient_dropped",
-              "C": "chain_rule_missing_inner"
+              "A": "chain_rule_missing_inner",
+              "B": "uc_leibniz_binom_miss",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先验证一、二阶的模式，再看每次求导怎样改变系数、相位或指数。"
+                "prompt_zh": "给每次求导编号，选出一个编号承担正弦因子的求导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦每求导一次相位应增加多少（把内层常系数单独提出）？",
+                "prompt_zh": "若两次求导各落在一个因子上，两个求导次序合并后系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi$",
-                  "$\\pi/2$"
+                  "一，因为最后得到同一乘积",
+                  "二，因为有两种先后次序"
                 ],
-                "sub_expected": "$\\pi/2$",
+                "sub_expected": "二，因为有两种先后次序",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "内函数每次求导都贡献同一个常数因子，经过 $n$ 次累乘即得。 对应结论为“$a^n$”。"
+                "prompt_zh": "在全部求导位置中选出一个留给正弦，其余位置都作用于指数。合并相同项时仍要计入次数。 对应结论为“$n$ 种”。"
               }
             ]
           },
@@ -6716,18 +6716,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先验证一、二阶的模式，再看每次求导怎样改变系数、相位或指数。"
+                "prompt_zh": "推广到正弦因子被求导任意次的情形，分别追踪相位、内层倍数和组合系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负一次幂在连续求导时，幂指数如何更新？",
+                "prompt_zh": "总共求导 $n$ 次，正弦承担 $k$ 次，指数因子承担几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每次加 1",
-                  "每次减 1"
+                  "$n-k$ 次，两者之和固定",
+                  "$n+k$ 次，额外加上正弦的次数"
                 ],
-                "sub_expected": "每次减 1",
+                "sub_expected": "$n-k$ 次，两者之和固定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6767,7 +6767,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "基本初等函数（$e^{ax},\\sin ax,\\ln(1+ax),(ax+b)^{-1}$）$n$ 阶导通式",
+      "name_zh": "指数、正弦、对数与倒数的高阶导数通式",
       "problem_id": "bank_u_calc_u02_t06_s1",
       "atlas_kc_id": "u_calc.u02.t06.s1",
       "supports_unseen_transfer": true,
@@ -6874,7 +6874,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出每项的求导次数之和，先剔除多项式导数已为零的项。"
+              "prompt_zh": "把每次求导看成一次选择。标出由第一个因子承担的全部轮次，同一项能怎样得到？"
             },
             {
               "level": 2,
@@ -7024,12 +7024,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "三次多项式的三阶导数是否必为零？",
+            "point_zh": "四次求导中，若多项式只占一次，可选的位置有几个？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $e^x$ 反复求导会不会出现趋于零的高阶项？",
+            "point_zh": "当三次求导全部落在 $x^3$ 上时，对原乘积的贡献是多少？",
             "required": true
           }
         ],
@@ -7039,47 +7039,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "莱布尼茨公式中，$u$ 被求导 $k$ 次、$v$ 被求导 $n-k$ 次的项前面要乘什么系数？",
-            "action_zh": "从总共 $n$ 次的求导中选择 $k$ 次落到 $u$，其余都落到 $v$。",
-            "why_zh": "从总共 $n$ 次的求导中选择 $k$ 次落到 $u$，其余都落到 $v$。",
+            "prompt_zh": "展开 $(x^3e^x)^{(n)}$ 时，令三次多项式只承担一次求导。这一组同类项合并后，对任意 $n\\ge3$ 都成立的表达式是什么？",
+            "action_zh": "多项式的一次求导可放在任一轮，每轮产生相同的乘积。指数部分的内层为 $x$，无论再求导几次都保留原函数。",
+            "why_zh": "多项式的一次求导可放在任一轮，每轮产生相同的乘积。指数部分的内层为 $x$，无论再求导几次都保留原函数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\binom nk$",
-              "B": "$n!$",
-              "C": "$k!$",
-              "D": "$1/(n-k)!$"
+              "A": "$nx^2e^x$",
+              "B": "$3n(n-1)x^2e^x$",
+              "C": "$3x^2e^x$",
+              "D": "$3nx^2e^x$"
             },
             "distractor_misconceptions": {
-              "B": "uc_leibniz_binom_miss",
-              "C": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "chain_rule_missing_inner",
+              "C": "uc_leibniz_binom_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出每项的求导次数之和，先剔除多项式导数已为零的项。"
+                "prompt_zh": "先单独求一次多项式的导数，再数它能出现在几轮。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三次多项式的三阶导数是否必为零？",
+                "prompt_zh": "四次求导中，若多项式只占一次，可选的位置有几个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，四阶起才为零",
-                  "是，求到三阶就消失"
+                  "三个，按多项式次数选",
+                  "四个，任取一轮"
                 ],
-                "sub_expected": "否，四阶起才为零",
+                "sub_expected": "四个，任取一轮",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从总共 $n$ 次的求导中选择 $k$ 次落到 $u$，其余都落到 $v$。 对应结论为“$\\binom nk$”。"
+                "prompt_zh": "多项式的一次求导可放在任一轮，每轮产生相同的乘积。指数部分的内层为 $x$，无论再求导几次都保留原函数。 对应结论为“$3nx^2e^x$”。"
               }
             ]
           },
@@ -7111,18 +7111,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出每项的求导次数之和，先剔除多项式导数已为零的项。"
+                "prompt_zh": "按多项式实际承担的阶数从零开始列项，到哪一阶首次得到零多项式？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $e^x$ 反复求导会不会出现趋于零的高阶项？",
+                "prompt_zh": "当三次求导全部落在 $x^3$ 上时，对原乘积的贡献是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，每一阶导数都是 $e^x$",
-                  "会，三阶后恒为零"
+                  "零，次数恰好用完",
+                  "$6e^x$，指数不动"
                 ],
-                "sub_expected": "不会，每一阶导数都是 $e^x$",
+                "sub_expected": "$6e^x$，指数不动",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7162,7 +7162,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "莱布尼茨公式求多项式×指数/三角乘积的 $n$ 阶导数",
+      "name_zh": "多项式乘指数或三角函数的高阶导数与莱布尼茨公式",
       "problem_id": "bank_u_calc_u02_t06_s2",
       "atlas_kc_id": "u_calc.u02.t06.s2",
       "supports_unseen_transfer": true,
@@ -7269,7 +7269,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "裂项后先通分验算，再对每一个负幂求导。"
+              "prompt_zh": "把两个分式分别补足缺少的分母因子，比较通分后分子中各次幂的系数。"
             },
             {
               "level": 2,
@@ -7419,12 +7419,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$1/(x-a)$ 的二阶导数符号因子应取正还是负？",
+            "point_zh": "若将括号换为 $3x+2$，仅内层的斜率三次共贡献多少倍？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对两个分式之差反复求导，要把减号改成加号吗？",
+            "point_zh": "令 $A/(x+1)+B/(x+2)$ 等于题设函数，通分后分子的一次项给出什么条件？",
             "required": true
           }
         ],
@@ -7434,47 +7434,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "将 $1/[x(x+1)]$ 裂成 $A/x+B/(x+1)$，通分后应满足哪个恒等式？",
-            "action_zh": "同乘原分母，每一项剩下的是另一因子，常数分子也必须相等。",
-            "why_zh": "同乘原分母，每一项剩下的是另一因子，常数分子也必须相等。",
+            "prompt_zh": "对 $g(x)=(x+2)^{-1}$ 连续求三次导数，先不代入零点，所得函数是什么？",
+            "action_zh": "只有一个负幂，无须分配求导轮次。三个相继的指数作乘数，平移不改变内层斜率。",
+            "why_zh": "只有一个负幂，无须分配求导轮次。三个相继的指数作乘数，平移不改变内层斜率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$Ax+B(x+1)=1$",
-              "B": "$A+B=1$ 即足够",
-              "C": "$A(x+1)+Bx=1$",
-              "D": "$AB=x(x+1)$"
+              "A": "$-6(x+2)^{-4}\\cdot2^3$",
+              "B": "$-(x+2)^{-4}$",
+              "C": "$-18(x+2)^{-4}$",
+              "D": "$-6(x+2)^{-4}$"
             },
             "distractor_misconceptions": {
-              "A": "uc_leibniz_binom_miss",
-              "B": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "A": "chain_rule_missing_inner",
+              "B": "coefficient_dropped",
+              "C": "uc_leibniz_binom_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "裂项后先通分验算，再对每一个负幂求导。"
+                "prompt_zh": "分别记录当前指数与括号内函数的导数，逐次相乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$1/(x-a)$ 的二阶导数符号因子应取正还是负？",
+                "prompt_zh": "若将括号换为 $3x+2$，仅内层的斜率三次共贡献多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负，倒数求导始终为负",
-                  "正，连续两次提出负号"
+                  "$3$ 倍",
+                  "$27$ 倍"
                 ],
-                "sub_expected": "正，连续两次提出负号",
+                "sub_expected": "$27$ 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "同乘原分母，每一项剩下的是另一因子，常数分子也必须相等。 对应结论为“$A(x+1)+Bx=1$”。"
+                "prompt_zh": "只有一个负幂，无须分配求导轮次。三个相继的指数作乘数，平移不改变内层斜率。 对应结论为“$-6(x+2)^{-4}$”。"
               }
             ]
           },
@@ -7506,18 +7506,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "裂项后先通分验算，再对每一个负幂求导。"
+                "prompt_zh": "裂成两个简单分式，追踪每项前的正负号，求导后再代入各自的分母常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对两个分式之差反复求导，要把减号改成加号吗？",
+                "prompt_zh": "令 $A/(x+1)+B/(x+2)$ 等于题设函数，通分后分子的一次项给出什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，偶数阶导数必须改成和",
-                  "不用，求导对差具有线性"
+                  "$A+B=1$，分子为一",
+                  "$A+B=0$，一次项消失"
                 ],
-                "sub_expected": "不用，求导对差具有线性",
+                "sub_expected": "$A+B=0$，一次项消失",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7672,7 +7672,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "求导后在零点代入，或者写出幂级数并提取指定次幂的系数。"
+              "prompt_zh": "对多项式中那一项反复求导到指定阶，观察降幂时落下的各个因子。"
             },
             {
               "level": 2,
@@ -7822,12 +7822,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "因子 $x^2$ 在零点为零，整个乘积的高阶导数也必为零吗？",
+            "point_zh": "五个位置取两个，只看选了哪些位置，需要区分所选位置的先后吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正弦函数的麦克劳林展开含非零偶次项吗？",
+            "point_zh": "若只有一次求导落在 $x^2$ 上，这组在零点贡献多少？",
             "required": true
           }
         ],
@@ -7837,47 +7837,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "已知 $f$ 在零点的 $n$ 次泰勒多项式中 $x^n$ 的系数为 $c_n$，对应的导数值如何还原？",
-            "action_zh": "泰勒系数等于该阶导数除以阶乘，还原则乘回阶乘。",
-            "why_zh": "泰勒系数等于该阶导数除以阶乘，还原则乘回阶乘。",
+            "prompt_zh": "在 $(x^2\\sin x)^{(5)}$ 的展开中，若二次因子恰好被求导两次，哪项给出这一组的完整贡献？",
+            "action_zh": "从五轮中选两轮求二次因子的导数，再乘上它的二阶导数。余下的三轮作用于正弦函数。",
+            "why_zh": "从五轮中选两轮求二次因子的导数，再乘上它的二阶导数。余下的三轮作用于正弦函数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$f^{(n)}(0)=c_n/n!$",
-              "B": "$f^{(n)}(0)=n!c_n$",
-              "C": "$f^{(n)}(0)=nc_n$",
-              "D": "$f^{(n)}(0)=c_n$"
+              "A": "$2\\sin^{(3)}x$",
+              "B": "$10\\sin^{(3)}x$",
+              "C": "$20\\sin^{(5)}x$",
+              "D": "$20\\sin^{(3)}x$"
             },
             "distractor_misconceptions": {
               "A": "uc_leibniz_binom_miss",
-              "C": "uc_taylor_remainder_order",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_taylor_remainder_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "求导后在零点代入，或者写出幂级数并提取指定次幂的系数。"
+                "prompt_zh": "先分配五轮求导，再把二次因子的导数算到指定阶。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "因子 $x^2$ 在零点为零，整个乘积的高阶导数也必为零吗？",
+                "prompt_zh": "五个位置取两个，只看选了哪些位置，需要区分所选位置的先后吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，二阶求导后该因子变成常数",
-                  "必为零，所有项都含 $x^2$"
+                  "不用，交换后仍是同一对",
+                  "需要，每对算两次"
                 ],
-                "sub_expected": "未必，二阶求导后该因子变成常数",
+                "sub_expected": "不用，交换后仍是同一对",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "泰勒系数等于该阶导数除以阶乘，还原则乘回阶乘。 对应结论为“$f^{(n)}(0)=n!c_n$”。"
+                "prompt_zh": "从五轮中选两轮求二次因子的导数，再乘上它的二阶导数。余下的三轮作用于正弦函数。 对应结论为“$20\\sin^{(3)}x$”。"
               }
             ]
           },
@@ -7909,18 +7909,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "求导后在零点代入，或者写出幂级数并提取指定次幂的系数。"
+                "prompt_zh": "按二次因子求导的次数分组，代入零点看哪些组消失，再判断剩下的三角函数符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦函数的麦克劳林展开含非零偶次项吗？",
+                "prompt_zh": "若只有一次求导落在 $x^2$ 上，这组在零点贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不含，因为它是奇函数",
-                  "含有，正弦导数是余弦"
+                  "非零，正弦求导次数为偶数",
+                  "零，仍含有 $x$"
                 ],
-                "sub_expected": "不含，因为它是奇函数",
+                "sub_expected": "零，仍含有 $x$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7959,7 +7959,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 5,
-      "name_zh": "借助递推关系求复杂函数在 $x=0$ 处的 $n$ 阶导数值",
+      "name_zh": "递推求函数在原点的高阶导数",
       "problem_id": "bank_u_calc_u02_t06_s4",
       "atlas_kc_id": "u_calc.u02.t06.s4",
       "supports_unseen_transfer": true,
@@ -8066,7 +8066,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "圈出含 $y$ 的每一项，凡是对 $y$ 这一层求导，都要考虑它随 $x$ 的变化。"
+              "prompt_zh": "分清显含自变量的变化与借助第二个自变量传递的变化，再对照等号右端。"
             },
             {
               "level": 2,
@@ -8216,12 +8216,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$d(xy)/dx$ 是否可以只写 $xy'$？",
+            "point_zh": "若 $y=x^2$，两个因子合在一起是几次幂？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $\\sin u$ 求关于 $x$ 的导数时，乘在 $u'$ 前的是什么？",
+            "point_zh": "若 $x,y$ 均为负数，能直接拆成两个实对数相加吗？",
             "required": true
           }
         ],
@@ -8231,47 +8231,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $F$ 连续可微，$F(x,y(x))=0$ 且 $F_y\\ne0$。把 $y$ 当作可导函数，等式两侧对 $x$ 求导得到什么？",
-            "action_zh": "沿隐函数曲线，$F$ 的自变量一个直接变化、一个通过 $y(x)$ 变化，二者贡献都要计入。",
-            "why_zh": "沿隐函数曲线，$F$ 的自变量一个直接变化、一个通过 $y(x)$ 变化，二者贡献都要计入。",
+            "prompt_zh": "在 $xy(x)>0$ 时，单独计算内层函数 $u(x)=xy(x)$ 的导数，通式为哪一项？",
+            "action_zh": "两个因子分别求导后都要与另一个未动的因子相乘，第二个因子是随自变量变化的函数。",
+            "why_zh": "两个因子分别求导后都要与另一个未动的因子相乘，第二个因子是随自变量变化的函数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$F_x+F_y=0$",
-              "B": "$F_xy'+F_y=0$",
-              "C": "$F_x=0$",
-              "D": "$F_x+F_y y'=0$"
+              "A": "$y+y'$",
+              "B": "$y+xy'$",
+              "C": "$y+x$",
+              "D": "$xy'$"
             },
             "distractor_misconceptions": {
-              "A": "uc_implicit_y_prime_miss",
-              "B": "chain_rule_missing_inner",
-              "C": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "C": "uc_implicit_y_prime_miss",
+              "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "圈出含 $y$ 的每一项，凡是对 $y$ 这一层求导，都要考虑它随 $x$ 的变化。"
+                "prompt_zh": "先把内层看作两个函数的乘积，逐个标明导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$d(xy)/dx$ 是否可以只写 $xy'$？",
+                "prompt_zh": "若 $y=x^2$，两个因子合在一起是几次幂？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，只有 $y$ 是变量",
-                  "不可以，还要对 $x$ 求导"
+                  "三次幂，指数相加",
+                  "二次幂，只看后一个因子"
                 ],
-                "sub_expected": "不可以，还要对 $x$ 求导",
+                "sub_expected": "三次幂，指数相加",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿隐函数曲线，$F$ 的自变量一个直接变化、一个通过 $y(x)$ 变化，二者贡献都要计入。 对应结论为“$F_x+F_y y'=0$”。"
+                "prompt_zh": "两个因子分别求导后都要与另一个未动的因子相乘，第二个因子是随自变量变化的函数。 对应结论为“$y+xy'$”。"
               }
             ]
           },
@@ -8303,18 +8303,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "圈出含 $y$ 的每一项，凡是对 $y$ 这一层求导，都要考虑它随 $x$ 的变化。"
+                "prompt_zh": "保持对数真数为一个整体，把内层的变化率传给对数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $\\sin u$ 求关于 $x$ 的导数时，乘在 $u'$ 前的是什么？",
+                "prompt_zh": "若 $x,y$ 均为负数，能直接拆成两个实对数相加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sin u$",
-                  "$\\cos u$"
+                  "能，只要乘积为正",
+                  "不能，两个单独的真数均为负"
                 ],
-                "sub_expected": "$\\cos u$",
+                "sub_expected": "不能，两个单独的真数均为负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8354,7 +8354,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "隐函数 $F(x,y)=0$ 将 $y=y(x)$ 视作中间变量的链式机制",
+      "name_zh": "隐函数求导中的中间变量与链式法则",
       "problem_id": "bank_u_calc_u02_t07_s1",
       "atlas_kc_id": "u_calc.u02.t07.s1",
       "supports_unseen_transfer": true,
@@ -8424,7 +8424,8 @@
           "w2": "Fraction(-a, b)",
           "w3": "Fraction(-(2*a + c), 2*b)",
           "two_a": "2 * a",
-          "two_b": "2 * b"
+          "two_b": "2 * b",
+          "slope_c": "2 * b + c"
         }
       },
       "stem_zh_template": "曲线由隐方程 $\\textstyle {a}x^2 + {c}xy + {b}y^2 = {rhs}$ 确定，求曲线在点 $(1, 1)$ 处的切线斜率 $\\left.\\frac{dy}{dx}\\right|_{(1,1)}$。",
@@ -8487,7 +8488,7 @@
           "action_zh": "求导得 $\\textstyle {two_a}x + {c}(y + xy') + {two_b}yy' = 0$，代入 $(1,1)$ 得 $y'$ 的系数为 $\\textstyle {two_b} + {c}$。",
           "why_zh": "含 $y$ 的每一项对 $x$ 求导时均须由链式法则乘上 $y'$，乘积项 $xy$ 须用乘积法则。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$2*{b} + {c}$",
+          "expected_answer": "{slope_c}",
           "distractor_misconceptions": {},
           "hints": [
             {
@@ -9378,7 +9379,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分别标出底数项和指数项，再检查可否在实数范围取对数。"
+              "prompt_zh": "试着把指数从对数内部移到外面，圈出仍随自变量变化的所有因子。"
             },
             {
               "level": 2,
@@ -9528,12 +9529,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$x^x$ 的指数可以当作常数处理吗？",
+            "point_zh": "若底数固定为 $a>0$，$\\ln(a^x)$ 关于 $x$ 的导数是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\ln y$ 的导数与 $y'$ 有何关系？",
+            "point_zh": "原函数在零点的取值由哪一个幂给出？",
             "required": true
           }
         ],
@@ -9543,47 +9544,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "当底数 $u>0$ 和指数 $v$ 都依赖于 $x$ 且可导，$\\ln(u^v)$ 应当作为哪种结构求导？",
-            "action_zh": "用对数的幂法则得到 $v\\ln u$，指数和底数的变化各给出一项。",
-            "why_zh": "用对数的幂法则得到 $v\\ln u$，指数和底数的变化各给出一项。",
+            "prompt_zh": "令 $t=1+x$。对 $\\ln y=t\\ln t$ 求关于 $x$ 的导数，其中仅由指数变化产生的那一部分一般是多少？",
+            "action_zh": "将指数看成乘积的第一个因子。只对它求导时留下底数的对数，且指数对自变量的导数为一。",
+            "why_zh": "将指数看成乘积的第一个因子。只对它求导时留下底数的对数，且指数对自变量的导数为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$v$ 与 $\\ln u$ 的乘积",
-              "B": "$v$ 与 $u$ 的商",
-              "C": "常数倍的 $\\ln u$，固定 $v$",
-              "D": "常数倍的 $v$，固定 $u$"
+              "A": "$\\ln t$",
+              "B": "$1/t$",
+              "C": "$t$",
+              "D": "$t\\ln t$"
             },
             "distractor_misconceptions": {
-              "B": "uc_log_diff_power_exp_mix",
-              "C": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "B": "chain_rule_missing_inner",
+              "C": "coefficient_dropped",
+              "D": "uc_log_diff_power_exp_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分别标出底数项和指数项，再检查可否在实数范围取对数。"
+                "prompt_zh": "把指数和底数用两种标记区分，暂时只让指数变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x^x$ 的指数可以当作常数处理吗？",
+                "prompt_zh": "若底数固定为 $a>0$，$\\ln(a^x)$ 关于 $x$ 的导数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，同一底数的幂都按常数指数求导",
-                  "不能，指数的导数为 1"
+                  "$\\ln a$",
+                  "$a^x\\ln a$"
                 ],
-                "sub_expected": "不能，指数的导数为 1",
+                "sub_expected": "$\\ln a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用对数的幂法则得到 $v\\ln u$，指数和底数的变化各给出一项。 对应结论为“$v$ 与 $\\ln u$ 的乘积”。"
+                "prompt_zh": "将指数看成乘积的第一个因子。只对它求导时留下底数的对数，且指数对自变量的导数为一。 对应结论为“$\\ln t$”。"
               }
             ]
           },
@@ -9615,18 +9616,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分别标出底数项和指数项，再检查可否在实数范围取对数。"
+                "prompt_zh": "在零点分别计算对数导数中两部分的贡献，最后检查应乘回什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\ln y$ 的导数与 $y'$ 有何关系？",
+                "prompt_zh": "原函数在零点的取值由哪一个幂给出？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(\\ln y)'=\\ln y'$",
-                  "$(\\ln y)'=y'/y$"
+                  "$1^1$，底数和指数都等于一",
+                  "$0^0$，直接使用自变量的值"
                 ],
-                "sub_expected": "$(\\ln y)'=y'/y$",
+                "sub_expected": "$1^1$，底数和指数都等于一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9666,7 +9667,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "幂指函数 $u(x)^{v(x)}$ 不可套纯幂或纯指数求导的本质辨析",
+      "name_zh": "幂指函数与幂函数、指数函数求导的区别",
       "problem_id": "bank_u_calc_u02_t08_s1",
       "atlas_kc_id": "u_calc.u02.t08.s1",
       "supports_unseen_transfer": true,
@@ -9773,7 +9774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写对数导数，再用原函数恢复实际导数，留意分母各因子的负号。"
+              "prompt_zh": "先用一个新变量代替整个指数，写出外函数对这个变量的导数。"
             },
             {
               "level": 2,
@@ -9923,12 +9924,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$\\ln(A/B)$ 在 $A,B>0$ 时怎样分解？",
+            "point_zh": "在 $x=0$ 处，对数的真数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "求 $(x\\ln x)'$ 时，除了 $\\ln x$ 还有哪一项？",
+            "point_zh": "若仅知道 $(\\ln y)'=H(x)$ 且 $y>0$，怎样还原 $y'$？",
             "required": true
           }
         ],
@@ -9938,47 +9939,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $y=e^{v(x)\\ln u(x)}$，$u>0$ 且 $u,v$ 可导。对外层指数函数求导后，乘在指数导数前的因子是什么？",
-            "action_zh": "由于自然指数函数的导数等于自身，内层导数前要保留整个指数函数。",
-            "why_zh": "由于自然指数函数的导数等于自身，内层导数前要保留整个指数函数。",
+            "prompt_zh": "设 $u=x+1>0$，对 $x\\ln u$ 的两个因子分别求导，一般得到哪一对导数？",
+            "action_zh": "第一个因子就是自变量，第二个因子由实对数与平移复合，分母应为完整的真数。",
+            "why_zh": "第一个因子就是自变量，第二个因子由实对数与平移复合，分母应为完整的真数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$v\\ln u$",
-              "B": "$e^{v\\ln u}$",
-              "C": "$1/u$",
-              "D": "$\\ln u$"
+              "A": "$1$ 与 $u'/x$",
+              "B": "$1$ 与 $1$",
+              "C": "$0$ 与 $1/u$",
+              "D": "$1$ 与 $1/u$"
             },
             "distractor_misconceptions": {
-              "A": "uc_log_diff_power_exp_mix",
-              "C": "uc_implicit_y_prime_miss",
-              "D": "chain_rule_missing_inner"
+              "A": "uc_implicit_y_prime_miss",
+              "B": "chain_rule_missing_inner",
+              "C": "uc_log_diff_power_exp_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写对数导数，再用原函数恢复实际导数，留意分母各因子的负号。"
+                "prompt_zh": "比较 $x$ 与 $u$ 的取值和导数，先辨认谁是对数的自变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\ln(A/B)$ 在 $A,B>0$ 时怎样分解？",
+                "prompt_zh": "在 $x=0$ 处，对数的真数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\ln A-\\ln B$",
-                  "$\\ln A+\\ln B$"
+                  "零，实对数没有定义",
+                  "一，实对数有定义"
                 ],
-                "sub_expected": "$\\ln A-\\ln B$",
+                "sub_expected": "一，实对数有定义",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由于自然指数函数的导数等于自身，内层导数前要保留整个指数函数。 对应结论为“$e^{v\\ln u}$”。"
+                "prompt_zh": "第一个因子就是自变量，第二个因子由实对数与平移复合，分母应为完整的真数。 对应结论为“$1$ 与 $1/u$”。"
               }
             ]
           },
@@ -10010,18 +10011,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写对数导数，再用原函数恢复实际导数，留意分母各因子的负号。"
+                "prompt_zh": "把两边取对数后的式子逐项求导。检查左侧对数的内层、右侧乘积的两项与最后的还原。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求 $(x\\ln x)'$ 时，除了 $\\ln x$ 还有哪一项？",
+                "prompt_zh": "若仅知道 $(\\ln y)'=H(x)$ 且 $y>0$，怎样还原 $y'$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$1/x$"
+                  "两侧乘以 $y$",
+                  "对 $H$ 取对数"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "两侧乘以 $y$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10061,7 +10062,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "正底数幂指函数 $u^v=e^{v\\ln u}$ 的对数求导",
+      "name_zh": "正底数幂指函数的对数求导",
       "problem_id": "bank_u_calc_u02_t08_s2",
       "atlas_kc_id": "u_calc.u02.t08.s2",
       "supports_unseen_transfer": true,
@@ -10168,7 +10169,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先限定根式、分母和对数允许的区间，把可能变号的非零因子放入绝对值。"
+              "prompt_zh": "在所求点附近分正、负两个区间讨论，负号在分子与分母中如何出现？"
             },
             {
               "level": 2,
@@ -10318,12 +10319,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "取 $\\ln|y|$ 的方法能直接覆盖 $y=0$ 的点吗？",
+            "point_zh": "正数 $a$ 满足怎样的平方根关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$f$ 在某点为负，$|f|$ 的导数在该点为多少？",
+            "point_zh": "分母的对数项求导后，在 $x=2$ 处贡献多少？",
             "required": true
           }
         ],
@@ -10333,47 +10334,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "可导的 $u(x)$ 在所求点非零，$(\\ln|u|)'$ 的一般表达式是什么？",
-            "action_zh": "分正负两侧讨论。若 $u<0$，求 $\\ln(-u)$ 的导数，分子和分母的负号抵消。",
-            "why_zh": "分正负两侧讨论。若 $u<0$，求 $\\ln(-u)$ 的导数，分子和分母的负号抵消。",
+            "prompt_zh": "在 $x=2$ 近旁，把题中的正函数取对数，其中因子 $\\sqrt{x+2}$ 贡献的对数项是哪一项？",
+            "action_zh": "根号可看成二分之一次幂，邻域内真数为正，指数可作为对数前的乘数。",
+            "why_zh": "根号可看成二分之一次幂，邻域内真数为正，指数可作为对数前的乘数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$u'/|u|$",
-              "B": "$u'/u$",
-              "C": "$1/|u|$",
-              "D": "$|u'|/u$"
+              "A": "$2\\ln(x+2)$",
+              "B": "$\\tfrac12\\ln(x+2)$",
+              "C": "$\\tfrac12\\ln(x-2)$",
+              "D": "$\\tfrac12\\ln y$"
             },
             "distractor_misconceptions": {
-              "A": "uc_domain_comp_inv_miss",
-              "C": "uc_implicit_y_prime_miss",
-              "D": "chain_rule_missing_inner"
+              "A": "chain_rule_missing_inner",
+              "C": "uc_domain_comp_inv_miss",
+              "D": "uc_implicit_y_prime_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先限定根式、分母和对数允许的区间，把可能变号的非零因子放入绝对值。"
+                "prompt_zh": "先认清根号内的整体，把根式写为实数指数幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取 $\\ln|y|$ 的方法能直接覆盖 $y=0$ 的点吗？",
+                "prompt_zh": "正数 $a$ 满足怎样的平方根关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，绝对值已处理零点",
-                  "不能，零点要另行检验"
+                  "$(\\sqrt a)^2=a^2$",
+                  "$(\\sqrt a)^2=a$"
                 ],
-                "sub_expected": "不能，零点要另行检验",
+                "sub_expected": "$(\\sqrt a)^2=a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分正负两侧讨论。若 $u<0$，求 $\\ln(-u)$ 的导数，分子和分母的负号抵消。 对应结论为“$u'/u$”。"
+                "prompt_zh": "根号可看成二分之一次幂，邻域内真数为正，指数可作为对数前的乘数。 对应结论为“$\\tfrac12\\ln(x+2)$”。"
               }
             ]
           },
@@ -10405,18 +10406,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先限定根式、分母和对数允许的区间，把可能变号的非零因子放入绝对值。"
+                "prompt_zh": "按平方、根号和分母分成三项。确认题目所求是相对变化率还是实际变化率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$f$ 在某点为负，$|f|$ 的导数在该点为多少？",
+                "prompt_zh": "分母的对数项求导后，在 $x=2$ 处贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$f'$",
-                  "$-f'$"
+                  "$-1/3$，除法带来减号",
+                  "$1/3$，分母为正所以取正"
                 ],
-                "sub_expected": "$-f'$",
+                "sub_expected": "$-1/3$，除法带来减号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10456,7 +10457,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "连乘连除开方复杂函数取对数简化求导（带绝对值处理）",
+      "name_zh": "连乘、连除及根式的对数求导与绝对值",
       "problem_id": "bank_u_calc_u02_t08_s3",
       "atlas_kc_id": "u_calc.u02.t08.s3",
       "supports_unseen_transfer": true,
@@ -10563,7 +10564,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求两个坐标对同一参数的变化率，然后检查能否作商。"
+              "prompt_zh": "从恒等式 $t=t(x(t))$ 出发，想想等式右侧求导后两个因子的乘积。"
             },
             {
               "level": 2,
@@ -10713,12 +10714,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "横坐标导数为零、纵坐标导数非零时，切向量平行于哪一轴？",
+            "point_zh": "若参数在负半轴内增大，其平方如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两坐标同时乘非零比例因子，斜率有何变化？",
+            "point_zh": "横坐标减小且纵坐标增加，两者的增量之比符号如何？",
             "required": true
           }
         ],
@@ -10728,47 +10729,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "参数曲线在 $t_0$ 附近光滑，欲直接以局部反函数把 $t$ 写成 $x$ 的可微函数，应检查什么条件？",
-            "action_zh": "横坐标的非零导数使它在局部可逆且反函数可导，从而可换用 $x$ 作自变量。",
-            "why_zh": "横坐标的非零导数使它在局部可逆且反函数可导，从而可换用 $x$ 作自变量。",
+            "prompt_zh": "曲线 $x=t^2,\\ y=2t+1$ 在 $t=-1$ 处，按参数增加的方向，速度向量 $(x',y')$ 是哪个？",
+            "action_zh": "分别对参数求导再代入。位置坐标与速度分量要区分，横坐标的变化率保留参数的符号。",
+            "why_zh": "分别对参数求导再代入。位置坐标与速度分量要区分，横坐标的变化率保留参数的符号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$x'(t_0)\\ne0$",
-              "B": "$x(t_0)\\ne0$",
-              "C": "$y'(t_0)\\ne0$ 即可",
-              "D": "$y(t_0)\\ne0$"
+              "A": "$(-1,2)$",
+              "B": "$(-2,2)$",
+              "C": "$(1,-1)$",
+              "D": "$(2,2)$"
             },
             "distractor_misconceptions": {
-              "B": "uc_param_d2y_dx2_omit_dt",
-              "C": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "C": "uc_param_d2y_dx2_omit_dt",
+              "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求两个坐标对同一参数的变化率，然后检查能否作商。"
+                "prompt_zh": "给两个坐标各写一个差商，再判断负参数下的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "横坐标导数为零、纵坐标导数非零时，切向量平行于哪一轴？",
+                "prompt_zh": "若参数在负半轴内增大，其平方如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "纵轴",
-                  "横轴"
+                  "减小，负数的绝对值在变小",
+                  "增大，平方在负半轴上也递增"
                 ],
-                "sub_expected": "纵轴",
+                "sub_expected": "减小，负数的绝对值在变小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "横坐标的非零导数使它在局部可逆且反函数可导，从而可换用 $x$ 作自变量。 对应结论为“$x'(t_0)\\ne0$”。"
+                "prompt_zh": "分别对参数求导再代入。位置坐标与速度分量要区分，横坐标的变化率保留参数的符号。 对应结论为“$(-2,2)$”。"
               }
             ]
           },
@@ -10800,18 +10801,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求两个坐标对同一参数的变化率，然后检查能否作商。"
+                "prompt_zh": "取每单位横向增量对应的纵向增量，检查商的正负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两坐标同时乘非零比例因子，斜率有何变化？",
+                "prompt_zh": "横坐标减小且纵坐标增加，两者的增量之比符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "比例约去，斜率不变",
-                  "斜率也乘同一因子"
+                  "为负，增量异号",
+                  "为正，只比较增量的大小"
                 ],
-                "sub_expected": "比例约去，斜率不变",
+                "sub_expected": "为负，增量异号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10850,7 +10851,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "参数方程确定函数的一阶导数 $\\frac{dy}{dx}=\\frac{y'(t)}{x'(t)}$（$x'(t)\\neq 0$）",
+      "name_zh": "参数曲线在 $x'(t)\\ne0$ 处的一阶导数",
       "problem_id": "bank_u_calc_u02_t09_s1",
       "atlas_kc_id": "u_calc.u02.t09.s1",
       "supports_unseen_transfer": true,
@@ -11249,7 +11250,8 @@
           "d2": "Fraction(2 * b, a**2)",
           "w1": "Fraction(b, a)",
           "w2": "Fraction(2 * b, a)",
-          "w3": "-Fraction(2 * b, a**2)"
+          "w3": "-Fraction(2 * b, a**2)",
+          "two_b": "2 * b"
         }
       },
       "stem_zh_template": "设参数曲线 $x={a}t+1,\\ y={b}t^2+3t$，求曲线对应函数 $y(x)$ 的二阶导数。",
@@ -11312,7 +11314,7 @@
           "action_zh": "$x'(t) = {a}$，$y'(t) = 2\\cdot {b}t + 3$，故 $y'_x = \\frac{2\\cdot {b}t + 3}{{a}}$。",
           "why_zh": "先求一阶导数 $y'_x$，再对其关于 $t$ 求导并除以 $x'(t)$。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$(2*{b}*t + 3)/{a}$",
+          "expected_answer": "$\\frac{{two_b}t+3}{{a}}$",
           "distractor_misconceptions": {},
           "hints": [
             {
@@ -11627,7 +11629,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写出一阶导数。参数曲线每次转为对横坐标求导都要除以横坐标的变化率，隐式曲线则把 $y$ 视作 $x$ 的函数。"
+              "prompt_zh": "把 $h$ 视为横坐标的局部函数，先用链式法则对参数求导，再解出目标导数。"
             },
             {
               "level": 2,
@@ -11772,12 +11774,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "若 $x=x(t)$ 二阶连续可导且 $x'(t)\\ne0$，$h=h(t)$ 可导，怎样把 $h$ 对 $t$ 的导数换成对 $x$ 的导数？",
+            "point_zh": "若 $x=e^{2t},\\ y=e^{6t}$，记 $y=f(x)$。等式 $y=f(e^{2t})$ 两边对 $t$ 求导，所得恒等式是哪一个？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "若隐式求导中出现 $xy$，对 $x$ 求导能写成 $y$ 吗？",
+            "point_zh": "对 $e^{at}$ 求导，所得与原函数的比值是什么？",
             "required": true
           },
           {
@@ -11792,47 +11794,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $x=x(t)$ 二阶连续可导且 $x'(t)\\ne0$，$h=h(t)$ 可导，怎样把 $h$ 对 $t$ 的导数换成对 $x$ 的导数？",
-            "action_zh": "局部可将 $t$ 视为 $x$ 的函数，$dt/dx=1/x'(t)$。",
-            "why_zh": "局部可将 $t$ 视为 $x$ 的函数，$dt/dx=1/x'(t)$。",
+            "prompt_zh": "若 $x=e^{2t},\\ y=e^{6t}$，记 $y=f(x)$。等式 $y=f(e^{2t})$ 两边对 $t$ 求导，所得恒等式是哪一个？",
+            "action_zh": "左侧是纵坐标的参数导数。右侧先对外层求导，再乘横坐标关于参数的导数，其中包括指数内的常数倍。",
+            "why_zh": "左侧是纵坐标的参数导数。右侧先对外层求导，再乘横坐标关于参数的导数，其中包括指数内的常数倍。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$dh/dx=h'(t)x'(t)$",
-              "B": "$dh/dx=h'(t)$",
-              "C": "$dh/dx=x'(t)/h'(t)$",
-              "D": "$dh/dx=h'(t)/x'(t)$"
+              "A": "$6e^{6t}=2e^{2t}f(x)$",
+              "B": "$6e^{6t}=2e^{2t}f'(x)$",
+              "C": "$6e^{6t}=e^{2t}f'(x)$",
+              "D": "$6e^{6t}=f'(x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_param_d2y_dx2_omit_dt",
-              "B": "uc_implicit_y_prime_miss",
-              "C": "coefficient_dropped"
+              "A": "uc_implicit_y_prime_miss",
+              "C": "coefficient_dropped",
+              "D": "uc_param_d2y_dx2_omit_dt"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写出一阶导数。参数曲线每次转为对横坐标求导都要除以横坐标的变化率，隐式曲线则把 $y$ 视作 $x$ 的函数。"
+                "prompt_zh": "先不消参，分别写出两个指数函数随参数变化的速率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若隐式求导中出现 $xy$，对 $x$ 求导能写成 $y$ 吗？",
+                "prompt_zh": "对 $e^{at}$ 求导，所得与原函数的比值是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总能，$y$ 是常量",
-                  "一般不能，应为 $y+xy'$"
+                  "常数 $a$",
+                  "指数 $at$"
                 ],
-                "sub_expected": "一般不能，应为 $y+xy'$",
+                "sub_expected": "常数 $a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "局部可将 $t$ 视为 $x$ 的函数，$dt/dx=1/x'(t)$。 对应结论为“$dh/dx=h'(t)/x'(t)$”。"
+                "prompt_zh": "左侧是纵坐标的参数导数。右侧先对外层求导，再乘横坐标关于参数的导数，其中包括指数内的常数倍。 对应结论为“$6e^{6t}=2e^{2t}f'(x)$”。"
               }
             ]
           },
@@ -11864,18 +11866,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写出一阶导数。参数曲线每次转为对横坐标求导都要除以横坐标的变化率，隐式曲线则把 $y$ 视作 $x$ 的函数。"
+                "prompt_zh": "从一阶斜率继续对横坐标求导，最后消参核对自变量的幂次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $x=e^t,\\ y=e^{2t}$，消参后是哪条曲线？",
+                "prompt_zh": "要让横坐标的某次幂等于纵坐标，需要解哪个方程来确定指数 $m$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y=2x$",
-                  "$y=x^2,\\ x>0$"
+                  "$2m=6$，幂的幂使指数相乘",
+                  "$2+m=6$，幂的幂使指数相加"
                 ],
-                "sub_expected": "$y=x^2,\\ x>0$",
+                "sub_expected": "$2m=6$，幂的幂使指数相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11985,11 +11987,11 @@
           "reason": "将两边除以 $h$ 再令 $h\\to0$，余项对 $h$ 的比值趋于零，二次项除以 $h$ 也趋于零。"
         },
         {
-          "sc": "可微定义 $\\Delta y=A\\Delta x+o(\\Delta x)$ 与一元可微⇔可导等价性的典型反例与适用范围检验",
-          "ok": "一元函数可微等价于可导",
-          "w1": "一阶微分形式不变性可直接推广至二阶微分 $d^2y = f''(u)(du)^2$",
-          "w2": "连续必可导，无需考虑尖点",
-          "w3": "应用链式法则时仅对外层求导，省去内层导数产生的常系数",
+          "sc": "将增量写成 $\\Delta y=A\\Delta x+r(\\Delta x)$ 时，能否取常数 $A$ 使余项为 $o(\\Delta x)$，与该点的可导性有何关系",
+          "ok": "可微与可导等价，且 $A=f'(x)$",
+          "w1": "只要函数连续就能找到这样的常数",
+          "w2": "除了在该点可导，还必须在附近可导且导函数连续",
+          "w3": "只要左、右导数分别存在且有限，就能找到这样的常数",
           "reason": "可微增量式除以 $\\Delta x$ 即得导数。反之，将差商写成导数加无穷小，乘回 $\\Delta x$ 即得可微。"
         }
       ],
@@ -12024,7 +12026,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将增量表达式除以非零的自变量增量，观察剩余项是否消失。"
+              "prompt_zh": "一阶近似要求误差比所保留的尺度更小。这里的尺度应该怎样用增量表示？"
             },
             {
               "level": 2,
@@ -12174,12 +12176,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "连续是否保证在一元函数图像上处处有有限斜率？",
+            "point_zh": "若 $h=0$，函数增量必须是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在一元可微定义中，线性部分的系数与导数是什么关系？",
+            "point_zh": "当 $h$ 趋于零时，$h^2$ 与 $h$ 的比值怎样？",
             "required": true
           }
         ],
@@ -12189,47 +12191,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $\\Delta y=A\\Delta x+r(\\Delta x)$，线性部分构成微分的余项条件是什么？",
-            "action_zh": "所忽略的量必须比自变量增量高阶，单有趋于零还不够。",
-            "why_zh": "所忽略的量必须比自变量增量高阶，单有趋于零还不够。",
+            "prompt_zh": "令 $h$ 为从 $x=1$ 出发的自变量增量。对 $f(x)=(x-2)^2$，精确的 $f(1+h)-f(1)$ 是哪一个多项式？",
+            "action_zh": "新值是 $(h-1)^2$，减去原值后只消去常数。线性部分、精确增量与差商要分别计算。",
+            "why_zh": "新值是 $(h-1)^2$，减去原值后只消去常数。线性部分、精确增量与差商要分别计算。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$r(\\Delta x)/\\Delta x\\to0$",
-              "B": "$r(\\Delta x)\\to0$ 即可",
-              "C": "$r(\\Delta x)/\\Delta x\\to1$",
-              "D": "$r$ 只要有界"
+              "A": "$-2h$",
+              "B": "恒为零，函数在一点连续",
+              "C": "$h-2$",
+              "D": "$h^2-2h$"
             },
             "distractor_misconceptions": {
-              "B": "uc_diff_invariance_misuse",
-              "C": "uc_diff_vs_cont_converse",
-              "D": "uc_deriv_def_h_scale_err"
+              "A": "uc_diff_invariance_misuse",
+              "B": "uc_diff_vs_cont_converse",
+              "C": "uc_deriv_def_h_scale_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将增量表达式除以非零的自变量增量，观察剩余项是否消失。"
+                "prompt_zh": "先写出新自变量与数二的差，展开平方后再作减法。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续是否保证在一元函数图像上处处有有限斜率？",
+                "prompt_zh": "若 $h=0$，函数增量必须是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不保证，绝对值函数有尖角",
-                  "保证，连续就能线性近似"
+                  "一，等于原函数值",
+                  "零，首尾是同一点"
                 ],
-                "sub_expected": "不保证，绝对值函数有尖角",
+                "sub_expected": "零，首尾是同一点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "所忽略的量必须比自变量增量高阶，单有趋于零还不够。 对应结论为“$r(\\Delta x)/\\Delta x\\to0$”。"
+                "prompt_zh": "新值是 $(h-1)^2$，减去原值后只消去常数。线性部分、精确增量与差商要分别计算。 对应结论为“$h^2-2h$”。"
               }
             ]
           },
@@ -12261,18 +12263,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将增量表达式除以非零的自变量增量，观察剩余项是否消失。"
+                "prompt_zh": "在精确增量里按增量的幂次分类，想想微分要保留哪一部分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在一元可微定义中，线性部分的系数与导数是什么关系？",
+                "prompt_zh": "当 $h$ 趋于零时，$h^2$ 与 $h$ 的比值怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二者相等",
-                  "二者互为倒数"
+                  "趋于零，二次项相对可以忽略",
+                  "趋于一，两项同阶"
                 ],
-                "sub_expected": "二者相等",
+                "sub_expected": "趋于零，二次项相对可以忽略",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12312,7 +12314,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "可微定义 $\\Delta y=A\\Delta x+o(\\Delta x)$ 与一元可微⇔可导等价性",
+      "name_zh": "一元函数可微的定义及其与可导的等价性",
       "problem_id": "bank_u_calc_u02_t10_s1",
       "atlas_kc_id": "u_calc.u02.t10.s1",
       "supports_unseen_transfer": true,
@@ -12419,7 +12421,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选取易计算的邻近点，确定自变量增量，再把微分加到原函数值。"
+              "prompt_zh": "画出过切点的切线。它的纵坐标应由切点高度和沿切线产生的增量组成。"
             },
             {
               "level": 2,
@@ -12569,12 +12571,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一阶微分和真实增量一定完全相等吗？",
+            "point_zh": "哪一个恒等式确定 $\\ln 1$ 的值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "外函数为平方根，内函数为 $1+2x$ 时，$du$ 应取什么？",
+            "point_zh": "待估点到展开点的有向水平增量该如何取？",
             "required": true
           }
         ],
@@ -12584,47 +12586,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "在 $x=a$ 附近，哪一个表达式是可导函数 $f(a+h)$ 的一阶线性近似？",
-            "action_zh": "近似直线需经过展开点 $(a,f(a))$，斜率为 $f'(a)$。",
-            "why_zh": "近似直线需经过展开点 $(a,f(a))$，斜率为 $f'(a)$。",
+            "prompt_zh": "对 $f(x)=\\ln x$，在 $x=1$ 处作线性近似需先确定点和斜率。$(f(1),f'(1))$ 是哪一对？",
+            "action_zh": "先固定展开点。函数值取自然对数，导数取该点横坐标的倒数，待估点只用来随后确定增量。",
+            "why_zh": "先固定展开点。函数值取自然对数，导数取该点横坐标的倒数，待估点只用来随后确定增量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$f'(a)h$",
-              "B": "$f(a)+f'(a)h$",
-              "C": "$f(a)+f'(h)a$",
-              "D": "$f(a)+f'(a)h^2$"
+              "A": "$(0,1)$",
+              "B": "$(0,0.03)$",
+              "C": "$(0,1/1.03)$",
+              "D": "$(1,1)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_diff_invariance_misuse",
-              "C": "coefficient_dropped",
-              "D": "chain_rule_missing_inner"
+              "B": "uc_diff_invariance_misuse",
+              "C": "chain_rule_missing_inner",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选取易计算的邻近点，确定自变量增量，再把微分加到原函数值。"
+                "prompt_zh": "把切点横坐标和待估点横坐标写在不同位置，先在切点计算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一阶微分和真实增量一定完全相等吗？",
+                "prompt_zh": "哪一个恒等式确定 $\\ln 1$ 的值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等，微分就是实际变化量",
-                  "未必，差一般为增量的高阶小量"
+                  "$e^0=1$",
+                  "$e^1=e$ 就能说明 $\\ln 1=1$"
                 ],
-                "sub_expected": "未必，差一般为增量的高阶小量",
+                "sub_expected": "$e^0=1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "近似直线需经过展开点 $(a,f(a))$，斜率为 $f'(a)$。 对应结论为“$f(a)+f'(a)h$”。"
+                "prompt_zh": "先固定展开点。函数值取自然对数，导数取该点横坐标的倒数，待估点只用来随后确定增量。 对应结论为“$(0,1)$”。"
               }
             ]
           },
@@ -12656,18 +12658,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选取易计算的邻近点，确定自变量增量，再把微分加到原函数值。"
+                "prompt_zh": "以切点为起点沿切线走到新横坐标，把纵向改变量加到切点高度上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "外函数为平方根，内函数为 $1+2x$ 时，$du$ 应取什么？",
+                "prompt_zh": "待估点到展开点的有向水平增量该如何取？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dx$",
-                  "$2\\,dx$"
+                  "展开点横坐标减待估横坐标",
+                  "待估横坐标减展开点横坐标"
                 ],
-                "sub_expected": "$2\\,dx$",
+                "sub_expected": "待估横坐标减展开点横坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12707,7 +12709,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "一阶微分形式不变性计算 $dy$ 与线性局部近似估值",
+      "name_zh": "一阶微分的形式不变性与局部线性近似",
       "problem_id": "bank_u_calc_u02_t10_s2",
       "atlas_kc_id": "u_calc.u02.t10.s2",
       "supports_unseen_transfer": true,
@@ -12814,7 +12816,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "明确哪个量是独立变量，复合求二阶导时按乘积法则保留两项。"
+              "prompt_zh": "检查乘积中有哪些量依赖底层自变量，特别注意中间变量的微分能否视为常量。"
             },
             {
               "level": 2,
@@ -12964,12 +12966,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当 $u=x^2$，$d^2u$ 恒为零吗？",
+            "point_zh": "内层函数在原点的斜率是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $u=ax+b$ 是线性或仿射变量，$d^2u$ 是否消失？",
+            "point_zh": "若 $g$ 在原点可导，则 $(xg(x))'$ 在零点等于什么？",
             "required": true
           }
         ],
@@ -12979,19 +12981,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "对 $dy=f'(u)du$ 再取微分，乘积第二项由哪个因子的变化产生？",
-            "action_zh": "若 $u$ 是非线性中间变量，其一阶微分中还含随 $x$ 改变的系数。",
-            "why_zh": "若 $u$ 是非线性中间变量，其一阶微分中还含随 $x$ 改变的系数。",
+            "prompt_zh": "对 $y=e^{x^2}$，保留自变量写出一阶导函数，结果是什么？",
+            "action_zh": "指数函数自身仍以原来的内层作指数，再乘内层对自变量的一阶导数。",
+            "why_zh": "指数函数自身仍以原来的内层作指数，再乘内层对自变量的一阶导数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "只由 $f'(u)$ 的变化产生",
-              "B": "$du$ 总是常数，不会产生第二项",
-              "C": "$du$ 的变化，产生 $f'(u)d^2u$",
-              "D": "原变量的点值 $x$，产生 $f(x)dx$"
+              "A": "$2xe^x$",
+              "B": "$e^{x^2}$",
+              "C": "$2xe^{x^2}$",
+              "D": "$xe^{x^2}$"
             },
             "distractor_misconceptions": {
               "A": "uc_diff_invariance_misuse",
@@ -13002,24 +13004,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确哪个量是独立变量，复合求二阶导时按乘积法则保留两项。"
+                "prompt_zh": "把外层看成关于 $u$ 的指数函数，代回时确保 $u=x^2$。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $u=x^2$，$d^2u$ 恒为零吗？",
+                "prompt_zh": "内层函数在原点的斜率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，等于 $2(dx)^2$",
-                  "是，自变量的高阶微分都为零"
+                  "零，抛物线在此有水平切线",
+                  "一，内层是独立变量"
                 ],
-                "sub_expected": "否，等于 $2(dx)^2$",
+                "sub_expected": "零，抛物线在此有水平切线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "若 $u$ 是非线性中间变量，其一阶微分中还含随 $x$ 改变的系数。 对应结论为“$du$ 的变化，产生 $f'(u)d^2u$”。"
+                "prompt_zh": "指数函数自身仍以原来的内层作指数，再乘内层对自变量的一阶导数。 对应结论为“$2xe^{x^2}$”。"
               }
             ]
           },
@@ -13051,18 +13053,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确哪个量是独立变量，复合求二阶导时按乘积法则保留两项。"
+                "prompt_zh": "保留一阶导数的整个乘积，分别对两个因子求导之后再取零点的值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u=ax+b$ 是线性或仿射变量，$d^2u$ 是否消失？",
+                "prompt_zh": "若 $g$ 在原点可导，则 $(xg(x))'$ 在零点等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "消失，斜率为常数",
-                  "不消失，一阶导数可能非零"
+                  "总是零",
+                  "$g(0)$"
                 ],
-                "sub_expected": "消失，斜率为常数",
+                "sub_expected": "$g(0)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13208,7 +13210,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写完整的面积或体积关系，把随时间改变的长度都当成函数。"
+              "prompt_zh": "在符号上区分半径增加一个单位与时间经过一个单位对应的两个不同变化率。"
             },
             {
               "level": 2,
@@ -13358,12 +13360,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个长度都在变，面积为它们的乘积，能否只对其中之一求导？",
+            "point_zh": "厚度乘表面积得到的量具有什么量纲？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "长度用米，时间用秒，体积变化率的单位是什么？",
+            "point_zh": "已知半径增大，球体积的时间导数应是什么符号？",
             "required": true
           }
         ],
@@ -13373,47 +13375,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "若圆面积随半径 $r(t)$ 改变，怎样由 $A=\\pi r^2$ 得到对时间的变化率？",
-            "action_zh": "先对半径求导，再乘半径对时间的变化率。",
-            "why_zh": "先对半径求导，再乘半径对时间的变化率。",
+            "prompt_zh": "设球的半径为 $r>0$，以半径为自变量时，体积对半径的导数通式是什么？",
+            "action_zh": "对球体积的三次幂公式作半径导数，指数因子与分母约去。此处尚未改成时间导数。",
+            "why_zh": "对球体积的三次幂公式作半径导数，指数因子与分母约去。此处尚未改成时间导数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$A'=2\\pi r r'$",
-              "B": "$A'=2\\pi r$",
-              "C": "$A'=\\pi(r')^2$",
-              "D": "$A'=2\\pi r'$"
+              "A": "$4\\pi r^2$",
+              "B": "零，把半径直接固定为二",
+              "C": "$4\\pi r^2/3$",
+              "D": "$4\\pi r^2\\,dr/dt$"
             },
             "distractor_misconceptions": {
               "B": "uc_related_rate_static_sub",
-              "C": "chain_rule_missing_inner",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写完整的面积或体积关系，把随时间改变的长度都当成函数。"
+                "prompt_zh": "想象球面向外移动一小段距离，先分析新增的薄层体积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个长度都在变，面积为它们的乘积，能否只对其中之一求导？",
+                "prompt_zh": "厚度乘表面积得到的量具有什么量纲？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，另一因子按常数处理",
-                  "一般不能，两者都会贡献变化"
+                  "长度的三次方",
+                  "长度的二次方"
                 ],
-                "sub_expected": "一般不能，两者都会贡献变化",
+                "sub_expected": "长度的三次方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先对半径求导，再乘半径对时间的变化率。 对应结论为“$A'=2\\pi r r'$”。"
+                "prompt_zh": "对球体积的三次幂公式作半径导数，指数因子与分母约去。此处尚未改成时间导数。 对应结论为“$4\\pi r^2$”。"
               }
             ]
           },
@@ -13445,18 +13447,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写完整的面积或体积关系，把随时间改变的长度都当成函数。"
+                "prompt_zh": "将单位径向厚度对应的体积增量转成每秒的体积增量，再用同一时刻的半径。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "长度用米，时间用秒，体积变化率的单位是什么？",
+                "prompt_zh": "已知半径增大，球体积的时间导数应是什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平方米每秒",
-                  "立方米每秒"
+                  "正，球体积随正半径严格增加且半径导数为正",
+                  "负，表面积随时间减小"
                 ],
-                "sub_expected": "立方米每秒",
+                "sub_expected": "正，球体积随正半径严格增加且半径导数为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13495,7 +13497,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "相关变化率几何物理建模（先列一般关系再对 $t$ 求导）",
+      "name_zh": "相关变化率的几何与物理建模",
       "problem_id": "bank_u_calc_u02_t11_s1",
       "atlas_kc_id": "u_calc.u02.t11.s1",
       "supports_unseen_transfer": true,
@@ -13602,7 +13604,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "保留一般长度和时间变量，求导后按同一时刻代入数据，核对单位。"
+              "prompt_zh": "分辨题目给的是一个瞬时读数，还是整个时间区间都成立的关系。"
             },
             {
               "level": 2,
@@ -13752,12 +13754,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "液体体积变化率与高度变化率的量纲相同吗？",
+            "point_zh": "若体积增至原来的八倍，棱长会变为几倍？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若液面面积 $A$ 恒定，$dV/dt$ 和 $dh/dt$ 有何关系？",
+            "point_zh": "要从立方厘米每秒得到厘米每秒，转换因子的单位是什么？",
             "required": true
           }
         ],
@@ -13767,47 +13769,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u02.t11.s2",
             "answer_type": "choice",
-            "prompt_zh": "已知正方体某一时刻棱长等于 2。为什么不能先把它代入体积公式再对时间求导？",
-            "action_zh": "把变量先固定成常数就丢掉时间依赖，求出的零只对应静止模型。",
-            "why_zh": "把变量先固定成常数就丢掉时间依赖，求出的零只对应静止模型。",
+            "prompt_zh": "设棱长 $s>0$、体积 $V$。若直接从体积反求棱长，则 $ds/dV$ 的通式是哪一个？",
+            "action_zh": "棱长是体积的立方根，对体积求幂函数导数。反向求导时，变化率与正向的变化率互为倒数。",
+            "why_zh": "棱长是体积的立方根，对体积求幂函数导数。反向求导时，变化率与正向的变化率互为倒数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "体积与棱长没有函数关系",
-              "B": "只有常数才允许对时间求导",
-              "C": "棱长等于 2 时不能使用立方公式",
-              "D": "单个时刻的值不能表示邻近时刻的变化"
+              "A": "$V^{-2/3}$",
+              "B": "零，已知该时刻棱长",
+              "C": "$3V^{2/3}$",
+              "D": "$1/(3V^{2/3})$"
             },
             "distractor_misconceptions": {
-              "A": "uc_related_rate_static_sub",
-              "B": "coefficient_dropped",
+              "A": "coefficient_dropped",
+              "B": "uc_related_rate_static_sub",
               "C": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "保留一般长度和时间变量，求导后按同一时刻代入数据，核对单位。"
+                "prompt_zh": "先解出棱长关于体积的函数，再用幂函数法则。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "液体体积变化率与高度变化率的量纲相同吗？",
+                "prompt_zh": "若体积增至原来的八倍，棱长会变为几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同，二者相差面积量纲",
-                  "相同，二者都除以时间"
+                  "原来的两倍",
+                  "原来的八倍"
                 ],
-                "sub_expected": "不同，二者相差面积量纲",
+                "sub_expected": "原来的两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把变量先固定成常数就丢掉时间依赖，求出的零只对应静止模型。 对应结论为“单个时刻的值不能表示邻近时刻的变化”。"
+                "prompt_zh": "棱长是体积的立方根，对体积求幂函数导数。反向求导时，变化率与正向的变化率互为倒数。 对应结论为“$1/(3V^{2/3})$”。"
               }
             ]
           },
@@ -13839,18 +13841,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "保留一般长度和时间变量，求导后按同一时刻代入数据，核对单位。"
+                "prompt_zh": "将单位体积变化对应的长度变化乘以体积的时间变化率，代入前要区分棱长和体积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若液面面积 $A$ 恒定，$dV/dt$ 和 $dh/dt$ 有何关系？",
+                "prompt_zh": "要从立方厘米每秒得到厘米每秒，转换因子的单位是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dV/dt=A\\,dh/dt$",
-                  "$dV/dt=(dh/dt)/A$"
+                  "平方厘米",
+                  "平方厘米的倒数"
                 ],
-                "sub_expected": "$dV/dt=A\\,dh/dt$",
+                "sub_expected": "平方厘米的倒数",
                 "sub_checker": "check_closed_choice"
               },
               {

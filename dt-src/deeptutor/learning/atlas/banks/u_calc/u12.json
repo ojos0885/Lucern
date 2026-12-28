@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写有限部分和。几何级数用错位相减，调和级数可按二的幂分块得到统一的正下界。"
+              "prompt_zh": "考虑无限次加法怎样用一系列有限次加法刻画。区分单项、前若干项的和以及尾部和。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "几何级数公比为 $-1$ 时，部分和是否有普通极限？",
+            "point_zh": "从二次幂到三次幂，负二分之一的幂如何变号？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "首项为 1、公比为 0 的几何级数收敛吗？",
+            "point_zh": "公比为负时，等比求和公式中分母如何计算？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "实数级数的和按普通收敛怎样定义？",
-            "action_zh": "从第一项起累加到第 $n$ 项，记所得和为 $S_n$，要求整个序列收敛到同一个有限数。",
-            "why_zh": "从第一项起累加到第 $n$ 项，记所得和为 $S_n$，要求整个序列收敛到同一个有限数。",
+            "prompt_zh": "对从 $n=2$ 起算的 $\\sum(-1/2)^n$，哪项正确描述了求和所需的数据？",
+            "action_zh": "从指定的下标开始代入，二次幂为正，三次幂为负，首项和带符号的公比都要保留。",
+            "why_zh": "从指定的下标开始代入，二次幂为正，三次幂为负，首项和带符号的公比都要保留。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "全体部分和序列的有限极限",
-              "B": "通项序列的极限",
-              "C": "偶数部分和的极限，无须检查奇数项",
-              "D": "部分和绝对值的上确界"
+              "A": "首项为零，因为通项最后趋于零",
+              "B": "首项为四分之一，取极限前可把公比换成其绝对值",
+              "C": "首项为四分之一，相邻项比为负二分之一",
+              "D": "首项为负二分之一，级数总是从一次幂起算"
             },
             "distractor_misconceptions": {
-              "B": "uc_series_nth_test_rev",
-              "C": "uc_series_tail_ops_err",
-              "D": "uc_limit_arith_exist_req"
+              "A": "uc_series_nth_test_rev",
+              "B": "uc_limit_arith_exist_req",
+              "D": "uc_series_tail_ops_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写有限部分和。几何级数用错位相减，调和级数可按二的幂分块得到统一的正下界。"
+                "prompt_zh": "代入最小下标及其后一个下标。按实际次序用后一项除以前一项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "几何级数公比为 $-1$ 时，部分和是否有普通极限？",
+                "prompt_zh": "从二次幂到三次幂，负二分之一的幂如何变号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，在两个值间振荡",
-                  "有，每对的和为零"
+                  "由正到正，指数增加不改变符号",
+                  "从正变负，奇次幂保留负号"
                 ],
-                "sub_expected": "没有，在两个值间振荡",
+                "sub_expected": "从正变负，奇次幂保留负号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从第一项起累加到第 $n$ 项，记所得和为 $S_n$，要求整个序列收敛到同一个有限数。 对应结论为“全体部分和序列的有限极限”。"
+                "prompt_zh": "从指定的下标开始代入，二次幂为正，三次幂为负，首项和带符号的公比都要保留。 对应结论为“首项为四分之一，相邻项比为负二分之一”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写有限部分和。几何级数用错位相减，调和级数可按二的幂分块得到统一的正下界。"
+                "prompt_zh": "对有限和作错位相减，确认末尾多余的幂在极限中消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "首项为 1、公比为 0 的几何级数收敛吗？",
+                "prompt_zh": "公比为负时，等比求和公式中分母如何计算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "收敛，从第二项起都为零",
-                  "发散，公比不能为零"
+                  "用一减公比的绝对值",
+                  "用一减去带符号的公比"
                 ],
-                "sub_expected": "收敛，从第二项起都为零",
+                "sub_expected": "用一减去带符号的公比",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -365,7 +365,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "常数项级数收敛定义（部分和极限 $\\lim S_n=S$）与几何级数 $\\lvert q\\rvert<1$ 求和",
+      "name_zh": "级数收敛的部分和定义与几何级数求和",
       "problem_id": "bank_u_calc_u12_t01_s1",
       "atlas_kc_id": "u_calc.u12.t01.s1",
       "supports_unseen_transfer": true,
@@ -774,7 +774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从部分和的关系入手。有限项改动只给尾部的部分和加常数，而加括号会抽出一个子列。"
+              "prompt_zh": "画出前几个括号，把每个括号覆盖到的最后一个原下标写在它的右边。"
             },
             {
               "level": 2,
@@ -924,12 +924,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两个级数都收敛，能否把各自部分和的极限作线性组合？",
+            "point_zh": "负的三分之一来自哪一对括号？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "级数收敛时，删去最先的三项一定保持原来的和吗？",
+            "point_zh": "截到下标 $N$ 时，最后一个负项的分母是什么？",
             "required": true
           }
         ],
@@ -939,47 +939,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "设按原序把每两项合成一项，合并后前 $m$ 项和等于原来的什么量？",
-            "action_zh": "合并没有改变前 $2m$ 个原项的总和，却只保留了偶下标部分和，另一子列仍须核查。",
-            "why_zh": "合并没有改变前 $2m$ 个原项的总和，却只保留了偶下标部分和，另一子列仍须核查。",
+            "prompt_zh": "对 $\\sum_{n=1}^{N}(1/n-1/(n+1))$，哪项正确描述相消的过程？",
+            "action_zh": "在有限部分和中，内侧各分数恰出现两次且异号。首个正项和末个负项没有配对。",
+            "why_zh": "在有限部分和中，内侧各分数恰出现两次且异号。首个正项和末个负项没有配对。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$S_m$",
-              "B": "$S_{2m-1}$",
-              "C": "$S_{2m}$",
-              "D": "$2S_m$"
+              "A": "只保留偶数下标的括号，所得和仍等于全体括号之和",
+              "B": "从第二个正项起，正项与前一个括号中的负项抵消",
+              "C": "先把正负两组分别求无穷和，两者都是有限数",
+              "D": "所有负项都能被下一项消去，包括最后一个负项"
             },
             "distractor_misconceptions": {
-              "A": "uc_series_tail_ops_err",
-              "B": "uc_seq_subseq_conv_err",
-              "D": "uc_limit_arith_exist_req"
+              "A": "uc_seq_subseq_conv_err",
+              "C": "uc_limit_arith_exist_req",
+              "D": "uc_series_tail_ops_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从部分和的关系入手。有限项改动只给尾部的部分和加常数，而加括号会抽出一个子列。"
+                "prompt_zh": "展开前面三对分数，找出一个分数出现两次时各自的下标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个级数都收敛，能否把各自部分和的极限作线性组合？",
+                "prompt_zh": "负的三分之一来自哪一对括号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，两个有限极限都已存在",
-                  "不能，项数无限"
+                  "第二对，负项的分母比下标大一",
+                  "第三对，负项的分母就是下标"
                 ],
-                "sub_expected": "能，两个有限极限都已存在",
+                "sub_expected": "第二对，负项的分母比下标大一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "合并没有改变前 $2m$ 个原项的总和，却只保留了偶下标部分和，另一子列仍须核查。 对应结论为“$S_{2m}$”。"
+                "prompt_zh": "在有限部分和中，内侧各分数恰出现两次且异号。首个正项和末个负项没有配对。 对应结论为“从第二个正项起，正项与前一个括号中的负项抵消”。"
               }
             ]
           },
@@ -1011,18 +1011,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从部分和的关系入手。有限项改动只给尾部的部分和加常数，而加括号会抽出一个子列。"
+                "prompt_zh": "只对有限和中未配对的项取极限。先用只含一个括号的情形检验边界下标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "级数收敛时，删去最先的三项一定保持原来的和吗？",
+                "prompt_zh": "截到下标 $N$ 时，最后一个负项的分母是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，会减去这三项的和",
-                  "一定，有限项的影响趋零"
+                  "$N$，与正项分母相同",
+                  "$N+1$，仍需保留偏移量"
                 ],
-                "sub_expected": "不一定，会减去这三项的和",
+                "sub_expected": "$N+1$，仍需保留偏移量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1061,7 +1061,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "收敛级数的线性运算、有限项改动保持敛散性与分组逆命题反例",
+      "name_zh": "收敛级数的线性运算、有限项改动与分组逆命题",
       "problem_id": "bank_u_calc_u12_t01_s3",
       "atlas_kc_id": "u_calc.u12.t01.s3",
       "supports_unseen_transfer": true,
@@ -1168,7 +1168,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先单独写出通项，分清通项极限与部分和极限。如果通项趋零，还要找别的收敛或发散依据。"
+              "prompt_zh": "把求和终点从前一个下标移动到本项，比较两次部分和增加了多少。"
             },
             {
               "level": 2,
@@ -1318,12 +1318,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "发现通项有一个子列恒等于 2，可以判什么？",
+            "point_zh": "奇数倍圆周率的终边指向哪里？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "通项极限不存在时能否判级数发散？",
+            "point_zh": "若部分和有有限极限，相邻两次部分和的差能有始终大于一的子列吗？",
             "required": true
           }
         ],
@@ -1333,47 +1333,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $\\sum_{n=1}^\\infty u_n$ 的部分和收敛到 $S$，用什么关系可证明通项必须趋零？",
-            "action_zh": "相邻部分和有相同的有限极限，作差得零。通项不趋零时，其逆否命题可以直接判发散。",
-            "why_zh": "相邻部分和有相同的有限极限，作差得零。通项不趋零时，其逆否命题可以直接判发散。",
+            "prompt_zh": "对 $u_n=1+\\cos(n\\pi)$，考察奇数下标可以得出什么？",
+            "action_zh": "奇数倍圆周率的余弦为负一。整个数列有极限需要各个子列同趋于该极限。",
+            "why_zh": "奇数倍圆周率的余弦为负一。整个数列有极限需要各个子列同趋于该极限。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$u_n=S_n+S_{n-1}$，相加必得零",
-              "B": "$u_n=S_n-S_{n-1}$，两个部分和都趋于 $S$",
-              "C": "$u_n=S_n/n$，分母趋于无穷",
-              "D": "所有收敛级数的通项都单调递减"
+              "A": "余弦因子本身无极限，故奇数项也不可能有极限",
+              "B": "奇数项为零，故全体通项必然趋零",
+              "C": "奇数项趋零已经足够推出级数收敛",
+              "D": "奇数项恒为零，仍需检查其余下标"
             },
             "distractor_misconceptions": {
-              "A": "uc_series_nth_test_rev",
-              "C": "uc_seq_subseq_conv_err",
-              "D": "uc_limit_arith_exist_req"
+              "A": "uc_limit_arith_exist_req",
+              "B": "uc_seq_subseq_conv_err",
+              "C": "uc_series_nth_test_rev"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先单独写出通项，分清通项极限与部分和极限。如果通项趋零，还要找别的收敛或发散依据。"
+                "prompt_zh": "把下标写成两倍整数减一，先利用余弦的周期性约去整周。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "发现通项有一个子列恒等于 2，可以判什么？",
+                "prompt_zh": "奇数倍圆周率的终边指向哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原级数收敛到 2",
-                  "原级数发散"
+                  "横轴负向，转过半周再加整周",
+                  "纵轴负向，对应四分之三周"
                 ],
-                "sub_expected": "原级数发散",
+                "sub_expected": "横轴负向，转过半周再加整周",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相邻部分和有相同的有限极限，作差得零。通项不趋零时，其逆否命题可以直接判发散。 对应结论为“$u_n=S_n-S_{n-1}$，两个部分和都趋于 $S$”。"
+                "prompt_zh": "奇数倍圆周率的余弦为负一。整个数列有极限需要各个子列同趋于该极限。 对应结论为“奇数项恒为零，仍需检查其余下标”。"
               }
             ]
           },
@@ -1405,18 +1405,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先单独写出通项，分清通项极限与部分和极限。如果通项趋零，还要找别的收敛或发散依据。"
+                "prompt_zh": "补算另一类下标，并将结果与任何收敛级数的通项都要满足的条件比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "通项极限不存在时能否判级数发散？",
+                "prompt_zh": "若部分和有有限极限，相邻两次部分和的差能有始终大于一的子列吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，只有极限存在才能用",
-                  "能，违反收敛必要条件"
+                  "不能，两次部分和趋于同一个数",
+                  "能，子列不受原极限限制"
                 ],
-                "sub_expected": "能，违反收敛必要条件",
+                "sub_expected": "不能，两次部分和趋于同一个数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1455,7 +1455,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "必要条件 $\\lim u_n=0$ 逆否判发散与调和级数 $\\sum 1/n$ 经典反例",
+      "name_zh": "由通项判发散与调和级数反例",
       "problem_id": "bank_u_calc_u12_t02_s1",
       "atlas_kc_id": "u_calc.u12.t02.s1",
       "supports_unseen_transfer": true,
@@ -1499,7 +1499,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "已知 $\\sum_{n=1}^\\infty a_n$ 收敛而 $\\sum_{n=1}^\\infty b_n$ 发散，判定和级数 $\\sum_{n=1}^\\infty (a_n + b_n)$ 的敛散性，如 $\\sum_{n=1}^\\infty \\left(\\frac{1}{n} + \\frac{1}{n^2}\\right)$",
+          "sc": "已知 $\\sum_{n=1}^\\infty a_n$ 收敛而 $\\sum_{n=1}^\\infty b_n$ 发散，判断 $\\sum_{n=1}^\\infty(a_n+b_n)$ 的敛散性，并以 $a_n=1/n^2,\\ b_n=1/n$ 为例",
           "ok": "必然发散；因为若和级数收敛，减去收敛级数 $\\sum a_n$ 将推出 $\\sum b_n$ 收敛导致矛盾，故 $\\sum\\left(\\frac{1}{n} + \\frac{1}{n^2}\\right)$ 发散",
           "w1": "收敛，因为 $\\sum \\frac{1}{n^2}$ 收敛会带动整体收敛",
           "w2": "可能收敛也可能发散，无法确定",
@@ -1515,11 +1515,11 @@
           "reason": "取相反项可得到零级数，取相同的调和级数则仍发散，两者都说明不能对无穷和作无条件加法。"
         },
         {
-          "sc": "辨析级数收敛的必要条件 $\\lim_{n\\to\\infty} u_n = 0$ 的逻辑方向",
+          "sc": "对实数列 $(u_n)$，考察 $\\lim_{n\\to\\infty}u_n=0$ 与 $\\sum_{n=1}^\\infty u_n$ 收敛的逻辑关系",
           "ok": "必要非充分条件：若 $\\lim u_n \\neq 0$ 或极限不存在则级数必发散；但 $\\lim u_n = 0$ 不能保证收敛，经典反例为调和级数 $\\sum \\frac{1}{n}$",
           "w1": "$\\lim u_n = 0$ 是级数收敛的充分必要条件",
           "w2": "若级数发散，则必然有 $\\lim u_n \\neq 0$",
-          "w3": "给级数添去有限项会改变其敛散性",
+          "w3": "增删有限项会改变级数的敛散性",
           "reason": "部分和有有限极限时，前后两项之差必趋零。通项趋零时部分和却可无界。"
         },
         {
@@ -1562,7 +1562,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核查通项能否趋零。通项是若干项之和时，注意发散部分可能相消，还须区分加括号和原部分和。"
+              "prompt_zh": "把通项与指数函数的经典极限对照。即使某些早期底数非正，也可先看最终为正的尾部。"
             },
             {
               "level": 2,
@@ -1584,8 +1584,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u12.t02.s2",
+          "answer_type": "choice",
+          "prompt_zh": "对 $n\\ge1$ 令 $a_n=(1+2/n)^n$。求 $\\lim_{n\\to\\infty}a_n$ 并判断 $\\sum a_n$ 的敛散性。",
+          "action_zh": "将通项取对数，再检查级数收敛的必要条件。",
+          "why_zh": "考察 $a_n=(1+2/n)^n$ 及其级数。对数趋于二，通项趋于 $e^2$，不满足通项趋零的必要条件。有限通项极限不能代替对部分和极限的检查。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "极限为一，级数发散",
+            "B": "极限为零，级数收敛",
+            "C": "极限为 $e^2$，级数收敛",
+            "D": "极限为 $e^2$，级数发散"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将通项取对数，再检查级数收敛的必要条件。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$n\\ln(1+2/n)$ 的极限为什么有限？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "对数与 $2/n$ 等价",
+                "对数与 $1+2/n$ 等价"
+              ],
+              "sub_expected": "对数与 $2/n$ 等价",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "对数趋于二，通项趋于 $e^2$，不满足通项趋零的必要条件。有限通项极限不能代替对部分和极限的检查。 本步应选“极限为 $e^2$，级数发散”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u12.t02.s2",
           "answer_type": "choice",
           "prompt_zh": "对无限级数「{sc}」，选择判断和理由均成立的一项。",
@@ -1712,12 +1761,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$\\cos(n\\pi)$ 趋于零吗？",
+            "point_zh": "分式的分子分母都除以 $n$ 后，原分母的常数项怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个发散级数逐项相加前，能把它们当两个有限的和作加法吗？",
+            "point_zh": "在调和级数的每项上加一个正数，部分和相对原先怎样变化？",
             "required": true
           }
         ],
@@ -1727,47 +1776,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $a\\ne0$，从足够大的 $n$ 开始的级数 $\\sum(1+a/n)^n$ 为什么发散？",
-            "action_zh": "对通项取对数得 $n\\ln(1+a/n)\\to a$，再取指数，所得通项极限不为零。",
-            "why_zh": "对通项取对数得 $n\\ln(1+a/n)\\to a$，再取指数，所得通项极限不为零。",
+            "prompt_zh": "对正项级数 $\\sum_{n=1}^\\infty n/(2n+1)$，哪种判断成立？",
+            "action_zh": "分子分母同除以下标，分母趋于二，分子为一。非零的通项极限与级数收敛相矛盾。",
+            "why_zh": "分子分母同除以下标，分母趋于二，分子为一。非零的通项极限与级数收敛相矛盾。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "通项趋向 $e^a$，是正数",
-              "B": "通项趋向 0，却不单调",
-              "C": "通项趋向 1，与参数无关",
-              "D": "底数大于 1，对任意 $a$ 都成立"
+              "A": "通项有有限极限，所以级数收敛",
+              "B": "偶数下标与奇数下标的通项极限不同",
+              "C": "分子分母都无界，按指数型重要极限得通项趋于自然常数",
+              "D": "通项极限为二分之一，级数发散"
             },
             "distractor_misconceptions": {
-              "B": "uc_series_nth_test_rev",
-              "C": "uc_important_lim_form",
-              "D": "uc_seq_subseq_conv_err"
+              "A": "uc_series_nth_test_rev",
+              "B": "uc_seq_subseq_conv_err",
+              "C": "uc_important_lim_form"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核查通项能否趋零。通项是若干项之和时，注意发散部分可能相消，还须区分加括号和原部分和。"
+                "prompt_zh": "看最高次幂的系数，同时辨别计算的是通项还是已有的部分和。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\cos(n\\pi)$ 趋于零吗？",
+                "prompt_zh": "分式的分子分母都除以 $n$ 后，原分母的常数项怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不趋零，偶下标时为 1",
-                  "趋零，正负振荡会互相抵消"
+                  "依然是常数一",
+                  "变为下标的倒数"
                 ],
-                "sub_expected": "不趋零，偶下标时为 1",
+                "sub_expected": "变为下标的倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对通项取对数得 $n\\ln(1+a/n)\\to a$，再取指数，所得通项极限不为零。 对应结论为“通项趋向 $e^a$，是正数”。"
+                "prompt_zh": "分子分母同除以下标，分母趋于二，分子为一。非零的通项极限与级数收敛相矛盾。 对应结论为“通项极限为二分之一，级数发散”。"
               }
             ]
           },
@@ -1799,18 +1848,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核查通项能否趋零。通项是若干项之和时，注意发散部分可能相消，还须区分加括号和原部分和。"
+                "prompt_zh": "排查含调和级数正项下界的选项，再对有相邻整数乘积的分式试作裂项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个发散级数逐项相加前，能把它们当两个有限的和作加法吗？",
+                "prompt_zh": "在调和级数的每项上加一个正数，部分和相对原先怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，应先看有限部分和",
-                  "能，形式相加总成立"
+                  "变小，有机会使其有界",
+                  "增大，原先无界的部分和仍无界"
                 ],
-                "sub_expected": "不能，应先看有限部分和",
+                "sub_expected": "增大，原先无界的部分和仍无界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1956,7 +2005,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将余项写成完整的尾和。每次拆极限前确认两部分是否各有有限极限，并保留相消后的首个非零项。"
+              "prompt_zh": "先写出在相邻两个位置截断所剩的尾部。注意哪个尾部多含一项。"
             },
             {
               "level": 2,
@@ -2106,12 +2155,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "收敛级数的余项趋向什么？",
+            "point_zh": "第三项在求和中的状态是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "通项上界能否直接取相邻两余项绝对值之和？",
+            "point_zh": "把余项的各项都乘二分之一会得到哪段和？",
             "required": true
           }
         ],
@@ -2121,47 +2170,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "若级数和为 $S$，部分和为 $S_n$，余项 $R_n=S-S_n$，则 $u_{n+1}$ 怎样用余项表示？",
-            "action_zh": "用 $S_{n+1}-S_n$ 表示通项，把部分和改写为总和减余项，两个总和抵消。",
-            "why_zh": "用 $S_{n+1}-S_n$ 表示通项，把部分和改写为总和减余项，两个总和抵消。",
+            "prompt_zh": "对 $u_n=3/2^{n+1}$，取完前三项后，余项从哪个数开始？",
+            "action_zh": "第一项未计入的下标为四，分母的指数还要比下标多一。近似阶数不能取代准确系数。",
+            "why_zh": "第一项未计入的下标为四，分母的指数还要比下标多一。近似阶数不能取代准确系数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$R_n-R_{n+1}$",
-              "B": "$R_{n+1}-R_n$",
-              "C": "$R_n+R_{n+1}$",
-              "D": "恒等于 $R_n$"
+              "A": "$3/16$，可用同阶的 $3/2^n$ 代替原通项",
+              "B": "零，用通项极限代替第一项",
+              "C": "$3/32$，把四代入原通项",
+              "D": "不存在首项，因为余项要对无穷多项取极限"
             },
             "distractor_misconceptions": {
+              "A": "uc_infinitesimal_order_swap",
               "B": "uc_series_nth_test_rev",
-              "C": "uc_limit_arith_exist_req",
-              "D": "uc_infinitesimal_order_swap"
+              "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将余项写成完整的尾和。每次拆极限前确认两部分是否各有有限极限，并保留相消后的首个非零项。"
+                "prompt_zh": "先定位最后计入的一项，再向后移动一位，最后应用指数中的偏移。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "收敛级数的余项趋向什么？",
+                "prompt_zh": "第三项在求和中的状态是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必趋于非零的常数",
-                  "零"
+                  "已经计入前三项，应从尾部排除",
+                  "依然属于余项，截断点算在其后"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "已经计入前三项，应从尾部排除",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用 $S_{n+1}-S_n$ 表示通项，把部分和改写为总和减余项，两个总和抵消。 对应结论为“$R_n-R_{n+1}$”。"
+                "prompt_zh": "第一项未计入的下标为四，分母的指数还要比下标多一。近似阶数不能取代准确系数。 对应结论为“$3/32$，把四代入原通项”。"
               }
             ]
           },
@@ -2193,18 +2242,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将余项写成完整的尾和。每次拆极限前确认两部分是否各有有限极限，并保留相消后的首个非零项。"
+                "prompt_zh": "从第一个未计入的数开始，找出相邻项的比例。用尾和减去该比例乘尾和。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "通项上界能否直接取相邻两余项绝对值之和？",
+                "prompt_zh": "把余项的各项都乘二分之一会得到哪段和？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，余项必须同号",
-                  "能，用三角不等式"
+                  "得到还包括原数列第三项在内的尾和",
+                  "再略去余项自身首项后的和"
                 ],
-                "sub_expected": "能，用三角不等式",
+                "sub_expected": "再略去余项自身首项后的和",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2243,7 +2292,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "由收敛级数 $\\sum u_n$ 反推极限 $\\lim u_n=0$ 与级数余项趋零估计",
+      "name_zh": "收敛级数的通项极限与余项估计",
       "problem_id": "bank_u_calc_u12_t02_s3",
       "atlas_kc_id": "u_calc.u12.t02.s3",
       "supports_unseen_transfer": true,
@@ -2350,7 +2399,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分考察无穷远或原点，分别看幂函数原函数的端点。指数为 1 时单独使用对数。"
+              "prompt_zh": "把“项为正”翻成对部分和序列相邻两项的比较，再考虑有界数列还缺什么性质才能推出收敛。"
             },
             {
               "level": 2,
@@ -2500,12 +2549,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "正项级数的部分和是否自动有下界？",
+            "point_zh": "从 $2^k$ 到 $2^{k+1}-1$ 有多少个整数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$1/x$ 在无穷远处的积分有有限值吗？",
+            "point_zh": "若参数为负，原通项怎样变化？",
             "required": true
           }
         ],
@@ -2515,47 +2564,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "为什么对正项级数只要找到所有部分和的统一上界就能推出收敛？",
-            "action_zh": "每一步加正数，部分和递增，且有统一上界，故有有限极限。反过来，收敛序列必有界。",
-            "why_zh": "每一步加正数，部分和递增，且有统一上界，故有有限极限。反过来，收敛序列必有界。",
+            "prompt_zh": "对 $\\sum_{n=1}^\\infty n^{-2p}$，参数取 $p=1/2$ 时有何结论？",
+            "action_zh": "临界参数使通项变为下标的倒数。按二的幂分段，每一整段的贡献至少为二分之一。",
+            "why_zh": "临界参数使通项变为下标的倒数。按二的幂分段，每一整段的贡献至少为二分之一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "通项必单调，所以有极限",
-              "B": "部分和递增，再用单调有界定理",
-              "C": "部分和必小于每个通项",
-              "D": "任意有界序列都收敛"
+              "A": "项趋于零，所以所有部分和有统一上界",
+              "B": "每项都不超过一，所以部分和有界",
+              "C": "临界幂指数为一，按反常积分判别应当收敛",
+              "D": "成为调和级数，部分和无界"
             },
             "distractor_misconceptions": {
-              "A": "uc_pos_series_comp_dir_err",
-              "C": "uc_improper_p_test_swap",
-              "D": "uc_series_nth_test_rev"
+              "A": "uc_series_nth_test_rev",
+              "B": "uc_pos_series_comp_dir_err",
+              "C": "uc_improper_p_test_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分考察无穷远或原点，分别看幂函数原函数的端点。指数为 1 时单独使用对数。"
+                "prompt_zh": "先计算代入后的实际幂指数，再用相应的经典正项级数判断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正项级数的部分和是否自动有下界？",
+                "prompt_zh": "从 $2^k$ 到 $2^{k+1}-1$ 有多少个整数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，不小于第一项",
-                  "没有，取决于级数是否收敛"
+                  "$2^k-1$ 个，只取下标差",
+                  "$2^k$ 个，计入左端点"
                 ],
-                "sub_expected": "有，不小于第一项",
+                "sub_expected": "$2^k$ 个，计入左端点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每一步加正数，部分和递增，且有统一上界，故有有限极限。反过来，收敛序列必有界。 对应结论为“部分和递增，再用单调有界定理”。"
+                "prompt_zh": "临界参数使通项变为下标的倒数。按二的幂分段，每一整段的贡献至少为二分之一。 对应结论为“成为调和级数，部分和无界”。"
               }
             ]
           },
@@ -2587,18 +2636,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分考察无穷远或原点，分别看幂函数原函数的端点。指数为 1 时单独使用对数。"
+                "prompt_zh": "把幂次作为整体写出关于参数的不等式，并分别检查临界点以及通项不趋零的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$1/x$ 在无穷远处的积分有有限值吗？",
+                "prompt_zh": "若参数为负，原通项怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，对数无上界",
-                  "有，被积函数趋零"
+                  "按正幂增长，不能趋零",
+                  "变成负项，须按交错级数处理"
                 ],
-                "sub_expected": "没有，对数无上界",
+                "sub_expected": "按正幂增长，不能趋零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2637,7 +2686,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "正项级数收敛充要条件（部分和有上界）与 $p$-级数标尺（$p>1$ 收）",
+      "name_zh": "正项级数的部分和有界判据与 $p$ 级数",
       "problem_id": "bank_u_calc_u12_t03_s1",
       "atlas_kc_id": "u_calc.u12.t03.s1",
       "supports_unseen_transfer": true,
@@ -2744,7 +2793,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先决定要证收敛还是发散，再选能给出相应方向的界。也可以用标准级数和几何级数作比较对象。"
+              "prompt_zh": "比较这两个数列相同起止下标的和。要让较小的部分尾和有界，可以给较大的部分尾和什么保证？"
             },
             {
               "level": 2,
@@ -2894,12 +2943,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "收敛的下界能推出非负级数收敛吗？",
+            "point_zh": "为使左侧还原为 $a_n$，需要使用几次幂？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从某项起才满足比较不等式可用吗？",
+            "point_zh": "正项几何级数的公比取三分之二时，其部分和是否有有限极限？",
             "required": true
           }
         ],
@@ -2909,47 +2958,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "已知 $0\\le a_n\\le b_n$ 对充分大的 $n$ 成立。要用直接比较法证明 $\\sum a_n$ 收敛，还需要什么？",
-            "action_zh": "比较尾部部分和。右侧级数收敛时给出统一上界，左侧的非负部分和因此也收敛。",
-            "why_zh": "比较尾部部分和。右侧级数收敛时给出统一上界，左侧的非负部分和因此也收敛。",
+            "prompt_zh": "已知从某处起 $0<\\sqrt[n]{a_n}\\le 2/3$。只根据这一条件，哪条判别思路可靠？",
+            "action_zh": "在正数上正整数次幂严格递增，得到的逐项界可用于尾部比较。增删有限个实数项不影响敛散。",
+            "why_zh": "在正数上正整数次幂严格递增，得到的逐项界可用于尾部比较。增删有限个实数项不影响敛散。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "证明 $\\sum b_n$ 收敛",
-              "B": "证明 $\\sum b_n$ 发散",
-              "C": "证明 $b_n$ 趋零",
-              "D": "证明 $a_n$ 有界"
+              "A": "只需证明通项趋零，便能断言级数收敛",
+              "B": "在正半轴对两边取相同的整数次幂，保留不等号方向",
+              "C": "必须验证最前面所有项也满足相同的根值界",
+              "D": "取幂后反转不等号，改为寻找发散下界"
             },
             "distractor_misconceptions": {
-              "B": "uc_pos_series_comp_dir_err",
-              "C": "uc_series_nth_test_rev",
-              "D": "uc_series_tail_ops_err"
+              "A": "uc_series_nth_test_rev",
+              "C": "uc_series_tail_ops_err",
+              "D": "uc_pos_series_comp_dir_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先决定要证收敛还是发散，再选能给出相应方向的界。也可以用标准级数和几何级数作比较对象。"
+                "prompt_zh": "先把开方看作对一个正数的变换，回忆它的反函数在这一范围内怎样变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "收敛的下界能推出非负级数收敛吗？",
+                "prompt_zh": "为使左侧还原为 $a_n$，需要使用几次幂？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，下界收敛便足够",
-                  "不能，$1/n^2\\le1/n$ 就是反例"
+                  "再取一次相同指数的根",
+                  "使用与根指数相同的幂次"
                 ],
-                "sub_expected": "不能，$1/n^2\\le1/n$ 就是反例",
+                "sub_expected": "使用与根指数相同的幂次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比较尾部部分和。右侧级数收敛时给出统一上界，左侧的非负部分和因此也收敛。 对应结论为“证明 $\\sum b_n$ 收敛”。"
+                "prompt_zh": "在正数上正整数次幂严格递增，得到的逐项界可用于尾部比较。增删有限个实数项不影响敛散。 对应结论为“在正半轴对两边取相同的整数次幂，保留不等号方向”。"
               }
             ]
           },
@@ -2981,18 +3030,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先决定要证收敛还是发散，再选能给出相应方向的界。也可以用标准级数和几何级数作比较对象。"
+                "prompt_zh": "把逐项界写成几何级数的通项，检查公比大小以及比较方向能否一起支持收敛。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从某项起才满足比较不等式可用吗？",
+                "prompt_zh": "正项几何级数的公比取三分之二时，其部分和是否有有限极限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须从首项成立",
-                  "可以，前面有限项不影响敛散性"
+                  "有，连续乘这个公比会使末项趋于零",
+                  "没有，公比为正会导致每次加数都变大"
                 ],
-                "sub_expected": "可以，前面有限项不影响敛散性",
+                "sub_expected": "有，连续乘这个公比会使末项趋于零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3031,7 +3080,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "比较审敛法放缩方向纪律（“大收推小收，小散推大散”防反向失效）",
+      "name_zh": "正项级数比较审敛法的不等号方向",
       "problem_id": "bank_u_calc_u12_t03_s2",
       "atlas_kc_id": "u_calc.u12.t03.s2",
       "supports_unseen_transfer": true,
@@ -3439,7 +3488,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "变换通项后，先检查极限，再用 $0<t<1$ 时的幂次比较、极限比较或均值不等式。"
+              "prompt_zh": "从原级数的部分和极限推断通项最终落在哪个区间，再考虑有限个例外对敛散性的影响。"
             },
             {
               "level": 2,
@@ -3548,7 +3597,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设正项级数 $\\sum_{n=1}^\\infty a_n$ 收敛，则下列四个级数中**必定发散**的是？",
+        "stem_zh": "设正项级数 $\\sum_{n=1}^\\infty a_n$ 收敛，下列哪个级数必定发散？",
         "expected_answer": "$\\sum_{n=1}^\\infty \\frac{1}{1 + a_n}$",
         "final_answer": "$\\sum_{n=1}^\\infty \\frac{1}{1 + a_n}$",
         "action_zh": "倒数通项趋于 1。另三者分别用均值不等式、$|\\sin t|\\le |t|$ 和尾部 $a_n^2\\le a_n$ 证明绝对收敛。",
@@ -3589,12 +3638,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当 $0<t<1$ 时，$t$ 和 $\\sqrt t$ 哪个更大？",
+            "point_zh": "把中值定理用于从零到 $t>0$ 的正弦函数，差商等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "比较法的正上界可以是两个收敛正项级数的和吗？",
+            "point_zh": "正数 $a_n$ 的平方根与 $1/n$ 的乘积，可用哪条不等式构造上界？",
             "required": true
           }
         ],
@@ -3604,47 +3653,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "已知 $\\sum a_n$ 为收敛正项级数。比较 $a_n^2$ 与 $a_n$ 时，为何只需考虑 $0<a_n<1$ 的尾部？",
-            "action_zh": "取趋零定义中的误差 1 即得。有限多个初始项不改变敛散性，所以无需限制它们。",
-            "why_zh": "取趋零定义中的误差 1 即得。有限多个初始项不改变敛散性，所以无需限制它们。",
+            "prompt_zh": "若 $a_n>0$ 且 $\\sum a_n$ 收敛，关于 $\\sin a_n$ 能得到哪条结论？",
+            "action_zh": "利用正弦函数导数的绝对值不超过一，从零到各点应用中值定理，直接比较正弦绝对值与原通项。",
+            "why_zh": "利用正弦函数导数的绝对值不超过一，从零到各点应用中值定理，直接比较正弦绝对值与原通项。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "通项趋零，故只有有限项可能不小于 1",
-              "B": "收敛必推出每一项都小于 1",
-              "C": "收敛强迫通项从开头起递减",
-              "D": "每一项都小于级数和的倒数"
+              "A": "仅由正弦趋于零，便可断言它组成收敛级数",
+              "B": "正弦有上界一，这个常数上界就足以证明级数收敛",
+              "C": "绝对值不超过 $a_n$，因此相应级数绝对收敛",
+              "D": "可把求和移进正弦函数，正弦级数的和必为原级数和的正弦"
             },
             "distractor_misconceptions": {
+              "A": "uc_series_nth_test_rev",
               "B": "uc_pos_series_comp_dir_err",
-              "C": "uc_series_nth_test_rev",
               "D": "uc_limit_arith_exist_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "变换通项后，先检查极限，再用 $0<t<1$ 时的幂次比较、极限比较或均值不等式。"
+                "prompt_zh": "先取绝对值，寻找能被已知收敛正项级数逐项控制的界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $0<t<1$ 时，$t$ 和 $\\sqrt t$ 哪个更大？",
+                "prompt_zh": "把中值定理用于从零到 $t>0$ 的正弦函数，差商等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t$ 更大",
-                  "$\\sqrt t$ 更大"
+                  "右端点正弦的平方",
+                  "某个中间点的余弦"
                 ],
-                "sub_expected": "$\\sqrt t$ 更大",
+                "sub_expected": "某个中间点的余弦",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取趋零定义中的误差 1 即得。有限多个初始项不改变敛散性，所以无需限制它们。 对应结论为“通项趋零，故只有有限项可能不小于 1”。"
+                "prompt_zh": "利用正弦函数导数的绝对值不超过一，从零到各点应用中值定理，直接比较正弦绝对值与原通项。 对应结论为“绝对值不超过 $a_n$，因此相应级数绝对收敛”。"
               }
             ]
           },
@@ -3653,7 +3702,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u12.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "设正项级数 $\\sum_{n=1}^\\infty a_n$ 收敛，则下列四个级数中**必定发散**的是？",
+            "prompt_zh": "设正项级数 $\\sum_{n=1}^\\infty a_n$ 收敛，下列哪个级数必定发散？",
             "action_zh": "倒数通项趋于 1。另三者分别用均值不等式、$|\\sin t|\\le |t|$ 和尾部 $a_n^2\\le a_n$ 证明绝对收敛。",
             "why_zh": "倒数通项趋于 1。另三者分别用均值不等式、$|\\sin t|\\le |t|$ 和尾部 $a_n^2\\le a_n$ 证明绝对收敛。",
             "checker": "choice.exact_with_misconception",
@@ -3676,18 +3725,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "变换通项后，先检查极限，再用 $0<t<1$ 时的幂次比较、极限比较或均值不等式。"
+                "prompt_zh": "比较各项能否趋于零。遇到两个因子的乘积，试将它控制在两个平方项的和之内。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较法的正上界可以是两个收敛正项级数的和吗？",
+                "prompt_zh": "正数 $a_n$ 的平方根与 $1/n$ 的乘积，可用哪条不等式构造上界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须是单一幂函数",
-                  "可以，和仍是收敛级数"
+                  "两数的乘积不小于它们的平方和",
+                  "两数之差的平方非负"
                 ],
-                "sub_expected": "可以，和仍是收敛级数",
+                "sub_expected": "两数之差的平方非负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3726,7 +3775,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "抽象正项级数已知 $\\sum a_n$ 收敛判定 $\\sum a_n^2, \\sum\\ln(1+a_n)$ 等敛散性",
+      "name_zh": "正项级数收敛时的平方项与对数项级数判敛",
       "problem_id": "bank_u_calc_u12_t03_s4",
       "atlas_kc_id": "u_calc.u12.t03.s4",
       "supports_unseen_transfer": true,
@@ -3833,7 +3882,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "阶乘先作比，整体的 $n$ 次幂先开方。比值或根值的极限等于 1 时，单靠这个判据还不够。"
+              "prompt_zh": "在分式里完整写出下一项。检查幂与阶乘各自增加了哪个因子，再与原项相除。"
             },
             {
               "level": 2,
@@ -3983,12 +4032,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "某正项级数的比值极限为 $0.8$，能得到什么结论？",
+            "point_zh": "根值法中的根指数依据什么确定？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "判断 $v_n=b_n^n$ 且 $b_n>0$，作根值检验得到什么量？",
+            "point_zh": "在 $4n+1$ 中将最高次幂提出，括号内除四之外还剩下什么？",
             "required": true
           }
         ],
@@ -3998,47 +4047,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $u_n=c^n/n!$ 且 $c>0$，用比值法化简得到的相邻项比值 $u_{n+1}/u_n$ 是多少？",
-            "action_zh": "分子幂增加 1 次，分母阶乘多出因子 $n+1$，其余因子全部消去。",
-            "why_zh": "分子幂增加 1 次，分母阶乘多出因子 $n+1$，其余因子全部消去。",
+            "prompt_zh": "对 $u_n=(3n/(4n+1))^n$ 用根值法时，开方后应研究哪个数列？",
+            "action_zh": "括号里的正数整体取了与根指数一致的幂，开方后恢复为这个正数，仍要保留其对下标的依赖。",
+            "why_zh": "括号里的正数整体取了与根指数一致的幂，开方后恢复为这个正数，仍要保留其对下标的依赖。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$c/n$",
-              "B": "$(n+1)/c$",
-              "C": "$c/(n+1)$",
-              "D": "$c$"
+              "A": "$u_n$ 本身，直接计算通项极限即可取代根值极限",
+              "B": "$(4n+1)/(3n)$，比较时要取倒数",
+              "C": "$3n/(4n+1)$",
+              "D": "常数一，因为分式的分子与分母同次"
             },
             "distractor_misconceptions": {
-              "A": "uc_pos_series_ratio_eq1",
+              "A": "uc_series_nth_test_rev",
               "B": "uc_pos_series_comp_dir_err",
-              "D": "uc_series_nth_test_rev"
+              "D": "uc_pos_series_ratio_eq1"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "阶乘先作比，整体的 $n$ 次幂先开方。比值或根值的极限等于 1 时，单靠这个判据还不够。"
+                "prompt_zh": "看最外层的指数作用在哪个整体上。开方与乘方消去后，哪些因子仍留在括号内？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某正项级数的比值极限为 $0.8$，能得到什么结论？",
+                "prompt_zh": "根值法中的根指数依据什么确定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "收敛，可与公比在 $0.8$ 和 1 之间的几何级数比较",
-                  "仍需通项从第一项起递减"
+                  "依据分子中下标的系数",
+                  "依据当前通项的下标"
                 ],
-                "sub_expected": "收敛，可与公比在 $0.8$ 和 1 之间的几何级数比较",
+                "sub_expected": "依据当前通项的下标",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分子幂增加 1 次，分母阶乘多出因子 $n+1$，其余因子全部消去。 对应结论为“$c/(n+1)$”。"
+                "prompt_zh": "括号里的正数整体取了与根指数一致的幂，开方后恢复为这个正数，仍要保留其对下标的依赖。 对应结论为“$3n/(4n+1)$”。"
               }
             ]
           },
@@ -4070,18 +4119,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "阶乘先作比，整体的 $n$ 次幂先开方。比值或根值的极限等于 1 时，单靠这个判据还不够。"
+                "prompt_zh": "为提取有理分式的主导项，分子和分母同除以最高次幂，检查常数项的影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断 $v_n=b_n^n$ 且 $b_n>0$，作根值检验得到什么量？",
+                "prompt_zh": "在 $4n+1$ 中将最高次幂提出，括号内除四之外还剩下什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$b_n$",
-                  "$b_n/n$"
+                  "常数一，与提出因子之前相同",
+                  "$1/n$，随下标增大而变小"
                 ],
-                "sub_expected": "$b_n$",
+                "sub_expected": "$1/n$，随下标增大而变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4120,7 +4169,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "达朗贝尔比值法（含阶乘 $n!$ / 连乘积）与柯西根值法（含 $n$ 次幂）选型",
+      "name_zh": "阶乘、连乘积与幂型级数的比值法和根值法",
       "problem_id": "bank_u_calc_u12_t04_s1",
       "atlas_kc_id": "u_calc.u12.t04.s1",
       "supports_unseen_transfer": true,
@@ -4164,12 +4213,12 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "正项级数比值/根值 $\\rho=1$ 判别法失效陷阱",
+          "sc": "对正项级数，仅知相邻项比值或通项的 $n$ 次方根趋于 $1$，怎样判断敛散性",
           "ok": "需要转换思路，考虑比较审敛法或积分审敛法",
           "w1": "因为极限等于 1，必然发散",
           "w2": "因为极限不是大于 1，必然收敛",
           "w3": "只要通项趋零就必收敛",
-          "reason": "比值和根值的极限都为 1 时，标准判据不能下结论。另行选择满足前提的比较法或积分法。"
+          "reason": "例如 $1/n$ 与 $1/n^2$ 的相邻项比值及 $n$ 次方根都趋于 1，但前者的级数发散，后者的级数收敛。因此需要更多信息。"
         },
         {
           "sc": "用根值法得到极限 1 后如何判 $\\sum1/(n^2+1)$",
@@ -4227,7 +4276,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "当比值或根值极限恰为 1，改看主导幂次、对数因子和积分。比较两个不同级数的通项之比时，极限为 1 有不同意义。"
+              "prompt_zh": "找两种敛散情况相反的标准正项级数，分别求相邻项的比值极限，看结果是否相同。"
             },
             {
               "level": 2,
@@ -4377,12 +4426,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两个正项级数的通项之比趋于 1，是否能比较？",
+            "point_zh": "正数 $a>b$ 时，$(\\sqrt a-\\sqrt b)(\\sqrt a+\\sqrt b)$ 是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "比值法与极限比较法中的分母是否总是同一级数的前一项？",
+            "point_zh": "在 $\\sqrt{n^3+1}$ 中提出 $n^{3/2}$ 后，剩余因子的极限是多少？",
             "required": true
           }
         ],
@@ -4392,47 +4441,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "比值极限为 1 时，哪对正项级数能说明比值法本身无法判别？",
-            "action_zh": "第一对的比值极限都为 1，幂指数却分属发散和收敛范围。仅给出两个同敛散的例子不能说明这一点。",
-            "why_zh": "第一对的比值极限都为 1，幂指数却分属发散和收敛范围。仅给出两个同敛散的例子不能说明这一点。",
+            "prompt_zh": "研究 $\\sqrt{n^3+1}-n^{3/2}$ 时，哪种变形能准确消去两个大数相减的困难？",
+            "action_zh": "差乘以相应的和，乘积为两项平方之差，正好是一。再除以始终为正的那个和。",
+            "why_zh": "差乘以相应的和，乘积为两项平方之差，正好是一。再除以始终为正的那个和。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\sum1/n$ 与 $\\sum1/(2n)$",
-              "B": "$\\sum1/n$ 与 $\\sum1/n^2$",
-              "C": "$\\sum1/n^2$ 与 $\\sum1/n^3$",
-              "D": "$\\sum2^n$ 与 $\\sum2^{-n}$"
+              "A": "将相减改为相加，得到相同阶的通项",
+              "B": "根号内两部分可分别开方再相加，故差为一",
+              "C": "有理化为 $1/(\\sqrt{n^3+1}+n^{3/2})$",
+              "D": "根值极限为一，故可直接把通项换成一"
             },
             "distractor_misconceptions": {
-              "A": "uc_pos_series_ratio_eq1",
-              "C": "uc_pos_series_comp_dir_err",
-              "D": "uc_limit_arith_exist_req"
+              "A": "uc_pos_series_comp_dir_err",
+              "B": "uc_limit_arith_exist_req",
+              "D": "uc_pos_series_ratio_eq1"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "当比值或根值极限恰为 1，改看主导幂次、对数因子和积分。比较两个不同级数的通项之比时，极限为 1 有不同意义。"
+                "prompt_zh": "写下与原式只差一个符号的共轭式，计算两个式子的乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个正项级数的通项之比趋于 1，是否能比较？",
+                "prompt_zh": "正数 $a>b$ 时，$(\\sqrt a-\\sqrt b)(\\sqrt a+\\sqrt b)$ 是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，所有比值为 1 的情形都失效",
-                  "能，二者同敛散"
+                  "$a+b$，因为根号都已去掉",
+                  "$a-b$，内侧交叉项相消"
                 ],
-                "sub_expected": "能，二者同敛散",
+                "sub_expected": "$a-b$，内侧交叉项相消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一对的比值极限都为 1，幂指数却分属发散和收敛范围。仅给出两个同敛散的例子不能说明这一点。 对应结论为“$\\sum1/n$ 与 $\\sum1/n^2$”。"
+                "prompt_zh": "差乘以相应的和，乘积为两项平方之差，正好是一。再除以始终为正的那个和。 对应结论为“有理化为 $1/(\\sqrt{n^3+1}+n^{3/2})$”。"
               }
             ]
           },
@@ -4464,18 +4513,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "当比值或根值极限恰为 1，改看主导幂次、对数因子和积分。比较两个不同级数的通项之比时，极限为 1 有不同意义。"
+                "prompt_zh": "将有理化所得分母的主导幂提出，选一个标准正项数项级数作极限比较，并检查比值为有限正数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比值法与极限比较法中的分母是否总是同一级数的前一项？",
+                "prompt_zh": "在 $\\sqrt{n^3+1}$ 中提出 $n^{3/2}$ 后，剩余因子的极限是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，两种方法完全相同",
-                  "不是，比较法用另一个级数的通项"
+                  "零，提出最高次幂后没有常数",
+                  "一，根号中余下常数一与趋零量之和"
                 ],
-                "sub_expected": "不是，比较法用另一个级数的通项",
+                "sub_expected": "一，根号中余下常数一与趋零量之和",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4514,7 +4563,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "识破 $\\rho=1$ 判别法失效陷阱并切换比较法或积分审敛法",
+      "name_zh": "比值法与根值法失效后的比较法与积分法",
       "problem_id": "bank_u_calc_u12_t04_s2",
       "atlas_kc_id": "u_calc.u12.t04.s2",
       "supports_unseen_transfer": true,
@@ -4621,7 +4670,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对含 $1/x$ 的对数型积分，试换元 $t=\\ln x$。若还有 $1/\\ln x$，再作一次对数代换。"
+              "prompt_zh": "画出以整数点函数值为高度的单位宽矩形。为用曲线下面积夹住矩形总面积，需控制曲线在各小区间内的走势。"
             },
             {
               "level": 2,
@@ -4771,12 +4820,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "积分判别法会给出级数和恰好等于相应积分吗？",
+            "point_zh": "由 $\\ln 2=\\int_1^2 dx/x$ 得到什么严格下界？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$p$ 可取任意实数时，必须核查从第二项起就一直递减吗？",
+            "point_zh": "将对数作为分部积分中求导的因子，另一个因子 $x^{-2}$ 的一个原函数是什么？",
             "required": true
           }
         ],
@@ -4786,47 +4835,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "对正项级数，从某处开始可写成 $u_n=f(n)$。积分判别法的一组常用充分前提是什么？",
-            "action_zh": "单调性把每个单位区间上的积分夹在两个相邻矩形面积之间。前面有限项不妨碍在尾部用此法。",
-            "why_zh": "单调性把每个单位区间上的积分夹在两个相邻矩形面积之间。前面有限项不妨碍在尾部用此法。",
+            "prompt_zh": "考察 $f(x)=(\\ln x)/x^2$ 在 $x\\ge2$ 的性质，以下哪条成立？",
+            "action_zh": "分子导数是一除以自变量，分母导数为两倍自变量。按商法则整理，利用自然对数二大于二分之一判断符号。",
+            "why_zh": "分子导数是一除以自变量，分母导数为两倍自变量。按商法则整理，利用自然对数二大于二分之一判断符号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "只需 $f(n)\\to0$",
-              "B": "只需 $f$ 有一个原函数",
-              "C": "只需 $f$ 在整数点为正",
-              "D": "$f$ 在尾区间上连续、非负且单调不增"
+              "A": "起点不是一，因此不能在该区间验证积分判别法的条件",
+              "B": "相邻整数处函数值的比趋于一，所以函数为常数",
+              "C": "分母是二次幂，故函数在原点附近也可积",
+              "D": "导数为 $(1-2\\ln x)/x^3$，在该区间恒负"
             },
             "distractor_misconceptions": {
-              "A": "uc_pos_series_ratio_eq1",
-              "B": "uc_series_tail_ops_err",
+              "A": "uc_series_tail_ops_err",
+              "B": "uc_pos_series_ratio_eq1",
               "C": "uc_improper_p_test_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对含 $1/x$ 的对数型积分，试换元 $t=\\ln x$。若还有 $1/\\ln x$，再作一次对数代换。"
+                "prompt_zh": "直接用商法则，注意对数求导后的因子。可用积分下界确定自然对数二与二分之一的大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "积分判别法会给出级数和恰好等于相应积分吗？",
+                "prompt_zh": "由 $\\ln 2=\\int_1^2 dx/x$ 得到什么严格下界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通常只给出同敛散和界",
-                  "总是等于相应积分"
+                  "大于二分之一，内部函数值都高于二分之一",
+                  "大于一，内部函数值都比左端点的值大"
                 ],
-                "sub_expected": "通常只给出同敛散和界",
+                "sub_expected": "大于二分之一，内部函数值都高于二分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "单调性把每个单位区间上的积分夹在两个相邻矩形面积之间。前面有限项不妨碍在尾部用此法。 对应结论为“$f$ 在尾区间上连续、非负且单调不增”。"
+                "prompt_zh": "分子导数是一除以自变量，分母导数为两倍自变量。按商法则整理，利用自然对数二大于二分之一判断符号。 对应结论为“导数为 $(1-2\\ln x)/x^3$，在该区间恒负”。"
               }
             ]
           },
@@ -4858,18 +4907,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对含 $1/x$ 的对数型积分，试换元 $t=\\ln x$。若还有 $1/\\ln x$，再作一次对数代换。"
+                "prompt_zh": "按积分判别法检验函数条件后，先在有限区间分部积分，最后再处理无穷远处的边界项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$p$ 可取任意实数时，必须核查从第二项起就一直递减吗？",
+                "prompt_zh": "将对数作为分部积分中求导的因子，另一个因子 $x^{-2}$ 的一个原函数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只需对尾部验证单调不增",
-                  "必须从第二项起"
+                  "$1/x$，可直接把指数增加一",
+                  "$-1/x$，求导后为正的平方倒数"
                 ],
-                "sub_expected": "只需对尾部验证单调不增",
+                "sub_expected": "$-1/x$，求导后为正的平方倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4908,7 +4957,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "柯西积分审敛法判别 $\\sum \\frac{1}{n(\\ln n)^p}$ 含对数因子级数敛散性",
+      "name_zh": "含对数幂因子级数的积分审敛法",
       "problem_id": "bank_u_calc_u12_t04_s3",
       "atlas_kc_id": "u_calc.u12.t04.s3",
       "supports_unseen_transfer": true,
@@ -5015,7 +5064,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对阶乘或指数构成的正项，先作相邻项之比。注意最后所求往往是原通项的极限。"
+              "prompt_zh": "设想把待求极限的数列作为某级数的通项。哪条来自部分和序列的性质能约束相邻两项之差？"
             },
             {
               "level": 2,
@@ -5165,12 +5214,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "比值极限小于 1，原通项极限等于比值极限吗？",
+            "point_zh": "指数从 $n$ 到 $n+1$ 时，$e^{n+1}/e^n$ 应怎样化简？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "比值极限恰为 1 时能直接判通项趋零吗？",
+            "point_zh": "从某项起相邻项比值不超过二分之一，尾部可用什么级数控制？",
             "required": true
           }
         ],
@@ -5180,47 +5229,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "希望通过构造正项级数说明 $u_n\\to0$，以下哪一步足够？",
-            "action_zh": "收敛级数相邻部分和作差趋于零，因此可以先证级数收敛。单调部分和如果无上界仍可发散。",
-            "why_zh": "收敛级数相邻部分和作差趋于零，因此可以先证级数收敛。单调部分和如果无上界仍可发散。",
+            "prompt_zh": "关于正项 $u_n=e^n/n!$，从第 $n$ 项转到第 $n+1$ 项，哪一步正确？",
+            "action_zh": "指数增加一使原分子多乘一个底数，阶乘多乘下一个整数。两部分的增长因子不同。",
+            "why_zh": "指数增加一使原分子多乘一个底数，阶乘多乘下一个整数。两部分的增长因子不同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "证明 $\\sum u_n$ 有有限的和",
-              "B": "证明 $u_n$ 有上界",
-              "C": "证明 $\\sum u_n$ 的部分和递增",
-              "D": "证明 $u_{n+1}/u_n$ 趋于 1"
+              "A": "分子不变，分母乘下一正整数",
+              "B": "因通项一定趋零，直接认定级数收敛",
+              "C": "分子乘自然常数，分母乘下一正整数",
+              "D": "两端的比值极限必为一，因为相邻下标只差一"
             },
             "distractor_misconceptions": {
+              "A": "coefficient_dropped",
               "B": "uc_series_nth_test_rev",
-              "C": "uc_pos_series_ratio_eq1",
-              "D": "coefficient_dropped"
+              "D": "uc_pos_series_ratio_eq1"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对阶乘或指数构成的正项，先作相邻项之比。注意最后所求往往是原通项的极限。"
+                "prompt_zh": "把下一项单独写出来，分别从分子和分母中圈出与上一项相同的部分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比值极限小于 1，原通项极限等于比值极限吗？",
+                "prompt_zh": "指数从 $n$ 到 $n+1$ 时，$e^{n+1}/e^n$ 应怎样化简？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定相等",
-                  "未必，原通项极限为零"
+                  "指数相除，剩下趋于一的幂",
+                  "保留底数的一次幂"
                 ],
-                "sub_expected": "未必，原通项极限为零",
+                "sub_expected": "保留底数的一次幂",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "收敛级数相邻部分和作差趋于零，因此可以先证级数收敛。单调部分和如果无上界仍可发散。 对应结论为“证明 $\\sum u_n$ 有有限的和”。"
+                "prompt_zh": "指数增加一使原分子多乘一个底数，阶乘多乘下一个整数。两部分的增长因子不同。 对应结论为“分子乘自然常数，分母乘下一正整数”。"
               }
             ]
           },
@@ -5252,18 +5301,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对阶乘或指数构成的正项，先作相邻项之比。注意最后所求往往是原通项的极限。"
+                "prompt_zh": "利用相邻项之比确定正项级数的敛散性，再从部分和的相邻差回到待求数列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比值极限恰为 1 时能直接判通项趋零吗？",
+                "prompt_zh": "从某项起相邻项比值不超过二分之一，尾部可用什么级数控制？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，因增长率为零",
-                  "不能，例如常数项序列"
+                  "以该处通项为公差的等差级数，可求得有限总和",
+                  "首项取该处通项、公比为二分之一的几何级数"
                 ],
-                "sub_expected": "不能，例如常数项序列",
+                "sub_expected": "首项取该处通项、公比为二分之一的几何级数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5302,7 +5351,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "利用级数收敛必要条件反推复杂极限（如 $\\lim\\frac{a^n}{n!}=0$）",
+      "name_zh": "用级数收敛的必要条件求通项极限",
       "problem_id": "bank_u_calc_u12_t04_s4",
       "atlas_kc_id": "u_calc.u12.t04.s4",
       "supports_unseen_transfer": true,
@@ -5409,7 +5458,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别检查幅度的单调性和趋零性。若单调性不成立，可以检查奇偶配对的部分和，或先比较绝对值。"
+              "prompt_zh": "在截断点后再写一个部分和。交错级数的奇偶部分和从两侧夹住总和，考虑夹出的区间长度。"
             },
             {
               "level": 2,
@@ -5559,12 +5608,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "幅度不单调时，是否能反过来直接判发散？",
+            "point_zh": "如何由偶数截点的绝对值部分和有界，控制奇数截点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "比较绝对值后发现发散，还需要判断原交错和吗？",
+            "point_zh": "若奇数项为 $2/k$、偶数项为 $-1/k$，每对之和怎样？",
             "required": true
           }
         ],
@@ -5574,47 +5623,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $\\sum_{n=1}^\\infty (-1)^{n-1}u_n$，$u_n$ 非负、不增且趋零。求和到第 $n$ 项后，误差绝对值可用哪一项直接控制？",
-            "action_zh": "余和位于零和首个漏项之间。按首个漏项的符号把后续项成对组合即可得到这两个界。",
-            "why_zh": "余和位于零和首个漏项之间。按首个漏项的符号把后续项成对组合即可得到这两个界。",
+            "prompt_zh": "考察交错和，令 $u_{2k-1}=1/k^2,\\ u_{2k}=2/k^2$，奇数项取正号。它说明什么？",
+            "action_zh": "每一对的绝对值之和为 $3/k^2$，从而绝对值部分和有界。每个偶数项的幅度却大于前一项。",
+            "why_zh": "每一对的绝对值之和为 $3/k^2$，从而绝对值部分和有界。每个偶数项的幅度却大于前一项。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "第二个未取的幅度 $u_{n+2}$ 总能控制",
-              "B": "必为最后两项幅度之差",
-              "C": "首个未取的幅度 $u_{n+1}$",
-              "D": "必为零，因为正负抵消"
+              "A": "仅凭幅度趋零就可以证明任何这样的交错和收敛",
+              "B": "幅度反复出现上升，级数仍然绝对收敛",
+              "C": "把每对合成负项后必然发散，负项总会无限累积",
+              "D": "符号交替便排除了绝对收敛"
             },
             "distractor_misconceptions": {
-              "A": "uc_alt_series_abs_cond",
-              "B": "uc_series_nth_test_rev",
-              "D": "uc_series_tail_ops_err"
+              "A": "uc_series_nth_test_rev",
+              "C": "uc_series_tail_ops_err",
+              "D": "uc_alt_series_abs_cond"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别检查幅度的单调性和趋零性。若单调性不成立，可以检查奇偶配对的部分和，或先比较绝对值。"
+                "prompt_zh": "先把每一对的两个绝对值相加，观察所得正项级数。再比较同一对内两个数的大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "幅度不单调时，是否能反过来直接判发散？",
+                "prompt_zh": "如何由偶数截点的绝对值部分和有界，控制奇数截点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，充分条件不成立不说明发散",
-                  "能，单调性必不可少"
+                  "用紧随其后的偶数截点的绝对值部分和作上界",
+                  "只能减去下一项，因而无法控制"
                 ],
-                "sub_expected": "不能，充分条件不成立不说明发散",
+                "sub_expected": "用紧随其后的偶数截点的绝对值部分和作上界",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "余和位于零和首个漏项之间。按首个漏项的符号把后续项成对组合即可得到这两个界。 对应结论为“首个未取的幅度 $u_{n+1}$”。"
+                "prompt_zh": "每一对的绝对值之和为 $3/k^2$，从而绝对值部分和有界。每个偶数项的幅度却大于前一项。 对应结论为“幅度反复出现上升，级数仍然绝对收敛”。"
               }
             ]
           },
@@ -5646,18 +5695,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别检查幅度的单调性和趋零性。若单调性不成立，可以检查奇偶配对的部分和，或先比较绝对值。"
+                "prompt_zh": "要区分充分性与必要性，还需构造幅度趋零而级数发散的例子。可让成对相减后保留调和级数的倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较绝对值后发现发散，还需要判断原交错和吗？",
+                "prompt_zh": "若奇数项为 $2/k$、偶数项为 $-1/k$，每对之和怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，可能条件收敛",
-                  "不需要，一定发散"
+                  "为零，正负各一项会完全抵消",
+                  "为 $1/k$，偶数部分和无界"
                 ],
-                "sub_expected": "需要，可能条件收敛",
+                "sub_expected": "为 $1/k$，偶数部分和无界",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5696,7 +5745,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "莱布尼茨双条件（$u_n\\ge u_{n+1}$ 单调减且 $\\lim u_n=0$）与漏验单调发散反例",
+      "name_zh": "莱布尼茨判据的单调趋零条件及反例",
       "problem_id": "bank_u_calc_u12_t05_s1",
       "atlas_kc_id": "u_calc.u12.t05.s1",
       "supports_unseen_transfer": true,
@@ -5803,7 +5852,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判绝对值级数。若它发散，再查交错幅度是否单调趋零。截断误差使用首个未取项的幅度。"
+              "prompt_zh": "写出前若干项之后第一个尚未计入的数。将它的绝对值与给定容差比较，注意不等式允许取等。"
             },
             {
               "level": 2,
@@ -5953,12 +6002,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "绝对收敛和满足莱布尼茨判别法能同时出现吗？",
+            "point_zh": "正数 $t$ 的平方根用幂怎样表示？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已经确认原级数收敛，还需什么证据才能称其为条件收敛？",
+            "point_zh": "若绝对值的和是有限数，原级数还可能被归为条件收敛吗？",
             "required": true
           }
         ],
@@ -5968,47 +6017,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "用莱布尼茨余项上界保证交错调和级数截断误差不超过 $0.01$，按该上界最少取多少项？",
-            "action_zh": "取前 $N$ 项后误差至多 $1/(N+1)$，要求这个上界不大于 $1/100$，故 $N\\ge99$。这是按该上界给出的充分保证。",
-            "why_zh": "取前 $N$ 项后误差至多 $1/(N+1)$，要求这个上界不大于 $1/100$，故 $N\\ge99$。这是按该上界给出的充分保证。",
+            "prompt_zh": "分别对 $(-1)^n/\\sqrt n$ 与 $(-1)^n/(n\\sqrt n)$ 取绝对值，所得正项的分母幂指数依次是什么？",
+            "action_zh": "交错因子的绝对值为一。第二个分母还多乘一个下标，应把它的指数加到根号对应的指数上。",
+            "why_zh": "交错因子的绝对值为一。第二个分母还多乘一个下标，应把它的指数加到根号对应的指数上。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$100$ 项",
-              "B": "$101$ 项",
-              "C": "$50$ 项",
-              "D": "$99$ 项"
+              "A": "仍带交错符号，无法用幂次表示绝对值",
+              "B": "二分之一、二分之三",
+              "C": "两者都是二分之一，根号外的下标可以略去",
+              "D": "两项都趋零，指数一定都大于一"
             },
             "distractor_misconceptions": {
               "A": "uc_alt_series_abs_cond",
-              "B": "uc_series_nth_test_rev",
-              "C": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_series_nth_test_rev"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判绝对值级数。若它发散，再查交错幅度是否单调趋零。截断误差使用首个未取项的幅度。"
+                "prompt_zh": "绝对值消去符号的影响，把根号改成分数指数后再合并同底数的幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绝对收敛和满足莱布尼茨判别法能同时出现吗？",
+                "prompt_zh": "正数 $t$ 的平方根用幂怎样表示？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，莱布尼茨只能用于条件收敛",
-                  "能，例如幅度为平方倒数"
+                  "$t^{-1/2}$，开根与取倒数等价",
+                  "$t^{1/2}$，平方后得到原数"
                 ],
-                "sub_expected": "能，例如幅度为平方倒数",
+                "sub_expected": "$t^{1/2}$，平方后得到原数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取前 $N$ 项后误差至多 $1/(N+1)$，要求这个上界不大于 $1/100$，故 $N\\ge99$。这是按该上界给出的充分保证。 对应结论为“$99$ 项”。"
+                "prompt_zh": "交错因子的绝对值为一。第二个分母还多乘一个下标，应把它的指数加到根号对应的指数上。 对应结论为“二分之一、二分之三”。"
               }
             ]
           },
@@ -6040,18 +6089,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判绝对值级数。若它发散，再查交错幅度是否单调趋零。截断误差使用首个未取项的幅度。"
+                "prompt_zh": "分别检查原交错级数能否应用莱布尼茨判别法，再按临界幂指数比较绝对值级数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已经确认原级数收敛，还需什么证据才能称其为条件收敛？",
+                "prompt_zh": "若绝对值的和是有限数，原级数还可能被归为条件收敛吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通项趋零",
-                  "绝对值级数发散"
+                  "不可能，条件收敛要求绝对值级数发散",
+                  "可能，只要原项是正负交替的"
                 ],
-                "sub_expected": "绝对值级数发散",
+                "sub_expected": "不可能，条件收敛要求绝对值级数发散",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6090,7 +6139,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "典型交错级数收敛判定与截断余项上界 $\\lvert R_n\\rvert\\le u_{n+1}$ 误差估算",
+      "name_zh": "交错级数判敛与截断余项的首个舍去项估计",
       "problem_id": "bank_u_calc_u12_t05_s2",
       "atlas_kc_id": "u_calc.u12.t05.s2",
       "supports_unseen_transfer": true,
@@ -6493,7 +6542,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先考察绝对值级数。它发散时要回到含符号的原级数，看正负抵消能否使部分和收敛。"
+              "prompt_zh": "取任意一段有限尾和，再套用实数绝对值的基本不等式。目标是用已知收敛级数的尾段控制它。"
             },
             {
               "level": 2,
@@ -6643,12 +6692,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "绝对值级数发散能直接得出什么？",
+            "point_zh": "当 $n=1$ 时，正弦的绝对值与一比较如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "绝对值级数收敛后还须证明原级数的交错幅度单调吗？",
+            "point_zh": "绝对值的部分和若递增且有上界，能得到什么？",
             "required": true
           }
         ],
@@ -6658,47 +6707,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知 $\\sum |u_n|$ 收敛，证明原实数级数也收敛的关键尾部不等式是哪一个？",
-            "action_zh": "三角不等式把原级数的尾和控制在绝对值级数的尾和以内，后者满足柯西准则。",
-            "why_zh": "三角不等式把原级数的尾和控制在绝对值级数的尾和以内，后者满足柯西准则。",
+            "prompt_zh": "对 $n\\ge1$，下列哪一条给出了可用于直接比较的正确界？",
+            "action_zh": "正弦在实轴上取值介于负一和一之间，取绝对值后除以正数保持大小关系。",
+            "why_zh": "正弦在实轴上取值介于负一和一之间，取绝对值后除以正数保持大小关系。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "尾和的模恒等于各项模的和",
-              "B": "$\\left|\\sum_{k=m}^n u_k\\right|\\le\\sum_{k=m}^n|u_k|$",
-              "C": "尾和的模不小于各项模的和",
-              "D": "任意有限尾和的模都等于零"
+              "A": "$|\\sin n|/n^2\\ge1/n^2$，正负项会相互抵消",
+              "B": "$|\\sin n|/n^2\\le0$，因为通项趋向零",
+              "C": "$|\\sin n|/n^2\\le1/n^2$",
+              "D": "$|\\sin n|/n^2\\ge1/n$，可作发散比较"
             },
             "distractor_misconceptions": {
               "A": "uc_alt_series_abs_cond",
-              "C": "uc_pos_series_comp_dir_err",
-              "D": "uc_series_nth_test_rev"
+              "B": "uc_series_nth_test_rev",
+              "D": "uc_pos_series_comp_dir_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先考察绝对值级数。它发散时要回到含符号的原级数，看正负抵消能否使部分和收敛。"
+                "prompt_zh": "取绝对值后，先求分子的统一上界，再决定除以平方数会不会改变不等式方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绝对值级数发散能直接得出什么？",
+                "prompt_zh": "当 $n=1$ 时，正弦的绝对值与一比较如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "排除一切收敛",
-                  "排除绝对收敛"
+                  "大于一，正弦的自变量为正",
+                  "严格小于一，一弧度小于直角"
                 ],
-                "sub_expected": "排除绝对收敛",
+                "sub_expected": "严格小于一，一弧度小于直角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "三角不等式把原级数的尾和控制在绝对值级数的尾和以内，后者满足柯西准则。 对应结论为“$\\left|\\sum_{k=m}^n u_k\\right|\\le\\sum_{k=m}^n|u_k|$”。"
+                "prompt_zh": "正弦在实轴上取值介于负一和一之间，取绝对值后除以正数保持大小关系。 对应结论为“$|\\sin n|/n^2\\le1/n^2$”。"
               }
             ]
           },
@@ -6730,18 +6779,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先考察绝对值级数。它发散时要回到含符号的原级数，看正负抵消能否使部分和收敛。"
+                "prompt_zh": "检查控制级数的幂次，再用原级数和绝对值级数的逻辑关系完成分类。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绝对值级数收敛后还须证明原级数的交错幅度单调吗？",
+                "prompt_zh": "绝对值的部分和若递增且有上界，能得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，否则未能判敛散",
-                  "不需要，绝对收敛已足够"
+                  "绝对值组成的级数有有限和",
+                  "原有符号的每一项必须非负"
                 ],
-                "sub_expected": "不需要，绝对收敛已足够",
+                "sub_expected": "绝对值组成的级数有有限和",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6780,7 +6829,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "绝对收敛 $\\implies$ 收敛决策树（先测 $\\sum\\lvert u_n\\rvert$，发散再测原级数）",
+      "name_zh": "任意项级数的绝对收敛与原级数判敛顺序",
       "problem_id": "bank_u_calc_u12_t06_s1",
       "atlas_kc_id": "u_calc.u12.t06.s1",
       "supports_unseen_transfer": true,
@@ -6887,7 +6936,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分出幅度不趋零的情形，再分别用正项级数和莱布尼茨判别法。不要漏掉临界参数。"
+              "prompt_zh": "将通项取绝对值，写成下标的实数幂。按指数的符号比较随下标增加时的趋势。"
             },
             {
               "level": 2,
@@ -7037,12 +7086,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$p=1$ 时去掉交错符号会得到什么？",
+            "point_zh": "在该参数下，奇数部分和与紧随其后的偶数部分和相距多远？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "各个实数 $p$ 对应的幅度相邻项之比都趋于 1，能据此直接分区吗？",
+            "point_zh": "倒数幂中的新指数和参数有什么关系？",
             "required": true
           }
         ],
@@ -7052,47 +7101,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "考察 $\\sum_{n=1}^\\infty(-1)^n/n^p$，在哪个参数范围内可直接用通项条件否定收敛？",
-            "action_zh": "$p=0$ 时幅度恒为 1，$p<0$ 时幅度无界。正的 $p$ 使幅度趋零，需另行判断。",
-            "why_zh": "$p=0$ 时幅度恒为 1，$p<0$ 时幅度无界。正的 $p$ 使幅度趋零，需另行判断。",
+            "prompt_zh": "在 $\\sum_{n=1}^\\infty(-1)^n n^{1-2p}$ 中取 $p=1/2$，级数怎样？",
+            "action_zh": "指数消为零，每项的幅度为一。即使偶数部分和恒为零，奇数部分和仍为负一。",
+            "why_zh": "指数消为零，每项的幅度为一。即使偶数部分和恒为零，奇数部分和仍为负一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$p\\le0$",
-              "B": "$0<p<1$",
-              "C": "$p=1$",
-              "D": "$p>1$"
+              "A": "正负交替且绝对值级数发散，故条件收敛",
+              "B": "把相邻两项相加得零，故通项趋零",
+              "C": "相邻项的绝对值之比为一，故绝对收敛",
+              "D": "通项在正负一间振荡，级数发散"
             },
             "distractor_misconceptions": {
-              "B": "uc_alt_series_abs_cond",
-              "C": "uc_pos_series_ratio_eq1",
-              "D": "uc_series_nth_test_rev"
+              "A": "uc_alt_series_abs_cond",
+              "B": "uc_series_nth_test_rev",
+              "C": "uc_pos_series_ratio_eq1"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分出幅度不趋零的情形，再分别用正项级数和莱布尼茨判别法。不要漏掉临界参数。"
+                "prompt_zh": "先算指数。遇到零次幂时要分清幂值为零与指数为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$p=1$ 时去掉交错符号会得到什么？",
+                "prompt_zh": "在该参数下，奇数部分和与紧随其后的偶数部分和相距多远？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "发散的调和级数",
-                  "收敛的几何级数"
+                  "相距零，相邻异号直接消去",
+                  "相距一，最后一步加一"
                 ],
-                "sub_expected": "发散的调和级数",
+                "sub_expected": "相距一，最后一步加一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$p=0$ 时幅度恒为 1，$p<0$ 时幅度无界。正的 $p$ 使幅度趋零，需另行判断。 对应结论为“$p\\le0$”。"
+                "prompt_zh": "指数消为零，每项的幅度为一。即使偶数部分和恒为零，奇数部分和仍为负一。 对应结论为“通项在正负一间振荡，级数发散”。"
               }
             ]
           },
@@ -7124,18 +7173,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分出幅度不趋零的情形，再分别用正项级数和莱布尼茨判别法。不要漏掉临界参数。"
+                "prompt_zh": "把幅度写成下标的倒数幂，分别列出交错和收敛、绝对值级数发散所需的条件，再求交集。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "各个实数 $p$ 对应的幅度相邻项之比都趋于 1，能据此直接分区吗？",
+                "prompt_zh": "倒数幂中的新指数和参数有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，须换判据",
-                  "能，等于 1 代表条件收敛"
+                  "为 $2p-1$，从分子转到分母需变号",
+                  "为 $1-2p$，移到分母仍用原符号"
                 ],
-                "sub_expected": "不能，须换判据",
+                "sub_expected": "为 $2p-1$，从分子转到分母需变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7174,7 +7223,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "含参任意项级数（如 $\\sum\\frac{(-1)^n}{n^p}$）绝对收敛/条件收敛/发散参数分区",
+      "name_zh": "含参级数的绝对收敛、条件收敛与发散区间",
       "problem_id": "bank_u_calc_u12_t06_s2",
       "atlas_kc_id": "u_calc.u12.t06.s2",
       "supports_unseen_transfer": true,
@@ -7281,7 +7330,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出正负部分的部分和之和与差。线性组合用三角不等式，乘积则看绝对值构成的二重和。"
+              "prompt_zh": "把从头到同一个下标的有限部分和分别记账。原部分和是正项合计减去负项幅度合计。"
             },
             {
               "level": 2,
@@ -7431,12 +7480,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "重排是否允许丢弃某些项？",
+            "point_zh": "当 $a=1,\\ b=-1$ 时，$|a+b|-|a|$ 等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "绝对收敛实级数的正项部分能否发散？",
+            "point_zh": "绝对收敛时，重排后的前若干项能否最终覆盖原序列中任意给定的有限段？",
             "required": true
           }
         ],
@@ -7446,47 +7495,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "实级数按原序收敛，若正项部分的和为正无穷，则负项绝对值部分怎样？",
-            "action_zh": "正负两部分的部分和之差有有限极限，其中一列趋于正无穷时另一列也必须如此。",
-            "why_zh": "正负两部分的部分和之差有有限极限，其中一列趋于正无穷时另一列也必须如此。",
+            "prompt_zh": "假设 $\\sum a_n$ 绝对收敛而 $\\sum b_n$ 条件收敛。反设 $\\sum(a_n+b_n)$ 绝对收敛，哪条推理给出矛盾？",
+            "action_zh": "将第二个数写成两数之和减第一个数。由三角不等式，相应绝对值级数被两个收敛非负项级数之和控制，与条件收敛相矛盾。",
+            "why_zh": "将第二个数写成两数之和减第一个数。由三角不等式，相应绝对值级数被两个收敛非负项级数之和控制，与条件收敛相矛盾。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "收敛到原级数的和",
-              "B": "必为零",
-              "C": "可能有任意有限和",
-              "D": "也发散到正无穷"
+              "A": "两个级数绝对值的和一定等于和级数的和，所以各项同号",
+              "B": "用 $|b_n|\\le|a_n+b_n|+|a_n|$ 证明 $\\sum|b_n|$ 收敛",
+              "C": "对绝对值作减法总有 $|b_n|=|a_n+b_n|-|a_n|$",
+              "D": "删去所有正项后部分和不变，可直接令负项的和为零"
             },
             "distractor_misconceptions": {
-              "A": "uc_alt_series_abs_cond",
-              "B": "uc_series_tail_ops_err",
-              "C": "uc_limit_arith_exist_req"
+              "A": "uc_limit_arith_exist_req",
+              "C": "uc_alt_series_abs_cond",
+              "D": "uc_series_tail_ops_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出正负部分的部分和之和与差。线性组合用三角不等式，乘积则看绝对值构成的二重和。"
+                "prompt_zh": "把和项记成一个整体，再用它和第一项还原第二项。思考含负号的差怎样用绝对值估计。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重排是否允许丢弃某些项？",
+                "prompt_zh": "当 $a=1,\\ b=-1$ 时，$|a+b|-|a|$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "允许，只要通项趋零",
-                  "不允许，每项恰好出现一次"
+                  "正一，必为第二个数的绝对值",
+                  "负一，小于第二个数的绝对值"
                 ],
-                "sub_expected": "不允许，每项恰好出现一次",
+                "sub_expected": "负一，小于第二个数的绝对值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正负两部分的部分和之差有有限极限，其中一列趋于正无穷时另一列也必须如此。 对应结论为“也发散到正无穷”。"
+                "prompt_zh": "将第二个数写成两数之和减第一个数。由三角不等式，相应绝对值级数被两个收敛非负项级数之和控制，与条件收敛相矛盾。 对应结论为“用 $|b_n|\\le|a_n+b_n|+|a_n|$ 证明 $\\sum|b_n|$ 收敛”。"
               }
             ]
           },
@@ -7518,18 +7567,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出正负部分的部分和之和与差。线性组合用三角不等式，乘积则看绝对值构成的二重和。"
+                "prompt_zh": "先对同序的有限部分和取极限，再结合反证结果。判断重排时，想想能否让所遗漏尾项的绝对值总和任意小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绝对收敛实级数的正项部分能否发散？",
+                "prompt_zh": "绝对收敛时，重排后的前若干项能否最终覆盖原序列中任意给定的有限段？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能够，负项部分会抵消",
-                  "不能，被绝对值级数控制"
+                  "能，该有限段中各项的新下标有最大值",
+                  "不能，改变次序等于永久丢掉部分项"
                 ],
-                "sub_expected": "不能，被绝对值级数控制",
+                "sub_expected": "能，该有限段中各项的新下标有最大值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7677,7 +7726,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在实轴上标出点到中心的距离。里面绝对收敛，外面发散，边界有可能收敛也可能发散。"
+              "prompt_zh": "在通项中引入已知收敛点的幂，利用收敛级数通项有界，再观察其余因子的比值。"
             },
             {
               "level": 2,
@@ -7827,12 +7876,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "已知在某非零点条件收敛，能否确定收敛半径？",
+            "point_zh": "若半径恰为五，负五相对展开中心在什么位置？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若所有幂次均为偶数，把 $x$ 换为 $-x$ 会改变敛散性吗？",
+            "point_zh": "仅凭半径的上下界，能确定 $x=4$ 在开收敛区间内吗？",
             "required": true
           }
         ],
@@ -7842,47 +7891,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $\\sum a_n x^n$ 在非零点 $b$ 收敛，在 $|x|<|b|$ 时可用什么界证明绝对收敛？",
-            "action_zh": "已知点的通项趋零，因而有界。乘上公比绝对值小于 1 的几何因子即可作比较。",
-            "why_zh": "已知点的通项趋零，因而有界。乘上公比绝对值小于 1 的几何因子即可作比较。",
+            "prompt_zh": "幂级数 $\\sum a_n x^n$ 在 $x=3$ 收敛而在 $x=-5$ 发散，下列关于半径的说法正确的是？",
+            "action_zh": "若半径小于三，在 $x=3$ 必发散。若半径大于五，在 $x=-5$ 必绝对收敛。半径为三时可用平方倒数系数乘三的负次幂，半径为五时可用公比为自变量除以五的几何级数。",
+            "why_zh": "若半径小于三，在 $x=3$ 必发散。若半径大于五，在 $x=-5$ 必绝对收敛。半径为三时可用平方倒数系数乘三的负次幂，半径为五时可用公比为自变量除以五的几何级数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$|a_n x^n|$ 被某常数控制就足够",
-              "B": "$|a_n x^n|\\le M|x/b|^n$，其中 $M$ 是 $|a_n b^n|$ 的统一上界",
-              "C": "$|a_n x^n|$ 大于一个几何级数的通项就足够",
-              "D": "$a_n$ 必须都小于 1"
+              "A": "$3\\le R\\le5$，两端等号都不能单凭已知排除",
+              "B": "$R>5$，在 $x=3$ 收敛必在 $x=-5$ 处绝对收敛",
+              "C": "$R=2$，取两点的距离之差",
+              "D": "$3<R<5$，收敛或发散点不可能正好位于边界"
             },
             "distractor_misconceptions": {
-              "A": "uc_power_series_endpt",
+              "B": "uc_alt_series_abs_cond",
               "C": "uc_power_series_radius_gap",
-              "D": "uc_alt_series_abs_cond"
+              "D": "uc_power_series_endpt"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在实轴上标出点到中心的距离。里面绝对收敛，外面发散，边界有可能收敛也可能发散。"
+                "prompt_zh": "分别假设已知收敛点落在圆外、已知发散点落在圆内，检查是否会矛盾。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知在某非零点条件收敛，能否确定收敛半径？",
+                "prompt_zh": "若半径恰为五，负五相对展开中心在什么位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，这点只能在边界上",
-                  "不能，只知道下界"
+                  "在开区间外侧且离边界还有五个单位",
+                  "在边界上，须单独检查"
                 ],
-                "sub_expected": "能，这点只能在边界上",
+                "sub_expected": "在边界上，须单独检查",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "已知点的通项趋零，因而有界。乘上公比绝对值小于 1 的几何因子即可作比较。 对应结论为“$|a_n x^n|\\le M|x/b|^n$，其中 $M$ 是 $|a_n b^n|$ 的统一上界”。"
+                "prompt_zh": "若半径小于三，在 $x=3$ 必发散。若半径大于五，在 $x=-5$ 必绝对收敛。半径为三时可用平方倒数系数乘三的负次幂，半径为五时可用公比为自变量除以五的几何级数。 对应结论为“$3\\le R\\le5$，两端等号都不能单凭已知排除”。"
               }
             ]
           },
@@ -7914,18 +7963,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在实轴上标出点到中心的距离。里面绝对收敛，外面发散，边界有可能收敛也可能发散。"
+                "prompt_zh": "把选项中的自变量换成到展开中心的距离，区分在任何允许半径下都在内部、外部和位置未定的点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若所有幂次均为偶数，把 $x$ 换为 $-x$ 会改变敛散性吗？",
+                "prompt_zh": "仅凭半径的上下界，能确定 $x=4$ 在开收敛区间内吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，逐项完全相同",
-                  "会，端点一定一开一闭"
+                  "能，已知一个更远的发散点就足够",
+                  "不能，允许的半径有比四小的也有比四大的"
                 ],
-                "sub_expected": "不会，逐项完全相同",
+                "sub_expected": "不能，允许的半径有比四小的也有比四大的",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7964,7 +8013,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "阿贝尔定理（由已知一点收敛/发散反推收敛半径界与另一点敛散）",
+      "name_zh": "阿贝尔定理与由一点敛散性估计收敛半径",
       "problem_id": "bank_u_calc_u12_t07_s1",
       "atlas_kc_id": "u_calc.u12.t07.s1",
       "supports_unseen_transfer": true,
@@ -8071,7 +8120,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清比的是系数还是整个通项。若用 $t=(x-c)^m$ 换元，最后要把 $|t|$ 的范围换回距离 $|x-c|$。"
+              "prompt_zh": "写出非中心点处连续两项的绝对值之比。注意幂的底数包含平移，系数比只贡献其中的一部分。"
             },
             {
               "level": 2,
@@ -8221,12 +8270,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "代换后若 $|t|<8$ 且 $t=(x-c)^3$，可得什么？",
+            "point_zh": "原级数下标为二的项含有几次幂的 $x-1$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "条件收敛点能位于开收敛区间内吗？",
+            "point_zh": "当 $x-1$ 取相反数时，原通项如何变化？",
             "required": true
           }
         ],
@@ -8236,47 +8285,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "对系数最终非零的幂级数 $\\sum a_n(x-2)^n$，若 $\\lim |a_{n+1}/a_n|=3$，开收敛区间的中心与半径是什么？",
-            "action_zh": "整个通项的比值极限是 $3|x-2|$，严格小于 1 就在收敛区间内。中心平移不改变半径。",
-            "why_zh": "整个通项的比值极限是 $3|x-2|$，严格小于 1 就在收敛区间内。中心平移不改变半径。",
+            "prompt_zh": "研究 $\\sum_{n=1}^\\infty3^n(x-1)^{2n}/n$ 时，怎样改写为 $\\sum_{n=1}^\\infty t^n/n$？",
+            "action_zh": "把指数为下标的因子放在同一个括号里。平方作用于整个差，不能随位置额外改变符号。",
+            "why_zh": "把指数为下标的因子放在同一个括号里。平方作用于整个差，不能随位置额外改变符号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "中心 2，半径 3",
-              "B": "中心 2，半径 $1/3$",
-              "C": "中心 0，半径 $1/3$",
-              "D": "中心 $-2$，半径 $\\sqrt3$"
+              "A": "令 $t=3(x-1)$，省去缺项带来的平方",
+              "B": "令 $t=1$，由于相邻系数中的下标比趋于一",
+              "C": "令 $t=3(x-1)^2$",
+              "D": "令 $t=-3(x-1)^2$，左端点要给每项补交错号"
             },
             "distractor_misconceptions": {
               "A": "uc_power_series_radius_gap",
-              "C": "uc_pos_series_ratio_eq1",
+              "B": "uc_pos_series_ratio_eq1",
               "D": "uc_power_series_endpt"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清比的是系数还是整个通项。若用 $t=(x-c)^m$ 换元，最后要把 $|t|$ 的范围换回距离 $|x-c|$。"
+                "prompt_zh": "只展开新级数的一次和二次项，逐项与原式比较，分清连乘和指数增长。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "代换后若 $|t|<8$ 且 $t=(x-c)^3$，可得什么？",
+                "prompt_zh": "原级数下标为二的项含有几次幂的 $x-1$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$|x-c|<8$",
-                  "$|x-c|<2$"
+                  "二次幂，下标等于实际次数",
+                  "四次幂，每次下标增加一就增两次"
                 ],
-                "sub_expected": "$|x-c|<2$",
+                "sub_expected": "四次幂，每次下标增加一就增两次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "整个通项的比值极限是 $3|x-2|$，严格小于 1 就在收敛区间内。中心平移不改变半径。 对应结论为“中心 2，半径 $1/3$”。"
+                "prompt_zh": "把指数为下标的因子放在同一个括号里。平方作用于整个差，不能随位置额外改变符号。 对应结论为“令 $t=3(x-1)^2$”。"
               }
             ]
           },
@@ -8308,18 +8357,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清比的是系数还是整个通项。若用 $t=(x-c)^m$ 换元，最后要把 $|t|$ 的范围换回距离 $|x-c|$。"
+                "prompt_zh": "解出新变量在开区间内对应的距离范围，再把两个实边界分别代入，尤其留意偶数次幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "条件收敛点能位于开收敛区间内吗？",
+                "prompt_zh": "当 $x-1$ 取相反数时，原通项如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，收敛就属于内部",
-                  "不能，内部绝对收敛"
+                  "只有奇数下标项变号",
+                  "所有项都保持原值"
                 ],
-                "sub_expected": "不能，内部绝对收敛",
+                "sub_expected": "所有项都保持原值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8358,7 +8407,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "标准幂级数与非零中心 $(x-x_0)^n$ 收敛半径 $R$ 计算",
+      "name_zh": "零中心与非零中心幂级数的收敛半径",
       "problem_id": "bank_u_calc_u12_t07_s2",
       "atlas_kc_id": "u_calc.u12.t07.s2",
       "supports_unseen_transfer": true,
@@ -8465,7 +8514,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "求得开区间后，写出每个端点处实际出现的数项级数。原点与展开中心也要分清。"
+              "prompt_zh": "区分展开中心与收敛半径。沿实轴从中心向两个方向各走一个半径，写出到达的横坐标。"
             },
             {
               "level": 2,
@@ -8615,12 +8664,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "展开中心处所有正次数项取什么值？",
+            "point_zh": "差为负三时，差的平方乘以九的倒数等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "代入左端点后出现交错调和级数，该端点是否包含在收敛域中？",
+            "point_zh": "若右端点代入后与左端点逐项相同，它们能否一个收敛一个发散？",
             "required": true
           }
         ],
@@ -8630,47 +8679,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "幂级数 $\\sum_{n=1}^\\infty (x-2)^n/n$ 的收敛半径为 1，要判断完整收敛域，哪两个点须另行代入？",
-            "action_zh": "从中心 2 分别向左、右移动一个半径，得到两个端点。比值极限在两处都等于 1。",
-            "why_zh": "从中心 2 分别向左、右移动一个半径，得到两个端点。比值极限在两处都等于 1。",
+            "prompt_zh": "对 $\\sum_{n=1}^\\infty(x-2)^{2n}/(9^n n^2)$ 取 $x=-1$ 后，出现哪一个级数？",
+            "action_zh": "代入后差为负三。它的偶次幂为九的相应次幂，约去分母中的指数因子。",
+            "why_zh": "代入后差为负三。它的偶次幂为九的相应次幂，约去分母中的指数因子。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$-1$ 与 $1$",
-              "B": "$0$ 与 $2$",
-              "C": "$-3$ 与 $3$",
-              "D": "$1$ 与 $3$"
+              "A": "各项都为零，左端点不必代入原式",
+              "B": "$\\sum 3^n/n^2$，以距离九为半径",
+              "C": "$\\sum 1/n^2$",
+              "D": "$\\sum (-1)^n/n^2$，负的差必须引入交错号"
             },
             "distractor_misconceptions": {
               "A": "uc_power_series_endpt",
               "B": "uc_power_series_radius_gap",
-              "C": "uc_alt_series_abs_cond"
+              "D": "uc_alt_series_abs_cond"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "求得开区间后，写出每个端点处实际出现的数项级数。原点与展开中心也要分清。"
+                "prompt_zh": "先算到展开中心的有向差，再把平方看成一个整体，最后才取下标次幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开中心处所有正次数项取什么值？",
+                "prompt_zh": "差为负三时，差的平方乘以九的倒数等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "都为零",
-                  "都为一"
+                  "正一，平方后与九相消",
+                  "负一，差原本为负"
                 ],
-                "sub_expected": "都为零",
+                "sub_expected": "正一，平方后与九相消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从中心 2 分别向左、右移动一个半径，得到两个端点。比值极限在两处都等于 1。 对应结论为“$1$ 与 $3$”。"
+                "prompt_zh": "代入后差为负三。它的偶次幂为九的相应次幂，约去分母中的指数因子。 对应结论为“$\\sum 1/n^2$”。"
               }
             ]
           },
@@ -8702,18 +8751,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "求得开区间后，写出每个端点处实际出现的数项级数。原点与展开中心也要分清。"
+                "prompt_zh": "用根值法找严格收敛的不等式，然后比较两个边界的实际级数，注意区间是否包含端点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "代入左端点后出现交错调和级数，该端点是否包含在收敛域中？",
+                "prompt_zh": "若右端点代入后与左端点逐项相同，它们能否一个收敛一个发散？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含，条件收敛也是收敛",
-                  "不包含，必须绝对收敛"
+                  "不能，有限部分和完全相同",
+                  "能，右端点一般不得包括在内"
                 ],
-                "sub_expected": "包含，条件收敛也是收敛",
+                "sub_expected": "不能，有限部分和完全相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8752,7 +8801,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "幂级数收敛半径、缺项处理与 $0<R<\\infty$ 时两个端点分别审敛",
+      "name_zh": "缺项幂级数的收敛半径与有限区间两端判敛",
       "problem_id": "bank_u_calc_u12_t07_s3",
       "atlas_kc_id": "u_calc.u12.t07.s3",
       "supports_unseen_transfer": true,
@@ -8859,7 +8908,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先在替换变量中处理端点，再解原变量的条件。阿贝尔端点连续性要求先有端点级数收敛。"
+              "prompt_zh": "把新变量视作一个函数值，先核对函数的定义域，再考虑原收敛域的左端与右端约束怎样同时满足。"
             },
             {
               "level": 2,
@@ -9009,12 +9058,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若原变量映到同一个新变量值，敛散性会不同吗？",
+            "point_zh": "在实数上，$x^2-1$ 的最小值能达到吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已知在正半径处收敛，能用哪侧的极限求该端点的和？",
+            "point_zh": "若 $|t|=1$，绝对值级数的通项化成什么？",
             "required": true
           }
         ],
@@ -9024,47 +9073,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $\\sum a_nt^n$ 在实轴上的收敛域已知为 $[-2,2)$，怎样求 $\\sum a_n[\\varphi(x)]^n$ 的收敛域？",
-            "action_zh": "在每个固定点把函数值作为新变量。原级数在哪些函数值处收敛，便取这些值在定义域中的全部原像。",
-            "why_zh": "在每个固定点把函数值作为新变量。原级数在哪些函数值处收敛，便取这些值在定义域中的全部原像。",
+            "prompt_zh": "对 $\\sum_{n=1}^\\infty(x^2-1)^n/n^2$ 设 $t=x^2-1$。关于实自变量对应的边界，哪一项正确？",
+            "action_zh": "对每个新变量端点，先加一再解平方方程。平方为零只有一个实根，平方为正数则有两个实根。",
+            "why_zh": "对每个新变量端点，先加一再解平方方程。平方为零只有一个实根，平方为正数则有两个实根。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "直接取 $-2\\le x<2$",
-              "B": "在 $\\varphi$ 的实定义域内解 $-2\\le\\varphi(x)<2$",
-              "C": "只解 $|\\varphi(x)|<2$",
-              "D": "把左右端点都包括进来"
+              "A": "$t=-1$ 对应 $x=0$，$t=1$ 对应 $x=\\pm\\sqrt2$",
+              "B": "$t=1$ 对应 $x=\\pm1$，因为新级数的半径为一",
+              "C": "$t=1$ 只对应正平方根，因为函数值为正",
+              "D": "两个新变量端点没有原像，均须直接舍弃"
             },
             "distractor_misconceptions": {
-              "A": "uc_power_series_endpt",
-              "C": "uc_power_series_radius_gap",
-              "D": "uc_domain_comp_inv_miss"
+              "B": "uc_power_series_radius_gap",
+              "C": "uc_domain_comp_inv_miss",
+              "D": "uc_power_series_endpt"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在替换变量中处理端点，再解原变量的条件。阿贝尔端点连续性要求先有端点级数收敛。"
+                "prompt_zh": "依次解两个方程，区分原自变量与替换变量，再检查是否有重根。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若原变量映到同一个新变量值，敛散性会不同吗？",
+                "prompt_zh": "在实数上，$x^2-1$ 的最小值能达到吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，端点左右不同就不同",
-                  "不会，两点的每项相同"
+                  "不能，只能从右侧无限接近",
+                  "能，在横坐标为零处达到"
                 ],
-                "sub_expected": "不会，两点的每项相同",
+                "sub_expected": "能，在横坐标为零处达到",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在每个固定点把函数值作为新变量。原级数在哪些函数值处收敛，便取这些值在定义域中的全部原像。 对应结论为“在 $\\varphi$ 的实定义域内解 $-2\\le\\varphi(x)<2$”。"
+                "prompt_zh": "对每个新变量端点，先加一再解平方方程。平方为零只有一个实根，平方为正数则有两个实根。 对应结论为“$t=-1$ 对应 $x=0$，$t=1$ 对应 $x=\\pm\\sqrt2$”。"
               }
             ]
           },
@@ -9096,18 +9145,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在替换变量中处理端点，再解原变量的条件。阿贝尔端点连续性要求先有端点级数收敛。"
+                "prompt_zh": "先在替换变量中求出完整收敛域，再取其原像。留意其中一个端点的原像有可能落在最终区间内部。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知在正半径处收敛，能用哪侧的极限求该端点的和？",
+                "prompt_zh": "若 $|t|=1$，绝对值级数的通项化成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "收敛区间外的右极限",
-                  "开收敛区间内的左极限"
+                  "下标的平方倒数，符号的影响已消去",
+                  "下标的倒数，开绝对值要将平方降次"
                 ],
-                "sub_expected": "开收敛区间内的左极限",
+                "sub_expected": "下标的平方倒数，符号的影响已消去",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9146,7 +9195,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "广义幂级数 $\\sum a_n[\\varphi(x)]^n$ 换元求收敛域与阿贝尔第二定理端点连续",
+      "name_zh": "复合幂级数换元求收敛域与阿贝尔端点连续性",
       "problem_id": "bank_u_calc_u12_t07_s4",
       "atlas_kc_id": "u_calc.u12.t07.s4",
       "supports_unseen_transfer": true,
@@ -9190,16 +9239,16 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "幂级数 $\\sum_{n=0}^{\\infty} a_n x^n$（收敛半径 $R > 0$）逐项**求导**后，其收敛半径与端点收敛域的变化规律",
-          "ok": "收敛半径 $R$ 保持不变；端点敛散性可能**变窄**，故端点须重新单独检验",
+          "sc": "幂级数 $\\sum_{n=0}^{\\infty} a_n x^n$ 的收敛半径为 $0<R<\\infty$。逐项求导后，收敛半径和端点处的敛散性有何变化",
+          "ok": "收敛半径 $R$ 保持不变。原来收敛的端点可能变为发散，收敛区间可能变窄，需另验端点",
           "w1": "逐项求导后收敛半径 $R$ 不变，且两个端点的敛散性也必然与原级数完全相同",
           "w2": "逐项求导后端点收敛域可能变窄也可能扩大",
           "w3": "逐项求导会使收敛半径 $R$ 减半，且常数项保留不变",
           "reason": "线性因子取 $n$ 次根后趋于 1，不改变半径。$\\sum x^n/n$ 在 $-1$ 收敛，求导后该处通项不趋零。"
         },
         {
-          "sc": "幂级数 $\\sum_{n=0}^{\\infty} a_n x^n$（收敛半径 $R > 0$）逐项**积分**后，其收敛半径与端点收敛域的变化规律",
-          "ok": "收敛半径 $R$ 保持不变；端点敛散性可能**扩大**，故端点须重新检验",
+          "sc": "幂级数 $\\sum_{n=0}^{\\infty} a_n x^n$ 的收敛半径为 $0<R<\\infty$。逐项积分后，收敛半径和端点处的敛散性有何变化",
+          "ok": "收敛半径 $R$ 保持不变。原来发散的端点可能变为收敛，收敛区间可能扩大，需另验端点",
           "w1": "逐项积分后端点收敛域可能收窄也可能扩大",
           "w2": "逐项积分不改变收敛半径，也不会改变任何端点的敛散性",
           "w3": "逐项积分会使收敛半径 $R$ 扩大为 $2R$",
@@ -9207,7 +9256,7 @@
         },
         {
           "sc": "经典对照：由几何级数 $\\sum_{n=0}^\\infty x^n = \\frac{1}{1-x}$（收敛域 $(-1, 1)$）逐项积分得 $\\sum_{n=1}^\\infty \\frac{x^n}{n} = -\\ln(1-x)$ 的端点变化",
-          "ok": "收敛半径仍为 $1$，左端点 $x = -1$ 变为交错调和级数从而**扩大为收敛**，右端点 $x = 1$ 仍发散",
+          "ok": "收敛半径仍为 $1$。左端点 $x=-1$ 处为带负号的交错调和级数，收敛。右端点 $x=1$ 处仍发散",
           "w1": "收敛域保持开区间 $(-1, 1)$ 不变",
           "w2": "收敛域扩大为闭区间 $[-1, 1]$，两端点均收敛",
           "w3": "收敛半径由 $1$ 增大为 $e$",
@@ -9253,7 +9302,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐项求导使系数多一个线性因子，积分则除以升幂后的指数。考察这种改变能否影响端点。"
+              "prompt_zh": "把可求导的位置与到展开中心的距离联系起来，区分定理直接保证的范围和需要单独补证的边界。"
             },
             {
               "level": 2,
@@ -9403,12 +9452,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "逐项积分后多出的常数会改变收敛半径吗？",
+            "point_zh": "原级数中 $x^2/2$ 对导级数贡献了什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "某端点原级数收敛，逐项求导后是否一定收敛？",
+            "point_zh": "交错出现正负一的通项满足级数收敛的必要条件吗？",
             "required": true
           }
         ],
@@ -9418,47 +9467,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "若幂级数 $\\sum a_nx^n$ 的半径为 $R>0$，在哪些点可直接用开区间内的逐项求导定理？",
-            "action_zh": "在任一严格位于开收敛区间内的闭区间上，导级数一致收敛，和函数可求导。端点要另查。",
-            "why_zh": "在任一严格位于开收敛区间内的闭区间上，导级数一致收敛，和函数可求导。端点要另查。",
+            "prompt_zh": "对 $\\sum_{n=1}^\\infty x^n/n$ 逐项求导，哪项正确描述导级数的通项和起点？",
+            "action_zh": "对单个幂求导时，指数减一并在前面乘原指数，恰好约去分母。第一项来自一次幂。",
+            "why_zh": "对单个幂求导时，指数减一并在前面乘原指数，恰好约去分母。第一项来自一次幂。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "所有 $|x|\\le R$ 的点，无须检验",
-              "B": "仅在中心点",
-              "C": "所有 $|x|<R$ 的点",
-              "D": "所有使通项趋零的点"
+              "A": "通项 $x^{n-1}$，常数项为一",
+              "B": "通项 $x^{n-1}+C$，每次求导都须补常数",
+              "C": "原级数在负一收敛，导级数在那里也必收敛",
+              "D": "通项 $x^n$，求导后从一次项开始"
             },
             "distractor_misconceptions": {
-              "A": "uc_power_series_endpt",
-              "B": "uc_power_series_sum_const",
-              "D": "uc_indef_const_c_missing"
+              "B": "uc_indef_const_c_missing",
+              "C": "uc_power_series_endpt",
+              "D": "uc_power_series_sum_const"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项求导使系数多一个线性因子，积分则除以升幂后的指数。考察这种改变能否影响端点。"
+                "prompt_zh": "先在收敛区间内只处理前两项，核对指数和第一项，再写出任意下标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "逐项积分后多出的常数会改变收敛半径吗？",
+                "prompt_zh": "原级数中 $x^2/2$ 对导级数贡献了什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，常数只影响一项",
-                  "会，常数越大半径越大"
+                  "二次项 $x^2$",
+                  "一次项 $x$"
                 ],
-                "sub_expected": "不会，常数只影响一项",
+                "sub_expected": "一次项 $x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在任一严格位于开收敛区间内的闭区间上，导级数一致收敛，和函数可求导。端点要另查。 对应结论为“所有 $|x|<R$ 的点”。"
+                "prompt_zh": "对单个幂求导时，指数减一并在前面乘原指数，恰好约去分母。第一项来自一次幂。 对应结论为“通项 $x^{n-1}$，常数项为一”。"
               }
             ]
           },
@@ -9490,18 +9539,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项求导使系数多一个线性因子，积分则除以升幂后的指数。考察这种改变能否影响端点。"
+                "prompt_zh": "导级数是几何级数。检验边界时只需查看通项是否可能趋零，注意不要沿用原级数的端点结论。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某端点原级数收敛，逐项求导后是否一定收敛？",
+                "prompt_zh": "交错出现正负一的通项满足级数收敛的必要条件吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，例如交错调和型端点",
-                  "一定，函数连续就可导"
+                  "满足，每两项加起来为零",
+                  "不满足，其绝对值恒为一"
                 ],
-                "sub_expected": "未必，例如交错调和型端点",
+                "sub_expected": "不满足，其绝对值恒为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9540,7 +9589,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "幂级数和函数连续性、逐项可导/可积（半径 $R$ 不变，端点可能收窄/扩大）",
+      "name_zh": "幂级数的连续性、逐项微积分与端点变化",
       "problem_id": "bank_u_calc_u12_t08_s1",
       "atlas_kc_id": "u_calc.u12.t08.s1",
       "supports_unseen_transfer": true,
@@ -9608,7 +9657,7 @@
           "reason": "在收敛域内把公共因子 $x$ 提出，得到 $-x\\ln(1-x)$。原级数在零点各项为零，可直接核验。"
         },
         {
-          "sc": "对比幂级数在收敛区间 $(-R, R)$ 内逐项求导与逐项积分后的收敛半径变化及端点敛散性",
+          "sc": "设幂级数以零为中心，收敛半径 $0<R<\\infty$。逐项求导与逐项积分怎样影响半径与两端的敛散性",
           "ok": "逐项求导与逐项积分均保持收敛半径 $R$ 不变，但求导可能丢失端点收敛而积分可能增加端点收敛，故须单独检验 $\\pm R$",
           "w1": "逐项求导会使收敛半径减半，逐项积分会使收敛半径加倍",
           "w2": "逐项求导与积分不仅保收敛半径，而且完全保持两端点敛散性不变",
@@ -9647,7 +9696,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分母有指数时试求导，分子有指数时试积分。用起始项校准常数，边界代回原级数检查。"
+              "prompt_zh": "看对单个幂作什么运算会在系数里产生原指数。试在一次项、二次项上验证。"
             },
             {
               "level": 2,
@@ -9696,7 +9745,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分母有指数时试求导，分子有指数时试积分。用起始项校准常数，边界代回原级数检查。"
+              "prompt_zh": "系数中含下标或其倒数时，比较求导和积分对它的作用。用起始项校准常数，边界代回原级数检查。"
             },
             {
               "level": 2,
@@ -9797,12 +9846,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从 0 到 $x$ 对 $nt^{n-1}$ 积分，$n\\ge1$，得到什么？",
+            "point_zh": "辅助级数的二次项具有什么系数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若把求导结果积分还原，怎样确定常数？",
+            "point_zh": "只对 $x^n$ 求导再乘 $x$，会得到什么？",
             "required": true
           }
         ],
@@ -9812,47 +9861,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $|x|<1$，要消除 $\\sum_{n=1}^\\infty x^n/n$ 中的分母 $n$，怎样变换能直接得到几何级数？",
-            "action_zh": "$x^n$ 求导带出因子 $n$，与分母抵消，余下几何级数从常数项 1 起算。",
-            "why_zh": "$x^n$ 求导带出因子 $n$，与分母抵消，余下几何级数从常数项 1 起算。",
+            "prompt_zh": "为求 $\\sum_{n=1}^\\infty(-1)^{n-1}nx^n$，先考虑 $H(x)=\\sum_{n=1}^\\infty(-1)^{n-1}x^n$。在 $|x|<1$ 内，$H(x)$ 等于什么？",
+            "action_zh": "首项为自变量，每一项乘自变量的相反数得到下一项。按几何级数公式，分母是一减去这个公比。",
+            "why_zh": "首项为自变量，每一项乘自变量的相反数得到下一项。按几何级数公式，分母是一减去这个公比。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "再逐项积分一次，分母便消失",
-              "B": "把 $1/n$ 当常数提出求和号",
-              "C": "令每一项的 $n$ 等于 1",
-              "D": "逐项求导，得到 $\\sum_{n=1}^\\infty x^{n-1}$"
+              "A": "$x/(1+x)$",
+              "B": "$x/(1+x)+1$，求和时必须额外添加单位常数",
+              "C": "$x/(1-x)$，收敛区间相同就可略去交错号",
+              "D": "$1/(1+x)$，首项取一"
             },
             "distractor_misconceptions": {
-              "A": "uc_power_series_sum_const",
-              "B": "uc_power_series_endpt",
-              "C": "uc_indef_const_c_missing"
+              "B": "uc_indef_const_c_missing",
+              "C": "uc_power_series_endpt",
+              "D": "uc_power_series_sum_const"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分母有指数时试求导，分子有指数时试积分。用起始项校准常数，边界代回原级数检查。"
+                "prompt_zh": "列出前三项，找公比时把负号一同考虑。最后把自变量为零代回检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 0 到 $x$ 对 $nt^{n-1}$ 积分，$n\\ge1$，得到什么？",
+                "prompt_zh": "辅助级数的二次项具有什么系数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$nx^n$",
-                  "$x^n$"
+                  "负一，由第二个交错因子确定",
+                  "正一，平方使项前的系数也变正"
                 ],
-                "sub_expected": "$x^n$",
+                "sub_expected": "负一，由第二个交错因子确定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$x^n$ 求导带出因子 $n$，与分母抵消，余下几何级数从常数项 1 起算。 对应结论为“逐项求导，得到 $\\sum_{n=1}^\\infty x^{n-1}$”。"
+                "prompt_zh": "首项为自变量，每一项乘自变量的相反数得到下一项。按几何级数公式，分母是一减去这个公比。 对应结论为“$x/(1+x)$”。"
               }
             ]
           },
@@ -9884,18 +9933,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分母有指数时试求导，分子有指数时试积分。用起始项校准常数，边界代回原级数检查。"
+                "prompt_zh": "先对辅助和函数求导，使下标成为系数，再对照想要的幂次，补回降幂造成的差别。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若把求导结果积分还原，怎样确定常数？",
+                "prompt_zh": "只对 $x^n$ 求导再乘 $x$，会得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总取 1",
-                  "代入原和函数的一个已知值"
+                  "$nx^n$，指数随乘法恢复",
+                  "$nx^{n-1}$，乘法只影响系数"
                 ],
-                "sub_expected": "代入原和函数的一个已知值",
+                "sub_expected": "$nx^n$，指数随乘法恢复",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9934,7 +9983,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "“先逐项求导再积分”与“先逐项积分再求导”化归几何级数求幂级数和函数",
+      "name_zh": "用逐项求导和积分化为几何级数求和",
       "problem_id": "bank_u_calc_u12_t08_s2",
       "atlas_kc_id": "u_calc.u12.t08.s2",
       "supports_unseen_transfer": true,
@@ -10041,7 +10090,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "展开前两项对照移位。部分分式分解检查减号，除以 $x$ 的过程不能替代原级数在零点的定义。"
+              "prompt_zh": "两次求导会产生相邻整数的乘积。将目标中的平方分成这个乘积与剩余项，再分别补回幂次。"
             },
             {
               "level": 2,
@@ -10191,12 +10240,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$1/[n(n+1)]$ 等于哪一式？",
+            "point_zh": "令 $k=n-1$，原来的 $n+1$ 用新下标怎样写？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若所有项都含正次数的 $x$，原级数在 0 处的和是多少？",
+            "point_zh": "新级数在零点附近剩余的正次数项之和趋于什么？",
             "required": true
           }
         ],
@@ -10206,47 +10255,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $G(x)=\\sum_{n=0}^\\infty x^n$，$|x|<1$，要得到 $\\sum_{n=1}^\\infty n^2 x^n$，怎样组合它的导数？",
-            "action_zh": "二阶导带出的因子为 $n(n-1)$，再补 $n$ 得 $n^2$。乘回相应的 $x$ 次幂恢复原指数。",
-            "why_zh": "二阶导带出的因子为 $n(n-1)$，再补 $n$ 得 $n^2$。乘回相应的 $x$ 次幂恢复原指数。",
+            "prompt_zh": "对 $S(x)=\\sum_{n=1}^\\infty x^n/[n(n+1)]$，在 $0<|x|<1$ 内，移位后的 $S(x)/x$ 有什么形式？",
+            "action_zh": "逐项除去自变量后令新下标比原下标小一。两个分母因子要同时换成新下标的表达式。",
+            "why_zh": "逐项除去自变量后令新下标比原下标小一。两个分母因子要同时换成新下标的表达式。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$x^2G''-xG'$",
-              "B": "$(xG')^2$",
-              "C": "$xG'$",
-              "D": "$x^2G''+xG'$"
+              "A": "$\\sum_{k=1}^\\infty x^k/[(k+1)(k+2)]$",
+              "B": "移位等同于不定积分，必须另加任意常数",
+              "C": "$\\sum_{k=0}^\\infty x^k/(k+2)$",
+              "D": "$\\sum_{k=0}^\\infty x^k/[(k+1)(k+2)]$"
             },
             "distractor_misconceptions": {
               "A": "uc_power_series_sum_const",
-              "B": "coefficient_dropped",
-              "C": "uc_indef_const_c_missing"
+              "B": "uc_indef_const_c_missing",
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "展开前两项对照移位。部分分式分解检查减号，除以 $x$ 的过程不能替代原级数在零点的定义。"
+                "prompt_zh": "检查指数下降多少，若新指数作下标，起始值与分母中的下标都要一起换。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$1/[n(n+1)]$ 等于哪一式？",
+                "prompt_zh": "令 $k=n-1$，原来的 $n+1$ 用新下标怎样写？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/n-1/(n+1)$",
-                  "$1/n+1/(n+1)$"
+                  "$k+2$，加回下标差后再加一",
+                  "$k+1$，平移不影响分母"
                 ],
-                "sub_expected": "$1/n-1/(n+1)$",
+                "sub_expected": "$k+2$，加回下标差后再加一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "二阶导带出的因子为 $n(n-1)$，再补 $n$ 得 $n^2$。乘回相应的 $x$ 次幂恢复原指数。 对应结论为“$x^2G''+xG'$”。"
+                "prompt_zh": "逐项除去自变量后令新下标比原下标小一。两个分母因子要同时换成新下标的表达式。 对应结论为“$\\sum_{k=0}^\\infty x^k/[(k+1)(k+2)]$”。"
               }
             ]
           },
@@ -10278,18 +10327,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "展开前两项对照移位。部分分式分解检查减号，除以 $x$ 的过程不能替代原级数在零点的定义。"
+                "prompt_zh": "对比移位所得幂级数在中心附近的连续性和原分式在零点的定义。决定极限的是其中哪一项？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若所有项都含正次数的 $x$，原级数在 0 处的和是多少？",
+                "prompt_zh": "新级数在零点附近剩余的正次数项之和趋于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "恒为第一项的系数"
+                  "没有极限，原分式在零点无定义",
+                  "趋于零，可将其写成自变量乘一个在零点附近有界的和函数"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "趋于零，可将其写成自变量乘一个在零点附近有界的和函数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10328,7 +10377,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "含系数因子 $n^2, \\frac{1}{n(n+1)}$ 拆项错位与补 $x=0$ 处单独定义值",
+      "name_zh": "含指标因子的幂级数拆项、错位与零点补值",
       "problem_id": "bank_u_calc_u12_t08_s3",
       "atlas_kc_id": "u_calc.u12.t08.s3",
       "supports_unseen_transfer": true,
@@ -10435,7 +10484,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐项求导并平移下标，看是否回到原级数或只差低次项。解方程后用原级数给出的初值固定常数。"
+              "prompt_zh": "在展开中心分别考察原函数和它的导数。对每一个正次数项，观察代入零时是否还会留下贡献。"
             },
             {
               "level": 2,
@@ -10585,12 +10634,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非齐次线性方程有了一个特解，怎样写出通解？",
+            "point_zh": "求一次导数时，$e^{-x}$ 要额外乘上什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "如果一阶方程中尚有一个积分常数，可以随意取值作为所求和函数吗？",
+            "point_zh": "在零点，$A e^x+B e^{-x}$ 的一阶导数等于什么？",
             "required": true
           }
         ],
@@ -10600,47 +10649,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "设 $S(x)=\\sum_{n=0}^\\infty a_nx^n$ 的半径为正。用二阶微分方程求它时，通常用哪两个系数给出初值？",
-            "action_zh": "正半径内逐项求导，在中心处只有常数项保留。原级数和一阶导级数的常数项依次是 $a_0,a_1$。",
-            "why_zh": "正半径内逐项求导，在中心处只有常数项保留。原级数和一阶导级数的常数项依次是 $a_0,a_1$。",
+            "prompt_zh": "对方程 $T''=T$ 试代入 $e^{rx}$，怎样确定满足方程的所有实指数 $r$？",
+            "action_zh": "求两次导数会乘两次指数参数，指数函数本身始终不为零，约去后得到平方等于一。",
+            "why_zh": "求两次导数会乘两次指数参数，指数函数本身始终不为零，约去后得到平方等于一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "用 $a_1,a_2$ 分别给出 $S(0),S'(0)$",
-              "B": "用 $a_0,a_1$ 分别给出 $S(0),S'(0)$",
-              "C": "只用 $a_0$ 给两个初值",
-              "D": "把 $a_2$ 直接当作 $S''(0)$"
+              "A": "实指数由积分常数任意指定",
+              "B": "把二阶导数看作一阶，只有 $r=1$",
+              "C": "因和函数在零点的值为一，只能取 $r=0$",
+              "D": "解 $r^2=1$，得正一和负一"
             },
             "distractor_misconceptions": {
-              "A": "uc_power_series_sum_const",
-              "C": "uc_ode_homog_only",
-              "D": "uc_indef_const_c_missing"
+              "A": "uc_indef_const_c_missing",
+              "B": "uc_ode_homog_only",
+              "C": "uc_power_series_sum_const"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项求导并平移下标，看是否回到原级数或只差低次项。解方程后用原级数给出的初值固定常数。"
+                "prompt_zh": "按链式法则求两次导数，然后先约去指数函数。检查方程能否允许负的指数参数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非齐次线性方程有了一个特解，怎样写出通解？",
+                "prompt_zh": "求一次导数时，$e^{-x}$ 要额外乘上什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "特解本身就是通解",
-                  "再加对应齐次方程的通解"
+                  "负一，来自内函数求导",
+                  "正一，指数函数总为正"
                 ],
-                "sub_expected": "再加对应齐次方程的通解",
+                "sub_expected": "负一，来自内函数求导",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正半径内逐项求导，在中心处只有常数项保留。原级数和一阶导级数的常数项依次是 $a_0,a_1$。 对应结论为“用 $a_0,a_1$ 分别给出 $S(0),S'(0)$”。"
+                "prompt_zh": "求两次导数会乘两次指数参数，指数函数本身始终不为零，约去后得到平方等于一。 对应结论为“解 $r^2=1$，得正一和负一”。"
               }
             ]
           },
@@ -10672,18 +10721,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐项求导并平移下标，看是否回到原级数或只差低次项。解方程后用原级数给出的初值固定常数。"
+                "prompt_zh": "用两个指数解的线性组合表示通解。初始函数值给出系数之和，导数的初值又约束哪个组合？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果一阶方程中尚有一个积分常数，可以随意取值作为所求和函数吗？",
+                "prompt_zh": "在零点，$A e^x+B e^{-x}$ 的一阶导数等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，导数都相同",
-                  "不能，必须与原级数的已知值一致"
+                  "$A+B$，两个指数在零点相同",
+                  "$A-B$，负指数求导要变号"
                 ],
-                "sub_expected": "不能，必须与原级数的已知值一致",
+                "sub_expected": "$A-B$，负指数求导要变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10722,7 +10771,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "列和函数满足的一阶/二阶常微分方程反求复杂幂级数和函数",
+      "name_zh": "由一、二阶微分方程反求幂级数的和函数",
       "problem_id": "bank_u_calc_u12_t08_s4",
       "atlas_kc_id": "u_calc.u12.t08.s4",
       "supports_unseen_transfer": true,
@@ -10829,7 +10878,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用函数奇偶性筛选幂次，用导数符号与阶乘核对系数。有限半径时分别检验左、右端点。"
+              "prompt_zh": "将幂级数逐次求导后在中心取值。留意从原幂次连续降到零次时积累了什么倍数。"
             },
             {
               "level": 2,
@@ -10979,12 +11028,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "奇函数在原点可展开时，哪些系数必定为零？",
+            "point_zh": "余弦的三阶导数是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当每个系数的绝对值恰为 $1/n!$ 时，半径怎样？",
+            "point_zh": "在实轴上，余弦的任意阶导数绝对值是否有与阶数无关的界？",
             "required": true
           }
         ],
@@ -10994,47 +11043,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "对在原点附近可展开的函数，麦克劳林级数中 $x^n$ 的系数怎样确定？",
-            "action_zh": "对幂级数求 $n$ 次导数后代入零点，恰有第 $n$ 次幂对应的项留下 $n!$ 倍系数。",
-            "why_zh": "对幂级数求 $n$ 次导数后代入零点，恰有第 $n$ 次幂对应的项留下 $n!$ 倍系数。",
+            "prompt_zh": "求余弦的麦克劳林展开时，哪项能解释其每个奇次项的系数都为零？",
+            "action_zh": "余弦的导数以四为周期循环。奇数阶导数在展开中心都为零，除以对应的阶乘后仍为零。",
+            "why_zh": "余弦的导数以四为周期循环。奇数阶导数在展开中心都为零，除以对应的阶乘后仍为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$f^{(n)}(0)/n!$",
-              "B": "$f^{(n)}(0)$ 对每阶都适用",
-              "C": "$n!f^{(n)}(0)$",
-              "D": "$f(0)/n!$ 对所有函数都适用"
+              "A": "收敛区间关于零对称，任何这种级数都无奇次项",
+              "B": "截断到任意偶数次时余项恒为零",
+              "C": "只有在有限的两个端点同时收敛，才能消去奇次项",
+              "D": "奇阶导数为带符号的正弦，在零点取零"
             },
             "distractor_misconceptions": {
-              "B": "uc_taylor_series_interval_err",
-              "C": "uc_power_series_endpt",
-              "D": "uc_taylor_remainder_order"
+              "A": "uc_taylor_series_interval_err",
+              "B": "uc_taylor_remainder_order",
+              "C": "uc_power_series_endpt"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用函数奇偶性筛选幂次，用导数符号与阶乘核对系数。有限半径时分别检验左、右端点。"
+                "prompt_zh": "沿余弦、正弦及其相反数的导数循环，分别检查第一阶和第三阶在原点的值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "奇函数在原点可展开时，哪些系数必定为零？",
+                "prompt_zh": "余弦的三阶导数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有偶次项系数",
-                  "所有奇次项系数"
+                  "余弦本身，连续求三次导数恢复原状",
+                  "正弦，二阶导数是余弦的相反数"
                 ],
-                "sub_expected": "所有偶次项系数",
+                "sub_expected": "正弦，二阶导数是余弦的相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对幂级数求 $n$ 次导数后代入零点，恰有第 $n$ 次幂对应的项留下 $n!$ 倍系数。 对应结论为“$f^{(n)}(0)/n!$”。"
+                "prompt_zh": "余弦的导数以四为周期循环。奇数阶导数在展开中心都为零，除以对应的阶乘后仍为零。 对应结论为“奇阶导数为带符号的正弦，在零点取零”。"
               }
             ]
           },
@@ -11066,18 +11115,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用函数奇偶性筛选幂次，用导数符号与阶乘核对系数。有限半径时分别检验左、右端点。"
+                "prompt_zh": "按偶数阶导数在零点的符号检查系数。用相邻非零次数项的阶乘比求收敛范围，并用泰勒余项验证和函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当每个系数的绝对值恰为 $1/n!$ 时，半径怎样？",
+                "prompt_zh": "在实轴上，余弦的任意阶导数绝对值是否有与阶数无关的界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无穷大",
-                  "为 1"
+                  "有，正弦与余弦的绝对值都不超过一",
+                  "没有，每求导一次都会使幅度增大"
                 ],
-                "sub_expected": "无穷大",
+                "sub_expected": "有，正弦与余弦的绝对值都不超过一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11522,7 +11571,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用导数确定展开的符号，用零点值确定常数。积分后的端点敛散性要用新级数直接检查。"
+              "prompt_zh": "把所得有理式的分母改写为一减去某个量。检验该量的绝对值在给定区间内是否小于一。"
             },
             {
               "level": 2,
@@ -11672,12 +11721,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从 0 到 $x$ 积分 $t^{2n}$ 后分母是什么？",
+            "point_zh": "从零到 $x$ 对 $-t^2$ 积分，得到哪一项？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "原几何级数在端点发散，积分后的级数还能在那里收敛吗？",
+            "point_zh": "将两个相反的实数代入仅含奇次幂的展开，逐项有什么联系？",
             "required": true
           }
         ],
@@ -11687,47 +11736,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "把 $\\arctan x$ 求导后，在 $|x|<1$ 内应使用公比为何的几何级数？",
-            "action_zh": "导数为 $1/(1+x^2)$，分母写成 $1-(-x^2)$，因此只有偶次幂且符号交替。",
-            "why_zh": "导数为 $1/(1+x^2)$，分母写成 $1-(-x^2)$，因此只有偶次幂且符号交替。",
+            "prompt_zh": "在 $|x|<1$ 内，用 $1/(1+x^2)$ 的展开逐项积分求 $\\arctan x$ 时，通项怎样变化？",
+            "action_zh": "将自变量换成积分变量，从零积到给定点。指数加一后除以新指数，反正切在零点为零。",
+            "why_zh": "将自变量换成积分变量，从零积到给定点。指数加一后除以新指数，反正切在零点为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$x^2$",
-              "B": "$-x$",
-              "C": "$x$",
-              "D": "$-x^2$"
+              "A": "两级数的端点一定相同，故无需改动原通项",
+              "B": "$(-1)^nx^{2n}$ 变成 $(-1)^nx^{2n+1}/(2n+1)$，常数由零点确定",
+              "C": "奇次幂的分母可以省略，因它不影响半径",
+              "D": "每项积分后还必须加一，才能和几何级数的首项相同"
             },
             "distractor_misconceptions": {
               "A": "uc_taylor_series_interval_err",
-              "B": "uc_power_series_sum_const",
-              "C": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_power_series_sum_const"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用导数确定展开的符号，用零点值确定常数。积分后的端点敛散性要用新级数直接检查。"
+                "prompt_zh": "在正负号保持不变的条件下，对每个偶次幂从零开始积分，核查新指数以及和函数的起始值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 0 到 $x$ 积分 $t^{2n}$ 后分母是什么？",
+                "prompt_zh": "从零到 $x$ 对 $-t^2$ 积分，得到哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2n+1$",
-                  "$(2n+1)!$"
+                  "$-x^3/3$，由幂函数积分公式给出",
+                  "$-2x$，原指数移到前面"
                 ],
-                "sub_expected": "$2n+1$",
+                "sub_expected": "$-x^3/3$，由幂函数积分公式给出",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "导数为 $1/(1+x^2)$，分母写成 $1-(-x^2)$，因此只有偶次幂且符号交替。 对应结论为“$-x^2$”。"
+                "prompt_zh": "将自变量换成积分变量，从零积到给定点。指数加一后除以新指数，反正切在零点为零。 对应结论为“$(-1)^nx^{2n}$ 变成 $(-1)^nx^{2n+1}/(2n+1)$，常数由零点确定”。"
               }
             ]
           },
@@ -11759,18 +11808,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用导数确定展开的符号，用零点值确定常数。积分后的端点敛散性要用新级数直接检查。"
+                "prompt_zh": "对两个展开分别代入正一和负一。比较原通项能否趋零，以及积分后交错项的幅度是否单调趋零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原几何级数在端点发散，积分后的级数还能在那里收敛吗？",
+                "prompt_zh": "将两个相反的实数代入仅含奇次幂的展开，逐项有什么联系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，要检查新的端点级数",
-                  "不能，积分保留全部敛散性"
+                  "每一项变成相反数，敛散性不变",
+                  "每项绝对值都改变，半径也会变化"
                 ],
-                "sub_expected": "能，要检查新的端点级数",
+                "sub_expected": "每一项变成相反数，敛散性不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11809,7 +11858,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "对数/反三角函数先求导展几何级数再积分还原并标定收敛域",
+      "name_zh": "对数与反三角函数的幂级数展开及收敛域",
       "problem_id": "bank_u_calc_u12_t09_s3",
       "atlas_kc_id": "u_calc.u12.t09.s3",
       "supports_unseen_transfer": true,
@@ -11916,7 +11965,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查展开在哪个邻域内成立，再确定目标次数的系数。缺项的系数为零，存在的项要乘回相应阶乘。"
+              "prompt_zh": "求四次导数后，低次项已消失，高次项在中心取零。对留下的那个单项式跟踪每次求导的系数。"
             },
             {
               "level": 2,
@@ -12066,12 +12115,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "展开式只有偶次项时，中心处的三阶导数为多少？",
+            "point_zh": "把 $t^4$ 中的 $t$ 换成 $2x$，相对 $x^4$ 的倍数是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "函数在邻域内等于给定幂级数，求中心的高阶导数需要把区间端点也代入吗？",
+            "point_zh": "乘完外面的平方，原余弦的常数项对六阶导数贡献多少？",
             "required": true
           }
         ],
@@ -12081,47 +12130,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "在 $x_0$ 附近，若解析函数的展开中 $(x-x_0)^4$ 的系数为 $-3$，求 $f^{(4)}(x_0)$。",
-            "action_zh": "由展开的唯一性，系数等于四阶导数除以 $4!$。反求时把系数乘回 24。",
-            "why_zh": "由展开的唯一性，系数等于四阶导数除以 $4!$。反求时把系数乘回 24。",
+            "prompt_zh": "要从 $x^2\\cos(2x)$ 中读取六次项，余弦级数应提供哪一项？",
+            "action_zh": "外面的平方已经贡献两次，余弦中应取四次。其四阶导数在零点为一，代入两倍自变量时还要保留四次方的系数。",
+            "why_zh": "外面的平方已经贡献两次，余弦中应取四次。其四阶导数在零点为一，代入两倍自变量时还要保留四次方的系数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$-3$",
-              "B": "$-72$",
-              "C": "$-12$",
-              "D": "$-1/8$"
+              "A": "只能使用余弦的常数项，其他次数都超出展开区间",
+              "B": "正的 $x^4/4!$，内层因子不影响系数",
+              "C": "应取 $-(2x)^6/6!$，求六阶导数就看原余弦的六次项",
+              "D": "正的 $(2x)^4/4!$"
             },
             "distractor_misconceptions": {
               "A": "uc_taylor_series_interval_err",
-              "C": "uc_taylor_remainder_order",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_taylor_remainder_order"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查展开在哪个邻域内成立，再确定目标次数的系数。缺项的系数为零，存在的项要乘回相应阶乘。"
+                "prompt_zh": "先看外部幂次，再对余弦作代换。将两倍自变量放在同一对括号内作幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开式只有偶次项时，中心处的三阶导数为多少？",
+                "prompt_zh": "把 $t^4$ 中的 $t$ 换成 $2x$，相对 $x^4$ 的倍数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于二次项的系数",
-                  "零"
+                  "二，代换只需要乘一次二",
+                  "十六，每个因子都带一个二"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "十六，每个因子都带一个二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由展开的唯一性，系数等于四阶导数除以 $4!$。反求时把系数乘回 24。 对应结论为“$-72$”。"
+                "prompt_zh": "外面的平方已经贡献两次，余弦中应取四次。其四阶导数在零点为一，代入两倍自变量时还要保留四次方的系数。 对应结论为“正的 $(2x)^4/4!$”。"
               }
             ]
           },
@@ -12153,18 +12202,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查展开在哪个邻域内成立，再确定目标次数的系数。缺项的系数为零，存在的项要乘回相应阶乘。"
+                "prompt_zh": "确认乘积六次项中的数值系数。把系数还原为导数时要比较的是乘积的实际幂次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "函数在邻域内等于给定幂级数，求中心的高阶导数需要把区间端点也代入吗？",
+                "prompt_zh": "乘完外面的平方，原余弦的常数项对六阶导数贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，否则系数不唯一",
-                  "不需要，中心的邻域已足够"
+                  "一，常数项的值直接保留",
+                  "零，所得二次项在六次求导前已经消失"
                 ],
-                "sub_expected": "不需要，中心的邻域已足够",
+                "sub_expected": "零，所得二次项在六次求导前已经消失",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12203,7 +12252,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "借唯一性定理从幂级数展开反求 $f^{(n)}(x_0)$ 高阶导数",
+      "name_zh": "由幂级数展开的唯一性反求高阶导数",
       "problem_id": "bank_u_calc_u12_t09_s4",
       "atlas_kc_id": "u_calc.u12.t09.s4",
       "supports_unseen_transfer": true,
@@ -12548,36 +12597,36 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "比较幂级数 $\\sum a_n x^n$ 逐项求导与逐项积分前后「收敛半径」与「端点收敛性」的变化规律",
-          "ok": "逐项求导与逐项积分均保持收敛半径 $R$ 不变；但逐项求导可能丢失端点收敛性，逐项积分可能增加端点收敛性",
-          "w1": "逐项求导和逐项积分不仅保持收敛半径不变，还必然完全保持左右端点的收敛域不变",
-          "w2": "逐项求导会使收敛半径减小为 $R/2$",
-          "w3": "逐项积分只能用于求导之后，不能在收敛区间内直接积分",
-          "reason": "逐项微积分不改变半径。对数级数与几何级数互化的例子表明，微分可能丢失端点，积分可能增加端点。"
+          "sc": "在 $|x|<1$ 内令 $f(x)=\\sum_{n=0}^\\infty(-1)^nx^n/\\sqrt{n+1}$，$F(x)=\\int_0^x f(t)\\,dt$。比较两级数的半径与在 $x=-1$ 的敛散性",
+          "ok": "半径均为 1。在 $-1$ 处，$f$ 的级数发散，$F$ 的级数绝对收敛",
+          "w1": "半径相同，所以两个级数在 $-1$ 处都发散",
+          "w2": "逐项积分使半径增为 2，所以 $-1$ 是积分后幂级数的内点",
+          "w3": "在 $-1$ 处，两个级数都交错收敛",
+          "reason": "积分后第 $n$ 项为 $(-1)^nx^{n+1}/(n+1)^{3/2}$。两组系数按比值法得到相同半径 1。代入 $-1$ 后，原项全为正，积分后的项全为负，绝对值分别构成指数 $1/2$ 与 $3/2$ 的正项级数。"
         },
         {
-          "sc": "求幂级数 $S(x) = \\sum_{n=1}^\\infty n x^{n-1}$（$|x| < 1$）的和函数",
-          "ok": "视为 $\\left(\\sum_{n=1}^\\infty x^n\\right)' = \\left(\\frac{x}{1 - x}\\right)' = \\frac{1}{(1 - x)^2}$，在 $(-1, 1)$ 内严格成立",
-          "w1": "$S(x) = \\frac{1}{1 - x}$",
-          "w2": "$S(x) = \\frac{x}{(1 - x)^2}$",
-          "w3": "该和函数在端点 $x = 1$ 处也成立",
-          "reason": "从零积分各项得几何和 $x/(1-x)$，再对它求导得 $1/(1-x)^2$。"
+          "sc": "已知 $S(x)=\\sum_{n=1}^\\infty n x^{n-1}$，$|x|<1$。写出和函数，并用前三项逐项积分近似 $\\int_0^{1/2}S(x)\\,dx$，求绝对误差",
+          "ok": "$S(x)=1/(1-x)^2$，绝对误差为 $1/8$",
+          "w1": "$S(x)=1/(1-x)$，绝对误差为 $1/8$",
+          "w2": "$S(x)=x/(1-x)^2$，绝对误差为 $1/16$",
+          "w3": "$S(x)=1/(1-x)^2$，绝对误差为首个遗漏项 $1/16$",
+          "reason": "在收敛区间内对 $\\sum_{n\\ge1}x^n=x/(1-x)$ 逐项求导得到 $S$。积分精确值为 1。前三项的积分之和为 $1/2+1/4+1/8=7/8$，须计入全部正的尾项。"
         },
         {
-          "sc": "求幂级数 $S(x) = \\sum_{n=1}^\\infty \\frac{x^n}{n}$（$-1 \\le x < 1$）的和函数，并检验能否令 $x \\to 1^-$ 求 $\\sum_{n=1}^\\infty \\frac{1}{n}$",
-          "ok": "逐项求导得 $S'(x) = \\frac{1}{1 - x}$，积分得 $S(x) = -\\ln(1 - x)$；在 $x = 1$ 处原级数调和发散，故不能代入 $x = 1$，而在左端点 $x = -1$ 收敛，由阿贝尔定理得 $\\sum \\frac{(-1)^n}{n} = -\\ln 2$",
-          "w1": "可代入 $x = 1$ 求得 $\\sum_{n=1}^\\infty \\frac{1}{n} = -\\ln 0 = 0$",
-          "w2": "逐项积分得 $S(x) = \\ln(1 - x)$",
-          "w3": "在左端点 $x = -1$ 处同样不可使用阿贝尔定理求极限",
-          "reason": "导数和为 $1/(1-x)$，从零积分后得 $-\\ln(1-x)$。左端点的交错调和级数收敛，右端点的调和级数发散。"
+          "sc": "设 $S(x)=\\sum_{n\\ge1}x^n/n$，$-1\\le x<1$。考察和函数及两端，并以积分后前两项估计 $\\int_0^{1/2} S(x)/x\\,dx$，在零点按连续延拓取值",
+          "ok": "$S(x)=-\\ln(1-x)$，左端收敛、右端发散。积分的两项近似为 $9/16$，误差小于 $1/36$",
+          "w1": "$S(x)=-\\ln(1-x)$，左右端均收敛，积分的两项近似为 $9/16$",
+          "w2": "$S(x)=\\ln(1-x)$，左端收敛、右端发散，积分为负",
+          "w3": "$S(x)=-\\ln(1-x)$，左端收敛、右端发散。积分的两项近似为 $5/8$",
+          "reason": "在开区间内由几何级数逐项积分得 $-\\ln(1-x)$。在 $-1$ 处用交错判据与阿贝尔定理得 $-\\ln 2$，在 $1$ 处为发散的调和级数。所求积分为 $\\sum_{n\\ge1}2^{-n}/n^2$，前两项给出 $1/2+1/16$，尾和小于 $\\sum_{n\\ge3}2^{-n}/9=1/36$。"
         },
         {
-          "sc": "利用幂级数和函数求数项级数 $\\sum_{n=1}^\\infty \\frac{n}{2^n}$ 的精确和",
-          "ok": "在收敛域内代入 $x/(1-x)^2$ 得 $(1/2)/(1/2)^2=2$",
-          "w1": "代入 $x = \\frac{1}{2}$ 得 $1$",
-          "w2": "代入 $x = \\frac{1}{2}$ 得 $4$",
-          "w3": "该数项级数发散",
-          "reason": "逐项求导得到 $\\sum n x^{n-1}=(1-x)^{-2}$，乘回 $x$ 后代入 $1/2$ 得 2。"
+          "sc": "由幂级数和函数求 $\\sum_{n=1}^\\infty n/2^n$ 的精确和，并判断取前三项时的绝对误差",
+          "ok": "精确和为 $2$，绝对误差为 $5/8$",
+          "w1": "精确和为 $1$，绝对误差为 $3/8$",
+          "w2": "精确和为 $4$，绝对误差为 $21/8$",
+          "w3": "精确和为 $2$，绝对误差就是下一项 $1/4$",
+          "reason": "对几何级数求导再乘 $x$ 得 $\\sum_{n\\ge1}nx^n=x/(1-x)^2$。代入 $1/2$ 得 2。前三项和为 $11/8$，遗漏项均为正，误差为 $2-11/8=5/8$。"
         }
       ],
       "stem_zh_template": "对「{sc}」选择正确的求和或逐项运算法则。",
@@ -12611,7 +12660,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认区间上能逐项积分，再给每个幂次增加 1 并除以新指数。端点另验，交错余项可用首个漏项估计。"
+              "prompt_zh": "把负的平方代入指数函数的展开式。写出常数项、二次项和四次项，积分前检查阶乘和符号。"
             },
             {
               "level": 2,
@@ -12660,7 +12709,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认区间上能逐项积分，再给每个幂次增加 1 并除以新指数。端点另验，交错余项可用首个漏项估计。"
+              "prompt_zh": "先检查逐项运算的区间。遇到下标因子时，可比较几何级数与它的导数。估计误差要看余下各项的符号和大小。"
             },
             {
               "level": 2,
@@ -12761,12 +12810,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "逐项积分后第 $n$ 项中的 $x^{2n}$ 贡献的积分因子是什么？",
+            "point_zh": "去掉交错号后只求所有正奇数的倒数之和，它与调和级数有何关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "积分区间包含幂级数的边界时，能直接把开区间内结论无条件套到端点吗？",
+            "point_zh": "哪个函数在零点取零，且导数为 $1/(1+t^2)$？",
             "required": true
           }
         ],
@@ -12776,47 +12825,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "逐项积分 $\\int_0^1 e^{-x^2}\\,dx$，取 $n=0,1,2$ 三项的近似值是多少？",
-            "action_zh": "展开式在 $[0,1]$ 上一致收敛，前三项 $1-x^2+x^4/2$ 的积分为 $1-1/3+1/10$。首个未取项的积分绝对值 $1/42$ 给出误差上界。",
-            "why_zh": "展开式在 $[0,1]$ 上一致收敛，前三项 $1-x^2+x^4/2$ 的积分为 $1-1/3+1/10$。首个未取项的积分绝对值 $1/42$ 给出误差上界。",
+            "prompt_zh": "要用阿贝尔定理求 $\\sum_{n=0}^{\\infty}(-1)^n/(2n+1)$，先核实端点级数的哪条性质？",
+            "action_zh": "相邻奇数的倒数递减且极限为零，由莱布尼茨判别法可得该端点级数收敛，符合从内部逼近的条件。",
+            "why_zh": "相邻奇数的倒数递减且极限为零，由莱布尼茨判别法可得该端点级数收敛，符合从内部逼近的条件。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$2/3$",
-              "B": "$23/30$",
-              "C": "$13/15$",
-              "D": "$1/2$"
+              "A": "必须证明绝对收敛，否则无法应用该定理",
+              "B": "只要有限截断后存在余项表达式，余项就一定趋零",
+              "C": "开区间内可逐项积分就保证闭区间所有端点收敛",
+              "D": "幅度递减到零，交错级数在该端点收敛"
             },
             "distractor_misconceptions": {
-              "A": "uc_taylor_series_interval_err",
-              "C": "uc_alt_series_abs_cond",
-              "D": "uc_taylor_remainder_order"
+              "A": "uc_alt_series_abs_cond",
+              "B": "uc_taylor_remainder_order",
+              "C": "uc_taylor_series_interval_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认区间上能逐项积分，再给每个幂次增加 1 并除以新指数。端点另验，交错余项可用首个漏项估计。"
+                "prompt_zh": "先独立分析端点列出的数项级数，勿把开区间内的恒等式直接代入端点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "逐项积分后第 $n$ 项中的 $x^{2n}$ 贡献的积分因子是什么？",
+                "prompt_zh": "去掉交错号后只求所有正奇数的倒数之和，它与调和级数有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/(2n)$",
-                  "$1/(2n+1)$"
+                  "逐项不小于同编号正偶数的倒数，故发散",
+                  "删去偶数分母之后剩余级数收敛"
                 ],
-                "sub_expected": "$1/(2n+1)$",
+                "sub_expected": "逐项不小于同编号正偶数的倒数，故发散",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "展开式在 $[0,1]$ 上一致收敛，前三项 $1-x^2+x^4/2$ 的积分为 $1-1/3+1/10$。首个未取项的积分绝对值 $1/42$ 给出误差上界。 对应结论为“$23/30$”。"
+                "prompt_zh": "相邻奇数的倒数递减且极限为零，由莱布尼茨判别法可得该端点级数收敛，符合从内部逼近的条件。 对应结论为“幅度递减到零，交错级数在该端点收敛”。"
               }
             ]
           },
@@ -12848,18 +12897,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认区间上能逐项积分，再给每个幂次增加 1 并除以新指数。端点另验，交错余项可用首个漏项估计。"
+                "prompt_zh": "在零到小于一的上限之间逐项积分负平方作公比的几何级数。再让上限从左侧逼近一。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "积分区间包含幂级数的边界时，能直接把开区间内结论无条件套到端点吗？",
+                "prompt_zh": "哪个函数在零点取零，且导数为 $1/(1+t^2)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，半径不变已足够",
-                  "不能，须另查收敛条件"
+                  "反正弦函数",
+                  "反正切函数"
                 ],
-                "sub_expected": "不能，须另查收敛条件",
+                "sub_expected": "反正切函数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12898,7 +12947,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "幂级数逐项积分近似计算无初等原函数的定积分（如 $\\int_0^1 e^{-x^2}dx$）",
+      "name_zh": "用幂级数逐项积分近似计算非初等定积分",
       "problem_id": "bank_u_calc_u12_t10_s2",
       "atlas_kc_id": "u_calc.u12.t10.s2",
       "supports_unseen_transfer": true,
@@ -13005,7 +13054,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在常点附近展开，先写 $a_0$ 和 $a_1$，再把每个项整理为相同幂次，比较系数逐级递推。"
+              "prompt_zh": "检查哪一个原始幂次在两次求导后恰好留下目标次数。只对这一项连续求导即可。"
             },
             {
               "level": 2,
@@ -13054,7 +13103,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在常点附近展开，先写 $a_0$ 和 $a_1$，再把每个项整理为相同幂次，比较系数逐级递推。"
+              "prompt_zh": "在常点附近展开，先由初值确定低次项，再将方程各项整理成相同幂次，比较系数逐级递推。"
             },
             {
               "level": 2,
@@ -13155,12 +13204,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$xy'$ 的常数项是多少？",
+            "point_zh": "在零点，$x^2y$ 这一项是否对常数项方程有贡献？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "有两个初值时，为什么二阶齐次方程仍可能得到非零解？",
+            "point_zh": "若 $y$ 的常数项为一、二次项系数为 $a_2$，则 $(1+x^2)y$ 的二次项系数是多少？",
             "required": true
           }
         ],
@@ -13170,47 +13219,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "设 $y=\\sum_{n=0}^\\infty a_n x^n$ 是零点附近的解析解。$y''$ 中 $x^n$ 的系数是什么？",
-            "action_zh": "求两次导数使原幂次降低 2。因此应追溯到 $x^{n+2}$ 项，带出相邻的两个因子。",
-            "why_zh": "求两次导数使原幂次降低 2。因此应追溯到 $x^{n+2}$ 项，带出相邻的两个因子。",
+            "prompt_zh": "设 $y''+(1+x^2)y=0$，$y(0)=1,\\ y'(0)=0$。其原点展开的二次项系数是什么？",
+            "action_zh": "在原点代入方程得二阶导数为负一。泰勒展开的二次项系数还要除以二的阶乘。",
+            "why_zh": "在原点代入方程得二阶导数为负一。泰勒展开的二次项系数还要除以二的阶乘。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$n(n-1)a_n$",
-              "B": "$(n+1)a_{n+1}$",
-              "C": "$a_{n+2}/[(n+2)(n+1)]$",
-              "D": "$(n+2)(n+1)a_{n+2}$"
+              "A": "正一，直接取初始函数值",
+              "B": "负一，直接将二阶导数值当作二次项系数",
+              "C": "零，齐次方程的解只能为零",
+              "D": "$-1/2$，由常数项方程确定"
             },
             "distractor_misconceptions": {
               "A": "uc_power_series_sum_const",
-              "B": "uc_ode_homog_only",
-              "C": "uc_taylor_remainder_order"
+              "B": "uc_taylor_remainder_order",
+              "C": "uc_ode_homog_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在常点附近展开，先写 $a_0$ 和 $a_1$，再把每个项整理为相同幂次，比较系数逐级递推。"
+                "prompt_zh": "只在零点代入原方程。先求二阶导数，再回想它与同阶泰勒系数之间的比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$xy'$ 的常数项是多少？",
+                "prompt_zh": "在零点，$x^2y$ 这一项是否对常数项方程有贡献？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "$a_1$"
+                  "有，直接贡献初始函数值",
+                  "没有，它最低是二次项"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "没有，它最低是二次项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "求两次导数使原幂次降低 2。因此应追溯到 $x^{n+2}$ 项，带出相邻的两个因子。 对应结论为“$(n+2)(n+1)a_{n+2}$”。"
+                "prompt_zh": "在原点代入方程得二阶导数为负一。泰勒展开的二次项系数还要除以二的阶乘。 对应结论为“$-1/2$，由常数项方程确定”。"
               }
             ]
           },
@@ -13242,18 +13291,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在常点附近展开，先写 $a_0$ 和 $a_1$，再把每个项整理为相同幂次，比较系数逐级递推。"
+                "prompt_zh": "为求四次项系数，可比较整个方程中二次幂的系数。别漏掉括号内平方与常数相乘的贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有两个初值时，为什么二阶齐次方程仍可能得到非零解？",
+                "prompt_zh": "若 $y$ 的常数项为一、二次项系数为 $a_2$，则 $(1+x^2)y$ 的二次项系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "初值决定自由常数，并不要求常数为零",
-                  "因为齐次方程一定含有常数外力"
+                  "只有 $a_2$，乘以平方就只能产生四次及以上项",
+                  "$a_2+1$，两部分各有贡献"
                 ],
-                "sub_expected": "初值决定自由常数，并不要求常数为零",
+                "sub_expected": "$a_2+1$，两部分各有贡献",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13291,7 +13340,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "待定幂级数系数法求二阶变系数线性 ODE 的前若干项展开解",
+      "name_zh": "二阶变系数线性微分方程的幂级数待定系数法",
       "problem_id": "bank_u_calc_u12_t10_s3",
       "atlas_kc_id": "u_calc.u12.t10.s3",
       "supports_unseen_transfer": true,
@@ -13335,12 +13384,12 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "周期 $2\\pi$ 的傅里叶级数在跳跃点及端点的一般收敛法则",
-          "ok": "傅里叶级数在跳跃间断点或 $\\pm\\pi$ 端点收敛到左右极限的均值",
-          "w1": "傅里叶级数在跳跃间断点或 $\\pm\\pi$ 端点收敛到 $f(x_0)$",
-          "w2": "傅里叶级数在跳跃间断点或 $\\pm\\pi$ 端点收敛到函数值的两倍",
-          "w3": "傅里叶级数在跳跃间断点或 $\\pm\\pi$ 端点收敛到函数值的负数",
-          "reason": "端点处的左右极限按周期延拓后的两侧取。改变单点值不改变积分得到的系数。"
+          "sc": "只改动一个周期内的有限个跳点及端点的函数值，并保持 $2\\pi$ 周期性，傅里叶系数与这些点的级数收敛值是否会改变",
+          "ok": "所有系数都不变，在这些点仍收敛到周期延拓后的左右极限的平均值",
+          "w1": "正弦与余弦系数不变，常数项必改变",
+          "w2": "积分得到的系数不变，但级数在各跳点必跟随修改后的函数值变化",
+          "w3": "所有非零频率的系数均随点值改变，端点的级数和等于端点的新值",
+          "reason": "计算各个系数时与常数、余弦或正弦相乘后积分，改动有限个点不影响积分。分段光滑函数在这些点的级数和只取决于周期延拓的两个单侧极限，改动点值也不改变这两个极限。"
         },
         {
           "sc": "周期为 $2a$ 的偶函数在 $[-a,a]$ 展开，求正弦系数 $b_n$，其中 $a>0$",
@@ -13398,7 +13447,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用积化和差与奇偶性求基函数内积，再除以相应的平方范数。注意常数函数和非零频率的平方范数不同。"
+              "prompt_zh": "把余弦的平方降幂，分别计算常数与倍频余弦在整周期区间上的积分。"
             },
             {
               "level": 2,
@@ -13548,12 +13597,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "常函数 1 的平方在 $[-\\pi,\\pi]$ 上积分是多少？",
+            "point_zh": "对 $n$ 为正整数，$\\cos(-nx)$ 怎样化简？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "奇函数乘余弦后，在对称区间上的积分是多少？",
+            "point_zh": "对 $h(-x)=-h(x)$，将左半段换元到正半轴后，被积函数是什么？",
             "required": true
           }
         ],
@@ -13563,47 +13612,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $[-\\pi,\\pi]$ 上，正整数 $n$ 对应的 $\\int_{-\\pi}^{\\pi}\\cos^2(nx)\\,dx$ 等于多少？",
-            "action_zh": "平方降幂得 $(1+\\cos(2nx))/2$，非常数频率在整个周期内积分为零，剩下区间长度的一半。",
-            "why_zh": "平方降幂得 $(1+\\cos(2nx))/2$，非常数频率在整个周期内积分为零，剩下区间长度的一半。",
+            "prompt_zh": "对正整数 $m,n$，函数 $h(x)=\\cos(nx)\\sin(mx)$ 满足哪一性质？",
+            "action_zh": "换成相反的自变量时，余弦保持不变，正弦变号。因此乘积变号，与频率是否相同无关。",
+            "why_zh": "换成相反的自变量时，余弦保持不变，正弦变号。因此乘积变号，与频率是否相同无关。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\pi$",
-              "B": "$2\\pi$",
-              "C": "$\\pi/2$",
-              "D": "$0$"
+              "A": "两种三角函数相乘一定得到偶函数",
+              "B": "只有定义好跳跃点的函数值才能确定奇偶性",
+              "C": "乘积等于 $\\sin((m+n)x)$，无需其他项和系数",
+              "D": "关于原点为奇函数，即使两频率相同也成立"
             },
             "distractor_misconceptions": {
+              "A": "uc_defint_sym_wallis_err",
               "B": "uc_fourier_dirichlet_jump",
-              "C": "uc_defint_sym_wallis_err",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用积化和差与奇偶性求基函数内积，再除以相应的平方范数。注意常数函数和非零频率的平方范数不同。"
+                "prompt_zh": "用相反的自变量代入两个三角函数，分别判断它们变号与否。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常函数 1 的平方在 $[-\\pi,\\pi]$ 上积分是多少？",
+                "prompt_zh": "对 $n$ 为正整数，$\\cos(-nx)$ 怎样化简？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi$，常数平方的平均值与正弦平方相同",
-                  "$2\\pi$，等于整个区间的长度"
+                  "等于原来的余弦值",
+                  "等于原来余弦值的相反数"
                 ],
-                "sub_expected": "$2\\pi$，等于整个区间的长度",
+                "sub_expected": "等于原来的余弦值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "平方降幂得 $(1+\\cos(2nx))/2$，非常数频率在整个周期内积分为零，剩下区间长度的一半。 对应结论为“$\\pi$”。"
+                "prompt_zh": "换成相反的自变量时，余弦保持不变，正弦变号。因此乘积变号，与频率是否相同无关。 对应结论为“关于原点为奇函数，即使两频率相同也成立”。"
               }
             ]
           },
@@ -13635,18 +13684,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用积化和差与奇偶性求基函数内积，再除以相应的平方范数。注意常数函数和非零频率的平方范数不同。"
+                "prompt_zh": "将积分在原点一分为二，对左半段作自变量反向的换元，比较两段的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "奇函数乘余弦后，在对称区间上的积分是多少？",
+                "prompt_zh": "对 $h(-x)=-h(x)$，将左半段换元到正半轴后，被积函数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般为两倍正半区间的积分",
-                  "零"
+                  "正半段函数的相反数",
+                  "正半段函数的绝对值"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "正半段函数的相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13684,7 +13733,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "三角函数系 $\\{1,\\cos nx,\\sin nx\\}$ 在 $[-\\pi,\\pi]$ 上的正交性与欧拉-傅里叶系数推导",
+      "name_zh": "三角函数系的正交性与欧拉–傅里叶系数",
       "problem_id": "bank_u_calc_u12_t11_s1",
       "atlas_kc_id": "u_calc.u12.t11.s1",
       "supports_unseen_transfer": true,
@@ -14091,7 +14140,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "判断左右极限是否有限。端点另一侧要从相邻的周期取值，连续点则两侧一致。"
+              "prompt_zh": "将单点定义值和两侧逼近得到的极限分别记录。回忆改变单点是否会影响计算傅里叶系数的积分。"
             },
             {
               "level": 2,
@@ -14241,12 +14290,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "有限改变一个点的函数值会改变积分得到的傅里叶系数吗？",
+            "point_zh": "在周期平移下，正的小增量是否会因横坐标变负而变负？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一侧极限是正无穷，可以直接套用分段光滑函数的跳跃点公式吗？",
+            "point_zh": "若单独改动接缝处的定义值，同时保持周期性，傅里叶系数会怎样？",
             "required": true
           }
         ],
@@ -14256,47 +14305,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "一个分段光滑的周期函数在某点左右极限分别为 $-2,6$，该点定义值为 8。其傅里叶级数在此的和是多少？",
-            "action_zh": "根据狄利克雷收敛定理，取周期延拓后的两侧极限的平均值 $(-2+6)/2$，与单点值无关。",
-            "why_zh": "根据狄利克雷收敛定理，取周期延拓后的两侧极限的平均值 $(-2+6)/2$，与单点值无关。",
+            "prompt_zh": "周期为 $2l$，$l>0$，且 $f(-l^+)=7,\\ f(l^-)=-1$。在右端点的右极限是哪一个值？",
+            "action_zh": "在右端点加一个小正增量后，向左移动一个周期，得到左端点加同一正增量。所求为左端点的右极限。",
+            "why_zh": "在右端点加一个小正增量后，向左移动一个周期，得到左端点加同一正增量。所求为左端点的右极限。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$8$",
-              "B": "$4$",
-              "C": "$-2$",
-              "D": "$2$"
+              "A": "七，向右跨过接缝后等同于左端点内侧",
+              "B": "三，右极限本身就要取两侧平均",
+              "C": "负一，从接缝左侧读取右极限",
+              "D": "负七，周期延拓必像奇延拓一样变号"
             },
             "distractor_misconceptions": {
-              "A": "uc_fourier_dirichlet_jump",
-              "B": "uc_one_sided_lim_sign",
-              "C": "uc_fourier_even_odd_ext_err"
+              "B": "uc_fourier_dirichlet_jump",
+              "C": "uc_one_sided_lim_sign",
+              "D": "uc_fourier_even_odd_ext_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "判断左右极限是否有限。端点另一侧要从相邻的周期取值，连续点则两侧一致。"
+                "prompt_zh": "先写成右端点加正增量，减去一个完整周期，检查增量的符号是否改变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有限改变一个点的函数值会改变积分得到的傅里叶系数吗？",
+                "prompt_zh": "在周期平移下，正的小增量是否会因横坐标变负而变负？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，常数项必变",
-                  "不会"
+                  "会，跨过原点必须反向",
+                  "不会，平移保留增加方向"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不会，平移保留增加方向",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "根据狄利克雷收敛定理，取周期延拓后的两侧极限的平均值 $(-2+6)/2$，与单点值无关。 对应结论为“$2$”。"
+                "prompt_zh": "在右端点加一个小正增量后，向左移动一个周期，得到左端点加同一正增量。所求为左端点的右极限。 对应结论为“七，向右跨过接缝后等同于左端点内侧”。"
               }
             ]
           },
@@ -14328,18 +14377,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "判断左右极限是否有限。端点另一侧要从相邻的周期取值，连续点则两侧一致。"
+                "prompt_zh": "把同一个接缝处的两个单侧极限都列出，再应用分段光滑周期函数的收敛定理。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一侧极限是正无穷，可以直接套用分段光滑函数的跳跃点公式吗？",
+                "prompt_zh": "若单独改动接缝处的定义值，同时保持周期性，傅里叶系数会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，取平均就行",
-                  "不可以，缺少有限单侧极限"
+                  "全部改成接缝处的新值",
+                  "不变，一个周期内只变动有限个点"
                 ],
-                "sub_expected": "不可以，缺少有限单侧极限",
+                "sub_expected": "不变，一个周期内只变动有限个点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14377,7 +14426,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "分段光滑周期函数在狄利克雷条件下的傅里叶收敛值与周期端点左右极限",
+      "name_zh": "狄利克雷条件下的傅里叶收敛值与周期端点",
       "problem_id": "bank_u_calc_u12_t11_s3",
       "atlas_kc_id": "u_calc.u12.t11.s3",
       "supports_unseen_transfer": true,
@@ -14484,7 +14533,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选择使三角因子简化的点。先核实级数在该点收敛到什么数，再移项并除以系数。"
+              "prompt_zh": "考察自变量能使一次余弦等于负一的点。验证在其整数倍处符号是否正好交替。"
             },
             {
               "level": 2,
@@ -14634,12 +14683,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "代入 $x=0$ 时所有 $\\cos(nx)$ 取什么值？",
+            "point_zh": "取 $x=\\pi/2$ 时，一次余弦与二次余弦依次是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分段光滑函数在周期接缝点两侧极限不同，应采用哪一值？",
+            "point_zh": "将 $(-1)^n$ 换成 $(-1)^{n-1}$，对整列通项应作什么处理？",
             "required": true
           }
         ],
@@ -14649,47 +14698,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t11.s4",
             "answer_type": "choice",
-            "prompt_zh": "已知 $x^2$ 在 $[-\\pi,\\pi]$ 的傅里叶展开为 $\\pi^2/3+4\\sum_{n\\ge1}(-1)^n\\cos(nx)/n^2$。代入哪个点能使每个余弦因子抵消 $(-1)^n$？",
-            "action_zh": "因为 $\\cos(n\\pi)=(-1)^n$，相乘为 1，周期延拓后两端函数值同为 $\\pi^2$，可直接取值。",
-            "why_zh": "因为 $\\cos(n\\pi)=(-1)^n$，相乘为 1，周期延拓后两端函数值同为 $\\pi^2$，可直接取值。",
+            "prompt_zh": "由 $x^2$ 的傅里叶展开求交错平方倒数和，怎样在 $[-\\pi,\\pi]$ 中选点才能使所有余弦因子都等于一？",
+            "action_zh": "在零点，每个余弦的自变量都为零，原有的交错符号得以保留。只看一次余弦也能排除区间内其他点。",
+            "why_zh": "在零点，每个余弦的自变量都为零，原有的交错符号得以保留。只看一次余弦也能排除区间内其他点。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$x=\\pi$",
-              "B": "$x=0$",
-              "C": "$x=\\pi/2$",
-              "D": "$x=\\pi/3$"
+              "A": "取 $\\pi/2$，所有频率都可化成同一个正系数",
+              "B": "取零点，平方函数在该点连续",
+              "C": "取右端点，周期接缝使余弦都等于一",
+              "D": "取负半轴上任意点，偶函数即可保证余弦恒为一"
             },
             "distractor_misconceptions": {
-              "B": "uc_fourier_dirichlet_jump",
-              "C": "coefficient_dropped",
+              "A": "coefficient_dropped",
+              "C": "uc_fourier_dirichlet_jump",
               "D": "uc_fourier_even_odd_ext_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选择使三角因子简化的点。先核实级数在该点收敛到什么数，再移项并除以系数。"
+                "prompt_zh": "先看一次余弦的取值，再检查同一个点能否同时使各高频余弦满足要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "代入 $x=0$ 时所有 $\\cos(nx)$ 取什么值？",
+                "prompt_zh": "取 $x=\\pi/2$ 时，一次余弦与二次余弦依次是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "都为 1",
-                  "都为零"
+                  "零和负一",
+                  "正一和正一"
                 ],
-                "sub_expected": "都为 1",
+                "sub_expected": "零和负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "因为 $\\cos(n\\pi)=(-1)^n$，相乘为 1，周期延拓后两端函数值同为 $\\pi^2$，可直接取值。 对应结论为“$x=\\pi$”。"
+                "prompt_zh": "在零点，每个余弦的自变量都为零，原有的交错符号得以保留。只看一次余弦也能排除区间内其他点。 对应结论为“取零点，平方函数在该点连续”。"
               }
             ]
           },
@@ -14721,18 +14770,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选择使三角因子简化的点。先核实级数在该点收敛到什么数，再移项并除以系数。"
+                "prompt_zh": "代入简化点，将常数项移到另一侧。最后把公式中交错号的起始符号同目标和对照。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分段光滑函数在周期接缝点两侧极限不同，应采用哪一值？",
+                "prompt_zh": "将 $(-1)^n$ 换成 $(-1)^{n-1}$，对整列通项应作什么处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两侧极限的均值",
-                  "任意指定的端点值"
+                  "只对奇数下标项取相反数",
+                  "每一项都取相反数"
                 ],
-                "sub_expected": "两侧极限的均值",
+                "sub_expected": "每一项都取相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14770,7 +14819,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "利用傅里叶级数定点求值反算特殊数项级数和（如 $\\sum \\frac{1}{n^2}=\\frac{\\pi^2}{6}$）",
+      "name_zh": "由傅里叶级数的特值计算数项级数和",
       "problem_id": "bank_u_calc_u12_t11_s4",
       "atlas_kc_id": "u_calc.u12.t11.s4",
       "supports_unseen_transfer": true,
@@ -15173,7 +15222,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写第 $n$ 次角频率，再乘变量作为三角函数的自变量。半区间奇延拓只保留正弦项，偶延拓只保留常数和余弦项。"
+              "prompt_zh": "将新变量对原变量求导，记住标准系数积分外还带着一个常数因子。两者合并后再约分。"
             },
             {
               "level": 2,
@@ -15323,12 +15372,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "奇函数乘以正弦函数是奇函数还是偶函数？",
+            "point_zh": "周期四的基波在自变量增加四个单位时相位增加多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "将延拓后的偶被积函数在对称区间的积分改成正半区间，系数怎样处理？",
+            "point_zh": "当 $a>1$ 时，哪一个函数的导数等于 $\\sin(ax)$？",
             "required": true
           }
         ],
@@ -15338,47 +15387,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "对周期 $2l$ 的函数，令 $t=\\pi x/l$ 把 $[-l,l]$ 映成 $[-\\pi,\\pi]$。从标准系数积分换回 $x$ 时，$dt/\\pi$ 对应什么？",
-            "action_zh": "对线性变换求微分得 $dt=(\\pi/l)\\,dx$。这也说明系数中的归一化因子随半周期改变。",
-            "why_zh": "对线性变换求微分得 $dt=(\\pi/l)\\,dx$。这也说明系数中的归一化因子随半周期改变。",
+            "prompt_zh": "把 $(0,2)$ 上恒为一的函数奇延拓到 $(-2,2)$，取周期四。求第一正弦系数时，哪一个积分正确？",
+            "action_zh": "半周期为二，整区间积分外乘二分之一。奇函数与正弦之积为偶函数，化到正半区间后产生的倍数恰好约去该系数。",
+            "why_zh": "半周期为二，整区间积分外乘二分之一。奇函数与正弦之积为偶函数，化到正半区间后产生的倍数恰好约去该系数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$dx/(2l)$",
-              "B": "$l\\,dx$",
-              "C": "$dx/l$",
-              "D": "$dx/\\pi$ 对任意 $l$ 都成立"
+              "A": "$\\int_0^2\\sin(\\pi x/2)\\,dx$",
+              "B": "$\\int_0^2\\cos(\\pi x/2)\\,dx$",
+              "C": "$\\tfrac12\\int_0^2\\sin(\\pi x/2)\\,dx$",
+              "D": "$\\int_{-2}^0\\sin(\\pi x/2)\\,dx$，把正半段的函数值直接用于负半段"
             },
             "distractor_misconceptions": {
-              "A": "uc_fourier_even_odd_ext_err",
               "B": "trig_function_swap",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_fourier_even_odd_ext_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写第 $n$ 次角频率，再乘变量作为三角函数的自变量。半区间奇延拓只保留正弦项，偶延拓只保留常数和余弦项。"
+                "prompt_zh": "从整周期的正弦系数定义出发，先确定基频和归一化常数，再处理对称性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "奇函数乘以正弦函数是奇函数还是偶函数？",
+                "prompt_zh": "周期四的基波在自变量增加四个单位时相位增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偶函数",
-                  "奇函数"
+                  "$\\pi$，只完成半个周期",
+                  "$2\\pi$，完成一个完整周期"
                 ],
-                "sub_expected": "偶函数",
+                "sub_expected": "$2\\pi$，完成一个完整周期",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对线性变换求微分得 $dt=(\\pi/l)\\,dx$。这也说明系数中的归一化因子随半周期改变。 对应结论为“$dx/l$”。"
+                "prompt_zh": "半周期为二，整区间积分外乘二分之一。奇函数与正弦之积为偶函数，化到正半区间后产生的倍数恰好约去该系数。 对应结论为“$\\int_0^2\\sin(\\pi x/2)\\,dx$”。"
               }
             ]
           },
@@ -15410,18 +15459,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写第 $n$ 次角频率，再乘变量作为三角函数的自变量。半区间奇延拓只保留正弦项，偶延拓只保留常数和余弦项。"
+                "prompt_zh": "计算正半周期上的正弦积分时，保留内层线性函数带来的倒数因子，注意两端余弦的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将延拓后的偶被积函数在对称区间的积分改成正半区间，系数怎样处理？",
+                "prompt_zh": "当 $a>1$ 时，哪一个函数的导数等于 $\\sin(ax)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘 2",
-                  "除以 2"
+                  "$-a\\cos(ax)$",
+                  "$-\\cos(ax)/a$"
                 ],
-                "sub_expected": "乘 2",
+                "sub_expected": "$-\\cos(ax)/a$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15566,7 +15615,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用整数倍周期把点移回已知区间。若落在区间端点，另一侧的极限要从相邻周期读取。"
+              "prompt_zh": "把新横坐标写成原数加上周期的整数倍，再用主周期的两个不等式限制这个整数。"
             },
             {
               "level": 2,
@@ -15716,12 +15765,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "移去整数倍周期后，各次谐波的函数值会变化吗？",
+            "point_zh": "若只向右移动两个周期，会停在哪里？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "落在连续点时左右极限均值等于什么？",
+            "point_zh": "连续点处左右极限相同，取它们的算术平均会怎样？",
             "required": true
           }
         ],
@@ -15731,47 +15780,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u12.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "设给定周期为 6，要把 $x=-10$ 移入主周期 $[-3,3)$，该取哪个代表点？",
-            "action_zh": "加上两倍周期得到 2，仍是同一周期位置。取最小非负余数后还要核对指定的区间。",
-            "why_zh": "加上两倍周期得到 2，仍是同一周期位置。取最小非负余数后还要核对指定的区间。",
+            "prompt_zh": "周期为三，已知 $-3/2<x<3/2$ 时 $f(x)=2x+1$。从 $-10$ 平移整数个周期，哪项定位正确？",
+            "action_zh": "加九得到负一，在基本区间的内部。给出的线性函数在这里连续，无须另作奇偶延拓。",
+            "why_zh": "加九得到负一，在基本区间的内部。给出的线性函数在这里连续，无须另作奇偶延拓。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$2$",
-              "B": "$-2$",
-              "C": "$-4$",
-              "D": "$-1$"
+              "A": "减三个周期，到主区间内负一处",
+              "B": "加三个周期，到负一处的连续点",
+              "C": "加三个周期后落在周期的接缝，应取端点平均",
+              "D": "先把自变量变成正十，再按偶函数处理"
             },
             "distractor_misconceptions": {
-              "B": "uc_fourier_dirichlet_jump",
-              "C": "uc_fourier_even_odd_ext_err",
-              "D": "uc_one_sided_lim_sign"
+              "A": "uc_one_sided_lim_sign",
+              "C": "uc_fourier_dirichlet_jump",
+              "D": "uc_fourier_even_odd_ext_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用整数倍周期把点移回已知区间。若落在区间端点，另一侧的极限要从相邻周期读取。"
+                "prompt_zh": "在数轴上从负十向右每次移动三个单位，找到被主区间覆盖的那个点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "移去整数倍周期后，各次谐波的函数值会变化吗？",
+                "prompt_zh": "若只向右移动两个周期，会停在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，奇次谐波变号",
-                  "不变，角度只差整圈"
+                  "负四，仍在主区间左方",
+                  "正四，已越过原点"
                 ],
-                "sub_expected": "不变，角度只差整圈",
+                "sub_expected": "负四，仍在主区间左方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "加上两倍周期得到 2，仍是同一周期位置。取最小非负余数后还要核对指定的区间。 对应结论为“$2$”。"
+                "prompt_zh": "加九得到负一，在基本区间的内部。给出的线性函数在这里连续，无须另作奇偶延拓。 对应结论为“加三个周期，到负一处的连续点”。"
               }
             ]
           },
@@ -15803,18 +15852,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用整数倍周期把点移回已知区间。若落在区间端点，另一侧的极限要从相邻周期读取。"
+                "prompt_zh": "用周期性将求和位置换到连续区间内，再代入当地的线性函数。注意斜率所乘的自变量仍有符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "落在连续点时左右极限均值等于什么？",
+                "prompt_zh": "连续点处左右极限相同，取它们的算术平均会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "该点函数值的一半",
-                  "该点函数值"
+                  "得到同一个极限值",
+                  "把两侧的值抵消为零"
                 ],
-                "sub_expected": "该点函数值",
+                "sub_expected": "得到同一个极限值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15852,7 +15901,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "周期延拓后求任意区间外定点 $S(x_0)$ 的傅里叶级数和值（还原回主周期）",
+      "name_zh": "周期延拓后将区间外取值点移回主周期求和",
       "problem_id": "bank_u_calc_u12_t12_s3",
       "atlas_kc_id": "u_calc.u12.t12.s3",
       "supports_unseen_transfer": true,

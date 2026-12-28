@@ -29,8 +29,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_mat_scalar_entry_partial",
-        "converse_confusion"
+        "ul_mat_scalar_entry_partial"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -73,8 +72,7 @@
       ],
       "misconception_codes": [
         "ul_mat_scalar_entry_partial",
-        "ul_matmul_dim_mismatch",
-        "sign_inversion"
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -92,7 +90,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t01",
-      "name_zh": "矩阵数乘 $kA$ 与行列式 $\\det(kA)$ 提公因子对比",
+      "name_zh": "数乘矩阵对行列式的影响与提因子规则",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -181,7 +179,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t02",
-      "name_zh": "任意方阵唯一拆分为对称阵与反对称阵之和",
+      "name_zh": "实方阵分解为对称阵与反对称阵之和的唯一性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -206,8 +204,7 @@
       ],
       "misconception_codes": [
         "ul_skew_sym_diag_nonzero",
-        "ul_mat_transpose_entry_err",
-        "formula_misapplied"
+        "ul_mat_transpose_entry_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -254,8 +251,7 @@
       ],
       "misconception_codes": [
         "ul_skew_sym_diag_nonzero",
-        "ul_det_scalar_power_drop",
-        "domain_boundary_omitted"
+        "ul_det_scalar_power_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -298,8 +294,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_matmul_hadamard_entrywise",
-        "converse_confusion"
+        "ul_matmul_hadamard_entrywise"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -342,8 +337,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_hadamard_entrywise",
-        "ul_matmul_dim_mismatch",
-        "formula_misapplied"
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -386,8 +380,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_rank1_power_trace_err",
-        "converse_confusion"
+        "ul_rank1_power_trace_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -475,7 +468,6 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "formula_misapplied",
         "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
@@ -494,7 +486,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t04",
-      "name_zh": "零因子 $AB=O$ 与消去律 $AB=AC$ 失效反例构造",
+      "name_zh": "矩阵零因子与消去律失效的反例",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -563,8 +555,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "formula_misapplied",
-        "converse_confusion"
+        "ul_matmul_hadamard_entrywise"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -628,7 +619,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u02",
       "topic_id": "u_linalg.u02.t05",
-      "name_zh": "矩阵多项式 $f(A)$ 常数项补 $E$ 与提公因式规范",
+      "name_zh": "矩阵多项式的常数项与提公因式",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -743,8 +734,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "ul_mat_poly_identity_drop",
-        "formula_misapplied"
+        "ul_mat_poly_identity_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -832,8 +822,7 @@
       ],
       "misconception_codes": [
         "ul_det_perm_inv_sign",
-        "ul_invertible_chain_non_square",
-        "sign_inversion"
+        "ul_invertible_chain_non_square"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -876,8 +865,7 @@
       ],
       "misconception_codes": [
         "ul_mat_sum_inv_split",
-        "ul_det_sum_linear_split",
-        "converse_confusion"
+        "ul_det_sum_linear_split"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -966,8 +954,7 @@
       ],
       "misconception_codes": [
         "ul_adjugate_trans_err",
-        "ul_det_cofactor_sign",
-        "domain_boundary_omitted"
+        "ul_det_cofactor_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1144,8 +1131,8 @@
       ],
       "misconception_codes": [
         "ul_inv_trans_order_keep",
-        "formula_misapplied",
-        "ul_matmul_commute_assume"
+        "ul_matmul_commute_assume",
+        "ul_mat_scalar_entry_partial"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1189,8 +1176,7 @@
       ],
       "misconception_codes": [
         "ul_mat_poly_identity_drop",
-        "ul_zero_divisor_cancel",
-        "domain_boundary_omitted"
+        "ul_zero_divisor_cancel"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1368,8 +1354,7 @@
       ],
       "misconception_codes": [
         "ul_adjugate_trans_err",
-        "ul_mat_eq_side_swap",
-        "domain_boundary_omitted"
+        "ul_mat_eq_side_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1412,8 +1397,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_matmul_hadamard_entrywise",
-        "domain_boundary_omitted"
+        "ul_matmul_hadamard_entrywise"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1501,8 +1485,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_commute_assume",
-        "ul_matmul_dim_mismatch",
-        "formula_misapplied"
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1635,8 +1618,7 @@
       ],
       "misconception_codes": [
         "ul_block_inv_diag_err",
-        "ul_mat_eq_side_swap",
-        "sign_inversion"
+        "ul_mat_eq_side_swap"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1725,8 +1707,7 @@
       ],
       "misconception_codes": [
         "ul_zero_divisor_cancel",
-        "ul_matmul_commute_assume",
-        "domain_boundary_omitted"
+        "ul_matmul_commute_assume"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1770,8 +1751,7 @@
       ],
       "misconception_codes": [
         "ul_mat_eq_side_swap",
-        "ul_det_block_antidiag_sign",
-        "domain_boundary_omitted"
+        "ul_det_block_antidiag_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

@@ -50,7 +50,7 @@ def _build_ucalc_grad_contour(params: dict[str, Any]) -> str:
     <input class="lk-slider" id="ug-ang" type="range" min="0" max="360" value="{alpha}" aria-label="调整方向角 alpha">
   </label>
   <label for="ug-unnorm">
-    <input id="ug-unnorm" type="checkbox"{" checked" if unnormalized else ""} aria-label="切换未单位化向量误区"> 未单位化 2eₗ 误区
+    <input id="ug-unnorm" type="checkbox"{' checked' if unnormalized else ''} aria-label="切换未单位化向量误区"> 未单位化 2eₗ 误区
   </label>
   <button type="button" id="ug-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -174,47 +174,7 @@ def _build_ucalc_grad_contour(params: dict[str, Any]) -> str:
         title="等高线梯度正交与方向导数投影仪",
         subtitle="旋转单位方向角 α 观察方向导数 Dₑ f = |∇f|cosφ 及未单位化倍增错误",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Surface", "Point x", "Point y", "Angle α", "Try the error of using 2e"],
-            texts={
-                "head title, .kit-head h1": "Gradients and directional derivatives",
-                ".kit-sub": "Rotate a unit vector to see how Dₑ f = |∇f|cos φ changes. Try a vector twice as long to check the effect of normalization.",
-                '#ug-surf [data-val="paraboloid"]': "Elliptic paraboloid",
-                '#ug-surf [data-val="saddle"]': "Saddle",
-                '#ug-surf [data-val="tangent_circle"]': "Circle constraint",
-                "#ug-reset": "Reset",
-                ".lk-kpi > span": [
-                    "Gradient ∇f",
-                    "Angle φ",
-                    "Derivative Dₑ f",
-                ],
-                "svg title": "Projecting the gradient onto a unit vector",
-                "desc": "Rotate e to see Dₑ f = |∇f|cos φ. Using 2e doubles the dot product.",
-                'text[x="503"][y="92"]': "Projection",
-                "#ug-warn": "Unit vector ✓",
-                "figcaption": "For a differentiable function, a nonzero gradient is normal to its level curve and points uphill most steeply. If ∇f = 0, every directional derivative is zero and there is no angle φ. The arrow shows direction only. Use a unit e in Dₑ f = ∇f · e.",
-                "summary": "Show the reasoning",
-                ".ve-cap > li": [
-                    "For a nonzero gradient, φ = 0° gives the maximum |∇f|. The tangent direction at 90° gives zero.",
-                    "When ∇f ≠ 0 the opposite direction, φ = 180°, gives the minimum −|∇f| and hence the steepest descent.",
-                    "Using 2e directly gives twice the rate of change per unit distance.",
-                ],
-                "#ug-grad-r": "Gradient",
-                "#ug-phi": "Angle",
-                "#ug-df": "Directional derivative",
-                "#ug-dev": "Normalization",
-            },
-            aria={
-                "#ug-surf": "Select a surface and its level curves",
-                "#ug-x0": "Change x₀",
-                "#ug-y0": "Change y₀",
-                "#ug-ang": "Change the direction angle α",
-                "#ug-unnorm": "Compare the result without normalization",
-                "#ug-reset": "Reset the controls",
-                "svg.ve-svg": "Level curves, gradient and directional derivative",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_grad_contour_v1"),
     )
 
 
@@ -242,7 +202,7 @@ def _build_ucalc_green_gauss_hole(params: dict[str, Any]) -> str:
     <input class="lk-slider" id="uh-eps" type="range" min="15" max="80" value="{eps_i}" aria-label="调整内洞半径 epsilon">
   </label>
   <label for="uh-cuts">
-    <input id="uh-cuts" type="checkbox"{" checked" if show_cuts else ""} aria-label="切换显示正反割线抵消"> 显示正反割线抵消
+    <input id="uh-cuts" type="checkbox"{' checked' if show_cuts else ''} aria-label="切换显示正反割线抵消"> 显示正反割线抵消
   </label>
   <button type="button" id="uh-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -359,51 +319,7 @@ if(hole){
         title="格林与高斯公式挖洞/补线定向抵消图",
         subtitle="切换单连通、缺口补线、奇点挖洞与开口碗补盖，锁定定向与减补原则",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Region", "Hole radius ε", "Show the two sides of the cut"],
-            texts={
-                "head title, .kit-head h1": "Green’s theorem and the divergence theorem",
-                ".kit-sub": "Compare a disk, an open arc, an annulus and an open bowl. Track each orientation and subtract any added boundary.",
-                '#uh-scene [data-val="simply_conn"]': "Disk",
-                '#uh-scene [data-val="gap_close"]': "Close the gap",
-                '#uh-scene [data-val="origin_hole"]': "Exclude a pole",
-                '#uh-scene [data-val="gauss_cap"]': "Cap the bowl",
-                "#uh-reset": "Reset",
-                ".lk-kpi > span": [
-                    "Outer direction",
-                    "Hole or closure",
-                    "Circulation or flux",
-                ],
-                "#uh-k-o": "CCW",
-                "#uh-k-i": "CW C_ε⁻",
-                "svg title": "Cuts, holes and closing surfaces",
-                "desc": "Keep the region on your left. The outer curve runs counterclockwise and the inner curve clockwise. The cut cancels and the outer circulation is 2π.",
-                "#uh-stxt": "Pole (0,0)",
-                "#uh-cuttxt": "Cuts cancel",
-                'text[x="500"][y="96"]': "Boundary identity",
-                "#uh-eq1": "Outer + inner",
-                "#uh-eq3": "Independent of ε",
-                "figcaption": "Use a positively oriented piecewise smooth closed boundary and a field continuously differentiable on a neighborhood of the closed region. Excise a singularity and reverse the inner orientation. Subtract the contribution of any segment or cap added to close the boundary.",
-                "summary": "Show the reasoning",
-                ".ve-cap > li": [
-                    "In the plane the positive direction keeps the region on the left. Go counterclockwise outside and clockwise around a hole.",
-                    "The two sides of the cut cover the same curve in opposite directions. Their integrals sum to zero.",
-                    "F = (−y, x)/(x²+y²) has no value at the origin. On the annulus its curl vanishes. The outer circulation is 2π and the clockwise inner circulation is −2π.",
-                ],
-                "#uh-outer-r": "Outer curve CCW",
-                "#uh-inner-r": "Inner curve CW",
-                "#uh-int": "Curl integral",
-                "#uh-total": "Outer circulation",
-            },
-            aria={
-                "#uh-scene": "Choose a boundary for the integral",
-                "#uh-eps": "Adjust the hole radius ε",
-                "#uh-cuts": "Show cancellation along the cut",
-                "#uh-reset": "Reset the controls",
-                "svg.ve-svg": "Oriented boundaries for Green’s theorem and the divergence theorem",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_green_gauss_hole_v1"),
     )
 
 
@@ -528,42 +444,7 @@ def _build_ucalc_space_surface_quadric(
         title="空间二次曲面与水平截痕剖析仪",
         subtitle="旋转 3D 线框曲面并上下拖动截平面 z=z₀，观察椭圆/双曲线截痕形态跃变",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Azimuth α", "Elevation β", "Plane z"],
-            texts={
-                "head title, .kit-head h1": "Quadric surfaces and horizontal sections",
-                ".kit-sub": "Rotate the wireframe and move the plane z = z₀. Watch how the section changes with height.",
-                '#usq-surf [data-val="ellipsoid"]': "Ellipsoid",
-                '#usq-surf [data-val="hyper1"]': "One-sheet hyperboloid",
-                '#usq-surf [data-val="hyper2"]': "Two-sheet hyperboloid",
-                '#usq-surf [data-val="saddle"]': "Hyperbolic paraboloid",
-                "#usq-reset": "Reset",
-                "#usq-k1": "Surface",
-                "#usq-k2": "Horizontal plane",
-                "#usq-k3": "Section",
-                "#usq-k4": "Feature",
-                "svg title": "Conic sections of a quadric",
-                "desc": "Compare horizontal sections of the ellipsoid, both hyperboloids and the saddle at different heights.",
-                "#usq-tag": "Hyperbola",
-                "#usq-sub": "Section plane",
-                "figcaption": "Set z = z₀ in the standard equation. The resulting conic shows how signs in the equation determine the vertices or saddle point.",
-                "summary": "Show the reasoning",
-                ".ve-cap > li": [
-                    "The ellipsoid has an elliptical section for |z₀| < c and a single point at equality. A one-sheet hyperboloid has a closed elliptical section at every height.",
-                    "For a two-sheet hyperboloid the section is empty for |z₀| < c. Equality gives a vertex. Beyond it the plane meets just one sheet.",
-                    "On the hyperbolic paraboloid, changing the sign of z₀ turns the opening direction by 90°. At z₀ = 0 the section is a pair of intersecting lines.",
-                ],
-            },
-            aria={
-                "#usq-surf": "Choose a quadric surface",
-                "#usq-alpha": "Change the azimuth α",
-                "#usq-beta": "Change the elevation β",
-                "#usq-z0": "Move the horizontal plane z = z₀",
-                "#usq-reset": "Reset the controls",
-                "svg.ve-svg": "Quadric wireframe and horizontal section",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_space_surface_quadric_v1"),
     )
 
 
@@ -708,40 +589,5 @@ k4.textContent=msg;
         title="多元微积分切平面、极值与拉格朗日乘数仪",
         subtitle="观测等高线法向梯度 ∇f、约束相切共线瞬间与 Hessian 二阶极值/鞍点判别",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["x", "y", "Radius R", "Project radially onto the circle"],
-            texts={
-                "head title, .kit-head h1": "Tangent planes, extrema and Lagrange multipliers",
-                ".kit-sub": "Follow the gradient, check tangency on a circle and use the Hessian to classify stationary points.",
-                '#umt-mode [data-val="tangent"]': "Tangent plane",
-                '#umt-mode [data-val="extrema"]': "Hessian test",
-                '#umt-mode [data-val="lagrange"]': "Lagrange multipliers",
-                "#umt-reset": "Reset",
-                "#umt-k1": "Partial derivatives",
-                "#umt-k3": "Angle between gradients",
-                "#umt-k4": "Tangency test",
-                "svg title": "Constrained tangency and parallel gradients",
-                "desc": "Compare the gradients when a level curve touches the circle. Use the Hessian to distinguish local extrema from saddles.",
-                "#umt-rtitle": "Circle test",
-                "#umt-r2": "Alignment",
-                "#umt-r5": "Near an extremum",
-                "figcaption": "For a C² function, check that an interior point is stationary before testing the Hessian determinant. A zero determinant is inconclusive. An extremum on the circle must satisfy both the constraint and the multiplier condition.",
-                "summary": "Show the reasoning",
-                ".ve-cap > li": [
-                    "A nonzero gradient is normal to the level curve through the point and points in the direction of steepest ascent.",
-                    "On the circle, f = x²+0.8xy+y² = R²+0.8xy. Since 2|xy| ≤ R², the maximum occurs at x = y and the minimum at x = −y. Both gradients point the same way at each extremum. Arrows indicate direction only.",
-                    "In the Hessian example, AC−B² < 0 at the saddle. Look for the change of curvature between directions.",
-                ],
-            },
-            aria={
-                "#umt-mode": "Select a multivariable calculus experiment",
-                "#umt-x0": "Change x₀",
-                "#umt-y0": "Change y₀",
-                "#umt-r": "Change the radius R",
-                "#umt-project": "Move to the circle along this radius",
-                "#umt-reset": "Reset the controls",
-                "svg.ve-svg": "Level curves, gradient alignment and the Hessian",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_multivar_tangent_extrema_v1"),
     )

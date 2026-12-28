@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把两个集合划成四块，逐块核对。"
+              "prompt_zh": "把一次试验的完整记录和由许多记录构成的条件分开。想想掷两枚可区分的硬币时，要记录什么才能确定唯一结果。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个事件都发生落在哪块？",
+            "point_zh": "若一个结果同时属于 $A$ 和 $B$，它还会保留在 $A-B$ 中吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "交集为空是否蕴含交集的概率为零？",
+            "point_zh": "在单位区间连续均匀取点，左端点和左半段的概率相同吗？",
             "required": true
           }
         ],
@@ -243,7 +243,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "将两个事件是否发生记录为一对指示值，差事件 $A-B$ 对应哪一对？",
+            "prompt_zh": "按顺序用 $(\\mathbf1_A,\\mathbf1_B)$ 记录两事件是否发生，一表示发生，零表示未发生。差事件 $A-B$ 对应哪一对？",
             "action_zh": "第一个分量为一要求出现第一事件，第二个为零排除另一事件。",
             "why_zh": "第一个分量为一要求出现第一事件，第二个为零排除另一事件。",
             "checker": "choice.exact_with_misconception",
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两个集合划成四块，逐块核对。"
+                "prompt_zh": "先把差集改写成与补集有关的交，再分别读出两个事件在这个区域内的发生状态。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个事件都发生落在哪块？",
+                "prompt_zh": "若一个结果同时属于 $A$ 和 $B$，它还会保留在 $A-B$ 中吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对称差",
-                  "交集"
+                  "不会，减去第二个集合时会删掉共有部分",
+                  "会，因为它已经属于第一个集合"
                 ],
-                "sub_expected": "交集",
+                "sub_expected": "不会，减去第二个集合时会删掉共有部分",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两个集合划成四块，逐块核对。"
+                "prompt_zh": "先在数轴上核对两集合有没有公共点，再按独立性的乘法等式检查概率。不要把零概率事件当分母。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交集为空是否蕴含交集的概率为零？",
+                "prompt_zh": "在单位区间连续均匀取点，左端点和左半段的概率相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，还须有独立性",
-                  "是，由空集的概率即可得出"
+                  "相同，两者都可以由一次试验选中",
+                  "不同，单点的长度是零，半段的长度是二分之一"
                 ],
-                "sub_expected": "是，由空集的概率即可得出",
+                "sub_expected": "不同，单点的长度是零，半段的长度是二分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -368,7 +368,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "样本空间 $\\Omega$、基本事件与随机事件集合表征",
+      "name_zh": "样本空间、基本事件与随机事件的集合表示",
       "problem_id": "bank_u_prob_u01_t01_s1",
       "atlas_kc_id": "u_prob.u01.t01.s1",
       "supports_unseen_transfer": true,
@@ -1092,7 +1092,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把并、交和差用互不相交的部分表示。"
+              "prompt_zh": "先将前若干个事件合并，问它们的并最多占样本空间多少，再考虑加入全部剩余事件。"
             },
             {
               "level": 2,
@@ -1201,11 +1201,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设两事件 $A, B$ 满足 $P(A) = 0.7,\\ P(B) = 0.6$，则差事件概率 $P(A - B)$ 的精确取值区间是？",
+        "stem_zh": "设 $P(A)=0.7,\\ P(B)=0.6$。允许改变两事件的联合分布，则 $P(A-B)$ 的所有可能取值构成哪个区间？",
         "expected_answer": "$[0.1,\\ 0.4]$，由 $P(A - B) = P(A) - P(AB)$ 且 $P(AB) \\in [0.3,\\ 0.6]$ 导出",
         "final_answer": "$[0.1,\\ 0.4]$，由 $P(A - B) = P(A) - P(AB)$ 且 $P(AB) \\in [0.3,\\ 0.6]$ 导出",
-        "action_zh": "设交集概率为 $x$。四块概率为 $x,0.7-x,0.6-x,x-0.3$，它们非负恰好要求 $0.3\\le x\\le0.6$。各取值可由四点分布实现，再求 $0.7-x$。",
-        "why_zh": "设交集概率为 $x$。四块概率为 $x,0.7-x,0.6-x,x-0.3$，它们非负恰好要求 $0.3\\le x\\le0.6$。各取值可由四点分布实现，再求 $0.7-x$。",
+        "action_zh": "令 $x=P(A-B)$，则 $A-B,A\\cap B,B-A,\\overline{A\\cup B}$ 的概率依次为 $x,0.7-x,x-0.1,0.4-x$。四数之和为一，同时非负等价于 $0.1\\le x\\le0.4$。区间内每个值都能用这四个概率构造。",
+        "why_zh": "令 $x=P(A-B)$，则 $A-B,A\\cap B,B-A,\\overline{A\\cup B}$ 的概率依次为 $x,0.7-x,x-0.1,0.4-x$。四数之和为一，同时非负等价于 $0.1\\le x\\le0.4$。区间内每个值都能用这四个概率构造。",
         "final_options": [
           {
             "key": "A",
@@ -1242,12 +1242,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "由可加性如何推出空集的概率？",
+            "point_zh": "若两个事件相同且概率在零与一之间，交的概率与两概率的乘积相比如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一般事件的并的概率不超过概率之和是否需要独立性？",
+            "point_zh": "若 $B$ 完全包含在 $A$ 中，给定的两个概率能相容吗？",
             "required": true
           }
         ],
@@ -1257,7 +1257,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "一般地，只给出事件 $A,B$ 的概率时，交集概率有什么普遍上界？",
+            "prompt_zh": "只给出两个事件的概率，不假设独立。以下哪个量总是交集概率的上界？",
             "action_zh": "交集分别包含于两个事件，可用概率的单调性确定上界。",
             "why_zh": "交集分别包含于两个事件，可用概率的单调性确定上界。",
             "checker": "choice.exact_with_misconception",
@@ -1280,18 +1280,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把并、交和差用互不相交的部分表示。"
+                "prompt_zh": "对照事件的包含关系比较概率，检查能否在较小的事件完全落入另一事件时取到边界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由可加性如何推出空集的概率？",
+                "prompt_zh": "若两个事件相同且概率在零与一之间，交的概率与两概率的乘积相比如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把空集与整个样本空间作并",
-                  "把空集看成概率为一的事件"
+                  "相等，同一个事件与自身总能独立",
+                  "交的概率更大，正的真分数平方后变小"
                 ],
-                "sub_expected": "把空集与整个样本空间作并",
+                "sub_expected": "交的概率更大，正的真分数平方后变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1306,9 +1306,9 @@
             "step_index": 2,
             "kc_id": "u_prob.u01.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "设两事件 $A, B$ 满足 $P(A) = 0.7,\\ P(B) = 0.6$，则差事件概率 $P(A - B)$ 的精确取值区间是？",
-            "action_zh": "设交集概率为 $x$。四块概率为 $x,0.7-x,0.6-x,x-0.3$，它们非负恰好要求 $0.3\\le x\\le0.6$。各取值可由四点分布实现，再求 $0.7-x$。",
-            "why_zh": "设交集概率为 $x$。四块概率为 $x,0.7-x,0.6-x,x-0.3$，它们非负恰好要求 $0.3\\le x\\le0.6$。各取值可由四点分布实现，再求 $0.7-x$。",
+            "prompt_zh": "设 $P(A)=0.7,\\ P(B)=0.6$。允许改变两事件的联合分布，则 $P(A-B)$ 的所有可能取值构成哪个区间？",
+            "action_zh": "令 $x=P(A-B)$，则 $A-B,A\\cap B,B-A,\\overline{A\\cup B}$ 的概率依次为 $x,0.7-x,x-0.1,0.4-x$。四数之和为一，同时非负等价于 $0.1\\le x\\le0.4$。区间内每个值都能用这四个概率构造。",
+            "why_zh": "令 $x=P(A-B)$，则 $A-B,A\\cap B,B-A,\\overline{A\\cup B}$ 的概率依次为 $x,0.7-x,x-0.1,0.4-x$。四数之和为一，同时非负等价于 $0.1\\le x\\le0.4$。区间内每个值都能用这四个概率构造。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1329,24 +1329,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把并、交和差用互不相交的部分表示。"
+                "prompt_zh": "画一个四格表，设差事件的概率为未知量，用边缘概率填写其余三格。四格要同时非负，别忘了两者都不发生的一格。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般事件的并的概率不超过概率之和是否需要独立性？",
+                "prompt_zh": "若 $B$ 完全包含在 $A$ 中，给定的两个概率能相容吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要，交集概率非负",
-                  "需要，否则不能使用不等式"
+                  "能，较小的概率属于被包含的事件",
+                  "不能，包含关系要求两者概率相等"
                 ],
-                "sub_expected": "不需要，交集概率非负",
+                "sub_expected": "能，较小的概率属于被包含的事件",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "设交集概率为 $x$。四块概率为 $x,0.7-x,0.6-x,x-0.3$，它们非负恰好要求 $0.3\\le x\\le0.6$。各取值可由四点分布实现，再求 $0.7-x$。 对应结论为“$[0.1,\\ 0.4]$，由 $P(A - B) = P(A) - P(AB)$ 且 $P(AB) \\in [0.3,\\ 0.6]$ 导出”。"
+                "prompt_zh": "令 $x=P(A-B)$，则 $A-B,A\\cap B,B-A,\\overline{A\\cup B}$ 的概率依次为 $x,0.7-x,x-0.1,0.4-x$。四数之和为一，同时非负等价于 $0.1\\le x\\le0.4$。区间内每个值都能用这四个概率构造。 对应结论为“$[0.1,\\ 0.4]$，由 $P(A - B) = P(A) - P(AB)$ 且 $P(AB) \\in [0.3,\\ 0.6]$ 导出”。"
               }
             ]
           }
@@ -1810,7 +1810,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核查集合是否为空，再判断其概率。"
+              "prompt_zh": "区分集合的逻辑关系和概率的数值关系。思考一个区间上的单点与空集有什么共同点和不同点。"
             },
             {
               "level": 2,
@@ -1960,12 +1960,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "均匀取点时，可否给每个单点都分配相同的正概率？",
+            "point_zh": "在单位区间连续均匀取点，去掉区间右端点会改变整个区间的概率吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "概率为一的事件与概率为零的事件能否有公共样本点？",
+            "point_zh": "一般概率空间中，补事件的概率为零就保证它没有任何样本点吗？",
             "required": true
           }
         ],
@@ -1975,7 +1975,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "若两个事件只相差一个概率为零的可测集合，能够推出什么？",
+            "prompt_zh": "一般地，若两事件的对称差是零概率事件，下列结论哪一项一定成立？",
             "action_zh": "把它们的共同部分分别与各自独有的部分作不交并，独有部分均不贡献概率。",
             "why_zh": "把它们的共同部分分别与各自独有的部分作不交并，独有部分均不贡献概率。",
             "checker": "choice.exact_with_misconception",
@@ -1998,18 +1998,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核查集合是否为空，再判断其概率。"
+                "prompt_zh": "将每个事件分成共有和独有两部分，再从对称差为零概率判断两个独有部分各能贡献多少。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "均匀取点时，可否给每个单点都分配相同的正概率？",
+                "prompt_zh": "在单位区间连续均匀取点，去掉区间右端点会改变整个区间的概率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，取足够多的单点总和会超过一",
-                  "可以，单点足够小即可"
+                  "会，样本点少一个必然减少正的概率",
+                  "不会，去掉的单点概率为零"
                 ],
-                "sub_expected": "不可以，取足够多的单点总和会超过一",
+                "sub_expected": "不会，去掉的单点概率为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2047,18 +2047,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核查集合是否为空，再判断其概率。"
+                "prompt_zh": "先写出交的补集，再用两个补事件各自的概率估计其并。区分能确定概率与能确定集合本身这两个结论。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "概率为一的事件与概率为零的事件能否有公共样本点？",
+                "prompt_zh": "一般概率空间中，补事件的概率为零就保证它没有任何样本点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取整个样本空间与一个非空零概率事件即可",
-                  "不能，概率相加为一就互斥"
+                  "能，有一个结果就必须占有正概率",
+                  "不能，某些非空可测集也可以是零概率事件"
                 ],
-                "sub_expected": "能，取整个样本空间与一个非空零概率事件即可",
+                "sub_expected": "不能，某些非空可测集也可以是零概率事件",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3135,7 +3135,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定一次试验的基本结果，再检查是否重复计数。"
+              "prompt_zh": "对照公平骰子和偏骰子，基本结果个数都没有变。思考直数点数时默认给每个结果分配了怎样的权重。"
             },
             {
               "level": 2,
@@ -3280,12 +3280,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在整除问题中，一个整数同时是两个除数的倍数，等价于什么？",
+            "point_zh": "对任意两个不同的正整数除数，一个正整数同时是二者的倍数，一般等价于什么条件？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两个事件的并包含哪些结果？",
+            "point_zh": "一个整数被四和六同时整除，能只满足是二的倍数这一条吗？",
             "required": true
           },
           {
@@ -3300,7 +3300,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "在整除问题中，一个整数同时是两个除数的倍数，等价于什么？",
+            "prompt_zh": "对任意两个不同的正整数除数，一个正整数同时是二者的倍数，一般等价于什么条件？",
             "action_zh": "同时整除要求包含两个除数的全部质因子及各自所需的最高幂次。",
             "why_zh": "同时整除要求包含两个除数的全部质因子及各自所需的最高幂次。",
             "checker": "choice.exact_with_misconception",
@@ -3323,18 +3323,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定一次试验的基本结果，再检查是否重复计数。"
+                "prompt_zh": "将两个正整数分别分解为质因数。若一个质数在两个除数中出现的次数不同，同时整除至少要保留哪一个指数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个事件的并包含哪些结果？",
+                "prompt_zh": "一个整数被四和六同时整除，能只满足是二的倍数这一条吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至少满足一个条件的所有结果",
-                  "恰好满足一个条件的结果"
+                  "不够，例如十不能被四整除也不能被六整除",
+                  "足够，因为二是两个数的最大公因数"
                 ],
-                "sub_expected": "至少满足一个条件的所有结果",
+                "sub_expected": "不够，例如十不能被四整除也不能被六整除",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3372,18 +3372,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定一次试验的基本结果，再检查是否重复计数。"
+                "prompt_zh": "分开数两类倍数，再处理共同出现的整数。也可取一个完整重复周期，逐个检查其中的余数类。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "合并两个事件的概率时，直接相加会把哪部分算两遍？",
+                "prompt_zh": "在这六十个整数中，共有多少个是六的倍数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两事件的交集",
-                  "两事件都不发生的结果"
+                  "十个，每连续六个整数中有一个",
+                  "六个，按除数的大小计算"
                 ],
-                "sub_expected": "两事件的交集",
+                "sub_expected": "十个，每连续六个整数中有一个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3425,7 +3425,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 5,
-      "name_zh": "古典概型“有限性+等可能性”前提检验（防非等可能误数）",
+      "name_zh": "古典概型的有限性与等可能性",
       "problem_id": "bank_u_prob_u01_t04_s1",
       "atlas_kc_id": "u_prob.u01.t04.s1",
       "supports_unseen_transfer": true,
@@ -3533,7 +3533,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认分子与分母是否都计顺序。"
+              "prompt_zh": "先检验每个结果是否有唯一归属，再问这些类别能不能直接按个数平均分配概率。公平抽取不保证任意分类都等可能。"
             },
             {
               "level": 2,
@@ -3683,12 +3683,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两次依次抽不同的球，若只看无序球对，一个球对有几种先后次序？",
+            "point_zh": "若只把先抽的两张互换，得到的有序记录和无序组合分别改变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用补事件计数时需要额外假定两事件独立吗？",
+            "point_zh": "已抽两张且花色不同，还没出现过的花色是否各自少了一张？",
             "required": true
           }
         ],
@@ -3721,18 +3721,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认分子与分母是否都计顺序。"
+                "prompt_zh": "把已经选定的三张牌放在桌上，分别数第一、第二、第三个位置可选择的牌数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两次依次抽不同的球，若只看无序球对，一个球对有几种先后次序？",
+                "prompt_zh": "若只把先抽的两张互换，得到的有序记录和无序组合分别改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一种",
-                  "两种"
+                  "两者都改变，因为先后发生了交换",
+                  "有序记录变了，组合未变"
                 ],
-                "sub_expected": "两种",
+                "sub_expected": "有序记录变了，组合未变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3770,18 +3770,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认分子与分母是否都计顺序。"
+                "prompt_zh": "按顺序抽牌，第一张不受花色限制。假设目前各张的花色都不同，逐次更新未出现过的花色数及牌堆大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用补事件计数时需要额外假定两事件独立吗？",
+                "prompt_zh": "已抽两张且花色不同，还没出现过的花色是否各自少了一张？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，否则不能相减",
-                  "不需要，补事件与原事件分割样本空间"
+                  "没有，取走的牌全属于已经出现的两种花色",
+                  "是，每个未出现的花色都只能剩十二张"
                 ],
-                "sub_expected": "不需要，补事件与原事件分割样本空间",
+                "sub_expected": "没有，取走的牌全属于已经出现的两种花色",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3907,9 +3907,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "有 $n\\ge 2$ 件不同物品，固定其中指定的一件，其余任意排列。这样的排列有多少个？",
-          "action_zh": "固定的物品已占用一个位置，其余物品可在剩余位置自由排列。",
-          "why_zh": "固定的物品已占用一个位置，其余物品可在剩余位置自由排列。",
+          "prompt_zh": "将 $n\\ge3$ 件互不相同的物品排列到 $n$ 个编号位置。指定其中一件必须回到原位，其余可任意排列，符合要求的排列有多少个？",
+          "action_zh": "固定指定的一件后，它占据一个位置，还剩 $n-1$ 件物品和同样多的空位。它们可以任意排列，不限制再出现其他固定点。",
+          "why_zh": "固定指定的一件后，它占据一个位置，还剩 $n-1$ 件物品和同样多的空位。它们可以任意排列，不限制再出现其他固定点。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -3919,7 +3919,7 @@
             "A": "$n!$",
             "B": "$(n-1)!$",
             "C": "$n!-1$",
-            "D": "$n(n-1)!$"
+            "D": "$(n-2)!$"
           },
           "distractor_misconceptions": {
             "A": "up_geom_prob_measure_err",
@@ -3930,24 +3930,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把禁止出现的固定点写成一组事件。"
+              "prompt_zh": "先把指定物品放进自己的位置。划去该物品和该位置，再数仍可自由指定的去向，不要额外禁止其余物品归位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若三个位置全都正确，在单事件概率之和中这个结果计了几次？",
+              "prompt_zh": "若只有两件相异物品，先把指定的一件固定在原位，还剩几种完整排列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一次",
-                "三次"
+                "两种，余下的一件仍可选择两个位置",
+                "一种，最后一个位置也就确定了"
               ],
-              "sub_expected": "三次",
+              "sub_expected": "一种，最后一个位置也就确定了",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "固定的物品已占用一个位置，其余物品可在剩余位置自由排列。 对应结论为“$(n-1)!$”。"
+              "prompt_zh": "固定指定的一件后，它占据一个位置，还剩 $n-1$ 件物品和同样多的空位。它们可以任意排列，不限制再出现其他固定点。 对应结论为“$(n-1)!$”。"
             }
           ]
         },
@@ -4080,12 +4080,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若三个位置全都正确，在单事件概率之和中这个结果计了几次？",
+            "point_zh": "这里指定两个人已拿到本人的作业，是否还限制其他人不能拿回本人的？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "统计至少一个固定点时为何不能直接相加？",
+            "point_zh": "三个人各拿一份作业且无人归位，给第一人选定一份别人的作业后，另外两人能否任意交换？",
             "required": true
           }
         ],
@@ -4118,18 +4118,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把禁止出现的固定点写成一组事件。"
+                "prompt_zh": "将已经确定的人和作业成对划掉。余下每个可行的发回方案仍须让每人得到一份作业。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若三个位置全都正确，在单事件概率之和中这个结果计了几次？",
+                "prompt_zh": "这里指定两个人已拿到本人的作业，是否还限制其他人不能拿回本人的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三次",
-                  "一次"
+                  "没有，指定两人正确不等于恰好两人正确",
+                  "限制了，其他人只能全部错位"
                 ],
-                "sub_expected": "三次",
+                "sub_expected": "没有，指定两人正确不等于恰好两人正确",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4167,18 +4167,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把禁止出现的固定点写成一组事件。"
+                "prompt_zh": "先选出唯一归位的人，再研究其余三个人的排列中哪些全都错位。最后核对不同选择产生的事件是否重叠。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "统计至少一个固定点时为何不能直接相加？",
+                "prompt_zh": "三个人各拿一份作业且无人归位，给第一人选定一份别人的作业后，另外两人能否任意交换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同一排列可能有多个固定点",
-                  "每个固定点事件概率为零"
+                  "能，第一人拿错就已保证三人全部拿错",
+                  "不能，剩下两种分配中有一种会产生固定点"
                 ],
-                "sub_expected": "同一排列可能有多个固定点",
+                "sub_expected": "不能，剩下两种分配中有一种会产生固定点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4198,7 +4198,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "若三个位置全都正确，在单事件概率之和中这个结果计了几次？",
+          "point_zh": "若只有两件相异物品，先把指定的一件固定在原位，还剩几种完整排列？",
           "required": true
         },
         {
@@ -4220,7 +4220,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "错排/全不配对与正难则反对立事件计数技巧",
+      "name_zh": "错排、全不配对与对立事件计数",
       "problem_id": "bank_u_prob_u01_t04_s3",
       "atlas_kc_id": "u_prob.u01.t04.s3",
       "supports_unseen_transfer": true,
@@ -4634,7 +4634,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "不放回时，已经取出 $j<k$ 个球，下一次从多少个球中选择？",
+          "prompt_zh": "从 $N$ 个不同的球中依次不放回抽取 $k$ 个，$2\\le k\\le N$。已取出 $j$ 个（$0\\le j<k$），下一次的可选球数对所有这些 $j$ 的通式是什么？",
           "action_zh": "每步从可选集合中移走刚抽中的一个球。",
           "why_zh": "每步从可选集合中移走刚抽中的一个球。",
           "checker": "choice.exact_with_misconception",
@@ -4657,7 +4657,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按抽取顺序写出每一步可选的球。"
+              "prompt_zh": "把球编号，区分已经取出的个数与整轮计划要取的个数。逐次划掉已取出的编号。"
             },
             {
               "level": 2,
@@ -4807,12 +4807,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "放回混匀后，下一次能再取同一个球吗？",
+            "point_zh": "若有三只球，按有放回方式抽两次，两个位置都写一号的有序对有几个？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若不放回摸到蓝球，袋中的红球数怎样变化？",
+            "point_zh": "已知前两张都没有中奖，这次不放回抽样是否已消耗过中奖卡？",
             "required": true
           }
         ],
@@ -4822,7 +4822,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "在放回逐次等可能抽样中，连续两次抽到同一个指定球的概率是多少？",
+            "prompt_zh": "另从 $N\\ge2$ 个不同的球中逐次放回、混匀、等可能抽样。事先指定一个球，连续两次都抽到它的概率是多少？",
             "action_zh": "指定球在两次抽取中的条件概率都是 $1/N$，取两次的乘积。",
             "why_zh": "指定球在两次抽取中的条件概率都是 $1/N$，取两次的乘积。",
             "checker": "choice.exact_with_misconception",
@@ -4845,18 +4845,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按抽取顺序写出每一步可选的球。"
+                "prompt_zh": "把两次结果写成有序对，分清“同一个指定球”和“第一次摸到什么都行，第二次与它相同”两种事件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "放回混匀后，下一次能再取同一个球吗？",
+                "prompt_zh": "若有三只球，按有放回方式抽两次，两个位置都写一号的有序对有几个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "一个，两个位置的编号都已经固定",
+                  "三个，只要两次同号就符合"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "一个，两个位置的编号都已经固定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4894,18 +4894,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按抽取顺序写出每一步可选的球。"
+                "prompt_zh": "先从总数中扣除两张已知结果的卡片，再分别核对剩余中奖与未中奖张数。条件已知后还需不需要给这段历史再乘概率？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若不放回摸到蓝球，袋中的红球数怎样变化？",
+                "prompt_zh": "已知前两张都没有中奖，这次不放回抽样是否已消耗过中奖卡？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "减少一"
+                  "没有，被移走的都属于未中奖卡",
+                  "消耗一张，因为两次抽取会按原来比例减少中奖卡"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "没有，被移走的都属于未中奖卡",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5031,7 +5031,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t05.s2",
           "answer_type": "choice",
-          "prompt_zh": "从 $N$ 件不同产品中不放回抽取 $n$ 件，忽略先后顺序。可用哪个数作为计数分母？",
+          "prompt_zh": "从 $N$ 件不同产品中不放回等可能抽取 $n$ 件（$1\\le n\\le N$），不计先后。以下哪个通式给出全部无序样本的个数？",
           "action_zh": "每个子集有相同数目的排列，忽略顺序后仍等可能。",
           "why_zh": "每个子集有相同数目的排列，忽略顺序后仍等可能。",
           "checker": "choice.exact_with_misconception",
@@ -5054,7 +5054,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "各自检查次品和正品的可用数。"
+              "prompt_zh": "先想象给产品编号，按次序列出选出的编号，再数有多少种记录在忽略先后时会代表同一组样本。"
             },
             {
               "level": 2,
@@ -5204,12 +5204,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "次品恰好选完时，剩余位置如何填满？",
+            "point_zh": "若只从三件次品里选两件，有没有确定完整的四件抽检样本？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "抽取整个非空总体时次品个数的方差是多少？",
+            "point_zh": "固定被抽中的次品后，改变选中的正品编号会产生另一个基本结果吗？",
             "required": true
           }
         ],
@@ -5242,18 +5242,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "各自检查次品和正品的可用数。"
+                "prompt_zh": "将选出的产品按是否有缺陷分为两类，两个数相加必须等于抽检的总件数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "次品恰好选完时，剩余位置如何填满？",
+                "prompt_zh": "若只从三件次品里选两件，有没有确定完整的四件抽检样本？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可继续选次品",
-                  "全选正品"
+                  "没有，其余入选的产品还需确定",
+                  "有，因为只关心次品数"
                 ],
-                "sub_expected": "全选正品",
+                "sub_expected": "没有，其余入选的产品还需确定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5291,18 +5291,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "各自检查次品和正品的可用数。"
+                "prompt_zh": "只记录抽到的编号集合。将有利样本分别按两类产品计数，比较它们合起来能形成多少种不同的集合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "抽取整个非空总体时次品个数的方差是多少？",
+                "prompt_zh": "固定被抽中的次品后，改变选中的正品编号会产生另一个基本结果吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于次品率",
-                  "零，个数已确定"
+                  "会，两次得到的四件集合不同",
+                  "不会，恰好两件次品就视为同一个基本结果"
                 ],
-                "sub_expected": "零，个数已确定",
+                "sub_expected": "会，两次得到的四件集合不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5758,7 +5758,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认取点维数与均匀性，再确定分母。"
+              "prompt_zh": "试想在同一区域内向中心附近多投放一些点。即使每个单点概率仍为零，面积相同的两块还会等可能吗？"
             },
             {
               "level": 2,
@@ -5908,12 +5908,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "均匀取自平面圆盘时，一条直径线段有正概率吗？",
+            "point_zh": "将一个比例尺应用到圆盘的两个平面坐标，面积中会出现几次这个比例因子？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在立体区域内部均匀取点，应按什么量求比？",
+            "point_zh": "两种计算方式若只差是否包含内侧圆周，最后概率会不同吗？",
             "required": true
           }
         ],
@@ -5923,7 +5923,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "对半径为 $R>0$ 的圆盘按面积均匀取点，将同心目标圆盘半径缩小到一半，目标概率变为原来的多少？",
+            "prompt_zh": "从半径 $R>0$ 的圆盘按面积均匀取点。将半径为 $r$（$0<r\\le R$）的同心目标圆盘半径缩小到原来的一半，命中概率变为原来的多少？",
             "action_zh": "面积与半径的平方成正比，分母的圆盘保持不变。",
             "why_zh": "面积与半径的平方成正比，分母的圆盘保持不变。",
             "checker": "choice.exact_with_misconception",
@@ -5946,18 +5946,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认取点维数与均匀性，再确定分母。"
+                "prompt_zh": "分别写出取样区域和目标区域的面积，标出改变的是哪个半径。比较前后两个概率时看清公共分母。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "均匀取自平面圆盘时，一条直径线段有正概率吗？",
+                "prompt_zh": "将一个比例尺应用到圆盘的两个平面坐标，面积中会出现几次这个比例因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，线段的长度为正",
-                  "没有，线段的面积为零"
+                  "一次，因为半径是一个数",
+                  "两次，两个方向的长度都缩放"
                 ],
-                "sub_expected": "没有，线段的面积为零",
+                "sub_expected": "两次，两个方向的长度都缩放",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5995,18 +5995,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认取点维数与均匀性，再确定分母。"
+                "prompt_zh": "把距离要求表示成一个环形区域，将它的面积与整个圆盘比较。注意均匀的对象是面积，径向距离的密度需要另算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在立体区域内部均匀取点，应按什么量求比？",
+                "prompt_zh": "两种计算方式若只差是否包含内侧圆周，最后概率会不同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "表面积",
-                  "体积"
+                  "不会，这个圆周的平面面积为零",
+                  "会，圆周有正长度就要加入一项概率"
                 ],
-                "sub_expected": "体积",
+                "sub_expected": "不会，这个圆周的平面面积为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6608,12 +6608,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在一根单位长的木棒上取一个折点，若短段长为 $u$，另一段长多少？",
+            "point_zh": "将单位长的木棒折成两段，设较短的长度为 $u$（$0<u<1/2$）。哪个关于 $u$ 的式子总能给出另一段长度？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "连续均匀分布下，有限个端点是否改变所求概率？",
+            "point_zh": "若较短的一段增加一小段且总长不变，另一段怎样变化？",
             "required": true
           },
           {
@@ -6628,7 +6628,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "在一根单位长的木棒上取一个折点，若短段长为 $u$，另一段长多少？",
+            "prompt_zh": "将单位长的木棒折成两段，设较短的长度为 $u$（$0<u<1/2$）。哪个关于 $u$ 的式子总能给出另一段长度？",
             "action_zh": "折断后两段长度之和仍是单位长度。",
             "why_zh": "折断后两段长度之和仍是单位长度。",
             "checker": "choice.exact_with_misconception",
@@ -6651,18 +6651,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看清随机坐标的数量，再做长度或面积计算。"
+                "prompt_zh": "在折点两侧分别标出两段长度。想一想沿原棒拼回去时，哪一个总量必须保持。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连续均匀分布下，有限个端点是否改变所求概率？",
+                "prompt_zh": "若较短的一段增加一小段且总长不变，另一段怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每个端点都要加一个正概率",
-                  "不改变，端点集的测度为零"
+                  "减少同样的长度",
+                  "保持不变，因为只改变了短段"
                 ],
-                "sub_expected": "不改变，端点集的测度为零",
+                "sub_expected": "减少同样的长度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6700,18 +6700,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看清随机坐标的数量，再做长度或面积计算。"
+                "prompt_zh": "先根据折点在中点哪一侧划分情况，分别列出长短比满足要求的区间。检查两个区间会不会重叠。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若互换左右方向而条件不变，应怎样处理两侧不重叠的有利区域？",
+                "prompt_zh": "当折点更靠近右端时，哪一个量是短段长度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只计左侧，分母仍取完整区域",
-                  "对称的两侧都要计算"
+                  "一减去折点的坐标",
+                  "折点本身的坐标"
                 ],
-                "sub_expected": "对称的两侧都要计算",
+                "sub_expected": "一减去折点的坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6860,7 +6860,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先指出条件事件，再找两个事件共有的部分。"
+              "prompt_zh": "试想已收到一条消息，它排除了哪些结果？先重画仍可能发生的结果范围，再在里面确定成功部分。"
             },
             {
               "level": 2,
@@ -7010,12 +7010,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "联合概率反映的是哪个事件？",
+            "point_zh": "若改问 $P(B\\mid A)$，从它换成交集概率时使用的基准事件还和原来一样吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个条件方向的分子都是什么？",
+            "point_zh": "设模型中有一百个等可能结果，已知的 $P(A)$ 与 $P(B)$ 分别对应多少个结果？",
             "required": true
           }
         ],
@@ -7025,7 +7025,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $P(B)>0$，将条件概率 $P(A\\mid B)$ 转回交集概率要做什么？",
+            "prompt_zh": "对任意满足 $P(B)>0$ 的事件 $A,B$，将 $P(A\\mid B)$ 转回 $P(A\\cap B)$ 的一般运算是什么？",
             "action_zh": "条件概率以已知事件的概率作分母，恢复原来的质量须撤销这一步归一化。",
             "why_zh": "条件概率以已知事件的概率作分母，恢复原来的质量须撤销这一步归一化。",
             "checker": "choice.exact_with_misconception",
@@ -7048,18 +7048,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先指出条件事件，再找两个事件共有的部分。"
+                "prompt_zh": "从定义写出的分式开始，把左边看作已知比值。要恢复共同部分的大小，应使用哪一个参照集合？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "联合概率反映的是哪个事件？",
+                "prompt_zh": "若改问 $P(B\\mid A)$，从它换成交集概率时使用的基准事件还和原来一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个事件同时发生",
-                  "至少一个事件发生"
+                  "一样，交集不变便说明分母也不变",
+                  "不一样，新的条件事件是 $A$"
                 ],
-                "sub_expected": "两个事件同时发生",
+                "sub_expected": "不一样，新的条件事件是 $A$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7097,18 +7097,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先指出条件事件，再找两个事件共有的部分。"
+                "prompt_zh": "先由已知方向的条件概率恢复两个事件同时发生的概率，再按目标方向重新归一化。别把联合概率当最终结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个条件方向的分子都是什么？",
+                "prompt_zh": "设模型中有一百个等可能结果，已知的 $P(A)$ 与 $P(B)$ 分别对应多少个结果？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "交集的概率",
-                  "并集的概率"
+                  "四十和八，后一项应以第一项为分母",
+                  "四十和二十，二者都以全部结果为分母"
                 ],
-                "sub_expected": "交集的概率",
+                "sub_expected": "四十和二十，二者都以全部结果为分母",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7150,7 +7150,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "条件概率缩减样本空间本质及 $P(A\\mid B)$ 与 $P(AB)$ 辨析",
+      "name_zh": "条件概率与交事件概率的区别",
       "problem_id": "bank_u_prob_u01_t07_s1",
       "atlas_kc_id": "u_prob.u01.t07.s1",
       "supports_unseen_transfer": true,
@@ -7234,7 +7234,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "按 $A,B,C$ 的次序分解 $P(A\\cap B\\cap C)$，最后一个条件概率以什么事件为条件？",
+          "prompt_zh": "设 $P(A\\cap B)>0$，按 $A,B,C$ 的次序把 $P(A\\cap B\\cap C)$ 分解为三个因子。最后一项计算 $C$ 在什么事件发生条件下的概率？",
           "action_zh": "进入第三个环节时，前两个事件都已发生，须保留整个历史。",
           "why_zh": "进入第三个环节时，前两个事件都已发生，须保留整个历史。",
           "checker": "choice.exact_with_misconception",
@@ -7257,7 +7257,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按时间顺序更新成功条件和剩余总数。"
+              "prompt_zh": "将前两步的结果视为一段已经发生的历史。最后一步要保留哪些样本点，才会使三个事件全都发生？"
             },
             {
               "level": 2,
@@ -7407,12 +7407,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "不放回取到红心牌会直接减少黑桃数吗？",
+            "point_zh": "已取出的两只都是紫球，橙球的可选数目会减少吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "使用链式乘法前是否必须先证明各事件独立？",
+            "point_zh": "把橙球换到第一位是否还是题目要求的同一有序事件？",
             "required": true
           }
         ],
@@ -7445,18 +7445,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按时间顺序更新成功条件和剩余总数。"
+                "prompt_zh": "将两次已经发生的抽取标出来，分别更新两种颜色的球数，再合并为总数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不放回取到红心牌会直接减少黑桃数吗？",
+                "prompt_zh": "已取出的两只都是紫球，橙球的可选数目会减少吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "会，所有颜色都要各扣一个",
+                  "不会，移走的球中没有橙球"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不会，移走的球中没有橙球",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7494,18 +7494,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按时间顺序更新成功条件和剩余总数。"
+                "prompt_zh": "按事件指定的次序列出三个因子。每个分子都对应当前需要的颜色，每个分母都要扣掉此前取出的球。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "使用链式乘法前是否必须先证明各事件独立？",
+                "prompt_zh": "把橙球换到第一位是否还是题目要求的同一有序事件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，否则不能作乘法",
-                  "不需要，但要检查条件事件概率为正"
+                  "是，三球的颜色总数没有改变就算同一事件",
+                  "不是，题目已经指定橙球出现在第三位"
                 ],
-                "sub_expected": "不需要，但要检查条件事件概率为正",
+                "sub_expected": "不是，题目已经指定橙球出现在第三位",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7547,7 +7547,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "条件概率定义计算与多阶段链式乘法公式 $P(ABC)$",
+      "name_zh": "条件概率的计算与多事件乘法公式",
       "problem_id": "bank_u_prob_u01_t07_s2",
       "atlas_kc_id": "u_prob.u01.t07.s2",
       "supports_unseen_transfer": true,
@@ -7899,7 +7899,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "波利亚（Pólya）罐子模型：罐中初始有 $5$ 个红球和 $5$ 个蓝球，每次任抽一球，抽后放回并再加入 $2$ 个同色球，求第 $3$ 次抽到红球的无条件概率",
+          "sc": "波利亚罐中有 $5$ 个红球和 $5$ 个蓝球，每次均匀随机取一球，放回并再加入 $2$ 个同色球。求第三次抽到红球的无条件概率",
           "ok": "由全概率归纳与对称不变性，每次抽到红球的无条件概率恒等于初始红球比例，即 $\\frac{5}{5 + 5} = \\frac{1}{2}$",
           "w1": "因每次都会额外增加 $2$ 个球，第 $3$ 次抽到红球的概率随次数单调减小为 $\\frac{5}{14}$",
           "w2": "取决于前两次是否抽到红球，因此第 $3$ 次抽到红球的无条件概率无法确定",
@@ -7907,12 +7907,12 @@
           "reason": "初始两色等量，规则在互换颜色后不变，故第三次取两色等可能。"
         },
         {
-          "sc": "波利亚罐子模型：罐中初始有 $4$ 个红球和 $6$ 个蓝球，每次抽一球后放回并加入 $3$ 个同色球，求第 $4$ 次抽到蓝球的无条件概率",
-          "ok": "与抽取次序和追加球数 $3$ 无关，第 $4$ 次抽到蓝球的无条件概率恒为初始蓝球比例 $\\frac{6}{10} = \\frac{3}{5}$",
-          "w1": "因追加 $3$ 个球，第 $4$ 次抽到蓝球的概率变为 $\\frac{6 + 9}{10 + 9} = \\frac{15}{19}$",
-          "w2": "无条件概率为 $1/2$",
-          "w3": "每次试验独立，但第 $4$ 次抽到蓝球的概率为 $\\left(\\frac{3}{5}\\right)^4$",
-          "reason": "若当前蓝球比例为 $q$、总数为 $m$，更新后蓝球数的条件期望为 $mq+3q$。除以 $m+3$ 后仍为 $q$，逐步取期望即可。"
+          "sc": "波利亚罐中有四个红球、六个蓝球，每次均匀随机取一球，放回并再加入三个同色球。比较第四次取蓝球的无条件概率与已知第一次取蓝球时第四次取蓝球的条件概率",
+          "ok": "无条件概率为 $3/5$，条件概率为 $9/13$",
+          "w1": "两者均为 $3/5$，因为每次放回原球",
+          "w2": "无条件概率为 $15/19$，条件概率为 $9/13$",
+          "w3": "无条件概率为 $3/5$，条件概率为 $(9/13)^3$",
+          "reason": "当前蓝球占比为 $p$、总数为 $m$ 时，下一步蓝球占比的条件均值是 $(mp+3p)/(m+3)=p$。从初始状态或第一次取蓝后分别递推，得到 $6/10$ 和 $9/13$。"
         },
         {
           "sc": "波利亚罐子模型：罐中初始有 $3$ 个红球和 $7$ 个蓝球，每次抽一球后放回并加入 $4$ 个同色球，求第 $2$ 次抽到蓝球的无条件概率",
@@ -7962,7 +7962,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分给定历史的比例与面向所有历史取平均的概率。"
+              "prompt_zh": "先记录球放回之后的两种颜色数量，再执行添球操作。分别更新分子和分母，检查是否误把抽中的球重复算了一次。"
             },
             {
               "level": 2,
@@ -8112,12 +8112,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若刚才取的是蓝球，放回并添同色球后，红球数量是否增加？",
+            "point_zh": "第一次若抽红，放回并添一红后，蓝球数量及总数分别怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "可否仅凭两次抽红的边缘概率相同就判定独立？",
+            "point_zh": "第一次是蓝球时，第二次抽到红球的分子和分母是哪些数？",
             "required": true
           }
         ],
@@ -8127,7 +8127,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "要算前两次抽取恰为指定颜色序列的联合概率，应怎样处理首次抽取？",
+            "prompt_zh": "罐中有两色球，每次等可能抽一个，放回并添一个同色球。求前两次恰为某一给定颜色序列的联合概率，哪种方法总适用？",
             "action_zh": "一条路径通过每个节点时，应乘上从该节点进入下一分支的条件概率。",
             "why_zh": "一条路径通过每个节点时，应乘上从该节点进入下一分支的条件概率。",
             "checker": "choice.exact_with_misconception",
@@ -8150,18 +8150,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分给定历史的比例与面向所有历史取平均的概率。"
+                "prompt_zh": "画两层分支。在第二层写出每条分支的抽取比例，观察它与第一层的起点是否相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若刚才取的是蓝球，放回并添同色球后，红球数量是否增加？",
+                "prompt_zh": "第一次若抽红，放回并添一红后，蓝球数量及总数分别怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "也增加",
-                  "不增加"
+                  "蓝球数不变，总数多一",
+                  "两者都不变，因为原球已经放回"
                 ],
-                "sub_expected": "不增加",
+                "sub_expected": "蓝球数不变，总数多一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8199,18 +8199,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分给定历史的比例与面向所有历史取平均的概率。"
+                "prompt_zh": "把“颜色不同”拆成两条互斥的有序路径。分别计算每条路径上的乘积，检查有无漏掉另一种次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "可否仅凭两次抽红的边缘概率相同就判定独立？",
+                "prompt_zh": "第一次是蓝球时，第二次抽到红球的分子和分母是哪些数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，取值相同比例相同就独立",
-                  "不可，还要检查交或条件概率"
+                  "分子七，分母十一",
+                  "分子六，分母十一"
                 ],
-                "sub_expected": "不可，还要检查交或条件概率",
+                "sub_expected": "分子六，分母十一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8358,7 +8358,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别查重叠和遗漏，区分概率为一与集合相等。"
+              "prompt_zh": "写出任一分支内事件条件概率的定义，检查分数什么时候有意义。用概率为零的分支测试这一定义。"
             },
             {
               "level": 2,
@@ -8508,12 +8508,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两两不交且概率之和为一，必定没有漏掉任何样本点吗？",
+            "point_zh": "若两个具有相同正概率的事件完全重合，直接相加会将真实并集概率放大到几倍？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分支概率不同能否使用全概率公式？",
+            "point_zh": "两事件概率和等于一且交有正概率时，未覆盖部分的概率与交有何关系？",
             "required": true
           }
         ],
@@ -8546,18 +8546,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别查重叠和遗漏，区分概率为一与集合相等。"
+                "prompt_zh": "在两个事件各自覆盖的区域内，标出两次被计算的部分。判断哪个量可以校正重复计数，而不必假设独立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两两不交且概率之和为一，必定没有漏掉任何样本点吗？",
+                "prompt_zh": "若两个具有相同正概率的事件完全重合，直接相加会将真实并集概率放大到几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，可能漏掉非空零概率集合",
-                  "必定没有"
+                  "一倍，相同的事件会自动只计一次",
+                  "两倍，整块区域都被计算两次"
                 ],
-                "sub_expected": "未必，可能漏掉非空零概率集合",
+                "sub_expected": "两倍，整块区域都被计算两次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8595,18 +8595,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别查重叠和遗漏，区分概率为一与集合相等。"
+                "prompt_zh": "先分别检验交和并。除了不能重叠，还要确认两支是否遗漏了整个样本空间的一部分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分支概率不同能否使用全概率公式？",
+                "prompt_zh": "两事件概率和等于一且交有正概率时，未覆盖部分的概率与交有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，按各自概率加权",
-                  "不能，每支必须等权"
+                  "一定为零，因为两概率相加已经等于一",
+                  "相等，重复计入的量正好抵消遗漏量"
                 ],
-                "sub_expected": "可以，按各自概率加权",
+                "sub_expected": "相等，重复计入的量正好抵消遗漏量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8648,7 +8648,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "完备事件组（两两互斥且并集为 $\\Omega$）合法性核验",
+      "name_zh": "完备事件组的互斥性与覆盖条件",
       "problem_id": "bank_u_prob_u01_t08_s1",
       "atlas_kc_id": "u_prob.u01.t08.s1",
       "supports_unseen_transfer": true,
@@ -9373,7 +9373,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "辨认分母所代表的人群，并把阳性拆成两种来源。"
+              "prompt_zh": "把试验想成先从人群中等可能选取一个人，再观察一次检测结果。先验所能用到的信息对应哪一阶段？"
             },
             {
               "level": 2,
@@ -9523,12 +9523,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "用阳性结果更新患病概率时，健康人产生的阳性要计入分母吗？",
+            "point_zh": "漏检的人需要包括在实际患病的总数中吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "真阳性在人群中的比例由什么给出？",
+            "point_zh": "有缺陷却没有报警的产品有多少件，它们是否进入这次抽样范围？",
             "required": true
           }
         ],
@@ -9538,7 +9538,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "在总人数固定的频数表中，哪个比值给出灵敏度？",
+            "prompt_zh": "一张假设的检测频数表中，患病、未患病和阳性人数均为正。哪个比值按定义给出灵敏度？",
             "action_zh": "灵敏度以实际患病者为参照人群，统计在这部分人中检测呈阳性的比例。",
             "why_zh": "灵敏度以实际患病者为参照人群，统计在这部分人中检测呈阳性的比例。",
             "checker": "choice.exact_with_misconception",
@@ -9561,18 +9561,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨认分母所代表的人群，并把阳性拆成两种来源。"
+                "prompt_zh": "先在表上划出已知实际患病的那一行。区分“在患病者中识别出来的比例”和“在被识别者中确实患病的比例”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用阳性结果更新患病概率时，健康人产生的阳性要计入分母吗？",
+                "prompt_zh": "漏检的人需要包括在实际患病的总数中吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要",
-                  "要"
+                  "需要，他们只是没有被识别出来",
+                  "不需要，只有检测阳性者才可以患病"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "需要，他们只是没有被识别出来",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9610,18 +9610,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨认分母所代表的人群，并把阳性拆成两种来源。"
+                "prompt_zh": "题目已经限定抽取的是报警产品，先重建这一集合的大小。再判断哪些报警来自真正有缺陷的产品。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "真阳性在人群中的比例由什么给出？",
+                "prompt_zh": "有缺陷却没有报警的产品有多少件，它们是否进入这次抽样范围？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "患病率除以灵敏度",
-                  "患病率乘灵敏度"
+                  "二十件，都不进入",
+                  "二十件，都进入，因为它们有缺陷"
                 ],
-                "sub_expected": "患病率乘灵敏度",
+                "sub_expected": "二十件，都不进入",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9663,7 +9663,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "先验概率、似然与后验概率结构（区分 $P(D\\mid +)$ 与 $P(+\\mid D)$）",
+      "name_zh": "先验概率、似然与后验概率的区别",
       "problem_id": "bank_u_prob_u01_t09_s1",
       "atlas_kc_id": "u_prob.u01.t09.s1",
       "supports_unseen_transfer": true,
@@ -10028,7 +10028,7 @@
         },
         {
           "sc": "垃圾邮件过滤器对正常邮件的误判率 $P(\\text{拦截}\\mid \\text{正常}) = 1\\%$，而收件箱中 $98\\%$ 是正常邮件、仅 $2\\%$ 是垃圾邮件（真垃圾拦截率 $95\\%$）",
-          "ok": "被拦截邮件中仍存在相当比例的正常邮件误杀，计算 $P(\\text{垃圾}\\mid \\text{拦截})$ 必须以先验基础率 $2\\%$ 与 $98\\%$ 加权套用贝叶斯公式",
+          "ok": "每万封邮件中预计有 $190$ 封垃圾邮件和 $98$ 封正常邮件被拦截。拦截后邮件为垃圾邮件的概率为 $190/288$",
           "w1": "因拦截准确率高达 $95\\%$，故所有被拦截的邮件中有 $95\\%$ 是真正的垃圾邮件",
           "w2": "被拦截条件下是垃圾邮件的概率 $P(\\text{垃圾}\\mid \\text{拦截})$ 必然恒等于 $P(\\text{拦截}\\mid \\text{垃圾})$",
           "w3": "只要降低先验垃圾邮件比例至 $0.1\\%$，被拦截邮件中真垃圾邮件的比例反而会升高",
@@ -10082,7 +10082,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用一个固定总数算各类报警的期望数。"
+              "prompt_zh": "先把误报率完整地写成一个带条件的概率，再看频数表中哪一行提供它的分母。检查是否把报警结果当成了条件。"
             },
             {
               "level": 2,
@@ -10232,12 +10232,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "先验比例改变、两种条件检出率固定时，真报警占比一定不变吗？",
+            "point_zh": "若两类产品的条件报警率恰好相同，次品比例会影响总报警率吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "把误报率直接当作报警后的误报占比，问题出在哪里？",
+            "point_zh": "这里次品率很低，是否意味着误报警件数一定也比次品报警件数少？",
             "required": true
           }
         ],
@@ -10247,7 +10247,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "当次品和正品的比例分别为 $p$ 与 $1-p$，对应报警率为 $s$ 与 $f$ 时，总报警率怎样计算？",
+            "prompt_zh": "若次品占比 $0<p<1$，次品的条件报警率为 $s$，正品的条件报警率为 $f$，哪一项是总报警率的通式？",
             "action_zh": "真报警与误报警来自互斥的两个来源，各项按相应群体所占比例加权。",
             "why_zh": "真报警与误报警来自互斥的两个来源，各项按相应群体所占比例加权。",
             "checker": "choice.exact_with_misconception",
@@ -10270,18 +10270,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用一个固定总数算各类报警的期望数。"
+                "prompt_zh": "在概率树上寻找所有能以报警结束的分支，分别写出第一层概率和沿该分支继续报警的条件概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "先验比例改变、两种条件检出率固定时，真报警占比一定不变吗？",
+                "prompt_zh": "若两类产品的条件报警率恰好相同，次品比例会影响总报警率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定不变",
-                  "不一定"
+                  "不会，两支的权重相加为一",
+                  "会，因为次品的条件概率还要再乘一次次品率"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不会，两支的权重相加为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10319,18 +10319,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用一个固定总数算各类报警的期望数。"
+                "prompt_zh": "挑一个便于计数的假设批量，分别估算次品报警和正品误报警的数量。目标是已报警群体内部的比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把误报率直接当作报警后的误报占比，问题出在哪里？",
+                "prompt_zh": "这里次品率很低，是否意味着误报警件数一定也比次品报警件数少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅仅漏掉单位换算",
-                  "交换了条件与目标"
+                  "不意味着，正品的基数可能很大",
+                  "意味着，条件误报率较小就能决定件数多少"
                 ],
-                "sub_expected": "交换了条件与目标",
+                "sub_expected": "不意味着，正品的基数可能很大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10479,7 +10479,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把一次或两次的证据分别放在患病与未患病两条路径上。"
+              "prompt_zh": "先给阳性与阴性区分标签。特异度描述哪一条分支下的哪一种检测结果？本问需要的又是哪种结果？"
             },
             {
               "level": 2,
@@ -10629,12 +10629,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否仅凭条件独立就把无条件概率直接相乘？",
+            "point_zh": "要算未患病分支内部的两次阳性概率，需要再乘未患病率吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "第二次更新前，患病的权重应依据什么？",
+            "point_zh": "比较两个分支的权重时，哪一部分要连乘两次，哪一部分只出现一次？",
             "required": true
           }
         ],
@@ -10644,7 +10644,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "若已知未患病，连续两次阳性的条件概率是多少？",
+            "prompt_zh": "假设每次检测的特异度为 $0.99$，给定未患病时两次检测结果相互独立。已知未患病，两次都为阳性的概率是多少？",
             "action_zh": "给定未患病时两次误报独立，所求概率是误报率的平方。",
             "why_zh": "给定未患病时两次误报独立，所求概率是误报率的平方。",
             "checker": "choice.exact_with_misconception",
@@ -10667,18 +10667,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把一次或两次的证据分别放在患病与未患病两条路径上。"
+                "prompt_zh": "保持未患病这个条件不变。先将单次的阴性概率转换为单次的阳性概率，再检查连续两次能否相乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否仅凭条件独立就把无条件概率直接相乘？",
+                "prompt_zh": "要算未患病分支内部的两次阳性概率，需要再乘未患病率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还要考虑共同状态及其先验概率",
-                  "可以，条件独立会使先验不起作用"
+                  "不需要，再乘就变成包含这一人群身份的联合概率",
+                  "需要，条件概率也必须包含人群占比"
                 ],
-                "sub_expected": "不能，还要考虑共同状态及其先验概率",
+                "sub_expected": "不需要，再乘就变成包含这一人群身份的联合概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10716,18 +10716,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把一次或两次的证据分别放在患病与未患病两条路径上。"
+                "prompt_zh": "把两次阳性作为一个联合证据，分别在两条人群分支内计算，再根据原先的人群比例加权。检查分母是否包括两类人。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "第二次更新前，患病的权重应依据什么？",
+                "prompt_zh": "比较两个分支的权重时，哪一部分要连乘两次，哪一部分只出现一次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "已经观察到的第一次结果",
-                  "始终只看未检测时的比例"
+                  "先验人群比例也必须平方，因为进行了两次检测",
+                  "单次检测的条件概率乘两次，先验人群比例乘一次"
                 ],
-                "sub_expected": "已经观察到的第一次结果",
+                "sub_expected": "单次检测的条件概率乘两次，先验人群比例乘一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10875,7 +10875,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将交集的集合条件和概率等式分开比较。"
+              "prompt_zh": "逐个考察样本点，看能不能同时满足两个事件的要求。先不使用任何概率数值。"
             },
             {
               "level": 2,
@@ -11025,12 +11025,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非空交集的概率可以是零吗？",
+            "point_zh": "两个严格正的概率相乘，结果可能等于零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "独立是否对一个事件取补后仍成立？",
+            "point_zh": "在题设下，若已知 $A$ 发生，$B$ 的条件概率还能和它原先的正概率相同吗？",
             "required": true
           }
         ],
@@ -11040,7 +11040,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "两个正概率事件独立时，交集概率有什么特征？",
+            "prompt_zh": "先考虑任意两个概率都为正且相互独立的事件。仅凭这些条件，交集概率一定具有什么特征？",
             "action_zh": "交集概率等于两个正数的乘积。",
             "why_zh": "交集概率等于两个正数的乘积。",
             "checker": "choice.exact_with_misconception",
@@ -11063,18 +11063,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将交集的集合条件和概率等式分开比较。"
+                "prompt_zh": "写出独立时共同发生的概率与两个边缘概率的等式，检查右端的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非空交集的概率可以是零吗？",
+                "prompt_zh": "两个严格正的概率相乘，结果可能等于零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，每个点都有正概率",
-                  "可以，连续分布下的单点就是例子"
+                  "可能，只要两个数都小于一",
+                  "不可能，两个因子都不为零"
                 ],
-                "sub_expected": "可以，连续分布下的单点就是例子",
+                "sub_expected": "不可能，两个因子都不为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11112,18 +11112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将交集的集合条件和概率等式分开比较。"
+                "prompt_zh": "一方面用互不相容确定交集，另一方面用已知的边缘概率检验独立等式。另用加法公式处理并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "独立是否对一个事件取补后仍成立？",
+                "prompt_zh": "在题设下，若已知 $A$ 发生，$B$ 的条件概率还能和它原先的正概率相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要取补就一定破坏独立性",
-                  "成立，可以从边缘概率中减去交集概率检验"
+                  "能，两个事件不重叠就不会相互影响",
+                  "不能，条件已经排除了 $B$ 的发生"
                 ],
-                "sub_expected": "成立，可以从边缘概率中减去交集概率检验",
+                "sub_expected": "不能，条件已经排除了 $B$ 的发生",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11165,7 +11165,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "正概率事件“相互独立”与“互不相容”不可共存本质辨析",
+      "name_zh": "正概率事件的互斥性与独立性",
       "problem_id": "bank_u_prob_u01_t10_s1",
       "atlas_kc_id": "u_prob.u01.t10.s1",
       "supports_unseen_transfer": true,
@@ -11272,7 +11272,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用集合关系，再决定是否能使用乘法。"
+              "prompt_zh": "分别说明每一块对 $B$ 是否发生的要求。试着给一个样本点同时贴上这两个标签。"
             },
             {
               "level": 2,
@@ -11422,12 +11422,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "仅知道交集概率为零便可把它写成两个概率的乘积吗？",
+            "point_zh": "两者都发生的结果是否也属于“两者都不发生”的补集？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个事件独立时，它们的补事件还独立吗？",
+            "point_zh": "原两事件的交与并，哪一个集合更大？它们取补后包含关系怎样？",
             "required": true
           }
         ],
@@ -11437,7 +11437,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "两个事件都不发生的补事件是什么？",
+            "prompt_zh": "对任意两个事件，“两个事件都不发生”这一事件的补集应如何表述？",
             "action_zh": "把两个补事件的交再取补，按德摩根律得到并。",
             "why_zh": "把两个补事件的交再取补，按德摩根律得到并。",
             "checker": "choice.exact_with_misconception",
@@ -11460,18 +11460,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用集合关系，再决定是否能使用乘法。"
+                "prompt_zh": "列出两事件是否发生的四种情况，划去原来描述的那些结果，再看余下的结果满足什么条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅知道交集概率为零便可把它写成两个概率的乘积吗？",
+                "prompt_zh": "两者都发生的结果是否也属于“两者都不发生”的补集？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，还要核对边缘概率",
-                  "总可以"
+                  "属于，这个结果不满足原来的条件",
+                  "不属于，补集只允许其中一个发生"
                 ],
-                "sub_expected": "不一定，还要核对边缘概率",
+                "sub_expected": "属于，这个结果不满足原来的条件",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11509,18 +11509,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用集合关系，再决定是否能使用乘法。"
+                "prompt_zh": "先将两个目标事件分别化成原事件的交或并的补集，再利用独立性求需要的交集概率，检查两问的顺序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个事件独立时，它们的补事件还独立吗？",
+                "prompt_zh": "原两事件的交与并，哪一个集合更大？它们取补后包含关系怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，作差后仍可提出乘积",
-                  "否，补事件必然互斥"
+                  "并包含交，取补后方向仍保持不变",
+                  "并包含交，取补之后包含方向反转"
                 ],
-                "sub_expected": "是，作差后仍可提出乘积",
+                "sub_expected": "并包含交，取补之后包含方向反转",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11562,7 +11562,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "利用 $P(AB)=P(A)P(B)$ 判定独立性与求并/差概率",
+      "name_zh": "用乘积公式判独立性并求并集与差集的概率",
       "problem_id": "bank_u_prob_u01_t10_s2",
       "atlas_kc_id": "u_prob.u01.t10.s2",
       "supports_unseen_transfer": true,
@@ -11646,7 +11646,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t10.s3",
           "answer_type": "choice",
-          "prompt_zh": "哪个概率与 $P(A\\cap B)$ 相加恰为 $P(A)$？",
+          "prompt_zh": "按事件 $B$ 是否发生划分 $A$。对任意两个事件，哪个概率与 $P(A\\cap B)$ 相加恒等于 $P(A)$？",
           "action_zh": "按第二事件是否发生拆分第一事件，两个分支不交。",
           "why_zh": "按第二事件是否发生拆分第一事件，两个分支不交。",
           "checker": "choice.exact_with_misconception",
@@ -11669,7 +11669,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将交集中的补事件化成概率差。"
+              "prompt_zh": "把 $A$ 内的每个样本点分到两个互斥分支中。第一个分支已要求 $B$ 发生，另一个分支要怎样描述？"
             },
             {
               "level": 2,
@@ -11819,12 +11819,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$P(A)-P(A)P(B)$ 可以提出哪个公因子？",
+            "point_zh": "若某个结果只使 $A$ 发生，它是否满足两事件都不发生？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个正概率互斥事件独立吗？",
+            "point_zh": "在事件 $B$ 中，除了属于 $A$ 的部分，剩下的部分由什么条件确定？",
             "required": true
           }
         ],
@@ -11857,18 +11857,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将交集中的补事件化成概率差。"
+                "prompt_zh": "先把两个补事件同时发生改写成一句否定句。取补时注意条件之间的“且”会怎样变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$P(A)-P(A)P(B)$ 可以提出哪个公因子？",
+                "prompt_zh": "若某个结果只使 $A$ 发生，它是否满足两事件都不发生？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P(B)$",
-                  "$P(A)$"
+                  "满足，没有两个同时发生就足够",
+                  "不满足，只要有一个发生就违反条件"
                 ],
-                "sub_expected": "$P(A)$",
+                "sub_expected": "不满足，只要有一个发生就违反条件",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11906,18 +11906,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将交集中的补事件化成概率差。"
+                "prompt_zh": "先根据独立条件求出 $A\\cap\\bar B$ 的概率。接着用它补全 $A$ 中的另一块，最后回到 $B$ 内划分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个正概率互斥事件独立吗？",
+                "prompt_zh": "在事件 $B$ 中，除了属于 $A$ 的部分，剩下的部分由什么条件确定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "独立，不能同时出现",
-                  "不独立，交集概率为零"
+                  "两个事件全都不发生",
+                  "$B$ 发生且 $A$ 不发生"
                 ],
-                "sub_expected": "不独立，交集概率为零",
+                "sub_expected": "$B$ 发生且 $A$ 不发生",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11959,7 +11959,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "独立性向对立事件传递（$A\\perp B \\implies A\\perp \\bar{B}, \\bar{A}\\perp\\bar{B}$）",
+      "name_zh": "取对立事件后独立性如何变化",
       "problem_id": "bank_u_prob_u01_t10_s3",
       "atlas_kc_id": "u_prob.u01.t10.s3",
       "supports_unseen_transfer": true,
@@ -12066,7 +12066,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直接比较交集概率和两个边缘概率的乘积，避免除以零。"
+              "prompt_zh": "让两个参与独立性检验的事件都取同一个事件。先用集合恒等式把交集简化，再与独立的定义对照。"
             },
             {
               "level": 2,
@@ -12216,12 +12216,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "概率为一的事件的补的概率是多少？",
+            "point_zh": "能否用某个负数作为交集概率的上界？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若一个事件的概率介于零与一之间，它与自身独立吗？",
+            "point_zh": "取到 $1/2$ 与落在给定区间这两事件的交是否为空集？",
             "required": true
           }
         ],
@@ -12231,7 +12231,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t10.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $P(A)=0$，用集合包含关系判断 $P(A\\cap B)$，可以使用哪个上界？",
+            "prompt_zh": "对一般事件 $A,B$，已知 $P(A)=0$。不限制 $P(B)$ 时，下列哪一个量总能作为 $P(A\\cap B)$ 的上界？",
             "action_zh": "交集包含于第一事件，概率单调性给出上界，非负性给出下界。",
             "why_zh": "交集包含于第一事件，概率单调性给出上界，非负性给出下界。",
             "checker": "choice.exact_with_misconception",
@@ -12254,18 +12254,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直接比较交集概率和两个边缘概率的乘积，避免除以零。"
+                "prompt_zh": "找出一个包含交集且已知概率的事件，直接用单调性。这里不必给条件概率规定新含义。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "概率为一的事件的补的概率是多少？",
+                "prompt_zh": "能否用某个负数作为交集概率的上界？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零，补事件概率为一减原概率",
-                  "一，两个事件的概率相同"
+                  "不能，概率即使为零也比负数大",
+                  "能，交集为空时它可取负概率"
                 ],
-                "sub_expected": "零，补事件概率为一减原概率",
+                "sub_expected": "不能，概率即使为零也比负数大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12303,18 +12303,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直接比较交集概率和两个边缘概率的乘积，避免除以零。"
+                "prompt_zh": "核查指定点是否落在给定区间，再分别计算单点和区间的概率。条件概率先看分母，独立性另按定义核实。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一个事件的概率介于零与一之间，它与自身独立吗？",
+                "prompt_zh": "取到 $1/2$ 与落在给定区间这两事件的交是否为空集？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不独立，它的概率不等于其平方",
-                  "独立，两个边缘概率相同"
+                  "为空，因为取到指定点的概率是零",
+                  "不空，指定点在区间内"
                 ],
-                "sub_expected": "不独立，它的概率不等于其平方",
+                "sub_expected": "不空，指定点在区间内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12407,12 +12407,12 @@
           "reason": "所有的二元子族都独立也不能确定第三事件与这对的交是否独立，须另验三重交。"
         },
         {
-          "sc": "在四个等可能结果中取 $A=\\{1,4\\},B=\\{2,4\\},C=\\{3,4\\}$。这一伯恩斯坦反例说明什么？",
-          "ok": "伯恩斯坦反例展示了两两独立但不相互独立的事件",
-          "w1": "伯恩斯坦反例展示了相互独立的事件",
-          "w2": "伯恩斯坦反例展示了互不相容的事件",
-          "w3": "伯恩斯坦反例说明德摩根律 $\\overline{A\\cup B} = \\bar{A}\\cap\\bar{B}$ 在三事件情形下不再成立",
-          "reason": "各事件概率为一半，任意二交为四分之一，但三交也是四分之一，与八分之一不同。"
+          "sc": "从编号一到四的四个结果中等可能选一个。令 $A=\\{1,4\\},B=\\{2,4\\},C=\\{3,4\\}$。求三重交概率并判断三事件的两两独立性与相互独立性。",
+          "ok": "两两独立，三重交概率为 $1/4$，不相互独立",
+          "w1": "相互独立，三重交概率等于 $1/8$",
+          "w2": "两两互斥，三重交概率为零",
+          "w3": "三重交概率为 $1/4$，所以任一对都不独立",
+          "reason": "各事件概率为 $1/2$，任意两者的交都只有结果四，故两两独立。三重交概率也是 $1/4$，与三者概率的乘积 $1/8$ 不等。这就是伯恩斯坦反例。"
         },
         {
           "sc": "单独知道 $P(ABC)=P(A)P(B)P(C)$，可否推出三事件相互独立？",
@@ -12462,7 +12462,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出两两交与三重交，分别对照相应乘积。"
+              "prompt_zh": "把三个事件分别贴上编号，按所选编号的个数分类。不要把同一组编号的不同排列重复计算。"
             },
             {
               "level": 2,
@@ -12612,12 +12612,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "相互独立能否推出任意一对独立？",
+            "point_zh": "已知三个事件的概率都为二分之一且相互独立，其中前两个共同发生的概率是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "三个正概率事件若有一对互斥，还能相互独立吗？",
+            "point_zh": "若两枚硬币同时为正面，这一个结果是否会同时带有第三个事件的标记？",
             "required": true
           }
         ],
@@ -12627,7 +12627,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u01.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "若三个事件的边缘概率都为 $1/2$，在相互独立假设下三交的概率是多少？",
+            "prompt_zh": "作为比较，若三个事件的概率都是二分之一，且三者相互独立，则三事件共同发生的概率应为多少？",
             "action_zh": "联合发生的概率须等于三个边缘概率的乘积。",
             "why_zh": "联合发生的概率须等于三个边缘概率的乘积。",
             "checker": "choice.exact_with_misconception",
@@ -12650,18 +12650,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出两两交与三重交，分别对照相应乘积。"
+                "prompt_zh": "从相互独立的定义中选出涉及全部三个事件的那条等式。这里检验的是三者同时发生，不是任意一对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相互独立能否推出任意一对独立？",
+                "prompt_zh": "已知三个事件的概率都为二分之一且相互独立，其中前两个共同发生的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，只约束三重交",
-                  "能，二元子族也受约束"
+                  "四分之一，先乘两个因子",
+                  "二分之一，取较小概率即可"
                 ],
-                "sub_expected": "能，二元子族也受约束",
+                "sub_expected": "四分之一，先乘两个因子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12699,18 +12699,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出两两交与三重交，分别对照相应乘积。"
+                "prompt_zh": "列出四个等可能的朝向对，在表中分别标记三个事件，检验每一对的共同结果数，再数三个标记同时出现的行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三个正概率事件若有一对互斥，还能相互独立吗？",
+                "prompt_zh": "若两枚硬币同时为正面，这一个结果是否会同时带有第三个事件的标记？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只需检查另外两对",
-                  "不能，这一对不独立"
+                  "会，正面分别来自不同硬币",
+                  "不会，两枚朝向相同"
                 ],
-                "sub_expected": "不能，这一对不独立",
+                "sub_expected": "不会，两枚朝向相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12752,7 +12752,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "三事件两两独立与相互独立（四等式）的区别及伯恩斯坦反例",
+      "name_zh": "三事件的两两独立、相互独立与伯恩斯坦反例",
       "problem_id": "bank_u_prob_u01_t11_s1",
       "atlas_kc_id": "u_prob.u01.t11.s1",
       "supports_unseen_transfer": true,
@@ -13105,7 +13105,7 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "验证三个事件 $A, B, C$ 满足「相互独立」必须核对的独立等式总数",
+          "sc": "不额外假定事件间的关系，直接按相互独立的定义列出 $A,B,C$ 所有至少含两项的子族需要满足的概率乘积等式",
           "ok": "必须同时验证三条两两独立等式 $P(AB)=P(A)P(B),\\ P(BC)=P(B)P(C),\\ P(AC)=P(A)P(C)$ 以及三交等式 $P(ABC)=P(A)P(B)P(C)$ 共 $4$ 条",
           "w1": "只需验证三条两两独立等式即可自动推出 $P(ABC) = P(A)P(B)P(C)$",
           "w2": "只需验证单条等式 $P(ABC) = P(A)P(B)P(C)$ 即可推出三事件相互独立",
@@ -13129,12 +13129,12 @@
           "reason": "对任一子族，把其中一个补事件的交改写成两项之差，提出其他事件的概率乘积，重复即可。"
         },
         {
-          "sc": "经典伯恩斯坦正四面体反例：抛均匀正四面体（面标 $1, 2, 3, 4$），记 $A = \\{1, 4\\},\\ B = \\{2, 4\\},\\ C = \\{3, 4\\}$",
-          "ok": "三事件两两独立，但 $P(ABC) = 1/4 \\ne 1/8 = P(A)P(B)P(C)$，故不相互独立",
-          "w1": "三事件两两独立且 $P(ABC) = 1/8 = P(A)P(B)P(C)$，因此三者相互独立",
-          "w2": "因三事件交集非空 $ABC = \\{4\\}$，故它们连两两独立都不成立",
-          "w3": "因 $P(A) = P(B) = P(C) = 1/2$，故 $A, B, C$ 构成完备事件组",
-          "reason": "所有单事件概率都是二分之一，各二交都是第四面。三交也等于第四面，故不满足三重乘积等式。"
+          "sc": "从正四面体标号一至四的四个面中等可能抽取一面。令 $A=\\{1,4\\},\\ B=\\{2,4\\},\\ C=\\{3,4\\}$。考察三者的独立性，再比较 $P(C\\mid A\\cap B)$ 与 $P(C)$",
+          "ok": "三者两两独立但不相互独立，给定 $A\\cap B$ 后 $C$ 的概率由 $1/2$ 升至 $1$",
+          "w1": "三者相互独立，给定 $A\\cap B$ 后 $C$ 的概率仍为 $1/2$",
+          "w2": "三者两两独立，故给定 $A\\cap B$ 后 $C$ 的概率不变",
+          "w3": "三重交非空，所以三者不可能两两独立，且 $P(C\\mid A\\cap B)=1/4$",
+          "reason": "各事件占两面，任意一对的交都只占一面。三重交概率为 $1/4$，与相互独立时应得的 $1/8$ 不同。给定前两者的交后只剩标号四，它属于 $C$。"
         }
       ],
       "stem_zh_template": "{sc}。以下哪一项成立？",
@@ -13145,7 +13145,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t11.s3",
           "answer_type": "choice",
-          "prompt_zh": "在 $P((A\\cup B)\\cap C)$ 的容斥展开中，从 $P(AC)+P(BC)$ 还应扣除什么？",
+          "prompt_zh": "记 $AC=A\\cap C$ 等。对任意三个事件，在 $P((A\\cup B)\\cap C)$ 的容斥展开中，从 $P(AC)+P(BC)$ 还应扣除什么？",
           "action_zh": "重复计数的区域是两个交集的公共部分，同时属于三个事件。",
           "why_zh": "重复计数的区域是两个交集的公共部分，同时属于三个事件。",
           "checker": "choice.exact_with_misconception",
@@ -13168,7 +13168,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看两个组合分别涉及哪些事件，检查能否分成互不重叠的两组。"
+              "prompt_zh": "把外面的交分配进括号，分别列出两个较小事件。如果一个结果被两者同时计入，它必须满足哪些条件？"
             },
             {
               "level": 2,
@@ -13318,12 +13318,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否用两两独立直接拆出三重交的概率？",
+            "point_zh": "编号四属于两个集合，在写集合的并时应列几次？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "取几个事件的补会破坏原有的相互独立性吗？",
+            "point_zh": "这里每个编号的概率是多少？",
             "required": true
           }
         ],
@@ -13356,18 +13356,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看两个组合分别涉及哪些事件，检查能否分成互不重叠的两组。"
+                "prompt_zh": "按各个面上的编号逐一做标记，保留能满足至少一个集合要求的数字。重复的编号只算作同一结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否用两两独立直接拆出三重交的概率？",
+                "prompt_zh": "编号四属于两个集合，在写集合的并时应列几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，成对检验已经足够",
-                  "不能，三重交是单独条件"
+                  "两次，在每个事件里各占一项",
+                  "一次，集合元素不按出现次数重复列出"
                 ],
-                "sub_expected": "不能，三重交是单独条件",
+                "sub_expected": "一次，集合元素不按出现次数重复列出",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13405,18 +13405,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看两个组合分别涉及哪些事件，检查能否分成互不重叠的两组。"
+                "prompt_zh": "独立性需要对新事件及第三事件重新检验。先列出它们共有的编号，另算各自的概率，再作比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取几个事件的补会破坏原有的相互独立性吗？",
+                "prompt_zh": "这里每个编号的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，除非各事件等可能",
-                  "不会，展开差集后仍能提出对应因子"
+                  "三分之一，因为题中定义了三个事件",
+                  "四分之一，因为四张卡片等可能"
                 ],
-                "sub_expected": "不会，展开差集后仍能提出对应因子",
+                "sub_expected": "四分之一，因为四张卡片等可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13457,7 +13457,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "相互独立事件的分组组合运算独立性（如 $A\\cup B$ 与 $C$）",
+      "name_zh": "相互独立事件分组后组合事件的独立性",
       "problem_id": "bank_u_prob_u01_t11_s3",
       "atlas_kc_id": "u_prob.u01.t11.s3",
       "supports_unseen_transfer": true,
@@ -13541,7 +13541,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t12.s1",
           "answer_type": "choice",
-          "prompt_zh": "有 $n$ 次独立、成功概率相同的试验。给定恰有 $k$ 次成功，为什么计数时用组合数？",
+          "prompt_zh": "在 $n$ 次独立的二元试验中，每次成功概率相同。统计恰好成功 $k$ 次（$0\\le k\\le n$）的不同成败序列时，为什么使用组合数？",
           "action_zh": "选出的下标决定哪些次成功，其余位置都失败。成功下标内部的排列不产生新结果。",
           "why_zh": "选出的下标决定哪些次成功，其余位置都失败。成功下标内部的排列不产生新结果。",
           "checker": "choice.exact_with_misconception",
@@ -13553,7 +13553,7 @@
             "A": "同一组成功位置还要按成功顺序排列",
             "B": "每一组成功位置确定一个不同序列",
             "C": "不需要指定成功位置",
-            "D": "每组位置都只能出现一次试验"
+            "D": "可以把同一次试验的位置重复选入成功位置组"
           },
           "distractor_misconceptions": {
             "A": "up_bernoulli_order_combo_miss",
@@ -13564,7 +13564,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分某一固定序列与满足次数要求的全部序列。"
+              "prompt_zh": "把每次试验的位置编号，先圈出要成功的下标。把同一组已圈下标换个次序书写，会不会改变成败记录？"
             },
             {
               "level": 2,
@@ -13714,12 +13714,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "不放回抽牌会保留各牌相同的初始边缘分布，这能直接保证每次抽到红桃相互独立吗？",
+            "point_zh": "两次都未命中与至少一次未命中是同一个事件吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一个指定序列的概率还要乘成功位置的选择数吗？",
+            "point_zh": "如果前七发已命中四次，第八发再命中能否满足题意？",
             "required": true
           }
         ],
@@ -13752,18 +13752,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分某一固定序列与满足次数要求的全部序列。"
+                "prompt_zh": "先由命中概率求单次未命中的概率。检查“两次都没命中”要求的是交还是并，再决定如何合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不放回抽牌会保留各牌相同的初始边缘分布，这能直接保证每次抽到红桃相互独立吗？",
+                "prompt_zh": "两次都未命中与至少一次未命中是同一个事件吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，条件下的花色比例会变化",
-                  "能，各次的边缘概率相同"
+                  "不同，恰有一次命中只符合后一种描述",
+                  "相同，都可以只检查第一发"
                 ],
-                "sub_expected": "不能，条件下的花色比例会变化",
+                "sub_expected": "不同，恰有一次命中只符合后一种描述",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13801,18 +13801,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分某一固定序列与满足次数要求的全部序列。"
+                "prompt_zh": "把最后一发单独列出。为让它恰好成为第四次命中，判断前七发成功与失败各有几次，再数其中的可行位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个指定序列的概率还要乘成功位置的选择数吗？",
+                "prompt_zh": "如果前七发已命中四次，第八发再命中能否满足题意？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不乘，位置已固定",
-                  "要乘，成功概率相同就要乘"
+                  "不能，第四次命中已经提前发生",
+                  "可以，条件只要求第八发命中"
                 ],
-                "sub_expected": "不乘，位置已固定",
+                "sub_expected": "不能，第四次命中已经提前发生",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13854,7 +13854,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "伯努利试验“独立+同概率 $p$”前提识别与单点公式 $\\binom{n}{k}p^k(1-p)^{n-k}$",
+      "name_zh": "独立重复伯努利试验及成功次数的概率",
       "problem_id": "bank_u_prob_u01_t12_s1",
       "atlas_kc_id": "u_prob.u01.t12.s1",
       "supports_unseen_transfer": true,
@@ -13961,7 +13961,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出连通路径，检查元件是否被多条路径共用。"
+              "prompt_zh": "只考察桥接元件自己的通断状态。检验选出的两类既没有重复，也没有遗漏任何整套元件的配置。"
             },
             {
               "level": 2,
@@ -14111,12 +14111,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "并联支路全部失效时系统还会正常吗？",
+            "point_zh": "串联中的一个模块正常、另一个模块断开，系统还有完整通路吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两条路径若共用一条边，可直接把它们当独立支路吗？",
+            "point_zh": "两个模块中是否存在同一个元件被两边同时使用？",
             "required": true
           }
         ],
@@ -14149,18 +14149,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出连通路径，检查元件是否被多条路径共用。"
+                "prompt_zh": "先用两个模块是否正常写出整个串联系统正常的条件。再给这个条件取补，核实同时失效的情况是否也算在内。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "并联支路全部失效时系统还会正常吗？",
+                "prompt_zh": "串联中的一个模块正常、另一个模块断开，系统还有完整通路吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，失效概率可以相加",
-                  "不会，已无可用支路"
+                  "有，一个模块正常就能单独维持串联系统",
+                  "没有，经过断开模块的通路已被切断"
                 ],
-                "sub_expected": "不会，已无可用支路",
+                "sub_expected": "没有，经过断开模块的通路已被切断",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14198,18 +14198,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出连通路径，检查元件是否被多条路径共用。"
+                "prompt_zh": "分两层建模。先对一对并联元件求模块正常的概率，再检查两个模块能否用独立性相乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条路径若共用一条边，可直接把它们当独立支路吗？",
+                "prompt_zh": "两个模块中是否存在同一个元件被两边同时使用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定能，只要各元件独立",
-                  "通常不能，共用元件使通断有关联"
+                  "没有，四个独立元件按两两分组，两个模块用不同元件",
+                  "有，串联意味着必须共用一个内部元件"
                 ],
-                "sub_expected": "通常不能，共用元件使通断有关联",
+                "sub_expected": "没有，四个独立元件按两两分组，两个模块用不同元件",
                 "sub_checker": "check_closed_choice"
               },
               {

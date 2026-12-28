@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t01",
-      "name_zh": "数学期望作为概率质量重心直觉与离散/连续定义公式",
+      "name_zh": "期望的重心解释与离散、连续情形的定义",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -32,8 +32,7 @@
       ],
       "misconception_codes": [
         "up_expect_var_e_x2_err",
-        "up_pmf_pdf_norm_const",
-        "domain_boundary_omitted"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -51,7 +50,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t01",
-      "name_zh": "离散分布律与分段连续密度（含对称简化）数学期望精确计算",
+      "name_zh": "离散分布与分段密度的期望及对称简化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -150,7 +149,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t01",
-      "name_zh": "非负随机变量尾积分期望公式 $E(X)=\\int_0^\\infty P(X>t)\\,dt$ 技巧",
+      "name_zh": "非负随机变量期望的尾积分公式",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -262,7 +261,6 @@
       ],
       "misconception_codes": [
         "up_expect_prod_nonindep",
-        "formula_misapplied",
         "up_var_scale_no_square"
       ],
       "verifier_binding": {
@@ -326,7 +324,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t03",
-      "name_zh": "示性随机变量 $I_A$ 满足 $E(I_A)=P(A)$ 构造思想",
+      "name_zh": "用示性变量的期望计算事件概率",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -394,8 +392,7 @@
       ],
       "misconception_codes": [
         "up_expect_prod_nonindep",
-        "up_sampling_replace_mix",
-        "formula_misapplied"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -413,7 +410,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t03",
-      "name_zh": "非独立超几何分布借助指示变量拆解求期望 $nM/N$",
+      "name_zh": "用示性变量求不放回抽样的超几何期望",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -547,7 +544,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t04",
-      "name_zh": "利用常见分布期望方差反推二阶矩 $E(X^2)=\\mathrm{Var}(X)+[E(X)]^2$",
+      "name_zh": "用均值和方差反求二阶原点矩",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -634,7 +631,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t05",
-      "name_zh": "用计算公式 $\\mathrm{Var}(X)=E(X^2)-[E(X)]^2$ 算离散与连续方差",
+      "name_zh": "用一阶和二阶原点矩求离散与连续变量的方差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -721,7 +718,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t05",
-      "name_zh": "混合型分布与分段函数分布的方差精准分步计算",
+      "name_zh": "分段函数与混合型分布的方差计算",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -763,7 +760,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t06",
-      "name_zh": "$\\mathrm{Var}(aX+b)=a^2\\mathrm{Var}(X)$（系数必平方、平移常数消去）",
+      "name_zh": "仿射变换中缩放和平移对方差的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -788,8 +785,7 @@
       ],
       "misconception_codes": [
         "up_var_scale_no_square",
-        "up_expect_var_e_x2_err",
-        "formula_misapplied"
+        "up_expect_var_e_x2_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -940,7 +936,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t07",
-      "name_zh": "由离散联合表或非矩形连续密度计算 $\\mathrm{Cov}(X,Y)$",
+      "name_zh": "由联合分布表或非矩形区域上的密度求协方差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -985,7 +981,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t07",
-      "name_zh": "协方差双线性展开 $\\mathrm{Cov}(aX+bY, cU+dV)$ 化简（不靠积分）",
+      "name_zh": "用协方差的双线性展开线性组合",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1029,7 +1025,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t07",
-      "name_zh": "用 $X+Y$ 与 $X-Y$ 协方差为 0 判等方差（如正态变换构造独立变量）",
+      "name_zh": "和差的协方差、等方差与正态特例",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1071,7 +1067,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t08",
-      "name_zh": "和差方差 $\\mathrm{Var}(X\\pm Y)=\\mathrm{Var}(X)+\\mathrm{Var}(Y)\\pm 2\\mathrm{Cov}(X,Y)$",
+      "name_zh": "两个随机变量的和差方差与协方差项",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1116,7 +1112,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t08",
-      "name_zh": "二元/三元线性组合方差 $\\mathrm{Var}(aX+bY)$ 完整展开与交叉项符号",
+      "name_zh": "二元与三元线性组合的方差和交叉项",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1141,8 +1137,7 @@
       ],
       "misconception_codes": [
         "up_var_sum_drop_cov",
-        "up_var_scale_no_square",
-        "sign_inversion"
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1160,7 +1155,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t08",
-      "name_zh": "独立同分布样本均值方差 $\\mathrm{Var}(\\bar{X})=\\sigma^2/n$ 的精确推导",
+      "name_zh": "独立同分布样本均值的方差推导",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1248,7 +1243,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t09",
-      "name_zh": "相关系数 $\\rho_{XY}=\\frac{\\mathrm{Cov}(X,Y)}{\\sqrt{D(X)}\\sqrt{D(Y)}}$ 无量纲化与 $\\lvert\\rho\\rvert\\le 1$",
+      "name_zh": "相关系数的无量纲化与绝对值上界",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1290,7 +1285,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t09",
-      "name_zh": "线性变换不变性与符号律 $\\rho_{aX+b,cY+d}=\\mathrm{sgn}(ac)\\rho_{XY}$",
+      "name_zh": "非退化仿射变换对相关系数符号的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1377,7 +1372,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t10",
-      "name_zh": "$k$ 阶原点矩 $A_k=E(X^k)$ 与中心矩 $B_k=E[(X-\\mu)^k]$ 区分及高阶矩计算",
+      "name_zh": "原点矩、中心矩与高阶矩的计算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1419,7 +1414,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u05",
       "topic_id": "u_prob.u05.t10",
-      "name_zh": "标准正态各阶原点矩递推（奇阶为 0，偶阶 $(2k-1)!!$）与三阶/四阶矩",
+      "name_zh": "标准正态原点矩的递推与奇偶性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,

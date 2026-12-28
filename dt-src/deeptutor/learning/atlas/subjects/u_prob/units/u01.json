@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t01",
-      "name_zh": "样本空间 $\\Omega$、基本事件与随机事件集合表征",
+      "name_zh": "样本空间、基本事件与随机事件的集合表示",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -29,8 +29,7 @@
       ],
       "misconception_codes": [
         "up_event_op_demorgan_err",
-        "up_prob_out_of_bounds",
-        "domain_boundary_omitted"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -205,7 +204,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t02",
-      "name_zh": "由公理推导出对立事件与单调性 $P(A)\\le P(B)$ 计算",
+      "name_zh": "对立事件的概率与概率的单调性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -293,7 +292,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t03",
-      "name_zh": "两事件加法容斥 $P(A\\cup B)=P(A)+P(B)-P(AB)$ 与差事件",
+      "name_zh": "两事件的加法公式与差事件概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -425,7 +424,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t04",
-      "name_zh": "古典概型“有限性+等可能性”前提检验（防非等可能误数）",
+      "name_zh": "古典概型的有限性与等可能性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -514,8 +513,7 @@
       ],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_sampling_replace_mix",
-        "domain_boundary_omitted"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -534,7 +532,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t04",
-      "name_zh": "错排/全不配对与正难则反对立事件计数技巧",
+      "name_zh": "错排、全不配对与对立事件计数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -642,8 +640,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_sampling_replace_mix",
-        "up_hypergeom_vs_binom_cond",
-        "domain_boundary_omitted"
+        "up_hypergeom_vs_binom_cond"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -707,7 +704,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t05",
-      "name_zh": "抽签先后顺序无关性（对称性）证明与速算",
+      "name_zh": "等可能不放回抽签的次序与对称性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -773,8 +770,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_pmf_pdf_norm_const",
-        "domain_boundary_omitted"
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -860,8 +856,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_joint_pdf_region_lim",
-        "domain_boundary_omitted"
+        "up_joint_pdf_region_lim"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -880,7 +875,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t07",
-      "name_zh": "条件概率缩减样本空间本质及 $P(A\\mid B)$ 与 $P(AB)$ 辨析",
+      "name_zh": "条件概率与交事件概率的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -926,8 +921,7 @@
       ],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_bayes_inverse_confusion",
-        "domain_boundary_omitted"
+        "up_bayes_inverse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -945,7 +939,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t07",
-      "name_zh": "条件概率定义计算与多阶段链式乘法公式 $P(ABC)$",
+      "name_zh": "条件概率的计算与多事件乘法公式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -989,7 +983,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t07",
-      "name_zh": "条件概率空间满足概率公理（如 $P(A\\cup B\\mid C)$ 容斥）",
+      "name_zh": "条件概率的公理性质与容斥公式",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1055,8 +1049,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_sampling_replace_mix",
-        "converse_confusion"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1074,7 +1067,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t08",
-      "name_zh": "完备事件组（两两互斥且并集为 $\\Omega$）合法性核验",
+      "name_zh": "完备事件组的互斥性与覆盖条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1118,7 +1111,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t08",
-      "name_zh": "由原因推结果：全概率公式精确分数树状求解",
+      "name_zh": "用全概率公式与概率树计算结果概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1206,7 +1199,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t09",
-      "name_zh": "先验概率、似然与后验概率结构（区分 $P(D\\mid +)$ 与 $P(+\\mid D)$）",
+      "name_zh": "先验概率、似然与后验概率的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1381,7 +1374,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t10",
-      "name_zh": "正概率事件“相互独立”与“互不相容”不可共存本质辨析",
+      "name_zh": "正概率事件的互斥性与独立性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1437,7 +1430,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t10",
-      "name_zh": "利用 $P(AB)=P(A)P(B)$ 判定独立性与求并/差概率",
+      "name_zh": "用乘积公式判独立性并求并集与差集的概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1482,7 +1475,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t10",
-      "name_zh": "独立性向对立事件传递（$A\\perp B \\implies A\\perp \\bar{B}, \\bar{A}\\perp\\bar{B}$）",
+      "name_zh": "取对立事件后独立性如何变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1547,8 +1540,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_prob_out_of_bounds",
-        "converse_confusion"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1567,7 +1559,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t11",
-      "name_zh": "三事件两两独立与相互独立（四等式）的区别及伯恩斯坦反例",
+      "name_zh": "三事件的两两独立、相互独立与伯恩斯坦反例",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1592,8 +1584,7 @@
       ],
       "misconception_codes": [
         "up_pairwise_vs_mutual_indep",
-        "up_indep_vs_mut_excl",
-        "converse_confusion"
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1612,7 +1603,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t11",
-      "name_zh": "$n$ 个独立事件“至少发生一个”的 $1-\\prod(1-p_i)$ 速算",
+      "name_zh": "相互独立事件中至少一个发生的概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1656,7 +1647,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t11",
-      "name_zh": "相互独立事件的分组组合运算独立性（如 $A\\cup B$ 与 $C$）",
+      "name_zh": "相互独立事件分组后组合事件的独立性",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1698,7 +1689,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t12",
-      "name_zh": "伯努利试验“独立+同概率 $p$”前提识别与单点公式 $\\binom{n}{k}p^k(1-p)^{n-k}$",
+      "name_zh": "独立重复伯努利试验及成功次数的概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1721,8 +1712,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_bernoulli_order_combo_miss",
-        "up_sampling_replace_mix",
-        "domain_boundary_omitted"
+        "up_sampling_replace_mix"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1787,7 +1777,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t12",
-      "name_zh": "比赛“五局三胜/抢七”末局锁定胜负条件的伯努利变式",
+      "name_zh": "固定胜局制比赛的终局条件与概率",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,

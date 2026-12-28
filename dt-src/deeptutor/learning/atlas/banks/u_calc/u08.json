@@ -688,7 +688,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找到一个非零分量作基准，检验同一个系数能否匹配其余全部分量。"
+              "prompt_zh": "把两个非零向量的起点移到一起，想想它们的终点可能分别落在同一直线的哪两侧。"
             },
             {
               "level": 2,
@@ -838,12 +838,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两向量有一个共同的零分量，可否直接把该项之比当成 1？",
+            "point_zh": "若 $a\\ne0$，$a\\cdot a$ 的符号怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两向量各坐标的绝对值相同，能否保证平行？",
+            "point_zh": "将一个向量乘以正数再归一化，所得单位向量会变吗？",
             "required": true
           }
         ],
@@ -853,47 +853,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "对两个非零向量，平行时它们的夹角有哪些可能？",
-            "action_zh": "平行既允许同向又允许反向，且零向量的夹角没有定义。",
-            "why_zh": "平行既允许同向又允许反向，且零向量的夹角没有定义。",
+            "prompt_zh": "已知 $a,b$ 是平行非零向量，且 $a\\cdot b<0$。写成 $b=\\lambda a$ 时，$\\lambda$ 满足什么条件？",
+            "action_zh": "代入点积后得到比例系数乘第一个向量模长的平方。平方严格为正，所以符号由系数决定，平行不要求等长。",
+            "why_zh": "代入点积后得到比例系数乘第一个向量模长的平方。平方严格为正，所以符号由系数决定，平行不要求等长。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "只能是 $0$",
-              "B": "$0$ 或 $\\pi$",
-              "C": "只能是 $\\pi/2$",
-              "D": "只能是 $\\pi$"
+              "A": "严格小于零，大小由模长比决定",
+              "B": "一定等于负一，与长度无关",
+              "C": "等于零，因为两向量的叉积为零",
+              "D": "严格大于零，因为两个模长都是正数"
             },
             "distractor_misconceptions": {
-              "A": "uc_vec_dot_vs_cross_mix",
-              "C": "uc_vec_unit_dir_cos_err",
+              "B": "uc_vec_unit_dir_cos_err",
+              "C": "uc_vec_dot_vs_cross_mix",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到一个非零分量作基准，检验同一个系数能否匹配其余全部分量。"
+                "prompt_zh": "把第二个向量换成标量乘第一个向量，找出点积中唯一可能为负的因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两向量有一个共同的零分量，可否直接把该项之比当成 1？",
+                "prompt_zh": "若 $a\\ne0$，$a\\cdot a$ 的符号怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，零除以零无定义",
-                  "可以，分子和分母相同"
+                  "严格为正，是模长的平方",
+                  "可能为负，若分量都是负数"
                 ],
-                "sub_expected": "不能，零除以零无定义",
+                "sub_expected": "严格为正，是模长的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "平行既允许同向又允许反向，且零向量的夹角没有定义。 对应结论为“$0$ 或 $\\pi$”。"
+                "prompt_zh": "代入点积后得到比例系数乘第一个向量模长的平方。平方严格为正，所以符号由系数决定，平行不要求等长。 对应结论为“严格小于零，大小由模长比决定”。"
               }
             ]
           },
@@ -925,18 +925,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到一个非零分量作基准，检验同一个系数能否匹配其余全部分量。"
+                "prompt_zh": "分别除以各自的正模长，比较原比例系数与其绝对值，判断两个单位向量的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两向量各坐标的绝对值相同，能否保证平行？",
+                "prompt_zh": "将一个向量乘以正数再归一化，所得单位向量会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，一个坐标单独变号就可能破坏平行",
-                  "能，三个比值的绝对值都是 1"
+                  "会，所有缩放都会反转方向",
+                  "不会，正的倍数与模长中的倍数相消"
                 ],
-                "sub_expected": "不能，一个坐标单独变号就可能破坏平行",
+                "sub_expected": "不会，正的倍数与模长中的倍数相消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1081,7 +1081,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较点积的坐标式与几何式。涉及夹角时需要两向量都非零。"
+              "prompt_zh": "将两个向量按标准基展开，先看不同基向量的内积能否贡献非零项。"
             },
             {
               "level": 2,
@@ -1231,12 +1231,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非零向量与自身点积为几何上的什么量？",
+            "point_zh": "两个非零向量的模长之积能等于零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在保持两向量方向不变时，将其中一个模长加倍，点积怎样变化？",
+            "point_zh": "叉积模反映的是两向量所张平行四边形的哪个量？",
             "required": true
           }
         ],
@@ -1246,47 +1246,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "在标准正交坐标系中，点积 $a\\cdot b$ 计算时如何配对坐标？",
-            "action_zh": "标准基之间的点积在同一方向上为 1，不同方向间为 0。",
-            "why_zh": "标准基之间的点积在同一方向上为 1，不同方向间为 0。",
+            "prompt_zh": "若 $a,b$ 非零且 $a\\cdot b=-|a||b|$，其夹角在 $[0,\\pi]$ 中取什么值？",
+            "action_zh": "用两个正模长的乘积去除点积，得到夹角的余弦。指定角度范围内余弦取最小值只在右端发生。",
+            "why_zh": "用两个正模长的乘积去除点积，得到夹角的余弦。指定角度范围内余弦取最小值只在右端发生。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "交叉相乘再相减",
-              "B": "各分量相加后再把两个和相乘",
-              "C": "只用绝对值最大的分量相乘",
-              "D": "对应分量相乘再求和"
+              "A": "$2\\pi/3$，点积为负便取钝角",
+              "B": "零，方向一致",
+              "C": "$\\pi/2$，点积与叉积相同",
+              "D": "$\\pi$，余弦为负一"
             },
             "distractor_misconceptions": {
-              "A": "uc_vec_dot_vs_cross_mix",
+              "A": "coefficient_dropped",
               "B": "uc_vec_unit_dir_cos_err",
-              "C": "coefficient_dropped"
+              "C": "uc_vec_dot_vs_cross_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较点积的坐标式与几何式。涉及夹角时需要两向量都非零。"
+                "prompt_zh": "将点积除以长度乘积，再结合向量夹角的约定区间反求角度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非零向量与自身点积为几何上的什么量？",
+                "prompt_zh": "两个非零向量的模长之积能等于零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "模长",
-                  "模长的平方"
+                  "能，方向相反时会抵消",
+                  "不能，两者的模长都严格为正"
                 ],
-                "sub_expected": "模长的平方",
+                "sub_expected": "不能，两者的模长都严格为正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "标准基之间的点积在同一方向上为 1，不同方向间为 0。 对应结论为“对应分量相乘再求和”。"
+                "prompt_zh": "用两个正模长的乘积去除点积，得到夹角的余弦。指定角度范围内余弦取最小值只在右端发生。 对应结论为“$\\pi$，余弦为负一”。"
               }
             ]
           },
@@ -1318,18 +1318,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较点积的坐标式与几何式。涉及夹角时需要两向量都非零。"
+                "prompt_zh": "在叉积模公式中使用已知夹角，注意点积与叉积所用的三角函数不同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在保持两向量方向不变时，将其中一个模长加倍，点积怎样变化？",
+                "prompt_zh": "叉积模反映的是两向量所张平行四边形的哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持不变",
-                  "变为原来的 2 倍"
+                  "周长，只与两条边长有关",
+                  "面积，含有正弦因子"
                 ],
-                "sub_expected": "变为原来的 2 倍",
+                "sub_expected": "面积，含有正弦因子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1367,7 +1367,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "数量积坐标式与几何式（标量结果、正交充要 $\\vec{a}\\cdot\\vec{b}=0$）",
+      "name_zh": "数量积的坐标式、几何意义与正交判据",
       "problem_id": "bank_u_calc_u08_t02_s1",
       "atlas_kc_id": "u_calc.u08.t02.s1",
       "supports_unseen_transfer": true,
@@ -1779,7 +1779,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在乘积中找出所有交叉项，遇到功则用力在位移方向的分量。"
+              "prompt_zh": "把向量在正交基下展开，比较自身的点积和勾股定理中各分量的平方和。"
             },
             {
               "level": 2,
@@ -1929,12 +1929,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个不为零的向量点积是否可能小于零？",
+            "point_zh": "夹角为钝角，两个非零向量点积能否为正？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "恒力与位移正交时功是多少？",
+            "point_zh": "将一个向量放大两倍，它与自身的点积放大多少倍？",
             "required": true
           }
         ],
@@ -1944,47 +1944,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "用点积求实向量 $v$ 的模长，应对哪个量开平方？",
-            "action_zh": "向量与自身的点积是各坐标的平方和，非负平方根才是长度。",
-            "why_zh": "向量与自身的点积是各坐标的平方和，非负平方根才是长度。",
+            "prompt_zh": "已知两向量模长依次为一和二，夹角 $2\\pi/3$，它们的点积是多少？",
+            "action_zh": "用两模长的乘积乘夹角余弦。夹角在第二象限，余弦为负，绝对值为二分之一。",
+            "why_zh": "用两模长的乘积乘夹角余弦。夹角在第二象限，余弦为负，绝对值为二分之一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$v\\cdot v$",
-              "B": "$v\\times v$",
-              "C": "各分量绝对值之和",
-              "D": "各分量平方的平均值"
+              "A": "负二分之一",
+              "B": "$\\sqrt3$",
+              "C": "正一",
+              "D": "负一"
             },
             "distractor_misconceptions": {
+              "A": "coefficient_dropped",
               "B": "uc_vec_dot_vs_cross_mix",
-              "C": "coefficient_dropped",
-              "D": "uc_vec_unit_dir_cos_err"
+              "C": "uc_vec_unit_dir_cos_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在乘积中找出所有交叉项，遇到功则用力在位移方向的分量。"
+                "prompt_zh": "分别记录模长乘积和夹角余弦，先由角度范围预判点积的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个不为零的向量点积是否可能小于零？",
+                "prompt_zh": "夹角为钝角，两个非零向量点积能否为正？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能，模长均为正",
-                  "可能，夹角大于直角时为负"
+                  "不能，余弦严格为负",
+                  "能，长度的乘积始终为正"
                 ],
-                "sub_expected": "可能，夹角大于直角时为负",
+                "sub_expected": "不能，余弦严格为负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向量与自身的点积是各坐标的平方和，非负平方根才是长度。 对应结论为“$v\\cdot v$”。"
+                "prompt_zh": "用两模长的乘积乘夹角余弦。夹角在第二象限，余弦为负，绝对值为二分之一。 对应结论为“负一”。"
               }
             ]
           },
@@ -2016,18 +2016,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在乘积中找出所有交叉项，遇到功则用力在位移方向的分量。"
+                "prompt_zh": "把和向量与自身做点积，分别计算两项平方与两项交叉项，最后从模长平方回到模长。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "恒力与位移正交时功是多少？",
+                "prompt_zh": "将一个向量放大两倍，它与自身的点积放大多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "力的模乘位移的模",
-                  "零"
+                  "四倍，两个因子都放大",
+                  "两倍，只算一次缩放"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "四倍，两个因子都放大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2065,7 +2065,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "点积分配律计算向量模长 $\\lvert\\lambda\\vec{a}+\\mu\\vec{b}\\rvert$ 与物理恒力做功",
+      "name_zh": "用点积分配律求向量模长与恒力做功",
       "problem_id": "bank_u_calc_u08_t02_s3",
       "atlas_kc_id": "u_calc.u08.t02.s3",
       "supports_unseen_transfer": true,
@@ -2172,7 +2172,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判断叉积是否为零，非零时再用右手次序判断方向。"
+              "prompt_zh": "让右手四指从第一个基向量卷向第二个，观察拇指在第三条坐标轴上的指向。"
             },
             {
               "level": 2,
@@ -2370,12 +2370,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "叉积为零时能否仍按右手法确定其方向？",
+            "point_zh": "叉积的结果是数还是向量？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "展开第一行的三个代数余子式时，符号顺序如何？",
+            "point_zh": "若 $a,b$ 不平行，交换叉积的因子后，模长与方向如何变化？",
             "required": true
           }
         ],
@@ -2385,47 +2385,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "在右手标准正交基 $i,j,k$ 中，$i\\times j$ 等于什么？",
-            "action_zh": "两因子正交且模为 1，右手四指从第一方向转向第二方向，拇指指向第三方向。",
-            "why_zh": "两因子正交且模为 1，右手四指从第一方向转向第二方向，拇指指向第三方向。",
+            "prompt_zh": "对空间向量 $a,b$，把 $(a+b)\\times(a-b)$ 逐项展开且尚未交换因子，交叉的两项之和是哪一个？",
+            "action_zh": "叉积对两个位置都满足分配律。负号只来自第二个括号中的负项，两个乘积的左右因子要保持原顺序。",
+            "why_zh": "叉积对两个位置都满足分配律。负号只来自第二个括号中的负项，两个乘积的左右因子要保持原顺序。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$-k$",
-              "B": "$i$",
-              "C": "$k$",
-              "D": "零向量"
+              "A": "$-a\\times b+b\\times a$",
+              "B": "$-a\\cdot b+b\\cdot a$",
+              "C": "$a\\times b-b\\times a$",
+              "D": "$-a\\times b$"
             },
             "distractor_misconceptions": {
-              "A": "uc_vec_dot_vs_cross_mix",
-              "B": "uc_cross_prod_sign_err",
+              "B": "uc_vec_dot_vs_cross_mix",
+              "C": "uc_cross_prod_sign_err",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断叉积是否为零，非零时再用右手次序判断方向。"
+                "prompt_zh": "将两个括号的项逐对配起来，只选来自不同向量的组合，保留顺序和正负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "叉积为零时能否仍按右手法确定其方向？",
+                "prompt_zh": "叉积的结果是数还是向量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，零向量没有确定方向",
-                  "能，由第一个因子决定"
+                  "实数，可以像点积那样交换次序",
+                  "向量，方向还与因子次序有关"
                 ],
-                "sub_expected": "不能，零向量没有确定方向",
+                "sub_expected": "向量，方向还与因子次序有关",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两因子正交且模为 1，右手四指从第一方向转向第二方向，拇指指向第三方向。 对应结论为“$k$”。"
+                "prompt_zh": "叉积对两个位置都满足分配律。负号只来自第二个括号中的负项，两个乘积的左右因子要保持原顺序。 对应结论为“$-a\\times b+b\\times a$”。"
               }
             ]
           },
@@ -2457,18 +2457,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断叉积是否为零，非零时再用右手次序判断方向。"
+                "prompt_zh": "先由自身叉积为零消掉同类因子，再把两项都按同一因子次序表示，检查反交换产生的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开第一行的三个代数余子式时，符号顺序如何？",
+                "prompt_zh": "若 $a,b$ 不平行，交换叉积的因子后，模长与方向如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正、负、正",
-                  "全为正"
+                  "模长变为两倍，方向不变",
+                  "模长不变，方向相反"
                 ],
-                "sub_expected": "正、负、正",
+                "sub_expected": "模长不变，方向相反",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2506,7 +2506,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "向量积右手定则、反交换律 $\\vec{a}\\times\\vec{b}=-\\vec{b}\\times\\vec{a}$ 与平行判据",
+      "name_zh": "向量积的右手定则、反交换律与平行判据",
       "problem_id": "bank_u_calc_u08_t03_s1",
       "atlas_kc_id": "u_calc.u08.t03.s1",
       "supports_unseen_transfer": true,
@@ -3769,12 +3769,12 @@
           "reason": "平行六面体体积等于底面积乘高。四面体底面积减半，同底同高的锥体再乘 $1/3$。"
         },
         {
-          "sc": "利用混合积判定空间三个向量 $\\vec{a}, \\vec{b}, \\vec{c}$ 共面的充要条件",
-          "ok": "$\\vec{a}, \\vec{b}, \\vec{c}$ 共面当且仅当混合积 $[\\vec{a}\\,\\vec{b}\\,\\vec{c}] = 0$，即以三者坐标为行的三阶行列式为零",
-          "w1": "三向量共面当且仅当 $\\vec{a}\\cdot\\vec{b} + \\vec{b}\\cdot\\vec{c} + \\vec{c}\\cdot\\vec{a} = 0$",
-          "w2": "三向量共面当且仅当 $(\\vec{a}\\times\\vec{b})\\times\\vec{c} = \\vec{0}$",
-          "w3": "混合积为零仅说明三个向量两两垂直",
-          "reason": "行列式为零恰好对应三个向量线性相关，张成的空间维数至多为 2。"
+          "sc": "以 $\\vec a,\\vec b,\\vec c$ 为三条棱，如何用混合积与共面性判断所成平行六面体的体积是否为零",
+          "ok": "体积为 $|[\\vec a\\vec b\\vec c]|$，其为零恰好等价于三个向量共面，包括向量为零的情形",
+          "w1": "体积为零当且仅当 $(\\vec a\\times\\vec b)\\times\\vec c=\\vec0$",
+          "w2": "若三个向量的长度都非零，退化的必要条件是三者两两平行",
+          "w3": "只要三向量两两垂直，混合积就等于零",
+          "reason": "混合积等于以三个向量的坐标为行的行列式。其绝对值给出体积，行列式为零等价于三向量线性相关，即它们所张成的空间维数至多为二。"
         },
         {
           "sc": "判定混合积的轮换对称性与对换反号性质",
@@ -3824,7 +3824,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用第三条棱沿底面法线的投影长度作高，再区分底面形状与是否为锥体。"
+              "prompt_zh": "分开考虑底面的两条邻边与第三条棱。两邻边的长度和夹角能决定哪个二维几何量？"
             },
             {
               "level": 2,
@@ -3974,12 +3974,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把平行四边形底面沿对角线分成两个三角形，单块面积占几分之几？",
+            "point_zh": "若将前两个向量交换，有向混合积怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "把法向量改成反向会改变几何体积吗？",
+            "point_zh": "同底同高的三棱锥与三棱柱体积之比是多少？",
             "required": true
           }
         ],
@@ -3989,47 +3989,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "有向混合积 $[a b c]$ 中，$a,b$ 是平行四边形底边。$|a\\times b|$ 在体积公式中代表什么？",
-            "action_zh": "叉积模等于两边长之积乘夹角正弦，即底乘对应的高。",
-            "why_zh": "叉积模等于两边长之积乘夹角正弦，即底乘对应的高。",
+            "prompt_zh": "取三条棱 $OA,OB,OC$，已知 $A(2,0,0),B(0,3,0),C(0,0,4)$ 且 $O$ 为原点。按该顺序的有向混合积是多少？",
+            "action_zh": "将三个向量依次排成行，得到主对角元为二、三、四的对角矩阵。混合积就是这个行列式的值。",
+            "why_zh": "将三个向量依次排成行，得到主对角元为二、三、四的对角矩阵。混合积就是这个行列式的值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "高",
-              "B": "两边之积的一半",
-              "C": "底面积",
-              "D": "一条对角线长"
+              "A": "正二十四",
+              "B": "四，直接取四面体体积",
+              "C": "负二十四",
+              "D": "十二，先把底面积减半"
             },
             "distractor_misconceptions": {
-              "A": "uc_mixed_prod_vol_orient",
-              "B": "uc_cross_prod_sign_err",
+              "B": "uc_mixed_prod_vol_orient",
+              "C": "uc_cross_prod_sign_err",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用第三条棱沿底面法线的投影长度作高，再区分底面形状与是否为锥体。"
+                "prompt_zh": "先选定三个向量的共同起点，按题定次序排成矩阵，注意是否发生换行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把平行四边形底面沿对角线分成两个三角形，单块面积占几分之几？",
+                "prompt_zh": "若将前两个向量交换，有向混合积怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三分之一",
-                  "一半"
+                  "数值和符号都保持不变",
+                  "数值变号，绝对值不变"
                 ],
-                "sub_expected": "一半",
+                "sub_expected": "数值变号，绝对值不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "叉积模等于两边长之积乘夹角正弦，即底乘对应的高。 对应结论为“底面积”。"
+                "prompt_zh": "将三个向量依次排成行，得到主对角元为二、三、四的对角矩阵。混合积就是这个行列式的值。 对应结论为“正二十四”。"
               }
             ]
           },
@@ -4061,18 +4061,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用第三条棱沿底面法线的投影长度作高，再区分底面形状与是否为锥体。"
+                "prompt_zh": "区分平行六面体和四面体。先看同高时底面从平行四边形变成三角形，再看棱柱与棱锥的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把法向量改成反向会改变几何体积吗？",
+                "prompt_zh": "同底同高的三棱锥与三棱柱体积之比是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，体积取相反数",
-                  "不会，有向量的符号会变"
+                  "一比三",
+                  "一比二"
                 ],
-                "sub_expected": "不会，有向量的符号会变",
+                "sub_expected": "一比三",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4110,7 +4110,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "平行六面体体积 $\\lvert[\\vec a\\vec b\\vec c]\\rvert$ 与同顶点三棱构成的四面体体积（前者的六分之一）",
+      "name_zh": "同顶点三棱构成的平行六面体与四面体的体积比",
       "problem_id": "bank_u_calc_u08_t04_s2",
       "atlas_kc_id": "u_calc.u08.t04.s2",
       "supports_unseen_transfer": true,
@@ -4217,7 +4217,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把三个方向排成行列式，检验是否线性相关。注意前三点也许共线。"
+              "prompt_zh": "把四个位置同时平移到一个点成为原点，想想要保留哪些相对位移。"
             },
             {
               "level": 2,
@@ -4367,12 +4367,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "前三点共线时，第四点取在直线外还能共面吗？",
+            "point_zh": "这两个差向量是否平行？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一个向量能写成另两个的线性组合时，混合积怎样？",
+            "point_zh": "若两点都在该平面中，沿法向的位移分量是多少？",
             "required": true
           }
         ],
@@ -4382,47 +4382,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "从空间四点构造三个向量来判共面，怎样选取最方便？",
-            "action_zh": "共起点的差向量保留所有四点的位置关系，也不受坐标原点平移影响。",
-            "why_zh": "共起点的差向量保留所有四点的位置关系，也不受坐标原点平移影响。",
+            "prompt_zh": "记题中四点依次为 $P,Q,R,S$。按 $\\overrightarrow{PQ}\\times\\overrightarrow{PR}$ 的顺序求叉积，坐标是多少？",
+            "action_zh": "两个差向量为 $(1,1,0)$ 和 $(0,1,1)$。按给定次序展开三个分量，中间的代数余子式要带负号。",
+            "why_zh": "两个差向量为 $(1,1,0)$ 和 $(0,1,1)$。按给定次序展开三个分量，中间的代数余子式要带负号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "只取同一三角形的三条有向边",
-              "B": "只取四个位置向量中的前三个",
-              "C": "从同一点指向其余三点",
-              "D": "任选一条边的三个倍数"
+              "A": "$(1,1,1)$",
+              "B": "$(0,1,0)$",
+              "C": "$(1,-1,1)$",
+              "D": "$(-1,1,-1)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_mixed_prod_vol_orient",
+              "A": "uc_cross_prod_sign_err",
               "B": "uc_vec_dot_vs_cross_mix",
-              "D": "uc_cross_prod_sign_err"
+              "D": "uc_mixed_prod_vol_orient"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把三个方向排成行列式，检验是否线性相关。注意前三点也许共线。"
+                "prompt_zh": "先把共同起点的坐标逐个减掉，求完叉积再与原来两向量做点积检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "前三点共线时，第四点取在直线外还能共面吗？",
+                "prompt_zh": "这两个差向量是否平行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，直线和线外一点确定平面",
-                  "不能，共线后无平面"
+                  "不平行，首分量不能按同一非零系数匹配",
+                  "平行，它们都有分量一"
                 ],
-                "sub_expected": "能，直线和线外一点确定平面",
+                "sub_expected": "不平行，首分量不能按同一非零系数匹配",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "共起点的差向量保留所有四点的位置关系，也不受坐标原点平移影响。 对应结论为“从同一点指向其余三点”。"
+                "prompt_zh": "两个差向量为 $(1,1,0)$ 和 $(0,1,1)$。按给定次序展开三个分量，中间的代数余子式要带负号。 对应结论为“$(1,-1,1)$”。"
               }
             ]
           },
@@ -4454,18 +4454,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把三个方向排成行列式，检验是否线性相关。注意前三点也许共线。"
+                "prompt_zh": "将第四点到基点的位移与所得法向量作点积，要求它落在平面方向上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个向量能写成另两个的线性组合时，混合积怎样？",
+                "prompt_zh": "若两点都在该平面中，沿法向的位移分量是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必为零",
-                  "必为正"
+                  "一，法向量规定了单位距离",
+                  "零，平面内位移与法向正交"
                 ],
-                "sub_expected": "必为零",
+                "sub_expected": "零，平面内位移与法向正交",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4503,7 +4503,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "三向量共面与空间四点共面充要条件 $[\\vec{a}\\vec{b}\\vec{c}]=0$ 含参求解",
+      "name_zh": "三向量与空间四点的共面判据及参数求解",
       "problem_id": "bank_u_calc_u08_t04_s3",
       "atlas_kc_id": "u_calc.u08.t04.s3",
       "supports_unseen_transfer": true,
@@ -4610,7 +4610,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一般式中三个变量的系数决定法向，常数项决定位置。用直线上的一点区分两种平行情形。"
+              "prompt_zh": "将候选点与已知点相连。平面内的任意位移与所给法向量应满足什么正交关系？"
             },
             {
               "level": 2,
@@ -4632,8 +4632,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s1",
+          "answer_type": "choice",
+          "prompt_zh": "平面 $\\Pi:x-2y+z=4$ 与直线 $L:(x,y,z)=(4,0,0)+t(2,1,0)$ 有多少个交点？",
+          "action_zh": "先看方向向量与法向量的点积，再检查直线基点。",
+          "why_zh": "将直线 $(4,0,0)+t(2,1,0)$ 代入平面 $x-2y+z=4$。法向量与直线方向正交只排除横截。基点也满足平面方程，代入后恒有 $4+2t-2t=4$，整条线都在平面中。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "只有基点一个交点",
+            "B": "法向量不同，无法判定",
+            "C": "没有交点，方向与平面平行",
+            "D": "有无穷多个，全线在面内"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先看方向向量与法向量的点积，再检查直线基点。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "代入直线后，平面左端关于 $t$ 的系数是哪一个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2-2=0$",
+                "$2+2=4$"
+              ],
+              "sub_expected": "$2-2=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "法向量与直线方向正交只排除横截。基点也满足平面方程，代入后恒有 $4+2t-2t=4$，整条线都在平面中。 本步应选“有无穷多个，全线在面内”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s1",
           "answer_type": "choice",
           "prompt_zh": "设方向向量与法向量均非零。分析「{sc}」，哪一项正确？",
@@ -4760,12 +4809,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "平面方程中缺少 $z$ 项，能否以 $(0,0,1)$ 为平面内方向？",
+            "point_zh": "在此直线上，参数从零变到一，纵坐标 $y$ 增加多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "平移平面而不旋转，能否保持原法向量？",
+            "point_zh": "选取参数等于零的点代入平面左侧，应与哪个数比较来判定点是否在面上？",
             "required": true
           }
         ],
@@ -4775,19 +4824,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "点 $r_0$ 与非零向量 $n$ 已知。经过该点且以 $n$ 为法向量的平面满足什么条件？",
-            "action_zh": "平面内任意两点的差向量都与法向量垂直。",
-            "why_zh": "平面内任意两点的差向量都与法向量垂直。",
+            "prompt_zh": "从直线 $(x-1)/1=y/2=(z+1)/(-1)$ 与平面 $2x-y-5=0$ 分别读出方向向量和法向量，哪一组可用？",
+            "action_zh": "令三个比值为同一参数，各坐标的一次项系数组成方向。平面法向由三个坐标项的系数组成，缺项系数取零。",
+            "why_zh": "令三个比值为同一参数，各坐标的一次项系数组成方向。平面法向由三个坐标项的系数组成，缺项系数取零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$(r-r_0)\\cdot n=0$",
-              "B": "$(r-r_0)\\times n=0$",
-              "C": "$r\\cdot n=0$ 与给定点无关",
-              "D": "$(r+r_0)\\cdot n=0$ 对任意给定点成立"
+              "A": "$(1,2,-1)$ 与 $(2,-1,0)$",
+              "B": "$(1,0,-1)$ 与 $(2,-1,0)$",
+              "C": "$(1,2,-1)$ 与 $(1,2,0)$",
+              "D": "$(1,2,1)$ 与 $(2,-1,-5)$"
             },
             "distractor_misconceptions": {
               "B": "uc_plane_line_normal_dir",
@@ -4798,24 +4847,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一般式中三个变量的系数决定法向，常数项决定位置。用直线上的一点区分两种平行情形。"
+                "prompt_zh": "将直线改写成参数式，分开识别基点与方向。再核对平面中未出现的变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面方程中缺少 $z$ 项，能否以 $(0,0,1)$ 为平面内方向？",
+                "prompt_zh": "在此直线上，参数从零变到一，纵坐标 $y$ 增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，此方向为法向量",
-                  "能，此方向与法向量正交"
+                  "零，起点的纵坐标为零",
+                  "二，由第二个分母给出"
                 ],
-                "sub_expected": "能，此方向与法向量正交",
+                "sub_expected": "二，由第二个分母给出",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "平面内任意两点的差向量都与法向量垂直。 对应结论为“$(r-r_0)\\cdot n=0$”。"
+                "prompt_zh": "令三个比值为同一参数，各坐标的一次项系数组成方向。平面法向由三个坐标项的系数组成，缺项系数取零。 对应结论为“$(1,2,-1)$ 与 $(2,-1,0)$”。"
               }
             ]
           },
@@ -4847,18 +4896,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一般式中三个变量的系数决定法向，常数项决定位置。用直线上的一点区分两种平行情形。"
+                "prompt_zh": "先算方向和法向的点积，若不能确定是包含还是严格平行，再取直线上的点代入平面。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平移平面而不旋转，能否保持原法向量？",
+                "prompt_zh": "选取参数等于零的点代入平面左侧，应与哪个数比较来判定点是否在面上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "可以"
+                  "零，比较整个方程左侧的值",
+                  "五，已减常数后再与五比较"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "零，比较整个方程左侧的值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4896,7 +4945,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "平面点法式方程与一般式法向量 $\\vec{n}=(A,B,C)$ 特殊位置识别",
+      "name_zh": "平面点法式、一般式与特殊位置的法向量",
       "problem_id": "bank_u_calc_u08_t05_s1",
       "atlas_kc_id": "u_calc.u08.t05.s1",
       "supports_unseen_transfer": true,
@@ -5003,7 +5052,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用一个基点和两个差向量建模，把所有已知点代回最后的平面方程。"
+              "prompt_zh": "回忆叉积模与夹角正弦的关系。要把叉积当作平面的法向，应先排除哪些角度？"
             },
             {
               "level": 2,
@@ -5025,8 +5074,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=(1,0,0),B=(0,1,0),C=(0,0,1)$。直线 $(1,1,1)+t(B-A)$ 与三点所定平面有何位置关系？",
+          "action_zh": "先找三点的共同坐标关系，再计算直线上每一点的坐标和。",
+          "why_zh": "取三个坐标轴的正单位点为 $A,B,C$，考察直线 $(1,1,1)+t(B-A)$。三点确定 $x+y+z=1$。直线上坐标和恒为三，方向虽在平面方向空间内，基点却不在平面中。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "在 $A$ 点相交",
+            "B": "直线沿法线方向",
+            "C": "直线完全包含在面内",
+            "D": "方向平行且没有公共点"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先找三点的共同坐标关系，再计算直线上每一点的坐标和。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "向量 $B-A$ 与 $C-A$ 的叉积是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1,1,1)$",
+                "$(1,-1,1)$"
+              ],
+              "sub_expected": "$(1,1,1)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "三点确定 $x+y+z=1$。直线上坐标和恒为三，方向虽在平面方向空间内，基点却不在平面中。 本步应选“方向平行且没有公共点”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s2",
           "answer_type": "choice",
           "prompt_zh": "对「{sc}」，选择满足全部条件的一项。",
@@ -5153,12 +5251,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "同一平面方程整体乘以负常数，还表示原平面吗？",
+            "point_zh": "这两个位移的第一分量分别是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "平面法向量的一个分量为零，点法式是否一定失效？",
+            "point_zh": "一条固定直线能给出两个独立的平面内方向吗？",
             "required": true
           }
         ],
@@ -5168,47 +5266,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "用经过同一点的两个非零方向向量 $u,v$ 确定平面时，哪一条件保证叉积可以作法向量？",
-            "action_zh": "两个方向张成平面时，叉积垂直于二者且不为零。",
-            "why_zh": "两个方向张成平面时，叉积垂直于二者且不为零。",
+            "prompt_zh": "取 $P(0,1,2),Q(1,3,4),R(2,5,6)$，比较 $\\overrightarrow{PQ}$ 与 $\\overrightarrow{PR}$，哪一项正确？",
+            "action_zh": "分别用终点坐标减去共同起点坐标，三个分量对应的比例完全相同，方向也一致。",
+            "why_zh": "分别用终点坐标减去共同起点坐标，三个分量对应的比例完全相同，方向也一致。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$u,v$ 平行",
-              "B": "两向量必须等长",
-              "C": "$u,v$ 不平行",
-              "D": "两向量的数量积必须非零"
+              "A": "两者相互垂直",
+              "B": "后者是前者的两倍",
+              "C": "两者之差为零",
+              "D": "后者是前者的负两倍"
             },
             "distractor_misconceptions": {
-              "A": "uc_cross_prod_sign_err",
-              "B": "uc_plane_line_normal_dir",
-              "D": "uc_vec_dot_vs_cross_mix"
+              "A": "uc_plane_line_normal_dir",
+              "C": "uc_vec_dot_vs_cross_mix",
+              "D": "uc_cross_prod_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用一个基点和两个差向量建模，把所有已知点代回最后的平面方程。"
+                "prompt_zh": "逐坐标计算两个位移，检查任一分量推得的比例是否对剩下分量也成立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一平面方程整体乘以负常数，还表示原平面吗？",
+                "prompt_zh": "这两个位移的第一分量分别是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，零点集相同",
-                  "否，法向反了"
+                  "零与一",
+                  "一与二"
                 ],
-                "sub_expected": "是，零点集相同",
+                "sub_expected": "一与二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个方向张成平面时，叉积垂直于二者且不为零。 对应结论为“$u,v$ 不平行”。"
+                "prompt_zh": "分别用终点坐标减去共同起点坐标，三个分量对应的比例完全相同，方向也一致。 对应结论为“后者是前者的两倍”。"
               }
             ]
           },
@@ -5240,18 +5338,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用一个基点和两个差向量建模，把所有已知点代回最后的平面方程。"
+                "prompt_zh": "把比例关系转成三点的位置关系，再想象平面绕一条固定直线旋转时哪些点保持不动。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面法向量的一个分量为零，点法式是否一定失效？",
+                "prompt_zh": "一条固定直线能给出两个独立的平面内方向吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，法向量整体非零即可",
-                  "是，每一项都要出现"
+                  "不能，直线只有一个独立方向",
+                  "能，取正向与反向即可"
                 ],
-                "sub_expected": "不一定，法向量整体非零即可",
+                "sub_expected": "不能，直线只有一个独立方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5289,7 +5387,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "过三不共线点/过一点且平行两向量求法向量并写平面方程",
+      "name_zh": "由三个不共线点或一点和两个独立方向求平面方程",
       "problem_id": "bank_u_calc_u08_t05_s2",
       "atlas_kc_id": "u_calc.u08.t05.s2",
       "supports_unseen_transfer": true,
@@ -5448,8 +5546,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $\\Pi_1:x+y=1,\\Pi_2:z=0$。过两面交线又过点 $P=(3,0,0)$ 的平面是哪一个？",
+          "action_zh": "先看指定点满足哪个平面，再查交线是否也在其中。",
+          "why_zh": "考察过 $x+y=1,z=0$ 的交线及点 $P=(3,0,0)$ 的平面。点 $P$ 位于第二平面但不在交线上，直线与线外点唯一确定平面。若只写 $x+y-1+\\lambda z=0$ 就漏掉了 $z=0$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$x+y+z=1$",
+            "B": "不存在这样的平面",
+            "C": "$x+y=1$",
+            "D": "$z=0$"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先看指定点满足哪个平面，再查交线是否也在其中。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "交线上的方向 $(1,-1,0)$ 与 $P$ 到交线上一点的连线是否共线？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不共线，因为 $P$ 不在交线上",
+                "共线，因为 $P$ 位于第二个平面内"
+              ],
+              "sub_expected": "不共线，因为 $P$ 不在交线上",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "点 $P$ 位于第二平面但不在交线上，直线与线外点唯一确定平面。若只写 $x+y-1+\\lambda z=0$ 就漏掉了 $z=0$。 本步应选“$z=0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算另一个平面表达式在 $P$ 处的值，代入平面束方程求参数。",
@@ -5698,7 +5845,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将法向量作相同的线性组合。求角时分清方向与法线，最后单独核验参数化可能漏掉的成员。"
+              "prompt_zh": "考虑平面方程整体乘非零数时有何变化，再检查哪个系数组会使方程退化到整个空间。"
             },
             {
               "level": 2,
@@ -5720,8 +5867,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s4",
+          "answer_type": "choice",
+          "prompt_zh": "平面束为 $\\lambda x+\\mu y=0$，系数不全为零。哪一成员既含 $z$ 轴，又含直线 $(1,0,t)$？",
+          "action_zh": "把直线上任意一点代入，再看哪个系数必为零。",
+          "why_zh": "在平面束 $\\lambda x+\\mu y=0$ 中寻找包含直线 $(1,0,t)$ 的成员。代入 $(1,0,t)$ 得 $\\lambda=0$，因此 $\\mu\\ne0$，所求为 $y=0$。强行把 $\\lambda$ 除成一会遗漏这个成员。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$y=0$",
+            "B": "$x=0$",
+            "C": "$x+y=0$",
+            "D": "$x-y=0$"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把直线上任意一点代入，再看哪个系数必为零。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若首项系数为零，另一系数能否也为零？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "可以，只要交线仍落在其中",
+                "不能，此时方程对整个空间成立"
+              ],
+              "sub_expected": "不能，此时方程对整个空间成立",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "代入 $(1,0,t)$ 得 $\\lambda=0$，因此 $\\mu\\ne0$，所求为 $y=0$。强行把 $\\lambda$ 除成一会遗漏这个成员。 本步应选“$y=0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s4",
           "answer_type": "choice",
           "prompt_zh": "用线面角或二面角筛选平面束中的成员。对「{sc}」，哪项判断正确？",
@@ -5848,12 +6044,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把第一项系数除到 1，能否代表原来第一项系数为零的成员？",
+            "point_zh": "当 $k=0$ 时，原参数式保留哪个平面？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一条直线平行于某一平面，它的方向与该平面法向量夹角是多少？",
+            "point_zh": "直线方向 $(1,2,-2)$ 的模长是多少？",
             "required": true
           }
         ],
@@ -5863,47 +6059,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "设 $P_1=0,P_2=0$ 是两个相交平面。完整表示过交线的所有平面时，$\\lambda P_1+\\mu P_2=0$ 对系数有何要求？",
-            "action_zh": "独立的两个法向量张成交线方向的正交平面。零组合没有法向，其他线性组合都定义含交线的平面。",
-            "why_zh": "独立的两个法向量张成交线方向的正交平面。零组合没有法向，其他线性组合都定义含交线的平面。",
+            "prompt_zh": "对相交平面 $P_1=0,P_2=0$，将平面束写成 $P_1+kP_2=0$ 且 $k$ 只能取有限实数。这一写法会漏掉哪个成员？",
+            "action_zh": "有限参数写法固定了第一项系数为一。只有第一项系数为零且第二项系数非零的情况无法这样归一化。",
+            "why_zh": "有限参数写法固定了第一项系数为一。只有第一项系数为零且第二项系数非零的情况无法这样归一化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$\\lambda,\\mu$ 不同时为零",
-              "B": "$\\lambda$ 必须为 1",
-              "C": "两系数都非零",
-              "D": "$\\lambda+\\mu$ 必须为 1"
+              "A": "$P_2=0$",
+              "B": "$P_1=0$",
+              "C": "$2P_1+P_2=0$",
+              "D": "$P_1-P_2=0$"
             },
             "distractor_misconceptions": {
               "B": "uc_plane_line_normal_dir",
-              "C": "uc_line_general_dir_vec_err",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_line_general_dir_vec_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将法向量作相同的线性组合。求角时分清方向与法线，最后单独核验参数化可能漏掉的成员。"
+                "prompt_zh": "把两个系数先独立写出，想想除以第一项系数这一步排除了什么情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把第一项系数除到 1，能否代表原来第一项系数为零的成员？",
+                "prompt_zh": "当 $k=0$ 时，原参数式保留哪个平面？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，需补查另一个原平面",
-                  "能，令另一系数为很大的有限数即可"
+                  "第二个平面，第二项系数为零",
+                  "第一个平面，第一项系数仍为一"
                 ],
-                "sub_expected": "不能，需补查另一个原平面",
+                "sub_expected": "第一个平面，第一项系数仍为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "独立的两个法向量张成交线方向的正交平面。零组合没有法向，其他线性组合都定义含交线的平面。 对应结论为“$\\lambda,\\mu$ 不同时为零”。"
+                "prompt_zh": "有限参数写法固定了第一项系数为一。只有第一项系数为零且第二项系数非零的情况无法这样归一化。 对应结论为“$P_2=0$”。"
               }
             ]
           },
@@ -5935,18 +6131,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将法向量作相同的线性组合。求角时分清方向与法线，最后单独核验参数化可能漏掉的成员。"
+                "prompt_zh": "读出漏掉的平面的法向量，再用它和直线方向的点积计算线面角正弦，别漏掉长度归一化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一条直线平行于某一平面，它的方向与该平面法向量夹角是多少？",
+                "prompt_zh": "直线方向 $(1,2,-2)$ 的模长是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直角",
-                  "零"
+                  "五，分量绝对值之和",
+                  "三，平方和为九"
                 ],
-                "sub_expected": "直角",
+                "sub_expected": "三，平方和为九",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5984,7 +6180,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "平面束遗漏 $\\Pi_2=0$ 退化特例的完备性检验",
+      "name_zh": "平面束单参数表示遗漏的平面与补全方法",
       "problem_id": "bank_u_calc_u08_t05_s4",
       "atlas_kc_id": "u_calc.u08.t05.s4",
       "supports_unseen_transfer": true,
@@ -6091,7 +6287,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先读出一个基点和一组方向分量。为零的方向分量只表示那个坐标保持基点值。"
+              "prompt_zh": "让参数分别取两个不同实数，比较所得点。怎样避免所有位置都重合？"
             },
             {
               "level": 2,
@@ -6113,8 +6309,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t06.s1",
+          "answer_type": "choice",
+          "prompt_zh": "将 $(x,y,z)=(1,2,3)+t(2,0,-1)$ 代入平面 $y=5$，交点个数是多少？",
+          "action_zh": "从零方向分量读出固定的那一个坐标。",
+          "why_zh": "将直线 $(1,2,3)+t(2,0,-1)$ 与平面 $y=5$ 比较。原直线的 $y$ 恒为二，无法等于五。若改用平面上的基点，同一方向会给出包含关系。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "一个，在 $t=0$ 处",
+            "B": "零个，整条线的纵坐标为二",
+            "C": "一个，在 $t=3$ 处",
+            "D": "无穷多个，方向与法向量正交"
+          },
+          "distractor_misconceptions": {
+            "C": "formula_misapplied",
+            "D": "converse_confusion",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "从零方向分量读出固定的那一个坐标。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "平移基点到 $(1,5,3)$ 且保持方向后，哪句话成立？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "仍无交点，因为方向没变",
+                "全线在平面内"
+              ],
+              "sub_expected": "全线在平面内",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原直线的 $y$ 恒为二，无法等于五。若改用平面上的基点，同一方向会给出包含关系。 本步应选“零个，整条线的纵坐标为二”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "关于「{sc}」的空间直线表示，选出正确的一项。",
@@ -6241,12 +6486,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "同一直线的方向向量能否相差负的常数倍？",
+            "point_zh": "参数增加一个单位，竖坐标如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个平面的法向量平行时，叉积能否表示交线方向？",
+            "point_zh": "从横坐标一增加到五，参数应增加多少？",
             "required": true
           }
         ],
@@ -6256,47 +6501,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "将空间直线写成 $r=r_0+ts$，参数 $t$ 遍历实数。$s$ 应满足什么条件？",
-            "action_zh": "向量若为零，所有参数值只会给出一个点。非零时可在给定方向上遍历直线。",
-            "why_zh": "向量若为零，所有参数值只会给出一个点。非零时可在给定方向上遍历直线。",
+            "prompt_zh": "对 $(x-1)/2=(z-5)/(-3)$ 且 $y=2$ 的直线，令公共比值为 $t$，哪一组参数式逐点正确？",
+            "action_zh": "两个比值分别还原为一次式，常数坐标保持不变。负的分母给出第三个方向分量的负号。",
+            "why_zh": "两个比值分别还原为一次式，常数坐标保持不变。负的分母给出第三个方向分量的负号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "三个分量都必须非零",
-              "B": "至少一个分量非零",
-              "C": "模必须为 1",
-              "D": "只能有一个非零分量"
+              "A": "$x=1+2t,\\ y=2,\\ z=5-3t$",
+              "B": "$x=1+2t,\\ y=2,\\ z=5+3t$",
+              "C": "$x=1+2t,\\ y=2t,\\ z=5-3t$",
+              "D": "$x=2+t,\\ y=2,\\ z=-3+5t$"
             },
             "distractor_misconceptions": {
-              "A": "uc_line_general_dir_vec_err",
-              "C": "uc_plane_line_normal_dir",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_line_general_dir_vec_err",
+              "D": "uc_plane_line_normal_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先读出一个基点和一组方向分量。为零的方向分量只表示那个坐标保持基点值。"
+                "prompt_zh": "分开解两个含公共参数的方程，确认没有出现在这两个比值中的坐标如何取值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一直线的方向向量能否相差负的常数倍？",
+                "prompt_zh": "参数增加一个单位，竖坐标如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，方向必须完全一致",
-                  "能，允许反向参数化"
+                  "增加五，基点的竖坐标为五",
+                  "减少三，方向分量为负三"
                 ],
-                "sub_expected": "能，允许反向参数化",
+                "sub_expected": "减少三，方向分量为负三",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向量若为零，所有参数值只会给出一个点。非零时可在给定方向上遍历直线。 对应结论为“至少一个分量非零”。"
+                "prompt_zh": "两个比值分别还原为一次式，常数坐标保持不变。负的分母给出第三个方向分量的负号。 对应结论为“$x=1+2t,\\ y=2,\\ z=5-3t$”。"
               }
             ]
           },
@@ -6328,18 +6573,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先读出一个基点和一组方向分量。为零的方向分量只表示那个坐标保持基点值。"
+                "prompt_zh": "先用指定的横坐标确定参数，再把同一个值代入竖坐标，用原比例式交叉核验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个平面的法向量平行时，叉积能否表示交线方向？",
+                "prompt_zh": "从横坐标一增加到五，参数应增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，零向量也是方向",
-                  "不能，此时叉积为零"
+                  "四，直接取横向增量",
+                  "二，横向增量除以二"
                 ],
-                "sub_expected": "不能，此时叉积为零",
+                "sub_expected": "二，横向增量除以二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6377,7 +6622,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "空间直线对称式（点向式，含分母为 0 的约定解读）与参数式互化",
+      "name_zh": "空间直线的对称式、参数式与零方向分量",
       "problem_id": "bank_u_calc_u08_t06_s1",
       "atlas_kc_id": "u_calc.u08.t06.s1",
       "supports_unseen_transfer": true,
@@ -6840,8 +7085,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "直线 $(x,y,z)=(0,0,2)+t(1,1,-1)$ 和平面 $z=-3$ 相交。交点处的参数值是多少？",
+          "action_zh": "判断沿直线每走一个参数单位，高度怎样变化。",
+          "why_zh": "直线 $(0,0,2)+t(1,1,-1)$ 与平面 $z=-3$ 相交。方向在法向上的分量为负一，交点唯一。令 $2-t=-3$ 得 $t=5$，代回可验。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$-5$",
+            "B": "$5$",
+            "C": "$-1$",
+            "D": "直线与平面无交点"
+          },
+          "distractor_misconceptions": {
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "判断沿直线每走一个参数单位，高度怎样变化。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "直线方向与平面单位法向量 $(0,0,1)$ 的点积是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "点积为 $1$，高度递增",
+                "点积为 $-1$，高度递减"
+              ],
+              "sub_expected": "点积为 $-1$，高度递减",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "方向在法向上的分量为负一，交点唯一。令 $2-t=-3$ 得 $t=5$，代回可验。 本步应选“$5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t06.s3",
           "answer_type": "symbolic",
           "prompt_zh": "将求出的参数代回直线方程，写出交点的坐标。",
@@ -7090,7 +7384,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找投影平面，再与目标面联立。也可以直接投影基点和方向向量。"
+              "prompt_zh": "投影平面包含原直线与经过其上各点的投射线，分别写出它们的方向并检查是否独立。"
             },
             {
               "level": 2,
@@ -7112,8 +7406,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t06.s4",
+          "answer_type": "choice",
+          "prompt_zh": "把直线 $(x,y,z)=(1,2,3)+t(0,0,1)$ 正投影到 $z=0$ 上，所得点集是什么？",
+          "action_zh": "将方向向量分为法向分量和面内分量。",
+          "why_zh": "将 $(1,2,3)+t(0,0,1)$ 正投影到 $z=0$。直线垂直于投影面，所有点只在高度上不同。正投影消去高度，得到单点 $(1,2,0)$，并非总得到直线。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "横轴全部点",
+            "B": "单点 $(0,0,3)$",
+            "C": "过 $(1,2,0)$ 的整条竖直线",
+            "D": "单点 $(1,2,0)$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "C": "converse_confusion",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将方向向量分为法向分量和面内分量。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若直线方向恰与法向平行，面内方向分量怎样？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "为零向量，不能充当直线方向",
+                "保持为原方向向量"
+              ],
+              "sub_expected": "为零向量，不能充当直线方向",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "直线垂直于投影面，所有点只在高度上不同。正投影消去高度，得到单点 $(1,2,0)$，并非总得到直线。 本步应选“单点 $(1,2,0)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t06.s4",
           "answer_type": "choice",
           "prompt_zh": "求空间直线在给定平面上的正投影。对「{sc}」选择正确结论。",
@@ -7240,12 +7583,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当直线垂直目标面时投影仍是一条直线吗？",
+            "point_zh": "相加所得的方程能直接确定哪个坐标？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "投影到坐标平面 $x=0$ 时，原来点的另外两个坐标怎样变化？",
+            "point_zh": "一个点正投影到 $y=0$ 平面时，原来的 $z$ 坐标会改变吗？",
             "required": true
           }
         ],
@@ -7255,47 +7598,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "直线方向为 $s$，平面法向量为 $n$。若 $s$ 与 $n$ 不平行，包含该直线的正投影平面能用哪两个方向张成？",
-            "action_zh": "投影线段都沿平面法向，投影平面还必须包含直线本身。两个方向不平行才张成平面。",
-            "why_zh": "投影线段都沿平面法向，投影平面还必须包含直线本身。两个方向不平行才张成平面。",
+            "prompt_zh": "将 $x+y-z=0$ 与 $x-y+z=0$ 联立，哪一组是这条原直线的参数表示？参数取遍实数。",
+            "action_zh": "相加可知一个坐标恒为零，代回可得其余两坐标相等。用同一参数表示即可。",
+            "why_zh": "相加可知一个坐标恒为零，代回可得其余两坐标相等。用同一参数表示即可。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$s$ 与 $n$",
-              "B": "$s$ 与 $s\\times n$",
-              "C": "$n$ 与 $s\\times n$",
-              "D": "$s$ 与 $-s$"
+              "A": "$(0,t,1)$",
+              "B": "$(0,t,-t)$",
+              "C": "$(0,t,t)$",
+              "D": "$(t,0,t)$"
             },
             "distractor_misconceptions": {
-              "B": "uc_plane_line_normal_dir",
-              "C": "uc_line_general_dir_vec_err",
-              "D": "uc_vec_unit_dir_cos_err"
+              "A": "uc_vec_unit_dir_cos_err",
+              "B": "uc_line_general_dir_vec_err",
+              "D": "uc_plane_line_normal_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找投影平面，再与目标面联立。也可以直接投影基点和方向向量。"
+                "prompt_zh": "先将两个平面方程相加，消去在两个方程中系数相反的变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当直线垂直目标面时投影仍是一条直线吗？",
+                "prompt_zh": "相加所得的方程能直接确定哪个坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是，退化成一个点",
-                  "是，取任意面内直线"
+                  "横坐标 $x$，其系数为二",
+                  "竖坐标 $z$，其系数为二"
                 ],
-                "sub_expected": "不是，退化成一个点",
+                "sub_expected": "横坐标 $x$，其系数为二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "投影线段都沿平面法向，投影平面还必须包含直线本身。两个方向不平行才张成平面。 对应结论为“$s$ 与 $n$”。"
+                "prompt_zh": "相加可知一个坐标恒为零，代回可得其余两坐标相等。用同一参数表示即可。 对应结论为“$(0,t,t)$”。"
               }
             ]
           },
@@ -7327,18 +7670,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找投影平面，再与目标面联立。也可以直接投影基点和方向向量。"
+                "prompt_zh": "按目标坐标平面的法线方向投影，保留平面内坐标，最后判断参数仍能否遍历一条直线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "投影到坐标平面 $x=0$ 时，原来点的另外两个坐标怎样变化？",
+                "prompt_zh": "一个点正投影到 $y=0$ 平面时，原来的 $z$ 坐标会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "都不变",
-                  "都取相反数"
+                  "不会，投射方向没有竖直分量",
+                  "会，要把所有坐标同时归零"
                 ],
-                "sub_expected": "都不变",
+                "sub_expected": "不会，投射方向没有竖直分量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7483,7 +7826,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清代表直线方向的向量和代表平面法向的向量，画出夹角及其余角。"
+              "prompt_zh": "把方向向量换成它的相反向量，比较几何直线与点积符号是否都发生变化。"
             },
             {
               "level": 2,
@@ -7505,8 +7848,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "已知直线方向为 $(1,2,0)$，平面法向量为 $(2,-1,0)$。仅凭这两条信息，可以确定什么？",
+          "action_zh": "考虑把整条直线沿法向平移。",
+          "why_zh": "考察方向 $(1,2,0)$ 与法向 $(2,-1,0)$ 的相对关系。点积为零，所以线面夹角为零。过面内点时全线在面内，沿法向移开后无交点，方向数据不含位置信息。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "直线在平面上",
+            "B": "直线与平面没有公共点",
+            "C": "线面夹角为直角",
+            "D": "线面夹角为零，不能确定是否有交点"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "考虑把整条直线沿法向平移。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "取平面 $2x-y=0$，过 $(0,1,0)$ 且方向不变的直线有何特征？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "左端恒为负一",
+                "左端能随参数取任意实数"
+              ],
+              "sub_expected": "左端恒为负一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "点积为零，所以线面夹角为零。过面内点时全线在面内，沿法向移开后无交点，方向数据不含位置信息。 本步应选“线面夹角为零，不能确定是否有交点”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "所求夹角均取 $[0,\\pi/2]$ 内的值。分析「{sc}」，选择一般成立的结论。",
@@ -7633,12 +8025,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两平面法向量取反后，无向平面角会变化吗？",
+            "point_zh": "第二条直线参数增加一，纵坐标 $1+u$ 增加多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用点积时为什么要除以两模之积？",
+            "point_zh": "第二条直线按参数正向取单位参数增量，位移的模长是多少？",
             "required": true
           }
         ],
@@ -7648,47 +8040,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "不计方向的直线夹角取值为 $[0,\\pi/2]$。反向选取其中一个方向向量时，为什么对点积取绝对值？",
-            "action_zh": "方向向量可乘任一非零数，归一化后再取绝对值才能消除符号影响。",
-            "why_zh": "方向向量可乘任一非零数，归一化后再取绝对值才能消除符号影响。",
+            "prompt_zh": "从 $(t,t,0)$ 和 $(u,1+u,\\sqrt2u)$ 中取两个参数增大一单位时的位移，它们的点积是多少？",
+            "action_zh": "第一条的位移是两个一与一个零，第二条的第二分量只取变化量。逐项相乘后相加得到点积。",
+            "why_zh": "第一条的位移是两个一与一个零，第二条的第二分量只取变化量。逐项相乘后相加得到点积。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "反向会改变向量模长",
-              "B": "点积只能为正",
-              "C": "反向会使点积变号，但直线未变",
-              "D": "必须把两个向量的各个分量都改为正数"
+              "A": "$\\sqrt2$",
+              "B": "$\\sqrt2/2$",
+              "C": "二",
+              "D": "三"
             },
             "distractor_misconceptions": {
-              "A": "uc_plane_line_normal_dir",
-              "B": "uc_vec_dot_vs_cross_mix",
-              "D": "uc_vec_unit_dir_cos_err"
+              "A": "uc_vec_dot_vs_cross_mix",
+              "B": "uc_vec_unit_dir_cos_err",
+              "D": "uc_plane_line_normal_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清代表直线方向的向量和代表平面法向的向量，画出夹角及其余角。"
+                "prompt_zh": "先从参数式中去掉常量平移，再看两个方向的第三分量相乘是否有贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两平面法向量取反后，无向平面角会变化吗？",
+                "prompt_zh": "第二条直线参数增加一，纵坐标 $1+u$ 增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会变为补角",
-                  "不会"
+                  "一，常数项不进入增量",
+                  "二，常数项也要相加"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "一，常数项不进入增量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "方向向量可乘任一非零数，归一化后再取绝对值才能消除符号影响。 对应结论为“反向会使点积变号，但直线未变”。"
+                "prompt_zh": "第一条的位移是两个一与一个零，第二条的第二分量只取变化量。逐项相乘后相加得到点积。 对应结论为“二”。"
               }
             ]
           },
@@ -7720,18 +8112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清代表直线方向的向量和代表平面法向的向量，画出夹角及其余角。"
+                "prompt_zh": "点积取绝对值后除以两方向的模长之积，检查结果是否在允许范围内。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用点积时为什么要除以两模之积？",
+                "prompt_zh": "第二条直线按参数正向取单位参数增量，位移的模长是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把锐角变成钝角",
-                  "把长度的影响消掉"
+                  "二，平方和为四",
+                  "四，直接取平方和"
                 ],
-                "sub_expected": "把长度的影响消掉",
+                "sub_expected": "二，平方和为四",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7769,7 +8161,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "两平面夹角、两直线夹角（$\\cos$）与线面夹角（$\\sin\\theta=\\frac{\\lvert\\vec{s}\\cdot\\vec{n}\\rvert}{\\lvert\\vec{s}\\rvert\\lvert\\vec{n}\\rvert}$）",
+      "name_zh": "两平面、两直线及直线与平面的夹角",
       "problem_id": "bank_u_calc_u08_t07_s1",
       "atlas_kc_id": "u_calc.u08.t07.s1",
       "supports_unseen_transfer": true,
@@ -8481,7 +8873,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在两直线上各取一参数点。求公垂线要检验连线的两个正交条件，求截线则要检验三点共线。"
+              "prompt_zh": "公垂线方向必须同时垂直两条直线的方向，哪一种向量运算能给出这种非零向量？"
             },
             {
               "level": 2,
@@ -8631,12 +9023,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "任取一条直线上的一点到另一条直线的距离，就是异面直线间的距离吗？",
+            "point_zh": "第一条直线的方向向量可取哪一个？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "任意一条与两个方向都垂直的直线必穿过两条已知直线吗？",
+            "point_zh": "如果交换连接向量的起点和终点，点积为零这个条件会改变吗？",
             "required": true
           }
         ],
@@ -8646,47 +9038,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "异面直线的方向向量为 $u,v$，公垂线的方向可取哪一个？",
-            "action_zh": "异面保证两方向不平行，叉积非零且与二者正交，仍需求出垂足才能定位。",
-            "why_zh": "异面保证两方向不平行，叉积非零且与二者正交，仍需求出垂足才能定位。",
+            "prompt_zh": "取 $P=(t,t,0),Q=(2,u,1+u)$，要求 $Q-P$ 垂直第一条直线的方向，应该列出哪个方程？",
+            "action_zh": "第一条直线方向为两个一与一个零。连线向量与它的点积为前两个分量之和，将该和置零。",
+            "why_zh": "第一条直线方向为两个一与一个零。连线向量与它的点积为前两个分量之和，将该和置零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$u+v$",
-              "B": "$u-v$",
-              "C": "$u\\cdot v$",
-              "D": "$u\\times v$"
+              "A": "$2-u=0$",
+              "B": "$2+u-2t=0$",
+              "C": "$1+2u-t=0$",
+              "D": "$(2-t)^2+(u-t)^2+(1+u)^2=0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_line_general_dir_vec_err",
-              "B": "uc_point_line_plane_dist_err",
-              "C": "uc_vec_dot_vs_cross_mix"
+              "A": "uc_vec_dot_vs_cross_mix",
+              "C": "uc_line_general_dir_vec_err",
+              "D": "uc_point_line_plane_dist_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在两直线上各取一参数点。求公垂线要检验连线的两个正交条件，求截线则要检验三点共线。"
+                "prompt_zh": "先做坐标相减，再选第一条直线的方向向量。只处理第一个正交条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "任取一条直线上的一点到另一条直线的距离，就是异面直线间的距离吗？",
+                "prompt_zh": "第一条直线的方向向量可取哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，还要在第一条直线上取最小值",
-                  "是，任意点均可"
+                  "$(1,1,0)$",
+                  "$(0,1,1)$"
                 ],
-                "sub_expected": "未必，还要在第一条直线上取最小值",
+                "sub_expected": "$(1,1,0)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "异面保证两方向不平行，叉积非零且与二者正交，仍需求出垂足才能定位。 对应结论为“$u\\times v$”。"
+                "prompt_zh": "第一条直线方向为两个一与一个零。连线向量与它的点积为前两个分量之和，将该和置零。 对应结论为“$2+u-2t=0$”。"
               }
             ]
           },
@@ -8718,18 +9110,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在两直线上各取一参数点。求公垂线要检验连线的两个正交条件，求截线则要检验三点共线。"
+                "prompt_zh": "再列出对第二条方向的正交条件。解两元方程后，将第一条直线的参数代回它自己的点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "任意一条与两个方向都垂直的直线必穿过两条已知直线吗？",
+                "prompt_zh": "如果交换连接向量的起点和终点，点积为零这个条件会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，还要核对交点",
-                  "必然相交"
+                  "不会，点积只会整体变号",
+                  "会，正交条件变成平行条件"
                 ],
-                "sub_expected": "不必，还要核对交点",
+                "sub_expected": "不会，点积只会整体变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8767,7 +9159,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "求异面直线公垂线方程及与两已知直线相交且过定点的直线",
+      "name_zh": "异面直线的公垂线与过定点的相交直线",
       "problem_id": "bank_u_calc_u08_t07_s4",
       "atlas_kc_id": "u_calc.u08.t07.s4",
       "supports_unseen_transfer": true,
@@ -8874,7 +9266,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清三维中的方程与平面内曲线。可用平面截痕判断曲面的有界性和连通性。"
+              "prompt_zh": "固定准线上一点的两个坐标，检查剩下哪个坐标可在不破坏方程的情况下任意变化。"
             },
             {
               "level": 2,
@@ -9024,12 +9416,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $x^2+y^2=-1$ 也缺少一个变量，实空间中会有曲面吗？",
+            "point_zh": "若 $x=0,y=2$，曲线上相应点的竖坐标是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "球面与实心球的点集有什么区别？",
+            "point_zh": "平面原点能否还原成这条曲线上的某个点？",
             "required": true
           }
         ],
@@ -9039,47 +9431,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "在三维空间中 $F(x,y)=0$ 确定一条非空的光滑准线，不含 $z$。通过准线各点的母线平行于哪个轴？",
-            "action_zh": "在准线上固定一对 $x,y$ 时，$z$ 可遍历实轴，因此对应一条竖直直线。",
-            "why_zh": "在准线上固定一对 $x,y$ 时，$z$ 可遍历实轴，因此对应一条竖直直线。",
+            "prompt_zh": "曲线由 $x^2+y^2=4$ 与 $z=x-y$ 联立确定。给定任一满足第一式的实数对 $(x,y)$，能找到几个实数 $z$ 使该点在曲线上？",
+            "action_zh": "虽然第一式没有限制第三个坐标，第二式却直接给出它的唯一实数值，且允许负数。",
+            "why_zh": "虽然第一式没有限制第三个坐标，第二式却直接给出它的唯一实数值，且允许负数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$z$ 轴",
-              "B": "$x$ 轴",
-              "C": "$y$ 轴",
-              "D": "不可能是直线"
+              "A": "只有当 $x\\ge y$ 才能找到一个",
+              "B": "无穷多个，第一式不含竖坐标",
+              "C": "两个，取正负平方根",
+              "D": "恰好一个，取两坐标之差"
             },
             "distractor_misconceptions": {
+              "A": "uc_piecewise_abs_domain_err",
               "B": "uc_quadric_proj_cylinder_err",
-              "C": "uc_rev_surface_axis_sub_err",
-              "D": "uc_piecewise_abs_domain_err"
+              "C": "uc_rev_surface_axis_sub_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清三维中的方程与平面内曲线。可用平面截痕判断曲面的有界性和连通性。"
+                "prompt_zh": "先固定平面内的两个坐标，再读第二条等式，查看竖坐标有无额外正负限制。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x^2+y^2=-1$ 也缺少一个变量，实空间中会有曲面吗？",
+                "prompt_zh": "若 $x=0,y=2$，曲线上相应点的竖坐标是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，缺元就足够",
-                  "没有，准线为空"
+                  "负二，按顺序相减",
+                  "正二，取绝对值"
                 ],
-                "sub_expected": "没有，准线为空",
+                "sub_expected": "负二，按顺序相减",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在准线上固定一对 $x,y$ 时，$z$ 可遍历实轴，因此对应一条竖直直线。 对应结论为“$z$ 轴”。"
+                "prompt_zh": "虽然第一式没有限制第三个坐标，第二式却直接给出它的唯一实数值，且允许负数。 对应结论为“恰好一个，取两坐标之差”。"
               }
             ]
           },
@@ -9111,18 +9503,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清三维中的方程与平面内曲线。可用平面截痕判断曲面的有界性和连通性。"
+                "prompt_zh": "投影保留前两个坐标，检查每个候选平面点是否能还原到空间曲线，区分等式与不等式对应的点集。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球面与实心球的点集有什么区别？",
+                "prompt_zh": "平面原点能否还原成这条曲线上的某个点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "前者还含全部内部",
-                  "前者只含边界"
+                  "不能，两坐标平方和为零",
+                  "能，圆内部全部都能还原"
                 ],
-                "sub_expected": "前者只含边界",
+                "sub_expected": "不能，两坐标平方和为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9267,7 +9659,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先定转轴，再把原曲线的径向坐标按允许的正负支替换。检查原曲线的范围限制。"
+              "prompt_zh": "把一点的运动轨迹想成垂直于旋转轴的圆，找出这个圆的圆心位置与半径。"
             },
             {
               "level": 2,
@@ -9417,12 +9809,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若母线只取 $x<0$ 的部分，把 $x$ 换成非负半径会保留该支吗？",
+            "point_zh": "转角为零时，参数式应当还原为哪个点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "旋转后到 $y$ 轴的距离用哪个式子表示？",
+            "point_zh": "将非负的原参数平方再开主平方根，所得与原参数有何关系？",
             "required": true
           }
         ],
@@ -9432,47 +9824,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "平面曲线绕所在平面内的坐标轴旋转时，每一点保持不变的两个量是什么？",
-            "action_zh": "垂直于转轴的截面内，每个点绕轴上的圆心转圈，半径和所在截面都不变。",
-            "why_zh": "垂直于转轴的截面内，每个点绕轴上的圆心转圈，半径和所在截面都不变。",
+            "prompt_zh": "对射线 $y=0,\\ z=x,\\ x\\ge0$ 上的点 $(s,0,s)$，绕竖轴转过角 $\\theta$ 后，哪个参数式正确？按从正竖轴看向原点的逆时针方向为正。",
+            "action_zh": "旋转保持竖坐标。水平面内的点从正横轴出发，绕原点以原来的水平距离为半径转动。",
+            "why_zh": "旋转保持竖坐标。水平面内的点从正横轴出发，绕原点以原来的水平距离为半径转动。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "轴向坐标和到轴的距离",
-              "B": "两个非轴向坐标",
-              "C": "轴向坐标和到原点的有向角",
-              "D": "到轴距离和极角"
+              "A": "$(s\\cos\\theta,s\\sin\\theta,-s)$",
+              "B": "$(s\\cos\\theta,s\\sin\\theta,s)$",
+              "C": "$(\\cos\\theta,\\sin\\theta,s)$",
+              "D": "$(s,s\\cos\\theta,s\\sin\\theta)$"
             },
             "distractor_misconceptions": {
-              "B": "uc_rev_surface_axis_sub_err",
+              "A": "uc_piecewise_abs_domain_err",
               "C": "uc_quadric_proj_cylinder_err",
-              "D": "uc_piecewise_abs_domain_err"
+              "D": "uc_rev_surface_axis_sub_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先定转轴，再把原曲线的径向坐标按允许的正负支替换。检查原曲线的范围限制。"
+                "prompt_zh": "先固定高度，用水平面上的圆参数确定其余两个坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若母线只取 $x<0$ 的部分，把 $x$ 换成非负半径会保留该支吗？",
+                "prompt_zh": "转角为零时，参数式应当还原为哪个点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，应使用负半径代入原式",
-                  "会，旋转总会自动补全"
+                  "$(0,s,s)$，交换水平坐标",
+                  "$(s,0,s)$，回到旋转前的位置"
                 ],
-                "sub_expected": "不会，应使用负半径代入原式",
+                "sub_expected": "$(s,0,s)$，回到旋转前的位置",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "垂直于转轴的截面内，每个点绕轴上的圆心转圈，半径和所在截面都不变。 对应结论为“轴向坐标和到轴的距离”。"
+                "prompt_zh": "旋转保持竖坐标。水平面内的点从正横轴出发，绕原点以原来的水平距离为半径转动。 对应结论为“$(s\\cos\\theta,s\\sin\\theta,s)$”。"
               }
             ]
           },
@@ -9504,18 +9896,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先定转轴，再把原曲线的径向坐标按允许的正负支替换。检查原曲线的范围限制。"
+                "prompt_zh": "消去转角后，先得到平方关系，再用原射线的取值范围筛掉不属于曲面的分支。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "旋转后到 $y$ 轴的距离用哪个式子表示？",
+                "prompt_zh": "将非负的原参数平方再开主平方根，所得与原参数有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{x^2+z^2}$",
-                  "$\\sqrt{y^2+z^2}$"
+                  "相等，因为原参数非负",
+                  "互为相反数，因为开根改变符号"
                 ],
-                "sub_expected": "$\\sqrt{x^2+z^2}$",
+                "sub_expected": "相等，因为原参数非负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9660,7 +10052,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用转轴方向的坐标消去直线参数，求每个截面的半径平方。最小半径能否取零决定是否有锥顶。"
+              "prompt_zh": "固定参数后，点沿着垂直于转轴的圆运动。向轴作垂线，比较原曲线上的点与垂足之间哪些坐标分量发生变化。"
             },
             {
               "level": 2,
@@ -9810,12 +10202,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一条与轴平行且不重合的直线绕轴旋转，一定是双曲面吗？",
+            "point_zh": "在母线上，参数为零的点位于哪个截面？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "与转轴正交且相交的整条直线旋转一周扫过什么？",
+            "point_zh": "圆心与旋转前的点的哪一个坐标相同？",
             "required": true
           }
         ],
@@ -9825,47 +10217,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "空间直线参数式为 $(x(t),y(t),z(t))$，绕 $z$ 轴旋转。固定参数 $t$，圆轨道的半径平方如何计算？",
-            "action_zh": "到转轴的垂足为 $(0,0,z(t))$，相减后只保留前两坐标。",
-            "why_zh": "到转轴的垂足为 $(0,0,z(t))$，相减后只保留前两坐标。",
+            "prompt_zh": "点 $(1+t,3t,4t)$ 绕横轴转一周，所在截面横坐标为 $x=2$ 时，母线的参数值及旋转前的点是哪一组？",
+            "action_zh": "绕横轴旋转不改变横坐标。先利用截面位置反解参数，再把它同时代入另外两个坐标。",
+            "why_zh": "绕横轴旋转不改变横坐标。先利用截面位置反解参数，再把它同时代入另外两个坐标。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$x(t)^2+z(t)^2$",
-              "B": "$y(t)^2+z(t)^2$",
-              "C": "$x(t)^2+y(t)^2$",
-              "D": "$x(t)^2+y(t)^2+z(t)^2$"
+              "A": "$t=1$，点为 $(2,1,1)$",
+              "B": "$t=1$，点为 $(2,0,0)$",
+              "C": "$t=1$，点为 $(2,3,4)$",
+              "D": "$t=2$，点为 $(3,6,8)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_rev_surface_axis_sub_err",
-              "B": "uc_line_general_dir_vec_err",
-              "D": "uc_quadric_proj_cylinder_err"
+              "A": "uc_line_general_dir_vec_err",
+              "B": "uc_quadric_proj_cylinder_err",
+              "D": "uc_rev_surface_axis_sub_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用转轴方向的坐标消去直线参数，求每个截面的半径平方。最小半径能否取零决定是否有锥顶。"
+                "prompt_zh": "把给定截面的位置与母线参数式中的第一个分量相等，不要把自变量和参数混同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一条与轴平行且不重合的直线绕轴旋转，一定是双曲面吗？",
+                "prompt_zh": "在母线上，参数为零的点位于哪个截面？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，凡不相交都如此",
-                  "不是，此时半径不变，得到圆柱面"
+                  "$x=0$，因为参数取零",
+                  "$x=1$，起点坐标含常数一"
                 ],
-                "sub_expected": "不是，此时半径不变，得到圆柱面",
+                "sub_expected": "$x=1$，起点坐标含常数一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "到转轴的垂足为 $(0,0,z(t))$，相减后只保留前两坐标。 对应结论为“$x(t)^2+y(t)^2$”。"
+                "prompt_zh": "绕横轴旋转不改变横坐标。先利用截面位置反解参数，再把它同时代入另外两个坐标。 对应结论为“$t=1$，点为 $(2,3,4)$”。"
               }
             ]
           },
@@ -9897,18 +10289,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用转轴方向的坐标消去直线参数，求每个截面的半径平方。最小半径能否取零决定是否有锥顶。"
+                "prompt_zh": "从旋转前的点向转轴作垂线，在截面上用直角三角形求距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "与转轴正交且相交的整条直线旋转一周扫过什么？",
+                "prompt_zh": "圆心与旋转前的点的哪一个坐标相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "圆锥面",
-                  "垂直于轴的一个平面"
+                  "横坐标，二者在同一横截面内",
+                  "竖坐标，二者都在横轴上"
                 ],
-                "sub_expected": "垂直于轴的一个平面",
+                "sub_expected": "横坐标，二者在同一横截面内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9946,7 +10338,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "空间一般直线绕坐标轴旋转生成的单叶双曲面/圆锥面方程推导",
+      "name_zh": "直线绕坐标轴旋转生成的单叶双曲面与圆锥面",
       "problem_id": "bank_u_calc_u08_t08_s3",
       "atlas_kc_id": "u_calc.u08.t08.s3",
       "supports_unseen_transfer": true,
@@ -10053,7 +10445,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用平行坐标面的截痕查实点范围、腰部、顶点和连通性。"
+              "prompt_zh": "分别考察三个非负平方项的上界，再令一个坐标固定观察截面。"
             },
             {
               "level": 2,
@@ -10203,12 +10595,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "同为缺 $z$ 项，$x^2+y^2=1$ 与 $x^2-y^2=1$ 的准线是否相同？",
+            "point_zh": "令 $x=0$，实数 $y,z$ 能满足曲面方程吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$y=x^2$ 在三维中是什么曲面？",
+            "point_zh": "把横坐标换为相反数，曲面方程会改变吗？",
             "required": true
           }
         ],
@@ -10218,47 +10610,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $a,b,c>0$ 时，$x^2/a^2+y^2/b^2+z^2/c^2=1$ 有什么几何特征？",
-            "action_zh": "每一项都非负，故三坐标的绝对值都不超过对应的半轴长。",
-            "why_zh": "每一项都非负，故三坐标的绝对值都不超过对应的半轴长。",
+            "prompt_zh": "用平面 $x=c$ 截 $x^2-y^2-z^2=1$，关于实截面的判断哪项正确？",
+            "action_zh": "移项后两个横截面坐标的平方和是 $c^2-1$。这个量为正、零或负分别决定圆、点或空集。",
+            "why_zh": "移项后两个横截面坐标的平方和是 $c^2-1$。这个量为正、零或负分别决定圆、点或空集。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "是无界单叶双曲面",
-              "B": "是有界椭球面",
-              "C": "是有顶点的锥面",
-              "D": "只在一个坐标面有点"
+              "A": "对一切 $c$ 都是半径为一的圆",
+              "B": "只有 $c\\ge1$ 时截面非空",
+              "C": "对一切 $c$ 都是双曲线，两项的符号相反",
+              "D": "$|c|>1$ 时是圆，$|c|=1$ 时是单点，$|c|<1$ 时为空"
             },
             "distractor_misconceptions": {
               "A": "uc_quadric_proj_cylinder_err",
-              "C": "uc_rev_surface_axis_sub_err",
-              "D": "uc_piecewise_abs_domain_err"
+              "B": "uc_piecewise_abs_domain_err",
+              "C": "uc_rev_surface_axis_sub_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用平行坐标面的截痕查实点范围、腰部、顶点和连通性。"
+                "prompt_zh": "把两个剩余坐标的平方放到同侧，比较平方和可以取得的范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同为缺 $z$ 项，$x^2+y^2=1$ 与 $x^2-y^2=1$ 的准线是否相同？",
+                "prompt_zh": "令 $x=0$，实数 $y,z$ 能满足曲面方程吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同，分别是圆和双曲线",
-                  "相同，均为椭圆"
+                  "能，取单位圆上的任何点",
+                  "不能，负的平方和不可能等于一"
                 ],
-                "sub_expected": "不同，分别是圆和双曲线",
+                "sub_expected": "不能，负的平方和不可能等于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每一项都非负，故三坐标的绝对值都不超过对应的半轴长。 对应结论为“是有界椭球面”。"
+                "prompt_zh": "移项后两个横截面坐标的平方和是 $c^2-1$。这个量为正、零或负分别决定圆、点或空集。 对应结论为“$|c|>1$ 时是圆，$|c|=1$ 时是单点，$|c|<1$ 时为空”。"
               }
             ]
           },
@@ -10290,18 +10682,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用平行坐标面的截痕查实点范围、腰部、顶点和连通性。"
+                "prompt_zh": "用截面存在的范围判断曲面分成几部分，再看哪两坐标对称出现以确定旋转轴。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$y=x^2$ 在三维中是什么曲面？",
+                "prompt_zh": "把横坐标换为相反数，曲面方程会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "抛物柱面",
-                  "椭圆抛物面"
+                  "不会，两侧由同一个平方项控制",
+                  "会，只有正横坐标被允许"
                 ],
-                "sub_expected": "抛物柱面",
+                "sub_expected": "不会，两侧由同一个平方项控制",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10530,10 +10922,10 @@
               "prompt_zh": "截痕面积 $S(z) = {a}\\cdot {b}\\pi z$ 表明该抛物面在 $0 \\le z \\le {c}$ 间围成的体积是同底等高柱体体积的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$（$\\int_0^{{c}} {a}\\cdot {b}\\pi z\\,dz = \\frac{1}{2}{a}\\cdot {b}\\pi {c}^2$）",
+                "$1/2$（$\\int_0^{{c}} {a}\\cdot {b}\\pi z\\,dz = \\frac{1}{2}\\cdot {a}\\cdot {b}\\pi {c}^2$）",
                 "$1/3$"
               ],
-              "sub_expected": "$1/2$（$\\int_0^{{c}} {a}\\cdot {b}\\pi z\\,dz = \\frac{1}{2}{a}\\cdot {b}\\pi {c}^2$）",
+              "sub_expected": "$1/2$（$\\int_0^{{c}} {a}\\cdot {b}\\pi z\\,dz = \\frac{1}{2}\\cdot {a}\\cdot {b}\\pi {c}^2$）",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11360,7 +11752,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "消去被投影掉的坐标，检验剩下的坐标范围，再把投影平面方程补上。"
+              "prompt_zh": "投射线垂直于目标平面，找出沿这条线移动时不发生变化的两个坐标。"
             },
             {
               "level": 2,
@@ -11510,12 +11902,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "消元中若平方，是否可能引入新的点？",
+            "point_zh": "当 $y=0$ 时，能否在原曲线上找到对应点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若所有原曲线点都在 $x\\ge0$ 内，投影到 $z=0$ 后能去掉这个限制吗？",
+            "point_zh": "正投影到 $x=1$ 的过程中，投射线与哪个方向平行？",
             "required": true
           }
         ],
@@ -11525,47 +11917,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u08.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "一条曲线正投影到 $z=h$，如何从原曲线上的点 $(a,b,c)$ 写出对应点？",
-            "action_zh": "投影线平行于竖直轴，第一、第二坐标都不改变，第三坐标由投影平面固定。",
-            "why_zh": "投影线平行于竖直轴，第一、第二坐标都不改变，第三坐标由投影平面固定。",
+            "prompt_zh": "对曲线 $y=x^2,\\ z=y^2$，在消去横坐标 $x$ 时，关于原曲线上可出现的 $y$ 值哪项正确？",
+            "action_zh": "实数平方非负，反之任一非负数都有实平方根，确定横坐标后也能确定竖坐标。投影平面并未预先限制原曲线上点的横坐标。",
+            "why_zh": "实数平方非负，反之任一非负数都有实平方根，确定横坐标后也能确定竖坐标。投影平面并未预先限制原曲线上点的横坐标。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$(a,b,c-h)$",
-              "B": "$(a,h,c)$",
-              "C": "$(a,b,0)$ 对所有 $h$ 成立",
-              "D": "$(a,b,h)$"
+              "A": "恰好为全部非负实数",
+              "B": "只能严格为正，因为平方不能为零",
+              "C": "只能等于一，因为投影平面是 $x=1$",
+              "D": "可取一切实数，因为 $z=y^2$ 恒有意义"
             },
             "distractor_misconceptions": {
-              "A": "uc_quadric_proj_cylinder_err",
-              "B": "uc_domain_comp_inv_miss",
-              "C": "uc_piecewise_abs_domain_err"
+              "B": "uc_piecewise_abs_domain_err",
+              "C": "uc_domain_comp_inv_miss",
+              "D": "uc_quadric_proj_cylinder_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "消去被投影掉的坐标，检验剩下的坐标范围，再把投影平面方程补上。"
+                "prompt_zh": "先问一个给定数是否能当作实数的平方，再对每个允许值构造原曲线上的点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "消元中若平方，是否可能引入新的点？",
+                "prompt_zh": "当 $y=0$ 时，能否在原曲线上找到对应点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可能，要回原方程核实",
-                  "不会，平方总是等价变形"
+                  "能，取空间原点",
+                  "不能，平方根必须严格为正"
                 ],
-                "sub_expected": "可能，要回原方程核实",
+                "sub_expected": "能，取空间原点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "投影线平行于竖直轴，第一、第二坐标都不改变，第三坐标由投影平面固定。 对应结论为“$(a,b,h)$”。"
+                "prompt_zh": "实数平方非负，反之任一非负数都有实平方根，确定横坐标后也能确定竖坐标。投影平面并未预先限制原曲线上点的横坐标。 对应结论为“恰好为全部非负实数”。"
               }
             ]
           },
@@ -11597,18 +11989,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "消去被投影掉的坐标，检验剩下的坐标范围，再把投影平面方程补上。"
+                "prompt_zh": "将保留的两个坐标关系、原有范围与投影平面方程一起写出，检查端点是否遗漏。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若所有原曲线点都在 $x\\ge0$ 内，投影到 $z=0$ 后能去掉这个限制吗？",
+                "prompt_zh": "正投影到 $x=1$ 的过程中，投射线与哪个方向平行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能忽略，投影保留第一坐标",
-                  "能，投影消除全部限制"
+                  "竖坐标轴方向",
+                  "横坐标轴方向"
                 ],
-                "sub_expected": "不能忽略，投影保留第一坐标",
+                "sub_expected": "横坐标轴方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11646,7 +12038,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "消元求投影柱面并配坐标面方程（如 $z=0$）写出投影曲线（防漏 $z=0$）",
+      "name_zh": "投影柱面与坐标面联立确定投影曲线",
       "problem_id": "bank_u_calc_u08_t10_s2",
       "atlas_kc_id": "u_calc.u08.t10.s2",
       "supports_unseen_transfer": true,

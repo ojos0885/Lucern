@@ -31,8 +31,7 @@
       ],
       "misconception_codes": [
         "ul_elem_mat_left_right",
-        "ul_mat_scalar_entry_partial",
-        "domain_boundary_omitted"
+        "ul_mat_scalar_entry_partial"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -343,8 +342,7 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_elem_mat_left_right",
-        "domain_boundary_omitted"
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -406,7 +404,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u03",
       "topic_id": "u_linalg.u03.t03",
-      "name_zh": "行阶梯形与行最简形的唯一性",
+      "name_zh": "行阶梯形的多样性与行最简形的唯一性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -434,8 +432,7 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_row_col_ops_mixed",
-        "converse_confusion"
+        "ul_row_col_ops_mixed"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -489,8 +486,7 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_rref_pivot_not_cleared",
-        "domain_boundary_omitted"
+        "ul_rref_pivot_not_cleared"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -577,8 +573,7 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_row_col_ops_mixed",
-        "domain_boundary_omitted"
+        "ul_row_col_ops_mixed"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -756,8 +751,7 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_elem_mat_left_right",
-        "converse_confusion"
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -934,8 +928,7 @@
       ],
       "misconception_codes": [
         "ul_rank_minor_partial_check",
-        "ul_elem_mat_left_right",
-        "converse_confusion"
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1045,7 +1038,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u03",
       "topic_id": "u_linalg.u03.t08",
-      "name_zh": "初等行变换求 $3\\times 4$ 与 $4\\times 4$ 数值矩阵的秩",
+      "name_zh": "行变换求三行四列和四阶矩阵的秩",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1158,8 +1151,7 @@
       ],
       "misconception_codes": [
         "ul_rank_minor_partial_check",
-        "ul_param_row_div_zero_branch",
-        "domain_boundary_omitted"
+        "ul_param_row_div_zero_branch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1312,7 +1304,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u03",
       "topic_id": "u_linalg.u03.t10",
-      "name_zh": "乘积的秩上界及单侧满秩时的等号",
+      "name_zh": "矩阵乘积的秩上界与保证等号的满秩条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1381,8 +1373,7 @@
       ],
       "misconception_codes": [
         "ul_rank_sum_ineq_swap",
-        "ul_rank_ineq_dir_err",
-        "formula_misapplied"
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1426,8 +1417,7 @@
       ],
       "misconception_codes": [
         "ul_rank_ineq_dir_err",
-        "ul_zero_divisor_cancel",
-        "domain_boundary_omitted"
+        "ul_zero_divisor_cancel"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

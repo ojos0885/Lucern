@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用求导核对原函数，并区分区间上的连续性、可积性和导数的介值性。"
+              "prompt_zh": "从一个待检验的函数出发，想想对它做什么运算可以在整个区间还原给定函数。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "跳跃间断的函数能否是包含跳跃点的开区间上的导函数？",
+            "point_zh": "介值定理在这里约束的是哪个量？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $F$ 与 $G$ 是同一函数在区间上的原函数，$(F-G)'$ 等于多少？",
+            "point_zh": "题设阶跃函数在负半段与非负半段的所有取值能组成整个闭区间吗？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "在一个区间上，哪一个等式定义了 $F$ 是 $f$ 的原函数？",
-            "action_zh": "原函数需要在整个区间上求导得到给定函数，仅在个别点相等不能代替导数关系。",
-            "why_zh": "原函数需要在整个区间上求导得到给定函数，仅在个别点相等不能代替导数关系。",
+            "prompt_zh": "题中的阶跃函数在 $-1/2$ 取零，在 $1/2$ 取一。若它是某函数在区间上的导数，按照导数介值定理还必须出现什么情况？",
+            "action_zh": "可导函数的导数即便不连续，也必须取到两端导数之间的每个数。改变原函数的加法常数不影响这个要求。",
+            "why_zh": "可导函数的导数即便不连续，也必须取到两端导数之间的每个数。改变原函数的加法常数不影响这个要求。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "处处有 $F'(x)=f(x)$",
-              "B": "$F(x)$ 是 $f$ 的一阶导数",
-              "C": "两者相差一个常数",
-              "D": "二者在某点函数值相等"
+              "A": "在零点把导数定义为一就能跳过中间值",
+              "B": "某个内点的导数为 $1/2$",
+              "C": "原函数只要连续，导数就可以从零直接跳到一",
+              "D": "可调积分常数使任意点的导数增加 $1/2$"
             },
             "distractor_misconceptions": {
-              "B": "uc_indef_const_c_missing",
-              "C": "uc_discontinuity_type_err",
-              "D": "uc_diff_vs_cont_converse"
+              "A": "uc_discontinuity_type_err",
+              "C": "uc_diff_vs_cont_converse",
+              "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用求导核对原函数，并区分区间上的连续性、可积性和导数的介值性。"
+                "prompt_zh": "先临时接受原函数存在的假设，在跨过分段点的区间内选择一个介于两端导数之间的数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "跳跃间断的函数能否是包含跳跃点的开区间上的导函数？",
+                "prompt_zh": "介值定理在这里约束的是哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要跳跃有限",
-                  "不能，导数具有介值性"
+                  "所假设原函数的导数值",
+                  "原函数的积分常数"
                 ],
-                "sub_expected": "不能，导数具有介值性",
+                "sub_expected": "所假设原函数的导数值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "原函数需要在整个区间上求导得到给定函数，仅在个别点相等不能代替导数关系。 对应结论为“处处有 $F'(x)=f(x)$”。"
+                "prompt_zh": "可导函数的导数即便不连续，也必须取到两端导数之间的每个数。改变原函数的加法常数不影响这个要求。 对应结论为“某个内点的导数为 $1/2$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用求导核对原函数，并区分区间上的连续性、可积性和导数的介值性。"
+                "prompt_zh": "将假设要求出现的中间值与题设函数的值域直接对照，辨别可积性与原函数存在性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $F$ 与 $G$ 是同一函数在区间上的原函数，$(F-G)'$ 等于多少？",
+                "prompt_zh": "题设阶跃函数在负半段与非负半段的所有取值能组成整个闭区间吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一，任意两个原函数的差必为自变量",
-                  "零，两个导数同为被积函数"
+                  "不能，值域只有两个数",
+                  "能，自变量遍历闭区间即可"
                 ],
-                "sub_expected": "零，两个导数同为被积函数",
+                "sub_expected": "不能，值域只有两个数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -366,7 +366,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "原函数概念、$+C$ 几何曲线族与连续必有原函数（跳跃间断无原函数反例）",
+      "name_zh": "原函数族、连续性与跳跃间断反例",
       "problem_id": "bank_u_calc_u04_t01_s1",
       "atlas_kc_id": "u_calc.u04.t01.s1",
       "supports_unseen_transfer": true,
@@ -473,7 +473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清外层运算是微分还是不定积分，后者要求表示全体原函数。"
+              "prompt_zh": "把微分写成导数与自变量微分的乘积，单独看加法常数贡献什么。"
             },
             {
               "level": 2,
@@ -623,12 +623,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对 $dF$ 作不定积分，能否只写一个特定函数？",
+            "point_zh": "把内层的微分写成 $k\\,dx$，比例系数 $k$ 是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在一个区间上 $dF=dG$ 能推出什么？",
+            "point_zh": "在实轴上，两个函数的微分相同时，它们的差具有怎样的导数？",
             "required": true
           }
         ],
@@ -638,47 +638,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "在同一开区间内 $F'=f$，$C$ 是任意常数。对 $F+C$ 求微分得到什么？",
-            "action_zh": "微分是导数与自变量微分的乘积，常数项的微分为零。",
-            "why_zh": "微分是导数与自变量微分的乘积，常数项的微分为零。",
+            "prompt_zh": "在实轴上把 $d(e^{2x})$ 写成关于 $dx$ 的式子，哪项是恒等式？",
+            "action_zh": "先求指数函数的复合导数再乘自变量的微分。这个过程不会引入任意常数。",
+            "why_zh": "先求指数函数的复合导数再乘自变量的微分。这个过程不会引入任意常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$f(x)\\,dx+C$",
-              "B": "$F(x)+C$",
-              "C": "$f'(x)\\,dx$",
-              "D": "$f(x)\\,dx$"
+              "A": "$d(e^{2x})=2e^{2x}\\,dx$",
+              "B": "$d(e^{2x})=(2e^{2x}+C)\\,dx$ 对任意 $C$ 成立",
+              "C": "$d(e^{2x})=2e^x\\,dx$",
+              "D": "$d(e^{2x})=e^{2x}\\,dx$"
             },
             "distractor_misconceptions": {
-              "A": "uc_indef_const_c_missing",
-              "B": "uc_diff_invariance_misuse",
-              "C": "coefficient_dropped"
+              "B": "uc_indef_const_c_missing",
+              "C": "uc_diff_invariance_misuse",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清外层运算是微分还是不定积分，后者要求表示全体原函数。"
+                "prompt_zh": "保留原指数，检查内层对自变量的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $dF$ 作不定积分，能否只写一个特定函数？",
+                "prompt_zh": "把内层的微分写成 $k\\,dx$，比例系数 $k$ 是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，要表示整个原函数族",
-                  "可以，微分已经确定了常数"
+                  "二分之一",
+                  "二，来自一次项系数"
                 ],
-                "sub_expected": "不能，要表示整个原函数族",
+                "sub_expected": "二，来自一次项系数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "微分是导数与自变量微分的乘积，常数项的微分为零。 对应结论为“$f(x)\\,dx$”。"
+                "prompt_zh": "先求指数函数的复合导数再乘自变量的微分。这个过程不会引入任意常数。 对应结论为“$d(e^{2x})=2e^{2x}\\,dx$”。"
               }
             ]
           },
@@ -710,18 +710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清外层运算是微分还是不定积分，后者要求表示全体原函数。"
+                "prompt_zh": "外层是求不定积分，先找一个微分相符的函数，再说明怎样得到全部结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在一个区间上 $dF=dG$ 能推出什么？",
+                "prompt_zh": "在实轴上，两个函数的微分相同时，它们的差具有怎样的导数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F-G$ 是常数",
-                  "$F=G$ 恒成立"
+                  "导数恒为一",
+                  "导数恒为零"
                 ],
-                "sub_expected": "$F-G$ 是常数",
+                "sub_expected": "导数恒为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -761,7 +761,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "微分与不定积分互逆恒等式（$d\\int fdx$ vs $\\int dF$ 常数差异）",
+      "name_zh": "微分与不定积分的互逆关系及常数项",
       "problem_id": "bank_u_calc_u04_t01_s2",
       "atlas_kc_id": "u_calc.u04.t01.s2",
       "supports_unseen_transfer": true,
@@ -1168,7 +1168,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在被积函数的每个定义区间内求导回验，核对常数、对数的真数和系数。"
+              "prompt_zh": "负半轴上怎样让对数的真数为正，同时在求导后仍能还原原式？"
             },
             {
               "level": 2,
@@ -1318,12 +1318,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "常数因子会因求不定积分而自动消失吗？",
+            "point_zh": "当 $x=0$ 时，主值角是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "平方和 $x^2+a^2$ 与平方差 $x^2-a^2$ 作分母时能否直接用同一反正切公式？",
+            "point_zh": "求导后能还原被积函数的某个特解，是否已代表全部原函数？",
             "required": true
           }
         ],
@@ -1333,47 +1333,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $x<0$ 的区间上，用哪一个含对数的式子可表示 $1/x$ 的全体实原函数？",
-            "action_zh": "当 $x<0$ 时，$-x>0$，对 $\\ln(-x)$ 求导得到 $(-1)/(-x)=1/x$。",
-            "why_zh": "当 $x<0$ 时，$-x>0$，对 $\\ln(-x)$ 求导得到 $(-1)/(-x)=1/x$。",
+            "prompt_zh": "若令 $t=\\arcsin x$ 且 $-1<x<1$，由反正弦的主值范围，怎样将 $\\sqrt{1-x^2}$ 写成 $t$ 的函数？",
+            "action_zh": "由 $x=\\sin t$ 得根式为余弦的绝对值。主值角满足 $-\\pi/2<t<\\pi/2$，余弦为正。",
+            "why_zh": "由 $x=\\sin t$ 得根式为余弦的绝对值。主值角满足 $-\\pi/2<t<\\pi/2$，余弦为正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$\\ln x+C$",
-              "B": "$-\\ln(-x)+C$",
-              "C": "$\\ln(-x)+C$",
-              "D": "$1/x^2+C$"
+              "A": "$\\cos t+C$，其中 $C$ 任意",
+              "B": "$\\sin t$",
+              "C": "$\\cos t$",
+              "D": "$-\\cos t$"
             },
             "distractor_misconceptions": {
               "A": "uc_indef_const_c_missing",
-              "B": "uc_antideriv_abs_ln_miss",
-              "D": "uc_integral_table_arctan_ln"
+              "B": "uc_integral_table_arctan_ln",
+              "D": "uc_antideriv_abs_ln_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在被积函数的每个定义区间内求导回验，核对常数、对数的真数和系数。"
+                "prompt_zh": "利用正弦平方和余弦平方的关系，再看主值区间决定的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常数因子会因求不定积分而自动消失吗？",
+                "prompt_zh": "当 $x=0$ 时，主值角是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，求导时仍应还原该因子",
-                  "会，所有常数都归入积分常数"
+                  "零弧度",
+                  "圆周率弧度"
                 ],
-                "sub_expected": "不会，求导时仍应还原该因子",
+                "sub_expected": "零弧度",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "当 $x<0$ 时，$-x>0$，对 $\\ln(-x)$ 求导得到 $(-1)/(-x)=1/x$。 对应结论为“$\\ln(-x)+C$”。"
+                "prompt_zh": "由 $x=\\sin t$ 得根式为余弦的绝对值。主值角满足 $-\\pi/2<t<\\pi/2$，余弦为正。 对应结论为“$\\cos t$”。"
               }
             ]
           },
@@ -1405,18 +1405,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在被积函数的每个定义区间内求导回验，核对常数、对数的真数和系数。"
+                "prompt_zh": "对代换关系两边求微分，与分母约去相同因子，再换回原变量并写全原函数族。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平方和 $x^2+a^2$ 与平方差 $x^2-a^2$ 作分母时能否直接用同一反正切公式？",
+                "prompt_zh": "求导后能还原被积函数的某个特解，是否已代表全部原函数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，平方差可分解出实线性因子",
-                  "能，分母次数相同"
+                  "已经足够，原函数唯一",
+                  "还需计入任意加法常数"
                 ],
-                "sub_expected": "不能，平方差可分解出实线性因子",
+                "sub_expected": "还需计入任意加法常数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1567,7 +1567,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先化为基本积分的和。若出现乘积，再考虑分部积分，最后用导数复核每个符号。"
+              "prompt_zh": "先求候选原函数的导数，检查线性组合中的两个常数倍与附加常数。"
             },
             {
               "level": 2,
@@ -1712,12 +1712,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "若 $F'=f,G'=g$，在同一开区间上 $\\int(af+bg)\\,dx$ 的一般表达式是什么？",
+            "point_zh": "为从被积式中识别一个乘积的导数，先计算 $(2x\\sin x)'$，结果是什么？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两个被加项各自积分的任意常数是否可合并？",
+            "point_zh": "正弦函数对自变量的一阶导数是什么？",
             "required": true
           },
           {
@@ -1732,47 +1732,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $F'=f,G'=g$，在同一开区间上 $\\int(af+bg)\\,dx$ 的一般表达式是什么？",
-            "action_zh": "求导是线性的，所以原函数可以按同样系数组合。所有原函数在该区间相差常数。",
-            "why_zh": "求导是线性的，所以原函数可以按同样系数组合。所有原函数在该区间相差常数。",
+            "prompt_zh": "为从被积式中识别一个乘积的导数，先计算 $(2x\\sin x)'$，结果是什么？",
+            "action_zh": "求导分别作用在一次因子与正弦因子上，两项都要保留原来的常数倍。",
+            "why_zh": "求导分别作用在一次因子与正弦因子上，两项都要保留原来的常数倍。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$aF\\cdot bG+C$",
-              "B": "$F+G+C$ 对任意系数均成立",
-              "C": "$aF+bG+C$",
-              "D": "$af'+bg'+C$"
+              "A": "$2\\sin x+2x\\cos x$",
+              "B": "$\\sin x+2x\\cos x$",
+              "C": "$2\\sin x+2x\\cos x+C$，其中 $C$ 任意",
+              "D": "$2\\cos x-2x\\sin x$"
             },
             "distractor_misconceptions": {
-              "A": "uc_indef_const_c_missing",
               "B": "coefficient_dropped",
+              "C": "uc_indef_const_c_missing",
               "D": "trig_function_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先化为基本积分的和。若出现乘积，再考虑分部积分，最后用导数复核每个符号。"
+                "prompt_zh": "把常数二提出，检查乘积中轮流求导时另一个因子保留了什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个被加项各自积分的任意常数是否可合并？",
+                "prompt_zh": "正弦函数对自变量的一阶导数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须分开写",
-                  "可以，两个常数的和仍是常数"
+                  "余弦函数的相反数",
+                  "余弦函数"
                 ],
-                "sub_expected": "可以，两个常数的和仍是常数",
+                "sub_expected": "余弦函数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "求导是线性的，所以原函数可以按同样系数组合。所有原函数在该区间相差常数。 对应结论为“$aF+bG+C$”。"
+                "prompt_zh": "求导分别作用在一次因子与正弦因子上，两项都要保留原来的常数倍。 对应结论为“$2\\sin x+2x\\cos x$”。"
               }
             ]
           },
@@ -1804,18 +1804,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先化为基本积分的和。若出现乘积，再考虑分部积分，最后用导数复核每个符号。"
+                "prompt_zh": "将原被积式减去刚识别的乘积导数，单独积分剩下的三角项，再求导检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\sin^2 x+\\cos^2 x=1$ 两边除以 $\\cos^2x$ 后得到什么？",
+                "prompt_zh": "令 $G(x)=c\\cos x$，若 $G'(x)=-\\sin x$ 恒成立，$c$ 为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1+\\cot^2x=\\sec^2x$",
-                  "$1+\\tan^2x=\\sec^2x$"
+                  "负一，照抄正弦前的符号",
+                  "正一，余弦求导已含负号"
                 ],
-                "sub_expected": "$1+\\tan^2x=\\sec^2x$",
+                "sub_expected": "正一，余弦求导已含负号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2265,7 +2265,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "令内函数为新变量，写出完整微分，核对原式还剩什么系数。"
+              "prompt_zh": "沿着自变量、内层、外层逐层追踪变化，再把结果表示成自变量的微分。"
             },
             {
               "level": 2,
@@ -2415,12 +2415,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "取 $u=3x+1$ 时 $dx=du$ 吗？",
+            "point_zh": "只在零点代入能否确定比例常数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $u=x^2$，应怎样改写 $x\\,dx$？",
+            "point_zh": "若 $dF=3g\\,dx$，则 $g\\,dx$ 应如何表示？",
             "required": true
           }
         ],
@@ -2430,47 +2430,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $u=g(x)$ 且 $F'=f$，按链式法则 $d(F(g(x)))$ 应写成什么？",
-            "action_zh": "先求外函数的导数并在内函数处取值，再乘内函数的微分。",
-            "why_zh": "先求外函数的导数并在内函数处取值，再乘内函数的微分。",
+            "prompt_zh": "对 $e^{x^2}$ 作微分，为使 $d(e^{x^2})=kxe^{x^2}\\,dx$ 在实轴恒成立，常数 $k$ 应取何值？",
+            "action_zh": "外层指数函数的导数不改变函数形式，内层求导带来一次因子及其常数倍。可用任一非零点确认倍数。",
+            "why_zh": "外层指数函数的导数不改变函数形式，内层求导带来一次因子及其常数倍。可用任一非零点确认倍数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$f(g'(x))\\,dx$",
-              "B": "$f(x)g(x)\\,dx$",
-              "C": "$f(g(x))g'(x)\\,dx$",
-              "D": "$F(g(x))g(x)\\,dx$"
+              "A": "二分之一",
+              "B": "一",
+              "C": "二",
+              "D": "可为任意积分常数"
             },
             "distractor_misconceptions": {
-              "A": "uc_indef_const_c_missing",
-              "B": "coefficient_dropped",
-              "D": "chain_rule_missing_inner"
+              "A": "coefficient_dropped",
+              "B": "chain_rule_missing_inner",
+              "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "令内函数为新变量，写出完整微分，核对原式还剩什么系数。"
+                "prompt_zh": "先写出指数的微分，再辨认它与原式中一次因子的比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取 $u=3x+1$ 时 $dx=du$ 吗？",
+                "prompt_zh": "只在零点代入能否确定比例常数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等，只是名称改变",
-                  "不等，$dx=du/3$"
+                  "不能，两边都会为零",
+                  "能，零点足以确定比例"
                 ],
-                "sub_expected": "不等，$dx=du/3$",
+                "sub_expected": "不能，两边都会为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先求外函数的导数并在内函数处取值，再乘内函数的微分。 对应结论为“$f(g(x))g'(x)\\,dx$”。"
+                "prompt_zh": "外层指数函数的导数不改变函数形式，内层求导带来一次因子及其常数倍。可用任一非零点确认倍数。 对应结论为“二”。"
               }
             ]
           },
@@ -2502,18 +2502,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "令内函数为新变量，写出完整微分，核对原式还剩什么系数。"
+                "prompt_zh": "从成比例的微分反推被积式，检查倍数应乘还是除，再补全原函数族。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u=x^2$，应怎样改写 $x\\,dx$？",
+                "prompt_zh": "若 $dF=3g\\,dx$，则 $g\\,dx$ 应如何表示？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\,du$",
-                  "$du/2$"
+                  "$3\\,dF$",
+                  "$dF/3$"
                 ],
-                "sub_expected": "$du/2$",
+                "sub_expected": "$dF/3$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2553,7 +2553,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "凑微分本质（链式求导逆运算 $f(\\varphi(x))\\varphi'(x)dx=f(u)du$）",
+      "name_zh": "凑微分与链式法则的逆用",
       "problem_id": "bank_u_calc_u04_t03_s1",
       "atlas_kc_id": "u_calc.u04.t03.s1",
       "supports_unseen_transfer": true,
@@ -2664,7 +2664,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写 $u$ 与 $du$ 的关系，代回原变量后求导，检查是否多出或少了一个常数倍。"
+              "prompt_zh": "把候选外函数与仿射内层复合后求导，观察多出来的固定因子该如何抵消。"
             },
             {
               "level": 2,
@@ -2809,12 +2809,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "已知 $F'=f$，$a\\ne0$。在连续区间上将 $\\int f(ax+b)\\,dx$ 还原为原变量时应怎样处理系数？",
+            "point_zh": "对于 $u=3x^2+1$，哪一项同时正确说明变量范围和微分关系？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "若 $u$ 可取负值，$\\int du/u$ 在负支上能否使用 $\\ln u$？",
+            "point_zh": "当 $x=0$ 时，这个分母能作为实对数的真数吗？",
             "required": true
           },
           {
@@ -2829,47 +2829,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "已知 $F'=f$，$a\\ne0$。在连续区间上将 $\\int f(ax+b)\\,dx$ 还原为原变量时应怎样处理系数？",
-            "action_zh": "复合求导会乘出 $a$，所以积分时要以它的倒数补偿。",
-            "why_zh": "复合求导会乘出 $a$，所以积分时要以它的倒数补偿。",
+            "prompt_zh": "对于 $u=3x^2+1$，哪一项同时正确说明变量范围和微分关系？",
+            "action_zh": "平方非负，常数平移使内层的最小值为一。对这个二次多项式求导，常数项消失。",
+            "why_zh": "平方非负，常数平移使内层的最小值为一。对这个二次多项式求导，常数项消失。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$aF(ax+b)+C$",
-              "B": "$F(ax+b)+C$",
-              "C": "$F(x)/a+C$",
-              "D": "$F(ax+b)/a+C$"
+              "A": "$u\\ge1$ 且 $du=6x\\,dx$",
+              "B": "$du=(6x+C)\\,dx$ 对任意常数成立",
+              "C": "$u\\ge1$ 且 $du=2x\\,dx$",
+              "D": "$u$ 有负值且 $du=6x\\,dx$"
             },
             "distractor_misconceptions": {
-              "A": "uc_indef_const_c_missing",
-              "B": "uc_antideriv_abs_ln_miss",
-              "C": "coefficient_dropped"
+              "B": "uc_indef_const_c_missing",
+              "C": "coefficient_dropped",
+              "D": "uc_antideriv_abs_ln_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写 $u$ 与 $du$ 的关系，代回原变量后求导，检查是否多出或少了一个常数倍。"
+                "prompt_zh": "查明分母能否变号，再把二次项的系数和幂次一起带入求导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u$ 可取负值，$\\int du/u$ 在负支上能否使用 $\\ln u$？",
+                "prompt_zh": "当 $x=0$ 时，这个分母能作为实对数的真数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，应使用 $\\ln|u|$",
-                  "能，实对数允许负数"
+                  "能，分母为一",
+                  "不能，分母的导数为零"
                 ],
-                "sub_expected": "不能，应使用 $\\ln|u|$",
+                "sub_expected": "能，分母为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "复合求导会乘出 $a$，所以积分时要以它的倒数补偿。 对应结论为“$F(ax+b)/a+C$”。"
+                "prompt_zh": "平方非负，常数平移使内层的最小值为一。对这个二次多项式求导，常数项消失。 对应结论为“$u\\ge1$ 且 $du=6x\\,dx$”。"
               }
             ]
           },
@@ -2901,18 +2901,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写 $u$ 与 $du$ 的关系，代回原变量后求导，检查是否多出或少了一个常数倍。"
+                "prompt_zh": "把分子连同自变量微分整体换掉，识别倒数的积分。回代后检验链式法则给出的倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$u=3x^2+1$ 时 $2x\\,dx$ 相当于什么？",
+                "prompt_zh": "一个原函数在实轴上的导数能因加上常数而改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$du/3$",
-                  "$3\\,du$"
+                  "不能，常数导数为零",
+                  "能，常数会直接加入导数"
                 ],
-                "sub_expected": "$du/3$",
+                "sub_expected": "不能，常数导数为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2952,7 +2952,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "线性内层 $ax+b$ 与幂/指/对/反三角复合凑微分标准计算",
+      "name_zh": "线性内层与幂、指数、对数、反三角函数的凑微分",
       "problem_id": "bank_u_calc_u04_t03_s2",
       "atlas_kc_id": "u_calc.u04.t03.s2",
       "supports_unseen_transfer": true,
@@ -3060,7 +3060,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将分子和分母的导数比较。相差的常数因子和负号要保留。"
+              "prompt_zh": "分正值与负值两种情形分别求对数的导数，检查绝对值带来的符号能否约去。"
             },
             {
               "level": 2,
@@ -3210,12 +3210,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若真数可能为负，直接写 $\\ln u$ 能覆盖整个实定义范围吗？",
+            "point_zh": "在 $-\\pi<x<0$ 上，分母 $\\sin x$ 会改变符号吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$d(\\cos x)$ 的符号怎样？",
+            "point_zh": "若 $u<0$，哪一个取对数的真数为正？",
             "required": true
           }
         ],
@@ -3225,47 +3225,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $u$ 可导且在所考察区间非零，哪一种被积式对应 $\\ln|u|$ 的微分？",
-            "action_zh": "在 $u$ 为正或负的区间上分别求导，符号都约去，得到相同的对数导数。",
-            "why_zh": "在 $u$ 为正或负的区间上分别求导，符号都约去，得到相同的对数导数。",
+            "prompt_zh": "对 $\\cos x/\\sin x$ 作换元 $u=\\sin x$，下列哪项说明了正确的微分及区间限制？",
+            "action_zh": "正弦求导给余弦，分母需保持非零。正弦的符号随所取区间而异。",
+            "why_zh": "正弦求导给余弦，分母需保持非零。正弦的符号随所取区间而异。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$(u/u')\\,dx$",
-              "B": "$(u'/u^2)\\,dx$",
-              "C": "$(1/u)\\,dx$ 对任意 $u$ 都成立",
-              "D": "$(u'/u)\\,dx$"
+              "A": "$du=-\\sin x\\,dx$，须排除余弦零点",
+              "B": "$du=\\cos x\\,dx$，须在不含正弦零点的区间上积分",
+              "C": "$du=(\\cos x+C)\\,dx$，可任取常数 $C$",
+              "D": "$du=\\cos x\\,dx$，且所有定义区间内 $u$ 都为正"
             },
             "distractor_misconceptions": {
-              "A": "uc_antideriv_abs_ln_miss",
-              "B": "uc_indef_const_c_missing",
-              "C": "trig_function_swap"
+              "A": "trig_function_swap",
+              "C": "uc_indef_const_c_missing",
+              "D": "uc_antideriv_abs_ln_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将分子和分母的导数比较。相差的常数因子和负号要保留。"
+                "prompt_zh": "先看分母的微分能否与分子配对，再分别在正弦为正和为负的区间检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若真数可能为负，直接写 $\\ln u$ 能覆盖整个实定义范围吗？",
+                "prompt_zh": "在 $-\\pi<x<0$ 上，分母 $\\sin x$ 会改变符号吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要允许任意常数",
-                  "不能，对非零量应使用 $\\ln|u|$"
+                  "会，经过 $-\\pi/2$ 时穿过横轴",
+                  "不会，整段开弧都在横轴下方"
                 ],
-                "sub_expected": "不能，对非零量应使用 $\\ln|u|$",
+                "sub_expected": "不会，整段开弧都在横轴下方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在 $u$ 为正或负的区间上分别求导，符号都约去，得到相同的对数导数。 对应结论为“$(u'/u)\\,dx$”。"
+                "prompt_zh": "正弦求导给余弦，分母需保持非零。正弦的符号随所取区间而异。 对应结论为“$du=\\cos x\\,dx$，须在不含正弦零点的区间上积分”。"
               }
             ]
           },
@@ -3297,18 +3297,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将分子和分母的导数比较。相差的常数因子和负号要保留。"
+                "prompt_zh": "换元后按倒数积分，确保实对数在每一段上有意义。分段讨论时允许各段独立选常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$d(\\cos x)$ 的符号怎样？",
+                "prompt_zh": "若 $u<0$，哪一个取对数的真数为正？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sin x\\,dx$",
-                  "$-\\sin x\\,dx$"
+                  "$u$",
+                  "$-u$"
                 ],
-                "sub_expected": "$-\\sin x\\,dx$",
+                "sub_expected": "$-u$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3348,7 +3348,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "可导函数在非零区间上的对数积分 $\\int \\frac{f'(x)}{f(x)}dx=\\ln\\lvert f(x)\\rvert+C$",
+      "name_zh": "非零区间上对数导数的积分与绝对值",
       "problem_id": "bank_u_calc_u04_t03_s3",
       "atlas_kc_id": "u_calc.u04.t03.s3",
       "supports_unseen_transfer": true,
@@ -3455,7 +3455,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "通过同除或分解露出分母的导数，再求导检查常数与负号。"
+              "prompt_zh": "先写出所除因子的倒数，再把它分别乘到分子和分母的每一项上。"
             },
             {
               "level": 2,
@@ -3605,12 +3605,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "分子分母同除 $x^2$ 前，需要排除什么值？",
+            "point_zh": "原分母有实零点吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$1+e^{-x}$ 对 $x$ 的导数是什么？",
+            "point_zh": "若对 $\\arctan D(x)$ 求导，分母会是什么形式？",
             "required": true
           }
         ],
@@ -3620,47 +3620,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "分子分母同除 $e^x$ 后，$1/(1+e^x)$ 恒等于什么？",
-            "action_zh": "$e^x$ 恒正，分式上下同除后，原分子 1 也应变成 $e^{-x}$。",
-            "why_zh": "$e^x$ 恒正，分式上下同除后，原分子 1 也应变成 $e^{-x}$。",
+            "prompt_zh": "令 $D(x)=1+x^4$，下列哪一项正确把 $x^3/(1+x^4)$ 与分母导数联系起来？",
+            "action_zh": "原分母恒正，其导数是分子的四倍。用分母自身作新变量时，要把这一比例补偿回来。",
+            "why_zh": "原分母恒正，其导数是分子的四倍。用分母自身作新变量时，要把这一比例补偿回来。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$1/(1+e^{-x})$",
-              "B": "$e^{-x}/(1-e^{-x})$",
-              "C": "$1-e^{-x}$",
-              "D": "$e^{-x}/(1+e^{-x})$"
+              "A": "在实轴上等于 $D'(x)/(1+D(x)^2)$",
+              "B": "在实轴上等于 $D'(x)/(4D(x))$",
+              "C": "在实轴上等于 $D'(x)/D(x)$",
+              "D": "只在正半轴有定义，等于 $D'(x)/(4D(x))$"
             },
             "distractor_misconceptions": {
               "A": "uc_integral_table_arctan_ln",
-              "B": "uc_domain_comp_inv_miss",
-              "C": "chain_rule_missing_inner"
+              "C": "chain_rule_missing_inner",
+              "D": "uc_domain_comp_inv_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "通过同除或分解露出分母的导数，再求导检查常数与负号。"
+                "prompt_zh": "单独求出新变量的导数，比较系数，再看四次幂对分母正负的影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分子分母同除 $x^2$ 前，需要排除什么值？",
+                "prompt_zh": "原分母有实零点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x=0$",
-                  "$x=1$"
+                  "有，负数的四次幂可为负",
+                  "没有，下界为一"
                 ],
-                "sub_expected": "$x=0$",
+                "sub_expected": "没有，下界为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$e^x$ 恒正，分式上下同除后，原分子 1 也应变成 $e^{-x}$。 对应结论为“$e^{-x}/(1+e^{-x})$”。"
+                "prompt_zh": "原分母恒正，其导数是分子的四倍。用分母自身作新变量时，要把这一比例补偿回来。 对应结论为“在实轴上等于 $D'(x)/(4D(x))$”。"
               }
             ]
           },
@@ -3692,18 +3692,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "通过同除或分解露出分母的导数，再求导检查常数与负号。"
+                "prompt_zh": "识别新变量的倒数积分，求导回验时检查外面的常数与内层导数能否协调。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$1+e^{-x}$ 对 $x$ 的导数是什么？",
+                "prompt_zh": "若对 $\\arctan D(x)$ 求导，分母会是什么形式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-e^{-x}$",
-                  "$e^{-x}$"
+                  "$1+D(x)^2$",
+                  "$D(x)$"
                 ],
-                "sub_expected": "$-e^{-x}$",
+                "sub_expected": "$1+D(x)^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3743,7 +3743,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "分子分母同除/拆凑（如 $\\int \\frac{dx}{e^x+1}, \\int \\frac{x\\,dx}{x^4+1}$）技巧",
+      "name_zh": "同除与拆项法凑微分",
       "problem_id": "bank_u_calc_u04_t03_s4",
       "atlas_kc_id": "u_calc.u04.t03.s4",
       "supports_unseen_transfer": true,
@@ -3795,27 +3795,27 @@
           "reason": "将 $m$ 减去 1 后剩下偶数次幂，改用余弦表示。积分时负号来自 $d(\\cos x)$。"
         },
         {
-          "sc": "偶次凑微元时，使用倍角公式降幂",
-          "ok": "偶次凑微元时，使用倍角公式降幂，将 $\\sin^2 x$ 替换为 $\\frac{1-\\cos 2x}{2}$，将 $\\cos^2 x$ 替换为 $\\frac{1+\\cos 2x}{2}$。",
+          "sc": "当 $m,n$ 都为偶数且均为正时，正弦和余弦的平方分别怎样处理",
+          "ok": "把 $\\sin^2 x$ 换成 $\\frac{1-\\cos 2x}{2}$，把 $\\cos^2 x$ 换成 $\\frac{1+\\cos 2x}{2}$",
           "w1": "对偶次三角幂积分时，可直接用 $\\sin^2 x = \\cos 2x$ 降幂代换",
-          "w2": "三角偶次幂使用半角降幂公式时可省去系数 $\\frac{1}{2}$。",
-          "w3": "三角偶次幂降幂积分后只需写出一个具体原函数，不必加 $+C$。",
+          "w2": "可把两项都写成 $(1-\\cos 2x)/2$，因为它们都取非负值",
+          "w3": "可把正弦平方与余弦平方直接相乘化为 $\\sin^2(2x)/2$",
           "reason": "由 $\\cos2x=\\cos^2x-\\sin^2x$ 与平方和为 1 联立解出两个二次幂，系数均为 $1/2$。"
         },
         {
-          "sc": "奇次凑微元时，使用换元法",
-          "ok": "奇次凑微元时，使用换元法，若 $m$ 为奇数，则设 $u = \\cos x$，若 $n$ 为奇数，则设 $u = \\sin x$。",
-          "w1": "三角奇次幂凑微积分后只需写出一个具体原函数，不必加 $+C$。",
-          "w2": "计算 $\\int\\sin^3x\\,dx$ 时，可将 $\\sin x\\,dx$ 直接写成 $d(\\sin x)$",
-          "w3": "三角奇次幂凑微积分时可省去凑微产生的负号与分母系数。",
+          "sc": "若 $m,n$ 至少一个为奇数，怎样选取新变量使被积式成为多项式",
+          "ok": "若 $m$ 为奇数可取 $u=\\cos x$，若 $n$ 为奇数可取 $u=\\sin x$，同时为奇数时两种方法均可",
+          "w1": "只要 $m$ 为奇数，取 $u=\\sin x$ 就一定得到多项式",
+          "w2": "只要 $n$ 为奇数，取 $u=\\cos x$ 就一定得到多项式",
+          "w3": "当 $n=1$ 且 $m\\ge1$ 时，令 $u=\\sin x$，所得积分为 $\\int u^{m-1}\\,du$",
           "reason": "正弦奇次时可留一份正弦配余弦微分，余弦奇次时可以反过来，两者均奇时任选其一。"
         },
         {
-          "sc": "奇次凑微元时，注意符号变化",
+          "sc": "当正弦或余弦有奇次幂时，保留一个因子凑微分，如何处理正负号",
           "ok": "$m$ 奇时取 $u=\\cos x$ 有 $du=-\\sin x\\,dx$，$n$ 奇时取 $u=\\sin x$ 有 $du=\\cos x\\,dx$",
           "w1": "令 $u = \\cos x$ 凑微分时，其微分为 $du = \\sin x\\,dx$",
-          "w2": "三角奇次幂凑微积分时可省去凑微产生的负号与分母系数。",
-          "w3": "三角奇次幂凑微积分后只需写出一个具体原函数，不必加 $+C$。",
+          "w2": "取 $u=\\sin x$ 时应写成 $du=-\\cos x\\,dx$",
+          "w3": "不论选哪一个三角函数作新变量，都可以把整体负号并入积分常数",
           "reason": "在正弦与余弦的求导公式中，余弦求导带负号，代回求导即可检查。"
         }
       ],
@@ -3850,7 +3850,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看正弦或余弦能否单独留出一次幂。两边都是偶次幂时尝试倍角公式。"
+              "prompt_zh": "观察拆出的微分因子对应哪个三角函数的导数，剩下的偶次幂可否用它表示？"
             },
             {
               "level": 2,
@@ -4000,12 +4000,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$d(\\cos x)$ 和 $\\sin x\\,dx$ 是否同号？",
+            "point_zh": "$\\sin x\\,dx$ 与 $du$ 在本次代换中相差什么因子？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin^2x+\\cos^2x$ 恒等于多少？",
+            "point_zh": "要使 $cu^3$ 关于 $u$ 的导数等于 $u^2$，系数应怎样选？",
             "required": true
           }
         ],
@@ -4015,47 +4015,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $\\int\\sin^m x\\cos^n x\\,dx$ 中，若 $m$ 为非负整数、$n$ 为正奇数，拆出 $\\cos x\\,dx$ 后宜取哪个新变量使余下部分为多项式？",
-            "action_zh": "正弦的微分是 $\\cos x\\,dx$，余下的余弦偶次幂用 $1-\\sin^2x$ 表示。",
-            "why_zh": "正弦的微分是 $\\cos x\\,dx$，余下的余弦偶次幂用 $1-\\sin^2x$ 表示。",
+            "prompt_zh": "对 $\\sin^3x\\,dx$ 取 $u=\\cos x$，将整个被积微分写成哪一项？",
+            "action_zh": "把三次幂拆成平方与一次幂。平方可换成一减余弦平方，留下的一次幂与新变量的微分相差负号。",
+            "why_zh": "把三次幂拆成平方与一次幂。平方可换成一减余弦平方，留下的一次幂与新变量的微分相差负号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$u=\\sin x$",
-              "B": "$u=\\cos x$ 对任意 $m$ 均可直接凑出该微分",
-              "C": "$u=\\sin^2x$ 对任意 $m$ 均可直接凑出该微分",
-              "D": "$u=x^2$"
+              "A": "$(1-u^2)\\,du$",
+              "B": "$(3u^2-1)\\,du$",
+              "C": "$(u^2-1)\\,du$",
+              "D": "$(u^2-1+C)\\,du$，其中 $C$ 任意"
             },
             "distractor_misconceptions": {
-              "B": "uc_indef_const_c_missing",
-              "C": "trig_function_swap",
-              "D": "coefficient_dropped"
+              "A": "trig_function_swap",
+              "B": "coefficient_dropped",
+              "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看正弦或余弦能否单独留出一次幂。两边都是偶次幂时尝试倍角公式。"
+                "prompt_zh": "拆出一个正弦因子，核对余弦的微分符号，剩余平方再用恒等式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$d(\\cos x)$ 和 $\\sin x\\,dx$ 是否同号？",
+                "prompt_zh": "$\\sin x\\,dx$ 与 $du$ 在本次代换中相差什么因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恒相同",
-                  "二者互为相反数"
+                  "正一",
+                  "负一"
                 ],
-                "sub_expected": "二者互为相反数",
+                "sub_expected": "负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正弦的微分是 $\\cos x\\,dx$，余下的余弦偶次幂用 $1-\\sin^2x$ 表示。 对应结论为“$u=\\sin x$”。"
+                "prompt_zh": "把三次幂拆成平方与一次幂。平方可换成一减余弦平方，留下的一次幂与新变量的微分相差负号。 对应结论为“$(u^2-1)\\,du$”。"
               }
             ]
           },
@@ -4087,18 +4087,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看正弦或余弦能否单独留出一次幂。两边都是偶次幂时尝试倍角公式。"
+                "prompt_zh": "按幂次分别积分，再把新变量换成原来的三角函数检查导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\sin^2x+\\cos^2x$ 恒等于多少？",
+                "prompt_zh": "要使 $cu^3$ 关于 $u$ 的导数等于 $u^2$，系数应怎样选？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\cos(2x)$",
-                  "1"
+                  "三",
+                  "三分之一"
                 ],
-                "sub_expected": "1",
+                "sub_expected": "三分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4138,7 +4138,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "$\\int \\sin^m x\\cos^n x\\,dx$ 奇次凑微与偶次倍角降幂策略",
+      "name_zh": "正弦余弦幂乘积的奇次凑微分与偶次降幂",
       "problem_id": "bank_u_calc_u04_t04_s1",
       "atlas_kc_id": "u_calc.u04.t04.s1",
       "supports_unseen_transfer": true,
@@ -4544,7 +4544,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "拆出与分母导数成比例的部分，再把剩余常数除以配方后的平方和。"
+              "prompt_zh": "展开分母的导数。先只比较一次项的系数，剩下的常数以后再定。"
             },
             {
               "level": 2,
@@ -4694,12 +4694,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "判别式为负且首项系数为正，实轴上分母有零点吗？",
+            "point_zh": "令 $x=0$，$D'(0)$ 等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $\\arctan((x+1)/2)$ 求导时，内层导数是什么？",
+            "point_zh": "此分母可写成哪一个平方和？",
             "required": true
           }
         ],
@@ -4709,47 +4709,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "对二次式 $D(x)=ax^2+bx+c,\\ a>0$，若要将分子 $Ax+B$ 写成 $\\lambda D'(x)+\\mu$，一般应取什么 $\\lambda$？",
-            "action_zh": "比较一次项的系数，必须使 $2a\\lambda=A$，常数项再由 $\\mu$ 补齐。",
-            "why_zh": "比较一次项的系数，必须使 $2a\\lambda=A$，常数项再由 $\\mu$ 补齐。",
+            "prompt_zh": "设 $D=x^2+2x+2$，令 $2x+5=D'(x)+r$ 恒成立。常数 $r$ 如何确定？",
+            "action_zh": "导数的一次项恰好与原分子的一次项相同，减去整个导数后才得到剩下的常数。",
+            "why_zh": "导数的一次项恰好与原分子的一次项相同，减去整个导数后才得到剩下的常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$A/a$",
-              "B": "$A/(2a)$",
-              "C": "$B/(2a)$",
-              "D": "$A/(2b)$"
+              "A": "取一，配方后分母余一",
+              "B": "取任意值，可并入积分常数",
+              "C": "取五，只需对照分子的常数项",
+              "D": "取三，减去分母导数中的常数二"
             },
             "distractor_misconceptions": {
               "A": "uc_integral_table_arctan_ln",
-              "C": "uc_indef_const_c_missing",
-              "D": "coefficient_dropped"
+              "B": "uc_indef_const_c_missing",
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "拆出与分母导数成比例的部分，再把剩余常数除以配方后的平方和。"
+                "prompt_zh": "写出分母的一阶导数，逐项比较，别把分母配方的常数与分子拆分的常数混在一起。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判别式为负且首项系数为正，实轴上分母有零点吗？",
+                "prompt_zh": "令 $x=0$，$D'(0)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有两个不同的实根",
-                  "没有，配方后恒正"
+                  "二，来自一次项的系数",
+                  "零，平方项求导后在原点消失"
                 ],
-                "sub_expected": "没有，配方后恒正",
+                "sub_expected": "二，来自一次项的系数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比较一次项的系数，必须使 $2a\\lambda=A$，常数项再由 $\\mu$ 补齐。 对应结论为“$A/(2a)$”。"
+                "prompt_zh": "导数的一次项恰好与原分子的一次项相同，减去整个导数后才得到剩下的常数。 对应结论为“取三，减去分母导数中的常数二”。"
               }
             ]
           },
@@ -4781,18 +4781,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "拆出与分母导数成比例的部分，再把剩余常数除以配方后的平方和。"
+                "prompt_zh": "将两个分式分别积分。对常数分子那一项，把二次分母配成平方和，求导回验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $\\arctan((x+1)/2)$ 求导时，内层导数是什么？",
+                "prompt_zh": "此分母可写成哪一个平方和？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$，一次函数斜率的倒数",
-                  "$1/2$，一次函数的斜率"
+                  "$(x+1)^2+1$",
+                  "$(x+2)^2+1$"
                 ],
-                "sub_expected": "$1/2$，一次函数的斜率",
+                "sub_expected": "$(x+1)^2+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4939,7 +4939,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检验代换能覆盖的范围，再用角所在的象限确定符号。"
+              "prompt_zh": "先把平方根内部化成一个完全平方，再考虑实数范围内开平方取哪个值。"
             },
             {
               "level": 2,
@@ -5089,12 +5089,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $t$ 在第二象限，$\\tan t$ 是正还是负？",
+            "point_zh": "$\\sec^2 t-1$ 的符号在第二象限如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一段角区间上 $\\cos t$ 始终非负时，$|\\cos t|$ 可化为什么？",
+            "point_zh": "第二象限的正弦和余弦是否同号？",
             "required": true
           }
         ],
@@ -5104,47 +5104,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $a>0$，将 $\\sqrt{a^2-x^2}$ 中的 $x$ 换成 $a\\sin t$ 后，尚未限制 $t$ 时根式恒等于什么？",
-            "action_zh": "平方根取非负值，从 $\\sqrt{a^2\\cos^2t}$ 开方应保留绝对值。",
-            "why_zh": "平方根取非负值，从 $\\sqrt{a^2\\cos^2t}$ 开方应保留绝对值。",
+            "prompt_zh": "对 $x=a\\sec t$、$a>0$，在第二象限作代换，根号内的 $x^2-a^2$ 恒等于什么？",
+            "action_zh": "提取平方因子后使用正割平方与正切平方的恒等式。此时仍在处理根号内部。",
+            "why_zh": "提取平方因子后使用正割平方与正切平方的恒等式。此时仍在处理根号内部。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$a\\cos t$",
-              "B": "$a|\\cos t|$",
-              "C": "$-a\\cos t$",
-              "D": "$a\\sin t$"
+              "A": "$-a^2\\tan^2 t$",
+              "B": "$a^2(\\sec t-1)^2$",
+              "C": "$a^2\\cos^2 t$",
+              "D": "$a^2\\tan^2 t$"
             },
             "distractor_misconceptions": {
               "A": "uc_subst_sqrt_quad_sign",
-              "C": "uc_trig_subst_back_var",
-              "D": "trig_function_swap"
+              "B": "uc_trig_subst_back_var",
+              "C": "trig_function_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验代换能覆盖的范围，再用角所在的象限确定符号。"
+                "prompt_zh": "分清平方差与差的平方，再回忆正割函数与余弦的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $t$ 在第二象限，$\\tan t$ 是正还是负？",
+                "prompt_zh": "$\\sec^2 t-1$ 的符号在第二象限如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负，正弦为正而余弦为负",
-                  "正，正切与正弦在第二象限同号"
+                  "严格为负，余弦为负",
+                  "严格为正，余弦绝对值小于一"
                 ],
-                "sub_expected": "负，正弦为正而余弦为负",
+                "sub_expected": "严格为正，余弦绝对值小于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "平方根取非负值，从 $\\sqrt{a^2\\cos^2t}$ 开方应保留绝对值。 对应结论为“$a|\\cos t|$”。"
+                "prompt_zh": "提取平方因子后使用正割平方与正切平方的恒等式。此时仍在处理根号内部。 对应结论为“$a^2\\tan^2 t$”。"
               }
             ]
           },
@@ -5176,18 +5176,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验代换能覆盖的范围，再用角所在的象限确定符号。"
+                "prompt_zh": "取非负平方根时先保留绝对值，再用正弦和余弦各自的符号确定正切的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一段角区间上 $\\cos t$ 始终非负时，$|\\cos t|$ 可化为什么？",
+                "prompt_zh": "第二象限的正弦和余弦是否同号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\cos t$",
-                  "$-\\cos t$"
+                  "异号，正弦正且余弦负",
+                  "同号，二者都为负"
                 ],
-                "sub_expected": "$\\cos t$",
+                "sub_expected": "异号，正弦正且余弦负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5227,7 +5227,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "三种根式（$\\sqrt{a^2-x^2},\\sqrt{a^2+x^2},\\sqrt{x^2-a^2}$）三角代换匹配与去根号正负区间",
+      "name_zh": "三类二次根式的三角代换与符号区间",
       "problem_id": "bank_u_calc_u04_t05_s1",
       "atlas_kc_id": "u_calc.u04.t05.s1",
       "supports_unseen_transfer": true,
@@ -5334,7 +5334,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "除去根号时核对象限，还原后对原变量求导检查。"
+              "prompt_zh": "代换要能在给定角区间内反解。分别对候选式求导与代回正弦函数核验。"
             },
             {
               "level": 2,
@@ -5484,12 +5484,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $x=\\tan t$ 且 $|t|<\\pi/2$，$\\sqrt{1+x^2}$ 等于什么？",
+            "point_zh": "为何可在这个角区间约去余弦？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x=a\\sec t$ 对 $t$ 求导是什么？",
+            "point_zh": "若 $x=2\\sin t$，则回代到反正弦时真数应取什么？",
             "required": true
           }
         ],
@@ -5499,47 +5499,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "令 $x=a\\sin t$，$a>0$ 且 $-\\pi/2<t<\\pi/2$，哪一组微分与回代公式都正确？",
-            "action_zh": "代换式求导得到微分。在选定的主值区间，正弦可逆，反解时要先除以 $a$。",
-            "why_zh": "代换式求导得到微分。在选定的主值区间，正弦可逆，反解时要先除以 $a$。",
+            "prompt_zh": "在 $|x|<2$ 时取 $x=2\\sin t$，$|t|<\\pi/2$。换元后 $dx/\\sqrt{4-x^2}$ 等于什么？",
+            "action_zh": "根式在此角区间化为二倍余弦，分子的微分也含同样因子，且它严格为正。",
+            "why_zh": "根式在此角区间化为二倍余弦，分子的微分也含同样因子，且它严格为正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$dx=a\\cos t\\,dt,\\ t=\\arcsin(x/a)$",
-              "B": "$dx=-a\\sin t\\,dt,\\ t=\\arcsin(x/a)$",
-              "C": "$dx=a\\cos t\\,dt,\\ t=\\arccos(x/a)$",
-              "D": "$dx=\\cos t\\,dt,\\ t=\\arcsin(ax)$"
+              "A": "$dt+C\\,dt$，其中 $C$ 任意",
+              "B": "$dt$",
+              "C": "$-\\tan t\\,dt$",
+              "D": "$2\\,dt$"
             },
             "distractor_misconceptions": {
-              "B": "uc_trig_subst_back_var",
-              "C": "uc_indef_const_c_missing",
-              "D": "trig_function_swap"
+              "A": "uc_indef_const_c_missing",
+              "C": "trig_function_swap",
+              "D": "uc_trig_subst_back_var"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "除去根号时核对象限，还原后对原变量求导检查。"
+                "prompt_zh": "分别写出分子微分和分母中的余弦因子，看它们能否相消。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x=\\tan t$ 且 $|t|<\\pi/2$，$\\sqrt{1+x^2}$ 等于什么？",
+                "prompt_zh": "为何可在这个角区间约去余弦？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\tan t$",
-                  "$\\sec t$"
+                  "余弦始终大于零",
+                  "正弦始终不为零"
                 ],
-                "sub_expected": "$\\sec t$",
+                "sub_expected": "余弦始终大于零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "代换式求导得到微分。在选定的主值区间，正弦可逆，反解时要先除以 $a$。 对应结论为“$dx=a\\cos t\\,dt,\\ t=\\arcsin(x/a)$”。"
+                "prompt_zh": "根式在此角区间化为二倍余弦，分子的微分也含同样因子，且它严格为正。 对应结论为“$dt$”。"
               }
             ]
           },
@@ -5571,18 +5571,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "除去根号时核对象限，还原后对原变量求导检查。"
+                "prompt_zh": "完成新变量的积分，再用给定区间内唯一的反解回代，别忘了常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x=a\\sec t$ 对 $t$ 求导是什么？",
+                "prompt_zh": "若 $x=2\\sin t$，则回代到反正弦时真数应取什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$a\\tan t$",
-                  "$a\\sec t\\tan t$"
+                  "$2x$",
+                  "$x/2$"
                 ],
-                "sub_expected": "$a\\sec t\\tan t$",
+                "sub_expected": "$x/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5622,7 +5622,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "三角代换完整执行（$dx=\\psi'(t)dt$、积分并借直角三角形回代 $x$）",
+      "name_zh": "三角代换中的微分因子、积分与三角形回代",
       "problem_id": "bank_u_calc_u04_t05_s2",
       "atlas_kc_id": "u_calc.u04.t05.s2",
       "supports_unseen_transfer": true,
@@ -6030,7 +6030,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分平方和、平方差与反向差。写对数时检查负半轴上真数是否会变号。"
+              "prompt_zh": "先将和式中的导数通分，再对照另一个因子。用平方和式确认约分是否合法。"
             },
             {
               "level": 2,
@@ -6180,12 +6180,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $x<-a<0$，$x+\\sqrt{x^2-a^2}$ 是否为正？",
+            "point_zh": "$s^2-|x|^2$ 等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分母为 $\\sqrt{a^2-x^2}$ 且 $|x|<a$ 时，常用哪类原函数？",
+            "point_zh": "若 $s=\\sqrt{x^2+9}$，其导数是什么？",
             "required": true
           }
         ],
@@ -6195,47 +6195,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "设 $s=\\sqrt{x^2+a^2}$，$a>0$。化简 $(1+s')/(x+s)$ 的正确结果是哪一个？",
-            "action_zh": "由 $s'=x/s$，分子等于 $(s+x)/s$。同时 $s>|x|$ 可保证约去的因子非零。",
-            "why_zh": "由 $s'=x/s$，分子等于 $(s+x)/s$。同时 $s>|x|$ 可保证约去的因子非零。",
+            "prompt_zh": "在全体实数上考察 $s=\\sqrt{x^2+9}$，哪一条理由可以保证 $x+s$ 能直接作为实对数真数？",
+            "action_zh": "比较两个非负量的平方，根式的平方严格大于自变量的平方。即使自变量为负，二者也不能抵消。",
+            "why_zh": "比较两个非负量的平方，根式的平方严格大于自变量的平方。即使自变量为负，二者也不能抵消。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$s$",
-              "B": "$x/s$",
-              "C": "$1/s$",
-              "D": "$1/(x+s)$"
+              "A": "$s\\ge0$ 就保证它与任意实数相加都为正",
+              "B": "$s>|x|$，所以两项的和严格为正",
+              "C": "有 $s=x+3$，所以和为 $2x+3$ 且恒正",
+              "D": "可在求导之后任选积分常数改变真数的符号"
             },
             "distractor_misconceptions": {
               "A": "uc_antideriv_abs_ln_miss",
-              "B": "uc_trig_subst_back_var",
+              "C": "uc_trig_subst_back_var",
               "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分平方和、平方差与反向差。写对数时检查负半轴上真数是否会变号。"
+                "prompt_zh": "把自变量取成负数，用它的绝对值与根式比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $x<-a<0$，$x+\\sqrt{x^2-a^2}$ 是否为正？",
+                "prompt_zh": "$s^2-|x|^2$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，根式为正",
-                  "否，根式小于 $|x|$"
+                  "随自变量变化的 $6x+9$",
+                  "正数九"
                 ],
-                "sub_expected": "否，根式小于 $|x|$",
+                "sub_expected": "正数九",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由 $s'=x/s$，分子等于 $(s+x)/s$。同时 $s>|x|$ 可保证约去的因子非零。 对应结论为“$1/s$”。"
+                "prompt_zh": "比较两个非负量的平方，根式的平方严格大于自变量的平方。即使自变量为负，二者也不能抵消。 对应结论为“$s>|x|$，所以两项的和严格为正”。"
               }
             ]
           },
@@ -6267,18 +6267,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分平方和、平方差与反向差。写对数时检查负半轴上真数是否会变号。"
+                "prompt_zh": "求候选对数的导数，用根式本身通分化简，再核对是否表示整个原函数族。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分母为 $\\sqrt{a^2-x^2}$ 且 $|x|<a$ 时，常用哪类原函数？",
+                "prompt_zh": "若 $s=\\sqrt{x^2+9}$，其导数是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "反正切",
-                  "反正弦"
+                  "$1/s$",
+                  "$x/s$"
                 ],
-                "sub_expected": "反正弦",
+                "sub_expected": "$x/s$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6318,7 +6318,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "$a>0$ 时在根式为正的各区间上推导 $\\int\\frac{dx}{\\sqrt{x^2\\pm a^2}}=\\ln\\lvert x+\\sqrt{x^2\\pm a^2}\\rvert+C$",
+      "name_zh": "平方和或平方差的根式倒数积分与对数形式",
       "problem_id": "bank_u_calc_u04_t05_s4",
       "atlas_kc_id": "u_calc.u04.t05.s4",
       "supports_unseen_transfer": true,
@@ -6425,7 +6425,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "反解原变量及其微分，换掉全部根式，积分后按原式指定的根回代。"
+              "prompt_zh": "先把根式改成幂的等式，对两边取微分，关注原自变量前面的常数。"
             },
             {
               "level": 2,
@@ -6575,12 +6575,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $t=\\sqrt{2x+1}$，能否直接把 $dx$ 写成 $2t\\,dt$？",
+            "point_zh": "若 $x=0$，代换得到哪个值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$t=\\sqrt{x}$ 在实数范围应取哪一个分支？",
+            "point_zh": "若 $F(x)=\\sqrt{x+1}$，则 $2F(x)F'(x)$ 恒等于多少？",
             "required": true
           }
         ],
@@ -6590,47 +6590,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $a\\ne0,\\ n\\ge2$ 为整数，$ax+b>0$。令 $t=\\sqrt[n]{ax+b}$，怎样把 $dx$ 写成 $dt$ 的倍数？",
-            "action_zh": "将代换式写为 $ax+b=t^n$，对两边取微分并除以非零系数 $a$。",
-            "why_zh": "将代换式写为 $ax+b=t^n$，对两边取微分并除以非零系数 $a$。",
+            "prompt_zh": "当 $x>-1$ 且 $t=\\sqrt{x+1}$ 时，哪个反解与微分关系都正确？",
+            "action_zh": "平方后由等式移项，再对新变量求导。原式是正数的主平方根，新变量必须为正。",
+            "why_zh": "平方后由等式移项，再对新变量求导。原式是正数的主平方根，新变量必须为正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$dx=t^{n-1}dt/a$",
-              "B": "$dx=nt^{n-1}dt/a$",
-              "C": "$dx=na t^{n-1}dt$",
-              "D": "$dx=nt^n dt/a$"
+              "A": "$x=t^2-1,\\ dx=2t\\,dt,\\ t<0$",
+              "B": "$x=t^2-1,\\ dx=2t\\,dt,\\ t>0$",
+              "C": "$x=t^2+1,\\ dx=2t\\,dt,\\ t>0$",
+              "D": "$x=t^2-1,\\ dx=t\\,dt,\\ t>0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_trig_subst_back_var",
-              "C": "coefficient_dropped",
-              "D": "uc_subst_sqrt_quad_sign"
+              "A": "uc_subst_sqrt_quad_sign",
+              "C": "uc_trig_subst_back_var",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反解原变量及其微分，换掉全部根式，积分后按原式指定的根回代。"
+                "prompt_zh": "先判断根号内是否可能为零，再从平方后的关系解出原变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $t=\\sqrt{2x+1}$，能否直接把 $dx$ 写成 $2t\\,dt$？",
+                "prompt_zh": "若 $x=0$，代换得到哪个值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，$2dx=2t\\,dt$",
-                  "能，微分等于平方的微分"
+                  "负一，取平方的另一支",
+                  "正一，取主平方根"
                 ],
-                "sub_expected": "不能，$2dx=2t\\,dt$",
+                "sub_expected": "正一，取主平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "将代换式写为 $ax+b=t^n$，对两边取微分并除以非零系数 $a$。 对应结论为“$dx=nt^{n-1}dt/a$”。"
+                "prompt_zh": "平方后由等式移项，再对新变量求导。原式是正数的主平方根，新变量必须为正。 对应结论为“$x=t^2-1,\\ dx=2t\\,dt,\\ t>0$”。"
               }
             ]
           },
@@ -6662,18 +6662,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反解原变量及其微分，换掉全部根式，积分后按原式指定的根回代。"
+                "prompt_zh": "微分和根式同时换元，约去非零因子。回代后检查根式求导带来的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$t=\\sqrt{x}$ 在实数范围应取哪一个分支？",
+                "prompt_zh": "若 $F(x)=\\sqrt{x+1}$，则 $2F(x)F'(x)$ 恒等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非负分支",
-                  "任意正负分支"
+                  "一，由平方关系求导",
+                  "二，由平方的指数决定"
                 ],
-                "sub_expected": "非负分支",
+                "sub_expected": "一，由平方关系求导",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6713,7 +6713,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "简单根式 $\\sqrt[n]{ax+b}$ 与分式根式整体令 $t$ 去根号回代",
+      "name_zh": "线性根式与分式根式的整体换元及回代",
       "problem_id": "bank_u_calc_u04_t06_s1",
       "atlas_kc_id": "u_calc.u04.t06.s1",
       "supports_unseen_transfer": true,
@@ -6820,7 +6820,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先记下 $x,t$ 所在的半轴，根式提出的因子是 $1/|t|$。"
+              "prompt_zh": "对倒数求导时核对负号，将分母的平方提出根号时核对符号。"
             },
             {
               "level": 2,
@@ -6970,12 +6970,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "倒代换 $t=1/x$ 是否改变非零实数的符号？",
+            "point_zh": "在此代换中，若 $t$ 增大，$x$ 怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x>0$ 时 $\\sqrt{x^2+a^2}$ 除以 $x$ 等于什么？",
+            "point_zh": "若将 $\\sqrt{1+t^2}$ 的导数写成以原根式为分母的分式，分子为何？",
             "required": true
           }
         ],
@@ -6985,47 +6985,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "作倒代换 $x=1/t$，$t\\ne0$，哪组微分和根式关系始终正确？",
-            "action_zh": "倒数的导数是负的平方倒数。平方再开方要取绝对值，符号由 $t$ 的区间决定。",
-            "why_zh": "倒数的导数是负的平方倒数。平方再开方要取绝对值，符号由 $t$ 的区间决定。",
+            "prompt_zh": "在 $x=1/t>0$ 的代换下，$dx/x^2$ 和 $\\sqrt{x^2+1}$ 依次化成什么？",
+            "action_zh": "倒数求导的平方分母与原来的平方因子相消。新变量为正，根号里的平方分母开方后取正值。",
+            "why_zh": "倒数求导的平方分母与原来的平方因子相消。新变量为正，根号里的平方分母开方后取正值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$dx=dt/t^2,\\ \\sqrt{x^2}=1/|t|$",
-              "B": "$dx=-dt/t^2,\\ \\sqrt{x^2}=1/t$",
-              "C": "$dx=-dt/t,\\ \\sqrt{x^2}=|t|$",
-              "D": "$dx=-dt/t^2,\\ \\sqrt{x^2}=1/|t|$"
+              "A": "$-dt$ 与 $\\sqrt{1+t^2}/t$",
+              "B": "$-dt/t^2$ 与 $\\sqrt{1+t^2}/t$",
+              "C": "$-dt$ 与 $-\\sqrt{1+t^2}/t$",
+              "D": "$dt$ 与 $\\sqrt{1+t^2}/t$"
             },
             "distractor_misconceptions": {
-              "A": "uc_trig_subst_back_var",
-              "B": "uc_subst_sqrt_quad_sign",
-              "C": "coefficient_dropped"
+              "B": "uc_trig_subst_back_var",
+              "C": "uc_subst_sqrt_quad_sign",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先记下 $x,t$ 所在的半轴，根式提出的因子是 $1/|t|$。"
+                "prompt_zh": "先把原式按这两部分换元，比较来自微分与来自平方倒数的幂次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "倒代换 $t=1/x$ 是否改变非零实数的符号？",
+                "prompt_zh": "在此代换中，若 $t$ 增大，$x$ 怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "改变",
-                  "不改变"
+                  "减小，导数为负",
+                  "增大，两者同号"
                 ],
-                "sub_expected": "不改变",
+                "sub_expected": "减小，导数为负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "倒数的导数是负的平方倒数。平方再开方要取绝对值，符号由 $t$ 的区间决定。 对应结论为“$dx=-dt/t^2,\\ \\sqrt{x^2}=1/|t|$”。"
+                "prompt_zh": "倒数求导的平方分母与原来的平方因子相消。新变量为正，根号里的平方分母开方后取正值。 对应结论为“$-dt$ 与 $\\sqrt{1+t^2}/t$”。"
               }
             ]
           },
@@ -7057,18 +7057,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先记下 $x,t$ 所在的半轴，根式提出的因子是 $1/|t|$。"
+                "prompt_zh": "整理成以新变量的一次幂为分子的形式，用根式的导数识别原函数，再在正半轴上回代。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x>0$ 时 $\\sqrt{x^2+a^2}$ 除以 $x$ 等于什么？",
+                "prompt_zh": "若将 $\\sqrt{1+t^2}$ 的导数写成以原根式为分母的分式，分子为何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1+a/x$",
-                  "$\\sqrt{1+a^2/x^2}$"
+                  "常数一",
+                  "$t$"
                 ],
-                "sub_expected": "$\\sqrt{1+a^2/x^2}$",
+                "sub_expected": "$t$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7107,7 +7107,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "分母高次幂积 $\\int \\frac{dx}{x\\sqrt{x^2+a^2}}$ 等倒代换 $x=1/t$ 降次",
+      "name_zh": "含根式分母的倒代换降次法",
       "problem_id": "bank_u_calc_u04_t06_s2",
       "atlas_kc_id": "u_calc.u04.t06.s2",
       "supports_unseen_transfer": true,
@@ -7214,7 +7214,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先平方去根号，分清常数移项的符号，微分式也要只含新变量。"
+              "prompt_zh": "把等式两边各自求微分，区分指数函数的导数和平方函数的导数。"
             },
             {
               "level": 2,
@@ -7364,12 +7364,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $t^2=e^x+2$，把 $e^x$ 移项后应写成什么？",
+            "point_zh": "若 $x>0$，在化简时能否直接约去 $t$？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $t=\\sqrt{e^x+1}$ 时，$t$ 的范围是什么？",
+            "point_zh": "回代时 $t$ 与 $e^x-1$ 分别对应哪两个量？",
             "required": true
           }
         ],
@@ -7379,47 +7379,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "取 $t=\\sqrt{e^x-c}>0$，从 $e^x=t^2+c$ 可得哪一个微分关系？",
-            "action_zh": "左边微分是 $e^x\\,dx$，右边是 $2t\\,dt$，再以 $t^2+c$ 替换正数 $e^x$。",
-            "why_zh": "左边微分是 $e^x\\,dx$，右边是 $2t\\,dt$，再以 $t^2+c$ 替换正数 $e^x$。",
+            "prompt_zh": "对于 $x>0$，取 $t=\\sqrt{e^x-1}$。原被积式 $e^x\\,dx/\\sqrt{e^x-1}$ 化成哪一种微分？",
+            "action_zh": "由 $t^2=e^x-1$ 得分子是平方的微分，分母就是正的新变量。整理时保留平方求导产生的常数倍。",
+            "why_zh": "由 $t^2=e^x-1$ 得分子是平方的微分，分母就是正的新变量。整理时保留平方求导产生的常数倍。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$dx=2t\\,dt/(t^2+c)$",
-              "B": "$dx=2t\\,dt$",
-              "C": "$dx=(t^2+c)\\,dt/(2t)$",
-              "D": "$dx=dt/(t^2+c)$"
+              "A": "$2\\,dt$",
+              "B": "$dt$",
+              "C": "$dt/t$",
+              "D": "$2t\\,dt$"
             },
             "distractor_misconceptions": {
-              "B": "uc_trig_subst_back_var",
+              "B": "chain_rule_missing_inner",
               "C": "uc_integral_table_arctan_ln",
-              "D": "chain_rule_missing_inner"
+              "D": "uc_trig_subst_back_var"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先平方去根号，分清常数移项的符号，微分式也要只含新变量。"
+                "prompt_zh": "对平方关系微分，再把分母也换成同一个新变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $t^2=e^x+2$，把 $e^x$ 移项后应写成什么？",
+                "prompt_zh": "若 $x>0$，在化简时能否直接约去 $t$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t^2-2$",
-                  "$t^2+2$"
+                  "不能，取正的自变量时根式会为零",
+                  "能，指数函数值大于一"
                 ],
-                "sub_expected": "$t^2-2$",
+                "sub_expected": "能，指数函数值大于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "左边微分是 $e^x\\,dx$，右边是 $2t\\,dt$，再以 $t^2+c$ 替换正数 $e^x$。 对应结论为“$dx=2t\\,dt/(t^2+c)$”。"
+                "prompt_zh": "由 $t^2=e^x-1$ 得分子是平方的微分，分母就是正的新变量。整理时保留平方求导产生的常数倍。 对应结论为“$2\\,dt$”。"
               }
             ]
           },
@@ -7451,18 +7451,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先平方去根号，分清常数移项的符号，微分式也要只含新变量。"
+                "prompt_zh": "对换元所得的常数倍微分作不定积分，回代并对照原分子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $t=\\sqrt{e^x+1}$ 时，$t$ 的范围是什么？",
+                "prompt_zh": "回代时 $t$ 与 $e^x-1$ 分别对应哪两个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t>1$",
-                  "$0<t<1$"
+                  "根式的平方与根式",
+                  "根式与根式的平方"
                 ],
-                "sub_expected": "$t>1$",
+                "sub_expected": "根式与根式的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7501,7 +7501,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "指数无理式（如 $\\sqrt{e^x-1}$）整体根式代换综合求解",
+      "name_zh": "指数函数与根式的整体换元",
       "problem_id": "bank_u_calc_u04_t06_s3",
       "atlas_kc_id": "u_calc.u04.t06.s3",
       "supports_unseen_transfer": true,
@@ -7608,7 +7608,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选微分后会简化的因子作 $u$，同时确认 $dv$ 易求原函数，移项时保留减号。"
+              "prompt_zh": "把两个函数的乘积作微分，再将其中一个加项移到等号另一侧。"
             },
             {
               "level": 2,
@@ -7758,12 +7758,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "选 $u$ 的经验顺序是保证所有积分最简的定理吗？",
+            "point_zh": "若 $u=\\ln x$，那么 $x$ 从一增到二时，$u$ 的导数如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "取 $dv=e^{2x}\\,dx$ 可选什么 $v$？",
+            "point_zh": "对 $x\\ln x$ 求导，除对数项外还有什么？",
             "required": true
           }
         ],
@@ -7773,47 +7773,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "分部积分公式来自哪一条微分恒等式？",
-            "action_zh": "乘积的两个因子各产生一项，移项后积分便得到分部积分公式。",
-            "why_zh": "乘积的两个因子各产生一项，移项后积分便得到分部积分公式。",
+            "prompt_zh": "在 $x>0$ 上对 $\\int\\ln x\\,dx$ 取 $u=\\ln x,\\ dv=dx$，选择 $v=x$ 时，分部公式里的 $v\\,du$ 是什么？",
+            "action_zh": "对数的微分含自变量的倒数，与已取的原函数因子相乘后恰好相消。此处的微分没有待定常数。",
+            "why_zh": "对数的微分含自变量的倒数，与已取的原函数因子相乘后恰好相消。此处的微分没有待定常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$d(uv)=u\\,dv+v\\,du$",
-              "B": "$d(uv)=u\\,dv-v\\,du$",
-              "C": "$d(uv)=du\\,dv$",
-              "D": "$d(uv)=u\\,du+v\\,dv$"
+              "A": "$(1+C)\\,dx$，其中 $C$ 任意",
+              "B": "$dx$",
+              "C": "$dx/x$",
+              "D": "$\\ln x\\,dx$"
             },
             "distractor_misconceptions": {
-              "B": "uc_ibp_sign_or_uv_swap",
-              "C": "uc_indef_const_c_missing",
-              "D": "coefficient_dropped"
+              "A": "uc_indef_const_c_missing",
+              "C": "coefficient_dropped",
+              "D": "uc_ibp_sign_or_uv_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选微分后会简化的因子作 $u$，同时确认 $dv$ 易求原函数，移项时保留减号。"
+                "prompt_zh": "写出对数的微分，不要把 $v$ 和 $dv$ 混用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "选 $u$ 的经验顺序是保证所有积分最简的定理吗？",
+                "prompt_zh": "若 $u=\\ln x$，那么 $x$ 从一增到二时，$u$ 的导数如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，不能调整次序",
-                  "不是，要比较剩余积分的难度"
+                  "增为原来的两倍",
+                  "减为原来的一半"
                 ],
-                "sub_expected": "不是，要比较剩余积分的难度",
+                "sub_expected": "减为原来的一半",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "乘积的两个因子各产生一项，移项后积分便得到分部积分公式。 对应结论为“$d(uv)=u\\,dv+v\\,du$”。"
+                "prompt_zh": "对数的微分含自变量的倒数，与已取的原函数因子相乘后恰好相消。此处的微分没有待定常数。 对应结论为“$dx$”。"
               }
             ]
           },
@@ -7845,18 +7845,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选微分后会简化的因子作 $u$，同时确认 $dv$ 易求原函数，移项时保留减号。"
+                "prompt_zh": "从两个函数的乘积中减去剩余积分，求导时检查常数项能否消掉。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取 $dv=e^{2x}\\,dx$ 可选什么 $v$？",
+                "prompt_zh": "对 $x\\ln x$ 求导，除对数项外还有什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2e^{2x}$",
-                  "$e^{2x}/2$"
+                  "正常数一",
+                  "负常数一"
                 ],
-                "sub_expected": "$e^{2x}/2$",
+                "sub_expected": "正常数一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7896,7 +7896,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "分部积分公式 $\\int u\\,dv=uv-\\int v\\,du$ 与“反对幂指三”选 $u$ 策略",
+      "name_zh": "分部积分公式与因子的选择",
       "problem_id": "bank_u_calc_u04_t07_s1",
       "atlas_kc_id": "u_calc.u04.t07.s1",
       "supports_unseen_transfer": true,
@@ -8003,7 +8003,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用乘积求导逆推，优先让多项式降次或使对数、反三角函数转为有理函数。"
+              "prompt_zh": "写出一次分部之后剩余的两个因子。让哪一个因子求导能稳定降低多项式次数？"
             },
             {
               "level": 2,
@@ -8153,12 +8153,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $dv=\\sin(ax)\\,dx$，$a\\ne0$，可否取 $v=\\cos(ax)/a$？",
+            "point_zh": "对 $e^{2x}/2$ 求导，得到什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$d(\\arctan x)$ 的分母是什么？",
+            "point_zh": "两轮都用分部公式的减号时，最后剩下的纯指数积分前应取什么符号？",
             "required": true
           }
         ],
@@ -8168,47 +8168,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $k$ 为正整数、$a\\ne0$ 的 $\\int x^ke^{ax}\\,dx$，哪组 $du,v$ 便于让剩余积分中的幂次减一？",
-            "action_zh": "令 $u=x^k$，按幂函数法则求微分。取 $dv=e^{ax}\\,dx$，求原函数要除以非零的 $a$。",
-            "why_zh": "令 $u=x^k$，按幂函数法则求微分。取 $dv=e^{ax}\\,dx$，求原函数要除以非零的 $a$。",
+            "prompt_zh": "对 $\\int x^2e^{2x}\\,dx$ 取 $u=x^2,\\ dv=e^{2x}\\,dx$，原函数 $v$ 不另加常数。第一轮分部得到哪一式？",
+            "action_zh": "对平方求导给出的二与指数积分产生的二分之一在剩余积分中抵消，前面的乘积项仍有二分之一。",
+            "why_zh": "对平方求导给出的二与指数积分产生的二分之一在剩余积分中抵消，前面的乘积项仍有二分之一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$du=x^{k-1}\\,dx,\\ v=ae^{ax}$",
-              "B": "$du=ae^{ax}\\,dx,\\ v=x^{k+1}/(k+1)$",
-              "C": "$du=x^k\\,dx,\\ v=e^{ax}$",
-              "D": "$du=kx^{k-1}\\,dx,\\ v=e^{ax}/a$"
+              "A": "$x^2e^{2x}/2+\\int xe^{2x}\\,dx$",
+              "B": "$x^2e^{-2x}/2-\\int xe^{-2x}\\,dx$",
+              "C": "$x^2e^{2x}/2-\\int xe^{2x}\\,dx$",
+              "D": "$x^2e^{2x}-2\\int xe^{2x}\\,dx$"
             },
             "distractor_misconceptions": {
               "A": "uc_ibp_sign_or_uv_swap",
-              "B": "coefficient_dropped",
-              "C": "trig_function_swap"
+              "B": "trig_function_swap",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用乘积求导逆推，优先让多项式降次或使对数、反三角函数转为有理函数。"
+                "prompt_zh": "把多项式求导和指数积分分栏写出，观察新被积式的常数倍。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $dv=\\sin(ax)\\,dx$，$a\\ne0$，可否取 $v=\\cos(ax)/a$？",
+                "prompt_zh": "对 $e^{2x}/2$ 求导，得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，应取负号",
-                  "可以，正弦的导数是余弦"
+                  "$2e^{2x}$",
+                  "$e^{2x}$"
                 ],
-                "sub_expected": "不能，应取负号",
+                "sub_expected": "$e^{2x}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "令 $u=x^k$，按幂函数法则求微分。取 $dv=e^{ax}\\,dx$，求原函数要除以非零的 $a$。 对应结论为“$du=kx^{k-1}\\,dx,\\ v=e^{ax}/a$”。"
+                "prompt_zh": "对平方求导给出的二与指数积分产生的二分之一在剩余积分中抵消，前面的乘积项仍有二分之一。 对应结论为“$x^2e^{2x}/2-\\int xe^{2x}\\,dx$”。"
               }
             ]
           },
@@ -8240,18 +8240,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用乘积求导逆推，优先让多项式降次或使对数、反三角函数转为有理函数。"
+                "prompt_zh": "对一次多项式与指数的乘积继续分部。注意第一轮的减号作用于第二轮的整个结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$d(\\arctan x)$ 的分母是什么？",
+                "prompt_zh": "两轮都用分部公式的减号时，最后剩下的纯指数积分前应取什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1+x^2$",
-                  "$1-x^2$"
+                  "负号，只看最后一轮",
+                  "正号，两次取负"
                 ],
-                "sub_expected": "$1+x^2$",
+                "sub_expected": "正号，两次取负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8291,7 +8291,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "单次与连续分部积分（$x^k e^{ax}, x^k\\sin ax, x^k\\ln x, \\arctan x$）标准计算",
+      "name_zh": "幂、指数、对数与三角函数的单次和连续分部积分",
       "problem_id": "bank_u_calc_u04_t07_s2",
       "atlas_kc_id": "u_calc.u04.t07.s2",
       "supports_unseen_transfer": true,
@@ -8398,7 +8398,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "幂次求导直至出现零，另一栏依次积分。交替符号还要与原函数自身的符号合并。"
+              "prompt_zh": "展开两轮常规分部，把每次提出的乘积列出来，观察减号怎样传递。"
             },
             {
               "level": 2,
@@ -8548,12 +8548,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对 $\\sin x$ 连续求两次原函数，每次取积分常数为零，得到什么？",
+            "point_zh": "在原点，余弦的实对数取什么值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$e^{-x}$ 的一阶原函数可取哪一个？",
+            "point_zh": "一轮分部后，剩余积分中的多项式降到几次？",
             "required": true
           }
         ],
@@ -8563,47 +8563,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "对 $\\int P(x)e^x\\,dx$ 用表格法，$P$ 至少为二次多项式。对角乘积的前三项一般怎样排列？",
-            "action_zh": "每次分部积分在剩余积分前引入一次负号，所以相邻项交替变号。",
-            "why_zh": "每次分部积分在剩余积分前引入一次负号，所以相邻项交替变号。",
+            "prompt_zh": "在 $(-\\pi/2,\\pi/2)$ 内选取满足 $v'=\\tan x,\\ v(0)=0$ 的函数，应该选哪一项？",
+            "action_zh": "余弦在区间内严格为正，取它的对数求导会出现负的正切。调整符号后在原点代入恰为零。",
+            "why_zh": "余弦在区间内严格为正，取它的对数求导会出现负的正切。调整符号后在原点代入恰为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$Pe^x+P'e^x+P''e^x$",
-              "B": "$Pe^x-P'e^x-P''e^x$",
-              "C": "$P'e^x-P''e^x+P'''e^x$",
-              "D": "$Pe^x-P'e^x+P''e^x$"
+              "A": "$-\\ln|\\sin x|$",
+              "B": "$-6\\ln(\\cos x)$",
+              "C": "$\\ln(\\cos x)$",
+              "D": "$-\\ln(\\cos x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ibp_sign_or_uv_swap",
-              "B": "trig_function_swap",
-              "C": "coefficient_dropped"
+              "A": "trig_function_swap",
+              "B": "coefficient_dropped",
+              "C": "uc_ibp_sign_or_uv_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "幂次求导直至出现零，另一栏依次积分。交替符号还要与原函数自身的符号合并。"
+                "prompt_zh": "把正切写成商，比较分子的正弦与分母的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $\\sin x$ 连续求两次原函数，每次取积分常数为零，得到什么？",
+                "prompt_zh": "在原点，余弦的实对数取什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sin x$，取两次原函数正负号不变",
-                  "$-\\sin x$，它的二阶导数为正弦"
+                  "零，因为余弦为一",
+                  "无定义，因为余弦为零"
                 ],
-                "sub_expected": "$-\\sin x$，它的二阶导数为正弦",
+                "sub_expected": "零，因为余弦为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每次分部积分在剩余积分前引入一次负号，所以相邻项交替变号。 对应结论为“$Pe^x-P'e^x+P''e^x$”。"
+                "prompt_zh": "余弦在区间内严格为正，取它的对数求导会出现负的正切。调整符号后在原点代入恰为零。 对应结论为“$-\\ln(\\cos x)$”。"
               }
             ]
           },
@@ -8635,18 +8635,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "幂次求导直至出现零，另一栏依次积分。交替符号还要与原函数自身的符号合并。"
+                "prompt_zh": "算出幂函数的微分后，再将外层分部的减号与所取原函数自身的符号合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$e^{-x}$ 的一阶原函数可取哪一个？",
+                "prompt_zh": "一轮分部后，剩余积分中的多项式降到几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$e^{-x}$，指数函数的原函数总是自身",
-                  "$-e^{-x}$，求导时两负相消"
+                  "七次，幂函数积分一次",
+                  "五次，幂函数求导一次"
                 ],
-                "sub_expected": "$-e^{-x}$，求导时两负相消",
+                "sub_expected": "五次，幂函数求导一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8686,7 +8686,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "表格法快速执行高次多项式×指/三角连续分部（正负交替防漏括号）",
+      "name_zh": "多项式乘指数或三角函数的表格分部积分法",
       "problem_id": "bank_u_calc_u04_t07_s3",
       "atlas_kc_id": "u_calc.u04.t07.s3",
       "supports_unseen_transfer": true,
@@ -8797,7 +8797,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先将微元也换到新变量。循环分部时把再次出现的原积分移项合并，最后回代并求导。"
+              "prompt_zh": "先将自变量反解成新变量的幂，再写出两边微分之间的关系。"
             },
             {
               "level": 2,
@@ -8942,12 +8942,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "做换元和分部积分时，若 $t=\\sqrt{x}$ 且 $x>0$，$dx$ 应写成什么？",
+            "point_zh": "对 $\\int\\sin(\\ln x)\\,dx$ 令 $t=\\ln x$，正确的新被积微分是什么？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "做分部积分时，余下积分前的符号是什么？",
+            "point_zh": "对数代换后，$x$ 和 $t$ 的反解关系是什么？",
             "required": true
           },
           {
@@ -8962,47 +8962,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "做换元和分部积分时，若 $t=\\sqrt{x}$ 且 $x>0$，$dx$ 应写成什么？",
-            "action_zh": "先把反代换写成 $x=t^2$，再对 $t$ 求微分。",
-            "why_zh": "先把反代换写成 $x=t^2$，再对 $t$ 求微分。",
+            "prompt_zh": "对 $\\int\\sin(\\ln x)\\,dx$ 令 $t=\\ln x$，正确的新被积微分是什么？",
+            "action_zh": "反解给出指数函数，自变量的微分同样带有指数因子。正弦的内层整体换成新变量。",
+            "why_zh": "反解给出指数函数，自变量的微分同样带有指数因子。正弦的内层整体换成新变量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$dt/(2t)$",
-              "B": "$2x\\,dt$",
-              "C": "$2t\\,dt$",
-              "D": "$t\\,dt$"
+              "A": "$-e^t\\cos t\\,dt$",
+              "B": "$e^t\\sin t\\,dt$",
+              "C": "$\\sin t\\,dt$",
+              "D": "$\\sin(e^t)\\,dt$"
             },
             "distractor_misconceptions": {
               "A": "uc_ibp_sign_or_uv_swap",
-              "B": "uc_trig_subst_back_var",
-              "D": "coefficient_dropped"
+              "C": "coefficient_dropped",
+              "D": "uc_trig_subst_back_var"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将微元也换到新变量。循环分部时把再次出现的原积分移项合并，最后回代并求导。"
+                "prompt_zh": "同时改写正弦的自变量和原来的积分微元，暂不分部。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "做分部积分时，余下积分前的符号是什么？",
+                "prompt_zh": "对数代换后，$x$ 和 $t$ 的反解关系是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负号，来自乘积求导移项",
-                  "正号，来自乘积求导相加"
+                  "$x=1/t$",
+                  "$x=e^t$"
                 ],
-                "sub_expected": "负号，来自乘积求导移项",
+                "sub_expected": "$x=e^t$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先把反代换写成 $x=t^2$，再对 $t$ 求微分。 对应结论为“$2t\\,dt$”。"
+                "prompt_zh": "反解给出指数函数，自变量的微分同样带有指数因子。正弦的内层整体换成新变量。 对应结论为“$e^t\\sin t\\,dt$”。"
               }
             ]
           },
@@ -9034,18 +9034,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将微元也换到新变量。循环分部时把再次出现的原积分移项合并，最后回代并求导。"
+                "prompt_zh": "两轮都让三角函数求导，保留指数因子。将重现的积分移项，再用原变量表示。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若令 $t=\\ln x$，则 $dx$ 等于什么？",
+                "prompt_zh": "第二轮对余弦求导会给正弦项带来什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$e^t\\,dt$",
-                  "$dt/t$"
+                  "负号，来自余弦的导数",
+                  "正号，来自正弦的导数"
                 ],
-                "sub_expected": "$e^t\\,dt$",
+                "sub_expected": "负号，来自余弦的导数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9085,7 +9085,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "先换元后分部（如 $\\int e^{\\sqrt{x}}dx, \\int \\cos(\\ln x)dx$）两步联用",
+      "name_zh": "换元后再作分部积分",
       "problem_id": "bank_u_calc_u04_t07_s4",
       "atlas_kc_id": "u_calc.u04.t07.s4",
       "supports_unseen_transfer": true,
@@ -9193,7 +9193,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两次分部保持求导和积分两栏的函数类别，注意正弦与余弦的符号变化。"
+              "prompt_zh": "将右端所有含原积分的项移到左端，写出未显示的单位系数。"
             },
             {
               "level": 2,
@@ -9343,12 +9343,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "原积分带负号回到右边时，移回左侧系数是增加还是减少？",
+            "point_zh": "若 $v=ce^{2x}$ 且 $v'=e^{2x}$，常数 $c$ 应满足哪个方程？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "取 $H=e^{ax}P(x)$，则 $H'$ 中乘 $e^{ax}$ 的因子是什么？",
+            "point_zh": "若写出 $I=H-I/4$，移项后左边应为几倍的 $I$？",
             "required": true
           }
         ],
@@ -9358,19 +9358,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "分部积分后得到 $I=H(x)-kI$（忽略积分常数，$k>0$），移项时要把什么系数放在 $I$ 前？",
-            "action_zh": "把右端的负项加到等式两边，左端由两个同类项相加。",
-            "why_zh": "把右端的负项加到等式两边，左端由两个同类项相加。",
+            "prompt_zh": "令 $I=\\int e^{2x}\\cos x\\,dx,\\ J=\\int e^{2x}\\sin x\\,dx$。先让余弦求导，忽略加法常数，第一轮得到什么关系？",
+            "action_zh": "指数积分产生二分之一，余弦求导的负号与分部的减号相抵。剩下的积分随自变量变化。",
+            "why_zh": "指数积分产生二分之一，余弦求导的负号与分部的减号相抵。剩下的积分随自变量变化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$1+k$",
-              "B": "$1-k$",
-              "C": "$k-1$",
-              "D": "$1/k$"
+              "A": "$I=e^{2x}\\cos x/2+J/2$",
+              "B": "$I=e^{2x}\\cos x/2-J/2$",
+              "C": "$I=2e^{2x}\\cos x+2J$",
+              "D": "$I=e^{2x}\\cos x/2+C$，其中 $C$ 为常数"
             },
             "distractor_misconceptions": {
               "B": "uc_ibp_cyclic_move_sign",
@@ -9381,24 +9381,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两次分部保持求导和积分两栏的函数类别，注意正弦与余弦的符号变化。"
+                "prompt_zh": "核对指数函数原函数的系数，再记录余弦求导和分部移项的两个符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原积分带负号回到右边时，移回左侧系数是增加还是减少？",
+                "prompt_zh": "若 $v=ce^{2x}$ 且 $v'=e^{2x}$，常数 $c$ 应满足哪个方程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减少",
-                  "增加"
+                  "$c/2=1$，求导要除以二",
+                  "$2c=1$，导数带出因子二"
                 ],
-                "sub_expected": "增加",
+                "sub_expected": "$2c=1$，导数带出因子二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把右端的负项加到等式两边，左端由两个同类项相加。 对应结论为“$1+k$”。"
+                "prompt_zh": "指数积分产生二分之一，余弦求导的负号与分部的减号相抵。剩下的积分随自变量变化。 对应结论为“$I=e^{2x}\\cos x/2+J/2$”。"
               }
             ]
           },
@@ -9430,18 +9430,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两次分部保持求导和积分两栏的函数类别，注意正弦与余弦的符号变化。"
+                "prompt_zh": "用同一方向处理正弦积分，代回后合并原积分的系数，最后求导核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取 $H=e^{ax}P(x)$，则 $H'$ 中乘 $e^{ax}$ 的因子是什么？",
+                "prompt_zh": "若写出 $I=H-I/4$，移项后左边应为几倍的 $I$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$aP-P'$",
-                  "$aP+P'$"
+                  "四分之三",
+                  "四分之五，原来的单位系数也要保留"
                 ],
-                "sub_expected": "$aP+P'$",
+                "sub_expected": "四分之五，原来的单位系数也要保留",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9481,7 +9481,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "$\\int e^{ax}\\sin bx\\,dx$ 与 $\\int e^{ax}\\cos bx\\,dx$ 两次同向分部移项求解",
+      "name_zh": "指数乘正弦或余弦的两次分部积分",
       "problem_id": "bank_u_calc_u04_t08_s1",
       "atlas_kc_id": "u_calc.u04.t08.s1",
       "supports_unseen_transfer": true,
@@ -9588,7 +9588,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先给原积分命名，等重现原式时按系数移项，避免把原函数的符号丢掉。"
+              "prompt_zh": "先写出剩余积分中出现的正切幂，再寻找能把它化成正割幂与常数的恒等式。"
             },
             {
               "level": 2,
@@ -9738,12 +9738,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$\\sec x$ 的导数是什么？",
+            "point_zh": "令 $u=\\sqrt{1-x^2}$，$0<x<1$ 时 $u$ 随自变量如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "分部后若有 $I=U-I$，忽略常数时如何解？",
+            "point_zh": "在给定区间，$(1-x^2)/\\sqrt{1-x^2}$ 可化成什么？",
             "required": true
           }
         ],
@@ -9753,47 +9753,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "求 $\\int\\sec^3x\\,dx$ 时取 $u=\\sec x,\\ dv=\\sec^2x\\,dx$，把剩余项写回原积分需要哪一恒等式？",
-            "action_zh": "分部后余下的是 $\\sec x\\tan^2x$ 的积分，把正切平方改写后会重现正割三次方。",
-            "why_zh": "分部后余下的是 $\\sec x\\tan^2x$ 的积分，把正切平方改写后会重现正割三次方。",
+            "prompt_zh": "对 $\\int\\sqrt{1-x^2}\\,dx$，令 $u=\\sqrt{1-x^2},\\ dv=dx,\\ v=x$。在 $|x|<1$ 内，分部公式中带符号的 $-v\\,du$ 是什么？",
+            "action_zh": "根式求导带出负的一次因子，乘上自变量及分部符号，就得到以平方为分子的正号项。",
+            "why_zh": "根式求导带出负的一次因子，乘上自变量及分部符号，就得到以平方为分子的正号项。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$\\tan^2x=1-\\sec^2x$",
-              "B": "$\\tan^2x=\\sec^2x-1$",
-              "C": "$\\tan^2x=1+\\sec^2x$",
-              "D": "$\\tan^2x=\\sec x-1$"
+              "A": "$x^2\\,dx/\\sqrt{1-x^2}$",
+              "B": "$-x^2\\,dx/\\sqrt{1-x^2}$",
+              "C": "$x\\,dx/\\sqrt{1-x^2}$",
+              "D": "$dx/(1-x^2)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ibp_cyclic_move_sign",
-              "C": "uc_antideriv_abs_ln_miss",
-              "D": "uc_ibp_sign_or_uv_swap"
+              "B": "uc_ibp_cyclic_move_sign",
+              "C": "uc_ibp_sign_or_uv_swap",
+              "D": "uc_antideriv_abs_ln_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先给原积分命名，等重现原式时按系数移项，避免把原函数的符号丢掉。"
+                "prompt_zh": "先对根式作链式求导，再单独处理分部公式中的外部负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\sec x$ 的导数是什么？",
+                "prompt_zh": "令 $u=\\sqrt{1-x^2}$，$0<x<1$ 时 $u$ 随自变量如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sec x\\tan x$",
-                  "$\\sec^2x$"
+                  "严格递增，平方根递增就能保证复合函数递增",
+                  "严格递减，自变量增大时根号内的数减小"
                 ],
-                "sub_expected": "$\\sec x\\tan x$",
+                "sub_expected": "严格递减，自变量增大时根号内的数减小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分部后余下的是 $\\sec x\\tan^2x$ 的积分，把正切平方改写后会重现正割三次方。 对应结论为“$\\tan^2x=\\sec^2x-1$”。"
+                "prompt_zh": "根式求导带出负的一次因子，乘上自变量及分部符号，就得到以平方为分子的正号项。 对应结论为“$x^2\\,dx/\\sqrt{1-x^2}$”。"
               }
             ]
           },
@@ -9825,18 +9825,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先给原积分命名，等重现原式时按系数移项，避免把原函数的符号丢掉。"
+                "prompt_zh": "将分子写成一减去根号内的整体，拆分后找回原积分并移项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分部后若有 $I=U-I$，忽略常数时如何解？",
+                "prompt_zh": "在给定区间，$(1-x^2)/\\sqrt{1-x^2}$ 可化成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$I=U/2$",
-                  "$I=2U$"
+                  "$\\sqrt{1-x^2}$",
+                  "$1/\\sqrt{1-x^2}$"
                 ],
-                "sub_expected": "$I=U/2$",
+                "sub_expected": "$\\sqrt{1-x^2}$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9875,7 +9875,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "$\\int \\sec^3 x\\,dx$ 与 $\\int\\sqrt{a^2-x^2}dx$ 循环移项解方程积分",
+      "name_zh": "正割三次幂与半圆根式的循环分部积分",
       "problem_id": "bank_u_calc_u04_t08_s2",
       "atlas_kc_id": "u_calc.u04.t08.s2",
       "supports_unseen_transfer": true,
@@ -9982,7 +9982,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "明确起始项与降阶幅度，注意定积分分部时产生的边界项。"
+              "prompt_zh": "先把分母里反复出现的二次式视作一个整体，用这个整体表示分子。"
             },
             {
               "level": 2,
@@ -10132,12 +10132,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$n\\ge2$ 时 $\\sin^{n-1}x\\cos x$ 在 $0,\\pi/2$ 两处是否都为零？",
+            "point_zh": "在此区间，$\\sin^4 x$ 与 $\\sin^2x$ 的大小关系如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $x>0$，$(\\ln x)^n$ 的导数中除 $n(\\ln x)^{n-1}$ 外还要乘什么？",
+            "point_zh": "在同一区间积分常数函数一，得到什么？",
             "required": true
           }
         ],
@@ -10147,47 +10147,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "对 $n\\ge2$，令 $I_n=\\int dx/(x^2+a^2)^n$，其中 $a>0$。为了把分部后出现的 $x^2$ 与分母约分，应如何拆写？",
-            "action_zh": "加上再减去同一项，凑出完整的分母因子，约去一次就会降低幂次。",
-            "why_zh": "加上再减去同一项，凑出完整的分母因子，约去一次就会降低幂次。",
+            "prompt_zh": "记 $I_n=\\int_0^{\\pi/2}\\sin^n x\\,dx$。对于 $I_4$，分部后若得到 $3\\int_0^{\\pi/2}\\sin^2 x\\cos^2 x\\,dx$，接下来应如何写？",
+            "action_zh": "把余弦平方换成一减正弦平方，展开后按幂次认出两个积分，保留整个括号前的常数。",
+            "why_zh": "把余弦平方换成一减正弦平方，展开后按幂次认出两个积分，保留整个括号前的常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$x^2=(x^2+a^2)+a^2$",
-              "B": "$x^2=(x^2+a^2)-a^2$",
-              "C": "$x^2=(x+a)^2-a^2$",
-              "D": "$x^2=(x^2+a^2)/a^2$"
+              "A": "$3(I_2-I_4)$",
+              "B": "$3(I_4-I_2)$",
+              "C": "$I_2-I_4$",
+              "D": "$3(I_2+I_4)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ibp_cyclic_move_sign",
-              "C": "uc_ibp_sign_or_uv_swap",
-              "D": "coefficient_dropped"
+              "B": "uc_ibp_sign_or_uv_swap",
+              "C": "coefficient_dropped",
+              "D": "uc_ibp_cyclic_move_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确起始项与降阶幅度，注意定积分分部时产生的边界项。"
+                "prompt_zh": "先保留积分号外的因子，改用正弦表示被积式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$n\\ge2$ 时 $\\sin^{n-1}x\\cos x$ 在 $0,\\pi/2$ 两处是否都为零？",
+                "prompt_zh": "在此区间，$\\sin^4 x$ 与 $\\sin^2x$ 的大小关系如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否，在右端点等于 1",
-                  "是，两个端点分别有一个因子为零"
+                  "前者不大于后者",
+                  "前者处处严格更大"
                 ],
-                "sub_expected": "是，两个端点分别有一个因子为零",
+                "sub_expected": "前者不大于后者",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "加上再减去同一项，凑出完整的分母因子，约去一次就会降低幂次。 对应结论为“$x^2=(x^2+a^2)-a^2$”。"
+                "prompt_zh": "把余弦平方换成一减正弦平方，展开后按幂次认出两个积分，保留整个括号前的常数。 对应结论为“$3(I_2-I_4)$”。"
               }
             ]
           },
@@ -10219,18 +10219,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确起始项与降阶幅度，注意定积分分部时产生的边界项。"
+                "prompt_zh": "将右边重现的四次幂积分移回，再用相同方法把二次幂降到零次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $x>0$，$(\\ln x)^n$ 的导数中除 $n(\\ln x)^{n-1}$ 外还要乘什么？",
+                "prompt_zh": "在同一区间积分常数函数一，得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x$，对数的导数取其真数",
-                  "$1/x$，来自内层对数求导"
+                  "一，等于被积函数值",
+                  "$\\pi/2$，等于区间长度"
                 ],
-                "sub_expected": "$1/x$，来自内层对数求导",
+                "sub_expected": "$\\pi/2$，等于区间长度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10269,7 +10269,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "利用分部积分建立 $I_n=\\int \\frac{dx}{(x^2+a^2)^n}$ 等降幂递推关系",
+      "name_zh": "分部积分构造降幂递推式",
       "problem_id": "bank_u_calc_u04_t08_s3",
       "atlas_kc_id": "u_calc.u04.t08.s3",
       "supports_unseen_transfer": true,
@@ -10376,7 +10376,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较次数，先分离多项式部分，再按不可约因式及其重数设待定系数。"
+              "prompt_zh": "回忆多项式长除结束时余式要满足的次数限制，并把分子看作候选余式。"
             },
             {
               "level": 2,
@@ -10526,12 +10526,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若分母中含有 $(x-1)^2$，一般分解要不要列出 $1/(x-1)$ 项？",
+            "point_zh": "原分式在负一处没有定义，去分母所得的多项式恒等式还能在此代入吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "代回通分时，长除后的余式次数与除式次数相比如何？",
+            "point_zh": "真分式余项在正无穷远处应有什么趋向？",
             "required": true
           }
         ],
@@ -10541,47 +10541,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "对非零多项式 $P,Q$，$P/Q$ 为真分式的次数条件是什么？",
-            "action_zh": "分子的次数必须严格低于分母。次数相等时长除仍产生非零常数商。",
-            "why_zh": "分子的次数必须严格低于分母。次数相等时长除仍产生非零常数商。",
+            "prompt_zh": "把 $x^2$ 除以 $x+1$，若记商为 $q(x)$、余式为常数 $r$，如何不求商就确定余式？",
+            "action_zh": "从被除式等于除式乘商加余式的恒等式出发，选择使除式为零的点，余式便等于该点的被除式值。",
+            "why_zh": "从被除式等于除式乘商加余式的恒等式出发，选择使除式为零的点，余式便等于该点的被除式值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\deg P\\le\\deg Q$ 即可",
-              "B": "$\\deg P<\\deg Q$",
-              "C": "$\\deg P>\\deg Q$",
-              "D": "只看 $Q$ 能否分解为一次因式"
+              "A": "余式可作为任意的积分常数",
+              "B": "代入 $x=0$，立刻得 $r=0$",
+              "C": "代入 $x=-1$，得 $r=-1$",
+              "D": "代入 $x=-1$，得 $r=1$"
             },
             "distractor_misconceptions": {
-              "A": "uc_partial_frac_deg_err",
-              "C": "uc_indef_const_c_missing",
-              "D": "coefficient_dropped"
+              "A": "uc_indef_const_c_missing",
+              "B": "uc_partial_frac_deg_err",
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较次数，先分离多项式部分，再按不可约因式及其重数设待定系数。"
+                "prompt_zh": "把等式写成没有分母的多项式恒等式，找能消去整个商项的取值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若分母中含有 $(x-1)^2$，一般分解要不要列出 $1/(x-1)$ 项？",
+                "prompt_zh": "原分式在负一处没有定义，去分母所得的多项式恒等式还能在此代入吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，解系数后该项才可能为零",
-                  "不要，只保留最高次幂"
+                  "能，多项式恒等式对实数成立",
+                  "不能，原分式的禁点永远不能代入多项式"
                 ],
-                "sub_expected": "要，解系数后该项才可能为零",
+                "sub_expected": "能，多项式恒等式对实数成立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分子的次数必须严格低于分母。次数相等时长除仍产生非零常数商。 对应结论为“$\\deg P<\\deg Q$”。"
+                "prompt_zh": "从被除式等于除式乘商加余式的恒等式出发，选择使除式为零的点，余式便等于该点的被除式值。 对应结论为“代入 $x=-1$，得 $r=1$”。"
               }
             ]
           },
@@ -10613,18 +10613,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较次数，先分离多项式部分，再按不可约因式及其重数设待定系数。"
+                "prompt_zh": "将余式从被除式减去，再按平方差分解确定商，最后通分核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "代回通分时，长除后的余式次数与除式次数相比如何？",
+                "prompt_zh": "真分式余项在正无穷远处应有什么趋向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "余式非零时更低",
-                  "必须更高"
+                  "趋于零，分子次数更低",
+                  "趋于一，除式首项系数为一"
                 ],
-                "sub_expected": "余式非零时更低",
+                "sub_expected": "趋于零，分子次数更低",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11677,7 +11677,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别转换正弦、余弦与微分。遇到奇次幂时先看能否直接凑出一个微分。"
+              "prompt_zh": "把半角放到反正切的主值区间内，先解出半角，再恢复原来的角。"
             },
             {
               "level": 2,
@@ -11827,12 +11827,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$t=\\tan(x/2)$ 在 $x=\\pi$ 有定义吗？",
+            "point_zh": "在原点，$1+\\cos x$ 取哪个值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "反正切函数的导数是哪一个？",
+            "point_zh": "若 $t=x/2$，由 $dt$ 还原 $dx$ 应乘多少？",
             "required": true
           }
         ],
@@ -11842,47 +11842,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "在 $-\\pi<x<\\pi$ 上令 $t=\\tan(x/2)$，反解 $x$ 应取什么？",
-            "action_zh": "半角处于正切的反函数主值区间，先求反正切再乘 2。",
-            "why_zh": "半角处于正切的反函数主值区间，先求反正切再乘 2。",
+            "prompt_zh": "在 $-\\pi<x<\\pi$ 上，用半角公式改写 $1+\\cos x$，哪项同时给出恒等式和严格的符号判断？",
+            "action_zh": "将余弦写成半角余弦平方的两倍减一。半角严格落在余弦为正的区间，分母可以放心取倒数。",
+            "why_zh": "将余弦写成半角余弦平方的两倍减一。半角严格落在余弦为正的区间，分母可以放心取倒数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$x=2\\arctan t$",
-              "B": "$x=\\arctan(2t)$",
-              "C": "$x=\\arctan t/2$",
-              "D": "$x=2\\arcsin t$"
+              "A": "$2\\cos^2 x>0$",
+              "B": "$2\\sin^2(x/2)>0$",
+              "C": "$\\cos^2(x/2)>0$",
+              "D": "$2\\cos^2(x/2)>0$"
             },
             "distractor_misconceptions": {
-              "B": "uc_trig_subst_back_var",
-              "C": "coefficient_dropped",
-              "D": "uc_domain_comp_inv_miss"
+              "A": "uc_trig_subst_back_var",
+              "B": "uc_domain_comp_inv_miss",
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别转换正弦、余弦与微分。遇到奇次幂时先看能否直接凑出一个微分。"
+                "prompt_zh": "从余弦的倍角公式选一个能消掉常数项的写法，核对半角范围。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$t=\\tan(x/2)$ 在 $x=\\pi$ 有定义吗？",
+                "prompt_zh": "在原点，$1+\\cos x$ 取哪个值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有，应按区间处理",
-                  "有，正切为零"
+                  "二，两项都是一",
+                  "零，一与余弦抵消"
                 ],
-                "sub_expected": "没有，应按区间处理",
+                "sub_expected": "二，两项都是一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "半角处于正切的反函数主值区间，先求反正切再乘 2。 对应结论为“$x=2\\arctan t$”。"
+                "prompt_zh": "将余弦写成半角余弦平方的两倍减一。半角严格落在余弦为正的区间，分母可以放心取倒数。 对应结论为“$2\\cos^2(x/2)>0$”。"
               }
             ]
           },
@@ -11914,18 +11914,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别转换正弦、余弦与微分。遇到奇次幂时先看能否直接凑出一个微分。"
+                "prompt_zh": "把分母的倒数写成正割平方，积分时合并半角代换产生的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "反正切函数的导数是哪一个？",
+                "prompt_zh": "若 $t=x/2$，由 $dt$ 还原 $dx$ 应乘多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/(1+t^2)$",
-                  "$1/(1-t^2)$"
+                  "二分之一，再除以二",
+                  "二，微分比例反过来使用"
                 ],
-                "sub_expected": "$1/(1+t^2)$",
+                "sub_expected": "二，微分比例反过来使用",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11964,7 +11964,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "万能代换 $t=\\tan(x/2)$ 三式转换与优先判别奇偶简捷换元",
+      "name_zh": "三角有理式的奇偶换元与万能代换",
       "problem_id": "bank_u_calc_u04_t10_s1",
       "atlas_kc_id": "u_calc.u04.t10.s1",
       "supports_unseen_transfer": true,
@@ -12094,7 +12094,7 @@
           "action_zh": "$\\frac{{a}}{t}\\cdot 2t\\,dt = {two_a}\\,dt$，故 $c = {two_a}$。",
           "why_zh": "根式换元消去分母根号的关键在于把 $dx$ 同步替换为 $2t\\,dt$。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$2*{a}$",
+          "expected_answer": "{two_a}",
           "distractor_misconceptions": {},
           "hints": [
             {
@@ -12380,7 +12380,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查分子是否接近分母或根号内式的导数。乘积结构还可试分部，最后对候选结果逐项求导。"
+              "prompt_zh": "把候选原函数看作复合函数，沿内层变化求一次导数，再与原被积函数逐点对照。"
             },
             {
               "level": 2,
@@ -12525,12 +12525,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在开区间上取 $u=\\phi(x)$ 且 $\\phi$ 可导。哪种关系能保证 $F(\\phi(x))$ 是 $f(x)$ 的一个原函数？",
+            "point_zh": "在 $\\int x\\,dx/\\sqrt{4+x^2}$ 中令 $u=4+x^2$，整个被积微分化为什么？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "若两原函数的差在同一开区间上恒为常数，其导数是否相同？",
+            "point_zh": "给定实数 $x$，新的根号内变量最小是多少？",
             "required": true
           },
           {
@@ -12545,47 +12545,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "在开区间上取 $u=\\phi(x)$ 且 $\\phi$ 可导。哪种关系能保证 $F(\\phi(x))$ 是 $f(x)$ 的一个原函数？",
-            "action_zh": "对回代后的复合函数求导，内函数的导数也必须保留。",
-            "why_zh": "对回代后的复合函数求导，内函数的导数也必须保留。",
+            "prompt_zh": "在 $\\int x\\,dx/\\sqrt{4+x^2}$ 中令 $u=4+x^2$，整个被积微分化为什么？",
+            "action_zh": "分子的一次因子与微元合在一起是新变量微分的一半，根号内整体变成新变量。",
+            "why_zh": "分子的一次因子与微元合在一起是新变量微分的一半，根号内整体变成新变量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$F'(\\phi(x))\\phi'(x)=f(x)$",
-              "B": "$F'(\\phi(x))=f(x)$ 对任意 $\\phi$ 均足够",
-              "C": "$F(\\phi(x))\\phi'(x)=f(x)$",
-              "D": "$F'(x)\\phi(x)=f(x)$"
+              "A": "$du/\\sqrt u$",
+              "B": "$du/(2\\sqrt u)+C\\,du$，其中 $C$ 任意",
+              "C": "$du/(2\\sqrt u)$",
+              "D": "$-du/(2\\sqrt u)$"
             },
             "distractor_misconceptions": {
+              "A": "chain_rule_missing_inner",
               "B": "uc_indef_const_c_missing",
-              "C": "uc_ibp_sign_or_uv_swap",
-              "D": "chain_rule_missing_inner"
+              "D": "uc_ibp_sign_or_uv_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查分子是否接近分母或根号内式的导数。乘积结构还可试分部，最后对候选结果逐项求导。"
+                "prompt_zh": "先换根号内部，写出新变量的微分，再换分子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两原函数的差在同一开区间上恒为常数，其导数是否相同？",
+                "prompt_zh": "给定实数 $x$，新的根号内变量最小是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同，常数的导数为零",
-                  "不一定，取决于常数大小"
+                  "零，根式可以取零",
+                  "四，在原点取得"
                 ],
-                "sub_expected": "相同，常数的导数为零",
+                "sub_expected": "四，在原点取得",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对回代后的复合函数求导，内函数的导数也必须保留。 对应结论为“$F'(\\phi(x))\\phi'(x)=f(x)$”。"
+                "prompt_zh": "分子的一次因子与微元合在一起是新变量微分的一半，根号内整体变成新变量。 对应结论为“$du/(2\\sqrt u)$”。"
               }
             ]
           },
@@ -12617,18 +12617,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查分子是否接近分母或根号内式的导数。乘积结构还可试分部，最后对候选结果逐项求导。"
+                "prompt_zh": "按负的分数指数积分，回代后用求导检查分子、常数倍和加法常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若取 $u=\\ln x$ 作分部积分，$du$ 是什么？",
+                "prompt_zh": "对 $u^{-1/2}$ 用幂函数积分公式，指数加一后是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dx/x$",
-                  "$x\\,dx$"
+                  "负三分之一",
+                  "正二分之一"
                 ],
-                "sub_expected": "$dx/x$",
+                "sub_expected": "正二分之一",
                 "sub_checker": "check_closed_choice"
               },
               {

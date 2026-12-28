@@ -78,8 +78,7 @@
       ],
       "misconception_codes": [
         "ul_eigvec_zero_accepted",
-        "ul_matmul_dim_mismatch",
-        "domain_boundary_omitted"
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -173,8 +172,7 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_det_cofactor_sign",
-        "domain_boundary_omitted"
+        "ul_det_cofactor_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -313,8 +311,7 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_char_poly_det_expand_err",
-        "domain_boundary_omitted"
+        "ul_char_poly_det_expand_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -381,7 +378,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t03",
-      "name_zh": "由已知特征向量反求未知参数矩阵中的元素及对应特征值",
+      "name_zh": "由特征向量反求矩阵元素与对应特征值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -406,8 +403,7 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_eigvec_zero_accepted",
-        "domain_boundary_omitted"
+        "ul_eigvec_zero_accepted"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1632,8 +1628,7 @@
       ],
       "misconception_codes": [
         "ul_mat_poly_identity_drop",
-        "ul_eigen_char_sign",
-        "domain_boundary_omitted"
+        "ul_eigen_char_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1819,8 +1814,7 @@
       ],
       "misconception_codes": [
         "ul_mat_power_diag_order",
-        "ul_eigen_char_sign",
-        "domain_boundary_omitted"
+        "ul_eigen_char_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1959,8 +1953,7 @@
       ],
       "misconception_codes": [
         "ul_eigen_char_sign",
-        "ul_mat_power_diag_order",
-        "domain_boundary_omitted"
+        "ul_mat_power_diag_order"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

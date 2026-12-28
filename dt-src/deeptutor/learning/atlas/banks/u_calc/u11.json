@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找到参数遍历一次的范围。用递增参数区间和非负速率，方向反转后要同步重写参数化。"
+              "prompt_zh": "将参数变化量乘上各坐标的变化率，考虑如何把各分量的位移合成一段非负长度。"
             },
             {
               "level": 2,
@@ -100,8 +100,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u11.t01.s1",
+          "answer_type": "choice",
+          "prompt_zh": "沿曲线 $x=t,y=-2t$ 从 $t=1$ 走到 $t=0$，第一型曲线积分 $\\int_L x\\,ds$ 的值是多少？",
+          "action_zh": "先按参数增大的方向计算弧长微元，再想第一型积分是否计方向。",
+          "why_zh": "沿 $(t,-2t)$ 从 $t=1$ 走到零，对 $x$ 作第一型曲线积分。第一型曲线积分用非负弧长元，反向不改值。因此可按 $t$ 从零到一作 $\\int_0^1 t\\sqrt{5}\\,dt=\\sqrt{5}/2$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$\\sqrt{5}/2$",
+            "B": "$-\\sqrt{5}/2$",
+            "C": "$-1/2$",
+            "D": "$\\sqrt{5}$"
+          },
+          "distractor_misconceptions": {
+            "B": "sign_inversion",
+            "D": "formula_misapplied",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先按参数增大的方向计算弧长微元，再想第一型积分是否计方向。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "反向时，参数区间同一小段对应的弧长怎样变化？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "仍为正，大小不变",
+                "带上负号，与定向微分相同"
+              ],
+              "sub_expected": "仍为正，大小不变",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第一型曲线积分用非负弧长元，反向不改值。因此可按 $t$ 从零到一作 $\\int_0^1 t\\sqrt{5}\\,dt=\\sqrt{5}/2$。 本步应选“$\\sqrt{5}/2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u11.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "曲线分段光滑并只遍历一次。针对第一型曲线积分「{sc}」选出正确结果。",
@@ -228,12 +277,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "第一型曲线积分中，若函数值为负，积分可能为负吗？",
+            "point_zh": "若换成顺时针走一周，圆周长度会变为负数吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已用弧长本身作参数时，速率是多少？",
+            "point_zh": "在圆周上，$x^2+y^2$ 是否需要随参数变化另行积分？",
             "required": true
           }
         ],
@@ -243,47 +292,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "参数曲线 $r(t)$ 上，沿参数增大的方向，一阶弧长微元应该用哪个量乘 $dt$？",
-            "action_zh": "微小位移的长度是一阶位移向量的模，因此只计长度，不能用有向分量代替。",
-            "why_zh": "微小位移的长度是一阶位移向量的模，因此只计长度，不能用有向分量代替。",
+            "prompt_zh": "对圆周 $x^2+y^2=4$ 取 $x=2\\cos t,\\ y=2\\sin t$，按参数增大方向走一圈。弧长微元怎样写？",
+            "action_zh": "速度的两个分量分别是负二倍正弦与二倍余弦，先平方相加再开方。弧长微元使用非负速率。",
+            "why_zh": "速度的两个分量分别是负二倍正弦与二倍余弦，先平方相加再开方。弧长微元使用非负速率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "速度向量本身",
-              "B": "速度向量各分量之和",
-              "C": "位置向量的模",
-              "D": "速度向量的模"
+              "A": "$ds=-2\\,dt$",
+              "B": "$ds=2\\,dt$",
+              "C": "$ds=dt$",
+              "D": "$ds=4\\,dt$"
             },
             "distractor_misconceptions": {
-              "A": "uc_line_int1_ds_missing",
-              "B": "uc_line_int2_dir_sign_err",
-              "C": "uc_arc_len_ds_missing_one"
+              "A": "uc_line_int2_dir_sign_err",
+              "C": "uc_line_int1_ds_missing",
+              "D": "uc_arc_len_ds_missing_one"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到参数遍历一次的范围。用递增参数区间和非负速率，方向反转后要同步重写参数化。"
+                "prompt_zh": "求出参数导向量，核对它的模与模的平方，再考虑方向是否影响弧长。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "第一型曲线积分中，若函数值为负，积分可能为负吗？",
+                "prompt_zh": "若换成顺时针走一周，圆周长度会变为负数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可能，非负的是长度元",
-                  "不可能，长度元一定为正"
+                  "会，反向走就应取负",
+                  "不会，几何弧长保持非负"
                 ],
-                "sub_expected": "可能，非负的是长度元",
+                "sub_expected": "不会，几何弧长保持非负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "微小位移的长度是一阶位移向量的模，因此只计长度，不能用有向分量代替。 对应结论为“速度向量的模”。"
+                "prompt_zh": "速度的两个分量分别是负二倍正弦与二倍余弦，先平方相加再开方。弧长微元使用非负速率。 对应结论为“$ds=2\\,dt$”。"
               }
             ]
           },
@@ -315,18 +364,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到参数遍历一次的范围。用递增参数区间和非负速率，方向反转后要同步重写参数化。"
+                "prompt_zh": "将被积函数限制到圆周上，再乘整圈的弧长。检查所用常值是半径还是半径平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已用弧长本身作参数时，速率是多少？",
+                "prompt_zh": "在圆周上，$x^2+y^2$ 是否需要随参数变化另行积分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一，单位参数变化对应单位弧长",
-                  "零，弧长参数不会改变位置"
+                  "不需要，它由圆周方程固定为四",
+                  "需要，两个坐标都随参数变化"
                 ],
-                "sub_expected": "一，单位参数变化对应单位弧长",
+                "sub_expected": "不需要，它由圆周方程固定为四",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1073,7 +1122,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第二型曲线积分保留坐标微分的符号，转化为第一型时要把方向留在单位切向量中。"
+              "prompt_zh": "把极小位移写成参数导数向量乘微元，再回忆力沿位移做功时该取哪种向量运算。"
             },
             {
               "level": 2,
@@ -1223,12 +1272,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "同一路径反向走，积分非零时做功的符号会怎样？",
+            "point_zh": "这条路径行进时，横坐标递增还是递减？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "力始终垂直运动方向时，对路径的功是多少？",
+            "point_zh": "若方向反过来，原来依次代入的两个端点值应如何处理？",
             "required": true
           }
         ],
@@ -1238,47 +1287,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知曲线的位置向量为 $r(t)$，向量场为 $F$。参数沿行进方向增加时，做功积分的参数被积函数是什么？",
-            "action_zh": "微小位移为 $r'(t)\\,dt$，只有力在位移方向的有向投影做功。",
-            "why_zh": "微小位移为 $r'(t)\\,dt$，只有力在位移方向的有向投影做功。",
+            "prompt_zh": "沿 $x=t,\\ y=t^2$ 从 $(2,4)$ 到 $(1,1)$ 计算 $\\int_L 2x\\,dx$，哪个参数积分同时保留了方向和原微元？",
+            "action_zh": "起点和终点的参数值先大后小。微分来自横坐标，其对参数的导数为一，不需乘速度大小或纵向变化率。",
+            "why_zh": "起点和终点的参数值先大后小。微分来自横坐标，其对参数的导数为一，不需乘速度大小或纵向变化率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$F(r(t))\\cdot r'(t)$",
-              "B": "$|F(r(t))||r'(t)|$ 总成立",
-              "C": "$F(r(t))\\cdot r(t)$",
-              "D": "$|F(r(t))|$"
+              "A": "$\\int_2^1 4t^2\\,dt$",
+              "B": "$\\int_1^2 2t\\,dt$",
+              "C": "$\\int_2^1 2t\\sqrt{1+4t^2}\\,dt$",
+              "D": "$\\int_2^1 2t\\,dt$"
             },
             "distractor_misconceptions": {
+              "A": "uc_vec_dot_vs_cross_mix",
               "B": "uc_line_int2_dir_sign_err",
-              "C": "uc_line_int1_ds_missing",
-              "D": "uc_vec_dot_vs_cross_mix"
+              "C": "uc_line_int1_ds_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第二型曲线积分保留坐标微分的符号，转化为第一型时要把方向留在单位切向量中。"
+                "prompt_zh": "依照行走顺序标出参数的起点与终点，区分坐标微分和弧长微元。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一路径反向走，积分非零时做功的符号会怎样？",
+                "prompt_zh": "这条路径行进时，横坐标递增还是递减？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持",
-                  "改变"
+                  "从二递减到一",
+                  "从一递增到二"
                 ],
-                "sub_expected": "改变",
+                "sub_expected": "从二递减到一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "微小位移为 $r'(t)\\,dt$，只有力在位移方向的有向投影做功。 对应结论为“$F(r(t))\\cdot r'(t)$”。"
+                "prompt_zh": "起点和终点的参数值先大后小。微分来自横坐标，其对参数的导数为一，不需乘速度大小或纵向变化率。 对应结论为“$\\int_2^1 2t\\,dt$”。"
               }
             ]
           },
@@ -1310,18 +1359,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第二型曲线积分保留坐标微分的符号，转化为第一型时要把方向留在单位切向量中。"
+                "prompt_zh": "将被积式写成某个平方的全微分，用终点减起点核验符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "力始终垂直运动方向时，对路径的功是多少？",
+                "prompt_zh": "若方向反过来，原来依次代入的两个端点值应如何处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于力的模长积分",
-                  "零"
+                  "互换，差的符号改变",
+                  "相加，差变成和"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "互换，差的符号改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1359,7 +1408,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "第二型曲线积分有向性（反向变号、变力做功本质）与两类曲线积分联系",
+      "name_zh": "第二型曲线积分的方向、做功意义与两类积分的联系",
       "problem_id": "bank_u_calc_u11_t02_s1",
       "atlas_kc_id": "u_calc.u11.t02.s1",
       "supports_unseen_transfer": true,
@@ -1771,7 +1820,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对称配对时同时检查函数值和 $dx,dy$ 的符号。折线上的每一段分别写起终点。"
+              "prompt_zh": "考虑沿竖直方向移动时哪个坐标根本不变，再把这个事实放到相应微元上。"
             },
             {
               "level": 2,
@@ -1921,12 +1970,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "横坐标在一段上递减，能用正长度代替有向的 $dx$ 吗？",
+            "point_zh": "在第二段上，$dy$ 是否有贡献？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "沿路径走一个来回，连续向量场的第二型积分总和是多少？",
+            "point_zh": "在保持第一段的起点高度和终点高度不变时，将其平移到 $x=2$，这一段的积分怎样变化？",
             "required": true
           }
         ],
@@ -1936,47 +1985,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "分段计算 $\\int_L P\\,dx+Q\\,dy$，有向路径的一段为竖直线。该段上哪一项必定为零？",
-            "action_zh": "竖直段的横坐标不变，微分为零，纵坐标的变化则要按行进方向计入。",
-            "why_zh": "竖直段的横坐标不变，微分为零，纵坐标的变化则要按行进方向计入。",
+            "prompt_zh": "沿 $(1,2)\\to(1,0)\\to(3,0)$ 积分 $x\\,dy$，哪一项正确说明两段的积分设置？",
+            "action_zh": "第一段横坐标恒为一，纵坐标按下降方向走。第二段虽然横坐标在变，纵坐标却始终不动。",
+            "why_zh": "第一段横坐标恒为一，纵坐标按下降方向走。第二段虽然横坐标在变，纵坐标却始终不动。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$Q\\,dy$",
-              "B": "两项都为零",
-              "C": "$P\\,dx$",
-              "D": "两项总是互为相反数"
+              "A": "第一段为 $\\int_0^2 1\\,dy$，第二段为零",
+              "B": "第一段为 $\\int_2^0 1\\,dy$，第二段为零",
+              "C": "第一段为零，第二段为 $\\int_1^3 x\\,dx$",
+              "D": "两段因方向垂直互相抵消"
             },
             "distractor_misconceptions": {
               "A": "uc_line_int2_dir_sign_err",
-              "B": "uc_double_int_sym_region_err",
-              "D": "integral_bounds_not_updated"
+              "C": "integral_bounds_not_updated",
+              "D": "uc_double_int_sym_region_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对称配对时同时检查函数值和 $dx,dy$ 的符号。折线上的每一段分别写起终点。"
+                "prompt_zh": "标出每段在哪个坐标方向移动，再对照积分号里真正出现的坐标微分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "横坐标在一段上递减，能用正长度代替有向的 $dx$ 吗？",
+                "prompt_zh": "在第二段上，$dy$ 是否有贡献？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，因为长度非负",
-                  "不能，会丢掉负号"
+                  "没有，整段纵坐标为零",
+                  "有，等于横坐标的改变量"
                 ],
-                "sub_expected": "不能，会丢掉负号",
+                "sub_expected": "没有，整段纵坐标为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "竖直段的横坐标不变，微分为零，纵坐标的变化则要按行进方向计入。 对应结论为“$P\\,dx$”。"
+                "prompt_zh": "第一段横坐标恒为一，纵坐标按下降方向走。第二段虽然横坐标在变，纵坐标却始终不动。 对应结论为“第一段为 $\\int_2^0 1\\,dy$，第二段为零”。"
               }
             ]
           },
@@ -2008,18 +2057,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对称配对时同时检查函数值和 $dx,dy$ 的符号。折线上的每一段分别写起终点。"
+                "prompt_zh": "将两段带符号的结果相加。用折线从较高位置走到横轴的事实核对符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿路径走一个来回，连续向量场的第二型积分总和是多少？",
+                "prompt_zh": "在保持第一段的起点高度和终点高度不变时，将其平移到 $x=2$，这一段的积分怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正向积分的两倍",
-                  "零"
+                  "变为原来的两倍，系数从一变成二",
+                  "保持不变，路径长度相同"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "变为原来的两倍，系数从一变成二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2057,7 +2106,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "分段折线路径第二型曲线积分及第二型对称性（与第一型奇偶相反陷阱）",
+      "name_zh": "折线上的第二型曲线积分与有向微元的对称性",
       "problem_id": "bank_u_calc_u11_t02_s3",
       "atlas_kc_id": "u_calc.u11.t02.s3",
       "supports_unseen_transfer": true,
@@ -2164,7 +2213,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对闭路上的功，可直接计算力的切向分量，也可以在适用条件下换成旋度的面积积分。"
+              "prompt_zh": "先对圆周参数式求导，检查起始点处是否指向正确的行走方向，再将速度化为单位向量。"
             },
             {
               "level": 2,
@@ -2186,8 +2235,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u11.t02.s4",
+          "answer_type": "choice",
+          "prompt_zh": "恒力 $F=(2,-1)$ 作用下，质点沿 $r(t)=(3t,4t)$ 运动。沿运动方向每单位路程所做的功 $dW/ds$ 为多少？",
+          "action_zh": "把力在单位切向量上的投影与它在速度向量上的点积区分开。",
+          "why_zh": "沿 $r(t)=(3t,4t)$ 运动，力为 $(2,-1)$。沿给定方向单位切向量为 $(3,4)/5$。与力点乘得到每单位路程上的功 $2/5$，而对时间的功率等于二。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$5/2$",
+            "B": "$2/5$",
+            "C": "$2$",
+            "D": "$-2/5$"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "D": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把力在单位切向量上的投影与它在速度向量上的点积区分开。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "沿参数正向，瞬时功率 $dW/dt$ 如何计算？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2\\cdot3-1\\cdot4=2$",
+                "$2\\cdot3+1\\cdot4=10$"
+              ],
+              "sub_expected": "$2\\cdot3-1\\cdot4=2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "沿给定方向单位切向量为 $(3,4)/5$。与力点乘得到每单位路程上的功 $2/5$，而对时间的功率等于二。 本步应选“$2/5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u11.t02.s4",
           "answer_type": "choice",
           "prompt_zh": "设平面力场是 $C^1$ 的。针对「{sc}」，选出正确结论。",
@@ -2314,12 +2412,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "切向环流与法向通量一定相等吗？",
+            "point_zh": "从椭圆最右点开始顺时针走，初始运动方向是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "梯度场沿闭曲线一周所作的功为什么为零？",
+            "point_zh": "若对场 $P=0,Q=x$ 使用格林公式，$Q_x-P_y$ 等于什么？",
             "required": true
           }
         ],
@@ -2329,47 +2427,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t02.s4",
             "answer_type": "choice",
-            "prompt_zh": "圆周 $r(t)=(R\\cos t,R\\sin t)$，$R>0$。从正竖轴看逆时针走，单位切向量是什么？",
-            "action_zh": "求导得速度 $R(-\\sin t,\\cos t)$，除以速率 $R$ 才是定向单位切向量。",
-            "why_zh": "求导得速度 $R(-\\sin t,\\cos t)$，除以速率 $R$ 才是定向单位切向量。",
+            "prompt_zh": "对场 $(0,x)$，沿题设椭圆顺时针走。哪一组参数式与所给方向相符？参数 $t$ 从零增至 $2\\pi$。",
+            "action_zh": "横纵半轴长分别为三和二。从最右点出发，顺时针应先向下运动，故纵向初速度为负。",
+            "why_zh": "横纵半轴长分别为三和二。从最右点出发，顺时针应先向下运动，故纵向初速度为负。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$(\\cos t,\\sin t)$",
-              "B": "$(\\sin t,-\\cos t)$",
-              "C": "$(-R\\sin t,R\\cos t)$ 对所有 $R$ 都是单位向量",
-              "D": "$(-\\sin t,\\cos t)$"
+              "A": "$x=3\\cos t,\\ y=-2\\sin t$",
+              "B": "$x=2\\cos t,\\ y=-3\\sin t$",
+              "C": "$x=\\cos t,\\ y=-\\sin t$",
+              "D": "$x=3\\cos t,\\ y=2\\sin t$"
             },
             "distractor_misconceptions": {
-              "A": "uc_line_int2_dir_sign_err",
-              "B": "uc_grad_dir_deriv_unit",
-              "C": "uc_vec_dot_vs_cross_mix"
+              "B": "uc_vec_dot_vs_cross_mix",
+              "C": "uc_grad_dir_deriv_unit",
+              "D": "uc_line_int2_dir_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对闭路上的功，可直接计算力的切向分量，也可以在适用条件下换成旋度的面积积分。"
+                "prompt_zh": "先检查半轴长，再在起点用速度方向区分两种绕行次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "切向环流与法向通量一定相等吗？",
+                "prompt_zh": "从椭圆最右点开始顺时针走，初始运动方向是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，它们使用不同分量",
-                  "一定，都是同一向量场"
+                  "向下，纵坐标减小",
+                  "向上，纵坐标增大"
                 ],
-                "sub_expected": "未必，它们使用不同分量",
+                "sub_expected": "向下，纵坐标减小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "求导得速度 $R(-\\sin t,\\cos t)$，除以速率 $R$ 才是定向单位切向量。 对应结论为“$(-\\sin t,\\cos t)$”。"
+                "prompt_zh": "横纵半轴长分别为三和二。从最右点出发，顺时针应先向下运动，故纵向初速度为负。 对应结论为“$x=3\\cos t,\\ y=-2\\sin t$”。"
               }
             ]
           },
@@ -2401,18 +2499,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对闭路上的功，可直接计算力的切向分量，也可以在适用条件下换成旋度的面积积分。"
+                "prompt_zh": "力只有纵向分量，将它与有向纵坐标微分相乘。也可用椭圆面积和正向环流公式核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "梯度场沿闭曲线一周所作的功为什么为零？",
+                "prompt_zh": "若对场 $P=0,Q=x$ 使用格林公式，$Q_x-P_y$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "势函数的终值与初值相同",
-                  "整个路径长度为零"
+                  "负一，由给定绕向决定偏导",
+                  "正一，是正向环流的面积积分核"
                 ],
-                "sub_expected": "势函数的终值与初值相同",
+                "sub_expected": "正一，是正向环流的面积积分核",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2557,7 +2655,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把实际路径补成区域的完整边界，核对场在闭区域附近是否光滑，标明内外环方向。"
+              "prompt_zh": "画一条环形道路，分别沿外圈和内圈行走。想想两段绕向相同时，有效区域在身体哪一侧。"
             },
             {
               "level": 2,
@@ -2707,12 +2805,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只在边界上光滑，内部有未定义点，可直接对整个区域用通常公式吗？",
+            "point_zh": "原点属于题设闭圆环吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已知闭合路径反向，第二型积分必须怎么处理？",
+            "point_zh": "当圆半径从一增到三，场的模长按什么比例变化？",
             "required": true
           }
         ],
@@ -2722,47 +2820,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "有孔区域的边界按正向遍历，沿边界行进时区域在哪一侧？",
-            "action_zh": "正向约定同时适用于每个边界分量，外边界逆时针，内边界顺时针。",
-            "why_zh": "正向约定同时适用于每个边界分量，外边界逆时针，内边界顺时针。",
+            "prompt_zh": "对于 $P=-y/(x^2+y^2),Q=x/(x^2+y^2)$，在圆环 $1\\le r\\le3$ 直接使用格林公式，应选哪条完整正向边界？",
+            "action_zh": "在平面正向边界上沿行进方向看，区域始终在左侧。因此外边界与孔的边界绕向相反，不能漏掉内圈。",
+            "why_zh": "在平面正向边界上沿行进方向看，区域始终在左侧。因此外边界与孔的边界绕向相反，不能漏掉内圈。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "始终在右侧",
-              "B": "外边界在左，孔边界在右",
-              "C": "只看包围面积大小",
-              "D": "始终在左侧"
+              "A": "外圈逆时针，内圈顺时针",
+              "B": "只取外圈逆时针，内圈没有正面积",
+              "C": "外圈顺时针，内圈逆时针",
+              "D": "两个圈都逆时针"
             },
             "distractor_misconceptions": {
-              "A": "uc_line_surf_orient_miss",
-              "B": "uc_line_int2_dir_sign_err",
-              "C": "uc_partial_var_not_fixed"
+              "B": "uc_line_surf_orient_miss",
+              "C": "uc_partial_var_not_fixed",
+              "D": "uc_line_int2_dir_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把实际路径补成区域的完整边界，核对场在闭区域附近是否光滑，标明内外环方向。"
+                "prompt_zh": "标出环内被排除的部分，再在两个圆的最右点按区域在左侧的要求判断方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只在边界上光滑，内部有未定义点，可直接对整个区域用通常公式吗？",
+                "prompt_zh": "原点属于题设闭圆环吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，因为原积分在边界上",
-                  "不能，应先处理奇点"
+                  "不属于，它在被挖掉的孔中",
+                  "属于，两圆都绕着原点"
                 ],
-                "sub_expected": "不能，应先处理奇点",
+                "sub_expected": "不属于，它在被挖掉的孔中",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正向约定同时适用于每个边界分量，外边界逆时针，内边界顺时针。 对应结论为“始终在左侧”。"
+                "prompt_zh": "在平面正向边界上沿行进方向看，区域始终在左侧。因此外边界与孔的边界绕向相反，不能漏掉内圈。 对应结论为“外圈逆时针，内圈顺时针”。"
               }
             ]
           },
@@ -2794,18 +2892,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把实际路径补成区域的完整边界，核对场在闭区域附近是否光滑，标明内外环方向。"
+                "prompt_zh": "把两个圆用相同方向分别计算后，再按实际绕向合成。也可在圆环内直接求交叉偏导之差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知闭合路径反向，第二型积分必须怎么处理？",
+                "prompt_zh": "当圆半径从一增到三，场的模长按什么比例变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持不变",
-                  "取相反数"
+                  "缩为原来的三分之一，模长是半径的倒数",
+                  "增为原来的三倍，模长是半径"
                 ],
-                "sub_expected": "取相反数",
+                "sub_expected": "缩为原来的三分之一，模长是半径的倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2950,7 +3048,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区分环流与通量，再判断给定方向是否为正向。若补线，把补线贡献移回等式另一边。"
+              "prompt_zh": "把边界分成方向相反的上下两段与左右两段，检查各对坐标微分对应的偏导和符号。"
             },
             {
               "level": 2,
@@ -3100,12 +3198,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "顺时针绕简单边界一次，使用正向面积公式时要怎样处理？",
+            "point_zh": "对 $P$ 取关于纵坐标的偏导，结果的符号如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正向环流的面内核恒为 1 时，积分是什么？",
+            "point_zh": "单位圆盘内部的 $x^2+y^2$ 也恒等于一吗？",
             "required": true
           }
         ],
@@ -3115,47 +3213,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "用格林公式把正向环流 $\\oint(P\\,dx+Q\\,dy)$ 化为面积积分，核函数是哪一个？",
-            "action_zh": "横向微分项贡献负的纵向偏导，纵向微分项贡献正的横向偏导。",
-            "why_zh": "横向微分项贡献负的纵向偏导，纵向微分项贡献正的横向偏导。",
+            "prompt_zh": "令 $P=-y^3/3,\\ Q=x^3/3$。用格林公式时先不处理顺时针方向，正向环流的积分核 $Q_x-P_y$ 是什么？",
+            "action_zh": "横向偏导平方项为正，纵向偏导平方项带负号。二者相减时成为和，三次幂求导抵消了分母。",
+            "why_zh": "横向偏导平方项为正，纵向偏导平方项带负号。二者相减时成为和，三次幂求导抵消了分母。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$P_y-Q_x$",
-              "B": "$Q_x-P_y$",
-              "C": "$Q_x+P_y$",
-              "D": "$P_x+Q_y$"
+              "A": "$x^2-y^2$",
+              "B": "$3(x^2+y^2)$",
+              "C": "$-x^2-y^2$",
+              "D": "$x^2+y^2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_line_surf_orient_miss",
-              "C": "coefficient_dropped",
-              "D": "uc_double_int_polar_r"
+              "A": "uc_double_int_polar_r",
+              "B": "coefficient_dropped",
+              "C": "uc_line_surf_orient_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分环流与通量，再判断给定方向是否为正向。若补线，把补线贡献移回等式另一边。"
+                "prompt_zh": "按坐标分别求偏导，先处理两个三分之一，再辨认减号前后的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "顺时针绕简单边界一次，使用正向面积公式时要怎样处理？",
+                "prompt_zh": "对 $P$ 取关于纵坐标的偏导，结果的符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对环流结果取相反数",
-                  "交换面积元中的两个微分就行"
+                  "非负，立方变成平方即可",
+                  "非正，等于负的平方项"
                 ],
-                "sub_expected": "对环流结果取相反数",
+                "sub_expected": "非正，等于负的平方项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "横向微分项贡献负的纵向偏导，纵向微分项贡献正的横向偏导。 对应结论为“$Q_x-P_y$”。"
+                "prompt_zh": "横向偏导平方项为正，纵向偏导平方项带负号。二者相减时成为和，三次幂求导抵消了分母。 对应结论为“$x^2+y^2$”。"
               }
             ]
           },
@@ -3187,18 +3285,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分环流与通量，再判断给定方向是否为正向。若补线，把补线贡献移回等式另一边。"
+                "prompt_zh": "将核在整个单位圆盘上积分，极坐标中保留面积因子，最后处理路径与正向相反的影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正向环流的面内核恒为 1 时，积分是什么？",
+                "prompt_zh": "单位圆盘内部的 $x^2+y^2$ 也恒等于一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所围区域面积",
-                  "边界长度"
+                  "恒等于一，沿用边界方程",
+                  "不恒等于一，内部严格小于一"
                 ],
-                "sub_expected": "所围区域面积",
+                "sub_expected": "不恒等于一，内部严格小于一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3236,7 +3334,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "分片光滑正向边界上 $C^1$ 场的格林公式 $\\oint Pdx+Qdy=\\iint_D(Q_x-P_y)dxdy$",
+      "name_zh": "格林公式的一阶连续偏导与正向分段光滑边界条件",
       "problem_id": "bank_u_calc_u11_t03_s2",
       "atlas_kc_id": "u_calc.u11.t03.s2",
       "supports_unseen_transfer": true,
@@ -4253,7 +4351,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查奇点不在曲线上。挖洞后分别计算光滑区域内的旋度与小圈贡献，只有前者为零时才可直接移圈。"
+              "prompt_zh": "想象在小圆周右端沿边走，让被保留下来的区域位于左侧，推断行进方向。"
             },
             {
               "level": 2,
@@ -4403,12 +4501,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "场在去心域上旋度为零，能保证包围奇点的任一圈积分为零吗？",
+            "point_zh": "当参数为 $2\\pi$ 时，整条题设参数路径走完了吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若小圈参数沿逆时针增加，移到等号右边后的对应环流符号是什么？设外圈正向，环域内旋度为零。",
+            "point_zh": "路径没有经过原点，就能直接把圆盘内部也看作完全光滑吗？",
             "required": true
           }
         ],
@@ -4418,47 +4516,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "对内部有一个孤立奇点、边界无奇点的正向简单闭路，挖去小圆盘后，内边界应怎样走？",
-            "action_zh": "沿内边界时剩余区域位于圆的外侧，因此应顺时针行进。",
-            "why_zh": "沿内边界时剩余区域位于圆的外侧，因此应顺时针行进。",
+            "prompt_zh": "曲线 $(2\\cos t,2\\sin t)$ 在 $0\\le t\\le4\\pi$ 以什么方向绕原点几圈？",
+            "action_zh": "参数从最右点沿向上方向出发，每增加两倍圆周率走完一圈。实际积分要保留完整的参数区间。",
+            "why_zh": "参数从最右点沿向上方向出发，每增加两倍圆周率走完一圈。实际积分要保留完整的参数区间。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "逆时针，与外边界同向",
-              "B": "方向可任取且无需改符号",
-              "C": "内边界可以直接略去",
-              "D": "顺时针，使剩余区域在左"
+              "A": "顺时针两圈",
+              "B": "逆时针两圈",
+              "C": "闭合一次即停止，只走一圈",
+              "D": "逆时针四圈"
             },
             "distractor_misconceptions": {
               "A": "uc_green_hole_orient_sign",
-              "B": "uc_path_indep_simply_conn",
-              "C": "uc_line_int2_dir_sign_err"
+              "C": "uc_path_indep_simply_conn",
+              "D": "uc_line_int2_dir_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查奇点不在曲线上。挖洞后分别计算光滑区域内的旋度与小圈贡献，只有前者为零时才可直接移圈。"
+                "prompt_zh": "先在起点判断速度方向，再比较参数范围与一圈对应的最小正周期。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "场在去心域上旋度为零，能保证包围奇点的任一圈积分为零吗？",
+                "prompt_zh": "当参数为 $2\\pi$ 时，整条题设参数路径走完了吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，内边界还可能有环流",
-                  "能，单点必可忽略"
+                  "没有，还剩一个完整周期",
+                  "走完了，回到起点便必须停止"
                 ],
-                "sub_expected": "不能，内边界还可能有环流",
+                "sub_expected": "没有，还剩一个完整周期",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿内边界时剩余区域位于圆的外侧，因此应顺时针行进。 对应结论为“顺时针，使剩余区域在左”。"
+                "prompt_zh": "参数从最右点沿向上方向出发，每增加两倍圆周率走完一圈。实际积分要保留完整的参数区间。 对应结论为“逆时针两圈”。"
               }
             ]
           },
@@ -4490,18 +4588,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查奇点不在曲线上。挖洞后分别计算光滑区域内的旋度与小圈贡献，只有前者为零时才可直接移圈。"
+                "prompt_zh": "代入两个坐标和微分并约去半径因子，按实际绕行次数核验总量。注意原点未在场的定义域中。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若小圈参数沿逆时针增加，移到等号右边后的对应环流符号是什么？设外圈正向，环域内旋度为零。",
+                "prompt_zh": "路径没有经过原点，就能直接把圆盘内部也看作完全光滑吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正号，内圈的顺时针项移到右边后反向",
-                  "负号，内圈换向后移项不再变号"
+                  "能，只要边界未碰到奇点",
+                  "不能，曲线内部仍包含场的奇点"
                 ],
-                "sub_expected": "正号，内圈的顺时针项移到右边后反向",
+                "sub_expected": "不能，曲线内部仍包含场的奇点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4539,7 +4637,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "含原点奇点（如 $\\frac{-y\\,dx+x\\,dy}{x^2+y^2}$）挖去小圆/小椭圆求闭合环路积分",
+      "name_zh": "被积场在原点有奇点时的闭路积分与挖洞法",
       "problem_id": "bank_u_calc_u11_t04_s2",
       "atlas_kc_id": "u_calc.u11.t04.s2",
       "supports_unseen_transfer": true,
@@ -4960,7 +5058,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分对所有闭路成立的整体条件和只在各点检验的交叉偏导等式。先核实区域是否有孔。"
+              "prompt_zh": "试将第一条路径与反向的第二条路径接起来，看所得闭路的积分如何写成两次积分的组合。"
             },
             {
               "level": 2,
@@ -5110,12 +5208,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "有孔的区域中，是否可能仍有单值势函数？",
+            "point_zh": "沿此单位圆，$x^2+y^2$ 取什么值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若已知积分是全微分的积分，还需单连通来保证路径无关吗？",
+            "point_zh": "若存在全局单值势函数，绕一圈返回起点时势函数的增量是多少？",
             "required": true
           }
         ],
@@ -5125,47 +5223,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "一个开区域上已知任意分段光滑闭路积分为零，如何比较同起点、同终点的两条路径的积分？",
-            "action_zh": "拼接所得闭路的积分是第一条路径的积分减去第二条路径的积分，零环流即给出等值。",
-            "why_zh": "拼接所得闭路的积分是第一条路径的积分减去第二条路径的积分，零环流即给出等值。",
+            "prompt_zh": "在去掉原点的平面上取题给的场，令 $x=\\cos t,\\ y=\\sin t$。沿逆时针单位圆，微分式 $(-y\\,dx+x\\,dy)/(x^2+y^2)$ 化成什么？",
+            "action_zh": "余弦求导产生的负号与第一项的负号相消，分子出现平方和，分母同样为一。",
+            "why_zh": "余弦求导产生的负号与第一项的负号相消，分子出现平方和，分母同样为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "第一条正向接第二条反向，得到两积分之差为零",
-              "B": "两条都正向相加，故互为相反数",
-              "C": "直接比较路径长度",
-              "D": "必须假设区域为圆盘才可比较"
+              "A": "$(\\cos^2t-\\sin^2t)\\,dt$",
+              "B": "零，闭路积分必须为零",
+              "C": "$-dt$",
+              "D": "$dt$"
             },
             "distractor_misconceptions": {
+              "A": "uc_indef_const_c_missing",
               "B": "uc_path_indep_simply_conn",
-              "C": "uc_green_hole_orient_sign",
-              "D": "uc_indef_const_c_missing"
+              "C": "uc_green_hole_orient_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分对所有闭路成立的整体条件和只在各点检验的交叉偏导等式。先核实区域是否有孔。"
+                "prompt_zh": "先写出两个坐标微分，再追踪第一项中的负号，检查分母是否处处有定义。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有孔的区域中，是否可能仍有单值势函数？",
+                "prompt_zh": "沿此单位圆，$x^2+y^2$ 取什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，例如 $u=x+y$ 的微分在去心域也恰当",
-                  "不可能，任何场都无势函数"
+                  "恒为一，路径避开奇点",
+                  "恒为零，圆心是奇点"
                 ],
-                "sub_expected": "可以，例如 $u=x+y$ 的微分在去心域也恰当",
+                "sub_expected": "恒为一，路径避开奇点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "拼接所得闭路的积分是第一条路径的积分减去第二条路径的积分，零环流即给出等值。 对应结论为“第一条正向接第二条反向，得到两积分之差为零”。"
+                "prompt_zh": "余弦求导产生的负号与第一项的负号相消，分子出现平方和，分母同样为一。 对应结论为“$dt$”。"
               }
             ]
           },
@@ -5197,18 +5295,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分对所有闭路成立的整体条件和只在各点检验的交叉偏导等式。先核实区域是否有孔。"
+                "prompt_zh": "将一个周期上的积分与单值势函数对闭路的要求比较，再单独检查去心平面上的交叉偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若已知积分是全微分的积分，还需单连通来保证路径无关吗？",
+                "prompt_zh": "若存在全局单值势函数，绕一圈返回起点时势函数的增量是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要，端点差已经决定积分",
-                  "需要，否则总存在非零环流"
+                  "零，终点与起点重合",
+                  "可以是非零常数，因为路径围住了孔"
                 ],
-                "sub_expected": "不需要，端点差已经决定积分",
+                "sub_expected": "零，终点与起点重合",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5246,7 +5344,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "单连通域上 $C^1$ 场的路径无关、闭环积分为零、全微分与 $Q_x=P_y$ 等价",
+      "name_zh": "单连通域上路径无关、闭路积分与全微分的等价判据",
       "problem_id": "bank_u_calc_u11_t05_s1",
       "atlas_kc_id": "u_calc.u11.t05.s1",
       "supports_unseen_transfer": true,
@@ -5353,7 +5451,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确定交叉偏导相等所需的参数，再验证整体路径条件。若已知基点值，最后求加法常数。"
+              "prompt_zh": "对已经积分所得的表达式求另一方向的偏导，与原式的第二个系数比较。"
             },
             {
               "level": 2,
@@ -5503,12 +5601,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "在有孔域上若已直接构造单值势函数并核对两个偏导，证明路径无关还缺条件吗？",
+            "point_zh": "若只代入 $y=0$ 检查交叉偏导相等，能唯一确定参数吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "沿水平段求势函数增量时只需积分哪个系数？",
+            "point_zh": "从原点沿纵轴走到 $(0,2)$，该段上积分是多少？",
             "required": true
           }
         ],
@@ -5518,47 +5616,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "若 $du=P\\,dx+Q\\,dy$，先积 $P$ 得 $u=V(x,y)+g(y)$。用何式确定 $g'$？",
-            "action_zh": "再对 $y$ 求偏导得 $u_y=V_y+g'$，与第二系数比较得到未知函数的导数。",
-            "why_zh": "再对 $y$ 求偏导得 $u_y=V_y+g'$，与第二系数比较得到未知函数的导数。",
+            "prompt_zh": "在全平面上 $(y^2+1)\\,dx+2axy\\,dy$ 的积分与路径无关。比较交叉偏导，对实常数 $a$ 有什么要求？",
+            "action_zh": "两系数光滑，路径无关要求第一项系数的纵向偏导与第二项系数的横向偏导相等。用任一非零纵坐标即可确定参数。",
+            "why_zh": "两系数光滑，路径无关要求第一项系数的纵向偏导与第二项系数的横向偏导相等。用任一非零纵坐标即可确定参数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$P-V_x$",
-              "B": "$Q-V_x$",
-              "C": "$Q-V_y$",
-              "D": "$P+V_y$"
+              "A": "$a$ 任意，全平面自动保证路径无关",
+              "B": "$a=2$，直接比较 $y^2$ 和 $xy$ 前面的数",
+              "C": "$a=0$，两个系数都对横坐标求导",
+              "D": "$a=1$，需对每个 $y$ 满足 $2y=2ay$"
             },
             "distractor_misconceptions": {
               "A": "uc_path_indep_simply_conn",
-              "B": "uc_partial_var_not_fixed",
-              "D": "uc_indef_const_c_missing"
+              "B": "uc_indef_const_c_missing",
+              "C": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定交叉偏导相等所需的参数，再验证整体路径条件。若已知基点值，最后求加法常数。"
+                "prompt_zh": "先将两个系数写成独立的函数，检查分别应对哪个坐标求偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在有孔域上若已直接构造单值势函数并核对两个偏导，证明路径无关还缺条件吗？",
+                "prompt_zh": "若只代入 $y=0$ 检查交叉偏导相等，能唯一确定参数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍缺少单连通条件",
-                  "不缺，端点差公式成立"
+                  "不能，两边都为零，与参数无关",
+                  "能，可由零点确定任意常数"
                 ],
-                "sub_expected": "不缺，端点差公式成立",
+                "sub_expected": "不能，两边都为零，与参数无关",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "再对 $y$ 求偏导得 $u_y=V_y+g'$，与第二系数比较得到未知函数的导数。 对应结论为“$Q-V_y$”。"
+                "prompt_zh": "两系数光滑，路径无关要求第一项系数的纵向偏导与第二项系数的横向偏导相等。用任一非零纵坐标即可确定参数。 对应结论为“$a=1$，需对每个 $y$ 满足 $2y=2ay$”。"
               }
             ]
           },
@@ -5590,18 +5688,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定交叉偏导相等所需的参数，再验证整体路径条件。若已知基点值，最后求加法常数。"
+                "prompt_zh": "确定参数后构造势函数，或选先竖直后水平的折线，逐段看哪个微分有贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿水平段求势函数增量时只需积分哪个系数？",
+                "prompt_zh": "从原点沿纵轴走到 $(0,2)$，该段上积分是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$Q$",
-                  "$P$"
+                  "零，横坐标恒为零且横向微分也为零",
+                  "二，沿线段长度累加"
                 ],
-                "sub_expected": "$P$",
+                "sub_expected": "零，横坐标恒为零且横向微分也为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5639,7 +5737,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "偏积分法与折线路径积分法恢复二元势函数 $u(x,y)$ 并定参使积分与路径无关",
+      "name_zh": "用偏积分与折线路径法求势函数及路径无关的参数",
       "problem_id": "bank_u_calc_u11_t05_s2",
       "atlas_kc_id": "u_calc.u11.t05.s2",
       "supports_unseen_transfer": true,
@@ -6046,7 +6144,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对微分式的两个系数作交叉偏导，解所得常微分方程，用指定初值确定常数。若有奇点还须检查环流。"
+              "prompt_zh": "分别把两个坐标微分前面的系数记下来，利用全平面的区域性质，比较这两个系数对另一个变量的偏导。"
             },
             {
               "level": 2,
@@ -6155,11 +6253,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在全平面上 $y(f(x)+e^x)\\,dx+f(x)\\,dy$ 与路径无关，$f(0)=2$，求 $f(x)$。",
+        "stem_zh": "已知 $f(0)=2$，曲线积分 $\\int_L y(f(x)+e^x)\\,dx+f(x)\\,dy$ 在整个平面上只与分段光滑路径 $L$ 的两端有关。求 $f(x)$。",
         "expected_answer": "$(x+2)e^x$",
         "final_answer": "$(x+2)e^x$",
-        "action_zh": "交叉偏导相等给出 $f'-f=e^x$。左乘 $e^{-x}$ 后积分，再代入初值，所得微分式是 $d(yf(x))$。",
-        "why_zh": "交叉偏导相等给出 $f'-f=e^x$。左乘 $e^{-x}$ 后积分，再代入初值，所得微分式是 $d(yf(x))$。",
+        "action_zh": "比较从 $(0,0)$ 到 $(x,1)$ 先水平后竖直与先竖直后水平的路径，得 $f(x)=2+\\int_0^x(f(t)+e^t)\\,dt$。右侧连续，故 $f$ 连续，进而求导得 $f^{\\prime}-f=e^x$。于是 $(e^{-x}f)^{\\prime}=1$，由初值确定常数。回代原微分式恰为 $d(yf(x))$。",
+        "why_zh": "比较从 $(0,0)$ 到 $(x,1)$ 先水平后竖直与先竖直后水平的路径，得 $f(x)=2+\\int_0^x(f(t)+e^t)\\,dt$。右侧连续，故 $f$ 连续，进而求导得 $f^{\\prime}-f=e^x$。于是 $(e^{-x}f)^{\\prime}=1$，由初值确定常数。回代原微分式恰为 $d(yf(x))$。",
         "final_options": [
           {
             "key": "A",
@@ -6196,12 +6294,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "解出微分方程后能忽略初值吗？",
+            "point_zh": "走竖直段时，哪一个有向坐标微分恒为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $y f(x)$ 求关于 $y$ 的偏导，$f(x)$ 怎样处理？",
+            "point_zh": "先沿纵轴从零走到一，单独这一段的积分是多少？",
             "required": true
           }
         ],
@@ -6211,47 +6309,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "要使 $y f(x)\\,dx+g(x)\\,dy$ 在全平面上与路径无关，连续可微的 $f,g$ 应满足什么？",
-            "action_zh": "第一系数对 $y$ 的偏导为 $f$，第二系数对 $x$ 的偏导为 $g'$，在单连通域内令二者相等。",
-            "why_zh": "第一系数对 $y$ 的偏导为 $f$，第二系数对 $x$ 的偏导为 $g'$，在单连通域内令二者相等。",
+            "prompt_zh": "从原点走到 $(x,1)$，对微分式 $y(f(x)+e^x)\\,dx+f(x)\\,dy$ 先沿横轴、再走竖直段，沿这条折线的积分对任意实数 $x$ 应怎样用 $f$ 表示？",
+            "action_zh": "沿横轴纵坐标为零，纵坐标微分也为零。竖直段上横坐标固定，第二个系数恒定，纵坐标的增量为一。",
+            "why_zh": "沿横轴纵坐标为零，纵坐标微分也为零。竖直段上横坐标固定，第二个系数恒定，纵坐标的增量为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$g=f$",
-              "B": "$g'=-f$",
-              "C": "$g'=f$",
-              "D": "$f'=g$"
+              "A": "$f(x)-f(0)$",
+              "B": "$f(x)+e^x$",
+              "C": "零，路径无关使所有积分为零",
+              "D": "$f(x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_path_indep_simply_conn",
+              "A": "uc_indef_const_c_missing",
               "B": "uc_partial_var_not_fixed",
-              "D": "uc_indef_const_c_missing"
+              "C": "uc_path_indep_simply_conn"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对微分式的两个系数作交叉偏导，解所得常微分方程，用指定初值确定常数。若有奇点还须检查环流。"
+                "prompt_zh": "在折线两段各自圈出保持不动的坐标，分别检查两项中谁有非零贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "解出微分方程后能忽略初值吗？",
+                "prompt_zh": "走竖直段时，哪一个有向坐标微分恒为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，积分与路径无关就唯一",
-                  "不能，初值用来选定解"
+                  "横坐标的微分，横坐标不变",
+                  "纵坐标的微分，纵坐标是积分变量"
                 ],
-                "sub_expected": "不能，初值用来选定解",
+                "sub_expected": "横坐标的微分，横坐标不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一系数对 $y$ 的偏导为 $f$，第二系数对 $x$ 的偏导为 $g'$，在单连通域内令二者相等。 对应结论为“$g'=f$”。"
+                "prompt_zh": "沿横轴纵坐标为零，纵坐标微分也为零。竖直段上横坐标固定，第二个系数恒定，纵坐标的增量为一。 对应结论为“$f(x)$”。"
               }
             ]
           },
@@ -6260,9 +6358,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u11.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "在全平面上 $y(f(x)+e^x)\\,dx+f(x)\\,dy$ 与路径无关，$f(0)=2$，求 $f(x)$。",
-            "action_zh": "交叉偏导相等给出 $f'-f=e^x$。左乘 $e^{-x}$ 后积分，再代入初值，所得微分式是 $d(yf(x))$。",
-            "why_zh": "交叉偏导相等给出 $f'-f=e^x$。左乘 $e^{-x}$ 后积分，再代入初值，所得微分式是 $d(yf(x))$。",
+            "prompt_zh": "已知 $f(0)=2$，曲线积分 $\\int_L y(f(x)+e^x)\\,dx+f(x)\\,dy$ 在整个平面上只与分段光滑路径 $L$ 的两端有关。求 $f(x)$。",
+            "action_zh": "比较从 $(0,0)$ 到 $(x,1)$ 先水平后竖直与先竖直后水平的路径，得 $f(x)=2+\\int_0^x(f(t)+e^t)\\,dt$。右侧连续，故 $f$ 连续，进而求导得 $f^{\\prime}-f=e^x$。于是 $(e^{-x}f)^{\\prime}=1$，由初值确定常数。回代原微分式恰为 $d(yf(x))$。",
+            "why_zh": "比较从 $(0,0)$ 到 $(x,1)$ 先水平后竖直与先竖直后水平的路径，得 $f(x)=2+\\int_0^x(f(t)+e^t)\\,dt$。右侧连续，故 $f$ 连续，进而求导得 $f^{\\prime}-f=e^x$。于是 $(e^{-x}f)^{\\prime}=1$，由初值确定常数。回代原微分式恰为 $d(yf(x))$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6283,24 +6381,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对微分式的两个系数作交叉偏导，解所得常微分方程，用指定初值确定常数。若有奇点还须检查环流。"
+                "prompt_zh": "改走先竖后横的路线，令两条折线路径的积分相等。从积分关系确定连续性和导数，再用初值定常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $y f(x)$ 求关于 $y$ 的偏导，$f(x)$ 怎样处理？",
+                "prompt_zh": "先沿纵轴从零走到一，单独这一段的积分是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "也对 $x$ 求导",
-                  "作为常数因子"
+                  "二，取横坐标为零时的函数值",
+                  "一，只看线段的长度"
                 ],
-                "sub_expected": "作为常数因子",
+                "sub_expected": "二，取横坐标为零时的函数值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "交叉偏导相等给出 $f'-f=e^x$。左乘 $e^{-x}$ 后积分，再代入初值，所得微分式是 $d(yf(x))$。 对应结论为“$(x+2)e^x$”。"
+                "prompt_zh": "比较从 $(0,0)$ 到 $(x,1)$ 先水平后竖直与先竖直后水平的路径，得 $f(x)=2+\\int_0^x(f(t)+e^t)\\,dt$。右侧连续，故 $f$ 连续，进而求导得 $f^{\\prime}-f=e^x$。于是 $(e^{-x}f)^{\\prime}=1$，由初值确定常数。回代原微分式恰为 $d(yf(x))$。 对应结论为“$(x+2)e^x$”。"
               }
             ]
           }
@@ -6332,7 +6430,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "结合路径无关条件反求未知函数 $f(x)$（化为常微分方程求解）",
+      "name_zh": "由路径无关条件建立微分方程反求未知函数",
       "problem_id": "bank_u_calc_u11_t05_s4",
       "atlas_kc_id": "u_calc.u11.t05.s4",
       "supports_unseen_transfer": true,
@@ -6740,7 +6838,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "能用曲面方程先化简高度就先化简，再选择不会把整片曲面压成曲线的参数。检查图形表示失效的边界。"
+              "prompt_zh": "把曲面分成小块，每一块使用同样的权重。想想合并后怎样用整个曲面的面积表示。"
             },
             {
               "level": 2,
@@ -6890,12 +6988,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "竖直圆柱的侧面能直接当作水平圆盘上关于 $x,y$ 的单值高度图吗？",
+            "point_zh": "靠近赤道时，单位法向量的竖直分量趋于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "半径为 $a$ 的圆柱侧面上，高度固定，角度转过 $dt>0$，弧长是多少？",
+            "point_zh": "上半球面的投影域半径为多少？",
             "required": true
           }
         ],
@@ -6905,47 +7003,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "计算标量函数在曲面上的第一型积分，若在整张曲面上恒为常数 $c$，结果是什么？",
-            "action_zh": "第一型面积元无向，常量可以提出积分号，余下的是实际表面积。",
-            "why_zh": "第一型面积元无向，常量可以提出积分号，余下的是实际表面积。",
+            "prompt_zh": "对上半球面 $z=\\sqrt{a^2-x^2-y^2}$，其中 $a>0$，在 $z>0$ 的部分，实际面积元与水平投影面积元之比的通式是什么？",
+            "action_zh": "球面外法线沿半径，单位外法向量的竖直分量给出投影面积与实际面积之比。反过来要取它的倒数。",
+            "why_zh": "球面外法线沿半径，单位外法向量的竖直分量给出投影面积与实际面积之比。反过来要取它的倒数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$c$ 乘任一平面投影面积",
-              "B": "$c$ 乘实体体积",
-              "C": "$c$ 乘实际曲面面积",
-              "D": "取决于选择上侧还是下侧"
+              "A": "$z/a$",
+              "B": "$a/z$",
+              "C": "恒为一，上半球关于竖轴对称",
+              "D": "$a^2/z$"
             },
             "distractor_misconceptions": {
               "A": "uc_surf_int1_ds_proj_err",
-              "B": "uc_double_int_sym_region_err",
+              "C": "uc_double_int_sym_region_err",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "能用曲面方程先化简高度就先化简，再选择不会把整片曲面压成曲线的参数。检查图形表示失效的边界。"
+                "prompt_zh": "先用单位径向量与竖轴的夹角确定投影比例，注意分清谁是分子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "竖直圆柱的侧面能直接当作水平圆盘上关于 $x,y$ 的单值高度图吗？",
+                "prompt_zh": "靠近赤道时，单位法向量的竖直分量趋于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，底面是圆盘",
-                  "不能，同一水平位置有多种高度"
+                  "趋于一，半径不变",
+                  "趋于零，法线接近水平"
                 ],
-                "sub_expected": "不能，同一水平位置有多种高度",
+                "sub_expected": "趋于零，法线接近水平",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一型面积元无向，常量可以提出积分号，余下的是实际表面积。 对应结论为“$c$ 乘实际曲面面积”。"
+                "prompt_zh": "球面外法线沿半径，单位外法向量的竖直分量给出投影面积与实际面积之比。反过来要取它的倒数。 对应结论为“$a/z$”。"
               }
             ]
           },
@@ -6977,18 +7075,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "能用曲面方程先化简高度就先化简，再选择不会把整片曲面压成曲线的参数。检查图形表示失效的边界。"
+                "prompt_zh": "把高度与实际面积元合并，先在赤道以内化简，再取极限覆盖投影圆盘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "半径为 $a$ 的圆柱侧面上，高度固定，角度转过 $dt>0$，弧长是多少？",
+                "prompt_zh": "上半球面的投影域半径为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$dt$ 对任意半径成立",
-                  "$a\\,dt$"
+                  "$2a$，由球面直径给出",
+                  "$a$，在赤道处达到"
                 ],
-                "sub_expected": "$a\\,dt$",
+                "sub_expected": "$a$，在赤道处达到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7026,7 +7124,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "球面、锥面、柱面第一型曲面积分（先代曲面方程 + 奇偶与轮换对称巧算）",
+      "name_zh": "球面、锥面与柱面的第一型曲面积分及对称性",
       "problem_id": "bank_u_calc_u11_t06_s2",
       "atlas_kc_id": "u_calc.u11.t06.s2",
       "supports_unseen_transfer": true,
@@ -7133,7 +7231,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将密度乘实际曲面面积元。质心用一次矩除总质量，转动惯量则不除。检查球面对坐标置换和反射的对称性。"
+              "prompt_zh": "把曲面分成许多小质量块，辨认到指定轴的垂距，再看转动惯量中应使用距离的几次幂。"
             },
             {
               "level": 2,
@@ -7283,12 +7381,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "均匀完整球壳中心在原点时，质心在哪里？",
+            "point_zh": "将横坐标换成相反数，$xy$ 的值怎样变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "质量和转动惯量会因选取相反法向而改变符号吗？",
+            "point_zh": "在半径固定的球面上，三个坐标平方之和与位置有何关系？",
             "required": true
           }
         ],
@@ -7298,47 +7396,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "面密度为 $\\rho$ 的薄壳 $\\Sigma$ 绕 $z$ 轴的转动惯量用哪一个面积分计算？",
-            "action_zh": "转动惯量的每一项是质量元乘到转轴距离的平方，竖直距离不计入。",
-            "why_zh": "转动惯量的每一项是质量元乘到转轴距离的平方，竖直距离不计入。",
+            "prompt_zh": "在以原点为球心、半径 $R>0$ 的完整球面上，以下哪个积分必为零？",
+            "action_zh": "取关于一个坐标平面的反射，混合乘积在镜像点取相反数。其他各项非负且在一片正面积区域内严格为正。",
+            "why_zh": "取关于一个坐标平面的反射，混合乘积在镜像点取相反数。其他各项非负且在一片正面积区域内严格为正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$\\iint_\\Sigma z^2\\rho\\,dS$",
-              "B": "$\\iint_\\Sigma(x^2+y^2)\\rho\\,dS$",
-              "C": "$\\iint_\\Sigma\\rho\\,dS$",
-              "D": "$\\iint_\\Sigma\\sqrt{x^2+y^2}\\rho\\,dS$"
+              "A": "$\\iint_\\Sigma (x^2+y^2+z^2)\\,dS$",
+              "B": "$\\iint_\\Sigma xy\\,dS$",
+              "C": "$\\iint_\\Sigma x^2\\,dS$",
+              "D": "$\\iint_\\Sigma z^2\\,dS$"
             },
             "distractor_misconceptions": {
-              "A": "uc_surf_int1_ds_proj_err",
-              "C": "uc_mult_int_centroid_denom",
+              "A": "uc_mult_int_centroid_denom",
+              "C": "uc_surf_int1_ds_proj_err",
               "D": "uc_double_int_sym_region_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将密度乘实际曲面面积元。质心用一次矩除总质量，转动惯量则不除。检查球面对坐标置换和反射的对称性。"
+                "prompt_zh": "尝试只反转一个坐标的符号，检查曲面、实际面积元和各被积函数的变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "均匀完整球壳中心在原点时，质心在哪里？",
+                "prompt_zh": "将横坐标换成相反数，$xy$ 的值怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "在原点，三个一次矩都消去",
-                  "在壳面上，不能落在空腔"
+                  "变为原来的相反数，面积元不变",
+                  "仍不变，因乘积有两个因子"
                 ],
-                "sub_expected": "在原点，三个一次矩都消去",
+                "sub_expected": "变为原来的相反数，面积元不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "转动惯量的每一项是质量元乘到转轴距离的平方，竖直距离不计入。 对应结论为“$\\iint_\\Sigma(x^2+y^2)\\rho\\,dS$”。"
+                "prompt_zh": "取关于一个坐标平面的反射，混合乘积在镜像点取相反数。其他各项非负且在一片正面积区域内严格为正。 对应结论为“$\\iint_\\Sigma xy\\,dS$”。"
               }
             ]
           },
@@ -7370,18 +7468,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将密度乘实际曲面面积元。质心用一次矩除总质量，转动惯量则不除。检查球面对坐标置换和反射的对称性。"
+                "prompt_zh": "剩余的三种纯平方积分可通过坐标置换相互比较。先求它们的和，再按各自权重合成。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质量和转动惯量会因选取相反法向而改变符号吗？",
+                "prompt_zh": "在半径固定的球面上，三个坐标平方之和与位置有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，使用无向面积元",
-                  "会，面积元带定向"
+                  "恒为半径平方",
+                  "随纬度变化，在极点为零"
                 ],
-                "sub_expected": "不会，使用无向面积元",
+                "sub_expected": "恒为半径平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7526,7 +7624,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把显式方程写成等值面，先求梯度再按指定坐标分量的正负取向。投影项要跟随法向分量。"
+              "prompt_zh": "把竖直单位向量与所选法向的点积写成坐标分量，检查它能否表示向上。"
             },
             {
               "level": 2,
@@ -7676,12 +7774,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若把法向量换成相反向量，通量如何变化？",
+            "point_zh": "若交换两个参数切向量的叉乘次序，有向面积向量会怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$P\\,dy\\,dz$ 一项投影符号取决于哪个分量？",
+            "point_zh": "参数域 $0\\le x\\le3,\\ 0\\le z\\le1$ 的面积是多少？",
             "required": true
           }
         ],
@@ -7691,47 +7789,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "取空间有向曲面的上侧，单位法向量与正 $z$ 轴的点积须满足什么？",
-            "action_zh": "上侧约定要求法向量具有正的竖直分量。竖直切面处的法向竖直分量为零，不能用此规则区分两侧。",
-            "why_zh": "上侧约定要求法向量具有正的竖直分量。竖直切面处的法向竖直分量为零，不能用此规则区分两侧。",
+            "prompt_zh": "令 $r(x,z)=(x,x^2+z,z)$。若取法向第二分量为负，应选下列哪一个向量作为参数面积向量 $r_x\\times r_z$？",
+            "action_zh": "沿两个参数分别求切向量后作叉积，第二分量带余子式的负号。所得向量还要同时垂直于两个切向量。",
+            "why_zh": "沿两个参数分别求切向量后作叉积，第二分量带余子式的负号。所得向量还要同时垂直于两个切向量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "小于零",
-              "B": "等于零",
-              "C": "取任意符号",
-              "D": "大于零"
+              "A": "$(-2x,1,-1)$",
+              "B": "$(2x,0,1)$",
+              "C": "$(1,2x,0)$",
+              "D": "$(2x,-1,1)$"
             },
             "distractor_misconceptions": {
               "A": "uc_surf_int2_side_sign_err",
-              "B": "uc_tangent_plane_normal_swap",
-              "C": "uc_vec_dot_vs_cross_mix"
+              "B": "uc_vec_dot_vs_cross_mix",
+              "C": "uc_tangent_plane_normal_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把显式方程写成等值面，先求梯度再按指定坐标分量的正负取向。投影项要跟随法向分量。"
+                "prompt_zh": "先写出两个切向量，按次序展开叉积，再检验指定分量的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若把法向量换成相反向量，通量如何变化？",
+                "prompt_zh": "若交换两个参数切向量的叉乘次序，有向面积向量会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持不变，因为面积元长度没有变化",
-                  "取相反数，因为点积对法向量是线性的"
+                  "保持不变，因为曲面未变",
+                  "整体变号，取向也随之反转"
                 ],
-                "sub_expected": "取相反数，因为点积对法向量是线性的",
+                "sub_expected": "整体变号，取向也随之反转",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "上侧约定要求法向量具有正的竖直分量。竖直切面处的法向竖直分量为零，不能用此规则区分两侧。 对应结论为“大于零”。"
+                "prompt_zh": "沿两个参数分别求切向量后作叉积，第二分量带余子式的负号。所得向量还要同时垂直于两个切向量。 对应结论为“$(2x,-1,1)$”。"
               }
             ]
           },
@@ -7763,18 +7861,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把显式方程写成等值面，先求梯度再按指定坐标分量的正负取向。投影项要跟随法向分量。"
+                "prompt_zh": "将积分看成只有第二个分量的场的通量。把选定的有向面积因子投到对应坐标面，再按矩形参数域积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$P\\,dy\\,dz$ 一项投影符号取决于哪个分量？",
+                "prompt_zh": "参数域 $0\\le x\\le3,\\ 0\\le z\\le1$ 的面积是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "法向量的第三分量",
-                  "法向量的第一分量"
+                  "四，两个区间长度相加",
+                  "三，两个区间长度相乘"
                 ],
-                "sub_expected": "法向量的第一分量",
+                "sub_expected": "三，两个区间长度相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7812,7 +7910,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "有向曲面双侧定向（上/下、前/后、左/右与法向量夹角正负号判定）",
+      "name_zh": "双侧曲面的定向与法向量的方向余弦符号",
       "problem_id": "bank_u_calc_u11_t07_s1",
       "atlas_kc_id": "u_calc.u11.t07.s1",
       "supports_unseen_transfer": true,
@@ -8219,7 +8317,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把三个系数都限制在曲面上，再按同一个取向求点积。换元时同步处理区域和雅可比。"
+              "prompt_zh": "按两个独立变量依次写出切向量，用叉积寻找与投影面积配套的向上法向因子。"
             },
             {
               "level": 2,
@@ -8369,12 +8467,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "投影积分最后还需要乘一次曲面面积因子吗？",
+            "point_zh": "若另将面积向量单位化，直接配水平微元还能给出实际通量吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "改取下侧时哪部分变号？",
+            "point_zh": "曲面与截平面交线的投影半径是多少？",
             "required": true
           }
         ],
@@ -8384,47 +8482,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "对图形 $z=z(x,y)$ 的上侧，把通量投影到水平面后，场 $(P,Q,R)$ 应与哪个向量点乘？",
-            "action_zh": "取切向量 $(1,0,z_x)$ 与 $(0,1,z_y)$ 的叉积。这个有向面积因子已经包含从投影面积到曲面面积的伸缩。",
-            "why_zh": "取切向量 $(1,0,z_x)$ 与 $(0,1,z_y)$ 的叉积。这个有向面积因子已经包含从投影面积到曲面面积的伸缩。",
+            "prompt_zh": "对 $z=x^2+y^2$ 取上侧。用水平投影微元 $dx\\,dy$ 计算通量时，应与场点乘的向量是什么？",
+            "action_zh": "可取水平坐标作参数，按先横后纵的次序求切向量叉积。其竖直分量为正一，已包含投影面积校正。",
+            "why_zh": "可取水平坐标作参数，按先横后纵的次序求切向量叉积。其竖直分量为正一，已包含投影面积校正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "$(z_x,z_y,1)$",
-              "B": "$(z_x,z_y,-1)$",
-              "C": "$(1,1,1)$",
-              "D": "$(-z_x,-z_y,1)$"
+              "A": "$(-x,-y,1)$",
+              "B": "$(2x,2y,-1)$",
+              "C": "$(-2x,-2y,1)$",
+              "D": "$(1,0,2x)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_surf_int2_side_sign_err",
-              "B": "uc_tangent_plane_normal_swap",
-              "C": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "uc_surf_int2_side_sign_err",
+              "D": "uc_tangent_plane_normal_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把三个系数都限制在曲面上，再按同一个取向求点积。换元时同步处理区域和雅可比。"
+                "prompt_zh": "先检查第三分量的正负，再用两个水平方向的斜率计算其余分量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "投影积分最后还需要乘一次曲面面积因子吗？",
+                "prompt_zh": "若另将面积向量单位化，直接配水平微元还能给出实际通量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，否则无法得到通量",
-                  "不需要，叉积已包含它"
+                  "一般不能，还需还原实际曲面面积因子",
+                  "一定能，单位法向量无需考虑面积"
                 ],
-                "sub_expected": "不需要，叉积已包含它",
+                "sub_expected": "一般不能，还需还原实际曲面面积因子",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取切向量 $(1,0,z_x)$ 与 $(0,1,z_y)$ 的叉积。这个有向面积因子已经包含从投影面积到曲面面积的伸缩。 对应结论为“$(-z_x,-z_y,1)$”。"
+                "prompt_zh": "可取水平坐标作参数，按先横后纵的次序求切向量叉积。其竖直分量为正一，已包含投影面积校正。 对应结论为“$(-2x,-2y,1)$”。"
               }
             ]
           },
@@ -8456,18 +8554,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把三个系数都限制在曲面上，再按同一个取向求点积。换元时同步处理区域和雅可比。"
+                "prompt_zh": "把场限制到抛物面上后作点积，利用截平面确定投影圆盘，在极坐标中积分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改取下侧时哪部分变号？",
+                "prompt_zh": "曲面与截平面交线的投影半径是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅第三项",
-                  "整个点积"
+                  "二，半径平方等于四",
+                  "四，取截平面的高度"
                 ],
-                "sub_expected": "整个点积",
+                "sub_expected": "二，半径平方等于四",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8505,7 +8603,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "合一投影法（转换投影法）：三项统一投影至 $xOy$ 面 $\\pm\\iint(-Pz_x-Qz_y+R)dxdy$",
+      "name_zh": "第二型曲面积分三分量的合一投影法",
       "problem_id": "bank_u_calc_u11_t07_s3",
       "atlas_kc_id": "u_calc.u11.t07.s3",
       "supports_unseen_transfer": true,
@@ -8550,7 +8648,7 @@
       "variant_pool": [
         {
           "sc": "单位球面 $\\Sigma: x^2 + y^2 + z^2 = 1$ 取外侧，用第二型曲面积分对称性判定 $\\oiint_\\Sigma z\\,dx\\,dy$",
-          "ok": "球面关于 $xOy$ 面对称，但上半球外侧法向朝上（$+dx\\,dy$）、下半球外侧法向朝下（$-dx\\,dy$）符号相反；被积函数 $z$ 关于 $z$ 为奇函数，两负得正故翻倍为 $2\\iint_{D_{xy}} \\sqrt{1-x^2-y^2}\\,dx\\,dy = \\frac{4}{3}\\pi$",
+          "ok": "外法向的竖直分量随 $z$ 换号，下半球两负得正。两半球的贡献相同，积分为 $2\\iint_{x^2+y^2\\le1}\\sqrt{1-x^2-y^2}\\,dx\\,dy=4\\pi/3$",
           "w1": "因 $dx\\,dy$ 投影面积恒正，故奇函数积分必为零、偶函数积分必翻倍",
           "w2": "上、下半球外法向相反，故总通量为 $-4\\pi/3$",
           "w3": "因球面关于 $xOy$ 面对称且 $z$ 关于 $z$ 为奇函数，故 $\\oiint_\\Sigma z\\,dx\\,dy = 0$",
@@ -8558,7 +8656,7 @@
         },
         {
           "sc": "单位球面 $\\Sigma: x^2 + y^2 + z^2 = 1$ 取外侧，用对称性判定 $\\oiint_\\Sigma z^2\\,dx\\,dy$",
-          "ok": "球面关于 $xOy$ 面对称且上下半球外侧 $dx\\,dy$ 定向相反；被积函数 $z^2$ 关于 $z$ 为偶函数，上下半球积分大小相等、符号相反，故呈现「偶零」得 $0$。",
+          "ok": "上下半球的 $z^2$ 相同，有向投影反号。两部分积分大小相等、符号相反，故总和为 $0$",
           "w1": "因 $z^2$ 关于 $z$ 为偶函数，故积分翻倍为 $2\\iint_{\\Sigma_{\\text{上}}} z^2\\,dx\\,dy > 0$",
           "w2": "被积函数恒非负 $z^2 \\ge 0$，因此第二型曲面积分结果必严格大于 $0$",
           "w3": "由高斯公式得 $\\iiint_\\Omega 2z\\,dV = \\frac{4}{3}\\pi$",
@@ -8574,7 +8672,7 @@
         },
         {
           "sc": "封闭曲面和所围区域关于相应坐标面对称，统一取外侧或内侧。对 $\\iint_\\Sigma R\\,dx\\,dy$ 怎样判断对称性",
-          "ok": "先看对称面两侧法向在 $z$ 轴投影是否同号：关于 $xOy$ 面对称且取同一内外侧时上下投影反号，故关于 $z$ 呈「偶零奇倍」；关于 $yOz$ 或 $zOx$ 面对称时左右投影同号，故关于 $x$ 或 $y$ 呈「奇零偶倍」",
+          "ok": "先看对称面两侧法向的竖直分量。关于 $xOy$ 面反射时该分量反号，关于另两个坐标面反射时同号。再结合 $R$ 的奇偶性判断相消或加倍",
           "w1": "第二型曲面积分与第一型曲面积分对称性完全相同，一律「奇零偶倍」",
           "w2": "第二型曲面积分一律与第一型相反，对 $x, y, z$ 三个坐标全都是「偶零奇倍」",
           "w3": "因 $dx\\,dy$ 与 $dS$ 仅差常数因子，对称性判断无需考虑曲面指定侧方向",
@@ -8612,7 +8710,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "成对选取镜像点，分别记录系数和法向分量的符号。用散度定理作闭曲面上的另一种检查。"
+              "prompt_zh": "先写出有向投影面积与实际面积之间的关系，注意反射时场分量和法向都可能变化。"
             },
             {
               "level": 2,
@@ -8762,12 +8860,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "外侧球面关于水平面反射时，法向的竖直分量怎样变化？",
+            "point_zh": "在点 $(1,0,0)$ 处，内向单位法向的第一分量是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个因子在镜像点都变号，乘积会相消吗？",
+            "point_zh": "把 $y$ 换成 $-y$ 后，$x^2$ 与 $xy$ 哪一项变号？",
             "required": true
           }
         ],
@@ -8777,47 +8875,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "通量项 $\\iint_\\Sigma R\\,dx\\,dy$ 写成相对于 $dS$ 的积分后，应对哪个乘积分析奇偶性？",
-            "action_zh": "$dx\\,dy=n_z\\,dS$，镜像点处系数和有向投影可能分别变号，二者的乘积决定相加还是相消。",
-            "why_zh": "$dx\\,dy=n_z\\,dS$，镜像点处系数和有向投影可能分别变号，二者的乘积决定相加还是相消。",
+            "prompt_zh": "在原点为球心的单位球面取内侧，将 $(x+y)\\,dy\\,dz$ 改写成相对 $dS$ 的式子，正确的被积函数是哪一项？",
+            "action_zh": "内向单位法向量是位置向量的相反向量，所给有向投影使用第一分量。将这个分量与原系数相乘后展开。",
+            "why_zh": "内向单位法向量是位置向量的相反向量，所给有向投影使用第一分量。将这个分量与原系数相乘后展开。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$R$ 乘法向量的模长",
-              "B": "$R$ 乘有向单位法向的第三分量",
-              "C": "$R$ 乘第三分量的绝对值",
-              "D": "$R$ 乘有向单位法向的第一分量"
+              "A": "$-2x^2-2xy$",
+              "B": "$-x^2-y^2$",
+              "C": "$x^2+xy$",
+              "D": "$-x^2-xy$"
             },
             "distractor_misconceptions": {
-              "A": "uc_surf_int2_side_sign_err",
-              "C": "uc_double_int_sym_region_err",
-              "D": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "uc_double_int_sym_region_err",
+              "C": "uc_surf_int2_side_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "成对选取镜像点，分别记录系数和法向分量的符号。用散度定理作闭曲面上的另一种检查。"
+                "prompt_zh": "先选朝向球心的单位法向，再辨认投影到哪一个坐标平面。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "外侧球面关于水平面反射时，法向的竖直分量怎样变化？",
+                "prompt_zh": "在点 $(1,0,0)$ 处，内向单位法向的第一分量是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "符号相反",
-                  "符号相同"
+                  "正一，沿位置向量",
+                  "负一，方向朝向球心"
                 ],
-                "sub_expected": "符号相反",
+                "sub_expected": "负一，方向朝向球心",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$dx\\,dy=n_z\\,dS$，镜像点处系数和有向投影可能分别变号，二者的乘积决定相加还是相消。 对应结论为“$R$ 乘有向单位法向的第三分量”。"
+                "prompt_zh": "内向单位法向量是位置向量的相反向量，所给有向投影使用第一分量。将这个分量与原系数相乘后展开。 对应结论为“$-x^2-xy$”。"
               }
             ]
           },
@@ -8849,18 +8947,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "成对选取镜像点，分别记录系数和法向分量的符号。用散度定理作闭曲面上的另一种检查。"
+                "prompt_zh": "逐项检验球面反射对奇偶性的影响，再用坐标轮换计算纯平方积分。最后核对内外侧对应的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个因子在镜像点都变号，乘积会相消吗？",
+                "prompt_zh": "把 $y$ 换成 $-y$ 后，$x^2$ 与 $xy$ 哪一项变号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，乘积相同",
-                  "会，奇函数相消"
+                  "只有混合项变号",
+                  "两个都变号"
                 ],
-                "sub_expected": "不会，乘积相同",
+                "sub_expected": "只有混合项变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9005,7 +9103,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先将给出的法向量单位化。把各个方向余弦乘在相应的场分量上，再把所求量写成第一型积分。"
+              "prompt_zh": "按两个有向坐标微分的循环次序，找出与之对应的法向坐标轴，再看该方向上的投影。"
             },
             {
               "level": 2,
@@ -9155,12 +9253,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "有向面积元的系数一定非负吗？",
+            "point_zh": "$\\sqrt{12}$ 的平方应给模长平方贡献多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个单位向量的点积有什么几何意义？",
+            "point_zh": "实际面积为二且单位法向固定，若场也恒定，总通量是单位面积通量的多少倍？",
             "required": true
           }
         ],
@@ -9170,47 +9268,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "单位法向量的方向余弦依次为 $\\cos\\alpha,\\cos\\beta,\\cos\\gamma$，哪一项等于有向面积元 $dz\\,dx$？",
-            "action_zh": "循环顺序 $dy\\,dz,dz\\,dx,dx\\,dy$ 对应法向量的三个分量。方向余弦自带符号。",
-            "why_zh": "循环顺序 $dy\\,dz,dz\\,dx,dx\\,dy$ 对应法向量的三个分量。方向余弦自带符号。",
+            "prompt_zh": "指定法向为 $(-2,3,\\sqrt{12})$，沿其正方向取单位法向，所得向量是哪一项？",
+            "action_zh": "三个分量的平方和为二十五，长度是它的正平方根。只除以长度，不反转方向，也不改变各分量的比例。",
+            "why_zh": "三个分量的平方和为二十五，长度是它的正平方根。只除以长度，不反转方向，也不改变各分量的比例。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\cos\\beta\\,dS$",
-              "B": "$\\cos\\gamma\\,dS$",
-              "C": "$|\\cos\\beta|\\,dS$",
-              "D": "$-\\cos\\alpha\\,dS$"
+              "A": "$(2,-3,-\\sqrt{12})/5$",
+              "B": "$(-2,3,\\sqrt{12})/25$",
+              "C": "$(-2,3,2)/5$",
+              "D": "$(-2,3,\\sqrt{12})/5$"
             },
             "distractor_misconceptions": {
-              "B": "uc_surf_int2_side_sign_err",
-              "C": "uc_vec_unit_dir_cos_err",
-              "D": "coefficient_dropped"
+              "A": "uc_surf_int2_side_sign_err",
+              "B": "uc_vec_unit_dir_cos_err",
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将给出的法向量单位化。把各个方向余弦乘在相应的场分量上，再把所求量写成第一型积分。"
+                "prompt_zh": "先求长度而非平方长度，再检查方向与分量之间的比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有向面积元的系数一定非负吗？",
+                "prompt_zh": "$\\sqrt{12}$ 的平方应给模长平方贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定非负，因为面积非负",
-                  "可以为负，取决于法向分量"
+                  "六，根号内的数减半",
+                  "十二，根号内的数"
                 ],
-                "sub_expected": "可以为负，取决于法向分量",
+                "sub_expected": "十二，根号内的数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "循环顺序 $dy\\,dz,dz\\,dx,dx\\,dy$ 对应法向量的三个分量。方向余弦自带符号。 对应结论为“$\\cos\\beta\\,dS$”。"
+                "prompt_zh": "三个分量的平方和为二十五，长度是它的正平方根。只除以长度，不反转方向，也不改变各分量的比例。 对应结论为“$(-2,3,\\sqrt{12})/5$”。"
               }
             ]
           },
@@ -9242,18 +9340,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将给出的法向量单位化。把各个方向余弦乘在相应的场分量上，再把所求量写成第一型积分。"
+                "prompt_zh": "用场与单位法向量作点积，再按平面片实际面积求总通量。最后核验根式乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个单位向量的点积有什么几何意义？",
+                "prompt_zh": "实际面积为二且单位法向固定，若场也恒定，总通量是单位面积通量的多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "夹角的正弦",
-                  "夹角余弦"
+                  "两倍，按面积累加",
+                  "一半，按面积求平均"
                 ],
-                "sub_expected": "夹角余弦",
+                "sub_expected": "两倍，按面积累加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9291,7 +9389,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "单位法向量方向余弦 $(\\cos\\alpha,\\cos\\beta,\\cos\\gamma)$ 建立两类曲面积分互化式",
+      "name_zh": "由单位法向量的方向余弦联系两类曲面积分",
       "problem_id": "bank_u_calc_u11_t08_s1",
       "atlas_kc_id": "u_calc.u11.t08.s1",
       "supports_unseen_transfer": true,
@@ -9700,7 +9798,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把两条偏导写成两行，核对叉积第二坐标的符号。最后用法向量的某个分量检查取向。"
+              "prompt_zh": "先求沿两个参数方向的切向量，考虑能同时表示法线方向和小平行四边形面积的运算。"
             },
             {
               "level": 2,
@@ -9850,12 +9948,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对调叉积两因子的顺序，叉积怎样变化？",
+            "point_zh": "已得法向量若与其中一个非零切向量点积不为零，还可能正确吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "直接使用叉积作有向面积因子时还应乘它的长度吗？",
+            "point_zh": "当 $u$ 变化两单位、$v$ 变化一单位时，参数矩形的面积为多少？",
             "required": true
           }
         ],
@@ -9865,47 +9963,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "参数曲面正则，怎样直接用参数域上的积分算场 $\\mathbf F$ 的通量？",
-            "action_zh": "叉积的方向给出法向，长度给出面积伸缩率。取向相反时交换叉乘次序。",
-            "why_zh": "叉积的方向给出法向，长度给出面积伸缩率。取向相反时交换叉乘次序。",
+            "prompt_zh": "对 $r=(u,2u-v,v)$，哪个叉积结果按 $r_u\\times r_v$ 的次序计算且法向第二分量为负？",
+            "action_zh": "两切向量分别为 $(1,2,0)$ 与 $(0,-1,1)$，展开叉积时中间项取负。可用两个点积都为零来复核。",
+            "why_zh": "两切向量分别为 $(1,2,0)$ 与 $(0,-1,1)$，展开叉积时中间项取负。可用两个点积都为零来复核。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "用场的模乘两切向量的点积",
-              "B": "将场与单位法向点乘后直接对参数积分",
-              "C": "将场与符合取向的两切向量叉积点乘",
-              "D": "将两切向量相加后与场点乘"
+              "A": "$(2,-1,-1)$",
+              "B": "$(1,-1,-1)$",
+              "C": "$(-2,1,1)$",
+              "D": "$(2,1,-1)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_cross_prod_sign_err",
-              "B": "uc_surf_int2_side_sign_err",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_surf_int2_side_sign_err",
+              "D": "uc_cross_prod_sign_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两条偏导写成两行，核对叉积第二坐标的符号。最后用法向量的某个分量检查取向。"
+                "prompt_zh": "先从参数式直接读出两切向量，再用对应方向的正负要求检验叉积次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对调叉积两因子的顺序，叉积怎样变化？",
+                "prompt_zh": "已得法向量若与其中一个非零切向量点积不为零，还可能正确吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只改变长度",
-                  "变成原向量的相反向量"
+                  "不可能，法向量应垂直切平面",
+                  "可能，只需满足指定分量为负"
                 ],
-                "sub_expected": "变成原向量的相反向量",
+                "sub_expected": "不可能，法向量应垂直切平面",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "叉积的方向给出法向，长度给出面积伸缩率。取向相反时交换叉乘次序。 对应结论为“将场与符合取向的两切向量叉积点乘”。"
+                "prompt_zh": "两切向量分别为 $(1,2,0)$ 与 $(0,-1,1)$，展开叉积时中间项取负。可用两个点积都为零来复核。 对应结论为“$(2,-1,-1)$”。"
               }
             ]
           },
@@ -9937,18 +10035,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两条偏导写成两行，核对叉积第二坐标的符号。最后用法向量的某个分量检查取向。"
+                "prompt_zh": "把场与未单位化的叉积作点积，再乘参数矩形面积。检查长度因子是否被重复计算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "直接使用叉积作有向面积因子时还应乘它的长度吗？",
+                "prompt_zh": "当 $u$ 变化两单位、$v$ 变化一单位时，参数矩形的面积为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "应该，否则丢失伸缩",
-                  "不应，会重复计算面积伸缩"
+                  "一，直接按单位正方形处理",
+                  "二，按参数区间相乘"
                 ],
-                "sub_expected": "不应，会重复计算面积伸缩",
+                "sub_expected": "二，按参数区间相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9986,7 +10084,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "参数曲面 $\\vec{r}(u,v)$ 法向量叉积 $\\vec{r}_u\\times\\vec{r}_v$ 直接算通量",
+      "name_zh": "参数曲面的切向量叉积与定向通量",
       "problem_id": "bank_u_calc_u11_t08_s3",
       "atlas_kc_id": "u_calc.u11.t08.s3",
       "supports_unseen_transfer": true,
@@ -10734,7 +10832,7 @@
           "kc_id": "u_calc.u11.t09.s3",
           "answer_type": "symbolic",
           "prompt_zh": "补上上侧顶盖，计算封闭曲面上的总通量。",
-          "action_zh": "散度 $= 3$，圆柱体积 $= \\pi {R}^2 {h}$，故封闭总通量 $= ({closed_c})\\pi$。",
+          "action_zh": "散度 $= 3$，圆柱体积 $= \\pi\\cdot {R}^2\\cdot {h}$，故封闭总通量 $= ({closed_c})\\pi$。",
           "why_zh": "原曲面缺少上盖。用高斯公式之前，应选取合适的补面使边界封闭，且各部分取相应的外向定向。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "({closed_c})*pi",
@@ -10980,7 +11078,7 @@
         },
         {
           "sc": "改用在整个闭区域附近连续可微的场，求抛物面 $z=x^2+y^2\\le1$ 下侧通量，应如何补面",
-          "ok": "补平面盖面 $\\Sigma_1: z = 1$（$x^2 + y^2 \\le 1$）取上侧使 $\\Sigma + \\Sigma_1$ 构成封闭外侧，用高斯公式算闭体散度积分后，再减去所补盖面 $\\Sigma_1$ 的通量",
+          "ok": "补平面盖面 $z=1,\\ x^2+y^2\\le 1$，取上侧使闭面法向朝外。用高斯公式算出总通量，再减去盖面通量",
           "w1": "对开口抛物面直接套用高斯公式算体积分即可，不必补加顶面封口",
           "w2": "补盖面后直接等于闭体散度体积分，不需要减去盖面通量",
           "w3": "所补盖面 $\\Sigma_1$ 必须与原曲面同取下侧才能围成外侧封闭曲面",
@@ -11018,7 +11116,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分小球自己的外法向与挖洞后余域的外法向。补面时先算闭曲面总通量，再扣掉新添的部分。"
+              "prompt_zh": "先看场在哪些点有定义，再对照散度定理对体内和边界附近的光滑性要求。"
             },
             {
               "level": 2,
@@ -11168,12 +11266,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "挖洞后余域在小球面上的外法向指向哪里？",
+            "point_zh": "在球面上，位置向量的模长是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "球面上平方反比场的大小与球面积相乘，半径因子怎样变化？",
+            "point_zh": "球心是第二项的奇点，是否也让单位球面上的场值失去定义？",
             "required": true
           }
         ],
@@ -11183,47 +11281,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "令 $\\mathbf F=\\mathbf r/|\\mathbf r|^3$，其中 $\\mathbf r=(x,y,z)$。为什么不能直接在含原点的实心球上使用经典散度定理？",
-            "action_zh": "经典公式要求场在包含区域内部的范围有足够光滑性。挖出同心小球后，球壳上才可直接使用。",
-            "why_zh": "经典公式要求场在包含区域内部的范围有足够光滑性。挖出同心小球后，球壳上才可直接使用。",
+            "prompt_zh": "在原点为心的单位球面上，若 $n$ 为外向单位法向量，场 $r+r/|r|^3$ 与 $n$ 的点积恒为多少？",
+            "action_zh": "在单位球面，位置向量就是外向单位法向，两部分的限制都是这个同一向量。这里直接用边界值计算。",
+            "why_zh": "在单位球面，位置向量就是外向单位法向，两部分的限制都是这个同一向量。这里直接用边界值计算。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "球面无边界曲线，不能求通量",
-              "B": "场在原点无定义，缺少整个球上的正则性",
-              "C": "场在球面上处处为零",
-              "D": "必须先把三维问题投影成平面问题"
+              "A": "零，挖去小球后两部分相消",
+              "B": "二，两个部分各贡献一",
+              "C": "负二，取指向球心的法向",
+              "D": "一，第二项的散度在球面附近为零故可略去"
             },
             "distractor_misconceptions": {
-              "A": "uc_gauss_open_surf_no_cap",
-              "C": "uc_green_hole_orient_sign",
-              "D": "uc_surf_int2_side_sign_err"
+              "A": "uc_green_hole_orient_sign",
+              "C": "uc_surf_int2_side_sign_err",
+              "D": "uc_gauss_open_surf_no_cap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分小球自己的外法向与挖洞后余域的外法向。补面时先算闭曲面总通量，再扣掉新添的部分。"
+                "prompt_zh": "先将半径为一代入场表达式，再对照位置向量与所选法向量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "挖洞后余域在小球面上的外法向指向哪里？",
+                "prompt_zh": "在球面上，位置向量的模长是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "背离洞心",
-                  "指向洞内"
+                  "一，半径已固定",
+                  "随纬度变化，因为水平投影会变"
                 ],
-                "sub_expected": "指向洞内",
+                "sub_expected": "一，半径已固定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "经典公式要求场在包含区域内部的范围有足够光滑性。挖出同心小球后，球壳上才可直接使用。 对应结论为“场在原点无定义，缺少整个球上的正则性”。"
+                "prompt_zh": "在单位球面，位置向量就是外向单位法向，两部分的限制都是这个同一向量。这里直接用边界值计算。 对应结论为“二，两个部分各贡献一”。"
               }
             ]
           },
@@ -11255,18 +11353,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分小球自己的外法向与挖洞后余域的外法向。补面时先算闭曲面总通量，再扣掉新添的部分。"
+                "prompt_zh": "用法向分量乘单位球面面积，再分别对两个场作核查。若对奇异部分用散度定理，记得保留内边界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球面上平方反比场的大小与球面积相乘，半径因子怎样变化？",
+                "prompt_zh": "球心是第二项的奇点，是否也让单位球面上的场值失去定义？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "留下半径的一次方",
-                  "恰好相消"
+                  "不会，球面离原点的距离为一",
+                  "会，曲面包围奇点就不能作曲面积分"
                 ],
-                "sub_expected": "恰好相消",
+                "sub_expected": "不会，球面离原点的距离为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11304,7 +11402,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "含原点奇点（如平方反比点源场 $\\frac{x\\,dydz+y\\,dzdx+z\\,dxdy}{(x^2+y^2+z^2)^{3/2}}$）挖小球求通量",
+      "name_zh": "点源场在原点有奇点时的挖球法与通量",
       "problem_id": "bank_u_calc_u11_t09_s4",
       "atlas_kc_id": "u_calc.u11.t09.s4",
       "supports_unseen_transfer": true,
@@ -11357,7 +11455,7 @@
         },
         {
           "sc": "水平圆盘取上侧，按右手螺旋定则，从正 $z$ 轴看其外边界应取何方向",
-          "ok": "右手四指绕边界 $L$ 弯曲、大拇指指向法向 $+z$，故从 $+z$ 轴正向看去 $L$ 为逆时针方向",
+          "ok": "右手大拇指指向 $+z$ 方向，四指沿边界弯曲。从 $+z$ 轴向原点看，边界为逆时针方向",
           "w1": "从 $+z$ 轴正向看去 $L$ 应取顺时针方向",
           "w2": "曲面法向与边界曲线方向相互独立，互不影响符号",
           "w3": "仅当 $\\Sigma$ 为平面圆盘时才遵循右手定则，弯曲曲面不适用",
@@ -11411,7 +11509,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用右手拇指指向法向，四指弯曲给出边界方向。写旋度时检查第二坐标，避免漏掉代数余子式的负号。"
+              "prompt_zh": "把法向固定，只改变曲线的行进方向，注意做功型积分与有向曲面通量分别依赖哪个方向。"
             },
             {
               "level": 2,
@@ -11561,12 +11659,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "取下侧，从正上方看水平圆盘的外边界，正向如何？",
+            "point_zh": "若第三分量为 $-x$，它对横坐标的偏导是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "旋度第三分量中是哪个偏导减哪个偏导？",
+            "point_zh": "沿观察者看来的顺时针边界运动，右手拇指应指向哪里？",
             "required": true
           }
         ],
@@ -11576,47 +11674,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "斯托克斯公式中若只把边界曲线的正向反转，线积分和原来的旋度通量有什么关系？",
-            "action_zh": "曲线积分随积分方向反号，曲面取向尚未改变，故现在线积分等于原旋度通量的相反数。",
-            "why_zh": "曲线积分随积分方向反号，曲面取向尚未改变，故现在线积分等于原旋度通量的相反数。",
+            "prompt_zh": "对 $F=(z,0,-x)$，按右手直角坐标次序求旋度，结果是哪一项？",
+            "action_zh": "记场为 $(P,Q,R)$。旋度的第二分量为 $P_z-R_x$，两个偏导一正一负，其他分量为零。",
+            "why_zh": "记场为 $(P,Q,R)$。旋度的第二分量为 $P_z-R_x$，两个偏导一正一负，其他分量为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "变为原通量的相反数",
-              "B": "仍等于原通量",
-              "C": "变成原场的散度积分",
-              "D": "必定为零"
+              "A": "$(0,1,0)$",
+              "B": "$(0,2,0)$",
+              "C": "$(2,0,0)$",
+              "D": "$(0,-2,0)$"
             },
             "distractor_misconceptions": {
-              "B": "uc_stokes_right_hand_curl",
+              "A": "coefficient_dropped",
               "C": "uc_cross_prod_sign_err",
-              "D": "coefficient_dropped"
+              "D": "uc_stokes_right_hand_curl"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用右手拇指指向法向，四指弯曲给出边界方向。写旋度时检查第二坐标，避免漏掉代数余子式的负号。"
+                "prompt_zh": "将场的三个分量分别命名，按循环次序逐项求交叉偏导，先不要根据路径改动旋度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取下侧，从正上方看水平圆盘的外边界，正向如何？",
+                "prompt_zh": "若第三分量为 $-x$，它对横坐标的偏导是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "顺时针",
-                  "逆时针"
+                  "负一，保留负号",
+                  "正一，先将旋度中的减号算入偏导"
                 ],
-                "sub_expected": "顺时针",
+                "sub_expected": "负一，保留负号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "曲线积分随积分方向反号，曲面取向尚未改变，故现在线积分等于原旋度通量的相反数。 对应结论为“变为原通量的相反数”。"
+                "prompt_zh": "记场为 $(P,Q,R)$。旋度的第二分量为 $P_z-R_x$，两个偏导一正一负，其他分量为零。 对应结论为“$(0,2,0)$”。"
               }
             ]
           },
@@ -11648,18 +11746,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用右手拇指指向法向，四指弯曲给出边界方向。写旋度时检查第二坐标，避免漏掉代数余子式的负号。"
+                "prompt_zh": "把单位圆盘作为张成曲面，依据从正纵轴看到的绕向选择法向，再用点积乘面积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "旋度第三分量中是哪个偏导减哪个偏导？",
+                "prompt_zh": "沿观察者看来的顺时针边界运动，右手拇指应指向哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$Q_x-P_y$",
-                  "$P_y-Q_x$"
+                  "朝向观察者，指向正纵轴",
+                  "背离观察者，指向负纵轴"
                 ],
-                "sub_expected": "$Q_x-P_y$",
+                "sub_expected": "背离观察者，指向负纵轴",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11697,7 +11795,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "斯托克斯公式行列式展开与曲面法向/边界曲线右手螺旋定向配对",
+      "name_zh": "斯托克斯公式的行列式展开与右手定向",
       "problem_id": "bank_u_calc_u11_t10_s1",
       "atlas_kc_id": "u_calc.u11.t10.s1",
       "supports_unseen_transfer": true,
@@ -12105,7 +12203,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先查定义域是否有孔，再比较交叉偏导。对一个分量求原函数时，保留关于其余变量的任意函数。"
+              "prompt_zh": "先固定另外两个坐标，对梯度的第一个分量积分，再用其他分量和基点值定出剩余函数。"
             },
             {
               "level": 2,
@@ -12255,12 +12353,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "所有闭路的环流为零，是否能在连通开域内按路径积分定义单值势？",
+            "point_zh": "常用的水平单位圆盘是否完全包含在这一定义域内？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从三维空间挖去整条 $z$ 轴后，绕轴一周的圆能在域内连续缩成一点吗？",
+            "point_zh": "在非单连通域上，若已给全局单值光滑势函数，该梯度场还可能有非零闭路积分吗？",
             "required": true
           }
         ],
@@ -12270,47 +12368,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "在全空间中，若 $\\nabla u=(y,x,2z)$ 且 $u(0,0,0)=0$，求势函数。",
-            "action_zh": "关于 $x$ 积分得 $xy+h(y,z)$，比较另两分量得 $h_y=0,h_z=2z$，再用原点值确定常数。",
-            "why_zh": "关于 $x$ 积分得 $xy+h(y,z)$，比较另两分量得 $h_y=0,h_z=2z$，再用原点值确定常数。",
+            "prompt_zh": "在去掉整条竖轴的空间取 $F=(-y,x,0)/(x^2+y^2)$。沿 $(\\cos t,\\sin t,0)$ 从 $t=0$ 走到 $2\\pi$，环流是多少？",
+            "action_zh": "单位圆上的场恰与沿行进方向的单位切向量相同，故点积恒为一。虽然场在去轴域光滑，这个圆围住了被排除的轴。",
+            "why_zh": "单位圆上的场恰与沿行进方向的单位切向量相同，故点积恒为一。虽然场在去轴域光滑，这个圆围住了被排除的轴。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$2xy+z^2$",
-              "B": "$xy+2z$",
-              "C": "$xy-z^2$",
-              "D": "$xy+z^2$"
+              "A": "可随势函数的加法常数任意变化",
+              "B": "$-2\\pi$",
+              "C": "零，因定义域中旋度处处为零",
+              "D": "$2\\pi$"
             },
             "distractor_misconceptions": {
-              "A": "uc_stokes_right_hand_curl",
-              "B": "uc_path_indep_simply_conn",
-              "C": "uc_indef_const_c_missing"
+              "A": "uc_indef_const_c_missing",
+              "B": "uc_stokes_right_hand_curl",
+              "C": "uc_path_indep_simply_conn"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查定义域是否有孔，再比较交叉偏导。对一个分量求原函数时，保留关于其余变量的任意函数。"
+                "prompt_zh": "在圆周上直接求场与速度的点积，避免选取穿过缺失轴线的圆盘来套公式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "所有闭路的环流为零，是否能在连通开域内按路径积分定义单值势？",
+                "prompt_zh": "常用的水平单位圆盘是否完全包含在这一定义域内？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，两条路径的积分差是闭路环流",
-                  "不能，还必须要求域是整个空间"
+                  "包含，圆周上没有奇点",
+                  "不包含，圆心在已删除的轴上"
                 ],
-                "sub_expected": "能，两条路径的积分差是闭路环流",
+                "sub_expected": "不包含，圆心在已删除的轴上",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "关于 $x$ 积分得 $xy+h(y,z)$，比较另两分量得 $h_y=0,h_z=2z$，再用原点值确定常数。 对应结论为“$xy+z^2$”。"
+                "prompt_zh": "单位圆上的场恰与沿行进方向的单位切向量相同，故点积恒为一。虽然场在去轴域光滑，这个圆围住了被排除的轴。 对应结论为“$2\\pi$”。"
               }
             ]
           },
@@ -12342,18 +12440,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查定义域是否有孔，再比较交叉偏导。对一个分量求原函数时，保留关于其余变量的任意函数。"
+                "prompt_zh": "将挖轴例子与单连通区域的结论对照。留意无旋与闭路环流恒为零之间需要什么全局条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从三维空间挖去整条 $z$ 轴后，绕轴一周的圆能在域内连续缩成一点吗？",
+                "prompt_zh": "在非单连通域上，若已给全局单值光滑势函数，该梯度场还可能有非零闭路积分吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，圆环绕了删去的轴",
-                  "能，只要平移到高处"
+                  "不可能，势函数的端点差为零",
+                  "可能，区域中有孔就一定产生非零环流"
                 ],
-                "sub_expected": "不能，圆环绕了删去的轴",
+                "sub_expected": "不可能，势函数的端点差为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12802,7 +12900,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分向量恒等式和标量恒等式。先按坐标展开，再把求导顺序相反的两项配对。"
+              "prompt_zh": "将旋度第一分量写成两次偏导的差，查明两次求导的变量与次序，再核对可换序的条件。"
             },
             {
               "level": 2,
@@ -12952,12 +13050,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "散度作用在三维向量场上，结果是什么类型？",
+            "point_zh": "只对第一个分量 $x$ 关于横坐标求偏导，它贡献多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在奇点邻域不满足二阶连续可微条件时，能直接引用混合偏导连续时的结论吗？",
+            "point_zh": "在二阶连续可微的条件下，两次偏导只交换先后顺序，作差会怎样？",
             "required": true
           }
         ],
@@ -12967,47 +13065,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t11.s2",
             "answer_type": "choice",
-            "prompt_zh": "在 $C^2$ 条件下，$\\nabla\\times(\\nabla u)$ 的第一分量为什么为零？",
-            "action_zh": "按旋度的定义相减，混合偏导连续保证可交换次序。该推导对另两个分量也成立。",
-            "why_zh": "按旋度的定义相减，混合偏导连续保证可交换次序。该推导对另两个分量也成立。",
+            "prompt_zh": "给定向量场 $B=(x,y,z)$，它的散度在非空开球内等于什么？",
+            "action_zh": "对每个分量取对应坐标的偏导再相加。三个偏导都是一，散度是标量。",
+            "why_zh": "对每个分量取对应坐标的偏导再相加。三个偏导都是一，散度是标量。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$\\partial_y\\partial_z u$ 与 $\\partial_z\\partial_y u$ 相等",
-              "B": "任意两个纯二阶偏导相等",
-              "C": "三个一阶偏导之和为零",
-              "D": "$u$ 必为常数"
+              "A": "标量零，因为它的旋度为零",
+              "B": "向量 $(1,1,1)$",
+              "C": "标量一，因为三个方向都相同",
+              "D": "标量三"
             },
             "distractor_misconceptions": {
-              "B": "uc_stokes_right_hand_curl",
-              "C": "uc_mixed_partial_order_cond",
-              "D": "uc_vec_dot_vs_cross_mix"
+              "A": "uc_stokes_right_hand_curl",
+              "B": "uc_vec_dot_vs_cross_mix",
+              "C": "uc_mixed_partial_order_cond"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分向量恒等式和标量恒等式。先按坐标展开，再把求导顺序相反的两项配对。"
+                "prompt_zh": "按三个坐标依次配对场分量，计算的是散度，注意结果的类型。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "散度作用在三维向量场上，结果是什么类型？",
+                "prompt_zh": "只对第一个分量 $x$ 关于横坐标求偏导，它贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "标量场",
-                  "三维向量场"
+                  "零，其他两个分量不含横坐标",
+                  "正一，变量对自身的偏导"
                 ],
-                "sub_expected": "标量场",
+                "sub_expected": "正一，变量对自身的偏导",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按旋度的定义相减，混合偏导连续保证可交换次序。该推导对另两个分量也成立。 对应结论为“$\\partial_y\\partial_z u$ 与 $\\partial_z\\partial_y u$ 相等”。"
+                "prompt_zh": "对每个分量取对应坐标的偏导再相加。三个偏导都是一，散度是标量。 对应结论为“标量三”。"
               }
             ]
           },
@@ -13039,18 +13137,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分向量恒等式和标量恒等式。先按坐标展开，再把求导顺序相反的两项配对。"
+                "prompt_zh": "假设存在满足条件的场，对等式两边再取散度。按分量展开左边并逐对比较混合偏导。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在奇点邻域不满足二阶连续可微条件时，能直接引用混合偏导连续时的结论吗？",
+                "prompt_zh": "在二阶连续可微的条件下，两次偏导只交换先后顺序，作差会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，需另作证明",
-                  "能，只要原函数在点处有值"
+                  "相加，应保留两倍偏导",
+                  "相消，差为零"
                 ],
-                "sub_expected": "不能，需另作证明",
+                "sub_expected": "相消，差为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13088,7 +13186,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "二阶偏导连续时 $\\operatorname{rot}(\\nabla u)=\\vec{0}$ 与 $\\operatorname{div}(\\operatorname{rot}\\vec F)=0$",
+      "name_zh": "二阶偏导连续时梯度的旋度与旋度的散度",
       "problem_id": "bank_u_calc_u11_t11_s2",
       "atlas_kc_id": "u_calc.u11.t11.s2",
       "supports_unseen_transfer": true,
@@ -13149,7 +13247,7 @@
         },
         {
           "sc": "准确匹配斯托克斯公式（Stokes）所联结的积分维度与边界定向关系",
-          "ok": "联结空间有向非封闭曲面 $\\Sigma$ 上向量场旋度的第二型曲面积分 $\\iint_\\Sigma (\\nabla\\times\\vec{F})\\cdot d\\vec{S}$ 与其边界闭曲线 $\\Gamma = \\partial\\Sigma$ 上的环流线积分 $\\oint_\\Gamma \\vec{F}\\cdot d\\vec{r}$",
+          "ok": "联结空间有向分片光滑曲面上的旋度通量与边界环流。场在曲面邻域内连续可微，边界按右手定则定向，$\\iint_\\Sigma(\\nabla\\times\\vec F)\\cdot d\\vec S=\\oint_{\\partial\\Sigma}\\vec F\\cdot d\\vec r$",
           "w1": "联结封闭曲面上的通量面积分与封闭区域内的散度三重积分",
           "w2": "联结闭合曲面上的面积分与闭合路径上的旋度线积分",
           "w3": "联结平面开曲线的积分与平面区域的二重积分",
@@ -13195,7 +13293,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分辨积分对象是区间、平面区域、有向曲面还是空间体。把边界对象与对应的微分算子配对。"
+              "prompt_zh": "先考虑一元微积分基本定理，画出沿坐标增加方向的区间，两端的贡献应如何组合？"
             },
             {
               "level": 2,
@@ -13345,12 +13443,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "三维体的边界外向通量与哪个算子对应？",
+            "point_zh": "椭圆作为单一边界逆时针绕行时，内部位于前进方向哪边？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "边界是一条定向空间曲线，要在张成的曲面上积分哪个量？",
+            "point_zh": "椭圆 $x^2/4+y^2=1$ 的两条半轴长分别是多少？",
             "required": true
           }
         ],
@@ -13360,47 +13458,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u11.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "用积分定理把导数的积分写成边界量时，区间 $[a,b]$ 怎样计入两个端点？",
-            "action_zh": "按从 $a$ 到 $b$ 的定向，积分一个连续导数得到原函数在终点与起点之差。高维情形也须指定边界的方向。",
-            "why_zh": "按从 $a$ 到 $b$ 的定向，积分一个连续导数得到原函数在终点与起点之差。高维情形也须指定边界的方向。",
+            "prompt_zh": "对 $\\oint(-2y\\,dx+x\\,dy)$，按正向格林公式，面积积分核是什么？",
+            "action_zh": "沿正向的环流用第二个系数的横向偏导减去第一个系数的纵向偏导。给定方向恰为逆时针。",
+            "why_zh": "沿正向的环流用第二个系数的横向偏导减去第一个系数的纵向偏导。给定方向恰为逆时针。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "在 $b$ 处取正、在 $a$ 处取负",
-              "B": "两端同取正号",
-              "C": "在 $a$ 处取正、在 $b$ 处取负",
-              "D": "忽略端点，因单点长度为零"
+              "A": "三，横向偏导一减去纵向偏导负二",
+              "B": "零，因为平面曲线是闭合的",
+              "C": "负一，两个交叉偏导直接相加",
+              "D": "负三，按相反方向取差"
             },
             "distractor_misconceptions": {
-              "B": "uc_line_surf_orient_miss",
-              "C": "uc_gauss_open_surf_no_cap",
-              "D": "uc_stokes_right_hand_curl"
+              "B": "uc_gauss_open_surf_no_cap",
+              "C": "uc_stokes_right_hand_curl",
+              "D": "uc_line_surf_orient_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分辨积分对象是区间、平面区域、有向曲面还是空间体。把边界对象与对应的微分算子配对。"
+                "prompt_zh": "写出两个系数函数，再按环流形式对照哪个偏导在减号之前。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三维体的边界外向通量与哪个算子对应？",
+                "prompt_zh": "椭圆作为单一边界逆时针绕行时，内部位于前进方向哪边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "梯度",
-                  "散度"
+                  "右侧，符合顺时针约定",
+                  "左侧，符合平面正向约定"
                 ],
-                "sub_expected": "散度",
+                "sub_expected": "左侧，符合平面正向约定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按从 $a$ 到 $b$ 的定向，积分一个连续导数得到原函数在终点与起点之差。高维情形也须指定边界的方向。 对应结论为“在 $b$ 处取正、在 $a$ 处取负”。"
+                "prompt_zh": "沿正向的环流用第二个系数的横向偏导减去第一个系数的纵向偏导。给定方向恰为逆时针。 对应结论为“三，横向偏导一减去纵向偏导负二”。"
               }
             ]
           },
@@ -13432,18 +13530,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分辨积分对象是区间、平面区域、有向曲面还是空间体。把边界对象与对应的微分算子配对。"
+                "prompt_zh": "将常量积分核与椭圆内部的面积相乘。根据标准方程找半轴长，注意常数项给出的是长度平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "边界是一条定向空间曲线，要在张成的曲面上积分哪个量？",
+                "prompt_zh": "椭圆 $x^2/4+y^2=1$ 的两条半轴长分别是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "散度的绝对值",
-                  "旋度的有向法向分量"
+                  "二和一，由分母开平方得到",
+                  "四和一，直接取两个分母"
                 ],
-                "sub_expected": "旋度的有向法向分量",
+                "sub_expected": "二和一，由分母开平方得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13481,7 +13579,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "牛顿-莱布尼茨、格林、斯托克斯、高斯四大定理大一统选型综合题",
+      "name_zh": "牛顿–莱布尼茨、格林、斯托克斯与高斯公式的选择",
       "problem_id": "bank_u_calc_u11_t11_s3",
       "atlas_kc_id": "u_calc.u11.t11.s3",
       "supports_unseen_transfer": true,

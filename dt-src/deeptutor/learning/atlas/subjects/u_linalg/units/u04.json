@@ -52,8 +52,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_basis_coord_row_col_mix",
-        "formula_misapplied"
+        "ul_basis_coord_row_col_mix"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -98,8 +97,7 @@
       ],
       "misconception_codes": [
         "ul_matmul_dim_mismatch",
-        "ul_basis_coord_row_col_mix",
-        "formula_misapplied"
+        "ul_basis_coord_row_col_mix"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -212,7 +210,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t02",
-      "name_zh": "增广阵行变换求向量 $\\beta$ 的具体线性表出系数",
+      "name_zh": "用增广阵行变换求向量的线性表出系数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -331,8 +329,7 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_vec_rep_unique_vs_exist",
-        "converse_confusion"
+        "ul_vec_rep_unique_vs_exist"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -399,7 +396,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t03",
-      "name_zh": "含参方阵向量组利用行列式 $\\det(A)=0$ 快速判相关",
+      "name_zh": "用行列式判定含参方阵列向量组的相关性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -518,8 +515,7 @@
       ],
       "misconception_codes": [
         "ul_single_zero_vec_indep",
-        "ul_lin_indep_comb_err",
-        "converse_confusion"
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -564,8 +560,7 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_single_zero_vec_indep",
-        "converse_confusion"
+        "ul_single_zero_vec_indep"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -798,8 +793,7 @@
       ],
       "misconception_codes": [
         "ul_max_indep_pick_rref_rows",
-        "ul_lin_indep_comb_err",
-        "converse_confusion"
+        "ul_lin_indep_comb_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1402,8 +1396,7 @@
       ],
       "misconception_codes": [
         "ul_vec_equiv_rank_only_trap",
-        "ul_rank_ineq_dir_err",
-        "domain_boundary_omitted"
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1667,7 +1660,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u04",
       "topic_id": "u_linalg.u04.t11",
-      "name_zh": "连续换基过渡矩阵乘法顺序与反向过渡矩阵 $P^{-1}$",
+      "name_zh": "连续换基的乘法次序与逆向过渡矩阵",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -1874,8 +1867,7 @@
       ],
       "misconception_codes": [
         "ul_lin_indep_comb_err",
-        "ul_zero_divisor_cancel",
-        "converse_confusion"
+        "ul_zero_divisor_cancel"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

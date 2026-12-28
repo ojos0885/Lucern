@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "线性时未知函数与各阶导数只作一次项，其系数可依赖自变量。通解还要数真正独立的参数。"
+              "prompt_zh": "逐项标出未知函数被求导的次数。若出现导数的乘方，注意区分求导次数与幂次。"
             },
             {
               "level": 2,
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$C_1+C_2$ 只作为一个整体出现，能算两个独立参数吗？",
+            "point_zh": "从零到一，一阶导函数总共增加多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个具有同一非零右端项的线性方程解相减，得到什么？",
+            "point_zh": "改动函数的初始高度而保持初始斜率，是否会改变二阶导数？",
             "required": true
           }
         ],
@@ -243,47 +243,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "判定常微分方程的阶数看什么？",
-            "action_zh": "导数阶数记录微分了多少次，与导数整体又被乘方多少次不同。",
-            "why_zh": "导数阶数记录微分了多少次，与导数整体又被乘方多少次不同。",
+            "prompt_zh": "已知 $y''=2$。若另有 $y'(0)=m$，那么一阶导函数的通式是什么？",
+            "action_zh": "从零到自变量积分，斜率增加量为常数二乘区间有向长度，再加初始斜率。",
+            "why_zh": "从零到自变量积分，斜率增加量为常数二乘区间有向长度，再加初始斜率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "未知函数的最高幂",
-              "B": "初始条件的个数",
-              "C": "自变量的最高幂",
-              "D": "实际出现的最高阶导数的阶数"
+              "A": "$y'=2x$ 与 $m$ 无关",
+              "B": "$y'=2mx$",
+              "C": "$y'=m$",
+              "D": "$y'=2x+m$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_superposition_err",
-              "B": "uc_indef_const_c_missing",
+              "A": "uc_indef_const_c_missing",
+              "B": "uc_ode_superposition_err",
               "C": "uc_ode_homog_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "线性时未知函数与各阶导数只作一次项，其系数可依赖自变量。通解还要数真正独立的参数。"
+                "prompt_zh": "先把二阶方程看成一阶导函数的变化率已知，积一次后用初值定常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$C_1+C_2$ 只作为一个整体出现，能算两个独立参数吗？",
+                "prompt_zh": "从零到一，一阶导函数总共增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，可合并为一个任意常数",
-                  "能，写了两个不同的下标"
+                  "一，积分区间长度为一",
+                  "二，二阶导数恒为二"
                 ],
-                "sub_expected": "不能，可合并为一个任意常数",
+                "sub_expected": "二，二阶导数恒为二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "导数阶数记录微分了多少次，与导数整体又被乘方多少次不同。 对应结论为“实际出现的最高阶导数的阶数”。"
+                "prompt_zh": "从零到自变量积分，斜率增加量为常数二乘区间有向长度，再加初始斜率。 对应结论为“$y'=2x+m$”。"
               }
             ]
           },
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "线性时未知函数与各阶导数只作一次项，其系数可依赖自变量。通解还要数真正独立的参数。"
+                "prompt_zh": "回到未限定初值的情形，把初始斜率作为任意数再积分。用两次求导检查候选式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个具有同一非零右端项的线性方程解相减，得到什么？",
+                "prompt_zh": "改动函数的初始高度而保持初始斜率，是否会改变二阶导数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对应齐次方程的解",
-                  "原非齐次方程的特解"
+                  "会，初始高度就是二阶导数",
+                  "不会，加法常数对导数无影响"
                 ],
-                "sub_expected": "对应齐次方程的解",
+                "sub_expected": "不会，加法常数对导数无影响",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -366,7 +366,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "微分方程阶数、线性/非线性判别及通解独立任意常数个数",
+      "name_zh": "微分方程的阶数、线性与通解中独立常数的个数",
       "problem_id": "bank_u_calc_u07_t01_s1",
       "atlas_kc_id": "u_calc.u07.t01.s1",
       "supports_unseen_transfer": true,
@@ -779,7 +779,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分固定系数和任意参数，求导得到足够多的关系。消元时优先用乘法，避免除零丢掉曲线。"
+              "prompt_zh": "把导数与原函数并排写出，寻找能消去共同参数且不需要除以函数值的组合。"
             },
             {
               "level": 2,
@@ -929,12 +929,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "最终方程能保留尚未消去的任意参数吗？",
+            "point_zh": "对 $e^{2x}$ 连续求两次导数，原指数函数前的倍数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "消元后怎样确认原曲线族仍满足方程？",
+            "point_zh": "方程若要容纳整个曲线族，是否也必须容纳 $C_1=C_2=0$ 的情形？",
             "required": true
           }
         ],
@@ -944,47 +944,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "由 $y=Ce^{kx}$ 消去任意常数时，若 $k$ 是已知常数，哪个一阶关系对整个曲线族成立？",
-            "action_zh": "求导得到 $Cke^{kx}$，把其中的 $Ce^{kx}$ 换回 $y$。",
-            "why_zh": "求导得到 $Cke^{kx}$，把其中的 $Ce^{kx}$ 换回 $y$。",
+            "prompt_zh": "令 $y=C_1e^x+C_2e^{2x}$。希望消去第一项而保留第二项，哪一个恒等式成立？",
+            "action_zh": "逐项求导后，第一个指数项保持原样，第二项变成原来的两倍。与原函数相减后只剩带系数的第二项。",
+            "why_zh": "逐项求导后，第一个指数项保持原样，第二项变成原来的两倍。与原函数相减后只剩带系数的第二项。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$y'=k$",
-              "B": "$y'=k^2y$ 对所有 $k$ 成立",
-              "C": "$yy'=k$",
-              "D": "$y'=ky$"
+              "A": "$y'-y=0$",
+              "B": "$y'-y=C_2e^{2x}$",
+              "C": "$y'-y=e^{2x}$",
+              "D": "$y'-y=C_1e^x$"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_superposition_err",
-              "B": "uc_implicit_y_prime_miss",
-              "C": "uc_indef_const_c_missing"
+              "C": "uc_indef_const_c_missing",
+              "D": "uc_implicit_y_prime_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分固定系数和任意参数，求导得到足够多的关系。消元时优先用乘法，避免除零丢掉曲线。"
+                "prompt_zh": "对两项分别标出指数中自变量的系数，再用导函数减去原函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最终方程能保留尚未消去的任意参数吗？",
+                "prompt_zh": "对 $e^{2x}$ 连续求两次导数，原指数函数前的倍数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，应只含变量、导数和固定系数",
-                  "能，方程阶数正确即可"
+                  "四，两次都乘二",
+                  "二，指数系数只乘一次"
                 ],
-                "sub_expected": "不能，应只含变量、导数和固定系数",
+                "sub_expected": "四，两次都乘二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "求导得到 $Cke^{kx}$，把其中的 $Ce^{kx}$ 换回 $y$。 对应结论为“$y'=ky$”。"
+                "prompt_zh": "逐项求导后，第一个指数项保持原样，第二项变成原来的两倍。与原函数相减后只剩带系数的第二项。 对应结论为“$y'-y=C_2e^{2x}$”。"
               }
             ]
           },
@@ -1016,18 +1016,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分固定系数和任意参数，求导得到足够多的关系。消元时优先用乘法，避免除零丢掉曲线。"
+                "prompt_zh": "对已消去一个参数的关系再求导，比较新旧等式消去剩余参数。最后可将两种指数函数分别代入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "消元后怎样确认原曲线族仍满足方程？",
+                "prompt_zh": "方程若要容纳整个曲线族，是否也必须容纳 $C_1=C_2=0$ 的情形？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "逐项求导并代入检验恒等式",
-                  "只检查某一个初始点"
+                  "不必，消元可以直接约去未知函数",
+                  "必须，零函数也在原族中"
                 ],
-                "sub_expected": "逐项求导并代入检验恒等式",
+                "sub_expected": "必须，零函数也在原族中",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1174,7 +1174,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "积分后还原绝对值，允许常数取正负，再代回检查零解和自变量不能跨过的点。"
+              "prompt_zh": "求倒数的原函数时分别考虑正、负两个半轴，用求导检查对数真数的符号。"
             },
             {
               "level": 2,
@@ -1324,12 +1324,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "指数 $e^C$ 能直接取到零或负数吗？",
+            "point_zh": "在负半轴，$\\ln(-x)$ 的导数是哪一个？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在不含零的区间上，$\\ln|x|$ 的导数是什么？",
+            "point_zh": "原方程在 $x=0$ 有定义吗？",
             "required": true
           }
         ],
@@ -1339,47 +1339,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $y'=p(x)y$ 的非零解，分离变量后求 $\\int dy/y$ 应写成什么？",
-            "action_zh": "正负两支上 $\\ln|y|$ 的导数都是 $1/y$，负支不能取实对数 $\\ln y$。",
-            "why_zh": "正负两支上 $\\ln|y|$ 的导数都是 $1/y$，负支不能取实对数 $\\ln y$。",
+            "prompt_zh": "在 $x<0$ 的区间上，已知 $y'=y/(2x)$ 且 $y$ 处处非零。下列哪个积分关系对所有这类解成立？其中 $C$ 表示某个实常数。",
+            "action_zh": "在非零支上除以未知函数，得到对数导数。负半轴取相反数作真数，积分时保留二分之一和任意常数。",
+            "why_zh": "在非零支上除以未知函数，得到对数导数。负半轴取相反数作真数，积分时保留二分之一和任意常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "$\\ln y+C$ 对所有实数非零 $y$ 都成立",
-              "B": "$\\ln|y|+C$",
-              "C": "$1/y+C$",
-              "D": "$y\\ln|y|+C$"
+              "A": "$\\ln|y|=\\tfrac12\\ln(-x)$，常数只能为零",
+              "B": "$\\ln|y|=2\\ln(-x)+C$",
+              "C": "$\\ln|y|=\\tfrac12\\ln(-x)+C$",
+              "D": "$\\ln|y|=\\tfrac12\\ln x+C$"
             },
             "distractor_misconceptions": {
               "A": "uc_indef_const_c_missing",
-              "C": "uc_antideriv_abs_ln_miss",
-              "D": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "D": "uc_antideriv_abs_ln_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "积分后还原绝对值，允许常数取正负，再代回检查零解和自变量不能跨过的点。"
+                "prompt_zh": "先把两边分成只含各自变量的微分，检查实对数允许的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "指数 $e^C$ 能直接取到零或负数吗？",
+                "prompt_zh": "在负半轴，$\\ln(-x)$ 的导数是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，任意常数可以为负",
-                  "不能，对实数 $C$ 恒正"
+                  "$-1/x$，只计内层负号",
+                  "$1/x$，内层的负号与分母的负号抵消"
                 ],
-                "sub_expected": "不能，对实数 $C$ 恒正",
+                "sub_expected": "$1/x$，内层的负号与分母的负号抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正负两支上 $\\ln|y|$ 的导数都是 $1/y$，负支不能取实对数 $\\ln y$。 对应结论为“$\\ln|y|+C$”。"
+                "prompt_zh": "在非零支上除以未知函数，得到对数导数。负半轴取相反数作真数，积分时保留二分之一和任意常数。 对应结论为“$\\ln|y|=\\tfrac12\\ln(-x)+C$”。"
               }
             ]
           },
@@ -1411,18 +1411,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "积分后还原绝对值，允许常数取正负，再代回检查零解和自变量不能跨过的点。"
+                "prompt_zh": "在两个半轴上分别处理对数绝对值与指数化产生的正系数，最后单独代入可能被除去的常数解。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在不含零的区间上，$\\ln|x|$ 的导数是什么？",
+                "prompt_zh": "原方程在 $x=0$ 有定义吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/|x|$ 对两支都成立",
-                  "$1/x$"
+                  "有，只要取零解即可",
+                  "没有，不能用一个解区间跨过零"
                 ],
-                "sub_expected": "$1/x$",
+                "sub_expected": "没有，不能用一个解区间跨过零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1569,7 +1569,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把每个可能被除掉的常数先代回原方程，再看能否用有限的参数表示。"
+              "prompt_zh": "先将常数函数的导数代入，注意另一个因子在整个区间上是否可能恒为零。"
             },
             {
               "level": 2,
@@ -1719,12 +1719,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "沿着常数解分离时能直接除以零吗？",
+            "point_zh": "若 $y=-1/(x+C)$，取任一有限常数，在定义区间内能否取到零值？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若在零点处不满足解的唯一性条件，常数解与其他分支相接是否需要另外分析？",
+            "point_zh": "若常数解已经由某个有限参数表示，还要把它当成新解再计一次吗？",
             "required": true
           }
         ],
@@ -1734,47 +1734,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $y'=g(y)h(x)$，$g,h$ 连续，$h$ 不恒为零。常数函数 $y\\equiv c$ 满足原方程的充要条件是什么？",
-            "action_zh": "常数函数导数恒为零。取一个 $h$ 不为零的点，必要性随即得到，反之代入各点也成立。",
-            "why_zh": "常数函数导数恒为零。取一个 $h$ 不为零的点，必要性随即得到，反之代入各点也成立。",
+            "prompt_zh": "以 $y'=y^2$ 为例，除以 $y^2$ 后分离积分可得 $-1/y=x+C$。关于 $y\\equiv0$，下列哪项成立？",
+            "action_zh": "零函数的导数与平方均为零。但分离后的式子含未知函数的倒数，其定义域已经排除了这个函数。",
+            "why_zh": "零函数的导数与平方均为零。但分离后的式子含未知函数的倒数，其定义域已经排除了这个函数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$g(c)=0$",
-              "B": "$g(c)\\ne0$",
-              "C": "$h(c)=0$",
-              "D": "$c=0$"
+              "A": "令 $C=0$ 就得到零解",
+              "B": "满足原方程，却不能由该式取有限常数得到",
+              "C": "不满足原方程，因为分离时分母为零",
+              "D": "给任一非零解加任意常数仍是解，因此无需另查"
             },
             "distractor_misconceptions": {
-              "B": "uc_ode_sep_singular_sol_loss",
-              "C": "uc_indef_const_c_missing",
+              "A": "uc_indef_const_c_missing",
+              "C": "uc_ode_sep_singular_sol_loss",
               "D": "uc_ode_superposition_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每个可能被除掉的常数先代回原方程，再看能否用有限的参数表示。"
+                "prompt_zh": "分别将零函数放入原式和分离后的式子，比较两个式子各自的定义域。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿着常数解分离时能直接除以零吗？",
+                "prompt_zh": "若 $y=-1/(x+C)$，取任一有限常数，在定义区间内能否取到零值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，应先保留这条解",
-                  "能，只要积分后再加常数"
+                  "能，当分母为零时取零",
+                  "不能，分子恒为负一"
                 ],
-                "sub_expected": "不能，应先保留这条解",
+                "sub_expected": "不能，分子恒为负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "常数函数导数恒为零。取一个 $h$ 不为零的点，必要性随即得到，反之代入各点也成立。 对应结论为“$g(c)=0$”。"
+                "prompt_zh": "零函数的导数与平方均为零。但分离后的式子含未知函数的倒数，其定义域已经排除了这个函数。 对应结论为“满足原方程，却不能由该式取有限常数得到”。"
               }
             ]
           },
@@ -1806,18 +1806,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每个可能被除掉的常数先代回原方程，再看能否用有限的参数表示。"
+                "prompt_zh": "把具体例子推广到一般除数。先检查零点对应的常数函数，再检查已得到的解族和可能的拼接。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若在零点处不满足解的唯一性条件，常数解与其他分支相接是否需要另外分析？",
+                "prompt_zh": "若常数解已经由某个有限参数表示，还要把它当成新解再计一次吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，检查相接处导数和原式",
-                  "不需要，一阶方程解总是唯一"
+                  "需要，所有常数解都要重复计入",
+                  "不用，它已经在解族内"
                 ],
-                "sub_expected": "需要，检查相接处导数和原式",
+                "sub_expected": "不用，它已经在解族内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1964,7 +1964,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分离前先查新变量的平衡值。还原时要把 $u$ 的常数解变回关于 $x$ 的直线。"
+              "prompt_zh": "对仿射关系两边求导，先保留未知函数的导数项，再将它单独移到一边。"
             },
             {
               "level": 2,
@@ -2114,12 +2114,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "新变量 $u$ 恒为常数时，原函数 $y$ 也一定为常数吗？",
+            "point_zh": "若 $y$ 暂取常数，只按代换关系计算，$u$ 还会随 $x$ 改变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "令 $u=x-y$ 时，$u'$ 等于什么？",
+            "point_zh": "在原方程和代换同时成立时，哪两个量相等？",
             "required": true
           }
         ],
@@ -2129,47 +2129,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $u=ax+by+c$，$b\\ne0$，$y$ 为 $x$ 的函数，则 $y'$ 应如何用 $u'$ 表示？",
-            "action_zh": "求导后常数项消失，$ax$ 给出 $a$，再解出 $y'$。",
-            "why_zh": "求导后常数项消失，$ax$ 给出 $a$，再解出 $y'$。",
+            "prompt_zh": "只利用 $u=2x-3y(x)+1$，暂不代入微分方程，$u'$ 与 $y'$ 有什么恒等关系？",
+            "action_zh": "独立变量的一次项给出常数，未知函数项要乘自身的导数，最后的常数项求导消失。",
+            "why_zh": "独立变量的一次项给出常数，未知函数项要乘自身的导数，最后的常数项求导消失。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "$u'/b$",
-              "B": "$u'-a$ 对任意 $b$ 都成立",
-              "C": "$(u'-a)/b$",
-              "D": "$(u'+a)/b$"
+              "A": "$u'=-3y'$",
+              "B": "$u'=2-3y'$",
+              "C": "$u'=2-y'$",
+              "D": "$u'=2-3y$"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_sep_singular_sol_loss",
-              "B": "coefficient_dropped",
+              "C": "coefficient_dropped",
               "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分离前先查新变量的平衡值。还原时要把 $u$ 的常数解变回关于 $x$ 的直线。"
+                "prompt_zh": "逐项标出显含自变量、通过未知函数变化和完全不变的部分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "新变量 $u$ 恒为常数时，原函数 $y$ 也一定为常数吗？",
+                "prompt_zh": "若 $y$ 暂取常数，只按代换关系计算，$u$ 还会随 $x$ 改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，两者同时为常数",
-                  "不一定，斜率为 $-a/b$"
+                  "不会，只有未知函数能带来变化",
+                  "会，斜率为二"
                 ],
-                "sub_expected": "不一定，斜率为 $-a/b$",
+                "sub_expected": "会，斜率为二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "求导后常数项消失，$ax$ 给出 $a$，再解出 $y'$。 对应结论为“$(u'-a)/b$”。"
+                "prompt_zh": "独立变量的一次项给出常数，未知函数项要乘自身的导数，最后的常数项求导消失。 对应结论为“$u'=2-3y'$”。"
               }
             ]
           },
@@ -2201,18 +2201,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分离前先查新变量的平衡值。还原时要把 $u$ 的常数解变回关于 $x$ 的直线。"
+                "prompt_zh": "用新变量替换原方程右端的整体，再代入刚写出的导数关系。若继续分离，先检查平衡值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "令 $u=x-y$ 时，$u'$ 等于什么？",
+                "prompt_zh": "在原方程和代换同时成立时，哪两个量相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1+y'$",
-                  "$1-y'$"
+                  "$y$ 和 $u'$",
+                  "$y'$ 和 $u$"
                 ],
-                "sub_expected": "$1-y'$",
+                "sub_expected": "$y'$ 和 $u$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2252,7 +2252,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "形如 $y'=f(ax+by+c)$ 线性代换化为可分离变量方程",
+      "name_zh": "线性代换求解 $y'=f(ax+by+c)$",
       "problem_id": "bank_u_calc_u07_t02_s3",
       "atlas_kc_id": "u_calc.u07.t02.s3",
       "supports_unseen_transfer": true,
@@ -2359,7 +2359,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将同时放大的两个坐标代入各个候选式，看尺度因子能否全部约去。"
+              "prompt_zh": "试算两个坐标同比例伸缩后的和、积与比值，看哪种运算能消掉比例因子。"
             },
             {
               "level": 2,
@@ -2509,12 +2509,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $u$ 为常数 $k$，原曲线的导数是否一定为零？",
+            "point_zh": "对于过原点的直线，随正的横坐标变化，$y/x$ 如何变化？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "解出 $u(x)$ 后，回到原变量要做什么？",
+            "point_zh": "在未排除零斜率之前，能将等式两边同除以斜率吗？",
             "required": true
           }
         ],
@@ -2524,47 +2524,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $x\\ne 0$ 的点，把两个坐标同时乘以任意正数，哪种代换定义的新变量总保持不变？",
-            "action_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。",
-            "why_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。",
+            "prompt_zh": "对于 $x>0$，若 $y=kx$ 为 $y'=(y/x)^2$ 的解，代入后关于实数 $k$ 的必要且充分条件是什么？",
+            "action_zh": "直线的导数恒为斜率，纵横坐标之比也等于斜率。代入是恒等检验，无须引入积分常数。",
+            "why_zh": "直线的导数恒为斜率，纵横坐标之比也等于斜率。代入是恒等检验，无须引入积分常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$u=x+y$",
-              "B": "$u=y/x$",
-              "C": "$u=xy$",
-              "D": "$u=y-x$"
+              "A": "$k=k^2x^2$ 对所有正数 $x$ 成立",
+              "B": "$1=k$，直接除以 $k$",
+              "C": "$k=k^2+C$，其中 $C$ 为可自由选取的常数",
+              "D": "$k=k^2$"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_homog_y_over_x_err",
-              "C": "uc_ode_sep_singular_sol_loss",
-              "D": "uc_indef_const_c_missing"
+              "B": "uc_ode_sep_singular_sol_loss",
+              "C": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取一个不在坐标轴上的点，观察沿同一条射线伸缩时各候选量如何变化，再对任意点验证。"
+                "prompt_zh": "把斜率、坐标比、坐标比的平方分别写在三行，先不约去斜率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $u$ 为常数 $k$，原曲线的导数是否一定为零？",
+                "prompt_zh": "对于过原点的直线，随正的横坐标变化，$y/x$ 如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，导数为 $k$",
-                  "一定，$u'=0$"
+                  "随横坐标成正比",
+                  "始终等于斜率"
                 ],
-                "sub_expected": "不一定，导数为 $k$",
+                "sub_expected": "始终等于斜率",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。 对应结论为“$u=y/x$”。"
+                "prompt_zh": "直线的导数恒为斜率，纵横坐标之比也等于斜率。代入是恒等检验，无须引入积分常数。 对应结论为“$k=k^2$”。"
               }
             ]
           },
@@ -2596,18 +2596,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出 $y=xu(x)$，对两因子应用乘积法则。除去关于 $u$ 的因子之前，先代入其零点。"
+                "prompt_zh": "把关于斜率的等式移到同一边再因式分解，对每个候选斜率分别代入原式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "解出 $u(x)$ 后，回到原变量要做什么？",
+                "prompt_zh": "在未排除零斜率之前，能将等式两边同除以斜率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘以 $x$",
-                  "除以 $x$"
+                  "能，横坐标为正就意味着斜率非零",
+                  "不能，要先检查水平直线"
                 ],
-                "sub_expected": "乘以 $x$",
+                "sub_expected": "不能，要先检查水平直线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2647,7 +2647,7 @@
       "verified_round": 4,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "齐次方程识别与代换 $y=xu\\Rightarrow y'=u+xu'$（防漏乘积法则）",
+      "name_zh": "齐次方程的 $y=xu$ 代换与乘积求导",
       "problem_id": "bank_u_calc_u07_t03_s1",
       "atlas_kc_id": "u_calc.u07.t03.s1",
       "supports_unseen_transfer": true,
@@ -3061,7 +3061,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先比较两个一次式的系数。两直线相交、平行且不同、完全重合三种情况要分开。"
+              "prompt_zh": "将平移中心的两个坐标代入，要求平移后两个一次式的常数项同时消失。"
             },
             {
               "level": 2,
@@ -3211,12 +3211,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "平移中心本身若使原分母为零，能把它当作普通初值点吗？",
+            "point_zh": "若 $u=1$，原分母等于多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "平移 $X=x-h,Y=y-k$ 是否改变导数 $dy/dx$ 的值？",
+            "point_zh": "若 $x+y$ 是常数，原未知函数的斜率应为多少？",
             "required": true
           }
         ],
@@ -3226,47 +3226,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t03.s3",
             "answer_type": "choice",
-            "prompt_zh": "对分式 $\\frac{x+2y-5}{2x-y}$，若要平移后消去分子分母的常数项，新的原点在原坐标中应是哪一点？",
-            "action_zh": "联立 $h+2k=5$ 与 $2h-k=0$，解得 $k=2h$，故 $h=1$。",
-            "why_zh": "联立 $h+2k=5$ 与 $2h-k=0$，解得 $k=2h$，故 $h=1$。",
+            "prompt_zh": "对 $y'=(x+y-1)/(2x+2y+1)$ 令 $u=x+y$，在进一步运算前，原分母要求排除什么情形？",
+            "action_zh": "分母成为新变量的二倍加一，其零点不能进入原方程的定义域。分子为零时则需另看分母。",
+            "why_zh": "分母成为新变量的二倍加一，其零点不能进入原方程的定义域。分子为零时则需另看分母。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$(2,1)$",
-              "B": "$(-1,-2)$",
-              "C": "$(1,2)$",
-              "D": "$(5,0)$"
+              "A": "$u=0$",
+              "B": "$u=1$",
+              "C": "$u=1/2$",
+              "D": "$u=-1/2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_homog_y_over_x_err",
-              "B": "uc_ode_sep_singular_sol_loss",
-              "D": "uc_domain_comp_inv_miss"
+              "A": "uc_ode_sep_singular_sol_loss",
+              "B": "uc_ode_homog_y_over_x_err",
+              "C": "uc_domain_comp_inv_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先比较两个一次式的系数。两直线相交、平行且不同、完全重合三种情况要分开。"
+                "prompt_zh": "只把两个一次式的共同部分换掉，先解分母为零的方程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平移中心本身若使原分母为零，能把它当作普通初值点吗？",
+                "prompt_zh": "若 $u=1$，原分母等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，方程在该点无定义",
-                  "能，平移已消去分母"
+                  "三，分母仍非零",
+                  "零，因为分子同时为零"
                 ],
-                "sub_expected": "不能，方程在该点无定义",
+                "sub_expected": "三，分母仍非零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "联立 $h+2k=5$ 与 $2h-k=0$，解得 $k=2h$，故 $h=1$。 对应结论为“$(1,2)$”。"
+                "prompt_zh": "分母成为新变量的二倍加一，其零点不能进入原方程的定义域。分子为零时则需另看分母。 对应结论为“$u=-1/2$”。"
               }
             ]
           },
@@ -3298,18 +3298,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先比较两个一次式的系数。两直线相交、平行且不同、完全重合三种情况要分开。"
+                "prompt_zh": "求新变量的导数，将原导数替换成分式，再把常数项和分式通分相加。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平移 $X=x-h,Y=y-k$ 是否改变导数 $dy/dx$ 的值？",
+                "prompt_zh": "若 $x+y$ 是常数，原未知函数的斜率应为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不改变，两个坐标只差常数",
-                  "改变，须额外乘平移量"
+                  "负一，要抵消自变量的变化",
+                  "零，把和为常数当成两项都为常数"
                 ],
-                "sub_expected": "不改变，两个坐标只差常数",
+                "sub_expected": "负一，要抵消自变量的变化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3455,7 +3455,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把最高阶导数的系数化为 1。积分后除以积分因子时，常数项也要一起除。"
+              "prompt_zh": "按乘积求导展开右侧，分别比较乘在未知函数和它的导数前面的系数。"
             },
             {
               "level": 2,
@@ -3605,12 +3605,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对 $y'-2y=Q$，标准型中的 $P$ 是多少？",
+            "point_zh": "对任意实数 $x$，$e^{2x}e^{-2x}$ 等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $P$ 连续，$e^{\\int P\\,dx}$ 在讨论区间能取到 0 吗？",
+            "point_zh": "在零点，用题给初值算出的乘积 $e^{2x}y$ 是多少？",
             "required": true
           }
         ],
@@ -3620,47 +3620,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "使 $\\mu(y'+Py)$ 恰好等于 $(\\mu y)'$ 的非零积分因子要满足什么恒等式？",
-            "action_zh": "展开乘积导数为 $\\mu y'+\\mu'y$，比较任意 $y$ 的系数。",
-            "why_zh": "展开乘积导数为 $\\mu y'+\\mu'y$，比较任意 $y$ 的系数。",
+            "prompt_zh": "把 $y'+2y=e^{-2x}$ 两边同乘 $e^{2x}$，哪一个变形恒等成立？",
+            "action_zh": "乘子求导正好给出二倍乘子，原式左端可合成乘积的导数。右边的两个指数相抵，得到常数。",
+            "why_zh": "乘子求导正好给出二倍乘子，原式左端可合成乘积的导数。右边的两个指数相抵，得到常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$\\mu'=-P\\mu$",
-              "B": "$\\mu'=P\\mu$",
-              "C": "$\\mu'=Q\\mu$",
-              "D": "$\\mu'=P$"
+              "A": "$(e^{2x}y)'=1$",
+              "B": "$(e^{2x}y)'=0$",
+              "C": "$(e^{2x}y)'=1+C$，其中 $C$ 为任意常数",
+              "D": "$(e^{-2x}y)'=1$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_linear_int_factor_sign",
-              "C": "uc_ode_superposition_err",
-              "D": "uc_indef_const_c_missing"
+              "B": "uc_ode_superposition_err",
+              "C": "uc_indef_const_c_missing",
+              "D": "uc_ode_linear_int_factor_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把最高阶导数的系数化为 1。积分后除以积分因子时，常数项也要一起除。"
+                "prompt_zh": "把等式右侧的指数先合并，再对候选的乘积求导核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $y'-2y=Q$，标准型中的 $P$ 是多少？",
+                "prompt_zh": "对任意实数 $x$，$e^{2x}e^{-2x}$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$-2$"
+                  "零，指数彼此抵消",
+                  "一，指数相加为零"
                 ],
-                "sub_expected": "$-2$",
+                "sub_expected": "一，指数相加为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "展开乘积导数为 $\\mu y'+\\mu'y$，比较任意 $y$ 的系数。 对应结论为“$\\mu'=P\\mu$”。"
+                "prompt_zh": "乘子求导正好给出二倍乘子，原式左端可合成乘积的导数。右边的两个指数相抵，得到常数。 对应结论为“$(e^{2x}y)'=1$”。"
               }
             ]
           },
@@ -3692,18 +3692,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把最高阶导数的系数化为 1。积分后除以积分因子时，常数项也要一起除。"
+                "prompt_zh": "对合成的导数积分，由零点初值确定常数后，再将未知函数单独解出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $P$ 连续，$e^{\\int P\\,dx}$ 在讨论区间能取到 0 吗？",
+                "prompt_zh": "在零点，用题给初值算出的乘积 $e^{2x}y$ 是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，指数可以为零",
-                  "不能，实指数函数恒正"
+                  "一，乘子在零点为一",
+                  "零，指数在零点为零"
                 ],
-                "sub_expected": "不能，实指数函数恒正",
+                "sub_expected": "一，乘子在零点为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3850,7 +3850,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "取不为零的齐次解作因子，求出变动系数后再乘回该因子。把所得式代回原方程检验。"
+              "prompt_zh": "用乘积法则展开，先圈出可以用齐次方程整体消去的项。"
             },
             {
               "level": 2,
@@ -4000,12 +4000,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "变动系数积分后多出的任意常数乘以什么？",
+            "point_zh": "$e^{-x}$ 对自变量求导，原函数前带什么系数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "同一个非齐次线性方程的两解之差满足哪一式？",
+            "point_zh": "若 $y(0)=2$，则代换中的 $v(0)$ 是多少？",
             "required": true
           }
         ],
@@ -4015,47 +4015,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "一阶齐次方程 $y'+P(x)y=0$ 有非零解 $v$。将 $y=C(x)v(x)$ 代入 $y'+P(x)y=Q(x)$，哪一个关系普遍成立？",
-            "action_zh": "把 $C(v'+Pv)$ 合在一起，其值为零，留下 $C'v$。",
-            "why_zh": "把 $C(v'+Pv)$ 合在一起，其值为零，留下 $C'v$。",
+            "prompt_zh": "对 $y'+y=2xe^{-x}$ 设 $y=v(x)e^{-x}$，变动系数 $v$ 的导数满足哪一式？",
+            "action_zh": "求导后含变动系数本身的两项相消，剩下的项与右端都有同一个非零指数因子。",
+            "why_zh": "求导后含变动系数本身的两项相消，剩下的项与右端都有同一个非零指数因子。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$C'=Qv$",
-              "B": "$C'v'=Q$",
-              "C": "$C'v=Q$",
-              "D": "$Cv'=Q$"
+              "A": "$v'=0$",
+              "B": "$v'+2v=2x$",
+              "C": "$v'=2x$",
+              "D": "$v'=2x+C$，其中 $C$ 任意"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_linear_int_factor_sign",
-              "B": "uc_ode_homog_only",
+              "A": "uc_ode_homog_only",
+              "B": "uc_ode_linear_int_factor_sign",
               "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取不为零的齐次解作因子，求出变动系数后再乘回该因子。把所得式代回原方程检验。"
+                "prompt_zh": "先求乘积导数，将它与原函数相加，观察哪些项正好抵消。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "变动系数积分后多出的任意常数乘以什么？",
+                "prompt_zh": "$e^{-x}$ 对自变量求导，原函数前带什么系数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "齐次解因子",
-                  "右端函数 $Q$"
+                  "正一，指数函数形式不变",
+                  "负一，来自负指数的内层"
                 ],
-                "sub_expected": "齐次解因子",
+                "sub_expected": "负一，来自负指数的内层",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把 $C(v'+Pv)$ 合在一起，其值为零，留下 $C'v$。 对应结论为“$C'v=Q$”。"
+                "prompt_zh": "求导后含变动系数本身的两项相消，剩下的项与右端都有同一个非零指数因子。 对应结论为“$v'=2x$”。"
               }
             ]
           },
@@ -4087,18 +4087,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取不为零的齐次解作因子，求出变动系数后再乘回该因子。把所得式代回原方程检验。"
+                "prompt_zh": "积分求得系数函数后，利用初值确定常数。再乘回指数函数并代入原方程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一个非齐次线性方程的两解之差满足哪一式？",
+                "prompt_zh": "若 $y(0)=2$，则代换中的 $v(0)$ 是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z'+Pz=0$",
-                  "$z'+Pz=2Q$"
+                  "一，直接取指数因子值",
+                  "二，指数因子在零点为一"
                 ],
-                "sub_expected": "$z'+Pz=0$",
+                "sub_expected": "二，指数因子在零点为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4245,7 +4245,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查局部可逆性。交换变量后把 $x$ 和 $dx/dy$ 放到同一边，留意使原分母为零的点。"
+              "prompt_zh": "将局部反函数与原函数复合成恒等映射，对复合函数求导，检查何时能解出另一个导数。"
             },
             {
               "level": 2,
@@ -4395,12 +4395,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若某条解满足 $y'\\equiv0$，它能由直接取倒数得到吗？",
+            "point_zh": "若用 $y$ 作自变量，对 $e^y$ 求导得到什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $dx/dy-x=y^2$，标准型中 $x$ 的系数是什么？",
+            "point_zh": "若候选曲线在一点满足 $x=e^y$，能把该点当作原微分方程的普通解点吗？",
             "required": true
           }
         ],
@@ -4410,19 +4410,19 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $y=y(x)$ 连续可导且在一点 $y'\\ne0$，在其附近将 $x$ 视为 $y$ 的函数，导数如何变换？",
-            "action_zh": "复合恒等式 $y(x(y))=y$ 求导后，两导数相乘为 1。",
-            "why_zh": "复合恒等式 $y(x(y))=y$ 求导后，两导数相乘为 1。",
+            "prompt_zh": "在 $e^y-x\\ne0$ 的解段上，把 $dy/dx=1/(e^y-x)$ 改写成关于 $x(y)$ 的一阶方程，正确形式是哪一个？",
+            "action_zh": "原导数有限且不为零，互换后应取倒数。将含未知函数自身的项移到左侧，得到线性方程。",
+            "why_zh": "原导数有限且不为零，互换后应取倒数。将含未知函数自身的项移到左侧，得到线性方程。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$dx/dy=-dy/dx$",
-              "B": "$dx/dy=dy/dx$",
-              "C": "$dx/dy=1/(dy/dx)$",
-              "D": "$dx/dy=-1/(dy/dx)$"
+              "A": "$dx/dy-x=e^y$",
+              "B": "$dx/dy=1/(e^y-x)$",
+              "C": "$dx/dy+x=e^y$",
+              "D": "$dx/dy+x=e^y+C$，其中 $C$ 任意"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_linear_int_factor_sign",
@@ -4433,24 +4433,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查局部可逆性。交换变量后把 $x$ 和 $dx/dy$ 放到同一边，留意使原分母为零的点。"
+                "prompt_zh": "先直接写出倒数，再移项。检查左侧未知函数现在是哪一个字母。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若某条解满足 $y'\\equiv0$，它能由直接取倒数得到吗？",
+                "prompt_zh": "若用 $y$ 作自变量，对 $e^y$ 求导得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取倒数并不影响可逆性",
-                  "不能，要另代入原方程检查"
+                  "$e^y\\,dy/dx$，仍按原自变量求导",
+                  "$e^y$，指数对自身变量的导数为一"
                 ],
-                "sub_expected": "不能，要另代入原方程检查",
+                "sub_expected": "$e^y$，指数对自身变量的导数为一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "复合恒等式 $y(x(y))=y$ 求导后，两导数相乘为 1。 对应结论为“$dx/dy=1/(dy/dx)$”。"
+                "prompt_zh": "原导数有限且不为零，互换后应取倒数。将含未知函数自身的项移到左侧，得到线性方程。 对应结论为“$dx/dy+x=e^y$”。"
               }
             ]
           },
@@ -4482,18 +4482,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查局部可逆性。交换变量后把 $x$ 和 $dx/dy$ 放到同一边，留意使原分母为零的点。"
+                "prompt_zh": "为新线性方程构造积分因子，解出关系式后查验导数。反解时只取原分母非零的区间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $dx/dy-x=y^2$，标准型中 $x$ 的系数是什么？",
+                "prompt_zh": "若候选曲线在一点满足 $x=e^y$，能把该点当作原微分方程的普通解点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$，标准型按移到右侧后的符号计",
-                  "$-1$，保留左侧的减号"
+                  "能，只要变换后的等式有意义",
+                  "不能，原分母为零"
                 ],
-                "sub_expected": "$-1$，保留左侧的减号",
+                "sub_expected": "不能，原分母为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4533,7 +4533,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "互换自变量与因变量将 $x$ 视为 $y$ 的一阶线性方程（$dx/dy+P(y)x=Q(y)$）",
+      "name_zh": "互换自变量与因变量化为一阶线性方程",
       "problem_id": "bank_u_calc_u07_t04_s3",
       "atlas_kc_id": "u_calc.u07.t04.s3",
       "supports_unseen_transfer": true,
@@ -4640,7 +4640,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先由原积分等式读取初值，再求导构造方程。所得函数要代回原等式验算。"
+              "prompt_zh": "让变上限与固定下限重合，看看初始位置还能保留哪些项。"
             },
             {
               "level": 2,
@@ -4662,8 +4662,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u07.t04.s4",
+          "answer_type": "choice",
+          "prompt_zh": "设 $y(x)=3+\\int_0^x (x-t)y(t)\\,dt$ 且 $y$ 连续。求 $y'(0)$。",
+          "action_zh": "在上端点评估核函数，并把它与参数偏导区别开。",
+          "why_zh": "令 $y(x)=3+\\int_0^x (x-t)y(t)\\,dt$，其中 $y$ 连续。上限项为零，积分内部求导给出 $y'(x)=\\int_0^x y(t)\\,dt$。因此导数初值为零，函数初值则由原式给出三。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$3$",
+            "B": "$1$",
+            "C": "无法由原式确定",
+            "D": "$0$"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在上端点评估核函数，并把它与参数偏导区别开。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $t=x$ 处，$(x-t)y(t)$ 的值是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "总等于上限处的函数值 $y(x)$（无需乘核）",
+                "恒为零"
+              ],
+              "sub_expected": "恒为零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "上限项为零，积分内部求导给出 $y'(x)=\\int_0^x y(t)\\,dt$。因此导数初值为零，函数初值则由原式给出三。 本步应选“$0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u07.t04.s4",
           "answer_type": "choice",
           "prompt_zh": "在零点附近寻求连续解。针对「{sc}」，哪一项正确？",
@@ -4790,12 +4839,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只满足求导后的方程，是否自动满足原式？",
+            "point_zh": "在零点，原等式中的积分项是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "方程 $y'=a(x)+b(x)y$ 写成标准型后 $y$ 的系数是什么？",
+            "point_zh": "若原解在零点不为零，恒等于零的函数能满足原积分式吗？",
             "required": true
           }
         ],
@@ -4805,47 +4854,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t04.s4",
             "answer_type": "choice",
-            "prompt_zh": "连续函数 $y$ 满足 $y(x)=g(x)+\\int_a^x p(t)y(t)\\,dt$，$g$ 可导，$p$ 连续。求导后应配上哪一初值？",
-            "action_zh": "在原等式中令 $x=a$，积分上下限相同使积分为零。",
-            "why_zh": "在原等式中令 $x=a$，积分上下限相同使积分为零。",
+            "prompt_zh": "若 $y(x)=2+\\int_0^x 2t y(t)\\,dt$ 且 $y$ 连续，哪一组微分方程和初值与它等价？",
+            "action_zh": "被积函数连续，故右端可导，代入零点得到初值。反向从零积分微分方程也能还原原来的积分式。",
+            "why_zh": "被积函数连续，故右端可导，代入零点得到初值。反向从零积分微分方程也能还原原来的积分式。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$y(a)=g(a)$",
-              "B": "$y(a)=0$",
-              "C": "$y'(a)=g(a)$",
-              "D": "$y(a)=p(a)$"
+              "A": "$y'=2xy,\\ y(0)=0$",
+              "B": "$y'=-2xy,\\ y(0)=2$",
+              "C": "$y'=2xy,\\ y(0)=2$",
+              "D": "$y'=2y,\\ y(0)=2$"
             },
             "distractor_misconceptions": {
-              "B": "uc_var_upper_int_chain",
-              "C": "uc_ode_linear_int_factor_sign",
-              "D": "uc_indef_const_c_missing"
+              "A": "uc_indef_const_c_missing",
+              "B": "uc_ode_linear_int_factor_sign",
+              "D": "uc_var_upper_int_chain"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先由原积分等式读取初值，再求导构造方程。所得函数要代回原等式验算。"
+                "prompt_zh": "一方面将上限改为零，另一方面用微积分基本定理求导。把两条信息配对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只满足求导后的方程，是否自动满足原式？",
+                "prompt_zh": "在零点，原等式中的积分项是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，求导时丢失了常数信息",
-                  "一定，求导不丢失任何信息"
+                  "零，积分起点和终点重合",
+                  "二，等于式子最前的常数"
                 ],
-                "sub_expected": "不一定，求导时丢失了常数信息",
+                "sub_expected": "零，积分起点和终点重合",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在原等式中令 $x=a$，积分上下限相同使积分为零。 对应结论为“$y(a)=g(a)$”。"
+                "prompt_zh": "被积函数连续，故右端可导，代入零点得到初值。反向从零积分微分方程也能还原原来的积分式。 对应结论为“$y'=2xy,\\ y(0)=2$”。"
               }
             ]
           },
@@ -4877,18 +4926,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先由原积分等式读取初值，再求导构造方程。所得函数要代回原等式验算。"
+                "prompt_zh": "从初值确定线性方程解中的常数，再代回积分式，用指数函数的复合导数验算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方程 $y'=a(x)+b(x)y$ 写成标准型后 $y$ 的系数是什么？",
+                "prompt_zh": "若原解在零点不为零，恒等于零的函数能满足原积分式吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-b(x)$",
-                  "$b(x)$"
+                  "能，因为它满足求导后的齐次方程",
+                  "不能，未满足初值"
                 ],
-                "sub_expected": "$-b(x)$",
+                "sub_expected": "不能，未满足初值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5035,7 +5084,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在可除的支上写出幂函数的导数，别忘了它的系数。回代时检查实数幂定义域和零解。"
+              "prompt_zh": "设待选的幂指数为未知数，对这个幂用链式法则求导，再比较所需的指数。"
             },
             {
               "level": 2,
@@ -5185,12 +5234,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "除以 $y^n$ 后能否直接断定 $y=0$ 一定不满足原方程？",
+            "point_zh": "若原方程取 $y\\equiv0$，能直接进行这次除法吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$z=1/y$ 时，导数如何表示？",
+            "point_zh": "若某点 $y'>0$ 且 $y\\ne0$，则倒数函数在该点导数的符号如何？",
             "required": true
           }
         ],
@@ -5200,47 +5249,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $y>0$ 且 $n\\ne0,1$。为了把 $y^{-n}y'$ 表示成某个幂函数的导数乘常数，应取哪个幂？",
-            "action_zh": "指数求导后减 1，要得到 $-n$，原指数应为 $1-n$。",
-            "why_zh": "指数求导后减 1，要得到 $-n$，原指数应为 $1-n$。",
+            "prompt_zh": "在 $y\\ne0$ 的解段上，对 $y'+y=y^2e^x$ 两边同除以 $y^2$，哪一个关系成立？",
+            "action_zh": "等式中每一项都要除以同一个非零因子，一次项留下倒数，原有的加号保留。",
+            "why_zh": "等式中每一项都要除以同一个非零因子，一次项留下倒数，原有的加号保留。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "B",
             "options": {
-              "A": "$y^n$ 对所有这样的 $n$ 均有效",
-              "B": "$y^{-n}$",
-              "C": "$y^{1+n}$",
-              "D": "$y^{1-n}$"
+              "A": "$y'/y^2=e^x$，除法消掉一次项",
+              "B": "$y'/y^2+1/y=e^x$",
+              "C": "$y'/y+1/y=e^x$",
+              "D": "$y'/y^2-1/y=e^x$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_bernoulli_z_sub_err",
-              "B": "uc_ode_sep_singular_sol_loss",
-              "C": "uc_ode_linear_int_factor_sign"
+              "A": "uc_ode_sep_singular_sol_loss",
+              "C": "uc_ode_bernoulli_z_sub_err",
+              "D": "uc_ode_linear_int_factor_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在可除的支上写出幂函数的导数，别忘了它的系数。回代时检查实数幂定义域和零解。"
+                "prompt_zh": "先不引入倒数变量，逐项记录分母中还剩几次幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "除以 $y^n$ 后能否直接断定 $y=0$ 一定不满足原方程？",
+                "prompt_zh": "若原方程取 $y\\equiv0$，能直接进行这次除法吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，变形后的方程是唯一依据",
-                  "不能，须在原式中检查"
+                  "能，分子也等于零就能约去",
+                  "不能，应将零函数单独代回检查"
                 ],
-                "sub_expected": "不能，须在原式中检查",
+                "sub_expected": "不能，应将零函数单独代回检查",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "指数求导后减 1，要得到 $-n$，原指数应为 $1-n$。 对应结论为“$y^{1-n}$”。"
+                "prompt_zh": "等式中每一项都要除以同一个非零因子，一次项留下倒数，原有的加号保留。 对应结论为“$y'/y^2+1/y=e^x$”。"
               }
             ]
           },
@@ -5272,18 +5321,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在可除的支上写出幂函数的导数，别忘了它的系数。回代时检查实数幂定义域和零解。"
+                "prompt_zh": "将倒数变量求导，保留链式法则的负号，再将导数项移到一边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$z=1/y$ 时，导数如何表示？",
+                "prompt_zh": "若某点 $y'>0$ 且 $y\\ne0$，则倒数函数在该点导数的符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z'=y'/y^2$",
-                  "$z'=-y'/y^2$"
+                  "正，倒数保持导数符号",
+                  "负，分母是正的平方"
                 ],
-                "sub_expected": "$z'=-y'/y^2$",
+                "sub_expected": "负，分母是正的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5729,7 +5778,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出两个交叉偏导，检查除数是否为零。构造势函数后对两个变量分别求偏导回验。"
+              "prompt_zh": "把积分因子乘进两个系数，再分别对另一个变量求偏导。注意只有一个方向会对乘子求导。"
             },
             {
               "level": 2,
@@ -5879,12 +5928,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若只在 $x\\ne0$ 区域乘以 $1/x^2$，能否据此判断 $x=0$ 上的原式？",
+            "point_zh": "一个只依赖 $y$ 的函数，对 $x$ 取偏导是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "势函数对 $x$ 积分还原时，为何要保留一个 $y$ 的函数？",
+            "point_zh": "给势函数加同一个实常数，会改变它的全微分吗？",
             "required": true
           }
         ],
@@ -5894,47 +5943,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $\\mu(x)$ 是 $M\\,dx+N\\,dy$ 的积分因子，且 $M,N$ 一阶连续可微，乘后须满足哪一关系？",
-            "action_zh": "分别求 $(\\mu M)_y$ 与 $(\\mu N)_x$，右边出现关于 $x$ 的乘积求导项。",
-            "why_zh": "分别求 $(\\mu M)_y$ 与 $(\\mu N)_x$，右边出现关于 $x$ 的乘积求导项。",
+            "prompt_zh": "为求势函数，已知 $U_x=2xy+3y^2$，把 $y$ 固定对 $x$ 积分。仅凭这一步，所有可能的可微函数 $U$ 在平面上应怎样表示？",
+            "action_zh": "对第一个变量逐项取原函数，第二个变量在这一步保持固定。所有只依赖第二个变量的可微项对第一个变量的偏导都是零。",
+            "why_zh": "对第一个变量逐项取原函数，第二个变量在这一步保持固定。所有只依赖第二个变量的可微项对第一个变量的偏导都是零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$\\mu M_x=\\mu N_y$",
-              "B": "$\\mu M_y=\\mu N_x$ 对任意 $\\mu$ 均成立",
-              "C": "$\\mu'M=\\mu'N$",
-              "D": "$\\mu M_y=\\mu' N+\\mu N_x$"
+              "A": "$x^2y+3xy^2+C$，只能加实常数",
+              "B": "$-x^2y+3xy^2+H(y)$，其中 $H$ 任意可微",
+              "C": "$x^2y+3xy^2+H(x)$，其中 $H$ 任意可微",
+              "D": "$x^2y+3xy^2+H(y)$，其中 $H$ 为任意可微函数"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_linear_int_factor_sign",
-              "B": "uc_domain_comp_inv_miss",
-              "C": "uc_indef_const_c_missing"
+              "A": "uc_indef_const_c_missing",
+              "B": "uc_ode_linear_int_factor_sign",
+              "C": "uc_domain_comp_inv_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出两个交叉偏导，检查除数是否为零。构造势函数后对两个变量分别求偏导回验。"
+                "prompt_zh": "在对第一个变量求偏导时，想想哪些附加项的导数一定消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若只在 $x\\ne0$ 区域乘以 $1/x^2$，能否据此判断 $x=0$ 上的原式？",
+                "prompt_zh": "一个只依赖 $y$ 的函数，对 $x$ 取偏导是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，乘法在全平面有效",
-                  "不能，需回到原式核实"
+                  "零，保持 $y$ 固定",
+                  "等于它对 $y$ 的普通导数"
                 ],
-                "sub_expected": "不能，需回到原式核实",
+                "sub_expected": "零，保持 $y$ 固定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分别求 $(\\mu M)_y$ 与 $(\\mu N)_x$，右边出现关于 $x$ 的乘积求导项。 对应结论为“$\\mu M_y=\\mu' N+\\mu N_x$”。"
+                "prompt_zh": "对第一个变量逐项取原函数，第二个变量在这一步保持固定。所有只依赖第二个变量的可微项对第一个变量的偏导都是零。 对应结论为“$x^2y+3xy^2+H(y)$，其中 $H$ 为任意可微函数”。"
               }
             ]
           },
@@ -5966,18 +6015,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出两个交叉偏导，检查除数是否为零。构造势函数后对两个变量分别求偏导回验。"
+                "prompt_zh": "把所得表达式再对另一变量求偏导，与原微分式中的另一系数比较，最后逐项回验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "势函数对 $x$ 积分还原时，为何要保留一个 $y$ 的函数？",
+                "prompt_zh": "给势函数加同一个实常数，会改变它的全微分吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "它对 $y$ 的偏导恒为零",
-                  "它对 $x$ 的偏导恒为零"
+                  "会，常数在微分后保留",
+                  "不会，两个方向的偏导均不改变"
                 ],
-                "sub_expected": "它对 $x$ 的偏导恒为零",
+                "sub_expected": "不会，两个方向的偏导均不改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6015,7 +6064,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "观察法找简单积分因子（如 $1/x^2, 1/(xy)$）凑全微分求解",
+      "name_zh": "观察法寻找积分因子与构造全微分",
       "problem_id": "bank_u_calc_u07_t05_s3",
       "atlas_kc_id": "u_calc.u07.t05.s3",
       "supports_unseen_transfer": true,
@@ -6424,7 +6473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先辨认方程中缺少的是 $x$ 还是 $y$，确定 $p$ 的自变量。求出 $p(x)$ 后还要还原 $y$。"
+              "prompt_zh": "给新函数标上自变量，把每出现一次的原一阶导数替换为它，再处理更高阶导数。"
             },
             {
               "level": 2,
@@ -6574,12 +6623,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$p$ 是 $x$ 的函数时，$y''$ 等于 $dp/dx$ 吗？",
+            "point_zh": "初值 $y(0)=1$ 应留到哪一步使用？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "二阶方程若仅求得 $p(x)=y'(x)$，是否已经确定了 $y$ 的竖直位置？",
+            "point_zh": "若一阶导数已确定，两个可能的原函数在同一区间上可以相差什么？",
             "required": true
           }
         ],
@@ -6589,47 +6638,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $y''+2y'=x$ 令 $p(x)=y'(x)$，哪一个是一阶方程？",
-            "action_zh": "没有未求导的 $y$，可直接把一阶导数和二阶导数分别替换为 $p,p'$。",
-            "why_zh": "没有未求导的 $y$，可直接把一阶导数和二阶导数分别替换为 $p,p'$。",
+            "prompt_zh": "对 $y''-y'=0,\\ y(0)=1,\\ y'(0)=2$ 取 $p(x)=y'(x)$。哪一组一阶方程和初值正确？",
+            "action_zh": "新函数以原自变量为自变量，其导数就是原来的二阶导数。初始数据对应原来的斜率。",
+            "why_zh": "新函数以原自变量为自变量，其导数就是原来的二阶导数。初始数据对应原来的斜率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$p'+2y=x$",
-              "B": "$p'+2p=x$",
-              "C": "$pp'+2p=x$",
-              "D": "$p+2p'=x$"
+              "A": "$p'=p,\\ p(0)=2$",
+              "B": "$p'=p,\\ p(0)=1$",
+              "C": "$pp'=p,\\ p(0)=2$，这里撇号表示对 $x$ 求导",
+              "D": "$p'=-p,\\ p(0)=2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_reducible_p_chain_err",
-              "C": "uc_indef_const_c_missing",
+              "B": "uc_indef_const_c_missing",
+              "C": "uc_ode_reducible_p_chain_err",
               "D": "uc_ode_superposition_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨认方程中缺少的是 $x$ 还是 $y$，确定 $p$ 的自变量。求出 $p(x)$ 后还要还原 $y$。"
+                "prompt_zh": "将初始高度与初始斜率分开，逐项改写方程中的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$p$ 是 $x$ 的函数时，$y''$ 等于 $dp/dx$ 吗？",
+                "prompt_zh": "初值 $y(0)=1$ 应留到哪一步使用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是，要再乘一个 $p$",
-                  "是，直接对 $y'=p(x)$ 求导"
+                  "确定 $p(0)$ 时",
+                  "由斜率还原原函数时"
                 ],
-                "sub_expected": "是，直接对 $y'=p(x)$ 求导",
+                "sub_expected": "由斜率还原原函数时",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "没有未求导的 $y$，可直接把一阶导数和二阶导数分别替换为 $p,p'$。 对应结论为“$p'+2p=x$”。"
+                "prompt_zh": "新函数以原自变量为自变量，其导数就是原来的二阶导数。初始数据对应原来的斜率。 对应结论为“$p'=p,\\ p(0)=2$”。"
               }
             ]
           },
@@ -6661,18 +6710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨认方程中缺少的是 $x$ 还是 $y$，确定 $p$ 的自变量。求出 $p(x)$ 后还要还原 $y$。"
+                "prompt_zh": "先解新函数的初值问题，再积分一次。用两个初始条件逐一核对所得函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二阶方程若仅求得 $p(x)=y'(x)$，是否已经确定了 $y$ 的竖直位置？",
+                "prompt_zh": "若一阶导数已确定，两个可能的原函数在同一区间上可以相差什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "已经确定，导数决定一切",
-                  "没有，还要积分和定常"
+                  "一个与自变量无关的常数",
+                  "任意一次函数"
                 ],
-                "sub_expected": "没有，还要积分和定常",
+                "sub_expected": "一个与自变量无关的常数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6711,7 +6760,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "缺 $y$ 型 $y''=f(x,y')$ 令 $p=y', y''=p'$ 降阶为一阶 ODE",
+      "name_zh": "缺因变量的二阶方程以一阶导数降阶",
       "problem_id": "bank_u_calc_u07_t06_s2",
       "atlas_kc_id": "u_calc.u07.t06.s2",
       "supports_unseen_transfer": true,
@@ -6818,7 +6867,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在 $y$ 变化方向固定且 $y'\\ne0$ 的局部区间降阶。恒定分支和转向点需单独检查。"
+              "prompt_zh": "把斜率函数看成以因变量为内层的复合函数，一次链式求导会带出哪个因子？"
             },
             {
               "level": 2,
@@ -6968,12 +7017,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$p$ 能直接从含因子 $p$ 的方程两边消去吗？",
+            "point_zh": "如果在某点 $p=0$，这一点也能应用平方的求导公式吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "由 $p^2$ 得到 $p$ 时，初始斜率的符号重要吗？",
+            "point_zh": "初始斜率为负三，它的平方贡献多少？",
             "required": true
           }
         ],
@@ -6983,47 +7032,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "若局部可以把 $y'$ 写成 $p(y)$，则 $dp/dx$ 与 $dp/dy$ 之间由哪一条规则联系？",
-            "action_zh": "$p$ 对 $x$ 的依赖经过中间变量 $y$，应用复合函数求导。",
-            "why_zh": "$p$ 对 $x$ 的依赖经过中间变量 $y$，应用复合函数求导。",
+            "prompt_zh": "若 $p=y'$ 且 $y''=-4y$，现在沿解对自变量求导，$d(p^2)/dx$ 应等于哪一式？",
+            "action_zh": "平方求导先产生两倍斜率，再乘斜率的导数。使用原方程代入即可，全程无需除以斜率。",
+            "why_zh": "平方求导先产生两倍斜率，再乘斜率的导数。使用原方程代入即可，全程无需除以斜率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "C",
             "options": {
-              "A": "$dp/dx=(dp/dy)y'$",
-              "B": "$dp/dx=dp/dy$",
-              "C": "$dp/dx=(dp/dy)/y'$",
-              "D": "$dp/dx=d^2p/dy^2$"
+              "A": "$-4py$",
+              "B": "$-8y$",
+              "C": "$-8py$",
+              "D": "恒为零，因为初始斜率已知"
             },
             "distractor_misconceptions": {
+              "A": "chain_rule_missing_inner",
               "B": "uc_ode_reducible_p_chain_err",
-              "C": "chain_rule_missing_inner",
               "D": "uc_ode_sep_singular_sol_loss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在 $y$ 变化方向固定且 $y'\\ne0$ 的局部区间降阶。恒定分支和转向点需单独检查。"
+                "prompt_zh": "先对平方求导，再把 $p$ 关于原自变量的导数换成题设的二阶导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$p$ 能直接从含因子 $p$ 的方程两边消去吗？",
+                "prompt_zh": "如果在某点 $p=0$，这一点也能应用平方的求导公式吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先确认讨论的是非零支，再查零支",
-                  "总能消去，不会漏解"
+                  "不能，斜率必须非零",
+                  "能，公式不涉及除以斜率"
                 ],
-                "sub_expected": "先确认讨论的是非零支，再查零支",
+                "sub_expected": "能，公式不涉及除以斜率",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$p$ 对 $x$ 的依赖经过中间变量 $y$，应用复合函数求导。 对应结论为“$dp/dx=(dp/dy)y'$”。"
+                "prompt_zh": "平方求导先产生两倍斜率，再乘斜率的导数。使用原方程代入即可，全程无需除以斜率。 对应结论为“$-8py$”。"
               }
             ]
           },
@@ -7055,18 +7104,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在 $y$ 变化方向固定且 $y'\\ne0$ 的局部区间降阶。恒定分支和转向点需单独检查。"
+                "prompt_zh": "用一个关于 $y$ 的平方项抵消刚得到的导数，再把初始高度和初始斜率同时代入求常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由 $p^2$ 得到 $p$ 时，初始斜率的符号重要吗？",
+                "prompt_zh": "初始斜率为负三，它的平方贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "重要，决定采用哪一支",
-                  "不重要，总用正平方根"
+                  "负九，保留斜率的负号",
+                  "正九，负号随平方消失"
                 ],
-                "sub_expected": "重要，决定采用哪一支",
+                "sub_expected": "正九，负号随平方消失",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7105,7 +7154,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "缺 $x$ 型 $y''=f(y,y')$ 的常值解与局部可逆时的降阶 $y''=p\\,dp/dy$",
+      "name_zh": "缺自变量的二阶方程、常值解与局部可逆降阶",
       "problem_id": "bank_u_calc_u07_t06_s3",
       "atlas_kc_id": "u_calc.u07.t06.s3",
       "supports_unseen_transfer": true,
@@ -7212,7 +7261,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第一次积分后立即用初值定一个常数。第二次还原函数后，把两个初始条件和原方程都检查一遍。"
+              "prompt_zh": "分清降阶后新函数的输入与输出。把已知点的函数值和斜率依次填入。"
             },
             {
               "level": 2,
@@ -7362,12 +7411,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "初始斜率为负时，能否只保留 $p^2$ 的正平方根？",
+            "point_zh": "对 $y^2$ 关于 $x$ 求导时，必须额外乘上哪个内层导数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若第一次积分给出 $y'=y^2+C$ 且 $y(0)=2,y'(0)=1$，常数是多少？",
+            "point_zh": "由 $y(0)=2$ 与连续性，在原点足够小的邻域内能否除以 $y^2$？",
             "required": true
           }
         ],
@@ -7377,47 +7426,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $p(y)=y'$，初值 $y(x_0)=a,\\ y'(x_0)=b\\ne0$ 怎样转化成降阶方程的数据？",
-            "action_zh": "这里 $p$ 以 $y$ 为自变量，所以初始横坐标须先映射到初始函数值。",
-            "why_zh": "这里 $p$ 以 $y$ 为自变量，所以初始横坐标须先映射到初始函数值。",
+            "prompt_zh": "暂不指定初值。若 $y''=2yy'$，不除以 $y'$ 即可发现哪一个量沿每条解恒定？",
+            "action_zh": "右端可以看成平方对原自变量的导数。把两边放到同一侧，就得某个差的导数为零。作对照，$y=\\tan x$ 在 $(0,\\pi/2)$ 也满足方程，但 $y'/y^2=1/\\sin^2 x$ 并非常数。",
+            "why_zh": "右端可以看成平方对原自变量的导数。把两边放到同一侧，就得某个差的导数为零。作对照，$y=\\tan x$ 在 $(0,\\pi/2)$ 也满足方程，但 $y'/y^2=1/\\sin^2 x$ 并非常数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$p(x_0)=b$ 对任意 $a$ 均成立",
-              "B": "$p(b)=a$",
-              "C": "$p(a)=b$",
-              "D": "$p'(a)=b$"
+              "A": "$y'-y^2$",
+              "B": "$y'-2y$",
+              "C": "$y'/y^2$",
+              "D": "$y'+y^2$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_reducible_p_chain_err",
-              "B": "uc_ode_sep_singular_sol_loss",
+              "B": "uc_ode_reducible_p_chain_err",
+              "C": "uc_ode_sep_singular_sol_loss",
               "D": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第一次积分后立即用初值定一个常数。第二次还原函数后，把两个初始条件和原方程都检查一遍。"
+                "prompt_zh": "尝试把右边写成一个复合函数的导数，再与左边比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "初始斜率为负时，能否只保留 $p^2$ 的正平方根？",
+                "prompt_zh": "对 $y^2$ 关于 $x$ 求导时，必须额外乘上哪个内层导数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，平方根按定义非负",
-                  "不能，初始点附近应选负支"
+                  "$y'(x)$",
+                  "$y''(x)$"
                 ],
-                "sub_expected": "不能，初始点附近应选负支",
+                "sub_expected": "$y'(x)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "这里 $p$ 以 $y$ 为自变量，所以初始横坐标须先映射到初始函数值。 对应结论为“$p(a)=b$”。"
+                "prompt_zh": "右端可以看成平方对原自变量的导数。把两边放到同一侧，就得某个差的导数为零。作对照，$y=\\tan x$ 在 $(0,\\pi/2)$ 也满足方程，但 $y'/y^2=1/\\sin^2 x$ 并非常数。 对应结论为“$y'-y^2$”。"
               }
             ]
           },
@@ -7449,18 +7498,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第一次积分后立即用初值定一个常数。第二次还原函数后，把两个初始条件和原方程都检查一遍。"
+                "prompt_zh": "先用两个初值确定降阶后的常量。再在初值附近分离变量，还原后代回二阶方程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若第一次积分给出 $y'=y^2+C$ 且 $y(0)=2,y'(0)=1$，常数是多少？",
+                "prompt_zh": "由 $y(0)=2$ 与连续性，在原点足够小的邻域内能否除以 $y^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3$",
-                  "$-3$"
+                  "能，函数值在该邻域保持正数",
+                  "不能，平方在所有区间都会取零"
                 ],
-                "sub_expected": "$-3$",
+                "sub_expected": "能，函数值在该邻域保持正数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7606,7 +7655,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确认两函数在同一区间解同一方程。把它们在一点的函数值和导数值写成两个向量。"
+              "prompt_zh": "将两个函数的初值向量分别作列，回忆二阶行列式怎样反映两列是否成比例。"
             },
             {
               "level": 2,
@@ -7756,12 +7805,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只知道两个任意可导函数在一点的朗斯基行列式为零，能推出函数线性相关吗？",
+            "point_zh": "在原点，$\\sin(2x)$ 对 $x$ 的导数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个解只相差常数倍时能作为二阶齐次方程的基础解系吗？",
+            "point_zh": "每一列都提出 $e^x$，行列式外合并的因子是什么？",
             "required": true
           }
         ],
@@ -7771,47 +7820,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "对同一正规二阶齐次线性方程的两个解 $u,v$，哪一个行列式可直接检验某点的两组初值是否独立？",
-            "action_zh": "初值向量是 $(u,u')$ 与 $(v,v')$，列向量组成的二阶行列式就是朗斯基行列式。",
-            "why_zh": "初值向量是 $(u,u')$ 与 $(v,v')$，列向量组成的二阶行列式就是朗斯基行列式。",
+            "prompt_zh": "取 $u=e^x\\cos2x,\\ v=e^x\\sin2x$。按 $u(0),u'(0),v(0),v'(0)$ 的顺序，四个初始量是多少？",
+            "action_zh": "两项都要用乘积法则，再算零点的三角函数值。正弦因子的导数还含角频率。",
+            "why_zh": "两项都要用乘积法则，再算零点的三角函数值。正弦因子的导数还含角频率。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$uv'+u'v$",
-              "B": "$uv-u'v'$",
-              "C": "$u'v'$",
-              "D": "$uv'-u'v$"
+              "A": "$1,0,0,2$",
+              "B": "$1,1,1,2$",
+              "C": "$1,1,0,1$",
+              "D": "$1,1,0,2$"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_superposition_err",
-              "B": "uc_ode_char_root_mult",
-              "C": "uc_indef_const_c_missing"
+              "B": "uc_indef_const_c_missing",
+              "C": "uc_ode_char_root_mult"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认两函数在同一区间解同一方程。把它们在一点的函数值和导数值写成两个向量。"
+                "prompt_zh": "先保留完整乘积求导式，再代入原点。检查哪一项虽含正弦因子，导数却不为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道两个任意可导函数在一点的朗斯基行列式为零，能推出函数线性相关吗？",
+                "prompt_zh": "在原点，$\\sin(2x)$ 对 $x$ 的导数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，如 $x,x^2$ 在零点即如此",
-                  "能，任意可导函数都适用"
+                  "零，因为正弦值为零",
+                  "二，内层斜率为二"
                 ],
-                "sub_expected": "不能，如 $x,x^2$ 在零点即如此",
+                "sub_expected": "二，内层斜率为二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "初值向量是 $(u,u')$ 与 $(v,v')$，列向量组成的二阶行列式就是朗斯基行列式。 对应结论为“$uv'-u'v$”。"
+                "prompt_zh": "两项都要用乘积法则，再算零点的三角函数值。正弦因子的导数还含角频率。 对应结论为“$1,1,0,2$”。"
               }
             ]
           },
@@ -7843,18 +7892,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认两函数在同一区间解同一方程。把它们在一点的函数值和导数值写成两个向量。"
+                "prompt_zh": "将一般点的两列都提出公因子，再用正余弦的平方和核对结果，并与原点数值比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个解只相差常数倍时能作为二阶齐次方程的基础解系吗？",
+                "prompt_zh": "每一列都提出 $e^x$，行列式外合并的因子是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，只提供一个方向",
-                  "能，只要这两个函数不相等"
+                  "$e^{2x}$，两列的因子相乘",
+                  "$2e^x$，两列的因子相加"
                 ],
-                "sub_expected": "不能，只提供一个方向",
+                "sub_expected": "$e^{2x}$，两列的因子相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7894,7 +7943,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "线性齐次解的线性无关判别（朗斯基 $W\\neq 0$）与通解结构",
+      "name_zh": "朗斯基行列式与线性齐次方程的通解结构",
       "problem_id": "bank_u_calc_u07_t07_s1",
       "atlas_kc_id": "u_calc.u07.t07.s1",
       "supports_unseen_transfer": true,
@@ -8001,7 +8050,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将算子分别作用到每项，把自由项按同样的系数相加。再检查解族是否包含足够的独立参数。"
+              "prompt_zh": "把线性算子作用到每一个组合上，看看右端的函数在何种组合下完全抵消。"
             },
             {
               "level": 2,
@@ -8151,12 +8200,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个右端都是 $f$ 的解直接相加，右端还是 $f$ 吗？",
+            "point_zh": "仿射函数的二阶导数有何特点？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $Ly_1=f_1,Ly_2=f_2$，则 $L(y_1-2y_2)$ 等于什么？",
+            "point_zh": "两个独立的初始量分别是什么？",
             "required": true
           }
         ],
@@ -8166,47 +8215,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $L$ 是线性微分算子，$Lu=Lv=f$ 且 $f$ 不恒为零。哪一项必为对应齐次方程的解？",
-            "action_zh": "差的右端项为 $f-f=0$，其余各式的右端都不是零函数。",
-            "why_zh": "差的右端项为 $f-f=0$，其余各式的右端都不是零函数。",
+            "prompt_zh": "对于 $y''=x+e^x$，以下哪个函数是右端多项式部分对应的特解，即二阶导数恰为 $x$？",
+            "action_zh": "只考虑一次幂这一部分。连续积分两次，依次出现二分之一和三分之一，取两个积分常数为零即可。",
+            "why_zh": "只考虑一次幂这一部分。连续积分两次，依次出现二分之一和三分之一，取两个积分常数为零即可。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "D",
             "options": {
-              "A": "$u+v$",
-              "B": "$(u+v)/2$",
-              "C": "$u-v$",
-              "D": "$u-2v$"
+              "A": "$x$",
+              "B": "$x^3/6+e^x$",
+              "C": "$x^3/3$",
+              "D": "$x^3/6$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_superposition_err",
-              "B": "uc_indef_const_c_missing",
-              "D": "uc_ode_homog_only"
+              "A": "uc_ode_homog_only",
+              "B": "uc_ode_superposition_err",
+              "C": "uc_indef_const_c_missing"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将算子分别作用到每项，把自由项按同样的系数相加。再检查解族是否包含足够的独立参数。"
+                "prompt_zh": "把右端先拆开，单独对一次幂连续积分两次，再用二阶导数核验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个右端都是 $f$ 的解直接相加，右端还是 $f$ 吗？",
+                "prompt_zh": "仿射函数的二阶导数有何特点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，解相加总保持原方程",
-                  "一般不是，会变成 $2f$"
+                  "为原来的斜率",
+                  "恒为零，只能贡献齐次部分"
                 ],
-                "sub_expected": "一般不是，会变成 $2f$",
+                "sub_expected": "恒为零，只能贡献齐次部分",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "差的右端项为 $f-f=0$，其余各式的右端都不是零函数。 对应结论为“$u-v$”。"
+                "prompt_zh": "只考虑一次幂这一部分。连续积分两次，依次出现二分之一和三分之一，取两个积分常数为零即可。 对应结论为“$x^3/6$”。"
               }
             ]
           },
@@ -8238,18 +8287,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将算子分别作用到每项，把自由项按同样的系数相加。再检查解族是否包含足够的独立参数。"
+                "prompt_zh": "再求出指数项对应的特解，将两者相加并补上整个齐次解空间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $Ly_1=f_1,Ly_2=f_2$，则 $L(y_1-2y_2)$ 等于什么？",
+                "prompt_zh": "两个独立的初始量分别是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$f_1+2f_2$",
-                  "$f_1-2f_2$"
+                  "两个任意相加的常数",
+                  "函数值与一阶导数值"
                 ],
-                "sub_expected": "$f_1-2f_2$",
+                "sub_expected": "函数值与一阶导数值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8408,7 +8457,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用左端算子作用在每个候选上，保留能给出规定右端的式子。方程允许加齐次解，但相应项并非必需。"
+              "prompt_zh": "先固定一条给出正确右端的特解，再问两个独立的差函数能在哪个解空间中自由组合。"
             },
             {
               "level": 2,
@@ -8553,12 +8602,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "若 $y_1,y_2,y_3$ 是同一正规二阶线性非齐次方程的三个特解，且 $y_2-y_1,y_3-y_1$ 独立，怎样写通解？",
+            "point_zh": "对 $y''-2y'+y=2e^x$，设 $y=e^x v(x)$。将左边整体用 $v$ 表示，通式是什么？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "一个纯齐次解本身能给出非零右端吗？",
+            "point_zh": "若 $v$ 是一次多项式，$v''$ 等于什么？",
             "required": true
           },
           {
@@ -8573,47 +8622,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $y_1,y_2,y_3$ 是同一正规二阶线性非齐次方程的三个特解，且 $y_2-y_1,y_3-y_1$ 独立，怎样写通解？",
-            "action_zh": "相减消去右端，两差函数恰为齐次方程的一组基，再补一个固定的非齐次特解。",
-            "why_zh": "相减消去右端，两差函数恰为齐次方程的一组基，再补一个固定的非齐次特解。",
+            "prompt_zh": "对 $y''-2y'+y=2e^x$，设 $y=e^x v(x)$。将左边整体用 $v$ 表示，通式是什么？",
+            "action_zh": "计算两次乘积导数后再合并。乘在函数本身与一阶导数前的系数都消失，二阶导数项得以保留。",
+            "why_zh": "计算两次乘积导数后再合并。乘在函数本身与一阶导数前的系数都消失，二阶导数项得以保留。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "A",
             "options": {
-              "A": "$C_1y_1+C_2y_2+C_3y_3$，三个常数独立任取",
-              "B": "$y_1+y_2+y_3$",
-              "C": "$y_1+C_1(y_2-y_1)+C_2(y_3-y_1)$",
-              "D": "$C_1(y_2-y_1)+C_2(y_3-y_1)$"
+              "A": "$e^x v''$",
+              "B": "$e^x v'$",
+              "C": "$e^x(v''+2v')$",
+              "D": "恒为零，因为 $e^x$ 是齐次解"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_superposition_err",
-              "B": "uc_ode_homog_only",
-              "D": "uc_ode_particular_resonance_k"
+              "B": "uc_ode_particular_resonance_k",
+              "C": "uc_ode_superposition_err",
+              "D": "uc_ode_homog_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用左端算子作用在每个候选上，保留能给出规定右端的式子。方程允许加齐次解，但相应项并非必需。"
+                "prompt_zh": "先算 $y'$，再对整个乘积求一次导数，等三个式子都写出后再合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个纯齐次解本身能给出非零右端吗？",
+                "prompt_zh": "若 $v$ 是一次多项式，$v''$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，左端为零",
-                  "能，只需选好常数"
+                  "恒为零",
+                  "恒为一次项系数"
                 ],
-                "sub_expected": "不能，左端为零",
+                "sub_expected": "恒为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相减消去右端，两差函数恰为齐次方程的一组基，再补一个固定的非齐次特解。 对应结论为“$y_1+C_1(y_2-y_1)+C_2(y_3-y_1)$”。"
+                "prompt_zh": "计算两次乘积导数后再合并。乘在函数本身与一阶导数前的系数都消失，二阶导数项得以保留。 对应结论为“$e^x v''$”。"
               }
             ]
           },
@@ -8645,18 +8694,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用左端算子作用在每个候选上，保留能给出规定右端的式子。方程允许加齐次解，但相应项并非必需。"
+                "prompt_zh": "将等式两边同除非零指数，找一个符合变换后方程的多项式。核对题目要求一个特解还是完整解族。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "指数系数恰好是二重特征根时，常数倍指数作为自由项，试探特解要额外乘什么？",
+                "prompt_zh": "二次函数 $cx^2$ 的二阶导数与系数 $c$ 有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x^2$",
-                  "$x$"
+                  "等于 $2c$",
+                  "等于 $c/2$"
                 ],
-                "sub_expected": "$x^2$",
+                "sub_expected": "等于 $2c$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8804,7 +8853,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "计算判别式，检查根的重数及基本解是否独立。整体非零常数倍不会增加维数。"
+              "prompt_zh": "将指数函数的导数和二阶导数分别写成原函数的倍数，再比较方程各项。"
             },
             {
               "level": 2,
@@ -8954,12 +9003,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "二重根是否能靠重复写两次同一指数函数给出两个独立解？",
+            "point_zh": "对应齐次方程，特征多项式的常数项是什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若判别式小于零，特征根具有什么关系？",
+            "point_zh": "若未知函数恒为常数，原方程左侧哪些项留下？",
             "required": true
           }
         ],
@@ -8969,47 +9018,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "将 $y=e^{rx}$ 代入 $y''+py'+qy=0$，$p,q$ 为实常数。约去指数因子后得到什么？",
-            "action_zh": "一阶导数贡献一个 $r$，二阶导数贡献 $r^2$，未求导项的系数不变。",
-            "why_zh": "一阶导数贡献一个 $r$，二阶导数贡献 $r^2$，未求导项的系数不变。",
+            "prompt_zh": "对于 $y''+y'-6y=6$ 的齐次部分，特征多项式的判别式及根的类型是哪一组？",
+            "action_zh": "取多项式的一次项系数平方，减去首项系数与常数项乘积的四倍。常数项为负，不能漏掉符号。",
+            "why_zh": "取多项式的一次项系数平方，减去首项系数与常数项乘积的四倍。常数项为负，不能漏掉符号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "C",
             "options": {
-              "A": "$r^2+qr+p=0$",
-              "B": "$r^2+pr+q=0$",
-              "C": "$r^2-pr+q=0$",
-              "D": "$r^2+p+q=0$"
+              "A": "零，一个二重实根",
+              "B": "负二十三，一对非实共轭根",
+              "C": "二十五，两个不同实根",
+              "D": "七，两个不同实根"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_char_root_mult",
-              "C": "uc_ode_superposition_err",
+              "B": "uc_ode_superposition_err",
               "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "计算判别式，检查根的重数及基本解是否独立。整体非零常数倍不会增加维数。"
+                "prompt_zh": "把非齐次右端先放在一边，按降幂顺序列出特征多项式的三个系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二重根是否能靠重复写两次同一指数函数给出两个独立解？",
+                "prompt_zh": "对应齐次方程，特征多项式的常数项是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，写两个常数就足够",
-                  "不能，两项只能合并成一个系数"
+                  "负六，从未知函数项读取",
+                  "正六，从右端读取"
                 ],
-                "sub_expected": "不能，两项只能合并成一个系数",
+                "sub_expected": "负六，从未知函数项读取",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "一阶导数贡献一个 $r$，二阶导数贡献 $r^2$，未求导项的系数不变。 对应结论为“$r^2+pr+q=0$”。"
+                "prompt_zh": "取多项式的一次项系数平方，减去首项系数与常数项乘积的四倍。常数项为负，不能漏掉符号。 对应结论为“二十五，两个不同实根”。"
               }
             ]
           },
@@ -9041,18 +9090,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "计算判别式，检查根的重数及基本解是否独立。整体非零常数倍不会增加维数。"
+                "prompt_zh": "由根的和与积找两个指数解，再设常数特解代回原方程，检查常数项的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若判别式小于零，特征根具有什么关系？",
+                "prompt_zh": "若未知函数恒为常数，原方程左侧哪些项留下？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同为负实数",
-                  "互为非实共轭复数"
+                  "只剩一阶导数项",
+                  "只剩未知函数乘负六"
                 ],
-                "sub_expected": "互为非实共轭复数",
+                "sub_expected": "只剩未知函数乘负六",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9092,7 +9141,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "特征方程 $r^2+pr+q=0$ 建立与三类判别式 $\\Delta>0,=0,<0$ 分类",
+      "name_zh": "二阶常系数方程的特征方程与判别式分类",
       "problem_id": "bank_u_calc_u07_t08_s1",
       "atlas_kc_id": "u_calc.u07.t08.s1",
       "supports_unseen_transfer": true,
@@ -9199,7 +9248,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用配方核对根的实部和虚部。判别式为零时，检查第二支是否真的与第一支独立。"
+              "prompt_zh": "将复指数写成实指数与纯虚指数的乘积，再用欧拉公式分离两部分。"
             },
             {
               "level": 2,
@@ -9349,12 +9398,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "根为 $-2$ 与 3 时，两个基本解是否应使用不同的指数？",
+            "point_zh": "$(r-1)^2$ 展开后常数项是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "复根的虚部绝对值决定哪一个量？",
+            "point_zh": "对二阶实系数齐次方程，一对非实共轭单根应对应几个独立的实常数？",
             "required": true
           }
         ],
@@ -9364,47 +9413,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "对实系数齐次方程，若一个非实特征根为 $a+bi$ 且 $b>0$，把指数解分成实部、虚部后，两项的共同因子是什么？",
-            "action_zh": "欧拉公式将 $e^{ibx}$ 写成余弦与正弦的复组合，实部 $a$ 决定振幅因子。",
-            "why_zh": "欧拉公式将 $e^{ibx}$ 写成余弦与正弦的复组合，实部 $a$ 决定振幅因子。",
+            "prompt_zh": "对 $y''-2y'+2y=0$，特征多项式配方后的恒等式是哪一个？",
+            "action_zh": "用一次项系数的一半确定平移量，平方展开会带出一个常数，再补上与原常数项的差值。",
+            "why_zh": "用一次项系数的一半确定平移量，平方展开会带出一个常数，再补上与原常数项的差值。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$e^{bx}$ 对所有 $a,b$ 均成立",
-              "B": "$x$",
-              "C": "$e^{(a+b)x}$",
-              "D": "$e^{ax}$"
+              "A": "$r^2-2r+2=(r-1)^2$",
+              "B": "$r^2-2r+2=(r-1)^2+2$",
+              "C": "$r^2-2r+2=(r+1)^2+1$",
+              "D": "$r^2-2r+2=(r-1)^2+1$"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_char_root_mult",
-              "B": "uc_ode_superposition_err",
-              "C": "coefficient_dropped"
+              "B": "coefficient_dropped",
+              "C": "uc_ode_superposition_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用配方核对根的实部和虚部。判别式为零时，检查第二支是否真的与第一支独立。"
+                "prompt_zh": "先只匹配前两项，把补出的常数算进去，再比较等号两边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "根为 $-2$ 与 3 时，两个基本解是否应使用不同的指数？",
+                "prompt_zh": "$(r-1)^2$ 展开后常数项是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "应当，对应 $e^{-2x}$ 与 $e^{3x}$",
-                  "不用，只要乘一次 $x$"
+                  "负一，保留平移方向",
+                  "正一，负一的平方"
                 ],
-                "sub_expected": "应当，对应 $e^{-2x}$ 与 $e^{3x}$",
+                "sub_expected": "正一，负一的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "欧拉公式将 $e^{ibx}$ 写成余弦与正弦的复组合，实部 $a$ 决定振幅因子。 对应结论为“$e^{ax}$”。"
+                "prompt_zh": "用一次项系数的一半确定平移量，平方展开会带出一个常数，再补上与原常数项的差值。 对应结论为“$r^2-2r+2=(r-1)^2+1$”。"
               }
             ]
           },
@@ -9436,18 +9485,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用配方核对根的实部和虚部。判别式为零时，检查第二支是否真的与第一支独立。"
+                "prompt_zh": "由配方结果求一对共轭根，再分别用实部决定指数，虚部决定三角函数频率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复根的虚部绝对值决定哪一个量？",
+                "prompt_zh": "对二阶实系数齐次方程，一对非实共轭单根应对应几个独立的实常数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正弦余弦的角频率",
-                  "共同指数的增长率"
+                  "两个，实部和虚部各对应一支",
+                  "一个，因为共轭根成对"
                 ],
-                "sub_expected": "正弦余弦的角频率",
+                "sub_expected": "两个，实部和虚部各对应一支",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9594,7 +9643,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对通解整体求导，先在同一初始点计算函数值与导数，再列两条线性方程。"
+              "prompt_zh": "分别在初始点计算两个指数因子的函数值与导数值，辨认哪个方向会带来负号。"
             },
             {
               "level": 2,
@@ -9744,12 +9793,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非齐次特解在初始点的值不为零时，能直接用总初值求齐次解系数吗？",
+            "point_zh": "常数特解中不随参数变化的项，在两解相减后怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对重根解 $(A+Bx)e^{rx}$ 求导时，多项式因子还贡献哪一项？",
+            "point_zh": "同时把两个任意常数取零，得到的函数值是多少？",
             "required": true
           }
         ],
@@ -9759,47 +9808,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "已知 $y=C_1e^x+C_2e^{-x}$，哪组方程把 $y(0)=a,\\ y'(0)=b$ 准确转写为常数条件？",
-            "action_zh": "在零点两个指数值都是 1，但求导后负指数项还会带负号。",
-            "why_zh": "在零点两个指数值都是 1，但求导后负指数项还会带负号。",
+            "prompt_zh": "若对任意实常数 $C_1,C_2$，$y=C_1 e^{2x}+C_2e^{-x}-3/2$ 都满足 $y''=ay'+by+c$，由齐次部分确定的首一特征多项式是什么？",
+            "action_zh": "让两个自由系数分别变化，可见两支对应的指数系数都必须是根。将两个一次因子相乘求首一多项式。",
+            "why_zh": "让两个自由系数分别变化，可见两支对应的指数系数都必须是根。将两个一次因子相乘求首一多项式。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$C_1=a,\\ C_2=b$",
-              "B": "$C_1+C_2=a,\\ C_1-C_2=b$",
-              "C": "$C_1+C_2=a,\\ C_1+C_2=b$",
-              "D": "$C_1-C_2=a,\\ C_1+C_2=b$"
+              "A": "$r^2-3r/2$",
+              "B": "$r^2-r-2$",
+              "C": "$r^2+r-2$",
+              "D": "$r^2-4r+4$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_char_root_mult",
+              "A": "uc_ode_homog_only",
               "C": "uc_ode_superposition_err",
-              "D": "uc_ode_homog_only"
+              "D": "uc_ode_char_root_mult"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对通解整体求导，先在同一初始点计算函数值与导数，再列两条线性方程。"
+                "prompt_zh": "先将不同参数下的两条解相减，看看哪些部分与任意常数的变化无关。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非齐次特解在初始点的值不为零时，能直接用总初值求齐次解系数吗？",
+                "prompt_zh": "常数特解中不随参数变化的项，在两解相减后怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，特解里没有待定常数",
-                  "不能，须扣除特解相应贡献"
+                  "完全抵消",
+                  "成为特征根"
                 ],
-                "sub_expected": "不能，须扣除特解相应贡献",
+                "sub_expected": "完全抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在零点两个指数值都是 1，但求导后负指数项还会带负号。 对应结论为“$C_1+C_2=a,\\ C_1-C_2=b$”。"
+                "prompt_zh": "让两个自由系数分别变化，可见两支对应的指数系数都必须是根。将两个一次因子相乘求首一多项式。 对应结论为“$r^2-r-2$”。"
               }
             ]
           },
@@ -9831,18 +9880,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对通解整体求导，先在同一初始点计算函数值与导数，再列两条线性方程。"
+                "prompt_zh": "将齐次多项式与移项后的方程对照，再用通解中的常数解确定非齐次项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对重根解 $(A+Bx)e^{rx}$ 求导时，多项式因子还贡献哪一项？",
+                "prompt_zh": "同时把两个任意常数取零，得到的函数值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$Bre^{rx}$ 对任意 $r$ 均成立",
-                  "$Be^{rx}$"
+                  "零，所有项都随参数消失",
+                  "负二分之三，仍有特解项"
                 ],
-                "sub_expected": "$Be^{rx}$",
+                "sub_expected": "负二分之三，仍有特解项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9882,7 +9931,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "结合初值 $y(x_0), y'(x_0)$ 定 $C_1,C_2$ 与已知通解反写原常系数方程",
+      "name_zh": "由初值确定常数与由通解反求常系数方程",
       "problem_id": "bank_u_calc_u07_t08_s3",
       "atlas_kc_id": "u_calc.u07.t08.s3",
       "supports_unseen_transfer": true,
@@ -9989,7 +10038,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "为每个根按重数列出独立解。共轭非实根要配成实函数，检查总维数等于方程阶数。"
+              "prompt_zh": "从常数倍指数解开始，逐次乘上自变量的幂，需要凑足与重数相等的独立项数。"
             },
             {
               "level": 2,
@@ -10139,12 +10188,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一对非实共轭单根给出几个独立实解？",
+            "point_zh": "内层二次多项式单独看，在实数上会取零吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一对共轭非实根各为二重根时，仅这对根对应的实解空间维数是多少？",
+            "point_zh": "若把正弦和余弦前的两个多项式强制设为同一个一次多项式，能否保留四个独立参数？",
             "required": true
           }
         ],
@@ -10154,47 +10203,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "对常系数齐次线性方程，若实特征根 $r$ 的重数是 $m$，其对应的基本解通式 $x^j e^{rx}$ 中 $j$ 取哪些整数？",
-            "action_zh": "算子 $(D-r)^m$ 作用后相当于对多项式求 $m$ 次导数，次数小于 $m$ 的各项都被消去。",
-            "why_zh": "算子 $(D-r)^m$ 作用后相当于对多项式求 $m$ 次导数，次数小于 $m$ 的各项都被消去。",
+            "prompt_zh": "特征多项式 $[(r-1)^2+4]^2$ 在复数域中有哪些根，各自的重数是多少？",
+            "action_zh": "先令括号内的二次式为零得到共轭单根，再由整个因子被平方确定重数。",
+            "why_zh": "先令括号内的二次式为零得到共轭单根，再由整个因子被平方确定重数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "A",
             "options": {
-              "A": "$1,\\ldots,m$",
-              "B": "只有 $0$，与 $m$ 无关",
-              "C": "$0,\\ldots,m$",
-              "D": "$0,\\ldots,m-1$"
+              "A": "$1+2i$ 与 $1-2i$ 各二重",
+              "B": "$-1+2i$ 与 $-1-2i$ 各二重",
+              "C": "只有 $1+2i$，为四重根",
+              "D": "$1+2i$ 与 $1-2i$ 各一重"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_char_root_mult",
-              "B": "uc_indef_const_c_missing",
-              "C": "uc_ode_superposition_err"
+              "B": "uc_ode_superposition_err",
+              "C": "uc_indef_const_c_missing",
+              "D": "uc_ode_char_root_mult"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "为每个根按重数列出独立解。共轭非实根要配成实函数，检查总维数等于方程阶数。"
+                "prompt_zh": "先忽略最外层的平方，解内层二次方程，再把平方对重数的作用补上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一对非实共轭单根给出几个独立实解？",
+                "prompt_zh": "内层二次多项式单独看，在实数上会取零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个，实部与虚部",
-                  "一个，两者是共轭的"
+                  "不会，平方加四至少为四",
+                  "会，平移后取零"
                 ],
-                "sub_expected": "两个，实部与虚部",
+                "sub_expected": "不会，平方加四至少为四",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "算子 $(D-r)^m$ 作用后相当于对多项式求 $m$ 次导数，次数小于 $m$ 的各项都被消去。 对应结论为“$0,\\ldots,m-1$”。"
+                "prompt_zh": "先令括号内的二次式为零得到共轭单根，再由整个因子被平方确定重数。 对应结论为“$1+2i$ 与 $1-2i$ 各二重”。"
               }
             ]
           },
@@ -10226,18 +10275,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "为每个根按重数列出独立解。共轭非实根要配成实函数，检查总维数等于方程阶数。"
+                "prompt_zh": "按根的实部、虚部和重数分别确定指数、角频率与乘在三角函数前的多项式，再数独立参数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一对共轭非实根各为二重根时，仅这对根对应的实解空间维数是多少？",
+                "prompt_zh": "若把正弦和余弦前的两个多项式强制设为同一个一次多项式，能否保留四个独立参数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四，正弦和余弦分支各有两项",
-                  "二，重根与单根的解数相同"
+                  "不能，只剩两个自由系数",
+                  "能，正弦和余弦仍各算两次"
                 ],
-                "sub_expected": "四，正弦和余弦分支各有两项",
+                "sub_expected": "不能，只剩两个自由系数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10276,7 +10325,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "高阶（3–4 阶）常系数齐次方程多重实根/复根通解推广",
+      "name_zh": "三、四阶常系数齐次方程的实根、复根与重数",
       "problem_id": "bank_u_calc_u07_t08_s4",
       "atlas_kc_id": "u_calc.u07.t08.s4",
       "supports_unseen_transfer": true,
@@ -10383,7 +10432,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对指数函数取指数系数，对指数三角项取复指数系数。按它作为特征根的重数确定额外需乘的幂。"
+              "prompt_zh": "将候选一次因子提出，想想多项式及其各阶导数在哪一阶第一次不为零。"
             },
             {
               "level": 2,
@@ -10533,12 +10582,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "有两个不同特征根就要乘 $x^2$ 吗？",
+            "point_zh": "$(2i)^2$ 的值是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一次多项式作待定系数时，是否应预留常数项？",
+            "point_zh": "若所设函数完整落在齐次解空间中，代入左端会得到什么？",
             "required": true
           }
         ],
@@ -10548,47 +10597,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t09.s1",
             "answer_type": "choice",
-            "prompt_zh": "对常系数方程，若特征多项式为 $F$，如何确认 $\\lambda$ 为恰好二重根？",
-            "action_zh": "根的重数等于在该点泰勒展开的首个非零项次数。",
-            "why_zh": "根的重数等于在该点泰勒展开的首个非零项次数。",
+            "prompt_zh": "设 $P(r)=r^2-2r+5$，与 $e^x\\sin 2x$ 对应的 $\\lambda=1+2i$ 在特征多项式中是什么情况？",
+            "action_zh": "把多项式写为平移后的平方加四。代入复数时保留完整虚部，再用一阶导数检查重数。",
+            "why_zh": "把多项式写为平移后的平方加四。代入复数时保留完整虚部，再用一阶导数检查重数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "D",
+            "expected_answer": "C",
             "options": {
-              "A": "只需 $F(\\lambda)=0$",
-              "B": "只需 $F'(\\lambda)=0$",
-              "C": "$F(\\lambda)=0,\\ F'(\\lambda)\\ne0$",
-              "D": "$F(\\lambda)=F'(\\lambda)=0,\\ F''(\\lambda)\\ne0$"
+              "A": "$P(\\lambda)=3$，因为应取虚部为一",
+              "B": "$P(\\lambda)=P'(\\lambda)=0$，为二重根",
+              "C": "$P(\\lambda)=0,\\ P'(\\lambda)=4i$，为单根",
+              "D": "只代实部，$P(1)=4$，所以不共振"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_particular_resonance_k",
-              "B": "uc_ode_homog_only",
-              "C": "coefficient_dropped"
+              "A": "coefficient_dropped",
+              "B": "uc_ode_particular_resonance_k",
+              "D": "uc_ode_homog_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对指数函数取指数系数，对指数三角项取复指数系数。按它作为特征根的重数确定额外需乘的幂。"
+                "prompt_zh": "分别计算复数减一的平方和多项式导数的值，注意虚数单位的平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有两个不同特征根就要乘 $x^2$ 吗？",
+                "prompt_zh": "$(2i)^2$ 的值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要，根的个数为 2",
-                  "不，看自由项对应的那个根的重数"
+                  "正四，平方恒非负",
+                  "负四，虚数单位的平方为负一"
                 ],
-                "sub_expected": "不，看自由项对应的那个根的重数",
+                "sub_expected": "负四，虚数单位的平方为负一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "根的重数等于在该点泰勒展开的首个非零项次数。 对应结论为“$F(\\lambda)=F'(\\lambda)=0,\\ F''(\\lambda)\\ne0$”。"
+                "prompt_zh": "把多项式写为平移后的平方加四。代入复数时保留完整虚部，再用一阶导数检查重数。 对应结论为“$P(\\lambda)=0,\\ P'(\\lambda)=4i$，为单根”。"
               }
             ]
           },
@@ -10620,18 +10669,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对指数函数取指数系数，对指数三角项取复指数系数。按它作为特征根的重数确定额外需乘的幂。"
+                "prompt_zh": "根据重数确定要补的自变量幂次。求导会交换正弦和余弦，因此标准形式将两项同时列出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一次多项式作待定系数时，是否应预留常数项？",
+                "prompt_zh": "若所设函数完整落在齐次解空间中，代入左端会得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，只保留最高次",
-                  "应当，求导会使幂次下降"
+                  "等于非齐次自由项",
+                  "恒为零，不能产生给定非零右端"
                 ],
-                "sub_expected": "应当，求导会使幂次下降",
+                "sub_expected": "恒为零，不能产生给定非零右端",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10786,7 +10835,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先辨认自由项对应的根。把待定式代回验出系数，再加上全部齐次解。"
+              "prompt_zh": "固定一个给定的特解，再比较任意另一条解与它的差需要多少个独立参数。"
             },
             {
               "level": 2,
@@ -10936,12 +10985,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若候选特解本身就是齐次解，它能产生非零右端吗？",
+            "point_zh": "设 $y=e^xv$，在 $y''$ 中乘在 $e^x v'$ 前的系数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "设 $y=e^{rx}v$，$(D-r)y$ 化为什么？",
+            "point_zh": "若特征根为一对互异的非实根，每个根的重数是多少？",
             "required": true
           }
         ],
@@ -10951,47 +11000,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "对二阶常系数非齐次线性方程，已知齐次基础解系 $u,v$ 和一个特解 $w$。哪一项恒为完整通解？",
-            "action_zh": "非齐次特解前的系数固定为 1，解之差由两个齐次基本解线性表示。",
-            "why_zh": "非齐次特解前的系数固定为 1，解之差由两个齐次基本解线性表示。",
+            "prompt_zh": "在 $y''-2y'+2y=e^x\\sin x$ 中先令 $y=e^x v(x)$，消去公共指数后得到哪一个方程？",
+            "action_zh": "展开乘积的两阶导数，含一阶导数的两项相消。原函数项的系数组合后为一，右端只除去指数因子。",
+            "why_zh": "展开乘积的两阶导数，含一阶导数的两项相消。原函数项的系数组合后为一，右端只除去指数因子。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$C_1u+C_2v$",
-              "B": "$C_1u+C_2v+w$",
-              "C": "$C_1u+C_2w$",
-              "D": "$C_1w+C_2v+u$"
+              "A": "$v''=\\sin x$",
+              "B": "$v''+v=\\sin x$",
+              "C": "$v''+v=x\\sin x$",
+              "D": "$v''+v=0$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_homog_only",
+              "A": "uc_ode_char_root_mult",
               "C": "uc_ode_particular_resonance_k",
-              "D": "uc_ode_char_root_mult"
+              "D": "uc_ode_homog_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨认自由项对应的根。把待定式代回验出系数，再加上全部齐次解。"
+                "prompt_zh": "把乘积求导结果代入后，按函数本身、一阶导、二阶导分组。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若候选特解本身就是齐次解，它能产生非零右端吗？",
+                "prompt_zh": "设 $y=e^xv$，在 $y''$ 中乘在 $e^x v'$ 前的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，代入后左端为零",
-                  "能，只需改变常数倍"
+                  "二，两次乘积求导各贡献一次",
+                  "一，只计算其中一次"
                 ],
-                "sub_expected": "不能，代入后左端为零",
+                "sub_expected": "二，两次乘积求导各贡献一次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "非齐次特解前的系数固定为 1，解之差由两个齐次基本解线性表示。 对应结论为“$C_1u+C_2v+w$”。"
+                "prompt_zh": "展开乘积的两阶导数，含一阶导数的两项相消。原函数项的系数组合后为一，右端只除去指数因子。 对应结论为“$v''+v=\\sin x$”。"
               }
             ]
           },
@@ -11023,18 +11072,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先辨认自由项对应的根。把待定式代回验出系数，再加上全部齐次解。"
+                "prompt_zh": "先判定右侧正弦是否已是变换后齐次方程的解，再确定共振倍数和回代的指数因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "设 $y=e^{rx}v$，$(D-r)y$ 化为什么？",
+                "prompt_zh": "若特征根为一对互异的非实根，每个根的重数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$e^{rx}v'$",
-                  "$re^{rx}v'$"
+                  "一，根彼此不同且方程二阶",
+                  "二，非实根总是成对出现"
                 ],
-                "sub_expected": "$e^{rx}v'$",
+                "sub_expected": "一，根彼此不同且方程二阶",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11181,7 +11230,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较完整的复指数与特征根。对正余弦分别留出系数，代回后允许某个系数恰好为零。"
+              "prompt_zh": "用复指数的实部表示余弦，分别核对实指数的变化率与三角函数的角频率。"
             },
             {
               "level": 2,
@@ -11331,12 +11380,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "二阶方程有两个非实共轭特征根，每个都是二重根吗？",
+            "point_zh": "若取 $v=1$，原左端除去 $e^x$ 后的值是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若指数的实部恰好相同，但虚部不同，能判为同一个根吗？",
+            "point_zh": "求导 $\\sin3x$ 时，余弦项前应乘多少？",
             "required": true
           }
         ],
@@ -11346,47 +11395,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "自由项为 $e^{ax}\\cos(bx)$，$b>0$。判定共振时应把哪个复数代入实系数特征多项式？",
-            "action_zh": "欧拉公式把自由项表示为 $e^{(a+ib)x}$ 的实部。实系数保证共轭数的根重数相同。",
-            "why_zh": "欧拉公式把自由项表示为 $e^{(a+ib)x}$ 的实部。实系数保证共轭数的根重数相同。",
+            "prompt_zh": "对 $y''-2y'+10y=e^x\\cos3x$ 取 $y=e^xv$。除去公共指数后，左端作用在 $v$ 上的算式是什么？",
+            "action_zh": "把两次求导中的乘积项都保留，常数系数合成一减二再加十，含一阶导数的项消去。",
+            "why_zh": "把两次求导中的乘积项都保留，常数系数合成一减二再加十，含一阶导数的项消去。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "C",
+            "expected_answer": "B",
             "options": {
-              "A": "只代入 $a$",
-              "B": "只代入 $ib$",
-              "C": "$a+ib$",
-              "D": "代入 $a+b$"
+              "A": "$v''+10v$",
+              "B": "$v''+9v$",
+              "C": "$v''+3v$",
+              "D": "$v''-2v'+10v$"
             },
             "distractor_misconceptions": {
               "A": "uc_ode_particular_resonance_k",
-              "B": "uc_ode_char_root_mult",
+              "C": "uc_ode_char_root_mult",
               "D": "uc_ode_superposition_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较完整的复指数与特征根。对正余弦分别留出系数，代回后允许某个系数恰好为零。"
+                "prompt_zh": "逐项乘开，把含 $v'$ 的两组项先合并，再计算 $v$ 前的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二阶方程有两个非实共轭特征根，每个都是二重根吗？",
+                "prompt_zh": "若取 $v=1$，原左端除去 $e^x$ 后的值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，复根总是二重",
-                  "不是，各是单根"
+                  "九，三项系数相加",
+                  "十，只看最后一项"
                 ],
-                "sub_expected": "不是，各是单根",
+                "sub_expected": "九，三项系数相加",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "欧拉公式把自由项表示为 $e^{(a+ib)x}$ 的实部。实系数保证共轭数的根重数相同。 对应结论为“$a+ib$”。"
+                "prompt_zh": "把两次求导中的乘积项都保留，常数系数合成一减二再加十，含一阶导数的项消去。 对应结论为“$v''+9v$”。"
               }
             ]
           },
@@ -11418,18 +11467,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较完整的复指数与特征根。对正余弦分别留出系数，代回后允许某个系数恰好为零。"
+                "prompt_zh": "再把 $v=Ax\\sin3x$ 代入。二阶导数中两个交叉项都需要保留，按余弦项系数匹配。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若指数的实部恰好相同，但虚部不同，能判为同一个根吗？",
+                "prompt_zh": "求导 $\\sin3x$ 时，余弦项前应乘多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只看指数因子即可",
-                  "不能，实部和虚部都须匹配"
+                  "三，来自角频率",
+                  "九，直接把角频率平方"
                 ],
-                "sub_expected": "不能，实部和虚部都须匹配",
+                "sub_expected": "三，来自角频率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11469,7 +11518,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "二阶实常系数方程的指数三角型特解与非零频率下的一次共振",
+      "name_zh": "二阶实常系数方程的指数三角型特解与非零频率共振",
       "problem_id": "bank_u_calc_u07_t09_s3",
       "atlas_kc_id": "u_calc.u07.t09.s3",
       "supports_unseen_transfer": true,
@@ -11521,7 +11570,7 @@
           "reason": "代回 $-xe^x$ 得 $e^x$，代回 $x+3/2$ 得 $2x$，两项之和即是特解。"
         },
         {
-          "sc": "设 $y_1^*(x)$ 是 $y'' + py' + qy = f_1(x)$ 的特解，$y_2^*(x)$ 是 $y'' + py' + qy = f_2(x)$ 的特解，则 $3y_1^* - 2y_2^*$ 是哪个方程的特解？",
+          "sc": "对任意连续函数 $f_1,f_2$，令 $L[y]=y''+py'+qy$，其中 $p,q$ 为常数。已知 $L[y_1^*]=f_1$、$L[y_2^*]=f_2$，求 $L[3y_1^*-2y_2^*]$ 的通式",
           "ok": "由线性算子可加性与齐次性，$3y_1^* - 2y_2^*$ 是方程 $y'' + py' + qy = 3f_1(x) - 2f_2(x)$ 的特解",
           "w1": "是齐次方程 $y'' + py' + qy = 0$ 的解",
           "w2": "右端为 $3f_1+2f_2$",
@@ -11576,7 +11625,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按自由项的类型分组，每组单独查共振，合并特解后只添一组齐次基础解。"
+              "prompt_zh": "先把算子作用到两个已知函数的线性组合上，再比较独立的右端项各应出现几份。"
             },
             {
               "level": 2,
@@ -11726,12 +11775,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个自由项遇到共振，其他频率的项也要同时乘 $x$ 吗？",
+            "point_zh": "三次多项式的二阶导数最高是几次？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "把不同右端对应的特解加起来后，怎样核实结果？",
+            "point_zh": "右端只有三次幂，所设多项式能否预先省掉低次项？",
             "required": true
           }
         ],
@@ -11741,47 +11790,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "若 $L(D)$ 是线性常系数微分算子，且 $Lu=e^x,Lv=x$，哪一个是 $Ly=e^x+x$ 的特解？",
-            "action_zh": "算子的可加性使相加后的右端也是两项之和，乘积没有这种性质。",
-            "why_zh": "算子的可加性使相加后的右端也是两项之和，乘积没有这种性质。",
+            "prompt_zh": "求 $y''+3y'+2y=e^{-x}+x^3$ 的多项式特解部分。若首项为 $ax^3$，对照三次项得到哪个方程？",
+            "action_zh": "求导会使多项式降次，只有原函数项能在左侧产生三次幂。右侧指数部分已由另一特解承担。",
+            "why_zh": "求导会使多项式降次，只有原函数项能在左侧产生三次幂。右侧指数部分已由另一特解承担。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$u+v$",
-              "B": "$uv$ 对任意 $L$ 都成立",
-              "C": "$u-v$",
-              "D": "$2u+2v$"
+              "A": "$(1+3+2)a=1$",
+              "B": "$2a=0$，因指数项已有特解",
+              "C": "$3a=1$，由一次导数项决定",
+              "D": "$2a=1$"
             },
             "distractor_misconceptions": {
-              "B": "uc_ode_superposition_err",
-              "C": "uc_ode_particular_resonance_k",
-              "D": "uc_ode_homog_only"
+              "A": "uc_ode_superposition_err",
+              "B": "uc_ode_homog_only",
+              "C": "uc_ode_particular_resonance_k"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按自由项的类型分组，每组单独查共振，合并特解后只添一组齐次基础解。"
+                "prompt_zh": "在整个算式中只保留能贡献三次幂的部分，观察求导后最高次数的变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个自由项遇到共振，其他频率的项也要同时乘 $x$ 吗？",
+                "prompt_zh": "三次多项式的二阶导数最高是几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，各项独立判断",
-                  "需要，整个方程的共振重数相同"
+                  "一次，求导两次降两次",
+                  "二次，只看求导阶数"
                 ],
-                "sub_expected": "不一定，各项独立判断",
+                "sub_expected": "一次，求导两次降两次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "算子的可加性使相加后的右端也是两项之和，乘积没有这种性质。 对应结论为“$u+v$”。"
+                "prompt_zh": "求导会使多项式降次，只有原函数项能在左侧产生三次幂。右侧指数部分已由另一特解承担。 对应结论为“$2a=1$”。"
               }
             ]
           },
@@ -11813,18 +11862,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按自由项的类型分组，每组单独查共振，合并特解后只添一组齐次基础解。"
+                "prompt_zh": "由高次向低次逐项比较，把已定系数的导数贡献带入下一行。最后代回检查常数项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把不同右端对应的特解加起来后，怎样核实结果？",
+                "prompt_zh": "右端只有三次幂，所设多项式能否预先省掉低次项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "算出左端并与右端的总和比较",
-                  "只需数待定系数"
+                  "不能，低次项用来抵消求导的贡献",
+                  "能，直接照抄右端的幂次"
                 ],
-                "sub_expected": "算出左端并与右端的总和比较",
+                "sub_expected": "不能，低次项用来抵消求导的贡献",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11864,7 +11913,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "叠加原理求解多自由项和（如 $e^x+\\cos x+x$）非齐次方程",
+      "name_zh": "用叠加原理求自由项为多项之和时的特解",
       "problem_id": "bank_u_calc_u07_t09_s4",
       "atlas_kc_id": "u_calc.u07.t09.s4",
       "supports_unseen_transfer": true,
@@ -11971,7 +12020,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将 $d/dt$ 看成 $x\\,d/dx$，再次作用时必须对前面的因子 $x$ 求导。还原时留意指数与对数。"
+              "prompt_zh": "把 $x$ 看成新变量的指数函数，列出内外层各自的一阶导数再相乘。"
             },
             {
               "level": 2,
@@ -12020,7 +12069,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将 $d/dt$ 看成 $x\\,d/dx$，再次作用时必须对前面的因子 $x$ 求导。还原时留意指数与对数。"
+              "prompt_zh": "在一阶关系上再求一次导数，保留乘积两项。还原时分别处理指数与对数。"
             },
             {
               "level": 2,
@@ -12121,12 +12170,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$x=0$ 可以直接使用 $t=\\ln x$ 吗？",
+            "point_zh": "若用测试函数 $y(x)=x$，对应的 $Y'$ 和 $Y''$ 有何关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若常系数方程的解含有 $te^{rt}$，还原后是哪一项？",
+            "point_zh": "若出现 $e^{-t}$，换回 $x$ 后应怎样写？",
             "required": true
           }
         ],
@@ -12136,47 +12185,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "对 $x>0$ 令 $t=\\ln x$，$Y(t)=y(e^t)$。$dY/dt$ 如何用 $x$ 的函数表示？",
-            "action_zh": "$dx/dt=e^t=x$，由链式法则乘上这个因子。",
-            "why_zh": "$dx/dt=e^t=x$，由链式法则乘上这个因子。",
+            "prompt_zh": "令 $t=\\ln x,\\ Y(t)=y(e^t)$，$x>0$。原方程中的 $x^2 y''(x)$ 用 $Y$ 关于 $t$ 的导数怎样表示？",
+            "action_zh": "从一阶导数关系再按新变量求导，前面的自变量因子也会贡献一项。将这项移走才能分离原二阶导数。",
+            "why_zh": "从一阶导数关系再按新变量求导，前面的自变量因子也会贡献一项。将这项移走才能分离原二阶导数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$xy'(x)$",
-              "B": "$y'(x)/x$",
-              "C": "$y'(x)$",
-              "D": "$xy'(x)-y(x)$"
+              "A": "$Y''-Y'$",
+              "B": "$Y''-2Y'+Y$",
+              "C": "$Y''+Y'$",
+              "D": "$Y''$"
             },
             "distractor_misconceptions": {
-              "B": "uc_ode_euler_sub",
-              "C": "uc_ode_char_root_mult",
+              "B": "uc_ode_char_root_mult",
+              "C": "uc_ode_euler_sub",
               "D": "chain_rule_missing_inner"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将 $d/dt$ 看成 $x\\,d/dx$，再次作用时必须对前面的因子 $x$ 求导。还原时留意指数与对数。"
+                "prompt_zh": "先写出 $Y'$，对乘积中的每个因子分别求关于 $t$ 的导数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$x=0$ 可以直接使用 $t=\\ln x$ 吗？",
+                "prompt_zh": "若用测试函数 $y(x)=x$，对应的 $Y'$ 和 $Y''$ 有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，令 $t=0$ 即可",
-                  "不可以，必须在正半轴使用"
+                  "相等，都为 $e^t$",
+                  "二阶导数为零，因为原函数为一次函数"
                 ],
-                "sub_expected": "不可以，必须在正半轴使用",
+                "sub_expected": "相等，都为 $e^t$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$dx/dt=e^t=x$，由链式法则乘上这个因子。 对应结论为“$xy'(x)$”。"
+                "prompt_zh": "从一阶导数关系再按新变量求导，前面的自变量因子也会贡献一项。将这项移走才能分离原二阶导数。 对应结论为“$Y''-Y'$”。"
               }
             ]
           },
@@ -12208,18 +12257,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将 $d/dt$ 看成 $x\\,d/dx$，再次作用时必须对前面的因子 $x$ 求导。还原时留意指数与对数。"
+                "prompt_zh": "代入得到常系数方程，配方后检查是否有重根。回到原变量时用对数替代新自变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若常系数方程的解含有 $te^{rt}$，还原后是哪一项？",
+                "prompt_zh": "若出现 $e^{-t}$，换回 $x$ 后应怎样写？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$xe^{rx}$",
-                  "$x^r\\ln x$"
+                  "$-x$，保留指数前的负号",
+                  "$1/x$，由指数与对数互逆得到"
                 ],
-                "sub_expected": "$x^r\\ln x$",
+                "sub_expected": "$1/x$，由指数与对数互逆得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12665,7 +12714,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找两个独立齐次解。把系数变成函数时，用一个辅助条件消去高阶未知量，再由右端求变动系数。"
+              "prompt_zh": "把辅助条件用于第一次求导，再将二阶导数与原函数相加，按右端列出另一条线性关系。"
             },
             {
               "level": 2,
@@ -12815,12 +12864,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "特解加任意齐次解会改变右端吗？",
+            "point_zh": "若只取 $y_2+y_3$，右端相对原来变为几倍？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "同一非齐次方程的特解构成线性空间吗？",
+            "point_zh": "在正半轴上，$x$ 与 $e^{-x}$ 的比值是常数吗？",
             "required": true
           }
         ],
@@ -12830,47 +12879,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "在 $|x|<\\pi/2$ 上用常数变易法求 $y''+y=\\sec x$，设 $y=u\\cos x+v\\sin x$ 并加条件 $u'\\cos x+v'\\sin x=0$。代入后 $u',v'$ 是什么？",
-            "action_zh": "第二条关系是 $-u'\\sin x+v'\\cos x=\\sec x$。解得两导数，可取特解 $\\cos x\\ln(\\cos x)+x\\sin x$。",
-            "why_zh": "第二条关系是 $-u'\\sin x+v'\\cos x=\\sec x$。解得两导数，可取特解 $\\cos x\\ln(\\cos x)+x\\sin x$。",
+            "prompt_zh": "记题中的三条解依次为 $y_1,y_2,y_3$，线性算子为 $L$，共同右端为不恒为零的 $f$。哪组算子值都恒为零？",
+            "action_zh": "对每个线性组合，右端变成各系数之和乘原来的函数。系数和为零时才能消去共同的非齐次部分。",
+            "why_zh": "对每个线性组合，右端变成各系数之和乘原来的函数。系数和为零时才能消去共同的非齐次部分。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "A",
             "options": {
-              "A": "$u^{\\prime}=\\tan x,\\ v^{\\prime}=1$",
-              "B": "$u^{\\prime}=-\\tan x,\\ v^{\\prime}=1$",
-              "C": "$u^{\\prime}=0,\\ v^{\\prime}=\\sec x$",
-              "D": "$u^{\\prime}=-\\sin x,\\ v^{\\prime}=\\cos x$"
+              "A": "$L(y_2-y_1),L(y_3-y_1)$",
+              "B": "$L(y_2-2y_1),L(y_3-2y_1)$",
+              "C": "$L(y_2+y_1),L(y_3+y_1)$",
+              "D": "$L(y_1),L(y_2)$"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_homog_only",
+              "B": "uc_indef_const_c_missing",
               "C": "uc_ode_superposition_err",
-              "D": "uc_indef_const_c_missing"
+              "D": "uc_ode_homog_only"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两个独立齐次解。把系数变成函数时，用一个辅助条件消去高阶未知量，再由右端求变动系数。"
+                "prompt_zh": "先让算子作用到括号内各项，观察相同的右端如何抵消。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "特解加任意齐次解会改变右端吗？",
+                "prompt_zh": "若只取 $y_2+y_3$，右端相对原来变为几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，每加入一项右端都会改变",
-                  "不会，齐次部分代入为零"
+                  "两倍，两份右端相加",
+                  "一倍，仍为同一个特解"
                 ],
-                "sub_expected": "不会，齐次部分代入为零",
+                "sub_expected": "两倍，两份右端相加",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第二条关系是 $-u'\\sin x+v'\\cos x=\\sec x$。解得两导数，可取特解 $\\cos x\\ln(\\cos x)+x\\sin x$。 对应结论为“$u^{\\prime}=-\\tan x,\\ v^{\\prime}=1$”。"
+                "prompt_zh": "对每个线性组合，右端变成各系数之和乘原来的函数。系数和为零时才能消去共同的非齐次部分。 对应结论为“$L(y_2-y_1),L(y_3-y_1)$”。"
               }
             ]
           },
@@ -12902,18 +12951,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两个独立齐次解。把系数变成函数时，用一个辅助条件消去高阶未知量，再由右端求变动系数。"
+                "prompt_zh": "把两条差函数写出来，检查是否成固定倍数，再与二阶齐次解空间的维数比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一非齐次方程的特解构成线性空间吗？",
+                "prompt_zh": "在正半轴上，$x$ 与 $e^{-x}$ 的比值是常数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "构成，方程是线性的",
-                  "非零右端时不构成，零函数不在其中"
+                  "不是，$xe^x$ 严格递增",
+                  "是，两者在该区间都为正"
                 ],
-                "sub_expected": "非零右端时不构成，零函数不在其中",
+                "sub_expected": "不是，$xe^x$ 严格递增",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12951,7 +13000,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "常数变易法解非标准自由项（如 $y''+y=\\sec x$）二阶常系数方程",
+      "name_zh": "二阶常系数非齐次方程的常数变易法",
       "problem_id": "bank_u_calc_u07_t10_s3",
       "atlas_kc_id": "u_calc.u07.t10.s3",
       "supports_unseen_transfer": true,
@@ -13058,7 +13107,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出过已知点的直线方程，求截距时令相应坐标为零。水平切线和竖直切线须单独处理。"
+              "prompt_zh": "分别写出两条直线的一个方向向量，用正交条件求第二条直线的斜率。"
             },
             {
               "level": 2,
@@ -13208,12 +13257,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "水平切线对应的法线能写成有限斜率直线吗？",
+            "point_zh": "在题设区域是否允许坐标函数中的横坐标为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两族曲线在每个交点正交，若两斜率都有限，它们的乘积是多少？",
+            "point_zh": "若两条切线斜率都非零且有限，取倒数后还要做什么才是垂直方向？",
             "required": true
           }
         ],
@@ -13223,47 +13272,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "若曲线在一点有有限非零切线斜率 $m$，法线斜率是多少？",
-            "action_zh": "切线与法线方向向量点积为零，设法线斜率为 $n$，则 $1+mn=0$。",
-            "why_zh": "切线与法线方向向量点积为零，设法线斜率为 $n$，则 $1+mn=0$。",
+            "prompt_zh": "在 $xy\\ne0$ 处，先求族 $y=kx^2$ 自身的切线斜率，并消去参数。通式是什么？",
+            "action_zh": "求每条曲线的斜率时参数固定，先求导再以纵坐标除以横坐标的平方代替参数。这里尚未转到正交方向。",
+            "why_zh": "求每条曲线的斜率时参数固定，先求导再以纵坐标除以横坐标的平方代替参数。这里尚未转到正交方向。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$-1/m$",
-              "B": "$1/m$",
-              "C": "$-m$ 对所有非零 $m$ 成立",
-              "D": "$m$"
+              "A": "$2y/x$",
+              "B": "$x/(2y)$",
+              "C": "$2x/y$",
+              "D": "$2y$"
             },
             "distractor_misconceptions": {
-              "B": "uc_implicit_y_prime_miss",
+              "B": "uc_inv_func_deriv_var_swap",
               "C": "uc_ode_sep_singular_sol_loss",
-              "D": "uc_inv_func_deriv_var_swap"
+              "D": "uc_implicit_y_prime_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出过已知点的直线方程，求截距时令相应坐标为零。水平切线和竖直切线须单独处理。"
+                "prompt_zh": "把任意常数保持不动，想想代入已知点后如何用坐标表示它。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水平切线对应的法线能写成有限斜率直线吗？",
+                "prompt_zh": "在题设区域是否允许坐标函数中的横坐标为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，法线竖直",
-                  "可以，法线斜率为零"
+                  "允许，只需纵坐标非零",
+                  "不允许，可以用它的平方作分母"
                 ],
-                "sub_expected": "不能，法线竖直",
+                "sub_expected": "不允许，可以用它的平方作分母",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "切线与法线方向向量点积为零，设法线斜率为 $n$，则 $1+mn=0$。 对应结论为“$-1/m$”。"
+                "prompt_zh": "求每条曲线的斜率时参数固定，先求导再以纵坐标除以横坐标的平方代替参数。这里尚未转到正交方向。 对应结论为“$2y/x$”。"
               }
             ]
           },
@@ -13295,18 +13344,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出过已知点的直线方程，求截距时令相应坐标为零。水平切线和竖直切线须单独处理。"
+                "prompt_zh": "先把原斜率换成正交斜率，再分离变量并积分。对候选隐式曲线求导检查斜率乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两族曲线在每个交点正交，若两斜率都有限，它们的乘积是多少？",
+                "prompt_zh": "若两条切线斜率都非零且有限，取倒数后还要做什么才是垂直方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负一，方向向量 $(1,k_1)$ 和 $(1,k_2)$ 点积为零",
-                  "正一，斜率只取倒数就能垂直"
+                  "改变符号，使斜率乘积为负一",
+                  "保持符号不变"
                 ],
-                "sub_expected": "负一，方向向量 $(1,k_1)$ 和 $(1,k_2)$ 点积为零",
+                "sub_expected": "改变符号，使斜率乘积为负一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13453,7 +13502,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写偏离环境值或平衡值的变化率。分离积分后把初值、平衡解与模型允许的范围都代回。"
+              "prompt_zh": "令变化率恒为零，找出哪一个状态使分离时准备拿来当分母的因子消失。"
             },
             {
               "level": 2,
@@ -13603,12 +13652,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "冷却定律中环境温度恒定时，指数衰减的是物体温度还是温差？",
+            "point_zh": "分母被平方之后，倒数求导带来的负号是否也被平方？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "盐水充分混合时，流出盐的速率由什么决定？",
+            "point_zh": "令原函数恒等于二，方程两边各是多少？",
             "required": true
           }
         ],
@@ -13618,47 +13667,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t11.s2",
             "answer_type": "choice",
-            "prompt_zh": "一阶模型 $u'=k(u-a)$ 中 $k$ 为非零常数。分离时若直接除以 $u-a$，必须另查哪条平衡解？",
-            "action_zh": "令右端为零得到 $u=a$，它满足常数函数导数为零，可在 $u=a+Ce^{kt}$ 中取 $C=0$ 得到。",
-            "why_zh": "令右端为零得到 $u=a$，它满足常数函数导数为零，可在 $u=a+Ce^{kt}$ 中取 $C=0$ 得到。",
+            "prompt_zh": "对 $y'=(y-2)^2$，在 $y\\ne2$ 的区间上令 $z=1/(y-2)$，$z'$ 恒等于什么？",
+            "action_zh": "倒数求导带负号，分子中的原导数与分母的平方相消。这个计算只对非平衡分支有效。",
+            "why_zh": "倒数求导带负号，分子中的原导数与分母的平方相消。这个计算只对非平衡分支有效。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$u\\equiv k$ 对任意 $a,k$ 都成立",
-              "B": "$u\\equiv a$",
-              "C": "$u\\equiv a+k$",
-              "D": "$u=a+t$"
+              "A": "$1/(y-2)$",
+              "B": "零",
+              "C": "正一",
+              "D": "负一"
             },
             "distractor_misconceptions": {
-              "A": "uc_ode_linear_int_factor_sign",
-              "C": "uc_ode_superposition_err",
-              "D": "uc_ode_sep_singular_sol_loss"
+              "A": "uc_ode_sep_singular_sol_loss",
+              "B": "uc_ode_superposition_err",
+              "C": "uc_ode_linear_int_factor_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写偏离环境值或平衡值的变化率。分离积分后把初值、平衡解与模型允许的范围都代回。"
+                "prompt_zh": "先对倒数整体求导，再把原方程的右端代入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "冷却定律中环境温度恒定时，指数衰减的是物体温度还是温差？",
+                "prompt_zh": "分母被平方之后，倒数求导带来的负号是否也被平方？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总是温度本身",
-                  "温差"
+                  "不会，负号在分式外",
+                  "会，所有符号都要平方"
                 ],
-                "sub_expected": "温差",
+                "sub_expected": "不会，负号在分式外",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "令右端为零得到 $u=a$，它满足常数函数导数为零，可在 $u=a+Ce^{kt}$ 中取 $C=0$ 得到。 对应结论为“$u\\equiv a$”。"
+                "prompt_zh": "倒数求导带负号，分子中的原导数与分母的平方相消。这个计算只对非平衡分支有效。 对应结论为“负一”。"
               }
             ]
           },
@@ -13690,18 +13739,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写偏离环境值或平衡值的变化率。分离积分后把初值、平衡解与模型允许的范围都代回。"
+                "prompt_zh": "积分得到倒数变量后还原，写明分母不能为零。再检查代换前被排除的常数状态。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "盐水充分混合时，流出盐的速率由什么决定？",
+                "prompt_zh": "令原函数恒等于二，方程两边各是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "初始浓度乘体积流量",
-                  "当前浓度乘体积流量"
+                  "两侧都等于零",
+                  "左侧为零，右侧为四"
                 ],
-                "sub_expected": "当前浓度乘体积流量",
+                "sub_expected": "两侧都等于零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13741,7 +13790,7 @@
       "verified_round": 1,
       "variants_count": 20,
       "unique_stems": 4,
-      "name_zh": "牛顿冷却定律、盐水混合与 Logistic 人口增长模型求解",
+      "name_zh": "牛顿冷却、盐水混合与逻辑斯蒂人口增长模型",
       "atlas_kc_id": "u_calc.u07.t11.s2",
       "problem_id": "bank_u_calc_u07_t11_s2",
       "difficulty_b": 0.0,
@@ -13850,7 +13899,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先解齐次特征方程。对于简谐激励，要比较完整的复指数和特征根，注意有无阻尼。"
+              "prompt_zh": "从指数试解得到二次方程，识别由两个相异实根过渡到共轭根时改变符号的部分。"
             },
             {
               "level": 2,
@@ -14000,12 +14049,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当 $b>0$ 时，非零纯虚数 $i\\omega$ 可能是特征根吗？",
+            "point_zh": "将 $\\cos3t$ 直接代入左端，得到什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "临界阻尼的两个齐次解应该怎样保持独立？",
+            "point_zh": "函数 $t\\sin3t$ 在原点的一阶导数是多少？",
             "required": true
           }
         ],
@@ -14015,47 +14064,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t11.s3",
             "answer_type": "choice",
-            "prompt_zh": "对 $y''+2by'+\\omega_0^2y=0$，$b,\\omega_0>0$，用哪个量的符号可以直接区分三种阻尼？",
-            "action_zh": "特征方程的判别式为 $4(b^2-\\omega_0^2)$，其符号决定两根类型。",
-            "why_zh": "特征方程的判别式为 $4(b^2-\\omega_0^2)$，其符号决定两根类型。",
+            "prompt_zh": "方程 $y''+9y=\\cos3t$ 的激励与齐次方程有什么关系？",
+            "action_zh": "齐次多项式为平方加九，零点是共轭的两个纯虚单根。取余弦对应的正频率恰好匹配其中一个根。",
+            "why_zh": "齐次多项式为平方加九，零点是共轭的两个纯虚单根。取余弦对应的正频率恰好匹配其中一个根。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "B",
             "options": {
-              "A": "$b^2-\\omega_0^2$",
-              "B": "$b^2+\\omega_0^2$",
-              "C": "$2b-\\omega_0^2$",
-              "D": "$b\\omega_0$"
+              "A": "激励频率小于固有角频率九，不会共振",
+              "B": "激励的角频率三对应齐次方程的特征单根 $3i$，会共振",
+              "C": "特征多项式有二重根 $3i$",
+              "D": "右端可直接作为一个特解，因为它本身也是齐次解"
             },
             "distractor_misconceptions": {
-              "B": "uc_ode_char_root_mult",
-              "C": "uc_ode_particular_resonance_k",
+              "A": "uc_ode_particular_resonance_k",
+              "C": "uc_ode_char_root_mult",
               "D": "uc_ode_superposition_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先解齐次特征方程。对于简谐激励，要比较完整的复指数和特征根，注意有无阻尼。"
+                "prompt_zh": "区分固有角频率与它的平方，比较外部激励与齐次解中的频率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $b>0$ 时，非零纯虚数 $i\\omega$ 可能是特征根吗？",
+                "prompt_zh": "将 $\\cos3t$ 直接代入左端，得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，代入后虚部 $2b\\omega$ 非零",
-                  "能，只需令频率等于 $\\omega_0$"
+                  "零，二阶导数与九倍函数抵消",
+                  "原余弦，因频率相同"
                 ],
-                "sub_expected": "不能，代入后虚部 $2b\\omega$ 非零",
+                "sub_expected": "零，二阶导数与九倍函数抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "特征方程的判别式为 $4(b^2-\\omega_0^2)$，其符号决定两根类型。 对应结论为“$b^2-\\omega_0^2$”。"
+                "prompt_zh": "齐次多项式为平方加九，零点是共轭的两个纯虚单根。取余弦对应的正频率恰好匹配其中一个根。 对应结论为“激励的角频率三对应齐次方程的特征单根 $3i$，会共振”。"
               }
             ]
           },
@@ -14087,18 +14136,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先解齐次特征方程。对于简谐激励，要比较完整的复指数和特征根，注意有无阻尼。"
+                "prompt_zh": "寻找带时间因子的特解，代回确定系数后，分别检验初始位移和初始速度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "临界阻尼的两个齐次解应该怎样保持独立？",
+                "prompt_zh": "函数 $t\\sin3t$ 在原点的一阶导数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一项乘以 $t$",
-                  "重复同一个指数两次"
+                  "零，乘积求导的两项都消失",
+                  "三，只算正弦因子的导数"
                 ],
-                "sub_expected": "一项乘以 $t$",
+                "sub_expected": "零，乘积求导的两项都消失",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14244,7 +14293,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把下一期的值单独移到一边。公比的符号决定是否交替，绝对值决定偏差是否趋零。"
+              "prompt_zh": "按时间轴上的相邻两个位置列式，先确定前进一格后的新值和出发时的旧值。"
             },
             {
               "level": 2,
@@ -14394,12 +14443,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "公比为 $-1$ 时，非零初值会趋于零吗？",
+            "point_zh": "当 $a=1$ 且初值非零时，一期和二期的值是否相同？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若递推式为 $y_{t+1}=q y_t$，两步以后的系数是多少？",
+            "point_zh": "若 $a=-1$，任意非零初值以后怎样变化？",
             "required": true
           }
         ],
@@ -14409,47 +14458,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "离散序列 $y_t$ 的一阶向前差分 $\\Delta y_t$ 是哪一个量？",
-            "action_zh": "下一期数值减去本期数值就是一步增量。",
-            "why_zh": "下一期数值减去本期数值就是一步增量。",
+            "prompt_zh": "对 $y_{t+1}+ay_t=0$，关于任意实常数 $a$ 和初值 $y_0$，从零期递推至第三期的通式是什么？",
+            "action_zh": "每前进一期都乘以负的给定系数。三次乘法要保留奇数次产生的负号。",
+            "why_zh": "每前进一期都乘以负的给定系数。三次乘法要保留奇数次产生的负号。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "A",
+            "expected_answer": "D",
             "options": {
-              "A": "$y_{t+1}-y_t$",
-              "B": "$y_t-y_{t+1}$",
-              "C": "$y_{t+1}/y_t$",
-              "D": "$y_{t+1}+y_t$"
+              "A": "$y_3=a^3y_0$",
+              "B": "$y_3=-3ay_0$",
+              "C": "$y_3=a^2y_0$",
+              "D": "$y_3=-a^3y_0$"
             },
             "distractor_misconceptions": {
-              "B": "uc_diff_eq_char_sign",
-              "C": "uc_seq_subseq_conv_err",
-              "D": "coefficient_dropped"
+              "A": "uc_diff_eq_char_sign",
+              "B": "coefficient_dropped",
+              "C": "uc_seq_subseq_conv_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把下一期的值单独移到一边。公比的符号决定是否交替，绝对值决定偏差是否趋零。"
+                "prompt_zh": "依次写出一、二、三期的值，查看符号随期数的奇偶如何变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "公比为 $-1$ 时，非零初值会趋于零吗？",
+                "prompt_zh": "当 $a=1$ 且初值非零时，一期和二期的值是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，因为公比小于 1",
-                  "不会，只是等幅交替"
+                  "相同，系数大小为一",
+                  "不同，二者互为相反数"
                 ],
-                "sub_expected": "不会，只是等幅交替",
+                "sub_expected": "不同，二者互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "下一期数值减去本期数值就是一步增量。 对应结论为“$y_{t+1}-y_t$”。"
+                "prompt_zh": "每前进一期都乘以负的给定系数。三次乘法要保留奇数次产生的负号。 对应结论为“$y_3=-a^3y_0$”。"
               }
             ]
           },
@@ -14481,18 +14530,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把下一期的值单独移到一边。公比的符号决定是否交替，绝对值决定偏差是否趋零。"
+                "prompt_zh": "以偏差绝对值判断是否趋零。要对所有初值成立，需用非零初值测试两个边界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若递推式为 $y_{t+1}=q y_t$，两步以后的系数是多少？",
+                "prompt_zh": "若 $a=-1$，任意非零初值以后怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2q$",
-                  "$q^2$"
+                  "逐期交替并趋于零",
+                  "各期都等于原值"
                 ],
-                "sub_expected": "$q^2$",
+                "sub_expected": "各期都等于原值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14938,7 +14987,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找不随时间变化的平衡值，再写偏差的递推关系。核对计息和还款的先后次序。"
+              "prompt_zh": "平衡要求相邻两期价格相同。用同一个未知数替换这两期价格，再解代数方程。"
             },
             {
               "level": 2,
@@ -15088,12 +15137,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若偏差每期乘以 $-1/2$，会出现什么走势？",
+            "point_zh": "若固定价格为 $q$，移项后 $q+q/2$ 应等于什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "期末还款时，本期利息按哪个本金计算？",
+            "point_zh": "一次迭代后，价格相对固定值的偏差会如何变化？",
             "required": true
           }
         ],
@@ -15103,47 +15152,47 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "若价格满足 $p_{t+1}=b-ap_t$ 且 $a>0$，平衡价格 $p^*$ 是多少？",
-            "action_zh": "在平衡点，下一期与本期价格相同，故 $(1+a)p^*=b$。",
-            "why_zh": "在平衡点，下一期与本期价格相同，故 $(1+a)p^*=b$。",
+            "prompt_zh": "在 $p_{t+1}=12-p_t/2$ 中，暂不指定起价。若相邻两期价格相同，这个固定价格是多少？",
+            "action_zh": "令两侧同为一个价格，移项后价格的总系数为二分之三。这个固定价格与给定起价不必相同。",
+            "why_zh": "令两侧同为一个价格，移项后价格的总系数为二分之三。这个固定价格与给定起价不必相同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
-            "expected_answer": "B",
+            "expected_answer": "D",
             "options": {
-              "A": "$b/(1-a)$",
-              "B": "$b/(1+a)$",
-              "C": "$ab$",
-              "D": "$b-a$"
+              "A": "十二",
+              "B": "二十四",
+              "C": "六",
+              "D": "八"
             },
             "distractor_misconceptions": {
-              "A": "uc_diff_eq_char_sign",
-              "C": "uc_econ_demand_elasticity_err",
-              "D": "coefficient_dropped"
+              "A": "uc_econ_demand_elasticity_err",
+              "B": "uc_diff_eq_char_sign",
+              "C": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找不随时间变化的平衡值，再写偏差的递推关系。核对计息和还款的先后次序。"
+                "prompt_zh": "先不要使用给定初值。用相同字母表示连续两期价格，解出不动点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若偏差每期乘以 $-1/2$，会出现什么走势？",
+                "prompt_zh": "若固定价格为 $q$，移项后 $q+q/2$ 应等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偏差同号单调递减",
-                  "围绕均衡值交替收敛"
+                  "十二，由常数项决定",
+                  "四，由初始价格决定"
                 ],
-                "sub_expected": "围绕均衡值交替收敛",
+                "sub_expected": "十二，由常数项决定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在平衡点，下一期与本期价格相同，故 $(1+a)p^*=b$。 对应结论为“$b/(1+a)$”。"
+                "prompt_zh": "令两侧同为一个价格，移项后价格的总系数为二分之三。这个固定价格与给定起价不必相同。 对应结论为“八”。"
               }
             ]
           },
@@ -15175,18 +15224,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找不随时间变化的平衡值，再写偏差的递推关系。核对计息和还款的先后次序。"
+                "prompt_zh": "从给定起价迭代两次，或将价格与固定价格的差每次乘相同倍数。留意期数从零起算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "期末还款时，本期利息按哪个本金计算？",
+                "prompt_zh": "一次迭代后，价格相对固定值的偏差会如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先扣除本期还款额的余额",
-                  "期初欠款"
+                  "符号不变且绝对值减半",
+                  "符号相反且绝对值减半"
                 ],
-                "sub_expected": "期初欠款",
+                "sub_expected": "符号相反且绝对值减半",
                 "sub_checker": "check_closed_choice"
               },
               {

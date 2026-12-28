@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from ..shell import (
@@ -17,21 +19,23 @@ from ..shell import (
 )
 
 
+@cache
+def _kit_english() -> dict[str, Any]:
+    """Read only packaged, authored labels. The template ID is a dictionary key."""
+    path = Path(__file__).resolve().parents[2] / "subjects" / "u_calc" / "kit_en.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
 
 def _bilingual_script(
     script: str,
-    *,
-    labels: list[str],
-    texts: dict[str, str | list[str]],
-    aria: dict[str, str],
+    template_id: str,
 ) -> str:
-    """Supply mathematical English where the shell translates after building.
-
-    The shell sets the document language before the first script runs. Leave
-    all controls in place so their values and listeners survive a mode change.
-    Only constant, author-written strings are supplied here.
-    """
-    copy = json.dumps([labels, texts, aria], ensure_ascii=False).replace("<", "\\u003c")
+    """Set English copy before attaching controls without altering any sibling view."""
+    book = _kit_english()
+    view = book["templates"][template_id]
+    texts = view["texts"].copy()
+    messages = [view["labels"], texts, view["aria"]]
+    copy = json.dumps(messages, ensure_ascii=False).replace("<", "\\u003c")
     return (
         """(function(){
 var inEnglish = document.documentElement && document.documentElement.lang === 'en';
@@ -202,46 +206,7 @@ o4.textContent=(jump?(inEnglish?'Left limit 1.5, right limit 2.5':'左极限 1.5
         title="函数极限 ε-δ 去心邻域与误差带模拟器",
         subtitle="拖动 ε 与 δ 观察可去间断、跳跃间断与量词先后顺序",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Function", "Tolerance ε", "Radius δ"],
-            texts={
-                'head title, .kit-head h1': "Limits and ε–δ neighborhoods",
-                '.kit-sub': "Choose ε, then vary δ to compare a removable discontinuity with a jump.",
-                '#ue-fn [data-val="linear"]': "Continuous f=x+1",
-                '#ue-fn [data-val="removable"]': "Removable",
-                '#ue-fn [data-val="jump"]': "Jump",
-                '#ue-reset': "Reset",
-                '.lk-kpi > span': [
-                    "Tolerance ε",
-                    "Radius δ",
-                    "Band test",
-                ],
-                '#ue-k-s': "Inside ✓",
-                'svg title': "Testing a limit on a punctured neighborhood",
-                'desc': "Fix the band L±ε, then choose 0<|x−1|<δ. The value f(1) does not affect the limit.",
-                '#ue-dtag': "0<|x−1|<δ",
-                '#ue-st-svg': "Test passed ✓",
-                'figcaption': "For every ε > 0 we must find a δ(ε) > 0. The condition 0 < |x−x₀| < δ excludes x₀, so f(x₀) is irrelevant.",
-                'summary': "Show the reasoning",
-                '.ve-cap > li': [
-                    "First fix L±ε. Choose δ so the whole graph in the punctured neighborhood lies strictly within the band.",
-                    "The filled point at x₀ has moved up, but the values around it still approach L. The limit exists.",
-                    "The two one-sided limits differ by 1. For ε ≤ 0.5 no positive δ works. There is no two-sided limit.",
-                ],
-                '#ue-eps-r': "ε",
-                '#ue-dstar': "Largest allowable δ",
-                '#ue-dev': "Supremum of the error",
-                '#ue-status': "Testing the band",
-            },
-            aria={
-                '#ue-fn': "Select a function near the limit point",
-                '#ue-eps': "Adjust the tolerance ε",
-                '#ue-delta': "Adjust the radius δ",
-                '#ue-reset': "Reset the controls",
-                'svg.ve-svg': "Explore the ε and δ bands",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_eps_delta_v1"),
     )
 
 
@@ -409,45 +374,7 @@ function upd(){
         title="泰勒逼近、收敛壁垒与加减相消检验仪",
         subtitle="调节展开阶数 n 与评估点 x₀，对比余项缩减、ln(1+x) 收敛半径与相消伪零陷阱",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Function", "Order n", "Point x₀", "Check (x−sin x)/x³"],
-            texts={
-                'head title, .kit-head h1': "Taylor approximation and cancellation",
-                '.kit-sub': "Vary n and x₀ to see how the remainder changes, where the series for ln(1+x) converges and which term survives cancellation.",
-                '#ut-reset': "Reset",
-                '.lk-kpi > span': [
-                    "Order n",
-                    "Error |Rₙ(x₀)|",
-                    "Sine test",
-                ],
-                '#ut-k-c': "Enough terms",
-                'svg title': "Taylor error, convergence and cancellation",
-                'desc': "Compare f, its tangent and Tₙ. The gap between f and Tₙ is |Rₙ|.",
-                'text[x="56"][y="34"]': "f and T₁",
-                '#ut-wtxt': "Tₙ and |Rₙ|",
-                '#ut-ztxt': "Keep x³/6 in x−sin x",
-                'figcaption': "Locally f(x) = Tₙ(x) + o(xⁿ). Equivalent infinitesimals can replace factors in products or quotients with a nonzero denominator near 0. After cancellation, expand to the first surviving term.",
-                'summary': "Show the reasoning",
-                '.ve-cap > li': [
-                    "Check the error order near zero. Raising the order need not reduce the error at every fixed point. The vertical scale adjusts automatically. The dot marks f and the diamond marks Tₙ.",
-                    "The Maclaurin series of ln(1+x) converges on (−1, 1]. For x > 1 the series diverges, although each finite polynomial has a value.",
-                    "Replacing sin x by x in (x−sin x)/x³ gives a spurious zero. The cubic term gives the limit 1/6.",
-                ],
-                '#ut-ord': "Order n",
-                '#ut-poly': "Polynomial Tₙ",
-                '#ut-err': "Absolute error",
-                '#ut-cancel': "Cancellation test",
-            },
-            aria={
-                '#ut-fn': "Select a function for the Maclaurin expansion",
-                '#ut-n': "Change the Taylor order n",
-                '#ut-x': "Change the evaluation point x₀",
-                '#ut-zoom': "Show how cancellation affects the quotient",
-                '#ut-reset': "Reset the controls",
-                'svg.ve-svg': "Compare the Taylor polynomial with the function",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_taylor_approx_v1"),
     )
 
 
@@ -636,45 +563,7 @@ def _build_ucalc_riemann_rev_3d(params: dict[str, Any]) -> str:
         title="黎曼和细分与旋转体垫圈/柱壳微元视图",
         subtitle="对比有向代数面积、偏置旋转轴下圆盘垫圈法与柱壳法微元公式",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Intervals n", "Axis c"],
-            texts={
-                'head title, .kit-head h1': "Riemann sums, washers and shells",
-                '.kit-sub': "Compare signed areas and two ways to compute volumes about a shifted axis.",
-                '#ur-mode [data-val="riemann"]': "Riemann sum",
-                '#ur-mode [data-val="washer"]': "Washers",
-                '#ur-mode [data-val="shell"]': "Shells",
-                '#ur-rule [data-val="left"]': "Left",
-                '#ur-rule [data-val="mid"]': "Middle",
-                '#ur-rule [data-val="right"]': "Right",
-                '#ur-reset': "Reset",
-                '#ur-n-r': "Intervals",
-                '#ur-sn': "Sum Sₙ",
-                '#ur-exact': "Integral I",
-                '#ur-rel': "Relative error",
-                'svg title': "Riemann sums, washers and cylindrical shells",
-                'desc': "The left plot colors positive and negative areas separately. The right plot shows the geometry of the volume element.",
-                '#ur-axlbl': "Axis",
-                '#ur-steplbl': "Partition",
-                '#ur-ztitle': "Volume element",
-                'figcaption': "A definite integral counts area below the axis as negative. Rotate 0 ≤ x ≤ 1, x² ≤ y ≤ √x. Use perpendicular slices for washers and parallel strips for shells. Measure each radius from the axis.",
-                'summary': "Show the reasoning",
-                '.ve-cap > li': [
-                    "Rectangles below the x-axis contribute negative terms to Sₙ. Here the signed area is smaller than the total geometric area.",
-                    "A perpendicular slice gives dV = π(R²−r²) dx. Squaring the difference of the radii would give the wrong area.",
-                    "A thin shell unrolls to length 2πR, height h and thickness dr. Where the axis cuts the region, take the union of height intervals at each radius to avoid double counting.",
-                ],
-            },
-            aria={
-                '#ur-mode': "Select a Riemann sum or volume element",
-                '#ur-n': "Change the number of intervals",
-                '#ur-rule': "Select the sample point",
-                '#ur-c': "Shift the axis of revolution",
-                '#ur-reset': "Reset the controls",
-                'svg.ve-svg': "Signed rectangles and slices of a solid of revolution",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_riemann_rev_3d_v1"),
     )
 
 
@@ -852,50 +741,5 @@ bnd.textContent=point?(inEnglish?'Endpoints coincide, length 0':'边界相切或
         title="二重积分穿线定限与极坐标雅可比微元仪",
         subtitle="切换区域与 X型/Y型/极坐标扫描次序，实时定位穿入穿出上下限",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            labels=["Region D", "Sweep", "Outer variable"],
-            texts={
-                'head title, .kit-head h1': "Double integrals and the polar Jacobian",
-                '.kit-sub': "Choose a region, then sweep a vertical line, horizontal line or polar ray to find the bounds.",
-                '#ud-reg [data-val="triangle"]': "Triangle",
-                '#ud-reg [data-val="parabola"]': "Parabola and line",
-                '#ud-reg [data-val="ecc_circle"]': "Offset disk",
-                '#ud-reg [data-val="annulus"]': "Quarter annulus",
-                '#ud-scan [data-val="x_type"]': "Vertical",
-                '#ud-scan [data-val="y_type"]': "Horizontal",
-                '#ud-scan [data-val="polar"]': "Polar rays",
-                '#ud-reset': "Reset",
-                '.lk-kpi > span': [
-                    "Outer variable",
-                    "Entry / exit",
-                    "Jacobian",
-                ],
-                '#ud-k-jac': "r (polar)",
-                'svg title': "Bounds for double integrals",
-                'desc': "Trace the entry and exit of each slice. The offset disk uses −π/2 ≤ θ ≤ π/2. The area element is r dr dθ.",
-                '#ud-dnote': "Region D",
-                '#ud-bnd': "Entry → exit",
-                'text[x="505"][y="92"]': "Area element",
-                '#ud-elbl1': "Arc r dθ, width dr",
-                'figcaption': "Choose the outer bounds first. The first and last intersections of each slice give the inner bounds here. For a > 0 the disk (x−a)²+y² ≤ a² lies in the right half-plane, with −π/2 ≤ θ ≤ π/2.",
-                'summary': "Show the reasoning",
-                '.ve-cap > li': [
-                    "A vertical slice enters at the lower boundary and leaves at the upper one. Split the integral where a boundary formula changes.",
-                    "A polar ray starts at the origin. A thin sector has arc length r dθ and width dr, giving area r dr dθ.",
-                    "For r = 2a cos θ with a > 0, use −π/2 ≤ θ ≤ π/2. Both [0, 2π] and [0, π] would include negative radii.",
-                ],
-                '#ud-outer': "Outer angle",
-                '#ud-lo': "Lower bound",
-                '#ud-hi': "Upper bound",
-                '#ud-jac': "Jacobian",
-            },
-            aria={
-                '#ud-reg': "Choose an integration region",
-                '#ud-scan': "Choose the order or use polar coordinates",
-                '#ud-pos': "Move the outer coordinate",
-                '#ud-reset': "Reset the controls",
-                'svg.ve-svg': "Switching the order of a double integral and finding the polar Jacobian",
-            },
-        ),
+        script_js=_bilingual_script(js, "ucalc_double_int_polar_v1"),
     )

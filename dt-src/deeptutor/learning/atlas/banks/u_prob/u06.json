@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清概率、均值和平方偏差的期望，三者受极端值的影响不同。"
+              "prompt_zh": "比较两种检验次序。可以先给一个很小但固定的容差，再让序列下标增长，想想只看一种容差会漏掉什么。"
             },
             {
               "level": 2,
@@ -188,14 +188,14 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "设独立随机变量序列 $X_n$ 满足 $P(X_n = n) = \\frac{1}{n}$，$P(X_n = 0) = 1 - \\frac{1}{n}$。检验 $X_n$ 是否依概率收敛于 $0$ 以及其期望 $E(X_n)$ 的极限。",
-        "expected_answer": "$X_n \\xrightarrow{P} 0$，但 $E(X_n) = 1 \\not\\to 0$，可见依概率收敛未必推出期望收敛",
-        "final_answer": "$X_n \\xrightarrow{P} 0$，但 $E(X_n) = 1 \\not\\to 0$，可见依概率收敛未必推出期望收敛",
+        "expected_answer": "$X_n\\xrightarrow{P}0$，但 $E(X_n)=1$ 不趋于极限变量的期望零",
+        "final_answer": "$X_n\\xrightarrow{P}0$，但 $E(X_n)=1$ 不趋于极限变量的期望零",
         "action_zh": "固定正阈值后，偏差概率最终是 $1/n$。但均值为一，二阶矩为 $n$，均值不趋零，均方收敛也不成立。",
         "why_zh": "固定正阈值后，偏差概率最终是 $1/n$。但均值为一，二阶矩为 $n$，均值不趋零，均方收敛也不成立。",
         "final_options": [
           {
             "key": "A",
-            "text": "$X_n \\xrightarrow{P} 0$，但 $E(X_n) = 1 \\not\\to 0$，可见依概率收敛未必推出期望收敛",
+            "text": "$X_n\\xrightarrow{P}0$，但 $E(X_n)=1$ 不趋于极限变量的期望零",
             "misconception_code": "",
             "is_correct": "true"
           },
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $Y_n=1/n$，它能否依概率收敛于零？",
+            "point_zh": "计算事件概率时，给每个取值的概率乘上哪种权重？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "几乎必然收敛是否足以推出依概率收敛？",
+            "point_zh": "一个极少发生的事件若取值同步增大，能否仅凭概率趋零断定它对期望的贡献趋零？",
             "required": true
           }
         ],
@@ -243,7 +243,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "若随机变量 $Y$ 以概率 $p$ 取 $b>0$，其余取零，对 $0<\\varepsilon<b$，偏差概率 $P(|Y|\\ge\\varepsilon)$ 为何？",
+            "prompt_zh": "令 $b>0$，$0<p<1$。变量 $Y$ 以概率 $p$ 取 $b$，其余取零。对任意 $0<\\varepsilon<b$，哪条通式给出 $P(|Y|\\ge\\varepsilon)$？",
             "action_zh": "超过或等于阈值的事件就是取到正值，计算概率无需乘这个取值。",
             "why_zh": "超过或等于阈值的事件就是取到正值，计算概率无需乘这个取值。",
             "checker": "choice.exact_with_misconception",
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清概率、均值和平方偏差的期望，三者受极端值的影响不同。"
+                "prompt_zh": "把两个可能的取值分别代入事件，画出落在阈值外的点。求的是这些点的总质量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $Y_n=1/n$，它能否依概率收敛于零？",
+                "prompt_zh": "计算事件概率时，给每个取值的概率乘上哪种权重？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，任何固定正阈值最终都会大于它",
-                  "不能，每一项都不为零"
+                  "乘上随机变量在该处的实际取值",
+                  "落入事件取一，未落入取零"
                 ],
-                "sub_expected": "能，任何固定正阈值最终都会大于它",
+                "sub_expected": "落入事件取一，未落入取零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -301,7 +301,7 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "$X_n \\xrightarrow{P} 0$，但 $E(X_n) = 1 \\not\\to 0$，可见依概率收敛未必推出期望收敛",
+              "A": "$X_n\\xrightarrow{P}0$，但 $E(X_n)=1$ 不趋于极限变量的期望零",
               "B": "$X_n$ 不依概率收敛于 $0$，因为 $E(X_n) = 1 \\neq 0$",
               "C": "$X_n \\xrightarrow{P} 1$，因为期望恒为 $1$",
               "D": "$X_n$ 既依概率收敛于 $0$ 又均方收敛于 $0$"
@@ -315,24 +315,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清概率、均值和平方偏差的期望，三者受极端值的影响不同。"
+                "prompt_zh": "固定任一正容差，让下标超过它。分别列表计算偏离事件的概率、一阶矩和二阶矩，再独立求极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "几乎必然收敛是否足以推出依概率收敛？",
+                "prompt_zh": "一个极少发生的事件若取值同步增大，能否仅凭概率趋零断定它对期望的贡献趋零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足以，偏差事件的指示变量有界且几乎处处趋零",
-                  "不足，还要各项具有同一分布"
+                  "能，取值大小不影响期望的极限",
+                  "不能，需要考察取值和概率的乘积"
                 ],
-                "sub_expected": "足以，偏差事件的指示变量有界且几乎处处趋零",
+                "sub_expected": "不能，需要考察取值和概率的乘积",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "固定正阈值后，偏差概率最终是 $1/n$。但均值为一，二阶矩为 $n$，均值不趋零，均方收敛也不成立。 对应结论为“$X_n \\xrightarrow{P} 0$，但 $E(X_n) = 1 \\not\\to 0$，可见依概率收敛未必推出期望收敛”。"
+                "prompt_zh": "固定正阈值后，偏差概率最终是 $1/n$。但均值为一，二阶矩为 $n$，均值不趋零，均方收敛也不成立。 对应结论为“$X_n\\xrightarrow{P}0$，但 $E(X_n)=1$ 不趋于极限变量的期望零”。"
               }
             ]
           }
@@ -754,7 +754,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t01.s3",
           "answer_type": "choice",
-          "prompt_zh": "独立重复投掷同一枚公平硬币，前十次全是正面。将投掷总次数增加到 $n>10$，已知的十个正面对最终正面频率贡献多少？",
+          "prompt_zh": "独立投掷公平硬币，前十次全是正面。将总次数增加到 $n>10$，哪条通式给出已知的十个正面对最终正面频率的贡献？",
           "action_zh": "计算总频率时分母为全部试验次数，十个既定结果对分子的贡献固定，不随总次数增长。",
           "why_zh": "计算总频率时分母为全部试验次数，十个既定结果对分子的贡献固定，不随总次数增长。",
           "checker": "choice.exact_with_misconception",
@@ -777,7 +777,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分过去记录在总频率中的权重与未来一次试验的条件概率。"
+              "prompt_zh": "把最终正面次数分成已经观测到的部分和以后新增的部分，两者需用同一个分母换成总频率。"
             },
             {
               "level": 2,
@@ -831,13 +831,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "重新独立投掷公平硬币 $n$ 次，正面次数减去 $n/2$ 的方差是多少？",
+              "prompt_zh": "重新独立投掷公平硬币 $n\\ge2$ 次，正面次数减去 $n/2$ 的方差是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/(4n)$",
-                "$n/4$"
+                "$n/4$，减常数不改计数的方差",
+                "$1/(4n)$，等于正面频率的方差"
               ],
-              "sub_expected": "$n/4$",
+              "sub_expected": "$n/4$，减常数不改计数的方差",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -927,12 +927,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "大数定律要求反方向的结果在短期内补足差额吗？",
+            "point_zh": "后一次投掷结果能改变前十次是否全为正面这一事实吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "重新独立投掷公平硬币 $n$ 次，正面次数减去 $n/2$ 的方差是多少？",
+            "point_zh": "总次数越来越大时，固定的一段历史占全部记录的比重怎样变化？",
             "required": true
           }
         ],
@@ -942,7 +942,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "若 $A$ 表示前十次全为正面，$B$ 表示第十一次为反面，在独立抛掷中 $P(AB)$ 如何计算？",
+            "prompt_zh": "独立投掷同一枚公平硬币。记 $A$ 为前十次全是正面，$B$ 为第十一次为反面，试验开始前怎样计算交事件的概率 $P(AB)$？",
             "action_zh": "两个事件分别由互不重叠的独立试验决定，可以用概率乘法。",
             "why_zh": "两个事件分别由互不重叠的独立试验决定，可以用概率乘法。",
             "checker": "choice.exact_with_misconception",
@@ -965,18 +965,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分过去记录在总频率中的权重与未来一次试验的条件概率。"
+                "prompt_zh": "将交事件写成一个长度固定的正反面序列，分别确定前十位和最后一位的概率，再考虑它们之间是否互相影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "大数定律要求反方向的结果在短期内补足差额吗？",
+                "prompt_zh": "后一次投掷结果能改变前十次是否全为正面这一事实吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要求，固定次数的影响会逐渐减小",
-                  "要求，长期频率必须靠下一段纠偏"
+                  "不能，这两个事件分别只取决于不同批次的独立投掷",
+                  "能，必须为整段序列预留一半的反面"
                 ],
-                "sub_expected": "不要求，固定次数的影响会逐渐减小",
+                "sub_expected": "不能，这两个事件分别只取决于不同批次的独立投掷",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1014,18 +1014,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分过去记录在总频率中的权重与未来一次试验的条件概率。"
+                "prompt_zh": "把下一次的条件概率与很长一段序列中的相对频率分开。检查大数定律对哪一个量给出了极限结论。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重新独立投掷公平硬币 $n$ 次，正面次数减去 $n/2$ 的方差是多少？",
+                "prompt_zh": "总次数越来越大时，固定的一段历史占全部记录的比重怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n/4$",
-                  "$1/(4n)$"
+                  "保持一半，公平性决定这段记录的权重",
+                  "趋于零，分子固定而分母增大"
                 ],
-                "sub_expected": "$n/4$",
+                "sub_expected": "趋于零，分子固定而分母增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1050,7 +1050,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "重新独立投掷公平硬币 $n$ 次，正面次数减去 $n/2$ 的方差是多少？",
+          "point_zh": "重新独立投掷公平硬币 $n\\ge2$ 次，正面次数减去 $n/2$ 的方差是多少？",
           "required": true
         }
       ],
@@ -1176,7 +1176,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先减去各自的期望，再检查总方差除以样本量平方后的极限。"
+              "prompt_zh": "在和的方差展开式中，把相同下标与不同下标的乘积分开，检查不相关条件可以消去哪些项。"
             },
             {
               "level": 2,
@@ -1326,12 +1326,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "方差一致有界是否要求所有变量有同一方差？",
+            "point_zh": "从第一项到第 $n$ 项，首项与末项的期望之和是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若变量之间有关联，估计和的方差还需留意哪些项？",
+            "point_zh": "若一个序列依概率趋零，把每项都加上固定的正数后，极限会怎样？",
             "required": true
           }
         ],
@@ -1341,7 +1341,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $E(X_i)=i$，则前 $n$ 项平均值的期望是多少？",
+            "prompt_zh": "令 $E(X_i)=i$，记前 $n$ 项的算术平均为 $\\bar X_n$。哪个通式给出 $E(\\bar X_n)$？",
             "action_zh": "先将一到 $n$ 相加，再除以 $n$。均值的期望不必固定为某一常数。",
             "why_zh": "先将一到 $n$ 相加，再除以 $n$。均值的期望不必固定为某一常数。",
             "checker": "choice.exact_with_misconception",
@@ -1364,18 +1364,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先减去各自的期望，再检查总方差除以样本量平方后的极限。"
+                "prompt_zh": "先用期望线性性，把前几项的期望从小到大写出。首尾配对求和后别忘记换成平均。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方差一致有界是否要求所有变量有同一方差？",
+                "prompt_zh": "从第一项到第 $n$ 项，首项与末项的期望之和是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要求，方差必须处处相等",
-                  "不要求，只需一个统一的有限上界"
+                  "$n$，序号由零开始",
+                  "$n+1$，序号由一开始"
                 ],
-                "sub_expected": "不要求，只需一个统一的有限上界",
+                "sub_expected": "$n+1$，序号由一开始",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1413,18 +1413,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先减去各自的期望，再检查总方差除以样本量平方后的极限。"
+                "prompt_zh": "先找出平均值自己的中心，再算离开这个中心的波动。若换成另一个中心，还要检查两中心之差是否消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若变量之间有关联，估计和的方差还需留意哪些项？",
+                "prompt_zh": "若一个序列依概率趋零，把每项都加上固定的正数后，极限会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "各均值的立方和",
-                  "不同下标的协方差"
+                  "仍为零，固定常数会被大样本消掉",
+                  "平移同样的量，不再是零"
                 ],
-                "sub_expected": "不同下标的协方差",
+                "sub_expected": "平移同样的量，不再是零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1550,7 +1550,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t02.s2",
           "answer_type": "choice",
-          "prompt_zh": "要用切比雪夫不等式证明平均值依概率趋零，应考察下列哪个量作为平均值的方差？",
+          "prompt_zh": "对任意实数 $\\alpha$ 和正整数 $n$，下列哪个式子恒等于 $D(Y_n)$，可用于切比雪夫估计？",
           "action_zh": "两两不相关使总方差可加，样本平均时系数为 $1/n$，对方差的影响为 $1/n^2$。",
           "why_zh": "两两不相关使总方差可加，样本平均时系数为 $1/n$，对方差的影响为 $1/n^2$。",
           "checker": "choice.exact_with_misconception",
@@ -1573,7 +1573,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清方差充分判据和收敛本身，尤其检验临界指数。"
+              "prompt_zh": "核对求和时的交叉项以及提取公因子时的幂次。把求和与平均的两步分开写。"
             },
             {
               "level": 2,
@@ -1627,13 +1627,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对 $\\alpha=1$，一到 $n$ 的方差总和是多少？",
+              "prompt_zh": "设 $\\alpha=1$ 且 $n\\ge2$，从第一项到第 $n$ 项的方差之和是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n^2$",
-                "$n(n+1)/2$"
+                "$n(n+1)/2$，各项方差组成等差数列",
+                "$n^2$，用最后一项的方差乘项数"
               ],
-              "sub_expected": "$n(n+1)/2$",
+              "sub_expected": "$n(n+1)/2$，各项方差组成等差数列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1723,12 +1723,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "方差不趋零是否足以排除依概率收敛？",
+            "point_zh": "不假设独立时，$P(A\\cup B)$ 与 $P(A)+P(B)$ 相比怎样？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对 $\\alpha=1$，一到 $n$ 的方差总和是多少？",
+            "point_zh": "若某条路径从一项起恒为零，这条路径的前 $n$ 项平均会怎样？",
             "required": true
           }
         ],
@@ -1738,7 +1738,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t02.s2",
             "answer_type": "choice",
-            "prompt_zh": "若事件 $A_k$ 满足 $P(A_k)=1/k^2$，哪一个上界可用来证明后期再有事件发生的概率趋零？",
+            "prompt_zh": "若 $P(A_k)=1/k^2$，不要求事件独立。对任意正整数 $m$，下列哪条普遍成立的上界能证明从第 $m$ 项起至少一个事件发生的概率趋零？",
             "action_zh": "用并集的概率上界，收敛级数的尾和趋零，不需要各事件独立。",
             "why_zh": "用并集的概率上界，收敛级数的尾和趋零，不需要各事件独立。",
             "checker": "choice.exact_with_misconception",
@@ -1761,18 +1761,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清方差充分判据和收敛本身，尤其检验临界指数。"
+                "prompt_zh": "把至少一次发生写成从某个下标开始的并集。即使事件重叠，也可用逐项的概率控制。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方差不趋零是否足以排除依概率收敛？",
+                "prompt_zh": "不假设独立时，$P(A\\cup B)$ 与 $P(A)+P(B)$ 相比怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不够，极罕见的大取值可支配二阶矩",
-                  "足够，方差条件是必要条件"
+                  "必定等于后者，概率对任意两个事件可加",
+                  "不超过后者，重复部分在后者中被多计一次"
                 ],
-                "sub_expected": "不够，极罕见的大取值可支配二阶矩",
+                "sub_expected": "不超过后者，重复部分在后者中被多计一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1810,18 +1810,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清方差充分判据和收敛本身，尤其检验临界指数。"
+                "prompt_zh": "分别走两条路。对二阶矩要用非零取值的平方，对逐条路径则要判断非零项能否无限次出现。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $\\alpha=1$，一到 $n$ 的方差总和是多少？",
+                "prompt_zh": "若某条路径从一项起恒为零，这条路径的前 $n$ 项平均会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n(n+1)/2$",
-                  "$n^2$"
+                  "趋零，分子最终为固定有限和",
+                  "只要前面出现过非零值，平均就不会趋零"
                 ],
-                "sub_expected": "$n(n+1)/2$",
+                "sub_expected": "趋零，分子最终为固定有限和",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1846,7 +1846,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "对 $\\alpha=1$，一到 $n$ 的方差总和是多少？",
+          "point_zh": "设 $\\alpha=1$ 且 $n\\ge2$，从第一项到第 $n$ 项的方差之和是多少？",
           "required": true
         }
       ],
@@ -2248,7 +2248,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "成功频率的期望和方差分别是什么？",
+          "prompt_zh": "在独立重复试验下，成功频率 $f_n$ 的期望和方差分别由哪组通式给出？",
           "action_zh": "成功数的均值与方差均随样本量成比例增加，改为频率后，均值除以 $n$、方差除以 $n^2$。",
           "why_zh": "成功数的均值与方差均随样本量成比例增加，改为频率后，均值除以 $n$、方差除以 $n^2$。",
           "checker": "choice.exact_with_misconception",
@@ -2271,7 +2271,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将频率看作指标变量的平均值，检验它偏离目标的概率。"
+              "prompt_zh": "先写成功次数的分布，分别求它的均值和方差，再看除以总次数对这两个量的作用有何不同。"
             },
             {
               "level": 2,
@@ -2421,12 +2421,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "当 $p$ 为无理数时，有限次频率能否恰好等于它？",
+            "point_zh": "若把图形和目标同时按比例放大，均匀投点的命中概率会改变吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "相同的成功率是否保证各次试验相互独立？",
+            "point_zh": "内切圆与正方形的哪一个长度相等？",
             "required": true
           }
         ],
@@ -2436,7 +2436,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "将一次随机投点是否落在指定区域视为零一结果，必须用什么量来表示一次命中的概率？投点在整个平面区域内按面积均匀分布。",
+            "prompt_zh": "在面积有限且为正的平面区域内按面积均匀投点，目标子区域的面积严格介于零与总面积之间，两区域均有有限正周长。哪条通式给出一次命中的概率？",
             "action_zh": "按面积均匀意味着等面积部分被命中的概率相同，再将总概率归一。",
             "why_zh": "按面积均匀意味着等面积部分被命中的概率相同，再将总概率归一。",
             "checker": "choice.exact_with_misconception",
@@ -2459,18 +2459,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将频率看作指标变量的平均值，检验它偏离目标的概率。"
+                "prompt_zh": "试着把整个投点区域分成面积相等的小块。哪些块应分得相同的概率，所有小块的概率之和是多少？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $p$ 为无理数时，有限次频率能否恰好等于它？",
+                "prompt_zh": "若把图形和目标同时按比例放大，均匀投点的命中概率会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，有限次频率为有理数",
-                  "能，样本量充分大就可以"
+                  "不会，两部分的面积同时乘同一倍数",
+                  "会，目标面积增加就一定提高命中率"
                 ],
-                "sub_expected": "不能，有限次频率为有理数",
+                "sub_expected": "不会，两部分的面积同时乘同一倍数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2508,18 +2508,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将频率看作指标变量的平均值，检验它偏离目标的概率。"
+                "prompt_zh": "先由边长确定内切圆半径，再求一次命中的概率。将大数定律用于命中指标的平均，最后处理估计量前的常数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同的成功率是否保证各次试验相互独立？",
+                "prompt_zh": "内切圆与正方形的哪一个长度相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不保证，各次结果可以完全相同",
-                  "保证，每次边缘概率都一样"
+                  "圆的直径与正方形边长相等",
+                  "圆的半径与正方形边长相等"
                 ],
-                "sub_expected": "不保证，各次结果可以完全相同",
+                "sub_expected": "圆的直径与正方形边长相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2668,7 +2668,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单独检查一阶绝对矩，不要把标准化和所需的二阶矩条件移用到样本平均。"
+              "prompt_zh": "回想样本平均所逼近的是哪一阶矩，再区分通常意义下的有限期望与截断后的对称抵消。"
             },
             {
               "level": 2,
@@ -2818,12 +2818,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否仅凭分布的对称性断定均值存在？",
+            "point_zh": "对 $t^{-3/2}$ 求原函数，新的幂指数是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "辛钦大数定律本身能保证任意固定样本量下的精确正态性吗？",
+            "point_zh": "若样本总在一及其右侧，在 $0<t<1$ 时，生存函数取什么值？",
             "required": true
           }
         ],
@@ -2856,18 +2856,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单独检查一阶绝对矩，不要把标准化和所需的二阶矩条件移用到样本平均。"
+                "prompt_zh": "将上限暂记为 $R$，先在有限区间内作幂函数积分，再让 $R$ 增大。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否仅凭分布的对称性断定均值存在？",
+                "prompt_zh": "对 $t^{-3/2}$ 求原函数，新的幂指数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，两侧总会自动相消",
-                  "不能，对称分布也可能有重尾"
+                  "$-5/2$，幂指数减一",
+                  "$-1/2$，幂指数加一"
                 ],
-                "sub_expected": "不能，对称分布也可能有重尾",
+                "sub_expected": "$-1/2$，幂指数加一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2905,18 +2905,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单独检查一阶绝对矩，不要把标准化和所需的二阶矩条件移用到样本平均。"
+                "prompt_zh": "用整个非负半轴上的尾积分求一阶矩。分界点左边也有面积，再多乘一个 $t$ 检查二阶矩的可积性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "辛钦大数定律本身能保证任意固定样本量下的精确正态性吗？",
+                "prompt_zh": "若样本总在一及其右侧，在 $0<t<1$ 时，生存函数取什么值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，取平均就会正态化",
-                  "不能，该定理给出依概率收敛"
+                  "零，阈值位于支持集之外",
+                  "一，取值必大于该阈值"
                 ],
-                "sub_expected": "不能，该定理给出依概率收敛",
+                "sub_expected": "一，取值必大于该阈值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3042,7 +3042,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "设 $g$ 在 $[a,b]$ 上绝对可积，估计 $\\int_a^b g(x)\\,dx$ 时应如何使用 $\\bar Y_n$？",
+          "prompt_zh": "设 $g$ 在 $[a,b]$ 上绝对可积，$\\bar Y_n$ 是 $n$ 个函数值的算术平均。要得到 $\\int_a^b g(x)\\,dx$ 的无偏估计，对任意 $a<b$ 和这样的 $g$ 都可怎样处理 $\\bar Y_n$？",
           "action_zh": "均匀密度在区间上为区间长度的倒数。以样本均值估计函数期望时，还要乘回区间长度。",
           "why_zh": "均匀密度在区间上为区间长度的倒数。以样本均值估计函数期望时，还要乘回区间长度。",
           "checker": "choice.exact_with_misconception",
@@ -3065,7 +3065,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "留意区间长度与独立性，把单次函数值的方差和估计量方差分开。"
+              "prompt_zh": "把单个函数值的期望写成对均匀密度的积分。对比目标积分，试用常数函数检查长度因子。"
             },
             {
               "level": 2,
@@ -3119,13 +3119,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知单次函数值的方差为 $v$，独立样本均值的方差为多少？",
+              "prompt_zh": "独立同分布的函数值有正的有限方差 $v$，样本量 $n>1$。均值的方差是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$v/\\sqrt n$",
-                "$v/n$"
+                "$v/\\sqrt n$，使用标准误的缩放因子",
+                "$v/n$，先求和再除以项数的平方"
               ],
-              "sub_expected": "$v/n$",
+              "sub_expected": "$v/n$，先求和再除以项数的平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3215,12 +3215,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "有限次随机估计的误差一定随投点数增加而逐次减小吗？",
+            "point_zh": "在开区间 $(0,1)$ 上，平方映射的值能取到一吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已知单次函数值的方差为 $v$，独立样本均值的方差为多少？",
+            "point_zh": "对相同期望的样本取算术平均，估计量的期望会怎样？",
             "required": true
           }
         ],
@@ -3253,18 +3253,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意区间长度与独立性，把单次函数值的方差和估计量方差分开。"
+                "prompt_zh": "从 $U$ 的允许区间出发，依次考察平方和取指数两次映射，检查两个端点能否取到。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有限次随机估计的误差一定随投点数增加而逐次减小吗？",
+                "prompt_zh": "在开区间 $(0,1)$ 上，平方映射的值能取到一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，具体结果仍有波动",
-                  "一定，每次增加样本都能减小误差"
+                  "不能，只能无限接近一",
+                  "可以，取值足够接近一就等于一"
                 ],
-                "sub_expected": "不一定，具体结果仍有波动",
+                "sub_expected": "不能，只能无限接近一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3302,18 +3302,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意区间长度与独立性，把单次函数值的方差和估计量方差分开。"
+                "prompt_zh": "先算单次函数值的期望并判断其二阶矩是否有限，再由独立性计算平均后的方差，区分偏差与随机误差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知单次函数值的方差为 $v$，独立样本均值的方差为多少？",
+                "prompt_zh": "对相同期望的样本取算术平均，估计量的期望会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$v/n$",
-                  "$v/\\sqrt n$"
+                  "等于单次期望除以样本量",
+                  "仍为单次期望，求和与除以样本量相互抵消"
                 ],
-                "sub_expected": "$v/n$",
+                "sub_expected": "仍为单次期望，求和与除以样本量相互抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3338,7 +3338,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "已知单次函数值的方差为 $v$，独立样本均值的方差为多少？",
+          "point_zh": "独立同分布的函数值有正的有限方差 $v$，样本量 $n>1$。均值的方差是多少？",
           "required": true
         }
       ],
@@ -3462,7 +3462,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "明确要标准化的是和还是平均值，极限定理描述分布的变化。"
+              "prompt_zh": "把中心极限定理左侧的统计量写出，逐个检查分子、分母在总体退化或方差无穷时能否照常使用。"
             },
             {
               "level": 2,
@@ -3612,12 +3612,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "固定样本量一定足以保证所有总体的正态近似精确吗？",
+            "point_zh": "独立的两个观测的协方差对总和方差贡献多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正态极限的分布函数在哪些点连续？",
+            "point_zh": "不论总体是否正态，将样本均值减去其期望会改变其标准误吗？",
             "required": true
           }
         ],
@@ -3627,7 +3627,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "设总体方差为十六，样本量为六十四，样本和的方差为多少？",
+            "prompt_zh": "对方差为十六的总体作六十四次独立同分布抽样，样本和的方差为多少？",
             "action_zh": "独立观测相加时方差相加，得到 $64\\cdot16$。",
             "why_zh": "独立观测相加时方差相加，得到 $64\\cdot16$。",
             "checker": "choice.exact_with_misconception",
@@ -3650,18 +3650,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确要标准化的是和还是平均值，极限定理描述分布的变化。"
+                "prompt_zh": "先写两个独立观测之和的方差，再按相同规则扩展到整个样本。这里尚未对总和取平均。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固定样本量一定足以保证所有总体的正态近似精确吗？",
+                "prompt_zh": "独立的两个观测的协方差对总和方差贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，样本量只要超过三十即可",
-                  "不能，近似精度还受总体形状等因素影响"
+                  "两个方差的乘积，独立时需相乘",
+                  "零，独立使两者不相关"
                 ],
-                "sub_expected": "不能，近似精度还受总体形状等因素影响",
+                "sub_expected": "零，独立使两者不相关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3699,18 +3699,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "明确要标准化的是和还是平均值，极限定理描述分布的变化。"
+                "prompt_zh": "先用总和与均值的比例关系得到均值方差，再开方。最后区分可精确计算的尺度与近似的分布形状。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正态极限的分布函数在哪些点连续？",
+                "prompt_zh": "不论总体是否正态，将样本均值减去其期望会改变其标准误吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只有均值附近的点",
-                  "所有实数点"
+                  "会，中心化会把随机波动也消除",
+                  "不会，减去常数不改变方差"
                 ],
-                "sub_expected": "所有实数点",
+                "sub_expected": "不会，减去常数不改变方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3836,7 +3836,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t04.s2",
           "answer_type": "choice",
-          "prompt_zh": "样本和与样本均值的标准差之比为何？",
+          "prompt_zh": "对任意正整数 $n$，哪个通式给出样本和的标准差除以样本均值的标准差所得的比值？",
           "action_zh": "二者相差正的倍数 $n$，所以标准差也相差同样倍数。",
           "why_zh": "二者相差正的倍数 $n$，所以标准差也相差同样倍数。",
           "checker": "choice.exact_with_misconception",
@@ -3859,18 +3859,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写中心，再按和与均值的倍数关系换算尺度。"
+              "prompt_zh": "直接写出样本和与均值的线性关系。比较同一批数据的两种统计量，留意题目问的是标准差。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "样本和的均值比单个观测的均值多乘了什么因子？",
+              "prompt_zh": "对非零总体均值和 $n>1$，样本和的期望是单次期望的多少倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本量的平方根",
-                "样本量本身"
+                "样本量的平方根，沿用标准差的倍数",
+                "样本量本身，由期望线性性得到"
               ],
-              "sub_expected": "样本量本身",
+              "sub_expected": "样本量本身，由期望线性性得到",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4009,12 +4009,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "样本和的均值比单个观测的均值多乘了什么因子？",
+            "point_zh": "若有二十五个独立同分布且方差为正的观测，均值的方差是单次方差的多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "将样本和变成均值时，方差除以什么？",
+            "point_zh": "一百次测量的总和应当减去哪一个理论中心？",
             "required": true
           }
         ],
@@ -4024,19 +4024,19 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "每次测量的标准差为三，独立同分布重复测量一百次，均值相对总体均值偏高 $0.6$ 个单位，折合几个均值标准误？",
-            "action_zh": "标准误为 $3/\\sqrt{100}=0.3$，以此为单位，偏差为二。",
-            "why_zh": "标准误为 $3/\\sqrt{100}=0.3$，以此为单位，偏差为二。",
+            "prompt_zh": "另做二十五次独立同分布测量，每次的标准差为三。若样本均值比总体均值高 $1.8$ 个单位，这段偏差相当于几个均值标准误？",
+            "action_zh": "二十五次独立测量的均值标准误是 $3/\\sqrt{25}=0.6$。偏差 $1.8$ 要除以这个尺度。",
+            "why_zh": "二十五次独立测量的均值标准误是 $3/\\sqrt{25}=0.6$。偏差 $1.8$ 要除以这个尺度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "五分之一个",
-              "B": "两个",
-              "C": "六个",
-              "D": "二十个"
+              "A": "$0.6$ 个",
+              "B": "三个",
+              "C": "五个",
+              "D": "十五个"
             },
             "distractor_misconceptions": {
               "A": "up_clt_sqrt_n_scale_err",
@@ -4047,24 +4047,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写中心，再按和与均值的倍数关系换算尺度。"
+                "prompt_zh": "先用测量次数把单次的标准差换算成均值的标准误，再把观测偏差换成该尺度的倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "样本和的均值比单个观测的均值多乘了什么因子？",
+                "prompt_zh": "若有二十五个独立同分布且方差为正的观测，均值的方差是单次方差的多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "样本量本身",
-                  "样本量的平方根"
+                  "五分之一，方差按样本量的平方根缩小",
+                  "二十五分之一，取平均时方差要除以项数的平方并计入二十五项"
                 ],
-                "sub_expected": "样本量本身",
+                "sub_expected": "二十五分之一，取平均时方差要除以项数的平方并计入二十五项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "标准误为 $3/\\sqrt{100}=0.3$，以此为单位，偏差为二。 对应结论为“两个”。"
+                "prompt_zh": "二十五次独立测量的均值标准误是 $3/\\sqrt{25}=0.6$。偏差 $1.8$ 要除以这个尺度。 对应结论为“三个”。"
               }
             ]
           },
@@ -4096,18 +4096,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写中心，再按和与均值的倍数关系换算尺度。"
+                "prompt_zh": "为总和与平均各列一行，分别填入观测值、理论中心与标准差。每行在自己的尺度上计算有符号偏离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将样本和变成均值时，方差除以什么？",
+                "prompt_zh": "一百次测量的总和应当减去哪一个理论中心？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n^2$，因为乘数也要平方",
-                  "$n$，因为只平均一次"
+                  "单次均值的一百倍",
+                  "单次均值的十倍"
                 ],
-                "sub_expected": "$n^2$，因为乘数也要平方",
+                "sub_expected": "单次均值的一百倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4127,7 +4127,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "样本和的均值比单个观测的均值多乘了什么因子？",
+          "point_zh": "对非零总体均值和 $n>1$，样本和的期望是单次期望的多少倍？",
           "required": true
         },
         {
@@ -4903,7 +4903,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分未放大的偏差与按标准误换算的偏差。"
+              "prompt_zh": "分别写出扩样前后样本均值的方差，比较它们的比值，再换成题目所问的尺度。"
             },
             {
               "level": 2,
@@ -5053,12 +5053,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "均值本身的分布集中到常数附近与标准化后的正态极限矛盾吗？",
+            "point_zh": "一个正倍数要从方差符号内提出，怎样处理这个倍数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "哪一个定理直接给出标准化误差的分布极限？",
+            "point_zh": "若变量服从标准正态分布，它的两倍的方差如何变化？",
             "required": true
           }
         ],
@@ -5068,7 +5068,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "设样本均值的方差为 $4/n$。将它减去总体均值并乘 $\\sqrt n$ 后，方差是多少？",
+            "prompt_zh": "设总体均值为常数 $\\mu$，且 $D(\\bar X_n)=4/n$，哪一表达式对所有正整数 $n$ 都等于 $D[\\sqrt n(\\bar X_n-\\mu)]$？",
             "action_zh": "平移不改变方差，乘以根号样本量使方差乘 $n$，尚未除以总体标准差。",
             "why_zh": "平移不改变方差，乘以根号样本量使方差乘 $n$，尚未除以总体标准差。",
             "checker": "choice.exact_with_misconception",
@@ -5091,18 +5091,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分未放大的偏差与按标准误换算的偏差。"
+                "prompt_zh": "分开处理减常数和乘常数两步。只有改变波动大小的那一步会影响方差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "均值本身的分布集中到常数附近与标准化后的正态极限矛盾吗？",
+                "prompt_zh": "一个正倍数要从方差符号内提出，怎样处理这个倍数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "矛盾，随机变量只能有一种尺度",
-                  "不矛盾，研究的量尺度不同"
+                  "先开方再提出",
+                  "先平方再提出"
                 ],
-                "sub_expected": "不矛盾，研究的量尺度不同",
+                "sub_expected": "先平方再提出",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5140,18 +5140,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分未放大的偏差与按标准误换算的偏差。"
+                "prompt_zh": "第一部分直接研究平均值，第二部分先把偏差除以它自己的标准误。最后对照题中实际放大倍数还原极限的尺度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "哪一个定理直接给出标准化误差的分布极限？",
+                "prompt_zh": "若变量服从标准正态分布，它的两倍的方差如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "辛钦大数定律",
-                  "经典中心极限定理"
+                  "放大四倍，变为四",
+                  "放大两倍，变为二"
                 ],
-                "sub_expected": "经典中心极限定理",
+                "sub_expected": "放大四倍，变为四",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5300,7 +5300,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把总体矩是否存在与给定样本量下近似是否可靠分开核对。"
+              "prompt_zh": "把标准柯西密度乘以自变量，在正、负两侧分别积分。先看每一侧的极限是否有限，再考虑对称性。"
             },
             {
               "level": 2,
@@ -5450,12 +5450,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "柯西总体的期望不存在，增加观测数能让总体期望存在吗？",
+            "point_zh": "样本量固定时，能否单凭总体方差有限且为正就指定任意小的正态近似误差？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "总体标准差大但有限，与不存在有限方差相同吗？",
+            "point_zh": "四次都失败这个事件与成功频率为零有何关系？",
             "required": true
           }
         ],
@@ -5465,7 +5465,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "若一个分布极不对称但有有限正方差，关于经典中心极限定理能得出哪项结论？",
+            "prompt_zh": "从极不对称但有有限正方差的总体独立同分布抽样。关于经典中心极限定理，哪项成立？",
             "action_zh": "定理给出的是趋于无穷时的标准化分布极限，有限样本的近似质量与尾部和偏态有关。",
             "why_zh": "定理给出的是趋于无穷时的标准化分布极限，有限样本的近似质量与尾部和偏态有关。",
             "checker": "choice.exact_with_misconception",
@@ -5488,18 +5488,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把总体矩是否存在与给定样本量下近似是否可靠分开核对。"
+                "prompt_zh": "把允许套用定理的前提列在一边，把给定样本量下的精度要求列在另一边。观察定理中哪个量要趋于无穷。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "柯西总体的期望不存在，增加观测数能让总体期望存在吗？",
+                "prompt_zh": "样本量固定时，能否单凭总体方差有限且为正就指定任意小的正态近似误差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，样本量不改变总体积分",
-                  "能，极端观测会互相抵消"
+                  "不能，分布的偏斜和尾部都会影响有限样本的误差",
+                  "能，二阶矩存在就使误差为零"
                 ],
-                "sub_expected": "不能，样本量不改变总体积分",
+                "sub_expected": "不能，分布的偏斜和尾部都会影响有限样本的误差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5537,18 +5537,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把总体矩是否存在与给定样本量下近似是否可靠分开核对。"
+                "prompt_zh": "在这些短序列中找一个很常见的结果，计算它在频率分布中占的质量，再与连续模型在单点的表现比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "总体标准差大但有限，与不存在有限方差相同吗？",
+                "prompt_zh": "四次都失败这个事件与成功频率为零有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同，有限且为正时仍可使用该渐近定理",
-                  "相同，标准差大就不满足条件"
+                  "等价，任意一次成功都会把频率提高到正数",
+                  "四次失败只是频率为零的多种可能之一"
                 ],
-                "sub_expected": "不同，有限且为正时仍可使用该渐近定理",
+                "sub_expected": "等价，任意一次成功都会把频率提高到正数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5674,7 +5674,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "从同一总体多次独立抽取大小均为 $n$ 的样本，为观察样本均值的抽样分布，直方图中每次抽样应记录什么？",
+          "prompt_zh": "从同一总体重复独立抽取大小均为 $n\\ge2$ 的样本。要用直方图模拟样本均值的抽样分布，每组应向图中提供什么？",
           "action_zh": "每个组提供一次均值的实现，跨组累积这些实现才能显示均值的分布。",
           "why_zh": "每个组提供一次均值的实现，跨组累积这些实现才能显示均值的分布。",
           "checker": "choice.exact_with_misconception",
@@ -5697,7 +5697,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确认是原始观测还是统计量，再检查独立性、支持集及标准误。"
+              "prompt_zh": "将一次抽样视作一行数据。先确定想比较各行的什么特征，再决定每行应提供几个数。"
             },
             {
               "level": 2,
@@ -5847,12 +5847,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "样本量达到三十能否对所有有有限正方差的分布保证相同的近似误差？",
+            "point_zh": "计数八与九分属相邻两个小区间，它们的分界点通常选在哪里？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "二项分布的正态近似中，修正一个特定单点时要保留多大的原始计数宽度？",
+            "point_zh": "二项计数的方差若为二十五，将偏离均值的距离换成标准差单位应除以什么？",
             "required": true
           }
         ],
@@ -5862,7 +5862,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "对整数计数进行连续性修正，整数 $k$ 对应的宽度为一的区间应以什么为中心？",
+            "prompt_zh": "对整数计数作通常的连续性修正，每个整数 $k$ 对应一个宽度为一的区间。给出区间中心的通式。",
             "action_zh": "相邻整数相距一，将相邻整数的中点作为分界，目标整数位于区间的正中。",
             "why_zh": "相邻整数相距一，将相邻整数的中点作为分界，目标整数位于区间的正中。",
             "checker": "choice.exact_with_misconception",
@@ -5885,18 +5885,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认是原始观测还是统计量，再检查独立性、支持集及标准误。"
+                "prompt_zh": "把相邻的整数都标到轴上，在两个计数之间找出等距分界点。检查每个小区间的左右半宽。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "样本量达到三十能否对所有有有限正方差的分布保证相同的近似误差？",
+                "prompt_zh": "计数八与九分属相邻两个小区间，它们的分界点通常选在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，样本量决定全部误差",
-                  "不能，还需考察偏态和尾部"
+                  "八点五，离两整数一样远",
+                  "九，较大整数直接充当分界"
                 ],
-                "sub_expected": "不能，还需考察偏态和尾部",
+                "sub_expected": "八点五，离两整数一样远",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5934,18 +5934,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确认是原始观测还是统计量，再检查独立性、支持集及标准误。"
+                "prompt_zh": "先在成功次数的原刻度上标出小区间，再对两个端点作相同的平移和缩放。核对分母是标准差还是方差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二项分布的正态近似中，修正一个特定单点时要保留多大的原始计数宽度？",
+                "prompt_zh": "二项计数的方差若为二十五，将偏离均值的距离换成标准差单位应除以什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零个计数单位",
-                  "一个计数单位"
+                  "五，采用方差的正平方根",
+                  "二十五，直接采用方差"
                 ],
-                "sub_expected": "一个计数单位",
+                "sub_expected": "五，采用方差的正平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6094,18 +6094,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先明确研究的是成功数还是频率，再从方差得到标准差。"
+              "prompt_zh": "先求单次成败指标的一、二阶原点矩，再由独立性判断合计时哪些项需要相加。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把成功数除以总次数，标准差要除以什么？",
+              "prompt_zh": "独立重复试验的次数 $n>1$ 且成功率介于零与一之间，将成功数换为频率时，标准差要除以什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总次数的平方 $n^2$",
-                "总次数 $n$"
+                "总次数的平方 $n^2$，沿用方差的因子",
+                "总次数 $n$，标准差随正比例系数缩放"
               ],
-              "sub_expected": "总次数 $n$",
+              "sub_expected": "总次数 $n$，标准差随正比例系数缩放",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6244,12 +6244,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "把成功数除以总次数，标准差要除以什么？",
+            "point_zh": "若一次试验的结果只记为零或一，二阶原点矩和成功概率有什么关系？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "成功概率很接近零时，仅看总次数够大就能保证精度吗？",
+            "point_zh": "若直接标准化一个观测到的计数，应先减去哪个量？",
             "required": true
           }
         ],
@@ -6259,7 +6259,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $p=0.2$ 且 $n=400$，成功次数的期望和方差各为多少？",
+            "prompt_zh": "独立进行四百次伯努利试验，每次成功率为 $0.2$。成功次数的期望和方差各为多少？",
             "action_zh": "用总次数乘成功概率得到八十，再乘失败概率得到六十四。",
             "why_zh": "用总次数乘成功概率得到八十，再乘失败概率得到六十四。",
             "checker": "choice.exact_with_misconception",
@@ -6282,18 +6282,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先明确研究的是成功数还是频率，再从方差得到标准差。"
+                "prompt_zh": "将成功数写为四百个示性变量之和。先用成功概率得到中心，再用成功与失败的概率计算波动。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把成功数除以总次数，标准差要除以什么？",
+                "prompt_zh": "若一次试验的结果只记为零或一，二阶原点矩和成功概率有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总次数 $n$",
-                  "总次数的平方 $n^2$"
+                  "相等，零和一的平方都是本身",
+                  "二阶原点矩为成功概率的平方"
                 ],
-                "sub_expected": "总次数 $n$",
+                "sub_expected": "相等，零和一的平方都是本身",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6331,18 +6331,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先明确研究的是成功数还是频率，再从方差得到标准差。"
+                "prompt_zh": "先比较观测次数与理论期望，再换算这段差距含有多少个标准差。检查正负号和是否需要挪动半个单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "成功概率很接近零时，仅看总次数够大就能保证精度吗？",
+                "prompt_zh": "若直接标准化一个观测到的计数，应先减去哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还要看预期成功数和失败数",
-                  "能，只看总次数即可"
+                  "成功概率，即使观测值是次数也一样",
+                  "成功次数的期望，与观测值同单位"
                 ],
-                "sub_expected": "不能，还要看预期成功数和失败数",
+                "sub_expected": "成功次数的期望，与观测值同单位",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6362,7 +6362,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "把成功数除以总次数，标准差要除以什么？",
+          "point_zh": "独立重复试验的次数 $n>1$ 且成功率介于零与一之间，将成功数换为频率时，标准差要除以什么？",
           "required": true
         },
         {
@@ -7087,7 +7087,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t06.s4",
           "answer_type": "choice",
-          "prompt_zh": "判断二项计数是否有明显偏态时，哪一项是它的偏度系数？",
+          "prompt_zh": "对任意正整数 $n$ 和 $0<p<1$，哪一项是二项计数的偏度系数通式？",
           "action_zh": "单次试验的三阶中心矩为 $pq(1-2p)$，独立相加后除以标准差的三次方得到偏度。",
           "why_zh": "单次试验的三阶中心矩为 $pq(1-2p)$，独立相加后除以标准差的三次方得到偏度。",
           "checker": "choice.exact_with_misconception",
@@ -7110,7 +7110,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同时计算两种结果的期望次数，必要时改为统计稀有的那一种。"
+              "prompt_zh": "写出单次伯努利试验的两个离均差及概率，求三阶中心矩，再处理求和与标准化。可用互换成败检验符号。"
             },
             {
               "level": 2,
@@ -7260,12 +7260,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "成功概率接近一时，哪一种结果更稀有？",
+            "point_zh": "若门槛从“至少 $k$ 次”改为“超过 $k$ 次”，最小合格计数怎样变？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用泊松分布近似二项计数时，通常匹配哪个矩来定参数？",
+            "point_zh": "对标准正态变量，要求超过正阈值的尾概率，应怎样使用分布函数？",
             "required": true
           }
         ],
@@ -7275,7 +7275,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "对整数计数 $X$，若用连续性修正计算 $P(X\\ge k)$，正态上尾的起点通常应取哪个数？",
+            "prompt_zh": "整数计数 $X$ 取值于 $0,1,\\ldots,n$。对整数 $1\\le k\\le n$，用连续性修正近似 $P(X\\ge k)$ 时，正态上尾的起点通常应取哪个数？",
             "action_zh": "因包含整数 $k$ 的整个小区间，起点要取它的左边界。",
             "why_zh": "因包含整数 $k$ 的整个小区间，起点要取它的左边界。",
             "checker": "choice.exact_with_misconception",
@@ -7298,18 +7298,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同时计算两种结果的期望次数，必要时改为统计稀有的那一种。"
+                "prompt_zh": "先标出满足条件的最小整数，再画出以这个整数为中心、宽度为一的小格，保留整个小格。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "成功概率接近一时，哪一种结果更稀有？",
+                "prompt_zh": "若门槛从“至少 $k$ 次”改为“超过 $k$ 次”，最小合格计数怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "成功",
-                  "失败"
+                  "增加一，刚好 $k$ 次被排除",
+                  "保持不变，计数是否含等号没有区别"
                 ],
-                "sub_expected": "失败",
+                "sub_expected": "增加一，刚好 $k$ 次被排除",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7347,18 +7347,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同时计算两种结果的期望次数，必要时改为统计稀有的那一种。"
+                "prompt_zh": "先求二项计数的理论中心与波动尺度。对原计数修正后再换成标准正态坐标，留意所求尾部的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用泊松分布近似二项计数时，通常匹配哪个矩来定参数？",
+                "prompt_zh": "对标准正态变量，要求超过正阈值的尾概率，应怎样使用分布函数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二阶原点矩",
-                  "均值，即计数的一阶原点矩"
+                  "用一减去该阈值对应的累积概率",
+                  "直接取该阈值对应的累积概率"
                 ],
-                "sub_expected": "均值，即计数的一阶原点矩",
+                "sub_expected": "用一减去该阈值对应的累积概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7802,7 +7802,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "若只能服务 $c$ 人且每人需要一个名额，至少有一人无法获得服务对应什么事件？",
+          "prompt_zh": "用 $X$ 表示有需求的人数，容量 $c$ 为非负整数。每人需要一个名额，以下哪个事件恰好表示至少有一人因名额不足得不到服务？",
           "action_zh": "人数恰好等于容量时仍能全部服务，第一次超载在下一个整数发生。",
           "why_zh": "人数恰好等于容量时仍能全部服务，第一次超载在下一个整数发生。",
           "checker": "choice.exact_with_misconception",
@@ -7825,7 +7825,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把总人数、额外名额与实际容量区分开。先用整数计数表达风险事件。"
+              "prompt_zh": "将到场人数从比容量少一人逐个增加，找到第一次有需求无法满足的计数。核对不等号是否包含满员。"
             },
             {
               "level": 2,
@@ -7975,12 +7975,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "人数恰好等于容量时，有人因名额不足被拒吗？",
+            "point_zh": "四人中有三人到场，能否计入“四人全部到场”？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "增加容量而保持需求分布不变，超载概率如何变化？",
+            "point_zh": "若乘客只来一人，座位有两个，算期望时该情形的无座人数应填什么？",
             "required": true
           }
         ],
@@ -7990,19 +7990,19 @@
             "step_index": 1,
             "kc_id": "u_prob.u06.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "若三人各以概率 $0.8$ 到场，哪一项是全部到场的概率？",
-            "action_zh": "三个到场事件相互独立，求交集的概率可将各自概率相乘。",
-            "why_zh": "三个到场事件相互独立，求交集的概率可将各自概率相乘。",
+            "prompt_zh": "另有四位顾客各以 $0.8$ 的概率独立到场。四人全都到场的概率是多少？",
+            "action_zh": "四个到场事件相互独立，全到需要同时发生，应把四个到场概率相乘。",
+            "why_zh": "四个到场事件相互独立，全到需要同时发生，应把四个到场概率相乘。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$1-0.2^3$",
-              "B": "$0.8^3$",
-              "C": "$3(0.8)^2(0.2)$",
-              "D": "$3\\cdot0.8$"
+              "A": "$1-0.2^4$",
+              "B": "$0.8^4$",
+              "C": "$4(0.8)^3(0.2)$",
+              "D": "$4\\cdot0.8$"
             },
             "distractor_misconceptions": {
               "A": "up_de_moivre_npq_sqrt",
@@ -8013,24 +8013,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把总人数、额外名额与实际容量区分开。先用整数计数表达风险事件。"
+                "prompt_zh": "把每个人的到场情况记为零或一。分别列出满足全到和满足至少一人到场的记录，辨别这两个事件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "人数恰好等于容量时，有人因名额不足被拒吗？",
+                "prompt_zh": "四人中有三人到场，能否计入“四人全部到场”？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有，满员即为超载",
-                  "没有，仍能安排全部人员"
+                  "能，有到场者就符合条件",
+                  "不能，这条记录中有一人缺席"
                 ],
-                "sub_expected": "没有，仍能安排全部人员",
+                "sub_expected": "不能，这条记录中有一人缺席",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "三个到场事件相互独立，求交集的概率可将各自概率相乘。 对应结论为“$0.8^3$”。"
+                "prompt_zh": "四个到场事件相互独立，全到需要同时发生，应把四个到场概率相乘。 对应结论为“$0.8^4$”。"
               }
             ]
           },
@@ -8062,18 +8062,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把总人数、额外名额与实际容量区分开。先用整数计数表达风险事件。"
+                "prompt_zh": "列出每一种到场人数及对应的无座人数，再按各自概率加权。注意空座位不能抵扣另一次的超员。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "增加容量而保持需求分布不变，超载概率如何变化？",
+                "prompt_zh": "若乘客只来一人，座位有两个，算期望时该情形的无座人数应填什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定增大，需求也会同步增加",
-                  "不会增大，超载事件缩小或不变"
+                  "零，无座人数不能为负",
+                  "负一，直接从人数减去座位数"
                 ],
-                "sub_expected": "不会增大，超载事件缩小或不变",
+                "sub_expected": "零，无座人数不能为负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8199,7 +8199,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t07.s3",
           "answer_type": "choice",
-          "prompt_zh": "直接应用切比雪夫不等式时，目标事件概率的方差上界是什么？",
+          "prompt_zh": "对任意满足题设的参数，直接用切比雪夫不等式估计 $P(|\\bar X_n-\\mu|\\ge d)$，未与一取小前的上界通式是什么？",
           "action_zh": "样本均值的方差为 $\\sigma^2/n$，计算上界还须除以正阈值的平方。",
           "why_zh": "样本均值的方差为 $\\sigma^2/n$，计算上界还须除以正阈值的平方。",
           "checker": "choice.exact_with_misconception",
@@ -8222,7 +8222,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分清分布无关的保证和基于正态分布的近似，再将样本量向上取整。"
+              "prompt_zh": "先明确不等式作用于单个观测还是样本均值。再用量纲检查阈值与分子中尺度的幂次能否抵消。"
             },
             {
               "level": 2,
@@ -8372,12 +8372,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "已知真实分布正好是正态时，均值的正态模型还是近似吗？",
+            "point_zh": "把样本量的非整数下界四舍五入，会不会得到一个不合要求的整数？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若用标准正态分布函数 $\\Phi$，双侧尾概率 $\\alpha$ 对应的正临界值为何？",
+            "point_zh": "由正态近似得到临界值乘标准误不超过容差，想消去分母里的根号，该如何处理正的两边？",
             "required": true
           }
         ],
@@ -8410,18 +8410,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分清分布无关的保证和基于正态分布的近似，再将样本量向上取整。"
+                "prompt_zh": "在数轴上画出所有满足下界的实数，再从中找出第一个允许的整数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知真实分布正好是正态时，均值的正态模型还是近似吗？",
+                "prompt_zh": "把样本量的非整数下界四舍五入，会不会得到一个不合要求的整数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "此时可用精确的正态分布",
-                  "仍只能用于很大的样本"
+                  "不会，只要舍入误差小于半个单位即可",
+                  "会，向下舍入可能破坏原不等式"
                 ],
-                "sub_expected": "此时可用精确的正态分布",
+                "sub_expected": "会，向下舍入可能破坏原不等式",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8459,18 +8459,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分清分布无关的保证和基于正态分布的近似，再将样本量向上取整。"
+                "prompt_zh": "一种方法直接约束方差与容差的比值，另一种先用临界值限制标准误。各自解出下界后再取整。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若用标准正态分布函数 $\\Phi$，双侧尾概率 $\\alpha$ 对应的正临界值为何？",
+                "prompt_zh": "由正态近似得到临界值乘标准误不超过容差，想消去分母里的根号，该如何处理正的两边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\Phi^{-1}(1-\\alpha/2)$",
-                  "$\\Phi^{-1}(1-\\alpha)$"
+                  "两边同时平方并保留不等号方向",
+                  "只给含根号的一边平方"
                 ],
-                "sub_expected": "$\\Phi^{-1}(1-\\alpha/2)$",
+                "sub_expected": "两边同时平方并保留不等号方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8512,7 +8512,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "对比切比雪夫界与 CLT 近似在样本量规划中的保守度差异",
+      "name_zh": "样本量规划中的切比雪夫界与正态近似",
       "problem_id": "bank_u_prob_u06_t07_s3",
       "atlas_kc_id": "u_prob.u06.t07.s3",
       "supports_unseen_transfer": true,

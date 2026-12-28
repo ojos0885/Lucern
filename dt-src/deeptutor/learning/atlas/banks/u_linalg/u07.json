@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用一次矩阵乘法检查整列，区分长度、朝向和所张直线。"
+              "prompt_zh": "把零向量直接代入等式，检查这个等式还能不能限制其中的特征值。"
             },
             {
               "level": 2,
@@ -132,13 +132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么检验 $Av=\\lambda v$ 时要单独查 $v$ 是否为零？",
+              "prompt_zh": "特征值为零时，特征向量能否也是零向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为特征值为零时所有向量都要排除",
-                "零向量对任意数都满足等式，无法用它识别特征值"
+                "不能，特征向量须是核中的非零向量",
+                "能，特征值为零就必须取零向量"
               ],
-              "sub_expected": "零向量对任意数都满足等式，无法用它识别特征值",
+              "sub_expected": "不能，特征向量须是核中的非零向量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -228,7 +228,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "映成相反向量是否仍保持在原来的直线上？",
+            "point_zh": "若某个输入坐标为零，输出的相应坐标要满足什么才能共线？",
             "required": true
           },
           {
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用一次矩阵乘法检查整列，区分长度、朝向和所张直线。"
+                "prompt_zh": "将映射后的向量和候选倍数之差写成残差，逐个比较所有分量。不能只选非零的坐标比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "映成相反向量是否仍保持在原来的直线上？",
+                "prompt_zh": "若某个输入坐标为零，输出的相应坐标要满足什么才能共线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，反向只对应一个负倍数",
-                  "否，负倍数不能保持直线"
+                  "也必须为零，任何倍数都保持零坐标",
+                  "可任意，因为这个坐标不能用来求比值"
                 ],
-                "sub_expected": "是，反向只对应一个负倍数",
+                "sub_expected": "也必须为零，任何倍数都保持零坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用一次矩阵乘法检查整列，区分长度、朝向和所张直线。"
+                "prompt_zh": "把矩阵分别作用在两个候选上，检查同一向量各坐标所需的比例是否一致。倍数为负时，分别讨论方向和长度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对非零候选向量 $v$，怎样检验给定数 $\\lambda$ 是否与之配对？",
+                "prompt_zh": "实数倍数为负且绝对值大于一时，对非零向量有何几何影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "核对 $Av-\\lambda v$ 的所有分量均为零",
-                  "只比较两个向量的长度"
+                  "朝向不变，长度缩小",
+                  "朝向反转，长度增加"
                 ],
-                "sub_expected": "核对 $Av-\\lambda v$ 的所有分量均为零",
+                "sub_expected": "朝向反转，长度增加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -721,7 +721,7 @@
           "reason": "方阵奇异当且仅当存在非零核向量，核里的非零向量正是零特征值对应的特征向量。"
         },
         {
-          "sc": "辨析经典误区：「矩阵 $A$ 有特征值 $\\lambda = 0$，则 $A$ 一定不可相似对角化」",
+          "sc": "判断命题“若 $0$ 是 $A$ 的特征值，则 $A$ 一定不能相似对角化”",
           "ok": "结论错误，$\\operatorname{diag}(0,1,2)$ 自身就是对角阵",
           "w1": "正确；因对角矩阵 $\\Lambda$ 含 $0$ 时无法求 $P^{-1}AP$",
           "w2": "正确；因为可对角化矩阵必须可逆",
@@ -776,7 +776,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开核实系数阵是否可逆和特征向量能否构成一组基。"
+              "prompt_zh": "在特征向量的定义式中把特征值换成零，看看右边得到什么，再排除不合定义的输入。"
             },
             {
               "level": 2,
@@ -830,13 +830,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要识别零特征值，应在什么方程中找非零向量？",
+              "prompt_zh": "一个非零实方阵的平方等于零阵，它若可对角化，对角阵的每个元素应满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$Av=-v$",
-                "$Av=0$"
+                "每个对角元只需互为相反数",
+                "每个元素平方为零，因而对角阵只能为零阵"
               ],
-              "sub_expected": "$Av=0$",
+              "sub_expected": "每个元素平方为零，因而对角阵只能为零阵",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -926,7 +926,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "对角矩阵的对角线上可以出现零吗？",
+            "point_zh": "带零对角元的对角阵能否直接算作已对角化的矩阵？",
             "required": true
           },
           {
@@ -964,18 +964,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开核实系数阵是否可逆和特征向量能否构成一组基。"
+                "prompt_zh": "回想把方阵用相似变换变为对角阵时，换基矩阵的每一列应满足什么方程，所有列还要共同满足什么条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对角矩阵的对角线上可以出现零吗？",
+                "prompt_zh": "带零对角元的对角阵能否直接算作已对角化的矩阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，正好给出零特征值",
-                  "不可以，所有对角阵都可逆"
+                  "不行，对角阵定义要求每个对角元都非零",
+                  "可以，出现零特征值不妨碍已有的对角形式"
                 ],
-                "sub_expected": "可以，正好给出零特征值",
+                "sub_expected": "可以，出现零特征值不妨碍已有的对角形式",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1013,18 +1013,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开核实系数阵是否可逆和特征向量能否构成一组基。"
+                "prompt_zh": "用秩计算零特征空间的维数，再看另一特征值能保证提供几个新方向。比较独立方向的总数与矩阵阶数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方阵的特征值中有零，判断它能否对角化还需要什么？",
+                "prompt_zh": "属于二的非零特征向量能否同时落在矩阵的核中？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "检查能否在所取数域内找齐一组特征向量基",
-                  "只要所有特征值都为零就能对角化"
+                  "能，矩阵不可逆就会消去每个方向",
+                  "不能，乘以二后仍然非零"
                 ],
-                "sub_expected": "检查能否在所取数域内找齐一组特征向量基",
+                "sub_expected": "不能，乘以二后仍然非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1171,7 +1171,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从特征多项式的系数反推根的和与积，注意符号和重数。"
+              "prompt_zh": "考虑变量最高次数少一次时，行列式的主对角乘积需要选几个常数因子。注意特征多项式中原矩阵前的符号。"
             },
             {
               "level": 2,
@@ -1225,13 +1225,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从首一特征多项式 $\\det(\\lambda I-A)$ 的哪个系数能读出迹？",
+              "prompt_zh": "一对共轭非实根的实部都为二，在迹中合计贡献多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "次高次项系数的相反数",
-                "所有系数之和"
+                "四，虚部抵消而实部相加",
+                "零，非实特征值都应忽略"
               ],
-              "sub_expected": "次高次项系数的相反数",
+              "sub_expected": "四，虚部抵消而实部相加",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1321,7 +1321,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "非实特征值能在迹的求和中直接略去吗？",
+            "point_zh": "三次首一多项式除了已知最高次项，还剩几个需要确定的系数？",
             "required": true
           },
           {
@@ -1359,18 +1359,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从特征多项式的系数反推根的和与积，注意符号和重数。"
+                "prompt_zh": "把三个根分别记成三个字母，写出三个首一一次因子的乘积。比较最高次项以下各个系数的来源。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非实特征值能在迹的求和中直接略去吗？",
+                "prompt_zh": "三次首一多项式除了已知最高次项，还剩几个需要确定的系数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，虚部不入迹就可忽略整对根",
-                  "不能，实矩阵的共轭对求和仍可能非零"
+                  "两个，只需首项和常数项",
+                  "三个，对应二次、一次和常数项"
                 ],
-                "sub_expected": "不能，实矩阵的共轭对求和仍可能非零",
+                "sub_expected": "三个，对应二次、一次和常数项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1408,18 +1408,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从特征多项式的系数反推根的和与积，注意符号和重数。"
+                "prompt_zh": "考虑构造两组三个数，保持它们的和与积都相同。能否直接用对角矩阵让候选数分别成为特征值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三阶矩阵仅核实了三个候选特征值的和与积，还可能缺哪个信息？",
+                "prompt_zh": "三数乘积为零时，是否能由这个条件断定只有一个数为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "矩阵的行数",
-                  "两两乘积之和"
+                  "能，出现多个零因子就无法计算乘积",
+                  "不能，可能有两个甚至三个零因子"
                 ],
-                "sub_expected": "两两乘积之和",
+                "sub_expected": "不能，可能有两个甚至三个零因子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1829,12 +1829,12 @@
           "reason": "以 $\\alpha$ 为首列扩充成基，在该基下像仅在第一坐标轴上，首对角元为 $\\beta^T\\alpha$。全谱为零时，若可对角化只能是零阵，与秩一矛盾。"
         },
         {
-          "sc": "对 $A=\\alpha\\beta^T$ 计算其 $n$ 次幂",
-          "ok": "外积方阵 $A=\\alpha\\beta^T$ 的高次幂 $A^n=(\\beta^T\\alpha)^{n-1}A$",
-          "w1": "外积方阵 $A=\\alpha\\beta^T$ 的高次幂 $A^n=(\\beta^T\\alpha)^{n}A$",
-          "w2": "外积方阵 $A=\\alpha\\beta^T$ 的高次幂 $A^n=(\\beta^T\\alpha)^{n-1}I$",
-          "w3": "外积方阵 $A=\\alpha\\beta^T$ 的高次幂 $A^n=(\\beta^T\\alpha)^{n}I$",
-          "reason": "结合中间因子得 $A^2=\\alpha(\\beta^T\\alpha)\\beta^T$，每继续乘一次就多一个相同的标量因子。"
+          "sc": "取 $\\alpha=(1,i)^T$、$\\beta=(2,-i)^T$，$i^2=-1$，$A=\\alpha\\beta^T$，对于整数 $k\\ge2$ 求 $A^k$ 和 $A$ 的非零特征值",
+          "ok": "$A^k=3^{k-1}A$，非零特征值为 $3$",
+          "w1": "$A^k=A$，非零特征值为 $1$",
+          "w2": "$A^k=3^k A$，非零特征值为 $3$",
+          "w3": "$A^k=2^{k-1}A$，非零特征值为 $2$",
+          "reason": "用普通转置得 $\\beta^T\\alpha=2-i^2=3$。由 $A^2=\\alpha(\\beta^T\\alpha)\\beta^T=3A$ 递推，再由 $A\\alpha=3\\alpha$ 及秩一确定非零根。"
         }
       ],
       "stem_zh_template": "在复数域上计入全部代数重数，$n\\ge2$，$\\beta^T$ 表示普通转置。关于「{sc}」，哪项一般成立？",
@@ -1868,7 +1868,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "可从特征多项式或作用于一列的结果入手，区别代数重数与独立方向。"
+              "prompt_zh": "把特征多项式定义中的矩阵按原分界线写开，检查左下零块是否仍为零，再用分块行列式公式。"
             },
             {
               "level": 2,
@@ -1922,13 +1922,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算分块上三角矩阵的特征多项式时，如何利用对角块？",
+              "prompt_zh": "对非零外积 $uv^T$，若 $v^Tu=0$，连续应用两次这一个矩阵会得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "将各对角方块的特征多项式相乘",
-                "只须保留第一块的特征多项式"
+                "零映射，第二次把第一次的像消去",
+                "恒等映射，因两向量非零"
               ],
-              "sub_expected": "将各对角方块的特征多项式相乘",
+              "sub_expected": "零映射，第二次把第一次的像消去",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1977,7 +1977,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "取 $\\alpha=(1,0)^T,\\ \\beta=(0,1)^T$，令 $A=\\alpha\\beta^T$。零特征值对应的全部特征向量是哪一组？",
+        "stem_zh": "具体取 $\\alpha=(1,0)^T,\\ \\beta=(0,1)^T$，令 $A=\\alpha\\beta^T$。在实数域内，零特征值对应的全部特征向量是哪一组？",
         "expected_answer": "$(t,0)^T$，其中 $t\\ne0$",
         "final_answer": "$(t,0)^T$，其中 $t\\ne0$",
         "action_zh": "$A(x,y)^T=(y,0)^T$，其核为第一坐标轴。须剔除零向量，故只有第一坐标可取任意非零值。",
@@ -2018,7 +2018,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个非零矩阵的平方可以是零矩阵吗？",
+            "point_zh": "若输入恰取为非零实列 $\\beta$，那么 $\\beta^T\\beta$ 有什么符号？",
             "required": true
           },
           {
@@ -2033,9 +2033,9 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "非零列 $\\alpha,\\beta$ 组成外积 $A=\\alpha\\beta^T$，$A$ 把任意输入送到哪里？",
-            "action_zh": "计算 $Ax=\\alpha(\\beta^Tx)$，括号内是一个标量，所以像在首向量张成的直线上。",
-            "why_zh": "计算 $Ax=\\alpha(\\beta^Tx)$，括号内是一个标量，所以像在首向量张成的直线上。",
+            "prompt_zh": "先考虑一般情形。对任意 $n\\ge2$ 及任意非零实列 $\\alpha,\\beta\\in\\mathbb R^n$，外积 $A=\\alpha\\beta^T$ 的像空间总是哪一个空间？不预设两列正交。",
+            "action_zh": "对任意 $x$ 有 $Ax=\\alpha(\\beta^T x)$，而取 $x=\\beta/(\\beta^T\\beta)$ 还能得到 $\\alpha$。若两列恰好正交，则像确实也垂直于 $\\beta$，但这并非对所有非零列都成立。",
+            "why_zh": "对任意 $x$ 有 $Ax=\\alpha(\\beta^T x)$，而取 $x=\\beta/(\\beta^T\\beta)$ 还能得到 $\\alpha$。若两列恰好正交，则像确实也垂直于 $\\beta$，但这并非对所有非零列都成立。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2056,24 +2056,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "可从特征多项式或作用于一列的结果入手，区别代数重数与独立方向。"
+                "prompt_zh": "将外积矩阵作用在任意列向量上，先完成最右侧的内积，再检验哪些非零方向确实能由输入得到。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个非零矩阵的平方可以是零矩阵吗？",
+                "prompt_zh": "若输入恰取为非零实列 $\\beta$，那么 $\\beta^T\\beta$ 有什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，平方会保留所有非零项",
-                  "可以，取仅右上角为一的二阶矩阵"
+                  "等于零，两个列向量必须正交",
+                  "正，自内积为实数平方和且至少一项非零"
                 ],
-                "sub_expected": "可以，取仅右上角为一的二阶矩阵",
+                "sub_expected": "正，自内积为实数平方和且至少一项非零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "计算 $Ax=\\alpha(\\beta^Tx)$，括号内是一个标量，所以像在首向量张成的直线上。 对应结论为“$\\alpha$ 的张成空间”。"
+                "prompt_zh": "对任意 $x$ 有 $Ax=\\alpha(\\beta^T x)$，而取 $x=\\beta/(\\beta^T\\beta)$ 还能得到 $\\alpha$。若两列恰好正交，则像确实也垂直于 $\\beta$，但这并非对所有非零列都成立。 对应结论为“$\\alpha$ 的张成空间”。"
               }
             ]
           },
@@ -2082,7 +2082,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "取 $\\alpha=(1,0)^T,\\ \\beta=(0,1)^T$，令 $A=\\alpha\\beta^T$。零特征值对应的全部特征向量是哪一组？",
+            "prompt_zh": "具体取 $\\alpha=(1,0)^T,\\ \\beta=(0,1)^T$，令 $A=\\alpha\\beta^T$。在实数域内，零特征值对应的全部特征向量是哪一组？",
             "action_zh": "$A(x,y)^T=(y,0)^T$，其核为第一坐标轴。须剔除零向量，故只有第一坐标可取任意非零值。",
             "why_zh": "$A(x,y)^T=(y,0)^T$，其核为第一坐标轴。须剔除零向量，故只有第一坐标可取任意非零值。",
             "checker": "choice.exact_with_misconception",
@@ -2105,18 +2105,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "可从特征多项式或作用于一列的结果入手，区别代数重数与独立方向。"
+                "prompt_zh": "回到给定的二维特例，分别求轴上和轴外向量的像。写出核以后别忘了特征向量还受什么额外条件约束。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非零列 $\\alpha,\\beta$ 组成外积 $A=\\alpha\\beta^T$，$A$ 把任意输入送到哪里？",
+                "prompt_zh": "本题中 $\\beta^T(x,y)^T$ 会读出哪个坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整个 $n$ 维空间都能由它映出",
-                  "$\\alpha$ 的张成空间"
+                  "纵坐标，前一个系数为零",
+                  "横坐标，后一项被零系数消去"
                 ],
-                "sub_expected": "$\\alpha$ 的张成空间",
+                "sub_expected": "纵坐标，前一个系数为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2570,7 +2570,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分齐次系统的全部解和符合特征向量定义的解。"
+              "prompt_zh": "以一维特征空间为例，给定一个基向量后，再把它乘二，检查新向量与原向量是否都满足定义。"
             },
             {
               "level": 2,
@@ -2624,13 +2624,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么只列出特征子空间的一组基还不算写出了全部特征向量？",
+              "prompt_zh": "方程 $(A-\\lambda I)x=0$ 有非零解时，系数矩阵的秩与阶数如何比较？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "每个非零线性组合仍属于相应特征方向的集合",
-                "每个特征值至多只有一个特征向量"
+                "秩严格小于阶数，至少有一个自由变量",
+                "秩与阶数相等，所有变量都由主元唯一确定"
               ],
-              "sub_expected": "每个非零线性组合仍属于相应特征方向的集合",
+              "sub_expected": "秩严格小于阶数，至少有一个自由变量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2679,7 +2679,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "已知 $\\lambda$ 的特征空间以 $u=(1,0,1)^T,\\ v=(0,1,1)^T$ 为一组基。如何写全它对应的特征向量？",
+        "stem_zh": "实矩阵对应实特征值 $\\lambda$ 的特征空间以 $u=(1,0,1)^T,\\ v=(0,1,1)^T$ 为一组基。用实参数写出对应的全部实特征向量，哪一项正确？",
         "expected_answer": "$(s,t,s+t)^T$，其中 $(s,t)\\ne(0,0)$",
         "final_answer": "$(s,t,s+t)^T$，其中 $(s,t)\\ne(0,0)$",
         "action_zh": "首两坐标唯一决定组合系数，第三项是其和。取 $s=1,t=-1$ 仍是合法向量，不能把第三坐标也限制为非零。",
@@ -2720,7 +2720,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "把齐次系统每一行都乘负一会改变非零解吗？",
+            "point_zh": "单独使用第一个基向量，第二个系数取零，会使结果为零吗？",
             "required": true
           },
           {
@@ -2758,18 +2758,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分齐次系统的全部解和符合特征向量定义的解。"
+                "prompt_zh": "思考两个向量独立的含义，特别关注得到零向量的组合的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把齐次系统每一行都乘负一会改变非零解吗？",
+                "prompt_zh": "单独使用第一个基向量，第二个系数取零，会使结果为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，所有解都必须换符号",
-                  "不会，这是可逆的行变换"
+                  "不会，第一个基向量本身非零",
+                  "会，展开式缺一项就表示零向量"
                 ],
-                "sub_expected": "不会，这是可逆的行变换",
+                "sub_expected": "不会，第一个基向量本身非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2784,7 +2784,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知 $\\lambda$ 的特征空间以 $u=(1,0,1)^T,\\ v=(0,1,1)^T$ 为一组基。如何写全它对应的特征向量？",
+            "prompt_zh": "实矩阵对应实特征值 $\\lambda$ 的特征空间以 $u=(1,0,1)^T,\\ v=(0,1,1)^T$ 为一组基。用实参数写出对应的全部实特征向量，哪一项正确？",
             "action_zh": "首两坐标唯一决定组合系数，第三项是其和。取 $s=1,t=-1$ 仍是合法向量，不能把第三坐标也限制为非零。",
             "why_zh": "首两坐标唯一决定组合系数，第三项是其和。取 $s=1,t=-1$ 仍是合法向量，不能把第三坐标也限制为非零。",
             "checker": "choice.exact_with_misconception",
@@ -2807,18 +2807,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分齐次系统的全部解和符合特征向量定义的解。"
+                "prompt_zh": "先用基展开一般向量，再按坐标相加。用两个基向量各自的坐标检验选项是否有遗漏。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若特征空间由两个独立向量生成，组合时该如何排除零向量？",
+                "prompt_zh": "这个特征空间里一定有第一坐标为零的非零向量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要求系数和恰好为一",
-                  "排除两个系数同时为零的情形"
+                  "没有，非零向量的所有坐标都必须非零",
+                  "有，第二个基向量就是一例"
                 ],
-                "sub_expected": "排除两个系数同时为零的情形",
+                "sub_expected": "有，第二个基向量就是一例",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3267,7 +3267,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判断组合是否仍满足特征等式，再检查结果是不是非零。"
+              "prompt_zh": "把两个解分别代入同一个齐次方程，再对方程两边作任意线性组合，留意右端如何变化。"
             },
             {
               "level": 2,
@@ -3321,13 +3321,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将特征等式改写为齐次方程时，所得解集是否对加法和数乘封闭？",
+              "prompt_zh": "给一个特征向量加上一个同特征值的向量，检验结果时为什么不能只看等式两边相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是，它是线性映射的核",
-                "只有特征值非零时才对加法封闭"
+                "零向量也满足等式，仍须检查和向量是否非零",
+                "还必须检查两个原向量的长度是否相同"
               ],
-              "sub_expected": "是，它是线性映射的核",
+              "sub_expected": "零向量也满足等式，仍须检查和向量是否非零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3417,7 +3417,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "给相关向量取不全为零的系数，会不会仍得零向量？",
+            "point_zh": "非零实向量与其相反向量能否同时满足同一个特征等式？",
             "required": true
           },
           {
@@ -3455,18 +3455,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断组合是否仍满足特征等式，再检查结果是不是非零。"
+                "prompt_zh": "检验封闭性时要对照所讨论集合的准入条件。先求和，再分别套用方程与特征向量的定义。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给相关向量取不全为零的系数，会不会仍得零向量？",
+                "prompt_zh": "非零实向量与其相反向量能否同时满足同一个特征等式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能，非零系数已经足够",
-                  "可能，有些非平凡组合会抵消"
+                  "可以，等式的两边同时乘负一即可",
+                  "不能，变号后右端的特征值也必须变号"
                 ],
-                "sub_expected": "可能，有些非平凡组合会抵消",
+                "sub_expected": "可以，等式的两边同时乘负一即可",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3504,18 +3504,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断组合是否仍满足特征等式，再检查结果是不是非零。"
+                "prompt_zh": "求出二对应的核方程。分别标记哪些选项属于这个核，哪些还符合特征向量的全部要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $v$ 与 $-v$ 都是对应于同一特征值的特征向量，它们相加的结果说明什么？",
+                "prompt_zh": "在这个核中，第三坐标能任意取值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相反向量必定对应相反特征值",
-                  "特征向量的集合本身可能对加法不封闭"
+                  "不能，该坐标的五倍与二倍必须相等",
+                  "能，对角阵的所有坐标都可任取"
                 ],
-                "sub_expected": "特征向量的集合本身可能对加法不封闭",
+                "sub_expected": "不能，该坐标的五倍与二倍必须相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3615,7 +3615,7 @@
           "reason": "先按特征值把线性组合分组。不为零的组内和属于各自不同的特征空间，不能相加为零，故各组都只能为零。再用组内独立性即可。"
         },
         {
-          "sc": "反例辨析：两个属于不同特征值 $\\lambda_1 \\neq \\lambda_2$ 的特征向量 $v_1, v_2$ 之和 $v_1 + v_2$ 是否仍为 $A$ 的特征向量",
+          "sc": "若 $v_1,v_2$ 对应两个不同的特征值 $\\lambda_1,\\lambda_2$，它们的和能否仍为同一矩阵的特征向量",
           "ok": "绝不是特征向量，因若 $A(v_1 + v_2) = \\lambda(v_1 + v_2)$ 则 $(\\lambda_1 - \\lambda)v_1 + (\\lambda_2 - \\lambda)v_2 = 0$，由 $v_1, v_2$ 线性无关迫使 $\\lambda_1 = \\lambda = \\lambda_2$ 矛盾",
           "w1": "$v_1 + v_2$ 是对应特征值 $\\lambda_1 + \\lambda_2$ 的特征向量",
           "w2": "$v_1 + v_2$ 是对应特征值 $\\frac{\\lambda_1 + \\lambda_2}{2}$ 的特征向量",
@@ -3662,7 +3662,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写一个一般的零组合，再寻找能消去其中一项的算子。"
+              "prompt_zh": "把候选算子单独作用在第 $k$ 个特征向量上。看哪一种在不知道特征值具体取值时也能使这一项消失。"
             },
             {
               "level": 2,
@@ -3716,13 +3716,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知 $Av_j=\\lambda_jv_j$，从若干特征向量的零组合中消去第 $k$ 项，可对等式两边作用哪个算子？",
+              "prompt_zh": "用移位算子 $A-\\lambda_k I$ 处理另一特征向量 $v_j$，当两特征值不同时会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\lambda_k I$ 对任何特征值均可单独消去这一项",
-                "$A-\\lambda_k I$"
+                "得到与原方向线性无关的新向量",
+                "得到原向量的非零倍数，可以保留这个方向"
               ],
-              "sub_expected": "$A-\\lambda_k I$",
+              "sub_expected": "得到原向量的非零倍数，可以保留这个方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3771,11 +3771,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $v_1, v_2$ 分别是方阵 $A$ 属于互异特征值 $\\lambda_1 = 2$ 与 $\\lambda_2 = 5$ 的特征向量。判断向量 $w = 3v_1 - v_2$ 是否可能成为 $A$ 的特征向量？",
+        "stem_zh": "设 $v_1,v_2$ 分别为实方阵 $A$ 属于特征值 $2,5$ 的特征向量。$w=3v_1-v_2$ 是否可能是 $A$ 的特征向量？",
         "expected_answer": "不可能，因为 $Aw = 6v_1 - 5v_2$ 与 $w = 3v_1 - v_2$ 不成比例",
         "final_answer": "不可能，因为 $Aw = 6v_1 - 5v_2$ 与 $w = 3v_1 - v_2$ 不成比例",
-        "action_zh": "若存在同一倍数，第一方向的系数给出 $6/3=2$，第二方向却要求 $(-5)/(-1)=5$，故不存在。",
-        "why_zh": "若存在同一倍数，第一方向的系数给出 $6/3=2$，第二方向却要求 $(-5)/(-1)=5$，故不存在。",
+        "action_zh": "不同特征值的特征向量线性无关，组合非零。若存在统一倍率，第一项要求 $6/3=2$，第二项却要求 $(-5)/(-1)=5$，矛盾。",
+        "why_zh": "不同特征值的特征向量线性无关，组合非零。若存在统一倍率，第一项要求 $6/3=2$，第二项却要求 $(-5)/(-1)=5$，矛盾。",
         "final_options": [
           {
             "key": "A",
@@ -3785,7 +3785,7 @@
           },
           {
             "key": "B",
-            "text": "仅当 $A$ 为实对称矩阵时 $w$ 才是特征向量",
+            "text": "可能，若取 $v_2=3v_1$，则零向量也可作为特征向量",
             "misconception_code": "ul_eigvec_zero_accepted",
             "is_correct": "false"
           },
@@ -3812,7 +3812,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "同一特征值的两个不同特征向量也一定无关吗？",
+            "point_zh": "若两个独立向量的组合为零，它们的系数只需互为相反数吗？",
             "required": true
           },
           {
@@ -3827,7 +3827,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "两个独立向量的线性组合相等时，怎样比较两个表达式？",
+            "prompt_zh": "固定两个线性无关的向量，若同一个向量按它们展开两次，两个展开式中的系数应满足什么关系？",
             "action_zh": "两式相减得到零组合，独立性使每个系数差都为零。",
             "why_zh": "两式相减得到零组合，独立性使每个系数差都为零。",
             "checker": "choice.exact_with_misconception",
@@ -3850,18 +3850,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写一个一般的零组合，再寻找能消去其中一项的算子。"
+                "prompt_zh": "将两种展开移到等式一侧，判断差能否成为非平凡的零组合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一特征值的两个不同特征向量也一定无关吗？",
+                "prompt_zh": "若两个独立向量的组合为零，它们的系数只需互为相反数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，取 $v$ 与 $2v$ 就相关",
-                  "一定，两个向量不同就足够"
+                  "不够，独立性要求两个系数分别为零",
+                  "足够，系数相加为零就可抵消"
                 ],
-                "sub_expected": "不一定，取 $v$ 与 $2v$ 就相关",
+                "sub_expected": "不够，独立性要求两个系数分别为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3876,9 +3876,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $v_1, v_2$ 分别是方阵 $A$ 属于互异特征值 $\\lambda_1 = 2$ 与 $\\lambda_2 = 5$ 的特征向量。判断向量 $w = 3v_1 - v_2$ 是否可能成为 $A$ 的特征向量？",
-            "action_zh": "若存在同一倍数，第一方向的系数给出 $6/3=2$，第二方向却要求 $(-5)/(-1)=5$，故不存在。",
-            "why_zh": "若存在同一倍数，第一方向的系数给出 $6/3=2$，第二方向却要求 $(-5)/(-1)=5$，故不存在。",
+            "prompt_zh": "设 $v_1,v_2$ 分别为实方阵 $A$ 属于特征值 $2,5$ 的特征向量。$w=3v_1-v_2$ 是否可能是 $A$ 的特征向量？",
+            "action_zh": "不同特征值的特征向量线性无关，组合非零。若存在统一倍率，第一项要求 $6/3=2$，第二项却要求 $(-5)/(-1)=5$，矛盾。",
+            "why_zh": "不同特征值的特征向量线性无关，组合非零。若存在统一倍率，第一项要求 $6/3=2$，第二项却要求 $(-5)/(-1)=5$，矛盾。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3886,7 +3886,7 @@
             "expected_answer": "C",
             "options": {
               "A": "可能是，对应特征值为 $3(2) - 5 = 1$",
-              "B": "仅当 $A$ 为实对称矩阵时 $w$ 才是特征向量",
+              "B": "可能，若取 $v_2=3v_1$，则零向量也可作为特征向量",
               "C": "不可能，因为 $Aw = 6v_1 - 5v_2$ 与 $w = 3v_1 - v_2$ 不成比例",
               "D": "可能，因为特征向量的任意非零线性组合仍是特征向量"
             },
@@ -3899,24 +3899,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写一个一般的零组合，再寻找能消去其中一项的算子。"
+                "prompt_zh": "假设存在一个共同倍率，将等式两边都按原来的两个方向展开。检查同一倍率能否同时满足两条系数要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个独立向量的线性组合相等时，怎样比较两个表达式？",
+                "prompt_zh": "$3v_1-v_2$ 是否可能为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同一向量的系数分别相等",
-                  "只须系数积相等"
+                  "可能，取两个长度之比为一比三的向量即可",
+                  "不可能，否则两个特征值不同的特征向量成比例"
                 ],
-                "sub_expected": "同一向量的系数分别相等",
+                "sub_expected": "不可能，否则两个特征值不同的特征向量成比例",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "若存在同一倍数，第一方向的系数给出 $6/3=2$，第二方向却要求 $(-5)/(-1)=5$，故不存在。 对应结论为“不可能，因为 $Aw = 6v_1 - 5v_2$ 与 $w = 3v_1 - v_2$ 不成比例”。"
+                "prompt_zh": "不同特征值的特征向量线性无关，组合非零。若存在统一倍率，第一项要求 $6/3=2$，第二项却要求 $(-5)/(-1)=5$，矛盾。 对应结论为“不可能，因为 $Aw = 6v_1 - 5v_2$ 与 $w = 3v_1 - v_2$ 不成比例”。"
               }
             ]
           }
@@ -4057,7 +4057,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先按所属特征值分组，再看哪些方向的系数仍然非零。"
+              "prompt_zh": "把矩阵乘法分配到组合中的各个向量上，标出每一项出现的特征值，再合并。"
             },
             {
               "level": 2,
@@ -4111,13 +4111,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么同一个特征值下的线性组合总满足原来的特征等式？",
+              "prompt_zh": "若 $Au=4u$ 且 $u\\ne0$，把 $u$ 和它的相反向量相加，所得向量仍满足哪个等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "公共的标量因子可从各项一起提出",
-                "只要是方阵，任何向量都有相同特征值"
+                "满足 $Ax=8x$ 就一定属于八的特征向量",
+                "仍满足 $Ax=4x$，但不能充当特征向量"
               ],
-              "sub_expected": "公共的标量因子可从各项一起提出",
+              "sub_expected": "仍满足 $Ax=4x$，但不能充当特征向量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4207,7 +4207,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "同一特征值的两个向量相加一定得到非零向量吗？",
+            "point_zh": "两方向的系数均非零这一条件，在哪一步用到？",
             "required": true
           },
           {
@@ -4222,7 +4222,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "对应不同特征值的两个向量都参与组合且系数均非零，怎样反证组合仍为特征向量？",
+            "prompt_zh": "任取分属不同实特征值的两个特征向量。若它们的线性组合中两个系数都非零，怎样用反证法排除该组合是特征向量的可能？",
             "action_zh": "若产生新特征值 $\\mu$，两项分别要求 $\\mu$ 等于各自的原特征值，这不可能同时满足。",
             "why_zh": "若产生新特征值 $\\mu$，两项分别要求 $\\mu$ 等于各自的原特征值，这不可能同时满足。",
             "checker": "choice.exact_with_misconception",
@@ -4245,18 +4245,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先按所属特征值分组，再看哪些方向的系数仍然非零。"
+                "prompt_zh": "不妨假定组合有特征值 $\\mu$，把该关系改写成两个已知方向的零组合。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一特征值的两个向量相加一定得到非零向量吗？",
+                "prompt_zh": "两方向的系数均非零这一条件，在哪一步用到？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定，特征向量各自非零",
-                  "不一定，向量可能互为相反数"
+                  "由系数与特征值差的乘积为零推出差为零时",
+                  "为保证两方向的系数之和等于一时"
                 ],
-                "sub_expected": "不一定，向量可能互为相反数",
+                "sub_expected": "由系数与特征值差的乘积为零推出差为零时",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4294,18 +4294,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先按所属特征值分组，再看哪些方向的系数仍然非零。"
+                "prompt_zh": "先把前两项看作整体，检验它是否可能消失。然后按不同特征值考察两个整体能同时留下的条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对应不同特征值的两个向量都参与组合且系数均非零，怎样反证组合仍为特征向量？",
+                "prompt_zh": "由题设能否得到 $u-2v=0$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只比较组合前后的向量长度",
-                  "利用两方向独立，比较系数会迫使两特征值相同"
+                  "能，同一特征值的任意两个向量一定成比例",
+                  "不能，此式会违反两向量的线性无关性"
                 ],
-                "sub_expected": "利用两方向独立，比较系数会迫使两特征值相同",
+                "sub_expected": "不能，此式会违反两向量的线性无关性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4452,7 +4452,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两层独立性要分开检查，先看同一特征空间内，再按特征值组织线性关系。"
+              "prompt_zh": "同一组先当作一个齐次系统的解，比较求和前后映到右端的结果。也要考虑组内恰好抵消。"
             },
             {
               "level": 2,
@@ -4506,13 +4506,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将向量关系按特征值归并时，为什么每组的和可以看成该特征空间里的一个向量？",
+              "prompt_zh": "同一特征空间里先取一组基，再添入这组基的向量之和，这一组是否仍独立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须使每一组系数和等于一",
-                "特征空间对加法和数乘封闭，包括组内和为零的情形"
+                "是，任何新增的非零特征向量都会增加维数",
+                "否，新增向量可用原基表示，出现非平凡零组合"
               ],
-              "sub_expected": "特征空间对加法和数乘封闭，包括组内和为零的情形",
+              "sub_expected": "否，新增向量可用原基表示，出现非平凡零组合",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4602,7 +4602,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "从同一空间任取一个非零向量及其两倍，合并其他向量后能恢复独立吗？",
+            "point_zh": "在数域上，非零标量乘以向量为零能推出什么？",
             "required": true
           },
           {
@@ -4640,18 +4640,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两层独立性要分开检查，先看同一特征空间内，再按特征值组织线性关系。"
+                "prompt_zh": "令交集中的一个向量同时满足两个特征等式。相减以后检查标量因子是否可消去。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从同一空间任取一个非零向量及其两倍，合并其他向量后能恢复独立吗？",
+                "prompt_zh": "在数域上，非零标量乘以向量为零能推出什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，原有的关系仍成立",
-                  "能，加进其他特征空间即可"
+                  "向量必为零，可以乘该标量的逆元",
+                  "向量可为任意特征向量，因为标量不同"
                 ],
-                "sub_expected": "不能，原有的关系仍成立",
+                "sub_expected": "向量必为零，可以乘该标量的逆元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4689,18 +4689,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两层独立性要分开检查，先看同一特征空间内，再按特征值组织线性关系。"
+                "prompt_zh": "把四列的零组合分成两组。先判断两个组内和能否彼此抵消，再利用每组内部的独立性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个不同特征值的特征空间相交于何处？",
+                "prompt_zh": "若每组两个向量独立且两个组内和分别为零，则四个系数受什么限制？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只相交于零向量",
-                  "完全不相交，连零都不共有"
+                  "每一组只能取零系数，故四个系数全为零",
+                  "只需两组的系数和互为相反数"
                 ],
-                "sub_expected": "只相交于零向量",
+                "sub_expected": "每一组只能取零系数，故四个系数全为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4847,7 +4847,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先推导换基下矩阵多项式的关系，再判断哪些量不受可逆换基影响。"
+              "prompt_zh": "先把标量阵也写成同一次换基后的形式，合并两项。检查等式中的左右两个换基因子能否抵消。"
             },
             {
               "level": 2,
@@ -4901,13 +4901,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如何将 $\\lambda I-B$ 写成关于 $\\lambda I-A$ 的乘积？",
+              "prompt_zh": "若 $B=P^{-1}AP$，将 $B$ 与自身相乘得到的平方应当怎样化简？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P^{-1}(\\lambda I-A)P$",
-                "$P(\\lambda I-A)P^{-1}$ 必成立"
+                "中间的 $PP^{-1}$ 消去，得到 $P^{-1}A^2P$",
+                "把每一个因子直接平方，得到 $P^{-2}A^2P^2$"
               ],
-              "sub_expected": "$P^{-1}(\\lambda I-A)P$",
+              "sub_expected": "中间的 $PP^{-1}$ 消去，得到 $P^{-1}A^2P$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4997,7 +4997,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "相似的两个方阵秩会改变吗？",
+            "point_zh": "可逆矩阵会把一个非零特征向量变为零吗？",
             "required": true
           },
           {
@@ -5012,7 +5012,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "为什么相似还保持每个特征值的几何重数？",
+            "prompt_zh": "同阶矩阵满足 $B=P^{-1}AP$，其中 $P$ 可逆。为什么相似会保留每个特征值的几何重数？",
             "action_zh": "若 $Bx=\\lambda x$ 则 $A(Px)=\\lambda(Px)$，用逆矩阵可反向恢复，故两维数相同。",
             "why_zh": "若 $Bx=\\lambda x$ 则 $A(Px)=\\lambda(Px)$，用逆矩阵可反向恢复，故两维数相同。",
             "checker": "choice.exact_with_misconception",
@@ -5035,18 +5035,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先推导换基下矩阵多项式的关系，再判断哪些量不受可逆换基影响。"
+                "prompt_zh": "从 $Bx=\\lambda x$ 出发，寻找一个能把等式改为关于 $A$ 的特征关系的左乘矩阵。再看这个变换是否有逆。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相似的两个方阵秩会改变吗？",
+                "prompt_zh": "可逆矩阵会把一个非零特征向量变为零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，只要 $P$ 不是单位阵",
-                  "不会，两侧乘可逆阵都保秩"
+                  "不会，否则它的核就含有非零向量",
+                  "会，换基可能使非零方向消失"
                 ],
-                "sub_expected": "不会，两侧乘可逆阵都保秩",
+                "sub_expected": "不会，否则它的核就含有非零向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5084,18 +5084,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先推导换基下矩阵多项式的关系，再判断哪些量不受可逆换基影响。"
+                "prompt_zh": "先对给定矩阵计算两个秩，一个用于判断是否满秩，另一个用来求移位矩阵的零空间维数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "为什么相似还保持每个特征值的几何重数？",
+                "prompt_zh": "二阶矩阵减去二倍单位阵，右上角元素有何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因为所有相似矩阵必须对角化",
-                  "可逆换基给出对应特征空间之间的双射"
+                  "保持原值，单位阵在这个位置为零",
+                  "与两个对角元一样也减二"
                 ],
-                "sub_expected": "可逆换基给出对应特征空间之间的双射",
+                "sub_expected": "保持原值，单位阵在这个位置为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5242,7 +5242,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试从只有一个重根的二阶矩阵出发构造反例。"
+              "prompt_zh": "从相似变换同时作用于方阵与标量阵的结果入手，寻找每个根对应的、比根的个数更细的量。"
             },
             {
               "level": 2,
@@ -5296,13 +5296,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "检查同谱方阵是否可能相似，可怎样利用某个特征值 $\\lambda$？",
+              "prompt_zh": "将二阶零阵与只有右上角为一、其余为零的二阶阵比较，两者各有几个非零特征值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只须确认两个行列式都不为零",
-                "比较两个矩阵分别减去 $\\lambda I$ 后的秩，若不同即可排除相似"
+                "都没有，三角阵的根由对角元给出",
+                "前者没有，后者有一个，等于右上角的数"
               ],
-              "sub_expected": "比较两个矩阵分别减去 $\\lambda I$ 后的秩，若不同即可排除相似",
+              "sub_expected": "都没有，三角阵的根由对角元给出",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5392,7 +5392,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "重根的代数重数能否总决定它的几何重数？",
+            "point_zh": "若两矩阵相似，一个矩阵在某根处有两条独立特征向量，另一个在同一根处至少有几条？",
             "required": true
           },
           {
@@ -5407,7 +5407,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "两矩阵具有相同特征多项式却有不同的特征空间维数，这说明什么？",
+            "prompt_zh": "两矩阵具有相同的特征多项式。若对同一个特征值，两者对应的特征空间维数不同，可以推出什么？",
             "action_zh": "相似会把一个特征空间可逆地映到另一个，维数是不可改变的量，不被特征多项式单独决定。",
             "why_zh": "相似会把一个特征空间可逆地映到另一个，维数是不可改变的量，不被特征多项式单独决定。",
             "checker": "choice.exact_with_misconception",
@@ -5430,18 +5430,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试从只有一个重根的二阶矩阵出发构造反例。"
+                "prompt_zh": "假设两矩阵相似，写出对应特征向量的换基关系，再看换基有没有可能令两个独立向量变得相关。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重根的代数重数能否总决定它的几何重数？",
+                "prompt_zh": "若两矩阵相似，一个矩阵在某根处有两条独立特征向量，另一个在同一根处至少有几条？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，大小不同的约当块可能给出相同的重根",
-                  "能，几何重数恒等于重根次数"
+                  "至少两条，可逆映射保留线性无关性",
+                  "至少一条即可，另一条可能与它重合"
                 ],
-                "sub_expected": "不能，大小不同的约当块可能给出相同的重根",
+                "sub_expected": "至少两条，可逆映射保留线性无关性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5479,18 +5479,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试从只有一个重根的二阶矩阵出发构造反例。"
+                "prompt_zh": "利用单位阵与一切同阶矩阵可交换这一点，看看它经过可逆换基后能变成哪些矩阵。再对照移位后的秩。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两矩阵具有相同特征多项式却有不同的特征空间维数，这说明什么？",
+                "prompt_zh": "两个上三角阵对角元相同时，为什么无法用行列式区分它们？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "它们不相似",
-                  "它们至少有一个不可逆"
+                  "行列式在这个条件下总等于零",
+                  "行列式只取决于对角元之积"
                 ],
-                "sub_expected": "它们不相似",
+                "sub_expected": "行列式只取决于对角元之积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5939,7 +5939,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看特征多项式能否在指定数域分裂，再比较每个根的代数重数和几何重数。"
+              "prompt_zh": "分别把等式两端乘同一个标准基向量，读出一列上的关系。再利用换基矩阵可逆这一条件。"
             },
             {
               "level": 2,
@@ -5993,13 +5993,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若可逆阵 $P$ 给出 $AP=P\\Lambda$，其中 $\\Lambda$ 是对角阵，可以对 $P$ 的列作何判断？",
+              "prompt_zh": "数出 $n$ 个按重数计的根就一定能找到 $n$ 个独立特征向量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "它们必须两两正交且长度为一",
-                "它们构成一组特征向量基"
+                "还需核对每个重根对应的独立方向数",
+                "一定能，每次出现一个根就增加一个独立方向"
               ],
-              "sub_expected": "它们构成一组特征向量基",
+              "sub_expected": "还需核对每个重根对应的独立方向数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6089,7 +6089,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "重特征值能否拥有多个独立的特征向量？",
+            "point_zh": "若一个实矩阵已经有实特征向量基，改在复数域中会失去这组基吗？",
             "required": true
           },
           {
@@ -6127,18 +6127,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看特征多项式能否在指定数域分裂，再比较每个根的代数重数和几何重数。"
+                "prompt_zh": "想一想没有实根的实二次多项式。改在复数域内考虑时，要重新检查根和对应的特征空间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重特征值能否拥有多个独立的特征向量？",
+                "prompt_zh": "若一个实矩阵已经有实特征向量基，改在复数域中会失去这组基吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，单位阵即为例子",
-                  "不能，重根只给出一个方向"
+                  "不会，换基矩阵的非零行列式仍非零",
+                  "会，实向量无法组成复向量空间的基"
                 ],
-                "sub_expected": "可以，单位阵即为例子",
+                "sub_expected": "不会，换基矩阵的非零行列式仍非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6176,18 +6176,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看特征多项式能否在指定数域分裂，再比较每个根的代数重数和几何重数。"
+                "prompt_zh": "先算特征多项式，再分两个数域数一数有几个不同的根。正交矩阵是否一定存在实特征方向也要检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一实方阵改到复数域中讨论，对角化判别可能有什么变化？",
+                "prompt_zh": "给定矩阵自乘一次得到的平方有什么特点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "在实数域不分裂的特征多项式可在复数域分裂，可能补齐特征向量基",
-                  "换域后必然不可对角化"
+                  "等于负单位阵，连续作用两次使每个向量变为其相反向量",
+                  "等于单位阵，因为它的列正交且均已单位化"
                 ],
-                "sub_expected": "在实数域不分裂的特征多项式可在复数域分裂，可能补齐特征向量基",
+                "sub_expected": "等于负单位阵，连续作用两次使每个向量变为其相反向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6287,7 +6287,7 @@
           "reason": "第一列现在对应五，第二列对应二。两列交换仍独立，故所得对角矩阵只交换两个对角元。"
         },
         {
-          "sc": "验算相似对角化 $P^{-1}AP = \\Lambda$ 时，为何推荐直接检验 $AP = P\\Lambda$（及 $|P| \\neq 0$）而非先手算 $P^{-1}$？",
+          "sc": "给出一组候选列排成 $P$，怎样尽量少做运算就能验证它确实将 $A$ 相似对角化为 $\\Lambda$",
           "ok": "在 $|P| \\neq 0$ 前提下 $P^{-1}AP = \\Lambda \\iff AP = P\\Lambda$，直接验证矩阵乘法可免求逆并逐列核对 $A\\xi_j = \\lambda_j\\xi_j$",
           "w1": "只需验证 $AP = P\\Lambda$ 即可，无需检查 $P$ 是否可逆",
           "w2": "检验 $PA = \\Lambda P$ 与 $P^{-1}AP = \\Lambda$ 完全等价",
@@ -6334,7 +6334,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较 $AP$ 和 $P\\Lambda$ 的同一列，同时检查列的独立性。"
+              "prompt_zh": "设想换基后想从新坐标唯一恢复旧坐标，再反过来恢复新坐标。列之间存在非平凡零组合会妨碍哪一步？"
             },
             {
               "level": 2,
@@ -6388,13 +6388,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把特征向量作为列并成方阵，除了每列都有特征关系外，还需要满足什么？",
+              "prompt_zh": "若 $P$ 可逆且满足 $AP=P\\Lambda$，要解出 $A$，应当在哪一侧消去 $P$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "全部列必须线性无关",
-                "每个特征向量都必须是单位列"
+                "在等式两边右乘 $P^{-1}$",
+                "在等式两边左乘 $P^{-1}$ 就能单独留下 $A$"
               ],
-              "sub_expected": "全部列必须线性无关",
+              "sub_expected": "在等式两边右乘 $P^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6484,7 +6484,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个特征向量若成比例，能同时放进可逆换基阵吗？",
+            "point_zh": "若二阶对角阵的第一个对角元为零，它的第一列是什么？",
             "required": true
           },
           {
@@ -6499,7 +6499,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "取 $P=(p_1,p_2)$，如何从 $P\\Lambda$ 中读出第一列？",
+            "prompt_zh": "设 $P=(p_1,p_2)$，$\\Lambda$ 为二阶对角阵。如何从 $P\\Lambda$ 中读出第一列？",
             "action_zh": "右乘对角阵按列缩放，每一列的倍率由同下标的对角元决定。",
             "why_zh": "右乘对角阵按列缩放，每一列的倍率由同下标的对角元决定。",
             "checker": "choice.exact_with_misconception",
@@ -6522,18 +6522,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较 $AP$ 和 $P\\Lambda$ 的同一列，同时检查列的独立性。"
+                "prompt_zh": "把右侧矩阵的第一列写成两个分量，用它们给左侧矩阵的两列做加权求和。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个特征向量若成比例，能同时放进可逆换基阵吗？",
+                "prompt_zh": "若二阶对角阵的第一个对角元为零，它的第一列是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要对应同一特征值",
-                  "不能，成比例的两列线性相关"
+                  "第二个分量等于第二个对角元",
+                  "两个分量全为零"
                 ],
-                "sub_expected": "不能，成比例的两列线性相关",
+                "sub_expected": "两个分量全为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6571,18 +6571,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较 $AP$ 和 $P\\Lambda$ 的同一列，同时检查列的独立性。"
+                "prompt_zh": "按题中列序分别左乘 $A$ 并记录倍率。还要检测各列长度，确认逆矩阵能否直接用转置代替。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取 $P=(p_1,p_2)$，如何从 $P\\Lambda$ 中读出第一列？",
+                "prompt_zh": "本题的两列相互垂直，它们的长度平方分别是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把 $P$ 的第一行转置为一列",
-                  "将 $p_1$ 乘第一个对角元"
+                  "都为一，因为两列的内积为零",
+                  "都为二，所以相互垂直还不能保证已经单位化"
                 ],
-                "sub_expected": "将 $p_1$ 乘第一个对角元",
+                "sub_expected": "都为二，所以相互垂直还不能保证已经单位化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6706,7 +6706,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "把特征关系 $Au=\\lambda u$ 中的向量改为 $cu$，其中 $c\\ne0$，对应的特征值如何改变？",
+          "prompt_zh": "设实特征向量 $u$ 满足 $Au=\\lambda u$。对任意非零实数 $c$，用 $cu$ 替换 $u$ 后，对应的特征值一般如何变化？",
           "action_zh": "线性性给出 $A(cu)=c\\lambda u=\\lambda(cu)$，缩放两端同时发生。",
           "why_zh": "线性性给出 $A(cu)=c\\lambda u=\\lambda(cu)$，缩放两端同时发生。",
           "checker": "choice.exact_with_misconception",
@@ -6729,7 +6729,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐列验算倍率，留意交换次序与缩放对可逆性的影响。"
+              "prompt_zh": "对缩放后的列做一次矩阵乘法，把标量提到外面，再以缩放后的列作参照比较倍率。"
             },
             {
               "level": 2,
@@ -6783,13 +6783,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把特征关系 $Au=\\lambda u$ 中的向量改为 $cu$，其中 $c\\ne0$，对应的特征值如何改变？",
+              "prompt_zh": "把一个特征向量换成同一特征空间里的另一非零向量，能否一概保证换基矩阵可逆？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必变为 $-\\lambda$",
-                "仍为 $\\lambda$"
+                "能，只要特征关系成立就足够",
+                "不能，新列可能与另一列重复"
               ],
-              "sub_expected": "仍为 $\\lambda$",
+              "sub_expected": "不能，新列可能与另一列重复",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6879,7 +6879,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "把某列乘零还能保持可逆性吗？",
+            "point_zh": "置换矩阵同时用来交换对角阵对应的两行和两列时，非对角元会如何变化？",
             "required": true
           },
           {
@@ -6917,18 +6917,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐列验算倍率，留意交换次序与缩放对可逆性的影响。"
+                "prompt_zh": "把新矩阵写成旧列矩阵右乘一个置换矩阵。检查等式两边被调换到同一位置的列分别表示什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把某列乘零还能保持可逆性吗？",
+                "prompt_zh": "置换矩阵同时用来交换对角阵对应的两行和两列时，非对角元会如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，会得到零列",
-                  "可以，列的次序没有改变"
+                  "会出现两个非零的非对角元",
+                  "仍为零，两个对角元只是互换位置"
                 ],
-                "sub_expected": "不能，会得到零列",
+                "sub_expected": "仍为零，两个对角元只是互换位置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6966,18 +6966,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐列验算倍率，留意交换次序与缩放对可逆性的影响。"
+                "prompt_zh": "先确定每一列来自哪一个方向，再把列中的常数倍与特征值区分开。最后直接用矩阵左乘这两列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在不同特征值的列中选两列交换，保持原相似等式时对角阵怎样处理？",
+                "prompt_zh": "所给换基矩阵的两列是否仍然独立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对应对角元也交换位置",
-                  "将全部对角元变号"
+                  "否，第二列乘了负号，因而两列线性相关",
+                  "是，交换并分别非零缩放后，独立性保持"
                 ],
-                "sub_expected": "对应对角元也交换位置",
+                "sub_expected": "是，交换并分别非零缩放后，独立性保持",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7124,7 +7124,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较根在多项式中出现的次数和移位矩阵的核维数。"
+              "prompt_zh": "把已知的特征向量依次用作新坐标系的前几列。观察它们在表示矩阵中占据的方块及其下方元素。"
             },
             {
               "level": 2,
@@ -7178,13 +7178,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从特征空间的一组基出发，怎样说明几何重数不会大于代数重数？",
+              "prompt_zh": "对三阶方阵，若某根处的移位矩阵秩为一，则该根的几何重数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "将基扩充为全空间的基，矩阵出现对应标量对角块，提取相应特征因子",
-                "认为特征向量的个数就是多项式次数"
+                "一，几何重数等于主元数",
+                "二，核维数等于三减一"
               ],
-              "sub_expected": "将基扩充为全空间的基，矩阵出现对应标量对角块，提取相应特征因子",
+              "sub_expected": "二，核维数等于三减一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7274,7 +7274,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个特征值的几何重数能是零吗？",
+            "point_zh": "四阶复方阵有一个二重根和两个单根，这两个单根最多合计贡献几个独立方向？",
             "required": true
           },
           {
@@ -7312,18 +7312,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较根在多项式中出现的次数和移位矩阵的核维数。"
+                "prompt_zh": "列一张表，分别记下每个根最多可以贡献的独立向量数，再与多项式次数比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个特征值的几何重数能是零吗？",
+                "prompt_zh": "四阶复方阵有一个二重根和两个单根，这两个单根最多合计贡献几个独立方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要代数重数大于一",
-                  "不能，它至少有一个非零特征向量"
+                  "两个，每个单根各提供一个",
+                  "四个，特征向量能任意缩放"
                 ],
-                "sub_expected": "不能，它至少有一个非零特征向量",
+                "sub_expected": "两个，每个单根各提供一个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7361,18 +7361,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较根在多项式中出现的次数和移位矩阵的核维数。"
+                "prompt_zh": "先数出所需基向量总数，再核对根负二能提供多少方向。不要将同一方向的不同倍数重复计入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若在某根处几何重数严格小于代数重数，其他根能否提供额外方向补齐缺口？",
+                "prompt_zh": "若一个特征空间由两个独立向量张成，加入它们的差会增加独立向量的最大个数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要矩阵可逆就可以",
-                  "不能，其他根贡献的维数也各自受代数重数所限"
+                  "会，差与任一个原向量都不成比例",
+                  "不会，差已在原来的张成空间中"
                 ],
-                "sub_expected": "不能，其他根贡献的维数也各自受代数重数所限",
+                "sub_expected": "不会，差已在原来的张成空间中",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7839,7 +7839,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别核查特征空间维数和特征多项式中根的次数。"
+              "prompt_zh": "将任意一列的两个坐标记作 $x,y$，看矩阵左乘后哪个坐标会改变，再令前后的列相同。"
             },
             {
               "level": 2,
@@ -7893,13 +7893,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "二阶剪切矩阵 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 在特征值一处的特征空间是什么？",
+              "prompt_zh": "一个二阶若尔当块在对应特征值处，减去该值乘单位阵后还有几个主元？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅第一坐标轴",
-                "仅零向量"
+                "零个，两个对角元都已消去",
+                "一个，超对角线上的一仍在"
               ],
-              "sub_expected": "仅第一坐标轴",
+              "sub_expected": "一个，超对角线上的一仍在",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7989,7 +7989,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "对幂等矩阵，非零特征向量对应的特征值满足哪个等式？",
+            "point_zh": "对于幂等矩阵，若向量 $v$ 可写成 $Az$，那么 $Av$ 等于什么？",
             "required": true
           },
           {
@@ -8004,7 +8004,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "对 $A^2=A$，向量 $x-Ax$ 属于哪个确定的空间？",
+            "prompt_zh": "对任意满足 $A^2=A$ 的方阵和任意适配的列向量 $x$，$x-Ax$ 必属于哪个空间？",
             "action_zh": "直接左乘得 $Ax-A^2x=0$，同时 $Ax$ 本身再作用一次也不变。",
             "why_zh": "直接左乘得 $Ax-A^2x=0$，同时 $Ax$ 本身再作用一次也不变。",
             "checker": "choice.exact_with_misconception",
@@ -8027,18 +8027,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别核查特征空间维数和特征多项式中根的次数。"
+                "prompt_zh": "直接将矩阵作用在给定的差上，保留矩阵乘法的次序，然后用幂等性化简。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对幂等矩阵，非零特征向量对应的特征值满足哪个等式？",
+                "prompt_zh": "对于幂等矩阵，若向量 $v$ 可写成 $Az$，那么 $Av$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\lambda^2=-1$",
-                  "$\\lambda^2=\\lambda$"
+                  "一定为零，因为像空间必被它消去",
+                  "仍为 $v$，因为 $A^2z=Az$"
                 ],
-                "sub_expected": "$\\lambda^2=\\lambda$",
+                "sub_expected": "仍为 $v$，因为 $A^2z=Az$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8076,18 +8076,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别核查特征空间维数和特征多项式中根的次数。"
+                "prompt_zh": "先做一次矩阵乘法。再根据两个对角元检查相似对角化，并通过转置检验正交对角化的必要条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $A^2=A$，向量 $x-Ax$ 属于哪个确定的空间？",
+                "prompt_zh": "若 $M=QDQ^T$，其中 $D$ 为实对角阵，转置后会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定属于 $A$ 的像空间",
-                  "$A$ 的核"
+                  "仍是原式，因为次序反转并且 $D^T=D$",
+                  "变为 $Q^TDQ$，只需转置各因子而不必倒序"
                 ],
-                "sub_expected": "$A$ 的核",
+                "sub_expected": "仍是原式，因为次序反转并且 $D^T=D$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8195,7 +8195,7 @@
           "reason": "第三列与前两列的张成空间只在零处相交，而第三列非零。前两列已独立，所以三列无关。"
         },
         {
-          "sc": "对比 $A = \\begin{pmatrix} 2 & 0 & 1 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}$ 与 $B = \\begin{pmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}$：为何同为上三角阵且同特征值 $2, 2, 3$，却一个可对角化一个不可？",
+          "sc": "对比 $A=\\begin{pmatrix}2&0&1\\\\0&2&0\\\\0&0&3\\end{pmatrix}$ 与 $B=\\begin{pmatrix}2&1&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}$ 在重根处的几何重数，分别判断能否对角化",
           "ok": "$r(2E - A) = 1$（$m_g = 2$）可对角化；而 $2E - B = \\begin{pmatrix} 0 & -1 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & -1 \\end{pmatrix}$ 秩为 $2$（$m_g = 1 < 2$），含 $2$ 阶 Jordan 块故不可对角化",
           "w1": "两者都可对角化，因为主对角线上方的 $1$ 均可通过相似变换消去",
           "w2": "两者都不可对角化，因为均非对角阵且含重根 $2$",
@@ -8234,7 +8234,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "独立求每个特征空间的基，再按对应特征值的顺序拼列。"
+              "prompt_zh": "先只考虑这两列是否会让行列式必为零。比较列长和考察线性组合各能告诉你什么。"
             },
             {
               "level": 2,
@@ -8288,13 +8288,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "重特征值的两个特征向量能同时作为换基矩阵的两列，至少需满足什么？",
+              "prompt_zh": "三阶方阵的一个二重根只找到一个独立方向，怎样判断是否遗漏了另一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只要二者长度不同",
-                "二者线性无关"
+                "解移位后的齐次方程，数出自由变量个数",
+                "只须再读一次上三角阵对角元中的根的个数"
               ],
-              "sub_expected": "二者线性无关",
+              "sub_expected": "解移位后的齐次方程，数出自由变量个数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8384,7 +8384,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "不同特征值的两个非零特征向量会成比例吗？",
+            "point_zh": "把零列代入 $Aq=\\lambda q$ 有什么局限？",
             "required": true
           },
           {
@@ -8399,7 +8399,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "如何快速验证构造的第三列确实对应指定的单根？",
+            "prompt_zh": "若要构造三阶方阵的特征向量基，怎样检验任意给出的第三列是否为指定单根的特征向量？",
             "action_zh": "把候选向量代入相应的特征方程，并且原列本身不能为零。",
             "why_zh": "把候选向量代入相应的特征方程，并且原列本身不能为零。",
             "checker": "choice.exact_with_misconception",
@@ -8422,18 +8422,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "独立求每个特征空间的基，再按对应特征值的顺序拼列。"
+                "prompt_zh": "将候选列记为 $q$，把验证特征关系与验证整组独立性分开，前者可以直接由定义检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不同特征值的两个非零特征向量会成比例吗？",
+                "prompt_zh": "把零列代入 $Aq=\\lambda q$ 有什么局限？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，非零向量只能对应一个特征值",
-                  "会，只要其中一个根为零"
+                  "两边恒等，但这不能使零列成为特征向量",
+                  "零列一定破坏等式，故无需再检查"
                 ],
-                "sub_expected": "不会，非零向量只能对应一个特征值",
+                "sub_expected": "两边恒等，但这不能使零列成为特征向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8471,18 +8471,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "独立求每个特征空间的基，再按对应特征值的顺序拼列。"
+                "prompt_zh": "将第三列写成三个未知坐标，按对角阵的最后一个位置列方程。核对所得列还能否补出可逆矩阵。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如何快速验证构造的第三列确实对应指定的单根？",
+                "prompt_zh": "前两列已为前两个标准基向量，第三列的末坐标若为零，会发生什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "用原矩阵左乘，检查所得非零输入的像是否恰为该根乘原列",
-                  "只查它与前两列内积为零"
+                  "三列都在同一个坐标平面内，无法组成基",
+                  "它必与前两列垂直，因而自动补成一组基"
                 ],
-                "sub_expected": "用原矩阵左乘，检查所得非零输入的像是否恰为该根乘原列",
+                "sub_expected": "三列都在同一个坐标平面内，无法组成基",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9252,18 +9252,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查移位矩阵中哪些行仍给出独立约束。"
+              "prompt_zh": "若能对角化，把仅有的特征值填入对角阵，算一算它与任意可逆矩阵交换次序时会发生什么。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一个重根对应的上三角块内有非零超对角元，能只凭根的个数判断吗？",
+              "prompt_zh": "当二阶方阵有两个不同实特征值时，右上角有非零元素会阻止相似对角化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，需要看相应核的维数",
-                "能，按代数重数把根数够就行"
+                "不会，不同根已保证存在两个独立方向",
+                "会，任何非对角元都妨碍相似对角化"
               ],
-              "sub_expected": "不能，需要看相应核的维数",
+              "sub_expected": "不会，不同根已保证存在两个独立方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9306,13 +9306,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "二阶矩阵若只有一个二重特征值 $\\lambda$，可对角化时本身必须是什么？",
+              "prompt_zh": "上三角矩阵的对角元全部改为零，是否说明整个矩阵为零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\lambda I_2$",
-                "任意主对角元相等的上三角阵"
+                "已经足够，行列式为零等价于零阵",
+                "还要检查对角线上方的位置"
               ],
-              "sub_expected": "$\\lambda I_2$",
+              "sub_expected": "还要检查对角线上方的位置",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9402,7 +9402,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "同一个重根对应的上三角块内有非零超对角元，能只凭根的个数判断吗？",
+            "point_zh": "若一个三阶矩阵的核能容纳三条独立向量，这个矩阵会把标准基送到哪里？",
             "required": true
           },
           {
@@ -9417,7 +9417,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "一个三阶矩阵只有三重根二，若要可对角化，$A-2I$ 的秩须为多少？",
+            "prompt_zh": "设一般的三阶实矩阵 $H$ 的特征多项式为 $(t-2)^3$。若它可相似对角化，$H-2I$ 的秩须为多少？",
             "action_zh": "需三个独立特征方向，核维数等于三减秩，故这个差矩阵只能是零阵。",
             "why_zh": "需三个独立特征方向，核维数等于三减秩，故这个差矩阵只能是零阵。",
             "checker": "choice.exact_with_misconception",
@@ -9440,18 +9440,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查移位矩阵中哪些行仍给出独立约束。"
+                "prompt_zh": "先确定对角化需要在这个特征空间中找到多少个独立向量，再用秩与核维数的关系换算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一个重根对应的上三角块内有非零超对角元，能只凭根的个数判断吗？",
+                "prompt_zh": "若一个三阶矩阵的核能容纳三条独立向量，这个矩阵会把标准基送到哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，按代数重数把根数够就行",
-                  "不能，需要看相应核的维数"
+                  "只有最后一个基向量的像为零",
+                  "三个标准基向量的像都为零"
                 ],
-                "sub_expected": "不能，需要看相应核的维数",
+                "sub_expected": "三个标准基向量的像都为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9489,18 +9489,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查移位矩阵中哪些行仍给出独立约束。"
+                "prompt_zh": "先从对角元读出全部根。再把这个根从主对角元中减去，找出参数改变不了的矩阵元素。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个三阶矩阵只有三重根二，若要可对角化，$A-2I$ 的秩须为多少？",
+                "prompt_zh": "若将题中参数取为零，移位矩阵的第一行是否也会清零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二，只需保留一个方向",
-                  "零，才能留下三维核"
+                  "不会，第二个元素仍然非零",
+                  "会，参数为零使三角阵一定变成标量阵"
                 ],
-                "sub_expected": "零，才能留下三维核",
+                "sub_expected": "不会，第二个元素仍然非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9520,7 +9520,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "同一个重根对应的上三角块内有非零超对角元，能只凭根的个数判断吗？",
+          "point_zh": "当二阶方阵有两个不同实特征值时，右上角有非零元素会阻止相似对角化吗？",
           "required": true
         },
         {
@@ -9624,7 +9624,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t09.s1",
           "answer_type": "choice",
-          "prompt_zh": "若 $Q$ 是正交方阵且 $Q^TAQ$ 为实对角阵 $D$，怎样直接核实 $A$ 的对称性？",
+          "prompt_zh": "暂不预设实方阵 $A$ 对称。若 $Q$ 是正交阵且 $Q^TAQ=D$ 为实对角阵，怎样仅凭这个分解证明 $A$ 对称？",
           "action_zh": "实对角阵转置不变，外侧的一对互为转置的因子倒序后也恢复原式。",
           "why_zh": "实对角阵转置不变，外侧的一对互为转置的因子倒序后也恢复原式。",
           "checker": "choice.exact_with_misconception",
@@ -9647,7 +9647,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看特征值是否不同，再判断已有向量是否已经正交并归一。"
+              "prompt_zh": "把正交矩阵从等式中移到另一侧，完整写出原矩阵，再对乘积取转置。不要把正交和对称混为一谈。"
             },
             {
               "level": 2,
@@ -9701,13 +9701,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $Q$ 是正交方阵且 $Q^TAQ$ 为实对角阵 $D$，怎样直接核实 $A$ 的对称性？",
+              "prompt_zh": "同一个二重特征值下，若已找到两条独立但不正交的实特征向量，能否在该空间内重新选正交基？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只计算 $A$ 的行列式就能断定对称",
-                "写成 $A=QDQ^T$，转置后等于自身"
+                "不能，必须把其中一个变成另一特征值的向量",
+                "能，正交化使用的是空间内的线性组合"
               ],
-              "sub_expected": "写成 $A=QDQ^T$，转置后等于自身",
+              "sub_expected": "能，正交化使用的是空间内的线性组合",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9797,7 +9797,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "实对称阵必须正定吗？",
+            "point_zh": "将一个对角阵正交换基后，同一个根的特征空间维数会改变吗？",
             "required": true
           },
           {
@@ -9835,18 +9835,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看特征值是否不同，再判断已有向量是否已经正交并归一。"
+                "prompt_zh": "结合实对称矩阵的正交对角化定理，观察对角阵中相同对角元出现的位置可以提供多少个独立方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实对称阵必须正定吗？",
+                "prompt_zh": "将一个对角阵正交换基后，同一个根的特征空间维数会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，负单位阵也是实对称阵",
-                  "必须，对称就保证特征值为正"
+                  "不会，正交换基可逆，维数不变",
+                  "会，换基会把重根拆成单根"
                 ],
-                "sub_expected": "不必，负单位阵也是实对称阵",
+                "sub_expected": "不会，正交换基可逆，维数不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9884,18 +9884,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看特征值是否不同，再判断已有向量是否已经正交并归一。"
+                "prompt_zh": "分别处理两个问题，先核对根的次数及对称性，再取分属两个特征空间的向量比较内积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对实对称阵的一个二重根，它的特征空间有几维？",
+                "prompt_zh": "若 $u,v$ 分别对应负一和四，利用对称性得到 $-u^Tv=4u^Tv$，这对内积有何限制？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二维，可取两个独立方向",
-                  "不一定有非零特征向量"
+                  "内积可为任意负数，因为一个特征值为负",
+                  "内积只能是零，移项后系数非零"
                 ],
-                "sub_expected": "二维，可取两个独立方向",
+                "sub_expected": "内积只能是零，移项后系数非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10042,7 +10042,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同一个双线性表达式从左边或右边使用特征关系，比较所得结果。"
+              "prompt_zh": "先按乘积转置的次序展开左边，观察夹在两个向量之间的矩阵需要满足什么条件。"
             },
             {
               "level": 2,
@@ -10096,13 +10096,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从 $Au=\\lambda u$ 与 $Av=\\mu v$ 推导 $(Au)^Tv=u^TAv$ 时，需要哪条矩阵性质？",
+              "prompt_zh": "在证明实对称矩阵的特征值为实数时，若使用复特征向量，怎样确保它与自身的内积为正？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实对称性 $A^T=A$",
-                "全部特征值都是正数"
+                "只用普通转置，复数平方和一定为正",
+                "取共轭转置乘原列，得到模的平方和"
               ],
-              "sub_expected": "实对称性 $A^T=A$",
+              "sub_expected": "取共轭转置乘原列，得到模的平方和",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10192,7 +10192,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两特征值相同，移项所得等式还能决定内积吗？",
+            "point_zh": "两个向量可以既线性无关又有非零内积吗？",
             "required": true
           },
           {
@@ -10207,7 +10207,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t09.s2",
             "answer_type": "choice",
-            "prompt_zh": "若实对称矩阵的两个特征向量内积不为零，可以推出什么？",
+            "prompt_zh": "对任意实对称矩阵，若两个实特征向量的内积不为零，以下哪个结论必定成立？",
             "action_zh": "由对称性得到两特征值之差与内积的乘积为零，内积不为零就只能是前者为零。",
             "why_zh": "由对称性得到两特征值之差与内积的乘积为零，内积不为零就只能是前者为零。",
             "checker": "choice.exact_with_misconception",
@@ -10230,18 +10230,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一个双线性表达式从左边或右边使用特征关系，比较所得结果。"
+                "prompt_zh": "先推导一般的内积关系，找出其中的两个因子。再想哪个因子已确定不为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两特征值相同，移项所得等式还能决定内积吗？",
+                "prompt_zh": "两个向量可以既线性无关又有非零内积吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，直接消去这个系数",
-                  "不能，系数为零不能约去"
+                  "可以，如平面上的 $(1,0)^T$ 与 $(1,1)^T$",
+                  "不可以，独立向量必然正交"
                 ],
-                "sub_expected": "不能，系数为零不能约去",
+                "sub_expected": "可以，如平面上的 $(1,0)^T$ 与 $(1,1)^T$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10279,18 +10279,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一个双线性表达式从左边或右边使用特征关系，比较所得结果。"
+                "prompt_zh": "利用坐标直接算内积，并单独判断两向量是否成比例。两项检查分别能说明特征值和维数的什么信息？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若实对称矩阵的两个特征向量内积不为零，可以推出什么？",
+                "prompt_zh": "题中两个向量的第三个坐标怎样帮助检验线性无关？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "它们必定互为倍数",
-                  "它们对应同一特征值"
+                  "只有第三个坐标相同才可能独立",
+                  "第三个坐标分别为零和一，且两向量都非零，故不成比例"
                 ],
-                "sub_expected": "它们对应同一特征值",
+                "sub_expected": "第三个坐标分别为零和一，且两向量都非零，故不成比例",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10437,7 +10437,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先在每个特征空间内部选基，不同根所对应的空间之间已经正交。"
+              "prompt_zh": "把投影写成第一个向量的标量倍，再检查相减后是否还在原空间，是否可能为零，与原方向内积怎样。"
             },
             {
               "level": 2,
@@ -10491,13 +10491,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对同一特征值下的两独立向量 $u,v$，为什么可将 $v$ 换成它减去沿 $u$ 的投影？",
+              "prompt_zh": "若同一特征空间内两条独立向量长度都等于一，却有非零内积，只调整长度够吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "任意两个不同根的向量相减都能得到新特征向量",
-                "新向量仍在原特征空间内且非零，与 $u$ 正交"
+                "不够，还需消去沿另一个方向的分量",
+                "够，单位化就保证列之间互相垂直"
               ],
-              "sub_expected": "新向量仍在原特征空间内且非零，与 $u$ 正交",
+              "sub_expected": "不够，还需消去沿另一个方向的分量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10587,7 +10587,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若一组基已经标准正交，还必须重新做施密特正交化吗？",
+            "point_zh": "两单位列如果完全相同，它们的内积是多少？",
             "required": true
           },
           {
@@ -10602,7 +10602,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t09.s3",
             "answer_type": "choice",
-            "prompt_zh": "检查两列是否可直接并入正交阵时，哪两个量须同时核实？",
+            "prompt_zh": "两个同维的实列向量能否作为某个实正交矩阵的两列，需要同时核实哪些量？",
             "action_zh": "矩阵各列应组成标准正交组，单位模长与互相垂直两项缺一不可。",
             "why_zh": "矩阵各列应组成标准正交组，单位模长与互相垂直两项缺一不可。",
             "checker": "choice.exact_with_misconception",
@@ -10625,18 +10625,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在每个特征空间内部选基，不同根所对应的空间之间已经正交。"
+                "prompt_zh": "把两列并成矩阵，计算转置乘自身所得的小方阵。把对角元和非对角元分别解释成几何量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一组基已经标准正交，还必须重新做施密特正交化吗？",
+                "prompt_zh": "两单位列如果完全相同，它们的内积是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，可直接用作相应的列",
-                  "必须，重数大于一时总要重做"
+                  "零，因为两列都已单位化",
+                  "一，单位向量与自身的内积为一"
                 ],
-                "sub_expected": "不必，可直接用作相应的列",
+                "sub_expected": "一，单位向量与自身的内积为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10674,18 +10674,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在每个特征空间内部选基，不同根所对应的空间之间已经正交。"
+                "prompt_zh": "按给出的分母计算每一列的长度平方，再检查两列的交叉项。不要仅根据重根决定是否重新选基。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检查两列是否可直接并入正交阵时，哪两个量须同时核实？",
+                "prompt_zh": "去掉这两列共有的分母后，内积的零与非零会如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两列各自的长度和它们的内积",
-                  "只须比较特征值与迹"
+                  "零仍为零，非零缩放不改变正交性",
+                  "会由零变为一，只有单位向量之间才能正交"
                 ],
-                "sub_expected": "两列各自的长度和它们的内积",
+                "sub_expected": "零仍为零，非零缩放不改变正交性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11727,12 +11727,12 @@
           "reason": "对同一根的特征空间选取标准正交基即可，若已有此类基无须重复正交化。与其他根的各方向已经垂直。"
         },
         {
-          "sc": "对一般外积 $A=\\alpha\\beta^T$ 求 $n\\ge2$ 次幂，再用于理解谱分解中的投影阵",
-          "ok": "矩阵 $A = \\alpha \\beta^T$ 的高次幂 $A^n$ 可以利用结合律计算为 $A^n = \\alpha (\\beta^T \\alpha)^{n-1} \\beta^T$。",
-          "w1": "每个非零外积必满足 $A^2=I$",
-          "w2": "外积方阵的平方总为零",
-          "w3": "矩阵 $A = \\alpha \\beta^T$ 的高次幂 $A^n$ 可以直接计算为 $A^n = \\alpha^n (\\beta^T)^n$。",
-          "reason": "每多乘一次外积方阵，就多出一个中间标量 $\\beta^T\\alpha$。取 $\\alpha=\\beta=q_i$ 为单位向量，所有正整数次幂都等于原投影阵。"
+          "sc": "设非零特征向量 $v$ 满足 $v^Tv=4$。对实列向量 $a,b$ 的外积使用乘法结合律，求 $K=vv^T$ 的 $k$ 次幂（$k\\ge2$）及投影到 $v$ 所在直线的正交投影阵",
+          "ok": "$K^k=4^{k-1}K$，投影阵为 $K/4$",
+          "w1": "$K^k=K$，投影阵为 $K$",
+          "w2": "$K^k=4^{k-1}K$，投影阵为 $K/2$",
+          "w3": "$K^k=4^kK$，投影阵为 $4K$",
+          "reason": "一般有 $(ab^T)^k=(b^Ta)^{k-1}ab^T$。此处中间因子为四。先将 $v$ 除以二单位化，再作外积，得 $K/4$。"
         },
         {
           "sc": "特征向量的非零限制",
@@ -11751,7 +11751,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t10.s4",
           "answer_type": "choice",
-          "prompt_zh": "对非零实单位列 $q$，$qq^T$ 作用到列 $x$ 上具有什么意义？",
+          "prompt_zh": "设 $n\\ge 2$，$q$ 是实单位列向量。对任意 $x\\in\\mathbb R^n$，$qq^T$ 作用到 $x$ 上有何几何意义？",
           "action_zh": "由结合律 $qq^Tx=(q^Tx)q$，余量和 $q$ 的内积为零，故结果是投影向量。",
           "why_zh": "由结合律 $qq^Tx=(q^Tx)q$，余量和 $q$ 的内积为零，故结果是投影向量。",
           "checker": "choice.exact_with_misconception",
@@ -11774,7 +11774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将谱分解看成逐方向投影后再分别缩放，检查每个方向是否已经归一。"
+              "prompt_zh": "按结合律先算最右边两个因子，区分这个标量和最后得到的列向量。再检验原向量减去结果后与谁正交。"
             },
             {
               "level": 2,
@@ -11828,13 +11828,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对非零实单位列 $q$，$qq^T$ 作用到列 $x$ 上具有什么意义？",
+              "prompt_zh": "一般非零实列 $v$ 未经单位化，用 $vv^T$ 直接作用在 $v$ 上会得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "保持全空间中的每个 $x$ 都不变",
-                "把 $x$ 正交投影到 $q$ 所张直线"
+                "恒为 $v$，外积无需归一就是正交投影",
+                "$(v^Tv)v$，倍率等于长度的平方"
               ],
-              "sub_expected": "把 $x$ 正交投影到 $q$ 所张直线",
+              "sub_expected": "$(v^Tv)v$，倍率等于长度的平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11924,7 +11924,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "特征值为零对应方向的加权投影项是多少？",
+            "point_zh": "用一个列与它的转置相乘，所得矩阵的第 $(j,k)$ 元是什么？",
             "required": true
           },
           {
@@ -11939,7 +11939,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t10.s4",
             "answer_type": "choice",
-            "prompt_zh": "已知 $Q$ 是实正交方阵且列为 $q_i$，为什么 $\\sum_iq_iq_i^T=I$？",
+            "prompt_zh": "已知 $Q$ 是阶数至少为二的实正交方阵，列为 $q_i$。为什么 $\\sum_iq_iq_i^T=I$？",
             "action_zh": "矩阵与自身转置相乘可以展开成对应列外积之和，正交方阵的乘积为单位阵。",
             "why_zh": "矩阵与自身转置相乘可以展开成对应列外积之和，正交方阵的乘积为单位阵。",
             "checker": "choice.exact_with_misconception",
@@ -11962,18 +11962,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将谱分解看成逐方向投影后再分别缩放，检查每个方向是否已经归一。"
+                "prompt_zh": "把列向量及其转置按索引一一配对。检查矩阵乘法的内层求和是沿哪一个下标进行的。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "特征值为零对应方向的加权投影项是多少？",
+                "prompt_zh": "用一个列与它的转置相乘，所得矩阵的第 $(j,k)$ 元是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零矩阵",
-                  "单位矩阵"
+                  "整列所有分量的平方和",
+                  "该列第 $j$ 个分量与第 $k$ 个分量的乘积"
                 ],
-                "sub_expected": "零矩阵",
+                "sub_expected": "该列第 $j$ 个分量与第 $k$ 个分量的乘积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12011,18 +12011,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将谱分解看成逐方向投影后再分别缩放，检查每个方向是否已经归一。"
+                "prompt_zh": "将任意向量分成沿 $q$ 的部分和与 $q$ 垂直的部分。逐一测试候选矩阵对两部分的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $Q$ 是实正交方阵且列为 $q_i$，为什么 $\\sum_iq_iq_i^T=I$？",
+                "prompt_zh": "在这道题中，垂直于 $q$ 的空间有几维？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "按列分块相乘正是 $QQ^T$",
-                  "因为各列均为同一个向量"
+                  "一维，因为只给定了一个方向",
+                  "二维，一个非零线性约束从三维中去掉一维"
                 ],
-                "sub_expected": "按列分块相乘正是 $QQ^T$",
+                "sub_expected": "二维，一个非零线性约束从三维中去掉一维",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12775,7 +12775,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t11.s3",
           "answer_type": "choice",
-          "prompt_zh": "若非零向量 $v$ 同时满足 $Av=av,\\ Bv=bv$，可立即得到什么？",
+          "prompt_zh": "若非零实向量 $v$ 同时满足 $Av=av,\\ Bv=bv$，对任意这样的同阶实方阵和实数 $a,b$，哪一项一定成立？",
           "action_zh": "把两个等式相加，左端作用在同一个输入上，右端有公共向量因子，得到对应的特征关系。",
           "why_zh": "把两个等式相加，左端作用在同一个输入上，右端有公共向量因子，得到对应的特征关系。",
           "checker": "choice.exact_with_misconception",
@@ -12798,7 +12798,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较特征值时还要看它们对应的输入方向。区分保证成立的条件和一次数值巧合。"
+              "prompt_zh": "用矩阵加法的分配律将和作用到同一个非零输入上。判断能推出一条向量等式还是整个矩阵等式。"
             },
             {
               "level": 2,
@@ -12852,13 +12852,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若非零向量 $v$ 同时满足 $Av=av,\\ Bv=bv$，可立即得到什么？",
+              "prompt_zh": "若两个同阶矩阵的核交集中有一个非零向量，它是否一定属于和矩阵的核？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(A+B)v=(a+b)v$",
-                "$(A+B)v=(a-b)v$"
+                "一定，分配后两项分别为零",
+                "不一定，还需两个矩阵相互可交换"
               ],
-              "sub_expected": "$(A+B)v=(a+b)v$",
+              "sub_expected": "一定，分配后两项分别为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12948,7 +12948,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个方阵都有零特征值，它们的和必定奇异吗？",
+            "point_zh": "对角元两两不同的对角阵能有两个坐标均非零的特征向量吗？",
             "required": true
           },
           {
@@ -12986,18 +12986,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较特征值时还要看它们对应的输入方向。区分保证成立的条件和一次数值巧合。"
+                "prompt_zh": "先把对角阵的特征等式按分量拆开，再问另一个矩阵必须怎样作用，才能让同一方向继续满足定义。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个方阵都有零特征值，它们的和必定奇异吗？",
+                "prompt_zh": "对角元两两不同的对角阵能有两个坐标均非零的特征向量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必定，零加零就是零",
-                  "不必，两个互补坐标投影的和可以是单位阵"
+                  "能，各坐标的倍率可分别选取",
+                  "不能，两个坐标会要求同一特征值等于不同的数"
                 ],
-                "sub_expected": "不必，两个互补坐标投影的和可以是单位阵",
+                "sub_expected": "不能，两个坐标会要求同一特征值等于不同的数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13035,18 +13035,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较特征值时还要看它们对应的输入方向。区分保证成立的条件和一次数值巧合。"
+                "prompt_zh": "把相加所得矩阵能否消去某个非零向量，与原来两个矩阵能否同时沿某一个方向缩放，分作两次独立检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $A$ 是对角元互异的对角阵，搜索它与 $B$ 的共同特征向量时应怎样缩小范围？",
+                "prompt_zh": "本题 $B$ 的第二列指向哪一条坐标轴？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要两个特征多项式有共同根就足够",
-                  "逐个检查 $B$ 是否保持某条坐标轴"
+                  "第二轴，因为所读的是第二列",
+                  "第一轴，故第二轴的方向没有被保持"
                 ],
-                "sub_expected": "逐个检查 $B$ 是否保持某条坐标轴",
+                "sub_expected": "第一轴，故第二轴的方向没有被保持",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13193,7 +13193,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "展开两次矩阵乘法，核对留在两端的因子次序。"
+              "prompt_zh": "把 $A^2$ 的六个因子依次写下，只有相邻且互逆的一对可以利用结合律直接合并。"
             },
             {
               "level": 2,
@@ -13247,13 +13247,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "相乘两个相同的相似分解后，哪一对因子可直接化为单位阵？",
+              "prompt_zh": "若 $\\Lambda$ 为对角阵，其三次幂中的非对角元如何计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "任意两个对角阵的乘积",
-                "相邻的 $P^{-1}P$"
+                "仍全为零，对角阵相乘仍是对角阵",
+                "都变为对应行中对角元的三次方"
               ],
-              "sub_expected": "相邻的 $P^{-1}P$",
+              "sub_expected": "仍全为零，对角阵相乘仍是对角阵",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13302,7 +13302,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设可逆矩阵 $A=P\\Lambda P^{-1}$，求 $A^{-1}$ 的一般表达式，哪项正确？",
+        "stem_zh": "设可逆矩阵 $A=P\\Lambda P^{-1}$，其中 $P$ 可逆，$\\Lambda$ 为对角阵。哪一项给出的 $A^{-1}$ 公式对所有这样的分解都成立？",
         "expected_answer": "$P\\Lambda^{-1}P^{-1}$",
         "final_answer": "$P\\Lambda^{-1}P^{-1}$",
         "action_zh": "逆矩阵按倒序逐项求逆，最后一个 $P^{-1}$ 取逆后成为首项 $P$。两侧乘回 $A$ 都得单位阵。",
@@ -13343,7 +13343,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一般矩阵乘法能否仅凭结合律交换两因子的位置？",
+            "point_zh": "若某个对角元为零，该位置对应的标准基向量会被映成什么？",
             "required": true
           },
           {
@@ -13358,7 +13358,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "要使对角化公式适用于负一次幂，需给对角元增加什么条件？",
+            "prompt_zh": "对任意正整数阶对角阵 $\\Lambda$，要使 $\\Lambda^{-1}$ 存在，对角元的充要条件是什么？",
             "action_zh": "负一次幂要求可逆，行列式为对角元的乘积，任何一个零都会使其消失。",
             "why_zh": "负一次幂要求可逆，行列式为对角元的乘积，任何一个零都会使其消失。",
             "checker": "choice.exact_with_misconception",
@@ -13381,18 +13381,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "展开两次矩阵乘法，核对留在两端的因子次序。"
+                "prompt_zh": "把问题转为检查行列式，分别考虑只有一个对角元为零以及对角元重复的情况。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般矩阵乘法能否仅凭结合律交换两因子的位置？",
+                "prompt_zh": "若某个对角元为零，该位置对应的标准基向量会被映成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，结合律只改变分组",
-                  "能，顺序和括号都可改变"
+                  "该基向量本身，其他对角元可以补偿",
+                  "零向量，因而这个映射不单射"
                 ],
-                "sub_expected": "不能，结合律只改变分组",
+                "sub_expected": "零向量，因而这个映射不单射",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13407,7 +13407,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "设可逆矩阵 $A=P\\Lambda P^{-1}$，求 $A^{-1}$ 的一般表达式，哪项正确？",
+            "prompt_zh": "设可逆矩阵 $A=P\\Lambda P^{-1}$，其中 $P$ 可逆，$\\Lambda$ 为对角阵。哪一项给出的 $A^{-1}$ 公式对所有这样的分解都成立？",
             "action_zh": "逆矩阵按倒序逐项求逆，最后一个 $P^{-1}$ 取逆后成为首项 $P$。两侧乘回 $A$ 都得单位阵。",
             "why_zh": "逆矩阵按倒序逐项求逆，最后一个 $P^{-1}$ 取逆后成为首项 $P$。两侧乘回 $A$ 都得单位阵。",
             "checker": "choice.exact_with_misconception",
@@ -13430,18 +13430,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "展开两次矩阵乘法，核对留在两端的因子次序。"
+                "prompt_zh": "先用乘积的逆序法则列出三个逆因子。对简化后的式子，从左和右分别乘回原阵以确认次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要使对角化公式适用于负一次幂，需给对角元增加什么条件？",
+                "prompt_zh": "最右侧因子 $P^{-1}$ 在求整个乘积的逆时会出现在何处？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每个对角元都非零",
-                  "对角元只要不全为零"
+                  "取逆后作为最左侧的 $P$",
+                  "保持为最右侧的 $P^{-1}$，因为它已经含有负指数"
                 ],
-                "sub_expected": "每个对角元都非零",
+                "sub_expected": "取逆后作为最左侧的 $P$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13889,7 +13889,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对状态排列和一次更新，再检查通项在初始两步是否正确。"
+              "prompt_zh": "把较新的一项固定，改变较旧的一项。看下一项能否保持不变，并考虑一次更新后还需要哪一项。"
             },
             {
               "level": 2,
@@ -13943,13 +13943,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将二阶递推改写为一阶向量递推时，为什么需要保留两个相邻数值？",
+              "prompt_zh": "在给定的相邻项状态中，从第 $k$ 步到第 $k+1$ 步，原第一分量应更新到哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为递推一定具有两个相等的根",
-                "它们一起决定下一项并能同时更新下一组状态"
+                "成为新状态的第二分量",
+                "始终留在第一分量且数值不变"
               ],
-              "sub_expected": "它们一起决定下一项并能同时更新下一组状态",
+              "sub_expected": "成为新状态的第二分量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13998,7 +13998,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "另有递推 $x_{k+1}=Ax_k$，$A=P\\Lambda P^{-1}$，$\\Lambda=\\operatorname{diag}(\\lambda_1,\\lambda_2)$。给定 $x_0$，任意正整数 $k$ 时通项如何表示？",
+        "stem_zh": "另有二阶矩阵 $A=P\\Lambda P^{-1}$，$P$ 可逆，$\\Lambda=\\operatorname{diag}(\\lambda_1,\\lambda_2)$，且 $x_{k+1}=Ax_k$。下列哪个通项对任意这样的分解、初始列 $x_0$ 和正整数 $k$ 都成立？",
         "expected_answer": "$x_k = P \\Lambda^k P^{-1} x_0 = P\\,\\mathrm{diag}(\\lambda_1^k, \\lambda_2^k)\\,P^{-1} x_0$",
         "final_answer": "$x_k = P \\Lambda^k P^{-1} x_0 = P\\,\\mathrm{diag}(\\lambda_1^k, \\lambda_2^k)\\,P^{-1} x_0$",
         "action_zh": "先取初值在特征方向下的系数，分别乘对应特征值的 $k$ 次幂，再用 $P$ 把结果送回原坐标。",
@@ -14039,7 +14039,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "迭代零次时递推矩阵的零次幂应取什么？",
+            "point_zh": "若新坐标为第一标准基向量，原坐标下的向量应是哪一列？",
             "required": true
           },
           {
@@ -14077,18 +14077,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对状态排列和一次更新，再检查通项在初始两步是否正确。"
+                "prompt_zh": "先设新坐标为未知列，将它的各分量作为各个基向量的系数来还原原向量，再解这个方程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "迭代零次时递推矩阵的零次幂应取什么？",
+                "prompt_zh": "若新坐标为第一标准基向量，原坐标下的向量应是哪一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "单位阵，原始状态不变",
-                  "零阵，未迭代就清空状态"
+                  "逆基矩阵的第一行转置",
+                  "基矩阵的第一列"
                 ],
-                "sub_expected": "单位阵，原始状态不变",
+                "sub_expected": "基矩阵的第一列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14103,7 +14103,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t12.s3",
             "answer_type": "choice",
-            "prompt_zh": "另有递推 $x_{k+1}=Ax_k$，$A=P\\Lambda P^{-1}$，$\\Lambda=\\operatorname{diag}(\\lambda_1,\\lambda_2)$。给定 $x_0$，任意正整数 $k$ 时通项如何表示？",
+            "prompt_zh": "另有二阶矩阵 $A=P\\Lambda P^{-1}$，$P$ 可逆，$\\Lambda=\\operatorname{diag}(\\lambda_1,\\lambda_2)$，且 $x_{k+1}=Ax_k$。下列哪个通项对任意这样的分解、初始列 $x_0$ 和正整数 $k$ 都成立？",
             "action_zh": "先取初值在特征方向下的系数，分别乘对应特征值的 $k$ 次幂，再用 $P$ 把结果送回原坐标。",
             "why_zh": "先取初值在特征方向下的系数，分别乘对应特征值的 $k$ 次幂，再用 $P$ 把结果送回原坐标。",
             "checker": "choice.exact_with_misconception",
@@ -14126,18 +14126,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对状态排列和一次更新，再检查通项在初始两步是否正确。"
+                "prompt_zh": "先写出递推两次时的乘积，检查哪些因子相邻且互逆。比较公式时还要看首次迭代以后的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $P$ 的各列是一组特征向量基时，怎样把初始列 $x_0$ 改写成这组基的坐标？",
+                "prompt_zh": "一次更新代入正确，是否足以证明把三个因子分别取幂的公式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "左乘 $P^{-1}$",
-                  "令坐标直接等于所有特征值"
+                  "不够，一次时看不出因子换序带来的差别",
+                  "足够，所有矩阵乘积取幂都可逐因子进行"
                 ],
-                "sub_expected": "左乘 $P^{-1}$",
+                "sub_expected": "不够，一次时看不出因子换序带来的差别",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14261,7 +14261,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t13.s1",
           "answer_type": "choice",
-          "prompt_zh": "若将各个基向量排成列阵 $P$，已知原矩阵在这些向量上的作用，如何把这个条件写成矩阵等式？",
+          "prompt_zh": "设 $P$ 由一组特征向量基按列组成，$\\Lambda$ 将对应特征值按相同顺序列在对角线上。哪条矩阵等式对原矩阵 $A$ 总成立？",
           "action_zh": "第 $j$ 列的像是原列乘以第 $j$ 个特征值，按列缩放由右乘对角阵实现。",
           "why_zh": "第 $j$ 列的像是原列乘以第 $j$ 个特征值，按列缩放由右乘对角阵实现。",
           "checker": "choice.exact_with_misconception",
@@ -14284,7 +14284,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "注意给定的特征列是否标准正交。若长度不为一，必须考虑相应的缩放。"
+              "prompt_zh": "将矩阵依次作用于每个基向量并把结果拼成列。另一边怎样相乘才能给每列单独乘上自己的倍率？"
             },
             {
               "level": 2,
@@ -14338,13 +14338,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若将各个基向量排成列阵 $P$，已知原矩阵在这些向量上的作用，如何把这个条件写成矩阵等式？",
+              "prompt_zh": "由独立特征列组成的方阵若没有单位化，怎样在不假设正交的情况下求出原矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AP=P\\Lambda$",
-                "$PA=\\Lambda P$ 总是成立"
+                "把列矩阵的转置当成逆即可",
+                "对按列构成的特征等式在右侧乘列矩阵的逆"
               ],
-              "sub_expected": "$AP=P\\Lambda$",
+              "sub_expected": "对按列构成的特征等式在右侧乘列矩阵的逆",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14434,7 +14434,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一般实特征向量阵 $P$ 的逆一定等于 $P^T$ 吗？",
+            "point_zh": "若 $i\\ne j$，实标准正交基中的 $q_i^Tq_j$ 是什么？",
             "required": true
           },
           {
@@ -14449,7 +14449,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t13.s1",
             "answer_type": "choice",
-            "prompt_zh": "两个单位向量 $q_1,q_2$ 是正交基时，$q_iq_i^T$ 表示什么？",
+            "prompt_zh": "若 $q_1,q_2$ 为实平面的一组标准正交基，矩阵 $q_iq_i^T$ 表示什么？",
             "action_zh": "它作用于 $x$ 的结果是 $q_i$ 乘上标量 $q_i^Tx$，保留当前方向的分量。",
             "why_zh": "它作用于 $x$ 的结果是 $q_i$ 乘上标量 $q_i^Tx$，保留当前方向的分量。",
             "checker": "choice.exact_with_misconception",
@@ -14472,18 +14472,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "注意给定的特征列是否标准正交。若长度不为一，必须考虑相应的缩放。"
+                "prompt_zh": "用矩阵依次作用到两个基向量上，看哪一条方向保持，哪一条消失，最后再想任意向量会怎样变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般实特征向量阵 $P$ 的逆一定等于 $P^T$ 吗？",
+                "prompt_zh": "若 $i\\ne j$，实标准正交基中的 $q_i^Tq_j$ 是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要各列是特征向量就满足",
-                  "只有正交阵满足这个等式"
+                  "标量零，两个不同的基向量互相正交",
+                  "单位阵，因为基已单位化"
                 ],
-                "sub_expected": "只有正交阵满足这个等式",
+                "sub_expected": "标量零，两个不同的基向量互相正交",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14521,18 +14521,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "注意给定的特征列是否标准正交。若长度不为一，必须考虑相应的缩放。"
+                "prompt_zh": "先确定两条特征方向的长度，把每条方向按对应的根加权。也可让候选矩阵分别作用在两条原向量上复核。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个单位向量 $q_1,q_2$ 是正交基时，$q_iq_i^T$ 表示什么？",
+                "prompt_zh": "把第二个特征向量单独反号后，加权外积项会变号吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "产生整个单位阵的内积标量",
-                  "沿该向量方向的正交投影阵"
+                  "会，第二个特征值也要换成负值",
+                  "不会，列与对应行各带一次负号"
                 ],
-                "sub_expected": "沿该向量方向的正交投影阵",
+                "sub_expected": "不会，列与对应行各带一次负号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14679,7 +14679,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "留意缺失的方向是属于同一个根，还是分属多个根。"
+              "prompt_zh": "先想实对称矩阵能否选出一组正交的特征向量基，再辨认已知特征空间占了其中哪些方向。"
             },
             {
               "level": 2,
@@ -14733,13 +14733,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么知道某一个特征空间后，可以用它的正交补寻找剩余的特征方向？",
+              "prompt_zh": "若剩余正交补内所有方向都属于同一个根，换用另一组标准正交基是否改变该部分的作用？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "任意一个正交补中的向量都自动对应同一根",
-                "实对称矩阵的不同特征空间彼此正交且直和为全空间"
+                "不改变，整个正交补都按同一个数缩放",
+                "改变，只要正交基不同，缩放作用就不同"
               ],
-              "sub_expected": "实对称矩阵的不同特征空间彼此正交且直和为全空间",
+              "sub_expected": "不改变，整个正交补都按同一个数缩放",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14829,7 +14829,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "将某单位特征向量整体反号会改变它的外积吗？",
+            "point_zh": "三阶实对称矩阵的迹和行列式能区分互换两条特征方向前后的矩阵吗？",
             "required": true
           },
           {
@@ -14844,7 +14844,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t13.s2",
             "answer_type": "choice",
-            "prompt_zh": "若已知三阶实对称阵的一个特征向量及其三个互异特征值，另外两个单位方向一定唯一吗？",
+            "prompt_zh": "一个未知三阶实对称矩阵的三个特征值互异。只知道这些特征值和其中一个根的一条特征向量，能唯一确定另外两个根各自的特征方向吗？同一直线视为同一方向。",
             "action_zh": "在剩余平面内旋转两个方向并保留不同的特征值，通常会产生不同的实对称阵。",
             "why_zh": "在剩余平面内旋转两个方向并保留不同的特征值，通常会产生不同的实对称阵。",
             "checker": "choice.exact_with_misconception",
@@ -14867,18 +14867,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意缺失的方向是属于同一个根，还是分属多个根。"
+                "prompt_zh": "将已知方向固定，考虑在其余两维内转动一对互相垂直的方向。哪些给定信息会随之改变？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将某单位特征向量整体反号会改变它的外积吗？",
+                "prompt_zh": "三阶实对称矩阵的迹和行列式能区分互换两条特征方向前后的矩阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，两个负号相消",
-                  "会，谱分解中的投影会反号"
+                  "不能，两者只取决于特征值的和与积",
+                  "能，行列式会随两根次序交换而反号"
                 ],
-                "sub_expected": "不会，两个负号相消",
+                "sub_expected": "不能，两者只取决于特征值的和与积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14916,18 +14916,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意缺失的方向是属于同一个根，还是分属多个根。"
+                "prompt_zh": "尝试只用对角矩阵给出两个候选，同时保持已知特征向量与对应根的配对。逐个比较它们对第一标准基向量的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若已知三阶实对称阵的一个特征向量及其三个互异特征值，另外两个单位方向一定唯一吗？",
+                "prompt_zh": "若第三标准基向量是实对称阵的特征向量，左上角二阶子块是否必须是对角阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，垂直于已知向量的平面仍允许不同的标准正交基",
-                  "一定，行列式可以直接确定方向"
+                  "必须，有一个标准基向量是特征向量就足够",
+                  "不必，该子块对称即可，未要求坐标轴都是特征方向"
                 ],
-                "sub_expected": "不一定，垂直于已知向量的平面仍允许不同的标准正交基",
+                "sub_expected": "不必，该子块对称即可，未要求坐标轴都是特征方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15051,7 +15051,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t13.s3",
           "answer_type": "choice",
-          "prompt_zh": "列随机矩阵为什么在一次转移后仍保持概率总和为一？",
+          "prompt_zh": "对任意阶数至少为二的列随机矩阵 $P$，以下哪条恒等性质解释了任意概率列向量转移后分量之和仍为一？",
           "action_zh": "将全部分量加起来相当于左乘全一行，利用每列之和为一得到新旧分量和相同，非负性也保持。",
           "why_zh": "将全部分量加起来相当于左乘全一行，利用每列之和为一得到新旧分量和相同，非负性也保持。",
           "checker": "choice.exact_with_misconception",
@@ -15074,7 +15074,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开检查不动点、概率归一化和非稳态方向是否衰减。"
+              "prompt_zh": "先用一个行向量表示分量求和，把它与概率列之间插入转移矩阵，再利用列和条件按顺序合并。"
             },
             {
               "level": 2,
@@ -15128,13 +15128,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "列随机矩阵为什么在一次转移后仍保持概率总和为一？",
+              "prompt_zh": "能否由一个列随机矩阵保持每个输入的分量和，就断言它保持每个坐标不变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "全一行向量左乘 $P$ 后保持不变",
-                "所有主对角元都等于一"
+                "不能，转移可在坐标间重新分配质量",
+                "能，守恒要求每一个分量都恒定"
               ],
-              "sub_expected": "全一行向量左乘 $P$ 后保持不变",
+              "sub_expected": "不能，转移可在坐标间重新分配质量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15224,7 +15224,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "单位阵的幂序列收敛，能否据此断言它只有一个稳态分布？",
+            "point_zh": "若非零向量满足 $Pv=-v$，则它在偶数次迭代后的像是什么？",
             "required": true
           },
           {
@@ -15239,7 +15239,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t13.s3",
             "answer_type": "choice",
-            "prompt_zh": "即使有唯一的稳态分布，为什么还要查看单位圆上的其他特征值？",
+            "prompt_zh": "对任意有限维列随机矩阵，即使有唯一的稳态分布，判断它的幂是否收敛时为什么还要查看单位圆上的其他特征值？",
             "action_zh": "例如特征值负一使相应方向每次转移都变号。矩阵幂不收敛时仍可有固定的概率列。",
             "why_zh": "例如特征值负一使相应方向每次转移都变号。矩阵幂不收敛时仍可有固定的概率列。",
             "checker": "choice.exact_with_misconception",
@@ -15262,18 +15262,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开检查不动点、概率归一化和非稳态方向是否衰减。"
+                "prompt_zh": "稳态只说明某个方向保持不动。另查一条被反向且长度不变的方向，连续迭代时会怎样？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单位阵的幂序列收敛，能否据此断言它只有一个稳态分布？",
+                "prompt_zh": "若非零向量满足 $Pv=-v$，则它在偶数次迭代后的像是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，矩阵极限只能对应一个概率分布",
-                  "不能，二阶单位阵保持任何初始概率列不变"
+                  "趋于零，反向会削弱长度",
+                  "回到原向量，每两次负号抵消"
                 ],
-                "sub_expected": "不能，二阶单位阵保持任何初始概率列不变",
+                "sub_expected": "回到原向量，每两次负号抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15311,18 +15311,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开检查不动点、概率归一化和非稳态方向是否衰减。"
+                "prompt_zh": "把一次转移理解成对两个坐标的操作。先解分量不变且和为一的条件，再用一个标准基向量观察奇偶次的结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "即使有唯一的稳态分布，为什么还要查看单位圆上的其他特征值？",
+                "prompt_zh": "找到满足 $Px=x$ 的非零向量以后，直接把它放大三倍仍一定是概率分布吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "特征值只影响初始一步",
-                  "其他模为一的根可能使某些方向持续振荡"
+                  "一定，只要方向不变，分布就合法",
+                  "不一定，还须满足非负和分量和为一"
                 ],
-                "sub_expected": "其他模为一的根可能使某些方向持续振荡",
+                "sub_expected": "不一定，还须满足非负和分量和为一",
                 "sub_checker": "check_closed_choice"
               },
               {

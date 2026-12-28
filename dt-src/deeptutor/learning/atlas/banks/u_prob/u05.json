@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把正半轴和负半轴的贡献分开检验，再考虑能否相消。"
+              "prompt_zh": "把两个取值在数轴上标出，分别乘以所占的概率再相加，检查重心是否更靠近概率较大的位置。"
             },
             {
               "level": 2,
@@ -188,8 +188,8 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "设离散型随机变量 $X$ 满足 $P(X = 2^k) = P(X = -2^k) = \\frac{1}{2^{k+1}}$（$k = 1, 2, \\dots$），显然 $X$ 的分布完全关于 $0$ 对称。关于 $E(X)$ 是否存在，下列判断成立的是？",
-        "expected_answer": "$E(X)$ 不存在，因为 $\\sum_{k=1}^\\infty |x_k|p_k = \\sum_{k=1}^\\infty 2\\cdot 2^k \\cdot 2^{-(k+1)} = \\sum_{k=1}^\\infty 1 = +\\infty$ 不绝对收敛",
-        "final_answer": "$E(X)$ 不存在，因为 $\\sum_{k=1}^\\infty |x_k|p_k = \\sum_{k=1}^\\infty 2\\cdot 2^k \\cdot 2^{-(k+1)} = \\sum_{k=1}^\\infty 1 = +\\infty$ 不绝对收敛",
+        "expected_answer": "$E(X)$ 不存在，因为 $E|X|=\\sum_{k=1}^{\\infty}2\\cdot2^k\\cdot2^{-(k+1)}=\\sum_{k=1}^{\\infty}1=+\\infty$，且正部和负部的期望均发散",
+        "final_answer": "$E(X)$ 不存在，因为 $E|X|=\\sum_{k=1}^{\\infty}2\\cdot2^k\\cdot2^{-(k+1)}=\\sum_{k=1}^{\\infty}1=+\\infty$，且正部和负部的期望均发散",
         "action_zh": "同一绝对值的正负两点对绝对矩合计贡献一，累加无界。按大小配对相消只给出对称截断值。",
         "why_zh": "同一绝对值的正负两点对绝对矩合计贡献一，累加无界。按大小配对相消只给出对称截断值。",
         "final_options": [
@@ -201,7 +201,7 @@
           },
           {
             "key": "B",
-            "text": "$E(X)$ 不存在，因为 $\\sum_{k=1}^\\infty |x_k|p_k = \\sum_{k=1}^\\infty 2\\cdot 2^k \\cdot 2^{-(k+1)} = \\sum_{k=1}^\\infty 1 = +\\infty$ 不绝对收敛",
+            "text": "$E(X)$ 不存在，因为 $E|X|=\\sum_{k=1}^{\\infty}2\\cdot2^k\\cdot2^{-(k+1)}=\\sum_{k=1}^{\\infty}1=+\\infty$，且正部和负部的期望均发散",
             "misconception_code": "",
             "is_correct": "true"
           },
@@ -228,12 +228,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "分布已经归一是否保证加权平均有限？",
+            "point_zh": "一对相反数具有同样的正概率时，它们对未取绝对值的一阶矩部分和有何贡献？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "任意改变离散枚举的次序，会改变已存在的有限期望吗？",
+            "point_zh": "若一串非负项的每一项都是同一个正数，前若干项之和能否收敛到有限值？",
             "required": true
           }
         ],
@@ -243,7 +243,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "一对相反数 $a,-a$ 各有概率 $p$，其中 $a>0$。它们对一阶绝对矩的总贡献是多少？",
+            "prompt_zh": "若相反数 $a,-a$（$a>0$）各有概率 $p>0$，这两个取值对一阶绝对矩的总贡献通式是什么？",
             "action_zh": "取绝对值后两处质量的贡献方向相同，各给出 $ap$。",
             "why_zh": "取绝对值后两处质量的贡献方向相同，各给出 $ap$。",
             "checker": "choice.exact_with_misconception",
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把正半轴和负半轴的贡献分开检验，再考虑能否相消。"
+                "prompt_zh": "先取两个数的绝对值再作概率加权。不要在取绝对值之前将一对数合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分布已经归一是否保证加权平均有限？",
+                "prompt_zh": "一对相反数具有同样的正概率时，它们对未取绝对值的一阶矩部分和有何贡献？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保证，概率总和为一",
-                  "未必，还要检查尾部的加权质量"
+                  "和为零，带符号的两项抵消",
+                  "和恒为正，两项概率都为正"
                 ],
-                "sub_expected": "未必，还要检查尾部的加权质量",
+                "sub_expected": "和为零，带符号的两项抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -302,7 +302,7 @@
             "expected_answer": "B",
             "options": {
               "A": "$E(X)$ 存在且有限，因为总概率 $\\sum_{k=1}^\\infty 2\\cdot 2^{-(k+1)} = 1$ 严格归一",
-              "B": "$E(X)$ 不存在，因为 $\\sum_{k=1}^\\infty |x_k|p_k = \\sum_{k=1}^\\infty 2\\cdot 2^k \\cdot 2^{-(k+1)} = \\sum_{k=1}^\\infty 1 = +\\infty$ 不绝对收敛",
+              "B": "$E(X)$ 不存在，因为 $E|X|=\\sum_{k=1}^{\\infty}2\\cdot2^k\\cdot2^{-(k+1)}=\\sum_{k=1}^{\\infty}1=+\\infty$，且正部和负部的期望均发散",
               "C": "$E(X) = 1$，因为每项绝对值乘积恰好等于 $1$",
               "D": "$E(X) = 0$，因为正负取值严格对称且概率相等可以两两抵消"
             },
@@ -315,24 +315,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把正半轴和负半轴的贡献分开检验，再考虑能否相消。"
+                "prompt_zh": "只取第 $k$ 对点，分别算这一对中正部和负部期望的贡献。检查各自的级数是否收敛，再讨论能否相减。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "任意改变离散枚举的次序，会改变已存在的有限期望吗？",
+                "prompt_zh": "若一串非负项的每一项都是同一个正数，前若干项之和能否收敛到有限值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，只能按原顺序求和",
-                  "不会，绝对收敛保证和不变"
+                  "不能，部分和随项数线性增大",
+                  "能，因为每项本身都是有限数"
                 ],
-                "sub_expected": "不会，绝对收敛保证和不变",
+                "sub_expected": "不能，部分和随项数线性增大",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "同一绝对值的正负两点对绝对矩合计贡献一，累加无界。按大小配对相消只给出对称截断值。 对应结论为“$E(X)$ 不存在，因为 $\\sum_{k=1}^\\infty |x_k|p_k = \\sum_{k=1}^\\infty 2\\cdot 2^k \\cdot 2^{-(k+1)} = \\sum_{k=1}^\\infty 1 = +\\infty$ 不绝对收敛”。"
+                "prompt_zh": "同一绝对值的正负两点对绝对矩合计贡献一，累加无界。按大小配对相消只给出对称截断值。 对应结论为“$E(X)$ 不存在，因为 $E|X|=\\sum_{k=1}^{\\infty}2\\cdot2^k\\cdot2^{-(k+1)}=\\sum_{k=1}^{\\infty}1=+\\infty$，且正部和负部的期望均发散”。"
               }
             ]
           }
@@ -368,7 +368,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "数学期望作为概率质量重心直觉与离散/连续定义公式",
+      "name_zh": "期望的重心解释与离散、连续情形的定义",
       "problem_id": "bank_u_prob_u05_t01_s1",
       "atlas_kc_id": "u_prob.u05.t01.s1",
       "supports_unseen_transfer": true,
@@ -479,7 +479,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出分布律或密度，把取值乘以对应的质量或密度后累加或积分。"
+              "prompt_zh": "将随机变量按正部和负部分开，在两个期望都有限时重新组合。看哪一个量能同时控制这两部分。"
             },
             {
               "level": 2,
@@ -629,7 +629,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "有分布函数是否就有有限期望？",
+            "point_zh": "标准柯西密度关于零对称，为什么单靠配对相消不能说明均值存在？",
             "required": true
           },
           {
@@ -667,18 +667,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出分布律或密度，把取值乘以对应的质量或密度后累加或积分。"
+                "prompt_zh": "以对称中心为原点比较左右两侧的贡献。若两侧各自无界，能否仍把配对后的零当作通常的积分结果？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有分布函数是否就有有限期望？",
+                "prompt_zh": "标准柯西密度关于零对称，为什么单靠配对相消不能说明均值存在？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，标准柯西分布即为反例",
-                  "是，概率总质量已经归一"
+                  "因为对称的连续变量没有分布函数",
+                  "正、负两部分的期望可能同时为无穷"
                 ],
-                "sub_expected": "未必，标准柯西分布即为反例",
+                "sub_expected": "正、负两部分的期望可能同时为无穷",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -716,18 +716,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出分布律或密度，把取值乘以对应的质量或密度后累加或积分。"
+                "prompt_zh": "先对正态变量做平移和缩放得到标准正态，再检查其绝对一阶矩。还原原始尺度时分清位置与离散程度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $E|X|<\\infty$，对常数 $c$ 怎样计算 $E(X+c)$？",
+                "prompt_zh": "若将随机变量整体平移一个常数，且期望有限，期望也会怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E(X)+c$",
-                  "$E(X)+c^2$"
+                  "只乘该常数的平方，因为参数中出现方差",
+                  "加上同一个常数，平移不改变概率权重"
                 ],
-                "sub_expected": "$E(X)+c$",
+                "sub_expected": "加上同一个常数，平移不改变概率权重",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -769,7 +769,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "离散分布律与分段连续密度（含对称简化）数学期望精确计算",
+      "name_zh": "离散分布与分段密度的期望及对称简化",
       "problem_id": "bank_u_prob_u05_t01_s2",
       "atlas_kc_id": "u_prob.u05.t01.s2",
       "supports_unseen_transfer": true,
@@ -877,7 +877,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检验幂次尾积分时，先把矩的次数加进被积函数的指数。"
+              "prompt_zh": "写出标准柯西密度，先将正数取值乘进被积函数。检查分母的导数和新分子是否只差一个常数因子。"
             },
             {
               "level": 2,
@@ -1027,12 +1027,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "$\\int_1^\\infty x^{-1}\\,dx$ 是否收敛？",
+            "point_zh": "若尾部密度与 $x^{-3}$ 成正比，二阶矩尾部会出现什么幂次？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "有限二阶矩能保证有限一阶绝对矩吗？",
+            "point_zh": "在正半轴尾部，$x^{-3/2}$ 和 $x^{-1/2}$ 哪一个衰减更快？",
             "required": true
           }
         ],
@@ -1042,7 +1042,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "当密度在 $[1,\\infty)$ 为 $Cx^{-\\gamma}$，$C>0$ 时，二阶矩在右尾的积分与哪一个积分成正比？",
+            "prompt_zh": "某密度在 $[1,\\infty)$ 为 $Cx^{-\\gamma}$，其中 $C>0,\\ \\gamma>1$。把二阶原点矩的右尾积分提出常数 $C$ 后，应留下哪一个幂积分？",
             "action_zh": "二阶矩将密度乘以取值的平方，无需把密度本身平方。",
             "why_zh": "二阶矩将密度乘以取值的平方，无需把密度本身平方。",
             "checker": "choice.exact_with_misconception",
@@ -1065,18 +1065,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检验幂次尾积分时，先把矩的次数加进被积函数的指数。"
+                "prompt_zh": "将尾部密度与所需的矩权重写成同底数的幂，检查相乘后指数应当怎样合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$\\int_1^\\infty x^{-1}\\,dx$ 是否收敛？",
+                "prompt_zh": "若尾部密度与 $x^{-3}$ 成正比，二阶矩尾部会出现什么幂次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "收敛，因为倒数趋零",
-                  "发散，对数项无界"
+                  "负六次，应直接将原指数乘二",
+                  "负一次，乘上平方增加两个幂次"
                 ],
-                "sub_expected": "发散，对数项无界",
+                "sub_expected": "负一次，乘上平方增加两个幂次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1114,18 +1114,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检验幂次尾积分时，先把矩的次数加进被积函数的指数。"
+                "prompt_zh": "把一阶矩和二阶矩的两个尾积分并排列出，分别同临界幂次比较。再对收敛的那一个代上、下限核实数值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有限二阶矩能保证有限一阶绝对矩吗？",
+                "prompt_zh": "在正半轴尾部，$x^{-3/2}$ 和 $x^{-1/2}$ 哪一个衰减更快？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，两个矩彼此无关",
-                  "能，用柯西不等式即可"
+                  "前者，多除以一个 $x$",
+                  "后者，其指数的绝对值更小"
                 ],
-                "sub_expected": "能，用柯西不等式即可",
+                "sub_expected": "前者，多除以一个 $x$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1424,12 +1424,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "将尾积分直接用于有负值的变量，会得到它本身的期望吗？",
+            "point_zh": "若只从零到正无穷积分 $P(T>t)$，能否检查很重的负尾？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $X$ 非负，用 $P(X\\ge t)$ 替换 $P(X>t)$ 会改变连续时间的尾积分吗？",
+            "point_zh": "当自由度为二时，密度在远离零点处为何与绝对值的负三次幂同阶？",
             "required": true
           }
         ],
@@ -1462,18 +1462,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验尾部的收敛性，再用对称性或分布公式。"
+                "prompt_zh": "对一般实变量，不妨先想象左尾很重、右尾很短。检验有限性需要一个能同时反映两端的非负量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将尾积分直接用于有负值的变量，会得到它本身的期望吗？",
+                "prompt_zh": "若只从零到正无穷积分 $P(T>t)$，能否检查很重的负尾？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般只算出正部的期望",
-                  "始终等于原变量的期望"
+                  "不能，这个积分没有涉及负取值",
+                  "能，右尾积分总会自动包括负数的绝对值"
                 ],
-                "sub_expected": "一般只算出正部的期望",
+                "sub_expected": "不能，这个积分没有涉及负取值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1511,18 +1511,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检验尾部的收敛性，再用对称性或分布公式。"
+                "prompt_zh": "先判断给出的密度在两端与哪个负幂同阶，再分别乘绝对值和平方比较收敛性。对称性应在确认可积后使用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $X$ 非负，用 $P(X\\ge t)$ 替换 $P(X>t)$ 会改变连续时间的尾积分吗？",
+                "prompt_zh": "当自由度为二时，密度在远离零点处为何与绝对值的负三次幂同阶？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，差异只在至多可数个有质量的点",
-                  "会，每个跳点都会增加积分"
+                  "括号内可以当常数，幂次只由归一化系数决定",
+                  "括号内按平方增长，幂次合并为 $2\\cdot(-3/2)=-3$"
                 ],
-                "sub_expected": "不会，差异只在至多可数个有质量的点",
+                "sub_expected": "括号内按平方增长，幂次合并为 $2\\cdot(-3/2)=-3$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1563,7 +1563,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "非负随机变量尾积分期望公式 $E(X)=\\int_0^\\infty P(X>t)\\,dt$ 技巧",
+      "name_zh": "非负随机变量期望的尾积分公式",
       "problem_id": "bank_u_prob_u05_t01_s4",
       "atlas_kc_id": "u_prob.u05.t01.s4",
       "supports_unseen_transfer": true,
@@ -1670,18 +1670,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查权重来自哪个分布，再看函数是否能与期望交换。"
+              "prompt_zh": "先列出原变量的取值和权重，再单独列出函数在这些点的值。考虑函数改变了取值还是原来各结果出现的机会。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "非线性函数偶尔也能满足 $E[g(X)]=g(E[X])$ 吗？",
+              "prompt_zh": "若 $X$ 等概率取一和三，取 $g(x)=(x-2)^3$，这时 $E[g(X)]$ 与 $g(E[X])$ 是否相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能，关于零对称的有界变量取三次方就可满足",
-                "不能，所有非线性函数都严格不等"
+                "不同，非线性就保证两种算法在每个分布下都不同",
+                "相同，两个函数值相反且均值二恰好使函数为零"
               ],
-              "sub_expected": "能，关于零对称的有界变量取三次方就可满足",
+              "sub_expected": "相同，两个函数值相反且均值二恰好使函数为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1820,12 +1820,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非线性函数偶尔也能满足 $E[g(X)]=g(E[X])$ 吗？",
+            "point_zh": "当 $U=1$ 时，另一个变量 $V$ 的值还有不确定性吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "计算函数均值前一定要先求出函数值的完整分布吗？",
+            "point_zh": "若两个二元分布的两个边缘都相同，交叉乘积的期望就一定相同吗？",
             "required": true
           }
         ],
@@ -1835,7 +1835,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "设 $X$ 以概率 $2/3$ 取一，以概率 $1/3$ 取零，且 $Y=1-X$。求 $E[XY]$。",
+            "prompt_zh": "另取伯努利变量 $U$，以概率 $2/3$ 取一、以概率 $1/3$ 取零，令 $V=1-U$。求 $E(UV)$。",
             "action_zh": "两个变量不能同时取一，所以乘积恒为零。用边缘均值相乘会误得九分之二。",
             "why_zh": "两个变量不能同时取一，所以乘积恒为零。用边缘均值相乘会误得九分之二。",
             "checker": "choice.exact_with_misconception",
@@ -1858,18 +1858,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查权重来自哪个分布，再看函数是否能与期望交换。"
+                "prompt_zh": "按给出的两种可能输入分别写出取值对，计算乘积之后再用各自的概率加权。检查两个变量能否当作独立变量处理。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非线性函数偶尔也能满足 $E[g(X)]=g(E[X])$ 吗？",
+                "prompt_zh": "当 $U=1$ 时，另一个变量 $V$ 的值还有不确定性吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，所有非线性函数都严格不等",
-                  "能，关于零对称的有界变量取三次方就可满足"
+                  "没有，代入关系式就能唯一确定为零",
+                  "有，仍应按原来的概率随机取零或一"
                 ],
-                "sub_expected": "能，关于零对称的有界变量取三次方就可满足",
+                "sub_expected": "没有，代入关系式就能唯一确定为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1907,18 +1907,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查权重来自哪个分布，再看函数是否能与期望交换。"
+                "prompt_zh": "从单变量推广到取值对，判明权重应来自完整的联合记录还是两张边缘表。考虑两坐标相互依赖的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算函数均值前一定要先求出函数值的完整分布吗？",
+                "prompt_zh": "若两个二元分布的两个边缘都相同，交叉乘积的期望就一定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须先求出变换后的密度",
-                  "不必，可直接按原分布加权"
+                  "不一定，一个坐标与另一个怎样配对仍会影响结果",
+                  "一定，两个边缘的均值就足以确定交叉乘积期望"
                 ],
-                "sub_expected": "不必，可直接按原分布加权",
+                "sub_expected": "不一定，一个坐标与另一个怎样配对仍会影响结果",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1938,7 +1938,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "非线性函数偶尔也能满足 $E[g(X)]=g(E[X])$ 吗？",
+          "point_zh": "若 $X$ 等概率取一和三，取 $g(x)=(x-2)^3$，这时 $E[g(X)]$ 与 $g(E[X])$ 是否相同？",
           "required": true
         },
         {
@@ -2377,7 +2377,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在零点与库存上界分段，把连续部分和每个有质量的点分别计入。"
+              "prompt_zh": "把售出量和订货量分别列出来，考虑还有剩余库存时哪些货已经支付成本，哪些货带来收入。"
             },
             {
               "level": 2,
@@ -2527,12 +2527,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "需求恰等于库存时，销量计几次？",
+            "point_zh": "给仓库增加库存，会使一个原本没有需求的顾客一定产生购买吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对整数需求，把库存从 $c$ 增到 $c+1$ 时，哪一事件会增加一件销售？其中 $c$ 为正整数。",
+            "point_zh": "当潜在需求超过库存，实际销售这一项应以什么数额乘该段概率？",
             "required": true
           }
         ],
@@ -2565,18 +2565,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在零点与库存上界分段，把连续部分和每个有质量的点分别计入。"
+                "prompt_zh": "从潜在需求开始，先按题意把负值处理成实际需求，再施加库存限制。检查结果能否为负。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "需求恰等于库存时，销量计几次？",
+                "prompt_zh": "给仓库增加库存，会使一个原本没有需求的顾客一定产生购买吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "计两次，两个区间都有贡献",
-                  "只计一次，归入任一侧都可以"
+                  "会，新增的每个单位都能自动销售",
+                  "不会，销量还要受实际需求限制"
                 ],
-                "sub_expected": "只计一次，归入任一侧都可以",
+                "sub_expected": "不会，销量还要受实际需求限制",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2614,18 +2614,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在零点与库存上界分段，把连续部分和每个有质量的点分别计入。"
+                "prompt_zh": "在潜在需求的数轴上标明零与库存上限，分别写出三个区间内的销量。记住销量恒定的尾部仍可贡献期望。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对整数需求，把库存从 $c$ 增到 $c+1$ 时，哪一事件会增加一件销售？其中 $c$ 为正整数。",
+                "prompt_zh": "当潜在需求超过库存，实际销售这一项应以什么数额乘该段概率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$X\\ge c$",
-                  "$X\\ge c+1$"
+                  "库存数量，超出的需求不能变成实际销售",
+                  "潜在需求的全部数额，不受库存限制"
                 ],
-                "sub_expected": "$X\\ge c+1$",
+                "sub_expected": "库存数量，超出的需求不能变成实际销售",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2774,7 +2774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列出零和一的取值表，由此求期望及乘积的期望。"
+              "prompt_zh": "从一张真假表开始。原事件发生时补事件取什么值，原事件不发生时又取什么值？"
             },
             {
               "level": 2,
@@ -2884,8 +2884,8 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "设 $I_A, I_B$ 为两事件的示性随机变量，则事件 $A$ 与 $B$ 相互独立的充要条件用示性变量协方差表述为？",
-        "expected_answer": "$\\mathrm{Cov}(I_A, I_B) = 0$，因为对两点分布而言不相关与相互独立完全等价",
-        "final_answer": "$\\mathrm{Cov}(I_A, I_B) = 0$，因为对两点分布而言不相关与相互独立完全等价",
+        "expected_answer": "$\\mathrm{Cov}(I_A,I_B)=0$，因为它等价于 $P(A\\cap B)=P(A)P(B)$",
+        "final_answer": "$\\mathrm{Cov}(I_A,I_B)=0$，因为它等价于 $P(A\\cap B)=P(A)P(B)$",
         "action_zh": "协方差是交集概率减去两边缘概率之积。这一差为零恰好是事件独立的定义，退化情形也适用。",
         "why_zh": "协方差是交集概率减去两边缘概率之积。这一差为零恰好是事件独立的定义，退化情形也适用。",
         "final_options": [
@@ -2903,7 +2903,7 @@
           },
           {
             "key": "C",
-            "text": "$\\mathrm{Cov}(I_A, I_B) = 0$，因为对两点分布而言不相关与相互独立完全等价",
+            "text": "$\\mathrm{Cov}(I_A,I_B)=0$，因为它等价于 $P(A\\cap B)=P(A)P(B)$",
             "misconception_code": "",
             "is_correct": "true"
           },
@@ -2924,12 +2924,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "求两个示性变量和的期望时必须先证独立吗？",
+            "point_zh": "若两个事件中恰有一个发生，两个示性变量的乘积是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若两个事件独立且概率均为正，它们能否互斥？",
+            "point_zh": "当一个事件的概率为零时，为什么仍然可以直接用协方差检查？",
             "required": true
           }
         ],
@@ -2962,18 +2962,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出零和一的取值表，由此求期望及乘积的期望。"
+                "prompt_zh": "列举两个因子各取零或一的四种情况，找出乘积为一的那些格子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求两个示性变量和的期望时必须先证独立吗？",
+                "prompt_zh": "若两个事件中恰有一个发生，两个示性变量的乘积是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，逐项期望总能相加",
-                  "必须，否则不能用线性性"
+                  "为零，另一个因子是零",
+                  "为一，因为至少有一个事件发生"
                 ],
-                "sub_expected": "不必，逐项期望总能相加",
+                "sub_expected": "为零，另一个因子是零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2999,7 +2999,7 @@
             "options": {
               "A": "$\\mathrm{Cov}(I_A, I_B) = 0$ 仅是必要条件，不能推出事件 $A, B$ 独立",
               "B": "$E(I_A + I_B) = E(I_A) + E(I_B)$ 成立即推出 $A, B$ 独立",
-              "C": "$\\mathrm{Cov}(I_A, I_B) = 0$，因为对两点分布而言不相关与相互独立完全等价",
+              "C": "$\\mathrm{Cov}(I_A,I_B)=0$，因为它等价于 $P(A\\cap B)=P(A)P(B)$",
               "D": "$\\mathrm{Cov}(I_A, I_B) = -P(A)P(B)$"
             },
             "distractor_misconceptions": {
@@ -3011,24 +3011,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列出零和一的取值表，由此求期望及乘积的期望。"
+                "prompt_zh": "按定义把协方差展开为两个期望量的差，将每个期望分别改写为对应概率，再同独立的定义比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个事件独立且概率均为正，它们能否互斥？",
+                "prompt_zh": "当一个事件的概率为零时，为什么仍然可以直接用协方差检查？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，交集有正概率",
-                  "可以，零协方差就表示没有交集"
+                  "因为概率为零的事件仍有严格正的示性变量方差",
+                  "示性变量有界，协方差不用除以标准差"
                 ],
-                "sub_expected": "不能，交集有正概率",
+                "sub_expected": "示性变量有界，协方差不用除以标准差",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "协方差是交集概率减去两边缘概率之积。这一差为零恰好是事件独立的定义，退化情形也适用。 对应结论为“$\\mathrm{Cov}(I_A, I_B) = 0$，因为对两点分布而言不相关与相互独立完全等价”。"
+                "prompt_zh": "协方差是交集概率减去两边缘概率之积。这一差为零恰好是事件独立的定义，退化情形也适用。 对应结论为“$\\mathrm{Cov}(I_A,I_B)=0$，因为它等价于 $P(A\\cap B)=P(A)P(B)$”。"
               }
             ]
           }
@@ -3064,7 +3064,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "示性随机变量 $I_A$ 满足 $E(I_A)=P(A)$ 构造思想",
+      "name_zh": "用示性变量的期望计算事件概率",
       "problem_id": "bank_u_prob_u05_t03_s1",
       "atlas_kc_id": "u_prob.u05.t03.s1",
       "supports_unseen_transfer": true,
@@ -3171,18 +3171,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算单个位置满足条件的概率或每一组的期望成本。"
+              "prompt_zh": "每个符合要求的对象贡献一个单位，未满足者贡献零。想象同时有多个对象满足条件，比较候选运算的结果。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "单个位置装对的概率等于所有位置都装对的概率吗？",
+              "prompt_zh": "若只有两封信，第一封放对与两封全部放对的概率如何比较？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不等，指定位置时其余仍可任意排列",
-                "相等，由排列对称性可知"
+                "相等，第一个位置一旦正确，另一封也只能归位",
+                "前者更大，另一个位置仍有两种选法"
               ],
-              "sub_expected": "一般不等，指定位置时其余仍可任意排列",
+              "sub_expected": "相等，第一个位置一旦正确，另一封也只能归位",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3321,12 +3321,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "单个位置装对的概率等于所有位置都装对的概率吗？",
+            "point_zh": "其余九封信中如果又有一封恰好装对，是否需要从本题的有利排列中剔除？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若共有 $n$ 封不同的信，装对数与装错数之和是多少？",
+            "point_zh": "十个位置的装对事件是否必须相互独立才能逐项相加期望？",
             "required": true
           }
         ],
@@ -3359,18 +3359,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算单个位置满足条件的概率或每一组的期望成本。"
+                "prompt_zh": "固定一封指定的信在正确位置上，剩余信件可自由安排。将相容排列数和全部可能排列数作比。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单个位置装对的概率等于所有位置都装对的概率吗？",
+                "prompt_zh": "其余九封信中如果又有一封恰好装对，是否需要从本题的有利排列中剔除？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等，由排列对称性可知",
-                  "一般不等，指定位置时其余仍可任意排列"
+                  "需要，指定一个位置等于要求恰好一个位置正确",
+                  "不需要，这里只指定一个位置必须正确"
                 ],
-                "sub_expected": "一般不等，指定位置时其余仍可任意排列",
+                "sub_expected": "不需要，这里只指定一个位置必须正确",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3408,18 +3408,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算单个位置满足条件的概率或每一组的期望成本。"
+                "prompt_zh": "为每个位置设置示性变量。先把单个位置的期望转换为十个位置的总期望，再用总封数检查装错的期望。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若共有 $n$ 封不同的信，装对数与装错数之和是多少？",
+                "prompt_zh": "十个位置的装对事件是否必须相互独立才能逐项相加期望？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "由随机次序决定",
-                  "固定等于 $n$"
+                  "需要，有联系的事件不能使用期望的加法",
+                  "不需要，有限个示性变量的期望具有线性性"
                 ],
-                "sub_expected": "固定等于 $n$",
+                "sub_expected": "不需要，有限个示性变量的期望具有线性性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3439,7 +3439,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "单个位置装对的概率等于所有位置都装对的概率吗？",
+          "point_zh": "若只有两封信，第一封放对与两封全部放对的概率如何比较？",
           "required": true
         },
         {
@@ -3873,7 +3873,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对支持集和参数，再区分单点概率、累积概率及二阶矩。"
+              "prompt_zh": "写出每一次可能的成败序列中这两个计数的逐次关系。注意最后的成功试验是否也被计入。"
             },
             {
               "level": 2,
@@ -4023,12 +4023,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "零一变量的平方与原变量有何关系？",
+            "point_zh": "对于正整数 $k$，$k!/(k-1)!$ 能约成什么？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若两个计数只相差一个常数，方差如何变化？",
+            "point_zh": "非负整数变量的二阶阶乘矩是哪个乘积的期望？",
             "required": true
           }
         ],
@@ -4038,7 +4038,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $Z$ 服从参数为 $\\lambda>0$ 的泊松分布，$k\\ge 1$ 为整数，相邻概率之比 $P(Z=k)/P(Z=k-1)$ 是多少？",
+            "prompt_zh": "若 $Z\\sim\\mathrm{Pois}(\\lambda)$，$\\lambda>0$，则对所有整数 $k\\ge1$，$P(Z=k)/P(Z=k-1)$ 的通式是什么？",
             "action_zh": "连除相邻两项，指数因子相消，幂次相差一，阶乘相差一个倍数。",
             "why_zh": "连除相邻两项，指数因子相消，幂次相差一，阶乘相差一个倍数。",
             "checker": "choice.exact_with_misconception",
@@ -4061,18 +4061,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对支持集和参数，再区分单点概率、累积概率及二阶矩。"
+                "prompt_zh": "把泊松分布在相邻两个整数处的概率分别写下。先约掉指数因子，再核对阶乘的指标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零一变量的平方与原变量有何关系？",
+                "prompt_zh": "对于正整数 $k$，$k!/(k-1)!$ 能约成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只有两种结果等可能时才相等",
-                  "每次取值都相等"
+                  "$k$，只有最大的因子未被约去",
+                  "$k-1$，因为分母的下标较小"
                 ],
-                "sub_expected": "每次取值都相等",
+                "sub_expected": "$k$，只有最大的因子未被约去",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4110,18 +4110,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对支持集和参数，再区分单点概率、累积概率及二阶矩。"
+                "prompt_zh": "可分别求一阶矩与二阶阶乘矩，再将后者改写成普通二阶矩，最后减去均值的平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个计数只相差一个常数，方差如何变化？",
+                "prompt_zh": "非负整数变量的二阶阶乘矩是哪个乘积的期望？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "方差也相差该常数",
-                  "相等，中心化消去常数"
+                  "两个独立副本乘积的期望",
+                  "相邻两数 $X(X-1)$ 的期望"
                 ],
-                "sub_expected": "相等，中心化消去常数",
+                "sub_expected": "相邻两数 $X(X-1)$ 的期望",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4270,18 +4270,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将原分布化为标准形式，检查尺度的平方。"
+              "prompt_zh": "把偏离均值的平方展开后逐项取期望。最后用量纲核对结果是否与原变量同单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $Y=3X+1$，其方差是原方差的几倍？",
+              "prompt_zh": "若 $D(X)>0$ 且 $Y=3X+1$，其方差是原方差的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "三倍",
-                "九倍"
+                "九倍，偏差乘三再平方",
+                "三倍，方差与偏差同比例缩放"
               ],
-              "sub_expected": "九倍",
+              "sub_expected": "九倍，偏差乘三再平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4420,12 +4420,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $Y=3X+1$，其方差是原方差的几倍？",
+            "point_zh": "对连续的正寿命，在时刻 $t$ 尚未失效对应哪一侧的面积？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "二阶原点矩何时等于方差？",
+            "point_zh": "当 $x\\to+\\infty$ 时，$x^2e^{-x}$ 在边界项中留下多少？",
             "required": true
           }
         ],
@@ -4435,7 +4435,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "率为一的指数变量的生存函数在 $t>0$ 时为何？",
+            "prompt_zh": "率为一的指数寿命在任意时刻 $t>0$ 的生存函数通式是什么？",
             "action_zh": "将密度 $e^{-x}$ 从 $t$ 积分至正无穷，得到超过阈值的概率。",
             "why_zh": "将密度 $e^{-x}$ 从 $t$ 积分至正无穷，得到超过阈值的概率。",
             "checker": "choice.exact_with_misconception",
@@ -4458,18 +4458,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将原分布化为标准形式，检查尺度的平方。"
+                "prompt_zh": "画出指数密度曲线，把所求的概率标成一块面积，留意计时起点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $Y=3X+1$，其方差是原方差的几倍？",
+                "prompt_zh": "对连续的正寿命，在时刻 $t$ 尚未失效对应哪一侧的面积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "九倍",
-                  "三倍"
+                  "密度曲线下从零到 $t$ 的面积",
+                  "密度曲线下 $t$ 右侧的面积"
                 ],
-                "sub_expected": "九倍",
+                "sub_expected": "密度曲线下 $t$ 右侧的面积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4507,18 +4507,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将原分布化为标准形式，检查尺度的平方。"
+                "prompt_zh": "分别把一阶和二阶原点矩写成广义积分，分部积分时让多项式的次数逐次下降。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二阶原点矩何时等于方差？",
+                "prompt_zh": "当 $x\\to+\\infty$ 时，$x^2e^{-x}$ 在边界项中留下多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "均值为零时且仅此时",
-                  "任意对称分布都成立"
+                  "零，指数衰减快于多项式的增长",
+                  "正无穷，因平方项无界"
                 ],
-                "sub_expected": "均值为零时且仅此时",
+                "sub_expected": "零，指数衰减快于多项式的增长",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4538,7 +4538,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "若 $Y=3X+1$，其方差是原方差的几倍？",
+          "point_zh": "若 $D(X)>0$ 且 $Y=3X+1$，其方差是原方差的几倍？",
           "required": true
         },
         {
@@ -4652,7 +4652,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "二阶原点矩与二阶中心矩之差是什么？",
+          "prompt_zh": "对有有限二阶矩的变量，用二阶原点矩减去二阶中心矩，差的通式是什么？",
           "action_zh": "展开中心化平方再利用期望的线性性，交叉项和常数项合并为负的均值平方。",
           "why_zh": "展开中心化平方再利用期望的线性性，交叉项和常数项合并为负的均值平方。",
           "checker": "choice.exact_with_misconception",
@@ -4675,18 +4675,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "辨别给定的是方差、均值还是均值的平方。"
+              "prompt_zh": "设均值为 $m$。将 $(X-m)^2$ 的中间项单独取期望，再看它能和哪一项合并。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "随机变量恒等于 $c$ 时，它的二阶原点矩是多少？",
+              "prompt_zh": "若变量恒等于非零常数 $c$，其二阶原点矩是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$c^2$",
-                "一定为零"
+                "$c^2$，先平方再取期望",
+                "零，常数没有波动"
               ],
-              "sub_expected": "$c^2$",
+              "sub_expected": "$c^2$，先平方再取期望",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4820,12 +4820,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "若试验次数包含首次成功当次，它的取值从哪里开始？",
+            "point_zh": "独立重复试验中每次成功的概率都在零与一之间。记录到首次成功为止的试验次数且包括成功当次，它的最小可能值是多少？",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "随机变量恒等于 $c$ 时，它的二阶原点矩是多少？",
+            "point_zh": "每条以一次成功收尾、此前全失败的记录中，两个计数差多少？",
             "required": true
           },
           {
@@ -4840,7 +4840,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "若试验次数包含首次成功当次，它的取值从哪里开始？",
+            "prompt_zh": "独立重复试验中每次成功的概率都在零与一之间。记录到首次成功为止的试验次数且包括成功当次，它的最小可能值是多少？",
             "action_zh": "失败次数与试验次数相差一，首次试验就成功时，前者为零、后者为一。",
             "why_zh": "失败次数与试验次数相差一，首次试验就成功时，前者为零、后者为一。",
             "checker": "choice.exact_with_misconception",
@@ -4863,18 +4863,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨别给定的是方差、均值还是均值的平方。"
+                "prompt_zh": "画出最短的成功路径，分别记录失败次数和试验总次数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "随机变量恒等于 $c$ 时，它的二阶原点矩是多少？",
+                "prompt_zh": "每条以一次成功收尾、此前全失败的记录中，两个计数差多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定为零",
-                  "$c^2$"
+                  "总次数比失败次数多一次",
+                  "总次数等于失败次数"
                 ],
-                "sub_expected": "$c^2$",
+                "sub_expected": "总次数比失败次数多一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4912,18 +4912,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "辨别给定的是方差、均值还是均值的平方。"
+                "prompt_zh": "可按首次试验结果分类。若失败，余下等待时间是同分布的新变量，注意总次数平方中的交叉项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平移变量对方差和原点矩有何影响？",
+                "prompt_zh": "设重新开始后还要试 $N$ 次，前面已失败一次。总次数的平方如何展开？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两者都保持不变",
-                  "方差不变，原点矩可能改变"
+                  "$N^2+1$，因为各次独立",
+                  "$N^2+2N+1$"
                 ],
-                "sub_expected": "方差不变，原点矩可能改变",
+                "sub_expected": "$N^2+2N+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4938,12 +4938,12 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "二阶原点矩与二阶中心矩之差是什么？",
+          "point_zh": "对有有限二阶矩的变量，用二阶原点矩减去二阶中心矩，差的通式是什么？",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "随机变量恒等于 $c$ 时，它的二阶原点矩是多少？",
+          "point_zh": "若变量恒等于非零常数 $c$，其二阶原点矩是多少？",
           "required": true
         },
         {
@@ -4965,7 +4965,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "利用常见分布期望方差反推二阶矩 $E(X^2)=\\mathrm{Var}(X)+[E(X)]^2$",
+      "name_zh": "用均值和方差反求二阶原点矩",
       "problem_id": "bank_u_prob_u05_t04_s3",
       "atlas_kc_id": "u_prob.u05.t04.s3",
       "supports_unseen_transfer": true,
@@ -5073,7 +5073,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "考察离均差的平方，区分处处相等与以概率一相等。"
+              "prompt_zh": "找一种表示，使被积的量在每个样本点上都有确定的非负符号，并且能体现与均值的偏离。"
             },
             {
               "level": 2,
@@ -5223,12 +5223,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "非负变量的期望为零能否容许它在零概率集合上大于零？",
+            "point_zh": "在事件 $Y\\ge2$ 的补集上，允许把全部质量放到零点吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "只改变平移常数会影响方差吗？",
+            "point_zh": "按区间长度分配概率时，单个端点占多少长度？",
             "required": true
           }
         ],
@@ -5261,18 +5261,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考察离均差的平方，区分处处相等与以概率一相等。"
+                "prompt_zh": "把取值范围按门槛分成两段，分别估计对期望的贡献，再考虑能同时取等的两点分布。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非负变量的期望为零能否容许它在零概率集合上大于零？",
+                "prompt_zh": "在事件 $Y\\ge2$ 的补集上，允许把全部质量放到零点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，零测集不影响期望",
-                  "不能，每一点都必须为零"
+                  "不允许，必须把质量均匀铺在零到二之间",
+                  "允许，这部分没有正的最低取值要求"
                 ],
-                "sub_expected": "可以，零测集不影响期望",
+                "sub_expected": "允许，这部分没有正的最低取值要求",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5310,18 +5310,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考察离均差的平方，区分处处相等与以概率一相等。"
+                "prompt_zh": "先区分样本点是否存在与抽中它的概率，再写出两个数值各自对一、二阶矩的贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只改变平移常数会影响方差吗？",
+                "prompt_zh": "按区间长度分配概率时，单个端点占多少长度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，它与均值的平移相消",
-                  "会，均值变化就会改变方差"
+                  "长度为一，因为它算一个点",
+                  "长度为零，即使该点属于区间"
                 ],
-                "sub_expected": "不会，它与均值的平移相消",
+                "sub_expected": "长度为零，即使该点属于区间",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5774,7 +5774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把常数预测偏差分解为随机波动和固定偏离。"
+              "prompt_zh": "把确定的因子提出期望号，余下部分是实际观测值对均值的有符号偏差。"
             },
             {
               "level": 2,
@@ -5883,7 +5883,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "工件长度总体标准差为 $6$ 毫米。从中独立同分布抽样 $36$ 件。若样本量加倍，均值的标准误变为多少？",
+        "stem_zh": "工件长度总体标准差为六毫米。设各件长度独立同分布，原样本量为 $36$，现将总样本量加倍。新样本均值的标准误为多少？",
         "expected_answer": "$1/\\sqrt{2}$ 毫米",
         "final_answer": "$1/\\sqrt{2}$ 毫米",
         "action_zh": "原标准误为一毫米。样本量变为七十二，方差减半，标准误乘以 $1/\\sqrt{2}$。",
@@ -5924,12 +5924,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "常数预测与均值相差两个单位，均方误差会比最小值大多少？",
+            "point_zh": "一次测量比均值高出两米，换算后这次的偏差是多少厘米？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "标准差与均值可以用同一计量单位表示吗？",
+            "point_zh": "若 $n$ 件工件的长度总和为 $S$，则 $D(S/n)$ 与 $D(S)$ 相差什么倍数？",
             "required": true
           }
         ],
@@ -5939,7 +5939,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "若将米换成厘米，测得的长度数据都乘以一百。方差的数值如何变化？",
+            "prompt_zh": "某个长度变量有正且有限的方差。单位由米换为厘米时，方差的数值如何变化？",
             "action_zh": "单位换算使每个偏差同倍变化，对偏差平方取平均时系数需平方。",
             "why_zh": "单位换算使每个偏差同倍变化，对偏差平方取平均时系数需平方。",
             "checker": "choice.exact_with_misconception",
@@ -5962,18 +5962,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把常数预测偏差分解为随机波动和固定偏离。"
+                "prompt_zh": "分别写出同一观测值和总体均值的厘米数值，再观察二者的差在方差定义中出现几次。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常数预测与均值相差两个单位，均方误差会比最小值大多少？",
+                "prompt_zh": "一次测量比均值高出两米，换算后这次的偏差是多少厘米？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四个平方单位",
-                  "两个平方单位"
+                  "两厘米，减去均值会消掉换算因子",
+                  "两百厘米，观测值和均值都要换算"
                 ],
-                "sub_expected": "四个平方单位",
+                "sub_expected": "两百厘米，观测值和均值都要换算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5988,7 +5988,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u05.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "工件长度总体标准差为 $6$ 毫米。从中独立同分布抽样 $36$ 件。若样本量加倍，均值的标准误变为多少？",
+            "prompt_zh": "工件长度总体标准差为六毫米。设各件长度独立同分布，原样本量为 $36$，现将总样本量加倍。新样本均值的标准误为多少？",
             "action_zh": "原标准误为一毫米。样本量变为七十二，方差减半，标准误乘以 $1/\\sqrt{2}$。",
             "why_zh": "原标准误为一毫米。样本量变为七十二，方差减半，标准误乘以 $1/\\sqrt{2}$。",
             "checker": "choice.exact_with_misconception",
@@ -6011,18 +6011,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把常数预测偏差分解为随机波动和固定偏离。"
+                "prompt_zh": "从新样本的长度总和入手。独立性控制总和的方差，取平均还有一次缩放，标准误最后才开方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标准差与均值可以用同一计量单位表示吗？",
+                "prompt_zh": "若 $n$ 件工件的长度总和为 $S$，则 $D(S/n)$ 与 $D(S)$ 相差什么倍数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，方差开平方后恢复原量纲",
-                  "不可以，标准差用平方单位"
+                  "前者为后者的 $1/n$",
+                  "前者为后者的 $1/n^2$"
                 ],
-                "sub_expected": "可以，方差开平方后恢复原量纲",
+                "sub_expected": "前者为后者的 $1/n^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6148,7 +6148,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t05.s4",
           "answer_type": "choice",
-          "prompt_zh": "若分布函数在 $a$ 处跳跃，取值为 $a$ 的概率如何求得？",
+          "prompt_zh": "设分布函数为 $F$，在 $a$ 处发生跳跃。哪个公式总能给出该点的概率质量？",
           "action_zh": "用不大于该点的概率减严格小于该点的概率，正好留下该点的概率。",
           "why_zh": "用不大于该点的概率减严格小于该点的概率，正好留下该点的概率。",
           "checker": "choice.exact_with_misconception",
@@ -6171,18 +6171,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把每个跳跃对矩的贡献与分段积分合在一起。"
+              "prompt_zh": "写出左极限和该点函数值各自对应的事件，看看哪一个事件把临界值本身计入在内。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "跳跃点 $x_k$ 对二阶原点矩的贡献是什么？",
+              "prompt_zh": "若在非零点 $x_k$ 的跳跃高度是 $p\\in(0,1)$，它对二阶原点矩的贡献是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x_k^2P(X=x_k)$",
-                "$[x_kP(X=x_k)]^2$"
+                "$(x_kp)^2$，整项一起平方",
+                "$x_k^2p$，平方只作用在取值上"
               ],
-              "sub_expected": "$x_k^2P(X=x_k)$",
+              "sub_expected": "$x_k^2p$，平方只作用在取值上",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6225,13 +6225,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在零处新增质量并相应调低连续部分的权重，对方差会不会有影响？",
+              "prompt_zh": "给均匀分布 $U(0,1)$ 混入零点质量并相应降低连续部分的权重，会不会影响方差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可能，连续部分对两个矩的贡献都变了",
+                "可能，两个原点矩都要重新加权",
                 "不会，零乘任何概率都为零"
               ],
-              "sub_expected": "可能，连续部分对两个矩的贡献都变了",
+              "sub_expected": "可能，两个原点矩都要重新加权",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6321,12 +6321,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "跳跃点 $x_k$ 对二阶原点矩的贡献是什么？",
+            "point_zh": "混合模型中有一部分概率集中在零点。只对常规密度积分能得到总概率一吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在零处新增质量并相应调低连续部分的权重，对方差会不会有影响？",
+            "point_zh": "两分支的条件均值不同，能否仅加权平均各自的条件方差？",
             "required": true
           }
         ],
@@ -6336,7 +6336,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "有五分之三的概率取零，余下来自 $U(0,5)$。无条件分布的连续部分在 $(0,5)$ 上的密度为多少？",
+            "prompt_zh": "另考虑一项混合抽样，以 $3/5$ 的概率取零，其余情况按 $U(0,5)$ 取样。无条件分布的连续部分在 $(0,5)$ 上密度为多少？",
             "action_zh": "条件均匀密度为五分之一，再乘进入这一部分的概率五分之二。",
             "why_zh": "条件均匀密度为五分之一，再乘进入这一部分的概率五分之二。",
             "checker": "choice.exact_with_misconception",
@@ -6359,18 +6359,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每个跳跃对矩的贡献与分段积分合在一起。"
+                "prompt_zh": "把连续部分的密度看成一块矩形。底边取区间长度，面积取进入该分支的概率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "跳跃点 $x_k$ 对二阶原点矩的贡献是什么？",
+                "prompt_zh": "混合模型中有一部分概率集中在零点。只对常规密度积分能得到总概率一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$[x_kP(X=x_k)]^2$",
-                  "$x_k^2P(X=x_k)$"
+                  "不能，单个点的质量需另外相加",
+                  "能，密度在该点取较大有限值即可"
                 ],
-                "sub_expected": "$x_k^2P(X=x_k)$",
+                "sub_expected": "不能，单个点的质量需另外相加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6408,18 +6408,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把每个跳跃对矩的贡献与分段积分合在一起。"
+                "prompt_zh": "在每个分支内分别计算一阶和二阶原点矩，按分支概率加权后再从矩求方差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在零处新增质量并相应调低连续部分的权重，对方差会不会有影响？",
+                "prompt_zh": "两分支的条件均值不同，能否仅加权平均各自的条件方差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，零乘任何概率都为零",
-                  "可能，连续部分对两个矩的贡献都变了"
+                  "能，取零这一支的方差为零就足够",
+                  "不能，还要计入两分支均值之间的波动"
                 ],
-                "sub_expected": "可能，连续部分对两个矩的贡献都变了",
+                "sub_expected": "不能，还要计入两分支均值之间的波动",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6439,12 +6439,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "跳跃点 $x_k$ 对二阶原点矩的贡献是什么？",
+          "point_zh": "若在非零点 $x_k$ 的跳跃高度是 $p\\in(0,1)$，它对二阶原点矩的贡献是什么？",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "在零处新增质量并相应调低连续部分的权重，对方差会不会有影响？",
+          "point_zh": "给均匀分布 $U(0,1)$ 混入零点质量并相应降低连续部分的权重，会不会影响方差？",
           "required": true
         }
       ],
@@ -6460,7 +6460,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "混合型分布与分段函数分布的方差精准分步计算",
+      "name_zh": "分段函数与混合型分布的方差计算",
       "problem_id": "bank_u_prob_u05_t05_s4",
       "atlas_kc_id": "u_prob.u05.t05.s4",
       "supports_unseen_transfer": true,
@@ -6874,7 +6874,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先中心化，再用同一变量的正标准差缩放。"
+              "prompt_zh": "先研究两个观测值之间的距离在仿射变换下如何改变，再检查标准差能否带负号。"
             },
             {
               "level": 2,
@@ -7024,12 +7024,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对方差为零的常量能按这一方法标准化吗？",
+            "point_zh": "常数四对 $4-2X$ 的均值和离均差分别有什么作用？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若变量仅有三个可能值，标准化能否产生连续分布？",
+            "point_zh": "原观测值恰好在均值之上时，经斜率为负的变换后位于新均值哪侧？",
             "required": true
           }
         ],
@@ -7062,18 +7062,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先中心化，再用同一变量的正标准差缩放。"
+                "prompt_zh": "均值描述位置，标准差描述距离。画出两个相差一个标准差的点，计算它们在变换后的间隔。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对方差为零的常量能按这一方法标准化吗？",
+                "prompt_zh": "常数四对 $4-2X$ 的均值和离均差分别有什么作用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，直接把结果记为零",
-                  "不能，分母为零"
+                  "均值和每个离均差都增加四",
+                  "均值增加四，离均差中该常数相消"
                 ],
-                "sub_expected": "不能，分母为零",
+                "sub_expected": "均值增加四，离均差中该常数相消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7111,18 +7111,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先中心化，再用同一变量的正标准差缩放。"
+                "prompt_zh": "把 $Y$ 与自身均值的差写成 $X$ 离均差的倍数，再用相应的标准差去除，比较符号与长度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若变量仅有三个可能值，标准化能否产生连续分布？",
+                "prompt_zh": "原观测值恰好在均值之上时，经斜率为负的变换后位于新均值哪侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要标准化后方差为一",
-                  "不能，变换后仍只有三个可能值"
+                  "下侧，次序反转",
+                  "上侧，平移后次序一定不变"
                 ],
-                "sub_expected": "不能，变换后仍只有三个可能值",
+                "sub_expected": "下侧，次序反转",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7550,7 +7550,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t07.s1",
           "answer_type": "choice",
-          "prompt_zh": "协方差是哪个乘积的期望？",
+          "prompt_zh": "对任意有有限二阶矩的两个随机变量，哪一乘积的期望总是它们的协方差？",
           "action_zh": "先减去各自的均值，再按配对乘积的正负与大小取平均。",
           "why_zh": "先减去各自的均值，再按配对乘积的正负与大小取平均。",
           "checker": "choice.exact_with_misconception",
@@ -7573,18 +7573,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写中心化后的乘积，判断方向时再检查单位和系数。"
+              "prompt_zh": "先标出两个量各自的中心，再考虑怎样把两者对各自中心的偏离结合起来，同时保留偏离的方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只把一个变量乘以一百会如何影响协方差？",
+              "prompt_zh": "若原协方差不为零，只把其中一个变量乘以一百，协方差如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "乘一百",
-                "不随单位变化"
+                "变成一百倍，乘积中只有一项被放大",
+                "保持不变，计量单位不会影响协方差"
               ],
-              "sub_expected": "乘一百",
+              "sub_expected": "变成一百倍，乘积中只有一项被放大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7627,13 +7627,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若协方差为零，还可能有确定的非线性联系吗？",
+              "prompt_zh": "若协方差为零，两个变量还可能存在确定的非线性联系吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可能，关于零对称的有界变量与其平方就是例子",
-                "不可能，非线性联系也会使协方差非零"
+                "可能，例如在 $(-1,1)$ 上均匀分布的变量与它的平方",
+                "不可能，确定的非线性联系必然产生非零协方差"
               ],
-              "sub_expected": "可能，关于零对称的有界变量与其平方就是例子",
+              "sub_expected": "可能，例如在 $(-1,1)$ 上均匀分布的变量与它的平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7723,12 +7723,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只把一个变量乘以一百会如何影响协方差？",
+            "point_zh": "若原来两项离差都为正，同时反向后它们的乘积是什么符号？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若协方差为零，还可能有确定的非线性联系吗？",
+            "point_zh": "只给气温加上常数，哪个量会随之改变？",
             "required": true
           }
         ],
@@ -7738,7 +7738,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "将两个变量同时乘以负一，协方差如何变化？",
+            "prompt_zh": "若 $X,Y$ 有有限二阶矩，把两个变量同时乘以负一，哪条协方差变换规律普遍成立？",
             "action_zh": "两个中心化变量的符号同时反转，每一对偏差乘积都不变。",
             "why_zh": "两个中心化变量的符号同时反转，每一对偏差乘积都不变。",
             "checker": "choice.exact_with_misconception",
@@ -7761,18 +7761,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写中心化后的乘积，判断方向时再检查单位和系数。"
+                "prompt_zh": "把两个新变量分别减去各自的新均值，在乘积里逐一追踪负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只把一个变量乘以一百会如何影响协方差？",
+                "prompt_zh": "若原来两项离差都为正，同时反向后它们的乘积是什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不随单位变化",
-                  "乘一百"
+                  "为正，两个负号相消",
+                  "为负，同时反向只记一次负号"
                 ],
-                "sub_expected": "乘一百",
+                "sub_expected": "为正，两个负号相消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7810,18 +7810,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写中心化后的乘积，判断方向时再检查单位和系数。"
+                "prompt_zh": "从华氏温度中减去它自己的均值，看常数项和比例因子各保留多少。再检查用电量有没有换算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若协方差为零，还可能有确定的非线性联系吗？",
+                "prompt_zh": "只给气温加上常数，哪个量会随之改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能，非线性联系也会使协方差非零",
-                  "可能，关于零对称的有界变量与其平方就是例子"
+                  "气温的均值变化，离均差不变",
+                  "每个离均差都增加同一个常数"
                 ],
-                "sub_expected": "可能，关于零对称的有界变量与其平方就是例子",
+                "sub_expected": "气温的均值变化，离均差不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7841,12 +7841,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "只把一个变量乘以一百会如何影响协方差？",
+          "point_zh": "若原协方差不为零，只把其中一个变量乘以一百，协方差如何变化？",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "若协方差为零，还可能有确定的非线性联系吗？",
+          "point_zh": "若协方差为零，两个变量还可能存在确定的非线性联系吗？",
           "required": true
         }
       ],
@@ -7970,7 +7970,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别求两个一阶矩和乘积矩，留意联合分布的非零区域。"
+              "prompt_zh": "先算这个格子内乘积变量的值，再想象大量抽样时该格子占全部样本的份额。"
             },
             {
               "level": 2,
@@ -8120,12 +8120,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否只用两个边缘分布唯一确定一般的乘积矩？",
+            "point_zh": "如果一个点在横轴上且横坐标非零，哪一个坐标必为零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对有密度的分布求 $E(XY)$ 时，密度要乘什么？",
+            "point_zh": "取值为 $(0,3)$ 的点会给哪个一阶矩带来非零贡献？",
             "required": true
           }
         ],
@@ -8135,7 +8135,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "若总在 $X=0$ 或 $Y=0$ 的位置取值，可以直接确定哪个矩？",
+            "prompt_zh": "设 $X,Y$ 有有限二阶矩，且以概率一落在两条坐标轴的并集上。仅凭这一信息，下列哪一恒等式必成立？",
             "action_zh": "每个有质量的点上至少一个坐标为零，乘积为零。两个边缘均值都可能不为零。",
             "why_zh": "每个有质量的点上至少一个坐标为零，乘积为零。两个边缘均值都可能不为零。",
             "checker": "choice.exact_with_misconception",
@@ -8158,18 +8158,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别求两个一阶矩和乘积矩，留意联合分布的非零区域。"
+                "prompt_zh": "沿两条坐标轴各挑一个非原点的点，逐项计算选项中的被积函数。哪一个在两条轴上都恒为零？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否只用两个边缘分布唯一确定一般的乘积矩？",
+                "prompt_zh": "如果一个点在横轴上且横坐标非零，哪一个坐标必为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，还要知道配对信息",
-                  "能，分别求均值再相乘"
+                  "横坐标，纵坐标可以不为零",
+                  "纵坐标，横坐标可以不为零"
                 ],
-                "sub_expected": "不能，还要知道配对信息",
+                "sub_expected": "纵坐标，横坐标可以不为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8207,18 +8207,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别求两个一阶矩和乘积矩，留意联合分布的非零区域。"
+                "prompt_zh": "列出各点及其权重，分别计算两坐标的平均和同一点内乘积的平均。最后比较两个平均的乘积与乘积的平均。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对有密度的分布求 $E(XY)$ 时，密度要乘什么？",
+                "prompt_zh": "取值为 $(0,3)$ 的点会给哪个一阶矩带来非零贡献？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "坐标乘积 $xy$",
-                  "坐标差的平方 $(x-y)^2$"
+                  "两个坐标的均值都没有贡献",
+                  "只对纵坐标的均值有非零贡献"
                 ],
-                "sub_expected": "坐标乘积 $xy$",
+                "sub_expected": "只对纵坐标的均值有非零贡献",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8260,7 +8260,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "由离散联合表或非矩形连续密度计算 $\\mathrm{Cov}(X,Y)$",
+      "name_zh": "由联合分布表或非矩形区域上的密度求协方差",
       "problem_id": "bank_u_prob_u05_t07_s2",
       "atlas_kc_id": "u_prob.u05.t07.s2",
       "supports_unseen_transfer": true,
@@ -9879,7 +9879,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t08.s4",
           "answer_type": "choice",
-          "prompt_zh": "展开组合方差时，混合乘积产生的项是什么？",
+          "prompt_zh": "在 $R=wX+(1-w)Y$ 的方差展开式中，哪一个通式对所有 $0\\le w\\le1$ 都给出混合项？",
           "action_zh": "平方展开时两个不同顺序的乘积相等，期望给出两倍权重乘积乘协方差。",
           "why_zh": "平方展开时两个不同顺序的乘积相等，期望给出两倍权重乘积乘协方差。",
           "checker": "choice.exact_with_misconception",
@@ -9902,18 +9902,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出权重的二次函数，在允许的区间上找最小值。"
+              "prompt_zh": "先把组合中心化，再逐项写出两份相同的括号相乘的结果。标记每一种配对出现的次数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "权重介于零和一之间时，负协方差的交叉项怎样影响方差？",
+              "prompt_zh": "保持边缘方差不变，取 $0<w<1$ 时，负协方差相对零协方差怎样影响组合方差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定使方差变为负数",
-                "相对零协方差时减小"
+                "使组合方差一定变为负数",
+                "严格减小，两个正权重的乘积不为零"
               ],
-              "sub_expected": "相对零协方差时减小",
+              "sub_expected": "严格减小，两个正权重的乘积不为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10052,12 +10052,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "权重介于零和一之间时，负协方差的交叉项怎样影响方差？",
+            "point_zh": "若某变量的均值与方差都是零，它是否还能以正概率偏离零？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "对固定边缘方差，协方差的下界是哪个量？",
+            "point_zh": "要抵消方向相反的波动，标准差较大的收益应分到怎样的权重？",
             "required": true
           }
         ],
@@ -10067,7 +10067,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "对正标准差变量 $X,Y$，当相关系数为负一时，两个标准化变量满足什么关系？",
+            "prompt_zh": "若两个实变量都有正且有限的标准差，且相关系数为负一，分别标准化后的两个变量满足哪一个必然关系？",
             "action_zh": "两个标准化变量和的方差为 $2-2=0$，均值也为零，故其和几乎处处为零。",
             "why_zh": "两个标准化变量和的方差为 $2-2=0$，均值也为零，故其和几乎处处为零。",
             "checker": "choice.exact_with_misconception",
@@ -10090,18 +10090,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出权重的二次函数，在允许的区间上找最小值。"
+                "prompt_zh": "分别写出两个标准化变量的均值与方差，计算它们之和的方差，再解释这个方差对和的取值有何约束。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "权重介于零和一之间时，负协方差的交叉项怎样影响方差？",
+                "prompt_zh": "若某变量的均值与方差都是零，它是否还能以正概率偏离零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相对零协方差时减小",
-                  "一定使方差变为负数"
+                  "不能，二阶原点矩为零就排除了这种可能",
+                  "能，正负偏离的贡献会彼此抵消"
                 ],
-                "sub_expected": "相对零协方差时减小",
+                "sub_expected": "不能，二阶原点矩为零就排除了这种可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10139,18 +10139,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出权重的二次函数，在允许的区间上找最小值。"
+                "prompt_zh": "将两种收益相对其均值的波动都表示成同一个标准化变量的倍数。让合成后的波动系数消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对固定边缘方差，协方差的下界是哪个量？",
+                "prompt_zh": "要抵消方向相反的波动，标准差较大的收益应分到怎样的权重？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负的两个标准差之积",
-                  "负的两个方差之和"
+                  "较小的权重，两个加权波幅才可能相等",
+                  "较大的权重，才能继续放大波幅"
                 ],
-                "sub_expected": "负的两个标准差之积",
+                "sub_expected": "较小的权重，两个加权波幅才可能相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10170,7 +10170,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "权重介于零和一之间时，负协方差的交叉项怎样影响方差？",
+          "point_zh": "保持边缘方差不变，取 $0<w<1$ 时，负协方差相对零协方差怎样影响组合方差？",
           "required": true
         },
         {
@@ -10912,7 +10912,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "归一化后比较两个中心化变量的方向。"
+              "prompt_zh": "把中心化后的两个变量当作二次可积函数，考察一个变量减去另一个的适当倍数后均方还能否更小。"
             },
             {
               "level": 2,
@@ -11062,12 +11062,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "只知道两个边缘分别正态，能用零相关推断独立吗？",
+            "point_zh": "斜率为负三时，变换后的标准差与原标准差之比是多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $Y=X^2$ 且 $X$ 在负一到一之间均匀，相关系数为何？",
+            "point_zh": "若两个标准化变量几乎处处相等，还原后是否要求它们的原均值相等？",
             "required": true
           }
         ],
@@ -11100,18 +11100,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "归一化后比较两个中心化变量的方向。"
+                "prompt_zh": "先用线性变换求协方差，再计算标准差乘积。比较两者中斜率出现的形式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道两个边缘分别正态，能用零相关推断独立吗？",
+                "prompt_zh": "斜率为负三时，变换后的标准差与原标准差之比是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，仅看两个边缘就够了",
-                  "还不能，边缘正态没有给出联合结构"
+                  "三，标准差取非负平方根",
+                  "负三，标准差保留斜率的符号"
                 ],
-                "sub_expected": "还不能，边缘正态没有给出联合结构",
+                "sub_expected": "三，标准差取非负平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11149,18 +11149,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "归一化后比较两个中心化变量的方向。"
+                "prompt_zh": "把两个变量分别标准化，考察二者之差的二阶矩。再把得到的关系还原，并检验逆命题。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $Y=X^2$ 且 $X$ 在负一到一之间均匀，相关系数为何？",
+                "prompt_zh": "若两个标准化变量几乎处处相等，还原后是否要求它们的原均值相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "为一，因为存在确定关系",
-                  "为零，利用奇数阶矩为零"
+                  "要求，否则两个标准化结果不可能相等",
+                  "不要求，还原时分别加回各自的均值"
                 ],
-                "sub_expected": "为零，利用奇数阶矩为零",
+                "sub_expected": "不要求，还原时分别加回各自的均值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11589,7 +11589,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t10.s2",
           "answer_type": "choice",
-          "prompt_zh": "标准正态密度 $\\varphi$ 满足 $\\varphi'(z)=-z\\varphi(z)$。记 $m_k=E(Z^k)$，$Z$ 为标准正态变量，$k\\ge2$，如何递推？",
+          "prompt_zh": "标准正态密度 $\\varphi$ 满足 $\\varphi'(z)=-z\\varphi(z)$。设 $Z$ 服从标准正态分布，$m_k=E(Z^k)$。哪条递推关系对所有整数 $k\\ge2$ 成立？",
           "action_zh": "将一个 $z$ 与密度合写成负导数，分部积分使剩余的 $z^{k-1}$ 降阶，两端边界项为零。",
           "why_zh": "将一个 $z$ 与密度合写成负导数，分部积分使剩余的 $z^{k-1}$ 降阶，两端边界项为零。",
           "checker": "choice.exact_with_misconception",
@@ -11612,7 +11612,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从中心化变量的二项展开出发，利用一阶中心矩为零。"
+              "prompt_zh": "从矩的积分中取出一个因子 $z$ 与密度合并，余下的幂函数在分部积分时再降一次幂。"
             },
             {
               "level": 2,
@@ -11762,12 +11762,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "以原点为中心的三阶矩总等于三阶中心矩吗？",
+            "point_zh": "若将变量乘二，三阶中心矩相应乘以什么因子？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "关于均值对称且三阶矩有限，三阶中心矩有何特点？",
+            "point_zh": "展开 $(X-1)^3$ 时，含 $X^2$ 的项是哪一项？",
             "required": true
           }
         ],
@@ -11777,7 +11777,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t10.s2",
             "answer_type": "choice",
-            "prompt_zh": "将 $X$ 的三阶中心矩换为三阶标准化矩，需除以什么？",
+            "prompt_zh": "对所有标准差 $\\sigma>0$、均值为 $\\mu$ 且三阶绝对矩有限的变量，把三阶中心矩变成三阶标准化矩，通式中应除以什么？",
             "action_zh": "标准化时先减均值并除以标准差，三次方将分母变成标准差的三次方。",
             "why_zh": "标准化时先减均值并除以标准差，三次方将分母变成标准差的三次方。",
             "checker": "choice.exact_with_misconception",
@@ -11800,18 +11800,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从中心化变量的二项展开出发，利用一阶中心矩为零。"
+                "prompt_zh": "从标准化离差的定义出发。思考把长度单位放大一倍后，标准化矩是否应随之改变。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "以原点为中心的三阶矩总等于三阶中心矩吗？",
+                "prompt_zh": "若将变量乘二，三阶中心矩相应乘以什么因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等，平移不改变原点矩",
-                  "不一定，非零均值会引入低阶项"
+                  "二，只有原点矩才会按次数缩放",
+                  "八，离均差乘二后还要取三次方"
                 ],
-                "sub_expected": "不一定，非零均值会引入低阶项",
+                "sub_expected": "八，离均差乘二后还要取三次方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11849,18 +11849,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从中心化变量的二项展开出发，利用一阶中心矩为零。"
+                "prompt_zh": "先由均值和方差还原二阶原点矩，再把三次离差按二项式展开，最后换成无量纲系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "关于均值对称且三阶矩有限，三阶中心矩有何特点？",
+                "prompt_zh": "展开 $(X-1)^3$ 时，含 $X^2$ 的项是哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定为三，和正态四阶矩相同",
-                  "一定为零，两侧相消"
+                  "$-3X^2$，有三个位置可以选到负一",
+                  "$-X^2$，二次项的系数只有负一"
                 ],
-                "sub_expected": "一定为零，两侧相消",
+                "sub_expected": "$-3X^2$，有三个位置可以选到负一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11902,7 +11902,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "标准正态各阶原点矩递推（奇阶为 0，偶阶 $(2k-1)!!$）与三阶/四阶矩",
+      "name_zh": "标准正态原点矩的递推与奇偶性",
       "problem_id": "bank_u_prob_u05_t10_s2",
       "atlas_kc_id": "u_prob.u05.t10.s2",
       "supports_unseen_transfer": true,
@@ -11986,7 +11986,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t10.s3",
           "answer_type": "choice",
-          "prompt_zh": "若 $X$ 有 $m$ 个分量，$Z=X-E(X)$，哪个表达式给出完整的协方差矩阵？",
+          "prompt_zh": "设 $X$ 是有 $m$ 个分量的实随机列向量，各分量均有有限二阶矩，令 $Z=X-E(X)$。哪个表达式对任意维数和均值都给出完整的协方差矩阵？",
           "action_zh": "中心化列向量乘其转置得到方阵，每个元素是两分量偏差的乘积。",
           "why_zh": "中心化列向量乘其转置得到方阵，每个元素是两分量偏差的乘积。",
           "checker": "choice.exact_with_misconception",
@@ -12009,18 +12009,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将矩阵元素与每一对分量的中心化乘积对应。"
+              "prompt_zh": "先对照目标矩阵的行列数，再选一个非对角位置，检查该处能否记录两个不同分量共同波动的方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "协方差矩阵可以有负的非对角元素吗？",
+              "prompt_zh": "半正定的协方差矩阵能有负的非对角元素吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不可以，半正定要求逐元素非负",
-                "可以，例如变量与其相反数"
+                "不能，半正定要求每个元素都非负",
+                "能，例如正方差变量与其相反数的协方差为负"
               ],
-              "sub_expected": "可以，例如变量与其相反数",
+              "sub_expected": "能，例如正方差变量与其相反数的协方差为负",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12159,12 +12159,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "协方差矩阵可以有负的非对角元素吗？",
+            "point_zh": "若 $X$ 方差为正，给它加上常数能消除随机波动吗？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "存在一个非零线性组合是常量时，协方差矩阵能否正定？",
+            "point_zh": "实列向量 $v\\ne0$，若 $v^T u=0$，则 $vv^T u$ 等于什么？",
             "required": true
           }
         ],
@@ -12174,7 +12174,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t10.s3",
             "answer_type": "choice",
-            "prompt_zh": "两维变量满足 $Y=2X+1$ 时，以下哪个非零线性组合的方差必为零？取 $D(X)>0$。",
+            "prompt_zh": "已知两个实变量满足 $Y=2X+1$，且 $X$ 有正的有限方差。以下哪个系数不全为零的线性组合方差为零？",
             "action_zh": "直接代入可知组合 $2X-Y$ 消去了随机项，所得组合恒为负一。",
             "why_zh": "直接代入可知组合 $2X-Y$ 消去了随机项，所得组合恒为负一。",
             "checker": "choice.exact_with_misconception",
@@ -12197,18 +12197,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将矩阵元素与每一对分量的中心化乘积对应。"
+                "prompt_zh": "用给定关系消去 $Y$，将每个组合拆成含 $X$ 的项与常数项。观察哪一个系数必须消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "协方差矩阵可以有负的非对角元素吗？",
+                "prompt_zh": "若 $X$ 方差为正，给它加上常数能消除随机波动吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，例如变量与其相反数",
-                  "不可以，半正定要求逐元素非负"
+                  "能，取常数为均值的相反数即可",
+                  "不能，离均差保持原值"
                 ],
-                "sub_expected": "可以，例如变量与其相反数",
+                "sub_expected": "不能，离均差保持原值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12246,18 +12246,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将矩阵元素与每一对分量的中心化乘积对应。"
+                "prompt_zh": "把向量减去期望后写成固定列向量乘一个标量，利用外积判断秩，再用矩阵乘回验证所给方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "存在一个非零线性组合是常量时，协方差矩阵能否正定？",
+                "prompt_zh": "实列向量 $v\\ne0$，若 $v^T u=0$，则 $vv^T u$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，该方向的二次型为零",
-                  "可以，只看对角元是否为正"
+                  "零向量，先算内积即可",
+                  "$u$，与 $v$ 正交的向量不会改变"
                 ],
-                "sub_expected": "不能，该方向的二次型为零",
+                "sub_expected": "零向量，先算内积即可",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12277,7 +12277,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "协方差矩阵可以有负的非对角元素吗？",
+          "point_zh": "半正定的协方差矩阵能有负的非对角元素吗？",
           "required": true
         },
         {
@@ -12383,7 +12383,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t11.s1",
           "answer_type": "choice",
-          "prompt_zh": "设 $Y\\ge0,a>0$。哪一逐点不等式能直接导出马尔可夫上界？",
+          "prompt_zh": "对任意 $Y\\ge0$ 与 $a>0$，哪一逐点不等式总成立且可直接导出马尔可夫上界？",
           "action_zh": "在超过或等于阈值时用阈值作下界，其余时候用零作下界，最后取期望。",
           "why_zh": "在超过或等于阈值时用阈值作下界，其余时候用零作下界，最后取期望。",
           "checker": "choice.exact_with_misconception",
@@ -12406,7 +12406,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看被估计的变量是否非负，再把事件写成相应变量的上尾事件。"
+              "prompt_zh": "先选取小于阈值的正值，再选取大于阈值的值。分别代入示性函数，核对每条不等式的方向。"
             },
             {
               "level": 2,
@@ -12556,12 +12556,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "对有正负取值且均值为零的变量，可以直接得到正尾概率为零吗？",
+            "point_zh": "若均值为三而观测值为一，$X^2-\\mu^2$ 的符号如何？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "将绝对偏差平方后，与它比较的阈值如何对应？",
+            "point_zh": "这个例子里，若把 $|X|\\ge2$ 误改成 $|X|>2$ 会遗漏多少概率？",
             "required": true
           }
         ],
@@ -12571,7 +12571,7 @@
             "step_index": 1,
             "kc_id": "u_prob.u05.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $X$ 可以取负值，怎样构造非负变量来控制事件 $|X-\\mu|\\ge a$ 并且只用方差？其中 $\\mu=E(X)$。",
+            "prompt_zh": "设实变量 $X$ 有限方差，$\\mu=E(X)$，$a>0$。对任意这样的分布，选哪一个非负变量可把 $|X-\\mu|\\ge a$ 写成它的上尾事件，且其期望就是方差？",
             "action_zh": "平方偏差既非负又以方差为期望，原事件等价于平方偏差不小于阈值的平方。",
             "why_zh": "平方偏差既非负又以方差为期望，原事件等价于平方偏差不小于阈值的平方。",
             "checker": "choice.exact_with_misconception",
@@ -12594,18 +12594,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看被估计的变量是否非负，再把事件写成相应变量的上尾事件。"
+                "prompt_zh": "检查候选量在均值两侧是否均非负。再换一个非零均值，比较先求差再平方与两个平方相减。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对有正负取值且均值为零的变量，可以直接得到正尾概率为零吗？",
+                "prompt_zh": "若均值为三而观测值为一，$X^2-\\mu^2$ 的符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，均值除以阈值为零",
-                  "不可以，正负抵消也能使均值为零"
+                  "负，取到的数比均值的绝对值小",
+                  "正，两个平方作差总为非负"
                 ],
-                "sub_expected": "不可以，正负抵消也能使均值为零",
+                "sub_expected": "负，取到的数比均值的绝对值小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12643,18 +12643,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看被估计的变量是否非负，再把事件写成相应变量的上尾事件。"
+                "prompt_zh": "分别将正、负两个可能值代入所选的非负变量，检查变换后的阈值能否保留原事件的两个端点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将绝对偏差平方后，与它比较的阈值如何对应？",
+                "prompt_zh": "这个例子里，若把 $|X|\\ge2$ 误改成 $|X|>2$ 会遗漏多少概率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原正阈值的一半",
-                  "原正阈值的平方"
+                  "全部概率，因为两个取值都恰在边界上",
+                  "零，改变端点总不影响概率"
                 ],
-                "sub_expected": "原正阈值的平方",
+                "sub_expected": "全部概率，因为两个取值都恰在边界上",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12780,7 +12780,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t11.s2",
           "answer_type": "choice",
-          "prompt_zh": "取绝对偏差不小于 $\\varepsilon$ 这一事件的补事件，得到什么？",
+          "prompt_zh": "对任意实数 $X,\\mu$ 与正数 $\\varepsilon$，哪一条件恰好是 $|X-\\mu|\\ge\\varepsilon$ 的否定？",
           "action_zh": "等号已属于原先的双侧尾部，因此补事件是两端均不含的中心区间。",
           "why_zh": "等号已属于原先的双侧尾部，因此补事件是两端均不含的中心区间。",
           "checker": "choice.exact_with_misconception",
@@ -12803,7 +12803,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "注意中心区间的半宽，求出尾部的上界后再取补。"
+              "prompt_zh": "把绝对偏差看成数轴上的距离。标出恰好等于门槛的点，再给原事件以外的部分涂色。"
             },
             {
               "level": 2,
@@ -12953,12 +12953,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "若只知道 $P(A)\\le b$，对补事件可作何判断？",
+            "point_zh": "将正阈值加倍且保持方差固定，尾界公式中的比值变为原来的多少？",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "偏离恰等于阈值的概率是否一定为零？",
+            "point_zh": "双侧切比雪夫尾界已经同时计算哪部分？",
             "required": true
           }
         ],
@@ -12991,18 +12991,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "注意中心区间的半宽，求出尾部的上界后再取补。"
+                "prompt_zh": "把阈值和方差都写成标准差的幂，相除时注意括号中的数值因子也要平方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若只知道 $P(A)\\le b$，对补事件可作何判断？",
+                "prompt_zh": "将正阈值加倍且保持方差固定，尾界公式中的比值变为原来的多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P(A^c)\\ge1-b$",
-                  "$P(A^c)\\le1-b$"
+                  "四分之一，分母变成四倍",
+                  "二分之一，只需除以二"
                 ],
-                "sub_expected": "$P(A^c)\\ge1-b$",
+                "sub_expected": "四分之一，分母变成四倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13040,18 +13040,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "注意中心区间的半宽，求出尾部的上界后再取补。"
+                "prompt_zh": "用开区间外侧的总概率表示区间内的概率，核对两端点的归属和不等号方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "偏离恰等于阈值的概率是否一定为零？",
+                "prompt_zh": "双侧切比雪夫尾界已经同时计算哪部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "未必，离散变量可在端点有质量",
-                  "一定，任何阈值只是一个数"
+                  "单独的右端，还要加上一份相同的左端",
+                  "左右两端的并集，无需再乘二"
                 ],
-                "sub_expected": "未必，离散变量可在端点有质量",
+                "sub_expected": "左右两端的并集，无需再乘二",
                 "sub_checker": "check_closed_choice"
               },
               {

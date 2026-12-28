@@ -804,8 +804,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "ul_rank1_power_trace_err",
-        "ul_eigen_char_sign",
-        "domain_boundary_omitted"
+        "ul_eigen_char_sign"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

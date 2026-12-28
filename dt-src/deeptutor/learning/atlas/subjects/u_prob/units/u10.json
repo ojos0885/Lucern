@@ -30,8 +30,7 @@
       ],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_accept_h0_proves_true",
-        "domain_boundary_omitted"
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -92,7 +91,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t01",
-      "name_zh": "从立假设到报告统计检验结果",
+      "name_zh": "统计检验的假设、决策与结果报告",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -987,7 +986,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t07",
-      "name_zh": "两个独立比例相等时的合并比例得分检验",
+      "name_zh": "两独立样本的比例相等检验与合并估计",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1426,8 +1425,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_gof_dof_param_miss",
-        "up_chi2_t_f_dof_err",
-        "domain_boundary_omitted"
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
