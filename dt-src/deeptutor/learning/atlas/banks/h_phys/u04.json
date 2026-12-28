@@ -6734,7 +6734,7 @@
           "kc_id": "h_phys.u04.t06.s2",
           "answer_type": "numeric",
           "prompt_zh": "皮带带动的右轮以多大的角速度转动（单位为 rad/s）？若结果为无限小数，至少保留六位有效数字。",
-          "action_zh": "所以 $\\omega_2={w1_in}\\times{r1}/{r2}$ rad/s，数值约为 {omega2}。",
+          "action_zh": "两轮边缘速率相同。用左轮边缘速率除以右轮半径，$\\omega_2=\\frac{{w1_in}\\times {r1}}{{r2}}\\,\\text{rad/s}$，约为 ${omega2}\\,\\text{rad/s}$。",
           "why_zh": "右塔轮半径越小，同等皮带线速度下其转动角速度越大。",
           "checker": "check_projectile_orbit",
           "enforce_target_unit": false,
@@ -6767,7 +6767,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "所以 $\\omega_2={w1_in}\\times{r1}/{r2}$ rad/s，数值约为 {omega2}。"
+              "prompt_zh": "两轮边缘速率相同。用左轮边缘速率除以右轮半径，$\\omega_2=\\frac{{w1_in}\\times {r1}}{{r2}}\\,\\text{rad/s}$，约为 ${omega2}\\,\\text{rad/s}$。"
             }
           ]
         }
