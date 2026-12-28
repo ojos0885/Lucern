@@ -3306,8 +3306,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2\\cdot {a}\\cdot 1 + {b}$。",
-              "prompt_zh": "计算 $2\\cdot {a}\\cdot 1 + {b}$。"
+              "text_zh": "对所求的一元函数按幂函数法则逐项求导，最后才代入横坐标。",
+              "prompt_zh": "对所求的一元函数按幂函数法则逐项求导，最后才代入横坐标。"
             },
             {
               "level": 2,
@@ -4400,8 +4400,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {zx}\\times 1 + {zy}\\times 2$。",
-              "prompt_zh": "计算 $\\textstyle {zx}\\times 1 + {zy}\\times 2$。"
+              "text_zh": "把两个偏导数与各自对应的坐标增量配对，按一阶线性关系相加。",
+              "prompt_zh": "把两个偏导数与各自对应的坐标增量配对，按一阶线性关系相加。"
             },
             {
               "level": 2,
@@ -5449,8 +5449,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {b}\\times 0.02 + {a}\\times 0.01$。",
-              "prompt_zh": "计算 $\\textstyle {b}\\times 0.02 + {a}\\times 0.01$。"
+              "text_zh": "面积的线性变化来自两条窄边带。每条带只用原边长和垂直于它的边长增量。",
+              "prompt_zh": "面积的线性变化来自两条窄边带。每条带只用原边长和垂直于它的边长增量。"
             },
             {
               "level": 2,
@@ -5492,8 +5492,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将 $\\textstyle {a}\\cdot{b}$ 与 $\\frac{2\\cdot {b}+{a}}{100}$ 相加。",
-              "prompt_zh": "将 $\\textstyle {a}\\cdot{b}$ 与 $\\frac{2\\cdot {b}+{a}}{100}$ 相加。"
+              "text_zh": "利用全微分近似时只保留增量的一次项，检查所得是否已经包含原面积。",
+              "prompt_zh": "利用全微分近似时只保留增量的一次项，检查所得是否已经包含原面积。"
             },
             {
               "level": 2,
@@ -5576,8 +5576,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\frac{3}{5}(0.02) + \\frac{4}{5}(-0.04)$。",
-                "prompt_zh": "计算 $\\frac{3}{5}(0.02) + \\frac{4}{5}(-0.04)$。"
+                "text_zh": "把函数看成点到原点的距离。先写出基准点的单位径向向量，再与位移取点积。",
+                "prompt_zh": "把函数看成点到原点的距离。先写出基准点的单位径向向量，再与位移取点积。"
               },
               {
                 "level": 2,
@@ -5619,8 +5619,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $5 - 0.02$。",
-                "prompt_zh": "计算 $5 - 0.02$。"
+                "text_zh": "线性增量有方向，先判断距离是增大还是减小，再与基准距离合并。",
+                "prompt_zh": "线性增量有方向，先判断距离是增大还是减小，再与基准距离合并。"
               },
               {
                 "level": 2,
@@ -6937,8 +6937,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "展开 $\\textstyle {a}({a}f''_{11}+{b}f''_{12}) + {b}({a}f''_{21}+{b}f''_{22})$ 合并交叉项。",
-              "prompt_zh": "展开 $\\textstyle {a}({a}f''_{11}+{b}f''_{12}) + {b}({a}f''_{21}+{b}f''_{22})$ 合并交叉项。"
+              "text_zh": "分别追踪先对第一自变量再对第二自变量求导与相反次序的两项。混合偏导为何可以合并？",
+              "prompt_zh": "分别追踪先对第一自变量再对第二自变量求导与相反次序的两项。混合偏导为何可以合并？"
             },
             {
               "level": 2,
@@ -6980,8 +6980,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({a} + {b})^2$。",
-              "prompt_zh": "计算 $({a} + {b})^2$。"
+              "text_zh": "先把两个纯二阶偏导项写全，再与混合项相加。内函数为线性函数，它们的二阶导数有什么特点？",
+              "prompt_zh": "先把两个纯二阶偏导项写全，再与混合项相加。内函数为线性函数，它们的二阶导数有什么特点？"
             },
             {
               "level": 2,
@@ -7064,8 +7064,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2 \\times f'_1$。",
-                "prompt_zh": "计算 $2 \\times f'_1$。"
+                "text_zh": "对内函数求第二次导数，看看哪些项仍乘着外函数的一阶偏导。",
+                "prompt_zh": "对内函数求第二次导数，看看哪些项仍乘着外函数的一阶偏导。"
               },
               {
                 "level": 2,
@@ -7107,8 +7107,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $6 + 4 + 8 + 1$。",
-                "prompt_zh": "计算 $6 + 4 + 8 + 1$。"
+                "text_zh": "两个内函数的一阶导数参与二阶偏导项的系数。对称的混合项要计入几次？",
+                "prompt_zh": "两个内函数的一阶导数参与二阶偏导项的系数。对称的混合项要计入几次？"
               },
               {
                 "level": 2,
@@ -8453,7 +8453,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $F_z\\ne0$，求 $z_x$ 时等式中哪一个独立变量保持不变？",
+              "prompt_zh": "在隐函数定理的条件满足时，求 $z_x$ 要保持哪一个独立变量不变？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$z$",
@@ -8554,7 +8554,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "若 $F_z\\ne0$，求 $z_x$ 时等式中哪一个独立变量保持不变？",
+            "point_zh": "在隐函数定理的条件满足时，求 $z_x$ 要保持哪一个独立变量不变？",
             "required": true
           }
         ],
@@ -8641,7 +8641,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $F_z\\ne0$，求 $z_x$ 时等式中哪一个独立变量保持不变？",
+                "prompt_zh": "在隐函数定理的条件满足时，求 $z_x$ 要保持哪一个独立变量不变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$y$",
@@ -8672,7 +8672,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若 $F_z\\ne0$，求 $z_x$ 时等式中哪一个独立变量保持不变？",
+          "point_zh": "在隐函数定理的条件满足时，求 $z_x$ 要保持哪一个独立变量不变？",
           "required": true
         }
       ],
@@ -8853,7 +8853,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u09.t07.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "计算分子的偏导数并求 $z_x(0,0)$，检查符号。",
+          "prompt_zh": "再求 $F_x(0,0,0)$，结合先前求得的偏导数计算 $z_x(0,0)$。",
           "action_zh": "$\\left.\\frac{\\partial z}{\\partial x}\\right|_{(0,0)} = -\\frac{{a}}{{cp1}} = {zx}$。",
           "why_zh": "用直接微分法 $\\textstyle {a}\\,dx + {b}\\,dy + ({c}+1)\\,dz = 0$ 亦可秒得 $dz = -\\frac{{a}}{{cp1}}dx - \\frac{{b}}{{cp1}}dy$。",
           "checker": "univ_stem.check_calc_equiv",
@@ -8867,8 +8867,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $-{a} / {cp1}$。",
-              "prompt_zh": "计算 $-{a} / {cp1}$。"
+              "text_zh": "固定 $y$ 时，沿隐函数曲面移动，复合函数 $F(x,y,z(x,y))$ 对 $x$ 的全导数为零。",
+              "prompt_zh": "固定 $y$ 时，沿隐函数曲面移动，复合函数 $F(x,y,z(x,y))$ 对 $x$ 的全导数为零。"
             },
             {
               "level": 2,
@@ -8994,8 +8994,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解方程 $1 + (-1)^2 + z_{xx} = 0$。",
-                "prompt_zh": "解方程 $1 + (-1)^2 + z_{xx} = 0$。"
+                "text_zh": "再求导时对 $z z_x$ 用乘积法则。先列出含二阶偏导的方程，再代入指定点。",
+                "prompt_zh": "再求导时对 $z z_x$ 用乘积法则。先列出含二阶偏导的方程，再代入指定点。"
               },
               {
                 "level": 2,
@@ -9282,7 +9282,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u09.t07.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "代入点 $(2, 3, 5)$ 的 $z$ 坐标，写出 $x z_x + y z_y$ 的值。",
+            "prompt_zh": "用刚才化简后的式子在指定点处计算 $xz_x+yz_y$。",
             "action_zh": "$x z_x + y z_y = z = 5$。",
             "why_zh": "去分母得 $(xF'_1+yF'_2)dz=z(F'_1dx+F'_2dy)$，故组合等于 $z$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -9296,8 +9296,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "代入 $z = 5$。",
-                "prompt_zh": "代入 $z = 5$。"
+                "text_zh": "只代入化简式中保留下来的坐标，检查它是否符合原方程的定义域。",
+                "prompt_zh": "只代入化简式中保留下来的坐标，检查它是否符合原方程的定义域。"
               },
               {
                 "level": 2,
@@ -9839,8 +9839,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}(-1) - {b}(1)$。",
-              "prompt_zh": "计算 $\\textstyle {a}(-1) - {b}(1)$。"
+              "text_zh": "按未知偏导数的顺序排好两列，用主对角线乘积减去副对角线乘积。",
+              "prompt_zh": "按未知偏导数的顺序排好两列，用主对角线乘积减去副对角线乘积。"
             },
             {
               "level": 2,
@@ -9882,8 +9882,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $({a} + {b})u_x = 1$。",
-              "prompt_zh": "解 $({a} + {b})u_x = 1$。"
+              "text_zh": "确认系数行列式非零后，将与所求偏导对应的列替换成右端列。",
+              "prompt_zh": "确认系数行列式非零后，将与所求偏导对应的列替换成右端列。"
             },
             {
               "level": 2,
@@ -9966,8 +9966,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1\\times 2 - 1\\times 4$。",
-                "prompt_zh": "计算 $1\\times 2 - 1\\times 4$。"
+                "text_zh": "沿第一行展开系数行列式，注意列的先后顺序。",
+                "prompt_zh": "沿第一行展开系数行列式，注意列的先后顺序。"
               },
               {
                 "level": 2,
@@ -10009,8 +10009,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "由 $2du = dy - 2dx$ 读出 $dy$ 的系数。",
-                "prompt_zh": "由 $2du = dy - 2dx$ 读出 $dy$ 的系数。"
+                "text_zh": "令 $dx=0$，保留 $dy$，消去 $dv$ 后看 $du$ 与 $dy$ 的比例。",
+                "prompt_zh": "令 $dx=0$，保留 $dy$，消去 $dv$ 后看 $du$ 与 $dy$ 的比例。"
               },
               {
                 "level": 2,
@@ -10140,8 +10140,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}\\cdot{a} - (-{b})\\cdot{b}$。",
-              "prompt_zh": "计算 $\\textstyle {a}\\cdot{a} - (-{b})\\cdot{b}$。"
+              "text_zh": "用正变换的偏导数按给定次序组成行列式，注意负元素带来的符号。",
+              "prompt_zh": "用正变换的偏导数按给定次序组成行列式，注意负元素带来的符号。"
             },
             {
               "level": 2,
@@ -10183,8 +10183,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $1 / {j_fwd}$。",
-              "prompt_zh": "计算 $1 / {j_fwd}$。"
+              "text_zh": "正反变换的导数矩阵相乘得到单位矩阵，行列式也要满足对应的乘法关系。",
+              "prompt_zh": "正反变换的导数矩阵相乘得到单位矩阵，行列式也要满足对应的乘法关系。"
             },
             {
               "level": 2,
@@ -10310,8 +10310,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1/4$。",
-                "prompt_zh": "计算 $1/4$。"
+                "text_zh": "先检查正变换的雅可比行列式是否为零，再用复合映射的链式法则验证。",
+                "prompt_zh": "先检查正变换的雅可比行列式是否为零，再用复合映射的链式法则验证。"
               },
               {
                 "level": 2,
@@ -11274,8 +11274,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({two_a}, {two_b}, 2)\\times(0, 0, 1)$，严守 $\\vec{j}$ 分量负号。",
-              "prompt_zh": "计算 $({two_a}, {two_b}, 2)\\times(0, 0, 1)$，严守 $\\vec{j}$ 分量负号。"
+              "text_zh": "先检查两个梯度是否平行。按指定顺序展开，注意第二分量的代数余子式符号。",
+              "prompt_zh": "先检查两个梯度是否平行。按指定顺序展开，注意第二分量的代数余子式符号。"
             },
             {
               "level": 2,
@@ -11401,8 +11401,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "展开三阶行列式 $(2,2,0)\\times(1,1,1)$。",
-                "prompt_zh": "展开三阶行列式 $(2,2,0)\\times(1,1,1)$。"
+                "text_zh": "两个梯度都垂直于切线。求出叉积后，用两个点积和给定的叉积次序复查。",
+                "prompt_zh": "两个梯度都垂直于切线。求出叉积后，用两个点积和给定的叉积次序复查。"
               },
               {
                 "level": 2,
@@ -11533,8 +11533,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "由 $(2x_0, 2y_0, -1) = k({two_a}, {two_b}, -1)$ 先由第三分量定出 $k = 1$。",
-              "prompt_zh": "由 $(2x_0, 2y_0, -1) = k({two_a}, {two_b}, -1)$ 先由第三分量定出 $k = 1$。"
+              "text_zh": "比较切平面法向量和给定平面法向量的第三分量，再用比例关系检查第一分量。",
+              "prompt_zh": "比较切平面法向量和给定平面法向量的第三分量，再用比例关系检查第一分量。"
             },
             {
               "level": 2,
@@ -11576,8 +11576,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $z_0 = {a}^2 + {b}^2$。",
-              "prompt_zh": "计算 $z_0 = {a}^2 + {b}^2$。"
+              "text_zh": "把两个水平坐标代回原曲面，核实所得切平面与目标平面平行且不重合。",
+              "prompt_zh": "把两个水平坐标代回原曲面，核实所得切平面与目标平面平行且不重合。"
             },
             {
               "level": 2,
@@ -11703,8 +11703,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $t^2 + 2t^2 + 3t^2 = 6$ 取正根。",
-                "prompt_zh": "解 $t^2 + 2t^2 + 3t^2 = 6$ 取正根。"
+                "text_zh": "用比例参数表示三个坐标。由椭球面方程求出参数后，根据卦限选根。",
+                "prompt_zh": "用比例参数表示三个坐标。由椭球面方程求出参数后，根据卦限选根。"
               },
               {
                 "level": 2,
@@ -12611,7 +12611,7 @@
           "step_index": 1,
           "kc_id": "u_calc.u09.t10.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "将方向向量 $\\vec{l} = (3, 4)$ 单位化为 $\\vec{e}_l = (\\cos\\alpha, \\cos\\beta)$，写出其模长 $|\\vec{l}|$。",
+          "prompt_zh": "方向向量为 $\\vec{l}=(3,4)$。为得到对应的单位向量，先求原向量的模 $|\\vec{l}|$。",
           "action_zh": "$|\\vec{l}| = \\sqrt{3^2 + 4^2} = 5$，单位方向向量为 $(\\frac{3}{5}, \\frac{4}{5})$。",
           "why_zh": "方向导数公式 $\\frac{\\partial u}{\\partial l} = \\nabla u \\cdot \\vec{e}_l$ 必须使用单位方向向量，切忌直接用 $\\nabla u \\cdot \\vec{l}$！",
           "checker": "univ_stem.check_calc_equiv",
@@ -12621,8 +12621,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\sqrt{3^2 + 4^2}$。",
-              "prompt_zh": "计算 $\\sqrt{3^2 + 4^2}$。"
+              "text_zh": "由勾股定理求有向线段的长度，留意原向量尚未单位化。",
+              "prompt_zh": "由勾股定理求有向线段的长度，留意原向量尚未单位化。"
             },
             {
               "level": 2,
@@ -12664,8 +12664,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $(3\\cdot {gx} + 4\\cdot {gy}) / 5$。",
-              "prompt_zh": "计算 $(3\\cdot {gx} + 4\\cdot {gy}) / 5$。"
+              "text_zh": "将梯度沿单位方向投影，投影的正负能说明函数怎样变化？",
+              "prompt_zh": "将梯度沿单位方向投影，投影的正负能说明函数怎样变化？"
             },
             {
               "level": 2,
@@ -12791,8 +12791,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\sqrt{36 + 16}$。",
-                "prompt_zh": "计算 $\\sqrt{36 + 16}$。"
+                "text_zh": "用柯西不等式给梯度与单位向量的点积找上界，再核实等号能否取到。",
+                "prompt_zh": "用柯西不等式给梯度与单位向量的点积找上界，再核实等号能否取到。"
               },
               {
                 "level": 2,
@@ -13361,8 +13361,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把 $x={a}, y={b}$ 代入原函数。",
-              "prompt_zh": "把 $x={a}, y={b}$ 代入原函数。"
+              "text_zh": "分别令两个一阶偏导为零。先用二阶条件判断驻点类型，再区分极小值与极小值点。",
+              "prompt_zh": "分别令两个一阶偏导为零。先用二阶条件判断驻点类型，再区分极小值与极小值点。"
             },
             {
               "level": 2,
@@ -13445,8 +13445,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $6\\times 6 - (-3)^2$。",
-                "prompt_zh": "计算 $6\\times 6 - (-3)^2$。"
+                "text_zh": "联立两个一阶偏导方程，在满足要求的驻点处求黑塞矩阵的行列式。",
+                "prompt_zh": "联立两个一阶偏导方程，在满足要求的驻点处求黑塞矩阵的行列式。"
               },
               {
                 "level": 2,
@@ -13488,8 +13488,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1^3 + 1^3 - 3(1)(1)$。",
-                "prompt_zh": "计算 $1^3 + 1^3 - 3(1)(1)$。"
+                "text_zh": "比较非原点与原点处二阶判别式的符号。题目要求的是局部极小值，要把相应的点代回原函数。",
+                "prompt_zh": "比较非原点与原点处二阶判别式的符号。题目要求的是局部极小值，要把相应的点代回原函数。"
               },
               {
                 "level": 2,
@@ -14710,8 +14710,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "由 $\\textstyle {a} = -2\\lambda x$ 与 $\\textstyle {b} = -2\\lambda y$ 两式相除消去 $\\lambda$。",
-              "prompt_zh": "由 $\\textstyle {a} = -2\\lambda x$ 与 $\\textstyle {b} = -2\\lambda y$ 两式相除消去 $\\lambda$。"
+              "text_zh": "写出两个驻点方程，先排除除数为零的可能，再消去乘子。",
+              "prompt_zh": "写出两个驻点方程，先排除除数为零的可能，再消去乘子。"
             },
             {
               "level": 2,
@@ -14753,8 +14753,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "代入 $x={a}, y={b}$ 到 $\\textstyle {a}x + {b}y$。",
-              "prompt_zh": "代入 $x={a}, y={b}$ 到 $\\textstyle {a}x + {b}y$。"
+              "text_zh": "同一比例可能给出两个方向相反的点。分别代入约束，再比较目标函数值。",
+              "prompt_zh": "同一比例可能给出两个方向相反的点。分别代入约束，再比较目标函数值。"
             },
             {
               "level": 2,
@@ -14837,8 +14837,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解方程 $x + 2(2x) + 2(2x) = 9$。",
-                "prompt_zh": "解方程 $x + 2(2x) + 2(2x) = 9$。"
+                "text_zh": "最近点与原点的连线应垂直于平面。将驻点坐标用同一个比例参数表示后代入平面方程。",
+                "prompt_zh": "最近点与原点的连线应垂直于平面。将驻点坐标用同一个比例参数表示后代入平面方程。"
               },
               {
                 "level": 2,
@@ -14880,8 +14880,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1^2 + 2^2 + 2^2$。",
-                "prompt_zh": "计算 $1^2 + 2^2 + 2^2$。"
+                "text_zh": "用点面距离核对时，注意目标函数表示距离的平方。",
+                "prompt_zh": "用点面距离核对时，注意目标函数表示距离的平方。"
               },
               {
                 "level": 2,

@@ -1760,8 +1760,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\frac{1}{2}{a}\\cdot {k}^3 - \\frac{1}{3}{a}\\cdot {k}^3$。",
-              "prompt_zh": "计算 $\\frac{1}{2}{a}\\cdot {k}^3 - \\frac{1}{3}{a}\\cdot {k}^3$。"
+              "text_zh": "在交点中间取一点判断哪条曲线在上方，用竖直窄条的高度求面积。",
+              "prompt_zh": "在交点中间取一点判断哪条曲线在上方，用竖直窄条的高度求面积。"
             },
             {
               "level": 2,
@@ -1887,8 +1887,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "分别代入 $y=2$ 与 $y=-1$ 后相减。",
-                "prompt_zh": "分别代入 $y=2$ 与 $y=-1$ 后相减。"
+                "text_zh": "以纵坐标为变量时，横条的长度应取右边界减左边界。积分限由两个交点确定。",
+                "prompt_zh": "以纵坐标为变量时，横条的长度应取右边界减左边界。积分限由两个交点确定。"
               },
               {
                 "level": 2,
@@ -2410,8 +2410,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2\\sin\\pi - 2\\sin 0$。",
-              "prompt_zh": "计算 $2\\sin\\pi - 2\\sin 0$。"
+              "text_zh": "比较互补角的余弦，判断两段贡献是相加还是抵消。",
+              "prompt_zh": "比较互补角的余弦，判断两段贡献是相加还是抵消。"
             },
             {
               "level": 2,
@@ -2439,7 +2439,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u06.t03.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "计算 $\\textstyle {a}^2\\int_0^{\\pi} (1 + \\cos^2\\theta)\\,d\\theta$ 得心形线总面积。",
+          "prompt_zh": "对极径平方展开后的各项分别积分，利用对称性求心形线的总面积。",
           "action_zh": "$\\textstyle {a}^2\\left(\\pi + \\frac{\\pi}{2}\\right) = {area_coeff}\\pi$。",
           "why_zh": "切勿漏掉微元系数 $\\frac{1}{2}$，否则会错得 $3\\cdot {a}^2\\pi$。",
           "checker": "univ_stem.check_calc_equiv",
@@ -2453,8 +2453,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "利用 $\\int_0^{\\pi} \\cos^2\\theta\\,d\\theta = \\frac{\\pi}{2}$。",
-              "prompt_zh": "利用 $\\int_0^{\\pi} \\cos^2\\theta\\,d\\theta = \\frac{\\pi}{2}$。"
+              "text_zh": "先写出极坐标的扇形面积元，注意它与上下对称所带来的两个系数。用降幂公式处理平方项。",
+              "prompt_zh": "先写出极坐标的扇形面积元，注意它与上下对称所带来的两个系数。用降幂公式处理平方项。"
             },
             {
               "level": 2,
@@ -2537,8 +2537,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $2\\theta = \\pi/2$。",
-                "prompt_zh": "解 $2\\theta = \\pi/2$。"
+                "text_zh": "找出从极轴逆时针转动时，余弦由正变为负的第一个角度。注意角度的倍数。",
+                "prompt_zh": "找出从极轴逆时针转动时，余弦由正变为负的第一个角度。注意角度的倍数。"
               },
               {
                 "level": 2,
@@ -2580,8 +2580,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $8\\cdot\\left[\\frac{1}{2}\\sin 2\\theta\\right]_0^{\\pi/4}$。",
-                "prompt_zh": "计算 $8\\cdot\\left[\\frac{1}{2}\\sin 2\\theta\\right]_0^{\\pi/4}$。"
+                "text_zh": "用半片叶瓣的角度区间积分。数清整幅图形由多少个这样的部分组成。",
+                "prompt_zh": "用半片叶瓣的角度区间积分。数清整幅图形由多少个这样的部分组成。"
               },
               {
                 "level": 2,
@@ -2880,8 +2880,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 \\times (\\pi/3)$。",
-                "prompt_zh": "计算 $3 \\times (\\pi/3)$。"
+                "text_zh": "根据旋转对称性合并各叶面积，确认选取的区间仅描出一片叶瓣。",
+                "prompt_zh": "根据旋转对称性合并各叶面积，确认选取的区间仅描出一片叶瓣。"
               },
               {
                 "level": 2,
@@ -3011,8 +3011,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $-({b}\\sin t)(-{a}\\sin t)$。",
-              "prompt_zh": "计算 $-({b}\\sin t)(-{a}\\sin t)$。"
+              "text_zh": "参数增加时横坐标沿哪个方向变化？先求导，再检查有向微分的符号。",
+              "prompt_zh": "参数增加时横坐标沿哪个方向变化？先求导，再检查有向微分的符号。"
             },
             {
               "level": 2,
@@ -3054,8 +3054,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $4\\times {ab}\\times \\frac{\\pi}{4}$。",
-              "prompt_zh": "计算 $4\\times {ab}\\times \\frac{\\pi}{4}$。"
+              "text_zh": "先对三角函数降幂，再按第一象限占整个椭圆的面积比例还原。",
+              "prompt_zh": "先对三角函数降幂，再按第一象限占整个椭圆的面积比例还原。"
             },
             {
               "level": 2,
@@ -3181,8 +3181,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $4 \\times (2\\pi + \\pi)$。",
-                "prompt_zh": "计算 $4 \\times (2\\pi + \\pi)$。"
+                "text_zh": "展开平方后把一拱的三个积分分别处理，区分余弦与余弦平方在一个周期中的平均值。",
+                "prompt_zh": "展开平方后把一拱的三个积分分别处理，区分余弦与余弦平方在一个周期中的平均值。"
               },
               {
                 "level": 2,
@@ -3706,8 +3706,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({a}x^2)^2$。",
-              "prompt_zh": "计算 $({a}x^2)^2$。"
+              "text_zh": "半径的平方中，系数和自变量的幂都要平方。",
+              "prompt_zh": "半径的平方中，系数和自变量的幂都要平方。"
             },
             {
               "level": 2,
@@ -3749,8 +3749,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "对 $x^4$ 在 $[0, {h}]$ 上积分得 $\\textstyle {h}^5/5$，再乘 $\\textstyle {a}^2\\pi$。",
-              "prompt_zh": "对 $x^4$ 在 $[0, {h}]$ 上积分得 $\\textstyle {h}^5/5$，再乘 $\\textstyle {a}^2\\pi$。"
+              "text_zh": "薄盘半径由边界函数给出。对截面面积积分，复核结果的量纲是否为体积。",
+              "prompt_zh": "薄盘半径由边界函数给出。对截面面积积分，复核结果的量纲是否为体积。"
             },
             {
               "level": 2,
@@ -3833,8 +3833,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1 + 1/2$。",
-                "prompt_zh": "计算 $1 + 1/2$。"
+                "text_zh": "把根式改写为分数次幂，合并同底数的乘积。",
+                "prompt_zh": "把根式改写为分数次幂，合并同底数的乘积。"
               },
               {
                 "level": 2,
@@ -3876,8 +3876,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2\\pi \\times \\frac{2}{5} \\times 32$。",
-                "prompt_zh": "计算 $2\\pi \\times \\frac{2}{5} \\times 32$。"
+                "text_zh": "被积函数需要包含柱壳的周长和高度。使用幂函数积分公式处理上一步的指数。",
+                "prompt_zh": "被积函数需要包含柱壳的周长和高度。使用幂函数积分公式处理上一步的指数。"
               },
               {
                 "level": 2,
@@ -4050,8 +4050,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "展开 $({c}-x)x = {c}x - x^2$ 后在 $[0,{h}]$ 积分再乘 $2\\pi$。",
-              "prompt_zh": "展开 $({c}-x)x = {c}x - x^2$ 后在 $[0,{h}]$ 积分再乘 $2\\pi$。"
+              "text_zh": "先求柱壳周长与壳高的乘积，展开后再逐项积分。",
+              "prompt_zh": "先求柱壳周长与壳高的乘积，展开后再逐项积分。"
             },
             {
               "level": 2,
@@ -4177,8 +4177,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1 - 2/3 + 1/5$。",
-                "prompt_zh": "计算 $1 - 2/3 + 1/5$。"
+                "text_zh": "半径要先平方再积分。展开时留意交叉项的系数和符号。",
+                "prompt_zh": "半径要先平方再积分。展开时留意交叉项的系数和符号。"
               },
               {
                 "level": 2,
@@ -6325,8 +6325,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}\\cdot{k}\\times 4$。",
-              "prompt_zh": "计算 $\\textstyle {a}\\cdot{k}\\times 4$。"
+              "text_zh": "速率与时间无关时，用总运动时间计算行程。不能按轨迹只绕一周处理。",
+              "prompt_zh": "速率与时间无关时，用总运动时间计算行程。不能按轨迹只绕一周处理。"
             },
             {
               "level": 2,
@@ -6452,8 +6452,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2 \\times 4 \\times 2 \\times (\\sin\\frac{\\pi}{2} - \\sin 0)$。",
-                "prompt_zh": "计算 $2 \\times 4 \\times 2 \\times (\\sin\\frac{\\pi}{2} - \\sin 0)$。"
+                "text_zh": "在半圈内先判断半角余弦的符号，再用关于极轴的对称性还原全长。",
+                "prompt_zh": "在半圈内先判断半角余弦的符号，再用关于极轴的对称性还原全长。"
               },
               {
                 "level": 2,
@@ -7372,8 +7372,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把 $k={k}$ 代入 $F(x) = kx$。",
-              "prompt_zh": "把 $k={k}$ 代入 $F(x) = kx$。"
+              "text_zh": "自然长度处拉力多大？用胡克定律判断拉力随伸长量变化的斜率。",
+              "prompt_zh": "自然长度处拉力多大？用胡克定律判断拉力随伸长量变化的斜率。"
             },
             {
               "level": 2,
@@ -7415,8 +7415,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\frac{1}{2}\\cdot {k}\\cdot {L}^2$。",
-              "prompt_zh": "计算 $\\frac{1}{2}\\cdot {k}\\cdot {L}^2$。"
+              "text_zh": "想象力随伸长量变化的图形，曲线下的面积对应变力做功。",
+              "prompt_zh": "想象力随伸长量变化的图形，曲线下的面积对应变力做功。"
             },
             {
               "level": 2,
@@ -7528,7 +7528,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u06.t07.s1",
             "answer_type": "symbolic",
-            "prompt_zh": "乘以 $\\frac{k}{2} = 50$，求该段拉伸做功。",
+            "prompt_zh": "利用已求的平方差，写出后一段拉伸过程中拉力做功的数值。",
             "action_zh": "$W = 50 \\times \\frac{21}{100} = \\frac{21}{2}$。",
             "why_zh": "用末初弹性势能差 $50(0.25-0.04)$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -7542,8 +7542,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $50 \\times 0.21$。",
-                "prompt_zh": "计算 $50 \\times 0.21$。"
+                "text_zh": "功可以用弹性势能的改变量计算，注意区分平方的差与差的平方。",
+                "prompt_zh": "功可以用弹性势能的改变量计算，注意区分平方的差与差的平方。"
               },
               {
                 "level": 2,
@@ -8903,8 +8903,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将 $\\frac{{L}}{{a}({a}+{L})}$ 乘以 $\\textstyle {rho}G$ 并约分。",
-              "prompt_zh": "将 $\\frac{{L}}{{a}({a}+{L})}$ 乘以 $\\textstyle {rho}G$ 并约分。"
+              "text_zh": "在距离积分外补上线密度和引力常数。沿正半轴的各段贡献同向。",
+              "prompt_zh": "在距离积分外补上线密度和引力常数。沿正半轴的各段贡献同向。"
             },
             {
               "level": 2,
@@ -8987,8 +8987,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "用总质量 $10$ 除以棒长 $4$。",
-                "prompt_zh": "用总质量 $10$ 除以棒长 $4$。"
+                "text_zh": "用两端坐标之差确定长度，注意不要把右端点坐标当作棒长。",
+                "prompt_zh": "用两端坐标之差确定长度，注意不要把右端点坐标当作棒长。"
               },
               {
                 "level": 2,
@@ -9016,7 +9016,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u06.t08.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $F = G\\int_1^5 \\frac{5/2}{x^2}\\,dx$。",
+            "prompt_zh": "用求得的线密度写出引力微元，在整根棒上积分，保留引力常数 $G$。",
             "action_zh": "$\\frac{5}{2}G\\left(1 - \\frac{1}{5}\\right) = \\frac{5}{2}\\cdot\\frac{4}{5}G = 2G$。",
             "why_zh": "引力为 $G(5/2)\\int_1^5x^{-2}\\,dx$，积分为 $4/5$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -9030,8 +9030,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\frac{5}{2} \\times \\frac{4}{5} G$。",
-                "prompt_zh": "计算 $\\frac{5}{2} \\times \\frac{4}{5} G$。"
+                "text_zh": "把单位长度质量乘以长度微元，按距离平方反比分配引力，注意积分上下限处的符号。",
+                "prompt_zh": "把单位长度质量乘以长度微元，按距离平方反比分配引力，注意积分上下限处的符号。"
               },
               {
                 "level": 2,
@@ -9204,8 +9204,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将 $\\frac{{h}\\cdot {a}^4}{4}$ 除以 $\\frac{{h}\\cdot {a}^3}{3}$。",
-              "prompt_zh": "将 $\\frac{{h}\\cdot {a}^4}{4}$ 除以 $\\frac{{h}\\cdot {a}^3}{3}$。"
+              "text_zh": "求关于纵轴的静矩时，每个竖条的面积还应乘以它到纵轴的距离。",
+              "prompt_zh": "求关于纵轴的静矩时，每个竖条的面积还应乘以它到纵轴的距离。"
             },
             {
               "level": 2,
@@ -9288,8 +9288,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "$4^{3/2} = 8$，乘以 $2/3$。",
-                "prompt_zh": "$4^{3/2} = 8$，乘以 $2/3$。"
+                "text_zh": "把平方根写成幂函数，先找原函数再代入端点。",
+                "prompt_zh": "把平方根写成幂函数，先找原函数再代入端点。"
               },
               {
                 "level": 2,
@@ -9331,8 +9331,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $4 \\div (16/3)$。",
-                "prompt_zh": "计算 $4 \\div (16/3)$。"
+                "text_zh": "竖条形心在上下端点的中间。用其纵坐标乘面积微元得到关于横轴的静矩微元。",
+                "prompt_zh": "竖条形心在上下端点的中间。用其纵坐标乘面积微元得到关于横轴的静矩微元。"
               },
               {
                 "level": 2,

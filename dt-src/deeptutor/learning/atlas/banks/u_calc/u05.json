@@ -1331,8 +1331,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "应用 $\\int_0^1 x^p\\,dx = \\frac{1}{p+1}$。",
-              "prompt_zh": "应用 $\\int_0^1 x^p\\,dx = \\frac{1}{p+1}$。"
+              "text_zh": "这里幂次大于 $-1$。先积分，再核实从和式提出的因子是否会改变极限。",
+              "prompt_zh": "这里幂次大于 $-1$。先积分，再核实从和式提出的因子是否会改变极限。"
             },
             {
               "level": 2,
@@ -1458,8 +1458,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "原函数为 $\\ln(1+x)$，代入 $1$ 与 $0$ 作差。",
-                "prompt_zh": "原函数为 $\\ln(1+x)$，代入 $1$ 与 $0$ 作差。"
+                "text_zh": "用对数函数的导数识别原函数，注意下限也要代入。",
+                "prompt_zh": "用对数函数的导数识别原函数，注意下限也要代入。"
               },
               {
                 "level": 2,
@@ -1634,8 +1634,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\frac{{a}^3}{2} + \\frac{{a}({b}-{a})^2}{2}$。",
-              "prompt_zh": "计算 $\\frac{{a}^3}{2} + \\frac{{a}({b}-{a})^2}{2}$。"
+              "text_zh": "过零点后绝对值内的符号是否改变？分别计算两段的贡献再相加。",
+              "prompt_zh": "过零点后绝对值内的符号是否改变？分别计算两段的贡献再相加。"
             },
             {
               "level": 2,
@@ -1761,8 +1761,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3\\times 6 - 2$。",
-                "prompt_zh": "计算 $3\\times 6 - 2$。"
+                "text_zh": "确认所求区间长度，分别计算函数项和常数项的积分。",
+                "prompt_zh": "确认所求区间长度，分别计算函数项和常数项的积分。"
               },
               {
                 "level": 2,
@@ -2049,7 +2049,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u05.t02.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "代入 $\\xi \\to 0$ 求原极限 $\\lim_{x\\to 0^+} \\cos(\\xi^2)$。",
+            "prompt_zh": "利用中值点的极限和被积函数的连续性，求题中平均值的极限。",
             "action_zh": "$\\cos(0^2) = 1$。",
             "why_zh": "由 $0<\\xi<x$ 得 $\\xi\\to0$，余弦函数在原点连续。",
             "checker": "univ_stem.check_calc_equiv",
@@ -2063,8 +2063,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\cos 0$。",
-                "prompt_zh": "计算 $\\cos 0$。"
+                "text_zh": "对中值点先平方，再利用余弦函数的连续性传递极限。",
+                "prompt_zh": "对中值点先平方，再利用余弦函数的连续性传递极限。"
               },
               {
                 "level": 2,
@@ -5399,8 +5399,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将 $x={b}$ 与 $x=0$ 代入 $\\textstyle {a}x^3 + x^2$ 并作差。",
-              "prompt_zh": "将 $x={b}$ 与 $x=0$ 代入 $\\textstyle {a}x^3 + x^2$ 并作差。"
+              "text_zh": "复核幂函数积分后的系数，再作原函数在两端的差。",
+              "prompt_zh": "复核幂函数积分后的系数，再作原函数在两端的差。"
             },
             {
               "level": 2,
@@ -5526,8 +5526,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(3\\ln e + e^2) - (3\\ln 1 + 1)$。",
-                "prompt_zh": "计算 $(3\\ln e + e^2) - (3\\ln 1 + 1)$。"
+                "text_zh": "分别代入对数项和幂函数项，检查下限处是否每项都为零。",
+                "prompt_zh": "分别代入对数项和幂函数项，检查下限处是否每项都为零。"
               },
               {
                 "level": 2,
@@ -6098,8 +6098,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将 $\\textstyle {p1}$ 与 $\\textstyle {b}\\cdot(2-1)$ 相加。",
-              "prompt_zh": "将 $\\textstyle {p1}$ 与 $\\textstyle {b}\\cdot(2-1)$ 相加。"
+              "text_zh": "第二段曲线下的面积可看成矩形面积。单个点的有限取值改变了积分吗？",
+              "prompt_zh": "第二段曲线下的面积可看成矩形面积。单个点的有限取值改变了积分吗？"
             },
             {
               "level": 2,
@@ -6225,8 +6225,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\left[\\frac{x^3}{3} - x\\right]_1^2 = (8/3 - 2) - (1/3 - 1) = 4/3$，再加第一段。",
-                "prompt_zh": "计算 $\\left[\\frac{x^3}{3} - x\\right]_1^2 = (8/3 - 2) - (1/3 - 1) = 4/3$，再加第一段。"
+                "text_zh": "检查第二段上绝对值内的符号，求原函数后按上下限作差，再合并两段。",
+                "prompt_zh": "检查第二段上绝对值内的符号，求原函数后按上下限作差，再合并两段。"
               },
               {
                 "level": 2,
@@ -9138,8 +9138,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "奇函数在对称区间 $[-a,a]$ 上积分为 $0$。",
-              "prompt_zh": "奇函数在对称区间 $[-a,a]$ 上积分为 $0$。"
+              "text_zh": "在对称位置取一对点，比较奇函数项的大小和符号，再把两段积分配对。",
+              "prompt_zh": "在对称位置取一对点，比较奇函数项的大小和符号，再把两段积分配对。"
             },
             {
               "level": 2,
@@ -9167,7 +9167,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u05.t08.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "对偶函数项 $\\textstyle {c} x^2$ 套用 $\\int_{-{a}}^{{a}} f(x)\\,dx = 2\\int_0^{{a}} f(x)\\,dx$ 算出最终精确值。",
+          "prompt_zh": "结合第一项的积分，利用另一项的奇偶性求出原积分的精确值。",
           "action_zh": "$2 \\int_0^{{a}} {c} x^2\\,dx = 2 \\cdot \\frac{{c}}{3} ({a})^3 = {ans}$。",
           "why_zh": "切忌忘记乘以因子 $2$ 错答成半区间积分 $\\textstyle {w1}$！",
           "checker": "univ_stem.check_defint_symmetry",
@@ -9181,8 +9181,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2 \\times {c} \\times {a}^3 / 3$。",
-              "prompt_zh": "计算 $2 \\times {c} \\times {a}^3 / 3$。"
+              "text_zh": "偶函数在原点两侧等长区间的积分相同。还原整个区间时别漏掉常数系数。",
+              "prompt_zh": "偶函数在原点两侧等长区间的积分相同。还原整个区间时别漏掉常数系数。"
             },
             {
               "level": 2,
@@ -9294,7 +9294,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u05.t08.s1",
             "answer_type": "symbolic",
-            "prompt_zh": "乘以系数 $3$ 写出总定积分精确值。",
+            "prompt_zh": "用几何方法计算剩余一项，再合并得到原定积分。",
             "action_zh": "$3 \\times \\frac{\\pi}{2} = \\frac{3\\pi}{2}$。",
             "why_zh": "奇函数项为零，偶函数项是半个单位圆面积的 3 倍。",
             "checker": "univ_stem.check_defint_symmetry",
@@ -9308,8 +9308,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 \\times (\\pi/2)$。",
-                "prompt_zh": "计算 $3 \\times (\\pi/2)$。"
+                "text_zh": "先看根式所对应的圆弧覆盖了整圆的哪一部分，再考虑外部系数。",
+                "prompt_zh": "先看根式所对应的圆弧覆盖了整圆的哪一部分，再考虑外部系数。"
               },
               {
                 "level": 2,
@@ -11058,8 +11058,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2 \\times {a} \\times \\frac{3\\pi}{16}$。",
-              "prompt_zh": "计算 $2 \\times {a} \\times \\frac{3\\pi}{16}$。"
+              "text_zh": "对正弦的平方连续降幂两次。哪些余弦项在半区间上积分后消失？",
+              "prompt_zh": "对正弦的平方连续降幂两次。哪些余弦项在半区间上积分后消失？"
             },
             {
               "level": 2,
@@ -11185,8 +11185,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2 \\times (\\pi/16)$。",
-                "prompt_zh": "计算 $2 \\times (\\pi/16)$。"
+                "text_zh": "把后半段通过变量替换映到前半段，比较两段的被积函数。",
+                "prompt_zh": "把后半段通过变量替换映到前半段，比较两段的被积函数。"
               },
               {
                 "level": 2,
@@ -14145,8 +14145,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "约分 $\\textstyle {fact_n} / {den}$。",
-              "prompt_zh": "约分 $\\textstyle {fact_n} / {den}$。"
+              "text_zh": "换元对幂函数和微分各带来一个尺度变换。检查系数中有几次速率参数。",
+              "prompt_zh": "换元对幂函数和微分各带来一个尺度变换。检查系数中有几次速率参数。"
             },
             {
               "level": 2,
@@ -14229,8 +14229,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1/2 + 1$。",
-                "prompt_zh": "计算 $1/2 + 1$。"
+                "text_zh": "用新变量的幂表示微分，将它与平方项合并后，再与伽马函数定义中的幂次比较。",
+                "prompt_zh": "用新变量的幂表示微分，将它与平方项合并后，再与伽马函数定义中的幂次比较。"
               },
               {
                 "level": 2,
@@ -14272,8 +14272,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(1/2) \\times (\\sqrt{\\pi}/2)$。",
-                "prompt_zh": "计算 $(1/2) \\times (\\sqrt{\\pi}/2)$。"
+                "text_zh": "降阶时使用递推式右侧的参数，注意保留换元时的常数因子。",
+                "prompt_zh": "降阶时使用递推式右侧的参数，注意保留换元时的常数因子。"
               },
               {
                 "level": 2,
