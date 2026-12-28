@@ -100,8 +100,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t01.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $D=\\{(x,y):y>x^2\\}$。下列哪一条趋向原点的参数路径在 $t>0$ 时始终位于 $D$ 内？",
+          "action_zh": "逐条代入严格不等式，区分边界与区域内部。",
+          "why_zh": "以区域 $D=\\{(x,y):y>x^2\\}$ 为例。沿 $(t,2t^2)$ 有 $2t^2>t^2$，沿 $(t,t^2)$ 却落在边界。检验区域上的极限，只能沿定义域允许的路径。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$(0,-t)$",
+            "B": "$(t,t^2)$",
+            "C": "$(t,0)$",
+            "D": "$(t,2t^2)$"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "A": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "逐条代入严格不等式，区分边界与区域内部。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对每个 $r>0$，点 $(0,r/2)$ 和 $(0,-r/2)$ 能说明什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "原点每个开圆邻域都碰到区域及其补集",
+                "原点附近没有区域内的点"
+              ],
+              "sub_expected": "原点每个开圆邻域都碰到区域及其补集",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "沿 $(t,2t^2)$ 有 $2t^2>t^2$，沿 $(t,t^2)$ 却落在边界。检验区域上的极限，只能沿定义域允许的路径。 本步应选“$(t,2t^2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "在实平面中分析自然定义域及其附近的极限。关于「{sc}」，选择正确结论。",
@@ -495,8 +544,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t01.s2",
+          "answer_type": "choice",
+          "prompt_zh": "函数 $H(x,y)=x^2/(x^2+y^2)$ 在去心邻域有定义。哪两条路径给出互不相同的趋近值？",
+          "action_zh": "把极角固定，比较不同方向得到的常数。",
+          "why_zh": "在原点外考察 $H(x,y)=x^2/(x^2+y^2)$。极坐标下 $H=\\cos^2\\theta$。在横轴上为一，在纵轴上为零，两条域内路径已足以否定极限。由若干方向数值相同则不能推得存在。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "沿正负两条横半轴",
+            "B": "沿 $y=2x$ 和 $y=-2x$",
+            "C": "沿两条坐标轴",
+            "D": "沿 $y=x$ 和 $y=-x$"
+          },
+          "distractor_misconceptions": {
+            "D": "formula_misapplied",
+            "A": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把极角固定，比较不同方向得到的常数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在半径相同的圆上，$H$ 能否随半径缩小而一致趋于零？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不能，横轴处始终为一",
+                "能，分子至多是半径平方"
+              ],
+              "sub_expected": "不能，横轴处始终为一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "极坐标下 $H=\\cos^2\\theta$。在横轴上为一，在纵轴上为零，两条域内路径已足以否定极限。由若干方向数值相同则不能推得存在。 本步应选“沿两条坐标轴”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t01.s2",
           "answer_type": "choice",
           "prompt_zh": "在原点的去心邻域内，关于「{sc}」，哪项判断及其依据成立？",
@@ -890,8 +988,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t01.s3",
+          "answer_type": "choice",
+          "prompt_zh": "令 $H=x^2y/(x^4+y^2)$，原点除外。沿 $y=2x^2$ 趋近原点时函数值趋于多少？",
+          "action_zh": "比较分母两项沿这条曲线的阶。",
+          "why_zh": "考察原点外的 $x^2y/(x^4+y^2)$。直线 $y=kx$ 上约分后为 $kx/(x^2+k^2)$，每条过原点直线都给出零极限。沿 $y=2x^2$ 则恒为 $2/5$，故二元极限不存在。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$0$",
+            "B": "$2/5$",
+            "C": "$1/2$",
+            "D": "$2/3$"
+          },
+          "distractor_misconceptions": {
+            "A": "converse_confusion",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "比较分母两项沿这条曲线的阶。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "固定 $k\\ne0$，沿 $y=kx$ 时，约去 $x^2$ 后分母是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$x^2+k^2$",
+                "$x^2+k$"
+              ],
+              "sub_expected": "$x^2+k^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "直线 $y=kx$ 上约分后为 $kx/(x^2+k^2)$，每条过原点直线都给出零极限。沿 $y=2x^2$ 则恒为 $2/5$，故二元极限不存在。 本步应选“$2/5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "判断原点处的二元极限。关于「{sc}」，哪一项成立？",
@@ -1285,8 +1432,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t01.s4",
+          "answer_type": "choice",
+          "prompt_zh": "在原点以外令 $F(x,y)=xy/(x^2+y^2)$。在 $(x,y)\\to(0,0)$ 的问题中，求先让 $x$ 趋零、先让 $y$ 趋零所得的两个累次极限，以及沿 $y=x$ 的极限，按此顺序写成三元组。",
+          "action_zh": "先固定一个非零变量，再让另一个变量趋于零。",
+          "why_zh": "在原点外考察 $xy/(x^2+y^2)$。两次固定非零坐标时内极限都为零。沿两条对角线分别为 $1/2$ 和 $-1/2$，即使两个累次极限相等，重极限也可不存在。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$(0,0,1/2)$",
+            "B": "$(0,0,0)$",
+            "C": "$(1/2,1/2,1/2)$",
+            "D": "$(0,1/2,1)$"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先固定一个非零变量，再让另一个变量趋于零。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "沿 $y=-x$ 时函数值是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$x^2/(2x^2)=1/2$",
+                "$-x^2/(2x^2)=-1/2$"
+              ],
+              "sub_expected": "$-x^2/(2x^2)=-1/2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两次固定非零坐标时内极限都为零。沿两条对角线分别为 $1/2$ 和 $-1/2$，即使两个累次极限相等，重极限也可不存在。 本步应选“$(0,0,1/2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t01.s4",
           "answer_type": "choice",
           "prompt_zh": "讨论 $(x,y)\\to(0,0)$。针对「{sc}」选择正确项。",
@@ -1680,8 +1876,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t02.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设原点外 $f(x,y)=(e^{x^2+y^2}-1)/(x^2+y^2)$。为使它在原点连续，应补哪个值？",
+          "action_zh": "观察是否能把所有趋近方式都归为同一个单变量极限。",
+          "why_zh": "考察原点外的 $(e^{x^2+y^2}-1)/(x^2+y^2)$。设 $u=x^2+y^2$，在去心邻域内 $u>0$ 且趋于零。由 $(e^u-1)/u\\to1$ 可直接证明重极限为一，此证明涵盖全部路径。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "没有合适的补值",
+            "B": "$1$",
+            "C": "$e$",
+            "D": "$0$"
+          },
+          "distractor_misconceptions": {
+            "D": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "观察是否能把所有趋近方式都归为同一个单变量极限。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "当 $(x,y)$ 从原点外趋近原点，$x^2+y^2$ 怎样趋近？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "从正侧趋近零",
+                "只能沿直线时趋近零"
+              ],
+              "sub_expected": "从正侧趋近零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "设 $u=x^2+y^2$，在去心邻域内 $u>0$ 且趋于零。由 $(e^u-1)/u\\to1$ 可直接证明重极限为一，此证明涵盖全部路径。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t02.s1",
           "answer_type": "choice",
           "prompt_zh": "原点处单独赋值，其他点按题给表达式计算。针对「{sc}」，哪项正确？",
@@ -2075,8 +2320,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t02.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在区域 $D=\\{x^2+y^2\\le1\\}\\setminus\\{(0,0)\\}$ 上，$f=x^2+y^2$ 的下确界以及取到它的点数分别是多少？",
+          "action_zh": "检验极限点是否属于所给区域。",
+          "why_zh": "考察去掉圆心的闭单位圆盘上 $x^2+y^2$ 的下确界。任一保留点都给出正值，而沿 $(1/n,0)$ 得 $1/n^2\\to0$。这足以确定下确界，但缺掉圆心后不再取得它。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "下确界为零，恰有一个点取到",
+            "B": "下确界为一，边界圆周上取到",
+            "C": "没有有限下确界",
+            "D": "下确界为零，无点取到"
+          },
+          "distractor_misconceptions": {
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "检验极限点是否属于所给区域。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "连续延拓到闭圆盘后，最小点在何处？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "只在圆心",
+                "整个圆周都是最小点"
+              ],
+              "sub_expected": "只在圆心",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "任一保留点都给出正值，而沿 $(1/n,0)$ 得 $1/n^2\\to0$。这足以确定下确界，但缺掉圆心后不再取得它。 本步应选“下确界为零，无点取到”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t02.s2",
           "answer_type": "choice",
           "prompt_zh": "设所述区域非空，分析「{sc}」，哪项正确？",
@@ -2470,8 +2764,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t02.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $F(0,0)=0$，其余点 $F(x,y)=xy/(x^2+y^2)$。下列对原点处的判断哪一项正确？",
+          "action_zh": "分别写坐标轴差商，再比较斜向趋近的函数值。",
+          "why_zh": "对 $xy/(x^2+y^2)$ 在原点补零。补值为零后，两条坐标轴上的截面恒为零，偏导均为零。沿 $y=x\\ne0$ 时为 $1/2$，所以不连续。只给去心表达式还不能谈原点偏导。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "两个偏导都为零，但函数不连续",
+            "B": "函数不连续，故两个偏导都不存在",
+            "C": "两个偏导都是二分之一",
+            "D": "两个偏导都为零，因而连续"
+          },
+          "distractor_misconceptions": {
+            "D": "converse_confusion",
+            "B": "converse_confusion",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别写坐标轴差商，再比较斜向趋近的函数值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "原点补值对求偏导有没有影响？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "没有，只看去心邻域即可",
+                "有，差商须减去点值"
+              ],
+              "sub_expected": "有，差商须减去点值",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "补值为零后，两条坐标轴上的截面恒为零，偏导均为零。沿 $y=x\\ne0$ 时为 $1/2$，所以不连续。只给去心表达式还不能谈原点偏导。 本步应选“两个偏导都为零，但函数不连续”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t02.s3",
           "answer_type": "choice",
           "prompt_zh": "约定 $f(x,y)=xy/(x^2+y^2)$ 在原点补零。针对「{sc}」，选择正确结论。",
@@ -2865,8 +3208,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $f(0,0)=3$，当 $(x,y)\\ne(0,0)$ 时 $f(x,y)=3+2x+xy/(x^2+y^2)$。求 $f_x(0,0)$。",
+          "action_zh": "让第二个坐标在整个差商中固定为零。",
+          "why_zh": "原点值为三，其余点取 $3+2x+xy/(x^2+y^2)$。在横轴上函数增量是 $2h$，故原点的横向偏导为二。斜线上的额外项会破坏连续性，不影响横轴上的差商。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "偏导不存在，因为函数在原点不连续",
+            "B": "$0$",
+            "C": "$3$",
+            "D": "$2$"
+          },
+          "distractor_misconceptions": {
+            "C": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "让第二个坐标在整个差商中固定为零。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在横轴上，$f(h,0)-f(0,0)$ 等于什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$3+2h$",
+                "$2h$"
+              ],
+              "sub_expected": "$2h$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "在横轴上函数增量是 $2h$，故原点的横向偏导为二。斜线上的额外项会破坏连续性，不影响横轴上的差商。 本步应选“$2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t03.s1",
           "answer_type": "choice",
           "prompt_zh": "考察实函数 $z=f(x,y)$ 在定义域内点的偏导数。针对「{sc}」选择正确结论。",
@@ -3562,8 +3954,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "原点以外令 $f(x,y)=xy/(x^2+y^2)$，原点另赋值为 $1$。原点处的两个偏导如何？",
+          "action_zh": "分别比较原点和两轴上附近点的取值。",
+          "why_zh": "原点外取 $xy/(x^2+y^2)$，原点值为一。原点外的轴上函数值为零，减去指定点值 $1$ 后再除以步长，两个差商都是 $-1/h$。这说明单独的点值会改变偏导是否存在。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "均为零，因为两轴上其余点值为零",
+            "B": "均为一，因为原点值为一",
+            "C": "只有横向偏导存在",
+            "D": "均不存在，两个差商都含 $-1/h$"
+          },
+          "distractor_misconceptions": {
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别比较原点和两轴上附近点的取值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若只把原点改赋为零，横向偏导会如何变化？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "改后仍然不存在",
+                "改后存在且为零"
+              ],
+              "sub_expected": "改后存在且为零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原点外的轴上函数值为零，减去指定点值 $1$ 后再除以步长，两个差商都是 $-1/h$。这说明单独的点值会改变偏导是否存在。 本步应选“均不存在，两个差商都含 $-1/h$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t03.s3",
           "answer_type": "choice",
           "prompt_zh": "用偏导数的定义处理「{sc}」，哪一项正确？",
@@ -4382,8 +4823,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t04.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $z(x,y)=xy$，在 $(1,1)$ 处增量为 $(h,k)$。减去全微分后，剩余项是什么？",
+          "action_zh": "先展开乘积，再去掉常数和所有一次项。",
+          "why_zh": "考察 $z=xy$ 在 $(1,1)$ 处沿 $(h,k)$ 的增量。精确增量为 $h+k+hk$，线性主部为 $h+k$。由于 $|hk|\\le\\rho^2/2$，余项与增量长度之比趋于零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$0$",
+            "B": "$h+k$",
+            "C": "$hk$",
+            "D": "$h^2+k^2$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "D": "formula_misapplied",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先展开乘积，再去掉常数和所有一次项。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $\\rho=\\sqrt{h^2+k^2}$，用哪个不等式说明余项比 $\\rho$ 高阶？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$|hk|\\ge \\rho$",
+                "$2|hk|\\le \\rho^2$"
+              ],
+              "sub_expected": "$2|hk|\\le \\rho^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "精确增量为 $h+k+hk$，线性主部为 $h+k$。由于 $|hk|\\le\\rho^2/2$，余项与增量长度之比趋于零。 本步应选“$hk$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t04.s1",
           "answer_type": "symbolic",
           "prompt_zh": "继续求出另一偏导数，将增量代入全微分，计算 $dz$。",
@@ -4656,8 +5146,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t04.s2",
+          "answer_type": "choice",
+          "prompt_zh": "将 $f(x,y)=|xy|$ 在原点与零线性函数比较，哪一结论成立？",
+          "action_zh": "比较 $|xy|$ 和到原点距离的平方。",
+          "why_zh": "在原点比较 $|xy|$ 与零线性函数。有 $2|xy|\\le x^2+y^2$，故在原点以零为线性主部时误差为距离的高阶无穷小。原点可微，即使附近的非零轴点上有折角。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "可微，因为误差至多为 $(x^2+y^2)/2$",
+            "B": "不可微，因为表达式有绝对值",
+            "C": "可微，且线性主部为 $x+y$",
+            "D": "连续但两个偏导均不存在"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "C": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "比较 $|xy|$ 和到原点距离的平方。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在两条坐标轴上，这个函数的限制分别怎样？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "两个截面都恒为零",
+                "至少有一个截面是绝对值函数 $|t|$"
+              ],
+              "sub_expected": "两个截面都恒为零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "有 $2|xy|\\le x^2+y^2$，故在原点以零为线性主部时误差为距离的高阶无穷小。原点可微，即使附近的非零轴点上有折角。 本步应选“可微，因为误差至多为 $(x^2+y^2)/2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t04.s2",
           "answer_type": "choice",
           "prompt_zh": "函数定义在所论点的一个邻域中。判断「{sc}」，哪项一般成立？",
@@ -5051,8 +5590,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $f(0,0)=0$，其他点 $f(x,y)=x^2y/(x^2+y^2)$。沿 $h=k>0$，求 $f(h,k)/\\sqrt{h^2+k^2}$ 的值。",
+          "action_zh": "先在坐标轴上确定候选线性主部，再把对角方向的误差除以步长。",
+          "why_zh": "在原点以外取 $x^2y/(x^2+y^2)$，在原点补零。两偏导在原点都为零，候选线性主部只能是零。对角线上增量等于 $h/2$，除以 $\\sqrt{2}h$ 后为非零常数，故不可微。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$\\sqrt{2}$",
+            "B": "$0$",
+            "C": "$1/2$",
+            "D": "$\\frac{1}{2\\sqrt{2}}$"
+          },
+          "distractor_misconceptions": {
+            "C": "formula_misapplied",
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先在坐标轴上确定候选线性主部，再把对角方向的误差除以步长。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "沿该方向从原点到 $(h,h)$ 的距离是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2h$",
+                "$\\sqrt{2}h$"
+              ],
+              "sub_expected": "$\\sqrt{2}h$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两偏导在原点都为零，候选线性主部只能是零。对角线上增量等于 $h/2$，除以 $\\sqrt{2}h$ 后为非零常数，故不可微。 本步应选“$\\frac{1}{2\\sqrt{2}}$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "用 $\\rho=\\sqrt{x^2+y^2}$ 表示到原点的距离。对「{sc}」，判断正确的结论。",
@@ -10437,8 +11025,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t09.s1",
+          "answer_type": "choice",
+          "prompt_zh": "曲线 $r(t)=(t,t^2,1)$ 在 $t=0$ 处的切线与平面 $z=1$ 位置关系如何？",
+          "action_zh": "用曲线上的点和导向量一起确定切线。",
+          "why_zh": "考察 $r(t)=(t,t^2,1)$ 在零处的切线与平面 $z=1$。导向量为 $(1,0,0)$，切点为 $(0,0,1)$，所以切线上每点的高度都是一。切向量与平面法向量正交还需配合切点位置来解释。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "只有切点在面内",
+            "B": "切线在面内",
+            "C": "平行但无交点",
+            "D": "切线垂直于该平面"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "用曲线上的点和导向量一起确定切线。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在所给参数处，切向量是哪一个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(0,0,1)$",
+                "$(1,0,0)$"
+              ],
+              "sub_expected": "$(1,0,0)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "导向量为 $(1,0,0)$，切点为 $(0,0,1)$，所以切线上每点的高度都是一。切向量与平面法向量正交还需配合切点位置来解释。 本步应选“切线在面内”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "参数曲线在所考察参数处正则。对「{sc}」，哪一个结论正确？",
@@ -10830,8 +11467,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t09.s2",
+          "answer_type": "choice",
+          "prompt_zh": "考察同一平面 $z=0$ 的两个方程 $F=z=0$ 与 $G=z^3=0$。在原点哪个梯度能直接给出非零法向量？",
+          "action_zh": "方程的零点集合相同，不代表一阶导数相同。",
+          "why_zh": "以 $F=z$ 和 $G=z^3$ 的零点集为例。在原点 $\\nabla F=(0,0,1)$，而 $\\nabla G=0$。曲面本身有法向，选取的方程却可能在该点退化。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "两个梯度都能直接给出",
+            "B": "两梯度都为零",
+            "C": "只有 $\\nabla G$",
+            "D": "只有 $\\nabla F$"
+          },
+          "distractor_misconceptions": {
+            "C": "formula_misapplied",
+            "A": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "方程的零点集合相同，不代表一阶导数相同。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$G$ 对 $z$ 的偏导在原点取什么值？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$3z^2|_{z=0}=0$",
+                "$3z^2|_{z=0}=3$"
+              ],
+              "sub_expected": "$3z^2|_{z=0}=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "在原点 $\\nabla F=(0,0,1)$，而 $\\nabla G=0$。曲面本身有法向，选取的方程却可能在该点退化。 本步应选“只有 $\\nabla F$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t09.s2",
           "answer_type": "choice",
           "prompt_zh": "所论曲面由正则水平集给出，曲线切向量非零。分析「{sc}」，选出正确结论。",
@@ -11558,8 +12244,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t09.s4",
+          "answer_type": "choice",
+          "prompt_zh": "曲面 $z=x^2+y^2$ 在原点的切平面与平面 $z=4$ 有什么关系？",
+          "action_zh": "先求切平面经过的点，再比较两个法向量和常数项。",
+          "why_zh": "比较 $z=x^2+y^2$ 在原点的切平面与 $z=4$。两个一阶偏导在原点为零，切平面是 $z=0$。它与 $z=4$ 法向相同，但没有公共点。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "重合，因为法向量可取相同",
+            "B": "平行且不重合",
+            "C": "垂直，因为高度不同",
+            "D": "相交于一条直线"
+          },
+          "distractor_misconceptions": {
+            "A": "converse_confusion",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先求切平面经过的点，再比较两个法向量和常数项。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给两个平面都取向上的单位法向量，哪一点能区分它们？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "原点只在第一个平面内",
+                "原点在两个平面内"
+              ],
+              "sub_expected": "原点只在第一个平面内",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个一阶偏导在原点为零，切平面是 $z=0$。它与 $z=4$ 法向相同，但没有公共点。 本步应选“平行且不重合”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t09.s4",
           "answer_type": "symbolic",
           "prompt_zh": "继续求出 $y_0$，将坐标代回曲面并检查两个平面是否相异，写出切点。",
@@ -11830,8 +12565,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t10.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $f(x,y)=\\sqrt{x^2+y^2}$。在原点按 $h\\to0^+$ 的定义，沿任意单位方向的方向导数是多少？",
+          "action_zh": "沿单位射线先写出函数值，再判断能否套用梯度公式。",
+          "why_zh": "以 $f(x,y)=\\sqrt{x^2+y^2}$ 在原点的单侧方向导数为例。沿单位向量 $e$，$f(he)=|h|$。正向差商等于一，但原点不可微，不能把这些单侧方向导数写成某个固定梯度与方向的点积。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "方向导数等于方向向量的第一分量",
+            "B": "只有坐标轴方向存在",
+            "C": "都等于零",
+            "D": "都等于一"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "B": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "沿单位射线先写出函数值，再判断能否套用梯度公式。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改为让 $h$ 双侧趋零，$|h|/h$ 的极限如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "仍然等于一",
+                "左右极限相反，不存在"
+              ],
+              "sub_expected": "左右极限相反，不存在",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "沿单位向量 $e$，$f(he)=|h|$。正向差商等于一，但原点不可微，不能把这些单侧方向导数写成某个固定梯度与方向的点积。 本步应选“都等于一”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t10.s1",
           "answer_type": "choice",
           "prompt_zh": "采用沿单位方向的单侧方向导数。对「{sc}」，选择正确结果。",
@@ -12223,8 +13007,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t10.s2",
+          "answer_type": "choice",
+          "prompt_zh": "函数 $f=x^2-y^2$ 在原点可微。沿单位方向的最大一阶变化率是多少，有几个方向达到？",
+          "action_zh": "先检验梯度能否单位化，再比较各方向点积。",
+          "why_zh": "考察 $x^2-y^2$ 在原点的最大方向导数。原点的梯度为零向量，每个方向导数都为零。没有唯一的最速上升方向，更不能对零梯度做单位化。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "最大值为二，两个方向达到",
+            "B": "最大值为零，只有横轴正向达到",
+            "C": "最大值为零，所有单位方向均达到",
+            "D": "梯度为零，因此方向导数不存在"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "A": "formula_misapplied",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先检验梯度能否单位化，再比较各方向点积。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "由梯度为零能否在这里断定出现局部极值？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不能，两坐标轴上增量异号",
+                "能，所有一阶变化率都为零就足够"
+              ],
+              "sub_expected": "不能，两坐标轴上增量异号",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原点的梯度为零向量，每个方向导数都为零。没有唯一的最速上升方向，更不能对零梯度做单位化。 本步应选“最大值为零，所有单位方向均达到”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t10.s2",
           "answer_type": "choice",
           "prompt_zh": "设函数在所考察处连续可微。分析「{sc}」，选出正确结论。",
@@ -12646,8 +13479,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t10.s3",
+          "answer_type": "choice",
+          "prompt_zh": "可微函数在一点的梯度为 $(0,0)$。一条曲线以速度 $(3,4)$ 通过此点，函数沿该曲线对时间的导数为何？",
+          "action_zh": "区分每单位时间的变化率与每单位弧长的变化率。",
+          "why_zh": "若梯度为零，曲线以速度 $(3,4)$ 经过该点。链式法则给出 $(f\\circ r)'=\\nabla f\\cdot r'$。零梯度使该点的时间导数为零，曲线速度仍可非零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "零，梯度与速度的点积为零",
+            "B": "一，切向量应先除以五",
+            "C": "无法确定，因为零梯度没有方向",
+            "D": "五，等于曲线的速率"
+          },
+          "distractor_misconceptions": {
+            "D": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "区分每单位时间的变化率与每单位弧长的变化率。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若把通过同一点时的速度变为原来的两倍，沿曲线的时间导数如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "变为十，与加倍后的速率相同",
+                "仍为零，速度因子不改变这一点的零变化率"
+              ],
+              "sub_expected": "仍为零，速度因子不改变这一点的零变化率",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "链式法则给出 $(f\\circ r)'=\\nabla f\\cdot r'$。零梯度使该点的时间导数为零，曲线速度仍可非零。 本步应选“零，梯度与速度的点积为零”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t10.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求定点处的梯度，再与单位方向向量作点积。",
@@ -13916,8 +14798,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u09.t11.s4",
+          "answer_type": "choice",
+          "prompt_zh": "设 $f(x,y)=(y-x^2)(y-2x^2)$。沿 $y=3x^2/2$ 且 $x\\ne0$，$f(x,y)/x^4$ 为多少？",
+          "action_zh": "在曲线上把两因子分别写成常数乘 $x^2$。",
+          "why_zh": "取 $f=(y-x^2)(y-2x^2)$，比较 $y=3x^2/2$ 和直线方向。沿指定抛物线有 $f=-x^4/4$。沿固定直线 $y=mx$ 且 $m\\ne0$，最低项是 $m^2x^2$。沿两坐标轴也有严格极小。因此每条过原点直线上的严格极小不能推出二维局部极小。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$-3/4$",
+            "B": "$0$",
+            "C": "$-1/4$",
+            "D": "$1/4$"
+          },
+          "distractor_misconceptions": {
+            "D": "sign_inversion",
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在曲线上把两因子分别写成常数乘 $x^2$。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在直线 $y=0$ 上，该函数在原点附近的符号如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "始终为零，因为 $y=0$",
+                "离开原点后为正，值为 $2x^4$"
+              ],
+              "sub_expected": "离开原点后为正，值为 $2x^4$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "沿指定抛物线有 $f=-x^4/4$。沿固定直线 $y=mx$ 且 $m\\ne0$，最低项是 $m^2x^2$。沿两坐标轴也有严格极小。因此每条过原点直线上的严格极小不能推出二维局部极小。 本步应选“$-1/4$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u09.t11.s4",
           "answer_type": "choice",
           "prompt_zh": "在内驻点附近函数二阶连续可微，$A=f_{xx},B=f_{xy},C=f_{yy}$。分析「{sc}」，哪项成立？",

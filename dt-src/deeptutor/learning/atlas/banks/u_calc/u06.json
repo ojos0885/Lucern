@@ -495,8 +495,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u06.t01.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $h>0$。用水平、竖直两段折线近似从 $(0,0)$ 到 $(h,2h)$ 的线段，折线长减去线段长，再除以 $h$，结果是多少？",
+          "action_zh": "比较两种长度各自除以水平步长后的值。",
+          "why_zh": "从原点到 $(h,2h)$，取 $h>0$，比较先横后竖与直达两种走法。折线长为 $3h$，线段长为 $\\sqrt{5}h$，误差与 $h$ 同阶。即使每小段都短，累加误差也未必趋于零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$\\sqrt{5}-2$",
+            "B": "$0$",
+            "C": "$3-\\sqrt{5}$",
+            "D": "$3-\\sqrt{3}$"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "A": "formula_misapplied",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "比较两种长度各自除以水平步长后的值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两段折线的总长是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$h+2h$",
+                "$\\sqrt{h^2+(2h)^2}$"
+              ],
+              "sub_expected": "$h+2h$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "折线长为 $3h$，线段长为 $\\sqrt{5}h$，误差与 $h$ 同阶。即使每小段都短，累加误差也未必趋于零。 本步应选“$3-\\sqrt{5}$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u06.t01.s2",
           "answer_type": "choice",
           "prompt_zh": "对「{sc}」判断一阶微元和误差阶。曲线连续可导，取 $dx>0$。哪项成立？",
@@ -4306,8 +4355,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u06.t04.s4",
+          "answer_type": "choice",
+          "prompt_zh": "把矩形 $0\\le x\\le2,-3\\le y\\le-1$ 绕横轴旋转一周。其形心走过的路程为多少？",
+          "action_zh": "先求形心到轴的距离，注意距离和纵坐标的区别。",
+          "why_zh": "让矩形 $[0,2]\\times[-3,-1]$ 绕横轴旋转一周。形心坐标为 $(1,-2)$，到横轴距离为二，故轨迹长为 $4\\pi$。轴下方也应使用非负半径。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$2\\pi$",
+            "B": "$-4\\pi$",
+            "C": "$4\\pi$",
+            "D": "$6\\pi$"
+          },
+          "distractor_misconceptions": {
+            "B": "sign_inversion",
+            "A": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先求形心到轴的距离，注意距离和纵坐标的区别。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "形心的纵坐标和旋转半径分别是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "纵坐标为 $-2$，半径为 $2$",
+                "纵坐标和半径都为 $-2$"
+              ],
+              "sub_expected": "纵坐标为 $-2$，半径为 $2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "形心坐标为 $(1,-2)$，到横轴距离为二，故轨迹长为 $4\\pi$。轴下方也应使用非负半径。 本步应选“$4\\pi$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u06.t04.s4",
           "answer_type": "choice",
           "prompt_zh": "区域均有有限面积，所给边界分段光滑。考虑「{sc}」，哪项正确？",
@@ -5884,8 +5982,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u06.t06.s1",
+          "answer_type": "choice",
+          "prompt_zh": "将直线段 $y=-3x$ 从 $x=2$ 反向走到 $x=1$，其弧长为多少？",
+          "action_zh": "用两端点距离核对积分的正负。",
+          "why_zh": "沿 $y=-3x$ 从 $x=2$ 走到 $x=1$。沿反向走仍取速度向量的模。两端点相差 $(-1,3)$，故长度为 $\\sqrt{10}$，不能让负的坐标增量给出负弧长。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$3$",
+            "B": "$\\sqrt{10}$",
+            "C": "$4$",
+            "D": "$-\\sqrt{10}$"
+          },
+          "distractor_misconceptions": {
+            "D": "sign_inversion",
+            "A": "formula_misapplied",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "用两端点距离核对积分的正负。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $x=2-t$ 且 $0\\le t\\le1$，速度向量是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(-1,3)$",
+                "$(-1,-3)$"
+              ],
+              "sub_expected": "$(-1,3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "沿反向走仍取速度向量的模。两端点相差 $(-1,3)$，故长度为 $\\sqrt{10}$，不能让负的坐标增量给出负弧长。 本步应选“$\\sqrt{10}$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u06.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "取横坐标递增，曲线分段光滑。对「{sc}」计算弧长或化简弧长积分，哪项正确？",
@@ -6307,8 +6454,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u06.t06.s2",
+          "answer_type": "choice",
+          "prompt_zh": "已知 $x=2\\cos t,y=2\\sin t$，从 $t=0$ 走到 $t=\\pi/3$。若把参数速度加倍而将参数区间长度减半，走过的弧长是多少？",
+          "action_zh": "比较重新参数化前后终点对应的角度。",
+          "why_zh": "在半径为二的圆上走过圆心角 $\\pi/3$。改用 $t=2s$ 后速率由二变四，区间变为 $[0,\\pi/6]$，长度仍为 $2\\pi/3$。弧长由速度的模积分得到。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$\\pi^2/9$",
+            "B": "$2\\pi/3$",
+            "C": "$4\\pi/3$",
+            "D": "$\\pi/3$"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "比较重新参数化前后终点对应的角度。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "把角参数改写成 $2s$，新上限为多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2\\pi/3$",
+                "$\\pi/6$"
+              ],
+              "sub_expected": "$\\pi/6$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "改用 $t=2s$ 后速率由二变四，区间变为 $[0,\\pi/6]$，长度仍为 $2\\pi/3$。弧长由速度的模积分得到。 本步应选“$2\\pi/3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u06.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "积分求行程，注意题设要求计入重复经过的部分。",
@@ -6580,8 +6776,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u06.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "把 $0\\le x\\le3$ 上的线段 $y=-2$ 绕横轴旋转一周。只求生成曲面的侧面积，结果是多少？",
+          "action_zh": "把曲面沿母线剪开，比较展开后的宽度与旋转半径。",
+          "why_zh": "让 $y=-2,\\ 0\\le x\\le3$ 绕横轴旋转一周。半径是到轴距离 $|y|=2$，母线长三。侧面积为 $12\\pi$，直接用带符号的纵坐标会错得负值。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$20\\pi$",
+            "B": "$6\\pi$",
+            "C": "$12\\pi$",
+            "D": "$-12\\pi$"
+          },
+          "distractor_misconceptions": {
+            "D": "sign_inversion",
+            "B": "formula_misapplied",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把曲面沿母线剪开，比较展开后的宽度与旋转半径。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "这里一周的周长应如何表示？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2\\pi(-2)$",
+                "$2\\pi|-2|$"
+              ],
+              "sub_expected": "$2\\pi|-2|$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "半径是到轴距离 $|y|=2$，母线长三。侧面积为 $12\\pi$，直接用带符号的纵坐标会错得负值。 本步应选“$12\\pi$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u06.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "假设旋转曲面不重复覆盖。对于「{sc}」，哪一项给出正确的侧面积通式？",
@@ -6974,8 +7219,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u06.t06.s4",
+          "answer_type": "choice",
+          "prompt_zh": "令 $x=3t^2,y=-1$，$-1\\le t\\le1$。按参数实际往返次数计算，路程是多少？",
+          "action_zh": "在速度为零处划分参数区间，比较两段行进方向。",
+          "why_zh": "取 $x=3t^2,y=-1,-1\\le t\\le1$。当 $t$ 由负变正时方向反转。速率为 $6|t|$，两段各走三单位。按参数计重的路程与几何线段长度要分开。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "只计几何长度 $3$",
+            "B": "起终点重合所以为零",
+            "C": "把全程速率都取端点值，得到 $12$",
+            "D": "往返共走 $6$ 个单位"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在速度为零处划分参数区间，比较两段行进方向。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $t<0$ 时，参数速度的模怎样写？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$6t$",
+                "$-6t$"
+              ],
+              "sub_expected": "$-6t$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "当 $t$ 由负变正时方向反转。速率为 $6|t|$，两段各走三单位。按参数计重的路程与几何线段长度要分开。 本步应选“往返共走 $6$ 个单位”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u06.t06.s4",
           "answer_type": "choice",
           "prompt_zh": "按自变量递增的方向计算弧长。对「{sc}」，哪项正确？",

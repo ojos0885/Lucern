@@ -2192,8 +2192,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t02.s3",
+          "answer_type": "choice",
+          "prompt_zh": "换个记号检验。令 $F(x)=\\int_0^1(t+x)\\,dt$，求 $F'(2)$。",
+          "action_zh": "把积分变量与留在结果中的参数分别圈出。",
+          "why_zh": "例如对 $F(x)=\\int_0^1(t+x)\\,dt$ 求导。积分中 $t$ 是哑变量，$x$ 是参数。先算得 $F(x)=1/2+x$，所以导数为一。上下限固定仍可因参数改变而改变积分值。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$2$",
+            "B": "$1$",
+            "C": "$5/2$",
+            "D": "$0$"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把积分变量与留在结果中的参数分别圈出。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "固定 $x$，只将积分变量 $t$ 改名为 $u$，被积式怎样写？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$u+u$",
+                "$u+x$"
+              ],
+              "sub_expected": "$u+x$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "积分中 $t$ 是哑变量，$x$ 是参数。先算得 $F(x)=1/2+x$，所以导数为一。上下限固定仍可因参数改变而改变积分值。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t02.s3",
           "answer_type": "choice",
           "prompt_zh": "设积分区间从左至右。在「{sc}」中可将积分变量改记为 $t$。哪一项给出所问的完整结论？",
@@ -3772,8 +3821,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t04.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $f(0)=8$，其余各点 $f(t)=t$。定义 $F(x)=\\int_0^x f(t)\\,dt$，求 $F'(0)$。",
+          "action_zh": "先判断单独修改一个函数值是否会改变积分，再用差商。",
+          "why_zh": "设除 $f(0)=8$ 外均有 $f(t)=t$，并令 $F(x)=\\int_0^x f(t)\\,dt$。单点修改不影响黎曼积分，故 $F(h)=h^2/2$。差商 $h/2\\to0$。连续性是保证导数等于点值的常用充分条件。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$4$",
+            "B": "导数不存在",
+            "C": "$8$",
+            "D": "$0$"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先判断单独修改一个函数值是否会改变积分，再用差商。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $h\\ne0$，$F(h)-F(0)$ 是哪个量？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$h^2/2$",
+                "$8h$"
+              ],
+              "sub_expected": "$h^2/2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "单点修改不影响黎曼积分，故 $F(h)=h^2/2$。差商 $h/2\\to0$。连续性是保证导数等于点值的常用充分条件。 本步应选“$0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t04.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $a<b$，对「{sc}」考察变限积分的连续性和可导性。哪一项成立？",
@@ -4562,8 +4660,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "令 $J(x)=\\int_{x^2}^{3x^2}\\cos t\\,dt$。在 $x\\ne0$ 时，$J'(x)/(2x)$ 恒等于哪一式？",
+          "action_zh": "分别写出上、下限的速度，留意两端带来的符号。",
+          "why_zh": "例如取 $J(x)=\\int_{x^2}^{3x^2}\\cos t\\,dt$。在 $x\\ne0$ 时，由两端各自求导得 $J'(x)=6x\\cos(3x^2)-2x\\cos(x^2)$，再除以 $2x$。两项的余弦自变量不同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$\\cos(3x^2)-\\cos(x^2)$",
+            "B": "$2\\cos(x^2)$",
+            "C": "$3\\cos(3x^2)-\\cos(x^2)$",
+            "D": "$3\\cos(3x^2)+\\cos(x^2)$"
+          },
+          "distractor_misconceptions": {
+            "D": "sign_inversion",
+            "A": "formula_misapplied",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别写出上、下限的速度，留意两端带来的符号。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "令 $H(u)=\\int_0^u\\cos t\\,dt$，怎样表示 $J(x)$？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$H(3x^2)-H(x^2)$",
+                "$H(x^2)-H(3x^2)$"
+              ],
+              "sub_expected": "$H(3x^2)-H(x^2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "在 $x\\ne0$ 时，由两端各自求导得 $J'(x)=6x\\cos(3x^2)-2x\\cos(x^2)$，再除以 $2x$。两项的余弦自变量不同。 本步应选“$3\\cos(3x^2)-\\cos(x^2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "处理含变限积分的极限计算时，须先检验未定式类型（$0/0$ 或 $\\infty/\\infty$），再用变限积分求导公式结合洛必达法则或等价代换。针对「{sc}」，解法与结论完全准确的是？",
@@ -4957,8 +5104,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t04.s4",
+          "answer_type": "choice",
+          "prompt_zh": "在 $x=0$ 附近，$\\int_0^{y(x)}(1+t^2)\\,dt=4x$ 且 $y(0)=0$。求 $y'(0)$。",
+          "action_zh": "先对两边关于外变量求导，再代入初始点。",
+          "why_zh": "由 $\\int_0^{y(x)}(1+t^2)\\,dt=4x$ 在 $y(0)=0$ 处求斜率。连续被积函数在变上限处的值是对上限的导数。这里 $(1+y^2)y'=4$，代入 $y(0)=0$ 得初始斜率为四。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$1/4$",
+            "B": "$12$",
+            "C": "$0$",
+            "D": "$4$"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先对两边关于外变量求导，再代入初始点。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若上限为 $u$，积分对 $u$ 的导数是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1+u^2$",
+                "$2u$"
+              ],
+              "sub_expected": "$1+u^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "连续被积函数在变上限处的值是对上限的导数。这里 $(1+y^2)y'=4$，代入 $y(0)=0$ 得初始斜率为四。 本步应选“$4$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t04.s4",
           "answer_type": "choice",
           "prompt_zh": "变量 $y=y(x)$ 由所给积分等式在原点附近确定。对「{sc}」选出正确结论。",
@@ -5655,8 +5851,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t05.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $J(x)=\\int_0^x e^{xt}\\,dt$。不先算出原函数，直接用带参积分求导公式，$J'(x)$ 等于什么？",
+          "action_zh": "考虑把上限和被积式中的参数暂时看作两个独立变量。",
+          "why_zh": "例如取 $J(x)=\\int_0^x e^{xt}\\,dt$，暂不求原函数。被积函数及其参数偏导连续，故可直接求导。上限移动贡献 $e^{x^2}$，固定上下限求参数偏导又贡献 $\\int_0^x t e^{xt}\\,dt$。并非总要先把参数移出积分号。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$e^{x^2}+\\int_0^x t e^{xt}\\,dt$",
+            "B": "$\\int_0^x t e^{xt}\\,dt$",
+            "C": "$2xe^{x^2}+\\int_0^x e^{xt}\\,dt$",
+            "D": "$e^{x^2}$"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "B": "formula_misapplied",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "考虑把上限和被积式中的参数暂时看作两个独立变量。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "固定 $t$，$e^{xt}$ 对 $x$ 的偏导数是哪一个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$x e^{xt}$",
+                "$t e^{xt}$"
+              ],
+              "sub_expected": "$t e^{xt}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "被积函数及其参数偏导连续，故可直接求导。上限移动贡献 $e^{x^2}$，固定上下限求参数偏导又贡献 $\\int_0^x t e^{xt}\\,dt$。并非总要先把参数移出积分号。 本步应选“$e^{x^2}+\\int_0^x t e^{xt}\\,dt$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t05.s2",
           "answer_type": "choice",
           "prompt_zh": "设 $f$ 在实轴上连续。对于「{sc}」，哪一项给出关于 $x$ 求导后的通式？",
@@ -6354,8 +6599,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t06.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $u=t^2$，计算 $\\int_{-1}^1 2t e^{t^2}\\,dt$。两端对应同一个 $u$ 值，所得积分是多少？",
+          "action_zh": "寻找形如 $H'(g(t))g'(t)$ 的被积式。",
+          "why_zh": "例如计算 $\\int_{-1}^1 2t e^{t^2}\\,dt$。由链式法则原函数为 $e^{t^2}$。端点函数值相等，积分为零。带导数因子的定积分恒等式不必要求内函数单调。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$0$",
+            "B": "$e-1$",
+            "C": "$2(e-1)$",
+            "D": "换元不单调，积分没有定义"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "C": "sign_inversion",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "寻找形如 $H'(g(t))g'(t)$ 的被积式。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在负半轴上按原方向从 $-1$ 到 $0$，新变量从哪里走到哪里？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "从零增到一",
+                "从一减到零"
+              ],
+              "sub_expected": "从一减到零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "由链式法则原函数为 $e^{t^2}$。端点函数值相等，积分为零。带导数因子的定积分恒等式不必要求内函数单调。 本步应选“$0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "假定被积函数连续，代换满足相应换元公式的光滑性和取值范围要求。分析「{sc}」，哪一项正确？",
@@ -7144,8 +7438,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u05.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "比较 $\\int_{-1}^1 2|t|\\,dt$ 与 $u=t^2$ 的有向增量。前者等于多少？",
+          "action_zh": "画出两半段的符号，再比较 $du$ 与 $2|t|dt$。",
+          "why_zh": "例如在 $[-1,1]$ 上积分 $2|t|$，并令 $u=t^2$。左右两段各有单位面积。带绝对值时累加的是总变化量，不能仅凭两端的平方相同便判零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$1$",
+            "B": "$0$",
+            "C": "无法按原区间计算",
+            "D": "$2$"
+          },
+          "distractor_misconceptions": {
+            "B": "sign_inversion",
+            "A": "domain_boundary_omitted",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "画出两半段的符号，再比较 $du$ 与 $2|t|dt$。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $t<0$ 时，$2|t|dt$ 与 $du$ 的关系是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2|t|dt=du$",
+                "$2|t|dt=-du$"
+              ],
+              "sub_expected": "$2|t|dt=-du$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "左右两段各有单位面积。带绝对值时累加的是总变化量，不能仅凭两端的平方相同便判零。 本步应选“$2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u05.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "在情境「{sc}」中，哪种分析正确？",

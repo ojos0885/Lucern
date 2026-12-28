@@ -1584,8 +1584,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u12.t02.s2",
+          "answer_type": "choice",
+          "prompt_zh": "对 $n\\ge1$ 令 $a_n=(1+2/n)^n$。求 $\\lim_{n\\to\\infty}a_n$ 并判断 $\\sum a_n$ 的敛散性。",
+          "action_zh": "将通项取对数，再检查级数收敛的必要条件。",
+          "why_zh": "考察 $a_n=(1+2/n)^n$ 及其级数。对数趋于二，通项趋于 $e^2$，不满足通项趋零的必要条件。有限通项极限不能代替对部分和极限的检查。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "极限为一，级数发散",
+            "B": "极限为零，级数收敛",
+            "C": "极限为 $e^2$，级数收敛",
+            "D": "极限为 $e^2$，级数发散"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将通项取对数，再检查级数收敛的必要条件。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$n\\ln(1+2/n)$ 的极限为什么有限？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "对数与 $2/n$ 等价",
+                "对数与 $1+2/n$ 等价"
+              ],
+              "sub_expected": "对数与 $2/n$ 等价",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "对数趋于二，通项趋于 $e^2$，不满足通项趋零的必要条件。有限通项极限不能代替对部分和极限的检查。 本步应选“极限为 $e^2$，级数发散”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u12.t02.s2",
           "answer_type": "choice",
           "prompt_zh": "对无限级数「{sc}」，选择判断和理由均成立的一项。",

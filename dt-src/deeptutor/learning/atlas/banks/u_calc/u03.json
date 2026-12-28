@@ -2285,8 +2285,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u03.t02.s4",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,2]$ 上令 $p(x)=x(x-1)(x-2)$。由相邻两段分别求得导数零点后，再用罗尔定理得到的 $p''$ 的零点在哪里？",
+          "action_zh": "在两个开区间内第一次取点，第二次要对导函数取点。",
+          "why_zh": "以三次多项式 $p(x)=x(x-1)(x-2)$ 为例。两个开区间 $(0,1),(1,2)$ 互不相交，分别取得的导数零点必然不同。再次取点时，$p''(x)=6x-6$ 只在中点为零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$3/2$",
+            "B": "$1/2$",
+            "C": "$2$",
+            "D": "$1$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "A": "formula_misapplied",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在两个开区间内第一次取点，第二次要对导函数取点。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "第一次使用的两个开区间有公共内点吗？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "有，公共内点为一",
+                "没有"
+              ],
+              "sub_expected": "没有",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个开区间 $(0,1),(1,2)$ 互不相交，分别取得的导数零点必然不同。再次取点时，$p''(x)=6x-6$ 只在中点为零。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u03.t02.s4",
           "answer_type": "choice",
           "prompt_zh": "对「{sc}」逐次使用罗尔定理，哪一结论正确？",
@@ -4090,8 +4139,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u03.t04.s1",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,2]$ 上分别对 $f(x)=x^2$ 和 $g(x)=x^2+3$ 用拉格朗日中值定理。满足各自中值等式的点为 $\\xi,\\eta$，求 $|\\xi-\\eta|$。",
+          "action_zh": "分别计算两条弦的斜率，再求解两个导数方程。",
+          "why_zh": "例如在 $[0,2]$ 上分别考察 $x^2$ 与 $x^2+3$。两条弦斜率都是二，两导数均为 $2x$，唯一中值点均为 $1$。分开用定理不能保证同点，也不能断言两点一定不同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$2$",
+            "D": "不能确定"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别计算两条弦的斜率，再求解两个导数方程。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "把函数图像竖直平移会改变弦的斜率吗？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "会随平移量增加",
+                "不会"
+              ],
+              "sub_expected": "不会",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两条弦斜率都是二，两导数均为 $2x$，唯一中值点均为 $1$。分开用定理不能保证同点，也不能断言两点一定不同。 本步应选“$0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u03.t04.s1",
           "answer_type": "choice",
           "prompt_zh": "对「{sc}」使用柯西中值定理的比值形式，哪一步正确？",
@@ -4514,8 +4612,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u03.t04.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,1]$ 上取参数曲线 $(g(t),f(t))=(2t+1,t^2)$。求切线斜率等于两端点所连弦的斜率时的参数。",
+          "action_zh": "按纵坐标增量与横坐标增量的比值列方程。",
+          "why_zh": "对参数曲线 $(g(t),f(t))=(2t+1,t^2)$，取 $0\\le t\\le1$。弦斜率为 $1/2$，在同一内点的切线斜率为 $f'(t)/g'(t)=t$。故参数为 $1/2$，不必另找两个中值点再假设它们相等。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$3/2$",
+            "B": "$1/4$",
+            "C": "$1/2$",
+            "D": "$1$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "D": "formula_misapplied",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "按纵坐标增量与横坐标增量的比值列方程。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "横坐标从 $g(0)$ 变到 $g(1)$，增量应怎样计算？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$g(1)-g(0)=3-1$",
+                "$g(1)-g(0)=3-0$"
+              ],
+              "sub_expected": "$g(1)-g(0)=3-1$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "弦斜率为 $1/2$，在同一内点的切线斜率为 $f'(t)/g'(t)=t$。故参数为 $1/2$，不必另找两个中值点再假设它们相等。 本步应选“$1/2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u03.t04.s2",
           "answer_type": "symbolic",
           "prompt_zh": "将两个端点增量作比，解出中值点 $\\xi$，并检查它是否在开区间内。",
@@ -4788,8 +4935,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u03.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在同一闭区间 $[0,1]$ 上分别对 $x^2$ 与 $x^3$ 用拉格朗日中值定理。两个各自唯一确定的中值点中较大的一个等于多少？",
+          "action_zh": "两条弦斜率相同，比较各自的导函数何时达到它。",
+          "why_zh": "比较 $x^2$ 与 $x^3$ 在 $[0,1]$ 上的中值点。两条弦斜率均为一。$2x=1$ 给出 $1/2$，$3x^2=1$ 在开区间内给出 $1/\\sqrt{3}$。同一区间可以取到不同点，若两个函数相同则可取同一点。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$1/2$",
+            "B": "$\\frac{\\sqrt{3}}{2}$",
+            "C": "$1/3$",
+            "D": "$\\frac{1}{\\sqrt{3}}$"
+          },
+          "distractor_misconceptions": {
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "两条弦斜率相同，比较各自的导函数何时达到它。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在区间端点，两函数的总增量是否相等？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不相等",
+                "相等"
+              ],
+              "sub_expected": "相等",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两条弦斜率均为一。$2x=1$ 给出 $1/2$，$3x^2=1$ 在开区间内给出 $1/\\sqrt{3}$。同一区间可以取到不同点，若两个函数相同则可取同一点。 本步应选“$\\frac{1}{\\sqrt{3}}$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u03.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "围绕「双中值点问题与同中值点构造区分」，分析情境「{sc}」。哪一项成立？",
@@ -7065,8 +7261,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u03.t06.s2",
+          "answer_type": "choice",
+          "prompt_zh": "当 $x\\to0^+$ 时，已知 $u(x)=2$，$v(x)=x$。求 $u(x)^{v(x)}$ 的极限。",
+          "action_zh": "对正底数先看对数，再判断能否直接取极限。",
+          "why_zh": "以 $u(x)=2,v(x)=x$ 为例，令 $x$ 从右侧趋于零。$2^x=\\exp(x\\ln 2)\\to1$。本例底数不趋于一，不能引用 $\\ln u\\sim u-1$。即使代入错误近似碰巧同极限，也须给出有效依据。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$1$",
+            "B": "$2$",
+            "C": "$\\ln 2$",
+            "D": "$e$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "对正底数先看对数，再判断能否直接取极限。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对固定的正底数，乘在指数前的精确对数因子是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\ln u$",
+                "$u-1$"
+              ],
+              "sub_expected": "$\\ln u$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "$2^x=\\exp(x\\ln 2)\\to1$。本例底数不趋于一，不能引用 $\\ln u\\sim u-1$。即使代入错误近似碰巧同极限，也须给出有效依据。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u03.t06.s2",
           "answer_type": "choice",
           "prompt_zh": "准确区分七种未定式与非未定式，并将幂指未定式 $u(x)^{v(x)}$ 化归为 $e^{v(x)\\ln u(x)}$ 求解。针对「{sc}」，下列判断完全正确的是？",

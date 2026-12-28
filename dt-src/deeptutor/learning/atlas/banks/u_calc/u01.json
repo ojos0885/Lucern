@@ -8455,8 +8455,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u01.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "当 $x\\to+\\infty$，$\\sin x/x$ 的极限是多少？",
+          "action_zh": "用一个与振荡频率无关的量控制分子绝对值。",
+          "why_zh": "考察正弦商在远处的行为。第一重要极限要求角趋于零。若 $x\\to+\\infty$，由 $|\\sin x/x|\\le1/x$ 夹逼可得极限为零，这里并不要求分子本身趋于零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "极限不存在",
+            "B": "$0$",
+            "C": "$-1$",
+            "D": "$1$"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "C": "sign_inversion",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "用一个与振荡频率无关的量控制分子绝对值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $x>0$，恒能控制这个商绝对值的上界是哪一个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1/x^2$",
+                "$1/x$"
+              ],
+              "sub_expected": "$1/x$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第一重要极限要求角趋于零。若 $x\\to+\\infty$，由 $|\\sin x/x|\\le1/x$ 夹逼可得极限为零，这里并不要求分子本身趋于零。 本步应选“$0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u01.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "准确区分第一重要极限与第二重要极限的未定式类型及标准变形结构。针对「{sc}」，下列判断与变形完全正确的是？",
@@ -9245,8 +9294,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u01.t07.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在 $x\\to0$ 时比较 $\\sin(3x)/x$ 和 $\\sin(3x)/(3x)$。前一个商的极限是多少？",
+          "action_zh": "先把分母配成正弦自变量，留意补入因子的位置。",
+          "why_zh": "比较原点附近的两个正弦商。角以弧度计。$\\sin(3x)/x=3\\sin(3x)/(3x)$，末一比值趋于一，外面的尺度不能丢。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$3$",
+            "B": "$1/3$",
+            "C": "$3\\pi/180$",
+            "D": "$1$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "D": "formula_misapplied",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先把分母配成正弦自变量，留意补入因子的位置。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给定 $u=3x$，当 $x\\ne0$ 时，如何用 $u$ 表出 $1/x$？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1/x=3/u$",
+                "$1/x=1/(3u)$"
+              ],
+              "sub_expected": "$1/x=3/u$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "角以弧度计。$\\sin(3x)/x=3\\sin(3x)/(3x)$，末一比值趋于一，外面的尺度不能丢。 本步应选“$3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u01.t07.s3",
           "answer_type": "choice",
           "prompt_zh": "针对「{sc}」，哪个判断符合给定的极限过程？",
@@ -9640,8 +9738,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u01.t07.s4",
+          "answer_type": "choice",
+          "prompt_zh": "反过来检查指数替换。已知 $u_n=1+1/n$，指数恒为 $2$。求 $u_n^2$ 的极限。",
+          "action_zh": "先判断指数是否发散，再看是否需要对数化。",
+          "why_zh": "例如令 $u_n=1+1/n$，固定指数为二。平方在一处连续，故 $u_n^2\\to1$。此时 $(u_n-1)\\cdot 2\\to0$ 也给出 $e^0=1$，这种一致并不要求指数发散。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$1$",
+            "B": "$0$",
+            "C": "$2$",
+            "D": "$e^2$"
+          },
+          "distractor_misconceptions": {
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先判断指数是否发散，再看是否需要对数化。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "这是 $1^\\infty$ 型吗？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "底数趋于一就属于该型",
+                "指数有界，不属于该型"
+              ],
+              "sub_expected": "指数有界，不属于该型",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "平方在一处连续，故 $u_n^2\\to1$。此时 $(u_n-1)\\cdot 2\\to0$ 也给出 $e^0=1$，这种一致并不要求指数发散。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u01.t07.s4",
           "answer_type": "choice",
           "prompt_zh": "按复利模型或其对应的极限计算「{sc}」，选出正确的值。",
@@ -16293,8 +16440,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u01.t13.s2",
+          "answer_type": "choice",
+          "prompt_zh": "取 $g(x)=x^2$，$f(0)=7$ 且 $f(t)=\\sin t/t$（$t\\ne0$）。求 $\\lim_{x\\to0}f(g(x))$。",
+          "action_zh": "在去心邻域检查内层是否碰到外层单独定义的点。",
+          "why_zh": "例如取 $g(x)=x^2$，外层在零点赋值七，其他点取正弦商。去心邻域内 $x^2>0$，所以外层只用到 $\\sin(x^2)/x^2$，其极限为一。直接取 $f(0)$ 会混淆极限与点值。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$1$",
+            "B": "$7$",
+            "C": "去心邻域有两条分支，极限不存在",
+            "D": "$0$"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "D": "formula_misapplied",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在去心邻域检查内层是否碰到外层单独定义的点。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "当 $x\\ne0$ 时，$g(x)$ 在零的哪一侧？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "正负两侧都有",
+                "严格为正"
+              ],
+              "sub_expected": "严格为正",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "去心邻域内 $x^2>0$，所以外层只用到 $\\sin(x^2)/x^2$，其极限为一。直接取 $f(0)$ 会混淆极限与点值。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u01.t13.s2",
           "answer_type": "choice",
           "prompt_zh": "围绕「利用外层连续性交换极限与函数符号」，分析情境「{sc}」。哪一项成立？",

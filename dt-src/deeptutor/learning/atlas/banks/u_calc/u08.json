@@ -4584,8 +4584,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s1",
+          "answer_type": "choice",
+          "prompt_zh": "平面 $\\Pi:x-2y+z=4$ 与直线 $L:(x,y,z)=(4,0,0)+t(2,1,0)$ 有多少个交点？",
+          "action_zh": "先看方向向量与法向量的点积，再检查直线基点。",
+          "why_zh": "将直线 $(4,0,0)+t(2,1,0)$ 代入平面 $x-2y+z=4$。法向量与直线方向正交只排除横截。基点也满足平面方程，代入后恒有 $4+2t-2t=4$，整条线都在平面中。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "只有基点一个交点",
+            "B": "法向量不同，无法判定",
+            "C": "没有交点，方向与平面平行",
+            "D": "有无穷多个，全线在面内"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先看方向向量与法向量的点积，再检查直线基点。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "代入直线后，平面左端关于 $t$ 的系数是哪一个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2-2=0$",
+                "$2+2=4$"
+              ],
+              "sub_expected": "$2-2=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "法向量与直线方向正交只排除横截。基点也满足平面方程，代入后恒有 $4+2t-2t=4$，整条线都在平面中。 本步应选“有无穷多个，全线在面内”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s1",
           "answer_type": "choice",
           "prompt_zh": "设方向向量与法向量均非零。分析「{sc}」，哪一项正确？",
@@ -4977,8 +5026,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=(1,0,0),B=(0,1,0),C=(0,0,1)$。直线 $(1,1,1)+t(B-A)$ 与三点所定平面有何位置关系？",
+          "action_zh": "先找三点的共同坐标关系，再计算直线上每一点的坐标和。",
+          "why_zh": "取三个坐标轴的正单位点为 $A,B,C$，考察直线 $(1,1,1)+t(B-A)$。三点确定 $x+y+z=1$。直线上坐标和恒为三，方向虽在平面方向空间内，基点却不在平面中。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "在 $A$ 点相交",
+            "B": "直线沿法线方向",
+            "C": "直线完全包含在面内",
+            "D": "方向平行且没有公共点"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先找三点的共同坐标关系，再计算直线上每一点的坐标和。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "向量 $B-A$ 与 $C-A$ 的叉积是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1,1,1)$",
+                "$(1,-1,1)$"
+              ],
+              "sub_expected": "$(1,1,1)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "三点确定 $x+y+z=1$。直线上坐标和恒为三，方向虽在平面方向空间内，基点却不在平面中。 本步应选“方向平行且没有公共点”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s2",
           "answer_type": "choice",
           "prompt_zh": "对「{sc}」，选择满足全部条件的一项。",
@@ -5400,8 +5498,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $\\Pi_1:x+y=1,\\Pi_2:z=0$。过两面交线又过点 $P=(3,0,0)$ 的平面是哪一个？",
+          "action_zh": "先看指定点满足哪个平面，再查交线是否也在其中。",
+          "why_zh": "考察过 $x+y=1,z=0$ 的交线及点 $P=(3,0,0)$ 的平面。点 $P$ 位于第二平面但不在交线上，直线与线外点唯一确定平面。若只写 $x+y-1+\\lambda z=0$ 就漏掉了 $z=0$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$x+y+z=1$",
+            "B": "不存在这样的平面",
+            "C": "$x+y=1$",
+            "D": "$z=0$"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先看指定点满足哪个平面，再查交线是否也在其中。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "交线上的方向 $(1,-1,0)$ 与 $P$ 到交线上一点的连线是否共线？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不共线，因为 $P$ 不在交线上",
+                "共线，因为 $P$ 位于第二个平面内"
+              ],
+              "sub_expected": "不共线，因为 $P$ 不在交线上",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "点 $P$ 位于第二平面但不在交线上，直线与线外点唯一确定平面。若只写 $x+y-1+\\lambda z=0$ 就漏掉了 $z=0$。 本步应选“$z=0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算另一个平面表达式在 $P$ 处的值，代入平面束方程求参数。",
@@ -5672,8 +5819,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t05.s4",
+          "answer_type": "choice",
+          "prompt_zh": "平面束为 $\\lambda x+\\mu y=0$，系数不全为零。哪一成员既含 $z$ 轴，又含直线 $(1,0,t)$？",
+          "action_zh": "把直线上任意一点代入，再看哪个系数必为零。",
+          "why_zh": "在平面束 $\\lambda x+\\mu y=0$ 中寻找包含直线 $(1,0,t)$ 的成员。代入 $(1,0,t)$ 得 $\\lambda=0$，因此 $\\mu\\ne0$，所求为 $y=0$。强行把 $\\lambda$ 除成一会遗漏这个成员。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$y=0$",
+            "B": "$x=0$",
+            "C": "$x+y=0$",
+            "D": "$x-y=0$"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把直线上任意一点代入，再看哪个系数必为零。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若首项系数为零，另一系数能否也为零？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "可以，只要交线仍落在其中",
+                "不能，此时方程对整个空间成立"
+              ],
+              "sub_expected": "不能，此时方程对整个空间成立",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "代入 $(1,0,t)$ 得 $\\lambda=0$，因此 $\\mu\\ne0$，所求为 $y=0$。强行把 $\\lambda$ 除成一会遗漏这个成员。 本步应选“$y=0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t05.s4",
           "answer_type": "choice",
           "prompt_zh": "用线面角或二面角筛选平面束中的成员。对「{sc}」，哪项判断正确？",
@@ -6065,8 +6261,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t06.s1",
+          "answer_type": "choice",
+          "prompt_zh": "将 $(x,y,z)=(1,2,3)+t(2,0,-1)$ 代入平面 $y=5$，交点个数是多少？",
+          "action_zh": "从零方向分量读出固定的那一个坐标。",
+          "why_zh": "将直线 $(1,2,3)+t(2,0,-1)$ 与平面 $y=5$ 比较。原直线的 $y$ 恒为二，无法等于五。若改用平面上的基点，同一方向会给出包含关系。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "一个，在 $t=0$ 处",
+            "B": "零个，整条线的纵坐标为二",
+            "C": "一个，在 $t=3$ 处",
+            "D": "无穷多个，方向与法向量正交"
+          },
+          "distractor_misconceptions": {
+            "C": "formula_misapplied",
+            "D": "converse_confusion",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "从零方向分量读出固定的那一个坐标。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "平移基点到 $(1,5,3)$ 且保持方向后，哪句话成立？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "仍无交点，因为方向没变",
+                "全线在平面内"
+              ],
+              "sub_expected": "全线在平面内",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原直线的 $y$ 恒为二，无法等于五。若改用平面上的基点，同一方向会给出包含关系。 本步应选“零个，整条线的纵坐标为二”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "关于「{sc}」的空间直线表示，选出正确的一项。",
@@ -6792,8 +7037,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "直线 $(x,y,z)=(0,0,2)+t(1,1,-1)$ 和平面 $z=-3$ 相交。交点处的参数值是多少？",
+          "action_zh": "判断沿直线每走一个参数单位，高度怎样变化。",
+          "why_zh": "直线 $(0,0,2)+t(1,1,-1)$ 与平面 $z=-3$ 相交。方向在法向上的分量为负一，交点唯一。令 $2-t=-3$ 得 $t=5$，代回可验。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$-5$",
+            "B": "$5$",
+            "C": "$-1$",
+            "D": "直线与平面无交点"
+          },
+          "distractor_misconceptions": {
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "判断沿直线每走一个参数单位，高度怎样变化。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "直线方向与平面单位法向量 $(0,0,1)$ 的点积是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "点积为 $1$，高度递增",
+                "点积为 $-1$，高度递减"
+              ],
+              "sub_expected": "点积为 $-1$，高度递减",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "方向在法向上的分量为负一，交点唯一。令 $2-t=-3$ 得 $t=5$，代回可验。 本步应选“$5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t06.s3",
           "answer_type": "symbolic",
           "prompt_zh": "将求出的参数代回直线方程，写出交点的坐标。",
@@ -7064,8 +7358,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t06.s4",
+          "answer_type": "choice",
+          "prompt_zh": "把直线 $(x,y,z)=(1,2,3)+t(0,0,1)$ 正投影到 $z=0$ 上，所得点集是什么？",
+          "action_zh": "将方向向量分为法向分量和面内分量。",
+          "why_zh": "将 $(1,2,3)+t(0,0,1)$ 正投影到 $z=0$。直线垂直于投影面，所有点只在高度上不同。正投影消去高度，得到单点 $(1,2,0)$，并非总得到直线。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "横轴全部点",
+            "B": "单点 $(0,0,3)$",
+            "C": "过 $(1,2,0)$ 的整条竖直线",
+            "D": "单点 $(1,2,0)$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "C": "converse_confusion",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将方向向量分为法向分量和面内分量。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若直线方向恰与法向平行，面内方向分量怎样？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "为零向量，不能充当直线方向",
+                "保持为原方向向量"
+              ],
+              "sub_expected": "为零向量，不能充当直线方向",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "直线垂直于投影面，所有点只在高度上不同。正投影消去高度，得到单点 $(1,2,0)$，并非总得到直线。 本步应选“单点 $(1,2,0)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t06.s4",
           "answer_type": "choice",
           "prompt_zh": "求空间直线在给定平面上的正投影。对「{sc}」选择正确结论。",
@@ -7457,8 +7800,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_calc.u08.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "已知直线方向为 $(1,2,0)$，平面法向量为 $(2,-1,0)$。仅凭这两条信息，可以确定什么？",
+          "action_zh": "考虑把整条直线沿法向平移。",
+          "why_zh": "考察方向 $(1,2,0)$ 与法向 $(2,-1,0)$ 的相对关系。点积为零，所以线面夹角为零。过面内点时全线在面内，沿法向移开后无交点，方向数据不含位置信息。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "直线在平面上",
+            "B": "直线与平面没有公共点",
+            "C": "线面夹角为直角",
+            "D": "线面夹角为零，不能确定是否有交点"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "考虑把整条直线沿法向平移。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "取平面 $2x-y=0$，过 $(0,1,0)$ 且方向不变的直线有何特征？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "左端恒为负一",
+                "左端能随参数取任意实数"
+              ],
+              "sub_expected": "左端恒为负一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "点积为零，所以线面夹角为零。过面内点时全线在面内，沿法向移开后无交点，方向数据不含位置信息。 本步应选“线面夹角为零，不能确定是否有交点”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_calc.u08.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "所求夹角均取 $[0,\\pi/2]$ 内的值。分析「{sc}」，选择一般成立的结论。",
