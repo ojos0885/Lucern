@@ -13,9 +13,11 @@ import {
   Search,
   Video,
 } from "lucide-react";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import NotebookRecordActions from "@/components/notebook/NotebookRecordActions";
+import { plainMathLabel } from "@/lib/session-title";
 import { notify } from "@/lib/notifications";
 import type { NotebookRecordItem, NotebookSummary } from "@/lib/notebook-api";
 
@@ -230,6 +232,7 @@ export default function NotebookRecordRow({
           type="button"
           onClick={onToggle}
           className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left focus-visible:outline-none"
+          aria-label={badgeLabel + " " + plainMathLabel(record.title)}
           aria-expanded={expanded}
         >
           <ChevronRight
@@ -243,7 +246,7 @@ export default function NotebookRecordRow({
             {badgeLabel}
           </span>
           <span className="min-w-0 flex-1 break-words text-[13px] font-medium text-[var(--foreground)] md:truncate">
-            {record.title}
+            <InlineMathText text={record.title} inlineDisplayMath />
           </span>
         </button>
 

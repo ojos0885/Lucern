@@ -47,7 +47,8 @@ export function BareDropActionChips({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [uploading, setUploading] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"breakdown" | "read" | null>(null);
+  const uploading = pendingAction !== null;
 
   const docAttachments = attachments.filter(
     (a) =>
@@ -69,7 +70,7 @@ export function BareDropActionChips({
       onTriggerPrompt(t("Read this material and summarize the key concepts and steps."));
       return;
     }
-    setUploading(true);
+    setPendingAction(action ?? "read");
     try {
       const uploadedIds: string[] = [];
       let primaryTitle = "";
@@ -113,7 +114,7 @@ export function BareDropActionChips({
         { tone: "info" },
       );
     } finally {
-      setUploading(false);
+      setPendingAction(null);
     }
     onTriggerPrompt(t("Read this material and summarize the key concepts and steps."));
   }
@@ -127,6 +128,7 @@ export function BareDropActionChips({
         <button
           type="button"
           data-testid="attachment-breakdown"
+          aria-busy={pendingAction === "breakdown"}
           disabled={disabled || uploading}
           onClick={() => {
             if (pickPage) void openInReadingWithMultipart("breakdown");
@@ -134,7 +136,11 @@ export function BareDropActionChips({
           }}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
-          <ListOrdered size={14} aria-hidden="true" />
+          {pendingAction === "breakdown" ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <ListOrdered size={14} aria-hidden="true" />
+          )}
           {t("problemBreakdown.action")}
         </button>
       </Tooltip>
@@ -142,10 +148,11 @@ export function BareDropActionChips({
       <button
         type="button"
         disabled={disabled || uploading}
+        aria-busy={pendingAction === "read"}
         onClick={() => void openInReadingWithMultipart()}
         className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-[var(--primary)] transition hover:bg-primary/15 disabled:opacity-50"
       >
-        {uploading ? (
+        {pendingAction === "read" ? (
           <Loader2 size={13} className="animate-spin" aria-hidden="true" />
         ) : (
           <BookOpen size={13} aria-hidden="true" />

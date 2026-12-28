@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   getServerReadingAskGear,
   readLocalSelfRatings,
@@ -161,7 +161,9 @@ export function useReadingFastAsk({
     [cancelFastAsk, gear, writeGear],
   );
 
-  useEffect(() => {
+  // Retry and rating are interactive as soon as the new card is painted.
+  // Do not let a fast click read the previous (still streaming) turn.
+  useLayoutEffect(() => {
     turnsRef.current = turns;
   }, [turns]);
 

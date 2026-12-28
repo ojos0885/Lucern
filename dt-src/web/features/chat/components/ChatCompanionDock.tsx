@@ -91,6 +91,7 @@ export interface ChatCompanionDockProps {
   chatSavePayload: ComponentProps<typeof SaveToNotebookModalType>["payload"];
   chatSaveMessages?: ComponentProps<typeof SaveToNotebookModalType>["messages"];
   onCloseSaveModal: () => void;
+  onNotebookSaved?: ComponentProps<typeof SaveToNotebookModalType>["onSaved"];
 
   previewSource: FilePreviewSource | null;
   onClosePreview: () => void;
@@ -133,6 +134,7 @@ export function ChatCompanionDock({
   chatSavePayload,
   chatSaveMessages,
   onCloseSaveModal,
+  onNotebookSaved,
   previewSource,
   onClosePreview,
   citationPeek = null,
@@ -195,6 +197,7 @@ export function ChatCompanionDock({
         payload={chatSavePayload}
         messages={chatSaveMessages}
         onClose={onCloseSaveModal}
+        onSaved={onNotebookSaved}
       />
       {previewMounted ? (
         <FilePreviewDrawer

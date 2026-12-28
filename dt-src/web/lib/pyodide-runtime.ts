@@ -62,6 +62,7 @@ export type PyodideStage =
 
 export interface PyodideStageEvent {
   stage: PyodideStage;
+  failedStage?: PyodideStage;
   detail?: string;
   packages?: AllowedPyodidePackage[];
   sourceKind?: "local" | "cdn";
@@ -652,7 +653,13 @@ function buildInnerWorkerScript(indexUrl: string, isLocal: boolean): string {
     if (toLoad.length > 0) {
       self.postMessage({ type: "stage", id: runId, stage: "load_packages", packages: toLoad, sourceKind: IS_LOCAL ? "local" : "cdn" });
       await pyodide.loadPackage(toLoad);
-      for (const p of toLoad) loadedPkgs.add(p);
+      // loadPackage installs wheels. The first Python import can be much
+      // slower than the calculation itself, especially for SymPy.
+      for (const name of toLoad) {
+        const module = pyodide.pyimport(name);
+        module.destroy();
+        loadedPkgs.add(name);
+      }
     }
     return pyodide;
   }
@@ -680,7 +687,6 @@ function buildInnerWorkerScript(indexUrl: string, isLocal: boolean): string {
     let truncated = false;
     try {
       const pyodide = await ensurePyodide(msg.id, msg.packages);
-      self.postMessage({ type: "stage", id: msg.id, stage: "execute", sourceKind: IS_LOCAL ? "local" : "cdn" });
       await pyodide.runPythonAsync(PREAMBLE);
       if (Array.isArray(msg.packages) && msg.packages.includes("matplotlib")) {
         await pyodide.runPythonAsync(MPL_PREP);
@@ -707,6 +713,7 @@ function buildInnerWorkerScript(indexUrl: string, isLocal: boolean): string {
           stderrLines.push(text);
         },
       });
+      self.postMessage({ type: "stage", id: msg.id, stage: "execute", sourceKind: IS_LOCAL ? "local" : "cdn" });
       const value = await pyodide.runPythonAsync(String(msg.code || ""));
       const rendered = value === undefined || value === null ? "" : String(value).slice(0, 16384);
       if (value && typeof value.destroy === "function") {
@@ -1135,7 +1142,6 @@ function ensureSandboxIframe(
     return cachedReadyPromise.then(() => ({ iframe, channelId }));
   }
 
-  if (!fresh) resetPyodideWorker();
   const channelId = `py-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   const iframe = document.createElement("iframe");
   // Strictly opaque origin: NO `allow-same-origin`!
@@ -1250,7 +1256,10 @@ async function executePyodideOnce(
   if (!fresh) {
     claimCrossTabLease();
     clearReclaimTimers();
-    kernelState.status = cachedIframe ? "running" : "booting";
+    // Tear down the previous mirror before announcing the next boot.
+    // Resetting inside ensureSandboxIframe would incorrectly announce idle.
+    if (cachedIframe && cachedIndexUrl !== indexUrl) resetPyodideWorker();
+    kernelState.status = "booting";
     kernelState.indexUrl = indexUrl;
     kernelState.sourceKind = sourceKind;
     emitKernelState();
@@ -1308,6 +1317,7 @@ async function executePyodideOnce(
   return new Promise<PyodideRunResult>((resolve) => {
     let settled = false;
     let inExecPhase = false;
+    let currentStage: PyodideStage = "fetch_runtime";
     let bootTimer: number | null = null;
     let execTimer: number | null = null;
 
@@ -1346,6 +1356,8 @@ async function executePyodideOnce(
         } catch {
           // ignore
         }
+      } else if (cachedIframe === iframe && !inExecPhase) {
+        resetPyodideWorker();
       } else if (cachedIframe === iframe) {
         kernelState.status = "ready";
         kernelState.lastUsedAt = Date.now();
@@ -1359,6 +1371,7 @@ async function executePyodideOnce(
       }
       options?.onStage?.({
         stage: res.ok ? "done" : "error",
+        failedStage: res.ok ? undefined : currentStage,
         detail: res.error,
         sourceKind,
       });
@@ -1379,7 +1392,7 @@ async function executePyodideOnce(
       });
     };
 
-    activeRunAbort = abortThisRun;
+    if (!fresh) activeRunAbort = abortThisRun;
 
     const onExternalAbort = () => {
       abortThisRun("Execution cancelled.");
@@ -1413,11 +1426,7 @@ async function executePyodideOnce(
       }, execTimeoutMs);
     };
 
-    // Start boot timer first; once worker emits `stage: "execute"`, switch to independent `execTimer`.
-    // Also fallback if a mock iframe (like unit tests) doesn't emit stage events: use max(execTimeoutMs, bootTimeoutMs)
-    // or if bootTimeoutMs was not explicitly provided and timeoutMs was passed, honor timeoutMs cleanly.
-    const effectiveBootMs =
-      options?.bootTimeoutMs !== undefined ? bootTimeoutMs : Math.max(execTimeoutMs, bootTimeoutMs);
+    // Only the matching worker run can switch over to the execution budget.
     bootTimer = window.setTimeout(() => {
       killSandbox();
       finish({
@@ -1425,11 +1434,11 @@ async function executePyodideOnce(
         stdout: "",
         stderr: "",
         result: "",
-        elapsedMs: effectiveBootMs,
-        error: `Pyodide runtime initialization timed out after ${Math.round(effectiveBootMs / 1000)}s.`,
+        elapsedMs: bootTimeoutMs,
+        error: `Pyodide runtime initialization timed out after ${Math.round(bootTimeoutMs / 1000)}s.`,
         sourceKind,
       });
-    }, effectiveBootMs);
+    }, bootTimeoutMs);
 
     const handleAssetBridge = async (reqId: number, filename: string) => {
       if (!isLocal || !isSafePyodideAssetFilename(filename)) {
@@ -1496,6 +1505,8 @@ async function executePyodideOnce(
 
       if (data.type === "stage" && data.id === runId) {
         const stage = data.stage as PyodideStage;
+        if (inExecPhase) return;
+        currentStage = stage;
         if (stage === "execute") {
           if (!fresh) {
             kernelState.status = "running";

@@ -518,10 +518,12 @@ async function openContent(url, runtimeId = worker?.runtimeId, signal) {
   signal?.throwIfAborted();
   const owner = worker;
   const shellWindow = window;
+  const launch = launchGeneration;
   const preload = preparedPage?.owner === owner && preparedPage?.url === url ? preparedPage : undefined;
   const content = preload ? view.webContents : createContent(url);
   const generation = ++contentGeneration;
-  const current = () => !signal?.aborted && generation === contentGeneration && owner === worker && owner?.connected &&
+  const current = () => !signal?.aborted && launch === launchGeneration && generation === contentGeneration &&
+    !launchController?.signal.aborted && owner === worker && owner?.connected &&
     owner.runtimeId === runtimeId && window === shellWindow && !window?.isDestroyed() &&
     view?.webContents === content && !content.isDestroyed() && !quitting;
   const check = () => { if (!current()) throw new Error('Desktop handoff superseded'); };
@@ -530,7 +532,7 @@ async function openContent(url, runtimeId = worker?.runtimeId, signal) {
   try {
     await abortable(handoffDesktopPage({
       preload, runtimeId, current,
-      navigate: () => safeLoadDesktopURL(content, url),
+      navigate: options => safeLoadDesktopURL(content, url, options),
       paint: () => {
         // Electron WebContentsView keeps innerWidth/innerHeight at 0 and parks
         // requestAnimationFrame while setVisible(false); reveal after navigation
@@ -591,10 +593,17 @@ function trustedShell(event) {
 }
 
 let launchGeneration = 0;
+let launchController;
+function cancelLaunchPage() {
+  launchController?.abort();
+  launchController = undefined;
+  if (preparedPage) hideContent();
+}
 let unconfirmedStop = false;
 async function stopWorker({ requireRelease = false } = {}) {
   if (stoppingWorker) await stoppingWorker;
   launchGeneration++;
+  cancelLaunchPage();
   const previous = worker;
   worker = undefined;
   if (previous) unconfirmedStop = true;
@@ -661,6 +670,11 @@ function runtimeBundleConfig(installed) {
 async function launchRuntime(installed, launchOptions = {}, signal) {
   signal?.throwIfAborted();
   const generation = ++launchGeneration;
+  cancelLaunchPage();
+  const controller = new AbortController();
+  launchController = controller;
+  // Follow the supervisor's readiness deadlines, including slow Windows first runs.
+  const pageSignal = signal ? AbortSignal.any([controller.signal, signal]) : controller.signal;
   const check = () => {
     signal?.throwIfAborted();
     if (generation !== launchGeneration || quitting) throw new Error('Desktop launch superseded');
@@ -726,10 +740,10 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
       }
       if (next.step === 'preparingUi' && next.url && next.backendURL && config.mode === 'bundled' && !handoffDone) {
         void nativeShellReady.then(() => {
-          if (signal?.aborted || generation !== launchGeneration || worker !== child || quitting || preparedPage || state.phase !== 'starting') return;
+          if (pageSignal.aborted || generation !== launchGeneration || worker !== child || quitting || preparedPage || state.phase !== 'starting') return;
           const entry = next.entryURL ?? next.url;
           const content = createContent(entry);
-          const page = prepareDesktopPage(content, entry, next.backendURL, ipcMain);
+          const page = prepareDesktopPage(content, entry, next.backendURL, ipcMain, pageSignal);
           preparedPage = { ...page, owner: child, url: entry };
         }).catch(() => {});
       }
@@ -738,8 +752,9 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
       if (next.phase === 'ready' && !ready) { ready = true; resolve(next); }
       if (next.phase === 'error' && !ready) reject(new Error(next.message));
     });
-    child.once('error', reject);
+    child.once('error', error => { controller.abort(); reject(error); });
     child.once('exit', code => {
+      controller.abort();
       if (generation !== launchGeneration || signal?.aborted || worker !== child || quitting) return;
       unconfirmedStop = true;
       if (!ready) {
@@ -774,7 +789,10 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
       delete frame.kek_b64;
       if (error) reject(new Error('Could not start the desktop service.'));
     });
-  }), signal);
+  }), signal).catch(error => {
+    controller.abort();
+    throw error;
+  });
 }
 
 async function requireIdle(installed) {
@@ -1125,9 +1143,11 @@ async function boot(confirmedManifest) {
     publish();
     watchInterface();
     await refreshInterface();
+    // An MSIX layer upgrade uses the legacy seed path. Its new transaction
+    // must supersede the previous rollback only after commitRuntime succeeds.
     const expected = (selection.source === 'staged' || (selection.source === 'builtIn' && Boolean(transaction)))
       ? selection.manifest.runtimeId
-      : confirmedManifest?.runtimeId;
+      : confirmedManifest?.runtimeId ?? transaction?.candidate.runtimeId;
     const outcome = bootOutcome(previousTransaction, expected, active.manifest.runtimeId);
     if (transaction) Object.assign(transaction, outcome);
     await commitRuntime(ready, active, transaction, saveActive);

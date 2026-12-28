@@ -79,6 +79,8 @@ export interface LabWorkspaceShellProps {
   initialIntent?: LabLaunchIntent | null;
   compact?: boolean;
   pressureLevel?: LabRuntimePressureLevel;
+  offlineAvailable?: boolean;
+  onRefreshRuntime?: () => void;
   offlineSympySlot?: React.ReactNode;
   onSaveSnapshot?: (snapshot: {
     mode: LabMode;
@@ -104,6 +106,8 @@ export function LabWorkspaceShell({
   initialIntent,
   compact = false,
   pressureLevel = "NORMAL",
+  offlineAvailable,
+  onRefreshRuntime,
   offlineSympySlot,
   onSaveSnapshot,
   onAskTutor,
@@ -494,6 +498,8 @@ export function LabWorkspaceShell({
           code={pyodideCode}
           onCodeChange={setPyodideCode}
           pressureLevel={pressureLevel}
+          offlineAvailable={offlineAvailable}
+          onRefreshRuntime={onRefreshRuntime}
           onSwitchToMathMode={() => setMode("math")}
           onResultChange={setLastPyResult}
           offlineSympySlot={offlineSympySlot}

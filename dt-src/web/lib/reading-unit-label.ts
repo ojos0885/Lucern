@@ -1,14 +1,16 @@
 import type { UnitKind } from "./reading-api";
 
-/** Translation keys used by reader controls for each kind of material. */
+/** Counters for reader positions. Standalone labels like "Chapter" can mean a grouping action. */
 export function unitLabel(unit: UnitKind): string {
   switch (unit) {
     case "chapter":
-      return "Chapter";
+      return "reader.unit.chapter";
     case "slide":
-      return "Slide";
+      return "reader.unit.slide";
     case "section":
-      return "Section";
+      return "reader.unit.section";
+    case "segment":
+      return "reader.unit.segment";
     default:
       return "Page";
   }

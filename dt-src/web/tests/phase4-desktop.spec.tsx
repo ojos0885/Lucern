@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -10,6 +11,16 @@ import { setTheme } from "@/lib/theme";
 import { resolveDesktopThemePalette } from "../../apps/desktop/src/theme-palettes.mjs";
 
 const DESKTOP_ROOT = path.resolve(process.cwd(), "../apps/desktop/src");
+
+it("recognizes a retry button directly under the desktop shell's main element", () => {
+  // Web CI installs no Electron. Load the shell through Node so the native
+  // image decoder stays lazy while jsdom checks the production selector.
+  const loadDesktop = createRequire(import.meta.url);
+  const { DESKTOP_USABLE_SELECTOR } = loadDesktop(path.join(DESKTOP_ROOT, "content-ready.mjs"));
+  const root = document.createElement("div");
+  root.innerHTML = '<main class="dt-app-main"><button>Retry</button></main>';
+  expect(root.querySelector(DESKTOP_USABLE_SELECTOR)).toBe(root.querySelector("button"));
+});
 
 afterEach(() => {
   resetStudioChromeForTest();

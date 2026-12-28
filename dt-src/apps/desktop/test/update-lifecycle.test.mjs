@@ -284,11 +284,12 @@ test('Windows Plan B packaging verifies signed release artifacts, retires legacy
   assert.match(sealScript, /sealRuntimeManifest\(/);
 });
 
-test('successful Setup.exe builtIn upgrade clears prior rollback outcome and records shellVersion/candidateSource', async () => {
+test('successful builtIn and MSIX seed upgrades supersede the previous rollback outcome', async () => {
   const mainSrc = await readFile(new URL('../src/main.mjs', import.meta.url), 'utf8');
   assert.match(mainSrc, /candidateSource:\s*selection\.source/);
   assert.match(mainSrc, /shellVersion:\s*app\.getVersion\(\)/);
   assert.match(mainSrc, /selection\.source === 'builtIn' && Boolean\(transaction\)/);
+  assert.match(mainSrc, /confirmedManifest\?\.runtimeId \?\? transaction\?\.candidate\.runtimeId/);
 
   const priorRollback = {
     phase: 'recovered',
@@ -297,6 +298,9 @@ test('successful Setup.exe builtIn upgrade clears prior rollback outcome and rec
     quarantinedRuntimeId: '1.2.8-cd9583837-x64',
     fallbackReason: 'runtime_rollback',
   };
+  const sameFallback = bootOutcome(priorRollback, undefined, '1.2.7-old-x64');
+  assert.equal(sameFallback.quarantinedRuntimeId, priorRollback.candidate.runtimeId);
+  assert.equal(sameFallback.fallbackReason, 'runtime_rollback');
   const upgraded = bootOutcome(priorRollback, '1.2.8-patched01-x64', '1.2.8-patched01-x64');
   assert.deepEqual(upgraded, {
     expectedRuntimeId: '1.2.8-patched01-x64',

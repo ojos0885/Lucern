@@ -222,7 +222,32 @@ def test_get_doc_lines_returns_numbered_view(client: TestClient, mem_root: Path)
     assert isinstance(body["lines"], list) and body["lines"]
     for line in body["lines"]:
         assert set(line) == {"number", "kind", "text", "entry_id", "section"}
-    assert any(line["entry_id"] == ENTRY_ID for line in body["lines"])
+    bullet = next(line for line in body["lines"] if line["entry_id"] == ENTRY_ID)
+    assert bullet["text"] == "- line view fact"
+
+
+@pytest.mark.parametrize("key", ["profile", "preferences"])
+def test_ledger_edit_keeps_id_out_of_text(client: TestClient, key: str):
+    base = f"/api/memory/doc/L3/{key}"
+    before = "Check the conditions before the proof."
+    assert (
+        client.post(f"{base}/entry", json={"text": before, "section": key.title()}).status_code
+        == 200
+    )
+
+    def bullet():
+        rows = client.get(f"{base}/lines").json()["lines"]
+        return next(line for line in rows if line["kind"] == "bullet")
+
+    entry = bullet()
+    eid = entry["entry_id"]
+    assert eid.startswith("m_") and entry["text"] == f"- {before}"
+    edited = "Use a counterexample first."
+    assert client.patch(f"{base}/entry/{eid}", json={"text": edited}).status_code == 200
+    assert bullet() == {**entry, "text": f"- {edited}"}
+    assert eid in client.get(base).json()["content"]
+    assert client.delete(f"{base}/entry/{eid}").status_code == 200
+    assert not any(row["entry_id"] == eid for row in client.get(f"{base}/lines").json()["lines"])
 
 
 def test_get_settings_returns_full_schema(

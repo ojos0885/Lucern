@@ -32,5 +32,5 @@ def validate_router_index(api_root: Path) -> None:
     if not valid:
         raise ValueError(
             "API router index is missing or stale. Run scripts/build_router_index.py "
-            "in the full development environment before building the server wheel."
+            "in the full development environment before packaging the server or desktop runtime."
         )

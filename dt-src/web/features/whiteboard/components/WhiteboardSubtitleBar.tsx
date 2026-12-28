@@ -1778,13 +1778,20 @@ export function WhiteboardSubtitleBar({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p
-              data-testid="wb-subtitle-caption"
-              title={captionPlainTitle}
-              className="min-w-[min(100%,14rem)] flex-[1_1_14rem] overflow-x-clip overflow-y-visible text-ellipsis whitespace-nowrap py-1 text-[13px] leading-[26px] text-[var(--foreground)]"
+            {/* Keep the end of a condition visible. Only an oversized formula or a
+                cue longer than three lines needs its own scroll area. */}
+            <div
+              key={frameId + ":" + (activeCue?.cueId ?? "")}
+              className="max-h-[88px] min-w-[min(100%,14rem)] max-w-full flex-[1_1_14rem] overflow-auto"
             >
-              <InlineMathText text={captionText} inlineDisplayMath />
-            </p>
+              <p
+                data-testid="wb-subtitle-caption"
+                title={captionPlainTitle}
+                className="min-w-min overflow-x-clip overflow-y-visible whitespace-normal py-1 text-[13px] leading-[26px] text-[var(--foreground)] [overflow-wrap:anywhere]"
+              >
+                <InlineMathText text={captionText} inlineDisplayMath />
+              </p>
+            </div>
 
             <div className="flex max-w-full flex-wrap items-center gap-1.5">
               {hasOpusAudio ? (

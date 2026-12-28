@@ -75,3 +75,17 @@ def test_single_tex_escapes_are_repaired_without_damaging_json_escapes():
     assert sanitize_latex_json_escapes(
         sanitize_latex_json_escapes(raw)
     ) == sanitize_latex_json_escapes(raw)
+
+
+@pytest.mark.parametrize("delimiter", ["$", "$$"])
+def test_display_exponential_after_json_newline_remains_an_exponential(delimiter):
+    math = delimiter + "\ne^{x^2}-1\\sim x^2\n" + delimiter
+    source = json.dumps({"board_markdown": math})
+    repaired = sanitize_latex_json_escapes(source)
+    assert json.loads(repaired)["board_markdown"] == math
+    assert sanitize_latex_json_escapes(repaired) == repaired
+    # A relation inside a formula may have been sent as an unescaped TeX command.
+    raw = r'{"board_markdown":"$x\ne y$ or $x\neq 0$, $a\ne^2 b$"}'
+    assert json.loads(sanitize_latex_json_escapes(raw))["board_markdown"] == (
+        r"$x\ne y$ or $x\neq 0$, $a\ne^2 b$"
+    )

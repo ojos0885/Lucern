@@ -2264,6 +2264,8 @@ class WhiteboardQuickCheckSpec(StrictWhiteboardModel):
     kc_id: str
     question_zh: str
     expected_answer_canonical: str
+    # Only custom lectures transfer the worked board here, for explicit review.
+    solution_markdown: str | None = Field(default=None, exclude_if=lambda value: value is None)
     accepted_variants: list[str] = Field(default_factory=list)
     sympy_expr: str | None = None
     praise_zh: str = ""

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from deeptutor.services.session.turn_runtime import _sanitize_session_title
-
 import asyncio
 import json
 import sqlite3
@@ -9,6 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+
+from deeptutor.services.session.turn_runtime import _sanitize_session_title
 
 
 def test_sanitize_session_title_removes_reasoning_block() -> None:
@@ -185,3 +185,26 @@ async def test_inflight_automatic_title_respects_the_live_session(tmp_path, monk
     finally:
         release.set()
         await asyncio.gather(first, return_exceptions=True)
+
+
+def test_generated_title_does_not_slice_inside_math_or_damage_currency():
+    from deeptutor.services.session.turns.title_service import _heuristic_session_title
+
+    formula = r"$\lim_{x \to 0} \frac{\int_0^x (e^{t^2}-1)\sin t\,dt}{x^4}$"
+    prompt = f"求极限 {formula}。请陪我拆题，先别直接给答案。"
+    actual = _heuristic_session_title(prompt)
+    assert actual == f"求极限 {formula}"
+    assert len(actual) <= 80
+    for left, right in (("$", "$"), ("$$", "$$"), (r"\(", r"\)"), (r"\[", r"\]")):
+        for intro in ("求极限 ", "", "说明 " * 12):
+            long_formula = left + r"\int_0^x" + "t+" * 48 + r"1\,dt" + right
+            title = _heuristic_session_title(intro + long_formula)
+            if not intro:
+                assert title == "∫…"
+            assert title and len(title) <= 80
+            assert left not in title and "\\int" not in title
+            assert left not in _sanitize_session_title(intro + long_formula)
+    assert _heuristic_session_title("$" + "a+b+" * 30 + "c$").startswith("a+b+")
+    assert _heuristic_session_title("Price $25 per slot") == "Price $25 per slot"
+    assert _heuristic_session_title("标题" * 40) == "标题" * 25 + "..."
+    assert _heuristic_session_title("A" * 46 + " $x$ 比较") == "A" * 46 + " $x$" + "..."

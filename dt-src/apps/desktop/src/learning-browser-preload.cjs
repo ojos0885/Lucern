@@ -169,13 +169,14 @@ ipcRenderer.on('desktop:observe-content', (_event, id, selector, settlingSelecto
   const settling = () => Boolean(document.querySelector && document.querySelector(activeSettlingSelector));
   const usable = () => !document.hidden && !settling() && [...document.querySelectorAll(selector)].find(element => {
     const style = getComputedStyle(element);
-    if (style.visibility !== 'visible' || style.opacity === '0') return false;
+    if (style.display === 'none' || style.visibility !== 'visible' || style.opacity === '0' ||
+        element.checkVisibility?.({ opacityProperty: true }) === false) return false;
     const bounds = element.getBoundingClientRect();
     const x = (Math.max(0, bounds.left) + Math.min(innerWidth, bounds.right)) / 2;
     const y = (Math.max(0, bounds.top) + Math.min(innerHeight, bounds.bottom)) / 2;
     return element.contains(document.elementFromPoint(x, y)) && bounds.width > 0 && bounds.height > 0 && bounds.right > 0 && bounds.bottom > 0 &&
       bounds.left < innerWidth && bounds.top < innerHeight && !element.disabled && !element.readOnly &&
-      !element.closest('[inert], [aria-hidden="true"]');
+      !element.closest(':disabled, [inert], [aria-disabled="true"], [aria-hidden="true"]');
   });
   const check = () => {
     const control = usable();

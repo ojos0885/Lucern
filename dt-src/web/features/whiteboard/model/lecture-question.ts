@@ -1,3 +1,4 @@
+import type { WhiteboardLessonFrame } from "../transport/whiteboard-api";
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 
 // Remove only whole coaching requests at the edge. Keep mathematical
@@ -19,4 +20,39 @@ export function lectureHeading(title?: string | null, question?: string | null):
   const source = cleanTitle || lectureQuestionStem(question);
   if (!cleanTitle && /[\\$]/.test(source)) return "";
   return stripMathDelimitersToPlainText(source);
+}
+
+
+/** Old saved lectures can contain the entire solution in the board, audio and captions. */
+export function customCheckFrame(frame: WhiteboardLessonFrame, isEn: boolean): WhiteboardLessonFrame {
+  const check = frame.quick_check;
+  if (!check) return frame;
+  const board = frame.blocks
+    .flatMap((b) => b.kind === "board_markdown" ? [b.markdown] : [])
+    .join("\n\n");
+  let question = check.question_zh;
+  if (!check.solution_markdown && !question.includes("\\lim") && /极限|\blimit\b/i.test(question)) {
+    const stem = board.match(/\\lim(?![a-zA-Z])[^$=＝≈]*?(?=\\(?:stackrel|overset|sim|approx|equiv|xrightarrow|Rightarrow)\b|[=＝≈$])/u)?.[0].trim();
+    if (stem && !stem.endsWith("\\") && stem.split("{").length === stem.split("}").length) {
+      question = "$" + stem + "$\n" + question;
+    }
+  }
+  return {
+    ...frame,
+    keypoint_zh: isEn ? "Quick check" : "10 秒快检",
+    blocks: [],
+    quick_check: {
+      ...check,
+      question_zh: question,
+      solution_markdown: check.solution_markdown || board,
+    },
+    // Do not play a cached solution or let old timing cues put it back in the subtitle bar.
+    narration: {
+      tts_fallback_mode: "web_speech",
+      spoken_narration_zh: question,
+      subtitle_zh: question,
+      duration_ms: 10000,
+      captions: [],
+    },
+  };
 }

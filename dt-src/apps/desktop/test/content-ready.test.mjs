@@ -12,6 +12,7 @@ import {
 test('DESKTOP_USABLE_SELECTOR covers both chat composers and non-input learning/reading shells', () => {
   assert.ok(DESKTOP_USABLE_SELECTOR.includes('textarea'));
   assert.ok(DESKTOP_USABLE_SELECTOR.includes('[data-app-ready="true"]'));
+  assert.ok(DESKTOP_USABLE_SELECTOR.includes('main.dt-app-main :is(button, a[href], input)'));
   assert.ok(DESKTOP_USABLE_SELECTOR.includes('.dt-app-main main'));
   assert.ok(DESKTOP_USABLE_SELECTOR.includes('[data-reading-workspace]'));
 });
@@ -54,6 +55,59 @@ test('afterDesktopContentPaint resolves immediately without 4000ms timeout when 
   await afterDesktopContentPaint(contents);
   assert.equal(scheduledTimeoutMs, 4000);
   assert.equal(cleared, true);
+});
+
+function parkedControl({ pixels, settling = false, covered = false, disabled = false, onCapture } = {}) {
+  const captures = [];
+  const control = {
+    contains: hit => hit === control, closest: () => null, disabled,
+    getBoundingClientRect: () => ({ left: -8, top: 20, right: 420, bottom: 148, width: 428, height: 128 }),
+  };
+  const ctx = vm.createContext({
+    innerWidth: 1200, innerHeight: 800, setTimeout, clearTimeout,
+    requestAnimationFrame() {},
+    MutationObserver: class { observe() {} disconnect() {} },
+    getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' }),
+    document: {
+      hidden: false, documentElement: {},
+      elementFromPoint: () => covered ? {} : control,
+      querySelector: selector => selector === DESKTOP_SETTLING_SELECTOR && settling ? {} : null,
+      querySelectorAll: selector => selector === DESKTOP_USABLE_SELECTOR ? [control] : [],
+    },
+  });
+  return {
+    captures, isDestroyed: () => false,
+    executeJavaScript: async code => vm.runInContext(code, ctx),
+    capturePage: async rect => {
+      captures.push({ ...rect });
+      settling = onCapture?.() ?? settling;
+      return { toBitmap: () => pixels };
+    },
+  };
+}
+
+test('a visible WebContentsView with parked rAF verifies actual control pixels in under a second', async () => {
+  const contents = parkedControl({ pixels: Buffer.from([255, 255, 255, 255, 32, 32, 32, 255]) });
+  const start = performance.now();
+  assert.equal(await afterDesktopContentPaint(contents, 1500), true);
+  assert.ok(performance.now() - start < 1000);
+  // Exclude the page-colored fringe introduced by fractional Windows scaling.
+  assert.deepEqual(contents.captures, [{ x: 2, y: 22, width: 252, height: 92 }]);
+});
+
+test('parked rAF rejects blank, solid, transparent, obscured, disabled or settling controls', async () => {
+  const painted = Buffer.from([255, 255, 255, 255, 32, 32, 32, 255]);
+  const cases = [
+    { pixels: Buffer.alloc(0) }, { pixels: Buffer.alloc(16, 255) },
+    { pixels: Buffer.from([0, 0, 0, 0, 32, 32, 32, 255]) },
+    { pixels: painted, onCapture: () => true },
+    { pixels: painted, covered: true }, { pixels: painted, settling: true }, { pixels: painted, disabled: true },
+  ];
+  await Promise.all(cases.map(async options => {
+    const contents = parkedControl(options);
+    assert.equal(await afterDesktopContentPaint(contents, 650), false);
+    assert.equal(contents.captures.length > 0, !(options.covered || options.settling || options.disabled));
+  }));
 });
 
 test('afterDesktopContentPaint defers handoff while first-run onboarding readiness is settling', async () => {
@@ -111,6 +165,7 @@ test('learning-browser-preload defers desktop:usable-frame and desktop:visible-c
   const listeners = new Map();
   const sent = [];
   let settlingActive = true;
+  let ariaDisabled = true;
   let observerCallback = null;
 
   const ipcRenderer = {
@@ -148,7 +203,7 @@ test('learning-browser-preload defers desktop:usable-frame and desktop:visible-c
       querySelectorAll: () => [{
         contains: node => node === 'visible control',
         getBoundingClientRect: () => ({ left: 10, top: 20, right: 110, bottom: 60, width: 100, height: 40, x: 10, y: 20 }),
-        closest: () => null,
+        closest: selector => ariaDisabled && selector.includes('aria-disabled') ? {} : null,
         disabled: false,
         readOnly: false,
       }],
@@ -173,6 +228,10 @@ test('learning-browser-preload defers desktop:usable-frame and desktop:visible-c
   assert.equal(sent.length, 0, 'must not emit visible-control or usable-frame while settling');
 
   settlingActive = false;
+  observerCallback?.();
+  await new Promise(r => setImmediate(r));
+  assert.equal(sent.length, 0, 'a disabled button must not win the preload race');
+  ariaDisabled = false;
   observerCallback?.();
   await new Promise(r => setTimeout(r, 20));
   assert.ok(sent.some(m => m.channel === 'desktop:usable-frame' && m.args[0] === 'nonce-1'));

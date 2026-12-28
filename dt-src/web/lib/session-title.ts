@@ -18,7 +18,25 @@ export function displaySessionTitle(
   placeholderLabel: string,
 ): string {
   if (isPlaceholderSessionTitle(title)) return placeholderLabel;
-  return plainMathLabel((title ?? "").trim());
+  const label = plainMathLabel((title ?? "").trim());
+  // Old local titles were sometimes cut mid-formula. Never rewrite their source.
+  const clipped = /(?<!\\)(?:\${1,2}|\\[([])([^$\n]+?)(?:\.{3}|…)$/u.exec(label);
+  if (clipped && /\\(?:lim|int|[dt]?frac|sum|sqrt|prod|sin|cos)(?![A-Za-z])|[_^]\{/.test(clipped[1])) {
+    return label.slice(0, clipped.index) + formulaLabel(clipped[1]) + "…";
+  }
+  return label;
+}
+
+// Retain the meaning of bounds after removing TeX layout in a plain label.
+function formulaLabel(body: string): string {
+  const bounded = body
+    .replace(/\be\^\{([^{}]+)\}/g, "exp($1)")
+    .replace(/\\lim\s*_\{([^{}]+)\}/g, "lim($1) ")
+    .replace(
+      /\\int\s*_\s*(?:\{([^{}]+)\}|([a-zA-Z0-9]))\s*\^\s*(?:\{([^{}]+)\}|([a-zA-Z0-9]))/g,
+      "∫[$1$2, $3$4] ",
+    );
+  return stripMathDelimitersToPlainText(bounded);
 }
 
 /** Use a compact preview inside buttons. Do not change the stored Markdown. */
@@ -28,7 +46,7 @@ export function plainMathLabel(text: string): string {
     (formula) => {
       // Only the escaped delimiters are special. Keep parentheses in f(x).
       const body = formula.startsWith("\\") ? formula.slice(2, -2) : formula;
-      return stripMathDelimitersToPlainText(body) || formula;
+      return formulaLabel(body) || formula;
     },
   );
 }

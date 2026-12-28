@@ -48,9 +48,10 @@ describe('shared learning typography', () => {
   it('copies the original formula without placing the control inside the formula scroll region', async () => {
     const copy=vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:copy}});
-    const tex='P(X\\le x)=\\Phi\\left(\\frac{x-\\mu}{\\sigma}\\right)';
+    const tex='P(X\\le x)=\\Phi\\left(\\frac{x-\\mu}{\\sigma}\\right)' + '+a'.repeat(6) + '\\sin(x)';
     render(<RichMarkdownRenderer content={'$$\n'+tex+'\n$$'} variant="prose" enableMath />);
     const button=await screen.findByRole('button',{name:/Copy formula as LaTeX:/});
+    expect(button).toHaveAccessibleName("Copy formula as LaTeX: " + tex);
     expect(button.closest('.katex-display')).toBeNull();
     expect(screen.getByRole('group',{name:'Scrollable formula'})).toHaveAttribute('tabindex','0');
     fireEvent.click(button);await waitFor(()=>expect(copy).toHaveBeenCalledWith(tex));

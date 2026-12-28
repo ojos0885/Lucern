@@ -7,6 +7,13 @@ import { useTranslation } from "react-i18next";
 import { getUnitText } from "@/lib/reading-api";
 import { READER_ASK_EVENT } from "./reading-actions-context";
 
+const actions = {
+  page: { label: "problemBreakdown.page", prompt: "problemBreakdown.pagePrompt" },
+  slide: { label: "problemBreakdown.slide", prompt: "problemBreakdown.slidePrompt" },
+  chapter: { label: "problemBreakdown.chapter", prompt: "problemBreakdown.chapterPrompt" },
+  section: { label: "problemBreakdown.section", prompt: "problemBreakdown.sectionPrompt" },
+} as const;
+
 export function QuestionBreakdownBar({
   materialId, locator, unit, snipping, onToggleSnip, onClose, streaming,
 }: {
@@ -22,6 +29,7 @@ export function QuestionBreakdownBar({
   const request = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "empty" | "failed">("idle");
   const page = unit === "page";
+  const action = unit === "page" || unit === "slide" || unit === "chapter" ? actions[unit] : actions.section;
   const loading = status === "loading";
 
   useLayoutEffect(() => {
@@ -49,9 +57,7 @@ export function QuestionBreakdownBar({
         setStatus("empty");
         return;
       }
-      const prompt = page
-        ? t("problemBreakdown.pagePrompt", { page: locator })
-        : t("problemBreakdown.sectionPrompt");
+      const prompt = t(action.prompt, { page: locator });
       window.dispatchEvent(new CustomEvent(READER_ASK_EVENT, {
         detail: { prompt, locator, unit, quote, breakdown: true, wholeUnit: true },
       }));
@@ -78,7 +84,7 @@ export function QuestionBreakdownBar({
       <button type="button" data-testid="breakdown-unit" onClick={() => void ask()}
         disabled={streaming || loading}
         className="min-h-9 rounded-lg bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
-        {loading ? t("problemBreakdown.loading") : page ? t("problemBreakdown.page") : t("problemBreakdown.section")}
+        {loading ? t("problemBreakdown.loading") : t(action.label)}
       </button>
       {page && onToggleSnip && (
         <button type="button" data-testid="breakdown-snip" onClick={onToggleSnip}

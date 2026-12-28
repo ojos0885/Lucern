@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ChatSpaceMenu from "@/components/chat/space/ChatSpaceMenu";
 import MemoryHub from "@/components/memory/MemoryHub";
@@ -80,7 +80,7 @@ describe("R81 Batch 3 — ChatSpaceMenu slimming & single-page MemoryHub", () =>
         return new Response(
           JSON.stringify({
             lines: [
-              { kind: "bullet", entry_id: "p1", text: "- Explain with worked examples", section: "Preferences" },
+              { kind: "bullet", entry_id: "m_pref_1", text: "- Explain with worked examples [^m_pref_1] [^m_pref_1]", section: "Preferences" },
             ],
           }),
           { status: 200 },
@@ -116,6 +116,20 @@ describe("R81 Batch 3 — ChatSpaceMenu slimming & single-page MemoryHub", () =>
     expect(await screen.findByText("Explain with worked examples")).toBeVisible();
     expect(await screen.findByText("Preparing for CS 408")).toBeVisible();
     expect(await screen.findByText("Fourier transform")).toBeVisible();
+    for (const prefix of ["pref", "profile"]) {
+      expect(screen.getByTestId("memory-" + prefix + "-add-btn")).toHaveTextContent(/^Add$/);
+    }
+    const row = within(screen.getByTestId("pref-entry-m_pref_1"));
+    fireEvent.click(row.getByRole("button", { name: "Edit" }));
+    const editor = row.getByRole("textbox", { name: "Edit" });
+    expect(editor).toHaveValue("Explain with worked examples");
+    fireEvent.change(editor, { target: { value: "Keep the citation [^source]." } });
+    fireEvent.click(row.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(row.queryByRole("textbox")).toBeNull());
+    expect(mocks.apiFetch.mock.calls.some(([url, options]) =>
+      url.endsWith("/api/memory/doc/L3/preferences/entry/m_pref_1") && options?.method === "PATCH" &&
+      JSON.parse(String(options.body)).text === "Keep the citation [^source]."
+    )).toBe(true);
 
     mocks.apiFetch.mockClear();
     fireEvent.change(screen.getByTestId("memory-pref-add-input"), { target: { value: "Use diagrams" } });

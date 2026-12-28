@@ -3197,8 +3197,10 @@ export function ReaderPane({
                       {entry.title}
                     </span>
                     <span className="block truncate font-mono text-[10px] text-[var(--muted-foreground)]">
-                      {t(unitLabel(entry.source?.unit || "section"))}{" "}
-                      {entry.locator}
+                      {t("{{unit}} {{locator}}", {
+                        unit: t(unitLabel(entry.source?.unit || "section")),
+                        locator: entry.locator,
+                      })}
                       {unavailable ? ` · ${t("Unavailable")}` : ""}
                     </span>
                   </span>

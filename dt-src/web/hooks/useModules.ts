@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore, useCallback } from 'react'
 import { apiFetch, apiUrl } from '@/lib/api'
+import { isDesktopRuntime } from '@/lib/runtime-surface-policy'
 import {
   markFocusRevalidated,
   subscribeFocusRevalidate,
@@ -39,13 +40,19 @@ interface Inventory<T> {
 const navigation: Inventory<NavigationModule> = { url: '/api/modules?view=navigation', pending: null, value: null, error: false, listeners: new Set() }
 const diagnostics: Inventory<ModuleStatus> = { url: '/api/modules', pending: null, value: null, error: false, listeners: new Set() }
 
-// The desktop webview and local server start together. Share a single
-// recovery attempt, including its backoff, across every mounted consumer.
+// All mounted gates share one recovery window, including time spent waiting
+// for the desktop host to admit the first API request.
 async function fetchInventory<T extends NavigationModule>(url: string): Promise<T[]> {
+  // The native host can be waiting on its 180s backend / 240s frontend probes.
+  // Cap attempts separately so immediate failures cannot cause a request storm.
+  const deadline = Date.now() + (isDesktopRuntime() ? 240_000 : 60_000)
+  let backoff = 350
   for (let attempt = 0; ; attempt++) {
     let status = 0
     try {
-      const response = await apiFetch(apiUrl(url), { timeoutMs: 12_000 })
+      const timeoutMs = Math.min(30_000, deadline - Date.now())
+      if (timeoutMs <= 0) throw new Error('Module inventory unavailable')
+      const response = await apiFetch(apiUrl(url), { timeoutMs })
       status = response.status
       if (!response.ok) throw new Error('Module inventory unavailable')
       const result = await response.json() as { modules?: T[] }
@@ -58,10 +65,11 @@ async function fetchInventory<T extends NavigationModule>(url: string): Promise<
     } catch (error) {
       const temporary = [408, 500, 502, 503, 504].includes(status) ||
         (!status && (error instanceof TypeError ||
-          (error instanceof Error && error.name === 'TimeoutError'))) ||
-        (status === 200 && error instanceof SyntaxError)
-      if (!temporary || attempt > 0) throw error
-      await new Promise(resolve => setTimeout(resolve, 350))
+          ((error instanceof Error || error instanceof DOMException) && error.name === 'TimeoutError'))) ||
+        (attempt === 0 && status === 200 && error instanceof SyntaxError)
+      if (!temporary || attempt >= 12 || Date.now() + backoff >= deadline) throw error
+      await new Promise(resolve => setTimeout(resolve, backoff))
+      backoff = Math.min(backoff * 2, 5_000)
     }
   }
 }
@@ -114,7 +122,12 @@ function useInventory<T extends NavigationModule>(inventory: Inventory<T>) {
       reload,
       { cooldownMs: 60_000 },
     )
-    return unsubscribe
+    const recover = () => { if (inventory.error) reload() }
+    window.addEventListener('online', recover)
+    return () => {
+      window.removeEventListener('online', recover)
+      unsubscribe()
+    }
   }, [inventory, reload])
   const modules = state || null
   return { modules, error: state === false, reload, available: (path: string) => modules !== null && moduleRouteAvailable(path, modules) }

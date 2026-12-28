@@ -45,6 +45,7 @@ from deeptutor.core.pure_math_sandbox import (
     inspect_pure_math_python,
     run_ephemeral_sympy_worker_async,
 )
+from deeptutor.learning import lecture_limits
 from deeptutor.learning.whiteboard_compiler import (
     BoardMarkdownBlock,
     CitationAnchor,
@@ -1167,6 +1168,9 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
     """Build a fail-closed, AST-whitelisted SymPy script (no try/except, no json, no sympify)."""
     kind = spec["kind"]
 
+    if kind == "power_limit":
+        return lecture_limits.script(spec, _FACT_PREFIX)
+
     if kind == "calculus_function":
         var = spec["var"]
         expr_code = spec["sympy_expr"]
@@ -1747,6 +1751,15 @@ def _summarize_verified_facts(
     final_plain = ""
     final_latex = ""
 
+    if kind == "power_limit":
+        value = computed["left"]
+        summary = (
+            f"Left and right limits agree at {value}."
+            if is_en
+            else f"左右极限均为 {value}，与分子首项给出的结果一致。"
+        )
+        return [spec["expression"]], [], summary, value, computed["value_latex"]
+
     if kind == "calculus_function":
         var = spec["var"]
         f_tex = computed.get("expression_latex") or computed.get("expression") or ""
@@ -2044,19 +2057,37 @@ async def compute_verified_fact_sheet(
         and not has_explicit_calculus_intent
     )
 
-    spec: dict[str, Any] | None = (
-        _extract_physics_inclined_plane_spec(combined, req.subject_hint)
-        or _extract_physics_circuit_spec(combined, req.subject_hint)
-        or _extract_matrix_spec(combined, req.subject_hint)
-        or _extract_calculus_integral_spec(combined)
-        or (algebra_spec_probe if prefer_system else None)
-        or _extract_calculus_extrema_spec(combined)
-        or _extract_chemistry_spec(combined, req.subject_hint)
-        or algebra_spec_probe
-    )
+    # A numerical subexpression inside a limit is not the answer to the
+    # enclosing problem. Do not give it an unrelated integral/equation badge.
+    is_limit = bool(re.search(r"\\lim(?![a-zA-Z])", combined))
+    if is_limit:
+        spec = lecture_limits.extract(
+            _iter_latex_math_segments(combined), _compile_safe_sympy_expr, combined
+        )
+    else:
+        spec = (
+            _extract_physics_inclined_plane_spec(combined, req.subject_hint)
+            or _extract_physics_circuit_spec(combined, req.subject_hint)
+            or _extract_matrix_spec(combined, req.subject_hint)
+            or _extract_calculus_integral_spec(combined)
+            or (algebra_spec_probe if prefer_system else None)
+            or _extract_calculus_extrema_spec(combined)
+            or _extract_chemistry_spec(combined, req.subject_hint)
+            or algebra_spec_probe
+        )
 
     if spec is None:
         elapsed = int((time.perf_counter() - started) * 1000)
+        if is_limit:
+            return VerifiedFactSheet(
+                verification_mode="unverified_error",
+                verification_summary=(
+                    "This limit is outside the supported symbolic checks."
+                    if is_en
+                    else "当前极限未能完整识别，以下讲解未经符号验算。"
+                ),
+                elapsed_ms=max(0, elapsed),
+            ), None
         return (
             VerifiedFactSheet(
                 sympy_verified=False,
@@ -2512,6 +2543,10 @@ def _classify_llm_exception(exc: BaseException) -> str:
 
 def _derive_lecture_title(req: CustomLectureRequest, facts: VerifiedFactSheet) -> str:
     is_en = req.language == "en"
+    if facts.computed_values.get("kind") == "power_limit":
+        if facts.computed_values["integral"]:
+            return "Limits with a variable upper bound" if is_en else "变上限积分的极限"
+        return "Limits after cancellation" if is_en else "抵消后怎样判断极限"
     raw_source = (
         req.question_text.strip()
         or (req.pdf_context.title.strip() if req.pdf_context else "")
@@ -2629,6 +2664,43 @@ def _build_quick_check_from_facts(
     domain = facts.solver_domain
 
     if facts.sympy_verified and domain == "calculus":
+        if cv.get("kind") == "power_limit":
+            first = step_role == "inflection"
+            answer = str(cv["numerator_order"] if first else cv["final_answer"])
+            if first:
+                query = (
+                    "What is the lowest power in the numerator?"
+                    if is_en
+                    else "分子首个非零项是几次项？只写次数。"
+                )
+                hint = (
+                    "Find the first nonzero term of the whole numerator."
+                    if is_en
+                    else "先找整个分子里系数不为零的最低次项。"
+                )
+            else:
+                query = (
+                    "What limit does the quotient approach?" if is_en else "整个分式的极限是多少？"
+                )
+                hint = (
+                    "Compare the powers before dividing coefficients."
+                    if is_en
+                    else "先比次数，再看系数。"
+                )
+            return WhiteboardQuickCheckSpec(
+                check_id=f"{frame_id}_qc_limit",
+                kc_id=kc_id,
+                question_zh=query,
+                expected_answer_canonical=answer,
+                accepted_variants=_expr_human_variants(answer),
+                sympy_expr=answer,
+                anchor_frame_id=frame_id,
+                anchor_block_id=board_id,
+                praise_zh="The powers match your calculation."
+                if is_en
+                else "你抓住了分子和分母的阶数关系。",
+                gentle_nudge_zh=hint,
+            )
         var = str(cv.get("variable") or "x")
         if step_role == "inflection" and cv.get("derivative"):
             deriv = str(cv["derivative"])
@@ -2909,6 +2981,8 @@ def _format_verified_derivation_markdown(
 
     if domain == "calculus":
         var = str(cv.get("variable") or "x")
+        if cv.get("kind") == "power_limit":
+            return lecture_limits.derivation(cv, is_en)
         if cv.get("kind") in ("definite_integral", "indefinite_integral"):
             expr_tex = cv.get("expression_latex", "")
             anti_tex = cv.get("antiderivative_latex", "")
@@ -3272,6 +3346,87 @@ def _source_context_intro_md(req: CustomLectureRequest) -> str:
     return "\n".join(lines)
 
 
+def _protect_custom_checks(
+    frames: list[WhiteboardLessonFrame],
+    facts: VerifiedFactSheet,
+    language: CustomLectureLanguage,
+) -> list[WhiteboardLessonFrame]:
+    """Expose the question, never a worked board or audio, before a custom check."""
+    is_en = language == "en"
+    protected = []
+    for frame in frames:
+        qc = frame.quick_check
+        if qc is None:
+            protected.append(frame)
+            continue
+        board = "\n\n".join(
+            b.markdown
+            for b in frame.blocks
+            if b.kind == "board_markdown" and b.id == qc.anchor_block_id
+        )
+        question = qc.question_zh
+        # Older directors put the exercise on the board, then ask only "this limit?".
+        # Keep the entire left operand, never the steps to the right of a relation.
+        if r"\lim" not in question and re.search(r"极限|\blimit\b", question, re.I):
+            stem = ""
+            for formula in _MATH_SEGMENT_STRIP_RE.findall(board):
+                if r"\lim" not in formula:
+                    continue
+                expr = (
+                    formula[formula.index(r"\lim") :]
+                    .rstrip("$")
+                    .removesuffix(r"\]")
+                    .removesuffix(r"\)")
+                )
+                stem = re.split(
+                    r"\\(?:stackrel|overset|sim|approx|equiv|xrightarrow|Rightarrow)\b|[=＝≈]",
+                    expr,
+                    1,
+                )[0].strip()
+                if stem.count("{") != stem.count("}") or stem.endswith("\\"):
+                    stem = ""
+                break
+            if (
+                not stem
+                and facts.computed_values.get("kind") == "power_limit"
+                and facts.expressions
+            ):
+                stem = facts.expressions[0]
+            if stem:
+                question = "$" + stem + "$\n" + question
+        label = (
+            ("Pause and try" if is_en else "拐点微停顿")
+            if "微停顿" in frame.keypoint_zh or "Micro-Pause" in frame.keypoint_zh
+            else ("Quick check" if is_en else "10 秒快检")
+        )
+        solution = qc.solution_markdown or board or qc.expected_answer_canonical
+        check = qc.model_copy(update={"question_zh": question, "solution_markdown": solution})
+        blocks: list[WhiteboardBlock] = [
+            BoardMarkdownBlock(id=qc.anchor_block_id, markdown=question),
+            QuickCheckAnchorBlock(
+                id=f"{frame.frame_id}_qc_anchor", check_id=qc.check_id, prompt=question
+            ),
+        ]
+        narration = _build_narration(
+            question,
+            frame_id=frame.frame_id,
+            block_id=qc.anchor_block_id,
+            raw_duration_ms=10_000,
+            lang=language,
+        )
+        protected.append(
+            frame.model_copy(
+                update={
+                    "blocks": blocks,
+                    "narration": narration,
+                    "keypoint_zh": label,
+                    "quick_check": check,
+                }
+            )
+        )
+    return protected
+
+
 def _compile_deterministic_custom_deck(
     req: CustomLectureRequest,
     facts: VerifiedFactSheet,
@@ -3478,6 +3633,57 @@ def _compile_deterministic_custom_deck(
             ),
         ]
 
+    cv = facts.computed_values
+    if facts.sympy_verified and cv.get("kind") == "power_limit":
+        p, n = cv["numerator_order"], cv["denominator_power"]
+        intro = "What survives?" if is_en else "代入后为什么还不能算？"
+        middle = "Compare leading terms" if is_en else "把分子的首项写清楚"
+        end = "Check the coefficient" if is_en else "用次数和系数验算"
+        first_cue = (
+            "Direct substitution gives zero over zero. Which term survives in the numerator?"
+            if is_en
+            else "代入零得到零比零。先不求商，看看分子最先留下的是哪一项？"
+        )
+        if cv["integral"]:
+            cue = (
+                "Integrate the leading term. Divide its coefficient by the new power."
+                if is_en
+                else "先积首项。次数增加一，原来的系数还要除以新的次数。"
+            )
+        else:
+            cue = (
+                "Combine the terms before keeping the first nonzero power."
+                if is_en
+                else "先合并同次项，把抵消后的第一个非零项留下。"
+            )
+        if p == n:
+            check = (
+                "The powers match. Read off the coefficient."
+                if is_en
+                else "分子、分母同阶，约去同次幂后看系数。"
+            )
+        else:
+            check = (
+                f"The remaining factor $x^{{{p - n}}}$ tends to zero."
+                if is_en
+                else f"约分后还剩因子 $x^{{{p - n}}}$，它趋于零。"
+            )
+        last = rf"$$\frac{{{cv['numerator_term_latex']}}}{{x^{{{n}}}}} \to {cv['value_latex']}$$"
+        if facts.expressions:
+            intro_md = "$$" + facts.expressions[0] + "$$"
+        frame_specs[0] = ("cf1", "p1_hook", intro, intro_md, first_cue, False, "none")
+        step = 2 if req.pace_mode == "socratic" else 1
+        frame_specs[step] = (f"cf{step + 1}", "p2_build", middle, step_md, cue, True, "none")
+        frame_specs[-1] = (
+            f"cf{len(frame_specs)}",
+            "p3_l0_demo",
+            end,
+            f"{check}\n\n{last}\n\n{pitfall_md}",
+            check,
+            False,
+            "none",
+        )
+
     for idx, (fid, phase, kp_title, md_body, spoken_txt, attach_chart, qc_role) in enumerate(frame_specs, start=1):
         board_id = f"{fid}_board"
         blocks: list[WhiteboardBlock] = [
@@ -3538,6 +3744,7 @@ def _compile_deterministic_custom_deck(
             )
         )
 
+    frames = _protect_custom_checks(frames, facts, req.language)
     total_ms = sum(f.narration.duration_ms for f in frames)
     estimated_minutes = 0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
     pdf_anchor = _build_pdf_anchor(req, frames)
@@ -3625,12 +3832,31 @@ def _build_director_prompts(
         '{"frame_index": 1, "lesson_phase": "p1_hook|p2_build|p3_l0_demo", '
         '"keypoint": "concise frame title", "board_markdown": "clear step markdown with $...$/$$...$$", '
         '"spoken_narration": "natural teacher voiceover", '
-        '"quick_check": null | {"question": "...", "expected_answer": "...", "praise": "...", "nudge": "..."}}'
+        '"quick_check": null | {"question": "...", "expected_answer": "...", "worked_solution": "...", "praise": "...", "nudge": "..."}}'
         "]}\n"
+        "Each quick_check.question must include its entire exercise, including the unsolved expression. "
+        "Keep its board_markdown, keypoint, spoken_narration and nudge free of solution steps and answers. "
+        "Reserve the worked derivation for quick_check.worked_solution. Ask for a new step or transfer, "
+        "not an answer already shown on the previous frame.\n"
         "CRITICAL GROUNDING RULE: Whenever verified_facts.sympy_verified is true, ALL numerical values, "
         "derivatives, roots, coordinates, forces, currents, and final answers MUST match verified_facts EXACTLY. "
         "Never alter or hallucinate numbers. When sympy_verified is false, NEVER claim symbolic calculation verification."
     )
+    if facts.computed_values.get("kind") == "power_limit":
+        sys_prompt += (
+            "\nUse one derivation. Check the form again after differentiating. "
+            "For L’Hôpital, verify differentiability and a nonzero denominator derivative in a punctured "
+            "neighbourhood. Establish the derivative-ratio limit before concluding. Write the integrand and differential. "
+            "Respect derivative_zero_over_zero. Compare the actual powers. For an integral "
+            "of a leading term a*t^m over [0,x] divided by x^n, the exponent is m+1-n. "
+            "Do not extend to unrequested cases. Use the last frame to check this example."
+            if is_en
+            else "\n只讲一条推导路线。若用洛必达，先验条件，求导后重新代入验型。"
+            "洛必达的条件包括去心邻域内分子与分母可导且分母的导数不为零，写出分母导数并说明它在哪里非零。"
+            "写积分时给全被积函数与微分。derivative_zero_over_zero 为真表示求导一次后仍是 0/0 型，先求导数比的极限再回推。"
+            "用题中的实际次数和系数验算。若被积函数首项为 a·t^m，积分后除以 x^n 的幂次是 m+1-n。"
+            "末幕用原题反查一个具体易错点，省去题目未要求的分段推广。"
+        )
     user_prompt = (
         f"Source type: {req.source_kind}\n"
         f"Subject hint: {req.subject_hint or 'STEM'}\n"
@@ -3751,12 +3977,28 @@ def _parse_and_validate_llm_lecture(
                     kc_id=kp_id,
                     question_zh=norm_fn(q_txt),
                     expected_answer_canonical=str(ans_raw).strip(),
+                    solution_markdown=_truncate_preserving_math(
+                        norm_fn(
+                            _strip_cot_and_internal_ids(str(raw_qc.get("worked_solution") or ""))
+                        ),
+                        2400,
+                    )
+                    or None,
                     praise_zh=norm_fn(
-                        _strip_cot_and_internal_ids(str(raw_qc.get("praise") or ("回答正确！" if not is_en else "Correct!")))
+                        _strip_cot_and_internal_ids(
+                            str(raw_qc.get("praise") or ("回答正确！" if not is_en else "Correct!"))
+                        )
                     ),
                     gentle_nudge_zh=norm_fn(
                         _strip_cot_and_internal_ids(
-                            str(raw_qc.get("nudge") or ("结合板书关键式再核对一遍。" if not is_en else "Check the board derivation again."))
+                            str(
+                                raw_qc.get("nudge")
+                                or (
+                                    "结合板书关键式再核对一遍。"
+                                    if not is_en
+                                    else "Check the board derivation again."
+                                )
+                            )
                         )
                     ),
                     anchor_frame_id=fid,
@@ -3783,6 +4025,15 @@ def _parse_and_validate_llm_lecture(
                 quick_check=qc_spec,
             )
         )
+
+    if any(
+        lecture_limits.contradicts(
+            block, facts.computed_values, facts.expressions[0] if facts.expressions else ""
+        )
+        for block in [title, *combined_student_text]
+    ):
+        logger.warning("CustomLecture rejected an inconsistent limit explanation")
+        return None
 
     # Iron Law #6: Reject LLM output that degraded into long English prose on a Chinese prompt
     if not is_en and _looks_like_degraded_english_prose("\n".join(combined_student_text)):
@@ -3820,18 +4071,23 @@ def _parse_and_validate_llm_lecture(
         full_board = "\n".join(
             b.markdown for f in built_frames for b in f.blocks if b.kind == "board_markdown"
         )
-        if final_ans and final_ans not in full_board and len(built_frames) >= 2:
-            sol_frame = built_frames[1]
+        is_limit = facts.computed_values.get("kind") == "power_limit"
+        rendered = is_limit and facts.computed_values["value_latex"] in full_board
+        if final_ans and final_ans not in full_board and len(built_frames) >= 2 and not rendered:
+            note_index = -1 if is_limit else 1
+            sol_frame = built_frames[note_index]
             verified_note = BoardMarkdownBlock(
                 id=f"{sol_frame.frame_id}_verified_fact_note",
                 markdown=norm_fn(
                     f"**SymPy Verified Anchor**: {facts.verification_summary}"
                     if is_en
+                    else f"**验算**：{facts.verification_summary}"
+                    if is_limit
                     else f"**SymPy 精确核验锚点**：{facts.verification_summary}"
                 ),
                 tone="neutral",
             )
-            built_frames[1] = sol_frame.model_copy(
+            built_frames[note_index] = sol_frame.model_copy(
                 update={"blocks": [*sol_frame.blocks, verified_note]}
             )
 
@@ -3842,6 +4098,7 @@ def _parse_and_validate_llm_lecture(
         if isinstance(raw_sq, list)
         else []
     )
+    built_frames = _protect_custom_checks(built_frames, facts, req.language)
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     estimated_minutes = 0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
     pdf_anchor = _build_pdf_anchor(req, built_frames)

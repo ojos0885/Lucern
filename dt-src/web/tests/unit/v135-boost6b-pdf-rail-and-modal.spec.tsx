@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ensureLanguage, initI18n } from "@/i18n/init";
 import { WhiteboardPdfReferenceRail } from "@/features/whiteboard/components/WhiteboardPdfReferenceRail";
+import { buildOfflineInteractiveHtml } from "@/features/whiteboard/lib/offline-lecture-exporter";
 import { CustomLectureHostModal } from "@/features/whiteboard/components/CustomLectureHostModal";
 import {
   CustomLectureApiError,
@@ -617,6 +618,68 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     expect(board.querySelector(".dt-math-error,.katex-error")).toBeNull();
   });
 
+  it.each(["cached", "new"])("guards %s transfer checks, including captions, grading and offline review", (kind) => {
+    const stem = "\\lim_{x\\to0}\\frac{\\int_0^x(e^t-1)dt}{x^2}";
+    const worked = "$$" + stem + "\\stackrel{洛}{=}\\lim_{x\\to0}\\frac{e^x-1}{2x}=\\frac{1}{2}$$";
+    const test = makeSampleLecture();
+    test.custom_meta.closure_seed.capture_title = "再替换";
+    test.custom_meta.closure_seed.capture_summary = "得出 1/2";
+    test.custom_meta.verified_facts.verification_summary = "结果 1/2";
+    const frame = test.frames[0];
+    test.total_frames = 1;
+    test.frames = [frame];
+    frame.keypoint_zh = "核对结果 1/2";
+    frame.narration = {
+      ...frame.narration, spoken_narration_zh: "剧透 1/2", subtitle_zh: "剧透 1/2", audio_url: "old.wav",
+      captions: [{ cue_id: "cue", block_id: "cf1_board", text: "剧透 1/2", start_ms: 0, end_ms: 7000 }],
+    };
+    frame.blocks = [{ id: "cf1_board", kind: "board_markdown", markdown: worked, tone: "neutral" }];
+    frame.quick_check = {
+      check_id: "check", kc_id: "id", anchor_frame_id: frame.frame_id, anchor_block_id: "cf1_board",
+      question_zh: (kind === "new" ? "$" + stem + "$\n" : "") + "该极限是多少？",
+      expected_answer_canonical: "\\frac{1}{2}", accepted_variants: [], praise_zh: "答对了。",
+      gentle_nudge_zh: "先找最低次项。", solution_markdown: kind === "new" ? worked : null,
+    };
+    const { container } = render(<CustomLectureHostModal open onClose={vi.fn()}
+      request={{ ...baseRequest, question_text: "先求导，再替换。" }} initialLecture={test} useStreaming={false}
+      renderSubtitleBar={({ frame: live }) => <div>{JSON.stringify(live.narration)}</div>} />);
+    const dialog = screen.getByTestId("custom-lecture-host-modal");
+    expect(dialog).toHaveAccessibleName(/定制白板讲题剧场.*先求导，再替换/);
+    const closed = () => {
+      expect(dialog.textContent).not.toMatch(/剧透|old.wav|1\/2|frac\{1\}\{2\}|stackrel/);
+      expect(container.querySelector("[data-wb-answer]")).toBeNull();
+      expect(screen.queryByTestId("custom-lecture-closure-slot")).toBeNull();
+      expect(screen.getByTestId("custom-lecture-quick-check").textContent).toContain(stem);
+    };
+    closed();
+    const input = screen.getByLabelText("快检答案输入");
+    fireEvent.change(input, { target: { value: "1/3" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(dialog).toHaveTextContent("先找最低次项。");
+    closed();
+    const toggle = screen.getByTestId("custom-check-review");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(container.querySelector("[data-wb-answer]")?.textContent).toContain("stackrel");
+    fireEvent.click(toggle);
+    closed();
+    fireEvent.change(input, { target: { value: "1/2" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(dialog).toHaveTextContent("答对了。");
+    expect(screen.getByTestId("custom-lecture-closure-slot")).toBeVisible();
+    fireEvent.change(input, { target: { value: "1" } });
+    closed();
+    const html = buildOfflineInteractiveHtml(test);
+    const offline = new DOMParser().parseFromString(html, "text/html");
+    const scene = JSON.parse(offline.querySelector("#lucern-offline-scene")!.textContent!);
+    const { quick_check: privateCheck, ...visible } = scene.frames[0];
+    expect(privateCheck.solution).toContain("stackrel");
+    expect(privateCheck.question).toContain(stem);
+    expect(JSON.stringify(visible)).not.toMatch(/剧透|old.wav|1\/2|stackrel/);
+    expect(html).toContain('document.createElement("details")');
+    expect(frame.narration.audio_url).toBe("old.wav");
+  });
+
   it("renders single-newline ### headings/lists without raw hashes, syncs native <dialog> close, retries failed pace, and aborts stale rapid pace switches", async () => {
     const onClose = vi.fn();
     const mdLecture = makeSampleLecture({
@@ -689,18 +752,21 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
       />,
     );
 
-    // 1) BoardMarkdownView parses single-newline ### heading as <h3>, never raw "###"
-    const board = screen.getByTestId("custom-lecture-board-cf1_board");
-    expect(board.querySelector("h3")).toHaveTextContent("导数与极值点精确推导");
-    expect(board.textContent).not.toContain("###");
-    expect(board.querySelector("ol")).not.toBeNull();
-    expect(board.querySelector("ul")).not.toBeNull();
+    expect(document.querySelector("[data-wb-answer]")).toBeNull();
+    expect(screen.getByTestId("custom-lecture-canvas")).not.toHaveTextContent("极大值");
 
     // 2) InlineQuickCheckCard accepts human-typed notation like "f'(x) = 3x² - 6x"
     const qcInput = screen.getByLabelText("快检答案输入");
     fireEvent.change(qcInput, { target: { value: "f'(x) = 3x² - 6x" } });
     fireEvent.submit(qcInput.closest("form")!);
     expect(screen.getByTestId("custom-lecture-quick-check")).toHaveTextContent("完全正确！");
+
+    // The original board, with its headings and lists, is available after checking.
+    const board = document.querySelector("[data-wb-answer]")!;
+    expect(board.querySelector("h3")).toHaveTextContent("导数与极值点精确推导");
+    expect(board.textContent).not.toContain("###");
+    expect(board.querySelector("ol")).not.toBeNull();
+    expect(board.querySelector("ul")).not.toBeNull();
 
     // 3) Switching to socratic fails 429 -> clicking banner Retry MUST retry socratic (not reverted standard!)
     fireEvent.click(screen.getByTestId("custom-lecture-pace-socratic"));

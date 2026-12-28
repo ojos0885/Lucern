@@ -39,6 +39,20 @@ it("clips only the clicked completed reply and retains its session and message i
   expect(JSON.stringify(saved)).not.toContain("prompt");
 });
 
+it("marks the saved reply only while its visible text still matches", () => {
+  const row = (content: string) => (
+    <ChatMessageList messages={[
+      { id: 1, role: "user", content: "Limit" },
+      { id: 2, parentMessageId: 1, role: "assistant", content },
+    ]} isStreaming={false} onRegenerateMessage={vi.fn()} onCopyAssistantMessage={vi.fn()}
+      savedReplies={new Map([["m2", "Saved draft"]])} onSaveReply={vi.fn()} />
+  );
+  const view = render(row("Saved draft"));
+  expect(screen.getByTestId("clip-reply-btn")).toHaveAccessibleName("Reply saved. Save again");
+  view.rerender(row("Revised solution"));
+  expect(screen.getByTestId("clip-reply-btn")).toHaveAccessibleName("Save reply to notebook");
+});
+
 it("keeps the direct search route usable after Escape and reopens with its query", () => {
   const open = vi.fn();
   const detach = subscribePaletteCommand(open);

@@ -118,6 +118,31 @@ def test_single_hint_keeps_the_question_and_caution_on_one_unsolved_operation():
     assert "same move" in en and "one question" in en
     assert "若选" in zh and "If using" in en
     assert "缺" in zh and "missing" in en
+    assert "追问也沿用" in zh and "关键系数留空" in zh
+    assert "switch methods" in en and "key coefficient" in en
+    # A request for help alone still permits a full walkthrough.
+    assert turn_reply_scope("Help me with the first problem.") != "hint"
+    assert turn_reply_scope("Help me with the first problem. Flag one pitfall.") == "hint"
+
+
+@pytest.mark.parametrize(
+    "lang,prompt,checks",
+    [
+        ("zh", ATTACHED, ("原式", "连减", "A−(B+C)", "尚未", "重复", "留空")),
+        (
+            "en",
+            "Help me work through the attached problem.",
+            ("expression", "A−(B+C)", "already", "unanswered"),
+        ),
+    ],
+)
+def test_attachment_preserves_the_target_and_reserves_a_new_operation(lang, prompt, checks):
+    # If a crop has no OCR text, the model can still see the expression.
+    for source in ("", r"题 1. $\lim_{x\to0}\frac{\cos(2x)-1-3x}{x}$"):
+        goal = single_hint_goal(prompt, lang, self_doubt=False, exercise_text=source)
+        assert all(cue in goal for cue in checks)
+        assert "cos(2x)" not in goal
+    assert "A−(B+C)" not in single_hint_goal("这段话的主题是什么？", lang, self_doubt=False)
 
 
 def test_coaching_a_review_distinguishes_a_legal_first_move_from_a_proven_limit():
@@ -466,6 +491,45 @@ def test_local_exercise_number_does_not_request_a_book():
             r"代 $x=0$ 后还是 $0/0$，尚未完成。",
             False,
         ),
+        (
+            ATTACHED,
+            "题面只有这一个条件，够用。我们盯着导数定义里的差商看 [p.1]：\n\n"
+            r"$$\frac{f(0+h)-f(0)}{h}$$"
+            "\n\n先把函数值代进去。只看右边容易漏掉另一侧。你会怎样去掉绝对值？",
+            False,
+        ),
+        (
+            ATTACHED,
+            "题目完整清晰，没有看不清的地方。原式照录：\n\n"
+            r"$$\lim_{x\to 0}\frac{e^{4x}-1-4x}{x^2}$$"
+            "\n\n先代入检查分子和分母。你会留到几阶？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"题目完整：条件是 \(x\to0\)，目标是求"
+            "\n\\[\n"
+            r"\lim_{x\to0}\frac{e^{4x}-1-4x}{x^2}"
+            "\n\\]\n[p.1]。\n\n"
+            r"易错点是把 \(u=4x\) 当成 \(u=x\)，这样会漏掉系数。"
+            "你会留到几阶？",
+            False,
+        ),
+        (
+            "分母是 4x³。我想用洛必达，先核对这一步，不要最终数值。",
+            r"洛必达的条件还要检查：$\frac{0}{0}$ 型，分子因被积函数连续而可导，"
+            r"导数为 $(e^{x^2}-1)\sin x$；分母导数 $4x^3$ 在 $x\ne0$ 时不为零。"
+            "导数比有极限吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"题干在 [p.1]：已知 $f(x)=|x|$，判断 $f$ 在 $x=0$ 处是否可导，并要求从导数定义出发。"
+            "先写差商。只算右边容易漏掉另一侧。你会怎样去掉绝对值？",
+            False,
+        ),
+        (ATTACHED, "判断函数在 $x=0$ 处是否可导。可得 $x=5$。", True),
+        (ATTACHED, "函数在 $x=0$ 处不可导。", True),
         (ATTACHED, r"察看 \(x=0\) 的去心邻域。分子分母各自可导吗？", False),
         (ATTACHED, r"这里会误把 $\dfrac00$ 当作使用洛必达法则的充分条件。", False),
         (ATTACHED, r"> 如果直接写“因为 $\dfrac00$，所以用洛必达”，这就是把结论当条件。", False),
@@ -609,3 +673,41 @@ def test_a_rejected_shortcut_cannot_mask_a_later_answer() -> None:
         shown = "".join(gate.feed(content[i : i + stride]) for i in range(0, len(content), stride))
         assert shown + gate.flush() == warning
         assert gate.tripped and gate.trip_offset == len(warning)
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "因此在零点不可导。",
+        "该选 B。",
+        "应串联 2900 Ω。",
+        "题目无解。",
+        "题目只有一个解。",
+        "这道题目的正确选项是 B。",
+        "由定义可知，该点是极小值。",
+        "按题目的条件可知，此处可导。",
+        "用导数的定义，左右极限不相等。",
+        "依题意，商为零。",
+        "根据条件，电阻应并联。",
+        "条件告诉我们函数在该点连续。",
+        r"算得 $\boxed{8}$。",
+        "8。",
+        "$$\\frac{1}{4}$$\n",
+        "极限就是 8。",
+        "换元后 $u=4$。",
+        "把 $u=4x$ 当成 $u=x$ 会漏掉系数。极限是 8。",
+        "\\[\n\\lim_{x\\to 0}\\frac{\\sin x}{x}=1\n\\]\n",
+    ],
+)
+def test_a_later_open_question_does_not_excuse_a_reveal(claim):
+    start = "题面只有这一个条件，够用。"
+    reply = start + claim + "下一步你会怎么做？"
+    for stride in (1, 17, len(reply)):
+        gate = StreamingSpoilerGate(
+            user_prompt=ATTACHED, guidance_policy="guided_flexible", requested_step=True
+        )
+        shown = "".join(gate.feed(reply[i : i + stride]) for i in range(0, len(reply), stride))
+        assert claim.strip() not in shown
+        shown += gate.flush()
+        assert gate.tripped and claim.strip() not in shown
+        assert shown == reply[: gate.trip_offset]

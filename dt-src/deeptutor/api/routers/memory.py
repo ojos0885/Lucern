@@ -735,7 +735,7 @@ def get_doc_lines(layer: str, key: str):
             {
                 "number": line.number,
                 "kind": line.kind,
-                "text": line.text,
+                "text": line.display_text,
                 "entry_id": line.entry_id,
                 "section": line.section,
             }

@@ -17,6 +17,7 @@ import {
   detectRequiredPyodidePackages,
   getPyodideIndexUrl,
   getPyodideKernelState,
+  isLocalPyodideIndexUrl,
   probePyodideIndexUrl,
   resetPyodideWorker,
   runPyodideCode,
@@ -45,6 +46,8 @@ export interface PyodideLabModeProps {
   code: string;
   onCodeChange: (code: string) => void;
   pressureLevel?: LabRuntimePressureLevel;
+  offlineAvailable?: boolean;
+  onRefreshRuntime?: () => void;
   onSwitchToMathMode?: () => void;
   result: PyodideRunResult | null;
   onResultChange: (result: PyodideRunResult | null) => void;
@@ -56,6 +59,8 @@ export default function PyodideLabMode({
   code,
   onCodeChange,
   pressureLevel = "NORMAL",
+  offlineAvailable,
+  onRefreshRuntime,
   onSwitchToMathMode,
   result,
   onResultChange,
@@ -75,6 +80,12 @@ export default function PyodideLabMode({
     getPyodideKernelState(),
   );
   const abortControllerRef = useRef<AbortController | null>(null);
+  const probeId = useRef(0);
+  const localSelected = isLocalPyodideIndexUrl(mirrorUrl);
+  const missingLocal = localSelected && !offlineAvailable;
+  useEffect(() => {
+    if (showMirrorDrawer || localSelected) onRefreshRuntime?.();
+  }, [showMirrorDrawer, localSelected, onRefreshRuntime]);
 
   useEffect(() => subscribePyodideKernelState(setKernelState), []);
   useLayoutEffect(() => () => abortControllerRef.current?.abort(), []);
@@ -114,6 +125,10 @@ export default function PyodideLabMode({
   // Security hardline: code is NEVER auto-executed on mount or prop update; user clicks Run.
   const handleRun = useCallback(async () => {
     if (busy || !code.trim()) return;
+    if (missingLocal) {
+      setShowMirrorDrawer(true);
+      return;
+    }
     const prevKernel = getPyodideKernelState();
     const isCold =
       prevKernel.status !== "ready" ||
@@ -156,7 +171,7 @@ export default function PyodideLabMode({
         setBusy(false);
       }
     }
-  }, [busy, code, detectedPackages, mirrorUrl, onResultChange, pressureLevel]);
+  }, [busy, code, detectedPackages, mirrorUrl, missingLocal, onResultChange, pressureLevel]);
 
   const handleStop = useCallback(() => {
     cancelRun();
@@ -166,7 +181,8 @@ export default function PyodideLabMode({
   const handleResetMemory = useCallback(() => {
     cancelRun();
     resetPyodideWorker();
-  }, [cancelRun]);
+    onRefreshRuntime?.();
+  }, [cancelRun, onRefreshRuntime]);
 
   const handleChecklistAction = useCallback(
     (action: ProgressRecoveryActionKind) => {
@@ -181,11 +197,12 @@ export default function PyodideLabMode({
 
   const handleSelectMirror = useCallback(
     async (candidate: string) => {
+      const request = ++probeId.current;
       setMirrorProbeStatus(t("lab.pyodide.probingMirror"));
       const probe = await probePyodideIndexUrl(candidate, 2000);
-      const saved = setPyodideIndexUrl(candidate);
-      setMirrorUrl(saved);
+      if (request !== probeId.current) return;
       if (probe.ok) {
+        setMirrorUrl(setPyodideIndexUrl(candidate));
         setMirrorProbeStatus(t("lab.pyodide.mirrorReady"));
       } else {
         setMirrorProbeStatus(t("lab.pyodide.mirrorUnreachable"));
@@ -285,7 +302,9 @@ export default function PyodideLabMode({
           <p className="text-[var(--muted-foreground)]">{t("lab.pyodide.isolationNotice")}</p>
           <div className="flex flex-wrap gap-1.5">
             {[
-              { label: t("lab.pyodide.mirrorLocal"), url: LOCAL_PYODIDE_INDEX_URL },
+              ...(offlineAvailable
+                ? [{ label: t("lab.pyodide.mirrorLocal"), url: LOCAL_PYODIDE_INDEX_URL }]
+                : []),
               { label: "jsDelivr CDN", url: DEFAULT_PYODIDE_INDEX_URL },
               { label: "Fastly jsDelivr", url: FASTLY_PYODIDE_INDEX_URL },
             ].map((opt) => (
@@ -303,12 +322,23 @@ export default function PyodideLabMode({
               </button>
             ))}
           </div>
+          {(offlineAvailable === false || missingLocal) && (
+            <p role="status" className="text-[var(--muted-foreground)]">
+              {t("lab.pyodide.localMissing")}
+            </p>
+          )}
           <div className="flex items-center gap-2">
             <input
               type="text"
               value={mirrorUrl}
-              onChange={(e) => setMirrorUrl(e.target.value)}
-              onBlur={() => setMirrorUrl(setPyodideIndexUrl(mirrorUrl))}
+              onChange={(e) => {
+                probeId.current++;
+                setMirrorProbeStatus(null);
+                setMirrorUrl(e.target.value);
+              }}
+              onBlur={() => {
+                if (!missingLocal) setMirrorUrl(setPyodideIndexUrl(mirrorUrl));
+              }}
               aria-label={t("lab.pyodide.mirrorInputAria")}
               className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 font-mono text-xs text-[var(--foreground)]"
             />

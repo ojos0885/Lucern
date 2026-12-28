@@ -17,7 +17,7 @@ import {
 } from "@/lib/learning-library";
 import { invalidateKnowledgeCaches } from "@/features/knowledge/api/catalog";
 import { useCreateRequest, requestedLearningCreation } from "@/components/learning/create-request";
-import { READING_MATERIALS, readingCollectionRoute, readingFolderRoute, readingMaterialRoute } from "@/lib/learning-routes";
+import { READING_MATERIALS, readingCollectionRoute, readingFolderRoute, readingMaterialRoute, requestedReadingUnit } from "@/lib/learning-routes";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 
 import dynamic from "next/dynamic";
@@ -371,7 +371,7 @@ export function MaterialLibraryPage() {
         );
       }
       const requestedMaterial = params.get('material');
-      const requestedUnit = params.get('unit') || params.get('page');
+      const requestedUnit = requestedReadingUnit(params);
       const requestedPage = params.get('page');
       const requestedBbox = params.get('bbox');
       const requestedBboxSpace = params.get('bboxSpace');

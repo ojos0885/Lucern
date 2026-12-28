@@ -13,6 +13,7 @@ import {
   SelectedRecord,
   getTypeColor,
 } from "@/lib/notebook-selection-types";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { useTranslation } from "react-i18next";
 
 interface NotebookSelectorProps {
@@ -202,12 +203,12 @@ export default function NotebookSelector({
                                           {record.type}
                                         </span>
                                         <span className="truncate text-[12px] text-[var(--foreground)]">
-                                          {record.title}
+                                          <InlineMathText text={record.title} inlineDisplayMath />
                                         </span>
                                       </div>
                                       {record.summary && (
                                         <p className="mt-1.5 line-clamp-2 text-[11px] leading-5 text-[var(--muted-foreground)]">
-                                          {record.summary}
+                                          <InlineMathText text={record.summary} inlineDisplayMath />
                                         </p>
                                       )}
                                     </div>

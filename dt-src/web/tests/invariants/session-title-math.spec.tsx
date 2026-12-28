@@ -76,3 +76,17 @@ it("leads with the chapter only for a matching course in compact recents", () =>
   rerender(<SessionList {...props} sessions={[{ ...session, content_workspace_id: "elsewhere" }]} />);
   expect(screen.getByText(displaySessionTitle(original, ""))).toBeVisible();
 });
+
+it("keeps already-clipped math legible in older sidebar titles without parsing dollar prices", () => {
+  const clipped = "求极限 $\\lim_{x \\to 0} \\frac{\\int_0^x (e^{t^2}-1)\\sin...";
+  expect(displaySessionTitle(clipped, "新对话")).toMatch(/^求极限 lim\(x → 0\).*∫\[0, x\].*…/);
+  const full = clipped.slice(0, -3) + " t\\,dt}{x^4}$";
+  expect(displaySessionTitle(full, "新对话")).toContain("exp(t²)");
+  expect(displaySessionTitle("$\\frac{x^{2}}{x^{3}}$", "New")).toBe("x²/x³");
+  expect(displaySessionTitle(full, "新对话")).toMatch(/^求极限 lim\(x → 0\).*∫\[0, x\].*\/x⁴$/);
+  expect(displaySessionTitle("积分 \\(\\int_0^1 x dx...", "New")).toBe("积分 ∫[0, 1] x dx…");
+  expect(displaySessionTitle(clipped, "新对话")).not.toMatch(/[$\\{}_]|frac/);
+  expect(displaySessionTitle("Price $25 and $35...", "Untitled")).toBe("Price $25 and $35...");
+  expect(displaySessionTitle("路径 C:\\temp\\work...", "新对话")).toBe("路径 C:\\temp\\work...");
+  expect(displaySessionTitle("原样保留 $x_1$", "新对话")).toBe("原样保留 x1");
+});

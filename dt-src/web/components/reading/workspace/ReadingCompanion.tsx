@@ -52,6 +52,8 @@ import { useResearchOutlineContinuation } from "@/hooks/useResearchOutlineContin
 import { buildChatOutline, scrollToChatTurn } from "@/lib/chat-outline";
 import { copyText } from "@/lib/clipboard";
 import { buildConversationNotebookSave } from "@/lib/conversation-notebook-save";
+import type { UnitKind } from "@/lib/reading-api";
+import { unitLabel } from "@/lib/reading-unit-label";
 import { setReadingViewport } from "@/lib/reading-turn-state";
 import type { ReadingLocatorStore } from "./reading-locator";
 import { ReadingLocatorRegion } from "./ReadingLocatorRegion";
@@ -231,6 +233,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   workspaceId,
   routeSessionId,
   material,
+  unit,
   activeConversation,
   linkedSessionIds,
   activeLocator,
@@ -255,6 +258,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   routeSessionId: string | null;
   /** The material currently open in the reader, if any. */
   material: ReadingLibraryMaterial | null;
+  unit?: UnitKind;
   activeConversation: ReadingConversation | null;
   /** Conversations pinned as extra context for every turn. */
   linkedSessionIds: string[];
@@ -414,7 +418,10 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     <button type="button" onClick={() => onJumpToLocator?.(page)}
       disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page })}
       className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground hover:text-primary">
-      {t(material?.render_mode === "pdf" ? "reader.margin.page" : "reader.margin.section", { page })}
+      {t("{{unit}} {{locator}}", {
+        unit: t(unitLabel(unit ?? (material?.render_mode === "pdf" ? "page" : "section"))),
+        locator: page,
+      })}
     </button>
   );
   const sectionCheckpointKey =

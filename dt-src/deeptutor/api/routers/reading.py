@@ -1169,9 +1169,15 @@ async def search_reading_content(
     catalog = _catalog()
 
     def _run_search() -> list[dict[str, Any]]:
+        from deeptutor.reading.fts_index import indexed_text_hits
+
         hits: list[dict[str, Any]] = []
         manifests = [m for m in store.list_materials() if _material_allowed(m.material_id)]
-        membership = catalog.collections_for_materials([m.material_id for m in manifests])
+        if not manifests:
+            return hits
+        material_ids = [m.material_id for m in manifests]
+        membership = catalog.collections_for_materials(material_ids)
+        indexed = indexed_text_hits(store, needle, set(material_ids), limit=limit)
         total_chars_scanned = 0
         max_total_chars = 2_000_000
         for manifest in manifests:
@@ -1222,7 +1228,10 @@ async def search_reading_content(
                     except Exception:
                         pass
 
-                # 3. Stream extracted document units (PDF pages / EPUB chapters / Markdown sections)
+                # 3. Use the scoped whole-book index first. Retain the bounded
+                # scan for partial terms and books without a ready index.
+                if not matched_snippet and mid in indexed:
+                    matched_page, matched_snippet = indexed[mid]
                 if not matched_snippet and total_chars_scanned < max_total_chars:
                     try:
                         unit_scanned = 0
@@ -1238,24 +1247,29 @@ async def search_reading_content(
                                 end = min(len(text_str), idx + len(needle) + 84)
                                 matched_snippet = " ".join(text_str[start:end].split())
                                 matched_page = int(locator) if isinstance(locator, int) else None
-                                # Resolve nearest preceding outline heading for this locator
-                                if outline_entries and matched_page is not None:
-                                    for entry in outline_entries:
-                                        eloc = getattr(entry, "locator", None)
-                                        if isinstance(eloc, int) and eloc <= matched_page:
-                                            matched_section = str(getattr(entry, "title", "") or "")
-                                        elif isinstance(eloc, int) and eloc > matched_page:
-                                            break
                                 break
-                    except Exception:
-                        pass
+                    except (OSError, ReadingError, UnicodeError):
+                        logger.debug(
+                            "Reading palette fallback skipped an unavailable source", exc_info=True
+                        )
+                if matched_page is not None and not matched_section:
+                    for entry in outline_entries:
+                        eloc = getattr(entry, "locator", None)
+                        if isinstance(eloc, int):
+                            if eloc > matched_page:
+                                break
+                            matched_section = str(getattr(entry, "title", "") or "")
             if matched_snippet:
                 if ws_id:
-                    href = f"/learning/reading/{ws_id}?material={mid}"
-                    if matched_page is not None:
-                        href += f"&locator={matched_page}"
+                    href = (
+                        f"/learning/reading/{quote(ws_id, safe='')}?material={quote(mid, safe='')}"
+                    )
+                elif matched_page is not None:
+                    href = f"/learning/reading/materials?material={quote(mid, safe='')}"
                 else:
                     href = f"/learning/reading/materials?search={quote(needle)}"
+                if matched_page is not None:
+                    href += f"&unit={matched_page}"
                 hits.append(
                     {
                         "material_id": mid,

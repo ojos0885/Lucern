@@ -120,7 +120,9 @@ def test_startup_zip_orders_stdlib_before_core_and_excludes_cold_subtrees(tmp_pa
         std_bytes_1 = zf.read(std_tok + ".pyc")
 
     # Mutating app code + shifting stdlib mtime must leave stdlib .pyc bytes bit-identical!
-    (core / "deeptutor" / "api" / "hello.py").write_text("MSG = 'v2-longer-edit'\n", encoding="utf-8")
+    (core / "deeptutor" / "api" / "hello.py").write_text(
+        "MSG = 'v2-longer-edit'\n", encoding="utf-8"
+    )
     os.utime(std / "std_sample.py", (1_700_000_000, 1_700_000_000))
     module.build(core, std, site, archive_timestamps=True)
     with zipfile.ZipFile(zip_path) as zf:
@@ -172,3 +174,44 @@ def test_packaged_math_workers_use_an_independent_relocatable_cache(tmp_path, mo
     finally:
         if isinstance(finder.archive, _WindowsBytecode):
             finder.archive.stream.close()
+
+
+def test_desktop_checks_the_staged_router_index_before_compilation():
+    # Check the payload after pruning, including --assemble. The checkout
+    # and a previously staged runtime can have different router sources.
+    script = Path(__file__).resolve().parents[2] / "apps/desktop/scripts/build-runtime.mjs"
+    assembly = script.read_text(encoding="utf-8").split("await pruneRuntime(", 1)[1]
+    before_compile, sep, _ = assembly.partition("compile-desktop-bytecode.py")
+    assert sep
+    check = [line for line in before_compile.splitlines() if "build_router_index.py" in line]
+    assert len(check) == 1
+    assert "run(python," in check[0] and "path.join(runtime," in check[0]
+    assert "core/scripts/build_router_index.py" in check[0] and "--check" in check[0]
+
+
+def test_desktop_release_gates_every_runtime_build_on_an_up_to_date_router_index():
+    import yaml
+
+    from deeptutor.api.router_index_fingerprint import validate_router_index
+
+    src = Path(__file__).resolve().parents[2]
+    validate_router_index(src / "deeptutor/api")
+    workflows = src.parent / ".github/workflows"
+    jobs = yaml.safe_load((workflows / "desktop-release.yml").read_bytes())["jobs"]
+    preflight = jobs["preflight"]
+    assert not preflight.get("continue-on-error")
+    checks = [
+        step
+        for step in preflight["steps"]
+        if "scripts/build_router_index.py --check" in step.get("run", "")
+    ]
+    assert len(checks) == 1 and "if" not in checks[0] and not checks[0].get("continue-on-error")
+    builders = [
+        job
+        for job in jobs.values()
+        if any("npm run build:runtime" in step.get("run", "") for step in job.get("steps", []))
+    ]
+    assert builders
+    for builder in builders:
+        needs = builder.get("needs", [])
+        assert "preflight" in ([needs] if isinstance(needs, str) else needs)

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import PickerHeader from "@/components/common/PickerHeader";
 import PickerShell from "@/components/common/PickerShell";
+import { unitLabel } from "@/lib/reading-unit-label";
 import {
   getMaterial,
   listMaterials,
@@ -168,7 +169,7 @@ export default function ReadingReferencePicker({
     return Array.from({ length: activeDetail.unit_count }, (_, index) => {
       const locator = index + 1;
       const fallback = t("{{unit}} {{locator}}", {
-        unit: t(activeDetail.unit),
+        unit: t(unitLabel(activeDetail.unit)),
         locator,
       });
       return {
@@ -463,7 +464,7 @@ export default function ReadingReferencePicker({
                           </span>
                           <span className="mt-0.5 block text-[11px] text-[var(--muted-foreground)]">
                             {t("{{unit}} {{locator}}", {
-                              unit: t(activeMaterial.unit),
+                              unit: t(unitLabel(activeMaterial.unit)),
                               locator: unit.locator,
                             })}
                           </span>
