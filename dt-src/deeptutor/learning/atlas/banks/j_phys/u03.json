@@ -1199,7 +1199,7 @@
           "kc_id": "j_phys.u03.t01.s4",
           "answer_type": "numeric",
           "prompt_zh": "利用两次标定的示数之差，求每格对应的实际温差。以摄氏度为单位，只填温差的数值。",
-          "action_zh": "$\\frac{100^\\circ\\text{C}}{ {t100} - ({t0}) } = \\frac{100}{ {span} } = {per_div}^\\circ\\text{C/格}$。",
+          "action_zh": "两次标定相差 ${t100}-({t0})={span}$ 格。每格对应的实际温差为 $\\frac{100}{{span}}\\,^\\circ\\text{C}={per_div}\\,^\\circ\\text{C}$。",
           "why_zh": "按题意，同一支温度计上每个等距小格对应相同的实际温差。用两个参考点的真实温差除以小格数。",
           "checker": "physics.check_thermal_calorimetry",
           "enforce_target_unit": false,
@@ -1232,7 +1232,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\frac{100^\\circ\\text{C}}{ {t100} - ({t0}) } = \\frac{100}{ {span} } = {per_div}^\\circ\\text{C/格}$。"
+              "prompt_zh": "两次标定相差 ${t100}-({t0})={span}$ 格。每格对应的实际温差为 $\\frac{100}{{span}}\\,^\\circ\\text{C}={per_div}\\,^\\circ\\text{C}$。"
             }
           ]
         },

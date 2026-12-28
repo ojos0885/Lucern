@@ -11627,7 +11627,7 @@
           "w_cross": "round(U * R2 / (R1 + R2), 2) if R1 != R2 else 1.5 * U"
         }
       },
-      "stem_zh_template": "将定值电阻 $R_1 = {R1}\\ \\Omega$ 与 $R_2 = {R2}\\ \\Omega$ 串联接入电压恒为 $U = {U}\\text{ V}$ 的电源两端。请先求串联电路的总电阻 $R_{\\text{总}}$ ，再根据串联电路特点求 $R_1$ 两端的电压 $U_1$（不能整除时，最终结果四舍五入到小数点后两位，单位为$\\text{V}$）。",
+      "stem_zh_template": "将定值电阻 $R_1 = {R1}\\ \\Omega$ 与 $R_2 = {R2}\\ \\Omega$ 串联接入电压恒为 $U = {U}\\text{ V}$ 的电源两端。请先求串联电路的总电阻 $R_{\\text{总}}$ ，再根据串联电路特点求 $R_1$ 两端的电压 $U_1$（小数超过两位时，四舍五入保留两位小数，单位为$\\text{V}$）。",
       "final_answer_template": "{U1} V",
       "steps": [
         {
@@ -11677,7 +11677,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u10.t10.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求 $R_1$ 两端电压（以 V 为单位，不能整除时最终结果四舍五入到小数点后两位）。",
+          "prompt_zh": "求 $R_1$ 两端电压（以 V 为单位，小数超过两位时，四舍五入保留两位小数）。",
           "action_zh": "$U_1=\\frac{{U}}{{R_tot}}\\times {R1}\\text{ V}$，按题意得 ${U1}\\text{ V}$。",
           "why_zh": "串联两电阻电流相同，所以 $U_1:U_2=R_1:R_2$。先保留分数，再按题意取最终结果。",
           "checker": "physics.check_dynamic_circuit_rheostat",
@@ -13458,7 +13458,7 @@
           "w_cross": "round(U * Rr / (R1 + Rr), 2) if Rr != R1 else 1.5 * U"
         }
       },
-      "stem_zh_template": "所有电表理想。在串联动态电路中，电源电压恒为 $U = {U}\\text{ V}$，定值电阻 $R_1 = {R1}\\ \\Omega$ 与滑动变阻器 $R_{\\text{滑}}$ 串联，电压表 $V_1$ 测 $R_1$ 两端电压，电压表 $V_2$ 测 $R_{\\text{滑}}$ 两端电压。当滑片移动使滑动变阻器接入阻值调至 $R_{\\text{滑}} = {Rr}\\ \\Omega$ 时，请先求电路中的电流 $I$，再求定值电阻 $R_1$ 两端的电压 $U_1$（单位：$\\text{V}$）。每步按题意填数值，不能整除时保留到小数点后两位。第二步用未取舍的电流计算。",
+      "stem_zh_template": "所有电表理想。在串联动态电路中，电源电压恒为 $U = {U}\\text{ V}$，定值电阻 $R_1 = {R1}\\ \\Omega$ 与滑动变阻器 $R_{\\text{滑}}$ 串联，电压表 $V_1$ 测 $R_1$ 两端电压，电压表 $V_2$ 测 $R_{\\text{滑}}$ 两端电压。当滑片移动使滑动变阻器接入阻值调至 $R_{\\text{滑}} = {Rr}\\ \\Omega$ 时，请先求电路中的电流 $I$，再求定值电阻 $R_1$ 两端的电压 $U_1$（单位：$\\text{V}$）。每步按题意填数值，小数超过两位时，四舍五入保留两位小数。第二步用未舍入的电流计算。",
       "final_answer_template": "{U1} V",
       "steps": [
         {
@@ -13466,8 +13466,8 @@
           "step_index": 1,
           "kc_id": "j_phys.u10.t12.s1",
           "answer_type": "numeric",
-          "prompt_zh": "求此时通过电路的电流，以安为单位填数值，不能整除时保留到小数点后两位。",
-          "action_zh": "$R_\\text{总}=({R1}+{Rr})\\ \\Omega={R_tot}\\ \\Omega$，$I=\\frac{{U}}{{R_tot}}\\text{ A}$，按题意填 {I_A}。",
+          "prompt_zh": "求此时通过电路的电流，以安为单位填数值，小数超过两位时，四舍五入保留两位小数。",
+          "action_zh": "$R_\\text{总}=({R1}+{Rr})\\ \\Omega={R_tot}\\ \\Omega$。用电源电压除以总电阻，$I=\\frac{{U}}{{R_tot}}\\,\\text{A}$，按题意得 ${I_A}\\,\\text{A}$。",
           "why_zh": "两电阻串联，所求电流由电源电压和回路总阻值确定。",
           "checker": "physics.check_dynamic_circuit_rheostat",
           "enforce_target_unit": false,
@@ -13499,7 +13499,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$R_\\text{总}=({R1}+{Rr})\\ \\Omega={R_tot}\\ \\Omega$，$I=\\frac{{U}}{{R_tot}}\\text{ A}$，按题意填 {I_A}。"
+              "prompt_zh": "$R_\\text{总}=({R1}+{Rr})\\ \\Omega={R_tot}\\ \\Omega$。用电源电压除以总电阻，$I=\\frac{{U}}{{R_tot}}\\,\\text{A}$，按题意得 ${I_A}\\,\\text{A}$。"
             }
           ]
         },
@@ -13508,8 +13508,8 @@
           "step_index": 2,
           "kc_id": "j_phys.u10.t12.s1",
           "answer_type": "numeric",
-          "prompt_zh": "求 $R_1$ 两端的电压，以伏为单位填数值，不能整除时保留到小数点后两位。",
-          "action_zh": "用未取舍的电流计算，$U_1=\\frac{{U}}{{R_tot}}\\times {R1}\\text{ V}$，按题意填 {U1}。",
+          "prompt_zh": "求 $R_1$ 两端的电压，以伏为单位填数值，小数超过两位时，四舍五入保留两位小数。",
+          "action_zh": "把未舍入的电流代入 $U_1=IR_1$，得 $U_1=\\frac{{U}}{{R_tot}}\\times {R1}\\,\\text{V}$，按题意得 ${U1}\\,\\text{V}$。",
           "why_zh": "用定值电阻和流过它的电流求分压。滑片移动使电流改变时，恒压条件还给出 $\\Delta U_2=-\\Delta U_1$。",
           "checker": "physics.check_dynamic_circuit_rheostat",
           "enforce_target_unit": false,
@@ -13542,7 +13542,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "用未取舍的电流计算，$U_1=\\frac{{U}}{{R_tot}}\\times {R1}\\text{ V}$，按题意填 {U1}。"
+              "prompt_zh": "把未舍入的电流代入 $U_1=IR_1$，得 $U_1=\\frac{{U}}{{R_tot}}\\times {R1}\\,\\text{V}$，按题意得 ${U1}\\,\\text{V}$。"
             }
           ]
         }
