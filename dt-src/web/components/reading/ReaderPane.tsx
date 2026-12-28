@@ -96,6 +96,7 @@ import {
 import { ReaderSearchBar } from "./ReaderSearchBar";
 import { useReadingStudioCopy } from "@/hooks/useReadingStudioCopy";
 import { scopedUrl } from "@/lib/workspace-scope";
+import { useActiveWorkspaceId } from "@/hooks/useActiveWorkspaceId";
 import { citationTargetFromHref } from "@/lib/reading-citations";
 import {
   fetchExport,
@@ -287,6 +288,9 @@ export function ReaderPane({
 }: ReaderPaneProps) {
   const { t, i18n } = useTranslation();
   const appShell = useOptionalAppShell();
+  // The reader route identifies a set of open tabs. Material links and the
+  // subject catalog belong to the content workspace ("" means General).
+  const contentWorkspaceId = useActiveWorkspaceId();
   const { effectiveUiPreset } = useCognitiveProfile();
   // Document + annotations live in the provider (workspace layout), so they
   // survive the remount that sending the first message causes.
@@ -2985,8 +2989,8 @@ export function ReaderPane({
             )}
             {material && (
               <TextbookKcBridgeChip
-                key={`${workspaceId ?? ""}:${material.material_id}`}
-                workspaceId={workspaceId}
+                key={`${contentWorkspaceId}:${material.material_id}`}
+                workspaceId={contentWorkspaceId}
                 materialId={material.material_id}
                 currentLocator={activePaneLocator}
                 materialTitle={material.title || material.filename}
