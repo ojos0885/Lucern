@@ -74,8 +74,7 @@
       ],
       "misconception_codes": [
         "ul_subspace_zero_closure",
-        "ul_lin_space_axiom_or_union",
-        "domain_boundary_omitted"
+        "ul_lin_space_axiom_or_union"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -432,8 +431,7 @@
       ],
       "misconception_codes": [
         "ul_lin_map_affine_shift_trap",
-        "ul_subspace_zero_closure",
-        "converse_confusion"
+        "ul_subspace_zero_closure"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -968,8 +966,7 @@
       ],
       "misconception_codes": [
         "ul_subspace_zero_closure",
-        "ul_ker_im_direct_sum_assume",
-        "converse_confusion"
+        "ul_ker_im_direct_sum_assume"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1273,8 +1270,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "ul_svd_uv_same_basis_err",
-        "ul_orthog_vec_norm_not_unit",
-        "domain_boundary_omitted"
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1401,8 +1397,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "ul_svd_singular_vs_eigval",
-        "ul_svd_uv_same_basis_err",
-        "domain_boundary_omitted"
+        "ul_svd_uv_same_basis_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

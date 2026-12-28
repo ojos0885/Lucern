@@ -173,8 +173,7 @@
       ],
       "misconception_codes": [
         "ul_quad_form_offdiag_half",
-        "ul_mat_transpose_entry_err",
-        "formula_misapplied"
+        "ul_mat_transpose_entry_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -220,8 +219,7 @@
       ],
       "misconception_codes": [
         "ul_quad_form_offdiag_half",
-        "ul_rank_ineq_dir_err",
-        "domain_boundary_omitted"
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -734,8 +732,7 @@
       ],
       "misconception_codes": [
         "ul_quad_orthog_vs_congruence_eigen",
-        "ul_quad_congruence_vs_sim",
-        "sign_inversion"
+        "ul_quad_congruence_vs_sim"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -875,8 +872,7 @@
       ],
       "misconception_codes": [
         "ul_quad_orthog_vs_congruence_eigen",
-        "ul_quad_congruence_vs_sim",
-        "domain_boundary_omitted"
+        "ul_quad_congruence_vs_sim"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -969,8 +965,7 @@
       ],
       "misconception_codes": [
         "ul_quad_canonical_vs_standard",
-        "ul_lagrange_transform_singular",
-        "sign_inversion"
+        "ul_lagrange_transform_singular"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1107,8 +1102,7 @@
       ],
       "misconception_codes": [
         "ul_pos_def_diag_only_suff",
-        "ul_quad_congruence_vs_sim",
-        "domain_boundary_omitted"
+        "ul_quad_congruence_vs_sim"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1249,8 +1243,7 @@
       ],
       "misconception_codes": [
         "ul_pos_def_sylvester_err",
-        "ul_pos_def_diag_only_suff",
-        "domain_boundary_omitted"
+        "ul_pos_def_diag_only_suff"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1526,8 +1519,7 @@
       ],
       "misconception_codes": [
         "ul_quad_orthog_vs_congruence_eigen",
-        "ul_orthog_vec_norm_not_unit",
-        "domain_boundary_omitted"
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1641,8 +1633,7 @@
       ],
       "misconception_codes": [
         "ul_quad_canonical_vs_standard",
-        "ul_quad_congruence_vs_sim",
-        "domain_boundary_omitted"
+        "ul_quad_congruence_vs_sim"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1747,8 +1738,7 @@
       ],
       "misconception_codes": [
         "ul_pos_def_sylvester_err",
-        "ul_neg_def_sylvester_sign_err",
-        "domain_boundary_omitted"
+        "ul_neg_def_sylvester_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1795,8 +1785,7 @@
       ],
       "misconception_codes": [
         "ul_semidef_leading_minor_trap",
-        "ul_ata_rank_posdef_mix",
-        "domain_boundary_omitted"
+        "ul_ata_rank_posdef_mix"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

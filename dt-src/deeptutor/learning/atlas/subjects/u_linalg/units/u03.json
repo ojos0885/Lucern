@@ -31,8 +31,7 @@
       ],
       "misconception_codes": [
         "ul_elem_mat_left_right",
-        "ul_mat_scalar_entry_partial",
-        "domain_boundary_omitted"
+        "ul_mat_scalar_entry_partial"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -343,8 +342,7 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_elem_mat_left_right",
-        "domain_boundary_omitted"
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -434,8 +432,7 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_row_col_ops_mixed",
-        "converse_confusion"
+        "ul_row_col_ops_mixed"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -489,8 +486,7 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_rref_pivot_not_cleared",
-        "domain_boundary_omitted"
+        "ul_rref_pivot_not_cleared"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -577,8 +573,7 @@
       ],
       "misconception_codes": [
         "ul_rref_pivot_not_cleared",
-        "ul_row_col_ops_mixed",
-        "domain_boundary_omitted"
+        "ul_row_col_ops_mixed"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -756,8 +751,7 @@
       ],
       "misconception_codes": [
         "ul_row_col_ops_mixed",
-        "ul_elem_mat_left_right",
-        "converse_confusion"
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -934,8 +928,7 @@
       ],
       "misconception_codes": [
         "ul_rank_minor_partial_check",
-        "ul_elem_mat_left_right",
-        "converse_confusion"
+        "ul_elem_mat_left_right"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1158,8 +1151,7 @@
       ],
       "misconception_codes": [
         "ul_rank_minor_partial_check",
-        "ul_param_row_div_zero_branch",
-        "domain_boundary_omitted"
+        "ul_param_row_div_zero_branch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1381,8 +1373,7 @@
       ],
       "misconception_codes": [
         "ul_rank_sum_ineq_swap",
-        "ul_rank_ineq_dir_err",
-        "formula_misapplied"
+        "ul_rank_ineq_dir_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1426,8 +1417,7 @@
       ],
       "misconception_codes": [
         "ul_rank_ineq_dir_err",
-        "ul_zero_divisor_cancel",
-        "domain_boundary_omitted"
+        "ul_zero_divisor_cancel"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",

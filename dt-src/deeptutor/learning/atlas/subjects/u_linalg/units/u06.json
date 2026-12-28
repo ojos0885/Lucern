@@ -43,8 +43,7 @@
       ],
       "misconception_codes": [
         "ul_inner_prod_vec_vs_scalar",
-        "ul_matmul_dim_mismatch",
-        "domain_boundary_omitted"
+        "ul_matmul_dim_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -274,8 +273,7 @@
       ],
       "misconception_codes": [
         "ul_cauchy_schwarz_eq_cond",
-        "ul_norm_triangle_sq_drop",
-        "domain_boundary_omitted"
+        "ul_norm_triangle_sq_drop"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -645,8 +643,7 @@
       ],
       "misconception_codes": [
         "ul_orthog_vec_norm_not_unit",
-        "ul_gram_schmidt_proj_err",
-        "sign_inversion"
+        "ul_gram_schmidt_proj_err"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1060,8 +1057,7 @@
       ],
       "misconception_codes": [
         "ul_orthog_det_only_plus1",
-        "ul_orthog_vec_norm_not_unit",
-        "domain_boundary_omitted"
+        "ul_orthog_vec_norm_not_unit"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
@@ -1162,8 +1158,7 @@
       ],
       "misconception_codes": [
         "ul_proj_matrix_idempotent_err",
-        "ul_inv_trans_order_keep",
-        "domain_boundary_omitted"
+        "ul_inv_trans_order_keep"
       ],
       "verifier_binding": {
         "plugin": "u_linalg",
