@@ -2536,6 +2536,156 @@ def test_real_placement_and_shared_fallback_twenty_seeds(subject):
                     assert _followup(kid, "s1", code)
 
 
+class _RecordedChoices(random.Random):
+    """只记录真实随机选择所经的分支，保留普通种子的可复现性。"""
+
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.route = []
+
+    def choice(self, seq):
+        index = super().choice(range(len(seq)))
+        self.route.append((len(seq), index))
+        return seq[index]
+
+
+def _reachable_examples(generate, unseen):
+    # Branch lengths may depend on earlier choices. Every newly discovered
+    # prefix adds all its possible child indices to the pending set.
+    pending = {()}
+    widths = {}
+    for seed in range(40000):
+        rng = _RecordedChoices(seed)
+        item = generate(rng, unseen=unseen)
+        path = ()
+        for width, index in rng.route:
+            if path not in widths:
+                widths[path] = width
+                pending.discard(path)
+                pending.update(path + (j,) for j in range(width))
+            assert widths[path] == width, (generate.__name__, path)
+            path += (index,)
+        if path in pending:
+            pending.remove(path)
+            assert item == generate(random.Random(seed), unseen=unseen)
+            yield seed, item
+        if not pending:
+            return
+    pytest.fail(f"{generate.__name__} unseen={unseen} still missing {len(pending)} branches")
+
+
+_INLINE_MATH = re.compile(r"(?<!\\)(\$\$?)(.+?)(?<!\\)\1|\\\((.+?)\\\)|\\\[(.+?)\\\]", re.S)
+_LOOSE_MATH = re.compile(r"(?<!\\)\$|\\(?:[a-zA-Z]+|[()[\]])")
+
+
+def _check_math_delimiters(text, tag):
+    outside = _INLINE_MATH.sub(" ", text)
+    assert not _LOOSE_MATH.search(outside), (tag, text)
+
+
+@pytest.mark.parametrize("subject,minimum", [(J, 1014), (H, 1464)])
+def test_every_diagnostic_branch_including_tuple_fields(subject, minimum):
+    """遍历分支并检查公式边界。严格渲染由真实 Node KaTeX 另行验证。"""
+    count = 0
+    for kid, generate in KC_TEMPLATE_REGISTRY.items():
+        if not kid.startswith(subject + "."):
+            continue
+        for unseen in (False, True):
+            for seed, item in _reachable_examples(generate, unseen):
+                tag = (kid, unseen, seed)
+                count += 1
+                assert len(item.steps_zh) == len(set(item.steps_zh)) == 3, tag
+                assert len(item.distractors) == 3, tag
+                for field in (
+                    item.stem_zh,
+                    item.stem_en,
+                    item.correct_zh,
+                    item.correct_en,
+                    item.explanation_zh,
+                    item.explanation_en,
+                    *item.steps_zh,
+                    *(text for zh, en, _ in item.distractors for text in (zh, en)),
+                ):
+                    assert field, tag
+                    _check_math_delimiters(field, tag)
+                for step in item.steps_zh[:2]:
+                    assert _plain(item.correct_zh) not in _plain(step), (tag, step, item.correct_zh)
+    assert count >= minimum
+
+
+@pytest.mark.parametrize("seed,peak", [(0, 311), (1, 220)])
+def test_ac_cycle_square_and_signed_net_charge(seed, peak):
+    item = KC_TEMPLATE_REGISTRY["h_phys.u11.t02.s1"](random.Random(seed), unseen=False)
+    assert f"{peak} V" in item.stem_zh
+    square = Fraction(peak**2, 2)
+    value = (
+        str(square.numerator)
+        if square.denominator == 1
+        else rf"\frac{{{square.numerator}}}{{{square.denominator}}}"
+    )
+    for line in (item.correct_zh, item.steps_zh[2]):
+        _check_math_delimiters(line, (seed, peak))
+        assert value + r"\text{ V}^2" in line and "有向平均电流" in line
+
+
+@pytest.mark.parametrize(
+    "seed,medium,trend", [(1, "纯水", "不变"), (0, "盐水", "上升"), (5, "石块", "下降")]
+)
+def test_floating_ice_displaced_volume_after_melting(seed, medium, trend):
+    item = KC_TEMPLATE_REGISTRY["j_phys.u07.t12.s2"](random.Random(seed), unseen=False)
+    assert medium in item.stem_zh
+    assert "液面" + trend in item.correct_zh and "液面" + trend in item.steps_zh[-1]
+    # Masses in g, volumes in cm³. Ice is initially afloat. The submerged
+    # stone no longer displaces its own weight of water after melting.
+    stone = 6 if medium == "石块" else 0
+    density = Fraction(6, 5) if medium == "盐水" else Fraction(1)
+    before = (120 + stone) / density
+    after = 120 + Fraction(stone, 3)
+    assert ("不变" if before == after else "上升" if after > before else "下降") == trend
+    if not stone:
+        assert not any("石块" in t or "杂质" in t for t in item.steps_zh)
+
+
+@pytest.mark.parametrize(
+    "kid,seed",
+    [
+        ("j_phys.u01.t01.s2", 0),
+        ("j_phys.u07.t12.s2", 1),
+        ("h_phys.u01.t01.s2", 0),
+        ("h_phys.u07.t02.s3", 2),
+    ],
+)
+def test_reveal_cannot_count_as_independent_mastery(kid, seed):
+    runtime = StepScaffoldRuntime(registry=get_atlas_registry())
+    view = runtime.start_session(
+        atlas_kc_id=kid, mode="L1", seed=seed, session_id="before-" + kid, language="zh"
+    )
+    sid = "after-" + kid
+    independent = runtime.start_session(
+        atlas_kc_id=kid, mode="L2", seed=seed, session_id=sid, language="zh"
+    )
+    assert not independent["can_use_hints"] and independent["unseen"]
+    assert _plain(view["stem_zh"]) != _plain(independent["stem_zh"])
+    spec = runtime._sessions[sid][1]
+    demo = runtime.reveal_worked_example(sid, reason="compare_method")
+    assert not demo["mutates_verified_mastered"] and not demo["mutates_fsrs"]
+    assert _plain(demo["final_answer_markdown"]) == _plain(spec.final_answer)
+    for step, worked in zip(spec.steps, demo["worked_example_steps"], strict=True):
+        md = worked["derivation_markdown"]
+        _check_math_delimiters(md, (kid, step.step_id))
+        shown = (
+            step.options[step.expected_answer]
+            if step.answer_type == "choice"
+            else step.expected_answer
+        )
+        assert _plain(shown) in _plain(md)
+        result = runtime.submit_step(
+            session_id=sid, step_id=step.step_id, answer=step.expected_answer, confidence="certain"
+        )
+        assert result["is_correct"]
+    assert result["session_completed"] and not result["independent_pass"]
+
+
 @pytest.mark.parametrize(
     "kid,bad_diag,diag_right,wrong,code,practice,transfer",
     [
