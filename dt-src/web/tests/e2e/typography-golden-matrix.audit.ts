@@ -152,17 +152,37 @@ test("Desktop formula cards fit short sums and still scroll long matrices", asyn
   ].join("\n"));
   const displays = prose.locator(".katex-display");
   await expect(displays).toHaveCount(3);
-  await displays.evaluateAll(async nodes => {
+  const overflow = await displays.evaluateAll(async nodes => {
     await document.fonts.ready;
-    for (const node of nodes) {
-      const card = node.closest<HTMLElement>(".dt-math-display")!;
-      card.style.inlineSize = "fit-content";
-      card.style.maxInlineSize = "320px";
+    // The two small equations use the whiteboard's centered FitFormulaBox,
+    // outside prose typography. Keep the long matrix in its reading column.
+    const widths: number[][] = [];
+    for (const node of nodes.slice(0, 2)) {
+      const view = document.createElement("div");
+      view.style.cssText = "display:flex;justify-content:center;overflow:hidden;width:320px;font-size:16.5px;text-align:center";
+      const content = document.createElement("div");
+      content.className = "inline-block shrink-0";
+      const math = document.createElement("span");
+      const card = document.createElement("span");
+      card.className = "dt-math-display group relative block max-w-full";
+      card.append(node.cloneNode(true));
+      math.append(card);
+      content.append(math);
+      view.append(content);
+      document.body.append(view);
+      const display = view.querySelector<HTMLElement>(".katex-display")!;
+      for (const scale of [1, 1.25, 1.5]) {
+        view.style.zoom = String(scale);
+        widths.push([scale, display.clientWidth, display.scrollWidth - display.clientWidth]);
+      }
+      view.remove();
     }
+    return widths;
   });
-  for (const short of [displays.nth(0), displays.nth(1)]) {
-    expect(await short.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
-  }
+  expect(overflow.filter(([, width, excess]) => width === 0 || excess > 0)).toEqual([]);
+  await displays.last().evaluate(el => {
+    el.closest<HTMLElement>(".dt-math-display")!.style.maxInlineSize = "320px";
+  });
   expect(await displays.last().evaluate(el => {
     el.scrollLeft = el.scrollWidth;
     return el.scrollLeft > 0 && getComputedStyle(el).overflowX === "auto";
