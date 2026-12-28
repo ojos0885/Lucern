@@ -2997,6 +2997,906 @@ def test_forced_period_and_free_period_are_independent():
         assert math.isclose(float(_response(travel).split()[0]), 4 * amp * frequency * 2)
 
 
+def _magnitude(label, unit):
+    s = _plain(label)
+    if s == "0":
+        return Fraction(0)
+    assert s.endswith(unit), s
+    return Fraction(s.removesuffix(unit))
+
+
+def test_frame_gaps_and_stopped_car_in_a_recording_window():
+    frames = (1, 2, 5 - 1, 15 - 10, 3 * (3 - 1))
+    for i, row, _ in _cases(_senior_specs("u01.t03.s1")[1]):
+        if i < 0:
+            assert "只知道电压" in row["stem_zh"] and "尚缺实际打点频率" in _final(row)
+            continue
+        assert "每秒等时拍摄50帧" in row["stem_zh_template"]
+        n = frames[i]
+        assert _magnitude(_final(row), "s") == Fraction(n, 50)
+        for count in (n - 1, n + 1):
+            _wrong_choice(row["steps"][-1], f"{count/50:g} s", "hp_ticker_period_count_err")
+    windows = set()
+    for i, row, _ in _cases(_senior_specs("u01.t07.s2")[1]):
+        if i < 0:
+            # From v²/2x, then run the last second backwards.
+            assert "12 m/s" in row["stem_zh"] and "24 m" in row["stem_zh"]
+            assert _magnitude(_final(row), "m") == Fraction(12**2, 4 * 24)
+            continue
+        stem = row["stem_zh_template"]
+        assert "10 m/s" in stem and "5 s时恰好停下" in stem
+        a, b = map(int, re.search(r"窗口从(\d+)(?: s)?到(\d+) s", stem).groups())
+        distance = max(0, 5 - a) ** 2 - max(0, 5 - b) ** 2
+        assert _magnitude(_final(row), "m") == distance
+        windows.add((a < 5, b > 5))
+    assert windows == {(True, True), (True, False), (False, True)}
+
+
+def test_scale_reading_and_two_block_unilateral_contact():
+    for i, row, _ in _cases(_senior_specs("u02.t01.s2")[1]):
+        if i < 0:
+            assert "仍与桌面相切" in row["stem_zh"] and "临界" in _final(row)
+            continue
+        stem = row["stem_zh_template"]
+        loads = list(map(int, re.findall(r"(\d+) N", stem)))
+        weight = loads[0]
+        pull = 0 if "尚未" in stem else loads[1]
+        assert _magnitude(_final(row), "N") == max(0, weight - pull)
+        if pull > weight:
+            assert "已提离" in stem
+            _wrong_choice(row["steps"][-1], f"{pull-weight} N", "hp_normal_force_dir_err")
+    states = set()
+    for i, row, _ in _cases(_senior_specs("u03.t08.s4")[1]):
+        if i < 0:
+            assert "30 N" in row["stem_zh"] and "下块0.5 kg" in row["stem_zh"]
+            assert _magnitude(_final(row), "N") == 30 / (1 + 0.5)
+            continue
+        stem = row["stem_zh_template"]
+        assert "质量各1 kg" in stem and "无黏附" in stem and "静平衡" in stem
+        pull = int(re.search(r"上拉(\d+) N", stem)[1])
+        # The spring still pushes up by 20 N. If unconstrained, the upper
+        # block would accelerate at pull-10 and the lower one at 20-10.
+        need = Fraction((20 - 10) - (pull - 10), 2)
+        states.add((need > 0) - (need < 0))
+        contact = _magnitude(_final(row), "N")
+        assert contact == max(0, need)
+        a_top = pull + contact - 10
+        a_base = 20 - 10 - contact
+        assert a_top >= a_base and contact * (a_top - a_base) == 0
+        if need < 0:
+            tip = _wrong_choice(row["steps"][-1], f"{10-pull} N", "domain_boundary_omitted")
+            assert "拉住" in tip and "无黏附" in tip
+    assert states == {-1, 0, 1}
+
+
+def test_reverse_entry_belt_separates_rest_and_no_slip():
+    v0, belt, acc = -2, 2, 2
+    stop = -v0 / acc
+    stick = (belt - v0) / acc
+    assert 0 < stop < stick
+
+    def position(t):
+        return t * (v0 + acc * t / 2)
+
+    left = abs(position(stop))
+    net = position(stick)
+    path = left + abs(net - position(stop))
+    mark = belt * stick - net
+    lengths = (abs(net), left, path, belt * stop - position(stop), mark)
+    assert len(set(lengths)) == 5
+    for i, row, _ in _cases(_senior_specs("u03.t09.s3")[1]):
+        if i < 0:
+            assert "带右移6 m" in row["stem_zh"] and "块净右移1 m" in row["stem_zh"]
+            assert _magnitude(_final(row), "m") == 6 - 1
+            continue
+        stem = row["stem_zh_template"]
+        assert "向左2 m/s" in stem and "向右匀速2 m/s" in stem and "向右2 m/s²" in stem
+        assert _magnitude(_final(row), "m") == lengths[i]
+        if "划痕" in stem:
+            last = row["steps"][-1]
+            _wrong_choice(last, f"{path:g} m", "hp_disp_vs_dist_scalar_err")
+            tip = _wrong_choice(last, f"{net:g} m", "hp_conveyor_scratch_vs_disp")
+            assert "对地速度" in tip and "相对速度" in tip
+
+
+def test_inclined_belt_friction_at_and_beyond_the_limit():
+    regimes = set()
+    for i, row, _ in _cases(_senior_specs("u03.t09.s4")[1]):
+        if i < 0:
+            assert "相对匀速斜带向下滑" in row["stem_zh"]
+            assert _magnitude(_final(row), "m/s^2") == (12 - 0.75 * 16) / 2
+            continue
+        stem = row["stem_zh_template"]
+        assert "已达相同速度" in stem and "分量6 N" in stem and "法向力8 N" in stem
+        static, kinetic = map(
+            Fraction, re.search(r"静摩擦因数([\d.]+)，动摩擦因数([\d.]+)", stem).groups()
+        )
+        limit = 8 * static
+        regimes.add((limit > 6) - (limit < 6))
+        required = 6 if limit >= 6 else 8 * kinetic
+        assert _plain(_final(row)) == f"向上{float(required):g}N"
+        last = row["steps"][-1]
+        _wrong_choice(last, f"向下{float(required):g} N", "hp_fric_dir_vs_motion_dir")
+        if limit == 6:
+            _wrong_choice(last, f"向上{float(8*kinetic):g} N", "hp_static_vs_kinetic_fric")
+    assert regimes == {-1, 0, 1}
+
+
+def test_equal_component_constraint_and_projectile_photo_timing():
+    for i, row, _ in _cases(bank(H)["h_phys.u04.t01.s4"]):
+        if i < 0:
+            assert "收绳1 m/s" in row["stem_zh"] and "60°" in row["stem_zh"]
+            assert math.isclose(float(_magnitude(_final(row), "m/s")) * math.cos(math.pi / 3), 1)
+            continue
+        speed, angle = ((2 * math.sqrt(3), 30), (2 * math.sqrt(2), 45), (2, 60), (1, 90), (4, 120))[
+            i
+        ]
+        assert math.isclose(
+            float(_magnitude(_final(row), "m/s")),
+            speed * math.cos(math.radians(angle)),
+            abs_tol=1e-12,
+        )
+        if angle == 30:
+            assert "2√3" in row["stem_zh_template"]
+            _wrong_choice(row["steps"][-1], "+√3 m/s", "formula_misapplied")
+    for family, spec in enumerate(_senior_specs("u04.t02.s2")[:2]):
+        for i, row, _ in _cases(spec):
+            if i < 0:
+                expected = "中间一段可能少标了一帧" if family else "与恒定水平速度相符且未漏标"
+                assert ("4、8、4格" in row["stem_zh"]) == bool(family)
+                assert _final(row) == expected
+                continue
+            s = row["stem_zh_template"]
+            assert "10 m/s²" in s
+            if "每格" in s:
+                size, first, last = map(
+                    int, re.search(r"每格边长(\d+) cm，前后为(\d+)格和(\d+)格", s).groups()
+                )
+                dy = (last - first) * size
+            else:
+                first, last = map(Fraction, re.search(r"([\d.]+) cm和([\d.]+) cm", s).groups())
+                dy = last - first
+            interval = math.sqrt(dy / 100 / 10)
+            if family:
+                assert math.isclose(float(_magnitude(_final(row), "s")), interval)
+                _wrong_choice(row["steps"][-1], f"{interval*2:g} s", "hp_ticker_period_count_err")
+            else:
+                dx = float(re.search(r"每段水平(\d+) cm", s)[1]) / 100
+                vx = dx / interval
+                assert math.isclose(float(_magnitude(_final(row), "m/s")), vx)
+                _wrong_choice(row["steps"][-1], f"{vx/2:g} m/s", "hp_diff_method_odd_drop")
+
+
+def _contexts(suffix):
+    for i, row, _ in _cases(_senior_specs(suffix)[1]):
+        if i >= 0:
+            yield row["stem_zh_template"].replace("−", "-"), row, row["steps"][-1]
+
+
+def test_signed_area_and_chain_centre_of_mass():
+    for s, row, last in _contexts("u05.t01.s4"):
+        a, b, x = map(int, re.search(r"从(-?\d+) N.至?到?(-?\d+) N，前进(\d+) m", s).groups())
+        # Integral of a linear force, including pieces below the x-axis.
+        work = Fraction(a + b, 2) * x
+        assert _magnitude(_final(row), "J") == work
+        if a * b < 0:
+            crossing = Fraction(x * abs(a), abs(b - a))
+            total = (abs(a) * crossing + abs(b) * (x - crossing)) / 2
+            assert total > abs(work)
+            label = f"{float(total):g} J" if total.denominator <= 2 else f"约{float(total):.3g} J"
+            _wrong_choice(last, label, "hp_work_angle_cos_omitted")
+    lengths = set()
+    for s, row, last in _contexts("u05.t03.s3"):
+        assert "均匀细链长4 m，重8 N" in s
+        x = Fraction(re.search(r"垂长([\d.]+) m", s)[1])
+        lengths.add(x)
+        drop = x / 4 * x / 2
+        work = 8 * drop
+        assert _magnitude(_final(row), "J") == work
+        _wrong_choice(last, f"{float(-work):g} J", "hp_vector_sign_unassigned")
+        _wrong_choice(last, f"{float(2*work):g} J", "hp_disp_vs_dist_scalar_err")
+    assert lengths == {Fraction(1, 2), 1, 2, 3, 4}
+
+
+def test_rough_round_trip_and_top_contact_need_distinct_energy_balances():
+    for s, row, last in _contexts("u05.t04.s3"):
+        assert "两段路程均为2 m" in s
+        k, f = map(int, re.search(r"初动能(\d+) J，阻力(\d+) N", s).groups())
+        peak = k - 2 * f
+        assert peak > 2 * f and _magnitude(_final(row), "J") == peak - 2 * f
+        _wrong_choice(last, f"{peak} J", "hp_disp_vs_dist_scalar_err")
+        _wrong_choice(last, f"{k} J", "hp_energy_conserv_noncons")
+    for s, row, last in _contexts("u05.t04.s4"):
+        assert "半径1 m" in s and "最高点处支持力恰好减到零" in s
+        heat = int(re.search(r"摩擦耗能(\d+) J", s)[1])
+        initial = _magnitude(_final(row), "J")
+        speed_square = 2 * (initial - heat - 10 * 2)
+        assert speed_square - 10 == 0
+        _wrong_choice(last, f"{20+heat} J", "hp_vert_circ_rope_vs_rod")
+
+
+def test_isolated_conductor_and_signed_electrostatic_work():
+    for s, row, last in _contexts("u06.t03.s2"):
+        shell = 0 if "壳原本中性" in s else int(re.search(r"壳总电荷([+-]\d+) nC", s)[1])
+        count, prefix = re.search(r"腔内([+-]\d+) ([pn])C", s).groups()
+        charge = Fraction(int(count), 1000 if prefix == "p" else 1)
+        inside = -charge
+        outside = _magnitude(_final(row), "nC")
+        assert inside + outside == shell
+        _wrong_choice(last, f"{shell:+d} nC" if shell else "0 nC", "hp_electrostatic_shield_in_out")
+    changes = {}
+    for s, row, last in _contexts("u06.t04.s4"):
+        assert "大小为2 μC" in s and "只受静电力" in s
+        q = -2 if "负电荷" in s else 2
+        if "两个3 V" in s:
+            a = b = 3
+        else:
+            a, b = map(int, re.search(r"从(\d+) V到(\d+) V", s).groups())
+        gain = _magnitude(_final(row), "μJ")
+        assert gain + q * (b - a) == 0
+        changes[a, b, q] = gain
+        if a != b:
+            tip = _wrong_choice(last, f"{-int(gain):+d} μJ", "sign_inversion")
+            assert "动能" in tip and "电势能" in tip
+    assert changes[5, 1, -2] == -changes[5, 1, 2] < 0
+    assert changes[1, 3, -2] == -changes[1, 3, 2] > 0
+    assert changes[3, 3, -2] == 0
+
+
+def test_plate_change_and_grounded_reference():
+    for s, row, last in _contexts("u06.t07.s1"):
+        assert "0.012 mF" in s
+        start = Fraction("0.012") * 1000
+        area = 2 if "正对面积" in s else 1
+        spacing = 2 if "板距" in s else 1
+        eps = 4 if "四倍" in s else 1
+        expected = start * eps * area / spacing
+        assert _magnitude(_final(row), "μF") == expected
+        _wrong_choice(last, f"{float(expected/1000):g} μF", "hp_derived_unit_decomp_err")
+    states = set()
+    for s, row, last in _contexts("u06.t07.s3"):
+        assert "下板接地" in s and "4 cm，电压8 V" in s and "离下板1 cm" in s
+        fixed = "恒压" in s
+        gap = 3 if "下移1 cm" in s else 8 if "8 cm" in s else 2
+        field = Fraction(8, gap) if fixed else Fraction(8, 4)
+        assert _magnitude(_final(row), "V") == field * 1
+        states.add((fixed, gap))
+        _wrong_choice(last, f"{-int(field)} V", "hp_phi_x_slope_sign_err")
+    assert states == {(True, 2), (True, 8), (False, 3), (False, 8)}
+
+
+def test_no_field_drift_after_exit_uses_exit_tangent():
+    slopes = set()
+    for s, row, last in _contexts("u06.t09.s2"):
+        assert "板外无场" in s and "水平距离为20 cm" in s
+        y, tan = map(Fraction, re.search(r"离场([+-]\d+) cm，正切([+-][\d.]+)", s).groups())
+        slopes.add(tan)
+        length = 2 * y / tan
+        assert length == 20
+        drift = 20 * tan
+        assert _magnitude(_final(row), "cm") == y + drift
+        bad = y * ((length + 20) / length) ** 2
+        tip = _wrong_choice(last, f"{int(bad):+d} cm", "domain_boundary_omitted")
+        assert "离开" in tip
+        _wrong_choice(last, f"{int(drift):+d} cm", "hp_projectile_vx_vy_mix")
+    assert len(slopes) == 4 and min(slopes) < 0 < max(slopes)
+
+
+def test_series_and_shunt_corrections_can_be_undone():
+    for s, row, last in _contexts("u07.t04.s4"):
+        assert "内接法" in s and "2.4 V" in s and "20 mA" in s
+        meter = int(re.search(r"内阻为(\d+) Ω", s)[1])
+        load = _magnitude(_final(row), "Ω")
+        assert (load + meter) * 20 == 2400
+        _wrong_choice(last, "120 Ω", "hp_volt_amp_in_out_bias")
+        _wrong_choice(last, f"{120+meter} Ω", "sign_inversion")
+    for i, row, _ in _cases(_senior_specs("u07.t04.s4")[2]):
+        if i >= 0:
+            s = row["stem_zh_template"]
+            assert "外接法" in s and "3 V" in s and "3000 Ω" in s
+            total = int(re.search(r"总电流(\d+) mA", s)[1])
+            load = _magnitude(_final(row), "kΩ")
+            assert total == 3 / load + Fraction(3 * 1000, 3000)
+            assert load > Fraction(3, total)
+            _wrong_choice(row["steps"][-1], f"{3/(total+1):g} kΩ", "sign_inversion")
+
+
+def test_loaded_cell_intercept_and_inverse_axes():
+    for s, row, last in _contexts("u07.t10.s2"):
+        assert "电动势3 V、内阻2 Ω" in s and "只串在可调负载支路" in s
+        intercept = _magnitude(_final(row), "V")
+        if "理想电压表" in s:
+            assert intercept == 3
+            continue
+        r = int(re.search(r"仿真电压表内阻(\d+) Ω", s)[1])
+        # At zero load-branch current the meter still draws intercept/r.
+        assert intercept + 2 * intercept / r == 3 and 0 < intercept < 3
+        _wrong_choice(last, "3 V", "hp_volt_amp_in_out_bias")
+    for s, row, last in _contexts("u07.t10.s4"):
+        assert "电压倒数对电阻箱阻值倒数" in s
+        m, b = map(Fraction, re.search(r"斜率([\d.]+)，截距([\d.]+)", s).groups())
+        emf = 1 / b
+        inside = _magnitude(_final(row), "Ω")
+        for load in (1, 5, 50):
+            terminal = emf * load / (inside + load)
+            assert 1 / terminal == b + m / load
+        _wrong_choice(last, f"{float(m):g} Ω", "hp_xt_vt_slope_area_mix")
+
+
+def test_parallel_half_deflection_uses_changed_total_current():
+    for s, row, last in _contexts("u07.t11.s1"):
+        assert "表头内阻100 Ω" in s and "保持前置电阻不变" in s
+        series = int(re.search(r"前置电阻(\d+) Ω", s)[1])
+        box = _magnitude(_final(row), "Ω")
+        # Normalize source emf to 1 V and solve the two node equations.
+        full = Fraction(1, series + 100)
+        parallel = 100 * box / (100 + box)
+        total = 1 / (series + parallel)
+        assert total > full
+        assert total * parallel / 100 == full / 2
+        assert 0 < box < 100
+        tip = _wrong_choice(last, "100 Ω", "domain_boundary_omitted")
+        assert "半偏" in tip
+
+
+def test_proper_voltage_and_current_for_motor_heating():
+    powers = {}
+    for s, row, last in _contexts("u07.t07.s1"):
+        assert "端电压为12 V" in s
+        voltage = 12
+        r = 2 if "绕组电阻为2 Ω" in s else 1
+        current = voltage / r if "卡死" in s else 1 if "电流为1 A" in s else 2
+        copper = current**2 * r
+        shaft = voltage * current - copper
+        assert (shaft == 0) == ("卡死" in s)
+        target = shaft if "泵轴输出" in s else voltage * current if "消耗的电功率" in s else copper
+        assert _magnitude(_final(row), "W") == target
+        powers[current, r] = copper
+        if shaft > 0:
+            _wrong_choice(last, f"{voltage**2/r:g} W", "hp_non_pure_r_ohm_misuse")
+    assert powers == {(2, 1): 4, (12, 1): 144, (1, 2): 2}
+
+
+def test_tray_impulse_is_not_the_change_in_momentum_alone():
+    for s, row, last in _contexts("u08.t02.s1"):
+        assert "0.5 kg" in s and "0.2 s" in s and "10 m/s²" in s
+        if "速度相等" in s:
+            change = 0
+        else:
+            before = -int(re.search(r"向下(\d+) m/s", s)[1])
+            after = 0 if "停止" in s else int(re.search(r"向上(\d+) m/s", s)[1])
+            change = Fraction(after - before, 2)
+        tray = _magnitude(_final(row), "N·s")
+        assert tray - Fraction(1, 2) * 10 * Fraction(1, 5) == change
+        _wrong_choice(last, f"{int(change)} N·s", "hp_impulse_thm_net_force")
+        _wrong_choice(last, f"{5*int(tray)} N·s", "formula_misapplied")
+
+
+def test_slope_drop_ranges_are_mass_weighted():
+    restitution = set()
+    for s, row, last in _contexts("u08.t05.s1"):
+        assert "等高水平抛出" in s and "60 g" in s and "20 g" in s and "60 cm" in s
+        x = int(re.search(r"落在前方(\d+) cm", s)[1])
+        y = _magnitude(_final(row), "cm")
+        assert 60 * x + 20 * y == 60 * 60
+        assert 60 * x * x + 20 * y * y <= 60 * 60**2
+        ratio = (y - x) / 60
+        assert 0 < ratio <= 1
+        restitution.add(ratio)
+        tip = _wrong_choice(last, f"{60-x} cm", "formula_misapplied")
+        assert "质量" in tip and "时间" in tip
+        _wrong_choice(last, f"{3*(60+x)} cm", "hp_vector_sign_unassigned")
+        _wrong_choice(last, "60 cm", "hp_elastic_mass_ratio_rebound")
+    assert 1 in restitution and len(restitution) == 4
+
+
+def test_elastic_collision_excludes_the_approaching_solution():
+    scenarios = 0
+    for i, row, _ in _cases(bank(H)["h_phys.u08.t06.s4"]):
+        if i < 0:
+            continue
+        s = row["stem_zh_template"].replace("−", "-")
+        m, n, u, v = map(int, re.search(r"质量(\d+)、(\d+)，速度(-?\d+)、(-?\d+)", s).groups())
+        assert u > v and m != n
+        cm = Fraction(m * u + n * v, m + n)
+
+        def conserved(a, b):
+            return (m * a + n * b, m * a * a + n * b * b) == (m * u + n * v, m * u * u + n * v * v)
+
+        ok_x, ok_y = map(int, _plain(_final(row)).split("与"))
+        assert (2 * cm - u, 2 * cm - v) == (ok_x, ok_y)
+        assert conserved(ok_x, ok_y) and ok_y - ok_x == u - v
+        last = row["steps"][-1]
+        solutions = []
+        for value in last["options"].values():
+            a, b = map(int, _plain(value).split("与"))
+            if conserved(a, b):
+                solutions.append((a, b))
+        assert set(solutions) == {(ok_x, ok_y), (u, v)}
+        tip = _wrong_choice(last, f"{u}与{v}", "domain_boundary_omitted")
+        assert "间距" in tip and "减小" in tip
+        assert not conserved(cm, cm) and not conserved(v, u)
+        _wrong_choice(last, f"{cm}与{cm}", "hp_particle_model_ref_err")
+        _wrong_choice(last, f"{v}与{u}", "hp_elastic_mass_ratio_rebound")
+        scenarios += 1
+    assert scenarios == 5
+
+
+def test_micro_prefix_and_sign_in_test_charge_force():
+    cases = set()
+    for stem, row, last in _contexts("u06.t02.s1"):
+        assert "向北" in stem and "4 N/C" in stem
+        if "中性" in stem:
+            assert _final(row) == "为零"
+            continue
+        charge = int(re.search(r"电量([+-]\d+) μC", stem)[1])
+        cases.add(charge)
+        north = Fraction(4 * charge, 10**6)
+        direction = "向北" if north > 0 else "向南"
+        opposite = "向南" if north > 0 else "向北"
+        value = int(10**6 * abs(north))
+        assert _plain(_final(row)) == f"{direction}{value}μN"
+        _wrong_choice(last, f"{opposite}{value} μN", "hp_coulomb_field_dir_err")
+        tip = _wrong_choice(last, f"{direction}{value} N", "hp_si_base_unit_mix")
+        assert "微库仑" in tip and "微牛顿" in tip
+    assert cases == {-2, -1, 1, 2}
+
+
+def test_electrostatic_equilibrium_cue_does_not_give_away_null_result():
+    counterexamples = 0
+    for i, row, _ in _cases(bank(H)["h_phys.u06.t03.s3"]):
+        if i < 0:
+            continue
+        s = row["stem_zh_template"]
+        if "相反且等大" in s:
+            assert _final(row) == "为零"
+            last = row["steps"][-1]
+            q = _wrong_choice(last, "接地后才可能为零", "hp_electrostatic_shield_in_out")
+            assert "为零" not in q and "感应" in q and "平衡" in q
+            counterexamples += 1
+        else:
+            direction, magnitude = re.search(r"向([上下左右])(\d+) N/C", s).groups()
+            rev = {"上": "下", "下": "上", "左": "右", "右": "左"}[direction]
+            assert _plain(_final(row)) == f"向{rev}{magnitude}N/C"
+    assert counterexamples == 1
+
+
+def test_spatial_period_ambiguity_and_temporal_delay():
+    speeds = set()
+    for s, row, last in _contexts("u09.t05.s3"):
+        assert "波长6 m" in s and "0.5 s" in s and "向右平移2 m" in s
+        direction = -1 if "向左且" in s else 1
+        whole = 1 if "一到两个波长" in s else 0
+        v = _magnitude(_final(row), "m/s")
+        assert 6 * whole < v / 2 < 6 * (whole + 1)
+        assert (direction * v / 2 - 2) % 6 == 0
+        speeds.add(direction * v)
+        _wrong_choice(last, f"{int(v/4)} m/s", "formula_misapplied")
+    assert speeds == {-20, -8, 4, 16}
+    for i, row, _ in _cases(bank(H)["h_phys.u09.t05.s4"]):
+        if i >= 0:
+            s = row["stem_zh_template"]
+            assert "周期2 s" in s and "晚0.5 s" in s
+            distance = int(re.search(r"相距(\d+) m", s)[1])
+            fastest = _magnitude(_final(row), "m/s")
+            assert fastest == 2 * distance
+            slower = distance / (2 + 0.5)
+            assert slower < fastest
+            _wrong_choice(row["steps"][-1], f"{slower:g} m/s", "hp_wave_multi_sol_dir_err")
+
+
+def test_suspension_offset_fringe_intervals_and_reading_bias():
+    for s, row, last in _contexts("u09.t03.s3"):
+        assert "4.0 s²/m" in s and "球顶" in s
+        intercept = Fraction(re.search(r"截距([\d.]+) s²", s)[1])
+        r = _magnitude(_final(row), "mm")
+        assert r * 4 / 1000 == intercept
+        _wrong_choice(last, f"{2*int(r)} mm", "hp_pendulum_len_bob_radius")
+    for s, row, last in _contexts("u09.t09.s2"):
+        assert "双缝中心距0.50 mm" in s and "屏1.0 m" in s
+        a, b, span = map(Fraction, re.search(r"第(\d+)到第(\d+)条相距([\d.]+) mm", s).groups())
+        wavelength = _magnitude(_final(row), "nm")
+        assert wavelength * 1000 * (b - a) == 500000 * span
+        _wrong_choice(last, f"{int(wavelength*1000)} nm", "hp_dim_homogeneity_exp_err")
+        _wrong_choice(last, f"{int(wavelength*(b-a))} nm", "formula_misapplied")
+    for s, row, last in _contexts("u09.t10.s3"):
+        assert "第1条至第6条" in s and "5.00 mm" in s
+        error = Fraction(-1, 2) if "漏加" in s else Fraction(1, 4)
+        start = error if "首端" in s or "两端" in s else 0
+        end = 5 + error if "末端" in s or "两端" in s else 5
+        measured = _magnitude(_final(row), "mm")
+        assert measured * 5 == end - start
+        assert (measured == 1) == ("两端" in s)
+
+
+def test_snell_normal_and_finite_escape_disk():
+    for s, row, last in _contexts("u09.t07.s3"):
+        assert "圆半径50 mm" in s and "到法线的垂距" in s
+        before, after = map(int, re.search(r"(\d+) mm与(\d+) mm", s).groups())
+        index = Fraction(_plain(_final(row)))
+        assert index * (after / Fraction(50)) == Fraction(before, 50)
+        complement = math.sqrt((50**2 - before**2) / (50**2 - after**2))
+        _wrong_choice(last, f"{complement:.2f}", "hp_refract_angle_interface_mix")
+    for s, row, last in _contexts("u09.t08.s2"):
+        assert "4/3" in s and "空气取1" in s
+        depth = float(re.search(r"深度([\d.]+) m", s)[1])
+        radius = float(_magnitude(_final(row), "m"))
+
+        def can_escape(distance):
+            return (4 / 3) * distance / math.hypot(depth, distance) < 1
+
+        assert can_escape(radius - 0.005)
+        assert not can_escape(radius + 0.005)
+        _wrong_choice(last, "所有方向都能透出", "hp_tir_dense_to_rare_invert")
+
+
+def test_thin_film_two_phase_reversals_give_first_minimum():
+    for s, row, last in _contexts("u09.t11.s1"):
+        assert "1.60" in s and "1.25" in s and "反射极小" in s
+        wavelength = int(re.search(r"设计波长(\d+) nm", s)[1])
+        thickness = _magnitude(_final(row), "nm")
+        path_difference = 2 * Fraction(5, 4) * thickness
+        assert path_difference / wavelength == Fraction(1, 2)
+        _wrong_choice(last, f"{wavelength/2.5:g} nm", "hp_wave_interf_path_diff_err")
+
+
+def test_ampere_rail_inclusive_static_limit_and_forbidden_tension():
+    phases = set()
+    for stem, row, last in _contexts("u10.t01.s3"):
+        assert "重10 N" in stem and "正弦0.6" in stem and "最大静摩擦力2 N" in stem
+        field_force = int(re.search(r"安培力(\d+) N", stem)[1])
+        need = 6 - field_force
+        phases.add(need)
+        if abs(need) > 2:
+            result = "不能静止，将" + ("下滑" if need > 0 else "上滑")
+        elif need == 0:
+            result = "静摩擦为零"
+        else:
+            result = f"静摩擦向{'上' if need>0 else '下'}{abs(need)}N"
+        assert _plain(_final(row)) == result
+        if abs(need) == 2:
+            _wrong_choice(
+                last, "不能静止，将" + ("下滑" if need > 0 else "上滑"), "hp_static_vs_kinetic_fric"
+            )
+    assert phases == set(range(-3, 4))
+    forces = set()
+    for stem, row, last in _contexts("u10.t06.s4"):
+        assert "法向分量为8 N" in stem and "因数0.25" in stem
+        if "磁力为零" in stem:
+            outward = 0
+        else:
+            sign, number = re.search(r"向([外内])(\d+) N", stem).groups()
+            outward = int(number) * (1 if sign == "外" else -1)
+        forces.add(outward)
+        friction = _magnitude(_final(row), "N")
+        normal = friction * 4
+        excess = normal + outward - 8
+        assert normal >= 0 and excess >= 0 and normal * excess == 0
+        if excess:
+            assert "释放后的瞬间" in stem
+            _wrong_choice(last, f"{float(excess/4):g} N", "domain_boundary_omitted")
+    assert forces == {-4, 0, 4, 8, 10}
+
+
+def test_crossed_fields_minimum_on_velocity_circle():
+    minima = set()
+    for s, row, last in _contexts("u10.t06.s3"):
+        assert "向下" in s and "向里" in s and "向右的漂移速率为4 m/s" in s
+        u = v = 0
+        if "静止释放" not in s:
+            direction, speed = re.search(r"向([上下左右])(\d+) m/s", s).groups()
+            x, y = {"上": (0, 1), "左": (-1, 0), "右": (1, 0), "下": (0, -1)}[direction]
+            u, v = x * int(speed), y * int(speed)
+        radius = math.hypot(u - 4, v)
+        expected = _magnitude(_final(row), "m/s")
+        assert expected == abs(radius - 4)
+        minima.add(expected)
+        if radius:
+            tip = _wrong_choice(last, f"{radius+4:g} m/s", "formula_misapplied")
+            assert "最小" in tip and "最大" in tip
+        else:
+            assert u == 4 and v == 0 and expected == u
+    assert minima == {0, 1, 2, 3, 4}
+
+
+def test_regional_flux_orientation_and_square_centimetres():
+    readings = set()
+    for s, row, last in _contexts("u10.t07.s1"):
+        assert "30 cm²、20 cm²" in s and "纸面向外为正" in s
+        fields = [
+            int(x) * (1 if sign == "正" else -1) for sign, x in re.findall(r"(正|负)(\d+)", s)
+        ]
+        if len(fields) == 1:
+            assert "均为" in s
+            fields *= 2
+        a, b = fields
+        phi = _magnitude(_final(row), "mWb")
+        readings.add(phi)
+        assert phi / 1000 == Fraction(30 * a + 20 * b, 10000)
+        _wrong_choice(
+            last, f"{-phi if phi else abs(3*a)+abs(2*b)} mWb", "hp_vector_sign_unassigned"
+        )
+        if phi:
+            _wrong_choice(last, f"{phi*100} mWb", "hp_dim_homogeneity_exp_err")
+        else:
+            _wrong_choice(last, f"{300*a+2*b} mWb", "hp_dim_homogeneity_exp_err")
+    assert readings == {-5, -1, 0, 1, 5}
+
+
+def test_capacitor_rail_signed_current_from_charge_balance():
+    currents = set()
+    for s, row, last in _contexts("u10.t13.s1"):
+        assert "磁场2 T" in s and "轨距0.5 m" in s and "电容20 mF" in s and "向右为正" in s
+        current = _magnitude(_final(row), "mA") / 1000
+        currents.add(current)
+        if "匀速" in s:
+            assert current == 0
+            _wrong_choice(last, "-20 mA", "hp_cap_it_area_q_err")
+        else:
+            duration, u, v = map(int, re.search(r"(\d+) s内从(-?\d+)匀变到(-?\d+) m/s", s).groups())
+
+            def charge(speed):
+                return Fraction(20, 1000) * 2 * Fraction(1, 2) * speed
+
+            assert current * duration + charge(u) == charge(v)
+            _wrong_choice(last, f"{-int(1000*current):+d} mA", "hp_vector_sign_unassigned")
+            _wrong_choice(last, f"{int(10**6*current):+d} mA", "hp_dim_homogeneity_exp_err")
+    assert currents == {Fraction(n, 50) for n in range(-2, 3)}
+
+
+def test_unequal_rails_flux_matching_and_net_impulse():
+    ratios = set()
+    for s, row, last in _contexts("u10.t13.s3"):
+        assert "第一棒初速10 m/s" in s and "质量相同" in s and "第二棒静止" in s
+        a, b = map(int, re.search(r"轨距比(\d+)比(\d+)", s).groups())
+        ratios.add(Fraction(a, b))
+
+        def balanced(answer):
+            x, y = (
+                float(x.removesuffix("m/s")) for x in _plain(answer).removeprefix("约").split("与")
+            )
+            return math.isclose(a * x, b * y, abs_tol=0.02) and math.isclose(
+                b * (10 - x), a * y, abs_tol=0.02
+            )
+
+        assert [k for k, v in last["options"].items() if balanced(v)] == [last["expected_answer"]]
+        x, y = map(int, re.findall(r"(\d+) m/s", _final(row)))
+        assert x * x + y * y < 10**2 and (x + y == 10) == (a == b)
+        if a != b:
+            tip = _wrong_choice(last, "5 m/s与5 m/s", "hp_sys_mom_dir_component_miss")
+            assert "系统" in tip and "合外力" in tip
+    assert ratios == {1, 2, 3, Fraction(1, 2)}
+
+
+def test_motional_sources_include_internal_resistance_and_polarity():
+    # Currents follow KCL at the positive load terminal or KVL around
+    # the series loop. Evaluate the full candidate on two different loads.
+    expressions = {
+        "2E/(R+2r)": lambda e, r, x: 2 * e / (x + 2 * r),
+        "E/(R+r/2)": lambda e, r, x: e / (x + r / 2),
+        "E/(R+r)": lambda e, r, x: e / (x + r),
+        "E/(R+2r)": lambda e, r, x: e / (x + 2 * r),
+        "2E/R": lambda e, r, x: 2 * e / x,
+        "E/R": lambda e, r, x: e / x,
+        "0": lambda e, r, x: 0,
+    }
+    seen = set()
+    for i, row, _ in _cases(_senior_specs("u10.t10.s1")[2]):
+        if i < 0:
+            continue
+        s = row["stem_zh_template"]
+        last = row["steps"][-1]
+        assert "内阻" in s and "正电阻" in s
+
+        def residual(prompt, current, emf, internal, load):
+            if "并联" in prompt:
+                return current - 2 * (emf - current * load) / internal
+            if "断开" in prompt:
+                return emf - current * (internal + load)
+            assert "串联" in prompt
+            supply = 2 * emf if "同向" in prompt else 0
+            return supply - current * (2 * internal + load)
+
+        for emf, internal, load in [(8, 2, 4), (6, 4, 15)]:
+            ok = []
+            for key, answer in last["options"].items():
+                current = expressions[_plain(answer)](emf, Fraction(internal), Fraction(load))
+                if not residual(s, current, emf, internal, load):
+                    ok.append(key)
+            assert ok == [last["expected_answer"]]
+        if "同向串联" in s:
+            tip = _wrong_choice(last, "2E/R", "hp_internal_res_omitted")
+            assert "内部" in tip
+        seen.add(_plain(_final(row)))
+    assert len(seen) == 4
+
+
+def test_photoelectric_graph_slope_intercept_and_positive_threshold():
+    # k=h or h/e. Both ideal lines intersect the same frequency axis.
+    checked = 0
+    for s, row, last in _contexts("u13.t02.s2"):
+        assert "逸出功" in s and "动能单位为J" in s and "电压单位为V" in s
+        target = _plain(_final(row)).removeprefix("普朗克常量")
+        dv = "/e" if "遏止电压" in s else ""
+        if "斜率" in s:
+            assert target == "h" + dv
+        elif "纵截距" in s:
+            assert "外推" in s and target == "-W_0" + dv
+        else:
+            assert "横截距" in s and target == "W_0/h"
+            tip = _wrong_choice(last, "-W_0/h", "sign_inversion")
+            assert "截止频率" in tip and "符号" in tip
+        checked += 1
+    assert checked == 5
+
+
+def test_asymmetric_half_waves_dissipate_as_rms():
+    results = set()
+    for s, row, last in _contexts("u11.t03.s3"):
+        assert "各占半个周期" in s
+        a, b = map(float, re.search(r"依次为([\d.]+) V和([\d.]+) V", s).groups())
+        # Independent quadrature of Joule heat using a 1 ohm load.
+        theta = [math.pi * (j + 0.5) / 128 for j in range(256)]
+        v = [(a if x < math.pi else b) * math.sin(x) for x in theta]
+        ms = math.fsum(x * x for x in v) / len(v)
+        rms = float(_magnitude(_final(row), "V"))
+        assert ms == pytest.approx(rms * rms, abs=1e-12)
+        results.add(rms)
+        _wrong_choice(last, f"约{max(a,b)/math.sqrt(2):.3g} V", "hp_ac_rms_non_sine_root2")
+        _wrong_choice(last, f"{2*rms:g} V", "formula_misapplied")
+    assert results == {1, 2, 3, 4, 5}
+
+
+def test_transmission_loss_includes_return_path_once():
+    powers = set()
+    for s, row, last in _contexts("u11.t06.s1"):
+        assert "2000 V" in s and "往返共4 Ω" in s
+        receive = int(re.search(r"接收电压有效值(\d+) V", s)[1])
+        current = Fraction(2000 - receive, 4)
+        loss = _magnitude(_final(row), "W")
+        assert loss == 2000 * current - receive * current == 4 * current**2
+        powers.add(loss)
+        _wrong_choice(last, "1000000 W", "hp_grid_loss_u_vs_du_mix")
+        if current:
+            _wrong_choice(last, f"{float(current):g} W", "formula_misapplied")
+            _wrong_choice(last, f"{float(loss/2):g} W", "hp_circuit_series_parallel_eq_err")
+        else:
+            assert "空载" in s
+    assert powers == {0, 25, 100, 225, 400}
+
+
+def test_relay_comparator_samples_the_lower_branch_strictly():
+    states = set()
+    for s, row, last in _contexts("u11.t08.s3"):
+        assert "6 V" in s and "高于3 V时吸合" in s and "常开" in s
+        upper, lower = map(int, re.search(r"(\d+) kΩ与(\d+) kΩ", s).groups())
+        voltage = Fraction(6 * lower, upper + lower)
+        on = voltage > 3
+        states.add((voltage, on))
+        assert _plain(_final(row)) == f"{voltage}V，灯{'亮' if on else '灭'}"
+        _wrong_choice(last, f"{voltage} V，灯{'灭' if on else '亮'}", "domain_boundary_omitted")
+        if upper != lower:
+            _wrong_choice(
+                last, f"{6-voltage} V，灯{'灭' if on else '亮'}", "hp_divider_vs_limiter_choice"
+            )
+    assert states == {(1, False), (2, False), (3, False), (4, True), (5, True)}
+
+
+def test_closed_gas_uses_kelvin_and_includes_hose():
+    for s, row, last in _contexts("u12.t04.s1"):
+        assert "100 kPa" in s and "26.85 ℃" in s and "体积2 L" in s
+        initial = Fraction("26.85") + Fraction("273.15")
+        pressure, volume = 100, Fraction(2)
+        if "等容" in s:
+            pressure = int(re.search(r"升压到(\d+) kPa", s)[1])
+        else:
+            volume = Fraction(re.search(r"(?:至|到)([\d.]+) L", s)[1])
+            if "等温" in s:
+                pressure = 200 / volume
+            else:
+                assert "等压" in s
+        temp = _magnitude(_final(row), "K")
+        assert pressure * volume / temp == 200 / initial
+        wrong = (
+            Fraction("26.85")
+            if "等温" in s
+            else Fraction("26.85") * temp / initial + Fraction("273.15")
+        )
+        _wrong_choice(
+            last,
+            f"{float(wrong):.4f}".rstrip("0").rstrip(".") + " K",
+            "hp_gas_temp_celsius_vs_kelvin",
+        )
+    for s, row, last in _contexts("u12.t03.s4"):
+        assert "3000 kPa·mL" in s and "不含胶管" in s
+        p, v = map(int, re.search(r"压强(\d+) kPa，读数(\d+) mL", s).groups())
+        residual = _magnitude(_final(row), "mL")
+        assert residual > 0 and p * (v + residual) == 3000
+        _wrong_choice(last, f"{v+residual} mL", "domain_boundary_omitted")
+        _wrong_choice(last, f"{2*v+residual} mL", "formula_misapplied")
+
+
+def test_piston_transition_uses_final_temperature_not_the_rise():
+    for s, row, last in _contexts("u12.t06.s4"):
+        assert "初温300 K" in s and "体积2 L" in s and "外载恒定" in s
+        limit = Fraction(re.search(r"止挡处体积为([\d.]+) L", s)[1])
+        temp = _magnitude(_final(row), "K")
+
+        def stop_pressure_ratio(t):
+            return max(1, 2 * t / (300 * limit))
+
+        assert temp > 300 and 2 * temp == 300 * limit
+        assert stop_pressure_ratio(temp - 1) == stop_pressure_ratio(temp) == 1
+        assert stop_pressure_ratio(temp + 1) > 1
+        tip = _wrong_choice(last, f"{temp-300} K", "formula_misapplied")
+        assert "升温量" in tip and "绝对温度" in tip
+    ut = _senior_specs("u12.t06.s4")[1]["unseen_transfer"]
+    s = ut["stem_zh"]
+    assert all(token in s for token in ("300 K", "100 kPa", "10 cm²", "360 K"))
+    force = _magnitude(_final(ut), "N")
+    assert force / (Fraction(10, 10**4)) + 100000 == 100000 * Fraction(360, 300)
+
+
+def test_work_on_gas_and_refrigerator_heat_rejection():
+    seen = set()
+    for s, row, last in _contexts("u12.t08.s1"):
+        assert "外界做功为正" in s and "100 J" in s and "40 J" in s
+        heat = 100 if "吸热" in s else -100
+        outward = 40 if "对外做功" in s else -40
+        seen.add((heat, outward))
+        assert _magnitude(_final(row), "J") + outward == heat
+        _wrong_choice(last, f"{heat+outward:+d} J", "hp_thermo_first_law_sign")
+        _wrong_choice(last, f"{-heat-outward:+d} J", "sign_inversion")
+        _wrong_choice(last, f"{heat:+d} J", "formula_misapplied")
+    assert len(seen) == 4
+    for s, row, last in _contexts("u12.t08.s3"):
+        assert "270 K和300 K" in s and "冷端吸收300 J" in s
+        work = int(re.search(r"输入功为(\d+) J", s)[1])
+        hot = _magnitude(_final(row), "J")
+        assert hot - 300 == work
+        assert hot / 300 - Fraction(300, 270) >= 0
+        _wrong_choice(last, f"{300-work} J", "hp_thermo_first_law_sign")
+
+
+def test_ensemble_counts_downward_transitions_inside_accepted_levels():
+    counts = set()
+    for s, row, last in _contexts("u13.t05.s2"):
+        assert "一群氢原子" in s and "忽略选择定则" in s
+        first, lo, hi = map(
+            int, re.search(r"从第(\d+)级开始，(?:只)?统计(\d+)至(\d+)级", s).groups()
+        )
+        assert hi == first
+        energy = [-Fraction(1, n * n) for n in range(lo, hi + 1)]
+        lines = {upper - lower for lower, upper in combinations(energy, 2)}
+        assert min(lines) > 0 and len(lines) == int(_plain(_final(row)).removesuffix("种"))
+        counts.add(len(lines))
+        _wrong_choice(last, f"{hi-lo}种", "hp_bohr_group_vs_single_lines")
+        other = {b - a for a, b in combinations((energy[1:] if lo == 1 else [-1, *energy]), 2)}
+        _wrong_choice(last, f"{len(other)}种", "domain_boundary_omitted")
+    assert counts == {3, 6, 10, 15}
+
+
+def test_activity_is_an_expected_rate_and_binding_energy_a_mean():
+    observed = set()
+    for s, row, last in _contexts("u13.t06.s3"):
+        assert "背景已扣除" in s and "800次" in s
+        period, elapsed = map(Fraction, re.search(r"半衰期([\d.]+) h，经历([\d.]+) h", s).groups())
+        rate = int(_plain(_final(row)).removesuffix("次"))
+        n = elapsed / period
+        assert n.denominator == 1 and rate * 2 ** int(n) == 800
+        observed.add(n)
+        _wrong_choice(last, "无法预报平均计数率", "hp_half_life_micro_single_atom")
+        _wrong_choice(last, f"{rate*2}次", "formula_misapplied")
+    assert observed == {1, 2, 3, 4}
+    for s, row, last in _contexts("u13.t07.s1"):
+        assert "核子总数和总结合能" in s
+        n, total = map(int, re.search(r"分别为(\d+)、(\d+) MeV", s).groups())
+        mean = _magnitude(_final(row), "MeV")
+        assert abs(total - n * mean) < Fraction(n, 20)
+        _wrong_choice(last, f"{total} MeV", "hp_binding_energy_per_nucleon")
+        _wrong_choice(last, f"{round(1000*total/n)} MeV", "hp_si_base_unit_mix")
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
