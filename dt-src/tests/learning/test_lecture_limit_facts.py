@@ -132,6 +132,10 @@ async def test_generated_frames_cannot_contradict_verified_limit_in_board_or_spe
     assert parse(r"所以原式的极限是 $\frac{1}{3}$。", "") is None
     assert parse(r"所以原式的极限是 $0.25$。", "") is not None
     assert parse("一开始不能直接求值。", "The limit is 0.") is None
+    target = facts.expressions[0]
+    assert parse("$$" + target + "=0.5$$", "") is None
+    assert parse("$$" + target + r"=\frac{2}{8}$$", "") is not None
+    assert parse("$$" + target + r"=\frac{1}{8}+\frac{1}{8}$$", "") is not None
 
 
 @pytest.mark.asyncio
@@ -151,3 +155,41 @@ async def test_only_the_intended_whole_limit_can_be_credited(question):
     req = lecture.CustomLectureRequest(question_text=question)
     facts, _ = await lecture.compute_verified_fact_sheet(req)
     assert not facts.sympy_verified and "纯概念" not in facts.verification_summary
+
+
+@pytest.mark.parametrize("power", ["x^{2+x}", "x^{2x}", "x^2^3", "x^2^{3}", "e^x^2", "x^{-1}"])
+def test_variable_or_ambiguous_powers_do_not_reach_the_worker(power):
+    from deeptutor.learning import lecture_limits
+
+    def unexpected(*_):
+        pytest.fail("ambiguous power reached the compiler")
+
+    target = r"\lim_{x\to0}\frac{" + power + "}{x^2}"
+    assert lecture_limits.extract([target], unexpected) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question",
+    [
+        r"求 2 + $\lim_{x\to0}\frac{x^2}{x^2}$",
+        r"$\lim_{x\to0}\frac{x^2}{x^2}$ × 3",
+        r"求 $\lim_{x\to0}\frac{x^2}{x^2}$ 的平方",
+        r"$\lim_{x\to0}\frac{x^2}{x^2}$ 和 $\int_0^1 x\,dx$",
+        r"求 $\lim_{x\to0}\frac{x^2}{x^2}$ − 1",
+    ],
+)
+async def test_no_badge_for_operations_or_second_exercises_around_delimiters(question):
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=question)
+    )
+    assert not facts.sympy_verified
+
+
+@pytest.mark.asyncio
+async def test_later_arithmetic_in_guidance_is_not_an_extension_of_the_target():
+    question = INTEGRAL + "代入后还要算 $x$ + 1 吗？"
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=question)
+    )
+    assert facts.sympy_verified and facts.computed_values["final_answer"] == "1/4"

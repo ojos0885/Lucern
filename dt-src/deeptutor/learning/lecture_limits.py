@@ -22,12 +22,31 @@ _INTEGRAL = re.compile(
 )
 
 
+def _part_of_larger_problem(context: str, target: str) -> bool:
+    """Inspect adjacent terms at this formula's delimiters, not later working."""
+    before, _, after = context.partition(target)
+    before = re.sub(r"(?:\${1,2}|\\\(|\\\[)\s*$", "", before).rstrip()
+    after = re.sub(r"^\s*(?:\${1,2}|\\\)|\\\])", "", after).lstrip()
+    return bool(
+        re.search(r"[+*/^×÷−-]$|\\(?:times|cdot)$", before)
+        or re.match(
+            r"[=＝+*/^×÷−-]|\\(?:times|cdot)|的?(?:平方|立方|倒数)|"
+            r"(?:和|及|与|以及|and\b)\s*(?:求|计算|find\b)?\s*(?:\$|\\\(|\\\[)",
+            after,
+            re.I,
+        )
+    )
+
+
 def extract(
     segments: list[str],
     compile_expr: Callable[[str, set[str]], str | None],
+    context: str = "",
 ) -> dict[str, Any] | None:
     limits = [part for part in segments if r"\lim" in part]
     if len(limits) != 1 or not (match := _LIMIT.fullmatch(limits[0])):
+        return None
+    if context and _part_of_larger_problem(context, limits[0]):
         return None
     numerator = match["num"].strip()
     integral = _INTEGRAL.fullmatch(numerator)
@@ -41,7 +60,13 @@ def extract(
     shape = re.sub(rf"\\ln\s*\(\s*1\s*[+-]\s*\d{{0,3}}\s*{arg}\s*\)", arg, shape)
     if not re.fullmatch(rf"[0-9{arg}e+*()^{{}}\s-]+", shape):
         return None
-    if "**" in shape or re.search(r"(?<!e)\^(?!\{?[1-8](?:\}|(?!\d)))", shape):
+    # Allow e^{x^2} but reject variable powers and stacked exponents before
+    # delegating to the more general expression compiler.
+    if (
+        "**" in shape
+        or re.search(r"(?<!e)\^(?!\{[1-8]\}|[1-8](?!\d))", shape)
+        or re.search(r"\^(?:[a-z0-9]|\{[^{}]*\})\s*\^", shape)
+    ):
         return None
     compiled = compile_expr(source, {arg})
     if not compiled:
@@ -154,7 +179,7 @@ _VALUE = re.compile(
 )
 
 
-def contradicts(text: str, values: dict[str, Any]) -> bool:
+def contradicts(text: str, values: dict[str, Any], target: str = "") -> bool:
     """Check a generated frame before publishing it to the lecture stream."""
     if values.get("kind") != "power_limit":
         return False
@@ -171,6 +196,9 @@ def contradicts(text: str, values: dict[str, Any]) -> bool:
             ):
                 return True
 
+    if target:
+        expression = re.sub(r"[\s$*]", "", target).replace("−", "-")
+        compact = compact.replace(expression + "=", "所求极限=")
     for match in _VALUE.finditer(compact):
         raw = re.sub(r"\\[dt]?frac\{([-+]?\d+)\}\{(\d+)\}", r"\1/\2", match["value"])
         try:

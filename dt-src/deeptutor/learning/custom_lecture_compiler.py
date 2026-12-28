@@ -2061,14 +2061,8 @@ async def compute_verified_fact_sheet(
     # enclosing problem. Do not give it an unrelated integral/equation badge.
     is_limit = bool(re.search(r"\\lim(?![a-zA-Z])", combined))
     if is_limit:
-        # Reject an expression continued beyond a closing math delimiter.
-        continued = re.search(r"(?:\${1,2}|\\\]|\\\))\s*[=＝+*/^−-]\s*[\d$(\\a-zA-Z]", combined)
-        spec = (
-            None
-            if continued
-            else lecture_limits.extract(
-                _iter_latex_math_segments(combined), _compile_safe_sympy_expr
-            )
+        spec = lecture_limits.extract(
+            _iter_latex_math_segments(combined), _compile_safe_sympy_expr, combined
         )
     else:
         spec = (
@@ -3877,7 +3871,9 @@ def _parse_and_validate_llm_lecture(
         )
 
     if any(
-        lecture_limits.contradicts(block, facts.computed_values)
+        lecture_limits.contradicts(
+            block, facts.computed_values, facts.expressions[0] if facts.expressions else ""
+        )
         for block in [title, *combined_student_text]
     ):
         logger.warning("CustomLecture rejected an inconsistent limit explanation")
