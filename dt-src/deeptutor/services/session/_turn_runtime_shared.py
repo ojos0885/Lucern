@@ -400,6 +400,40 @@ def _looks_like_error_payload(text: str) -> bool:
     return any(lowered.startswith(prefix) for prefix in _TITLE_ERROR_PREFIXES)
 
 
+_TITLE_MATH = re.compile(
+    r"(?<!\\)(?:\$\$[^$\n]+\$\$|\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?!\d)"
+    r"|\\\([^\n]*?\\\)|\\\[[^\n]*?\\\])"
+)
+
+
+def _clip_generated_title(text: str, limit: int = 80) -> str:
+    """Keep whole formulas across the 50-character preview, up to the storage cap."""
+    if len(text) <= limit:
+        return text
+    # Only consider openers before the cut, even for long pasted documents.
+    pos = 0
+    while pos < limit:
+        formula = _TITLE_MATH.match(text, pos)
+        if formula is None:
+            pos += 1
+            continue
+        if formula.end() > limit:
+            if formula.end() <= 80:
+                return text[: formula.end()]
+            prefix = text[:pos].rstrip()
+            opening = 1 if text[pos] == "$" and text[pos + 1] != "$" else 2
+            body = text[pos + opening : pos + 80].lstrip()
+            op = re.search(r"\\(lim|int|sum|prod|sqrt)(?![A-Za-z])", body)
+            if op:
+                symbol = {"int": "∫", "sum": "∑", "lim": "lim", "prod": "∏", "sqrt": "√"}[op[1]]
+            else:
+                # Plain terms make a better preview than an ellipsis alone.
+                symbol = re.split(r"[{}\\^_$]", body, maxsplit=1)[0][:24].strip()
+            return f"{prefix} {symbol}".strip()[:79].rstrip() + "…"
+        pos = formula.end()
+    return text[:limit] + ("..." if limit < 80 else "")
+
+
 def _sanitize_session_title(raw: str) -> str:
     """Trim the noise LLMs love to add to short titles.
 
@@ -428,7 +462,7 @@ def _sanitize_session_title(raw: str) -> str:
         text = text.rstrip(_TITLE_TRAILING_PUNCT)
         if text == prev:
             break
-    return text[:80]
+    return _clip_generated_title(text)
 
 
 def _extract_memory_references(payload: dict[str, Any]) -> list[MemoryReference]:

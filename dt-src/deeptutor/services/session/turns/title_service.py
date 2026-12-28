@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from deeptutor.core.stream import StreamEvent, StreamEventType
 
 from .._turn_runtime_shared import (
+    _clip_generated_title,
     _clip_text,
     _looks_like_error_payload,
     _sanitize_session_title,
@@ -51,7 +52,7 @@ def _heuristic_session_title(first_user: str) -> str:
     text = text.strip(" \t,，:：、?？!！。.")
     if not text:
         return ""
-    return text[:50] + ("..." if len(text) > 50 else "")
+    return _clip_generated_title(text, 50)
 
 
 class SessionTitleService:
@@ -159,9 +160,9 @@ class SessionTitleService:
                         buf.append(c)
                     return "".join(buf)
 
-                from deeptutor.services.model_selection.tasks import TaskKind, task_llm_scope
                 from deeptutor.services.llm.attribution import call_attribution_scope
                 from deeptutor.services.llm.metrics import TurnUsage, current_usage
+                from deeptutor.services.model_selection.tasks import TaskKind, task_llm_scope
 
                 # DONE has already frozen the answer's usage summary. A separate
                 # collector retains the real owning turn in the ledger without
@@ -206,9 +207,9 @@ class SessionTitleService:
                             nxt.knowledge_point_name or nxt.module_name or ""
                         ).strip()
                         if topic_name and obj_name:
-                            title = f"{topic_name} · {obj_name}"[:80]
+                            title = _clip_generated_title(f"{topic_name} · {obj_name}")
                         elif topic_name or obj_name:
-                            title = (topic_name or obj_name)[:80]
+                            title = _clip_generated_title(topic_name or obj_name)
                 except Exception:
                     pass
         if not title:
