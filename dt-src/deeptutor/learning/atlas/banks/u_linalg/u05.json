@@ -498,8 +498,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $\\textstyle {a} - \\lambda = {b}$。",
-              "prompt_zh": "解 $\\textstyle {a} - \\lambda = {b}$。"
+              "text_zh": "用系数行列式为零建立方程，写成平方差，再比较两个参数值。",
+              "prompt_zh": "用系数行列式为零建立方程，写成平方差，再比较两个参数值。"
             },
             {
               "level": 2,
@@ -541,8 +541,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $\\textstyle {a} - \\lambda = -{b}$。",
-              "prompt_zh": "解 $\\textstyle {a} - \\lambda = -{b}$。"
+              "text_zh": "利用两个根关于对角项常数的对称性检查较大的根，再代回行列式验证。",
+              "prompt_zh": "利用两个根关于对角项常数的对称性检查较大的根，再代回行列式验证。"
             },
             {
               "level": 2,
@@ -1717,8 +1717,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $4 - 1$。",
-                "prompt_zh": "计算 $4 - 1$。"
+                "text_zh": "从未知量个数与独立约束的个数判断自由度。",
+                "prompt_zh": "从未知量个数与独立约束的个数判断自由度。"
               },
               {
                 "level": 2,
@@ -1760,8 +1760,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $-2\\times 1$。",
-                "prompt_zh": "计算 $-2\\times 1$。"
+                "text_zh": "将指定的自由变量代入原方程，先找出保留下来的非零项，再移项。",
+                "prompt_zh": "将指定的自由变量代入原方程，先找出保留下来的非零项，再移项。"
               },
               {
                 "level": 2,
@@ -7364,7 +7364,7 @@
           "w3": "b"
         }
       },
-      "stem_zh_template": "含参非齐次方阵方程组 $\\begin{cases} x_1 + {b}x_2 = {b} \\\\ {a}x_1 + k x_2 = {ab} \\end{cases}$，先令 $\\det(A) = 0$ 锁定奇异分支再回代检验增广阵相容性，求使方程组有无穷多解的参数 $k$。",
+      "stem_zh_template": "给定含参非齐次线性方程组 $\\begin{cases} x_1 + {b}x_2 = {b} \\\\ {a}x_1 + k x_2 = {ab} \\end{cases}$，记系数矩阵为 $A$，求使方程组有无穷多解的参数 $k$。",
       "final_answer_template": "{ab}",
       "final_options": [
         {
@@ -7430,8 +7430,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $1\\cdot k - {a}\\cdot {b}$。",
-              "prompt_zh": "计算 $1\\cdot k - {a}\\cdot {b}$。"
+              "text_zh": "按二阶行列式的对角线法则展开，注意副对角线上两个数的乘积带什么符号。",
+              "prompt_zh": "按二阶行列式的对角线法则展开，注意副对角线上两个数的乘积带什么符号。"
             },
             {
               "level": 2,
@@ -7473,14 +7473,14 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $k - {ab} = 0$ 并核验增广阵相容。",
-              "prompt_zh": "解 $k - {ab} = 0$ 并核验增广阵相容。"
+              "text_zh": "若系数矩阵可逆，解的个数会怎样？在剩下的情形中，检查两行右端是否也满足相同的比例关系。",
+              "prompt_zh": "若系数矩阵可逆，解的个数会怎样？在剩下的情形中，检查两行右端是否也满足相同的比例关系。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在 $\\det(A) = 0$ 的分支上，区分“无穷多解”与“无解”的唯一判据是？",
-              "prompt_zh": "在 $\\det(A) = 0$ 的分支上，区分“无穷多解”与“无解”的唯一判据是？",
+              "text_zh": "在系数矩阵奇异的分支上，怎样用秩区分无穷多解与无解？",
+              "prompt_zh": "在系数矩阵奇异的分支上，怎样用秩区分无穷多解与无解？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "比较 $r(A)$ 与增广矩阵秩 $r(A, b)$：相等则无穷多解，不等（$r(A) < r(A,b)$）则无解",
@@ -7510,7 +7510,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "含参非齐次方程组 $\\begin{cases} x_1 + x_2 = 2 \\\\ 2x_1 + (k - 1)x_2 = 5 \\end{cases}$ 无解，先判 $\\det(A) = 0$ 再代回验证，求参数 $k$。",
+        "stem_zh": "含参非齐次方程组 $\\begin{cases} x_1 + x_2 = 2 \\\\ 2x_1 + (k - 1)x_2 = 5 \\end{cases}$ 无解，求参数 $k$。",
         "expected_answer": "$3$",
         "final_answer": "$3$",
         "action_zh": "消元后第二行是 $(k-3)x_2=1$。当且仅当 $k=3$ 时出现矛盾，增广阵的秩比系数阵大一。",
@@ -8127,8 +8127,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "令 $x_3 = 0$ 代入 $x_1 + {a}x_3 = {b}$。",
-              "prompt_zh": "令 $x_3 = 0$ 代入 $x_1 + {a}x_3 = {b}$。"
+              "text_zh": "特解取自原方程。将自由变量固定后，看第一行的哪个常数决定了第一分量。",
+              "prompt_zh": "特解取自原方程。将自由变量固定后，看第一行的哪个常数决定了第一分量。"
             },
             {
               "level": 2,
@@ -8170,8 +8170,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $v_1 + {a}(1) = 0$。",
-              "prompt_zh": "解 $v_1 + {a}(1) = 0$。"
+              "text_zh": "构造齐次解时，先把增广列换成零，再代入指定的自由分量。",
+              "prompt_zh": "构造齐次解时，先把增广列换成零，再代入指定的自由分量。"
             },
             {
               "level": 2,
@@ -8254,8 +8254,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $x_1 + 2(1) = 0$。",
-                "prompt_zh": "解 $x_1 + 2(1) = 0$。"
+                "text_zh": "从第一行读出齐次方向上两个分量的比例，注意移项的符号。",
+                "prompt_zh": "从第一行读出齐次方向上两个分量的比例，注意移项的符号。"
               },
               {
                 "level": 2,
@@ -12002,8 +12002,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "由 $\\textstyle {a}c_1 - {a}\\cdot {b} = 0$ 解出 $c_1$。",
-              "prompt_zh": "由 $\\textstyle {a}c_1 - {a}\\cdot {b} = 0$ 解出 $c_1$。"
+              "text_zh": "代入固定的第二个系数后，两项中有无可以约去的非零因子？",
+              "prompt_zh": "代入固定的第二个系数后，两项中有无可以约去的非零因子？"
             },
             {
               "level": 2,
@@ -12045,8 +12045,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {b} + (-{a})$。",
-              "prompt_zh": "计算 $\\textstyle {b} + (-{a})$。"
+              "text_zh": "看两条生成向量的第三个坐标，按各自的系数作线性组合。",
+              "prompt_zh": "看两条生成向量的第三个坐标，按各自的系数作线性组合。"
             },
             {
               "level": 2,
@@ -12172,8 +12172,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $0 + x_2 - 1 = 0$ 并组合 $(x_1, x_2, x_3)$。",
-                "prompt_zh": "解 $0 + x_2 - 1 = 0$ 并组合 $(x_1, x_2, x_3)$。"
+                "text_zh": "固定第三分量，再用第一条方程确定第二分量，最后代入另一条方程检查。",
+                "prompt_zh": "固定第三分量，再用第一条方程确定第二分量，最后代入另一条方程检查。"
               },
               {
                 "level": 2,
@@ -13225,8 +13225,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $x_{11} - 1 = 2$。",
-                "prompt_zh": "解 $x_{11} - 1 = 2$。"
+                "text_zh": "在第一列方程里标明已知分量，把它移到等号右边时注意符号。",
+                "prompt_zh": "在第一列方程里标明已知分量，把它移到等号右边时注意符号。"
               },
               {
                 "level": 2,

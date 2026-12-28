@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t01",
-      "name_zh": "彻底区分未知总体参数（固定常数 $\\mu,\\sigma^2$）与统计量（不含未知参数的随机变量）",
+      "name_zh": "固定总体参数、统计量与枢轴量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -32,7 +32,8 @@
       ],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_sample_var_n_vs_n1"
+        "up_sample_var_n_vs_n1",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -41,7 +42,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":10,"seed":86}
+        "default_params": {"pop":"exp_skew","n":10,"seed":86,"subtitle_zh":"区分已设定的总体均值、每次重新抽取的样本均值和计算误差时用到的标准误。哪个量随样本改变？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -50,7 +51,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t01",
-      "name_zh": "简单随机样本（i.i.d.）联合密度/分布律连乘写法与样本空间区分",
+      "name_zh": "简单随机样本的联合分布与观测向量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -75,7 +76,8 @@
       ],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_mle_log_prod_to_sum"
+        "up_mle_log_prod_to_sum",
+        "up_pmf_pdf_norm_const"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -84,7 +86,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":2}
+        "default_params": {"pop":"exp_skew","n":2,"subtitle_zh":"先抽一组，再抽多组。对同一组内的 n 个独立观测，联合密度或联合概率可以怎样写成乘积？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -93,7 +95,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t01",
-      "name_zh": "甄别给定表达式（如 $\\bar{X}-\\mu$ vs $\\bar{X}+S^2$）是否为合法统计量",
+      "name_zh": "从已知量和取值范围判别统计量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -116,7 +118,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -125,7 +128,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":10,"seed":98}
+        "default_params": {"pop":"exp_skew","n":10,"seed":98,"subtitle_zh":"区分首组均值与总体参数。若总体均值未知，首组经验分布在该未知点的取值还能仅凭样本得到吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -157,7 +160,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_param_vs_stat_confuse",
-        "up_ci_prob_interp_fallacy"
+        "up_ci_prob_interp_fallacy",
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -166,7 +170,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":2,"seed":8}
+        "default_params": {"pop":"exp_skew","n":2,"seed":8,"subtitle_zh":"用单抽查看一次具体观测的汇总，再连抽 500 组。哪个层次对应随机样本，哪个层次对应抽样分布？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -197,7 +201,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_hist_height_vs_freq",
-        "up_pdf_gt1_illegal_myth"
+        "up_pdf_gt1_illegal_myth",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -206,7 +211,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"bernoulli","n":1,"seed":8}
+        "default_params": {"pop":"bernoulli","n":1,"seed":8,"subtitle_zh":"比较上方离散点概率与下方均值直方图。下方按组距折算高度，如何从柱面积还原相对频数？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -238,6 +243,7 @@
       ],
       "misconception_codes": [
         "up_hist_height_vs_freq",
+        "up_edf_step_height_err",
         "up_boxplot_iqr_outlier"
       ],
       "verifier_binding": {
@@ -247,7 +253,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":6,"seed":9}
+        "default_params": {"pop":"exp_skew","n":6,"seed":9,"subtitle_zh":"用直方图的各组中点和柱面积估计均值，再与全部组的均值比较。首组五数只描述其中一组。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -277,7 +283,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_hist_height_vs_freq",
-        "up_edf_step_height_err"
+        "up_edf_step_height_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -286,7 +293,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":7,"seed":9}
+        "default_params": {"pop":"exp_skew","n":7,"seed":9,"subtitle_zh":"直方图合并了同组的观测。若需保留每个原始值，应在分组前如何用茎和叶记录？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -316,7 +323,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_boxplot_iqr_outlier",
-        "up_sample_var_n_vs_n1"
+        "up_edf_step_height_err",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -325,7 +333,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":8,"seed":9}
+        "default_params": {"pop":"exp_skew","n":8,"seed":9,"subtitle_zh":"首组五数依次为最小值、下四分位数、中位数、上四分位数、最大值。用从零起算的 (n−1)q 位置线性插值，核对四分位距。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -357,6 +365,7 @@
       ],
       "misconception_codes": [
         "up_boxplot_iqr_outlier",
+        "domain_boundary_omitted",
         "up_hist_height_vs_freq"
       ],
       "verifier_binding": {
@@ -366,7 +375,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":9,"seed":9}
+        "default_params": {"pop":"exp_skew","n":9,"seed":9,"subtitle_zh":"用首组两个四分位数向外各延伸 1.5 倍四分位距。围栏外有几项？须线应止于围栏还是最远的围栏内观测？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -375,7 +384,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t03",
-      "name_zh": "并列箱线图跨组位置/离散度/偏态对比及中位数相对均值的抗异常值稳健性",
+      "name_zh": "用并列箱线图比较位置、离散度与异常值",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -396,7 +405,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_boxplot_iqr_outlier",
-        "up_param_vs_stat_confuse"
+        "converse_confusion",
+        "up_sample_var_n_vs_n1"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -405,7 +415,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":10,"seed":9}
+        "default_params": {"pop":"exp_skew","n":10,"seed":9,"subtitle_zh":"固定样本量，分别抽取均匀总体和指数总体。用两组五数画并列箱线图，比较中位数、四分位距和离群点。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -438,7 +448,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_edf_step_height_err",
-        "up_cdf_left_vs_right_cont"
+        "up_cdf_left_vs_right_cont",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -447,7 +458,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":30,"seed":10}
+        "default_params": {"pop":"exp_skew","n":30,"seed":10,"subtitle_zh":"首组 Fn(μ) 数出不超过总体均值的观测。切到伯努利总体，重复取值会使经验分布的一次跳幅怎样改变？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -456,7 +467,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t04",
-      "name_zh": "格里纹科定理（$F_n(x)$ 一致收敛于 $F(x)$）与重采样/拟合检验直觉",
+      "name_zh": "经验分布的一致收敛、重采样与分布拟合",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -482,7 +493,8 @@
       ],
       "misconception_codes": [
         "up_edf_step_height_err",
-        "up_conv_prob_vs_sure"
+        "up_conv_prob_vs_sure",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -491,7 +503,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":3,"seed":8}
+        "default_params": {"pop":"exp_skew","n":3,"seed":8,"subtitle_zh":"这里每组都从已设定的总体抽取。若要改做自助法，应把哪一个经验分布作为放回抽样的来源？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -524,6 +536,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_max_min_cdf_power",
+        "formula_misapplied",
         "up_edf_step_height_err"
       ],
       "verifier_binding": {
@@ -533,7 +546,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":36,"seed":9}
+        "default_params": {"pop":"exp_skew","n":36,"seed":9,"subtitle_zh":"用首组五数观察极差与中位数。增大样本量后，为什么这两个统计量无需跟样本均值服从同一种抽样分布？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -568,7 +581,8 @@
       ],
       "misconception_codes": [
         "up_origin_vs_central_moment",
-        "up_clt_sqrt_n_scale_err"
+        "up_clt_sqrt_n_scale_err",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -611,7 +625,8 @@
       ],
       "misconception_codes": [
         "up_sample_var_n_vs_n1",
-        "up_expect_var_e_x2_err"
+        "up_expect_var_e_x2_err",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -620,7 +635,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":4}
+        "default_params": {"pop":"exp_skew","n":4,"subtitle_zh":"首组 S² 对一个样本的离差平方和除以 n−1。比较多组均值的标准差，解释分母和统计对象的差异。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -629,7 +644,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t05",
-      "name_zh": "用 $\\sum(X_i-\\bar{X})=0$ 推导 $E[\\sum(X_i-\\bar{X})^2]=(n-1)\\sigma^2$（解开 $n-1$ 之谜）",
+      "name_zh": "从中心化恒等式推导离差平方和的期望",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -654,7 +669,8 @@
       ],
       "misconception_codes": [
         "up_sample_var_n_vs_n1",
-        "up_mle_var_biased_n"
+        "up_mle_var_biased_n",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -663,7 +679,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":5}
+        "default_params": {"pop":"exp_skew","n":5,"subtitle_zh":"把首组相对样本均值的离差改成相对总体均值的偏差。两种平方和相差哪一项？再利用样本均值方差取期望。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -672,7 +688,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t05",
-      "name_zh": "任意总体下 $E(S^2)=\\sigma^2$（不限于正态）与样本标准差 $S$ 的轻微有偏性",
+      "name_zh": "无偏方差估计与样本标准差的偏差",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -696,7 +712,8 @@
       ],
       "misconception_codes": [
         "up_sample_var_n_vs_n1",
-        "up_lotus_nonlinear_swap"
+        "up_lotus_nonlinear_swap",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -705,7 +722,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_clt_sampling_sim_v1",
-        "default_params": {"pop":"exp_skew","n":11,"seed":9}
+        "default_params": {"pop":"exp_skew","n":11,"seed":9,"subtitle_zh":"用首组 S² 观察方差估计。即使反复抽样的平均方差估计正确，对每次结果开平方后再平均是否仍无偏？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -714,7 +731,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t06",
-      "name_zh": "$\\chi^2(n)$ 定义：必须先标准化为独立 $N(0,1)$ 再平方求和",
+      "name_zh": "从独立正态变量构造卡方分布",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -740,7 +757,8 @@
       ],
       "misconception_codes": [
         "up_chi2_std_norm_req",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -748,8 +766,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"moments","preset":"skew_right","mu":0.0,"sigma":1.2,"rho":0.0}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":1,"tail":"right","alpha":0.05,"subtitle_zh":"从一个标准正态变量的平方开始。将自由度依次取为 1、2、3，对照独立平方项增加时曲线形状的变化。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -758,7 +776,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t06",
-      "name_zh": "$\\chi^2(n)$ 期望 $n$、方差 $2n$ 及独立可加性 $\\chi^2(n_1)+\\chi^2(n_2)\\sim\\chi^2(n_1+n_2)$",
+      "name_zh": "卡方分布的均值、方差与独立可加性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -783,6 +801,7 @@
       ],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
+        "up_var_scale_no_square",
         "up_chi2_std_norm_req"
       ],
       "verifier_binding": {
@@ -791,8 +810,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"moments","preset":"quadratic_uncorr","mu":0.5,"sigma":1.5,"rho":0.3}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":4,"tail":"right","alpha":0.05,"subtitle_zh":"用自由度 4 观察期望和方差。将其拆成两个独立的卡方变量时，自由度和方差怎样分配？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -826,7 +845,8 @@
       ],
       "misconception_codes": [
         "up_chi2_std_norm_req",
-        "up_normal_std_var_sd"
+        "up_normal_std_var_sd",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -834,8 +854,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"moments","preset":"portfolio_hedge","mu":1.0,"sigma":1.8,"rho":0.6}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":7,"tail":"right","alpha":0.05,"subtitle_zh":"先逐项减去正态均值并除以对应的标准差，再把相互独立的标准化项平方求和。检查哪些不等权平方和不能直接套这条曲线。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -844,7 +864,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t06",
-      "name_zh": "已知 $\\chi^2(n)$ 推导 $E(X^4)$ 等高阶矩及大自由度正态近似",
+      "name_zh": "卡方分布的高阶原点矩与大自由度近似",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -866,8 +886,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_chi2_t_f_dof_err",
-        "up_origin_vs_central_moment"
+        "up_expect_var_e_x2_err",
+        "up_origin_vs_central_moment",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -875,8 +896,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"moments","preset":"symmetric","mu":-1.0,"sigma":0.6,"rho":-0.6}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":20,"tail":"right","alpha":0.05,"subtitle_zh":"增大自由度，观察标准差与均值之比。若要与标准正态曲线比较，还须怎样中心化和缩放？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -885,7 +906,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t07",
-      "name_zh": "$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立，必除 $n$）",
+      "name_zh": "卡方分布、学生 t 分布与 F 分布的独立构造",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -910,7 +931,8 @@
       ],
       "misconception_codes": [
         "up_t_dist_indep_req",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_chi2_std_norm_req"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -919,7 +941,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"alpha":0.13}
+        "default_params": {"dist":"chi2","p1":5.0,"alpha":0.13,"subtitle_zh":"从卡方曲线切到学生 t 与 F。分别写出比值的分子、分母及独立性前提，记录各自的自由度。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -928,7 +950,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t07",
-      "name_zh": "$t(n)$ 零对称厚尾几何特征（$n$ 越小尾部越厚、$n\\to\\infty$ 趋近 $N(0,1)$）",
+      "name_zh": "学生 t 分布的对称性、尾部与自由度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -953,7 +975,8 @@
       ],
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
-        "up_t_dist_indep_req"
+        "up_t_dist_indep_req",
+        "up_expect_abs_conv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -962,7 +985,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"norm","p1":0.0,"p2":1.0,"alpha":0.1,"tail":"two"}
+        "default_params": {"dist":"t","p1":4,"tail":"two","alpha":0.1}
       },
       "template_quality": "dedicated_verified"
     },
@@ -996,8 +1019,9 @@
         "u_prob.m7.k4"
       ],
       "misconception_codes": [
-        "up_t_dist_indep_req",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_clt_sqrt_n_scale_err",
+        "up_t_dist_indep_req"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1006,7 +1030,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"tail":"two","alpha":0.01}
+        "default_params": {"dist":"t","p1":9,"tail":"two","alpha":0.05,"subtitle_zh":"在标准正态分子下，分母应是独立卡方变量除以自由度再开方。给定比值若缺少归一因子，如何补齐？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1015,7 +1039,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t08",
-      "name_zh": "$F(n_1,n_2)=(U/n_1)/(V/n_2)$ 独立比值构造（分别除各自自由度）",
+      "name_zh": "F 分布比值的独立性、归一化与顺序",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1040,7 +1064,8 @@
       ],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_t_dist_indep_req"
+        "up_t_dist_indep_req",
+        "up_chi2_std_norm_req"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1049,7 +1074,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"alpha":0.15}
+        "default_params": {"dist":"f","p1":5,"tail":"right","alpha":0.05,"p2":8,"subtitle_zh":"改变两个自由度，检查 F 比值中哪一个属于分子。若只交换分母分子而不归一化，结果是否仍服从标准 F 分布？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1084,7 +1109,8 @@
       ],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_upper_vs_lower_quantile"
+        "up_upper_vs_lower_quantile",
+        "up_t_dist_indep_req"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1093,7 +1119,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"tail":"two","alpha":0.06}
+        "default_params": {"dist":"f","p1":8,"tail":"left","alpha":0.05,"p2":5,"subtitle_zh":"先记录左尾分位点，再交换自由度并切到同概率的右尾。两个临界值的乘积应是多少？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1127,6 +1153,7 @@
         "u_prob.m7.k5"
       ],
       "misconception_codes": [
+        "up_t_dist_indep_req",
         "up_chi2_t_f_dof_err",
         "up_chi2_std_norm_req"
       ],
@@ -1137,7 +1164,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":-3.0,"tail":"two","alpha":0.01}
+        "default_params": {"dist":"f","p1":3,"tail":"two","alpha":0.05,"p2":9}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1146,7 +1173,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t09",
-      "name_zh": "上侧 $\\alpha$ 分位数 $P(X>\\lambda_\\alpha)=\\alpha$ 定义与上下侧转换防错",
+      "name_zh": "上侧分位数定义与两侧概率换算",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1170,7 +1197,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_upper_vs_lower_quantile",
-        "up_normal_sym_quantile_err"
+        "up_normal_sym_quantile_err",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1179,7 +1207,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"norm","p1":-3.0,"p2":1.0,"tail":"right"}
+        "default_params": {"dist":"norm","p1":0,"tail":"right","alpha":0.05,"p2":1,"subtitle_zh":"固定标准正态分布。比较同一概率参数下的右尾与双侧临界值，注意双侧时每边只占一半。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1213,8 +1241,9 @@
         "u_prob.m7.k5"
       ],
       "misconception_codes": [
-        "up_chi2_t_f_dof_err",
-        "up_upper_vs_lower_quantile"
+        "up_normal_sym_quantile_err",
+        "up_upper_vs_lower_quantile",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1223,7 +1252,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"tail":"two","alpha":0.1}
+        "default_params": {"dist":"t","p1":10,"tail":"two","alpha":0.05,"subtitle_zh":"先用 t 分布验证两尾的对称性，再换成 F 分布。为什么此时要交换自由度并取倒数？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1255,7 +1284,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_upper_vs_lower_quantile",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_chi2_std_norm_req"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1264,7 +1294,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":-2.62,"tail":"two","alpha":0.01}
+        "default_params": {"dist":"f","p1":1,"tail":"right","alpha":0.05,"p2":10,"subtitle_zh":"把自由度 10 的学生 t 分布双侧临界值平方，与第一自由度为 1、第二自由度为 10 的 F 分布右尾临界值比较。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1273,7 +1303,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t10",
-      "name_zh": "单正态总体核心四结论：$\\bar{X}\\sim N(\\mu,\\sigma^2/n)$、$\\frac{(n-1)S^2}{\\sigma^2}\\sim\\chi^2(n-1)$、$\\bar{X}\\perp S^2$",
+      "name_zh": "正态样本均值与样本方差的联合性质",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -1299,7 +1329,8 @@
       ],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_normal_sample_indep_general"
+        "up_normal_sample_indep_general",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1308,7 +1339,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":12.0,"alpha":0.03}
+        "default_params": {"dist":"chi2","p1":12,"tail":"right","alpha":0.05,"subtitle_zh":"取 13 个独立正态观测。观察中心化后残差平方和的自由度，再说明为什么均值与方差独立还需要分布条件。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1317,7 +1348,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t10",
-      "name_zh": "由 $\\bar{X}\\perp S^2$ 拼装 Student-$t$ 枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}\\sim t(n-1)$（含方差 $D(S^2)=\\frac{2\\sigma^4}{n-1}$）",
+      "name_zh": "正态样本的学生 t 枢轴量与样本方差的方差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1344,7 +1375,7 @@
       "misconception_codes": [
         "up_t_dist_indep_req",
         "up_chi2_t_f_dof_err",
-        "up_ci_known_vs_unknown_s"
+        "up_normal_sample_indep_general"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1353,7 +1384,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"consistency","dist":"exponential","theta_true":1.5,"n_sample":80,"bias":"biased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","theta_true":2,"n_sample":20,"subtitle_zh":"用样本均值和 S² 组装学生枢轴量。若总体方差为 σ²，可由卡方变量的方差核对 Var(S²)=2σ⁴/(n−1)。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1362,7 +1393,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t10",
-      "name_zh": "已知 $\\mu$ 时 $\\frac{\\sum(X_i-\\mu)^2}{\\sigma^2}\\sim\\chi^2(n)$ vs 未知 $\\mu$ 时 $\\chi^2(n-1)$ 自由度对比",
+      "name_zh": "真均值与样本均值作中心时的卡方自由度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1387,7 +1418,8 @@
       ],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_sample_var_n_vs_n1"
+        "up_sample_var_n_vs_n1",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1396,7 +1428,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"consistency","dist":"poisson","theta_true":2.0,"n_sample":10,"bias":"unbiased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","theta_true":2,"n_sample":10,"subtitle_zh":"比较按真均值与样本均值中心化的离差平方和。前者除以总体方差后自由度为 n，后者为何少一维？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1405,7 +1437,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t10",
-      "name_zh": "辨析“$\\bar{X}$ 与 $S^2$ 独立仅对正态总体充要”及非正态反例",
+      "name_zh": "由均值与样本方差的独立性刻画正态总体",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1427,7 +1459,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_normal_sample_indep_general",
-        "up_uncorr_vs_indep_trap"
+        "up_uncorr_vs_indep_trap",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1436,7 +1469,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"consistency","dist":"bernoulli","theta_true":2.5,"n_sample":20,"bias":"biased"}
+        "default_params": {"mode":"mom_vs_mle","dist":"normal","theta_true":2,"n_sample":35,"subtitle_zh":"图中正态样本给出均值与样本方差。观察一次取值无法证明两个统计量独立。用正态向量的正交分解解释独立性。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1445,7 +1478,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t11",
-      "name_zh": "双独立正态总体均值差 $\\bar{X}-\\bar{Y}$ 分布与方差比 $\\frac{S_1^2/\\sigma_1^2}{S_2^2/\\sigma_2^2}\\sim F(n_1-1,n_2-1)$",
+      "name_zh": "两独立正态样本的均值差与标准化方差比",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1468,7 +1501,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_chi2_t_f_dof_err",
+        "up_var_sum_drop_cov",
+        "up_clt_sqrt_n_scale_err",
         "up_ci_var_ratio_f_swap"
       ],
       "verifier_binding": {
@@ -1478,7 +1512,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":8}
+        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":8,"subtitle_zh":"只取图中前两组独立正态样本，比较均值差与两个样本方差之比。注意区分方差比和三组均值检验的 F。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1511,7 +1545,8 @@
       ],
       "misconception_codes": [
         "up_ci_pooled_var_sw_err",
-        "up_t_dist_indep_req"
+        "up_sample_var_n_vs_n1",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1520,7 +1555,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":2.5,"noise":1.3,"alpha_pct":9}
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0,"noise":1.3,"alpha_pct":9,"subtitle_zh":"取前两组，每组 6 项。用各自的残差自由度合并样本方差，核对两组合并 t 的分母。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1529,7 +1564,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u07",
       "topic_id": "u_prob.u07.t11",
-      "name_zh": "分组正态样本均值差平方与组内方差比构造 $F$ 统计量（直通 ANOVA）",
+      "name_zh": "两组均值差的平方与方差分析 F 统计量",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1549,8 +1584,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_chi2_t_f_dof_err",
-        "up_anova_f_ms_vs_ss"
+        "up_anova_f_ms_vs_ss",
+        "up_clt_sqrt_n_scale_err",
+        "up_ci_pooled_var_sw_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1559,7 +1595,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":0.5,"noise":0.3,"alpha_pct":1}
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":0.5,"noise":0.3,"alpha_pct":1,"subtitle_zh":"用前两组的合并方差计算 t 的平方。比较只取两组的 F 与图中三组的 F，二者分子的自由度各是多少？"}
       },
       "template_quality": "dedicated_verified"
     }

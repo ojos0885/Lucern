@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t01",
-      "name_zh": "统计反证逻辑与立项铁律：等号（$=,\\le,\\ge$）必在 $H_0$，待证研究主张放 $H_1$",
+      "name_zh": "单侧与双侧显著性检验的假设设定",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -30,7 +30,8 @@
       ],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_accept_h0_proves_true"
+        "up_accept_h0_proves_true",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -39,7 +40,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":34}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":34,"subtitle_zh":"图中采用右尾备择。保持零假设不变，把研究问题依次改成减少、改变，拒绝域应分别放在哪里？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -48,7 +49,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t01",
-      "name_zh": "依实际问题方向准确区分双侧（$\\neq$）、右侧（$>$）、左侧（$<$）检验与拒绝域",
+      "name_zh": "由研究问题确定备择假设和尾部",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -72,7 +73,8 @@
       ],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_one_vs_two_tail_crit"
+        "up_one_vs_two_tail_crit",
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -81,7 +83,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":26}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":26,"subtitle_zh":"先根据研究目标选定方向，再看首组样本均值。为什么不能看过数据后再挑更有利的单尾？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -90,7 +92,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t01",
-      "name_zh": "熟记并执行标准 5 步检验骨架（立假设→选统计量→定拒绝域→算观测值/$p$→下结论）",
+      "name_zh": "从立假设到报告统计检验结果",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -114,7 +116,8 @@
       ],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_pval_reject_inverted"
+        "up_pval_reject_inverted",
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -123,7 +126,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":60,"seed":37}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":60,"seed":37,"subtitle_zh":"用首组均值走完一次右尾检验，依次报告假设、水平、统计量、p 值和结论。用单侧置信下限复核。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -132,7 +135,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t01",
-      "name_zh": "拒绝域边界值（临界值）随单侧 $\\alpha$ 与双侧 $\\alpha/2$ 精确标定",
+      "name_zh": "单侧与等尾双侧检验的临界值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -155,6 +158,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_one_vs_two_tail_crit",
+        "up_h0_h1_claim_placement",
         "up_upper_vs_lower_quantile"
       ],
       "verifier_binding": {
@@ -164,7 +168,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"delta":0.45,"seed":99}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"delta":0.45,"seed":99,"subtitle_zh":"比较单侧与双侧临界值。固定备择偏移，观察右尾检验在两个分布重叠时的 β。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -173,7 +177,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t02",
-      "name_zh": "$p$ 值本质（在 $H_0$ 为真下出现至少同样极端样本的条件概率），破除 $P(H_0\\mid\\text{数据})$ 谬误",
+      "name_zh": "正确解释给定零模型下的尾概率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -197,7 +201,8 @@
       ],
       "misconception_codes": [
         "up_pval_as_prob_h0_true",
-        "up_pval_reject_inverted"
+        "up_pval_reject_inverted",
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -206,7 +211,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":69}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":69,"subtitle_zh":"只看零假设下的曲线。首组右尾 p 值是从实际统计量往右的面积，临界值右边的面积则是什么？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -215,7 +220,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t02",
-      "name_zh": "依据 $p\\le\\alpha$ 拒绝 $H_0$、$p>\\alpha$ 不能拒绝 $H_0$ 做出精确决策（含双侧 $p=2P(Z>\\lvert z_0\\rvert)$）",
+      "name_zh": "用单尾和双尾概率作显著性判断",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -249,7 +254,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":4}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":4,"subtitle_zh":"同一首组均值给出右尾与双侧 p 值。若首组均值为负，为什么不能直接把右尾 p 值乘以二？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -258,7 +263,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t02",
-      "name_zh": "辨析“不能拒绝 $H_0$”绝不等价于“证明 $H_0$ 为真”的统计证据非对称性",
+      "name_zh": "未发现显著差异时的证据范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -282,7 +287,8 @@
       ],
       "misconception_codes": [
         "up_accept_h0_proves_true",
-        "up_pval_as_prob_h0_true"
+        "up_pval_as_prob_h0_true",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -291,7 +297,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":93}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":93,"subtitle_zh":"尝试让偏移很小。若首组结果未拒绝零假设，结合功效解释为什么仍不能判定均值相等。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -300,7 +306,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t02",
-      "name_zh": "统计显著性（$p<\\alpha$）vs 实际效应显著性（大样本放大微小差异）辨析",
+      "name_zh": "样本量、统计显著性与实际效应",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -320,8 +326,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_accept_h0_proves_true",
         "up_pval_as_prob_h0_true",
-        "up_accept_h0_proves_true"
+        "up_ht_ci_duality_mismatch"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -330,7 +337,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":23,"delta":1.1}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":23,"delta":1.1,"subtitle_zh":"保持偏移不变，逐步增加样本量。拒绝概率变大时，实际效应本身有没有增大？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -339,7 +346,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t03",
-      "name_zh": "精准区分第一类错误（弃真 $\\alpha$）与第二类错误（存伪 $\\beta$）及“固定 $n$ 不可同降”",
+      "name_zh": "两类错误及同一检验族中阈值的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -363,7 +370,8 @@
       ],
       "misconception_codes": [
         "up_type1_alpha_type2_beta",
-        "up_power_beta_shift_dir"
+        "up_power_beta_shift_dir",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -372,7 +380,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":45}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":45,"subtitle_zh":"保持正偏移和样本量不变，收紧显著性水平。分别从两条曲线读出第一类和第二类错误率的变化。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -381,7 +389,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t03",
-      "name_zh": "结合医疗诊断/安全质检成本权衡决定优先控制 $\\alpha$ 还是 $\\beta$",
+      "name_zh": "按假设设定和决策损失控制两类错误",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -405,6 +413,7 @@
       ],
       "misconception_codes": [
         "up_type1_alpha_type2_beta",
+        "up_power_beta_shift_dir",
         "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
@@ -414,7 +423,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":99,"alpha":0.05,"n":60,"seed":23}
+        "default_params": {"tab":"ht","conf":99,"alpha":0.05,"n":60,"seed":23,"subtitle_zh":"把漏检损失与误报损失分别对应到 β 和 α。若代价不同，如何比较不同临界值下的预期损失？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -423,7 +432,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t03",
-      "name_zh": "已知备择真值 $\\mu_1$ 精确计算正态 $Z$ 检验的第二类错误率 $\\beta(\\mu_1)$ 与功效 $1-\\beta$",
+      "name_zh": "已知正态备择真值时计算第二类错误率和功效",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -448,7 +457,8 @@
       ],
       "misconception_codes": [
         "up_power_beta_shift_dir",
-        "up_type1_alpha_type2_beta"
+        "up_type1_alpha_type2_beta",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -466,7 +476,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t03",
-      "name_zh": "同时给定 $(\\alpha,\\beta)$ 与最小可检效应 $\\Delta=\\lvert\\mu_1-\\mu_0\\rvert$ 反求所需最小样本量 $n$",
+      "name_zh": "根据两类错误率上限和最小可检效应规划样本量",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -490,7 +500,8 @@
       ],
       "misconception_codes": [
         "up_power_beta_shift_dir",
-        "up_ci_sample_size_floor"
+        "up_ci_sample_size_floor",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -499,7 +510,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.07,"n":60,"seed":23}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.07,"n":60,"seed":23,"subtitle_zh":"固定正偏移和 α，增大 n 直到 β 达到目标上限。再检查前一个样本量，确认是否取到了最小整数。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -508,7 +519,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t04",
-      "name_zh": "证明并运用双侧 $1-\\alpha$ 置信区间 $\\iff$ 水平 $\\alpha$ 双侧假设检验的严格等价对偶",
+      "name_zh": "通过反演同一组双侧检验得到置信区间",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -533,7 +544,8 @@
       ],
       "misconception_codes": [
         "up_ht_ci_duality_mismatch",
-        "up_ci_prob_interp_fallacy"
+        "up_ci_prob_interp_fallacy",
+        "up_one_vs_two_tail_crit"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -542,7 +554,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"delta":1.28}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"delta":1.28,"subtitle_zh":"用首组双侧 p 值与同水平的双侧区间核对零是否被排除。右尾曲线须改配单侧下限。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -551,7 +563,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t04",
-      "name_zh": "利用已有单/双侧置信区间不重算统计量秒判多个备择零假设 $\\mu_0$ 是否被拒绝",
+      "name_zh": "用单侧置信界和双侧区间比较多个基准值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -575,7 +587,8 @@
       ],
       "misconception_codes": [
         "up_ht_ci_duality_mismatch",
-        "up_ci_one_sided_alpha_half"
+        "up_ci_one_sided_alpha_half",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -584,7 +597,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":51}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":51,"subtitle_zh":"用首组的单侧下限和双侧区间分别比较同一个基准值。若改变零假设均值，必须怎样平移比较基准？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -593,7 +606,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t04",
-      "name_zh": "将假设检验与置信区间结合报告效应大小（点估计+CI+$p$ 值）的规范统计陈述",
+      "name_zh": "用点估计、置信区间和检验结果核查统计报告",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -615,6 +628,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ht_ci_duality_mismatch",
+        "up_ci_prob_interp_fallacy",
         "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
@@ -624,7 +638,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"delta":1.2,"n":60,"seed":23}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"delta":1.2,"n":60,"seed":23,"subtitle_zh":"先核对效应方向、标准误和置信水平。若检验与区间的结论不同，检查两者使用的尾数及水平是否匹配。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -633,7 +647,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t05",
-      "name_zh": "单正态总体均值已知 $\\sigma$ 完整 5 步 $Z$ 检验（双侧与单侧全流程）",
+      "name_zh": "已知总体标准差的正态均值检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -656,7 +670,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
-        "up_one_vs_two_tail_crit"
+        "up_one_vs_two_tail_crit",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -674,7 +689,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t05",
-      "name_zh": "单正态总体均值未知 $\\sigma$ 完整 5 步 $t(n-1)$ 检验（含统计量、自由度与决策）",
+      "name_zh": "单正态总体未知方差的均值检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -700,7 +715,7 @@
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
         "up_chi2_t_f_dof_err",
-        "up_pval_reject_inverted"
+        "up_one_vs_two_tail_crit"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -709,7 +724,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":49}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":49,"subtitle_zh":"图中曲线使用已知标准差 1。若要由样本估计标准差，应怎样改造统计量？再参照另例的 t 临界值与自由度。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -718,7 +733,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t05",
-      "name_zh": "单正态均值单侧检验与已知 $p$ 值反推拒绝最小显著性水平 $\\alpha$",
+      "name_zh": "正态均值单侧检验与最小拒绝水平",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -741,6 +756,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_one_vs_two_tail_crit",
+        "up_upper_vs_lower_quantile",
         "up_pval_reject_inverted"
       ],
       "verifier_binding": {
@@ -750,7 +766,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":0.56}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":0.56,"subtitle_zh":"把首组均值对应的右尾 p 值与显著性水平比较。逐步调节 α，检查临界值越过该均值时的决策。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -759,7 +775,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t06",
-      "name_zh": "单正态总体方差 $\\sigma^2=\\sigma_0^2$ 的 $\\chi^2(n-1)$ 双侧与单侧显著性检验",
+      "name_zh": "单正态总体方差的卡方检验",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -782,7 +798,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_ci_var_chi2_bounds_swap"
+        "up_ci_var_chi2_bounds_swap",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -791,7 +808,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":1.1}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":1.1,"subtitle_zh":"先看上方另例 S=1 的方差区间。对同水平的等尾双侧方差检验，检查给定方差是否在区间内。下图右尾曲线只检验均值。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -800,7 +817,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t06",
-      "name_zh": "0-1 总体大样本比率 $H_0:p=p_0$ 的 $Z$ 检验（分母用原假设下 $\\sqrt{p_0(1-p_0)/n}$！）",
+      "name_zh": "单比例得分检验的原假设标准误",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -823,8 +840,9 @@
         "u_prob.m9.k4"
       ],
       "misconception_codes": [
-        "up_de_moivre_npq_sqrt",
-        "up_ci_known_vs_unknown_s"
+        "up_ht_ci_duality_mismatch",
+        "up_clt_sqrt_n_scale_err",
+        "up_de_moivre_npq_sqrt"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -833,7 +851,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":1.46}
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":1.46,"subtitle_zh":"图中演示已知标准误的正态检验。做单比例得分检验时，应代入原假设比例来算标准误，再检查正态近似条件。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -842,7 +860,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t06",
-      "name_zh": "方差检验中精度提升（左侧检验 $\\sigma^2<\\sigma_0^2$）与波动恶化（右侧检验）方向判定",
+      "name_zh": "生产波动改变时的检验方向与分位数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -864,7 +882,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_h0_h1_claim_placement",
-        "up_upper_vs_lower_quantile"
+        "up_upper_vs_lower_quantile",
+        "up_accept_h0_proves_true"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -873,7 +892,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":90,"alpha":0.05,"n":35,"seed":17,"delta":0.38}
+        "default_params": {"tab":"ht","conf":90,"alpha":0.05,"n":35,"seed":17,"delta":0.38,"subtitle_zh":"工艺波动对应方差。比较上方正态样本方差区间与给定基准。若只关心波动增大，卡方检验应取哪一尾？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -882,7 +901,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t07",
-      "name_zh": "双独立正态总体方差已知均值差 $Z$ 检验（含非零差值 $\\delta_0$）",
+      "name_zh": "两正态总体方差已知时检验给定均值差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -904,8 +923,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_normal_add_sd_not_var",
-        "up_one_vs_two_tail_crit"
+        "up_h0_h1_claim_placement",
+        "up_one_vs_two_tail_crit",
+        "up_normal_std_var_sd"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -913,8 +933,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.7,"noise":0.9,"alpha_pct":4}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"n":50,"alpha":0.05,"seed":26,"delta":0.5,"subtitle_zh":"将横轴上的均值看成减去原假设基准后的均值差。两组独立且方差已知时，怎样把两个均值方差相加并换到标准化刻度？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -923,7 +943,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t07",
-      "name_zh": "双独立正态总体方差齐性合并方差 $S_w^2$ 与双样本 $t(n_1+n_2-2)$ 完整 5 步检验",
+      "name_zh": "未知等方差下的独立双样本学生 t 检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -948,7 +968,8 @@
       ],
       "misconception_codes": [
         "up_ci_pooled_var_sw_err",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_ci_known_vs_unknown_s"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -957,7 +978,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":5}
+        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":5,"subtitle_zh":"只取前两组，检查等方差假设。比较合并方差、自由度为 10 的 t 与双侧检验对应的两组 F。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -966,7 +987,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t07",
-      "name_zh": "双总体比率差 $H_0:p_1=p_2$ 合并比率 $\\hat{p}$ 大样本 $Z$ 检验（A/B 测试核心）",
+      "name_zh": "两个独立比例相等时的合并比例得分检验",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -987,8 +1008,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_de_moivre_npq_sqrt",
-        "up_ci_pooled_var_sw_err"
+        "up_ci_pooled_var_sw_err",
+        "up_clt_sqrt_n_scale_err",
+        "up_de_moivre_npq_sqrt"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -997,7 +1019,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.2,"noise":0.7,"alpha_pct":5}
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.2,"noise":0.7,"alpha_pct":5,"subtitle_zh":"两独立组分别成功 36/100、50/100 次。先用合并比例 0.43 计算双侧 Z 检验，调节显著性水平核对决策。下图另示三组均值 F 检验，不能用来代替比例检验。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1006,7 +1028,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t07",
-      "name_zh": "互联网 A/B 实验全流程统计检验设计与假阳性/最小样本量把控",
+      "name_zh": "A/B 实验的错误率、功效及样本量规划",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1028,6 +1050,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_type1_alpha_type2_beta",
+        "up_power_beta_shift_dir",
         "up_pval_as_prob_h0_true"
       ],
       "verifier_binding": {
@@ -1036,8 +1059,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":0.5,"noise":0.3,"alpha_pct":7}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"n":45,"alpha":0.05,"seed":28,"delta":0.35,"subtitle_zh":"右尾曲线以已知标准误演示功效。用于两比例实验规划时，先指定基准比例、最小效应和两组分配，再重算标准误。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1046,7 +1069,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t08",
-      "name_zh": "配对样本 $t$ 检验：逐对作差 $d_i=x_i-y_i$ 化归单样本 $t(n-1)$ 检验",
+      "name_zh": "配对差值的单样本学生 t 检验",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1068,7 +1091,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_paired_vs_indep_mix",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1076,8 +1100,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":0.9,"noise":0.5,"alpha_pct":8}
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"symmetric","rho":0.55,"sigma":1.2,"subtitle_zh":"图中每个点代表一对标准化观测。对相互独立的正态差值样本，怎样用差值的样本标准差构造配对 t 统计量？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1086,7 +1110,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t08",
-      "name_zh": "实验情境中快速决策“配对 $t$ 检验”vs“独立双样本 $t$ 检验”并解释自由度差异",
+      "name_zh": "识别配对与独立两样本检验的自由度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1110,7 +1134,8 @@
       ],
       "misconception_codes": [
         "up_ci_paired_vs_indep_mix",
-        "up_var_sum_drop_cov"
+        "up_var_sum_drop_cov",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1118,8 +1143,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":1.3,"noise":0.7,"alpha_pct":9}
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"symmetric","rho":0.0,"sigma":1.2,"subtitle_zh":"先按每对做差，再与把两组当成独立样本比较。即使图中协方差为零，两种设计的残差自由度是否相同？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1128,7 +1153,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t08",
-      "name_zh": "错把配对数据按独立双样本检验导致方差高估、功效下降（漏检真效应）诊断",
+      "name_zh": "忽略配对协方差会怎样影响标准误",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1150,7 +1175,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_paired_vs_indep_mix",
-        "up_power_beta_shift_dir"
+        "up_power_beta_shift_dir",
+        "up_uncorr_vs_indep_trap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1158,8 +1184,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.7,"noise":0.9,"alpha_pct":1}
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"symmetric","rho":-0.6,"sigma":1.2,"subtitle_zh":"让相关系数经过零点，记录差值方差。漏掉协方差项时，估计的标准误会怎样偏离？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1168,7 +1194,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t09",
-      "name_zh": "双正态总体方差齐性检验 $F=S_1^2/S_2^2\\sim F(n_1-1,n_2-1)$ 双侧与单侧拒绝域",
+      "name_zh": "正态样本的方差齐性检验与备择方向",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1191,7 +1217,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_var_ratio_f_swap",
-        "up_one_vs_two_tail_crit"
+        "up_one_vs_two_tail_crit",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1199,8 +1226,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":2}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"f","p1":11,"tail":"right","alpha":0.05,"p2":9,"subtitle_zh":"以两组独立正态样本为前提。先确定哪一组方差放在分子，再根据备择假设选择左尾、右尾或双尾。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1209,7 +1236,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t09",
-      "name_zh": "先做 $F$ 检验验方差齐性再决定选用合并 $t$ 检验的两阶段串联流程",
+      "name_zh": "两样本方差比检验与合并均值检验的条件",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1234,7 +1261,8 @@
       ],
       "misconception_codes": [
         "up_ci_pooled_var_sw_err",
-        "up_ci_var_ratio_f_swap"
+        "up_ci_var_ratio_f_swap",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1242,8 +1270,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":2.5,"noise":1.3,"alpha_pct":3}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"f","p1":14,"tail":"two","alpha":0.05,"p2":15,"subtitle_zh":"方差比检验使用 F。若接着用合并方差作均值检验，为何不能仅凭方差检验未拒绝就断定方差相等？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1252,7 +1280,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t09",
-      "name_zh": "恒把较大样本方差置分子时双侧 $F$ 检验临界值直接查 $F_{\\alpha/2}$ 的工程捷径与限制",
+      "name_zh": "双侧方差检验中交换分子与分母的条件",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1274,7 +1302,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_var_ratio_f_swap",
-        "up_upper_vs_lower_quantile"
+        "up_upper_vs_lower_quantile",
+        "up_one_vs_two_tail_crit"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1282,8 +1311,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_anova_regression_ols_v1",
-        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":0.5,"noise":0.3,"alpha_pct":4}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"f","p1":9,"tail":"two","alpha":0.05,"p2":11,"subtitle_zh":"交换两组，统计量取倒数，自由度互换。核对双侧检验的左尾与右尾是否一起交换。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1292,7 +1321,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t10",
-      "name_zh": "皮尔逊 $\\chi^2=\\sum\\frac{(O_i-E_i)^2}{E_i}$ 拟合优度原理（仅右侧拒绝域 + $E_i\\ge 5$ 合并准则）",
+      "name_zh": "Pearson 拟合优度统计量、自由度与稀疏分组",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1314,7 +1343,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_gof_dof_param_miss",
-        "up_one_vs_two_tail_crit"
+        "up_one_vs_two_tail_crit",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1323,7 +1353,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"tail":"left"}
+        "default_params": {"dist":"chi2","p1":5,"tail":"right","alpha":0.05,"subtitle_zh":"合并稀疏组后重新确定组数与自由度。皮尔逊统计量大表示偏离更强，拒绝域应在右尾。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1332,7 +1362,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t10",
-      "name_zh": "分布参数完全已知（df $=k-1$）的均匀/多项比例 $\\chi^2$ 拟合优度精确计算",
+      "name_zh": "完全指定多项概率下的拟合优度统计量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1355,8 +1385,8 @@
       ],
       "misconception_codes": [
         "up_chi2_gof_dof_param_miss",
-        "up_pval_reject_inverted",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_pval_reject_inverted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1365,7 +1395,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":-3.0,"tail":"two","alpha":0.06}
+        "default_params": {"dist":"chi2","p1":4,"tail":"right","alpha":0.05,"subtitle_zh":"先按给定的类别概率算期望频数。若有五组且没有估参，为什么卡方自由度为四？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1374,7 +1404,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t10",
-      "name_zh": "含 $r$ 个未知参数需由样本先估（如泊松 $r=1$、正态 $r=2$）的 df $=k-1-r$ 拟合优度检验",
+      "name_zh": "分组估参对拟合优度检验自由度的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1396,7 +1426,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_gof_dof_param_miss",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1405,7 +1436,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":-2.24,"tail":"two","alpha":0.01}
+        "default_params": {"dist":"chi2","p1":3,"tail":"right","alpha":0.05,"subtitle_zh":"从五组完全指定的模型开始。若在通常正则条件下由分组频数估计一个独立参数，自由度如何变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1414,7 +1445,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t11",
-      "name_zh": "$r\\times c$ 列联表独立性原假设下理论期望频数 $E_{ij}=R_i C_j / n$ 推导与计算",
+      "name_zh": "列联表独立模型下的期望频数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1436,7 +1467,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_conting_exp_dof",
-        "up_discrete_marginal_row_col"
+        "up_discrete_marginal_row_col",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1445,7 +1477,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":-1.86,"tail":"two","alpha":0.01}
+        "default_params": {"dist":"chi2","p1":2,"tail":"right","alpha":0.05,"subtitle_zh":"用行列边缘算 2 行 3 列独立模型的期望频数。核对卡方近似的自由度，再看右尾。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1454,7 +1486,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t11",
-      "name_zh": "列联表独立性 $\\chi^2$ 统计量计算与自由度 $\\text{df}=(r-1)(c-1)$ 判定决策",
+      "name_zh": "列联表独立性检验的皮尔逊统计量与自由度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1477,6 +1509,7 @@
       ],
       "misconception_codes": [
         "up_chi2_conting_exp_dof",
+        "up_chi2_gof_dof_param_miss",
         "up_pval_reject_inverted"
       ],
       "verifier_binding": {
@@ -1486,7 +1519,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"tail":"two","alpha":0.07}
+        "default_params": {"dist":"chi2","p1":6,"tail":"right","alpha":0.05,"subtitle_zh":"以 3 行 4 列的独立性检验为例。扣除行列限制后还剩几个自由度？统计量越大，右尾面积如何变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1495,7 +1528,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u10",
       "topic_id": "u_prob.u10.t11",
-      "name_zh": "列联表独立性检验 vs 多总体分布齐性检验场景辨析与 $2\\times 2$ 耶茨连续性修正",
+      "name_zh": "独立性检验、同分布检验与四格表连续性修正",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1516,7 +1549,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_conting_exp_dof",
-        "up_clt_continuity_corr_dir"
+        "up_clt_continuity_corr_dir",
+        "up_h0_h1_claim_placement"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1525,7 +1559,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_dist_family_explorer_v1",
-        "default_params": {"dist":"chi2","p1":5.0,"tail":"left","alpha":0.01}
+        "default_params": {"dist":"chi2","p1":1,"tail":"right","alpha":0.05,"subtitle_zh":"四格表的大样本卡方近似取一个自由度。比较修正前后的统计量，说明稀疏样本为何还需考虑精确检验。"}
       },
       "template_quality": "dedicated_verified"
     }

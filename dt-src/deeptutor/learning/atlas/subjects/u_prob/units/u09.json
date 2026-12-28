@@ -6,7 +6,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t01",
-      "name_zh": "置信区间频率诠释：随机区间 95% 概率覆盖定值 $\\theta$（破除“$\\theta$ 落入具体区间概率 95%”谬误）",
+      "name_zh": "置信水平与具体区间的解释",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -31,7 +31,8 @@
       ],
       "misconception_codes": [
         "up_ci_prob_interp_fallacy",
-        "up_param_vs_stat_confuse"
+        "up_param_vs_stat_confuse",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -39,8 +40,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"normal","theta_true":1.0,"n_sample":10,"bias":"unbiased"}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"n":25,"alpha":0.05,"seed":11,"delta":0.8,"subtitle_zh":"重新抽取 50 个区间，比较每批覆盖比例。固定了一条具体区间以后，置信水平描述的是哪一种重复抽样性质？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -49,7 +50,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t01",
-      "name_zh": "枢轴量两大核心要件：含且仅含单待估参数 $\\theta$ + 分布完全已知且不含任何未知参数",
+      "name_zh": "枢轴量的表达式与无参数分布",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -74,7 +75,8 @@
       ],
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
-        "up_param_vs_stat_confuse"
+        "up_param_vs_stat_confuse",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -82,8 +84,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"exponential","theta_true":1.5,"n_sample":20,"bias":"biased"}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"n":16,"alpha":0.1,"seed":12,"delta":0.8,"subtitle_zh":"总体标准差已知为 1。将样本均值的误差除以标准误，所得变量的分布为什么不依赖未知均值？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -92,7 +94,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t01",
-      "name_zh": "枢轴量四步通法：构造 $G(X,\\theta)$ → 定分位界 → 等价反解孤立 $\\theta$ → 代观测值",
+      "name_zh": "枢轴量、分位点与区间反解",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -114,7 +116,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
-        "up_upper_vs_lower_quantile"
+        "up_upper_vs_lower_quantile",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -122,8 +125,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"poisson","theta_true":2.0,"n_sample":30,"bias":"unbiased"}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"norm","p1":0,"tail":"two","alpha":0.05,"p2":1,"subtitle_zh":"按标准正态双尾概率取两个临界值。若枢轴量是样本均值减真均值再除以已知标准误，怎样由两端反解真均值区间？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -132,7 +135,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t01",
-      "name_zh": "非正态分布（如 $U(0,\\theta)$ 枢轴量 $X_{(n)}/\\theta$ 或指数 $2\\lambda\\sum X_i\\sim\\chi^2(2n)$）自创枢轴量 CI",
+      "name_zh": "非正态总体的枢轴量与区间反解",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -154,7 +157,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_exp_memoryless_err"
+        "up_exp_memoryless_err",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -163,7 +167,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"bernoulli","theta_true":2.5,"n_sample":40,"bias":"biased"}
+        "default_params": {"mode":"mle_curve","dist":"exponential","theta_true":1.8,"n_sample":32,"subtitle_zh":"图中为未平移指数样本。用完整样本，样本和乘以两倍真实率服从自由度 2n 的卡方分布。怎样反解率的区间？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -172,7 +176,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t02",
-      "name_zh": "已知 $\\sigma^2$ 用 $Z=\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}\\sim N(0,1)$ 构造 $\\bar{x}\\pm z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$",
+      "name_zh": "已知总体方差时正态均值的双侧区间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -194,8 +198,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_clt_sqrt_n_scale_err",
         "up_ci_known_vs_unknown_s",
-        "up_clt_sqrt_n_scale_err"
+        "up_normal_std_var_sd"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -213,7 +218,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t02",
-      "name_zh": "双侧置信度 $1-\\alpha$ 对应单尾分位下标 $\\alpha/2$ 与区间宽度 $2z_{\\alpha/2}\\sigma/\\sqrt{n}$ 分析",
+      "name_zh": "置信水平、单尾概率与总宽度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -236,8 +241,9 @@
         "u_prob.m8.k4"
       ],
       "misconception_codes": [
-        "up_ci_known_vs_unknown_s",
-        "up_ci_one_sided_alpha_half"
+        "up_ci_one_sided_alpha_half",
+        "up_upper_vs_lower_quantile",
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -246,7 +252,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":36,"seed":17}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":36,"seed":17,"subtitle_zh":"用置信水平按钮改变双侧区间。每侧尾概率与区间总宽如何变化？下方 α 滑块单独控制检验。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -255,7 +261,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t02",
-      "name_zh": "由已算出的置信区间 $[L,U]$ 反推样本均值 $\\bar{x}$、置信度 $1-\\alpha$ 或样本量 $n$",
+      "name_zh": "由正态均值的对称区间还原均值、置信水平或样本量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -276,8 +282,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_ci_known_vs_unknown_s",
-        "up_normal_std_var_sd"
+        "up_normal_std_var_sd",
+        "up_ci_one_sided_alpha_half",
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -286,7 +293,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.1,"n":36,"seed":17}
+        "default_params": {"tab":"ci","conf":90,"n":64,"alpha":0.1,"seed":17,"delta":0.8,"subtitle_zh":"改变样本量和置信水平。遮住均值与半宽读数，怎样用一个区间的两端还原中心与半宽？再结合已知标准差反推样本量。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -295,7 +302,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t03",
-      "name_zh": "未知 $\\sigma^2$ 必切至 $t$ 枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}\\sim t(n-1)$（严禁误查 $z_{\\alpha/2}$！）",
+      "name_zh": "估计正态均值时使用学生枢轴量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -318,7 +325,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
-        "up_t_dist_indep_req"
+        "up_t_dist_indep_req",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -327,7 +335,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":80}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":80,"subtitle_zh":"图中 50 条区间使用已知标准差。对照上方另例，若总体方差未知且样本标准差为 1，应使用哪个自由度的 t 分位数？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -336,7 +344,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t03",
-      "name_zh": "未知 $\\sigma^2$ 下从原始小样本数据算 $\\bar{x}, s$ 到完整写出 $t$ 置信区间 $\\bar{x}\\pm t_{\\alpha/2}(n-1)\\frac{s}{\\sqrt{n}}$",
+      "name_zh": "从样本数据或汇总量计算正态均值的学生 t 区间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -371,7 +379,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":20,"seed":72}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":20,"seed":72,"subtitle_zh":"把另例的 S=1 换成实际样本标准差。用显示的 t 半宽按比例放缩，注意先由离差平方和除以 n−1 求 S²。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -380,7 +388,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t03",
-      "name_zh": "对比同样本下 $t$ 区间为何宽于 $z$ 区间（估计 $\\sigma$ 引入额外不确定性）",
+      "name_zh": "正态均值区间的临界值与实际宽度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -402,7 +410,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_known_vs_unknown_s",
-        "up_ci_prob_interp_fallacy"
+        "up_ci_prob_interp_fallacy",
+        "up_param_vs_stat_confuse"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -411,7 +420,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":23}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":23,"subtitle_zh":"比较已知标准差为 1 的正态区间与另例中 S=1 的 t 区间。实际样本标准差变化后，还能只凭临界值比较宽度吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -420,7 +429,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t03",
-      "name_zh": "已知 $t$ 置信区间长度比较或含给定 $\\sum x_i, \\sum x_i^2$ 快捷还原 $s$ 算区间",
+      "name_zh": "由样本和及平方和还原学生 t 区间的宽度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -442,7 +451,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_sample_var_n_vs_n1",
-        "up_expect_var_e_x2_err"
+        "up_ci_known_vs_unknown_s",
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -451,7 +461,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":30,"seed":17}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":30,"seed":17,"subtitle_zh":"先由样本和与平方和还原离差平方和。以上方另例的 t 半宽为单位，求实际样本的区间总宽。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -460,7 +470,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t04",
-      "name_zh": "正态方差 $\\chi^2$ 枢轴量（未知 $\\mu$ 用 $\\chi^2(n-1)$、已知 $\\mu$ 用 $\\chi^2(n)$）选择",
+      "name_zh": "正态总体方差区间的中心选择与卡方自由度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -483,7 +493,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_chi2_t_f_dof_err",
-        "up_ci_var_chi2_bounds_swap"
+        "up_ci_var_chi2_bounds_swap",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -492,7 +503,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":30}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":30,"subtitle_zh":"注意上方另例中 S² 围绕样本均值计算。中心若改成已知真均值，卡方自由度会怎样变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -501,7 +512,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t04",
-      "name_zh": "倒数反解 $\\sigma^2$ 置信区间 $[\\frac{(n-1)s^2}{\\chi^2_{\\alpha/2}(n-1)},\\, \\frac{(n-1)s^2}{\\chi^2_{1-\\alpha/2}(n-1)}]$（大除数放左、小除数放右）",
+      "name_zh": "从卡方分位数反解方差的双侧等尾区间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -525,7 +536,8 @@
       ],
       "misconception_codes": [
         "up_ci_var_chi2_bounds_swap",
-        "up_upper_vs_lower_quantile"
+        "formula_misapplied",
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -534,7 +546,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":48}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":48,"subtitle_zh":"只看上方正态样本 S=1 的方差区间，图中 50 条仍为均值区间。用两端乘回对应的卡方分位点，为什么分位点顺序与区间端点相反？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -543,7 +555,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t04",
-      "name_zh": "由方差置信区间单调开方导出标准差 $\\sigma$ 置信区间（非对称中心）",
+      "name_zh": "从方差区间换算标准差区间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -564,8 +576,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_normal_std_var_sd",
         "up_ci_var_chi2_bounds_swap",
-        "up_normal_std_var_sd"
+        "up_chi2_t_f_dof_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -574,7 +587,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":30,"seed":17}
+        "default_params": {"tab":"ci","conf":90,"alpha":0.1,"n":30,"seed":17,"subtitle_zh":"取上方另例中的正态方差区间，分别对两个正端点开平方。怎样验证标准差区间的置信水平不变？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -583,7 +596,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t05",
-      "name_zh": "单侧置信下限（如元件寿命最低保障）与上限（如次品率/方差最高限）用 $\\alpha$ 非 $\\alpha/2$",
+      "name_zh": "单侧置信界的方向与尾概率",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -605,7 +618,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_one_sided_alpha_half",
-        "up_upper_vs_lower_quantile"
+        "up_upper_vs_lower_quantile",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -614,7 +628,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":17}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":17,"subtitle_zh":"用右尾检验中的单侧置信下限，与等置信水平的双侧区间左端比较。两种构造分给左尾的概率相同吗？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -623,7 +637,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t05",
-      "name_zh": "0-1 总体大样本比率 $p$ 的 Wald 近似置信区间 $\\hat{p}\\pm z_{\\alpha/2}\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$",
+      "name_zh": "大样本比例的 Wald 近似置信区间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -646,8 +660,9 @@
         "u_prob.m8.k5"
       ],
       "misconception_codes": [
-        "up_de_moivre_npq_sqrt",
-        "up_ci_known_vs_unknown_s"
+        "up_ci_known_vs_unknown_s",
+        "up_clt_sqrt_n_scale_err",
+        "up_de_moivre_npq_sqrt"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -655,8 +670,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.07,"n":35,"seed":17}
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"bernoulli","n":49,"seed":17,"subtitle_zh":"选伯努利总体。图中理论标准误按真比例计算。构造 Wald 区间时要改用首组频率，检查靠近 0 或 1 时的近似风险。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -665,7 +680,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t05",
-      "name_zh": "非正态总体大样本均值 CLT 近似置信区间 $\\bar{x}\\pm z_{\\alpha/2}\\frac{s}{\\sqrt{n}}$ 适用前提",
+      "name_zh": "非正态总体的大样本均值区间",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -687,7 +702,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_clt_finite_var_cond",
-        "up_ci_known_vs_unknown_s"
+        "up_ci_known_vs_unknown_s",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -695,8 +711,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":15,"seed":23}
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":50,"seed":23,"subtitle_zh":"偏态总体下比较不同样本量的均值分布。用首组样本标准差代替未知总体标准差，说明为什么大样本区间只具有近似保证。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -705,7 +721,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t06",
-      "name_zh": "双独立正态总体方差已知均值差 $Z$ 区间（标准误 $\\sqrt{\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}}$）",
+      "name_zh": "已知两总体方差时的正态均值差区间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -727,8 +743,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_normal_add_sd_not_var",
-        "up_ci_known_vs_unknown_s"
+        "up_ci_known_vs_unknown_s",
+        "up_normal_std_var_sd",
+        "up_var_sum_drop_cov"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -737,7 +754,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":49,"seed":8}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":49,"seed":8,"subtitle_zh":"图示一个正态均值的已知方差区间。对两个独立均值之差，应把哪两个估计误差的方差相加，再开平方求标准误？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -746,7 +763,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t06",
-      "name_zh": "双独立正态总体未知等方差（$\\sigma_1^2=\\sigma_2^2$）合并方差 $S_w^2$ 与 $t_{\\alpha/2}(n_1+n_2-2)$ 区间",
+      "name_zh": "共同方差未知时两独立正态样本的均值差区间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -781,7 +798,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":88}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":88,"subtitle_zh":"先核对单样本 t 半宽。若两独立正态样本有相同未知方差，合并离差平方和以后应使用几个自由度？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -790,7 +807,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t06",
-      "name_zh": "区间是否包含 $0$ 与两总体均值是否存在显著差异的直观初判",
+      "name_zh": "均值差区间与对应双侧检验",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -812,7 +829,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ht_ci_duality_mismatch",
-        "up_ci_prob_interp_fallacy"
+        "up_ci_prob_interp_fallacy",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -821,7 +839,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":23,"delta":1.46}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":23,"delta":1.46,"subtitle_zh":"双侧区间对应同水平的双侧检验。将图中的均值替换为均值差、采用差的标准误，再检查区间是否包含零。右尾图是另一种检验。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -830,7 +848,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t06",
-      "name_zh": "方差不齐小样本 Welch 近似自由度 $t$ 区间与大样本双总体 $Z$ 近似对比",
+      "name_zh": "方差不齐时的 Welch 区间与大样本近似",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -851,7 +869,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_pooled_var_sw_err",
-        "up_ci_known_vs_unknown_s"
+        "up_ci_known_vs_unknown_s",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -860,7 +879,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":60,"seed":23}
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":60,"seed":23,"subtitle_zh":"以单样本 t 区间为对照。两组方差不宜合并时，应怎样用两个样本方差与样本量近似标准误和 Welch 自由度？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -869,7 +888,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t07",
-      "name_zh": "识别配对设计（同一对象前后测/双胞胎/同批两法）与独立双样本设计的本质差异",
+      "name_zh": "识别配对设计和独立双样本",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -890,7 +909,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_paired_vs_indep_mix",
-        "up_var_sum_drop_cov"
+        "up_var_sum_drop_cov",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -899,7 +919,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"covariance","preset":"skew_right","mu":-0.5,"sigma":0.9,"rho":-0.3}
+        "default_params": {"mode":"covariance","preset":"skew_right","mu":-0.5,"sigma":0.9,"rho":-0.3,"subtitle_zh":"图中两个坐标作为一对观测。能否配对取决于采集方式。比较同一对象的前后两次测量和两组独立抽样。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -908,7 +928,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t07",
-      "name_zh": "构造差值样本 $D_i=X_i-Y_i$ 化归单样本 $t(n-1)$ 置信区间计算",
+      "name_zh": "配对差值的单样本学生 t 区间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -931,8 +951,9 @@
         "u_prob.m8.k5"
       ],
       "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
         "up_ci_paired_vs_indep_mix",
-        "up_chi2_t_f_dof_err"
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -941,7 +962,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"covariance","preset":"quadratic_uncorr","mu":0.0,"sigma":1.2,"rho":0.0}
+        "default_params": {"mode":"covariance","preset":"symmetric","mu":0.0,"sigma":1.2,"rho":0.7,"subtitle_zh":"用图中差值方差构想每对的差。若各对独立且差值同服从正态分布，对 n 个差值作区间估计需要几个自由度？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -950,7 +971,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t07",
-      "name_zh": "从 $\\mathrm{Var}(X-Y)=\\sigma_X^2+\\sigma_Y^2-2\\mathrm{Cov}(X,Y)$ 理解配对消除个体差异的降噪增益",
+      "name_zh": "配对协方差对差值方差的影响",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -971,8 +992,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_var_sum_drop_cov",
         "up_ci_paired_vs_indep_mix",
-        "up_var_sum_drop_cov"
+        "up_var_scale_no_square"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -981,7 +1003,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_expectation_variance_balance_v1",
-        "default_params": {"mode":"covariance","preset":"portfolio_hedge","mu":0.5,"sigma":1.5,"rho":0.3}
+        "default_params": {"mode":"covariance","preset":"symmetric","mu":0.5,"sigma":1.5,"rho":0.3,"subtitle_zh":"固定两项标准差，调节相关系数正负，观察差值方差。把配对样本错当独立会把标准误推向哪一边？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -990,7 +1012,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t08",
-      "name_zh": "双正态方差比 $F=\\frac{S_1^2/\\sigma_1^2}{S_2^2/\\sigma_2^2}\\sim F(n_1-1,n_2-1)$ 枢轴量反解",
+      "name_zh": "独立正态样本方差比的 F 枢轴量与区间反解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1013,7 +1035,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_ci_var_ratio_f_swap",
-        "up_chi2_t_f_dof_err"
+        "up_chi2_t_f_dof_err",
+        "up_upper_vs_lower_quantile"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1021,8 +1044,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":35,"seed":17}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"f","p1":9,"tail":"two","alpha":0.05,"p2":13,"subtitle_zh":"两独立正态样本的样本方差比除以真方差比是 F 枢轴量。核对分子和分母自由度，再用双尾分位点反解。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1031,7 +1054,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t08",
-      "name_zh": "利用倒数性质 $F_{1-\\alpha/2}(n_1-1,n_2-1)=1/F_{\\alpha/2}(n_2-1,n_1-1)$ 精确写出双侧界",
+      "name_zh": "利用 F 分布的倒数关系计算方差比区间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1056,7 +1079,8 @@
       ],
       "misconception_codes": [
         "up_ci_var_ratio_f_swap",
-        "up_upper_vs_lower_quantile"
+        "up_upper_vs_lower_quantile",
+        "up_ci_var_chi2_bounds_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1064,8 +1088,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":90,"alpha":0.07,"n":35,"seed":17}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"f","p1":13,"tail":"left","alpha":0.05,"p2":9,"subtitle_zh":"交换两组后对调自由度，用同概率的另一尾分位数取倒数。方差比区间的上下限次序如何改变？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1074,7 +1098,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t08",
-      "name_zh": "检视方差比 CI 是否包含 $1$ 作为双样本均值差等方差前提的诊断依据",
+      "name_zh": "方差比区间与齐性检验的对偶关系",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1096,8 +1120,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "up_ci_var_ratio_f_swap",
-        "up_ht_ci_duality_mismatch"
+        "up_ci_prob_interp_fallacy",
+        "up_ht_ci_duality_mismatch",
+        "up_ci_var_ratio_f_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1105,8 +1130,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_ci_ht_duality_power_v1",
-        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":60,"seed":23}
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"f","p1":12,"tail":"two","alpha":0.05,"p2":15,"subtitle_zh":"比较双侧方差比检验的非拒绝区与反解的区间。检验两方差相等时，应检查区间是否包含哪个值？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1115,7 +1140,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t09",
-      "name_zh": "置信度 $1-\\alpha$、区间半宽（精度 $E$）与样本量 $n$ 的三角权衡机制",
+      "name_zh": "置信水平、区间半宽与样本量",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1138,7 +1163,8 @@
       ],
       "misconception_codes": [
         "up_ci_sample_size_floor",
-        "up_ci_known_vs_unknown_s"
+        "up_ci_known_vs_unknown_s",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1146,8 +1172,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"poisson","theta_true":2.5,"n_sample":40,"bias":"biased"}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"n":25,"alpha":0.05,"seed":4,"delta":0.8,"subtitle_zh":"固定置信水平，记录样本量及区间半宽。将 n 增大到四倍时，半宽和总宽各怎样变化？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1156,7 +1182,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t09",
-      "name_zh": "均值估计最小样本量 $n=\\lceil(z_{\\alpha/2}\\sigma/E)^2\\rceil$ 与比率保守最坏情形（$p=0.5$）规划",
+      "name_zh": "由均值与比例的区间半宽规划最小样本量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1180,7 +1206,8 @@
       ],
       "misconception_codes": [
         "up_ci_sample_size_floor",
-        "up_de_moivre_npq_sqrt"
+        "up_de_moivre_npq_sqrt",
+        "up_ci_prob_interp_fallacy"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1188,8 +1215,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"bernoulli","theta_true":3.0,"n_sample":50,"bias":"unbiased"}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"n":40,"alpha":0.1,"seed":7,"delta":0.8,"subtitle_zh":"从均值区间的半宽反解样本量，向上取整。若改为比例规划且事先没有信息，用哪个比例可使二项方差最大？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1198,7 +1225,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u09",
       "topic_id": "u_prob.u09.t09",
-      "name_zh": "市场调研/质量抽检预算约束下的精度与置信度折中方案设计",
+      "name_zh": "给定调查预算时的区间精度与置信水平",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1221,7 +1248,8 @@
       ],
       "misconception_codes": [
         "up_ci_sample_size_floor",
-        "up_ci_prob_interp_fallacy"
+        "up_ci_prob_interp_fallacy",
+        "up_clt_sqrt_n_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1229,8 +1257,8 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_mle_mom_estimator_v1",
-        "default_params": {"mode":"criteria_target","dist":"uniform","theta_true":3.5,"n_sample":60,"bias":"biased"}
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":99,"n":60,"alpha":0.01,"seed":8,"delta":0.8,"subtitle_zh":"将预算换算成最大样本量。保持 n 不变，比较三种置信水平下的半宽。给定目标半宽后，预算是否足够？"}
       },
       "template_quality": "dedicated_verified"
     }

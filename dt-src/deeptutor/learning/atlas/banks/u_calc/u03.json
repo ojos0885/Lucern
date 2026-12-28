@@ -1062,8 +1062,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "把区间内的 2 个根加上 $x=1$。",
-                "prompt_zh": "把区间内的 2 个根加上 $x=1$。"
+                "text_zh": "哪些原多项式的根在求导后仍保留？把这些根与开区间内的根分开计数。",
+                "prompt_zh": "哪些原多项式的根在求导后仍保留？把这些根与开区间内的根分开计数。"
               },
               {
                 "level": 2,
@@ -3515,8 +3515,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "乘上外部系数 $\\textstyle {a}$ 并取 $x/\\xi \\to 1$。",
-              "prompt_zh": "乘上外部系数 $\\textstyle {a}$ 并取 $x/\\xi \\to 1$。"
+              "text_zh": "在中值点范围的两端分别估计比值，再合并外部系数。",
+              "prompt_zh": "在中值点范围的两端分别估计比值，再合并外部系数。"
             },
             {
               "level": 2,
@@ -3944,8 +3944,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "核对连续性前提后直接得 $g'(1)$。",
-                "prompt_zh": "核对连续性前提后直接得 $g'(1)$。"
+                "text_zh": "用去心邻域内导数的极限确定差商的极限，留意归一化时引入的常数。",
+                "prompt_zh": "用去心邻域内导数的极限确定差商的极限，留意归一化时引入的常数。"
               },
               {
                 "level": 2,
@@ -5610,7 +5610,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u03.t05.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "再次使用洛必达法则（或乘除等价 $e^{{a}x}-1 \\sim {a}x$），求出极限值。",
+          "prompt_zh": "检查再次使用洛必达法则的条件，求原极限。",
           "action_zh": "$\\lim_{x\\to 0} \\frac{{a}^2 e^{{a}x}}{2\\cdot {b}} = \\frac{{a}^2}{2\\cdot {b}} = {ans}$。",
           "why_zh": "二次求导后分母非零，直接代入 $x=0$ 得极限。",
           "checker": "univ_stem.check_limit_exact",
@@ -5624,8 +5624,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "对 $\\textstyle {a}(e^{{a}x}-1)$ 与 $2\\cdot {b}x$ 再求一次导数。",
-              "prompt_zh": "对 $\\textstyle {a}(e^{{a}x}-1)$ 与 $2\\cdot {b}x$ 再求一次导数。"
+              "text_zh": "第一次求导后再判定未定式的类型，检查新分母的导数在去心邻域是否为零。",
+              "prompt_zh": "第一次求导后再判定未定式的类型，检查新分母的导数在去心邻域是否为零。"
             },
             {
               "level": 2,
@@ -5737,7 +5737,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u03.t05.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "由 $1 - \\cos x \\sim \\frac{1}{2}x^2$（或再洛必达），求出原极限。",
+            "prompt_zh": "检查余下的比值是否还要处理未定式，求原极限。",
             "action_zh": "$\\lim_{x\\to 0}\\frac{1-\\cos x}{3x^2} = \\frac{1/2}{3} = 1/6$。",
             "why_zh": "由 $x-\\sin x=x^3/6+o(x^3)$ 及 $\\cos x\\to1$ 得出。",
             "checker": "univ_stem.check_limit_exact",
@@ -5751,8 +5751,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "将 $\\frac{1}{2}x^2$ 除以 $3x^2$。",
-                "prompt_zh": "将 $\\frac{1}{2}x^2$ 除以 $3x^2$。"
+                "text_zh": "可把分子化成半角正弦的平方，注意由半角带来的系数。",
+                "prompt_zh": "可把分子化成半角正弦的平方，注意由半角带来的系数。"
               },
               {
                 "level": 2,
@@ -6702,7 +6702,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$x\\to0^+$ 时 $\\ln x/(1/x)$ 中分母的导数是多少？",
+              "prompt_zh": "把零乘无穷型改写成商后，若某项为正变量的倒数，求 $1/x$ 对 $x$ 的导数会得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1/x$",
@@ -6921,7 +6921,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$x\\to0^+$ 时 $\\ln x/(1/x)$ 中分母的导数是多少？",
+          "point_zh": "把零乘无穷型改写成商后，若某项为正变量的倒数，求 $1/x$ 对 $x$ 的导数会得到什么？",
           "required": true
         }
       ],
@@ -8409,7 +8409,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u03.t07.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "除以 $2!$ 得 $(x-2)^2$ 的系数。",
+            "prompt_zh": "由导数值还原 $(x-2)^2$ 项的系数。",
             "action_zh": "$c_2 = \\frac{-1/4}{2} = -1/8$。",
             "why_zh": "二阶导数 $-1/x^2$ 在 2 处取 $-1/4$，再除以 $2!$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -8423,8 +8423,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(-1/4)/2$。",
-                "prompt_zh": "计算 $(-1/4)/2$。"
+                "text_zh": "对二次泰勒多项式求两次导数，比较展开点处的值与原函数二阶导数的关系。",
+                "prompt_zh": "对二次泰勒多项式求两次导数，比较展开点处的值与原函数二阶导数的关系。"
               },
               {
                 "level": 2,
@@ -8551,8 +8551,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $3! = 3\\times 2\\times 1$。",
-              "prompt_zh": "计算 $3! = 3\\times 2\\times 1$。"
+              "text_zh": "拉格朗日余项用到的导数阶数比展开阶数大一，阶乘与哪一个阶数对应？",
+              "prompt_zh": "拉格朗日余项用到的导数阶数比展开阶数大一，阶乘与哪一个阶数对应？"
             },
             {
               "level": 2,
@@ -8594,8 +8594,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\frac{1}{6} \\times \\left(\\frac{1}{{m}}\\right)^3$。",
-              "prompt_zh": "计算 $\\frac{1}{6} \\times \\left(\\frac{1}{{m}}\\right)^3$。"
+              "text_zh": "用题设的三角函数上界控制导数因子，保留自变量的幂和上一步算出的阶乘。",
+              "prompt_zh": "用题设的三角函数上界控制导数因子，保留自变量的幂和上一步算出的阶乘。"
             },
             {
               "level": 2,
@@ -8678,8 +8678,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $4\\times 3\\times 2\\times 1$。",
-                "prompt_zh": "计算 $4\\times 3\\times 2\\times 1$。"
+                "text_zh": "先利用余弦函数的奇数阶导数在原点的取值解释展开式，余项再高一阶。",
+                "prompt_zh": "先利用余弦函数的奇数阶导数在原点的取值解释展开式，余项再高一阶。"
               },
               {
                 "level": 2,
@@ -8721,8 +8721,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $24 \\times 2^4$。",
-                "prompt_zh": "计算 $24 \\times 2^4$。"
+                "text_zh": "余项中的导数因子按题设估计，别忘了展开点到计算点的距离也要乘方。",
+                "prompt_zh": "余项中的导数因子按题设估计，别忘了展开点到计算点的距离也要乘方。"
               },
               {
                 "level": 2,
@@ -10880,8 +10880,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "用 $\\textstyle {n}!$ 乘以系数 $\\frac{{a}^{n}}{{n}!}$。",
-              "prompt_zh": "用 $\\textstyle {n}!$ 乘以系数 $\\frac{{a}^{n}}{{n}!}$。"
+              "text_zh": "先用自己算出的系数还原导数，再比较直接反复求导会出现几个相同的常因子。",
+              "prompt_zh": "先用自己算出的系数还原导数，再比较直接反复求导会出现几个相同的常因子。"
             },
             {
               "level": 2,
@@ -11007,8 +11007,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $120 / 6$。",
-                "prompt_zh": "计算 $120 / 6$。"
+                "text_zh": "若对幂级数求五次导再令自变量为零，五次项的系数会乘上什么？",
+                "prompt_zh": "若对幂级数求五次导再令自变量为零，五次项的系数会乘上什么？"
               },
               {
                 "level": 2,
@@ -12093,8 +12093,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "比较 $x > 2$ 与 $0 < x < 2$ 时 $1 - 4/x^2$ 的符号。",
-                "prompt_zh": "比较 $x > 2$ 与 $0 < x < 2$ 时 $1 - 4/x^2$ 的符号。"
+                "text_zh": "比较导函数在正临界点左右的符号，注意定义域边界。",
+                "prompt_zh": "比较导函数在正临界点左右的符号，注意定义域边界。"
               },
               {
                 "level": 2,
@@ -12391,8 +12391,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $k - 2 \\ge 0$。",
-                "prompt_zh": "解 $k - 2 \\ge 0$。"
+                "text_zh": "先由原点右侧的变化趋势确定必要条件，再用整个半轴上的导数符号核实。",
+                "prompt_zh": "先由原点右侧的变化趋势确定必要条件，再用整个半轴上的导数符号核实。"
               },
               {
                 "level": 2,
@@ -16114,8 +16114,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}^2 / {a}^3$。",
-              "prompt_zh": "计算 $\\textstyle {a}^2 / {a}^3$。"
+              "text_zh": "分母是速率的三次方，分子取上一步行列式的绝对值。",
+              "prompt_zh": "分母是速率的三次方，分子取上一步行列式的绝对值。"
             },
             {
               "level": 2,
@@ -16241,8 +16241,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "化简 $6/8$。",
-                "prompt_zh": "化简 $6/8$。"
+                "text_zh": "先用两个一阶导数求顶点处的速率，再核实曲率公式中的幂次。",
+                "prompt_zh": "先用两个一阶导数求顶点处的速率，再核实曲率公式中的幂次。"
               },
               {
                 "level": 2,
@@ -16412,8 +16412,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "求 $1/({two_a})$。",
-              "prompt_zh": "求 $1/({two_a})$。"
+              "text_zh": "同一正则点的曲率与曲率半径互为倒数。",
+              "prompt_zh": "同一正则点的曲率与曲率半径互为倒数。"
             },
             {
               "level": 2,
@@ -16539,8 +16539,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $2x^2 = 1$ 取正根。",
-                "prompt_zh": "解 $2x^2 = 1$ 取正根。"
+                "text_zh": "对化简后的曲率求导，用正分母判断分子的变号方向，检查驻点是否在定义域中。",
+                "prompt_zh": "对化简后的曲率求导，用正分母判断分子的变号方向，检查驻点是否在定义域中。"
               },
               {
                 "level": 2,

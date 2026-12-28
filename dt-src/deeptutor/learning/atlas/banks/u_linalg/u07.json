@@ -490,7 +490,7 @@
           "kc_id": "u_linalg.u07.t01.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求向量 $Ax$ 的两个分量之和。",
-          "action_zh": "两个分量分别为 $\\textstyle {a}+{b}$ 和 $\\textstyle {b}+{a}$，相加为 $\\textstyle {total}$。",
+          "action_zh": "两个分量分别为 ${a}+{b}$ 和 ${b}+{a}$，相加为 ${total}$。",
           "why_zh": "计算矩阵乘列向量时，每一行分别给出一个分量。",
           "checker": "check_eigen_pair_and_diag_equiv",
           "expected_answer": "{total}",
@@ -518,8 +518,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两个分量分别为 $\\textstyle {a}+{b}$ 和 $\\textstyle {b}+{a}$，相加为 $\\textstyle {total}$。",
-              "prompt_zh": "两个分量分别为 $\\textstyle {a}+{b}$ 和 $\\textstyle {b}+{a}$，相加为 $\\textstyle {total}$。"
+              "text_zh": "两个分量分别为 ${a}+{b}$ 和 ${b}+{a}$，相加为 ${total}$。",
+              "prompt_zh": "两个分量分别为 ${a}+{b}$ 和 ${b}+{a}$，相加为 ${total}$。"
             }
           ]
         },
@@ -626,8 +626,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $8 - 2$。",
-                "prompt_zh": "计算 $8 - 2$。"
+                "text_zh": "让矩阵第一行与给定列向量相乘，注意其中有个负系数。",
+                "prompt_zh": "让矩阵第一行与给定列向量相乘，注意其中有个负系数。"
               },
               {
                 "level": 2,
@@ -669,8 +669,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $6 / 2$。",
-                "prompt_zh": "计算 $6 / 2$。"
+                "text_zh": "用两个非零分量分别求比例，检查得到的倍数是否一致。",
+                "prompt_zh": "用两个非零分量分别求比例，检查得到的倍数是否一致。"
               },
               {
                 "level": 2,
@@ -1591,8 +1591,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {p} \\times {q}$。",
-              "prompt_zh": "计算 $\\textstyle {p} \\times {q}$。"
+              "text_zh": "令特征多项式的自变量为零。所得矩阵仍为上三角阵，行列式由哪些元素决定？",
+              "prompt_zh": "令特征多项式的自变量为零。所得矩阵仍为上三角阵，行列式由哪些元素决定？"
             },
             {
               "level": 2,
@@ -1634,8 +1634,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "比较 $\\textstyle {p}$ 与 $\\textstyle {q}$ 大小。",
-              "prompt_zh": "比较 $\\textstyle {p}$ 与 $\\textstyle {q}$ 大小。"
+              "text_zh": "将行列式写成两个一次因子的乘积，再比较两个零点。",
+              "prompt_zh": "将行列式写成两个一次因子的乘积，再比较两个零点。"
             },
             {
               "level": 2,
@@ -1671,7 +1671,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "用因式分解解 $3\\times 3$ 矩阵 $A = \\begin{pmatrix} 2 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 1 & 2 \\end{pmatrix}$ 的特征方程 $|\\lambda E - A| = 0$ 并以迹 $6$ 与行列式 $4$ 双验，求其最大特征值。",
+        "stem_zh": "用因式分解解 $3\\times 3$ 矩阵 $A = \\begin{pmatrix} 2 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 1 & 2 \\end{pmatrix}$ 的特征方程 $|\\lambda E - A| = 0$ 并用迹与行列式验算，求其最大特征值。",
         "expected_answer": "$4$",
         "final_answer": "$4$",
         "action_zh": "分量和为零的平面对应特征值 $1$，全一向量对应 $4$。故特征多项式是 $(\\lambda-1)^2(\\lambda-4)$，最大根为 $4$。三根和为 $6$，积为 $4$。",
@@ -2293,8 +2293,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {l1} + {l2}$。",
-              "prompt_zh": "计算 $\\textstyle {l1} + {l2}$。"
+              "text_zh": "迹按代数重数计入全部特征值，注意带上每个值本身的符号。",
+              "prompt_zh": "迹按代数重数计入全部特征值，注意带上每个值本身的符号。"
             },
             {
               "level": 2,
@@ -2322,7 +2322,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t02.s4",
           "answer_type": "symbolic",
-          "prompt_zh": "由 $\\textstyle {d1} + x = {l1} + {l2}$ 解出未知对角元 $x$。",
+          "prompt_zh": "利用迹求出未知对角元 $x$。",
           "action_zh": "$x = {l1} + {l2} - {d1} = {d2}$。",
           "why_zh": "由迹便可确定 $x$。若还需构造实例，可取 $b=1$，再由 $\\det A$ 求 $c$。",
           "checker": "check_eigen_trace_det",
@@ -2336,8 +2336,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({l1} + {l2}) - {d1}$。",
-              "prompt_zh": "计算 $({l1} + {l2}) - {d1}$。"
+              "text_zh": "从主对角线再算一次迹，比较两种算法的结果。",
+              "prompt_zh": "从主对角线再算一次迹，比较两种算法的结果。"
             },
             {
               "level": 2,
@@ -2346,17 +2346,17 @@
               "prompt_zh": "若再补充已知 $b = 1, c = 1$，能否利用行列式 $\\det(A) = {d1}x - bc = \\lambda_1\\lambda_2$ 检验一致性？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以",
+                "可以（行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$）",
                 "不能"
               ],
-              "sub_expected": "可以",
+              "sub_expected": "可以（行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$x = {l1} + {l2} - {d1} = {d2}$。\n\n小问的理由　二阶方阵的行列式等于两个特征值之积。代入给定的非对角元即可独立核对。",
-              "prompt_zh": "$x = {l1} + {l2} - {d1} = {d2}$。\n\n小问的理由　二阶方阵的行列式等于两个特征值之积。代入给定的非对角元即可独立核对。"
+              "text_zh": "$x = {l1} + {l2} - {d1} = {d2}$。",
+              "prompt_zh": "$x = {l1} + {l2} - {d1} = {d2}$。"
             }
           ]
         }
@@ -2420,8 +2420,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 - 1$。",
-                "prompt_zh": "计算 $3 - 1$。"
+                "text_zh": "零特征值的特征子空间就是核。用秩与零度的关系求它的维数。",
+                "prompt_zh": "零特征值的特征子空间就是核。用秩与零度的关系求它的维数。"
               },
               {
                 "level": 2,
@@ -2980,7 +2980,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "计算 $Av = \\begin{pmatrix}{a}+{b}\\\\{b}+k\\end{pmatrix} = \\lambda\\begin{pmatrix}1\\\\1\\end{pmatrix}$ 的第一行方程，求出对应特征值 $\\lambda$。",
+          "prompt_zh": "从 $Av=\\lambda v$ 中不含 $k$ 的一行求对应特征值 $\\lambda$。",
           "action_zh": "第一行直接给出 $\\lambda = {a} + {b} = {w1}$。",
           "why_zh": "直接代入 $Av = \\lambda v$ 逐行建立关于 $\\lambda$ 和未知参数的方程组，绝不用展开特征多项式。",
           "checker": "check_eigen_pair_and_diag_equiv",
@@ -2990,8 +2990,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}(1) + {b}(1)$。",
-              "prompt_zh": "计算 $\\textstyle {a}(1) + {b}(1)$。"
+              "text_zh": "将这一行与向量作内积，再看它在右端对应的是特征值的几倍。",
+              "prompt_zh": "将这一行与向量作内积，再看它在右端对应的是特征值的几倍。"
             },
             {
               "level": 2,
@@ -3033,8 +3033,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $\\textstyle {b} + k = {a} + {b}$。",
-              "prompt_zh": "解 $\\textstyle {b} + k = {a} + {b}$。"
+              "text_zh": "同一个特征值必须同时满足两行方程。比较两行中相同的项。",
+              "prompt_zh": "同一个特征值必须同时满足两行方程。比较两行中相同的项。"
             },
             {
               "level": 2,
@@ -3117,8 +3117,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $0+3+1$。",
-                "prompt_zh": "计算 $0+3+1$。"
+                "text_zh": "向量的各分量相同。思考矩阵行和与相应乘积分量的关系。",
+                "prompt_zh": "向量的各分量相同。思考矩阵行和与相应乘积分量的关系。"
               },
               {
                 "level": 2,
@@ -3160,8 +3160,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $3 + a = 4$。",
-                "prompt_zh": "解 $3 + a = 4$。"
+                "text_zh": "哪一行含未知元？将该行乘积与已知特征值对应的分量对照。",
+                "prompt_zh": "哪一行含未知元？将该行乘积与已知特征值对应的分量对照。"
               },
               {
                 "level": 2,
@@ -3170,17 +3170,17 @@
                 "prompt_zh": "如果特征向量换成 $v = (2, 1, 1)^T$，第 1 行右侧应写为 $4\\times 1$ 还是 $4\\times 2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4\\times 2 = 8$",
+                  "$4\\times 2 = 8$（必须乘该行对应分量 $v_1 = 2$）",
                   "$4\\times 1 = 4$"
                 ],
-                "sub_expected": "$4\\times 2 = 8$",
+                "sub_expected": "$4\\times 2 = 8$（必须乘该行对应分量 $v_1 = 2$）",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$a = 1$。\n\n小问的理由　从 $Av=\\lambda v$ 取第一分量，右边为 $\\lambda v_1$。这里 $v_1=2$。",
-                "prompt_zh": "$a = 1$。\n\n小问的理由　从 $Av=\\lambda v$ 取第一分量，右边为 $\\lambda v_1$。这里 $v_1=2$。"
+                "text_zh": "$a = 1$。",
+                "prompt_zh": "$a = 1$。"
               }
             ]
           }
@@ -5672,17 +5672,17 @@
               "prompt_zh": "若 $P^{-1} A P = B$ 且 $v_A$ 是 $A$ 属于 $\\lambda$ 的特征向量，则 $B$ 属于 $\\lambda$ 的对应特征向量 $v_B$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$v_B = P^{-1} v_A$",
+                "$v_B = P^{-1} v_A$（验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$）",
                 "$v_B = P v_A$"
               ],
-              "sub_expected": "$v_B = P^{-1} v_A$",
+              "sub_expected": "$v_B = P^{-1} v_A$（验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\operatorname{tr}(A)={a}+{b}$。\n\n小问的理由　把候选向量代回去就能验证 $B(P^{-1}v_A)=P^{-1}Av_A=\\lambda P^{-1}v_A$。",
-              "prompt_zh": "$\\operatorname{tr}(A)={a}+{b}$。\n\n小问的理由　把候选向量代回去就能验证 $B(P^{-1}v_A)=P^{-1}Av_A=\\lambda P^{-1}v_A$。"
+              "text_zh": "$\\operatorname{tr}(A)={a}+{b}$。",
+              "prompt_zh": "$\\operatorname{tr}(A)={a}+{b}$。"
             }
           ]
         },
@@ -5692,7 +5692,7 @@
           "kc_id": "u_linalg.u07.t05.s3",
           "answer_type": "symbolic",
           "prompt_zh": "根据迹求 $x$，再检查是否能选到合适的 $y$。本步提交 $x$。",
-          "action_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\textstyle {a}$ 和 $\\textstyle {b}$，互异，故相似。",
+          "action_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 ${a}$ 和 ${b}$，互异，故相似。",
           "why_zh": "对二阶矩阵，迹与行列式确定特征多项式。本题有两个不同的实根，故 $A,B$ 都能相似于同一对角阵。",
           "checker": "check_eigen_trace_det",
           "expected_answer": "{x_val}",
@@ -5715,17 +5715,17 @@
               "prompt_zh": "仅仅满足“迹相等且行列式相等”，能否反推出两矩阵必然相似？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "不能。这只是必要条件，不充分（如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似）",
+                "必然相似"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不能。这只是必要条件，不充分（如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\textstyle {a}$ 和 $\\textstyle {b}$，互异，故相似。\n\n小问的理由　二阶单位阵与对角元均为 1、右上角为 1 的二阶上三角阵有相同的迹和行列式。单位阵在相似变换后仍是自身。",
-              "prompt_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\textstyle {a}$ 和 $\\textstyle {b}$，互异，故相似。\n\n小问的理由　二阶单位阵与对角元均为 1、右上角为 1 的二阶上三角阵有相同的迹和行列式。单位阵在相似变换后仍是自身。"
+              "text_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 ${a}$ 和 ${b}$，互异，故相似。",
+              "prompt_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 ${a}$ 和 ${b}$，互异，故相似。"
             }
           ]
         }
@@ -5789,8 +5789,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 - 1$。",
-                "prompt_zh": "计算 $3 - 1$。"
+                "text_zh": "利用第二行先求不变的分量，再把它从第一行的等式中消去。",
+                "prompt_zh": "利用第二行先求不变的分量，再把它从第一行的等式中消去。"
               },
               {
                 "level": 2,
@@ -7598,17 +7598,17 @@
               "prompt_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2$",
-                "$1$"
+                "$3 - 1 = 2 = m_a$（可相似对角化）",
+                "仍为 $1$"
               ],
-              "sub_expected": "$2$",
+              "sub_expected": "$3 - 1 = 2 = m_a$（可相似对角化）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$3 - 2 = 1 < m_a = 2$（故 $A$ 不可相似对角化）。\n\n小问的理由　变成对角阵以后，有两个坐标方向属于这个二重特征值，所以几何重数为 2。",
-              "prompt_zh": "$3 - 2 = 1 < m_a = 2$（故 $A$ 不可相似对角化）。\n\n小问的理由　变成对角阵以后，有两个坐标方向属于这个二重特征值，所以几何重数为 2。"
+              "text_zh": "$3 - 2 = 1 < m_a = 2$（故 $A$ 不可相似对角化）。",
+              "prompt_zh": "$3 - 2 = 1 < m_a = 2$（故 $A$ 不可相似对角化）。"
             }
           ]
         }
@@ -7715,8 +7715,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 - 1$。",
-                "prompt_zh": "计算 $3 - 1$。"
+                "text_zh": "把几何重数看作齐次方程组解空间的维数，数一数自由变量。",
+                "prompt_zh": "把几何重数看作齐次方程组解空间的维数，数一数自由变量。"
               },
               {
                 "level": 2,
@@ -8654,8 +8654,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $3 - 2$。",
-              "prompt_zh": "计算 $3 - 2$。"
+              "text_zh": "对角化要求每个重根对应多少个线性无关的特征向量？由此反推差矩阵的秩。",
+              "prompt_zh": "对角化要求每个重根对应多少个线性无关的特征向量？由此反推差矩阵的秩。"
             },
             {
               "level": 2,
@@ -8781,8 +8781,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "注意 $2E - A$ 中对角外元素取负号：$-(k - 2) = 2 - k$。",
-                "prompt_zh": "注意 $2E - A$ 中对角外元素取负号：$-(k - 2) = 2 - k$。"
+                "text_zh": "作差阵时先分清对角元和非对角元。再看第一行的第二个元素是否会影响消元结果。",
+                "prompt_zh": "作差阵时先分清对角元和非对角元。再看第一行的第二个元素是否会影响消元结果。"
               },
               {
                 "level": 2,
@@ -8791,17 +8791,17 @@
                 "prompt_zh": "若 $k = 0$，此时 $r(2E - A)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
+                  "$2$（几何重数 $3-2=1 < 2$，不可对角化）",
                   "$1$"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "$2$（几何重数 $3-2=1 < 2$，不可对角化）",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$2 - k$。\n\n小问的理由　由秩算出特征子空间维数为 $3-2=1$，小于这个特征值的代数重数 2。",
-                "prompt_zh": "$2 - k$。\n\n小问的理由　由秩算出特征子空间维数为 $3-2=1$，小于这个特征值的代数重数 2。"
+                "text_zh": "$2 - k$。",
+                "prompt_zh": "$2 - k$。"
               }
             ]
           },
@@ -8958,8 +8958,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $P\\Lambda$ 的第一行第二列。",
-              "prompt_zh": "计算 $P\\Lambda$ 的第一行第二列。"
+              "text_zh": "右乘对角阵时，原矩阵的每一列如何缩放？",
+              "prompt_zh": "右乘对角阵时，原矩阵的每一列如何缩放？"
             },
             {
               "level": 2,
@@ -8968,17 +8968,17 @@
               "prompt_zh": "若交换 $\\Lambda$ 的两对角元顺序为 $\\operatorname{diag}({l2}, {l1})$，要保持 $A$ 不变，必须同步对 $P$ 做什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同步交换 $P$ 的第 1 列与第 2 列",
+                "同步交换 $P$ 的第 1 列与第 2 列（列向量与特征值必须严格一一对齐）",
                 "不需要变动 $P$"
               ],
-              "sub_expected": "同步交换 $P$ 的第 1 列与第 2 列",
+              "sub_expected": "同步交换 $P$ 的第 1 列与第 2 列（列向量与特征值必须严格一一对齐）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$1\\cdot 0 + 1\\cdot {l2} = {l2}$。\n\n小问的理由　特征值在对角矩阵中的位置与特征向量所在列一一对应，交换时要同步。",
-              "prompt_zh": "$1\\cdot 0 + 1\\cdot {l2} = {l2}$。\n\n小问的理由　特征值在对角矩阵中的位置与特征向量所在列一一对应，交换时要同步。"
+              "text_zh": "$1\\cdot 0 + 1\\cdot {l2} = {l2}$。",
+              "prompt_zh": "$1\\cdot 0 + 1\\cdot {l2} = {l2}$。"
             }
           ]
         },
@@ -9128,8 +9128,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "整合矩阵四个元素。",
-                "prompt_zh": "整合矩阵四个元素。"
+                "text_zh": "利用上三角矩阵的乘积仍为上三角阵的性质，核算对角元，并用 $AP=P\\Lambda$ 检验结果。",
+                "prompt_zh": "利用上三角矩阵的乘积仍为上三角阵的性质，核算对角元，并用 $AP=P\\Lambda$ 检验结果。"
               },
               {
                 "level": 2,
@@ -10857,8 +10857,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}^2 + {a}^2 + {a}^2$。",
-              "prompt_zh": "计算 $\\textstyle {a}^2 + {a}^2 + {a}^2$。"
+              "text_zh": "只求长度的平方，逐个坐标平方求和后还需要开方吗？",
+              "prompt_zh": "只求长度的平方，逐个坐标平方求和后还需要开方吗？"
             },
             {
               "level": 2,
@@ -10900,8 +10900,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}^2 / (3\\cdot {a}^2)$。",
-              "prompt_zh": "计算 $\\textstyle {a}^2 / (3\\cdot {a}^2)$。"
+              "text_zh": "同向单位化会使每个坐标除以同一个正数。对这个等式的两边同时平方。",
+              "prompt_zh": "同向单位化会使每个坐标除以同一个正数。对这个等式的两边同时平方。"
             },
             {
               "level": 2,
@@ -10984,8 +10984,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\sqrt{4+1}$。",
-                "prompt_zh": "计算 $\\sqrt{4+1}$。"
+                "text_zh": "用勾股定理求长度，最后检查得到的是长度还是长度的平方。",
+                "prompt_zh": "用勾股定理求长度，最后检查得到的是长度还是长度的平方。"
               },
               {
                 "level": 2,
@@ -11027,8 +11027,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2 / \\sqrt{5}$。",
-                "prompt_zh": "计算 $2 / \\sqrt{5}$。"
+                "text_zh": "选取与题设符号相符的单位向量，注意长度是对整列进行缩放的依据。",
+                "prompt_zh": "选取与题设符号相符的单位向量，注意长度是对整列进行缩放的依据。"
               },
               {
                 "level": 2,
@@ -11037,17 +11037,17 @@
                 "prompt_zh": "把 $q_1$ 替换为 $-q_1$（全体变号），所得新矩阵还是使 $Q^T A Q = \\operatorname{diag}(6, 1)$ 的正交矩阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
+                  "是的（正交阵各列均可独立乘 $\\pm 1$）",
                   "不是"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "是的（正交阵各列均可独立乘 $\\pm 1$）",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\frac{2}{\\sqrt{5}}$。\n\n小问的理由　给一列变号不会改变它的长度和正交性，也不会改变对应特征值。",
-                "prompt_zh": "$\\frac{2}{\\sqrt{5}}$。\n\n小问的理由　给一列变号不会改变它的长度和正交性，也不会改变对应特征值。"
+                "text_zh": "$\\frac{2}{\\sqrt{5}}$。",
+                "prompt_zh": "$\\frac{2}{\\sqrt{5}}$。"
               }
             ]
           }
@@ -11111,7 +11111,7 @@
           "traceA": "3*(a+b)"
         }
       },
-      "stem_zh_template": "实对称阵 $A=\\begin{pmatrix}{a}+{b}&{b}&{b}\\\\{b}&{a}+{b}&{b}\\\\{b}&{b}&{a}+{b}\\end{pmatrix}$ 有二重特征值 $\\textstyle {a}$。求最大特征值，说明如何在重根的特征子空间内选择标准正交基以完成正交对角化。",
+      "stem_zh_template": "实对称阵 $A=\\begin{pmatrix}{a}+{b}&{b}&{b}\\\\{b}&{a}+{b}&{b}\\\\{b}&{b}&{a}+{b}\\end{pmatrix}$ 有二重特征值 ${a}$。求最大特征值，在草稿上写出重根的特征子空间的一组标准正交基，完成正交对角化。",
       "final_answer_template": "{lam_single}",
       "final_options": [
         {
@@ -11220,8 +11220,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "全一向量与这个平面垂直。用它检验单根的值。",
-              "prompt_zh": "全一向量与这个平面垂直。用它检验单根的值。"
+              "text_zh": "迹中要计入重根几次？也可以利用各行的和都相同这一点，找出另一个特征方向。",
+              "prompt_zh": "迹中要计入重根几次？也可以利用各行的和都相同这一点，找出另一个特征方向。"
             },
             {
               "level": 2,
@@ -11230,17 +11230,17 @@
               "prompt_zh": "重根内部施密特正交化所得向量 $\\beta_2 = \\xi_2 - \\frac{1}{2}\\xi_1 = (-\\frac{1}{2}, -\\frac{1}{2}, 1)^T$ 是否依然与单根特征向量 $(1,1,1)^T$ 正交？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仍然正交",
-                "可能不再正交"
+                "必然依然正交。（重根特征子空间中任意线性组合仍垂直于异根特征向量）",
+                "可能失去与 $(1,1,1)^T$ 的正交性"
               ],
-              "sub_expected": "仍然正交",
+              "sub_expected": "必然依然正交。（重根特征子空间中任意线性组合仍垂直于异根特征向量）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "单根 $\\lambda_3={traceA}-{two_a}={lam_single}>{a}$。将 $(-1,1,0)^T$、$(-1,-1,2)^T$、$(1,1,1)^T$ 分别除以 $\\sqrt2,\\sqrt6,\\sqrt3$，得 $Q$ 的三列。它们两两正交且 $AQ=Q\\operatorname{diag}({a},{a},{lam_single})$，故 $Q^TAQ$ 正是所求对角阵。\n\n小问的理由　已知两个向量都与同一个向量正交，它们的任意线性组合仍与该向量正交。",
-              "prompt_zh": "单根 $\\lambda_3={traceA}-{two_a}={lam_single}>{a}$。将 $(-1,1,0)^T$、$(-1,-1,2)^T$、$(1,1,1)^T$ 分别除以 $\\sqrt2,\\sqrt6,\\sqrt3$，得 $Q$ 的三列。它们两两正交且 $AQ=Q\\operatorname{diag}({a},{a},{lam_single})$，故 $Q^TAQ$ 正是所求对角阵。\n\n小问的理由　已知两个向量都与同一个向量正交，它们的任意线性组合仍与该向量正交。"
+              "text_zh": "单根 $\\lambda_3={traceA}-{two_a}={lam_single}>{a}$。将 $(-1,1,0)^T$、$(-1,-1,2)^T$、$(1,1,1)^T$ 分别除以 $\\sqrt2,\\sqrt6,\\sqrt3$，得 $Q$ 的三列。它们两两正交且 $AQ=Q\\operatorname{diag}({a},{a},{lam_single})$，故 $Q^TAQ$ 正是所求对角阵。",
+              "prompt_zh": "单根 $\\lambda_3={traceA}-{two_a}={lam_single}>{a}$。将 $(-1,1,0)^T$、$(-1,-1,2)^T$、$(1,1,1)^T$ 分别除以 $\\sqrt2,\\sqrt6,\\sqrt3$，得 $Q$ 的三列。它们两两正交且 $AQ=Q\\operatorname{diag}({a},{a},{lam_single})$，故 $Q^TAQ$ 正是所求对角阵。"
             }
           ]
         }
@@ -11347,8 +11347,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2(1,0,-1) - (1,-1,0)$。",
-                "prompt_zh": "计算 $2(1,0,-1) - (1,-1,0)$。"
+                "text_zh": "将投影系数代回正交化公式。整体加倍时，两项都要乘同一倍数。",
+                "prompt_zh": "将投影系数代回正交化公式。整体加倍时，两项都要乘同一倍数。"
               },
               {
                 "level": 2,
@@ -11431,7 +11431,7 @@
           "w3_2": "-b"
         }
       },
-      "stem_zh_template": "已知实对称二阶矩阵 $A$ 有两个不同的特征值 $\\lambda_1,\\lambda_2$。对应于 $\\lambda_1$ 的特征向量为 $v_1=({a},{b})^T$。求对应于 $\\lambda_2$ 且第二分量固定为 $\\textstyle {a}$ 的特征向量，以坐标二元组作答。",
+      "stem_zh_template": "已知实对称二阶矩阵 $A$ 有两个不同的特征值 $\\lambda_1,\\lambda_2$。对应于 $\\lambda_1$ 的特征向量为 $v_1=({a},{b})^T$。求对应于 $\\lambda_2$ 且第二分量固定为 ${a}$ 的特征向量，以坐标二元组作答。",
       "final_answer_template": "({v2_1}, {v2_2})",
       "final_options": [
         {
@@ -11487,7 +11487,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u07.t10.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "由正交方程 $v_1^T v_2 = {a}x + {b}({a}) = 0$（注意 $v_1 = ({a}, {b})^T$ 而 $v_2 = (x, {a})^T$），解出第一分量 $x$。",
+          "prompt_zh": "将所求特征向量写成 $v_2=(x,{a})^T$，利用两个特征方向的关系求 $x$。",
           "action_zh": "$x = -{b} = {v2_1}$。",
           "why_zh": "二阶实对称阵的两个不同特征值对应的特征空间正交。在一维正交补里，指定非零的第二分量即可确定本题的向量。",
           "checker": "check_eigen_pair_and_diag_equiv",
@@ -11497,8 +11497,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $\\textstyle {a}x + {a}\\cdot {b} = 0$。",
-              "prompt_zh": "解 $\\textstyle {a}x + {a}\\cdot {b} = 0$。"
+              "text_zh": "不同特征值对应的实对称阵特征向量内积应为多少？列式后注意约去公因子需要的条件。",
+              "prompt_zh": "不同特征值对应的实对称阵特征向量内积应为多少？列式后注意约去公因子需要的条件。"
             },
             {
               "level": 2,
@@ -11614,7 +11614,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u07.t10.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "由正交条件 $\\xi_1^T \\xi_3 = x_1 - x_3 = 0$，在 $x_3 = 1$ 时求出 $x_1$。",
+            "prompt_zh": "将所求向量记作 $\\xi_3=(x_1,x_2,1)^T$。利用它与 $\\xi_1$ 的关系求 $x_1$。",
             "action_zh": "$x_1 = 1$。",
             "why_zh": "这两个独立向量张成重根的特征空间。剩余方向必须同时垂直于这两个向量。",
             "checker": "check_eigen_pair_and_diag_equiv",
@@ -11624,8 +11624,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解 $x_1 - 1 = 0$。",
-                "prompt_zh": "解 $x_1 - 1 = 0$。"
+                "text_zh": "与第一个已知向量取内积时，哪两个分量会留下来？",
+                "prompt_zh": "与第一个已知向量取内积时，哪两个分量会留下来？"
               },
               {
                 "level": 2,
@@ -11653,7 +11653,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t10.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "写出属于单根 $\\lambda_3$ 的特征向量三元组 $\\xi_3$。",
+            "prompt_zh": "写出属于单根的特征向量 $\\xi_3$ 的坐标三元组。",
             "action_zh": "$(1, 1, 1)$。",
             "why_zh": "验算与 $\\xi_1, \\xi_2$ 内积均为 $0$。",
             "checker": "check_matmul_dims",
@@ -11667,8 +11667,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "组合 $(x_1, x_2, x_3)$。",
-                "prompt_zh": "组合 $(x_1, x_2, x_3)$。"
+                "text_zh": "再利用与第二个已知向量正交的条件求出尚缺的坐标，检查第三分量的约束。",
+                "prompt_zh": "再利用与第二个已知向量正交的条件求出尚缺的坐标，检查第三分量的约束。"
               },
               {
                 "level": 2,
@@ -12197,8 +12197,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {l1}\\times {l2}\\times {l3}$。",
-              "prompt_zh": "计算 $\\textstyle {l1}\\times {l2}\\times {l3}$。"
+              "text_zh": "行列式在特征多项式的常数项中出现。比较各一次因子的常数项时，留意阶数引起的符号。",
+              "prompt_zh": "行列式在特征多项式的常数项中出现。比较各一次因子的常数项时，留意阶数引起的符号。"
             },
             {
               "level": 2,
@@ -12226,7 +12226,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t11.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "计算 $A^*$ 对应 $\\lambda_1 = {l1}$ 的特征值 $|A| / \\lambda_1$。",
+          "prompt_zh": "求 $A^*$ 在题设 $\\lambda_1$ 对应的特征向量方向上的特征值。",
           "action_zh": "$\\frac{{detA}}{{l1}} = {l2}\\cdot {l3} = {adj_l1}$。",
           "why_zh": "本题三个特征值都为正，且 $\\lambda_1$ 最小，所以它对应伴随矩阵最大的特征值。取逆后还需乘以 $\\det A$。",
           "checker": "check_eigen_trace_det",
@@ -12240,8 +12240,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {detA} / {l1}$。",
-              "prompt_zh": "计算 $\\textstyle {detA} / {l1}$。"
+              "text_zh": "把 $AA^*=\\det(A)E$ 作用到这个特征向量上。先确认能否使用逆矩阵。",
+              "prompt_zh": "把 $AA^*=\\det(A)E$ 作用到这个特征向量上。先确认能否使用逆矩阵。"
             },
             {
               "level": 2,
@@ -12250,17 +12250,17 @@
               "prompt_zh": "对于多项式矩阵 $f(A) = A^2 + 2A + 3E$，它对应的特征值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
+                "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$（切勿漏掉常数项 $3E$ 变成 $3$）",
                 "$\\lambda_i^2 + 2\\lambda_i$"
               ],
-              "sub_expected": "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
+              "sub_expected": "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$（切勿漏掉常数项 $3E$ 变成 $3$）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\frac{{detA}}{{l1}} = {l2}\\cdot {l3} = {adj_l1}$。\n\n小问的理由　把 $f(A)$ 作用在特征向量上，常数项 $3E$ 贡献原向量的三倍。",
-              "prompt_zh": "$\\frac{{detA}}{{l1}} = {l2}\\cdot {l3} = {adj_l1}$。\n\n小问的理由　把 $f(A)$ 作用在特征向量上，常数项 $3E$ 贡献原向量的三倍。"
+              "text_zh": "$\\frac{{detA}}{{l1}} = {l2}\\cdot {l3} = {adj_l1}$。",
+              "prompt_zh": "$\\frac{{detA}}{{l1}} = {l2}\\cdot {l3} = {adj_l1}$。"
             }
           ]
         }
@@ -12324,8 +12324,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "代入 $\\lambda = -2$ 计算 $\\frac{-4}{-2} + \\frac{2}{-2} + 3$。",
-                "prompt_zh": "代入 $\\lambda = -2$ 计算 $\\frac{-4}{-2} + \\frac{2}{-2} + 3$。"
+                "text_zh": "在给定方向上，先分别写出逆矩阵与伴随矩阵的作用倍数，再按题设作线性组合。",
+                "prompt_zh": "在给定方向上，先分别写出逆矩阵与伴随矩阵的作用倍数，再按题设作线性组合。"
               },
               {
                 "level": 2,
@@ -12334,17 +12334,17 @@
                 "prompt_zh": "若题目把 $A^*$ 换成 $A^T$，组成 $A^T + 2A^{-1}$，还能直接把特征值相加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能",
-                  "总是可以"
+                  "一般不能。因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量（仅当 $A$ 为对称阵等特殊阵时才行）",
+                  "任何矩阵都可直接相加"
                 ],
-                "sub_expected": "一般不能",
+                "sub_expected": "一般不能。因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量（仅当 $A$ 为对称阵等特殊阵时才行）",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$-\\frac{2}{-2} + 3 = 1 + 3 = 4$（同理 $g(1)=1,\\ g(2)=2$）。\n\n小问的理由　要把两个矩阵的特征值对应相加，先要找到共同的特征向量。一般矩阵与其转置没有这项保证。",
-                "prompt_zh": "$-\\frac{2}{-2} + 3 = 1 + 3 = 4$（同理 $g(1)=1,\\ g(2)=2$）。\n\n小问的理由　要把两个矩阵的特征值对应相加，先要找到共同的特征向量。一般矩阵与其转置没有这项保证。"
+                "text_zh": "$-\\frac{2}{-2} + 3 = 1 + 3 = 4$（同理 $g(1)=1,\\ g(2)=2$）。",
+                "prompt_zh": "$-\\frac{2}{-2} + 3 = 1 + 3 = 4$（同理 $g(1)=1,\\ g(2)=2$）。"
               }
             ]
           },
@@ -12521,8 +12521,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解特征值候选并加上 $\\textstyle {c}$。",
-              "prompt_zh": "解特征值候选并加上 $\\textstyle {c}$。"
+              "text_zh": "让零化方程作用在非零特征向量上，先确定特征值的候选集。为什么本题中不能只取其中一个值？",
+              "prompt_zh": "让零化方程作用在非零特征向量上，先确定特征值的候选集。为什么本题中不能只取其中一个值？"
             },
             {
               "level": 2,
@@ -12531,17 +12531,17 @@
               "prompt_zh": "若 $3$ 阶矩阵 $M$ 仅已知满足 $M^2 = M$（幂等阵），能断定它的三个特征值必是 $0, 1$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "重数不能唯一确定",
-                "必有两个 1 和一个 0"
+                "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件（如秩或迹）确定，不可盲猜。",
+                "必是两个 $1$ 一个 $0$"
               ],
-              "sub_expected": "重数不能唯一确定",
+              "sub_expected": "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件（如秩或迹）确定，不可盲猜。",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$A$ 的特征值为 $\\textstyle {a}, {b}$，故 $A + {c}E$ 的特征值为 $\\textstyle {a}+{c},\\ {b}+{c}$，较大者为 $\\textstyle {b} + {c}$。\n\n小问的理由　幂等性只给出 $\\lambda^2=\\lambda$。单位阵和零矩阵都满足它，特征值的重数却不同。",
-              "prompt_zh": "$A$ 的特征值为 $\\textstyle {a}, {b}$，故 $A + {c}E$ 的特征值为 $\\textstyle {a}+{c},\\ {b}+{c}$，较大者为 $\\textstyle {b} + {c}$。\n\n小问的理由　幂等性只给出 $\\lambda^2=\\lambda$。单位阵和零矩阵都满足它，特征值的重数却不同。"
+              "text_zh": "$A$ 的特征值为 $\\textstyle {a}, {b}$，故 $A + {c}E$ 的特征值为 $\\textstyle {a}+{c},\\ {b}+{c}$，较大者为 $\\textstyle {b} + {c}$。",
+              "prompt_zh": "$A$ 的特征值为 $\\textstyle {a}, {b}$，故 $A + {c}E$ 的特征值为 $\\textstyle {a}+{c},\\ {b}+{c}$，较大者为 $\\textstyle {b} + {c}$。"
             }
           ]
         },
@@ -12564,8 +12564,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $({a}+{c})({b}+{c})$。",
-              "prompt_zh": "计算 $({a}+{c})({b}+{c})$。"
+              "text_zh": "对两个特征方向分别考察加上数量矩阵后的作用倍数，按重数求积。",
+              "prompt_zh": "对两个特征方向分别考察加上数量矩阵后的作用倍数，按重数求积。"
             },
             {
               "level": 2,
@@ -12648,8 +12648,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "求解 $k(2) + (3-k)(1) = 5$。",
-                "prompt_zh": "求解 $k(2) + (3-k)(1) = 5$。"
+                "text_zh": "两个候选值的重数之和等于阶数，按重数求出的特征值之和还应等于迹。",
+                "prompt_zh": "两个候选值的重数之和等于阶数，按重数求出的特征值之和还应等于迹。"
               },
               {
                 "level": 2,
@@ -13612,8 +13612,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {l2}^{n}$。",
-              "prompt_zh": "计算 $\\textstyle {l2}^{n}$。"
+              "text_zh": "对角阵相乘时，同一位置的对角元如何变化？",
+              "prompt_zh": "对角阵相乘时，同一位置的对角元如何变化？"
             },
             {
               "level": 2,
@@ -13739,8 +13739,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2^4$。",
-                "prompt_zh": "计算 $2^4$。"
+                "text_zh": "连乘对角阵时，不同对角位置的元素之间有无交叉项？",
+                "prompt_zh": "连乘对角阵时，不同对角位置的元素之间有无交叉项？"
               },
               {
                 "level": 2,
@@ -13749,17 +13749,17 @@
                 "prompt_zh": "$P = \\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ 的逆矩阵 $P^{-1}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$",
+                  "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$（切勿忘了分母 $2$）",
                   "$\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$",
+                "sub_expected": "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$（切勿忘了分母 $2$）",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$16$（其余元素全为 $0$）。\n\n小问的理由　直接相乘得到 $P^2=2E$，所以逆矩阵要带因子 $\\frac{1}{2}$。",
-                "prompt_zh": "$16$（其余元素全为 $0$）。\n\n小问的理由　直接相乘得到 $P^2=2E$，所以逆矩阵要带因子 $\\frac{1}{2}$。"
+                "text_zh": "$16$（其余元素全为 $0$）。",
+                "prompt_zh": "$16$（其余元素全为 $0$）。"
               }
             ]
           },
@@ -13782,8 +13782,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $\\frac{1}{2}\\times 16$。",
-                "prompt_zh": "计算 $\\frac{1}{2}\\times 16$。"
+                "text_zh": "先找出对角阵乘方后还剩哪一列有贡献，再核对逆矩阵中的比例因子。",
+                "prompt_zh": "先找出对角阵乘方后还剩哪一列有贡献，再核对逆矩阵中的比例因子。"
               },
               {
                 "level": 2,

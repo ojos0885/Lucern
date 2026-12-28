@@ -2068,8 +2068,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {n} + 1$。",
-              "prompt_zh": "计算 $\\textstyle {n} + 1$。"
+              "text_zh": "从零次幂开始，列出直到最高允许次数的单项式，逐个计数。",
+              "prompt_zh": "从零次幂开始，列出直到最高允许次数的单项式，逐个计数。"
             },
             {
               "level": 2,
@@ -2111,8 +2111,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "从母空间维数中扣除独立约束的个数。",
-              "prompt_zh": "从母空间维数中扣除独立约束的个数。"
+              "text_zh": "检查指定零点是否互异。也可将对应的一次因子逐个提出，数剩余多项式的自由系数。",
+              "prompt_zh": "检查指定零点是否互异。也可将对应的一次因子逐个提出，数剩余多项式的自由系数。"
             },
             {
               "level": 2,
@@ -3166,8 +3166,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "解 $\\textstyle {a} + x_2 = {b}$。",
-              "prompt_zh": "解 $\\textstyle {a} + x_2 = {b}$。"
+              "text_zh": "先看第一行中哪个位置只含一个坐标，再用它消去另一处的已知部分。",
+              "prompt_zh": "先看第一行中哪个位置只含一个坐标，再用它消去另一处的已知部分。"
             },
             {
               "level": 2,
@@ -3293,8 +3293,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $p(1) = 1^2 + 1$。",
-                "prompt_zh": "计算 $p(1) = 1^2 + 1$。"
+                "text_zh": "在展开中心取值时，哪些基多项式会变成零？",
+                "prompt_zh": "在展开中心取值时，哪些基多项式会变成零？"
               },
               {
                 "level": 2,
@@ -3850,7 +3850,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u10.t04.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "先检验线性变换的必要条件 $T(0) = 0$：计算 $T(0) = {a}(0) + {b}$。",
+          "prompt_zh": "求 $T(0)$，检查映射是否满足线性变换对零向量的要求。",
           "action_zh": "$T(0) = {b} \\neq 0$（立即判定平移映射 $T(x) = {a}x + {b}$ 不是线性变换）。",
           "why_zh": "线性映射满足 $T(0)=0$。本题常数项非零，直接违反这个必要条件。",
           "checker": "check_lin_map_and_svd_equiv",
@@ -3860,8 +3860,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "将 $x = 0$ 代入 $\\textstyle {a}x + {b}$。",
-              "prompt_zh": "将 $x = 0$ 代入 $\\textstyle {a}x + {b}$。"
+              "text_zh": "零输入会消去与输入成比例的部分，注意常数项。",
+              "prompt_zh": "零输入会消去与输入成比例的部分，注意常数项。"
             },
             {
               "level": 2,
@@ -3903,8 +3903,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $(2\\cdot {a} + {b}) - 2({a} + {b})$。",
-              "prompt_zh": "计算 $(2\\cdot {a} + {b}) - 2({a} + {b})$。"
+              "text_zh": "展开差式后，检查一次项能否抵消，每一边的常数项各出现几次。",
+              "prompt_zh": "展开差式后，检查一次项能否抵消，每一边的常数项各出现几次。"
             },
             {
               "level": 2,
@@ -4016,7 +4016,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u10.t04.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "将 $x = 1$ 代入 $6x - 4$ 求值。",
+            "prompt_zh": "将 $x=1$ 代入上一步得到的导数多项式，求对应的函数值。",
             "action_zh": "$6(1) - 4 = 2$。",
             "why_zh": "线性性确保求导与线性组合可交换。",
             "checker": "check_lin_map_and_svd_equiv",
@@ -4030,8 +4030,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $6 - 4$。",
-                "prompt_zh": "计算 $6 - 4$。"
+                "text_zh": "先求导再代值。留意一次项求导后仍然要计入的常数。",
+                "prompt_zh": "先求导再代值。留意一次项求导后仍然要计入的常数。"
               },
               {
                 "level": 2,
@@ -4183,8 +4183,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2\\cdot {a} + {b}$。",
-              "prompt_zh": "计算 $2\\cdot {a} + {b}$。"
+              "text_zh": "将输入分解为标准基的线性组合，再看各个像的第一分量按怎样的权重相加。",
+              "prompt_zh": "将输入分解为标准基的线性组合，再看各个像的第一分量按怎样的权重相加。"
             },
             {
               "level": 2,
@@ -4310,8 +4310,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "由 $c_1 = 1,\\ c_1 + c_2 = 4$ 解出 $c_2$。",
-                "prompt_zh": "由 $c_1 = 1,\\ c_1 + c_2 = 4$ 解出 $c_2$。"
+                "text_zh": "哪一条坐标等式只含第一个系数？求出它以后再回代。",
+                "prompt_zh": "哪一条坐标等式只含第一个系数？求出它以后再回代。"
               },
               {
                 "level": 2,
@@ -4353,8 +4353,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $(3+3,\\ 1+6)$。",
-                "prompt_zh": "计算 $(3+3,\\ 1+6)$。"
+                "text_zh": "在这组基下得到的坐标同时给出了两个像的权重。逐个分量作线性组合。",
+                "prompt_zh": "在这组基下得到的坐标同时给出了两个像的权重。逐个分量作线性组合。"
               },
               {
                 "level": 2,
@@ -4873,8 +4873,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "求 $({k} x^3)' = 3\\cdot {k} x^2$ 并写出四个基系数。",
-              "prompt_zh": "求 $({k} x^3)' = 3\\cdot {k} x^2$ 并写出四个基系数。"
+              "text_zh": "按幂函数求导法则判断次数的变化。按照基的顺序填写各项系数，缺项补零。",
+              "prompt_zh": "按幂函数求导法则判断次数的变化。按照基的顺序填写各项系数，缺项补零。"
             },
             {
               "level": 2,
@@ -5000,8 +5000,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "把 $x$ 轴正方向单位向量逆时针转 $90^\\circ$ 落到 $y$ 轴正方向。",
-                "prompt_zh": "把 $x$ 轴正方向单位向量逆时针转 $90^\\circ$ 落到 $y$ 轴正方向。"
+                "text_zh": "在单位圆上标出首个基向量的端点，沿正向走四分之一圈，再读横纵坐标。",
+                "prompt_zh": "在单位圆上标出首个基向量的端点，沿正向走四分之一圈，再读横纵坐标。"
               },
               {
                 "level": 2,
@@ -7164,8 +7164,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $A P$ 第一行第二列。",
-              "prompt_zh": "计算 $A P$ 第一行第二列。"
+              "text_zh": "新基向量用旧基表示时，其坐标在过渡阵的哪一列？让这个列向量与变换矩阵的第一行配对。",
+              "prompt_zh": "新基向量用旧基表示时，其坐标在过渡阵的哪一列？让这个列向量与变换矩阵的第一行配对。"
             },
             {
               "level": 2,
@@ -7207,8 +7207,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $P^{-1}(AP)$。",
-              "prompt_zh": "计算 $P^{-1}(AP)$。"
+              "text_zh": "新基向量的像目前用旧基坐标表示。对每一列分别解出新坐标，再按原来的次序拼接。",
+              "prompt_zh": "新基向量的像目前用旧基坐标表示。对每一列分别解出新坐标，再按原来的次序拼接。"
             },
             {
               "level": 2,
@@ -7291,8 +7291,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3 - 1$。",
-                "prompt_zh": "计算 $3 - 1$。"
+                "text_zh": "取左因子第一行与右因子第二列，注意第二列中的负号。",
+                "prompt_zh": "取左因子第一行与右因子第二列，注意第二列中的负号。"
               },
               {
                 "level": 2,
@@ -7334,8 +7334,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "执行 $P^{-1}(AP)$ 乘法。",
-                "prompt_zh": "执行 $P^{-1}(AP)$ 乘法。"
+                "text_zh": "先检查过渡阵的平方能否简化求逆，再核对乘法顺序。",
+                "prompt_zh": "先检查过渡阵的平方能否简化求逆，再核对乘法顺序。"
               },
               {
                 "level": 2,
@@ -10217,8 +10217,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $A^T A$ 的 $(1, 1)$ 元。",
-              "prompt_zh": "计算 $A^T A$ 的 $(1, 1)$ 元。"
+              "text_zh": "两列彼此正交，比较各自长度的平方。",
+              "prompt_zh": "两列彼此正交，比较各自长度的平方。"
             },
             {
               "level": 2,
@@ -10246,7 +10246,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u10.t10.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "对 $A^T A$ 的特征值 $\\textstyle {a}^2, {b}^2$ 取算术平方根并降序排列，写出 $\\Sigma$。",
+          "prompt_zh": "根据 $A^T A$ 的谱写出降序奇异值矩阵 $\\Sigma$。",
           "action_zh": "$\\Sigma = \\begin{pmatrix} {a} & 0 \\\\ 0 & {b} \\end{pmatrix}$（右奇异阵 $V = E_2$，左奇异阵 $U = \\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$ 满足 $A = U\\Sigma V^T$）。",
           "why_zh": "检验 $U \\Sigma V^T = \\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}\\begin{pmatrix}{a}&0\\\\0&{b}\\end{pmatrix}E_2 = \\begin{pmatrix}0&{b}\\\\-{a}&0\\end{pmatrix} = A$。",
           "checker": "check_lin_map_and_svd_equiv",
@@ -10344,8 +10344,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $3^2 + 4^2$。",
-                "prompt_zh": "计算 $3^2 + 4^2$。"
+                "text_zh": "该对角元是原矩阵第一列与自身的内积。",
+                "prompt_zh": "该对角元是原矩阵第一列与自身的内积。"
               },
               {
                 "level": 2,

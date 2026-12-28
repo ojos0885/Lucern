@@ -542,8 +542,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "令 $x \\to 1^+$ 代入 $\\textstyle {a}(x+1)$。",
-              "prompt_zh": "令 $x \\to 1^+$ 代入 $\\textstyle {a}(x+1)$。"
+              "text_zh": "用约分后多项式在分界点处的连续性求差商的右极限。",
+              "prompt_zh": "用约分后多项式在分界点处的连续性求差商的右极限。"
             },
             {
               "level": 2,
@@ -2704,7 +2704,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$\\cosh x$ 与 $\\cos x$ 在求导时符号是否完全相同？",
+              "prompt_zh": "分别把双曲余弦和普通余弦求导一次，两者结果前的正负号是否相同？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不同，前者导数为 $\\sinh x$，后者为 $-\\sin x$",
@@ -2967,7 +2967,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "$\\cosh x$ 与 $\\cos x$ 在求导时符号是否完全相同？",
+          "point_zh": "分别把双曲余弦和普通余弦求导一次，两者结果前的正负号是否相同？",
           "required": true
         },
         {
@@ -3548,7 +3548,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u02.t03.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "将 $x = 1$ 代入 $f'(x) = \\frac{{a}\\cdot{c} - {b}}{(x + {c})^2}$，求 $f'(1)$。",
+          "prompt_zh": "用化简后的导函数求 $f'(1)$。",
           "action_zh": "$f'(1) = \\frac{{a}\\cdot{c} - {b}}{(1 + {c})^2} = {val}$。",
           "why_zh": "切勿漏掉分母的平方 $(1+{c})^2$。",
           "checker": "univ_stem.check_calc_equiv",
@@ -3675,7 +3675,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u02.t03.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $h(1) = (1-2)(1-3)(1-4)$ 得 $g'(1)$。",
+            "prompt_zh": "将两项合并，求 $g'(1)$。",
             "action_zh": "$g'(1) = (-1)(-2)(-3) = -6$。",
             "why_zh": "只保留对第一个因子求导的项，得 $(-1)(-2)(-3)$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -5963,7 +5963,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u02.t05.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "由 $f'(x) = 1 + e^x$ 求 $(f^{-1})'(1) = \\frac{1}{f'(0)}$。",
+            "prompt_zh": "利用上一步的对应点，求 $(f^{-1})'(1)$。",
             "action_zh": "$f'(0) = 1 + 1 = 2$，故 $(f^{-1})'(1) = 1/2$。",
             "why_zh": "严格递增且 $f(0)=1$，故所求为 $1/f'(0)=1/(1+1)$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -5977,8 +5977,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $1 / (1 + e^0)$。",
-                "prompt_zh": "计算 $1 / (1 + e^0)$。"
+                "text_zh": "先确认原函数在对应点的导数非零，再利用复合函数恒等式求反函数的导数。",
+                "prompt_zh": "先确认原函数在对应点的导数非零，再利用复合函数恒等式求反函数的导数。"
               },
               {
                 "level": 2,
@@ -8522,7 +8522,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u02.t07.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "解出 $({two_a} + {c}) + ({two_b} + {c})y' = 0$，写出切线斜率 $y'|_{(1,1)}$。",
+          "prompt_zh": "代入指定点，用合并后的系数求切线斜率 $\\left.\\frac{dy}{dx}\\right|_{(1,1)}$。",
           "action_zh": "$y'|_{(1,1)} = -\\frac{{two_a}+{c}}{{two_b}+{c}} = {ans}$。",
           "why_zh": "移项后注意保持负号。",
           "checker": "univ_stem.check_calc_equiv",
@@ -8536,8 +8536,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把常数项 $({two_a}+{c})$ 移到等号右侧变号，再除以 $({two_b}+{c})$。",
-              "prompt_zh": "把常数项 $({two_a}+{c})$ 移到等号右侧变号，再除以 $({two_b}+{c})$。"
+              "text_zh": "把不含 $y'$ 的项移到等式另一侧，检查移项符号，确认系数非零后再相除。",
+              "prompt_zh": "把不含 $y'$ 的项移到等式另一侧，检查移项符号，确认系数非零后再相除。"
             },
             {
               "level": 2,
@@ -8663,8 +8663,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解方程 $2 + y' = 2y'$。",
-                "prompt_zh": "解方程 $2 + y' = 2y'$。"
+                "text_zh": "利用求出的系数，令它与斜率的乘积等于左侧只含 $x$ 的项在该点的值。",
+                "prompt_zh": "利用求出的系数，令它与斜率的乘积等于左侧只含 $x$ 的项在该点的值。"
               },
               {
                 "level": 2,
@@ -8826,7 +8826,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u02.t07.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "对 $x + yy' = 0$ 再求导得 $1 + (y')^2 + yy'' = 0$，代入 $y = {b}$ 与 $y' = {y1}$ 解出 $y''$。",
+          "prompt_zh": "对一阶导数满足的关系式继续求导，最后代入指定点，求 $y''$。",
           "action_zh": "$y'' = -\\frac{1 + (y')^2}{y} = -\\frac{1 + ({y1})^2}{{b}} = {y2}$。",
           "why_zh": "切忌在二次求导时漏掉乘积求导产生的 $(y')^2$ 项。",
           "checker": "univ_stem.check_calc_equiv",
@@ -8840,8 +8840,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把 $y={b}$ 和 $y'={y1}$ 代入 $1 + (y')^2 + yy'' = 0$。",
-              "prompt_zh": "把 $y={b}$ 和 $y'={y1}$ 代入 $1 + (y')^2 + yy'' = 0$。"
+              "text_zh": "求导时将 $yy'$ 视为乘积。每一项只对其中一个因子求导，另一个因子保留原样，再代入已知点和刚求出的斜率。",
+              "prompt_zh": "求导时将 $yy'$ 视为乘积。每一项只对其中一个因子求导，另一个因子保留原样，再代入已知点和刚求出的斜率。"
             },
             {
               "level": 2,
@@ -9130,7 +9130,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u02.t07.s4",
           "answer_type": "symbolic",
-          "prompt_zh": "对 $y' = {a} + {two_b}x + yy'$ 再次求导并代入 $x=0, y=0, y'(0)={y1}$，求 $y''(0)$。",
+          "prompt_zh": "保留变量，对一阶关系式再次求导，利用已求的斜率计算 $y''(0)$。",
           "action_zh": "$y'' = {two_b} + (y')^2 + yy''$，代入得 $y''(0) = {two_b} + {a}^2 = {y2}$。",
           "why_zh": "$(yy')' = (y')^2 + yy''$，在 $y=0$ 处 $yy''$ 自动消去。",
           "checker": "univ_stem.check_calc_equiv",
@@ -9144,8 +9144,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $2\\cdot{b} + ({y1})^2$。",
-              "prompt_zh": "计算 $2\\cdot{b} + ({y1})^2$。"
+              "text_zh": "对 $y y'$ 求导时有一项含 $y''$。代入初值后判断哪一项消失。",
+              "prompt_zh": "对 $y y'$ 求导时有一项含 $y''$。代入初值后判断哪一项消失。"
             },
             {
               "level": 2,
@@ -9257,7 +9257,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u02.t07.s4",
             "answer_type": "symbolic",
-            "prompt_zh": "对 $e^y y' + y + xy' = 0$ 再求导并代入 $x=0, y=1, y'(0)=-1/e$，解出 $y''(0)$。",
+            "prompt_zh": "再对一阶关系式求导，利用初值和上一步的斜率求 $y''(0)$。",
             "action_zh": "$\\frac{1}{e} + e y''(0) - \\frac{2}{e} = 0 \\Rightarrow e y''(0) = \\frac{1}{e} \\Rightarrow y''(0) = 1/e^2$。",
             "why_zh": "由 $(e^y+x)y'=-y$ 得 $e y''(0)=-2y'(0)-e[y'(0)]^2=1/e$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -9383,7 +9383,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$x^x$ 的指数可以当作常数处理吗？",
+              "prompt_zh": "把 $t^t$ 看作正半轴上的函数，对 $t$ 求导时能把指数当作常数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不能，指数的导数为 1",
@@ -9646,7 +9646,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "$x^x$ 的指数可以当作常数处理吗？",
+          "point_zh": "把 $t^t$ 看作正半轴上的函数，对 $t$ 求导时能把指数当作常数吗？",
           "required": true
         },
         {
@@ -11046,7 +11046,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u02.t09.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "将上一步得到的一阶导数对 $t$ 求导，再除以 $x'(t)$，写出二阶导数的化简结果。",
+          "prompt_zh": "继续用参数 $t$ 表示二阶导数 $d^2y/dx^2$，写出化简结果。",
           "action_zh": "{reason}",
           "why_zh": "{reason}",
           "checker": "univ_stem.check_param_deriv",
@@ -11060,8 +11060,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把 {y1} 对 $t$ 求导后，千万别忘记再除以 $x'(t)$。",
-              "prompt_zh": "把 {y1} 对 $t$ 求导后，千万别忘记再除以 $x'(t)$。"
+              "text_zh": "先确认参数对横坐标的局部反函数存在，再对上一步的商应用链式法则。",
+              "prompt_zh": "先确认参数对横坐标的局部反函数存在，再对上一步的商应用链式法则。"
             },
             {
               "level": 2,
@@ -11173,7 +11173,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u02.t09.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "对 $y'_x(t) = \\frac{\\sin t}{1-\\cos t}$ 求导除以 $x'(t)$ 后代入 $t=\\frac{\\pi}{2}$，求 $\\left.\\frac{d^2y}{dx^2}\\right|_{t=\\pi/2}$。",
+            "prompt_zh": "由一阶导数的参数表达式求 $\\left.\\frac{d^2y}{dx^2}\\right|_{t=\\pi/2}$。",
             "action_zh": "$\\frac{d(y'_x)}{dt} = -\\frac{1}{1-\\cos t}$，除以 $x'(t)=2(1-\\cos t)$ 得 $-\\frac{1}{2(1-\\cos t)^2}$，代入 $t=\\pi/2$ 得 $-1/2$。",
             "why_zh": "一阶导为 $\\sin t/(1-\\cos t)$，其对 $t$ 的导数在该点为 $-1$，还须除以 2。",
             "checker": "univ_stem.check_param_deriv",
@@ -11187,8 +11187,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "$\\left(\\frac{\\sin t}{1-\\cos t}\\right)' = \\frac{\\cos t(1-\\cos t) - \\sin^2 t}{(1-\\cos t)^2} = -\\frac{1}{1-\\cos t}$。",
-                "prompt_zh": "$\\left(\\frac{\\sin t}{1-\\cos t}\\right)' = \\frac{\\cos t(1-\\cos t) - \\sin^2 t}{(1-\\cos t)^2} = -\\frac{1}{1-\\cos t}$。"
+                "text_zh": "保留参数，对一阶导数的商式求导。区分对参数的导数与对横坐标的导数，最后再代入指定参数。",
+                "prompt_zh": "保留参数，对一阶导数的商式求导。区分对参数的导数与对横坐标的导数，最后再代入指定参数。"
               },
               {
                 "level": 2,
@@ -11361,8 +11361,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把 $\\frac{2\\cdot {b}}{{a}}$ 再除以 $x'(t)={a}$。",
-              "prompt_zh": "把 $\\frac{2\\cdot {b}}{{a}}$ 再除以 $x'(t)={a}$。"
+              "text_zh": "对一阶导数关于参数求导后，用横坐标的变化率作换算。",
+              "prompt_zh": "对一阶导数关于参数求导后，用横坐标的变化率作换算。"
             },
             {
               "level": 2,
@@ -14069,8 +14069,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "代入 $p={p0},\\ Q={Q0},\\ Q'=-{k}$ 并化简分数。",
-              "prompt_zh": "代入 $p={p0},\\ Q={Q0},\\ Q'=-{k}$ 并化简分数。"
+              "text_zh": "用该价格处的需求量归一化需求变化率，注意题中定义的负号。",
+              "prompt_zh": "用该价格处的需求量归一化需求变化率，注意题中定义的负号。"
             },
             {
               "level": 2,
@@ -14196,8 +14196,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "解方程 $4 + Q = 20$。",
-                "prompt_zh": "解方程 $4 + Q = 20$。"
+                "text_zh": "将边际成本与边际收入相等的条件写成关于产量的方程，核实利润在驻点两侧的增减性。",
+                "prompt_zh": "将边际成本与边际收入相等的条件写成关于产量的方程，核实利润在驻点两侧的增减性。"
               },
               {
                 "level": 2,

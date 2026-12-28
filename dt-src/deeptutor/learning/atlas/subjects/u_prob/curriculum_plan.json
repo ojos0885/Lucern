@@ -8,15 +8,15 @@
   "symbol_preset": "univ_prob",
   "default_verifier_plugin": "u_prob",
   "official_standard_ref": {
-    "document": "工科类本科数学基础课程教学基本要求（概率论与数理统计）",
+    "document": "大学数学课程教学基本要求（工科类本科数学基础课程教学基本要求）",
     "issuing_authority": "教育部高等学校大学数学课程教学指导委员会",
-    "year": 2020,
+    "year": 2014,
     "band": "大学本科（概率论与数理统计）"
   },
   "edition_aliases": [
-    "浙大《概率论与数理统计》(5版)",
-    "Ross A First Course in Probability",
-    "考研数学一/三大纲"
+    "浙大《概率论与数理统计》第五版",
+    "Sheldon Ross, A First Course in Probability (10th ed.)",
+    "考研数学一、三复习分轨"
   ],
   "curriculum_spine_zh": "概率公理与贝叶斯 → 一维与多维分布 → 数字特征与极限定理 → 抽样分布 → 参数点估计与置信区间 → 假设检验 → ANOVA与回归",
   "semesters": [
@@ -38,7 +38,7 @@
       "order": 1,
       "name_zh": "随机事件、条件概率与贝叶斯推断",
       "core_literacy_goals_zh": [
-        "建立严格的样本空间与概率公理化体系（非负性、规范性、可列可加性）；彻底厘清条件概率 $P(A\\mid B)$（样本空间缩减）与联合概率 $P(AB)$ 的区别；掌握全概率完备划分与贝叶斯逆概率更新思维，破除医疗/质检场景下的基础率谬误；根治“互斥 vs 独立”百年混用陷阱"
+        "区分样本空间、事件与概率。用互斥分解、可列可加性和条件概率解释容斥、乘法以及全概率公式。用两种方向的条件概率说明贝叶斯更新中的基础率，辨别独立、互斥与零概率。"
       ],
       "prereq_units": [],
       "successor_units": [
@@ -52,8 +52,8 @@
         "② 有放回/不放回抽签公平性与分球入盒",
         "③ 蒲丰投针与两人会面二维面积测度",
         "④ 多阶段条件乘法树",
-        "⑤ 疾病筛查/多机床次品全概率与贝叶斯矩形面积更新",
-        "⑥ 三事件两两独立但不相互独立（伯恩斯坦反例）与串并联系统可靠度"
+        "⑤ 模拟筛查与多机床抽检中的全概率及贝叶斯更新",
+        "⑥ 两两独立但不相互独立的三个事件，以及独立元件构成的串并联系统"
       ],
       "misconception_alerts": [
         "up_prob_out_of_bounds",
@@ -64,7 +64,7 @@
         "up_pairwise_vs_mutual_indep"
       ],
       "mandatory_experiments": [
-        "使用 Kit v2 `prob_bayes_rect_v1` 拖动先验基础率 $P(D)$ 与敏感度/假阳性率，实时观察“99% 准确率检测罕见病为何阳性后验仍不到 10%”"
+        "把两条生产线的产量占比设为 $0.1$ 和 $0.9$，次品率分别取 $0.2$ 和 $0.02$。按一千件产品计算两个分支的预期次品数。交换产量占比，比较次品来自第一条线的后验概率。"
       ],
       "kc_tiers": {
         "A": [
@@ -124,7 +124,7 @@
         },
         {
           "topic_id": "u_prob.u01.t02",
-          "title_zh": "频率稳定性与概率公理化三性质",
+          "title_zh": "频率稳定性的条件与概率公理",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -154,31 +154,31 @@
         },
         {
           "topic_id": "u_prob.u01.t07",
-          "title_zh": "条件概率本质（样本空间缩减）与乘法公式",
+          "title_zh": "条件概率、条件事件的概率与乘法公式",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u01.t08",
-          "title_zh": "完备事件组划分与全概率公式正向推演",
+          "title_zh": "正概率事件构成的完备划分与全概率公式",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u01.t09",
-          "title_zh": "贝叶斯逆概率更新与基础率谬误破除",
+          "title_zh": "贝叶斯公式与基础率的作用",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u01.t10",
-          "title_zh": "两事件相互独立与互不相容（互斥）深度辨析",
+          "title_zh": "正概率事件的独立性与互斥性",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u01.t11",
-          "title_zh": "三事件两两独立 vs 相互独立与独立事件运算",
+          "title_zh": "两两独立、相互独立与事件运算",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -219,7 +219,7 @@
         {
           "topic_id": "u_prob.u01.t02",
           "unit_id": "u_prob.u01",
-          "title_zh": "频率稳定性与概率公理化三性质",
+          "title_zh": "频率稳定性的条件与概率公理",
           "textbook_section": "§1.3",
           "est_minutes": 24,
           "tier": "A",
@@ -284,7 +284,7 @@
           "topic_id": "u_prob.u01.t05",
           "unit_id": "u_prob.u01",
           "title_zh": "放回抽样、不放回抽样与抽签公平性",
-          "textbook_section": "§1.4",
+          "textbook_section": "§1.4–1.5",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -305,7 +305,7 @@
           "topic_id": "u_prob.u01.t06",
           "unit_id": "u_prob.u01",
           "title_zh": "几何概型：长度、面积与会面测度问题",
-          "textbook_section": "§1.4（拓展）",
+          "textbook_section": "§1.3–1.4 相关拓展",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -325,7 +325,7 @@
         {
           "topic_id": "u_prob.u01.t07",
           "unit_id": "u_prob.u01",
-          "title_zh": "条件概率本质（样本空间缩减）与乘法公式",
+          "title_zh": "条件概率、条件事件的概率与乘法公式",
           "textbook_section": "§1.5",
           "est_minutes": 26,
           "tier": "A",
@@ -347,7 +347,7 @@
         {
           "topic_id": "u_prob.u01.t08",
           "unit_id": "u_prob.u01",
-          "title_zh": "完备事件组划分与全概率公式正向推演",
+          "title_zh": "正概率事件构成的完备划分与全概率公式",
           "textbook_section": "§1.5",
           "est_minutes": 24,
           "tier": "A",
@@ -368,7 +368,7 @@
         {
           "topic_id": "u_prob.u01.t09",
           "unit_id": "u_prob.u01",
-          "title_zh": "贝叶斯逆概率更新与基础率谬误破除",
+          "title_zh": "贝叶斯公式与基础率的作用",
           "textbook_section": "§1.5",
           "est_minutes": 28,
           "tier": "A",
@@ -390,7 +390,7 @@
         {
           "topic_id": "u_prob.u01.t10",
           "unit_id": "u_prob.u01",
-          "title_zh": "两事件相互独立与互不相容（互斥）深度辨析",
+          "title_zh": "正概率事件的独立性与互斥性",
           "textbook_section": "§1.6",
           "est_minutes": 24,
           "tier": "A",
@@ -412,7 +412,7 @@
         {
           "topic_id": "u_prob.u01.t11",
           "unit_id": "u_prob.u01",
-          "title_zh": "三事件两两独立 vs 相互独立与独立事件运算",
+          "title_zh": "两两独立、相互独立与事件运算",
           "textbook_section": "§1.6",
           "est_minutes": 22,
           "tier": "B",
@@ -434,7 +434,7 @@
           "topic_id": "u_prob.u01.t12",
           "unit_id": "u_prob.u01",
           "title_zh": "$n$ 重伯努利概型与串并联系统可靠性建模",
-          "textbook_section": "§1.6",
+          "textbook_section": "§1.6 与 §2.2",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -464,7 +464,7 @@
       "order": 2,
       "name_zh": "一维随机变量、分布函数与常见分布族",
       "core_literacy_goals_zh": [
-        "完成从“事件集合”到“实值函数 $X(\\omega)$”的思维飞跃；统一离散分布律 $p_k$、连续概率密度 $f(x)$ 与通用累积分布函数 $F(x)=P(X\\le x)$ 三大表征（含右连续性、三充要性质与离散-连续混合型分布）；熟练驾驭 0-1/二项/泊松/几何/超几何/均匀/指数/正态 8 大分布及 $Y=g(X)$ 分布函数法与公式法"
+        "从事件 $\\{X\\le x\\}$ 构造分布函数，区分点质量、密度和混合分布。核对八类常用分布的参数范围、取值范围和归一化。按变换是否单调、有无常值段，选择分布函数法、分支求和或密度变换。"
       ],
       "prereq_units": [
         "u_prob.u01"
@@ -483,9 +483,9 @@
       "core_problem_models_zh": [
         "① 由 $F(x)$ 阶梯跳跃与连续段反求单点/开闭区间概率（含混合型）",
         "② 归一性定未知常数（$f(x)>1$ 合法性反例）",
-        "③ 二项-泊松近似 $\\lambda=np$ 边界与指数无记忆性剩余寿命",
+        "③ 固定 $np=\\lambda$ 时二项分布的泊松极限，以及指数分布的无记忆性",
         "④ 正态标准化 $Z=(X-\\mu)/\\sigma$（严防除 $\\sigma^2$）与分位数查表",
-        "⑤ 非单调函数 $Y=X^2$、截断函数 $Y=\\min(X,c)$（产生混合型分布！）"
+        "⑤ 平方变换的多分支及封顶 $Y=\\min(X,c)$ 时在 $c$ 处的概率质量"
       ],
       "misconception_alerts": [
         "up_pmf_pdf_norm_const",
@@ -497,7 +497,7 @@
         "up_rv_func_jacobian_err"
       ],
       "mandatory_experiments": [
-        "使用 Kit v2 `prob_dist_family_explorer_v1` 对比二项 $B(n,p)$ 与泊松 $P(np)$ 收敛、动态拖动正态 $(\\mu,\\sigma)$ 与阴影分位区间"
+        "令 $np=2$，比较 $n=5,20,100$ 时零次成功的概率与 $e^{-2}$。再画出 $N(2,4)$ 的密度，标出均值左右各一个标准差内的面积，并与标准正态比较。"
       ],
       "kc_tiers": {
         "A": [
@@ -591,19 +591,19 @@
         },
         {
           "topic_id": "u_prob.u02.t07",
-          "title_zh": "连续型概率密度 $f(x)$（含 $f(x)>1$ 合法性）与 CDF 互化",
+          "title_zh": "概率密度 $f(x)$ 与绝对连续分布函数的关系（密度可以超过一）",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u02.t08",
-          "title_zh": "均匀分布 $U(a,b)$ 与无记忆性指数分布 $E(\\lambda)$",
+          "title_zh": "均匀分布 $U(a,b)$ 与率参数为 $\\lambda$ 的指数分布及其无记忆性",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u02.t09",
-          "title_zh": "正态分布 $N(\\mu,\\sigma^2)$ 密度曲线特征与标准化（除 $\\sigma$ 非 $\\sigma^2$）",
+          "title_zh": "正态分布 $N(\\mu,\\sigma^2)$ 的密度与标准化 $(X-\\mu)/\\sigma$",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -615,13 +615,13 @@
         },
         {
           "topic_id": "u_prob.u02.t11",
-          "title_zh": "离散与连续单调随机变量函数 $Y=g(X)$ 分布（公式法）",
+          "title_zh": "离散变量的函数与连续变量的单调变换 $Y=g(X)$",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u02.t12",
-          "title_zh": "离散-连续混合型随机变量与截断函数分布",
+          "title_zh": "含点质量的混合型分布与封顶变换",
           "est_minutes": 24,
           "tier": "B"
         },
@@ -749,7 +749,7 @@
           "topic_id": "u_prob.u02.t06",
           "unit_id": "u_prob.u02",
           "title_zh": "几何分布（无记忆性）与超几何分布模型对比",
-          "textbook_section": "§2.2",
+          "textbook_section": "§2.2 及应用",
           "est_minutes": 22,
           "tier": "C",
           "kaoyan_tracks": [
@@ -767,7 +767,7 @@
         {
           "topic_id": "u_prob.u02.t07",
           "unit_id": "u_prob.u02",
-          "title_zh": "连续型概率密度 $f(x)$（含 $f(x)>1$ 合法性）与 CDF 互化",
+          "title_zh": "概率密度 $f(x)$ 与绝对连续分布函数的关系（密度可以超过一）",
           "textbook_section": "§2.4",
           "est_minutes": 28,
           "tier": "A",
@@ -789,7 +789,7 @@
         {
           "topic_id": "u_prob.u02.t08",
           "unit_id": "u_prob.u02",
-          "title_zh": "均匀分布 $U(a,b)$ 与无记忆性指数分布 $E(\\lambda)$",
+          "title_zh": "均匀分布 $U(a,b)$ 与率参数为 $\\lambda$ 的指数分布及其无记忆性",
           "textbook_section": "§2.4",
           "est_minutes": 26,
           "tier": "A",
@@ -811,7 +811,7 @@
         {
           "topic_id": "u_prob.u02.t09",
           "unit_id": "u_prob.u02",
-          "title_zh": "正态分布 $N(\\mu,\\sigma^2)$ 密度曲线特征与标准化（除 $\\sigma$ 非 $\\sigma^2$）",
+          "title_zh": "正态分布 $N(\\mu,\\sigma^2)$ 的密度与标准化 $(X-\\mu)/\\sigma$",
           "textbook_section": "§2.4",
           "est_minutes": 26,
           "tier": "A",
@@ -854,7 +854,7 @@
         {
           "topic_id": "u_prob.u02.t11",
           "unit_id": "u_prob.u02",
-          "title_zh": "离散与连续单调随机变量函数 $Y=g(X)$ 分布（公式法）",
+          "title_zh": "离散变量的函数与连续变量的单调变换 $Y=g(X)$",
           "textbook_section": "§2.5",
           "est_minutes": 26,
           "tier": "A",
@@ -875,8 +875,8 @@
         {
           "topic_id": "u_prob.u02.t12",
           "unit_id": "u_prob.u02",
-          "title_zh": "离散-连续混合型随机变量与截断函数分布",
-          "textbook_section": "§2.3, §2.5",
+          "title_zh": "含点质量的混合型分布与封顶变换",
+          "textbook_section": "§2.3、§2.5 及拓展",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -927,7 +927,7 @@
       "order": 3,
       "name_zh": "二维随机变量的联合、边缘与条件分布",
       "core_literacy_goals_zh": [
-        "将一维分布无缝推广至二维向量 $(X,Y)$；精通离散联合矩阵表行列汇总与条件归一、连续非矩形支撑域（三角形/梯形/抛物线）二维积分定限与切片法求边缘密度 $f_X(x),f_Y(y)$；严格掌握条件密度 $f_{Y\\mid X}(y\\mid x)=f(x,y)/f_X(x)$、二维正态五参数与条件正态分布，初步建立全期望/全方差分层思维"
+        "从联合分布求矩形概率、边缘分布和条件分布。在正边缘密度处把联合密度的切片归一化，用积分复核。理解二维正态参数与条件均值的关系，用全期望和全方差分析分层抽样模型。"
       ],
       "prereq_units": [
         "u_prob.u01",
@@ -938,12 +938,12 @@
         "u_prob.u05"
       ],
       "core_problem_models_zh": [
-        "① 联合 CDF 矩形概率 $F(b,d)-F(a,d)-F(b,c)+F(a,c)$ 与混合偏导",
+        "① 矩形 $(a,b]\\times(c,d]$ 的概率与联合分布函数。在有联合密度且密度连续等条件下，用混合偏导求密度",
         "② 离散联合表缺项补全、边缘与条件分布律",
         "③ 三角形 $0<x<y<1$ / 区域 $x^2\\le y\\le x$ 归一常数与事件概率",
         "④ 固定 $x$ 竖向切片求 $f_X(x)$ 与 $f_{Y\\mid X}(y\\mid x)$",
         "⑤ 离散-连续混合条件分布（先抽参数再抽观测）",
-        "⑥ 二维正态密度配方法读 $(\\mu_1,\\mu_2,\\sigma_1,\\sigma_2,\\rho)$ 及条件分布 $Y\\mid X=x$"
+        "⑥ 非退化二维正态的五参数、联合密度配方和条件正态分布"
       ],
       "misconception_alerts": [
         "up_joint_pdf_region_lim",
@@ -954,7 +954,7 @@
         "up_total_expect_var_drop"
       ],
       "mandatory_experiments": [
-        "使用 Kit v2 `prob_2d_slice_marginal_v1` 拖动切片竖线 $x=x_0$，直观看到非矩形支撑域内 $y$ 的动态积分上下限变化与边缘投影曲线生成"
+        "在 $0<x<y<1$ 上画出联合密度为二的三角形。分别取 $x=1/4,1/2,3/4$，量出竖直截线并计算边缘密度。以它作除数，检查每条截线上的条件密度积分。"
       ],
       "kc_tiers": {
         "A": [
@@ -1008,7 +1008,7 @@
         },
         {
           "topic_id": "u_prob.u03.t02",
-          "title_zh": "二维联合分布函数 $F(x,y)$ 性质、矩形概率与混合偏导",
+          "title_zh": "二维分布函数、矩形概率与存在联合密度时的混合偏导",
           "est_minutes": 26,
           "tier": "B"
         },
@@ -1038,7 +1038,7 @@
         },
         {
           "topic_id": "u_prob.u03.t07",
-          "title_zh": "二维连续型条件概率密度 $f_{Y\\mid X}(y\\mid x)$ 与条件概率",
+          "title_zh": "边缘密度为正处的条件密度 $f_{Y\\mid X}(y\\mid x)$ 与条件概率",
           "est_minutes": 28,
           "tier": "A"
         },
@@ -1091,7 +1091,7 @@
         {
           "topic_id": "u_prob.u03.t02",
           "unit_id": "u_prob.u03",
-          "title_zh": "二维联合分布函数 $F(x,y)$ 性质、矩形概率与混合偏导",
+          "title_zh": "二维分布函数、矩形概率与存在联合密度时的混合偏导",
           "textbook_section": "§3.1",
           "est_minutes": 26,
           "tier": "B",
@@ -1198,7 +1198,7 @@
         {
           "topic_id": "u_prob.u03.t07",
           "unit_id": "u_prob.u03",
-          "title_zh": "二维连续型条件概率密度 $f_{Y\\mid X}(y\\mid x)$ 与条件概率",
+          "title_zh": "边缘密度为正处的条件密度 $f_{Y\\mid X}(y\\mid x)$ 与条件概率",
           "textbook_section": "§3.3",
           "est_minutes": 28,
           "tier": "A",
@@ -1221,7 +1221,7 @@
           "topic_id": "u_prob.u03.t08",
           "unit_id": "u_prob.u03",
           "title_zh": "二维正态分布 $N(\\mu_1,\\mu_2;\\sigma_1^2,\\sigma_2^2;\\rho)$ 五参数读取与边缘",
-          "textbook_section": "§3.2",
+          "textbook_section": "§3.1–3.2",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -1242,7 +1242,7 @@
           "topic_id": "u_prob.u03.t09",
           "unit_id": "u_prob.u03",
           "title_zh": "二维正态条件分布与线性回归均值直觉",
-          "textbook_section": "§3.3",
+          "textbook_section": "§3.3 与回归拓展",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -1263,7 +1263,7 @@
           "topic_id": "u_prob.u03.t10",
           "unit_id": "u_prob.u03",
           "title_zh": "离散-连续混合条件分布、全期望与全方差公式初探",
-          "textbook_section": "§3.3",
+          "textbook_section": "§3.3、§4.1–4.2 综合",
           "est_minutes": 26,
           "tier": "C",
           "kaoyan_tracks": [
@@ -1294,7 +1294,7 @@
       "order": 4,
       "name_zh": "随机变量独立性与多维随机变量函数分布",
       "core_literacy_goals_zh": [
-        "掌握随机变量相互独立的充要分解条件及“支撑域必须为矩形”的几何直观；熟练运用分布可加性（泊松、二项同 $p$、正态线性组合）；攻克考研最高频失分点——连续卷积 $Z=X+Y$ 分段积分限、商/积分布符号分象限，以及极值分布 $M=\\max, N=\\min$ 的 CDF 幂次法；厘清二维正态“不相关 $\\iff$ 独立”特例边界"
+        "用联合分布函数的乘积分解判独立，存在联合密度时也可核对几乎处处的密度分解。独立时支撑集为边缘支撑集的直积，各边缘可以不连通。计算和、积、商与极值的分布，区别一般联合分布和独立模型，辨认联合正态的特殊性质。"
       ],
       "prereq_units": [
         "u_prob.u01",
@@ -1308,10 +1308,10 @@
         "u_prob.u10"
       ],
       "core_problem_models_zh": [
-        "① 支撑域非矩形秒杀不独立 vs 解析式可因子分解检验",
-        "② 离散卷积与泊松/同 $p$ 二项/独立正态可加性",
-        "③ 均匀+均匀（三角分布）、均匀+指数、指数+指数（Gamma/Erlang）分段卷积",
-        "④ $Z=Y/X$ 与 $Z=XY$ 分布函数法与雅可比法",
+        "① 构造两个正概率的边缘事件，检查能否同时发生。将三角形内均匀模型与两个不连通边缘支撑集的直积比较",
+        "② 独立泊松变量、同 $p$ 的独立二项变量及独立正态变量的和",
+        "③ 均匀变量相加产生的三角形或梯形密度、均匀与指数卷积、同率和异率指数卷积",
+        "④ 当 $P(X=0)=0$ 时求 $Y/X$ 的分布，分清分母符号。用区域法或变量代换求 $XY$ 的分布",
         "⑤ $n$ 个独立同分布元件串并联系统寿命（$M=\\max, N=\\min$）",
         "⑥ 非独立条件下 $Z=X+Y$ 的二重积分直接求解"
       ],
@@ -1325,7 +1325,7 @@
         "up_quotient_prod_jacobian"
       ],
       "mandatory_experiments": [
-        "在 Kit v2 `prob_2d_slice_marginal_v1` 切换「卷积扫描带 $x+y\\le z$」模式，拖动 $z$ 观察直线扫过矩形/三角形支持域时的自动分段转折点"
+        "在单位正方形内画 $x+y\\le z$ 的区域。依次取 $z=1/2,1,3/2,2$，记录交点和面积。用面积的变化率核对两个独立标准均匀变量之和的密度。"
       ],
       "kc_tiers": {
         "A": [
@@ -1369,19 +1369,19 @@
       "lesson_splits": [
         {
           "topic_id": "u_prob.u04.t01",
-          "title_zh": "随机变量相互独立充要判据与支撑域矩形必要性",
+          "title_zh": "相互独立的分解判据与联合支撑集",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u04.t02",
-          "title_zh": "独立随机变量函数仍独立与联合密度快速构造",
+          "title_zh": "独立变量分别作可测变换与联合密度的构造",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u04.t03",
-          "title_zh": "离散卷积与泊松、二项（同 $p$）、正态分布可加性",
+          "title_zh": "离散卷积及独立泊松、同 $p$ 二项或正态变量求和",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -1393,25 +1393,25 @@
         },
         {
           "topic_id": "u_prob.u04.t05",
-          "title_zh": "典型连续卷积族（均匀+均匀、均匀+指数、指数+指数）",
+          "title_zh": "独立均匀变量、指数变量的卷积与端点分析",
           "est_minutes": 26,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u04.t06",
-          "title_zh": "极值分布 $M=\\max(X_1,\\dots,X_n)$ 与 $N=\\min(X_1,\\dots,X_n)$",
+          "title_zh": "极值分布 $M=\\max_i X_i$ 和 $N=\\min_i X_i$",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u04.t07",
-          "title_zh": "商分布 $Z=Y/X$、积分布 $Z=XY$ 与非独立二重积分法",
+          "title_zh": "商 $Y/X$、积 $XY$ 的分布与一般联合密度的区域积分法",
           "est_minutes": 26,
           "tier": "C"
         },
         {
           "topic_id": "u_prob.u04.t08",
-          "title_zh": "二维正态“不相关 $\\iff$ 独立”特例与一般分布反例库",
+          "title_zh": "联合正态下的不相关与独立，以及一般分布的反例",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -1431,7 +1431,7 @@
         {
           "topic_id": "u_prob.u04.t01",
           "unit_id": "u_prob.u04",
-          "title_zh": "随机变量相互独立充要判据与支撑域矩形必要性",
+          "title_zh": "相互独立的分解判据与联合支撑集",
           "textbook_section": "§3.4",
           "est_minutes": 26,
           "tier": "A",
@@ -1453,7 +1453,7 @@
         {
           "topic_id": "u_prob.u04.t02",
           "unit_id": "u_prob.u04",
-          "title_zh": "独立随机变量函数仍独立与联合密度快速构造",
+          "title_zh": "独立变量分别作可测变换与联合密度的构造",
           "textbook_section": "§3.4",
           "est_minutes": 22,
           "tier": "B",
@@ -1474,8 +1474,8 @@
         {
           "topic_id": "u_prob.u04.t03",
           "unit_id": "u_prob.u04",
-          "title_zh": "离散卷积与泊松、二项（同 $p$）、正态分布可加性",
-          "textbook_section": "§3.5",
+          "title_zh": "离散卷积及独立泊松、同 $p$ 二项或正态变量求和",
+          "textbook_section": "§3.5 及推广",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -1517,8 +1517,8 @@
         {
           "topic_id": "u_prob.u04.t05",
           "unit_id": "u_prob.u04",
-          "title_zh": "典型连续卷积族（均匀+均匀、均匀+指数、指数+指数）",
-          "textbook_section": "§3.5",
+          "title_zh": "独立均匀变量、指数变量的卷积与端点分析",
+          "textbook_section": "§3.5 及应用",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [
@@ -1538,8 +1538,8 @@
         {
           "topic_id": "u_prob.u04.t06",
           "unit_id": "u_prob.u04",
-          "title_zh": "极值分布 $M=\\max(X_1,\\dots,X_n)$ 与 $N=\\min(X_1,\\dots,X_n)$",
-          "textbook_section": "§3.5",
+          "title_zh": "极值分布 $M=\\max_i X_i$ 和 $N=\\min_i X_i$",
+          "textbook_section": "§3.5 及推广",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -1560,7 +1560,7 @@
         {
           "topic_id": "u_prob.u04.t07",
           "unit_id": "u_prob.u04",
-          "title_zh": "商分布 $Z=Y/X$、积分布 $Z=XY$ 与非独立二重积分法",
+          "title_zh": "商 $Y/X$、积 $XY$ 的分布与一般联合密度的区域积分法",
           "textbook_section": "§3.5",
           "est_minutes": 26,
           "tier": "C",
@@ -1581,8 +1581,8 @@
         {
           "topic_id": "u_prob.u04.t08",
           "unit_id": "u_prob.u04",
-          "title_zh": "二维正态“不相关 $\\iff$ 独立”特例与一般分布反例库",
-          "textbook_section": "§3.4, §4.3",
+          "title_zh": "联合正态下的不相关与独立，以及一般分布的反例",
+          "textbook_section": "§3.4、§4.3",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -1603,7 +1603,7 @@
           "topic_id": "u_prob.u04.t09",
           "unit_id": "u_prob.u04",
           "title_zh": "独立性简化多维工程可靠性与顺序统计量建模",
-          "textbook_section": "§3.5",
+          "textbook_section": "§3.4–3.5 及应用",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -1633,7 +1633,7 @@
       "order": 5,
       "name_zh": "随机变量的数字特征与切比雪夫不等式",
       "core_literacy_goals_zh": [
-        "掌握用少量数字特征刻画分布位置、离散度与线性关联；精准使用期望线性性、无意识统计学家法则（LOTUS）与指示变量分解法；铁律化 $\\mathrm{Var}(aX+b)=a^2\\mathrm{Var}(X)$ 与 $\\mathrm{Var}(aX+bY)=a^2\\mathrm{Var}(X)+b^2\\mathrm{Var}(Y)+2ab\\,\\mathrm{Cov}(X,Y)$；深入理解相关系数 $\\rho_{XY}$ 的线性相关本质（$\\rho=0$ 不推独立）、原点矩/中心矩与协方差矩阵，以及马尔可夫/切比雪夫分布无关概率界"
+        "先判断矩是否存在，再用期望的线性性、函数期望公式与指示变量计算。掌握方差的平方律、协方差的双线性和相关系数的定义条件。用矩阵刻画多元离散程度，由非负变量尾部的期望下界推出概率上界。"
       ],
       "prereq_units": [
         "u_prob.u02",
@@ -1648,13 +1648,13 @@
         "u_prob.u11"
       ],
       "core_problem_models_zh": [
-        "① 绝对收敛期望存在性判别（柯西反例）与 $E[g(X)]\\neq g(E[X])$ 詹森直觉",
+        "① 以柯西分布检查绝对可积性。用平方函数比较 $E[g(X)]$ 与 $g(E[X])$，说明两者何时可相等",
         "② 指示变量巧算配对问题/摸球期望",
         "③ 八大常见分布期望方差速算与推导",
         "④ 方差计算公式 $E(X^2)-[E(X)]^2$ 与线性变换平方律",
-        "⑤ 投资组合多变量线性组合方差与风险分散",
-        "⑥ 相关系数线性变换符号律与 $Y=X^2$ 不相关但不独立反例",
-        "⑦ 切比雪夫双向概率界估计"
+        "⑤ 线性组合的方差与协方差对分散程度的影响",
+        "⑥ 相关系数的符号变化。取 $X$ 在 $(-1,1)$ 上均匀分布，用 $Y=X^2$ 说明不相关未必独立",
+        "⑦ 用切比雪夫不等式给出尾概率上界和中心区间概率下界"
       ],
       "misconception_alerts": [
         "up_expect_var_e_x2_err",
@@ -1721,7 +1721,7 @@
         },
         {
           "topic_id": "u_prob.u05.t02",
-          "title_zh": "随机变量函数期望（LOTUS）与期望的绝对线性性质",
+          "title_zh": "期望的线性性质与用原分布计算函数期望",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -1757,7 +1757,7 @@
         },
         {
           "topic_id": "u_prob.u05.t08",
-          "title_zh": "和差及多元线性组合方差（必含 $\\pm 2\\mathrm{Cov}$ 交叉项）",
+          "title_zh": "线性组合的方差与协方差交叉项",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -1775,7 +1775,7 @@
         },
         {
           "topic_id": "u_prob.u05.t11",
-          "title_zh": "马尔可夫不等式与切比雪夫不等式双向概率界估计",
+          "title_zh": "马尔可夫不等式、切比雪夫不等式与样本量界",
           "est_minutes": 24,
           "tier": "B"
         }
@@ -1811,7 +1811,7 @@
         {
           "topic_id": "u_prob.u05.t02",
           "unit_id": "u_prob.u05",
-          "title_zh": "随机变量函数期望（LOTUS）与期望的绝对线性性质",
+          "title_zh": "期望的线性性质与用原分布计算函数期望",
           "textbook_section": "§4.1",
           "est_minutes": 26,
           "tier": "A",
@@ -1833,7 +1833,7 @@
           "topic_id": "u_prob.u05.t03",
           "unit_id": "u_prob.u05",
           "title_zh": "指示变量分解法巧算复杂组合与随机计数期望",
-          "textbook_section": "§4.1",
+          "textbook_section": "§4.1 及应用",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -1939,8 +1939,8 @@
         {
           "topic_id": "u_prob.u05.t08",
           "unit_id": "u_prob.u05",
-          "title_zh": "和差及多元线性组合方差（必含 $\\pm 2\\mathrm{Cov}$ 交叉项）",
-          "textbook_section": "§4.3",
+          "title_zh": "线性组合的方差与协方差交叉项",
+          "textbook_section": "§4.2–4.3",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -2003,8 +2003,8 @@
         {
           "topic_id": "u_prob.u05.t11",
           "unit_id": "u_prob.u05",
-          "title_zh": "马尔可夫不等式与切比雪夫不等式双向概率界估计",
-          "textbook_section": "§4.2",
+          "title_zh": "马尔可夫不等式、切比雪夫不等式与样本量界",
+          "textbook_section": "§4.2 及概率界拓展",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2034,7 +2034,7 @@
       "order": 6,
       "name_zh": "大数定律与中心极限定理",
       "core_literacy_goals_zh": [
-        "搭建从“有限次随机试验”到“大样本统计规律”的理论金桥；严格区分依概率收敛 $\\xrightarrow{P}$ 与依分布收敛 $\\xrightarrow{d}$；掌握切比雪夫、伯努利与辛钦三大弱大数定律的条件层级（特别突出辛钦不要求方差存在）；精通林德伯格-莱维独立同分布 CLT（和的 $\\sqrt{n}\\sigma$ vs 均值的 $\\sigma/\\sqrt{n}$）与棣莫弗-拉普拉斯二项正态近似及 $\\pm 0.5$ 连续性修正"
+        "区分依概率收敛与依分布收敛。比较方差法、伯努利大数定律和辛钦大数定律的条件。对独立同分布且具有正的有限方差的变量，分别标准化样本和与样本均值。用二项概率复核正态近似和连续性修正。"
       ],
       "prereq_units": [
         "u_prob.u01",
@@ -2049,9 +2049,9 @@
       ],
       "core_problem_models_zh": [
         "① 依概率收敛定义校验（非必然收敛、破除赌徒谬误）",
-        "② 切比雪夫（独立方差有界）vs 辛钦（i.i.d. 仅需期望存在）适用辨析",
-        "③ 电梯承重/机床耗电求和型 CLT",
-        "④ 样本均值误差控制型 CLT（反求最小样本量 $n$）",
+        "② 两两不相关且方差一致有界时的方差法，以及独立同分布且绝对可积时的辛钦大数定律",
+        "③ 订单总耗时与机床总耗电的正态近似",
+        "④ 样本均值误差控制与近似样本量，比较理论保证和近似规划",
         "⑤ 合格率/投票比例二项正态近似与连续性修正对比"
       ],
       "misconception_alerts": [
@@ -2063,7 +2063,7 @@
         "up_clt_finite_var_cond"
       ],
       "mandatory_experiments": [
-        "使用 Kit v2 `prob_clt_sampling_sim_v1` 对严重偏态的指数分布/双峰离散分布动态增大样本量 $n=1\\to 2\\to 5\\to 15\\to 30\\to 50$，实时见证样本均值直方图向 $N(\\mu,\\sigma^2/n)$ 收缩与正态化"
+        "对等概率取零或一的变量独立重复抽样。比较 $n=1,5,20,50$ 时样本均值的精确概率图与标准化后的图。用二项分布核对右尾，记录连续性修正带来的变化。"
       ],
       "kc_tiers": {
         "A": [
@@ -2100,7 +2100,7 @@
       "lesson_splits": [
         {
           "topic_id": "u_prob.u06.t01",
-          "title_zh": "依概率收敛 $\\xrightarrow{P}$ 定义、性质与反赌徒谬误",
+          "title_zh": "依概率收敛的定义、性质与赌徒谬误",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -2112,19 +2112,19 @@
         },
         {
           "topic_id": "u_prob.u06.t03",
-          "title_zh": "伯努利大数定律与辛钦大数定律（无需方差存在）",
+          "title_zh": "伯努利大数定律与只要求独立同分布及期望有限的辛钦大数定律",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u06.t04",
-          "title_zh": "林德伯格-莱维独立同分布 CLT（和 $\\sqrt{n}\\sigma$ vs 均值 $\\sigma/\\sqrt{n}$）",
+          "title_zh": "林德伯格–莱维中心极限定理与和、均值的标准差 $\\sqrt n\\,\\sigma$ 和 $\\sigma/\\sqrt n$",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u06.t05",
-          "title_zh": "大数定律 vs 中心极限定理核心辨析与分布收敛直觉",
+          "title_zh": "大数定律、中心极限定理与两种收敛方式",
           "est_minutes": 22,
           "tier": "C"
         },
@@ -2150,8 +2150,8 @@
         {
           "topic_id": "u_prob.u06.t01",
           "unit_id": "u_prob.u06",
-          "title_zh": "依概率收敛 $\\xrightarrow{P}$ 定义、性质与反赌徒谬误",
-          "textbook_section": "§5.1",
+          "title_zh": "依概率收敛的定义、性质与赌徒谬误",
+          "textbook_section": "§5.1 及应用",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2192,7 +2192,7 @@
         {
           "topic_id": "u_prob.u06.t03",
           "unit_id": "u_prob.u06",
-          "title_zh": "伯努利大数定律与辛钦大数定律（无需方差存在）",
+          "title_zh": "伯努利大数定律与只要求独立同分布及期望有限的辛钦大数定律",
           "textbook_section": "§5.1",
           "est_minutes": 22,
           "tier": "B",
@@ -2213,7 +2213,7 @@
         {
           "topic_id": "u_prob.u06.t04",
           "unit_id": "u_prob.u06",
-          "title_zh": "林德伯格-莱维独立同分布 CLT（和 $\\sqrt{n}\\sigma$ vs 均值 $\\sigma/\\sqrt{n}$）",
+          "title_zh": "林德伯格–莱维中心极限定理与和、均值的标准差 $\\sqrt n\\,\\sigma$ 和 $\\sigma/\\sqrt n$",
           "textbook_section": "§5.2",
           "est_minutes": 28,
           "tier": "A",
@@ -2235,8 +2235,8 @@
         {
           "topic_id": "u_prob.u06.t05",
           "unit_id": "u_prob.u06",
-          "title_zh": "大数定律 vs 中心极限定理核心辨析与分布收敛直觉",
-          "textbook_section": "§5.2",
+          "title_zh": "大数定律、中心极限定理与两种收敛方式",
+          "textbook_section": "§5.1–5.2",
           "est_minutes": 22,
           "tier": "C",
           "kaoyan_tracks": [
@@ -2257,7 +2257,7 @@
           "topic_id": "u_prob.u06.t06",
           "unit_id": "u_prob.u06",
           "title_zh": "棣莫弗-拉普拉斯二项正态近似与 $\\pm 0.5$ 连续性修正",
-          "textbook_section": "§5.2",
+          "textbook_section": "§5.2 及近似修正",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2279,7 +2279,7 @@
           "topic_id": "u_prob.u06.t07",
           "unit_id": "u_prob.u06",
           "title_zh": "大样本正态近似工程容错与最小样本量规划建模",
-          "textbook_section": "§5.2",
+          "textbook_section": "§5.2 工程应用",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -2309,8 +2309,8 @@
       "order": 7,
       "name_zh": "样本、描述统计与三大抽样分布",
       "core_literacy_goals_zh": [
-        "攻克概率论到数理统计的第一道认知断层——清晰区分未知总体参数（定值 $\\theta$）、样本随机向量 $(X_1,\\dots,X_n)$、样本观测值 $(x_1,\\dots,x_n)$ 与统计量（不含未知参数的随机变量）；掌握描述统计核心工具",
-        "（频率直方图密度纵轴、箱线图 IQR 与异常值、经验分布函数 $F_n(x)$ 与顺序统计量）；深度理解样本方差 $S^2$ 分母 $n-1$ 的自由度损失机制；熟练构造与辨析 $\\chi^2(n), t(n), F(n_1,n_2)$ 三大抽样分布及其分位数性质，彻底掌握单/双正态总体抽样定理"
+        "在频率学派框架下，区别固定的总体参数、随机样本、样本观测值和只由数据与已知量计算的统计量。解释直方图面积、箱线图与经验分布函数。",
+        "从中心化后的线性约束解释无偏方差估计的自由度。核对卡方、学生和 F 分布的构造、独立性与分位数。说明单个正态样本与两组独立正态样本的抽样结论各需要哪些条件。"
       ],
       "prereq_units": [
         "u_prob.u02",
@@ -2325,12 +2325,12 @@
         "u_prob.u11"
       ],
       "core_problem_models_zh": [
-        "① 统计量合法性甄别（含未知 $\\mu/\\sigma$ 立即淘汰）",
-        "② 频率直方图面积估中位数/均值 + 箱线图判偏态与异常值 + 经验分布函数绘制",
-        "③ 样本方差 $S^2$ 分母 $n-1$ 的代数组装与无偏证明",
-        "④ 三大抽样分布规范化拼装（缺除 $\\sigma$、缺独立、缺除自由度诊断）",
+        "① 区分有未知参数的枢轴量与只由样本及已知量确定的统计量",
+        "② 用直方图估计中位数与均值，用箱线图发现疑似异常点，绘制经验分布函数",
+        "③ 由中心化恒等式求离差平方和的期望，证明无偏样本方差采用 $n-1$ 作分母",
+        "④ 核对抽样分布中的标准化、独立条件与自由度",
         "⑤ 分位数对称与倒数性质（$t_{1-\\alpha}=-t_\\alpha$, $F_{1-\\alpha}(n_1,n_2)=1/F_\\alpha(n_2,n_1)$, $t^2(n)\\sim F(1,n)$）",
-        "⑥ 单/双正态总体四大抽样定理（$\\bar{X}\\perp S^2$ 仅正态成立）"
+        "⑥ 独立同分布正态样本的 $\\bar X$ 与 $S^2$ 相互独立。两组独立样本的均值差、合并方差与方差比"
       ],
       "misconception_alerts": [
         "up_param_vs_stat_confuse",
@@ -2344,7 +2344,7 @@
         "up_normal_sample_indep_general"
       ],
       "mandatory_experiments": [
-        "在 Kit v2 `prob_dist_family_explorer_v1` 切换 $\\chi^2(n), t(n), F(n_1,n_2)$ 面板，拖动自由度观察 $t(n)\\to N(0,1)$ 尾部变薄及 $\\chi^2$ 右偏渐近正态，直观标出上侧分位数 $\\alpha$ 阴影区"
+        "从标准正态密度和自由度为 $1,5,30$ 的学生分布密度图读出对称性和尾部差异。查表比较同一上尾概率的临界值，另用倒数关系核对一组 F 分位数。"
       ],
       "kc_tiers": {
         "A": [
@@ -2395,7 +2395,7 @@
       "lesson_splits": [
         {
           "topic_id": "u_prob.u07.t01",
-          "title_zh": "【破断层】总体参数（定值）vs 简单随机样本与统计量（随机变量）",
+          "title_zh": "总体参数、简单随机样本、样本值与统计量",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -2407,19 +2407,19 @@
         },
         {
           "topic_id": "u_prob.u07.t03",
-          "title_zh": "分位数、箱线图（IQR 与 $1.5\\mathrm{IQR}$ 异常值）与稳健性",
+          "title_zh": "分位数、箱线图、四分位距与可疑离群点",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u07.t04",
-          "title_zh": "经验分布函数 $F_n(x)$、格里纹科定理与顺序统计量直觉",
+          "title_zh": "经验分布函数 $F_n(x)$、一致收敛与顺序统计量",
           "est_minutes": 24,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u07.t05",
-          "title_zh": "样本均值 $\\bar{X}$、无偏样本方差 $S^2$（分母 $n-1$ 自由度损失本质）",
+          "title_zh": "样本矩、样本均值与分母为 $n-1$ 的无偏方差估计量",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -2437,7 +2437,7 @@
         },
         {
           "topic_id": "u_prob.u07.t08",
-          "title_zh": "$F$ 分布 $F(n_1,n_2)$ 比值构造、倒数对称与 $t^2(n)\\sim F(1,n)$",
+          "title_zh": "独立卡方变量的均方比、倒数与 $T\\sim t(n)$ 时 $T^2\\sim F(1,n)$",
           "est_minutes": 24,
           "tier": "B"
         },
@@ -2469,8 +2469,8 @@
         {
           "topic_id": "u_prob.u07.t01",
           "unit_id": "u_prob.u07",
-          "title_zh": "【破断层】总体参数（定值）vs 简单随机样本与统计量（随机变量）",
-          "textbook_section": "§6.1",
+          "title_zh": "总体参数、简单随机样本、样本值与统计量",
+          "textbook_section": "§6.1、§6.3",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -2492,7 +2492,7 @@
           "topic_id": "u_prob.u07.t02",
           "unit_id": "u_prob.u07",
           "title_zh": "描述统计可视化：频率直方图、茎叶图与分布形态",
-          "textbook_section": "§6.1–6.2",
+          "textbook_section": "§6.2 及拓展",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2510,7 +2510,7 @@
         {
           "topic_id": "u_prob.u07.t03",
           "unit_id": "u_prob.u07",
-          "title_zh": "分位数、箱线图（IQR 与 $1.5\\mathrm{IQR}$ 异常值）与稳健性",
+          "title_zh": "分位数、箱线图、四分位距与可疑离群点",
           "textbook_section": "§6.2",
           "est_minutes": 22,
           "tier": "B",
@@ -2529,8 +2529,8 @@
         {
           "topic_id": "u_prob.u07.t04",
           "unit_id": "u_prob.u07",
-          "title_zh": "经验分布函数 $F_n(x)$、格里纹科定理与顺序统计量直觉",
-          "textbook_section": "§6.1",
+          "title_zh": "经验分布函数 $F_n(x)$、一致收敛与顺序统计量",
+          "textbook_section": "§6.1、§6.3 及拓展",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2550,8 +2550,8 @@
         {
           "topic_id": "u_prob.u07.t05",
           "unit_id": "u_prob.u07",
-          "title_zh": "样本均值 $\\bar{X}$、无偏样本方差 $S^2$（分母 $n-1$ 自由度损失本质）",
-          "textbook_section": "§6.1",
+          "title_zh": "样本矩、样本均值与分母为 $n-1$ 的无偏方差估计量",
+          "textbook_section": "§6.3、§7.3",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -2615,7 +2615,7 @@
         {
           "topic_id": "u_prob.u07.t08",
           "unit_id": "u_prob.u07",
-          "title_zh": "$F$ 分布 $F(n_1,n_2)$ 比值构造、倒数对称与 $t^2(n)\\sim F(1,n)$",
+          "title_zh": "独立卡方变量的均方比、倒数与 $T\\sim t(n)$ 时 $T^2\\sim F(1,n)$",
           "textbook_section": "§6.3",
           "est_minutes": 24,
           "tier": "B",
@@ -2637,7 +2637,7 @@
           "topic_id": "u_prob.u07.t09",
           "unit_id": "u_prob.u07",
           "title_zh": "三大抽样分布上侧分位数表读取、对称与倒数反查技巧",
-          "textbook_section": "§6.3",
+          "textbook_section": "§6.3 与分布表",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2680,7 +2680,7 @@
           "topic_id": "u_prob.u07.t11",
           "unit_id": "u_prob.u07",
           "title_zh": "双正态总体均值差与方差比抽样定理（合并方差 $S_w^2$ 铺垫）",
-          "textbook_section": "§6.3",
+          "textbook_section": "§6.3、§7.5",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2710,7 +2710,7 @@
       "order": 8,
       "name_zh": "参数点估计与估计量评选标准",
       "core_literacy_goals_zh": [
-        "掌握两类参数点估计系统方法——矩估计（样本原点矩 $A_k$ 替换总体原点矩 $\\mu_k$）与极大似然估计（构造似然函数 $L(\\theta)$、对数化 $\\ell(\\theta)$、驻点求导与二阶检验）；专项突破非正则支集边界 MLE（如 $U(0,\\theta)$、$U(\\theta_1,\\theta_2)$、平移指数 $f(x)=e^{-(x-\\theta)}\\mathbf{1}_{x\\ge\\theta}$）；掌握 MLE 函数不变性与估计量三大评选标准（无偏性、有效性、相合性）及偏差-方差均方误差 MSE 权衡"
+        "选择能识别参数的矩方程。在允许的参数范围内比较似然，既检查驻点，也检查边界、删失项和上确界能否达到。使用极大似然估计的不变性，区分无偏性、有效性和相合性，比较偏差与方差对均方误差的影响。"
       ],
       "prereq_units": [
         "u_prob.u02",
@@ -2724,12 +2724,12 @@
         "u_prob.u10"
       ],
       "core_problem_models_zh": [
-        "① 单参/双参矩估计（特别警示二阶原点矩 $A_2$ vs 无偏方差 $S^2$ 陷阱）",
+        "① 单参数与双参数矩估计，区分二阶样本原点矩 $A_2$ 和无偏样本方差 $S^2$",
         "② 离散（二项/泊松/几何）与连续（指数/正态/Rayleigh/Weibull）常规 MLE",
-        "③ 非正则支集含参边界 MLE（单调性直接取 $\\max X_i$ 或 $\\min X_i$）",
+        "③ 通过可行域和单调性确定似然最大点，比较端点包含、端点排除和样本无变异的情况",
         "④ MLE 替换不变性求 $P(X>c)$ 或 $\\sigma$ 的 MLE",
-        "⑤ 线性组合 $\\sum c_i X_i$ 无偏性条件 $\\sum c_i=1$ 与方差最小有效估计构造",
-        "⑥ 正态 $\\sigma^2$ 的 MLE（有偏但相合）vs $S^2$（无偏且相合）对比"
+        "⑤ 用各自期望均为 $\\mu$ 的观测构造 $\\sum c_i X_i$，要求对所有实数 $\\mu$ 无偏时有 $\\sum c_i=1$。在给定协方差结构下求最小方差权重",
+        "⑥ 未知均值正态模型下，比较方差极大似然估计和无偏方差估计的偏差与相合性"
       ],
       "misconception_alerts": [
         "up_mle_log_deriv_miss",
@@ -2787,19 +2787,19 @@
       "lesson_splits": [
         {
           "topic_id": "u_prob.u08.t01",
-          "title_zh": "点估计思想：估计量（随机变量）vs 估计值（具体实数）",
+          "title_zh": "参数、估计量与代入样本所得的估计值",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u08.t02",
-          "title_zh": "单参数矩估计法（一阶样本原点矩替换总体期望）",
+          "title_zh": "单参数矩估计与能识别参数的矩",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u08.t03",
-          "title_zh": "双参数矩估计法（联立 $A_1, A_2$，警惕 $S^2$ 混用）",
+          "title_zh": "双参数矩估计与 $A_2$、$S^2$ 的区别",
           "est_minutes": 26,
           "tier": "B"
         },
@@ -2811,13 +2811,13 @@
         },
         {
           "topic_id": "u_prob.u08.t05",
-          "title_zh": "双参数常规 MLE（正态 $\\mu,\\sigma^2$ 有偏分母 $n$ 与偏导组）",
+          "title_zh": "正态总体均值与方差的联合似然估计及其存在条件",
           "est_minutes": 26,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u08.t06",
-          "title_zh": "非正则支集含参边界 MLE（$U(0,\\theta), U(\\theta_1,\\theta_2)$, 平移指数）",
+          "title_zh": "支集含参的均匀分布、平移指数分布与删失样本的极大似然估计",
           "est_minutes": 28,
           "tier": "A"
         },
@@ -2855,7 +2855,7 @@
         {
           "topic_id": "u_prob.u08.t01",
           "unit_id": "u_prob.u08",
-          "title_zh": "点估计思想：估计量（随机变量）vs 估计值（具体实数）",
+          "title_zh": "参数、估计量与代入样本所得的估计值",
           "textbook_section": "§7.1",
           "est_minutes": 22,
           "tier": "B",
@@ -2876,7 +2876,7 @@
         {
           "topic_id": "u_prob.u08.t02",
           "unit_id": "u_prob.u08",
-          "title_zh": "单参数矩估计法（一阶样本原点矩替换总体期望）",
+          "title_zh": "单参数矩估计与能识别参数的矩",
           "textbook_section": "§7.1",
           "est_minutes": 24,
           "tier": "A",
@@ -2897,7 +2897,7 @@
         {
           "topic_id": "u_prob.u08.t03",
           "unit_id": "u_prob.u08",
-          "title_zh": "双参数矩估计法（联立 $A_1, A_2$，警惕 $S^2$ 混用）",
+          "title_zh": "双参数矩估计与 $A_2$、$S^2$ 的区别",
           "textbook_section": "§7.1",
           "est_minutes": 26,
           "tier": "B",
@@ -2940,8 +2940,8 @@
         {
           "topic_id": "u_prob.u08.t05",
           "unit_id": "u_prob.u08",
-          "title_zh": "双参数常规 MLE（正态 $\\mu,\\sigma^2$ 有偏分母 $n$ 与偏导组）",
-          "textbook_section": "§7.1",
+          "title_zh": "正态总体均值与方差的联合似然估计及其存在条件",
+          "textbook_section": "§7.1、§7.3",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2961,8 +2961,8 @@
         {
           "topic_id": "u_prob.u08.t06",
           "unit_id": "u_prob.u08",
-          "title_zh": "非正则支集含参边界 MLE（$U(0,\\theta), U(\\theta_1,\\theta_2)$, 平移指数）",
-          "textbook_section": "§7.1, *§7.2",
+          "title_zh": "支集含参的均匀分布、平移指数分布与删失样本的极大似然估计",
+          "textbook_section": "§7.1、选学 §7.2（删失样本）",
           "est_minutes": 28,
           "tier": "A",
           "kaoyan_tracks": [
@@ -2984,7 +2984,7 @@
           "topic_id": "u_prob.u08.t07",
           "unit_id": "u_prob.u08",
           "title_zh": "MLE 函数不变性 $g(\\hat{\\theta}_{\\text{MLE}})$ 与矩估计/MLE 对比",
-          "textbook_section": "§7.1",
+          "textbook_section": "§7.1 及拓展",
           "est_minutes": 22,
           "tier": "C",
           "kaoyan_tracks": [
@@ -3026,7 +3026,7 @@
           "topic_id": "u_prob.u08.t09",
           "unit_id": "u_prob.u08",
           "title_zh": "有效性（最小方差比较）与均方误差 MSE 偏差-方差分解",
-          "textbook_section": "§7.3",
+          "textbook_section": "§7.3 及均方误差拓展",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -3075,12 +3075,12 @@
       "order": 9,
       "name_zh": "枢轴量法与单/双总体置信区间",
       "core_literacy_goals_zh": [
-        "彻底消灭“死背置信区间公式表”的机械学习——建立统一枢轴量构造四步法（",
-        "① 选含待估参数且分布完全已知的枢轴量 $G(X,\\theta)$ →",
-        "② 定置信度 $1-\\alpha$ 对应分位数上下界 →",
-        "③ 等价不等式反解孤立 $\\theta$ →",
-        "④ 代入样本观测值）；系统掌握单/双总体置信区间构造",
-        "：涵盖单正态总体均值（$Z/t$）、方差（$\\chi^2$）、单侧置信限、大样本比率区间，以及双正态总体均值差（已知方差、未知等方差合并 $S_w^2$、配对样本）与方差比（$F$ 分布）置信区间；根治“真参数落入具体区间概率 95%”的诠释谬误"
+        "从重复抽样解释置信水平。参数固定，区间随样本变动。",
+        "构造含待估参数、抽样分布已知且不依赖未知参数的枢轴量。",
+        "按给定的覆盖率和尾概率分配选取临界值，区别上侧与下侧分位数记号。",
+        "在参数范围内反解不等式，取倒数时检查符号和界限顺序。",
+        "代入观测值，核对端点、单位、区间宽度与样本量。",
+        "构造正态均值、方差、两均值差和方差比的区间。区分配对与独立抽样、已知与未知方差、单侧与双侧区间，以及精确法与大样本近似。"
       ],
       "prereq_units": [
         "u_prob.u02",
@@ -3095,12 +3095,12 @@
       ],
       "core_problem_models_zh": [
         "① 枢轴量合法性判定与一般分布（如指数/均匀）自定义枢轴量",
-        "② 单总体均值已知 $\\sigma$ ($Z$) vs 未知 $\\sigma$ ($t_{n-1}$) 决策树",
+        "② 单正态总体均值的区间估计，按是否已知 $\\sigma$ 选择标准正态或学生分布",
         "③ 单总体方差 $\\chi^2$ 区间（严防倒数反解左右分位数颠倒）",
         "④ 单侧置信上限/下限（$\\alpha$ 非 $\\alpha/2$）",
-        "⑤ 双总体独立样本（合并方差 $S_w^2$, df $=n_1+n_2-2$）vs 配对样本均值差 CI",
+        "⑤ 两独立正态样本等方差时用合并方差与 $n_1+n_2-2$ 个自由度。配对数据改用差值样本",
         "⑥ 双总体方差比 $F$ 区间与自由度倒数互换",
-        "⑦ 给定允许误差 $E$ 的最小样本量规划（必向上取整）"
+        "⑦ 由区间半宽要求反解样本量，取满足约束的最小整数并检验前一个整数"
       ],
       "misconception_alerts": [
         "up_ci_known_vs_unknown_s",
@@ -3113,7 +3113,7 @@
         "up_ci_sample_size_floor"
       ],
       "mandatory_experiments": [
-        "使用 Kit v2 `prob_ci_ht_duality_power_v1`（置信区间模拟页签）一键抽取 50 组重复样本，亲眼看到“随机的是绿色/红色区间本身，竖线真值 $\\mu$ 纹丝不动”，95% 覆盖率直觉瞬间建立"
+        "从均值为零、方差为一的正态总体独立重复抽取五十组样本，每组十个。用已知标准差作双侧等尾的 $95\\%$ 均值区间，逐个标出是否覆盖零。比较两轮覆盖个数，解释为何不固定。"
       ],
       "kc_tiers": {
         "A": [
@@ -3157,7 +3157,7 @@
       "lesson_splits": [
         {
           "topic_id": "u_prob.u09.t01",
-          "title_zh": "【破断层】区间估计频率覆盖本质与枢轴量构造四步法",
+          "title_zh": "置信区间的重复抽样覆盖率与枢轴量法",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -3181,19 +3181,19 @@
         },
         {
           "topic_id": "u_prob.u09.t05",
-          "title_zh": "单侧置信上限/下限（$\\alpha$ 非 $\\alpha/2$）与大样本比例 $p$ 置信区间",
+          "title_zh": "单侧置信界、大样本比例与均值的近似区间",
           "est_minutes": 24,
           "tier": "C"
         },
         {
           "topic_id": "u_prob.u09.t06",
-          "title_zh": "双正态总体均值差 $\\mu_1-\\mu_2$ 置信区间（已知方差 & 未知等方差 $S_w^2$）",
+          "title_zh": "两独立正态总体均值差区间与不等方差近似",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u09.t07",
-          "title_zh": "配对样本均值差置信区间 vs 独立双样本（防错用标准误）",
+          "title_zh": "配对样本与独立样本的均值差区间",
           "est_minutes": 22,
           "tier": "C"
         },
@@ -3205,7 +3205,7 @@
         },
         {
           "topic_id": "u_prob.u09.t09",
-          "title_zh": "置信度、区间精度与最小样本量规划（必向上取整）",
+          "title_zh": "区间半宽、置信水平与最小样本量规划",
           "est_minutes": 24,
           "tier": "C"
         }
@@ -3219,7 +3219,7 @@
         {
           "topic_id": "u_prob.u09.t01",
           "unit_id": "u_prob.u09",
-          "title_zh": "【破断层】区间估计频率覆盖本质与枢轴量构造四步法",
+          "title_zh": "置信区间的重复抽样覆盖率与枢轴量法",
           "textbook_section": "§7.4",
           "est_minutes": 26,
           "tier": "A",
@@ -3301,8 +3301,8 @@
         {
           "topic_id": "u_prob.u09.t05",
           "unit_id": "u_prob.u09",
-          "title_zh": "单侧置信上限/下限（$\\alpha$ 非 $\\alpha/2$）与大样本比例 $p$ 置信区间",
-          "textbook_section": "§7.6–7.7",
+          "title_zh": "单侧置信界、大样本比例与均值的近似区间",
+          "textbook_section": "§7.6–7.7 及大样本拓展",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -3320,8 +3320,8 @@
         {
           "topic_id": "u_prob.u09.t06",
           "unit_id": "u_prob.u09",
-          "title_zh": "双正态总体均值差 $\\mu_1-\\mu_2$ 置信区间（已知方差 & 未知等方差 $S_w^2$）",
-          "textbook_section": "§7.5",
+          "title_zh": "两独立正态总体均值差区间与不等方差近似",
+          "textbook_section": "§7.5、选学 §8.4 及拓展",
           "est_minutes": 28,
           "tier": "A",
           "kaoyan_tracks": [
@@ -3341,8 +3341,8 @@
         {
           "topic_id": "u_prob.u09.t07",
           "unit_id": "u_prob.u09",
-          "title_zh": "配对样本均值差置信区间 vs 独立双样本（防错用标准误）",
-          "textbook_section": "§7.5",
+          "title_zh": "配对样本与独立样本的均值差区间",
+          "textbook_section": "§7.5 配对应用",
           "est_minutes": 22,
           "tier": "C",
           "kaoyan_tracks": [
@@ -3380,8 +3380,8 @@
         {
           "topic_id": "u_prob.u09.t09",
           "unit_id": "u_prob.u09",
-          "title_zh": "置信度、区间精度与最小样本量规划（必向上取整）",
-          "textbook_section": "§7.5",
+          "title_zh": "区间半宽、置信水平与最小样本量规划",
+          "textbook_section": "§7.5–7.6 及样本量拓展",
           "est_minutes": 24,
           "tier": "C",
           "kaoyan_tracks": [
@@ -3409,13 +3409,13 @@
       "order": 10,
       "name_zh": "假设检验体系（单/双总体、对偶性与 $\\chi^2$ 检验）",
       "core_literacy_goals_zh": [
-        "建立规范化的假设检验 5 步工作流（",
-        "① 依问题方向立 $H_0, H_1$ 且等号必在 $H_0$ →",
-        "② 选检验统计量与 $H_0$ 下抽样分布 →",
-        "③ 定显著性水平 $\\alpha$ 与单/双侧拒绝域 →",
-        "④ 算观测值与 $p$ 值 →",
-        "⑤ 做出规范统计结论）；深度透视置信区间 $\\leftrightarrow$ 假设检验对偶性、$p$ 值本质与反谬误、两类错误（弃真 $\\alpha$ / 存伪 $\\beta$）与检验功效 $1-\\beta$ 权衡；全面掌握单/双总体假设检验与拟合优度检验",
-        "：完整掌握单/双总体正态均值与方差检验、配对 $t$ 检验、$\\chi^2$ 拟合优度检验（$k-1-r$ 自由度与小频数合并）与 $r\\times c$ 列联表独立性检验"
+        "先说明模型、要检验的总体参数和检验方向。",
+        "按研究问题设定原假设与备择假设。通常的单侧优势检验把边界等号放在原假设中。",
+        "选择统计量并说明原假设下的分布，必要时确定最不利的参数值。",
+        "事先规定显著性水平、尾部和临界点的取舍。",
+        "代入观测值，按检验方向计算尾概率并作判断。",
+        "解释拒绝或未拒绝的含义、检验功效和两类错误，联系同一组检验反演出的置信区间。",
+        "对正态总体的均值、方差及配对差值进行推断。进行拟合优度和列联表检验前检查期望频数、参数估计与自由度。"
       ],
       "prereq_units": [
         "u_prob.u02",
@@ -3429,13 +3429,13 @@
         "u_prob.u11"
       ],
       "core_problem_models_zh": [
-        "① 单侧/双侧 $H_0, H_1$ 正确立项（如新药降压、零件精度达标）",
-        "② $p$ 值计算（双侧 $\\times 2$）与拒绝方向判定、反“接受 $H_0$ = 证明为真”辨析",
-        "③ 两类错误 $\\alpha/\\beta$ 与功效 $1-\\beta$ 定量计算",
-        "④ 利用双侧 CI 秒判假设检验（对偶性）",
+        "① 单侧与双侧假设的设立，例如检验平均产量是否提高或加工误差均值是否改变",
+        "② 按统计量极端程度计算 $p$ 值。连续对称零分布的常用双侧检验取较小尾概率的两倍。未拒绝不能证明原假设为真",
+        "③ 控制第一类错误概率不超过 $\\alpha$，计算指定备择下的第二类错误概率 $\\beta$ 与功效 $1-\\beta$",
+        "④ 以同一组双侧检验反演的区间判断给定原假设，保持边界约定一致",
         "⑤ 单/双总体均值 $Z/t$ 与方差 $\\chi^2/F$ 检验、配对样本 $t$ 检验",
         "⑥ 骰子均匀性/泊松/正态分布的 $\\chi^2$ 拟合优度检验",
-        "⑦ $2\\times 2$ 与 $r\\times c$ 医疗/市场列联表 $\\chi^2$ 独立性检验"
+        "⑦ 比较 $2\\times 2$ 和一般列联表的独立性与齐性检验"
       ],
       "misconception_alerts": [
         "up_pval_reject_inverted",
@@ -3449,7 +3449,7 @@
         "up_chi2_conting_exp_dof"
       ],
       "mandatory_experiments": [
-        "使用 Kit v2 `prob_ci_ht_duality_power_v1`（两类错误与功效页签）拖动显著性 $\\alpha$、效应量 $\\Delta=\\lvert\\mu_1-\\mu_0\\rvert$ 与样本量 $n$，实时观察 $H_0$/$H_1$ 双峰重叠区中 $\\alpha$（红）与 $\\beta$（蓝）的跷跷板联动及增大 $n$ 同步压缩双峰的效果"
+        "在方差为一的正态模型下，画出均值分别为零和 $0.5$ 的样本均值密度。对检验均值上升，固定 $n=25$，比较水平 $0.05$ 和 $0.01$ 时的临界点与漏拒概率。再固定检验水平，将样本量增加到一百，比较功效。"
       ],
       "kc_tiers": {
         "A": [
@@ -3500,13 +3500,13 @@
       "lesson_splits": [
         {
           "topic_id": "u_prob.u10.t01",
-          "title_zh": "小概率反证思想、原/备择假设立项与 5 步规范假设检验流程",
+          "title_zh": "原假设与备择假设、检验步骤及结论的含义",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u10.t02",
-          "title_zh": "$p$ 值精确定义、$p\\le\\alpha$ 拒绝方向与反统计哲学谬误",
+          "title_zh": "尾概率 $p$ 的定义、决策约定与常见误读",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -3518,7 +3518,7 @@
         },
         {
           "topic_id": "u_prob.u10.t04",
-          "title_zh": "【破断层】双侧/单侧置信区间 $\\leftrightarrow$ 假设检验严格对偶性",
+          "title_zh": "通过反演同一组检验构造双侧区间与单侧置信界",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -3530,7 +3530,7 @@
         },
         {
           "topic_id": "u_prob.u10.t06",
-          "title_zh": "单正态总体方差 $\\chi^2$ 检验与大样本比率 $Z$ 检验",
+          "title_zh": "单正态总体方差的卡方检验与单比例的大样本检验",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -3554,7 +3554,7 @@
         },
         {
           "topic_id": "u_prob.u10.t10",
-          "title_zh": "$\\chi^2$ 拟合优度检验（参数未知 df $=k-1-r$ 与频数合并）",
+          "title_zh": "皮尔逊拟合优度检验、分组与 $k-1-r$ 个自由度的使用条件",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -3574,7 +3574,7 @@
         {
           "topic_id": "u_prob.u10.t01",
           "unit_id": "u_prob.u10",
-          "title_zh": "小概率反证思想、原/备择假设立项与 5 步规范假设检验流程",
+          "title_zh": "原假设与备择假设、检验步骤及结论的含义",
           "textbook_section": "§8.1",
           "est_minutes": 26,
           "tier": "A",
@@ -3595,8 +3595,8 @@
         {
           "topic_id": "u_prob.u10.t02",
           "unit_id": "u_prob.u10",
-          "title_zh": "$p$ 值精确定义、$p\\le\\alpha$ 拒绝方向与反统计哲学谬误",
-          "textbook_section": "§8.1, §8.7",
+          "title_zh": "尾概率 $p$ 的定义、决策约定与常见误读",
+          "textbook_section": "§8.1、§8.7",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -3617,7 +3617,7 @@
           "topic_id": "u_prob.u10.t03",
           "unit_id": "u_prob.u10",
           "title_zh": "两类错误（弃真 $\\alpha$ / 存伪 $\\beta$）权衡与检验功效 $1-\\beta$ 计算",
-          "textbook_section": "§8.1, *§8.5",
+          "textbook_section": "§8.1、选学 §8.5",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [
@@ -3637,8 +3637,8 @@
         {
           "topic_id": "u_prob.u10.t04",
           "unit_id": "u_prob.u10",
-          "title_zh": "【破断层】双侧/单侧置信区间 $\\leftrightarrow$ 假设检验严格对偶性",
-          "textbook_section": "*§8.4",
+          "title_zh": "通过反演同一组检验构造双侧区间与单侧置信界",
+          "textbook_section": "选学 §8.4",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -3677,8 +3677,8 @@
         {
           "topic_id": "u_prob.u10.t06",
           "unit_id": "u_prob.u10",
-          "title_zh": "单正态总体方差 $\\chi^2$ 检验与大样本比率 $Z$ 检验",
-          "textbook_section": "§8.3",
+          "title_zh": "单正态总体方差的卡方检验与单比例的大样本检验",
+          "textbook_section": "§8.3、比例检验拓展",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -3757,7 +3757,7 @@
         {
           "topic_id": "u_prob.u10.t10",
           "unit_id": "u_prob.u10",
-          "title_zh": "$\\chi^2$ 拟合优度检验（参数未知 df $=k-1-r$ 与频数合并）",
+          "title_zh": "皮尔逊拟合优度检验、分组与 $k-1-r$ 个自由度的使用条件",
           "textbook_section": "§8.6",
           "est_minutes": 24,
           "tier": "A",
@@ -3777,7 +3777,7 @@
           "topic_id": "u_prob.u10.t11",
           "unit_id": "u_prob.u10",
           "title_zh": "$r\\times c$ 列联表 $\\chi^2$ 独立性检验与齐性检验",
-          "textbook_section": "§8.6",
+          "textbook_section": "§8.6 相关拓展",
           "est_minutes": 24,
           "tier": "B",
           "kaoyan_tracks": [
@@ -3805,8 +3805,8 @@
       "order": 11,
       "name_zh": "方差分析（ANOVA）与一元线性回归",
       "core_literacy_goals_zh": [
-        "突破两总体比较的局限（解释为何多组两两 $t$ 检验会令总体第一类错误率爆炸），深入掌握方差分析体系",
-        "：系统掌握单因素方差分析（One-Way ANOVA）的数学模型、离差平方和正交分解 $S_T = S_A + S_E$、自由度分解 $(n-1)=(r-1)+(n-r)$、均方 $MS_A, MS_E$ 与严格右尾 $F$ 检验表（并建立双因素方差分析与交互效应直觉）；系统掌握一元线性回归的最小二乘（OLS）估计、残差正态性诊断、误差方差无偏估计 $\\hat{\\sigma}^2=\\mathrm{SSE}/(n-2)$、决定系数 $R^2$、回归方程 $F/t$ 显著性检验，以及条件均值置信区间 vs 新观测值预测区间的精确区分"
+        "比较单因素总体均值检验与多次两两检验的含义。解释组间、组内平方和及自由度的分解，构造均方比。对双因素设计区分可加模型和含交互作用的模型。",
+        "由最小二乘正规方程求回归系数。在带截距、自变量不全相同且 $n>2$ 的一元模型下，核对误差假设、方差估计、拟合优度和斜率检验。区分给定自变量值处均值的置信区间与新观测的预测区间。"
       ],
       "prereq_units": [
         "u_prob.u02",
@@ -3817,13 +3817,13 @@
       ],
       "successor_units": [],
       "core_problem_models_zh": [
-        "① 多组两两 $t$ 检验家族错误率膨胀 $1-(1-\\alpha)^m$ 认知破冰",
+        "① 若 $m$ 次检验在所有原假设成立时相互独立且各自误报概率为 $\\alpha$，至少一次误报的概率为 $1-(1-\\alpha)^m$。两两比较共享观测时不能直接套用",
         "② 单因素 ANOVA 离差平方和分解与完整 ANOVA 表缺项反推（给定部分 $SS/df/MS/F$ 还原全表）",
-        "③ ANOVA 严格右尾拒绝域 $F > F_\\alpha(r-1,n-r)$ 与方差齐性前提检验",
-        "④ 双因素无交互离差分解 $S_T=S_A+S_B+S_E$ 直觉",
-        "⑤ 最小二乘正规方程推导、$\\hat{\\beta}_1=S_{xy}/S_{xx}$ 与回归线恒过 $(\\bar{x},\\bar{y})$",
-        "⑥ 回归 ANOVA 分解 $\\mathrm{SST}=\\mathrm{SSR}+\\mathrm{SSE}$、$R^2=r^2$ 与 $F=t^2$ 等价性",
-        "⑦ $x_0$ 处均值置信带 vs 个体预测带（$+1$ 项来源）与外推警示"
+        "③ 独立、组内正态且等方差的单因素模型，按约定用 $F>F_\\alpha(r-1,n-r)$ 作右尾检验",
+        "④ 平衡双因素可加模型中的 $S_T=S_A+S_B+S_E$ 及交互项的可辨识条件",
+        "⑤ 带截距的一元回归中，$S_{xx}>0$ 时 $\\hat\\beta_1=S_{xy}/S_{xx}$，拟合直线经过点 $(\\bar x,\\bar y)$",
+        "⑥ 带截距的一元回归，两个变量均有变异时 $R^2=r^2$。比较有正残差均方时，同一斜率零假设的 $F$ 与 $t^2$",
+        "⑦ 在给定 $x_0$ 处比较条件均值置信区间与个体预测区间的宽度，分析新增的误差方差和外推风险"
       ],
       "misconception_alerts": [
         "up_anova_ss_decomp_err",
@@ -3883,25 +3883,25 @@
         },
         {
           "topic_id": "u_prob.u11.t02",
-          "title_zh": "离差平方和正交分解 $S_T=S_A+S_E$、自由度与均方 $MS_A/MS_E$",
+          "title_zh": "单因素平方和分解 $S_T=S_A+S_E$、自由度与均方",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "u_prob.u11.t03",
-          "title_zh": "单因素 ANOVA $F$ 检验表补全（仅右尾拒绝）与水平均值对比",
+          "title_zh": "单因素均值相等的右尾检验与方差分析表",
           "est_minutes": 24,
           "tier": "B"
         },
         {
           "topic_id": "u_prob.u11.t04",
-          "title_zh": "双因素无交互方差分析 $S_T=S_A+S_B+S_E$ 与交互效应直觉",
+          "title_zh": "双因素可加模型、平方和分解与交互作用",
           "est_minutes": 22,
           "tier": "C"
         },
         {
           "topic_id": "u_prob.u11.t05",
-          "title_zh": "一元线性回归模型假设、散点图与最小二乘（OLS）正规方程推导",
+          "title_zh": "一元线性回归的模型假设、散点图与最小二乘正规方程",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -3925,7 +3925,7 @@
         },
         {
           "topic_id": "u_prob.u11.t09",
-          "title_zh": "回归预测：条件均值 $E(Y\\mid x_0)$ 置信区间 vs 个体观测 $Y_0$ 预测区间",
+          "title_zh": "指定自变量处的条件均值置信区间与个体预测区间",
           "est_minutes": 22,
           "tier": "C"
         }
@@ -3940,7 +3940,7 @@
           "topic_id": "u_prob.u11.t01",
           "unit_id": "u_prob.u11",
           "title_zh": "单因素方差分析（One-Way ANOVA）动机、模型假设与多重比较陷阱",
-          "textbook_section": "§9.1",
+          "textbook_section": "§9.1 及多重比较拓展",
           "est_minutes": 22,
           "tier": "A",
           "kaoyan_tracks": [
@@ -3956,7 +3956,7 @@
         {
           "topic_id": "u_prob.u11.t02",
           "unit_id": "u_prob.u11",
-          "title_zh": "离差平方和正交分解 $S_T=S_A+S_E$、自由度与均方 $MS_A/MS_E$",
+          "title_zh": "单因素平方和分解 $S_T=S_A+S_E$、自由度与均方",
           "textbook_section": "§9.1",
           "est_minutes": 26,
           "tier": "A",
@@ -3974,7 +3974,7 @@
         {
           "topic_id": "u_prob.u11.t03",
           "unit_id": "u_prob.u11",
-          "title_zh": "单因素 ANOVA $F$ 检验表补全（仅右尾拒绝）与水平均值对比",
+          "title_zh": "单因素均值相等的右尾检验与方差分析表",
           "textbook_section": "§9.1",
           "est_minutes": 24,
           "tier": "B",
@@ -3991,7 +3991,7 @@
         {
           "topic_id": "u_prob.u11.t04",
           "unit_id": "u_prob.u11",
-          "title_zh": "双因素无交互方差分析 $S_T=S_A+S_B+S_E$ 与交互效应直觉",
+          "title_zh": "双因素可加模型、平方和分解与交互作用",
           "textbook_section": "§9.2",
           "est_minutes": 22,
           "tier": "C",
@@ -4008,7 +4008,7 @@
         {
           "topic_id": "u_prob.u11.t05",
           "unit_id": "u_prob.u11",
-          "title_zh": "一元线性回归模型假设、散点图与最小二乘（OLS）正规方程推导",
+          "title_zh": "一元线性回归的模型假设、散点图与最小二乘正规方程",
           "textbook_section": "§9.3",
           "est_minutes": 24,
           "tier": "A",
@@ -4068,7 +4068,7 @@
           "topic_id": "u_prob.u11.t08",
           "unit_id": "u_prob.u11",
           "title_zh": "线性回归显著性 $F/t$ 检验、残差诊断与相关非因果警示",
-          "textbook_section": "§9.3",
+          "textbook_section": "§9.3 及诊断拓展",
           "est_minutes": 22,
           "tier": "B",
           "kaoyan_tracks": [
@@ -4086,7 +4086,7 @@
         {
           "topic_id": "u_prob.u11.t09",
           "unit_id": "u_prob.u11",
-          "title_zh": "回归预测：条件均值 $E(Y\\mid x_0)$ 置信区间 vs 个体观测 $Y_0$ 预测区间",
+          "title_zh": "指定自变量处的条件均值置信区间与个体预测区间",
           "textbook_section": "§9.3",
           "est_minutes": 22,
           "tier": "C",

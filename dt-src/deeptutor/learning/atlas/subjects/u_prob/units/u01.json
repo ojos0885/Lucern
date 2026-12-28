@@ -29,7 +29,8 @@
       ],
       "misconception_codes": [
         "up_event_op_demorgan_err",
-        "up_prob_out_of_bounds"
+        "up_prob_out_of_bounds",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -73,7 +74,8 @@
       ],
       "misconception_codes": [
         "up_event_op_demorgan_err",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -117,7 +119,8 @@
       ],
       "misconception_codes": [
         "up_event_op_demorgan_err",
-        "up_inclusion_excl_3_sign"
+        "up_inclusion_excl_3_sign",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -182,7 +185,8 @@
       ],
       "misconception_codes": [
         "up_prob_out_of_bounds",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "up_inclusion_excl_3_sign"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -226,7 +230,8 @@
       ],
       "misconception_codes": [
         "up_prob_out_of_bounds",
-        "up_event_op_demorgan_err"
+        "up_event_op_demorgan_err",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -245,7 +250,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t02",
-      "name_zh": "零概率事件非不可能事件与概率为 1 非必然事件辨析",
+      "name_zh": "不可能事件与零概率事件、必然事件与概率一事件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -268,7 +273,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_prob_out_of_bounds",
-        "up_pmf_pdf_norm_const"
+        "up_pmf_pdf_norm_const",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -311,9 +317,9 @@
         "u_prob.m1.k2"
       ],
       "misconception_codes": [
-        "up_prob_out_of_bounds",
+        "up_event_op_demorgan_err",
         "up_indep_vs_mut_excl",
-        "up_event_op_demorgan_err"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -357,6 +363,7 @@
       ],
       "misconception_codes": [
         "up_inclusion_excl_3_sign",
+        "up_event_op_demorgan_err",
         "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
@@ -366,7 +373,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"pa":0.2},
+        "default_params": {"pa":0.2,"subtitle_zh":"先核对图中两事件的交集上下限。若另有事件 C，把 A∪B 看成一个事件。再次套用两事件公式时，哪一项需要补回三重交集？","subtitle_en":"Check the bounds for the intersection first. With a third event C, treat A∪B as a single event. When applying the two-event formula again, where must the triple intersection be added back?"},
         "scene_id": "u_prob.u01.t03.inclusion_exclusion"
       },
       "template_quality": "dedicated_verified"
@@ -398,7 +405,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_prob_out_of_bounds",
-        "up_inclusion_excl_3_sign"
+        "up_indep_vs_mut_excl",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -440,7 +448,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_prob_out_of_bounds"
+        "up_prob_out_of_bounds",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -505,7 +514,8 @@
       ],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_sampling_replace_mix"
+        "up_sampling_replace_mix",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -514,7 +524,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"bias":0.0},
+        "default_params": {"bias":0,"subtitle_zh":"先令第二枚骰子的偏置 b=0。图中柱高为 36 倍概率。将点数和相同的有序对归为一类，比较每一类的计数与概率。若只数不同的和，错在哪里？","subtitle_en":"Set the bias b of the second die to zero. Heights are 36 times the probabilities. Group ordered pairs by sum and compare counts with probabilities. Why would counting distinct sums alone be misleading?"},
         "scene_id": "u_prob.u01.t04.classical_counting"
       },
       "template_quality": "dedicated_verified"
@@ -547,7 +557,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_inclusion_excl_3_sign"
+        "up_inclusion_excl_3_sign",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -556,7 +567,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"错排/全不配对与正难则反对立事件计数技巧"},
+        "default_params": {"bias":0.5,"subtitle_zh":"柱高为 36 倍概率。把第二枚骰子的偏置 b 调回 0，数出两骰点数不同的有序对。换成三人取帽，为什么不能把每人取错看成三个独立事件？","subtitle_en":"Heights are 36 times the probabilities. Set the bias b of the second die to zero and count pairs with different faces. If three people take hats, why are their three mismatches dependent?"},
         "scene_id": "u_prob.u01.t04.classical_counting"
       },
       "template_quality": "dedicated_verified"
@@ -587,8 +598,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_sampling_replace_mix",
         "up_geom_prob_measure_err",
-        "up_sampling_replace_mix"
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -597,7 +609,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"复杂约束古典概型建模（如分组均分/指定空盒数）"},
+        "default_params": {"bias":-0.5,"subtitle_zh":"两骰独立，第二枚掷出 j 的概率为 [6+(2j−7)b]/36。柱高为 36 倍概率。调至 b=0，把有序对看作两个不同球进入六个盒子的编号。要求恰有四个空盒时应剔除哪些对？","subtitle_en":"The dice are independent. Die two rolls j with probability [6+(2j−7)b]/36. Heights give 36 times each probability. At b=0 interpret a pair as bins for two distinct balls among six bins. Which pairs leave exactly four bins empty?"},
         "scene_id": "u_prob.u01.t04.classical_counting"
       },
       "template_quality": "dedicated_verified"
@@ -630,7 +642,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_sampling_replace_mix",
-        "up_hypergeom_vs_binom_cond"
+        "up_hypergeom_vs_binom_cond",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -674,7 +687,8 @@
       ],
       "misconception_codes": [
         "up_sampling_replace_mix",
-        "up_hypergeom_vs_binom_cond"
+        "up_hypergeom_vs_binom_cond",
+        "up_geom_prob_measure_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -716,7 +730,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_sampling_replace_mix",
-        "up_cond_vs_joint_swap"
+        "up_cond_vs_joint_swap",
+        "up_geom_prob_measure_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -758,7 +773,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_prob_out_of_bounds"
+        "up_pmf_pdf_norm_const",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -802,7 +818,8 @@
       ],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_joint_pdf_region_lim"
+        "up_joint_pdf_region_lim",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -843,7 +860,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_geom_prob_measure_err",
-        "up_prob_out_of_bounds"
+        "up_joint_pdf_region_lim",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -852,7 +870,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {},
+        "default_params": {"subtitle_zh":"图中在 [0,L] 正方形内均匀取 (p,q)，阴影为方程 x²+px+q=0 的实根区域。另把 p、q 当作绳长 L 上的两个断点。请在纸上画出三段都短于 L/2 的区域，比较两种面积法。","subtitle_en":"Sample (p,q) uniformly from the square of side L. The shading gives real roots of x²+px+q=0. Now treat p,q as break points on a stick of length L. Sketch the region where all three pieces are shorter than L/2. Compare the two areas."},
         "scene_id": "u_prob.u01.t06.quad_real_roots"
       },
       "template_quality": "dedicated_verified"
@@ -908,7 +926,8 @@
       ],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_bayes_inverse_confusion"
+        "up_bayes_inverse_confusion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -917,7 +936,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":5.0}
+        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":5.0,"subtitle_zh":"先找 D 与阳性事件的重叠面积，再改用全部阳性面积作分母。哪个比值表示阳性者中属于 D 的比例？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -951,7 +970,8 @@
       ],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_sampling_replace_mix"
+        "up_sampling_replace_mix",
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -960,7 +980,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":8.0}
+        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":8.0,"subtitle_zh":"从 D 的区域里再取阳性部分。若还要满足第三个条件，下一次相乘的概率应以哪一块区域为条件？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -993,8 +1013,9 @@
         "u_prob.m1.k4"
       ],
       "misconception_codes": [
-        "up_cond_vs_joint_swap",
-        "up_event_op_demorgan_err"
+        "up_prob_out_of_bounds",
+        "up_event_op_demorgan_err",
+        "up_cond_vs_joint_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1003,7 +1024,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":2.0}
+        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":2.0,"subtitle_zh":"把阳性区域看作新的样本空间。将其中两种事件的面积都除以同一分母，检查容斥公式为什么仍然成立。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1034,7 +1055,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_cond_vs_joint_swap",
-        "up_sampling_replace_mix"
+        "up_sampling_replace_mix",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1043,7 +1065,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":99.0,"fpr":11.0}
+        "default_params": {"preset":"rare_disease","prior":50.0,"tpr":75.0,"fpr":25.0,"subtitle_zh":"把 D 解读为首次抽红，阳性解读为再次抽红。罐中原有一红一白，每次放回并添两枚同色球。将三项百分比分别调到 50、75、25，比较树的两条路径。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1077,7 +1099,8 @@
       ],
       "misconception_codes": [
         "up_total_prob_branch_miss",
-        "up_prob_out_of_bounds"
+        "up_prob_out_of_bounds",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1086,7 +1109,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.1,"tpr":99.0,"fpr":5.0}
+        "default_params": {"preset":"rare_disease","prior":0.1,"tpr":99.0,"fpr":5.0,"subtitle_zh":"竖带 D 与其补集怎样分割全部结果？若分支重叠或遗漏，直接把各支阳性面积相加会怎样？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1120,7 +1143,8 @@
       ],
       "misconception_codes": [
         "up_total_prob_branch_miss",
-        "up_cond_vs_joint_swap"
+        "up_cond_vs_joint_swap",
+        "up_bayes_inverse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1129,7 +1153,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.1,"tpr":99.0,"fpr":8.0}
+        "default_params": {"preset":"rare_disease","prior":0.1,"tpr":99.0,"fpr":8.0,"subtitle_zh":"将两条路径的联合概率分别写成先验与条件概率的乘积，再核对阳性的总面积。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1163,7 +1187,8 @@
       ],
       "misconception_codes": [
         "up_total_prob_branch_miss",
-        "up_sampling_replace_mix"
+        "up_sampling_replace_mix",
+        "up_cond_vs_joint_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1172,7 +1197,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.1,"tpr":99.0,"fpr":2.0}
+        "default_params": {"preset":"rare_disease","prior":0.1,"tpr":99.0,"fpr":2.0,"subtitle_zh":"把 D 看成转入一枚红球，阳性看成从新盒抽到红球。两支中红球数是否相同？分别求出条件比例后再加权。"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1206,7 +1231,8 @@
       ],
       "misconception_codes": [
         "up_bayes_inverse_confusion",
-        "up_bayes_base_rate_neglect"
+        "up_bayes_base_rate_neglect",
+        "up_total_prob_branch_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1215,7 +1241,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.93,"tpr":99.0,"fpr":5.0}
+        "default_params": {"preset":"rare_disease","prior":0.9,"tpr":99.0,"fpr":5.0}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1259,7 +1285,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.93,"tpr":99.0,"fpr":8.0}
+        "default_params": {"preset":"machine_defect","prior":12,"tpr":96,"fpr":8.0,"subtitle_zh":"把 D 视作来自第一台机床，阳性视作出现瑕疵。若余下有多台机床，合并成第二支时应如何按产量加权？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1293,7 +1319,8 @@
       ],
       "misconception_codes": [
         "up_bayes_base_rate_neglect",
-        "up_bayes_inverse_confusion"
+        "up_bayes_inverse_confusion",
+        "up_total_prob_branch_miss"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1311,7 +1338,7 @@
       "subject_id": "u_prob",
       "unit_id": "u_prob.u01",
       "topic_id": "u_prob.u01.t09",
-      "name_zh": "序贯贝叶斯更新（连续两次独立检测后验再迭代）",
+      "name_zh": "序贯贝叶斯更新与条件独立",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1335,7 +1362,8 @@
       ],
       "misconception_codes": [
         "up_bayes_base_rate_neglect",
-        "up_total_prob_branch_miss"
+        "up_total_prob_branch_miss",
+        "up_cond_vs_joint_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1344,7 +1372,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.93,"tpr":99.0,"fpr":2.0}
+        "default_params": {"preset":"rare_disease","prior":0.9,"tpr":99.0,"fpr":2.0,"subtitle_zh":"若两次检测在给定 D 及其补集时分别条件独立，第一次阳性后的后验可作下一次的先验。否则还需估计哪些条件概率？"}
       },
       "template_quality": "dedicated_verified"
     },
@@ -1389,7 +1417,8 @@
       ],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_cond_vs_joint_swap"
+        "up_cond_vs_joint_swap",
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1433,7 +1462,8 @@
       ],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_prob_out_of_bounds"
+        "up_prob_out_of_bounds",
+        "up_event_op_demorgan_err"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1475,7 +1505,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_event_op_demorgan_err"
+        "up_event_op_demorgan_err",
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1516,7 +1547,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_indep_vs_mut_excl",
-        "up_prob_out_of_bounds"
+        "up_prob_out_of_bounds",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1525,7 +1557,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"pa":0.3},
+        "default_params": {"pa":0.0,"pb":0.5},
         "scene_id": "u_prob.u01.t10.indep_vs_disjoint"
       },
       "template_quality": "dedicated_verified"
@@ -1560,7 +1592,8 @@
       ],
       "misconception_codes": [
         "up_pairwise_vs_mutual_indep",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1569,7 +1602,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {},
+        "default_params": {"n":3,"p":0.5,"subtitle_zh":"图取三个相互独立元件。另掷两枚公平硬币，以首枚正面、次枚正面、两面相同为三个事件。逐对检验独立，再比较三事件全发生的概率与图中的串联系统。","subtitle_en":"Start with three independent components. Toss two fair coins independently. Consider heads on the first, heads on the second and matching faces. Check pairwise independence. Compare their joint probability with the series reliability."},
         "scene_id": "u_prob.u01.t11_t12.bernoulli_system"
       },
       "template_quality": "dedicated_verified"
@@ -1595,14 +1628,16 @@
         "UG"
       ],
       "prerequisite_ids": [
-        "u_prob.u01.t10.s3"
+        "u_prob.u01.t10.s3",
+        "u_prob.u01.t11.s1"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "up_pairwise_vs_mutual_indep",
         "up_event_op_demorgan_err",
-        "up_indep_vs_mut_excl"
+        "up_prob_out_of_bounds"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1643,6 +1678,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_pairwise_vs_mutual_indep",
+        "up_indep_vs_mut_excl",
         "up_inclusion_excl_3_sign"
       ],
       "verifier_binding": {
@@ -1652,7 +1688,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n":3},
+        "default_params": {"n":3,"subtitle_zh":"图中三个元件相互独立。先把前两个并联，再与第三个串联。为什么能把前两件组成的事件与第三件的可靠度直接相乘？","subtitle_en":"For three independent components, put the first two in parallel and the third in series with that pair. Why can you multiply the reliability of the pair by that of component three?"},
         "scene_id": "u_prob.u01.t11_t12.bernoulli_system"
       },
       "template_quality": "dedicated_verified"
@@ -1685,7 +1721,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_bernoulli_order_combo_miss",
-        "up_sampling_replace_mix"
+        "up_sampling_replace_mix",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1730,7 +1767,8 @@
       ],
       "misconception_codes": [
         "up_total_prob_branch_miss",
-        "up_indep_vs_mut_excl"
+        "up_indep_vs_mut_excl",
+        "up_cond_vs_joint_swap"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1739,7 +1777,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n":5},
+        "default_params": {"n":5,"subtitle_zh":"图中独立同可靠度元件分别全串联与全并联。若改为桥式网络，先按桥是否导通分两种情况，再辨认各自的串并结构。","subtitle_en":"The plot compares identical independent components in series and in parallel. For a bridge circuit, condition on whether the bridge conducts. Which series and parallel combinations remain in each case?"},
         "scene_id": "u_prob.u01.t11_t12.bernoulli_system"
       },
       "template_quality": "dedicated_verified"
@@ -1771,7 +1809,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "up_bernoulli_order_combo_miss",
-        "up_geom_dist_shift_k"
+        "up_geom_dist_shift_k",
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "u_prob",
@@ -1780,7 +1819,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n":6},
+        "default_params": {"n":5,"p":0.55,"subtitle_zh":"图中 n 次独立同成功率试验的全胜和至少一胜分别对应串、并联。五局三胜在第 5 局才取胜，前四局必须满足什么条件？","subtitle_en":"For n independent trials with the same success probability, series means all wins and parallel means at least one win. To win a best-of-five in game five, what must happen in the first four games?"},
         "scene_id": "u_prob.u01.t11_t12.bernoulli_system"
       },
       "template_quality": "dedicated_verified"

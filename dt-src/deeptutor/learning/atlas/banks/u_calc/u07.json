@@ -2328,7 +2328,7 @@
           "reason": "代入得 $u+xu'=1+u+u^2$，两边消去同一项。"
         }
       ],
-      "stem_zh_template": "在不含零的开区间上用 $u=y/x$。针对「{sc}」选出正确结论。",
+      "stem_zh_template": "在不含零的开区间内，记原点与曲线上动点 $(x,y(x))$ 的连线斜率为 $u(x)$。针对「{sc}」选出正确结论。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -2336,7 +2336,7 @@
           "step_index": 1,
           "kc_id": "u_calc.u07.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "方程可写为 $y'=F(y/x)$，在 $x\\ne0$ 的区间作何代换可把比值作为新的因变量？",
+          "prompt_zh": "对 $x\\ne 0$ 的点，把两个坐标同时乘以任意正数，哪种代换定义的新变量总保持不变？",
           "action_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。",
           "why_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。",
           "checker": "choice.exact_with_misconception",
@@ -2359,7 +2359,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出 $y=xu(x)$，对两因子应用乘积法则。除去关于 $u$ 的因子之前，先代入其零点。"
+              "prompt_zh": "将同时放大的两个坐标代入各个候选式，看尺度因子能否全部约去。"
             },
             {
               "level": 2,
@@ -2385,7 +2385,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u07.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "在不含零的开区间上用 $u=y/x$。针对「{sc}」选出正确结论。",
+          "prompt_zh": "在不含零的开区间内，记原点与曲线上动点 $(x,y(x))$ 的连线斜率为 $u(x)$。针对「{sc}」选出正确结论。",
           "action_zh": "{reason}",
           "why_zh": "{reason}",
           "checker": "choice.exact_with_misconception",
@@ -2524,7 +2524,7 @@
             "step_index": 1,
             "kc_id": "u_calc.u07.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "方程可写为 $y'=F(y/x)$，在 $x\\ne0$ 的区间作何代换可把比值作为新的因变量？",
+            "prompt_zh": "对 $x\\ne 0$ 的点，把两个坐标同时乘以任意正数，哪种代换定义的新变量总保持不变？",
             "action_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。",
             "why_zh": "比值只取决于直线斜率，用它代替因变量时，原函数写成 $x$ 与新函数的乘积。",
             "checker": "choice.exact_with_misconception",
@@ -2547,7 +2547,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出 $y=xu(x)$，对两因子应用乘积法则。除去关于 $u$ 的因子之前，先代入其零点。"
+                "prompt_zh": "取一个不在坐标轴上的点，观察沿同一条射线伸缩时各候选量如何变化，再对任意点验证。"
               },
               {
                 "level": 2,
@@ -2827,8 +2827,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "先写出 $y(x) = {c_const}x^2 - {a}x$，再代入 $x = {x1}$。",
-              "prompt_zh": "先写出 $y(x) = {c_const}x^2 - {a}x$，再代入 $x = {x1}$。"
+              "text_zh": "从比值变量还原原函数时，注意乘回横坐标。回代后可先检查初值。",
+              "prompt_zh": "从比值变量还原原函数时，注意乘回横坐标。回代后可先检查初值。"
             },
             {
               "level": 2,
@@ -2954,8 +2954,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "代入 $x = e^2$（$\\ln(e^2) = 2$）。",
-                "prompt_zh": "代入 $x = e^2$（$\\ln(e^2) = 2$）。"
+                "text_zh": "平方关系确定的是比值的绝对值。用初值所在解支的符号选根，再还原原变量。",
+                "prompt_zh": "平方关系确定的是比值的绝对值。用初值所在解支的符号选根，再还原原变量。"
               },
               {
                 "level": 2,
@@ -5444,7 +5444,7 @@
           "step_index": 1,
           "kc_id": "u_calc.u07.t05.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "核验全微分充要条件：计算 $\\frac{\\partial P}{\\partial y} = \\frac{\\partial}{\\partial y}({two_a}x + {b}y)$ 的值（确认与 $\\frac{\\partial Q}{\\partial x}$ 相等）。",
+          "prompt_zh": "在全平面上检验全微分条件。求 $P$ 对 $y$ 的偏导数，并核实它与 $Q$ 对 $x$ 的偏导数相等。",
           "action_zh": "$\\frac{\\partial P}{\\partial y} = {b} = \\frac{\\partial Q}{\\partial x}$，满足全微分方程条件。",
           "why_zh": "在单连通开域上，若 $P,Q$ 具有连续一阶偏导，则 $P_y=Q_x$ 是微分形式为全微分的充要条件。这里系数是全平面上的多项式。",
           "checker": "univ_stem.check_calc_equiv",
@@ -5497,8 +5497,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {a}(1^2) + {b}(1)(1) + 1^2$。",
-              "prompt_zh": "计算 $\\textstyle {a}(1^2) + {b}(1)(1) + 1^2$。"
+              "text_zh": "求出势函数后，先在原点确定加法常数，再用积分曲线上的指定点求等值常数。",
+              "prompt_zh": "求出势函数后，先在原点确定加法常数，再用积分曲线上的指定点求等值常数。"
             },
             {
               "level": 2,
@@ -5624,8 +5624,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "对比 $kx = 4x$ 的系数。",
-                "prompt_zh": "对比 $kx = 4x$ 的系数。"
+                "text_zh": "对另一个系数函数关于 $y$ 求偏导。偏导相等须在区域内恒成立，仅在原点相等不够。",
+                "prompt_zh": "对另一个系数函数关于 $y$ 求偏导。偏导相等须在区域内恒成立，仅在原点相等不够。"
               },
               {
                 "level": 2,
@@ -6177,7 +6177,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u07.t06.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "再次积分并用 $y(0) = 1$ 定出 $C_2 = 1$，计算 $y(1)$。",
+          "prompt_zh": "再积分一次，用函数初值确定新常数，求 $y(1)$。",
           "action_zh": "$y(x) = {c3}x^3 + {b}x + 1$，代入 $x=1$ 得 $y(1) = {c3} + {b} + 1 = {ans}$。",
           "why_zh": "求导验证 $y'(0)={b},\\ y''(x)={a}x$ 且 $y(0)=1$。",
           "checker": "univ_stem.check_calc_equiv",
@@ -6191,8 +6191,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $\\textstyle {c3}(1^3) + {b}(1) + 1$。",
-              "prompt_zh": "计算 $\\textstyle {c3}(1^3) + {b}(1) + 1$。"
+              "text_zh": "将常数项也积分一次，写出新的加法常数后再用初值。",
+              "prompt_zh": "将常数项也积分一次，写出新的加法常数后再用初值。"
             },
             {
               "level": 2,
@@ -6318,8 +6318,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2^3 + 2(2^2) + 2(2) + 1$。",
-                "prompt_zh": "计算 $2^3 + 2(2^2) + 2(2) + 1$。"
+                "text_zh": "利用求得的一阶导数积分，函数的初值决定最后一个常数。",
+                "prompt_zh": "利用求得的一阶导数积分，函数的初值决定最后一个常数。"
               },
               {
                 "level": 2,
@@ -12419,7 +12419,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u07.t10.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "由韦达定理求出特征方程两根之和 $r_1 + r_2 = -b$。",
+          "prompt_zh": "用得到的首一特征多项式求两根之和，重根按重数计。",
           "action_zh": "$r_1 + r_2 = -(-({r1}+{r2})) = {r_sum}$（两根为 $\\textstyle {r1}$ 与 $\\textstyle {r2}$，通解 $C_1|x|^{r1} + C_2|x|^{r2}$）。",
           "why_zh": "若漏掉 $D(D-1)$ 中的 $-1$，会错把两根之和算成 $\\textstyle {w1}$。",
           "checker": "univ_stem.check_calc_equiv",
@@ -12433,8 +12433,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "利用韦达定理 $r_1 + r_2 = -b$。",
-              "prompt_zh": "利用韦达定理 $r_1 + r_2 = -b$。"
+              "text_zh": "将首一二次多项式写成两个一次因子的积。展开时，根的和出现在哪一项？",
+              "prompt_zh": "将首一二次多项式写成两个一次因子的积。展开时，根的和出现在哪一项？"
             },
             {
               "level": 2,
@@ -12560,8 +12560,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "把 $x=e,\\ \\ln e=1$ 代入 $(1+2\\ln x)x^2$。",
-                "prompt_zh": "把 $x=e,\\ \\ln e=1$ 代入 $(1+2\\ln x)x^2$。"
+                "text_zh": "重根对应的第二个解需额外乘一个对数因子。在原变量中求导，再分别代入两个初值。",
+                "prompt_zh": "重根对应的第二个解需额外乘一个对数因子。在原变量中求导，再分别代入两个初值。"
               },
               {
                 "level": 2,
@@ -14833,8 +14833,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "提取 $2^t$ 后解 $2A = 3$。",
-                "prompt_zh": "提取 $2^t$ 后解 $2A = 3$。"
+                "text_zh": "把特解向前平移一个下标时，线性因子和指数因子都要改变。提出相同的幂后比较系数。",
+                "prompt_zh": "把特解向前平移一个下标时，线性因子和指数因子都要改变。提出相同的幂后比较系数。"
               },
               {
                 "level": 2,
