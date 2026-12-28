@@ -609,22 +609,22 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "通电闭合框可自由转动，整体在同一匀强磁场中所受合力为零，为什么仍可能从静止开始转动？",
-            "action_zh": "将各段力的矢量和与绕轴的力矩和分别计算，检查能否同时平衡。",
-            "why_zh": "力的矢量和为零不保证关于转轴的力矩和为零。",
+            "prompt_zh": "改变直导线的方向时，磁场的哪一部分决定安培力的大小？",
+            "action_zh": "画出电流的有向线段和磁场箭头，按两者的夹角分解磁感应强度。",
+            "why_zh": "将磁场沿导线和垂直导线分解，沿导线的部分不产生安培力。垂直分量的大小是磁感应强度大小乘以电流与磁场夹角的正弦。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "等大反向力的作用线可能不重合",
-              "B": "因为合力必同时变大",
-              "C": "因为闭合后没有电流",
-              "D": "因为总力矩必须永远为零"
+              "A": "磁感应强度垂直于电流方向的分量",
+              "B": "磁感应强度平行于电流方向的分量",
+              "C": "磁感应强度的全量，与电流方向无关",
+              "D": "磁感应强度与夹角正弦平方的乘积"
             },
             "distractor_misconceptions": {
-              "B": "hp_fbd_missing_force",
+              "B": "hp_ampere_lhr_angle_err",
               "C": "domain_boundary_omitted",
               "D": "formula_misapplied"
             },
@@ -632,24 +632,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出两条平行边各自的受力点。"
+                "prompt_zh": "先比较电流方向与磁场方向平行、垂直两个极限。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "关于给定转轴，力矩仅由力的大小决定吗？",
+                "prompt_zh": "导线和磁场垂直时，若只把电流反向，受力的大小是否改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还要看力臂和转向",
-                  "只取决于力的大小"
+                  "不变",
+                  "变大"
                 ],
-                "sub_expected": "还要看力臂和转向",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "力的矢量和为零不保证关于转轴的力矩和为零。据此可得“等大反向力的作用线可能不重合”。"
+                "prompt_zh": "将磁场沿导线和垂直导线分解，沿导线的部分不产生安培力。垂直分量的大小是磁感应强度大小乘以电流与磁场夹角的正弦。因此可选“磁感应强度垂直于电流方向的分量”。"
               }
             ]
           },
@@ -1214,22 +1214,22 @@
           "step_index": 1,
           "kc_id": "h_phys.u10.t01.s4",
           "answer_type": "choice",
-          "prompt_zh": "研究非匀强磁场中线圈的初始运动趋势，为什么需要逐段分析？",
-          "action_zh": "给线圈各段分别标出当地场强和电流，核算合力及对同一参考点的力矩。",
-          "why_zh": "先求各段安培力，再对同一参考点合成力矩，平动与转动是两个判断。",
+          "prompt_zh": "由电流求磁场或合成已知磁场，哪种方法可靠？",
+          "action_zh": "标出观察点，分清给定的是电流还是磁场。分别求出该点的各个分场，再用矢量法合成。",
+          "why_zh": "由电流求场时按导线形状使用右手螺旋定则。叠加时必须比较同一位置的磁场，既要计入大小也要计入方向。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "任意闭合框各段受力都为零",
-            "B": "电流的方向和大小无关",
-            "C": "磁场只能让线圈平移不能转动",
-            "D": "各段的外场矢量不同，合力与合力矩都可能非零"
+            "A": "不必区分方向，只把各个磁场的大小直接相加",
+            "B": "对所有通电导线，都把导线所受安培力的方向当作场方向",
+            "C": "在几个不同的观察点各取一个分场，直接相加求某点合场",
+            "D": "先标出各自的磁场方向，在同一个观察点作矢量合成"
           },
           "distractor_misconceptions": {
-            "A": "hp_fbd_missing_force",
+            "A": "hp_force_parallelogram_err",
             "B": "hp_ampere_lhr_angle_err",
             "C": "domain_boundary_omitted"
           },
@@ -1237,24 +1237,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出不同位置所受力的方向，同时标出力的作用点。"
+              "prompt_zh": "先圈出需要画磁感应强度箭头的具体位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "合力为零能否保证线圈没有转动趋势？",
+              "prompt_zh": "两个大小相等的矢量反向时，合矢量的大小是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "原大小的两倍",
+                "零"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "先求各段安培力，再对同一参考点合成力矩，平动与转动是两个判断。据此可得“各段的外场矢量不同，合力与合力矩都可能非零”。"
+              "prompt_zh": "由电流求场时按导线形状使用右手螺旋定则。叠加时必须比较同一位置的磁场，既要计入大小也要计入方向。因此可选“先标出各自的磁场方向，在同一个观察点作矢量合成”。"
             }
           ]
         },
@@ -2527,47 +2527,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "在静电场中沿不同路线从同一起点到同一终点，也可能有磁场同时存在。要算出静电力所做的功，应知道哪些量？",
-            "action_zh": "在同一静电场内对两条路径使用同一初末电势差，比较各自的功。",
-            "why_zh": "静电场是保守场，所做的功由始末位置决定，磁力即使改变路径也没有磁功率。",
+            "prompt_zh": "电子同时受到电场力和磁场力，怎样判断此刻的动能变化和磁场力方向？",
+            "action_zh": "按正电荷先画出两个力，再改画电子的受力箭头，分别检查它们在速度方向上的投影。",
+            "why_zh": "本题中磁场力垂直于电子速度，不做功。瞬时动能变化率由电场力沿速度的分量决定。电子带负电，两种力的方向都要按电性判断。",
             "checker": "check_lorentz_zero_work",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "磁感应强度与实际路程乘积",
-              "B": "单看运动时间",
-              "C": "只看起点速度",
-              "D": "粒子电荷量和两端电势差"
+              "A": "把磁场力大小乘以速率作为磁场力改变动能的功率",
+              "B": "直接用电场方向代替电子的电场力方向，再判断做功",
+              "C": "只要粒子速度方向相同，正负电荷的磁场力方向就相同",
+              "D": "看电场力的瞬时功率，按电荷正负判定磁场力方向"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hp_lorentz_work_nonzero",
-              "B": "hp_work_angle_cos_omitted",
-              "C": "domain_boundary_omitted"
+              "B": "hp_coulomb_field_dir_err",
+              "C": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看两端的电势有什么关系。"
+                "prompt_zh": "把电场方向、磁场方向和电子的速度分别画成箭头。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若起点和终点等势，静电力的总功是零吗？",
+                "prompt_zh": "一个力与此刻速度垂直，它的瞬时功率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "正值",
+                  "零"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "静电场是保守场，所做的功由始末位置决定，磁力即使改变路径也没有磁功率。据此可得“粒子电荷量和两端电势差”。"
+                "prompt_zh": "本题中磁场力垂直于电子速度，不做功。瞬时动能变化率由电场力沿速度的分量决定。电子带负电，两种力的方向都要按电性判断。因此可选“看电场力的瞬时功率，按电荷正负判定磁场力方向”。"
               }
             ]
           },
@@ -4317,47 +4317,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "垂直左边界射入一无限长条形磁场，何时可以穿过平行的右边界并进入右侧外部？",
-            "action_zh": "从左边界上的轨迹圆心求最大深入距离，区分恰好相切与穿出。",
-            "why_zh": "轨迹圆心在左边界线上，向右的最大深入量为一个半径，等号对应相切。",
+            "prompt_zh": "带电粒子从同一直边界进出匀强磁场，已知回旋周期，怎样求在场时间？",
+            "action_zh": "连接入场点和出场点，补画半径及切线，标出实际经过的那段圆弧，再按转角计算时间。",
+            "why_zh": "粒子只在匀强磁场的磁场力作用下做匀速圆周运动，角速度大小不变。先用进出点连成的弦和入射切线求劣弧角，若走优弧还要从周角中扣除劣弧角。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "半径恰等于宽度就必然穿过",
-              "B": "轨迹半径严格大于条带宽度",
-              "C": "直径比宽度大就够",
-              "D": "只要入射速率非零"
+              "A": "用入射点和出射点的直线距离除以速率，作为在场时间",
+              "B": "按实际圆弧对应的圆心角占整周的比例分配周期",
+              "C": "进入和离开的是同一条边界，所以一律取半个周期",
+              "D": "把速度和边界的锐夹角直接当作实际转过的圆心角"
             },
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "C": "hp_mag_circle_center_geom_err",
+              "A": "hp_mag_circle_center_geom_err",
+              "C": "domain_boundary_omitted",
               "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先定位轨迹圆心所在的直线，再比较圆弧能达到的最远位置和出口位置。"
+                "prompt_zh": "把边界看成弦所在的直线，分别描出弦两侧的两段弧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "圆心在左边界时，最远点距它是半径还是直径？",
+                "prompt_zh": "经过同一条弦两端的优弧和劣弧，哪一段较长？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直径",
-                  "半径"
+                  "劣弧",
+                  "优弧"
                 ],
-                "sub_expected": "半径",
+                "sub_expected": "优弧",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "轨迹圆心在左边界线上，向右的最大深入量为一个半径，等号对应相切。据此可得“轨迹半径严格大于条带宽度”。"
+                "prompt_zh": "粒子只在匀强磁场的磁场力作用下做匀速圆周运动，角速度大小不变。先用进出点连成的弦和入射切线求劣弧角，若走优弧还要从周角中扣除劣弧角。因此可选“按实际圆弧对应的圆心角占整周的比例分配周期”。"
               }
             ]
           },
@@ -9432,47 +9432,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "导体棒两端开路，棒、速度、恒定匀强磁场三者互相垂直，棒匀速平动，为何两端可有电势差？",
-            "action_zh": "沿棒考察运动电荷受力和电荷分离，检查开路时能否建立平衡电场。",
-            "why_zh": "若运动产生的磁力沿棒有分量，电荷分布改变，稳态可无持续电流而有端电压。",
+            "prompt_zh": "外磁通量随时间变化。判断固定导体环里有无持续传导电流，应分哪两步？",
+            "action_zh": "把磁通量随时间的变化与环的导通状态分开记录。闭合时再把感应电动势与总电阻联系起来。",
+            "why_zh": "固定环中仍可因磁场随时间变化产生感应电动势。题设忽略寄生电容等影响，持续传导电流还需要闭合的导电路径。",
             "checker": "check_faraday_emf",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "磁力使载流子分离，积累电荷后电力可平衡磁力",
-              "B": "开路一定有无限大电流",
-              "C": "棒中没有载流子",
-              "D": "磁场给每个电荷不断增加动能"
+              "A": "先由磁通量变化率求感应电动势，再查导电路径是否闭合",
+              "B": "只要有感应电动势，无论有无绝缘缺口都按闭合回路求电流",
+              "C": "只要环是固定的，没有导体棒切割就不会产生感应电动势",
+              "D": "先用磁通量本身除以电阻求电流，再判断通量是否随时间变"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_circuit_series_parallel_eq_err",
-              "C": "domain_boundary_omitted",
-              "D": "hp_lorentz_work_nonzero"
+              "B": "domain_boundary_omitted",
+              "C": "hp_flux_area_proj_angle_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把运动方向反向。"
+                "prompt_zh": "画出外磁场和环的轮廓，在图上沿导体走一周，途中检查有无中断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "保持磁场和棒的朝向不变，只反转棒的平动速度，原来非零的两端电压会改变极性吗？",
+                "prompt_zh": "磁通量保持非零常量时，它的变化率如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "也为非零常量",
+                  "为零"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "若运动产生的磁力沿棒有分量，电荷分布改变，稳态可无持续电流而有端电压。据此可得“磁力使载流子分离，积累电荷后电力可平衡磁力”。"
+                "prompt_zh": "固定环中仍可因磁场随时间变化产生感应电动势。题设忽略寄生电容等影响，持续传导电流还需要闭合的导电路径。因此可选“先由磁通量变化率求感应电动势，再查导电路径是否闭合”。"
               }
             ]
           },
@@ -9504,7 +9504,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先从外磁通的变化率求感应电动势。"
+                "prompt_zh": "先给通量变化率标明单位，再按导体环的连接情况判断应使用的电路模型。"
               },
               {
                 "level": 2,
@@ -10545,47 +10545,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "将闭合电阻框从垂直框面的有界匀强磁场中匀速拉出。仅一条与速度垂直的边仍在场内，忽略自感和其他阻力，为什么拉力要做正功？",
-            "action_zh": "在匀速拉出阶段比较外力功率和回路耗散功率，检查磁力的作用方向。",
-            "why_zh": "在恒速、无其他损耗、忽略自感时，外力供给的机械功率补偿回路热功率。",
+            "prompt_zh": "要分析这个闭合电阻环受到的感应磁力，第一步应检查什么？",
+            "action_zh": "从同一侧观察磁铁与环，先比较相邻时刻的间距和穿环磁通，再判断环流及磁作用。",
+            "why_zh": "在本题的同轴装置中，距离变化会改变穿过环的外磁通。感应电流的磁场阻碍外磁通的变化。若通量不变且原来无电流，就没有由环流产生的磁力。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "感应磁力帮助退出，拉力要补偿发电时的电压降",
-              "B": "感应电流使框受到阻碍退出的磁力，机械能转为焦耳热",
-              "C": "匀速时拉力与重力必须大小相等",
-              "D": "框的动能持续增加，回路又不消耗能量"
+              "A": "只看朝向圆环的磁极名称，北极必排斥，南极必吸引",
+              "B": "先检查穿环的外磁通有无变化，再按楞次定律判断感应作用",
+              "C": "只要环中存在外磁场，就认定环里持续有感应电流",
+              "D": "只看环此刻的速度，环静止时就判定环中没有感应电流"
             },
             "distractor_misconceptions": {
               "A": "hp_lenz_induce_b_dir_err",
-              "C": "hp_fbd_missing_force",
-              "D": "hp_energy_conserv_noncons"
+              "C": "hp_flux_area_proj_angle_err",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把是否产生电动势和能否形成环流分开判断。"
+                "prompt_zh": "标出条形磁铁和导体环各自的位置，比较两个相邻时刻的图。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "回路断开且忽略局部涡流，原来由环流造成的阻力还在吗？",
+                "prompt_zh": "磁通量随时间的变化率与哪一个物理量单位相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍在",
-                  "不在"
+                  "电流",
+                  "电动势"
                 ],
-                "sub_expected": "不在",
+                "sub_expected": "电动势",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在恒速、无其他损耗、忽略自感时，外力供给的机械功率补偿回路热功率。据此可得“感应电流使框受到阻碍退出的磁力，机械能转为焦耳热”。"
+                "prompt_zh": "在本题的同轴装置中，距离变化会改变穿过环的外磁通。感应电流的磁场阻碍外磁通的变化。若通量不变且原来无电流，就没有由环流产生的磁力。因此可选“先检查穿环的外磁通有无变化，再按楞次定律判断感应作用”。"
               }
             ]
           },
@@ -10617,18 +10617,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考察相对靠近还是远离。"
+                "prompt_zh": "若环与磁铁有相对运动，比较靠近与远离。若相对静止，核对外场有无其他变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只改变磁极会使吸引变排斥吗？",
+                "prompt_zh": "把磁铁换向并保持原来的相对运动，外磁通变化率的绝对值会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "一定改变",
+                  "不会改变"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不会改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12475,9 +12475,9 @@
             "step_index": 1,
             "kc_id": "h_phys.u10.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "同一金属圆盘在垂直盘面的恒定匀强磁场中绕中心匀速转动，各半径上的小段切割电动势怎样比较？",
+            "prompt_zh": "先看车轮有非零角速度的情形。沿同一根金属辐条比较等长小段，动生电动势大小如何？",
             "action_zh": "由各点共用角速度求不同半径的线速率，再按半径区间累计动生电动势。",
-            "why_zh": "角速度相同，线速度大小与半径成正比。",
+            "why_zh": "各点的角速度相同。车轮转动时，局部线速度大小与到轴的距离成正比。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -12498,7 +12498,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "转动时标记内外两个点。"
+                "prompt_zh": "在同一根转动的辐条上标出距轴远近不同的两个点。"
               },
               {
                 "level": 2,
@@ -12515,7 +12515,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "角速度相同，线速度大小与半径成正比。据此可得“相同径向小段越靠外，贡献越大”。"
+                "prompt_zh": "各点的角速度相同。车轮转动时，局部线速度大小与到轴的距离成正比。据此可得“相同径向小段越靠外，贡献越大”。"
               }
             ]
           },

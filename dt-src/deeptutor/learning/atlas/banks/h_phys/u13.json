@@ -1187,8 +1187,8 @@
             "kc_id": "h_phys.u13.t02.s1",
             "answer_type": "choice",
             "prompt_zh": "遏止电压为何能用来测量光电子的最大初动能？",
-            "action_zh": "追踪最易到达收集极的光电子，用反向电场做功核算动能。",
-            "why_zh": "理想平行电场模型中沿电场方向运动而减速的电子恰好不能到达收集极时，动能全部转为电势能。",
+            "action_zh": "沿两极间的法线追踪初动能最大的光电子，按反向电场所做的负功核算动能减少量。",
+            "why_zh": "在理想平行板模型中，沿板间电场方向射出的电子受力减速。达到遏止条件时，最大初动能恰好等于元电荷乘遏止电压的大小。",
             "checker": "check_thermo_modern",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1226,7 +1226,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "理想平行电场模型中沿电场方向运动而减速的电子恰好不能到达收集极时，动能全部转为电势能。据此可得“反向阻挡刚好挡住最快电子时，电势能增量等于它的初动能”。"
+                "prompt_zh": "在理想平行板模型中，沿板间电场方向射出的电子受力减速。达到遏止条件时，最大初动能恰好等于元电荷乘遏止电压的大小。据此可得“反向阻挡刚好挡住最快电子时，电势能增量等于它的初动能”。"
               }
             ]
           },
@@ -3124,9 +3124,9 @@
             "step_index": 1,
             "kc_id": "h_phys.u13.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "光子与自由电子各自的波长怎样同动量大小联系？",
+            "prompt_zh": "先看动量大小均非零的情形。光子与自由电子的波长各怎样同动量大小联系？",
             "action_zh": "分别写出两类粒子的动量大小与波长之积，比较比例常数。",
-            "why_zh": "光子动量与波长的关系和实物粒子的德布罗意关系形式相同，能量关系则不同。",
+            "why_zh": "光子动量与波长的关系和实物粒子的德布罗意关系形式相同，能量关系则不同。初始静止电子不能直接用零动量求有限的物质波波长。",
             "checker": "check_thermo_modern",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3164,7 +3164,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "光子动量与波长的关系和实物粒子的德布罗意关系形式相同，能量关系则不同。据此可得“两者均可用波长与动量乘积等于普朗克常量”。"
+                "prompt_zh": "光子动量与波长的关系和实物粒子的德布罗意关系形式相同，能量关系则不同。初始静止电子不能直接用零动量求有限的物质波波长。据此可得“两者均可用波长与动量乘积等于普朗克常量”。"
               }
             ]
           },
@@ -4265,47 +4265,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u13.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "在对应的散射计数实验中，要比较不同角度的散射概率，应怎样处理测量条件？",
-            "action_zh": "对各角度统一入射数、接收范围和探测效率后再比较计数。",
-            "why_zh": "探测器接收范围、计数时间和效率会影响事件数，应归一化并扣除本底。",
+            "prompt_zh": "在固定正点电荷的模型下，正粒子从极远处正对中心射入，最近距离由什么条件确定？",
+            "action_zh": "从远处到转向位置跟踪粒子，核对库仑力做功的符号和动能、电势能的转化。",
+            "why_zh": "正对中心射入时没有切向速度。转向瞬间粒子速度为零，库仑斥力仍存在。动能全部转化为电势能的增加量。",
             "checker": "check_thermo_modern",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "只比较原始计数",
-              "B": "统一入射量并核对探测范围、时间及效率",
-              "C": "只看单个最大偏转角",
-              "D": "只选最亮的闪光"
+              "A": "最近点电场力为零，所以粒子能停在那里保持平衡",
+              "B": "最近点动能为零，增加的电势能等于入射动能",
+              "C": "斥力沿运动方向做正功，粒子在最近点动能最大",
+              "D": "最近点只由两电荷量决定，与入射动能无关"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "C": "converse_confusion",
-              "D": "domain_boundary_omitted"
+              "A": "hp_coulomb_field_dir_err",
+              "C": "sign_inversion",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试比较同一角度下用不同观测时长、不同接收面积得到的计数。"
+                "prompt_zh": "先画出运动轨迹，标出接近和远离中心时的速度方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "观察时间更长时记录到了更多事件，能直接断定发生概率变大吗？",
+                "prompt_zh": "固定同号点电荷间距离减小时，电势能怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "减小",
+                  "增大"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "探测器接收范围、计数时间和效率会影响事件数，应归一化并扣除本底。据此可得“统一入射量并核对探测范围、时间及效率”。"
+                "prompt_zh": "正对中心射入时没有切向速度。转向瞬间粒子速度为零，库仑斥力仍存在。动能全部转化为电势能的增加量。因此可选“最近点动能为零，增加的电势能等于入射动能”。"
               }
             ]
           },
@@ -6526,7 +6526,7 @@
             "kc_id": "h_phys.u13.t06.s1",
             "answer_type": "choice",
             "prompt_zh": "判断核素之间是否为同位素，应该比较什么？",
-            "action_zh": "核对两种原子核的质子数，再由质量数求各自中子数。",
+            "action_zh": "列出两核的质子数和中子数。若只给出质量数和核电荷数，先用两者之差求中子数。",
             "why_zh": "质子数决定元素，质量数等于质子数加中子数，离子化不改变核素。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,

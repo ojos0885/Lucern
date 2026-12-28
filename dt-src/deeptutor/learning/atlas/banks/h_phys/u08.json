@@ -2053,47 +2053,47 @@
           "step_index": 1,
           "kc_id": "h_phys.u08.t02.s4",
           "answer_type": "choice",
-          "prompt_zh": "多车以轻弹簧相连，加速度都在变化。已知各车初末动量和恒定且非零的合外力，求经历的时间应怎样做？",
-          "action_zh": "将各车动量变化作矢量和，再沿恒定合外力方向列冲量方程求时长。",
-          "why_zh": "系统内力冲量成对抵消，选合外力方向列动量定理即可消去未知的相互作用。",
+          "prompt_zh": "对定质量的单个物体，怎样区分功和冲量对运动的影响？",
+          "action_zh": "在同一惯性系记录初末速度，分别考察速度平方的改变和速度矢量的改变。",
+          "why_zh": "功是标量，冲量是矢量。求恒力的功还要看位移在力方向上的投影，求它的冲量要看作用时间。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "用任一车的末速除以系统加速度",
-            "B": "以系统总动量改变量在受力方向的分量除以合外力大小",
-            "C": "只算弹簧力的冲量",
-            "D": "把各车速率相加除以合力"
+            "A": "合力的功等于动量变化，合力的冲量等于动能变化",
+            "B": "合力的功等于动能变化，合力的冲量等于动量变化",
+            "C": "合力的冲量只取决于动量大小的变化，方向无需考虑",
+            "D": "物体回到原位置时，所有恒力的冲量都必须为零"
           },
           "distractor_misconceptions": {
-            "A": "hp_impulse_thm_net_force",
-            "C": "hp_fbd_missing_force",
-            "D": "hp_dim_homogeneity_exp_err"
+            "A": "hp_dim_homogeneity_exp_err",
+            "C": "hp_momentum_scalar_add",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "观察研究系统。"
+              "prompt_zh": "想一想物体反向运动但速率不变时，动能和动量各会怎样。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若把两车和连接它们的弹簧视作一个系统，弹簧力要再作为外力相加吗？",
+              "prompt_zh": "力乘时间与力乘长度，哪一个与动量有相同单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "需要",
-                "不需要"
+                "力乘长度",
+                "力乘时间"
               ],
-              "sub_expected": "不需要",
+              "sub_expected": "力乘时间",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "系统内力冲量成对抵消，选合外力方向列动量定理即可消去未知的相互作用。据此可得“以系统总动量改变量在受力方向的分量除以合外力大小”。"
+              "prompt_zh": "功是标量，冲量是矢量。求恒力的功还要看位移在力方向上的投影，求它的冲量要看作用时间。因此可选“合力的功等于动能变化，合力的冲量等于动量变化”。"
             }
           ]
         },
@@ -3754,7 +3754,7 @@
             "answer_type": "choice",
             "prompt_zh": "在经典力学范围内，两车相碰，地面系中总动量守恒，总质量不变。相对地面做匀速直线运动的观察者对同一过程会得出什么结论？",
             "action_zh": "将两车速度都减去观察者速度，比较变换前后总动量的改变量。",
-            "why_zh": "每个速度都减列车速度，系统初末总动量各减去总质量与列车速度的乘积。",
+            "why_zh": "各车速度都要减去观察者对地的速度。初末总动量各减去系统总质量与观察者速度的乘积，两次减去的矢量相同。",
             "checker": "check_momentum_vector",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3775,24 +3775,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较系统初末总质量。"
+                "prompt_zh": "把观察者速度同时画在碰撞前、后两张速度图中。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "变换过程中总质量变化吗？",
+                "prompt_zh": "向左运动的观察者在向右为正的坐标轴上，速度取什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变化",
-                  "不变化"
+                  "负号",
+                  "正号"
                 ],
-                "sub_expected": "不变化",
+                "sub_expected": "负号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每个速度都减列车速度，系统初末总动量各减去总质量与列车速度的乘积。据此可得“仍守恒，初末总动量作相同平移”。"
+                "prompt_zh": "各车速度都要减去观察者对地的速度。初末总动量各减去系统总质量与观察者速度的乘积，两次减去的矢量相同。据此可得“仍守恒，初末总动量作相同平移”。"
               }
             ]
           },
@@ -6135,47 +6135,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u08.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "固定悬点、摆线绷紧，忽略摆动损耗。两摆球在最低点短时正碰，水平外冲量可忽略。若要用起落高度分析最低点的运动，怎样划分过程？",
-            "action_zh": "将碰撞前后的无损摆动分开用能量关系，碰撞短时另查水平动量。",
-            "why_zh": "无阻摆动由高度差反求速率，最低点短时碰撞另分析水平方向。",
+            "prompt_zh": "从光电门记录求小车的有向速度，怎样使用片宽、时间和通过方向？",
+            "action_zh": "标出遮光片前后两边经过同一光束的时刻，找出对应位移，再用坐标轴规定方向。",
+            "why_zh": "在题设的匀速近似下，从开始到结束遮光，车走过的距离等于片宽。片宽与时间之比给出速率，速度分量的正负须按运动方向另定。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "用整个摆动阶段水平动量守恒",
-              "B": "把摆动的机械能关系与碰撞段的水平动量关系分开",
-              "C": "用碰撞损失换算碰前高度而不测摆动",
-              "D": "只看摆线长度就能确定速度"
+              "A": "用遮光时间除以遮光片宽度，再按通过方向标符号",
+              "B": "用遮光片宽度除以遮光时间，再按通过方向标符号",
+              "C": "用遮光片宽度除以时间，计时为正就取正速度",
+              "D": "把遮光片到车头的距离除以遮光时间，方向另记"
             },
             "distractor_misconceptions": {
-              "A": "hp_sys_mom_dir_component_miss",
-              "C": "hp_inelastic_loss_err",
-              "D": "domain_boundary_omitted"
+              "A": "hp_dim_homogeneity_exp_err",
+              "C": "hp_vector_sign_unassigned",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "摆线绷紧，悬点固定。"
+                "prompt_zh": "分别画出光束刚被遮住和刚恢复时遮光片的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "悬点固定、摆线绷紧，摆动时拉力做功吗？",
+                "prompt_zh": "只有一段遮光时长，能否辨别小车是向左还是向右？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "做正功",
-                  "不做功"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不做功",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "无阻摆动由高度差反求速率，最低点短时碰撞另分析水平方向。据此可得“把摆动的机械能关系与碰撞段的水平动量关系分开”。"
+                "prompt_zh": "在题设的匀速近似下，从开始到结束遮光，车走过的距离等于片宽。片宽与时间之比给出速率，速度分量的正负须按运动方向另定。因此可选“用遮光片宽度除以遮光时间，再按通过方向标符号”。"
               }
             ]
           },
@@ -6186,7 +6186,7 @@
             "answer_type": "choice",
             "prompt_zh": "题中小车通过光电门时，沿指定正向的速度分量是多少？",
             "action_zh": "用毫米表示的片宽除以毫秒数得到米每秒，再按向右通过取正。",
-            "why_zh": "毫米与毫秒的倍率抵消，向左取负。20除以10。",
+            "why_zh": "毫米与毫秒的倍率抵消，片宽数值除以遮光时长数值为20除以10。小车向右，速度取正。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6224,7 +6224,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "毫米与毫秒的倍率抵消，向左取负。20除以10。据此可得“2 m/s”。"
+                "prompt_zh": "毫米与毫秒的倍率抵消，片宽数值除以遮光时长数值为20除以10。小车向右，速度取正。据此可得“2 m/s”。"
               }
             ]
           }
@@ -8918,18 +8918,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "弹簧固定于墙。"
+                "prompt_zh": "对照题中的可移动弹簧，另画出粘合体压缩固定弹簧的过程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "压缩时对粘合体有外力吗？",
+                "prompt_zh": "物体碰后粘在一起，刚粘合时两者的相对速度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有",
-                  "没有"
+                  "零",
+                  "等于碰前的接近速度"
                 ],
-                "sub_expected": "有",
+                "sub_expected": "零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8944,7 +8944,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u08.t07.s4",
             "answer_type": "choice",
-            "prompt_zh": "回到题中两车通过弹簧发生弹性碰撞的装置，求最大弹性势能。",
+            "prompt_zh": "回到题中两车通过弹簧发生弹性碰撞的装置，最大弹性势能是多少？",
             "action_zh": "由两车的总动量求最大压缩时的共同速度，从初动能中扣除共同平动动能。",
             "why_zh": "两车质量各为1 kg，对质心的速率均为两初速度差的一半。弹簧最短时，相对质心的动能全部转为弹性势能。初速度之差为2 m/s。",
             "checker": "check_collision_conservation",
@@ -9830,44 +9830,44 @@
           "step_id": "s1",
           "kc_id": "h_phys.u08.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "槽只能在光滑水平面上平动。槽和滑块起初均静止，忽略其他水平外力。要确定槽的位移，哪条水平约束总成立？",
-          "action_zh": "由初始静止和水平外力为零确定质心位置，再联系滑块与槽的对地位移。",
-          "why_zh": "初始水平总动量为零使水平质心不动，要把相对位移换成对地分量。",
+          "prompt_zh": "系统各部分原来都静止。用水平动量或水平质心位置分析反冲，哪种处理可靠？",
+          "action_zh": "列齐各部分的质量，先判断有无固定装置传递外力，再把相对观测量换成同一参考系的水平分量。",
+          "why_zh": "全程没有水平外力时，完整系统的水平动量保持为零，水平质心位置不变。要包括分离出去的物体，各自的对地水平位移或速度均按质量加权。",
           "checker": "check_collision_conservation",
           "expected_answer": "A",
           "options": {
-            "A": "各自对地水平位移按质量加权求和为零",
-            "B": "块对槽的位移等于槽对地位移",
-            "C": "相对运动沿曲线时直接用弧长作水平位移",
-            "D": "两者对地位移一定等大"
+            "A": "先界定系统并检查水平外力，再按各部分对地水平分量和质量列式",
+            "B": "支座即使固定在地面上，也可以直接沿用自由反冲的位移关系",
+            "C": "滑块沿任意曲线运动，都可把路程直接当作质心关系中的水平位移",
+            "D": "载体已经运动，仍把抛出物相对载体的速度直接当作对地速度"
           },
           "distractor_misconceptions": {
-            "B": "hp_boat_person_ground_rel_mix",
+            "B": "hp_sys_mom_dir_component_miss",
             "C": "hp_disp_vs_dist_scalar_err",
-            "D": "domain_boundary_omitted"
+            "D": "hp_particle_model_ref_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在地面参考系中分别画出槽与块的位移。"
+              "prompt_zh": "画出系统边界，检查哪些物体在分离后仍属于研究系统。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若槽向左、块对地向右，块相对槽的水平位移大小与块对地水平位移大小相比如何？",
+              "prompt_zh": "滑块沿弯槽运动时，它的弧长一定等于水平位移大小吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "大于",
-                "小于"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "大于",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "初始水平总动量为零使水平质心不动，要把相对位移换成对地分量。据此可得“各自对地水平位移按质量加权求和为零”。"
+              "prompt_zh": "全程没有水平外力时，完整系统的水平动量保持为零，水平质心位置不变。要包括分离出去的物体，各自的对地水平位移或速度均按质量加权。因此可选“先界定系统并检查水平外力，再按各部分对地水平分量和质量列式”。"
             }
           ],
           "step_index": 1,
@@ -9881,7 +9881,7 @@
           "answer_type": "choice",
           "prompt_zh": "哪项结果正确？",
           "action_zh": "分清题给的是相对量还是对地量，按各系统水平质心运动分别列式。",
-          "why_zh": "质量乘各自对地水平位移之和为零，初始总动量为零的两物体一次分离后，动量等大反向，各自对地速率与自身质量成反比。{proof}",
+          "why_zh": "各部分质量与各自对地水平位移的乘积之和为零。初始总动量为零的两部分若向相反方向分离，动量大小相等，速率与各自质量成反比。{proof}",
           "checker": "check_collision_conservation",
           "expected_answer": "B",
           "options": {
@@ -9904,19 +9904,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "相对速度的差中两项必须相对同一地面吗？",
+              "prompt_zh": "用两个速度直接相减求相对速度时，两项需要采用同一参考系吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "否",
-                "是"
+                "不需要",
+                "需要"
               ],
-              "sub_expected": "是",
+              "sub_expected": "需要",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "质量乘各自对地水平位移之和为零，初始总动量为零的两物体一次分离后，动量等大反向，各自对地速率与自身质量成反比。{proof}因此，{ok}。"
+              "prompt_zh": "各部分质量与各自对地水平位移的乘积之和为零。初始总动量为零的两部分若向相反方向分离，动量大小相等，速率与各自质量成反比。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,

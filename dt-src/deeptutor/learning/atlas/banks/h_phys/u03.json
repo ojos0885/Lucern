@@ -5349,47 +5349,47 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "比较由静止开始的匀加速直线下滑时间，需要一起比较哪些量？",
-          "action_zh": "由静止下滑的位移公式比较各弦长与沿弦加速度的比值。",
-          "why_zh": "时间平方等于两倍路程除以沿轨道加速度。",
+          "prompt_zh": "改变轨道倾角或拉力仰角时，怎样分析角度对运动的影响？",
+          "action_zh": "对直轨分解重力，对斜拉的箱子分解拉力，并检查接触面上的作用随角度怎样改变。",
+          "why_zh": "光滑直轨上要把重力投影到轨道方向。粗糙水平地面上斜拉箱子时，向上的拉力分量会减小压力，从而改变滑动摩擦力。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "水平距离与质量",
-            "B": "轨道宽度与支持力",
-            "C": "路程与沿轨道加速度",
-            "D": "末速方向与物重"
+            "A": "把与水平线的夹角当成与竖直线的夹角来求重力投影",
+            "B": "把角度变化只算在路程上，沿运动方向的加速度保持不变",
+            "C": "沿运动方向列式，需要滑动摩擦力时由法向平衡求压力",
+            "D": "只算拉力的水平分量，认为滑动摩擦力和拉力仰角无关"
           },
           "distractor_misconceptions": {
             "A": "hp_incline_sin_cos_swap",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "B": "formula_misapplied",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选沿轨道方向作轴。"
+              "prompt_zh": "先看物体在哪个方向没有加速度，哪些力在这个方向有投影。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "重力需要投影吗？",
+              "prompt_zh": "在直轨上改变倾角时，重力本身的大小会因倾角改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不要",
-                "要"
+                "会",
+                "不会"
               ],
-              "sub_expected": "要",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "时间平方等于两倍路程除以沿轨道加速度。据此可得“路程与沿轨道加速度”。"
+              "prompt_zh": "光滑直轨上要把重力投影到轨道方向。粗糙水平地面上斜拉箱子时，向上的拉力分量会减小压力，从而改变滑动摩擦力。因此可选“沿运动方向列式，需要滑动摩擦力时由法向平衡求压力”。"
             }
           ]
         },
@@ -5421,7 +5421,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清同圆、同落差和同倾角。"
+              "prompt_zh": "下滑时核对弦的端点和落差。若匀速拉箱，检查仰角改变时水平和竖直两个分量。"
             },
             {
               "level": 2,
@@ -9290,9 +9290,9 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "平衡系统突然剪断一根轻绳，怎样求当时加速度？",
-          "action_zh": "从平衡时的受力图出发，删去已剪断绳的作用，再逐个检查剩余约束。",
-          "why_zh": "必须区分解除的约束、剩余的约束和仍有形变的弹簧。",
+          "prompt_zh": "平衡系统的约束或外力突然改变，怎样求指定物体此刻的加速度？",
+          "action_zh": "从平衡受力图中去掉已消失的力，添上新施加的力，并按保留的约束核算各力。",
+          "why_zh": "先核对有哪些外力增减。仍连接两物体的弹簧来不及改变形变，轻绳和接触面的约束力则要按当时条件重算。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9313,24 +9313,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先逐个隔离。"
+              "prompt_zh": "对照变化前后的连接和接触情况，分别给指定物体画两幅受力图。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不同物体的加速度一定相同吗？",
+              "prompt_zh": "没有冲击时，物块的位置能在这一瞬间跳变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定",
-                "一定"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "必须区分解除的约束、剩余的约束和仍有形变的弹簧。据此可得“保留未变的力并重算其他约束力”。"
+              "prompt_zh": "先核对有哪些外力增减。仍连接两物体的弹簧来不及改变形变，轻绳和接触面的约束力则要按当时条件重算。据此可得“保留未变的力并重算其他约束力”。"
             }
           ]
         },
@@ -9341,7 +9341,7 @@
           "answer_type": "choice",
           "prompt_zh": "指定物体瞬时加速度如何？",
           "action_zh": "重画解除约束后的受力图，保留完好弹簧当时的力，再求瞬时加速度。",
-          "why_zh": "保留完好弹簧原有力，剪断的理想连接不再传力，余下约束单独处理。{proof}",
+          "why_zh": "先移除已经消失的约束力。仍连在原物体之间的弹簧形变尚未改变，余下约束须单独核算。{proof}",
           "checker": "check_newton_instant_cut",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9362,24 +9362,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画清原来哪一个力平衡了哪几个物体。"
+              "prompt_zh": "先从原来的平衡状态求出弹簧力，再检查连接是否保留。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "上下物体间的弹簧有伸长就有力吗？",
+              "prompt_zh": "求物块沿光滑斜面的加速度时，支持力有沿坡分量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "没有",
                 "有"
               ],
-              "sub_expected": "有",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "保留完好弹簧原有力，剪断的理想连接不再传力，余下约束单独处理。{proof}因此，{ok}。"
+              "prompt_zh": "先移除已经消失的约束力。仍连在原物体之间的弹簧形变尚未改变，余下约束须单独核算。{proof}因此，{ok}。"
             }
           ]
         }
@@ -11490,9 +11490,9 @@
           "step_id": "s1",
           "kc_id": "h_phys.u03.t10.s1",
           "answer_type": "choice",
-          "prompt_zh": "水平木板与块能否一起加速，第一步可采用什么假设？",
-          "action_zh": "把板和块看作整体求试算加速度，再单独核算接触面能否传力。",
-          "why_zh": "无滑动假设给出共同加速度，再隔离一方检验摩擦需求。",
+          "prompt_zh": "检验物体能否随承载面一起运动或静止，第一步可采用什么假设？",
+          "action_zh": "让物体与接触处有相同的加速度，隔离物体计算保持这种运动所需的摩擦力。",
+          "why_zh": "没有相对滑动时，物体与承载面接触处一起运动。由运动条件求静摩擦力，再检查它是否在允许范围内。",
           "checker": "check_conveyor_plank_crit",
           "expected_answer": "C",
           "options": {
@@ -11510,24 +11510,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分地面和板面。"
+              "prompt_zh": "先确定承载面上与物体接触的那个位置怎样运动。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "地面光滑意味着板面也必须光滑吗？",
+              "prompt_zh": "物体相对承载面静止，相对地面也一定静止吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不意味着",
-                "意味着"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "不意味着",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "无滑动假设给出共同加速度，再隔离一方检验摩擦需求。据此可得“先假设无相对滑动并求所需静摩擦”。"
+              "prompt_zh": "没有相对滑动时，物体与承载面接触处一起运动。由运动条件求静摩擦力，再检查它是否在允许范围内。据此可得“先假设无相对滑动并求所需静摩擦”。"
             }
           ],
           "step_index": 1,
@@ -11559,18 +11559,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "仅对物体分析。"
+              "prompt_zh": "把重力分解到接触面内和法线方向，留意哪一部分参与面内运动。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向心加速度是否也需由实际的力提供？",
+              "prompt_zh": "匀速转动的水平圆盘上，离轴的点有加速度吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "需要",
-                "不需要"
+                "没有",
+                "有"
               ],
-              "sub_expected": "需要",
+              "sub_expected": "有",
               "sub_checker": "check_closed_choice"
             },
             {

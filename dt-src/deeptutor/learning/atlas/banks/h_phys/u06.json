@@ -7344,47 +7344,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u06.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "在一维光滑势能曲线上，哪组条件表示粒子处于普通折返点，可以排除静止平衡？",
-            "action_zh": "对照总能量线找零动能处，再检查势能曲线在该点的斜率是否非零。",
-            "why_zh": "折返点速度反向，非零力使瞬时静止的粒子向可达区返回。",
+            "prompt_zh": "沿正轴运动时，怎样由场强横分量对位置图求出电场力对粒子做的功？",
+            "action_zh": "按图线在横轴上方或下方给面积标号，分别求出各段的电场力功后相加。",
+            "why_zh": "每个小段内，场强在正轴上的分量乘该段位移，给出这一小段的电势降。全段的电势降再乘有符号电荷量，才是电场力做的功。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "速度与合力都为零",
-              "B": "电势能为零且合力为零",
-              "C": "动能非零且合力为零",
-              "D": "动能为零且合力非零"
+              "A": "对轴上方和下方的面积都取正值，相加后再乘电荷量",
+              "B": "把有向面积取反再乘电荷量，作为电场力做的功",
+              "C": "用场强图线的斜率乘电荷量，所得结果直接作为功",
+              "D": "把有向面积乘以带符号的电荷量，得到电场力的功"
             },
             "distractor_misconceptions": {
-              "A": "hp_phi_x_slope_sign_err",
-              "B": "domain_boundary_omitted",
-              "C": "hp_energy_graph_slope_err"
+              "A": "hp_xt_vt_slope_area_mix",
+              "B": "hp_ep_neg_charge_phi_err",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较平衡点和转向点。"
+                "prompt_zh": "先看图上纵轴和横轴的单位，想想每个窄条的面积具有什么单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同位置的力取决于运动方向吗？",
+                "prompt_zh": "横坐标是位置，纵坐标用伏每米表示，面积的单位是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取决",
-                  "不取决"
+                  "伏",
+                  "焦耳"
                 ],
-                "sub_expected": "不取决",
+                "sub_expected": "伏",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "折返点速度反向，非零力使瞬时静止的粒子向可达区返回。据此可得“动能为零且合力非零”。"
+                "prompt_zh": "每个小段内，场强在正轴上的分量乘该段位移，给出这一小段的电势降。全段的电势降再乘有符号电荷量，才是电场力做的功。因此可选“把有向面积乘以带符号的电荷量，得到电场力的功”。"
               }
             ]
           },
@@ -7748,18 +7748,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较相同电压下的电量。"
+                "prompt_zh": "把电容器的结构、介质和两端电压分开考虑。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较两只电容器储存的电量时，若电容不同且电压也不同，能只比较电容吗？",
+                "prompt_zh": "只改变电源电压时，极板的正对面积会自动改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {

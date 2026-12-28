@@ -1114,16 +1114,16 @@
           "step_id": "s1",
           "kc_id": "h_phys.u04.t01.s4",
           "answer_type": "choice",
-          "prompt_zh": "两点由一直绷紧且不可伸长的直绳连接，速度必须满足什么条件？",
-          "action_zh": "以同一绳向为正比较两端速度投影，检查端距能否保持不变。",
-          "why_zh": "端点距离不变要求相对速度在绳向投影为零。",
+          "prompt_zh": "刚性直杆或始终绷紧且不可伸长的直绳直接连接两点，端点速度满足什么条件？",
+          "action_zh": "标出两点连线，比较极短时间内两端各自的移动对端点间距的影响。",
+          "why_zh": "这两点的距离不变，故相对速度在两点连线上的分量为零。若连接物转动，垂直于连线的速度分量可以不同。",
           "checker": "check_projectile_orbit",
           "expected_answer": "A",
           "options": {
-            "A": "在同一绳向上的有向投影相同",
-            "B": "速度大小必相等",
-            "C": "速度方向必相同",
-            "D": "垂直绳的分速度相同"
+            "A": "沿两端连线取同一正向，两速度的有向投影相等",
+            "B": "两端的速率相等，无须考虑速度与连线的夹角",
+            "C": "两端的速度必定平行，连接物转动时也如此",
+            "D": "沿垂直于两端连线的同一方向，两速度的投影相等"
           },
           "distractor_misconceptions": {
             "B": "hp_rope_proj_vel_decomp",
@@ -1134,24 +1134,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别沿绳与垂直绳作投影。"
+              "prompt_zh": "画出相邻两个时刻的连接线段，检查它能否转动以及长度能否改变。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "转动能改变两端距离吗？",
+              "prompt_zh": "一把直尺绕固定端转动，活动端的速度可以不为零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "可以",
+                "不可以"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "端点距离不变要求相对速度在绳向投影为零。据此可得“在同一绳向上的有向投影相同”。"
+              "prompt_zh": "这两点的距离不变，故相对速度在两点连线上的分量为零。若连接物转动，垂直于连线的速度分量可以不同。因此可选“沿两端连线取同一正向，两速度的有向投影相等”。"
             }
           ],
           "step_index": 1,
@@ -1653,47 +1653,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u04.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "用不同次抛出的小球轨迹点共同描线，需要什么条件？",
-            "action_zh": "逐次核对离槽位置、速度大小与方向，再看能否共用坐标系。",
-            "why_zh": "轨迹对应确定的初态与重力场。",
+            "prompt_zh": "按理想平抛模型比较两次初速，怎样使用频闪照片上的数据？",
+            "action_zh": "先数相邻影像之间的间隔，把水平距离对应到实际经历的时间，再比较初速。",
+            "why_zh": "理想平抛的水平速度不变。两张照片的比例相同、频率相同，所以应把各自的水平位移换算到同样长的时间内再比较。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "每次记录同一点",
-              "B": "每次的抛出位置和初速度均相同",
-              "C": "每次把斜槽抬高",
-              "D": "每次换一种球"
+              "A": "直接用两段水平总距离相比，不管各跨几个间隔",
+              "B": "用水平位移和所跨的间隔数，比较相同时间内的水平位移",
+              "C": "用照片上的竖直位移相比，作为两次水平初速的比",
+              "D": "用两次拍到的轨迹弧长相比，作为两次水平初速的比"
             },
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "C": "converse_confusion",
-              "D": "hp_particle_model_ref_err"
+              "A": "hp_ticker_period_count_err",
+              "C": "hp_projectile_vx_vy_mix",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把多次记录当成同一个球从出发到落地的一段过程。"
+                "prompt_zh": "把每段水平位移的起点和终点标在照片上，看看中间经过几次闪光。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若初始位置不同，几组记录能直接在同一坐标纸上拼接吗？",
+                "prompt_zh": "连续三个位置之间跨过几个完整的帧间隔？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "三个",
+                  "两个"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "两个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "轨迹对应确定的初态与重力场。据此可得“每次的抛出位置和初速度均相同”。"
+                "prompt_zh": "理想平抛的水平速度不变。两张照片的比例相同、频率相同，所以应把各自的水平位移换算到同样长的时间内再比较。因此可选“用水平位移和所跨的间隔数，比较相同时间内的水平位移”。"
               }
             ]
           },
@@ -1725,7 +1725,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较等时水平位移。"
+                "prompt_zh": "设每次闪光之间的时间相同，标出两次抛射各自跨过的间隔。"
               },
               {
                 "level": 2,
@@ -6980,44 +6980,44 @@
           "step_id": "s1",
           "kc_id": "h_phys.u04.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "用窄光束光电门和遮光片近似测量小车通过时的瞬时速率，圆周弯曲会带来偏差，怎样减小这种偏差？",
-          "action_zh": "比较片宽与轨道半径的尺度，判断怎样让遮光段更接近直线。",
-          "why_zh": "短遮光片通过的距离近似其宽度，速度近似为片宽除以时间。",
+          "prompt_zh": "用图线研究向心力，在同一组内固定质量和半径，怎样建立拟合关系？",
+          "action_zh": "由圆周运动的动力学方程确定两轴的物理量，在直线上取两点计算斜率，并核对纵轴截距。",
+          "why_zh": "匀速圆周运动需要的径向合力与速率平方成正比。用纵坐标差除以横坐标差求斜率，纵轴截距能反映恒定的测力零偏。",
           "checker": "check_centripetal_net",
           "expected_answer": "D",
           "options": {
-            "A": "用整条圆周长度除以遮光时间",
-            "B": "增大遮光片直至覆盖半圈",
-            "C": "把转动周期作为遮光时间",
-            "D": "沿切线使用短遮光片并记录遮光时间"
+            "A": "把向心力当作额外的力，加到径向合力上作图",
+            "B": "把径向合力对速率本身作图，预期是直线",
+            "C": "把力作纵轴，取横坐标差除以力的变化量求斜率",
+            "D": "把径向合力对速率平方作图，区分斜率和截距"
           },
           "distractor_misconceptions": {
-            "A": "hp_ticker_period_count_err",
-            "B": "domain_boundary_omitted",
-            "C": "hp_ticker_period_count_err"
+            "A": "hp_centripetal_extra_force",
+            "B": "hp_xt_vt_slope_area_mix",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "观察光束被遮挡的区间。"
+              "prompt_zh": "把传感器测得的力写在纵轴旁，检查横轴标出的物理量和单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "遮光时长等于一圈时间吗？",
+              "prompt_zh": "若测力计各读数恒多出同一个常量，任意两次读数之差变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是",
-                "是"
+                "不变",
+                "变大"
               ],
-              "sub_expected": "不是",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "短遮光片通过的距离近似其宽度，速度近似为片宽除以时间。据此可得“沿切线使用短遮光片并记录遮光时间”。"
+              "prompt_zh": "匀速圆周运动需要的径向合力与速率平方成正比。用纵坐标差除以横坐标差求斜率，纵轴截距能反映恒定的测力零偏。因此可选“把径向合力对速率平方作图，区分斜率和截距”。"
             }
           ],
           "step_index": 1,

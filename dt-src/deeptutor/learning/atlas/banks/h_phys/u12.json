@@ -2774,18 +2774,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "冰点附近升高一摄氏度。"
+                "prompt_zh": "在两条温标上对齐水的冰点附近和绝对零度，再观察各自的读数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对应的温升是几开尔文？",
+                "prompt_zh": "温度由低到高改变时，两种温标的读数向同一方向变化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "274.15",
-                  "1"
+                  "同向",
+                  "反向"
                 ],
-                "sub_expected": "1",
+                "sub_expected": "同向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6422,47 +6422,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u12.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "几份理想气体同温，混合时无反应、无损失，末温恢复至初温。怎样用初末两侧的压强、体积核对总物质的量？",
-            "action_zh": "在同一温度下，用各部分压强与体积的乘积之和比较混合前后气体总量。",
-            "why_zh": "把每一份气体的绝对压强与相应体积相乘，再把这些乘积之和除以气体常数与共同热力学温度的乘积，得到总物质的量。末态可以同样核算。",
+            "prompt_zh": "刚性气罐中理想气体的温度和气体量均可改变，比较初末物质的量可用哪个量的比值？",
+            "action_zh": "给两态分别列理想气体状态方程，保留各自的物质的量，约去两个状态共有的因子。",
+            "why_zh": "由理想气体状态方程，物质的量等于绝对压强与容积的乘积除以气体常数和热力学温度。罐的容积不变，可在求比时约去。",
             "checker": "check_thermo_modern",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "不管体积直接加压强",
-              "B": "只保留原来压强最大的气体",
-              "C": "把各份初态的压强体积乘积相加，再与末态对应乘积比较",
-              "D": "只将气体体积相加作为末压强"
+              "A": "仅用初末绝对压强，刚性气罐不必计入温度变化",
+              "B": "各态的绝对压强除以各自的摄氏温度读数",
+              "C": "各态的绝对压强除以各自的热力学温度",
+              "D": "各态的绝对压强乘以各自的热力学温度"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_var_mass_gas_state_eq_err",
-              "B": "domain_boundary_omitted",
-              "D": "hp_dim_homogeneity_exp_err"
+              "B": "hp_gas_temp_celsius_vs_kelvin",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别给每份气体标注初温。"
+                "prompt_zh": "列两行数据，分别填上初末压强、温度与体积，找出由罐体本身保证不变的量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两份气体初温不同时，直接相加压强与体积的乘积，还能按同一个初温换成总物质的量吗？",
+                "prompt_zh": "假如没有气体进出，定容升温时压强会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "总是"
+                  "升高",
+                  "降低"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "升高",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把每一份气体的绝对压强与相应体积相乘，再把这些乘积之和除以气体常数与共同热力学温度的乘积，得到总物质的量。末态可以同样核算。由此得到“把各份初态的压强体积乘积相加，再与末态对应乘积比较”。"
+                "prompt_zh": "由理想气体状态方程，物质的量等于绝对压强与容积的乘积除以气体常数和热力学温度。罐的容积不变，可在求比时约去。因此可选“各态的绝对压强除以各自的热力学温度”。"
               }
             ]
           },
@@ -6494,7 +6494,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把温度本身导致的压强变化剥离。"
+                "prompt_zh": "先求末温与初温之比，检验给定的压强变化能否只由温度改变造成。"
               },
               {
                 "level": 2,
@@ -8052,8 +8052,8 @@
           "step_id": "s1",
           "kc_id": "h_phys.u12.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "为什么液滴在自由且重力等外部影响可忽略时趋近球形？",
-          "action_zh": "固定液滴体积，比较不同形状下表面能的大小。",
+          "prompt_zh": "先考察表面张力的作用。体积一定的自由小液滴在重力等外部影响可忽略时，为什么趋近球形？",
+          "action_zh": "把液滴的表面收缩趋势与细管中受管壁约束的液面区分开，先比较同体积不同形状的表面积。",
           "why_zh": "表面层分子受周围分子的作用与内部不同，表面张力使液面有收缩趋势。",
           "checker": "check_thermo_modern",
           "expected_answer": "C",

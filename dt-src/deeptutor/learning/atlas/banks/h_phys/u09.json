@@ -2422,47 +2422,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "只改变摆球质量来检验周期与质量的关系，应特别控制什么？",
-            "action_zh": "比较两次实验的悬点到球心距离、初始摆角和地点，确保只改变质量。",
-            "why_zh": "摆长由悬点到质心的距离确定，不同球可能半径不同。",
+            "prompt_zh": "从第0次通过最低点开始，怎样在这串记录中找出一次全振动？",
+            "action_zh": "依次标出第0、1、2次过最低点时的速度箭头，再把一次往返对应到计数记录上。",
+            "why_zh": "回到同一位置还要有相同的运动状态。相邻两次过最低点方向相反，隔一次再经过才与起始方向一致。",
             "checker": "check_wave_optics_multi",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "只控制摆线长度，不管球的半径",
-              "B": "质量加倍就让摆长也加倍",
-              "C": "保持悬点到球心的距离和小摆角等条件一致",
-              "D": "每次改用不同重力环境"
+              "A": "取紧接着的下一次通过最低点的时刻，无须判断方向",
+              "B": "从最低点摆到一端，便已经完成一次全振动",
+              "C": "找下一次同方向通过最低点的时刻，取两时刻的间隔",
+              "D": "把第0次也算成一个完整间隔，再用总计数作为周期数"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_pendulum_len_bob_radius",
-              "B": "domain_boundary_omitted",
-              "D": "domain_boundary_omitted"
+              "A": "hp_shm_phase_quarter_t_err",
+              "B": "hp_shm_phase_quarter_t_err",
+              "D": "hp_ticker_period_count_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "球形均匀摆球的质心在球心。"
+                "prompt_zh": "先画摆球从最低点到两侧端点再回来的路线，用箭头表示每次经过的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若换大球，线长不变，摆长会增加吗？",
+                "prompt_zh": "判断振动状态是否重复，除了位置还要比较什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "悬线的长度",
+                  "速度"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "速度",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "摆长由悬点到质心的距离确定，不同球可能半径不同。据此可得“保持悬点到球心的距离和小摆角等条件一致”。"
+                "prompt_zh": "回到同一位置还要有相同的运动状态。相邻两次过最低点方向相反，隔一次再经过才与起始方向一致。因此可选“找下一次同方向通过最低点的时刻，取两时刻的间隔”。"
               }
             ]
           },
@@ -2494,18 +2494,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清通过次数和相邻间隔。"
+                "prompt_zh": "把总计时除以经过的间隔数，先弄清得到的时间表示哪一段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每两个相邻间隔合起来是一次全振动吗？",
+                "prompt_zh": "从第0次记到第4次，一共经历几个计时间隔？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "五个",
+                  "四个"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "四个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8250,47 +8250,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t07.s2",
             "answer_type": "choice",
-            "prompt_zh": "从空气中沿接近法线的方向观察折射率大于空气的透明板内的物体，为什么会看到较浅的虚像？",
-            "action_zh": "从空气一侧把两条近轴出射光线反向延长，比较交点与实际物点的深度。",
-            "why_zh": "小角度时由折射定律与三角形几何可求视深，视深约为真深除以介质相对折射率。",
+            "prompt_zh": "两板均放在同一外界介质中，光的颜色和入射方向不变。为什么能用同一个比例比较板厚和侧移？",
+            "action_zh": "在同一图上画出两个平行的出射面，分别从出射点向入射延长线作垂线。",
+            "why_zh": "折射率及入射角固定，板内光线方向不变。厚度改变时，入射延长线与出射光线的垂距和板厚按相同比例变化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "透射光离开物体后全部反射",
-              "B": "物体实际向上运动",
-              "C": "从介质到空气的折射光更偏离法线，反向延长交点更浅",
-              "D": "进入空气后频率增加"
+              "A": "折射角随板厚成比例改变，光的传播速度不变",
+              "B": "出射光线与入射光线平行，所以侧移一定等于板厚",
+              "C": "入射角和折射角不变，光路构成的对应三角形相似",
+              "D": "只要前后表面平行，出射光线一定与入射延长线重合"
             },
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "B": "hp_refract_angle_interface_mix",
+              "A": "hp_refract_angle_interface_mix",
+              "B": "formula_misapplied",
               "D": "hp_optics_medium_ray_geom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两条出射线反向延长。"
+                "prompt_zh": "把两块板的入射面重合，标出相同的入射点和法线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实际光线是否真在虚像处相交？",
+                "prompt_zh": "在同样两种介质之间，同色光的折射方向由入射方向和什么决定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "相交"
+                  "两介质的折射率之比",
+                  "光在板内走过的总路程"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "两介质的折射率之比",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "小角度时由折射定律与三角形几何可求视深，视深约为真深除以介质相对折射率。据此可得“从介质到空气的折射光更偏离法线，反向延长交点更浅”。"
+                "prompt_zh": "折射率及入射角固定，板内光线方向不变。厚度改变时，入射延长线与出射光线的垂距和板厚按相同比例变化。因此可选“入射角和折射角不变，光路构成的对应三角形相似”。"
               }
             ]
           },
@@ -8322,18 +8322,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用相似三角形。"
+                "prompt_zh": "标出原来的板厚、侧移和新的板厚，先比较板厚的倍率。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两板折射角相同时几何比例是否保持？",
+                "prompt_zh": "这里的侧移指两条平行线的哪种距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "改变",
-                  "保持"
+                  "垂直距离",
+                  "板内光线长度"
                 ],
-                "sub_expected": "保持",
+                "sub_expected": "垂直距离",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9795,47 +9795,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u09.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "点光源在折射率大于1的均匀透明液体内、液面平静，空气折射率取1。为什么只有光源正上方的有限圆域有直接透出光？",
-            "action_zh": "从点光源作各方位的临界光线，观察它们在平静液面围出的边界。",
-            "why_zh": "各方位的临界光线形成圆锥，和水平面相交得到透光边界。",
+            "prompt_zh": "在包含光纤轴线的截面里，应该用什么角与侧壁临界角比较？",
+            "action_zh": "在侧壁入射点画出法线，并过该点作轴线的平行线，标出两个相邻锐角。",
+            "why_zh": "入射角从实际入射点的法线量起。直光纤的侧壁法线垂直于轴，所以子午光线与轴的锐夹角和侧壁入射角之和为直角。",
             "checker": "check_wave_optics_multi",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "到达液面越远处，入射角越大并会达到临界值",
-              "B": "远处液体折射率不断变大",
-              "C": "光在液体中不能斜向传播",
-              "D": "只有竖直光线能射出"
+              "A": "光线与侧壁法线的夹角，它与光线和轴的锐夹角互余",
+              "B": "光线和轴的夹角，因为轴线平行于光纤侧壁",
+              "C": "光线射入光纤前与端面法线的夹角，无须考虑端面折射",
+              "D": "侧壁法线与轴线的夹角，它与光线方向无关"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_optics_medium_ray_geom_err",
-              "C": "domain_boundary_omitted",
-              "D": "hp_refract_angle_interface_mix"
+              "B": "hp_refract_angle_interface_mix",
+              "C": "hp_refract_angle_interface_mix",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若深度加倍，临界角不变。"
+                "prompt_zh": "先找出题目给的临界角属于端面还是侧壁。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两介质不变，水下点光源的深度加倍，直接透光圆半径怎样变化？",
+                "prompt_zh": "入射角与折射角的基准线是哪一条？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "也加倍",
-                  "不变"
+                  "界面内的切线",
+                  "入射点处的法线"
                 ],
-                "sub_expected": "也加倍",
+                "sub_expected": "入射点处的法线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "各方位的临界光线形成圆锥，和水平面相交得到透光边界。据此可得“到达液面越远处，入射角越大并会达到临界值”。"
+                "prompt_zh": "入射角从实际入射点的法线量起。直光纤的侧壁法线垂直于轴，所以子午光线与轴的锐夹角和侧壁入射角之和为直角。因此可选“光线与侧壁法线的夹角，它与光线和轴的锐夹角互余”。"
               }
             ]
           },
@@ -9844,7 +9844,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u09.t08.s2",
             "answer_type": "choice",
-            "prompt_zh": "该侧壁会怎样？",
+            "prompt_zh": "光线到达侧壁时，属于临界、未达临界还是超过临界的情形？",
             "action_zh": "由光线与轴的夹角取余角，再与给定的侧壁临界角逐项比较。",
             "why_zh": "侧壁入射角为90°减去与轴夹角。入射角70°。",
             "checker": "check_wave_optics_multi",
@@ -9867,18 +9867,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先取相对侧壁法线的角。"
+                "prompt_zh": "把算出的入射角与题设临界角放在同一数轴上，保留等号这一情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "光线与轴的夹角越小，侧壁入射角越大吗？",
+                "prompt_zh": "在临界极限，折射光线与界面法线的夹角是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "否",
-                  "是"
+                  "零度",
+                  "直角"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "直角",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12099,7 +12099,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把首末两个位置标在刻度尺上。"
+                "prompt_zh": "在亮纹草图上标出测微器两次对准的亮纹中心，数一数中间的间隔。"
               },
               {
                 "level": 2,

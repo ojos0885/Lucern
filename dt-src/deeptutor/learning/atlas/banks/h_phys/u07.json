@@ -2258,44 +2258,44 @@
           "step_id": "s1",
           "kc_id": "h_phys.u07.t02.s4",
           "answer_type": "choice",
-          "prompt_zh": "为减少形状不均匀对直径代表值的影响，怎样测量细金属丝？",
-          "action_zh": "沿金属丝选取不同截面并改变测量方向，检查读数的离散程度。",
-          "why_zh": "多处多向测量有助于发现和反映不均匀性。",
+          "prompt_zh": "在这两种量具和它们的测量部位之间作选择，先要检查什么？",
+          "action_zh": "圈出长度的两个端点，选可与它们接触的测量面，筛掉范围不足或分度太粗的量具。",
+          "why_zh": "要测的两个表面决定测量部位。量程要覆盖被测长度，分度值还须满足题目要求，补写数字不能提高仪器的分辨能力。",
           "checker": "check_instrument_reading",
           "expected_answer": "B",
           "options": {
-            "A": "固定一点读数后反复抄录",
-            "B": "不同截面和方向多次测量再求平均",
-            "C": "只保留最大的直径",
-            "D": "用力夹扁到不再变化"
+            "A": "先选分度值较小的量具，超过量程也用它直接夹测",
+            "B": "先看能否接触相应的被测面，再核对量程和分度值",
+            "C": "量具只要能伸入孔中，就可用外量爪测量内径",
+            "D": "分度值大于规定值时，在末尾补零就能满足要求"
           },
           "distractor_misconceptions": {
             "A": "domain_boundary_omitted",
-            "C": "formula_misapplied",
-            "D": "hp_micrometer_half_mm_miss"
+            "C": "hp_vernier_est_read_err",
+            "D": "hp_si_base_unit_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查测量位置和测量次数是否都合理。"
+              "prompt_zh": "画一张截面图，标出量具与待测物接触的两个位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只在同一位置重复测直径，结果能代表整根导线的粗细分布吗？",
+              "prompt_zh": "若量具的最大读数小于待测长度，能否一次直接量出全长？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "未必",
-                "一定可以"
+                "不能",
+                "能"
               ],
-              "sub_expected": "未必",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "多处多向测量有助于发现和反映不均匀性。据此可得“不同截面和方向多次测量再求平均”。"
+              "prompt_zh": "要测的两个表面决定测量部位。量程要覆盖被测长度，分度值还须满足题目要求，补写数字不能提高仪器的分辨能力。因此可选“先看能否接触相应的被测面，再核对量程和分度值”。"
             }
           ],
           "step_index": 1,
@@ -2663,7 +2663,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "核对单位。"
+              "prompt_zh": "先只看表头，把满偏时流过它的电流和它自身的电阻标在同一条支路上。"
             },
             {
               "level": 2,
@@ -4439,18 +4439,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "想象有内阻的电源。"
+                "prompt_zh": "分别圈出两次电流表示数中包含的支路电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "换接负载会使端电压变化吗？",
+                "prompt_zh": "两种接法中电流表示数相同，就能确定待测电阻中流过的电流相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝不会",
-                  "可能会"
+                  "不能确定",
+                  "一定相同"
                 ],
-                "sub_expected": "可能会",
+                "sub_expected": "不能确定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4465,7 +4465,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "根据电阻示值比与真值的绝对偏差，怎样比较这两次测量？",
+            "prompt_zh": "两次测得的电压电流比，各自与标定阻值的绝对偏差怎样比较？",
             "action_zh": "将两组毫安读数换成安培，分别求电压电流比与已标定阻值的绝对偏差。",
             "why_zh": "两次工作点可以不同，分别计算示值比与参考值之差的绝对值。内接101 Ω，外接96 Ω。",
             "checker": "check_circuit_experiment",
@@ -4813,47 +4813,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t04.s3",
             "answer_type": "choice",
-            "prompt_zh": "先比较串联限流方案。检查最小负载电流能否足够小时，变阻器应用哪个接入阻值？",
-            "action_zh": "用串联电阻的最大接入值求最小电流，检查调节范围的下端。",
-            "why_zh": "同一电压下串联总阻值越大电流越小。",
+            "prompt_zh": "在分压电路中接入负载后，怎样化简滑片两侧的电路？",
+            "action_zh": "标出滑片和两固定端三个节点，沿电流路径检查分支与汇合的位置。",
+            "why_zh": "下段变阻丝与负载接在同一对节点间。上段中流过的电流在滑片处分成两路，因此下段不能再按空载时的电阻直接参与分压。",
             "checker": "check_circuit_experiment",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "变阻器接入的最大阻值",
-              "B": "变阻器接入零阻值",
-              "C": "任取一半阻值",
-              "D": "只看导线电阻"
+              "A": "下段和负载并联，再与上段串联",
+              "B": "上段和负载并联，再与下段串联",
+              "C": "负载和上下两段都串联，依次流过同一电流",
+              "D": "只按空载时两段的电阻比分压，忽略负载的支路电流"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "formula_misapplied",
-              "C": "domain_boundary_omitted",
+              "B": "hp_circuit_series_parallel_eq_err",
+              "C": "hp_divider_vs_limiter_choice",
               "D": "hp_circuit_series_parallel_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "要比较总阻值。"
+                "prompt_zh": "把接在同一根理想导线上的各端点涂成相同颜色。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负载电阻也计入吗？",
+                "prompt_zh": "电路中两个电阻只共用一个节点，能据此判定它们并联吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "计入",
-                  "不计"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "计入",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "同一电压下串联总阻值越大电流越小。据此可得“变阻器接入的最大阻值”。"
+                "prompt_zh": "下段变阻丝与负载接在同一对节点间。上段中流过的电流在滑片处分成两路，因此下段不能再按空载时的电阻直接参与分压。因此可选“下段和负载并联，再与上段串联”。"
               }
             ]
           },
@@ -6361,47 +6361,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "若想得到室温下的金属丝电阻率，为什么要限制测量电流和通电时间？",
-            "action_zh": "从测量电流引起的焦耳热出发，检查金属丝能否保持室温。",
-            "why_zh": "普通金属的电阻率随温度上升而变大，测量条件应接近目标温度。",
+            "prompt_zh": "只存在稳定的零位偏移时，怎样还原螺旋测微器测出的真实直径？",
+            "action_zh": "先写零位时的读数，再把测量时的读数拆成实际直径和同一个偏移量。",
+            "why_zh": "零误差是测量面正确合拢时仪器的示值。它是加在真值上的固定偏移，校正时按原来的正负号减去一次。",
             "checker": "check_circuit_experiment",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "电阻率应在熔点附近测",
-              "B": "通电越久仪表一定越准",
-              "C": "电流越大电阻必然越小",
-              "D": "尽量减小焦耳热引起的温升"
+              "A": "把带符号的零误差加到示值上",
+              "B": "把零误差当作相对误差，按百分比修正直径",
+              "C": "多读几次取平均，让零位偏移自行消失",
+              "D": "从示值中减去带符号的零误差"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "B": "domain_boundary_omitted",
+              "A": "sign_inversion",
+              "B": "hp_dim_homogeneity_exp_err",
               "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较相同阻值同一时间的发热。"
+                "prompt_zh": "试想把两测量面正确合拢，检查零位时示值和实际间距的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电流加倍时，同一电阻在相同时间内的发热量有什么变化？",
+                "prompt_zh": "重复测量取平均，通常能减小哪类误差的影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "成为原来的四倍",
-                  "成为原来的两倍"
+                  "独立的随机误差",
+                  "固定的零位偏移"
                 ],
-                "sub_expected": "成为原来的四倍",
+                "sub_expected": "独立的随机误差",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "普通金属的电阻率随温度上升而变大，测量条件应接近目标温度。据此可得“尽量减小焦耳热引起的温升”。"
+                "prompt_zh": "零误差是测量面正确合拢时仪器的示值。它是加在真值上的固定偏移，校正时按原来的正负号减去一次。因此可选“从示值中减去带符号的零误差”。"
               }
             ]
           },
@@ -6433,18 +6433,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "回想测砧恰好接触时，直径真值和仪器示值之间有什么差别。"
+                "prompt_zh": "让零误差与直径示值使用相同单位，保留原记录的小数位数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若零误差为正，示值高于真值吗？",
+                "prompt_zh": "校正结果加上原零误差后，应当复原哪一个数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "测量示值",
+                  "零位示值"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "测量示值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6754,47 +6754,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "指针式多用电表用欧姆挡测电阻，电流来自哪里？",
-            "action_zh": "沿欧姆挡的外部测量回路追踪供电来源，检查被测元件是否已隔离无电。",
-            "why_zh": "表内电源和被测电阻形成回路，必须先将被测电阻断电并与其他回路隔离。",
+            "prompt_zh": "用指针式多用电表的均匀直流刻度读数，怎样处理不同的挡位？",
+            "action_zh": "在旋钮所指挡位上读出满偏值和单位，再按指针所在位置占全刻度的份额换算。",
+            "why_zh": "均匀直流刻度的满偏值和单位由挡位决定，读数与偏转格数成正比。欧姆挡由表内电池供电，使用单独的非均匀刻度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "被测电阻自身",
-              "B": "仍接着的外电源",
-              "C": "测量人员产生的静电",
-              "D": "表内电池"
+              "A": "只按刻度盘印出的最大数字读，不管所选量程",
+              "B": "把量程除以偏转比例，得到这次测量的读数",
+              "C": "指针位置相同就按相同单位读数，不必分清电压与电流",
+              "D": "按所选挡位确定量程和单位，再乘指针偏转比例"
             },
             "distractor_misconceptions": {
               "A": "hp_ohmmeter_zero_recal_miss",
-              "B": "domain_boundary_omitted",
-              "C": "domain_boundary_omitted"
+              "B": "formula_misapplied",
+              "C": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查残余能量。"
+                "prompt_zh": "先只看旋钮标出的数字和单位，它们分别告诉你什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "含储能元件时要确认已安全放电吗？",
+                "prompt_zh": "指针在同一个位置，切换量程后所表示的数值必定相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不要",
-                  "要"
+                  "未必相同",
+                  "必定相同"
                 ],
-                "sub_expected": "要",
+                "sub_expected": "未必相同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "表内电源和被测电阻形成回路，必须先将被测电阻断电并与其他回路隔离。据此可得“表内电池”。"
+                "prompt_zh": "均匀直流刻度的满偏值和单位由挡位决定，读数与偏转格数成正比。欧姆挡由表内电池供电，使用单独的非均匀刻度。因此可选“按所选挡位确定量程和单位，再乘指针偏转比例”。"
               }
             ]
           },
@@ -6803,7 +6803,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "读数多少？",
+            "prompt_zh": "按题设所选的直流挡，指针所示的量是多少？",
             "action_zh": "按线性刻度将电压量程乘指针偏转比例，保留伏特单位。",
             "why_zh": "用实际所选量程乘0.6。五伏的六成。",
             "checker": "choice.exact_with_misconception",
@@ -6826,7 +6826,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只对均匀刻度按比例换算。"
+                "prompt_zh": "把满偏记为十等份，先看指针跨过了几份。"
               },
               {
                 "level": 2,
@@ -7844,7 +7844,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "检测可能带电的低压教学黑箱，为什么不能直接用欧姆挡？",
+            "prompt_zh": "题中的二极管已隔离且不带电。若元件仍接在可能带电的电路里，为什么不能直接用欧姆挡？",
             "action_zh": "先将待测端可能已有的电压和表内电池的作用分开，核查测试前提。",
             "why_zh": "先按说明核查电压和储能状态，确认断电、放电和隔离才可测阻。",
             "checker": "choice.exact_with_misconception",
@@ -7867,16 +7867,16 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "考虑欧姆挡工作时仪表自身的供电和外部可能的电源。"
+                "prompt_zh": "把表内测试电源和可能存在的外部电源分别标出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "测得黑箱两端长期存在稳定电压，能直接把它当作无源电阻吗？",
+                "prompt_zh": "只断开供电开关，就一定能排除电容器残留电压吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "能",
+                  "不能"
                 ],
                 "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
@@ -9533,7 +9533,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "核对单位。"
+              "prompt_zh": "把电源看成给电荷补充能量的装置，区分输送的电量和传递的能量。"
             },
             {
               "level": 2,
@@ -14892,22 +14892,22 @@
             "step_index": 1,
             "kc_id": "h_phys.u07.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "从条形磁铁外部沿一条磁感线由北极走向南极，进入磁体后怎样延续？",
-            "action_zh": "沿磁体外部的箭头接入内部，按磁感线连续闭合的规律补全方向。",
-            "why_zh": "条形磁铁的磁场线在磁体内外连续闭合。",
+            "prompt_zh": "怎样判断单个通电圆环在圆心处的磁场方向？",
+            "action_zh": "保持观察方向不变，在环上标出常规电流的绕向，用右手判定轴线上磁场的指向。",
+            "why_zh": "右手螺旋定则中，弯曲的四指表示环形常规电流，拇指指向圆心的磁场方向。若有多个圆环，还须把各环产生的磁场作矢量合成。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "在南极终止",
-              "B": "在内部从北极继续指向南极",
-              "C": "磁感线只能存在于真空",
-              "D": "内部从南极返回北极形成闭合线"
+              "A": "用左手按安培力的方向来确定圆心磁场的方向",
+              "B": "右手四指沿电子移动方向弯曲，拇指指向圆心场方向",
+              "C": "把各段电流当成平行的直线电流，认为圆心场都在环面内",
+              "D": "右手四指沿电流绕行，拇指所指为圆心磁场方向"
             },
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
+              "A": "hp_ampere_lhr_angle_err",
               "B": "sign_inversion",
               "C": "domain_boundary_omitted"
             },
@@ -14915,24 +14915,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看线的切向。"
+                "prompt_zh": "分清要判断的是环形电流自己产生的场，还是它在外磁场里受到的力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "磁感线在普通非零场点能交叉给出多个方向吗？",
+                "prompt_zh": "若换到纸背观察，同一电流看起来的绕向会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "与正面看到的相反",
+                  "与正面看到的相同"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "与正面看到的相反",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "条形磁铁的磁场线在磁体内外连续闭合。据此可得“内部从南极返回北极形成闭合线”。"
+                "prompt_zh": "右手螺旋定则中，弯曲的四指表示环形常规电流，拇指指向圆心的磁场方向。若有多个圆环，还须把各环产生的磁场作矢量合成。因此可选“右手四指沿电流绕行，拇指所指为圆心磁场方向”。"
               }
             ]
           },
@@ -14964,18 +14964,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "右手四指沿线圈电流。"
+                "prompt_zh": "始终从题目规定的一侧观察，给每个圆环分别标出轴向场的正负。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "大拇指方向与线圈轴线平行吗？",
+                "prompt_zh": "两个磁场在一点叠加时，要按什么规则合成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "垂直"
+                  "矢量相加",
+                  "只把大小相加"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "矢量相加",
                 "sub_checker": "check_closed_choice"
               },
               {

@@ -826,7 +826,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t01.s3",
           "answer_type": "choice",
-          "prompt_zh": "理想接触下，为什么一对静摩擦力的功之和为零？",
+          "prompt_zh": "先看两接触面无相对滑动的阶段。理想接触下，一对静摩擦力的功之和为什么为零？",
           "action_zh": "用接触点同速和两静摩擦力反向的条件，比较每一瞬间的功率。",
           "why_zh": "无相对滑动时两接触点速度相同，相反的力给出相反的功率。",
           "checker": "choice.exact_with_misconception",
@@ -849,7 +849,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分析力的作用点。"
+              "prompt_zh": "给两个物体各画一个接触点，比较这两个点相对地面的瞬时运动。"
             },
             {
               "level": 2,
@@ -3760,8 +3760,8 @@
           "step_id": "s1",
           "kc_id": "h_phys.u05.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "链条各段升降不同，怎样统一求整条链的重力势能变化？",
-          "action_zh": "按各段质量加权求整条链的重心高度，分别比较初末状态。",
+          "prompt_zh": "各部分升降情况可能不同，怎样统一求整个系统的重力势能变化？",
+          "action_zh": "按质量加权确定各部分共同的重心，再比较初末重心的高度。",
           "why_zh": "各段质量乘高度的和等于总质量乘重心高度。",
           "checker": "check_energy_dissipation",
           "expected_answer": "B",
@@ -3780,7 +3780,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把链分成等质量小段。"
+              "prompt_zh": "将物体或液体分成若干小份，逐份考察高度的变化。"
             },
             {
               "level": 2,
@@ -6279,47 +6279,47 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "轻杆联结两球，固定光滑转轴不做功，只有重力与杆力。系统机械能守恒能否直接说明每球各自守恒？",
-          "action_zh": "分别对整体和单球划定边界，查看杆力能否在两球间传递能量。",
-          "why_zh": "理想杆两端及连接处总功可为零，而单个连接处功可非零。",
+          "prompt_zh": "要判断整体和其中一个物体的机械能能否分别守恒，需要检查什么？",
+          "action_zh": "分别圈出整个系统和单个物体，列出各自计入的势能，核对边界上的功和内部能量变化。",
+          "why_zh": "相互作用能在系统各部分之间传递机械能。还要核对哪些势能已计入，外界是否做功，内部是否有机械能转为内能。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "能，杆对各球都必不做功",
-            "B": "不能，杆能在两球间传递能量",
-            "C": "能，二球速度必相同",
-            "D": "不能，因为重力不保守"
+            "A": "只要所有物体的总能量守恒，各自机械能就守恒",
+            "B": "查各部分间的能量传递，以及外界做功和内部耗散",
+            "C": "只核对每个物体的动能，速度不变便可确定机械能不变",
+            "D": "一对内力等大反向，便认定它们对各自物体的功都为零"
           },
           "distractor_misconceptions": {
-            "A": "hp_kinetic_thm_frame_err",
-            "C": "domain_boundary_omitted",
-            "D": "hp_grav_pe_zero_ref_err"
+            "A": "hp_energy_conserv_noncons",
+            "C": "hp_kinetic_thm_frame_err",
+            "D": "hp_work_angle_cos_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别隔离两球。"
+              "prompt_zh": "先画出系统边界，再缩小范围只看其中一个物体，哪些相互作用变成了外力？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "杆对单个球的作用属于该球外力吗？",
+              "prompt_zh": "若其中一部分得到能量，另一部分的能量有可能减少吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不属于",
-                "属于"
+                "可能",
+                "不可能"
               ],
-              "sub_expected": "属于",
+              "sub_expected": "可能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "理想杆两端及连接处总功可为零，而单个连接处功可非零。据此可得“不能，杆能在两球间传递能量”。"
+              "prompt_zh": "相互作用能在系统各部分之间传递机械能。还要核对哪些势能已计入，外界是否做功，内部是否有机械能转为内能。因此可选“查各部分间的能量传递，以及外界做功和内部耗散”。"
             }
           ]
         },
@@ -7550,47 +7550,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u05.t06.s3",
             "answer_type": "choice",
-            "prompt_zh": "若仅受重力和恒定向上的阻力，以向下为正，如何用实测加速度估算每千克所受阻力大小？",
-            "action_zh": "沿重锤下落方向列出合力，再把阻力单独移到等式一侧并除以质量。",
-            "why_zh": "向下为正，重力减阻力等于质量乘加速度。",
+            "prompt_zh": "已有重力做功和动能增加量，怎样用它们求出下落过程中阻力做的有符号功？",
+            "action_zh": "对重锤列动能定理，分开写重力与阻力的功，用力与位移的夹角核对符号。",
+            "why_zh": "重锤的动能增量等于重力功与阻力功之和。阻力与运动方向相反，做负功，负功的绝对值才是机械能减少量。",
             "checker": "check_energy_dissipation",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "当地重力加速度减去实测加速度",
-              "B": "两加速度相加",
-              "C": "用实测加速度除以质量",
-              "D": "取重力加速度的平方"
+              "A": "取动能增量与重力功之差，前者减后者",
+              "B": "把重力功和动能增量相加，取两者之和",
+              "C": "把重力功减去动能增量的正值作为阻力功",
+              "D": "用动能增量除以重力功，用这个比值表示功"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_vector_sign_unassigned",
-              "C": "hp_dim_homogeneity_exp_err",
+              "B": "hp_energy_conserv_noncons",
+              "C": "hp_vector_sign_unassigned",
               "D": "hp_dim_homogeneity_exp_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "阻力方向向上。"
+                "prompt_zh": "把两个力的箭头和下落位移画在同一张图上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若下落中有向上的阻力，这会让向下的加速度比自由落体更大吗？",
+                "prompt_zh": "动能定理中，动能的变化量与哪个量相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "重力做的功",
+                  "合力做的功"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "合力做的功",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向下为正，重力减阻力等于质量乘加速度。据此可得“当地重力加速度减去实测加速度”。"
+                "prompt_zh": "重锤的动能增量等于重力功与阻力功之和。阻力与运动方向相反，做负功，负功的绝对值才是机械能减少量。因此可选“取动能增量与重力功之差，前者减后者”。"
               }
             ]
           },
@@ -8167,47 +8167,47 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "两小球固定在同一刚性轻杆上，距固定转轴的距离均非零且不同，杆正在转动。哪一量必定相同？",
-          "action_zh": "比较同一时段两球绕固定轴转过的角度，再看哪些量还取决于半径。",
-          "why_zh": "刚杆各处用同样时间转过同一角度。",
+          "prompt_zh": "怎样判断相互作用是否把机械能从一个物体传给另一个物体？",
+          "action_zh": "单独圈出各部分，分别找作用点的位移，用动能定理分清重力和其他力做的功。",
+          "why_zh": "相互作用力分别作用在不同物体上，作用点的位移可能不同。先核算各部分的功和能量变化，再检查是否存在物体间的转移或弹性势能的暂存。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "线速度大小",
-            "B": "质点动能",
-            "C": "向心加速度大小",
-            "D": "角速度"
+            "A": "整个系统机械能不变，就认为各部分的机械能也不变",
+            "B": "单个物体的动能增量必定等于另一个物体对它所做的功",
+            "C": "相互作用力的大小相等，所以对每个物体都不做功",
+            "D": "分别分析相互作用力的功，核对各部分动能和势能的变化"
           },
           "distractor_misconceptions": {
-            "A": "hp_gear_belt_v_omega_mix",
+            "A": "hp_energy_conserv_noncons",
             "B": "hp_kinetic_thm_frame_err",
-            "C": "hp_gear_belt_v_omega_mix"
+            "C": "hp_work_angle_cos_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较到轴的距离。"
+              "prompt_zh": "检查每个相互作用力的受力物体，以及它的作用点怎样移动。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "半径不同时，同一转角对应的弧长相等吗？",
+              "prompt_zh": "一对作用力和反作用力必定作用在同一物体上吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相等",
-                "不相等"
+                "不在同一物体上",
+                "在同一物体上"
               ],
-              "sub_expected": "不相等",
+              "sub_expected": "不在同一物体上",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "刚杆各处用同样时间转过同一角度。据此可得“角速度”。"
+              "prompt_zh": "相互作用力分别作用在不同物体上，作用点的位移可能不同。先核算各部分的功和能量变化，再检查是否存在物体间的转移或弹性势能的暂存。因此可选“分别分析相互作用力的功，核对各部分动能和势能的变化”。"
             }
           ]
         },
@@ -8216,7 +8216,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u05.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "正确的是哪一项？",
+          "prompt_zh": "哪一项正确描述了指定相互作用对机械能的影响？",
           "action_zh": "先核算系统的机械能，再逐个检查相互作用力如何在各部分之间传递能量。",
           "why_zh": "先对无耗散的完整系统核算总能，再分别看各物体的机械能变化。{proof}",
           "checker": "choice.exact_with_misconception",
@@ -8239,7 +8239,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选定单体后再扩大系统。"
+              "prompt_zh": "有固定转轴时比较各点的速度，有绳、弹簧或活动弧槽时看作用点的实际位移。"
             },
             {
               "level": 2,
@@ -10011,7 +10011,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u05.t08.s4",
           "answer_type": "choice",
-          "prompt_zh": "分析理想电机恒速驱动的倾斜传送带多阶段运动，除动能与摩擦热外还应计入什么？",
+          "prompt_zh": "比较不同输送过程。若货物沿倾斜传送带上升，除动能与摩擦热外还要考虑哪一项？",
           "action_zh": "追踪货物在各段的高度变化，把相应重力势能纳入能量收支。",
           "why_zh": "货物有高低变化，传送带各段循环且总动能不变。",
           "checker": "choice.exact_with_misconception",
@@ -10034,7 +10034,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把动能、与位置有关的能量和内能分开。"
+              "prompt_zh": "把水平运送和沿坡运送画在同一张侧视图上，对照货物的初末位置。"
             },
             {
               "level": 2,

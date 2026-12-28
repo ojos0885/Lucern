@@ -6204,47 +6204,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "物体沿固定的光滑曲面运动且保持接触，求支持力的一般方法是什么？",
-            "action_zh": "沿轨迹法线列出合力，计入速度方向改变所需的法向加速度。",
-            "why_zh": "速度方向改变时法向合力可能不为零。",
+            "prompt_zh": "以地面为参考系，取竖直向上为正。货物随平台运动时，哪种列式方法成立？",
+            "action_zh": "给货物单独画受力图，标明各力的竖直投影，再把合力与货物的加速度联系起来。",
+            "why_zh": "货物受到向上的支持力和向下的重力。两者在竖直方向的合力决定相对地面的加速度，不能用货物相对平台静止来判定合力为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "强制法向始终平衡",
-              "B": "另加一个独立的向心力",
-              "C": "沿法线列合力与法向加速度关系",
-              "D": "直接取物重"
+              "A": "支持力与重力相加，等于货物质量乘竖直加速度",
+              "B": "只按速度方向确定合力方向，再求平台的支持力",
+              "C": "支持力减去重力，等于货物质量乘竖直加速度",
+              "D": "把货物对平台的压力也计入货物受到的合力"
             },
             "distractor_misconceptions": {
-              "A": "hp_accel_dir_vel_dir_mix",
-              "B": "hp_fbd_missing_force",
-              "D": "hp_normal_force_dir_err"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_accel_dir_vel_dir_mix",
+              "D": "hp_newton_action_pair"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出曲率中心。"
+                "prompt_zh": "在货物和平台之间画一条分界线，分别标出接触双方受到的力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在圆弧上，速率不为零时法向加速度指向哪里？",
+                "prompt_zh": "决定一个物体加速度的是哪一组力？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "曲率中心",
-                  "背离曲率中心"
+                  "作用在这个物体上的全部外力",
+                  "它对其他物体施加的全部力"
                 ],
-                "sub_expected": "曲率中心",
+                "sub_expected": "作用在这个物体上的全部外力",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "速度方向改变时法向合力可能不为零。据此可得“沿法线列合力与法向加速度关系”。"
+                "prompt_zh": "货物受到向上的支持力和向下的重力。两者在竖直方向的合力决定相对地面的加速度，不能用货物相对平台静止来判定合力为零。因此可选“支持力减去重力，等于货物质量乘竖直加速度”。"
               }
             ]
           },
@@ -6253,9 +6253,9 @@
             "step_index": 2,
             "kc_id": "h_phys.u02.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "它给平台的压力大小怎样？",
+            "prompt_zh": "货物对平台的压力与货物的重力相比，大小怎样？",
             "action_zh": "根据下降减速确定竖直加速度方向，由支持力与重力之差判断压力大小。",
-            "why_zh": "支持力大于重力产生向上的加速度，反之向下。加速度向上。",
+            "why_zh": "货物下降减速，加速度向上，支持力大于重力。货物对平台的压力与平台对货物的支持力大小相等。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6276,24 +6276,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看竖直加速度。"
+                "prompt_zh": "先看相对地面的速度怎样变化，再把受力对象换到平台。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "匀速上升有没有加速度？",
+                "prompt_zh": "接触处的一对作用力和反作用力怎样比较？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有",
-                  "无"
+                  "大小相等，方向相同",
+                  "大小相等，方向相反"
                 ],
-                "sub_expected": "无",
+                "sub_expected": "大小相等，方向相反",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "支持力大于重力产生向上的加速度，反之向下。加速度向上。据此可得“比货物重力大”。"
+                "prompt_zh": "货物下降减速，加速度向上，支持力大于重力。货物对平台的压力与平台对货物的支持力大小相等。据此可得“比货物重力大”。"
               }
             ]
           }
@@ -9673,47 +9673,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u02.t08.s4",
             "answer_type": "choice",
-            "prompt_zh": "只有重力与斜面接触力时，怎样判断能否静止？",
-            "action_zh": "比较沿坡重力分量与法向压力所允许的最大静摩擦力，保留临界相等的情形。",
-            "why_zh": "无其他外力时静止要求静摩擦因数不小于倾角正切。",
+            "prompt_zh": "水平外力参与平衡，调整后仍静止。应怎样确定实际摩擦力？",
+            "action_zh": "把水平外力和重力分别投影到斜面上，求出维持切向平衡所需的力，再核对静摩擦余量。",
+            "why_zh": "静止时摩擦力只需抵消其他力沿坡的合力。法向的压紧程度影响静摩擦上限，不能单独确定实际摩擦力。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "比较支持力和摩擦上限",
-              "B": "比较沿坡重力与静摩擦上限",
-              "C": "比较质量和坡长",
-              "D": "把重力与摩擦力直接抵消"
+              "A": "把水平外力全部算到沿坡方向，再用重力分量配平",
+              "B": "由沿坡合力为零求摩擦力，再检查它是否超过上限",
+              "C": "按调整后的正压力求最大静摩擦力，直接取该值",
+              "D": "只要重力沿坡向下，就取沿坡向上的摩擦力"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hp_static_vs_kinetic_fric",
-              "C": "hp_incline_sin_cos_swap",
+              "A": "hp_incline_sin_cos_swap",
+              "C": "hp_static_vs_kinetic_fric",
               "D": "hp_fric_dir_vs_motion_dir"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把重力分解。"
+                "prompt_zh": "在斜面上取沿坡与垂直坡面的两条轴，分别标出各个外力的投影。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "坡角增大时沿坡分量变大吗？",
+                "prompt_zh": "斜面给物体的支持力沿哪条轴？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变小",
-                  "变大"
+                  "斜面的法线",
+                  "斜面的切线"
                 ],
-                "sub_expected": "变大",
+                "sub_expected": "斜面的法线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "无其他外力时静止要求静摩擦因数不小于倾角正切。据此可得“比较沿坡重力与静摩擦上限”。"
+                "prompt_zh": "静止时摩擦力只需抵消其他力沿坡的合力。法向的压紧程度影响静摩擦上限，不能单独确定实际摩擦力。因此可选“由沿坡合力为零求摩擦力，再检查它是否超过上限”。"
               }
             ]
           },

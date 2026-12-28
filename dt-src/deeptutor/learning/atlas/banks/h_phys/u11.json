@@ -4558,18 +4558,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "理想升压器提高了电压。"
+                "prompt_zh": "先看输入端功率计测了什么，再查副边给出的两个有效值能确定什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "理想变压器提升电压时，能同时等倍增加有功功率吗？",
+                "prompt_zh": "理想变压器升高电压时，能把有功功率也提高相同的倍数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有",
-                  "没有"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5902,47 +5902,47 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "怎样判断自耦调压器是否提供了绕组之间的电气隔离？",
-            "action_zh": "追踪输入输出之间有无共用的导电绕组，区分降压和电气隔离。",
-            "why_zh": "自耦结构共用部分绕组，降压本身不能保证隔离。",
+            "prompt_zh": "铭牌已按一次值、二次值的顺序给出同一物理量的额定值。怎样把二次侧示数换算为一次值？",
+            "action_zh": "先核对单位及一次、二次的顺序，把实测值与同侧额定值对齐列比例式。",
+            "why_zh": "理想互感器的变比固定，二次侧示数占二次额定值的比例，等于一次侧实际值占一次额定值的比例。铭牌给出的同类量之比可直接用于换算。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "只看电压是不是变小",
-              "B": "看输入标称电压的数值",
-              "C": "看有没有调节旋钮",
-              "D": "看输入输出绕组是否共用导电的一段"
+              "A": "将示数乘额定二次值与一次值之比",
+              "B": "把铭牌给出的比值平方后再乘二次示数",
+              "C": "无论二次示数是多少，一次值都等于一次额定值",
+              "D": "将示数乘同类量的额定一次值与二次值之比"
             },
             "distractor_misconceptions": {
-              "A": "hp_trans_dc_or_causal_order",
-              "B": "hp_faraday_turns_n_drop",
-              "C": "domain_boundary_omitted"
+              "A": "formula_misapplied",
+              "B": "hp_trans_equiv_r_turns_sq",
+              "C": "hp_faraday_turns_n_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分电压变换和两回路的连接关系。"
+                "prompt_zh": "给两个额定值分别标出所在的一侧，再标出已知实测值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道输出电压很小，能确定设备内部两绕组的连接方式吗？",
+                "prompt_zh": "实测值恰为二次额定值时，一次值对应哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "一次额定值",
+                  "两项额定值之差"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "一次额定值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "自耦结构共用部分绕组，降压本身不能保证隔离。据此可得“看输入输出绕组是否共用导电的一段”。"
+                "prompt_zh": "理想互感器的变比固定，二次侧示数占二次额定值的比例，等于一次侧实际值占一次额定值的比例。铭牌给出的同类量之比可直接用于换算。因此可选“将示数乘同类量的额定一次值与二次值之比”。"
               }
             ]
           },
@@ -5951,7 +5951,7 @@
             "step_index": 2,
             "kc_id": "h_phys.u11.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "对应的一次量是多少？",
+            "prompt_zh": "按铭牌和本次二次侧读数，算得的一次侧有效值是多少？",
             "action_zh": "从铭牌单位确定变换的是电流还是电压，再将二次读数乘一次对二次的额定比。",
             "why_zh": "先按单位识别电流与电压，再乘铭牌给出的同类量之比。电流倍率60。",
             "checker": "choice.exact_with_misconception",
@@ -5974,7 +5974,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把同侧的额定值与对应示数对齐，辨认题给倍率的方向。"
+                "prompt_zh": "先比较二次实测值和二次额定值，再核对一次值的数量级。"
               },
               {
                 "level": 2,
