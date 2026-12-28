@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在单位阵上做一次同样的操作，比较乘积的行和列。"
+              "prompt_zh": "把目标操作先做在同阶单位阵上。检查将得到的矩阵放在哪一侧，才能让它的行组合反映到原矩阵的行。"
             },
             {
               "level": 2,
@@ -132,13 +132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对方阵 $A$ 做一次初等行变换，对应的矩阵运算是什么？",
+              "prompt_zh": "若要同时作用于原阵的每一列，且每列都实施同一个行变换，初等矩阵的阶数怎样确定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同时左右乘同一个初等阵",
-                "左乘一个初等阵"
+                "等于原阵的元素总数",
+                "等于原阵的行数，与列向量长度一致"
               ],
-              "sub_expected": "左乘一个初等阵",
+              "sub_expected": "等于原阵的行数，与列向量长度一致",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -228,7 +228,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "合法初等变换能否将一个非零行直接乘零？",
+            "point_zh": "原单位阵第二行的唯一非零元在哪一列？",
             "required": true
           },
           {
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在单位阵上做一次同样的操作，比较乘积的行和列。"
+                "prompt_zh": "找出单位阵第二行中唯一非零元的列号，再把它的倍数加进目标行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "合法初等变换能否将一个非零行直接乘零？",
+                "prompt_zh": "原单位阵第二行的唯一非零元在哪一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可，这个操作不能逆转",
-                  "可，只要该行不是第一行"
+                  "第一列，行号与非零元列号不同",
+                  "第二列，在主对角线上"
                 ],
-                "sub_expected": "不可，这个操作不能逆转",
+                "sub_expected": "第二列，在主对角线上",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在单位阵上做一次同样的操作，比较乘积的行和列。"
+                "prompt_zh": "逐列计算右乘结果，把新增非对角元所在的那一列写成原矩阵列向量的组合，核查系数三放在哪里。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把单位阵第二行的三倍加到第一行，新出现的非对角元在哪里？",
+                "prompt_zh": "右乘给出的矩阵会改动第一列吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一行第二列",
-                  "第三行第二列"
+                  "会，构造右因子时用到了第一行",
+                  "不会，右因子的第一列仍是第一个标准列向量"
                 ],
-                "sub_expected": "第一行第二列",
+                "sub_expected": "不会，右因子的第一列仍是第一个标准列向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -473,7 +473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试做操作的逆变换，分清倍乘和倍加。"
+              "prompt_zh": "比较将一个非零数乘回一和将一个加数抵消为零，所需的逆操作是否相同。"
             },
             {
               "level": 2,
@@ -527,13 +527,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么倍加阵和倍乘阵求逆时对参数的处理不同？",
+              "prompt_zh": "将第二行的三倍加到第一行后，若只想用一次行变换撤销，怎样操作？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "撤销倍加操作须减去同倍数的行，故倍加阵的逆是 $E(i,j(-k))$，而倍乘阵的逆才是 $E(i(1/k))$",
-                "倍加初等矩阵不可逆，仅互换阵与倍乘阵可逆"
+                "把新第一行乘以三分之一",
+                "从新第一行减去第二行的三倍"
               ],
-              "sub_expected": "撤销倍加操作须减去同倍数的行，故倍加阵的逆是 $E(i,j(-k))$，而倍乘阵的逆才是 $E(i(1/k))$",
+              "sub_expected": "从新第一行减去第二行的三倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -623,7 +623,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "互换两行后再交换这两行会怎样？",
+            "point_zh": "一个可逆实方阵的行列式为负，它的逆的行列式符号如何？",
             "required": true
           },
           {
@@ -661,18 +661,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试做操作的逆变换，分清倍乘和倍加。"
+                "prompt_zh": "将矩阵同它的逆相乘，再利用行列式的乘法性质，核对所得标量等式的右端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "互换两行后再交换这两行会怎样？",
+                "prompt_zh": "一个可逆实方阵的行列式为负，它的逆的行列式符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原阵整体变号",
-                  "回到原矩阵"
+                  "变为正，逆运算一定反号",
+                  "仍为负，两数乘积应为正一"
                 ],
-                "sub_expected": "回到原矩阵",
+                "sub_expected": "仍为负，两数乘积应为正一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -710,18 +710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试做操作的逆变换，分清倍乘和倍加。"
+                "prompt_zh": "先辨认三个矩阵分别对应哪种初等变换，将三个行列式相乘后再取倒数。留心某个矩阵中的负数是否真的引起变号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如何由可逆矩阵的行列式得到其逆矩阵的行列式？",
+                "prompt_zh": "矩阵 $R$ 的右上角为负四，这个数会不会改变它的行列式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取相反数",
-                  "取倒数"
+                  "会，把行列式变成负四",
+                  "不会，上三角阵对角元未变"
                 ],
-                "sub_expected": "取倒数",
+                "sub_expected": "不会，上三角阵对角元未变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -868,7 +868,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "追踪每一次左乘的先后次序。"
+              "prompt_zh": "从能否把可逆阵消成单位阵出发。把每一次行操作写作矩阵因子，再考虑如何反向恢复。"
             },
             {
               "level": 2,
@@ -922,13 +922,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "证明「可逆矩阵 $A$ 必可表为有限个初等矩阵的乘积」的核心逻辑链是哪一条？",
+              "prompt_zh": "若 $P_2P_1A=E$，其中两次操作都可逆，反解 $A$ 时逆因子的顺序是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "由 $P_s\\cdots P_1 A = E$ 直接推出 $A = P_s^{-1}\\cdots P_1^{-1}$ 且分解唯一",
-                "$A$ 可逆等价于仅经初等行变换可化为 $E$，即 $P_s\\cdots P_1 A = E$，反序求逆得 $A = P_1^{-1}\\cdots P_s^{-1}$"
+                "$P_2^{-1}P_1^{-1}$，保持操作的书写顺序",
+                "$P_1^{-1}P_2^{-1}$，按乘积求逆反序排列"
               ],
-              "sub_expected": "$A$ 可逆等价于仅经初等行变换可化为 $E$，即 $P_s\\cdots P_1 A = E$，反序求逆得 $A = P_1^{-1}\\cdots P_s^{-1}$",
+              "sub_expected": "$P_1^{-1}P_2^{-1}$，按乘积求逆反序排列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1018,7 +1018,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "不同的初等矩阵乘积能否得到同一方阵？",
+            "point_zh": "若 $X$ 为二行三列，$A$ 为三阶，转置后未知阵的形状怎样？",
             "required": true
           },
           {
@@ -1056,18 +1056,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "追踪每一次左乘的先后次序。"
+                "prompt_zh": "将整个乘积视为转置的对象，逐个跟踪原左因子与原右因子处在的新位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不同的初等矩阵乘积能否得到同一方阵？",
+                "prompt_zh": "若 $X$ 为二行三列，$A$ 为三阶，转置后未知阵的形状怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以插入互为逆的两个因子",
-                  "任何分解都唯一"
+                  "三行二列，行列互换",
+                  "二行三列，方阵系数会保持未知阵原状"
                 ],
-                "sub_expected": "可以插入互为逆的两个因子",
+                "sub_expected": "三行二列，行列互换",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1105,18 +1105,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "追踪每一次左乘的先后次序。"
+                "prompt_zh": "用同一串行变换将转置后的系数阵化成单位阵，同时作用到右端。读出矩阵后，检查它对应的是哪个未知量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 $XA=B$ 变成适合按行消元的方程，应当怎样转置？",
+                "prompt_zh": "若已解得 $X^T=C$，怎样得到 $X$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$A^TX^T=B^T$",
-                  "仅转置左边得到 $A^TX^T=B$"
+                  "将 $C$ 转置，恢复原行列顺序",
+                  "将 $C$ 求逆，转置和求逆总相同"
                 ],
-                "sub_expected": "$A^TX^T=B^T$",
+                "sub_expected": "将 $C$ 转置，恢复原行列顺序",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1263,7 +1263,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别在单位阵上撤销三类操作。"
+              "prompt_zh": "在单位阵中分别写出目标行与来源行的唯一非零位置。观察非零倍的来源行会给目标行的哪一列增加一个数。"
             },
             {
               "level": 2,
@@ -1317,13 +1317,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "由单位阵实施一次行倍加后，哪处元素改变？",
+              "prompt_zh": "对同一行先乘非零实数 $k$，再乘 $h$，什么条件能恢复单位阵原行？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "目标行与来源行号所定的非对角位置",
-                "两个被涉及的对角元"
+                "$h+k=0$，两次缩放相加抵消",
+                "$hk=1$，缩放因子的乘积为一"
               ],
-              "sub_expected": "目标行与来源行号所定的非对角位置",
+              "sub_expected": "$hk=1$，缩放因子的乘积为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1413,7 +1413,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "对换两行一次再做一次异行倍加，行列式的总因子是什么？",
+            "point_zh": "第 $i$ 行缩放后，在原来的零位置上能产生新的非零元吗？",
             "required": true
           },
           {
@@ -1451,18 +1451,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别在单位阵上撤销三类操作。"
+                "prompt_zh": "把主对角线按是否落在缩放行内分组，观察没参与操作的那些标准基行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对换两行一次再做一次异行倍加，行列式的总因子是什么？",
+                "prompt_zh": "第 $i$ 行缩放后，在原来的零位置上能产生新的非零元吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+1$，认为两次操作都能使符号反转",
-                  "$-1$，只有对换引起变号"
+                  "能，整行的每个数都变成缩放倍数",
+                  "不能，零乘任意实数仍为零"
                 ],
-                "sub_expected": "$-1$，只有对换引起变号",
+                "sub_expected": "不能，零乘任意实数仍为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1500,18 +1500,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别在单位阵上撤销三类操作。"
+                "prompt_zh": "按对角阵的行列式公式计算，数清对角线上有几个因子真正依赖参数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个单位阵只将第 $i$ 行缩放，主对角其他位置各是多少？",
+                "prompt_zh": "若只缩放单位阵的一行，变换后的矩阵仍是对角阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取缩放倍数的倒数",
-                  "保持一"
+                  "不是，缩放行会在整列上添入非零元素",
+                  "是，非对角位置仍然为零"
                 ],
-                "sub_expected": "保持一",
+                "sub_expected": "是，非对角位置仍然为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2272,18 +2272,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐次记下作为来源的那一行有没有先被改写。"
+              "prompt_zh": "把第一次得到的矩阵整体看成新输入。将第二次作用写在这个输入的左侧，暂时保留括号。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "给整个矩阵数乘二能否只把第一行加倍？",
+              "prompt_zh": "若左乘矩阵 $P$ 改变了第一行，第二步 $Q$ 又用到第一行，应读哪一行？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只处理首行即可",
-                "应逐个元素乘二"
+                "第一次操作后的新第一行",
+                "必须始终读原来的第一行"
               ],
-              "sub_expected": "应逐个元素乘二",
+              "sub_expected": "第一次操作后的新第一行",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2326,13 +2326,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两次左乘的操作先用 $P$，再用 $Q$，原矩阵为 $M$，结果怎样记？",
+              "prompt_zh": "两次倍加的目标行和来源行互换时，能直接将两个倍数合并吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(MP)Q$",
-                "$Q(PM)$"
+                "总可以，倍加都只相当于加上两个数",
+                "通常不能，第二次的来源行可能已经被修改"
               ],
-              "sub_expected": "$Q(PM)$",
+              "sub_expected": "通常不能，第二次的来源行可能已经被修改",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2422,7 +2422,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "给整个矩阵数乘二能否只把第一行加倍？",
+            "point_zh": "先把第二行的两倍加进第一行，第二行本身怎样变化？",
             "required": true
           },
           {
@@ -2460,18 +2460,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐次记下作为来源的那一行有没有先被改写。"
+                "prompt_zh": "写出第一次修改后的两行，再核实第二次提供倍数的那一行是否也被修改。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给整个矩阵数乘二能否只把第一行加倍？",
+                "prompt_zh": "先把第二行的两倍加进第一行，第二行本身怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "应逐个元素乘二",
-                  "只处理首行即可"
+                  "保持原样，只改变了目标行",
+                  "也会被乘二，因为它提供了两倍"
                 ],
-                "sub_expected": "应逐个元素乘二",
+                "sub_expected": "保持原样，只改变了目标行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2509,18 +2509,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐次记下作为来源的那一行有没有先被改写。"
+                "prompt_zh": "先做两个内部乘积，各选一个右上角元素算出来。别忘记外部的倍数对整个乘积作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两矩阵都是把第二行的若干倍加到第一行，重复两次与什么操作相同？",
+                "prompt_zh": "在 $U(s)U(t)$ 的右上角，第一行第二个数要乘右因子的哪个数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把两个倍数的和用于一次倍加",
-                  "转化为行互换"
+                  "右上角的参数，两处上三角元要相乘",
+                  "右下角的一，与同一内侧下标配对"
                 ],
-                "sub_expected": "把两个倍数的和用于一次倍加",
+                "sub_expected": "右下角的一，与同一内侧下标配对",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2540,7 +2540,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "给整个矩阵数乘二能否只把第一行加倍？",
+          "point_zh": "若左乘矩阵 $P$ 改变了第一行，第二步 $Q$ 又用到第一行，应读哪一行？",
           "required": true
         },
         {
@@ -2667,7 +2667,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看主元位置，再看主元本身和它所在的列。"
+              "prompt_zh": "从上到下给非零行的起始位置编号，考察这些列号是否形成严格变化的序列。"
             },
             {
               "level": 2,
@@ -2721,13 +2721,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "判断行阶梯形时，比较相邻两个非零行的首非零元，位置应怎样？",
+              "prompt_zh": "若一个零行位于两个非零行中间，能否已经是行阶梯形？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "下一行的首非零元在更右侧",
-                "看两数是否相等即可"
+                "能，只需忽略零行的位置",
+                "不能，所有零行应集中在非零行下方"
               ],
-              "sub_expected": "下一行的首非零元在更右侧",
+              "sub_expected": "不能，所有零行应集中在非零行下方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2817,7 +2817,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "非主元列必须也只有一个非零元素吗？",
+            "point_zh": "没有任何非零行时，能否找到首非零元不为一的非零行？",
             "required": true
           },
           {
@@ -2855,18 +2855,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看主元位置，再看主元本身和它所在的列。"
+                "prompt_zh": "把“所有非零行都满足某条规则”改写为寻找一行违反规则的反例。检查零矩阵是否存在这样的行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非主元列必须也只有一个非零元素吗？",
+                "prompt_zh": "没有任何非零行时，能否找到首非零元不为一的非零行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "也必须是单位列",
-                  "没有这种限制"
+                  "找不到，没有需要检查主元的行",
+                  "能，任意零行都含一个等于零的主元"
                 ],
-                "sub_expected": "没有这种限制",
+                "sub_expected": "找不到，没有需要检查主元的行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2904,18 +2904,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看主元位置，再看主元本身和它所在的列。"
+                "prompt_zh": "先判断零行和主元位置的条件，再看每个主元是否为所在列的唯一非零数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩阵中没有非零行，是否可能已经是行最简形？",
+                "prompt_zh": "给出的第二个非零行的主元位于哪一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，必须至少有一个主元",
-                  "可以，零阵满足全部条件"
+                  "第三列，前两个位置都是零",
+                  "第二列，行号决定列号"
                 ],
-                "sub_expected": "可以，零阵满足全部条件",
+                "sub_expected": "第三列，前两个位置都是零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3062,7 +3062,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "给每个非零行的主元画圈，其余的列再逐一核对。"
+              "prompt_zh": "在一行里划掉开头连续的零，考察紧随这段零之后的元素。若这一行不是零行，会剩下什么？"
             },
             {
               "level": 2,
@@ -3116,13 +3116,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在非零行中哪个位置称作该阶梯行的主元？",
+              "prompt_zh": "行最简形中，一列只要含有非零元就一定是主元列吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最右侧的非零元素",
-                "从左往右的第一个非零元素"
+                "一定，每个非零列的首个非零数都是主元",
+                "不一定，非主元列也可含非零数"
               ],
-              "sub_expected": "从左往右的第一个非零元素",
+              "sub_expected": "不一定，非主元列也可含非零数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3171,11 +3171,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "一个齐次方程组经初等行变换后系数阵为 $\\begin{pmatrix}0&1&2&0&1\\\\0&0&0&1&-2\\end{pmatrix}$，哪些未知量可以作为自由变量？",
+        "stem_zh": "一个齐次方程组经初等行变换后系数阵为 $\\begin{pmatrix}0&1&2&0&1\\\\0&0&0&1&-2\\end{pmatrix}$。按从左到右的主元顺序，不交换列，并用全部非主元变量作参数。自由变量是哪几个？",
         "expected_answer": "$x_1,x_3,x_5$",
         "final_answer": "$x_1,x_3,x_5$",
-        "action_zh": "主元列为二、四，按非主元列选参，首列即使全零也对应一个自由未知量。",
-        "why_zh": "主元列为二、四，按非主元列选参，首列即使全零也对应一个自由未知量。",
+        "action_zh": "从左到右主元在第二、四列，故按题设选第一、三、五列的未知量作参数。代入可得 $x_2=-2x_3-x_5,\\ x_4=2x_5$，而 $x_1$ 任意。换一种参数化时自由分量的选择可以不同。",
+        "why_zh": "从左到右主元在第二、四列，故按题设选第一、三、五列的未知量作参数。代入可得 $x_2=-2x_3-x_5,\\ x_4=2x_5$，而 $x_1$ 任意。换一种参数化时自由分量的选择可以不同。",
         "final_options": [
           {
             "key": "A",
@@ -3212,7 +3212,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "行阶梯形一定需要先化成行最简形才可以回代吗？",
+            "point_zh": "若只给方程组增加一个原方程的副本，主元数会增加吗？",
             "required": true
           },
           {
@@ -3227,7 +3227,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u03.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "方程共有五个未知量，齐次系数阵的秩为三，主元列有多少？",
+            "prompt_zh": "先看另一个有五个未知量的齐次方程组。若它的系数阵秩为三，则主元列有多少？",
             "action_zh": "行消元后每个非零行对应一个主元，主元的总数等于秩。",
             "why_zh": "行消元后每个非零行对应一个主元，主元的总数等于秩。",
             "checker": "choice.exact_with_misconception",
@@ -3250,18 +3250,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给每个非零行的主元画圈，其余的列再逐一核对。"
+                "prompt_zh": "先算这个辅助例子的主元数。把系数阵的秩与行消元后保留的独立约束数联系起来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "行阶梯形一定需要先化成行最简形才可以回代吗？",
+                "prompt_zh": "若只给方程组增加一个原方程的副本，主元数会增加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有阶梯结构就能回代",
-                  "所有主元必须先化一"
+                  "会，每个新方程都增加一个主元",
+                  "不会，相同方程的重复不增加秩"
                 ],
-                "sub_expected": "有阶梯结构就能回代",
+                "sub_expected": "不会，相同方程的重复不增加秩",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3276,9 +3276,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u03.t03.s2",
             "answer_type": "choice",
-            "prompt_zh": "一个齐次方程组经初等行变换后系数阵为 $\\begin{pmatrix}0&1&2&0&1\\\\0&0&0&1&-2\\end{pmatrix}$，哪些未知量可以作为自由变量？",
-            "action_zh": "主元列为二、四，按非主元列选参，首列即使全零也对应一个自由未知量。",
-            "why_zh": "主元列为二、四，按非主元列选参，首列即使全零也对应一个自由未知量。",
+            "prompt_zh": "一个齐次方程组经初等行变换后系数阵为 $\\begin{pmatrix}0&1&2&0&1\\\\0&0&0&1&-2\\end{pmatrix}$。按从左到右的主元顺序，不交换列，并用全部非主元变量作参数。自由变量是哪几个？",
+            "action_zh": "从左到右主元在第二、四列，故按题设选第一、三、五列的未知量作参数。代入可得 $x_2=-2x_3-x_5,\\ x_4=2x_5$，而 $x_1$ 任意。换一种参数化时自由分量的选择可以不同。",
+            "why_zh": "从左到右主元在第二、四列，故按题设选第一、三、五列的未知量作参数。代入可得 $x_2=-2x_3-x_5,\\ x_4=2x_5$，而 $x_1$ 任意。换一种参数化时自由分量的选择可以不同。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3299,24 +3299,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给每个非零行的主元画圈，其余的列再逐一核对。"
+                "prompt_zh": "回到题目给出的两行系数，按行找主元对应的列。再列出所有未被选中的列，别漏掉整列为零的情况。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方程共有五个未知量，齐次系数阵的秩为三，主元列有多少？",
+                "prompt_zh": "若一个未知量前的系数在所有方程里都为零，它的取值有什么限制？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三列",
-                  "两列"
+                  "系数为零强迫该未知量也为零",
+                  "不受这些方程约束，可以独立选取"
                 ],
-                "sub_expected": "三列",
+                "sub_expected": "不受这些方程约束，可以独立选取",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "主元列为二、四，按非主元列选参，首列即使全零也对应一个自由未知量。 对应结论为“$x_1,x_3,x_5$”。"
+                "prompt_zh": "从左到右主元在第二、四列，故按题设选第一、三、五列的未知量作参数。代入可得 $x_2=-2x_3-x_5,\\ x_4=2x_5$，而 $x_1$ 任意。换一种参数化时自由分量的选择可以不同。 对应结论为“$x_1,x_3,x_5$”。"
               }
             ]
           }
@@ -3457,7 +3457,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区分运算路径、普通阶梯形与最终的规范结果。"
+              "prompt_zh": "按位置逐个看缩放前后的元素。非零倍的缩放能否改变一行开头连续为零的个数？"
             },
             {
               "level": 2,
@@ -3511,13 +3511,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一非零矩阵消元时，若将阶梯形的某个非零行再乘二，哪项不变？",
+              "prompt_zh": "两次行变换路径不同，能否仅凭中途矩阵不同就否定最后行最简形的唯一性？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "各主元的位置",
-                "该行所有非零元的值"
+                "不能，需比较都已达到行最简形的结果",
+                "能，中间步骤一旦不同就不可再一致"
               ],
-              "sub_expected": "各主元的位置",
+              "sub_expected": "不能，需比较都已达到行最简形的结果",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3607,7 +3607,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "行最简形唯一能推出消元路径唯一吗？",
+            "point_zh": "只知新行都是旧行的线性组合，能立刻推出哪一侧的包含关系？",
             "required": true
           },
           {
@@ -3645,18 +3645,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分运算路径、普通阶梯形与最终的规范结果。"
+                "prompt_zh": "用每个行变换的可逆性比较新旧行的张成空间。先做一次，再考虑连续操作。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "行最简形唯一能推出消元路径唯一吗？",
+                "prompt_zh": "只知新行都是旧行的线性组合，能立刻推出哪一侧的包含关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每一步都唯一",
-                  "不能，可插入互逆操作"
+                  "新行空间包含于旧行空间",
+                  "旧行空间一定严格小于新行空间"
                 ],
-                "sub_expected": "不能，可插入互逆操作",
+                "sub_expected": "新行空间包含于旧行空间",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3694,18 +3694,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分运算路径、普通阶梯形与最终的规范结果。"
+                "prompt_zh": "逐个核对两个矩阵的首非零元是否达到了规范值，再区分普通阶梯形和行最简形的要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两矩阵行等价时，为什么可比较各自的行最简形？",
+                "prompt_zh": "单行矩阵 $(2,4)$ 若要使主元归一，该怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两矩阵必互为转置",
-                  "初等行变换不会改变行空间"
+                  "两个元素一起除以二",
+                  "只把第一个元素改成一"
                 ],
-                "sub_expected": "初等行变换不会改变行空间",
+                "sub_expected": "两个元素一起除以二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4455,7 +4455,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "保留精确有理数，比较是否真正为零。"
+              "prompt_zh": "把要求写成对一个正整数的三个整除条件，再比较各素因子所需的最高次数。"
             },
             {
               "level": 2,
@@ -4509,13 +4509,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一行含 $1/2,1/3,1/4$，使这三个数同时变成整数的最小正整数倍数是多少？",
+              "prompt_zh": "若精确主元为 $1/10000$，把它改成零可能影响什么判断？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "六",
-                "十二"
+                "不会影响消元，只有绝对值大于一的数能作主元",
+                "可能改变矩阵秩，进而误判可逆性"
               ],
-              "sub_expected": "十二",
+              "sub_expected": "可能改变矩阵秩，进而误判可逆性",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4605,7 +4605,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "很小的非零分数可否先四舍五入成零再判主元？",
+            "point_zh": "若左边一行放大六倍而右边原样保留，是否仍记录了同一次缩放？",
             "required": true
           },
           {
@@ -4643,18 +4643,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "保留精确有理数，比较是否真正为零。"
+                "prompt_zh": "把左右两块拼成一条完整的方程行，想想用初等矩阵左乘时它能否只作用在其中一半。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "很小的非零分数可否先四舍五入成零再判主元？",
+                "prompt_zh": "若左边一行放大六倍而右边原样保留，是否仍记录了同一次缩放？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可能改变秩",
-                  "主元位置与舍入无关"
+                  "没有，两边对应的左乘变换不同",
+                  "记录了，单位阵一侧永远不变"
                 ],
-                "sub_expected": "可能改变秩",
+                "sub_expected": "没有，两边对应的左乘变换不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4692,18 +4692,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "保留精确有理数，比较是否真正为零。"
+                "prompt_zh": "逐行检查对角元变成一需要的倍数，然后把对应倍数施加给右半块，最后同原对角阵相乘核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $[A\\mid E]$ 的某行乘六以清分母，右半块对应行怎样处理？",
+                "prompt_zh": "对角阵求逆时，若某个对角元为零，能通过行缩放产生非零主元吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "也乘六",
-                  "仅对角位置乘六"
+                  "不能，该行全零且矩阵秩不足",
+                  "能，把这一行乘以其他对角元的积"
                 ],
-                "sub_expected": "也乘六",
+                "sub_expected": "不能，该行全零且矩阵秩不足",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5150,7 +5150,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "记录变换作用于方程还是作用于未知量的坐标。"
+              "prompt_zh": "把矩阵的一整行还原成线性方程，看看分隔线两侧的数分别起什么作用。"
             },
             {
               "level": 2,
@@ -5204,13 +5204,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "增广阵中哪一列扮演等号右侧的角色？",
+              "prompt_zh": "若只交换两个变量的系数列，读取解时需要注意什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第一个主元列",
-                "最后的常数列"
+                "方程次序变了，变量仍按原次序读取",
+                "原变量次序已经改变，必须恢复对应关系"
               ],
-              "sub_expected": "最后的常数列",
+              "sub_expected": "原变量次序已经改变，必须恢复对应关系",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5300,7 +5300,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "交换两条完整方程会改变共同解吗？",
+            "point_zh": "将 $x=2$ 的两边同时乘零会发生什么？",
             "required": true
           },
           {
@@ -5338,18 +5338,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "记录变换作用于方程还是作用于未知量的坐标。"
+                "prompt_zh": "对乘数分类讨论。若要保证放大后的等式可以还原，应能对两边再做哪一种逆操作？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交换两条完整方程会改变共同解吗？",
+                "prompt_zh": "将 $x=2$ 的两边同时乘零会发生什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等式只改变了次序",
-                  "解的分量也会互换"
+                  "新等式对任意实数都成立，失去原约束",
+                  "仍然只有二这一个解"
                 ],
-                "sub_expected": "等式只改变了次序",
+                "sub_expected": "新等式对任意实数都成立，失去原约束",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5387,18 +5387,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "记录变换作用于方程还是作用于未知量的坐标。"
+                "prompt_zh": "把候选变换逐一写回普通等式，查看系数与常数项是否按同一非零比例变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将方程两边同时乘同一实数，何时一定能逆转这一步？",
+                "prompt_zh": "若把 $2x+4y=6$ 的左边除以二、右边不变，原解 $(3,0)$ 还满足吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘数非零时",
-                  "只限乘数为正"
+                  "满足，只需左端各项比例相同",
+                  "不满足，新左端为三而右端为六"
                 ],
-                "sub_expected": "乘数非零时",
+                "sub_expected": "不满足，新左端为三而右端为六",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5850,7 +5850,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先问要保持的是秩、原变量的解还是左乘过程。"
+              "prompt_zh": "把一次列操作和其逆操作分别解释为列的线性组合，比较操作前后列空间和维数。"
             },
             {
               "level": 2,
@@ -5904,13 +5904,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只需计算矩阵的秩，为什么列变换也可以用？",
+              "prompt_zh": "若对同一个矩阵同时做初等行变换和初等列变换，行空间和列空间作为具体集合是否总都不变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行列式永远不变",
-                "可逆的列组合保持列空间维数"
+                "不保证，两侧可逆乘法保秩但可能改变这些集合",
+                "总都不变，维数相等就足够"
               ],
-              "sub_expected": "可逆的列组合保持列空间维数",
+              "sub_expected": "不保证，两侧可逆乘法保秩但可能改变这些集合",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6000,7 +6000,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "等价标准形允许在两侧各乘可逆矩阵吗？",
+            "point_zh": "在乘积 $(AQ)y$ 中，若不交换任何因子，最右边两项如何先结合？",
             "required": true
           },
           {
@@ -6038,18 +6038,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先问要保持的是秩、原变量的解还是左乘过程。"
+                "prompt_zh": "从新方程的系数阵 $AQ$ 写起，利用结合律把新未知量和右乘矩阵放在一起，再与原式对照。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等价标准形允许在两侧各乘可逆矩阵吗？",
+                "prompt_zh": "在乘积 $(AQ)y$ 中，若不交换任何因子，最右边两项如何先结合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "允许",
-                  "只允许左乘"
+                  "得到 $A(Qy)$，先将列变换矩阵作用于新向量",
+                  "得到 $A(yQ)$，将新向量写在矩阵前"
                 ],
-                "sub_expected": "允许",
+                "sub_expected": "得到 $A(Qy)$，先将列变换矩阵作用于新向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6087,18 +6087,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先问要保持的是秩、原变量的解还是左乘过程。"
+                "prompt_zh": "分别考察两种变换对秩的作用。再选一个简单的非零解，试试列变换后它的分量能否原样代入。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若对系数阵作右乘 $Q$ 的可逆列变换，把新未知量记作 $y$，怎样恢复原未知量？",
+                "prompt_zh": "对系数行 $(1,0)$ 把第一列的两倍加到第二列后，原齐次解 $(0,1)^T$ 仍是解吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x=Qy$",
-                  "必有 $x=y$"
+                  "是，矩阵的秩没有增加",
+                  "不是，新行与该向量相乘得到二"
                 ],
-                "sub_expected": "$x=Qy$",
+                "sub_expected": "不是，新行与该向量相乘得到二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6245,7 +6245,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "追踪两块同步左乘的结果，核对左块是否真的成了单位阵。"
+              "prompt_zh": "先只做一次行变换，写成左乘初等矩阵。把后续操作依次乘上去，再看右侧最初是什么矩阵。"
             },
             {
               "level": 2,
@@ -6299,13 +6299,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对 $[A\\mid E]$ 进行一连串初等行变换，右半块记录什么？",
+              "prompt_zh": "若右半块累计得到 $P$ 且左半块还不是单位阵，左半块应怎样表示？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "所有左乘的累积效果",
-                "所有右乘的累积效果"
+                "$PA$，同一串行变换从左侧作用",
+                "$AP$，行变换从右侧作用"
               ],
-              "sub_expected": "所有左乘的累积效果",
+              "sub_expected": "$PA$，同一串行变换从左侧作用",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6395,7 +6395,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "某个候选主元为零但下方有非零元时，是否可以立刻判奇异？",
+            "point_zh": "若原方阵有两条相同的行，其行列式可能等于一吗？",
             "required": true
           },
           {
@@ -6433,18 +6433,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "追踪两块同步左乘的结果，核对左块是否真的成了单位阵。"
+                "prompt_zh": "对两条重复行作差，考察它们能否分别提供两个独立的主元。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某个候选主元为零但下方有非零元时，是否可以立刻判奇异？",
+                "prompt_zh": "若原方阵有两条相同的行，其行列式可能等于一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "已足以判奇异",
-                  "应先尝试换行"
+                  "不可能，重复行使行列式为零",
+                  "可能，把其中一行乘适当的非零数即可"
                 ],
-                "sub_expected": "应先尝试换行",
+                "sub_expected": "不可能，重复行使行列式为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6482,18 +6482,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "追踪两块同步左乘的结果，核对左块是否真的成了单位阵。"
+                "prompt_zh": "左半块出现零行意味着什么秩上界？再考虑后续初等行变换是否能增大这个秩。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方阵的两行相同，经过行消元后会出现什么现象？",
+                "prompt_zh": "对三阶阵只做初等行变换，某一步左块只有两行非零，最终能否在左块得到三个主元？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "行列式一定为一",
-                  "可把一行减成全零"
+                  "不能，左块的秩至多为二且保持不变",
+                  "能，用右块的非零元补入左块"
                 ],
-                "sub_expected": "可把一行减成全零",
+                "sub_expected": "不能，左块的秩至多为二且保持不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6640,7 +6640,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出使左侧变为单位阵的操作，在右侧照做。"
+              "prompt_zh": "把两边拼成一个更宽的矩阵。用交换两行的初等矩阵作左乘时，观察乘积中整行的来源。"
             },
             {
               "level": 2,
@@ -6694,13 +6694,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "进行行交换时，右侧单位阵该做什么？",
+              "prompt_zh": "用增广阵求逆，若把一行归一化时只缩放左半行，还能直接从右半阵读取所用变换吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "整体取负",
-                "同步交换同号两行"
+                "可以，只有换行才需同步",
+                "不能，右侧缺少一次同样的缩放"
               ],
-              "sub_expected": "同步交换同号两行",
+              "sub_expected": "不能，右侧缺少一次同样的缩放",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6790,7 +6790,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "消去主元上方元素时需要同步处理右侧吗？",
+            "point_zh": "若 $P$ 是操作矩阵，执行一次行倍加后左块应写作什么？",
             "required": true
           },
           {
@@ -6828,18 +6828,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出使左侧变为单位阵的操作，在右侧照做。"
+                "prompt_zh": "把这次行操作记为左乘初等矩阵，写出化为单位阵的等式。注意原阵与变换阵各在哪一侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "消去主元上方元素时需要同步处理右侧吗？",
+                "prompt_zh": "若 $P$ 是操作矩阵，执行一次行倍加后左块应写作什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要，整行同步",
-                  "只变换左侧即可"
+                  "$A+P$，行倍加就是加一个矩阵",
+                  "$PA$，按行操作在左侧乘"
                 ],
-                "sub_expected": "需要，整行同步",
+                "sub_expected": "$PA$，按行操作在左侧乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6877,18 +6877,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出使左侧变为单位阵的操作，在右侧照做。"
+                "prompt_zh": "先确定新增的负数在目标行和来源行的哪一个交叉位置。撤销这次倍加后，到右半块读同一位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $A$ 的一次行倍加已经把它化为 $E$，它的逆与此操作的关系是什么？",
+                "prompt_zh": "原单位阵第四行含有唯一非零数一，将它加到第二行只会影响第二行的哪一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "逆就是实施这次操作的初等阵",
-                  "逆等于该初等阵的相反数"
+                  "第四列，对应来源行非零元的位置",
+                  "第二列，对应目标行号"
                 ],
-                "sub_expected": "逆就是实施这次操作的初等阵",
+                "sub_expected": "第四列，对应来源行非零元的位置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7344,7 +7344,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分“有一个为零”和“全部为零”。"
+              "prompt_zh": "从最高阶非零子式的定义出发，想想这个已知子式能提供的是上界、下界还是精确值。"
             },
             {
               "level": 2,
@@ -7398,13 +7398,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "有一个非零三阶子式时，可以立即确定什么？",
+              "prompt_zh": "若有一个非零四阶子式，能断言所有三阶子式都为零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "秩一定为三",
-                "秩至少为三"
+                "不能，按一行展开至少会出现非零三阶子式",
+                "能，不同阶的非零子式不能共存"
               ],
-              "sub_expected": "秩至少为三",
+              "sub_expected": "不能，按一行展开至少会出现非零三阶子式",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7494,7 +7494,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "零矩阵没有正阶非零子式，秩如何约定？",
+            "point_zh": "三阶单位阵取前两行、后两列，得到的二阶子阵有何特征？",
             "required": true
           },
           {
@@ -7532,18 +7532,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分“有一个为零”和“全部为零”。"
+                "prompt_zh": "找行列式容易算的简单可逆阵，故意选取行号与列号不完全对应的一个小子阵。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零矩阵没有正阶非零子式，秩如何约定？",
+                "prompt_zh": "三阶单位阵取前两行、后两列，得到的二阶子阵有何特征？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零",
-                  "一"
+                  "仍是二阶单位阵",
+                  "第一行全零，子式为零"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "第一行全零，子式为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7581,18 +7581,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分“有一个为零”和“全部为零”。"
+                "prompt_zh": "合用两个关于子式的条件来夹住秩，再判断一次交换行的变换对秩和子式符号各有什么影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三阶矩阵有一个二阶子式为零，是否能断定行列式为零？",
+                "prompt_zh": "交换首行和末行后，能否再用同一种操作恢复原阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，单位阵也有零的二阶子式",
-                  "可以，任一子式为零就降秩"
+                  "能，交换是自身的逆，不会丢失维数",
+                  "不能，行列式变号时必然损失一维"
                 ],
-                "sub_expected": "不能，单位阵也有零的二阶子式",
+                "sub_expected": "能，交换是自身的逆，不会丢失维数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7739,7 +7739,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用非零阶梯行数找秩，判解时再区分方程数和未知量数。"
+              "prompt_zh": "假设非零阶梯行的某个线性组合为零。从最靠上的非零系数开始，检查它对应的主元能否被下方抵消。"
             },
             {
               "level": 2,
@@ -7793,13 +7793,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "阶梯形的非零行为什么线性无关？",
+              "prompt_zh": "同样有三个独立方程，若把未知量由五个增至六个，且秩不变，解空间维数怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最上方的非零系数所对应行有无法抵消的主元",
-                "各行长度都不同"
+                "对齐次系统增一，额外变量未增加秩",
+                "对齐次系统减一，约束自动加强"
               ],
-              "sub_expected": "最上方的非零系数所对应行有无法抵消的主元",
+              "sub_expected": "对齐次系统增一，额外变量未增加秩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7889,7 +7889,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个非齐次方程组有自由未知量是否一定相容？",
+            "point_zh": "行消元得到的每一个主元分别约束几个主变量？",
             "required": true
           },
           {
@@ -7927,18 +7927,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用非零阶梯行数找秩，判解时再区分方程数和未知量数。"
+                "prompt_zh": "将未知量分成主元对应的和可以独立取值的两类，考虑这两类的数量与总数之间的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个非齐次方程组有自由未知量是否一定相容？",
+                "prompt_zh": "行消元得到的每一个主元分别约束几个主变量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "自由变量保证有解",
-                  "仍要排除矛盾行"
+                  "三个，因为给出的秩为三",
+                  "一个，主变量与主元位置一一对应"
                 ],
-                "sub_expected": "仍要排除矛盾行",
+                "sub_expected": "一个，主变量与主元位置一一对应",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7976,18 +7976,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用非零阶梯行数找秩，判解时再区分方程数和未知量数。"
+                "prompt_zh": "先把行满秩翻成主元数，再确定核维数。用是否还有自由分量判断是否能取得非零解。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实齐次线性方程组有五个未知数，若秩为三，解空间维数怎么计算？",
+                "prompt_zh": "齐次方程若还有一个可任意指定的自由分量，能否构造非零解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "直接等于三",
-                  "五减三"
+                  "不能，右端全零就不允许非零分量",
+                  "能，把一个自由分量指定为一后求主变量"
                 ],
-                "sub_expected": "五减三",
+                "sub_expected": "能，把一个自由分量指定为一后求主变量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8134,7 +8134,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别从原阵到新阵、从新阵回到原阵比较两次秩。"
+              "prompt_zh": "把选取原矩阵子阵的行号和列号分别列成两组。转置后按相反的角色使用这些下标，观察每组的个数。"
             },
             {
               "level": 2,
@@ -8188,13 +8188,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从非零子式看，转置会怎样改变其对应子式的阶数？",
+              "prompt_zh": "将非零实数倍矩阵再乘以原倍数的倒数，会恢复到哪一个矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "长方阵转置后没有对应子式",
-                "阶数不变，行列索引互换"
+                "原矩阵，数乘操作可逆",
+                "单位阵，数乘求倒数就是矩阵求逆"
               ],
-              "sub_expected": "阶数不变，行列索引互换",
+              "sub_expected": "原矩阵，数乘操作可逆",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8284,7 +8284,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "矩阵乘零以后还能用逆操作恢复吗？",
+            "point_zh": "为从 $PAQ$ 中先消去 $Q$，应把它的逆放在哪里？",
             "required": true
           },
           {
@@ -8322,18 +8322,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别从原阵到新阵、从新阵回到原阵比较两次秩。"
+                "prompt_zh": "保持所有因子的先后次序不动，从等式的左右两侧分别消去相邻因子，检查形状是否仍相容。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩阵乘零以后还能用逆操作恢复吗？",
+                "prompt_zh": "为从 $PAQ$ 中先消去 $Q$，应把它的逆放在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通常不可",
-                  "再乘负一就能恢复"
+                  "最左端，从左跨过另外两个因子",
+                  "最右端，直接与 $Q$ 相乘"
                 ],
-                "sub_expected": "通常不可",
+                "sub_expected": "最右端，直接与 $Q$ 相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8371,18 +8371,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别从原阵到新阵、从新阵回到原阵比较两次秩。"
+                "prompt_zh": "利用乘积秩不超过任一因子的秩，先比较新秩与旧秩，再利用可逆性反过来比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由 $B=PAQ$ 且 $P,Q$ 可逆，如何恢复 $A$？",
+                "prompt_zh": "若左乘的矩阵不可逆，乘积秩不超过原秩的结论还成立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P^{-1}BQ^{-1}$",
-                  "$Q^{-1}BP^{-1}$"
+                  "仍然成立，线性映射不能增加列空间的维数",
+                  "不再成立，左乘零矩阵就能增加秩"
                 ],
-                "sub_expected": "$P^{-1}BQ^{-1}$",
+                "sub_expected": "仍然成立，线性映射不能增加列空间的维数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8529,7 +8529,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先数不同的主元列，再与非零阶梯行核对。"
+              "prompt_zh": "回忆读出主元个数需要哪些位置关系，检查把主元化一以及清掉上方元素是否也必须。"
             },
             {
               "level": 2,
@@ -8583,13 +8583,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当目标只是求秩时，做到哪一步通常就能停止？",
+              "prompt_zh": "一个阶梯阵的非零行数超过列数可能吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "已得到行阶梯形并数清非零行",
-                "只需出现一个非零元"
+                "可能，只需原阵行数大于列数",
+                "不可能，不同主元占据不同列"
               ],
-              "sub_expected": "已得到行阶梯形并数清非零行",
+              "sub_expected": "不可能，不同主元占据不同列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8679,7 +8679,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "矩阵尚未消元时能直接把非零行数当秩吗？",
+            "point_zh": "行最简形的一行若为 $(0,1,0,-1)$，各项之和等于零会影响其主元吗？",
             "required": true
           },
           {
@@ -8717,18 +8717,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先数不同的主元列，再与非零阶梯行核对。"
+                "prompt_zh": "把零行和含有主元的行分开，只统计提供独立约束的那些行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩阵尚未消元时能直接把非零行数当秩吗？",
+                "prompt_zh": "行最简形的一行若为 $(0,1,0,-1)$，各项之和等于零会影响其主元吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要没有零行就能",
-                  "不行，非零行可相关"
+                  "不影响，第二个位置仍然是主元",
+                  "会，行和为零就应当整行删去"
                 ],
-                "sub_expected": "不行，非零行可相关",
+                "sub_expected": "不影响，第二个位置仍然是主元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8766,18 +8766,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先数不同的主元列，再与非零阶梯行核对。"
+                "prompt_zh": "在题设矩阵中标出所有主元列。核维数要从列数出发，和非零行数分别核算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在一个四阶矩阵的行最简形中，有一行全零且其余三行非零，哪些行计入秩？",
+                "prompt_zh": "第四列非零就能保证第四列也含有主元吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有四行",
-                  "三条非零行"
+                  "能，任何非零列都单独提供一个新主元",
+                  "不能，前几列已经占据各非零行的首非零位置"
                 ],
-                "sub_expected": "三条非零行",
+                "sub_expected": "不能，前几列已经占据各非零行的首非零位置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8924,7 +8924,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求行列式的全部实零点，再在每个零点查非零元。"
+              "prompt_zh": "先由这个固定元素给出秩的下界。二阶矩阵仅剩哪两种秩需要区分？"
             },
             {
               "level": 2,
@@ -8978,13 +8978,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对二阶方阵，若已有一个元素恒为一，怎样用行列式分类判秩？",
+              "prompt_zh": "若行列式是含参二次多项式且有两个不同实根，只检验其中一个是否足够完成全参数分类？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行列式为零就一定秩为零",
-                "只需再辨别行列式是否为零"
+                "足够，两点必有完全相同的矩阵",
+                "不够，另一个根处也须单独判断"
               ],
-              "sub_expected": "只需再辨别行列式是否为零",
+              "sub_expected": "不够，另一个根处也须单独判断",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9074,7 +9074,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "某个元素恰好为零时，是否必有零行？",
+            "point_zh": "若两列成比例，它们构成的平行四边形有何特征？",
             "required": true
           },
           {
@@ -9112,18 +9112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求行列式的全部实零点，再在每个零点查非零元。"
+                "prompt_zh": "要同时检验两列能否构成平面中的一组基，可从它们张成的平行四边形入手。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某个元素恰好为零时，是否必有零行？",
+                "prompt_zh": "若两列成比例，它们构成的平行四边形有何特征？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还要看同行的其他元素",
-                  "自动整行归零"
+                  "面积为零，两个方向未能张成平面",
+                  "面积一定为一，因为比例已确定"
                 ],
-                "sub_expected": "还要看同行的其他元素",
+                "sub_expected": "面积为零，两个方向未能张成平面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9161,18 +9161,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求行列式的全部实零点，再在每个零点查非零元。"
+                "prompt_zh": "写出两个对角线乘积之差。分别检查指定参数和所有可能使其为零的参数，再排除秩为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检验二阶阵在给定参数处是否满秩，应把参数代入哪一项作决定性检验？",
+                "prompt_zh": "所给矩阵中哪个性质能对所有实参数同时排除零阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条对角线乘积之差",
-                  "右下角元素"
+                  "非对角元始终为一",
+                  "两个主对角元始终非零"
                 ],
-                "sub_expected": "两条对角线乘积之差",
+                "sub_expected": "非对角元始终为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9623,7 +9623,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从变换两侧的可逆因子之间有无额外关系入手。"
+              "prompt_zh": "分别查看原矩阵的左端和右端，用内侧维数确定两边方阵的大小。"
             },
             {
               "level": 2,
@@ -9677,13 +9677,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在 $PAQ=B$ 中，若 $A$ 为三行五列矩阵，左右两个可逆方阵的阶数依次应是多少？",
+              "prompt_zh": "若两个矩阵等价，左右两侧的可逆因子必须互为逆矩阵吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "五和三",
-                "三和五"
+                "必须，否则等价变换不保秩",
+                "不必，等价允许独立选择这两个因子"
               ],
-              "sub_expected": "三和五",
+              "sub_expected": "不必，等价允许独立选择这两个因子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9773,7 +9773,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "矩形阵做可逆两侧乘法能否改变行数？",
+            "point_zh": "若 $Q=P^{-1}$，那么 $\\det P\\det Q$ 等于什么？",
             "required": true
           },
           {
@@ -9811,18 +9811,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从变换两侧的可逆因子之间有无额外关系入手。"
+                "prompt_zh": "对照等价、相似与合同的定义，在两边同时取行列式，检查左右两因子的行列式何时必然抵消。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩形阵做可逆两侧乘法能否改变行数？",
+                "prompt_zh": "若 $Q=P^{-1}$，那么 $\\det P\\det Q$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "行数可随秩降低"
+                  "一，可逆矩阵的行列式与其倒数相乘",
+                  "零，左右两因子一正一负"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "一，可逆矩阵的行列式与其倒数相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9860,18 +9860,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从变换两侧的可逆因子之间有无额外关系入手。"
+                "prompt_zh": "先寻找可逆实对角阵，使其转置与自身之积等于目标阵。再分别检查相似、等价所需的不变量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若等价的两个方阵行列式不同，能立即排除什么关系？",
+                "prompt_zh": "对角阵 $D=\\operatorname{diag}(t,1)$ 的 $D^T D$ 第一个对角元是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相似",
-                  "具有相同的秩"
+                  "$2t$，两个对角元相加",
+                  "$t^2$，第一个分量与自身相乘"
                 ],
-                "sub_expected": "相似",
+                "sub_expected": "$t^2$，第一个分量与自身相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10322,7 +10322,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先查内维是否为秩，再查两个因子能否乘回原矩阵。"
+              "prompt_zh": "想象把一个位于纵轴上的非零列做一次行交换，比较新旧列张成的具体直线和它们的维数。"
             },
             {
               "level": 2,
@@ -10376,13 +10376,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从行化简得到的主元列编号返回原矩阵时，为什么不能直接拿化简后的列作原列空间的基？",
+              "prompt_zh": "二行三列矩阵秩为一，若内维正好等于秩，右因子该有几行？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原矩阵的列必定两两正交",
-                "行操作可能改变具体的列空间"
+                "一行，与左因子的列数相同",
+                "两行，等于原矩阵的行数"
               ],
-              "sub_expected": "行操作可能改变具体的列空间",
+              "sub_expected": "一行，与左因子的列数相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10472,7 +10472,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "分解中的列满秩因子一定是方阵吗？",
+            "point_zh": "若右因子的某列是第一个标准列向量，乘积对应列取何值？",
             "required": true
           },
           {
@@ -10510,18 +10510,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查内维是否为秩，再查两个因子能否乘回原矩阵。"
+                "prompt_zh": "把右因子按列展开，观察每一列左乘第一个矩阵后怎样由后者各列组合而成。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分解中的列满秩因子一定是方阵吗？",
+                "prompt_zh": "若右因子的某列是第一个标准列向量，乘积对应列取何值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "行数可以大于列数",
-                  "只能是方阵"
+                  "左因子的第一列，其他列权重为零",
+                  "左因子的第一行，标准列向量选行"
                 ],
-                "sub_expected": "行数可以大于列数",
+                "sub_expected": "左因子的第一列，其他列权重为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10559,18 +10559,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查内维是否为秩，再查两个因子能否乘回原矩阵。"
+                "prompt_zh": "从行最简形中读出主元列号，回到原矩阵取对应列，再求另外两列相对它的倍数。最后把两个因子乘回。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乘回两个因子时，第二个因子的第 $j$ 列充当什么角色？",
+                "prompt_zh": "这里原阵第二列与第一列满足什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "给出第 $j$ 个原列的组合系数",
-                  "必等于第 $j$ 个原列"
+                  "第二列与第一列线性无关",
+                  "第二列是第一列的二倍"
                 ],
-                "sub_expected": "给出第 $j$ 个原列的组合系数",
+                "sub_expected": "第二列是第一列的二倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10717,7 +10717,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把 $A$ 限制在 $B$ 的像上，看哪些方向会被送入零。"
+              "prompt_zh": "将两个不同的输入作差。若它们的像相同，这个非零差向量与各列的线性无关性是否相容？"
             },
             {
               "level": 2,
@@ -10771,13 +10771,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $A$ 列满秩，映射 $x\\mapsto Ax$ 有什么性质？",
+              "prompt_zh": "若 $A$ 有一个非零核向量，所有以该向量为列的非空矩阵 $B$ 满足什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "单射，线性无关向量组映后仍无关",
-                "一定满射到全部目标空间"
+                "乘积一定与右因子有相同的正秩",
+                "乘积为零而右因子不为零"
               ],
-              "sub_expected": "单射，线性无关向量组映后仍无关",
+              "sub_expected": "乘积为零而右因子不为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10867,7 +10867,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "左乘会使原来线性相关的列变得无关吗？",
+            "point_zh": "将五维列向量送入题设的 $B$ 后，结果有几个坐标？",
             "required": true
           },
           {
@@ -10905,18 +10905,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把 $A$ 限制在 $B$ 的像上，看哪些方向会被送入零。"
+                "prompt_zh": "先用每列的长度判断输出属于哪个空间，再看最多有多少个独立的输出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "左乘会使原来线性相关的列变得无关吗？",
+                "prompt_zh": "将五维列向量送入题设的 $B$ 后，结果有几个坐标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要乘可逆阵就行",
-                  "原依赖关系仍成立"
+                  "三个，来自三条行与输入的内积",
+                  "五个，像和原向量的长度总相同"
                 ],
-                "sub_expected": "原依赖关系仍成立",
+                "sub_expected": "三个，来自三条行与输入的内积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10954,18 +10954,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把 $A$ 限制在 $B$ 的像上，看哪些方向会被送入零。"
+                "prompt_zh": "把连乘拆成两次映射。考察第一个作用后得到的子空间，在第二个映射下会不会损失独立方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $B$ 为三行五列且秩为二，$B$ 的像位于哪个空间，维数为多少？",
+                "prompt_zh": "四行三列矩阵秩为三，它的齐次方程有非零输入吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三维空间中的一条直线",
-                  "三维空间中的二维子空间"
+                  "没有，三列线性无关",
+                  "有，因为行数超过列数"
                 ],
-                "sub_expected": "三维空间中的二维子空间",
+                "sub_expected": "没有，三列线性无关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11112,18 +11112,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用张成空间的维数估计，再检查达到界限所需的条件。"
+              "prompt_zh": "将拼接矩阵右乘的系数列沿分界点拆段，分别看两组原列对最终结果的贡献。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个列空间重合时，拼接会使秩相加吗？",
+              "prompt_zh": "两个列空间相同且均为一维，水平拼接后列空间的维数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定会翻倍",
-                "正秩时不会，仍等于原秩"
+                "变成二，每组增加一维",
+                "仍为一，未引入额外方向"
               ],
-              "sub_expected": "正秩时不会，仍等于原秩",
+              "sub_expected": "仍为一，未引入额外方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11166,13 +11166,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水平拼接 $A,B$ 后，其列空间是什么？",
+              "prompt_zh": "若两个列空间只共有零向量，它们的和空间维数怎样计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两列空间必为直和",
-                "两列空间之和"
+                "只取两个维数中较大的数",
+                "两个维数相加，交空间维数为零"
               ],
-              "sub_expected": "两列空间之和",
+              "sub_expected": "两个维数相加，交空间维数为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11262,7 +11262,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个列空间重合时，拼接会使秩相加吗？",
+            "point_zh": "若 $Ax$ 的坐标为 $u,v$，它与自身的内积应是哪一项？",
             "required": true
           },
           {
@@ -11300,18 +11300,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用张成空间的维数估计，再检查达到界限所需的条件。"
+                "prompt_zh": "用转置的反序法则将左端写成一个向量与它自身的内积，再考虑实数域上内积的性质。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个列空间重合时，拼接会使秩相加吗？",
+                "prompt_zh": "若 $Ax$ 的坐标为 $u,v$，它与自身的内积应是哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正秩时不会，仍等于原秩",
-                  "一定会翻倍"
+                  "$u+v$，只把坐标相加",
+                  "$u^2+v^2$，两个坐标平方相加"
                 ],
-                "sub_expected": "正秩时不会，仍等于原秩",
+                "sub_expected": "$u^2+v^2$，两个坐标平方相加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11349,18 +11349,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用张成空间的维数估计，再检查达到界限所需的条件。"
+                "prompt_zh": "先对照两个齐次方程的解集，再利用它们的未知量数相同。转置部分可用非零子式或行列秩关系判断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在实数域，若 $A^TAx=0$，再左乘 $x^T$ 会得到哪个非负量为零？",
+                "prompt_zh": "若 $Ax=0$，再左乘 $A^T$ 是否要求它可逆？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\|Ax\\|^2$",
-                  "$A^TA$ 的迹"
+                  "不要求，任意相容矩阵都把零向量送到零",
+                  "要求，否则乘出的式子没有意义"
                 ],
-                "sub_expected": "$\\|Ax\\|^2$",
+                "sub_expected": "不要求，任意相容矩阵都把零向量送到零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11380,7 +11380,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "两个列空间重合时，拼接会使秩相加吗？",
+          "point_zh": "两个列空间相同且均为一维，水平拼接后列空间的维数是多少？",
           "required": true
         },
         {
@@ -11826,7 +11826,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从每个对角块选独立列，再看其余列能否补充新方向。"
+              "prompt_zh": "沿着左侧块列从上往下读，检查穿过水平分界线后进入哪个块。"
             },
             {
               "level": 2,
@@ -11880,13 +11880,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分块上三角阵 $\\begin{pmatrix}A&C\\\\O&B\\end{pmatrix}$ 中，从左块列选出的列，其下半段有何特点？",
+              "prompt_zh": "分块对角阵的两组列分别支撑在前后两段坐标上，它们张成的空间共有哪类向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "逐列等于 $B$ 的列",
-                "全部为零"
+                "包含两块的所有列向量，因块大小相同",
+                "只有零向量，两段非零位置不重叠"
               ],
-              "sub_expected": "全部为零",
+              "sub_expected": "只有零向量，两段非零位置不重叠",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11976,7 +11976,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "右上块为零时，两组对角块的列空间落在相同坐标段吗？",
+            "point_zh": "输入向量的后一组坐标全为零时，矩阵 $M$ 把它送到哪里？",
             "required": true
           },
           {
@@ -12014,18 +12014,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从每个对角块选独立列，再看其余列能否补充新方向。"
+                "prompt_zh": "把输入列向量按两组坐标写下，逐块相乘，检查哪一组坐标对结果还有影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "右上块为零时，两组对角块的列空间落在相同坐标段吗？",
+                "prompt_zh": "输入向量的后一组坐标全为零时，矩阵 $M$ 把它送到哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "落在不同坐标段",
-                  "必为同一空间"
+                  "送回该输入，前一组坐标原样保留",
+                  "送到零向量，前一组坐标对应的块列全零"
                 ],
-                "sub_expected": "落在不同坐标段",
+                "sub_expected": "送到零向量，前一组坐标对应的块列全零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12063,18 +12063,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从每个对角块选独立列，再看其余列能否补充新方向。"
+                "prompt_zh": "利用唯一非零块的可逆性数出独立输出方向，然后单独考察左乘初等阵能否改变这些方向的个数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个对角块都为零时，整个上三角分块阵的像来自何处？",
+                "prompt_zh": "左乘一个初等矩阵，原来的线性无关列会不会变成相关列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "由右上块作用于后一组坐标产生",
-                  "来自左下块"
+                  "会，只要行被换过次序",
+                  "不会，若存在相关式可用逆操作还原"
                 ],
-                "sub_expected": "由右上块作用于后一组坐标产生",
+                "sub_expected": "不会，若存在相关式可用逆操作还原",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12221,7 +12221,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "以乘法公共维数为中间空间的维数，估计最多损失多少维。"
+              "prompt_zh": "把整个乘积看作先作用右因子、再作用左因子。对中间向量列出来源与去向两个条件。"
             },
             {
               "level": 2,
@@ -12275,13 +12275,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在 $AB$ 中，$B$ 的像中哪些向量被 $A$ 映为零？",
+              "prompt_zh": "若用秩不等式得到的下界小于零，应怎样同秩的定义配合？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "像与 $A$ 的核的交集",
-                "$A$ 的像中所有向量"
+                "再取零与该下界中较大者",
+                "允许秩取这个负数，只要维数相容"
               ],
-              "sub_expected": "像与 $A$ 的核的交集",
+              "sub_expected": "再取零与该下界中较大者",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12330,11 +12330,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "$A$ 有六列且秩为四，$B$ 有六行，$AB=O$。$B$ 的秩至多为多少，且这个界可达？",
+        "stem_zh": "实矩阵 $A$ 有六列且秩为四。允许 $B$ 取任意列数的六行实矩阵，要求 $AB=O$。能达到的 $B$ 的最大秩是多少？",
         "expected_answer": "二",
         "final_answer": "二",
-        "action_zh": "$A$ 的核为二维，$B$ 的列必须落入其中。取这二维空间的一组基作 $B$ 的两列就能取等。",
-        "why_zh": "$A$ 的核为二维，$B$ 的列必须落入其中。取这二维空间的一组基作 $B$ 的两列就能取等。",
+        "action_zh": "$B$ 的每一列均在 $A$ 的核中。核维数为 $6-4=2$，因此 $r(B)\\le2$。取该核的一组基组成六行两列的 $B$ 就能达到二。若另有限制只有一列，则秩至多为一。",
+        "why_zh": "$B$ 的每一列均在 $A$ 的核中。核维数为 $6-4=2$，因此 $r(B)\\le2$。取该核的一组基组成六行两列的 $B$ 就能达到二。若另有限制只有一列，则秩至多为一。",
         "final_options": [
           {
             "key": "A",
@@ -12371,7 +12371,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "矩阵的秩下界是负数时，能否实际取负秩？",
+            "point_zh": "一个二维线性空间里能否容下三个线性无关向量？",
             "required": true
           },
           {
@@ -12386,9 +12386,9 @@
             "step_index": 1,
             "kc_id": "u_linalg.u03.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "若 $AB=O$ 而 $B$ 的秩为三，$A$ 的核维数至少为多少？",
-            "action_zh": "三个独立的像方向都要落入核里，可能还有更多核向量。",
-            "why_zh": "三个独立的像方向都要落入核里，可能还有更多核向量。",
+            "prompt_zh": "先独立考虑两个相容的实矩阵 $C,D$。若 $CD=O$ 且 $D$ 的秩为三，仅凭这些条件能保证 $C$ 的核维数至少为多少？",
+            "action_zh": "乘积为零表明 $D$ 的每列都被 $C$ 送到零。三个独立方向全部落入核中。取 $D$ 为三阶单位阵、$C$ 为三阶零阵即可取到下界。",
+            "why_zh": "乘积为零表明 $D$ 的每列都被 $C$ 送到零。三个独立方向全部落入核中。取 $D$ 为三阶单位阵、$C$ 为三阶零阵即可取到下界。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -12409,24 +12409,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "以乘法公共维数为中间空间的维数，估计最多损失多少维。"
+                "prompt_zh": "将等式逐列拆开。考察右因子列空间的一组基，在左因子作用下是否仍能保留非零坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩阵的秩下界是负数时，能否实际取负秩？",
+                "prompt_zh": "一个二维线性空间里能否容下三个线性无关向量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "下界即为秩",
-                  "秩另有零下界"
+                  "能，空间内向量有无限多个",
+                  "不能，独立组大小不超过维数"
                 ],
-                "sub_expected": "秩另有零下界",
+                "sub_expected": "不能，独立组大小不超过维数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "三个独立的像方向都要落入核里，可能还有更多核向量。 对应结论为“三”。"
+                "prompt_zh": "乘积为零表明 $D$ 的每列都被 $C$ 送到零。三个独立方向全部落入核中。取 $D$ 为三阶单位阵、$C$ 为三阶零阵即可取到下界。 对应结论为“三”。"
               }
             ]
           },
@@ -12435,9 +12435,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u03.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "$A$ 有六列且秩为四，$B$ 有六行，$AB=O$。$B$ 的秩至多为多少，且这个界可达？",
-            "action_zh": "$A$ 的核为二维，$B$ 的列必须落入其中。取这二维空间的一组基作 $B$ 的两列就能取等。",
-            "why_zh": "$A$ 的核为二维，$B$ 的列必须落入其中。取这二维空间的一组基作 $B$ 的两列就能取等。",
+            "prompt_zh": "实矩阵 $A$ 有六列且秩为四。允许 $B$ 取任意列数的六行实矩阵，要求 $AB=O$。能达到的 $B$ 的最大秩是多少？",
+            "action_zh": "$B$ 的每一列均在 $A$ 的核中。核维数为 $6-4=2$，因此 $r(B)\\le2$。取该核的一组基组成六行两列的 $B$ 就能达到二。若另有限制只有一列，则秩至多为一。",
+            "why_zh": "$B$ 的每一列均在 $A$ 的核中。核维数为 $6-4=2$，因此 $r(B)\\le2$。取该核的一组基组成六行两列的 $B$ 就能达到二。若另有限制只有一列，则秩至多为一。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -12458,24 +12458,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "以乘法公共维数为中间空间的维数，估计最多损失多少维。"
+                "prompt_zh": "回到原来的六维输入空间。先算核维数，再把适当向量排成右矩阵的列，检验所估上界能否达到。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $AB=O$ 而 $B$ 的秩为三，$A$ 的核维数至少为多少？",
+                "prompt_zh": "若把核空间的一组基按列排入右因子，乘积的各列怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恰为二",
-                  "三"
+                  "全为零，基向量逐个被左矩阵消去",
+                  "必是单位阵各列，基向量本身非零"
                 ],
-                "sub_expected": "三",
+                "sub_expected": "全为零，基向量逐个被左矩阵消去",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$A$ 的核为二维，$B$ 的列必须落入其中。取这二维空间的一组基作 $B$ 的两列就能取等。 对应结论为“二”。"
+                "prompt_zh": "$B$ 的每一列均在 $A$ 的核中。核维数为 $6-4=2$，因此 $r(B)\\le2$。取该核的一组基组成六行两列的 $B$ 就能达到二。若另有限制只有一列，则秩至多为一。 对应结论为“二”。"
               }
             ]
           }
@@ -12616,7 +12616,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看最高阶非零子式，再用乘积约束伴随阵的列。"
+              "prompt_zh": "把定义域的维数分成映射后保留的独立方向数和被消去的独立方向数。"
             },
             {
               "level": 2,
@@ -12670,13 +12670,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $A$ 为 $n\\ge2$ 阶方阵且 $r(A)=n-1$，核空间有几维？",
+              "prompt_zh": "若 $M$ 奇异且 $MM^*=O$，那么 $M^*$ 的列一定属于什么空间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n$ 维",
-                "一维"
+                "$M$ 列空间中的非零部分",
+                "$M$ 的核，每一列都满足齐次方程"
               ],
-              "sub_expected": "一维",
+              "sub_expected": "$M$ 的核，每一列都满足齐次方程",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12766,7 +12766,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若每个 $n-1$ 阶子式都为零，经典伴随阵有什么特点？",
+            "point_zh": "首末列交换后，所有列所张成的空间怎样变化？",
             "required": true
           },
           {
@@ -12804,18 +12804,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看最高阶非零子式，再用乘积约束伴随阵的列。"
+                "prompt_zh": "把交换列解释成一次可逆的变量置换。比较置换前后的最大线性无关列组大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若每个 $n-1$ 阶子式都为零，经典伴随阵有什么特点？",
+                "prompt_zh": "首末列交换后，所有列所张成的空间怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "全为零",
-                  "一定是单位阵"
+                  "完全相同，同一组向量只换了次序",
+                  "少一维，第一列被丢弃"
                 ],
-                "sub_expected": "全为零",
+                "sub_expected": "完全相同，同一组向量只换了次序",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12853,18 +12853,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看最高阶非零子式，再用乘积约束伴随阵的列。"
+                "prompt_zh": "检查交换后是否还存在非零的四阶子式，再用矩阵与伴随阵的乘积确定伴随阵各列所在的空间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅对原阵交换两列，确定伴随矩阵的秩前，需怎样更新原阵的秩？",
+                "prompt_zh": "五阶阵的一个四阶子式非零，对伴随阵能立即说明什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原秩保持",
-                  "原秩减一"
+                  "伴随阵至少有四个独立列",
+                  "至少有一个非零元，符号和转置不会消去它"
                 ],
-                "sub_expected": "原秩保持",
+                "sub_expected": "至少有一个非零元，符号和转置不会消去它",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13011,7 +13011,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试着从零积得秩和的上界，再找满秩的和或差。"
+              "prompt_zh": "取一个对角阵，在对角线上放入两种不同的实数，使每个对角元都等于自己的平方。"
             },
             {
               "level": 2,
@@ -13065,13 +13065,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么不能从 $A(E-A)=O$ 直接断定 $A$ 为零阵或单位阵？",
+              "prompt_zh": "若 $UV=O$ 且中间空间为 $n$ 维，右因子列空间与左因子核怎样比较？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "非零矩阵也可能互为零因子",
-                "矩阵乘法不满足结合律"
+                "前者包含于后者，故其维数至多为 $n-r(U)$",
+                "前者包含后者，维数至少为 $n-r(U)$"
               ],
-              "sub_expected": "非零矩阵也可能互为零因子",
+              "sub_expected": "前者包含于后者，故其维数至多为 $n-r(U)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13161,7 +13161,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "秩满足怎样的加法界？",
+            "point_zh": "两个常数矩阵分别为负二倍单位阵、负三倍单位阵，乘积符号怎样？",
             "required": true
           },
           {
@@ -13199,18 +13199,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试着从零积得秩和的上界，再找满秩的和或差。"
+                "prompt_zh": "暂时把每个因子里含矩阵的项与常数矩阵分开，依次写出四个乘积，合并同次项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "秩满足怎样的加法界？",
+                "prompt_zh": "两个常数矩阵分别为负二倍单位阵、负三倍单位阵，乘积符号怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定取等号",
-                  "和的秩不超过秩之和"
+                  "系数为正，两个负因子相乘为正",
+                  "系数为负，较大绝对值控制符号"
                 ],
-                "sub_expected": "和的秩不超过秩之和",
+                "sub_expected": "系数为正，两个负因子相乘为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13248,18 +13248,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试着从零积得秩和的上界，再找满秩的和或差。"
+                "prompt_zh": "用两因子的零乘积取得一个秩和上界，再考察两因子之差的秩，能否给出反向的界？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开 $(A-2E)(A-3E)$ 时，常数项与一次项分别是什么？",
+                "prompt_zh": "这两个因子相减后，含 $A$ 的项会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6E,5A$",
-                  "$6E,-5A$"
+                  "加倍，留下二倍原矩阵",
+                  "相消，剩下可逆的数量阵"
                 ],
-                "sub_expected": "$6E,-5A$",
+                "sub_expected": "相消，剩下可逆的数量阵",
                 "sub_checker": "check_closed_choice"
               },
               {

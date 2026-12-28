@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区别加法、数乘和矩阵相乘的对象。"
+              "prompt_zh": "按照矩阵加法的定义，选择一个具体位置，检查在另一矩阵中能否始终找到完全对应的位置。"
             },
             {
               "level": 2,
@@ -132,13 +132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较 $2\\times3$ 矩阵和 $3\\times2$ 矩阵，能否直接相加？",
+              "prompt_zh": "一个矩阵的元素总数已知，能否据此唯一确定行数和列数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能，元素总数同为六",
-                "不能，对应行数和列数不一致"
+                "能，行列数必然都是总数的平方根",
+                "不能，同一总数可以有不同的行列分解"
               ],
-              "sub_expected": "不能，对应行数和列数不一致",
+              "sub_expected": "不能，同一总数可以有不同的行列分解",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -228,7 +228,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "全一阵与同阶单位阵在阶数大于一时相同吗？",
+            "point_zh": "取标量为零时，非方阵经数乘得到什么？",
             "required": true
           },
           {
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区别加法、数乘和矩阵相乘的对象。"
+                "prompt_zh": "先把标量和矩阵元素分开看。写出数乘后的任一位置，确认两个下标的范围有没有变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "全一阵与同阶单位阵在阶数大于一时相同吗？",
+                "prompt_zh": "取标量为零时，非方阵经数乘得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非对角位置不同",
-                  "主对角线相同就够了"
+                  "一个不带行列数的实数零",
+                  "与原矩阵行列数相同的零矩阵"
                 ],
-                "sub_expected": "非对角位置不同",
+                "sub_expected": "与原矩阵行列数相同的零矩阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区别加法、数乘和矩阵相乘的对象。"
+                "prompt_zh": "固定行列下标，把两种计算次序都写成这一位置的实数表达式，再用实数运算律比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用实数 $k$ 数乘一个 $m\\times n$ 矩阵后，得到的矩阵有多大？",
+                "prompt_zh": "在 $kA+kB$ 的第 $(i,j)$ 个位置，要计算哪一个式子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍为 $m\\times n$",
-                  "对调为 $n\\times m$"
+                  "$ka_{ij}+kb_{ij}$，对应位置直接相加",
+                  "$k a_{ij}b_{ij}$，先把两个对应元素相乘"
                 ],
-                "sub_expected": "仍为 $m\\times n$",
+                "sub_expected": "$ka_{ij}+kb_{ij}$，对应位置直接相加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1104,7 +1104,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把矩阵等式落到一对互为转置的位置。"
+              "prompt_zh": "固定转置后的一行，沿它阅读时，想想在原矩阵中读到的是横排还是竖排。"
             },
             {
               "level": 2,
@@ -1158,13 +1158,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较方阵转置前后的 $(i,j)$ 元时，要与原矩阵的哪个元素对照？",
+              "prompt_zh": "若实方阵关于主对角线对称，转置之后会得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a_{ji}$",
-                "$a_{ii}$"
+                "原阵取负，成对元素异号",
+                "原阵本身，成对元素相等"
               ],
-              "sub_expected": "$a_{ji}$",
+              "sub_expected": "原阵本身，成对元素相等",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1254,7 +1254,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "实数 $x$ 同时满足 $x=-x$ 和 $x\\ne0$ 有可能吗？",
+            "point_zh": "若只把三阶阵的第一、三行都变号，则行列式怎样？",
             "required": true
           },
           {
@@ -1292,18 +1292,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把矩阵等式落到一对互为转置的位置。"
+                "prompt_zh": "把整阵变号拆成逐行乘以负一，对照阶数判断总乘数的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实数 $x$ 同时满足 $x=-x$ 和 $x\\ne0$ 有可能吗？",
+                "prompt_zh": "若只把三阶阵的第一、三行都变号，则行列式怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要取负数就行",
-                  "不可能"
+                  "变为相反数，矩阵中出现了负号",
+                  "保持原值，两次乘负一"
                 ],
-                "sub_expected": "不可能",
+                "sub_expected": "保持原值，两次乘负一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1341,18 +1341,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把矩阵等式落到一对互为转置的位置。"
+                "prompt_zh": "把反对称关系分别写在对角位置与整个行列式上。比较奇数阶与偶数阶时整体变号的效果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三阶矩阵的每一行都变号，其行列式怎样变化？",
+                "prompt_zh": "反对称关系中，对角位置与其转置位置是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于原值的负三倍",
-                  "取原值的相反数"
+                  "位置不同，能任意独立选值",
+                  "位置相同，元素必须等于自己的相反数"
                 ],
-                "sub_expected": "取原值的相反数",
+                "sub_expected": "位置相同，元素必须等于自己的相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1499,7 +1499,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把 $A$ 与其转置并排写，分别相加、相减。"
+              "prompt_zh": "考察转置下两个部分各自的变化，选择能把其中一对相反项抵消的运算。"
             },
             {
               "level": 2,
@@ -1553,13 +1553,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "假设实方阵 $A=S+K$，其中 $S$ 对称、$K$ 反对称，怎样直接消去 $K$？",
+              "prompt_zh": "若同一个实矩阵同时对称又反对称，它的非对角元能任意指定吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "将 $A$ 的主对角线清零",
-                "用 $A$ 加上自身转置"
+                "不能，每个元素都必须等于自身的相反数",
+                "能，这两个条件只限制对角元"
               ],
-              "sub_expected": "用 $A$ 加上自身转置",
+              "sub_expected": "不能，每个元素都必须等于自身的相反数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1649,7 +1649,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "实对称阵的相反数还对称吗？",
+            "point_zh": "实数域中若 $K^T=-K$，其第一个对角元可否等于一？",
             "required": true
           },
           {
@@ -1687,18 +1687,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把 $A$ 与其转置并排写，分别相加、相减。"
+                "prompt_zh": "把迹写成各个对角元的和。对照反对称的定义，看这些位置转置前后各自产生什么约束。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实对称阵的相反数还对称吗？",
+                "prompt_zh": "实数域中若 $K^T=-K$，其第一个对角元可否等于一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍然对称",
-                  "必变成反对称阵"
+                  "不可以，它还须等于自身的相反数",
+                  "可以，其余对角元抵消它即可"
                 ],
-                "sub_expected": "仍然对称",
+                "sub_expected": "不可以，它还须等于自身的相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1736,18 +1736,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把 $A$ 与其转置并排写，分别相加、相减。"
+                "prompt_zh": "用原阵减去已知的对称部分，再利用转置对行列式的影响，检查奇数阶反对称部分能否满秩。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $A=S+K$ 为对称与反对称两部分之和，$\\operatorname{tr}K$ 必为多少？",
+                "prompt_zh": "对三阶反对称阵，整体乘负一和转置得到同一个矩阵，这两种操作对行列式的作用相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零，因为各对角元为零",
-                  "恒为矩阵的阶数"
+                  "数值必须相同，故原行列式等于自身的相反数",
+                  "可以得到不同值，因为操作方式不同"
                 ],
-                "sub_expected": "零，因为各对角元为零",
+                "sub_expected": "数值必须相同，故原行列式等于自身的相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1894,18 +1894,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写转置等式，代入每个因子的性质。"
+              "prompt_zh": "在转置关系中把两个下标取为同一个数。等号两侧指向的是哪一个位置？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对实矩阵 $A$，$x^TA^TAx$ 可以怎样理解？",
+              "prompt_zh": "若反对称方阵第 $(1,2)$ 元为三，对应的第 $(2,1)$ 元应为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "向量 $Ax$ 的长度平方",
-                "向量 $x$ 的长度平方，与 $A$ 无关"
+                "负三，转置对应位置应变号",
+                "正三，因为转置保持元素集合"
               ],
-              "sub_expected": "向量 $Ax$ 的长度平方",
+              "sub_expected": "负三，转置对应位置应变号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1948,13 +1948,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实反对称阵 $K$ 的对角元必须满足什么条件？",
+              "prompt_zh": "对任意实矩阵 $A$ 与相容列向量 $x$，$x^TA^TAx$ 对应什么量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "逐个为零",
-                "只有奇数阶时才必须为零"
+                "$Ax$ 的欧氏范数的平方",
+                "$Ax$ 的各个分量之和"
               ],
-              "sub_expected": "逐个为零",
+              "sub_expected": "$Ax$ 的欧氏范数的平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2044,7 +2044,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "对实矩阵 $A$，$x^TA^TAx$ 可以怎样理解？",
+            "point_zh": "若 $U$ 是两行三列而 $V$ 是三行四列，哪个顺序的转置乘积有意义？",
             "required": true
           },
           {
@@ -2082,18 +2082,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写转置等式，代入每个因子的性质。"
+                "prompt_zh": "先把乘积中的行、列写成内积，再看转置后哪一个因子的列改成了新乘积的行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对实矩阵 $A$，$x^TA^TAx$ 可以怎样理解？",
+                "prompt_zh": "若 $U$ 是两行三列而 $V$ 是三行四列，哪个顺序的转置乘积有意义？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向量 $x$ 的长度平方，与 $A$ 无关",
-                  "向量 $Ax$ 的长度平方"
+                  "先写 $V^T$ 再右乘 $U^T$",
+                  "先写 $U^T$ 再右乘 $V^T$"
                 ],
-                "sub_expected": "向量 $Ax$ 的长度平方",
+                "sub_expected": "先写 $V^T$ 再右乘 $U^T$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2131,18 +2131,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写转置等式，代入每个因子的性质。"
+                "prompt_zh": "把两个反对称条件代入乘积转置式，整理符号但保留矩阵的次序。判断何时所得结果等于原乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算两个同阶矩阵乘积的转置时，先后次序怎样？",
+                "prompt_zh": "将两个相乘的方阵各乘负一，保持它们的次序，乘积如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只转置第一个因子",
-                  "交换两个因子并各自转置"
+                  "变成原乘积的相反数",
+                  "保持不变，两个实数因子相乘为一"
                 ],
-                "sub_expected": "交换两个因子并各自转置",
+                "sub_expected": "保持不变，两个实数因子相乘为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2162,7 +2162,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "对实矩阵 $A$，$x^TA^TAx$ 可以怎样理解？",
+          "point_zh": "若反对称方阵第 $(1,2)$ 元为三，对应的第 $(2,1)$ 元应为多少？",
           "required": true
         },
         {
@@ -2289,7 +2289,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "沿乘法顺序标出各自的行数、列数。"
+              "prompt_zh": "用左边矩阵的一行和右边矩阵的一列配对。前者的长度限制右矩阵的哪个尺寸？"
             },
             {
               "level": 2,
@@ -2338,18 +2338,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "沿乘法顺序标出各自的行数、列数。"
+              "prompt_zh": "按乘法顺序标注形状，检查相邻的两个内侧尺寸，并保留最外侧尺寸。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $A$ 有五行三列，$AB$ 有两列，$B$ 的形状应是多少？",
+              "prompt_zh": "若两矩阵内侧尺寸不相等，改变外侧尺寸能直接使原来的内侧尺寸相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两行三列",
-                "三行两列"
+                "能，令结果为方阵就够了",
+                "不能，乘积定义要核对的仍是内侧尺寸"
               ],
-              "sub_expected": "三行两列",
+              "sub_expected": "不能，乘积定义要核对的仍是内侧尺寸",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2439,7 +2439,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $AB$ 有意义，是否能直接推出 $BA$ 也有意义？",
+            "point_zh": "一条含三个分量的行向量写成矩阵时尺寸如何？",
             "required": true
           },
           {
@@ -2477,18 +2477,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "沿乘法顺序标出各自的行数、列数。"
+                "prompt_zh": "把行向量也写成带两个尺寸的矩阵。先核对内侧尺寸，再看剩余哪两个。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $AB$ 有意义，是否能直接推出 $BA$ 也有意义？",
+                "prompt_zh": "一条含三个分量的行向量写成矩阵时尺寸如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还须另验反向内维",
-                  "已自动保证"
+                  "三行一列，每行一个分量",
+                  "一行三列，分量并排放置"
                 ],
-                "sub_expected": "还须另验反向内维",
+                "sub_expected": "一行三列，分量并排放置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2526,18 +2526,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "沿乘法顺序标出各自的行数、列数。"
+                "prompt_zh": "逐个算出各候选表达式的形状。转置若在括号外，先完成括号内的乘法，再互换结果的行数与列数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一条长为 $k$ 的行向量左乘一个 $k\\times n$ 矩阵，乘积有几行？",
+                "prompt_zh": "对给定的 $A,B$，直接写 $BA$ 能否相乘？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一行",
-                  "恒为 $n$ 行"
+                  "不能，左边的五列与右边的三行不匹配",
+                  "能，只要正向相乘有意义"
                 ],
-                "sub_expected": "一行",
+                "sub_expected": "不能，左边的五列与右边的三行不匹配",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2988,7 +2988,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用括号圈出中间相邻的行与列。"
+              "prompt_zh": "将行向量拆成一个个标量列，固定其中第 $j$ 列再与左侧列向量相乘。"
             },
             {
               "level": 2,
@@ -3037,18 +3037,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用括号圈出中间相邻的行与列。"
+              "prompt_zh": "用括号圈出中间相邻的行与列。每次合并前先确定结果是标量还是矩阵。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "外积 $\\alpha\\beta^T$ 的第 $j$ 列是什么？",
+              "prompt_zh": "若两个非零列向量维数相同且至少为二，外积的所有列都落在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两向量对应位置的积构成的列",
-                "$\\beta_j\\alpha$"
+                "第一个列向量的张成空间",
+                "必张成整个向量空间"
               ],
-              "sub_expected": "$\\beta_j\\alpha$",
+              "sub_expected": "第一个列向量的张成空间",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3138,7 +3138,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $\\beta^T\\alpha=0$，是否必须有一个向量为零？",
+            "point_zh": "若 $x$ 为二维列向量，$\\beta^T x$ 的两个分量乘积是否要相加？",
             "required": true
           },
           {
@@ -3176,18 +3176,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用括号圈出中间相邻的行与列。"
+                "prompt_zh": "把三个因子的尺寸分别写出来。先把后两个结合，看相乘时哪些下标会被求和消去。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\beta^T\\alpha=0$，是否必须有一个向量为零？",
+                "prompt_zh": "若 $x$ 为二维列向量，$\\beta^T x$ 的两个分量乘积是否要相加？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非零正交向量也可以",
-                  "只能有一个为零"
+                  "要相加，对重复的内侧下标求和",
+                  "不相加，直接排成两个分量"
                 ],
-                "sub_expected": "非零正交向量也可以",
+                "sub_expected": "要相加，对重复的内侧下标求和",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3225,18 +3225,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用括号圈出中间相邻的行与列。"
+                "prompt_zh": "展开两个相同外积的乘积，只改变结合方式，计算中间两向量的内积。另查一个具体元素以判断原阵是否为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算 $(\\alpha\\beta^T)x$ 时，先算 $\\beta^Tx$ 得到什么？",
+                "prompt_zh": "向量 $(1,2)^T$ 与 $(2,-1)^T$ 的内积中两个乘积项怎样组合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一个实数",
-                  "一列 $m$ 个数"
+                  "相减，第二项本身为负还要再减",
+                  "相加，两项大小相等符号相反"
                 ],
-                "sub_expected": "一个实数",
+                "sub_expected": "相加，两项大小相等符号相反",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3383,7 +3383,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "给每个因子写上尺寸，再判断乘法次序。"
+              "prompt_zh": "把乘积临时记成单个矩阵，先确定转置的两个下标，再回到行列相乘的定义。"
             },
             {
               "level": 2,
@@ -3437,13 +3437,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "按元素计算 $(AB)^T$ 的第 $i,j$ 元，要看 $AB$ 的哪一处？",
+              "prompt_zh": "若先把 $AB$ 作为一块，对 $(AB)C$ 转置，最左边应出现哪个因子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第 $j$ 行第 $i$ 列",
-                "第 $i$ 行第 $j$ 列"
+                "$A^T$，三个因子依次原位转置",
+                "$C^T$，最右边的一块移到最左边"
               ],
-              "sub_expected": "第 $j$ 行第 $i$ 列",
+              "sub_expected": "$C^T$，最右边的一块移到最左边",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3533,7 +3533,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否仅凭两阵同阶就随意调换次序？",
+            "point_zh": "三因子相乘有意义时，末因子列数决定转置前结果的什么？",
             "required": true
           },
           {
@@ -3571,18 +3571,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给每个因子写上尺寸，再判断乘法次序。"
+                "prompt_zh": "先确认三因子连乘中首因子和末因子各自保留下来的那个尺寸，再考虑转置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否仅凭两阵同阶就随意调换次序？",
+                "prompt_zh": "三因子相乘有意义时，末因子列数决定转置前结果的什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同阶足以保证",
-                  "不能保证乘积不变"
+                  "结果的列数，内部维数已经配对",
+                  "结果的行数，最后一个因子排在右边"
                 ],
-                "sub_expected": "不能保证乘积不变",
+                "sub_expected": "结果的列数，内部维数已经配对",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3620,18 +3620,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给每个因子写上尺寸，再判断乘法次序。"
+                "prompt_zh": "写出各个转置因子的形状，用内侧尺寸配对检查可能的顺序，再用两因子乘积的转置法则验证。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $ABC$ 存在，其中 $A$ 有两行、$C$ 有五列，转置后共有多少行？",
+                "prompt_zh": "这里 $B^T$ 是几行几列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "七行",
-                  "五行"
+                  "三行四列，转置不改变尺寸",
+                  "四行三列，原矩阵的列转成行"
                 ],
-                "sub_expected": "五行",
+                "sub_expected": "四行三列，原矩阵的列转成行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3778,7 +3778,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按原来的左右次序列出所有乘积项。"
+              "prompt_zh": "从目标形式的括号右侧选出各项，再把左面的矩阵原位分配进去。检查每一项的最左因子。"
             },
             {
               "level": 2,
@@ -3832,13 +3832,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对同阶方阵 $A,B,C$，下列哪项总能从左侧提出 $A$？",
+              "prompt_zh": "对实方阵，若 $AB+BA=2AB$，能推出哪条关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$BA+CA$",
-                "$AB+AC$"
+                "$BA=AB$，两边都减去同一项",
+                "$BA=O$，把右边的两倍全部约掉"
               ],
-              "sub_expected": "$AB+AC$",
+              "sub_expected": "$BA=AB$，两边都减去同一项",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3928,7 +3928,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "交叉项能否直接按标量乘法交换次序？",
+            "point_zh": "选取一次 $A$ 与一次 $2B$，产生的两项按乘法次序有何不同？",
             "required": true
           },
           {
@@ -3943,7 +3943,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u02.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "将 $(A+2B)^2$ 展开，纯 $B^2$ 项前的系数如何得到？",
+            "prompt_zh": "先不代入具体矩阵。按分配律形式展开 $(A+2B)^2$，纯 $B^2$ 项前的系数怎样得到？",
             "action_zh": "从两括号里都取 $2B$ 相乘，标量因子各出现一次。",
             "why_zh": "从两括号里都取 $2B$ 相乘，标量因子各出现一次。",
             "checker": "choice.exact_with_misconception",
@@ -3966,18 +3966,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按原来的左右次序列出所有乘积项。"
+                "prompt_zh": "把平方视作相同的两个括号相乘。为了得到只含第二个矩阵的二次项，两边各要选什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交叉项能否直接按标量乘法交换次序？",
+                "prompt_zh": "选取一次 $A$ 与一次 $2B$，产生的两项按乘法次序有何不同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要另有可交换条件",
-                  "分配律自动保证"
+                  "必然都按 $AB$ 排列",
+                  "分别含 $AB$ 和 $BA$"
                 ],
-                "sub_expected": "需要另有可交换条件",
+                "sub_expected": "分别含 $AB$ 和 $BA$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4015,18 +4015,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按原来的左右次序列出所有乘积项。"
+                "prompt_zh": "先把两个已知矩阵写出并相加。可以直接平方，也可分别算两个方向的交叉乘积检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将 $(A+2B)^2$ 展开，纯 $B^2$ 项前的系数如何得到？",
+                "prompt_zh": "在本题里，$B$ 唯一的非零元位于哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个因子各贡献二，得到四",
-                  "两项抵消，系数为零"
+                  "第一行第二列，转置后保持不变",
+                  "第二行第一列，在转置前位置的另一侧"
                 ],
-                "sub_expected": "两个因子各贡献二，得到四",
+                "sub_expected": "第二行第一列，在转置前位置的另一侧",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4173,7 +4173,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "观察被左乘的每一列落在什么空间。"
+              "prompt_zh": "先把等式两侧相减。把差矩阵拆成列，每一列都满足同一个齐次方程。"
             },
             {
               "level": 2,
@@ -4227,13 +4227,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对所有形状相容的 $X,Y$，从 $AX=AY$ 推得 $X=Y$ 需要且只需要什么？",
+              "prompt_zh": "若实矩阵的零空间含有非零向量 $v$，用它和哪个向量可以直接反驳左消去律？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 的核只有零向量",
-                "$A$ 没有零列"
+                "同维零向量，二者经过该矩阵后都为零",
+                "它本身，等式两边用同一向量即可"
               ],
-              "sub_expected": "$A$ 的核只有零向量",
+              "sub_expected": "同维零向量，二者经过该矩阵后都为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4323,7 +4323,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若系数阵是方阵，列满秩意味着什么？",
+            "point_zh": "用该矩阵左乘一个相容的列向量后，结果含有几个分量？",
             "required": true
           },
           {
@@ -4361,18 +4361,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "观察被左乘的每一列落在什么空间。"
+                "prompt_zh": "输入向量要与矩阵每一行组成内积，输出的各坐标则由行号标记。核对输入长度与输出长度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若系数阵是方阵，列满秩意味着什么？",
+                "prompt_zh": "用该矩阵左乘一个相容的列向量后，结果含有几个分量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "行列式必等于一",
-                  "存在逆矩阵"
+                  "两个，分量数总等于矩阵的列数",
+                  "三个，每一行给出一个内积"
                 ],
-                "sub_expected": "存在逆矩阵",
+                "sub_expected": "三个，每一行给出一个内积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4410,18 +4410,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "观察被左乘的每一列落在什么空间。"
+                "prompt_zh": "将两个乘积移到一侧。检查列满秩能否让差矩阵的每一列都被唯一确定。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$A$ 是三行两列矩阵，作为左因子作用于列向量时，输入属于哪个空间？",
+                "prompt_zh": "这里差矩阵共有几列需要分别检查？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\mathbb R^3$",
-                  "$\\mathbb R^2$"
+                  "三列，左因子有三行",
+                  "四列，减法仍保留原来列数"
                 ],
-                "sub_expected": "$\\mathbb R^2$",
+                "sub_expected": "四列，减法仍保留原来列数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5174,7 +5174,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把候选结果逐项乘回去检查次数和系数。"
+              "prompt_zh": "从普通多项式的零次幂入手。要求分解后每一项都可与原方阵相加，常数应成为哪种矩阵？"
             },
             {
               "level": 2,
@@ -5228,13 +5228,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "多项式 $f(t)=3$ 作用于 $n$ 阶方阵时，通常怎样解释常数项？",
+              "prompt_zh": "若写成 $A(A+cE)$，展开时标量 $c$ 乘在哪一项上？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "三倍原矩阵",
-                "$3E_n$"
+                "乘在平方项上，因为整个括号左乘了矩阵",
+                "乘在一次项上，$AE=A$"
               ],
-              "sub_expected": "$3E_n$",
+              "sub_expected": "乘在一次项上，$AE=A$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5324,7 +5324,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "提出一个 $A$ 后，原来的一次项会在括号内变成几次？",
+            "point_zh": "若 $AX=A$ 对每个同阶方阵都成立，将 $A$ 取作单位阵后左侧怎样化简？",
             "required": true
           },
           {
@@ -5362,18 +5362,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把候选结果逐项乘回去检查次数和系数。"
+                "prompt_zh": "寻找一个对所有同阶矩阵都保持乘积原值的因子。从标准基向量检验它每列的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "提出一个 $A$ 后，原来的一次项会在括号内变成几次？",
+                "prompt_zh": "若 $AX=A$ 对每个同阶方阵都成立，将 $A$ 取作单位阵后左侧怎样化简？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零次",
-                  "二次"
+                  "无论 $X$ 是什么都得到单位阵",
+                  "只剩 $X$，单位阵作左乘不改变右阵"
                 ],
-                "sub_expected": "零次",
+                "sub_expected": "只剩 $X$，单位阵作左乘不改变右阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5411,18 +5411,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把候选结果逐项乘回去检查次数和系数。"
+                "prompt_zh": "提出左侧公因子后，对照三个幂次分别降一次。再用分配律乘回，检查原来的一次项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对任意同阶方阵 $A$，哪一个因子与其相乘必定还得到 $A$？",
+                "prompt_zh": "如果漏写括号内的常数矩阵，乘回公因子会少掉什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同阶单位阵",
-                  "全一阵"
+                  "少掉一次项，括号里没有零次项可供相乘",
+                  "只会少掉最高次项"
                 ],
-                "sub_expected": "同阶单位阵",
+                "sub_expected": "少掉一次项，括号里没有零次项可供相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5875,7 +5875,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确定两项能否交换，再看哪些幂归零。"
+              "prompt_zh": "单独写出两个矩阵相加后平方的交叉项，检查合并成同一乘积的整数倍需要什么条件。"
             },
             {
               "level": 2,
@@ -5929,13 +5929,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么要先检验两个矩阵加项的交换性？",
+              "prompt_zh": "若 $N^3=O$，在可交换情形展开 $(kE+N)^5$，可能保留的 $N$ 的最高次数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩阵不交换就不可结合",
-                "只有可交换时平方的两个交叉项才可合成同一项的两倍"
+                "二次，三次及更高次都为零",
+                "四次，只排除恰好三次"
               ],
-              "sub_expected": "只有可交换时平方的两个交叉项才可合成同一项的两倍",
+              "sub_expected": "二次，三次及更高次都为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6025,7 +6025,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $N^3=O$，能否保证 $N^2=O$？",
+            "point_zh": "这种严格上三角矩阵的第一列和第二行有什么共同点？",
             "required": true
           },
           {
@@ -6040,7 +6040,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u02.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "严格上三角的二阶矩阵相乘自身一次，得到的矩阵有什么特征？",
+            "prompt_zh": "任意二阶严格上三角矩阵的平方必有什么特征？",
             "action_zh": "非零因子只可能在第一行第二列，找不到从第二行继续的非零因子。",
             "why_zh": "非零因子只可能在第一行第二列，找不到从第二行继续的非零因子。",
             "checker": "choice.exact_with_misconception",
@@ -6063,18 +6063,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定两项能否交换，再看哪些幂归零。"
+                "prompt_zh": "先写一个只有右上角可能非零的二阶矩阵，再用它的每一行分别乘两列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $N^3=O$，能否保证 $N^2=O$？",
+                "prompt_zh": "这种严格上三角矩阵的第一列和第二行有什么共同点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，三阶移位矩阵就能反驳",
-                  "必能，约去一个 $N$ 即可"
+                  "两者都必须含一个非零元",
+                  "两者的分量都为零"
                 ],
-                "sub_expected": "不能，三阶移位矩阵就能反驳",
+                "sub_expected": "两者的分量都为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6112,18 +6112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定两项能否交换，再看哪些幂归零。"
+                "prompt_zh": "把原阵写成数量阵加严格上三角阵。观察取四个因子时哪类乘积才会贡献右上角，分别计入位置数和数值因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "严格上三角的二阶矩阵相乘自身一次，得到的矩阵有什么特征？",
+                "prompt_zh": "若从四个括号中恰好选一次严格上三角部分，有几种位置选择？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有元素均为零",
-                  "一定可逆"
+                  "六种，从四个位置中选两个",
+                  "四种，任意一个括号均可提供"
                 ],
-                "sub_expected": "所有元素均为零",
+                "sub_expected": "四种，任意一个括号均可提供",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6270,7 +6270,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查形状后再讨论单侧恒等式能否倒过来。"
+              "prompt_zh": "将未知矩阵分成若干列，问齐次方程能否产生不为零的列。比较这与系数矩阵秩的关系。"
             },
             {
               "level": 2,
@@ -6324,13 +6324,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "设 $A$ 为非零实方阵，怎样从 $AX=O$ 判别可逆性？",
+              "prompt_zh": "若 $A$ 为二行三列而 $B$ 为三行二列，$BA$ 的秩是否可能达到三？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只有零解才可逆",
-                "行列数相等就可逆"
+                "不可能，经过的中间空间只有二维",
+                "可能，乘积本身有三行三列"
               ],
-              "sub_expected": "只有零解才可逆",
+              "sub_expected": "不可能，经过的中间空间只有二维",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6420,7 +6420,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个同阶方阵的乘积可逆，单个因子能否奇异？",
+            "point_zh": "若原第二行是第一行的两倍，右乘后两行满足哪一式？",
             "required": true
           },
           {
@@ -6458,18 +6458,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查形状后再讨论单侧恒等式能否倒过来。"
+                "prompt_zh": "跟踪按相同规则右乘后两行的比例。单位矩阵的两行能保持这种关系吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个同阶方阵的乘积可逆，单个因子能否奇异？",
+                "prompt_zh": "若原第二行是第一行的两倍，右乘后两行满足哪一式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，一个奇异另一个可逆即可",
-                  "不能，两者行列式之积非零"
+                  "新的第二行仍等于新第一行的两倍",
+                  "若右乘矩阵满秩，新的两行便线性无关"
                 ],
-                "sub_expected": "不能，两者行列式之积非零",
+                "sub_expected": "新的第二行仍等于新第一行的两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6507,18 +6507,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查形状后再讨论单侧恒等式能否倒过来。"
+                "prompt_zh": "分别考虑两种乘积的秩上界，或对等式两边取行列式，看看能否达到单位阵要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二阶矩阵的两行成比例时，能否有右逆？",
+                "prompt_zh": "二阶单位矩阵的秩是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，另选合适列数即可",
-                  "不能，任何右乘结果仍然行相关"
+                  "二，两列是两个不同的标准基向量",
+                  "一，对角线上的数都一样"
                 ],
-                "sub_expected": "不能，任何右乘结果仍然行相关",
+                "sub_expected": "二，两列是两个不同的标准基向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6970,7 +6970,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核有无逆，再把声称的逆乘回。"
+              "prompt_zh": "先把和矩阵写成单位矩阵的数倍。比较给这个倍数取倒数和把两个已有的逆相加的结果。"
             },
             {
               "level": 2,
@@ -7024,13 +7024,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "取 $A=B=E$，$(A+B)^{-1}$ 和 $A^{-1}+B^{-1}$ 分别是什么？",
+              "prompt_zh": "实方阵 $A$ 可逆且 $B=-A$，则 $A+B$ 是什么矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "半个单位阵和两倍单位阵",
-                "均为半个单位阵"
+                "同阶零阵，不能求逆",
+                "同阶单位阵，互为相反数就是互逆"
               ],
-              "sub_expected": "半个单位阵和两倍单位阵",
+              "sub_expected": "同阶零阵，不能求逆",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7120,7 +7120,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $B=-A$ 且 $A$ 可逆，$B$ 可逆吗？",
+            "point_zh": "奇异方阵右乘任意同阶方阵，乘积的行列式怎样？",
             "required": true
           },
           {
@@ -7158,18 +7158,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核有无逆，再把声称的逆乘回。"
+                "prompt_zh": "若声称存在这样的矩阵，试对两边取行列式，检查在此假设下两边能否相等。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $B=-A$ 且 $A$ 可逆，$B$ 可逆吗？",
+                "prompt_zh": "奇异方阵右乘任意同阶方阵，乘积的行列式怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可逆，因为与 $A$ 的和不可逆",
-                  "可逆，其逆是 $-A^{-1}$"
+                  "为零，两个因子的行列式相乘至少有一个为零",
+                  "可为一，只需令右因子可逆"
                 ],
-                "sub_expected": "可逆，其逆是 $-A^{-1}$",
+                "sub_expected": "为零，两个因子的行列式相乘至少有一个为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7207,18 +7207,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核有无逆，再把声称的逆乘回。"
+                "prompt_zh": "先逐项求两个对角阵的和，检查其中有没有整行抵消，别先对两边作形式求逆。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $A+B$ 不可逆，如何判断候选矩阵 $X$ 是否能满足 $(A+B)X=E$？",
+                "prompt_zh": "在题设两阵中，右下角两数的和是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要 $X$ 可逆就行",
-                  "不可能，乘积的秩不够"
+                  "零，二与负二互为相反数",
+                  "四，先分别取绝对值相加"
                 ],
-                "sub_expected": "不可能，乘积的秩不够",
+                "sub_expected": "零，二与负二互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7365,7 +7365,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用同行展开看主对角位置，用异行展开看其他位置。"
+              "prompt_zh": "先写原矩阵与候选伴随阵相乘的一个元素。要在这个内积中直接使用行展开式，考察原阵的行应与什么配对。"
             },
             {
               "level": 2,
@@ -7419,13 +7419,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么用代数余子式矩阵的转置来构造伴随？",
+              "prompt_zh": "原方阵的一行与另一行对应的整组代数余子式逐列相乘相加，结果为何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "使每个元素都等于自身的倒数",
-                "使原矩阵的行可与整行代数余子式配对"
+                "总等于原行列式，任意行都能混合展开",
+                "为零，该和等于有重复行的行列式"
               ],
-              "sub_expected": "使原矩阵的行可与整行代数余子式配对",
+              "sub_expected": "为零，该和等于有重复行的行列式",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7515,7 +7515,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "原阵奇异时还能定义代数余子式吗？",
+            "point_zh": "删去首行后，哪些元素仍在候选范围？",
             "required": true
           },
           {
@@ -7553,18 +7553,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用同行展开看主对角位置，用异行展开看其他位置。"
+                "prompt_zh": "在二阶阵上划掉指定行和指定列，再读唯一未划去的位置。此时还没有乘上符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原阵奇异时还能定义代数余子式吗？",
+                "prompt_zh": "删去首行后，哪些元素仍在候选范围？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，与是否可逆无关",
-                  "必须先有逆阵"
+                  "原第二行的三和四",
+                  "原第二列的二和四"
                 ],
-                "sub_expected": "可以，与是否可逆无关",
+                "sub_expected": "原第二行的三和四",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7602,18 +7602,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用同行展开看主对角位置，用异行展开看其他位置。"
+                "prompt_zh": "先写代数余子式矩阵，再取转置。检查作为伴随阵第一行的两个数在原代数余子式矩阵的哪一列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求二阶矩阵的第一行第二列对应的代数余子式，删去相应行列后还剩什么？",
+                "prompt_zh": "原矩阵第一行第二列的代数余子式，取转置后落入伴随阵哪个位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "左下角元素",
-                  "右下角元素"
+                  "第二行第一列，行列号交换",
+                  "第一行第二列，只需改符号"
                 ],
-                "sub_expected": "左下角元素",
+                "sub_expected": "第二行第一列，行列号交换",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7760,7 +7760,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单独核位置、符号和分母，再把候选逆乘回。"
+              "prompt_zh": "写出原阵与经典伴随阵相乘的恒等式，观察要把右端变成单位阵必须约去什么数。"
             },
             {
               "level": 2,
@@ -7814,13 +7814,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "由 $A^*$ 求逆矩阵，首先要保证哪个分母非零？",
+              "prompt_zh": "若已知 $A^{-1}$，需要怎样操作才能得到经典伴随阵 $A^*$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det A$",
-                "任一主对角元"
+                "再除以原行列式的值",
+                "乘原行列式的值"
               ],
-              "sub_expected": "$\\det A$",
+              "sub_expected": "乘原行列式的值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7910,7 +7910,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "每个三阶代数余子式中要算几阶行列式？",
+            "point_zh": "取转置时，主对角线上的元素位置是否改变？",
             "required": true
           },
           {
@@ -7948,18 +7948,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单独核位置、符号和分母，再把候选逆乘回。"
+                "prompt_zh": "先在代数余子式矩阵上标出一个位置，转置后看它能否落到逆矩阵指明的那一格。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每个三阶代数余子式中要算几阶行列式？",
+                "prompt_zh": "取转置时，主对角线上的元素位置是否改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三阶",
-                  "二阶"
+                  "改变，沿副对角线交换",
+                  "不改变，两个下标相同"
                 ],
-                "sub_expected": "二阶",
+                "sub_expected": "不改变，两个下标相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7997,18 +7997,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单独核位置、符号和分母，再把候选逆乘回。"
+                "prompt_zh": "可用伴随公式，也可假设逆矩阵的第三列未知，让原矩阵作用于它，核查第一行的约束。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求逆矩阵第 $(1,3)$ 元时，需要原阵哪个位置的代数余子式？",
+                "prompt_zh": "原矩阵乘以它的逆矩阵的第三列，应得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第三行第三列",
-                  "第三行第一列"
+                  "原矩阵的第三列，位置保持不变",
+                  "第三个标准列向量，其首分量为零"
                 ],
-                "sub_expected": "第三行第一列",
+                "sub_expected": "第三个标准列向量，其首分量为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8155,7 +8155,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清一次是给元素乘标量，另一次是对整个伴随阵求行列式。"
+              "prompt_zh": "先看伴随阵中单个元素由几阶行列式给出。数这个行列式的一项里有几个被缩放的原矩阵元素。"
             },
             {
               "level": 2,
@@ -8209,13 +8209,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求 $(kA)^*$ 时，先从每个子行列式中提出多少个 $k$ 因子？",
+              "prompt_zh": "可逆实方阵的伴随阵是否仍可逆？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一个",
-                "$n-1$ 个"
+                "可逆，它是原逆矩阵的非零数倍",
+                "不可逆，余子式阶数比原阶数少一"
               ],
-              "sub_expected": "$n-1$ 个",
+              "sub_expected": "可逆，它是原逆矩阵的非零数倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8305,7 +8305,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "$A$ 可逆时，$AA^*$ 的行列式等于什么？",
+            "point_zh": "只放大四阶矩阵的两行，每行乘二，行列式增加到原来的多少倍？",
             "required": true
           },
           {
@@ -8343,18 +8343,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清一次是给元素乘标量，另一次是对整个伴随阵求行列式。"
+                "prompt_zh": "把所有元素同时放大看作依次对各行作一次缩放。写出四个变换因子的乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$A$ 可逆时，$AA^*$ 的行列式等于什么？",
+                "prompt_zh": "只放大四阶矩阵的两行，每行乘二，行列式增加到原来的多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\det(A)$ 的 $n$ 次幂",
-                  "$\\det(A)$ 的平方，与阶数无关"
+                  "四倍，两行分别提供一个因子二",
+                  "十六倍，直接按照四阶来计算"
                 ],
-                "sub_expected": "$\\det(A)$ 的 $n$ 次幂",
+                "sub_expected": "四倍，两行分别提供一个因子二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8392,18 +8392,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分清一次是给元素乘标量，另一次是对整个伴随阵求行列式。"
+                "prompt_zh": "可用原阵与伴随阵的乘积关系求伴随行列式。分别把原阵、二倍原阵代入，再将指数相乘与相加的环节分清。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "四阶方阵整体乘二后，行列式是原来的多少倍？",
+                "prompt_zh": "若已把一个四阶阵写成 $2^3C$，在行列式中单看外面这个系数，应带来多少个二的因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十六倍",
-                  "二倍"
+                  "七个，直接把指数三与阶数四相加",
+                  "十二个，四个行因子各含三个二"
                 ],
-                "sub_expected": "十六倍",
+                "sub_expected": "十二个，四个行因子各含三个二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8550,7 +8550,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看是否可用逆矩阵，再看子式能否直接给出结论。"
+              "prompt_zh": "用非零子式的最大阶数刻画秩，再看三阶阵的代数余子式由多大的方阵给出。"
             },
             {
               "level": 2,
@@ -8604,13 +8604,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $A$ 为实三阶奇异矩阵且秩为二，为什么 $A^*$ 非零？",
+              "prompt_zh": "若三阶矩阵秩为二，原阵乘其伴随阵的结果怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "存在不为零的二阶子式",
-                "奇异矩阵必有逆"
+                "单位矩阵，伴随阵就是逆",
+                "零矩阵，原矩阵的行列式为零"
               ],
-              "sub_expected": "存在不为零的二阶子式",
+              "sub_expected": "零矩阵，原矩阵的行列式为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8700,7 +8700,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若三阶方阵秩至多一，二阶子式如何？",
+            "point_zh": "二阶方阵取伴随时，两个主对角元如何处理？",
             "required": true
           },
           {
@@ -8738,18 +8738,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看是否可用逆矩阵，再看子式能否直接给出结论。"
+                "prompt_zh": "对一般二阶阵写出两个非对角位置的普通余子式，处理符号后还需转置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若三阶方阵秩至多一，二阶子式如何？",
+                "prompt_zh": "二阶方阵取伴随时，两个主对角元如何处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至少一个非零",
-                  "全为零"
+                  "交换这两个位置，均不额外变号",
+                  "各自原位取相反数"
                 ],
-                "sub_expected": "全为零",
+                "sub_expected": "交换这两个位置，均不额外变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8787,18 +8787,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看是否可用逆矩阵，再看子式能否直接给出结论。"
+                "prompt_zh": "这里原矩阵奇异，直接对两个对角元连续执行两次二阶伴随规则。观察零元素的去向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二阶阵取伴随时，两个非对角元如何变换？",
+                "prompt_zh": "对角阵的两个非对角元原本都是零，取一次二阶伴随后会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两者交换位置且不变号",
-                  "两者各自变号且位置不变"
+                  "它们变成一，因为伴随矩阵总可逆",
+                  "它们仍是零，变号不产生新的非零元"
                 ],
-                "sub_expected": "两者各自变号且位置不变",
+                "sub_expected": "它们仍是零，变号不产生新的非零元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8945,7 +8945,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "试着将候选式写在原乘积右边，检查是否能相邻抵消。"
+              "prompt_zh": "回想什么时候存在右逆就能保证存在同一个左逆。考虑要核对的是乘积整体还是单独的因子。"
             },
             {
               "level": 2,
@@ -8999,13 +8999,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "检验矩阵 $X$ 是 $AB$ 的逆，若只核对 $(AB)X=E$，需要什么形状条件？",
+              "prompt_zh": "同阶可逆方阵 $U,V,W$ 的乘积，若要从右侧按次序消去三个因子，第一个用什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 的行数必须大于 $B$ 的列数",
-                "$AB$ 为方阵即可"
+                "$U^{-1}$，按原来顺序消去",
+                "$W^{-1}$，与右端的 $W$ 相邻"
               ],
-              "sub_expected": "$AB$ 为方阵即可",
+              "sub_expected": "$W^{-1}$，与右端的 $W$ 相邻",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9095,7 +9095,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "怎样得到 $A^T(A^{-1})^T=E$？",
+            "point_zh": "对可逆 $B$，把 $B^{-1}$ 乘在 $A^TB$ 右侧后还剩什么？",
             "required": true
           },
           {
@@ -9133,18 +9133,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试着将候选式写在原乘积右边，检查是否能相邻抵消。"
+                "prompt_zh": "把所求逆先写在乘积右侧，观察原乘积中最靠近新因子的部分。结合律允许从相邻位置开始抵消。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "怎样得到 $A^T(A^{-1})^T=E$？",
+                "prompt_zh": "对可逆 $B$，把 $B^{-1}$ 乘在 $A^TB$ 右侧后还剩什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "将 $A^{-1}A=E$ 两边转置",
-                  "只转置 $A^{-1}$ 就可以"
+                  "$A^T$，最右的两个矩阵互逆",
+                  "$B$，逆总能消去最左边的因子"
                 ],
-                "sub_expected": "将 $A^{-1}A=E$ 两边转置",
+                "sub_expected": "$A^T$，最右的两个矩阵互逆",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9182,18 +9182,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "试着将候选式写在原乘积右边，检查是否能相邻抵消。"
+                "prompt_zh": "将每个候选式与相应的原矩阵乘回，对照是否得到单位阵。转置的情况可从一个逆矩阵恒等式两端同时转置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求 $(A^TB)^{-1}$ 时，应先消去乘积右端的哪个矩阵？",
+                "prompt_zh": "将 $A^{-1}A=E$ 两侧转置，左端的第一因子来自哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$B$",
-                  "$A^T$"
+                  "来自原来的左因子，次序不变",
+                  "来自原来的右因子，变成 $A^T$"
                 ],
-                "sub_expected": "$B$",
+                "sub_expected": "来自原来的右因子，变成 $A^T$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9340,7 +9340,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分转置、求逆、整体的数乘，各自处理一层。"
+              "prompt_zh": "按矩阵乘法定义，把原乘积与候选逆依次相接。检查中间能否先合出一个单位阵。"
             },
             {
               "level": 2,
@@ -9394,13 +9394,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么 $B^{-1}A^{-1}$ 一定是 $AB$ 的逆？",
+              "prompt_zh": "若非零实数 $k$ 随同一个矩阵整体被求逆，它在逆矩阵前应怎样出现？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "乘回后中间两个因子互逆，再消去外面的一对",
-                "因为可逆矩阵总和自己的逆相等"
+                "保持原数，求逆只影响矩阵",
+                "以倒数形式出现，乘回时相消"
               ],
-              "sub_expected": "乘回后中间两个因子互逆，再消去外面的一对",
+              "sub_expected": "以倒数形式出现，乘回时相消",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9490,7 +9490,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "只作转置时，数乘系数 $k$ 怎样变化？",
+            "point_zh": "可逆矩阵与其逆矩阵相乘，所得矩阵再求逆是什么？",
             "required": true
           },
           {
@@ -9528,18 +9528,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分转置、求逆、整体的数乘，各自处理一层。"
+                "prompt_zh": "把两倍原矩阵看成一个整体，注意求逆和将所有矩阵元素各自取倒数是不同操作。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只作转置时，数乘系数 $k$ 怎样变化？",
+                "prompt_zh": "可逆矩阵与其逆矩阵相乘，所得矩阵再求逆是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变成倒数",
-                  "不变"
+                  "同阶单位阵，单位阵的逆仍是自身",
+                  "原可逆矩阵，因为出现了两次逆运算"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "同阶单位阵，单位阵的逆仍是自身",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9577,18 +9577,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分转置、求逆、整体的数乘，各自处理一层。"
+                "prompt_zh": "先拆最外层的逆，再处理转置和连续求逆。最后从左到右列出保留的矩阵和标量因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $A$ 可逆，把 $(2A)^{-1}$ 再求一次逆，得到什么？",
+                "prompt_zh": "可逆阵 $B$ 的转置与哪个矩阵相乘可直接得到单位阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$A^{-1}/2$",
-                  "$2A$"
+                  "$B$，任何可逆阵都满足正交性",
+                  "$(B^{-1})^T$，来自逆等式的转置"
                 ],
-                "sub_expected": "$2A$",
+                "sub_expected": "$(B^{-1})^T$，来自逆等式的转置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9735,7 +9735,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "乘回候选逆，用已知关系消去平方项，再看常数矩阵。"
+              "prompt_zh": "先将常数矩阵移到等号另一侧，再从剩余各项中提出同一侧的矩阵因子。不要除以尚未证明非零的数。"
             },
             {
               "level": 2,
@@ -9789,13 +9789,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从 $A^2+aA+bE=O$ 中提出 $A$，得到哪个乘积等式？",
+              "prompt_zh": "若常数项为零，仅由 $A^2+aA=O$ 一般能否推出可逆性？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A(A+bE)=-aE$",
-                "$A(A+aE)=-bE$"
+                "能，提出矩阵因子后可以直接消掉",
+                "不能，零矩阵对每个实数参数都满足等式"
               ],
-              "sub_expected": "$A(A+aE)=-bE$",
+              "sub_expected": "不能，零矩阵对每个实数参数都满足等式",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9885,7 +9885,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若要把一个乘积等于 $rE$ 改为等于 $E$，除以 $r$ 前要核实什么？",
+            "point_zh": "$(A+E)(A-4E)$ 的常数矩阵来自哪个乘积？",
             "required": true
           },
           {
@@ -9923,18 +9923,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "乘回候选逆，用已知关系消去平方项，再看常数矩阵。"
+                "prompt_zh": "用分配律把四个乘积逐个写出，分清零次、一次和二次，单独收集只含一个原矩阵的项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若要把一个乘积等于 $rE$ 改为等于 $E$，除以 $r$ 前要核实什么？",
+                "prompt_zh": "$(A+E)(A-4E)$ 的常数矩阵来自哪个乘积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r$ 非零",
-                  "$r$ 为正"
+                  "$E(-4E)$，对应负四倍单位阵",
+                  "$A(-4E)$，对应一次项"
                 ],
-                "sub_expected": "$r$ 非零",
+                "sub_expected": "$E(-4E)$，对应负四倍单位阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9972,18 +9972,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "乘回候选逆，用已知关系消去平方项，再看常数矩阵。"
+                "prompt_zh": "将试算的乘积与题设多项式相减，检查还剩几倍单位阵。按这个倍数缩放候选因子并乘回。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对任意方阵，展开 $(A+E)(A-4E)$ 的一次项是什么？",
+                "prompt_zh": "若得到 $(A+E)C=-2E$，应把 $C$ 乘什么数才能使右端为单位阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-3A$",
-                  "$3A$"
+                  "正二分之一，只对系数的绝对值取倒数",
+                  "负二分之一，乘数与负二相乘为一"
                 ],
-                "sub_expected": "$-3A$",
+                "sub_expected": "负二分之一，乘数与负二相乘为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10130,7 +10130,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "使所求矩阵旁边的系数与其逆紧挨。"
+              "prompt_zh": "把右乘的逆矩阵写在完整左端表达式之后，检查它和原系数之间还隔着什么。"
             },
             {
               "level": 2,
@@ -10184,13 +10184,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在同阶方阵的方程 $AX=B$ 中给两边右乘 $A^{-1}$，左侧一般能化成什么？",
+              "prompt_zh": "已知 $AX=B$ 且 $A$ 是三阶可逆阵，若 $B$ 只有两列，未知阵有几列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AXA^{-1}$，不能直接约去两端",
-                "必为 $X$"
+                "两列，左乘不改变列数",
+                "三列，未知阵必须与系数阵同阶"
               ],
-              "sub_expected": "$AXA^{-1}$，不能直接约去两端",
+              "sub_expected": "两列，左乘不改变列数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10280,7 +10280,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "结合律允许任意调换因子的先后顺序吗？",
+            "point_zh": "用对角阵从右侧去乘一个二阶矩阵时，缩放因子按哪一个下标决定？",
             "required": true
           },
           {
@@ -10318,18 +10318,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "使所求矩阵旁边的系数与其逆紧挨。"
+                "prompt_zh": "求出对角阵的逆，展开一次普通左乘的行列乘法。留意来自同一行的元素是否乘了同一个数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "结合律允许任意调换因子的先后顺序吗？",
+                "prompt_zh": "用对角阵从右侧去乘一个二阶矩阵时，缩放因子按哪一个下标决定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以调换",
-                  "只允许改括号"
+                  "按列号，右乘对每列分别缩放",
+                  "按行号，左右乘没有区别"
                 ],
-                "sub_expected": "只允许改括号",
+                "sub_expected": "按列号，右乘对每列分别缩放",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10367,18 +10367,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "使所求矩阵旁边的系数与其逆紧挨。"
+                "prompt_zh": "分别将两个方程的系数消去，再盯住右上角的位置。检查每次使用的对角元对应第一行还是第二列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $A=\\operatorname{diag}(2,3)$，左乘 $A^{-1}$ 对另一个二阶阵有何作用？",
+                "prompt_zh": "对角阵从左乘时，右上角与左上角会被哪个因子缩放？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一行乘二，第二行乘三",
-                  "第一行除二，第二行除三"
+                  "都乘第一个对角元，因为它们在同一行",
+                  "分别乘两个对角元，因为它们在不同列"
                 ],
-                "sub_expected": "第一行除二，第二行除三",
+                "sub_expected": "都乘第一个对角元，因为它们在同一行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10830,7 +10830,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先固定等号右侧的差，再对左侧提取公因子。"
+              "prompt_zh": "把矩阵的每一列看作一个向量，回忆保持所有列向量不变的线性变换对应什么矩阵。"
             },
             {
               "level": 2,
@@ -10884,13 +10884,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从左侧作用于 $X$ 的恒等映射，用矩阵乘法怎样写出？",
+              "prompt_zh": "若系数阵是 $A-E$，已知它有逆，能否直接用 $A^{-1}-E$ 代替这个逆？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$EX=X$",
-                "$X^TX=X$"
+                "不能，矩阵求逆一般不对减法分配",
+                "能，只要两个矩阵可交换"
               ],
-              "sub_expected": "$EX=X$",
+              "sub_expected": "不能，矩阵求逆一般不对减法分配",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10980,7 +10980,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "已知 $A$ 可逆，能否保证 $A-E$ 可逆？",
+            "point_zh": "要让 $XA$ 与单独的 $X$ 共享左因子，后者直接写成哪个乘积可让两个左因子一致？",
             "required": true
           },
           {
@@ -11018,18 +11018,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定等号右侧的差，再对左侧提取公因子。"
+                "prompt_zh": "给单独出现的未知矩阵补上单位因子。保持乘法顺序，让它与前一项中的同名因子在同一侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $A$ 可逆，能否保证 $A-E$ 可逆？",
+                "prompt_zh": "要让 $XA$ 与单独的 $X$ 共享左因子，后者直接写成哪个乘积可让两个左因子一致？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个可逆阵之差总可逆",
-                  "不能，取 $A=E$ 即知"
+                  "$XE$，右侧因子可直接作差",
+                  "$XA$，任意可逆阵右乘都不改变原矩阵"
                 ],
-                "sub_expected": "不能，取 $A=E$ 即知",
+                "sub_expected": "$XE$，右侧因子可直接作差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11067,18 +11067,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先固定等号右侧的差，再对左侧提取公因子。"
+                "prompt_zh": "先移项后提取未知矩阵，再决定从哪边乘逆才能让系数直接消掉。最后把结果代回原式检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较 $XA-X$ 与 $AX-X$，哪一式可以把 $X$ 作为左因子提出？",
+                "prompt_zh": "若待消去的可逆矩阵紧跟在未知矩阵右边，如何乘它的逆？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "后者",
-                  "前者"
+                  "左乘，越过未知矩阵直接约去",
+                  "右乘，让系数和逆相邻"
                 ],
-                "sub_expected": "前者",
+                "sub_expected": "右乘，让系数和逆相邻",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11225,7 +11225,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从与伴随阵相邻的一侧乘原阵，再看余下系数是否可逆。"
+              "prompt_zh": "把伴随阵的定义同按行、按列的展开式联系起来。先确定乘积中的对角项与非对角项。"
             },
             {
               "level": 2,
@@ -11279,13 +11279,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "怎样通过 $A$ 消去相邻的 $A^*$？",
+              "prompt_zh": "原矩阵奇异时，若想借助原阵的逆表示经典伴随阵，有什么障碍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "乘积总是单位阵",
-                "两种次序的乘积都等于 $\\det(A)E$"
+                "没有障碍，伴随阵等于逆矩阵",
+                "不能假定原阵的逆存在，须先检查可逆条件"
               ],
-              "sub_expected": "两种次序的乘积都等于 $\\det(A)E$",
+              "sub_expected": "不能假定原阵的逆存在，须先检查可逆条件",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11375,7 +11375,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $\\det A=3$，$AA^*$ 与 $E$ 相差哪个倍数？",
+            "point_zh": "方阵 $M$ 若存在非零左零向量 $v^T$，左乘 $MX$ 得什么？",
             "required": true
           },
           {
@@ -11413,18 +11413,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从与伴随阵相邻的一侧乘原阵，再看余下系数是否可逆。"
+                "prompt_zh": "取等式两边的行列式，判断左侧每个因子能否出现零行列式。区分方阵与长方阵的情形。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\det A=3$，$AA^*$ 与 $E$ 相差哪个倍数？",
+                "prompt_zh": "方阵 $M$ 若存在非零左零向量 $v^T$，左乘 $MX$ 得什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三倍",
-                  "三分之一倍"
+                  "始终得到 $v^T$，无须考虑系数",
+                  "零行向量，与左乘同阶单位阵不同"
                 ],
-                "sub_expected": "三倍",
+                "sub_expected": "零行向量，与左乘同阶单位阵不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11462,18 +11462,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从与伴随阵相邻的一侧乘原阵，再看余下系数是否可逆。"
+                "prompt_zh": "整体左乘原阵，保留右侧含未知量的乘积。把它移项后用题设中解的存在性判断新系数阵是否可逆。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "设待解方程形如 $MX=E$ 且 $M$ 是方阵，已知存在解时能推出什么？",
+                "prompt_zh": "若只知道三阶阵行列式为三，能否直接排除三是其特征值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$M$ 有逆且解唯一",
-                  "$M$ 的秩可为零"
+                  "不能，对角元为三、一、一的对角阵就是反例",
+                  "能，行列式与特征值不可能相等"
                 ],
-                "sub_expected": "$M$ 有逆且解唯一",
+                "sub_expected": "不能，对角元为三、一、一的对角阵就是反例",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11620,7 +11620,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较两阵公共维度上的分界点。"
+              "prompt_zh": "沿公共维度画出分界线。确认每一对要相乘的子块内部尺寸能否对上。"
             },
             {
               "level": 2,
@@ -11669,18 +11669,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较两阵公共维度上的分界点。"
+              "prompt_zh": "比较两阵公共维度上的分界点，再将每个结果块写为相应乘积的和。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已将左阵的列依次分成两列和三列两组，直接按这些块相乘，右阵的行应怎样分？",
+              "prompt_zh": "若要把若干个子块乘积相加，这些乘积必须满足什么尺寸条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "先两行、后三行",
-                "任分成两组"
+                "行数与列数都分别相同",
+                "只需各自元素个数相同"
               ],
-              "sub_expected": "先两行、后三行",
+              "sub_expected": "行数与列数都分别相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11770,7 +11770,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "块的大小必须全部相同吗？",
+            "point_zh": "一个两行三列阵右乘三行四列阵有意义，反过来相乘的内侧尺寸是否匹配？",
             "required": true
           },
           {
@@ -11808,18 +11808,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较两阵公共维度上的分界点。"
+                "prompt_zh": "分别核对正向与反向的总尺寸，再看原来的行分块和列分块在反向是否相容。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "块的大小必须全部相同吗？",
+                "prompt_zh": "一个两行三列阵右乘三行四列阵有意义，反过来相乘的内侧尺寸是否匹配？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每一块都要是同阶方阵",
-                  "只要需要配对的尺寸相容"
+                  "不匹配，四与二不同",
+                  "匹配，两阵已能正向相乘"
                 ],
-                "sub_expected": "只要需要配对的尺寸相容",
+                "sub_expected": "不匹配，四与二不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11857,18 +11857,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较两阵公共维度上的分界点。"
+                "prompt_zh": "左边横向排块，右边纵向排块。像一行乘一列那样对齐同位置的块，保持每对的乘法次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个矩阵能按块相乘就说明反向也能按原分块相乘吗？",
+                "prompt_zh": "若每个子块为二阶，给出的两个分块矩阵相乘后结果是什么形状？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要结果是方阵就一定能按原分块反乘",
-                  "还要核对另一对分界"
+                  "四行四列，四个子块全部独立保留",
+                  "二行二列，只有一个结果块"
                 ],
-                "sub_expected": "还要核对另一对分界",
+                "sub_expected": "二行二列，只有一个结果块",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12623,7 +12623,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用分块单位阵的两个对角块来定位两个逆。"
+              "prompt_zh": "先列出乘积的四个目标块，再检查候选逆的块列与原矩阵的块行是怎样配对的。"
             },
             {
               "level": 2,
@@ -12677,13 +12677,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分块求逆后，如何检验候选矩阵？",
+              "prompt_zh": "若分块对角阵的两块分别为 $A,B$，右乘同样按主对角分块的矩阵时，原 $B$ 会出现在乘积的哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "确认两个矩阵的行列式相同即可",
-                "按原次序相乘，检验每个对角块为单位阵且其余块为零"
+                "右下块的乘积中",
+                "左上块的乘积中"
               ],
-              "sub_expected": "按原次序相乘，检验每个对角块为单位阵且其余块为零",
+              "sub_expected": "右下块的乘积中",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12773,7 +12773,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "对可逆矩阵 $A$，零阵乘 $A^{-1}$ 会贡献什么？",
+            "point_zh": "按块计算时，乘积第一块列由右因子的哪部分提供？",
             "required": true
           },
           {
@@ -12788,7 +12788,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u02.t11.s1",
             "answer_type": "choice",
-            "prompt_zh": "若仅右上、左下两块非零，检验乘积左上角块时需乘哪一对块？",
+            "prompt_zh": "原阵只在右上、左下两块非零。将候选逆阵乘在原阵右边，乘积左上块的非零贡献只能来自哪一对块？",
             "action_zh": "左上角来自第一块行和第一块列，其中原左上块为零。",
             "why_zh": "左上角来自第一块行和第一块列，其中原左上块为零。",
             "checker": "choice.exact_with_misconception",
@@ -12811,18 +12811,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用分块单位阵的两个对角块来定位两个逆。"
+                "prompt_zh": "取原阵第一块行和候选阵第一块列，区分在左端出现的零块与带有非零矩阵的那一项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对可逆矩阵 $A$，零阵乘 $A^{-1}$ 会贡献什么？",
+                "prompt_zh": "按块计算时，乘积第一块列由右因子的哪部分提供？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零块",
-                  "单位块"
+                  "第一块行中的各个块",
+                  "第一块列中的各个块"
                 ],
-                "sub_expected": "零块",
+                "sub_expected": "第一块列中的各个块",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12860,18 +12860,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用分块单位阵的两个对角块来定位两个逆。"
+                "prompt_zh": "原阵的块列宽度决定逆阵的块行高度。对照乘积右下方应出现的单位阵，核查逆的右上块。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若仅右上、左下两块非零，检验乘积左上角块时需乘哪一对块？",
+                "prompt_zh": "本题原矩阵第二块行有几行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原右上块与候选逆的左下块",
-                  "两个左下块"
+                  "三行，与下方方块的阶数相同",
+                  "两行，由上方方块决定"
                 ],
-                "sub_expected": "原右上块与候选逆的左下块",
+                "sub_expected": "三行，与下方方块的阶数相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13624,18 +13624,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先说清要读乘积的哪一行或哪一列，再看另一因子提供什么。"
+              "prompt_zh": "给第二个矩阵的各列分别编号。把矩阵相乘理解成第一个矩阵对这些列逐一作用。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一列乘一行，所得矩阵的秩是否一定为一？",
+              "prompt_zh": "若把 $B$ 的某一列替换成相容零列，乘积的同一列怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "若有零向量秩就为零",
-                "总为一"
+                "变成左矩阵相同编号的列",
+                "成为零列，矩阵乘零向量为零"
               ],
-              "sub_expected": "若有零向量秩就为零",
+              "sub_expected": "成为零列，矩阵乘零向量为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13678,13 +13678,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "乘积 $AB$ 的第 $j$ 列由 $B$ 哪些数据决定？",
+              "prompt_zh": "一列乘一行所得外积何时恰好有秩一？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只需 $B$ 的第 $j$ 列和已知的 $A$",
-                "只由 $B$ 的主对角元决定"
+                "只需其中一个向量非零",
+                "两个向量都非零，且每一列均为同一个非零向量的倍数"
               ],
-              "sub_expected": "只需 $B$ 的第 $j$ 列和已知的 $A$",
+              "sub_expected": "两个向量都非零，且每一列均为同一个非零向量的倍数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13733,11 +13733,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "$A$ 为四行两列，$B$ 为两行五列。外积展开能给出什么秩上界？",
+        "stem_zh": "$A$ 为四行两列，$B$ 为两行五列。将 $AB$ 按外积展开，仅根据这些尺寸能保证的最小秩上界是多少？",
         "expected_answer": "至多二",
         "final_answer": "至多二",
-        "action_zh": "乘积是两个四行五列外积阵的和，其列空间包含于 $A$ 的两列所张成的空间中。",
-        "why_zh": "乘积是两个四行五列外积阵的和，其列空间包含于 $A$ 的两列所张成的空间中。",
+        "action_zh": "$AB$ 是两个外积之和，每一列都是 $A$ 两列的线性组合，所以秩至多为二。若 $A$ 的前两行和 $B$ 的前两列都组成二阶单位阵，其余元素为零，乘积左上二阶子式非零，界可达到。",
+        "why_zh": "$AB$ 是两个外积之和，每一列都是 $A$ 两列的线性组合，所以秩至多为二。若 $A$ 的前两行和 $B$ 的前两列都组成二阶单位阵，其余元素为零，乘积左上二阶子式非零，界可达到。",
         "final_options": [
           {
             "key": "A",
@@ -13774,7 +13774,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一列乘一行，所得矩阵的秩是否一定为一？",
+            "point_zh": "若 $u$ 有四个分量而 $v$ 有五个分量，$uv^T$ 的行列数各是多少？",
             "required": true
           },
           {
@@ -13812,18 +13812,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先说清要读乘积的哪一行或哪一列，再看另一因子提供什么。"
+                "prompt_zh": "写出列向量第 $i$ 行和行向量第 $j$ 列，它们的公共维度只有一。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一列乘一行，所得矩阵的秩是否一定为一？",
+                "prompt_zh": "若 $u$ 有四个分量而 $v$ 有五个分量，$uv^T$ 的行列数各是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总为一",
-                  "若有零向量秩就为零"
+                  "四行五列，行数来自第一个向量",
+                  "五行四列，行数来自第二个向量"
                 ],
-                "sub_expected": "若有零向量秩就为零",
+                "sub_expected": "四行五列，行数来自第一个向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13838,9 +13838,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u02.t12.s1",
             "answer_type": "choice",
-            "prompt_zh": "$A$ 为四行两列，$B$ 为两行五列。外积展开能给出什么秩上界？",
-            "action_zh": "乘积是两个四行五列外积阵的和，其列空间包含于 $A$ 的两列所张成的空间中。",
-            "why_zh": "乘积是两个四行五列外积阵的和，其列空间包含于 $A$ 的两列所张成的空间中。",
+            "prompt_zh": "$A$ 为四行两列，$B$ 为两行五列。将 $AB$ 按外积展开，仅根据这些尺寸能保证的最小秩上界是多少？",
+            "action_zh": "$AB$ 是两个外积之和，每一列都是 $A$ 两列的线性组合，所以秩至多为二。若 $A$ 的前两行和 $B$ 的前两列都组成二阶单位阵，其余元素为零，乘积左上二阶子式非零，界可达到。",
+            "why_zh": "$AB$ 是两个外积之和，每一列都是 $A$ 两列的线性组合，所以秩至多为二。若 $A$ 的前两行和 $B$ 的前两列都组成二阶单位阵，其余元素为零，乘积左上二阶子式非零，界可达到。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -13861,24 +13861,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先说清要读乘积的哪一行或哪一列，再看另一因子提供什么。"
+                "prompt_zh": "沿公共维度写出所有外积，考察每个外积的列在哪一个向量张成的空间里。最后尝试取标准基构造达到上界的例子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算列向量 $u$ 与行向量 $v^T$ 的外积，第 $(i,j)$ 元是什么？",
+                "prompt_zh": "若左矩阵的两列恰好相同，乘积矩阵的列空间还能有二维吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sum_k u_kv_k$",
-                  "$u_iv_j$"
+                  "能，右矩阵有五列足够补充维数",
+                  "不能，两列只张成至多一维空间"
                 ],
-                "sub_expected": "$u_iv_j$",
+                "sub_expected": "不能，两列只张成至多一维空间",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "乘积是两个四行五列外积阵的和，其列空间包含于 $A$ 的两列所张成的空间中。 对应结论为“至多二”。"
+                "prompt_zh": "$AB$ 是两个外积之和，每一列都是 $A$ 两列的线性组合，所以秩至多为二。若 $A$ 的前两行和 $B$ 的前两列都组成二阶单位阵，其余元素为零，乘积左上二阶子式非零，界可达到。 对应结论为“至多二”。"
               }
             ]
           }
@@ -13892,7 +13892,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "一列乘一行，所得矩阵的秩是否一定为一？",
+          "point_zh": "若把 $B$ 的某一列替换成相容零列，乘积的同一列怎样变化？",
           "required": true
         },
         {
@@ -14019,18 +14019,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选取迹或对角元来识别平方和，留意数域。"
+              "prompt_zh": "将转置后的第 $j$ 行与原阵第 $j$ 列配对，留意它们的各个分量有何关系。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "非零复列向量 $v=(1,\\mathrm i)^T$ 的普通转置与共轭转置分别给出什么？",
+              "prompt_zh": "在实矩阵 $A^TA$ 的第 $(j,j)$ 个位置，来自 $A$ 第 $i$ 行的那一项是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$v^Tv=2$，$v^Hv=0$",
-                "$v^Tv=0$，$v^Hv=2$"
+                "$a_{ij}^2$，同一元素相乘",
+                "$a_{ij}+a_{ji}$，转置位置相加"
               ],
-              "sub_expected": "$v^Tv=0$，$v^Hv=2$",
+              "sub_expected": "$a_{ij}^2$，同一元素相乘",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14073,13 +14073,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从 $A^TA$ 的主对角元能读出实矩阵 $A$ 的哪些量？",
+              "prompt_zh": "若 $v=(1,\\mathrm i)^T$，普通转置与共轭转置分别和原列相乘有何差别？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "对应对角元的平方",
-                "各列长度的平方"
+                "两者皆为二，所有转置都会共轭",
+                "$v^Tv=0$，而 $v^Hv=2$，后者对虚部变号"
               ],
-              "sub_expected": "各列长度的平方",
+              "sub_expected": "$v^Tv=0$，而 $v^Hv=2$，后者对虚部变号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14169,7 +14169,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "非零复列向量 $v=(1,\\mathrm i)^T$ 的普通转置与共轭转置分别给出什么？",
+            "point_zh": "一个二行三列实矩阵左乘它的转置，即计算 $AA^T$，结果的首行有几个元素？",
             "required": true
           },
           {
@@ -14184,7 +14184,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u02.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $m\\times n$ 实矩阵 $A$，$AA^T$ 与 $A^TA$ 的阶数依次是什么？",
+            "prompt_zh": "对 $m\\times n$ 实矩阵 $A$，$AA^T$ 与 $A^TA$ 的阶数依次用什么通式表示？",
             "action_zh": "前一乘积以行配对，后一乘积以列配对。",
             "why_zh": "前一乘积以行配对，后一乘积以列配对。",
             "checker": "choice.exact_with_misconception",
@@ -14207,18 +14207,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选取迹或对角元来识别平方和，留意数域。"
+                "prompt_zh": "在原矩阵和转置矩阵上标好各自行列数，按乘法先后顺序分别看保留下来的外侧尺寸。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非零复列向量 $v=(1,\\mathrm i)^T$ 的普通转置与共轭转置分别给出什么？",
+                "prompt_zh": "一个二行三列实矩阵左乘它的转置，即计算 $AA^T$，结果的首行有几个元素？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$v^Tv=0$，$v^Hv=2$",
-                  "$v^Tv=2$，$v^Hv=0$"
+                  "两个，结果的列数来自转置阵的列数",
+                  "三个，结果的列数沿用原矩阵"
                 ],
-                "sub_expected": "$v^Tv=0$，$v^Hv=2$",
+                "sub_expected": "两个，结果的列数来自转置阵的列数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14256,18 +14256,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选取迹或对角元来识别平方和，留意数域。"
+                "prompt_zh": "逐个检查乘积的对角位置，把等于零的条件写成实数平方和，注意每一项的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $m\\times n$ 实矩阵 $A$，$AA^T$ 与 $A^TA$ 的阶数依次是什么？",
+                "prompt_zh": "已知一组实数的平方和为零，是否能有非零项互相抵消？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$m,n$",
-                  "$n,m$"
+                  "能，原实数的正负号可以抵消",
+                  "不能，每个平方均非负"
                 ],
-                "sub_expected": "$m,n$",
+                "sub_expected": "不能，每个平方均非负",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14287,7 +14287,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "非零复列向量 $v=(1,\\mathrm i)^T$ 的普通转置与共轭转置分别给出什么？",
+          "point_zh": "在实矩阵 $A^TA$ 的第 $(j,j)$ 个位置，来自 $A$ 第 $i$ 行的那一项是什么？",
           "required": true
         },
         {
@@ -14391,7 +14391,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u02.t12.s3",
           "answer_type": "choice",
-          "prompt_zh": "快速验算分块逆矩阵公式（永不背混位置！）的最可靠方法是？",
+          "prompt_zh": "原方阵按前 $m$ 行、后 $n$ 行分块。把候选逆阵乘在原阵右边，怎样检验所给公式对所有相容的可逆对角块或副对角块都成立？",
           "action_zh": "分块乘回时应当同时检验两处单位块和两处零块，单看行列式无法确认。",
           "why_zh": "分块乘回时应当同时检验两处单位块和两处零块，单看行列式无法确认。",
           "checker": "choice.exact_with_misconception",
@@ -14414,18 +14414,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核横竖分块长度，再逐块用乘积等式求未知量。"
+              "prompt_zh": "把待检验的等式看成线性映射的复合。核对它能否让两组标准基中的每一个向量都回到原处。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$A$ 可逆时，用它消去下方的 $C$，应给第一块行左乘什么再加到第二块行？",
+              "prompt_zh": "只核对两个可逆方阵的行列式互为倒数，能否证明两阵互逆？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-CA^{-1}$",
-                "$-AC$"
+                "不能，乘积行列式为一并不保证乘积为单位阵",
+                "能，行列式唯一决定矩阵"
               ],
-              "sub_expected": "$-CA^{-1}$",
+              "sub_expected": "不能，乘积行列式为一并不保证乘积为单位阵",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14468,13 +14468,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "快速验算分块逆矩阵公式（永不背混位置！）的最可靠方法是？",
+              "prompt_zh": "若左上块 $A$ 可逆，要将第一块行左乘 $D$ 后加到第二块行以消去左下块 $C$，应解哪一式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "将原分块矩阵与候选逆矩阵做分块乘法，检验是否精确还原为单位分块阵 $\\operatorname{diag}(E_m, E_n)$",
-                "直接检查两分块矩阵的行列式是否相等"
+                "$DA=-C$，左上块随块行一起左乘",
+                "$AD=-C$，对调两块不影响形状"
               ],
-              "sub_expected": "将原分块矩阵与候选逆矩阵做分块乘法，检验是否精确还原为单位分块阵 $\\operatorname{diag}(E_m, E_n)$",
+              "sub_expected": "$DA=-C$，左上块随块行一起左乘",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14564,7 +14564,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "$A$ 可逆时，用它消去下方的 $C$，应给第一块行左乘什么再加到第二块行？",
+            "point_zh": "若矩阵以二行和三行分块，单位阵左下块的形状如何？",
             "required": true
           },
           {
@@ -14602,18 +14602,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核横竖分块长度，再逐块用乘积等式求未知量。"
+                "prompt_zh": "按原矩阵的第二块行乘候选矩阵的第一块列，比较结果与相应位置的目标块。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$A$ 可逆时，用它消去下方的 $C$，应给第一块行左乘什么再加到第二块行？",
+                "prompt_zh": "若矩阵以二行和三行分块，单位阵左下块的形状如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-AC$",
-                  "$-CA^{-1}$"
+                  "三行二列，行取后组，列取前组",
+                  "二行三列，行取前组，列取后组"
                 ],
-                "sub_expected": "$-CA^{-1}$",
+                "sub_expected": "三行二列，行取后组，列取前组",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14651,18 +14651,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核横竖分块长度，再逐块用乘积等式求未知量。"
+                "prompt_zh": "设左下块未知，从乘积对应位置列方程。左乘和右乘时所需的逆阵可先由尺寸筛选，再用符号检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对分块下三角阵求逆，若候选逆也为下三角，怎样确定左下块？",
+                "prompt_zh": "在本题的分块中，$C$ 应当有什么形状？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把原左下块直接取负即可",
-                  "要求乘积的左下块为零"
+                  "三行二列，与左下位置对应",
+                  "三阶方阵，所有块各自都需可逆"
                 ],
-                "sub_expected": "要求乘积的左下块为零",
+                "sub_expected": "三行二列，与左下位置对应",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14682,7 +14682,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "$A$ 可逆时，用它消去下方的 $C$，应给第一块行左乘什么再加到第二块行？",
+          "point_zh": "只核对两个可逆方阵的行列式互为倒数，能否证明两阵互逆？",
           "required": true
         },
         {

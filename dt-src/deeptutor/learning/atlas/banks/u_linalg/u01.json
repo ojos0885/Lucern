@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选定有序基，区分带符号的体积和通常的体积。"
+              "prompt_zh": "把一组行向量依次改放在对应的列上，识别这一矩阵运算，再考虑它如何作用于行列式。"
             },
             {
               "level": 2,
@@ -132,13 +132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "因何分别用实方阵的行和列计算有向面积或体积会得到相同结果？",
+              "prompt_zh": "若平行六面体的第三条边落在前两条边张成的平面内，它的体积怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "转置不改变行列式",
-                "转置互换定向符号，但可一律取绝对值"
+                "体积为零，垂直于底面的高度为零",
+                "必为正，两条底边仍可独立"
               ],
-              "sub_expected": "转置不改变行列式",
+              "sub_expected": "体积为零，垂直于底面的高度为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -228,7 +228,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "交换两条不共线的邻边后，哪个量改变？",
+            "point_zh": "矩阵作用在两条边之和上，得到的向量在像中表示什么？",
             "required": true
           },
           {
@@ -243,7 +243,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u01.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "像平行四边形的两条有向邻边依次是哪两列？",
+            "prompt_zh": "从原点出发，先取沿横轴正向、再取沿纵轴正向的两条单位边。它们在 $A$ 下的像向量依次是什么？",
             "action_zh": "单位正方形以原点为顶点的边分别沿两个坐标轴，像依次为 $Ae_1,Ae_2$，对角线不作边。",
             "why_zh": "单位正方形以原点为顶点的边分别沿两个坐标轴，像依次为 $Ae_1,Ae_2$，对角线不作边。",
             "checker": "choice.exact_with_misconception",
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选定有序基，区分带符号的体积和通常的体积。"
+                "prompt_zh": "把两条边写成标准列向量，分别左乘所给矩阵。沿坐标轴的边不经过对角顶点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交换两条不共线的邻边后，哪个量改变？",
+                "prompt_zh": "矩阵作用在两条边之和上，得到的向量在像中表示什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无向面积变为相反数",
-                  "定向改变"
+                  "一定是沿第一条边的单位向量",
+                  "从原点指向对角顶点的对角线"
                 ],
-                "sub_expected": "定向改变",
+                "sub_expected": "从原点指向对角顶点的对角线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选定有序基，区分带符号的体积和通常的体积。"
+                "prompt_zh": "按既定次序计算两条像边的行列式。面积与定向分别由所得实数的哪部分描述？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "像平行四边形的两条有向邻边依次是哪两列？",
+                "prompt_zh": "若再交换这两条像边的次序，行列式和通常面积各如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(3,1)^T$ 和 $(1,2)^T$",
-                  "$(1,2)^T$ 和 $(3,1)^T$"
+                  "行列式与面积都变为相反数",
+                  "行列式变号，面积保持不变"
                 ],
-                "sub_expected": "$(1,2)^T$ 和 $(3,1)^T$",
+                "sub_expected": "行列式变号，面积保持不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -784,7 +784,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用非零元恰好占据一个排列的矩阵检验捷径。"
+              "prompt_zh": "先按定义数出所有不同列排列，再数延长后的斜线能提供多少条乘积。比较两种计数。"
             },
             {
               "level": 2,
@@ -838,13 +838,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把三阶行列式的斜线法机械延长到四阶，每个方向取四条循环斜线，会发生什么？",
+              "prompt_zh": "从自然排列仅交换两个不同位置，对应乘积在行列式展开中的符号如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "至多写出八项，有遗漏",
-                "重复首列就能列举全部排列"
+                "从正变负，发生一次对换",
+                "仍为正，因为变动了两个位置"
               ],
-              "sub_expected": "至多写出八项，有遗漏",
+              "sub_expected": "从正变负，发生一次对换",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -934,7 +934,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "判断一个四元组是否为列标排列，要核实什么？",
+            "point_zh": "向右下沿循环斜线移动一步，原来在第四列时下一行应落在哪一列？",
             "required": true
           },
           {
@@ -972,18 +972,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用非零元恰好占据一个排列的矩阵检验捷径。"
+                "prompt_zh": "按行次序写出各个一所在的列号，沿一个方向走时，列号应按什么方式循环？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断一个四元组是否为列标排列，要核实什么？",
+                "prompt_zh": "向右下沿循环斜线移动一步，原来在第四列时下一行应落在哪一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相邻两列号不相同就够了",
-                  "四列各出现一次"
+                  "回到第一列，从头继续",
+                  "仍在第四列，列号到头后不再变"
                 ],
-                "sub_expected": "四列各出现一次",
+                "sub_expected": "回到第一列，从头继续",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1021,18 +1021,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用非零元恰好占据一个排列的矩阵检验捷径。"
+                "prompt_zh": "先判断所给排列是否会出现在任一方向的循环斜线上。再数逆序，独立检查唯一可能贡献的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检验某个四因子乘积是否会被循环斜线法漏掉，先看什么？",
+                "prompt_zh": "如果每行每列恰有一个非零元，展开中有几个非零乘积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "列号的和是否为十",
-                  "相邻列号模四的步长是否同为一或同为负一"
+                  "仍有二十四个，形式项都非零",
+                  "恰有一个，选择由各行的非零位置唯一决定"
                 ],
-                "sub_expected": "相邻列号模四的步长是否同为一或同为负一",
+                "sub_expected": "恰有一个，选择由各行的非零位置唯一决定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1521,7 +1521,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把乘积按行号重新排序，再看列标。"
+              "prompt_zh": "比较每一对数的前后位置和大小关系，判断是否和自然排列的相对次序相反。"
             },
             {
               "level": 2,
@@ -1575,13 +1575,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "哪个计数决定排列的奇偶性？",
+              "prompt_zh": "若行标排列和列标排列各有奇数个逆序，两组逆序总数的奇偶性怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "所有前大后小的数对总数",
-                "排在偶数位置的奇数个数"
+                "偶数，两个奇数相加为偶数",
+                "奇数，两组各自都是奇数"
               ],
-              "sub_expected": "所有前大后小的数对总数",
+              "sub_expected": "偶数，两个奇数相加为偶数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1671,7 +1671,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "逆序数改变偶数时，排列奇偶性怎样？",
+            "point_zh": "交换两个不同的数，会使所在排列的奇偶性如何变化？",
             "required": true
           },
           {
@@ -1709,18 +1709,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把乘积按行号重新排序，再看列标。"
+                "prompt_zh": "写出各因子的两个下标。调换两张写有完整因子的卡片时，分别跟踪上、下两排数字。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "逆序数改变偶数时，排列奇偶性怎样？",
+                "prompt_zh": "交换两个不同的数，会使所在排列的奇偶性如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必定变为奇排列",
-                  "保持原奇偶性"
+                  "仅当两个位置紧邻才反转",
+                  "奇偶性反转，不要求两个位置相邻"
                 ],
-                "sub_expected": "保持原奇偶性",
+                "sub_expected": "奇偶性反转，不要求两个位置相邻",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1758,18 +1758,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把乘积按行号重新排序，再看列标。"
+                "prompt_zh": "可先按行号整理乘积，再数对应列号中的逆序。最后同原行列两组逆序数的和比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交换乱序乘积中两个完整因子的书写次序，行、列标排列分别怎样变？",
+                "prompt_zh": "完整因子重新排序会改变其中标量的乘积吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取决于元素正负",
-                  "两者奇偶性都翻转"
+                  "会，每换一次乘积变号",
+                  "不会，标量乘法可交换"
                 ],
-                "sub_expected": "两者奇偶性都翻转",
+                "sub_expected": "不会，标量乘法可交换",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2218,7 +2218,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核同行或同列，再数排列逆序。"
+              "prompt_zh": "去掉指定元素所在的行和列，数清剩余两组下标之间有多少个一一对应。"
             },
             {
               "level": 2,
@@ -2272,13 +2272,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "四阶展开中已取 $a_{23}$，还剩多少组不同行不同列的选法？",
+              "prompt_zh": "若一个乘积已从两行取到同一列的元素，改变因子的书写顺序能使它成为合法展开项吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "六组",
-                "九组"
+                "可以，把两个元素移到乘积两端",
+                "不能，重复使用列的事实不变"
               ],
-              "sub_expected": "六组",
+              "sub_expected": "不能，重复使用列的事实不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2368,7 +2368,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "在每行各选一个元素后，怎样才没有重复列？",
+            "point_zh": "只交换指定位置的两个下标，行列下标和的奇偶性改变吗？",
             "required": true
           },
           {
@@ -2406,18 +2406,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核同行或同列，再数排列逆序。"
+                "prompt_zh": "写出删去第几行、第几列，分清余子式本身和展开时乘在元素上的代数余子式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在每行各选一个元素后，怎样才没有重复列？",
+                "prompt_zh": "只交换指定位置的两个下标，行列下标和的奇偶性改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "列号总和正确就足够",
-                  "列号构成全排列"
+                  "不改变，加法与顺序无关",
+                  "会改变，交换下标等于交换两行"
                 ],
-                "sub_expected": "列号构成全排列",
+                "sub_expected": "不改变，加法与顺序无关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2455,18 +2455,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核同行或同列，再数排列逆序。"
+                "prompt_zh": "用余子式的阶数确定形式项数。外面的符号单独由元素所在位置决定，不受矩阵数值影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按第 $i$ 行展开时，$a_{ij}$ 的系数如何从余子式 $M_{ij}$ 得到？",
+                "prompt_zh": "固定五阶行列式的一个元素后，余子式每项还需选几个因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总取正号",
-                  "乘 $(-1)^{i+j}$"
+                  "四个，来自其余各行",
+                  "五个，仍按原阶数取满"
                 ],
-                "sub_expected": "乘 $(-1)^{i+j}$",
+                "sub_expected": "四个，来自其余各行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2613,7 +2613,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找唯一可能贡献非零值的排列，再单独定符号。"
+              "prompt_zh": "先任取一对不同列号，比较倒序前后的相对位置。再统计这样的列号对共有多少组。"
             },
             {
               "level": 2,
@@ -2667,13 +2667,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "倒转 $n$ 列的顺序时，列号排列有几个逆序对？",
+              "prompt_zh": "上三角阵最末一行若要选到非零元，有几个候选位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n$",
-                "$\\binom n2$"
+                "所有列都有可能，因为最末一行没有限制",
+                "至多一个，只可能在最末一列"
               ],
-              "sub_expected": "$\\binom n2$",
+              "sub_expected": "至多一个，只可能在最末一列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2763,7 +2763,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "乘积中有一个因子为零时，符号还能影响此项数值吗？",
+            "point_zh": "六阶矩阵倒转列序时，原第二列去到哪一列？",
             "required": true
           },
           {
@@ -2801,18 +2801,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找唯一可能贡献非零值的排列，再单独定符号。"
+                "prompt_zh": "考虑重新排列整列，使副对角线落在主对角线。每列内部的元素次序要保持。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乘积中有一个因子为零时，符号还能影响此项数值吗？",
+                "prompt_zh": "六阶矩阵倒转列序时，原第二列去到哪一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "该项已经为零",
-                  "必须按负项扣去一"
+                  "第五列，它在从右数第二个位置",
+                  "第四列，用总列数直接减二"
                 ],
-                "sub_expected": "该项已经为零",
+                "sub_expected": "第五列，它在从右数第二个位置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2850,18 +2850,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找唯一可能贡献非零值的排列，再单独定符号。"
+                "prompt_zh": "先把移到主对角线上的六个数相乘，再独立记录列置换带来的符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "副对角线的一侧全为零，怎样化成三角阵且保留原有非零元？",
+                "prompt_zh": "将六列头尾对换、再对换剩下的首尾，直到全部倒序，需要几次这样的对换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把所有列按相反次序排列",
-                  "同时倒排行和列就可将副对角线变为主对角线"
+                  "三次，每次固定两个位置",
+                  "六次，每一列各换一次"
                 ],
-                "sub_expected": "把所有列按相反次序排列",
+                "sub_expected": "三次，每次固定两个位置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3315,7 +3315,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把交换与倍加分开，注意哪个下标被替换。"
+              "prompt_zh": "把两次操作拆开，分别写出它们使行列式乘上的因子，最后再合并。"
             },
             {
               "level": 2,
@@ -3369,13 +3369,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "非零行列式中若交换两行又交换两列，最后得到什么？",
+              "prompt_zh": "若两列相同，交换它们后行列式既等于原值又等于其相反数，原值能是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "得到相反数",
-                "恢复原值"
+                "任意非零数，列的外观没有改变",
+                "只能是零，实数中只有零等于自身的相反数"
               ],
-              "sub_expected": "恢复原值",
+              "sub_expected": "只能是零，实数中只有零等于自身的相反数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3465,7 +3465,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若互换两行后矩阵本身没变，可推出什么？",
+            "point_zh": "转置后矩阵的第二列来自原矩阵哪里？",
             "required": true
           },
           {
@@ -3503,18 +3503,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把交换与倍加分开，注意哪个下标被替换。"
+                "prompt_zh": "跟踪一个指定元素的两个下标怎样随转置互换，判断原矩阵中哪些位置会进入同一新列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若互换两行后矩阵本身没变，可推出什么？",
+                "prompt_zh": "转置后矩阵的第二列来自原矩阵哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原行列式等于自身相反数",
-                  "原矩阵就是单位阵"
+                  "第二行，原行号变成列号",
+                  "第二列，同一序号的列保持原样"
                 ],
-                "sub_expected": "原行列式等于自身相反数",
+                "sub_expected": "第二行，原行号变成列号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3552,18 +3552,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把交换与倍加分开，注意哪个下标被替换。"
+                "prompt_zh": "从已知值出发依次处理转置、对换和倍加。注意最后一步中目标行本身是否被缩放。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩阵转置后再交换两列，相当于怎样改变原矩阵再转置？",
+                "prompt_zh": "把第二行的三倍加进第一行，按新第一行拆分时，多出来的行列式有什么特征？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先交换对应两行",
-                  "先把一行变号"
+                  "有一行被放大三倍，值必为原来的三倍",
+                  "有两行成比例，值为零"
                 ],
-                "sub_expected": "先交换对应两行",
+                "sub_expected": "有两行成比例，值为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3710,7 +3710,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "逐次记录变换因子，最后再读三角阵。"
+              "prompt_zh": "在一个简单对角阵上只放大其中一行，观察消元前后的乘积如何换算。"
             },
             {
               "level": 2,
@@ -3764,13 +3764,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "消元时为何要注明是否对主元行作过缩放？",
+              "prompt_zh": "做了两次换行和任意次不同两行间的倍加，总的行列式变换因子是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "整体缩放一行会让行列式同倍缩放",
-                "缩放一行后行列式按阶数取幂"
+                "正一，两次换行的符号抵消",
+                "负一，只要发生过换行就取负"
               ],
-              "sub_expected": "整体缩放一行会让行列式同倍缩放",
+              "sub_expected": "正一，两次换行的符号抵消",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3860,7 +3860,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "把别行的倍数加到目标行时，目标行的原系数是多少？",
+            "point_zh": "在当前行加上任意倍的它自身，与加上另一行的倍数是否有相同的行列式效应？",
             "required": true
           },
           {
@@ -3898,18 +3898,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐次记录变换因子，最后再读三角阵。"
+                "prompt_zh": "零主元不能直接作除数。检查下方有没有能移到该位置的非零候选，同时记录变换因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把别行的倍数加到目标行时，目标行的原系数是多少？",
+                "prompt_zh": "在当前行加上任意倍的它自身，与加上另一行的倍数是否有相同的行列式效应？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所加的倍数",
-                  "一"
+                  "不一定，前者可能缩放当前行",
+                  "一定相同，只要出现加号都保持行列式"
                 ],
-                "sub_expected": "一",
+                "sub_expected": "不一定，前者可能缩放当前行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3947,18 +3947,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "逐次记录变换因子，最后再读三角阵。"
+                "prompt_zh": "先求变换后矩阵的行列式，再逆向撤销行变换对数值的影响，别把次数与主元相乘。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "主元为零、同列下方还有非零元时，如何继续消元？",
+                "prompt_zh": "三角阵有四个正对角元，变换后的行列式符号是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把该主元单独写成一",
-                  "可交换两行并记下符号"
+                  "负，行数为偶数必须变号",
+                  "正，四个正数的乘积为正"
                 ],
-                "sub_expected": "可交换两行并记下符号",
+                "sub_expected": "正，四个正数的乘积为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4105,7 +4105,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "记录每行来自哪个矩阵，留意混合项。"
+              "prompt_zh": "先把两个单位矩阵相加，再用对角阵公式计算。比较直接相加时是否对每一行都作了缩放。"
             },
             {
               "level": 2,
@@ -4159,13 +4159,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "构造最简反例检验 $\\det(A + B)$ 与 $\\det(A) + \\det(B)$：取 $n$ 阶单位矩阵 $A = E,\\ B = E$，比较两者的数值结果是？",
+              "prompt_zh": "一个二阶行列式的每一行都写成两项之和，逐行拆完且尚未合并时有几项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(E + E) = 2n$ 而 $\\det(E) + \\det(E) = 2$",
-                "$\\det(E + E) = 2^n$ 而 $\\det(E) + \\det(E) = 2$，当 $n \\ge 2$ 时两者严格不等"
+                "两项，只能两行同时选第一项或同时选第二项",
+                "四项，两行各有两种独立选法"
               ],
-              "sub_expected": "$\\det(E + E) = 2^n$ 而 $\\det(E) + \\det(E) = 2$，当 $n \\ge 2$ 时两者严格不等",
+              "sub_expected": "四项，两行各有两种独立选法",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4255,7 +4255,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个二阶行列式按定义的每个乘积，含第一行的几个因子？",
+            "point_zh": "这个 $A$ 和 $B$ 相加后，左上角的元素是多少？",
             "required": true
           },
           {
@@ -4293,18 +4293,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "记录每行来自哪个矩阵，留意混合项。"
+                "prompt_zh": "查看两条对角线位置，逐行核对该行其余元素。注意非零元出现在不同的行。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个二阶行列式按定义的每个乘积，含第一行的几个因子？",
+                "prompt_zh": "这个 $A$ 和 $B$ 相加后，左上角的元素是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恰有一个",
-                  "可能有两个"
+                  "一，来自第一个矩阵的非零元",
+                  "零，两个对应位置必须同时非零"
                 ],
-                "sub_expected": "恰有一个",
+                "sub_expected": "一，来自第一个矩阵的非零元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4342,18 +4342,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "记录每行来自哪个矩阵，留意混合项。"
+                "prompt_zh": "按行分别选用来自两个矩阵的向量。先排除含零行的组合，再判断其余组合的行列式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给定的两个对角阵各自有几个零行？",
+                "prompt_zh": "第一行取自 $B$、第二行取自 $A$ 时会组成什么矩阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "各有一个零行",
-                  "各有两个零行"
+                  "二阶零矩阵，两行全零",
+                  "二阶单位矩阵，保留两个非零元"
                 ],
-                "sub_expected": "各有一个零行",
+                "sub_expected": "二阶零矩阵，两行全零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4807,7 +4807,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "不要把额外的符号因子与余子式自身的正负混淆。"
+              "prompt_zh": "把被划掉的横排和竖排分别计数。行数和列数各自还剩多少？"
             },
             {
               "level": 2,
@@ -4861,13 +4861,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "五阶行列式中删去第 $i$ 行和第 $j$ 列后，余子式是几阶行列式？",
+              "prompt_zh": "若余子式为负且行列号之和为奇数，代数余子式的符号怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "五阶",
-                "四阶"
+                "为正，负的位置因子再乘负数",
+                "为负，位置的符号决定全部"
               ],
-              "sub_expected": "四阶",
+              "sub_expected": "为正，负的位置因子再乘负数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4957,7 +4957,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "删除第 $i$ 行后，余子式里还含该行元素吗？",
+            "point_zh": "同一行中，相邻两列的符号因子有何关系？",
             "required": true
           },
           {
@@ -4995,18 +4995,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不要把额外的符号因子与余子式自身的正负混淆。"
+                "prompt_zh": "先确定左上角位置的符号，再沿行和列交替移动。也可直接看第二行各位置下标和的奇偶性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "删除第 $i$ 行后，余子式里还含该行元素吗？",
+                "prompt_zh": "同一行中，相邻两列的符号因子有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不含",
-                  "保留第 $j$ 列那个元素"
+                  "互为相反数，列号之差为一",
+                  "相同，因为行号不变"
                 ],
-                "sub_expected": "不含",
+                "sub_expected": "互为相反数，列号之差为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5044,18 +5044,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不要把额外的符号因子与余子式自身的正负混淆。"
+                "prompt_zh": "对两个非零元分别写出“元素乘位置符号乘余子式”，注意普通余子式也可能取负值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按第二行展开三阶行列式时，给余子式配的符号从左到右怎样排列？",
+                "prompt_zh": "行元素为零时，对应的普通余子式也一定等于零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负、正、负",
-                  "正、正、正"
+                  "一定，原元素为零会作为因子保留",
+                  "不一定，余子式删去了该元素所在的行和列"
                 ],
-                "sub_expected": "负、正、负",
+                "sub_expected": "不一定，余子式删去了该元素所在的行和列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5812,7 +5812,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "别把变换带来的系数和展开的符号混在一起。"
+              "prompt_zh": "写出按一行展开的求和式，寻找可以直接跳过计算余子式的元素。"
             },
             {
               "level": 2,
@@ -5866,13 +5866,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "按行展开一个高阶行列式，怎样选择展开行通常更省计算？",
+              "prompt_zh": "想让某一列只剩一个非零元，已选主元非零，怎样消去该列的其他元并保持行列式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "优先选零元多的行",
-                "必须选对角元最大的行"
+                "把主元所在行直接复制到每个目标行",
+                "把主元所在行的适当倍数加到各目标行"
               ],
-              "sub_expected": "优先选零元多的行",
+              "sub_expected": "把主元所在行的适当倍数加到各目标行",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5962,7 +5962,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "能否对化简所得的新行列式再用展开定理？",
+            "point_zh": "在三阶上三角行列式中，若选取首行第三列，末行还能从其他列取非零元吗？",
             "required": true
           },
           {
@@ -6000,18 +6000,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "别把变换带来的系数和展开的符号混在一起。"
+                "prompt_zh": "先判断是否还需要继续消元。上三角阵最后一行可用的元素受到什么限制？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否对化简所得的新行列式再用展开定理？",
+                "prompt_zh": "在三阶上三角行列式中，若选取首行第三列，末行还能从其他列取非零元吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只可按未经变换的行展开",
-                  "可按任意一行或列展开"
+                  "能，末行可以改取第一列",
+                  "不能，末行的前两列都为零"
                 ],
-                "sub_expected": "可按任意一行或列展开",
+                "sub_expected": "不能，末行的前两列都为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6049,18 +6049,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "别把变换带来的系数和展开的符号混在一起。"
+                "prompt_zh": "依次记录原行列式到变换后行列式的因子，以及按首列展开时的位置符号。最后将两者合并。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "展开后若出现三阶上三角子行列式，读数时要用什么？",
+                "prompt_zh": "位置 $(2,1)$ 在余子式前带什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三个副对角元之积",
-                  "三个对角元的积"
+                  "负号，两个下标相加为奇数",
+                  "正号，因其位于第一列"
                 ],
-                "sub_expected": "三个对角元的积",
+                "sub_expected": "负号，两个下标相加为奇数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6207,7 +6207,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把求和看成在另一个方阵中按一行展开。"
+              "prompt_zh": "按定义画出删去的行、列，判断新写入的元素是否进入剩下的子矩阵。"
             },
             {
               "level": 2,
@@ -6261,13 +6261,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将第 $k$ 行整体换成另一行的副本，原第 $k$ 行对应的哪些代数余子式会变化？",
+              "prompt_zh": "一个实方阵有两行完全相同，按任意一行展开，展开式的总值如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "整行的代数余子式都变号",
-                "该行的代数余子式都不变"
+                "只在按重复行展开时为零",
+                "必为零，重复行使行向量相关"
               ],
-              "sub_expected": "该行的代数余子式都不变",
+              "sub_expected": "必为零，重复行使行向量相关",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6357,7 +6357,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "要让求和式对应同一行，是否还须让行元素与代数余子式的列号一一对齐？",
+            "point_zh": "若一行是另一行的两倍，能否通过一次倍加产生零行？",
             "required": true
           },
           {
@@ -6395,18 +6395,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把求和看成在另一个方阵中按一行展开。"
+                "prompt_zh": "只看这两行之间满足的线性关系，检查它们能否同时放进一组线性无关的行向量中。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要让求和式对应同一行，是否还须让行元素与代数余子式的列号一一对齐？",
+                "prompt_zh": "若一行是另一行的两倍，能否通过一次倍加产生零行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "须逐列对应",
-                  "列号可以各自独立打乱"
+                  "不能，必须先同时交换两列",
+                  "能，在前者中减去后者的两倍"
                 ],
-                "sub_expected": "须逐列对应",
+                "sub_expected": "能，在前者中减去后者的两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6444,18 +6444,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把求和看成在另一个方阵中按一行展开。"
+                "prompt_zh": "把求和拆成两段，分别核对行号相同与不同的情形。每段前面的倍数要保留原符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用第 $i$ 行的两倍替换第 $k$ 行且 $i\\ne k$，所得行列式有什么结构？",
+                "prompt_zh": "把原第二行与它自身的代数余子式按列配对求和，得到哪一个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "出现两行成比例",
-                  "两行必定相同"
+                  "原第二行各元素的平方和",
+                  "原矩阵的行列式，按第二行展开"
                 ],
-                "sub_expected": "出现两行成比例",
+                "sub_expected": "原矩阵的行列式，按第二行展开",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6602,7 +6602,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看清求和式带的是普通余子式还是代数余子式。"
+              "prompt_zh": "从一个新行列式按指定行展开。要让每一项正好含原来的代数余子式，划去该行后还需要哪些数据？"
             },
             {
               "level": 2,
@@ -6656,13 +6656,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求第 $i$ 行代数余子式的加权和，构造新行列式时为何保留其他行？",
+              "prompt_zh": "若直接给定的是代数余子式组合，新行的各分量应如何从组合中取得？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "这样各余子式中的元素才都沿用原值",
-                "因为其他行都必须与第 $i$ 行正交"
+                "依次取各代数余子式本身的系数",
+                "先将每个代数余子式的系数全部取相反数"
               ],
-              "sub_expected": "这样各余子式中的元素才都沿用原值",
+              "sub_expected": "依次取各代数余子式本身的系数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6711,7 +6711,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "三阶阵中求 $2M_{21}-M_{22}+3M_{23}$，其中 $M$ 为普通余子式。应以哪一行替换原第二行？",
+        "stem_zh": "对任意三阶实矩阵，以 $M_{ij}$ 表示普通余子式。若要让新行列式恒等于 $2M_{21}-M_{22}+3M_{23}$，只替换原第二行且逐项配系数，应换成哪一行？",
         "expected_answer": "$(-2,-1,-3)$",
         "final_answer": "$(-2,-1,-3)$",
         "action_zh": "展开系数与对应位置符号逐项相乘，应得 $2,-1,3$，所以第一、三项反号。",
@@ -6752,7 +6752,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "系数中有零时，该项对组合还有贡献吗？",
+            "point_zh": "三阶矩阵中心位置的行列号之和是多少？",
             "required": true
           },
           {
@@ -6790,18 +6790,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看清求和式带的是普通余子式还是代数余子式。"
+                "prompt_zh": "写出第二行的三个行列下标和。在普通余子式前面添符号，要先确定它们各自的奇偶性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "系数中有零时，该项对组合还有贡献吗？",
+                "prompt_zh": "三阶矩阵中心位置的行列号之和是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要改用一作系数",
-                  "该项为零"
+                  "四，两个下标都为二",
+                  "三，矩阵的阶数就是下标和"
                 ],
-                "sub_expected": "该项为零",
+                "sub_expected": "四，两个下标都为二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6816,7 +6816,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u01.t06.s2",
             "answer_type": "choice",
-            "prompt_zh": "三阶阵中求 $2M_{21}-M_{22}+3M_{23}$，其中 $M$ 为普通余子式。应以哪一行替换原第二行？",
+            "prompt_zh": "对任意三阶实矩阵，以 $M_{ij}$ 表示普通余子式。若要让新行列式恒等于 $2M_{21}-M_{22}+3M_{23}$，只替换原第二行且逐项配系数，应换成哪一行？",
             "action_zh": "展开系数与对应位置符号逐项相乘，应得 $2,-1,3$，所以第一、三项反号。",
             "why_zh": "展开系数与对应位置符号逐项相乘，应得 $2,-1,3$，所以第一、三项反号。",
             "checker": "choice.exact_with_misconception",
@@ -6839,18 +6839,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看清求和式带的是普通余子式还是代数余子式。"
+                "prompt_zh": "用三个待定数表示新行。将各自的位置因子乘进去，对照普通余子式前所需的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在三阶阵第二行的三个位置，从普通余子式换成代数余子式，哪个位置因子为正？",
+                "prompt_zh": "若某位置因子为负且目标普通余子式前的系数为正，填入的元素应怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只有第三列",
-                  "只有中间位置"
+                  "直接照抄该正系数，符号由余子式决定",
+                  "填这个系数的相反数，两个负号相消"
                 ],
-                "sub_expected": "只有中间位置",
+                "sub_expected": "填这个系数的相反数，两个负号相消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7299,7 +7299,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照每个单项里出现的缩放行数。"
+              "prompt_zh": "对一般阶数写出任一排列对应的乘积，沿着该乘积统计有多少个元素被同时缩放。"
             },
             {
               "level": 2,
@@ -7353,13 +7353,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把矩阵每个元素乘 $k$，展开式的每个单项会获得多少个 $k$ 因子？",
+              "prompt_zh": "实方阵仅有一行乘上二，其余行保持不变，行列式获得什么乘数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n$ 个",
-                "$n!$ 个"
+                "矩阵阶数的平方，因为要计入所有元素",
+                "二，展开每项只取该行一个元素"
               ],
-              "sub_expected": "$n$ 个",
+              "sub_expected": "二，展开每项只取该行一个元素",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7449,7 +7449,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一般矩阵所有元素乘同一个数，等于只放大第一行吗？",
+            "point_zh": "原矩阵中第三列、第二行的元素经转置后位于哪里？",
             "required": true
           },
           {
@@ -7487,18 +7487,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照每个单项里出现的缩放行数。"
+                "prompt_zh": "以某一整列的元素为例，给它们标上两个下标。把两个下标的次序交换后，观察不变的是哪一个位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般矩阵所有元素乘同一个数，等于只放大第一行吗？",
+                "prompt_zh": "原矩阵中第三列、第二行的元素经转置后位于哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只需处理第一行",
-                  "其余行也被缩放"
+                  "第三行第二列，下标对调",
+                  "第二行第三列，位置不动"
                 ],
-                "sub_expected": "其余行也被缩放",
+                "sub_expected": "第三行第二列，下标对调",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7536,18 +7536,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照每个单项里出现的缩放行数。"
+                "prompt_zh": "先处理转置，再数每个乘积里负的缩放因子出现几次，最后乘原值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "行列式计算中把五阶矩阵转置，原来同一列的公因子转到哪里？",
+                "prompt_zh": "五个相同的负因子相乘，符号如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍一定在该列",
-                  "对应行"
+                  "为正，矩阵转置可抵消负号",
+                  "为负，个数是奇数"
                 ],
-                "sub_expected": "对应行",
+                "sub_expected": "为负，个数是奇数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8601,7 +8601,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出首行和首列，区分改动了哪一条边。"
+              "prompt_zh": "把倍加系数暂记作一个未知数，只写第 $i$ 列中目标位置变换后的表达式，要求它为零。"
             },
             {
               "level": 2,
@@ -8655,13 +8655,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $a_i\\ne0$，用第 $i$ 行去消首行的 $b_i$，倍加系数应怎样确定？",
+              "prompt_zh": "当用第 $i$ 行的倍数加到首行时，第 $i$ 行首元非零会产生什么额外影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "解 $b_i+t a_i=0$",
-                "解 $c_i+t a_i=0$"
+                "首行的首元也可能同时改变",
+                "只改第 $i$ 列，不影响首列"
               ],
-              "sub_expected": "解 $b_i+t a_i=0$",
+              "sub_expected": "首行的首元也可能同时改变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8751,7 +8751,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "倍加会改变提供倍数的那一行吗？",
+            "point_zh": "令参数为零后，第二行的第二个元素对展开总和有贡献吗？",
             "required": true
           },
           {
@@ -8789,18 +8789,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出首行和首列，区分改动了哪一条边。"
+                "prompt_zh": "先定位第二行中唯一可以贡献的元素，再写出它在按行展开的求和式中对应的那一项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "倍加会改变提供倍数的那一行吗？",
+                "prompt_zh": "令参数为零后，第二行的第二个元素对展开总和有贡献吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "该行也同时乘上此倍数",
-                  "该行保持不变"
+                  "没有，元素为零，其乘积必为零",
+                  "有，仍须把普通余子式直接加上"
                 ],
-                "sub_expected": "该行保持不变",
+                "sub_expected": "没有，元素为零，其乘积必为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8838,18 +8838,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出首行和首列，区分改动了哪一条边。"
+                "prompt_zh": "从选定元素所在位置删掉一行一列，注意保留下来的二阶阵仍按原行列顺序排列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "箭形三阶阵的第二行只有首元非零，沿第二行展开时有哪些贡献？",
+                "prompt_zh": "去掉第二行第一列，剩余二阶阵的第一行是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取第一行的乘积",
-                  "仅首元乘它的代数余子式"
+                  "一和四，原首行只去掉了二",
+                  "二和一，原首行删去最右一项"
                 ],
-                "sub_expected": "仅首元乘它的代数余子式",
+                "sub_expected": "一和四，原首行只去掉了二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8973,7 +8973,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "这族行列式的前两项怎样给出？",
+          "prompt_zh": "按定义直接计算，$D_1$ 和 $D_2$ 分别是多少？",
           "action_zh": "由一阶定义和二阶交叉乘积之差直接计算。",
           "why_zh": "由一阶定义和二阶交叉乘积之差直接计算。",
           "checker": "choice.exact_with_misconception",
@@ -8996,7 +8996,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第一行中第二个元素的余子式还可再按首列展开。"
+              "prompt_zh": "把一阶和二阶矩阵照三条对角线的规则写出，先检查上下两条邻对角线的位置。"
             },
             {
               "level": 2,
@@ -9050,13 +9050,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "这族行列式的前两项怎样给出？",
+              "prompt_zh": "按首行展开，主对角元对应的普通余子式与原矩阵有何关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$D_1=1,\\ D_2=a^2$",
-                "$D_1=a,\\ D_2=a^2-bc$"
+                "阶数减二，同时删一行一列就少两阶",
+                "阶数减一，保留相同三对角规律"
               ],
-              "sub_expected": "$D_1=a,\\ D_2=a^2-bc$",
+              "sub_expected": "阶数减一，保留相同三对角规律",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9105,11 +9105,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "取 $a=3,b=2,c=1$。已知 $D_3=15,D_4=31$，末尾加一行一列保持相同三对角规律，求 $D_5$。",
+        "stem_zh": "记 $D_n$ 为 $n$ 阶三对角行列式，主对角元全为三，紧邻主对角线的上侧各元为二、下侧各元为一，其余为零。已知 $D_3=15,D_4=31$，按同一规律在末尾加一行一列，求 $D_5$。",
         "expected_answer": "六十三",
         "final_answer": "六十三",
-        "action_zh": "沿末行展开，得到 $3\\cdot31-2\\cdot15=63$。",
-        "why_zh": "沿末行展开，得到 $3\\cdot31-2\\cdot15=63$。",
+        "action_zh": "按末行展开，最末元贡献 $3D_4$。倒数第二个位置符号为负，其余子式再沿末列展开得 $2D_3$。故 $D_5=3\\cdot31-2\\cdot15=63$。",
+        "why_zh": "按末行展开，最末元贡献 $3D_4$。倒数第二个位置符号为负，其余子式再沿末列展开得 $2D_3$。故 $D_5=3\\cdot31-2\\cdot15=63$。",
         "final_options": [
           {
             "key": "A",
@@ -9146,7 +9146,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "三对角阵按首行展开，至多直接留下几项？",
+            "point_zh": "新增第五行与旧的四列相交的位置中，哪一列可能非零？",
             "required": true
           },
           {
@@ -9184,18 +9184,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第一行中第二个元素的余子式还可再按首列展开。"
+                "prompt_zh": "将新行标和新列标标为五，圈出行列号均小于五的子阵。按定义看它是否满足原有规则。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三对角阵按首行展开，至多直接留下几项？",
+                "prompt_zh": "新增第五行与旧的四列相交的位置中，哪一列可能非零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两项",
-                  "三项"
+                  "第一和第四列，因为矩阵首尾循环",
+                  "只有第四列，紧挨主对角线"
                 ],
-                "sub_expected": "两项",
+                "sub_expected": "只有第四列，紧挨主对角线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9210,9 +9210,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u01.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "取 $a=3,b=2,c=1$。已知 $D_3=15,D_4=31$，末尾加一行一列保持相同三对角规律，求 $D_5$。",
-            "action_zh": "沿末行展开，得到 $3\\cdot31-2\\cdot15=63$。",
-            "why_zh": "沿末行展开，得到 $3\\cdot31-2\\cdot15=63$。",
+            "prompt_zh": "记 $D_n$ 为 $n$ 阶三对角行列式，主对角元全为三，紧邻主对角线的上侧各元为二、下侧各元为一，其余为零。已知 $D_3=15,D_4=31$，按同一规律在末尾加一行一列，求 $D_5$。",
+            "action_zh": "按末行展开，最末元贡献 $3D_4$。倒数第二个位置符号为负，其余子式再沿末列展开得 $2D_3$。故 $D_5=3\\cdot31-2\\cdot15=63$。",
+            "why_zh": "按末行展开，最末元贡献 $3D_4$。倒数第二个位置符号为负，其余子式再沿末列展开得 $2D_3$。故 $D_5=3\\cdot31-2\\cdot15=63$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -9233,24 +9233,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "第一行中第二个元素的余子式还可再按首列展开。"
+                "prompt_zh": "按末行展开，两项贡献的符号相反。再把非对角位置的余子式沿最后一列展开，辨认比原阶数小二的子阵。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给三对角阵加上匹配的新行和新列，哪些旧元素会改动？",
+                "prompt_zh": "删除第五行和第四列后，原第五列剩下的唯一非零元是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原有子矩阵全部保留",
-                  "旧阵最后一行清零"
+                  "三，来自原来的第五个主对角元",
+                  "二，来自紧邻主对角线上侧的位置"
                 ],
-                "sub_expected": "原有子矩阵全部保留",
+                "sub_expected": "二，来自紧邻主对角线上侧的位置",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿末行展开，得到 $3\\cdot31-2\\cdot15=63$。 对应结论为“六十三”。"
+                "prompt_zh": "按末行展开，最末元贡献 $3D_4$。倒数第二个位置符号为负，其余子式再沿末列展开得 $2D_3$。故 $D_5=3\\cdot31-2\\cdot15=63$。 对应结论为“六十三”。"
               }
             ]
           }
@@ -9391,7 +9391,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算二阶来定差的方向，再数所有节点对。"
+              "prompt_zh": "把每一个节点对应的整列写出来，比较同次幂在相同自变量处的取值。"
             },
             {
               "level": 2,
@@ -9445,13 +9445,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "让两个节点重合时，矩阵发生什么变化？",
+              "prompt_zh": "对两个节点 $u,v$，行依次为 $(1,u),(1,v)$，行列式等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "对应两列相同",
-                "只有最后一行的元素相同"
+                "$v-u$，按主对角乘积减去另一乘积",
+                "$u-v$，只看第一行的顺序"
               ],
-              "sub_expected": "对应两列相同",
+              "sub_expected": "$v-u$，按主对角乘积减去另一乘积",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9541,7 +9541,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "交换节点顺序会同步交换什么？",
+            "point_zh": "若只将第三列向左移动一个位置，原第三列位于哪里？",
             "required": true
           },
           {
@@ -9579,18 +9579,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算二阶来定差的方向，再数所有节点对。"
+                "prompt_zh": "把整列移到最左端时，逐一列出它要越过的相邻列。每次只交换相邻的两列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交换节点顺序会同步交换什么？",
+                "prompt_zh": "若只将第三列向左移动一个位置，原第三列位于哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只有一次幂所在行的两个元素",
-                  "整列"
+                  "第二列，与原第二列对换",
+                  "第一列，与原第一列直接对换"
                 ],
-                "sub_expected": "整列",
+                "sub_expected": "第二列，与原第二列对换",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9628,18 +9628,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算二阶来定差的方向，再数所有节点对。"
+                "prompt_zh": "这里的节点依次放在行上。可先转置再按标准差积公式计算，也可直接沿含零较多的一行展开。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若第三列移到首位且原前两列相对顺序不变，行列式乘什么因子？",
+                "prompt_zh": "节点为零的那一行为什么不能判作零行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负一",
-                  "正一"
+                  "第一项是常数一，不随节点值变化",
+                  "零的平方不为零，末项一定非零"
                 ],
-                "sub_expected": "正一",
+                "sub_expected": "第一项是常数一，不随节点值变化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9786,7 +9786,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核每个子块的形状，再追踪整组交换的次数。"
+              "prompt_zh": "追踪前一组里的一条固定行移到后一组之后的过程，数出它越过的行数，再统计整组。"
             },
             {
               "level": 2,
@@ -9840,13 +9840,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对调相邻的两组行且保持各组内顺序，组长分别为 $m,n$。共跨越多少对行？",
+              "prompt_zh": "若左上块可逆，用它消去左下块时，能否随意调整分块乘法的先后顺序？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$m+n$ 对",
-                "$mn$ 对"
+                "不能，必须保证尺寸相容并保持乘法次序",
+                "能，方块在行列式内都能当实数相乘"
               ],
-              "sub_expected": "$mn$ 对",
+              "sub_expected": "不能，必须保证尺寸相容并保持乘法次序",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9936,7 +9936,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "消去左下块时，左上块能直接作除数吗？",
+            "point_zh": "一个三阶方块和一个一阶方块占据副对角位置，下面一组只有一行时，其左下块占几列？",
             "required": true
           },
           {
@@ -9974,18 +9974,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核每个子块的形状，再追踪整组交换的次数。"
+                "prompt_zh": "先在下方这组行中划去零块。要使乘积不为零，能取元素的列数须与要取的行数相配。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "消去左下块时，左上块能直接作除数吗？",
+                "prompt_zh": "一个三阶方块和一个一阶方块占据副对角位置，下面一组只有一行时，其左下块占几列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "须可逆并指定乘逆矩阵的次序",
-                  "只要是方块都能除"
+                  "三列，左下块必须与右上块等宽",
+                  "一列，左下块为一阶方阵"
                 ],
-                "sub_expected": "须可逆并指定乘逆矩阵的次序",
+                "sub_expected": "一列，左下块为一阶方阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10023,18 +10023,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核每个子块的形状，再追踪整组交换的次数。"
+                "prompt_zh": "把分块矩阵还原到普通行列式，给末行唯一非零元标出实际行号和列号，计算它对应的代数余子式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若分块方阵左下块为方阵且右下块为零，沿下面这组行展开，非零项必须选哪些列？",
+                "prompt_zh": "删掉末行和首列后留下哪个块？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "左侧对应的整组列",
-                  "各取一半"
+                  "左下角一阶阵，正好位于删除位置",
+                  "右上角三阶阵，行列顺序均未改变"
                 ],
-                "sub_expected": "左侧对应的整组列",
+                "sub_expected": "右上角三阶阵，行列顺序均未改变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10507,7 +10507,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对分母，再判断是否可以用比值。"
+              "prompt_zh": "把分子中的列替换暂时撤销，区分原系数矩阵和带有常数列的矩阵。"
             },
             {
               "level": 2,
@@ -10561,13 +10561,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "克拉默法则中的分母由什么决定？",
+              "prompt_zh": "若实方阵的行列式为零，能只根据这个条件断言非齐次方程组无解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "各方程首项的乘积",
-                "全部未知数的系数按原序组成的行列式"
+                "不能，还需要比较系数阵和增广阵的秩",
+                "能，不能用克拉默法则就没有解"
               ],
-              "sub_expected": "全部未知数的系数按原序组成的行列式",
+              "sub_expected": "不能，还需要比较系数阵和增广阵的秩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10657,7 +10657,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "常数向量在 $A$ 的列空间以外时能否解出 $x$？",
+            "point_zh": "两方程中第一个未知量的系数按顺序是什么？",
             "required": true
           },
           {
@@ -10695,18 +10695,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对分母，再判断是否可以用比值。"
+                "prompt_zh": "先把未知数按题目顺序写成列，确定目标未知量的位置，随后对应到系数矩阵列号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常数向量在 $A$ 的列空间以外时能否解出 $x$？",
+                "prompt_zh": "两方程中第一个未知量的系数按顺序是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "有自由未知量即可"
+                  "一和三，分别来自两行",
+                  "一和二，直接读第一行"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "一和三，分别来自两行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10744,18 +10744,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对分母，再判断是否可以用比值。"
+                "prompt_zh": "分别写出原系数行列式与替换后的行列式。计算前看清第二行的符号，最后把比值代回检验。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在二元方程组中求第二个未知量，哪一列在分子行列式中保持原样？",
+                "prompt_zh": "若第二列换成常数列，分子行列式的右下角是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一列",
-                  "第二列"
+                  "负一，来自第二个未知量原来的系数",
+                  "一，来自第二个方程的右端"
                 ],
-                "sub_expected": "第一列",
+                "sub_expected": "一，来自第二个方程的右端",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11206,7 +11206,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一旦系数阵降秩，再把常数列拼回去看。"
+              "prompt_zh": "用一个含参数的式子作除数前，先写出什么时候这个变换不再可逆。"
             },
             {
               "level": 2,
@@ -11260,13 +11260,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用消元法讨论含参方程组时，遇到主元为 $t-1$，要怎样安排？",
+              "prompt_zh": "若消元后出现左侧全零、右侧非零的一行，增广列是否增加秩？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "直接认定 $t=1$ 时无解",
-                "先分 $t=1$ 与其余情况"
+                "增加，常数列有系数列无法提供的主元",
+                "不增加，右端始终不计入秩"
               ],
-              "sub_expected": "先分 $t=1$ 与其余情况",
+              "sub_expected": "增加，常数列有系数列无法提供的主元",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11356,7 +11356,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "在原矩阵后增加一列，秩至多增加多少？",
+            "point_zh": "某一行全部系数和右端常数都为零，删去它对解有什么影响？",
             "required": true
           },
           {
@@ -11394,18 +11394,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一旦系数阵降秩，再把常数列拼回去看。"
+                "prompt_zh": "把等式两边都不含未知量的一行当作实数等式，判断它恒成立还是矛盾。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在原矩阵后增加一列，秩至多增加多少？",
+                "prompt_zh": "某一行全部系数和右端常数都为零，删去它对解有什么影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一",
-                  "原行数"
+                  "解集不变，这一行没有施加限制",
+                  "解集变空，因为没有主元"
                 ],
-                "sub_expected": "一",
+                "sub_expected": "解集不变，这一行没有施加限制",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11443,18 +11443,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一旦系数阵降秩，再把常数列拼回去看。"
+                "prompt_zh": "代入指定参数并将第二个等式减去第一个。若没有矛盾，再数独立约束比未知量少几个。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个方程相减后只剩 $0=c$，怎样判断这一行？",
+                "prompt_zh": "仅有一个约束 $x+y=1$ 时，指定任意一个实数为 $y$ 后，$x$ 怎样确定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "看 $c$ 是否为零",
-                  "删去零系数行即可"
+                  "仍可任意取值，因为只有一个方程",
+                  "唯一确定为一减该数"
                 ],
-                "sub_expected": "看 $c$ 是否为零",
+                "sub_expected": "唯一确定为一减该数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11601,7 +11601,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分次数上界和恰好达到该次数。"
+              "prompt_zh": "把从零次到次数上界的幂逐个列出。即使某一项最终系数为零，列方程前也要给它留位置。"
             },
             {
               "level": 2,
@@ -11655,13 +11655,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "取自然幂基，插值方程的未知量有多少个？",
+              "prompt_zh": "若两个候选插值多项式在所有给定节点的取值相同，它们之差在这些节点上怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n$ 个系数，包括常数项",
-                "一个最高次系数"
+                "都等于给定纵坐标，无法消去数据",
+                "都取零值，可用零点个数检验唯一性"
               ],
-              "sub_expected": "$n$ 个系数，包括常数项",
+              "sub_expected": "都取零值，可用零点个数检验唯一性",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11751,7 +11751,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "次数至多为 $n-1$ 的非零多项式能有 $n$ 个不同的根吗？",
+            "point_zh": "插值矩阵的某一行中，决定二次项系数前乘数的是哪个数据？",
             "required": true
           },
           {
@@ -11789,18 +11789,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分次数上界和恰好达到该次数。"
+                "prompt_zh": "根据每个给定横坐标写出常数项、一次项、二次项对应的系数，把纵坐标放到等号右侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "次数至多为 $n-1$ 的非零多项式能有 $n$ 个不同的根吗？",
+                "prompt_zh": "插值矩阵的某一行中，决定二次项系数前乘数的是哪个数据？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要首项系数为一就可以",
-                  "至多有 $n-1$ 个"
+                  "该行纵坐标的平方",
+                  "该行横坐标的平方"
                 ],
-                "sub_expected": "至多有 $n-1$ 个",
+                "sub_expected": "该行横坐标的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11838,18 +11838,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分次数上界和恰好达到该次数。"
+                "prompt_zh": "把横坐标重复的两行相减。所得等式是否可能成立，和多项式的最高次数有何关系？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条数据的横坐标相同而纵坐标不同，相应的增广矩阵行有什么特点？",
+                "prompt_zh": "在同一横坐标上把两个纵坐标不同的条件都保留，改用三次多项式能消除矛盾吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "右端相同，系数不同",
-                  "系数相同，右端不同"
+                  "不能，次数增加也不会使函数成为多值关系",
+                  "能，多一个系数就可以拟合任意两行"
                 ],
-                "sub_expected": "系数相同，右端不同",
+                "sub_expected": "不能，次数增加也不会使函数成为多值关系",
                 "sub_checker": "check_closed_choice"
               },
               {

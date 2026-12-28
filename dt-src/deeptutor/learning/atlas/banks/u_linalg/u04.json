@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对准每个系数与相同列号的向量，再核输出维数。"
+              "prompt_zh": "把矩阵写成若干列并排的形式，在每列前预留一个权重。区分输出坐标数和可选权重数。"
             },
             {
               "level": 2,
@@ -132,13 +132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要给每个列向量赋一个系数来构造 $Ax$，列向量 $x$ 需要几个分量？",
+              "prompt_zh": "有两个三维列向量，各取一个实权重相加，结果属于哪一个空间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$ms$ 个",
-                "$s$ 个"
+                "二维实空间，只看参与组合的向量个数",
+                "三维实空间，分量数与原向量相同"
               ],
-              "sub_expected": "$s$ 个",
+              "sub_expected": "三维实空间，分量数与原向量相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -228,7 +228,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "列向量相同会不会影响 $Ax$ 的定义？",
+            "point_zh": "若将三列对应的权重依次设为零、零、一，所得结果是什么？",
             "required": true
           },
           {
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对准每个系数与相同列号的向量，再核输出维数。"
+                "prompt_zh": "从三个标准列向量中尝试选一个，使矩阵相乘时只保留需要的原列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "列向量相同会不会影响 $Ax$ 的定义？",
+                "prompt_zh": "若将三列对应的权重依次设为零、零、一，所得结果是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍有定义，可能影响系数唯一性",
-                  "不能再相乘"
+                  "原矩阵的第三行",
+                  "原矩阵的第三列"
                 ],
-                "sub_expected": "仍有定义，可能影响系数唯一性",
+                "sub_expected": "原矩阵的第三列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对准每个系数与相同列号的向量，再核输出维数。"
+                "prompt_zh": "把未知列展开成三个实数，写出各列的加权和。比较“存在一组权重”与“权重只有一组”两种说法。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "设 $A$ 有三列，右端与第一列相同，给出一个必定可用的系数列。",
+                "prompt_zh": "若方程已有一个解，而系数矩阵有两列相同，还能否据此否认右端可以表出？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(1,0,0)^T$",
-                  "$(0,0,0)^T$"
+                  "不能，一个解已经提供一种表出",
+                  "能，重复列使任何右端都无法表出"
                 ],
-                "sub_expected": "$(1,0,0)^T$",
+                "sub_expected": "不能，一个解已经提供一种表出",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -777,7 +777,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "左侧行向量提供行组合的权重，右侧列向量的长度按列数核对。"
+              "prompt_zh": "把左侧行向量的尺寸明确写出来，检查与右边矩阵内侧配对后剩下的两个尺寸。"
             },
             {
               "level": 2,
@@ -831,13 +831,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $A$ 有 $m$ 行 $n$ 列，求左侧线性组合 $y^TA$，结果有多少个分量？",
+              "prompt_zh": "将 $m$ 行分别乘相应的实权重再相加，每行内部不同列能否对同一行使用不同权重？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必为 $m$ 个",
-                "$n$ 个"
+                "能，权重个数按每一行的列数指定",
+                "不能，一个标量对这一整行同时作用"
               ],
-              "sub_expected": "$n$ 个",
+              "sub_expected": "不能，一个标量对这一整行同时作用",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -927,7 +927,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "在行组合中，能否只改变某一列的权重？",
+            "point_zh": "若只想保留矩阵的第二行，应该选取什么左乘行向量？",
             "required": true
           },
           {
@@ -965,18 +965,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "左侧行向量提供行组合的权重，右侧列向量的长度按列数核对。"
+                "prompt_zh": "给矩阵的两行分别编号。行向量的第几个位置决定与相应行相乘的标量？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在行组合中，能否只改变某一列的权重？",
+                "prompt_zh": "若只想保留矩阵的第二行，应该选取什么左乘行向量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同一行各位置用同一系数",
-                  "各列系数可随意指定"
+                  "$(1,0)$，第二行权重为零",
+                  "$(0,1)$，第一行权重为零"
                 ],
-                "sub_expected": "同一行各位置用同一系数",
+                "sub_expected": "$(0,1)$，第一行权重为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1014,18 +1014,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "左侧行向量提供行组合的权重，右侧列向量的长度按列数核对。"
+                "prompt_zh": "三个位置分别计算同一个行组合，留意第二行前的负号要对整行生效，最后检查形状。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $y^T=(2,-1)$，$A$ 有两行，$y^TA$ 中第二行的权重是什么？",
+                "prompt_zh": "结果的第三个分量从原矩阵哪两个元素获得？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负一",
-                  "一"
+                  "第三列的零和二",
+                  "第二列的三和一"
                 ],
-                "sub_expected": "负一",
+                "sub_expected": "第三列的零和二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1172,7 +1172,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用秩比较检验有无表出，再用列数与秩的差检验唯一性。"
+              "prompt_zh": "把目标向量和给定向量都看作已知量，尝试在等式右边写出有待确定的标量。"
             },
             {
               "level": 2,
@@ -1226,13 +1226,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $s$ 个给定列向量用于表示一个目标向量，需要解出的未知量是什么？",
+              "prompt_zh": "若增广矩阵的秩严格高于原系数阵的秩，对表出问题说明什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "各列的 $s$ 个权重",
-                "系数矩阵的行数"
+                "说明可以表出，且新增方向确定了唯一解",
+                "目标列引入了新方向，原组不能表出它"
               ],
-              "sub_expected": "各列的 $s$ 个权重",
+              "sub_expected": "目标列引入了新方向，原组不能表出它",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1322,7 +1322,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若两个系数列给出相同的组合，它们的差满足什么？",
+            "point_zh": "如果新列取成现有两列之和，它是否会贡献新的独立方向？",
             "required": true
           },
           {
@@ -1337,9 +1337,9 @@
             "step_index": 1,
             "kc_id": "u_linalg.u04.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "三个独立的向量排成矩阵，增加一列后秩最大可能是多少？",
-            "action_zh": "增加一列最多增加一个独立方向。",
-            "why_zh": "增加一列最多增加一个独立方向。",
+            "prompt_zh": "先考虑四维实空间中另一组三个线性无关的列向量。允许添加任意一列，所得矩阵的秩最大可以达到多少？",
+            "action_zh": "另一个例子中可任选不在已有三维子空间内的第四个向量，增加一个独立方向。题中的待表出向量还受相关性条件限制，两种情形须分开。",
+            "why_zh": "另一个例子中可任选不在已有三维子空间内的第四个向量，增加一个独立方向。题中的待表出向量还受相关性条件限制，两种情形须分开。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -1349,7 +1349,7 @@
               "A": "二",
               "B": "始终最多为三",
               "C": "六",
-              "D": "四，全体环境维数足够时可以达到"
+              "D": "四，可将原组三个向量补成基"
             },
             "distractor_misconceptions": {
               "A": "ul_vec_rep_unique_vs_exist",
@@ -1360,24 +1360,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用秩比较检验有无表出，再用列数与秩的差检验唯一性。"
+                "prompt_zh": "从独立向量组扩充到一组基。比较原张成空间与四维空间的维数，考虑还可以补入哪些向量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个系数列给出相同的组合，它们的差满足什么？",
+                "prompt_zh": "如果新列取成现有两列之和，它是否会贡献新的独立方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原非齐次方程必有零右端",
-                  "原列阵的齐次方程"
+                  "会，新增一列总会令秩增加一",
+                  "不会，仍落在原张成空间内"
                 ],
-                "sub_expected": "原列阵的齐次方程",
+                "sub_expected": "不会，仍落在原张成空间内",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "增加一列最多增加一个独立方向。 对应结论为“四，全体环境维数足够时可以达到”。"
+                "prompt_zh": "另一个例子中可任选不在已有三维子空间内的第四个向量，增加一个独立方向。题中的待表出向量还受相关性条件限制，两种情形须分开。 对应结论为“四，可将原组三个向量补成基”。"
               }
             ]
           },
@@ -1409,18 +1409,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用秩比较检验有无表出，再用列数与秩的差检验唯一性。"
+                "prompt_zh": "回到指定的新向量。若四个向量有非平凡关系，新向量的系数能否为零？再考察两种表出相减后会出现什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三个独立的向量排成矩阵，增加一列后秩最大可能是多少？",
+                "prompt_zh": "若两种表出系数不同，原三个向量会满足哪一关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "六",
-                  "四，全体环境维数足够时可以达到"
+                  "各向量一定两两正交",
+                  "系数之差给出非平凡零组合"
                 ],
-                "sub_expected": "四，全体环境维数足够时可以达到",
+                "sub_expected": "系数之差给出非平凡零组合",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2203,7 +2203,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把“系数不全为零”和“每个系数都非零”分开。"
+              "prompt_zh": "留意“任何”所包含的范围。可以先在一组标准基上检验哪些系数一定会消去所有方向。"
             },
             {
               "level": 2,
@@ -2257,13 +2257,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "哪种系数选择对任何向量组都给出零向量？",
+              "prompt_zh": "向量组中含零向量，能否只凭这一点构造相关关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恰取一个非零系数",
-                "全部取零"
+                "能，零向量取非零权重，其他权重全零",
+                "不能，还须另有一对相同向量"
               ],
-              "sub_expected": "全部取零",
+              "sub_expected": "能，零向量取非零权重，其他权重全零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2353,7 +2353,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "系数列 $(1,0,-1)^T$ 是非平凡的吗？",
+            "point_zh": "一个已找到的零组合里只有第一项系数非零，这算非平凡吗？",
             "required": true
           },
           {
@@ -2391,18 +2391,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把“系数不全为零”和“每个系数都非零”分开。"
+                "prompt_zh": "把线性相关的定义写成存在性命题。与“对所有系数”这样的全称命题对比，需要提供怎样的证据？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "系数列 $(1,0,-1)^T$ 是非平凡的吗？",
+                "prompt_zh": "一个已找到的零组合里只有第一项系数非零，这算非平凡吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至少有一个非零，所以是",
-                  "含零所以不是"
+                  "不算，非平凡要求系数处处非零",
+                  "算，至少存在一个非零系数"
                 ],
-                "sub_expected": "至少有一个非零，所以是",
+                "sub_expected": "算，至少存在一个非零系数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2440,18 +2440,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把“系数不全为零”和“每个系数都非零”分开。"
+                "prompt_zh": "从参数直线上取一个非零点，把系数按列写回方程。检查在这条关系里真正参与的列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "证明某组向量线性相关，给出几个不同的非平凡零组合就足够？",
+                "prompt_zh": "若某一列的系数始终为零，删除该项对已有关系有何影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一个",
-                  "无穷多个都不够"
+                  "等式仍成立，余下非零系数保留",
+                  "关系必然失效，必须将该列本身改为零"
                 ],
-                "sub_expected": "一个",
+                "sub_expected": "等式仍成立，余下非零系数保留",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2900,7 +2900,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判方阵，再求行列式零点，并检查齐次与非齐次的区别。"
+              "prompt_zh": "把给定向量并排放置，让未知量记录每个向量的权重。所要找的组合应该得到哪个目标向量？"
             },
             {
               "level": 2,
@@ -2954,13 +2954,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向量组是否相关与哪个方程的解直接对应？",
+              "prompt_zh": "行数和列数不同的矩阵能否直接靠全矩阵行列式判断齐次组非零解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A(t)x=b$ 是否有零解，$b\\ne0$",
-                "$A(t)x=0$ 是否有非零解"
+                "不能，需要比较秩和未知数个数",
+                "能，长方阵行列式总为零"
               ],
-              "sub_expected": "$A(t)x=0$ 是否有非零解",
+              "sub_expected": "不能，需要比较秩和未知数个数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3050,7 +3050,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "齐次方程组在行列式为零时还会无解吗？",
+            "point_zh": "若两个平面向量构成一组基，能否把其中一个写成另一个的实数倍？",
             "required": true
           },
           {
@@ -3088,18 +3088,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判方阵，再求行列式零点，并检查齐次与非齐次的区别。"
+                "prompt_zh": "先把两个向量当作平行四边形的两条边，思考共线时有向面积能否非零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "齐次方程组在行列式为零时还会无解吗？",
+                "prompt_zh": "若两个平面向量构成一组基，能否把其中一个写成另一个的实数倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至少有零解",
-                  "一定无解"
+                  "不能，基向量必须线性无关",
+                  "能，基可以只张成一条直线"
                 ],
-                "sub_expected": "至少有零解",
+                "sub_expected": "不能，基向量必须线性无关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3137,18 +3137,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判方阵，再求行列式零点，并检查齐次与非齐次的区别。"
+                "prompt_zh": "列出两列构成的二阶行列式，求出使它为零的全部实数，再分别检验原矩阵的两列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个二维向量作列，行列式怎样判断它们是否共线？",
+                "prompt_zh": "若两列互为相反数，系数同取一能否给出非平凡零组合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零表示张成维数不足二",
-                  "负数表示共线"
+                  "不能，只有同向才相关",
+                  "能，相加为零且权重非零"
                 ],
-                "sub_expected": "零表示张成维数不足二",
+                "sub_expected": "能，相加为零且权重非零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3295,7 +3295,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "针对指定向量，查它在某个相关关系中的系数能否非零。"
+              "prompt_zh": "将想要解出的那一项独自放在等号一侧。剩下要逆转的操作是否总有意义？"
             },
             {
               "level": 2,
@@ -3349,13 +3349,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知 $\\sum c_i\\alpha_i=0$，要从这一个等式直接解出 $\\alpha_j$，要求什么？",
+              "prompt_zh": "三个向量中前两者相同，第三个向量与第一个无关，能否由整体相关断定第三个可由前两个表出？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$c_j\\ne0$",
-                "只需 $c_j=0$"
+                "可以，任何相关组都可删掉任意一个向量",
+                "不能，已有的相关式可以完全不含第三个向量"
               ],
-              "sub_expected": "$c_j\\ne0$",
+              "sub_expected": "不能，已有的相关式可以完全不含第三个向量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3445,7 +3445,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个非平凡零组合可以有零系数吗？",
+            "point_zh": "若 $z=p+q$，在 $p+q-z=0$ 中，第三个系数是多少？",
             "required": true
           },
           {
@@ -3483,18 +3483,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "针对指定向量，查它在某个相关关系中的系数能否非零。"
+                "prompt_zh": "把被表示的向量移到给定和式的同一边，检查这样得到的系数是否可能全为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个非平凡零组合可以有零系数吗？",
+                "prompt_zh": "若 $z=p+q$，在 $p+q-z=0$ 中，第三个系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每个都要非零",
-                  "允许有零系数"
+                  "零，原式中第三项没有显式系数",
+                  "负一，移项后变号"
                 ],
-                "sub_expected": "允许有零系数",
+                "sub_expected": "负一，移项后变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3532,18 +3532,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "针对指定向量，查它在某个相关关系中的系数能否非零。"
+                "prompt_zh": "把给定关系整理成零组合。逐个检查每个向量前的系数，判断能否从同一条等式分别解出三者。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一个向量是另两个向量的和，怎样得到非平凡的零组合？",
+                "prompt_zh": "若某个系数为零，能只凭这条关系直接得到它所对应向量的表示吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "要求原来两向量也相关",
-                  "把等式一端移到另一端"
+                  "不能，该向量在等式中没有实际贡献",
+                  "能，把等式两边都除以这个系数"
                 ],
-                "sub_expected": "把等式一端移到另一端",
+                "sub_expected": "不能，该向量在等式中没有实际贡献",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3690,7 +3690,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "不要混淆零向量、零系数和零组合。"
+              "prompt_zh": "把“所有系数都等于零”当作一个命题，逐个比较候选项是否正好是它的逻辑否定。"
             },
             {
               "level": 2,
@@ -3744,13 +3744,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "齐次线性关系里，“系数不全为零”要求什么？",
+              "prompt_zh": "系数为一和负一时，虽系数和为零，这组系数属于哪一类？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "系数之和必须非零",
-                "至少一个系数非零"
+                "平凡，系数相加为零即可",
+                "非平凡，是否全零要逐个检查"
               ],
-              "sub_expected": "至少一个系数非零",
+              "sub_expected": "非平凡，是否全零要逐个检查",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3840,7 +3840,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $v\\ne0$ 且 $cv=0$，标量 $c$ 可以非零吗？",
+            "point_zh": "把零向量乘一个非零实数，结果怎样变化？",
             "required": true
           },
           {
@@ -3878,18 +3878,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不要混淆零向量、零系数和零组合。"
+                "prompt_zh": "先把任意实数乘一个零向量，再考虑怎样让其余各项对结果不作贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $v\\ne0$ 且 $cv=0$，标量 $c$ 可以非零吗？",
+                "prompt_zh": "把零向量乘一个非零实数，结果怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须为零",
-                  "可以，任选即可"
+                  "仍为原维数的零向量",
+                  "一定得到一个非零向量"
                 ],
-                "sub_expected": "必须为零",
+                "sub_expected": "仍为原维数的零向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3927,18 +3927,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不要混淆零向量、零系数和零组合。"
+                "prompt_zh": "将系数代入后，先处理零向量所在的一项。对另一个向量取其一个非零坐标，比较对应的标量等式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "验证零向量是否参与一组非平凡关系，怎样选它的系数最直接？",
+                "prompt_zh": "一个非零实向量必有怎样的分量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取一并把其他系数设为零",
-                  "全部取零"
+                  "每个分量都不为零",
+                  "至少一个分量非零，可以用来检验数乘后的结果"
                 ],
-                "sub_expected": "取一并把其他系数设为零",
+                "sub_expected": "至少一个分量非零，可以用来检验数乘后的结果",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4085,7 +4085,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一个依赖关系就足以证明整组相关。"
+              "prompt_zh": "把原来的系数按各向量在全组中的位置放好，再想想新增位置应取何值才能不影响原来的和。"
             },
             {
               "level": 2,
@@ -4139,13 +4139,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知某个部分组有非平凡的零组合，如何将它保留为全组关系？",
+              "prompt_zh": "已知四个向量无关，从中保留任意两个，若保留组有非平凡零组合会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "没参与的向量补零系数",
-                "删掉原来非零的系数"
+                "追加零权重会使原非零权重也消失",
+                "将另外两个权重置零就得到原组的矛盾"
               ],
-              "sub_expected": "没参与的向量补零系数",
+              "sub_expected": "将另外两个权重置零就得到原组的矛盾",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4235,7 +4235,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "整体无关时删去一部分向量会破坏无关性吗？",
+            "point_zh": "再加入一个向量能使原来独立的两个向量自身变为相关吗？",
             "required": true
           },
           {
@@ -4273,18 +4273,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一个依赖关系就足以证明整组相关。"
+                "prompt_zh": "从极大无关组的定义出发。已找到无关的部分组时，至少可以保证有多少个独立方向？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "整体无关时删去一部分向量会破坏无关性吗？",
+                "prompt_zh": "再加入一个向量能使原来独立的两个向量自身变为相关吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "删掉向量必然产生相关性",
-                  "保留下来的非空组仍无关"
+                  "能，只要新向量恰好是两者之和",
+                  "不能，两者自身的线性关系不受新向量影响"
                 ],
-                "sub_expected": "保留下来的非空组仍无关",
+                "sub_expected": "不能，两者自身的线性关系不受新向量影响",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4322,18 +4322,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一个依赖关系就足以证明整组相关。"
+                "prompt_zh": "用任取两向量的条件给秩作下界，再用全组的相关性排除满列秩。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有一对线性无关的向量，能为整组的秩给出什么信息？",
+                "prompt_zh": "三个向量整体相关时，能否还从它们之中选出三个独立向量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恰为二",
-                  "至少为二"
+                  "不能，选三个只能选回原组",
+                  "能，重排可改变线性相关性"
                 ],
-                "sub_expected": "至少为二",
+                "sub_expected": "不能，选三个只能选回原组",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4480,7 +4480,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先数可容纳的独立方向，再看核。"
+              "prompt_zh": "考虑每一列属于哪个线性空间。无论列有多少个，独立方向的数量都会受到什么约束？"
             },
             {
               "level": 2,
@@ -4534,13 +4534,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $s$ 个 $n$ 维向量排成列后，列秩不会超过哪个维数？",
+              "prompt_zh": "若有三个三维列向量，列数刚好等于维数，能直接保证它们无关吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "至少为 $s$",
-                "行数 $n$"
+                "可以，方阵的列总是无关",
+                "不能，三个相同列就不能张成三维空间"
               ],
-              "sub_expected": "行数 $n$",
+              "sub_expected": "不能，三个相同列就不能张成三维空间",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4630,7 +4630,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "向量个数恰为 $n$ 时一定无关吗？",
+            "point_zh": "从 $Ac=0$ 得到 $P(Ac)=0$ 时，系数向量本身是否受到了左乘？",
             "required": true
           },
           {
@@ -4668,18 +4668,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先数可容纳的独立方向，再看核。"
+                "prompt_zh": "先改变矩阵乘法的结合顺序，使原来的零组合重新出现，再考察左乘对它的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向量个数恰为 $n$ 时一定无关吗？",
+                "prompt_zh": "从 $Ac=0$ 得到 $P(Ac)=0$ 时，系数向量本身是否受到了左乘？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍需检验秩",
-                  "达到维数就无关"
+                  "没有，左乘作用在组合的结果上",
+                  "受到了，系数变为 $Pc$"
                 ],
-                "sub_expected": "仍需检验秩",
+                "sub_expected": "没有，左乘作用在组合的结果上",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4717,18 +4717,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先数可容纳的独立方向，再看核。"
+                "prompt_zh": "输出虽然有更多坐标，仍须检查输入列组中已有的线性关系。也可利用乘积秩与中间维数的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对矩阵 $A$ 再左乘一个矩阵 $P$，原有的非平凡列关系 $Ac=0$ 会怎样？",
+                "prompt_zh": "只把输出空间从三维增到五维，是否必定能让四个像向量张成四维空间？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同一 $c$ 仍给出零组合",
-                  "$P$ 为长方阵时关系必失效"
+                  "一定，坐标数多于四就足够",
+                  "不一定，还需看映射前的独立方向数"
                 ],
-                "sub_expected": "同一 $c$ 仍给出零组合",
+                "sub_expected": "不一定，还需看映射前的独立方向数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4852,7 +4852,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u04.t05.s1",
           "answer_type": "choice",
-          "prompt_zh": "统一删除每个向量的最后一个坐标，从矩阵角度做了什么？",
+          "prompt_zh": "将这些向量各自作为一列，按次序排成矩阵。统一删除每个向量的最后一个坐标，相当于对该矩阵做什么？",
           "action_zh": "每个向量为一列，最后坐标恰好排在同一行。",
           "why_zh": "每个向量为一列，最后坐标恰好排在同一行。",
           "checker": "choice.exact_with_misconception",
@@ -4875,7 +4875,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在零组合中标出保留下来的坐标方程。"
+              "prompt_zh": "给两个下标各自注明含义，哪一个是向量编号，哪一个是分量编号？删去分量时只应更改其中一组。"
             },
             {
               "level": 2,
@@ -4929,13 +4929,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "统一删除每个向量的最后一个坐标，从矩阵角度做了什么？",
+              "prompt_zh": "若两个原向量只有最后一维不同，截去这一维后会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "删掉列阵的最后一行",
-                "只把末列变成零列"
+                "成为相同向量，可能损失独立方向",
+                "仍能从保留的坐标中分辨原来的差别"
               ],
-              "sub_expected": "删掉列阵的最后一行",
+              "sub_expected": "成为相同向量，可能损失独立方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5025,7 +5025,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "接长时，向量的个数会改变吗？",
+            "point_zh": "截去第四分量时，第一分量原来使用的线性组合系数怎么办？",
             "required": true
           },
           {
@@ -5063,18 +5063,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在零组合中标出保留下来的坐标方程。"
+                "prompt_zh": "任选一个被保留下来的坐标，把“先求和再取坐标”和“先取坐标再求和”分别写开。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "接长时，向量的个数会改变吗？",
+                "prompt_zh": "截去第四分量时，第一分量原来使用的线性组合系数怎么办？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "个数和维数一起增加",
-                  "个数不变，维数增加"
+                  "仍按原向量编号保留，不随坐标删除",
+                  "连同最后一个向量的系数一起删去"
                 ],
-                "sub_expected": "个数不变，维数增加",
+                "sub_expected": "仍按原向量编号保留，不随坐标删除",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5112,18 +5112,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在零组合中标出保留下来的坐标方程。"
+                "prompt_zh": "从假设原向量组有非平凡的零组合出发，保留前三个坐标。检查它给出的关系能否与题设同时成立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从四维向量取前三维，线性组合与截短的先后顺序会改变结果吗？",
+                "prompt_zh": "零向量截掉最后一个坐标后，剩余部分是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会，将系数也截短了",
-                  "不改变，因为按坐标分别计算"
+                  "相应低维空间的零向量",
+                  "至少有一个坐标变成非零"
                 ],
-                "sub_expected": "不改变，因为按坐标分别计算",
+                "sub_expected": "相应低维空间的零向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5270,7 +5270,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先标清谁用来表示谁，再看被表示的组是否无关。"
+              "prompt_zh": "将被表示的各向量代入它们的任意线性组合，检查展开后还能由哪一组向量表示。"
             },
             {
               "level": 2,
@@ -5324,13 +5324,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $t$ 个向量都能由给定的 $s$ 个向量表出，两个张成空间有何关系？",
+              "prompt_zh": "若每个新向量都可由原组表示，反过来是否也一定能表示？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "后者一定严格包含于前者",
-                "前者包含于后者"
+                "不一定，所有新向量都取为零就可能丢失原来的方向",
+                "一定，能表出本身就是对称关系"
               ],
-              "sub_expected": "前者包含于后者",
+              "sub_expected": "不一定，所有新向量都取为零就可能丢失原来的方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5420,7 +5420,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两倍与三倍同一非零向量能同时在无关组中出现吗？",
+            "point_zh": "三条平面向量相对于平面的一组基写成三列，所得系数阵有几行？",
             "required": true
           },
           {
@@ -5458,18 +5458,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先标清谁用来表示谁，再看被表示的组是否无关。"
+                "prompt_zh": "用空间的一组基表示所有候选向量。独立组的大小会受到基中向量个数的什么限制？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两倍与三倍同一非零向量能同时在无关组中出现吗？",
+                "prompt_zh": "三条平面向量相对于平面的一组基写成三列，所得系数阵有几行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，它们成比例",
-                  "可以，因为数值不同"
+                  "两行，每个坐标列有两个分量",
+                  "三行，候选个数决定行数"
                 ],
-                "sub_expected": "不能，它们成比例",
+                "sub_expected": "两行，每个坐标列有两个分量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5507,18 +5507,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先标清谁用来表示谁，再看被表示的组是否无关。"
+                "prompt_zh": "三个已知独立向量张成一个确定维数的子空间。分别求表示它们的向量组秩的下界和由个数给出的上界。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个二维子空间中，最多能选出几个线性无关的向量？",
+                "prompt_zh": "若三个用来表出的向量中有一个是其余两个的和，它们的秩至多是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个",
-                  "三个"
+                  "三，相加得到的向量独立于原向量",
+                  "二，所有组合都能只用两个向量表示"
                 ],
-                "sub_expected": "两个",
+                "sub_expected": "二，所有组合都能只用两个向量表示",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5665,7 +5665,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出一个可能的零组合，核对旧坐标中它是否已经不可能成立。"
+              "prompt_zh": "把向量排成列，分别数一数向量个数和每个向量的长度。增加分量改变哪一项？"
             },
             {
               "level": 2,
@@ -5719,13 +5719,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把若干列向量同时接长一个分量，会怎样改变组成的矩阵？",
+              "prompt_zh": "同时接长各个向量，原先相关的组有可能变成无关组吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增加一行，列数不变",
-                "同时增加一行一列"
+                "有可能，两个相同的一维非零向量可添不同末坐标",
+                "不可能，新坐标对线性关系毫无影响"
               ],
-              "sub_expected": "增加一行，列数不变",
+              "sub_expected": "有可能，两个相同的一维非零向量可添不同末坐标",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5774,11 +5774,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "三个向量截去末分量后线性无关。将原向量各接长一维后，它们能否都由两个向量表示？",
+        "stem_zh": "三个实列向量删去各自的最后一个分量后仍线性无关。现在从删减前的原向量出发，又各添加一个任意实数分量。接长后的三个向量能否都由同一对向量线性表出？",
         "expected_answer": "不能，接长后的三向量仍无关",
         "final_answer": "不能，接长后的三向量仍无关",
-        "action_zh": "从截短后的三向量逐步接长，无关性不丢失。两个向量的张成空间容纳不了三个独立方向。",
-        "why_zh": "从截短后的三向量逐步接长，无关性不丢失。两个向量的张成空间容纳不了三个独立方向。",
+        "action_zh": "若接长后的向量有非平凡零组合，删去新增分量及原来的末分量，系数不变，会使已知独立的三个截短向量也相关。因此接长后仍有三个独立方向，两个向量无法同时表出它们。",
+        "why_zh": "若接长后的向量有非平凡零组合，删去新增分量及原来的末分量，系数不变，会使已知独立的三个截短向量也相关。因此接长后仍有三个独立方向，两个向量无法同时表出它们。",
         "final_options": [
           {
             "key": "A",
@@ -5815,7 +5815,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "截去一行后，列秩能否增加？",
+            "point_zh": "用一对互为实数倍的非零向量去表出其他向量，张成空间会有二维吗？",
             "required": true
           },
           {
@@ -5853,18 +5853,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出一个可能的零组合，核对旧坐标中它是否已经不可能成立。"
+                "prompt_zh": "先考察用来表出的向量最多能张成多少维空间，再确定它能容纳多大的无关组。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "截去一行后，列秩能否增加？",
+                "prompt_zh": "用一对互为实数倍的非零向量去表出其他向量，张成空间会有二维吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "肯定多一个独立方向",
-                  "不增，因为行空间由剩下的行生成"
+                  "不会，它们共用同一个非零方向",
+                  "会，只要向量个数为二"
                 ],
-                "sub_expected": "不增，因为行空间由剩下的行生成",
+                "sub_expected": "不会，它们共用同一个非零方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5879,9 +5879,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "三个向量截去末分量后线性无关。将原向量各接长一维后，它们能否都由两个向量表示？",
-            "action_zh": "从截短后的三向量逐步接长，无关性不丢失。两个向量的张成空间容纳不了三个独立方向。",
-            "why_zh": "从截短后的三向量逐步接长，无关性不丢失。两个向量的张成空间容纳不了三个独立方向。",
+            "prompt_zh": "三个实列向量删去各自的最后一个分量后仍线性无关。现在从删减前的原向量出发，又各添加一个任意实数分量。接长后的三个向量能否都由同一对向量线性表出？",
+            "action_zh": "若接长后的向量有非平凡零组合，删去新增分量及原来的末分量，系数不变，会使已知独立的三个截短向量也相关。因此接长后仍有三个独立方向，两个向量无法同时表出它们。",
+            "why_zh": "若接长后的向量有非平凡零组合，删去新增分量及原来的末分量，系数不变，会使已知独立的三个截短向量也相关。因此接长后仍有三个独立方向，两个向量无法同时表出它们。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5902,24 +5902,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出一个可能的零组合，核对旧坐标中它是否已经不可能成立。"
+                "prompt_zh": "假设接长后有非平凡零组合。丢掉末尾两条坐标方程，查看这与已知的截短组之间是否存在矛盾。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个向量组能由两向量表示，组中可能有多少个独立向量？",
+                "prompt_zh": "丢掉部分坐标方程时，原组合已有的非零权重会被强制删掉吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于原组总向量数",
-                  "最多两个"
+                  "会，减少一个坐标就必须删去一个权重",
+                  "不会，权重对应向量而非分量"
                 ],
-                "sub_expected": "最多两个",
+                "sub_expected": "不会，权重对应向量而非分量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从截短后的三向量逐步接长，无关性不丢失。两个向量的张成空间容纳不了三个独立方向。 对应结论为“不能，接长后的三向量仍无关”。"
+                "prompt_zh": "若接长后的向量有非平凡零组合，删去新增分量及原来的末分量，系数不变，会使已知独立的三个截短向量也相关。因此接长后仍有三个独立方向，两个向量无法同时表出它们。 对应结论为“不能，接长后的三向量仍无关”。"
               }
             ]
           }
@@ -6060,7 +6060,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别验证所选向量自身以及未选向量。"
+              "prompt_zh": "第一步只检查所选向量内部。第二步逐个尝试把原组里尚未选的向量加入，观察还有没有空余方向。"
             },
             {
               "level": 2,
@@ -6114,13 +6114,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "怎样区分“无关”与“在原组内极大无关”？",
+              "prompt_zh": "在同一个有限向量组中，若存在两套不同的极大无关组，它们的向量个数会不同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须恰好张成整个环境空间",
-                "还要检查能否从剩余向量中再添一个而保持无关"
+                "会，先选哪一列决定能得到的最大维数",
+                "不会，个数都等于整个向量组的秩"
               ],
-              "sub_expected": "还要检查能否从剩余向量中再添一个而保持无关",
+              "sub_expected": "不会，个数都等于整个向量组的秩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6210,7 +6210,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "尚有原向量不在所选向量张成空间内时，所选组可能极大无关吗？",
+            "point_zh": "一个新的向量本来就在所选组张成的空间中，添加后张成空间会扩大吗？",
             "required": true
           },
           {
@@ -6248,18 +6248,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别验证所选向量自身以及未选向量。"
+                "prompt_zh": "把第三个向量与已选两者的关系写成一条等式，将三项移到同一边，看系数是否全零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "尚有原向量不在所选向量张成空间内时，所选组可能极大无关吗？",
+                "prompt_zh": "一个新的向量本来就在所选组张成的空间中，添加后张成空间会扩大吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还能扩充，因而不是",
-                  "向量越少越容易极大"
+                  "会，向量种类增加必定提高维数",
+                  "不会，所有新组合都可化为旧组合"
                 ],
-                "sub_expected": "还能扩充，因而不是",
+                "sub_expected": "不会，所有新组合都可化为旧组合",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6297,18 +6297,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别验证所选向量自身以及未选向量。"
+                "prompt_zh": "由两个给定独立向量确定全组张成空间的维数。检查各候选组有无比例列，或能否反过来表示原来的两个向量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果已选两个独立向量，余下一个恰是它们的和，添加它会怎样？",
+                "prompt_zh": "新选的两个向量若能表出 $u,v$，它们的秩能小于二吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "出现非平凡零组合",
-                  "增加一个独立方向"
+                  "可以，即使两向量共线也能表出两条独立向量",
+                  "不能，它们张成的空间已包含两个独立方向"
                 ],
-                "sub_expected": "出现非平凡零组合",
+                "sub_expected": "不能，它们张成的空间已包含两个独立方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6455,7 +6455,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把列之间的关系写成齐次方程，而把列空间看成所有可能输出。"
+              "prompt_zh": "把每一次行操作先写成一个矩阵，再把整串操作写成乘积，检查能否反向还原每一步。"
             },
             {
               "level": 2,
@@ -6509,13 +6509,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把一个矩阵通过初等行变换变成另一个矩阵，从左作用的矩阵有什么特点？",
+              "prompt_zh": "若某个左乘使矩阵两列变得相同，为何要查它是否可逆？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可逆，能撤销所有行操作",
-                "一定是正交矩阵"
+                "可逆时可推出原列相同，不可逆时未必能逆推",
+                "只有不可逆的左乘才能保持原列相同"
               ],
-              "sub_expected": "可逆，能撤销所有行操作",
+              "sub_expected": "可逆时可推出原列相同，不可逆时未必能逆推",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6605,7 +6605,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "改变矩阵的一行会不会改变某个非零列的方向？",
+            "point_zh": "若 $P\\alpha_1=0$，还能说 $P\\alpha_2$ 是它的三倍吗？",
             "required": true
           },
           {
@@ -6643,18 +6643,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把列之间的关系写成齐次方程，而把列空间看成所有可能输出。"
+                "prompt_zh": "对原等式两边同时施加这个线性映射。比较把倍数留在右边或移到矩阵乘积外是否有差别。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改变矩阵的一行会不会改变某个非零列的方向？",
+                "prompt_zh": "若 $P\\alpha_1=0$，还能说 $P\\alpha_2$ 是它的三倍吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "方向总保持",
-                  "有可能"
+                  "能，两边也同时为零，等式依然成立",
+                  "不能，零向量不能乘实数"
                 ],
-                "sub_expected": "有可能",
+                "sub_expected": "能，两边也同时为零，等式依然成立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6692,18 +6692,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把列之间的关系写成齐次方程，而把列空间看成所有可能输出。"
+                "prompt_zh": "把列关系写成齐次等式，再利用初等矩阵的可逆性检查逆推。对行关系，则可换一行试试原系数是否仍适用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两列满足 $\\alpha_2=3\\alpha_1$，分别左乘同一矩阵 $P$ 后有何关系？",
+                "prompt_zh": "两行原本相同且非零，把第二行乘二后，系数一和负一仍给出行的零组合吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原倍数必改为 $1/3$",
-                  "$P\\alpha_2=3P\\alpha_1$"
+                  "可以，行空间不变保证每一个系数都不变",
+                  "不能，原两行之差现在变为一个非零行向量"
                 ],
-                "sub_expected": "$P\\alpha_2=3P\\alpha_1$",
+                "sub_expected": "不能，原两行之差现在变为一个非零行向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6850,7 +6850,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把读得的列号与对应原列分别记下。"
+              "prompt_zh": "把原向量的张成空间看成目标空间。极大无关组既要无关，又须能生成整个目标空间。"
             },
             {
               "level": 2,
@@ -6904,13 +6904,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若原列组秩为 $r$，要从原组中找一个极大无关组，所选列数必须是多少？",
+              "prompt_zh": "通过消元得到主元列号后，要从原组中选取一组基，应按列号到哪里取向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "所有自由列",
-                "$r$ 列"
+                "把阶梯阵里所有主元都改成一后只取新列",
+                "回到消元前的矩阵，从原始列中取"
               ],
-              "sub_expected": "$r$ 列",
+              "sub_expected": "回到消元前的矩阵，从原始列中取",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7000,7 +7000,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "表出坐标中为零的位置能否直接删去而不保留顺序？",
+            "point_zh": "新选向量仍在原空间内，若它们还无关且个数等于原维数，能得出什么？",
             "required": true
           },
           {
@@ -7038,18 +7038,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把读得的列号与对应原列分别记下。"
+                "prompt_zh": "分别核对新组中的向量是否独立，以及能否把被替换的旧基向量重新表示出来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "表出坐标中为零的位置能否直接删去而不保留顺序？",
+                "prompt_zh": "新选向量仍在原空间内，若它们还无关且个数等于原维数，能得出什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，位置标记了对应基向量",
-                  "总能，反正不贡献数值"
+                  "基的每一列必须等于原来同位置的列",
+                  "构成原空间的一组基，无须与原基逐个相同"
                 ],
-                "sub_expected": "不能，位置标记了对应基向量",
+                "sub_expected": "构成原空间的一组基，无须与原基逐个相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7087,18 +7087,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把读得的列号与对应原列分别记下。"
+                "prompt_zh": "令新选两列的一个线性组合为零，按原来的独立向量整理系数。再把未选入的一列解出来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "想用第三个向量换下已选基中的一个向量，怎样验证换后仍是同一空间的基？",
+                "prompt_zh": "用 $a u+b(u+v)$ 表示零向量时，原向量 $v$ 的系数是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "核实新组独立且仍张成原空间",
-                  "只看有没有零向量"
+                  "$a+b$，两个括号都贡献它",
+                  "$b$，只来自后一项"
                 ],
-                "sub_expected": "核实新组独立且仍张成原空间",
+                "sub_expected": "$b$，只来自后一项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7245,7 +7245,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分想保留的向量组与可用来做消元的方向。"
+              "prompt_zh": "给原行标上编号，写出该行的各分量在转置后的位置。行之间的系数等式如何跟着转置？"
             },
             {
               "level": 2,
@@ -7299,13 +7299,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求原行之间的线性关系，转置后每个原行对应什么？",
+              "prompt_zh": "若只在原矩阵上作列的初等变换，原行之间一组给定系数的零组合会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "新矩阵的同号列",
-                "一组单位列"
+                "必须按列变换重排行的系数才为零",
+                "仍为零，同一个右乘作用于这条组合"
               ],
-              "sub_expected": "新矩阵的同号列",
+              "sub_expected": "仍为零，同一个右乘作用于这条组合",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7395,7 +7395,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若右乘一个可逆矩阵，原行间的线性关系会变化吗？",
+            "point_zh": "一个向量有五个分量，它在某个二维子空间的一组基下的坐标也一定有五个吗？",
             "required": true
           },
           {
@@ -7410,7 +7410,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u04.t06.s4",
             "answer_type": "choice",
-            "prompt_zh": "三行五列的行最简形有两个主元，读取某一非主元列在基下的坐标，要用几个分量？",
+            "prompt_zh": "先看一个三行五列的辅助矩阵，行最简形有两个主元。用相应的两个原主元列作基，写某一非主元列的坐标时要用几个分量？",
             "action_zh": "坐标个数等于所选基的向量个数，末尾零行不再对应基向量。",
             "why_zh": "坐标个数等于所选基的向量个数，末尾零行不再对应基向量。",
             "checker": "choice.exact_with_misconception",
@@ -7433,18 +7433,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分想保留的向量组与可用来做消元的方向。"
+                "prompt_zh": "先数这组基中向量的个数，再将每个表示系数与一个基向量配对。区分向量所在空间的维数和基的大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若右乘一个可逆矩阵，原行间的线性关系会变化吗？",
+                "prompt_zh": "一个向量有五个分量，它在某个二维子空间的一组基下的坐标也一定有五个吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每一对行都丧失原关系",
-                  "原系数仍有效且关系没有增减"
+                  "不一定，两个基向量分别对应一个系数",
+                  "一定，任何坐标都要和原始分量数一致"
                 ],
-                "sub_expected": "原系数仍有效且关系没有增减",
+                "sub_expected": "不一定，两个基向量分别对应一个系数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7482,18 +7482,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分想保留的向量组与可用来做消元的方向。"
+                "prompt_zh": "对题设的四列逐一标记主元位置，再按这些主元的顺序读取非主元列的系数。还原时区分列本身和列间的系数关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三行五列的行最简形有两个主元。若按两个主元列为基，一个非主元列的坐标有几个分量？",
+                "prompt_zh": "若阶梯阵第四列的第二个分量为负一，读系数时它对应哪个主元所在的列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三个，每一行都提供一个基向量",
-                  "两个，每个基向量对应一个系数"
+                  "第二列，因为分量位置是二",
+                  "第二个主元所在的第三列"
                 ],
-                "sub_expected": "两个，每个基向量对应一个系数",
+                "sub_expected": "第二个主元所在的第三列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7640,7 +7640,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "列号取自阶梯形，坐标要结合主元列的具体数值。"
+              "prompt_zh": "考虑主元列中上一行的非零元素。用这一列作线性组合时，它会不会连同其他坐标一起影响上一行？"
             },
             {
               "level": 2,
@@ -7694,13 +7694,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "普通阶梯形中，主元上方还有非零项时，为何不能照抄非主元列的前几项作坐标？",
+              "prompt_zh": "若主元列在非零行组成的方阵不是单位阵，直接照读每个目标列的坐标是否有普遍保证？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行变换改变了列的依赖关系",
-                "主元列尚未化成对应的单位列"
+                "没有，需解对应的小型线性方程组",
+                "有，只要矩阵下方全为零"
               ],
-              "sub_expected": "主元列尚未化成对应的单位列",
+              "sub_expected": "没有，需解对应的小型线性方程组",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7790,7 +7790,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "行最简形的零行也对应基向量吗？",
+            "point_zh": "做这一步时，第一行的哪些元素必须同步参加运算？",
             "required": true
           },
           {
@@ -7828,18 +7828,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列号取自阶梯形，坐标要结合主元列的具体数值。"
+                "prompt_zh": "让第二行主元所在位置与目标位置对齐，求一个实数，使目标元素加上主元的相应倍数后变为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "行最简形的零行也对应基向量吗？",
+                "prompt_zh": "做这一步时，第一行的哪些元素必须同步参加运算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零行不贡献主元",
-                  "零行贡献一个零坐标方向"
+                  "整行，按同一个倍数改变各列",
+                  "只改主元上方那个数即可"
                 ],
-                "sub_expected": "零行不贡献主元",
+                "sub_expected": "整行，按同一个倍数改变各列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7877,18 +7877,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "列号取自阶梯形，坐标要结合主元列的具体数值。"
+                "prompt_zh": "可先向上消元，也可把待定系数代入前两列的线性组合。从第二行开始逐行确定，再代回检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若行阶梯形第二行主元为一、正上方是二，怎样消去这个二？",
+                "prompt_zh": "若第二列系数为二，它在第一行贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一行减第二行两倍",
-                  "第一行加第二行两倍"
+                  "四，第二列首分量为二",
+                  "零，因为第二列的主元在第二行"
                 ],
-                "sub_expected": "第一行减第二行两倍",
+                "sub_expected": "四，第二列首分量为二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8035,7 +8035,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出基列号后，再逐一检查没有选入基的列。"
+              "prompt_zh": "将各次操作记成同一个可逆左因子，再把列关系写成原矩阵乘系数列等于零的形式。"
             },
             {
               "level": 2,
@@ -8089,13 +8089,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只通过初等行变换化简后，为什么能沿用列间的系数关系？",
+              "prompt_zh": "一个原列用三个基列表示，第三个权重恰好为零，在写完整坐标时能删去这一分量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "共同的可逆左乘不改变核",
-                "变换保持所有矩阵元素"
+                "能，坐标长度按非零权重个数确定",
+                "不能，坐标长度和各位置含义都由基确定"
               ],
-              "sub_expected": "共同的可逆左乘不改变核",
+              "sub_expected": "不能，坐标长度和各位置含义都由基确定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8185,7 +8185,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "零系数是否表示该基向量可从基中删除？",
+            "point_zh": "行最简形的第一个主元列除了主元外还会出现非零元吗？",
             "required": true
           },
           {
@@ -8223,18 +8223,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出基列号后，再逐一检查没有选入基的列。"
+                "prompt_zh": "用行最简形中两个主元列的非零部分组成一个二阶矩阵，观察它对坐标向量有何作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零系数是否表示该基向量可从基中删除？",
+                "prompt_zh": "行最简形的第一个主元列除了主元外还会出现非零元吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必可从全组基中删掉",
-                  "只说明当前列没有用到它"
+                  "可能，主元上方的数仍可保留",
+                  "不会，该列其余位置都已清零"
                 ],
-                "sub_expected": "只说明当前列没有用到它",
+                "sub_expected": "不会，该列其余位置都已清零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8272,18 +8272,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出基列号后，再逐一检查没有选入基的列。"
+                "prompt_zh": "只看这道新题中两个非零行，先定位主元列，再用第四列里的符号与数值逐项核验选项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若原阵的行最简形只有两个非零行，主元列各有一个单位元，应从哪里读其余原列的两个坐标？",
+                "prompt_zh": "如果改变这两个基向量的排列次序，如何保持原来的表示？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "最后两个零行",
-                  "相应列的前两行"
+                  "系数相同位置不动，只换基向量",
+                  "把对应系数也同步换序"
                 ],
-                "sub_expected": "相应列的前两行",
+                "sub_expected": "把对应系数也同步换序",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8430,7 +8430,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "候选列要自身独立，还要能表出原组全部向量。"
+              "prompt_zh": "可以把消元时列的位置和原矩阵列的位置分别编号，考虑如何在最终表示式中恢复原向量名称。"
             },
             {
               "level": 2,
@@ -8484,13 +8484,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把指定的两个候选基向量排在最左侧之前，为何要记录列号？",
+              "prompt_zh": "把两条候选基列放在前面之后，它们之中只有一列出现主元，应怎样判断？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "每次换列都须把权重变号",
-                "由新顺序读取系数后要映回原向量的编号"
+                "只要后面还能找到一个主元，前两列就独立",
+                "这两列不独立，不能一起作基"
               ],
-              "sub_expected": "由新顺序读取系数后要映回原向量的编号",
+              "sub_expected": "这两列不独立，不能一起作基",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8539,7 +8539,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "在 $\\mathbb R^3$ 取 $u=(1,0,1)^T,v=(0,1,1)^T,w=(1,2,3)^T$。指定基顺序为 $(w,u)$，求 $v$ 的坐标。",
+        "stem_zh": "在 $\\mathbb R^3$ 中取 $u=(1,0,1)^T,\\ v=(0,1,1)^T,\\ w=(1,2,3)^T$。以 $(w,u)$ 为子空间 $\\operatorname{span}\\{u,v\\}$ 的有序基，求 $v$ 在这组基下的坐标。",
         "expected_answer": "$(1/2,-1/2)^T$",
         "final_answer": "$(1/2,-1/2)^T$",
         "action_zh": "两基向量不成比例，且 $w=u+2v$，故 $v=(w-u)/2$。第一个数应是 $w$ 的系数。",
@@ -8580,7 +8580,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "仅知前两列是主元列，后面还有主元时，这两列就极大无关了吗？",
+            "point_zh": "等式 $w=u+2v$ 两边都减去 $u$ 后，右边剩下什么？",
             "required": true
           },
           {
@@ -8618,18 +8618,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "候选列要自身独立，还要能表出原组全部向量。"
+                "prompt_zh": "先把不含所求向量的项移到另一边，再观察剩余向量前面的倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅知前两列是主元列，后面还有主元时，这两列就极大无关了吗？",
+                "prompt_zh": "等式 $w=u+2v$ 两边都减去 $u$ 后，右边剩下什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "还可以再加入其他主元列",
-                  "已经足够"
+                  "$2v$，仍含原来的倍数",
+                  "$v$，移项会自动消去系数"
                 ],
-                "sub_expected": "还可以再加入其他主元列",
+                "sub_expected": "$2v$，仍含原来的倍数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8644,7 +8644,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "在 $\\mathbb R^3$ 取 $u=(1,0,1)^T,v=(0,1,1)^T,w=(1,2,3)^T$。指定基顺序为 $(w,u)$，求 $v$ 的坐标。",
+            "prompt_zh": "在 $\\mathbb R^3$ 中取 $u=(1,0,1)^T,\\ v=(0,1,1)^T,\\ w=(1,2,3)^T$。以 $(w,u)$ 为子空间 $\\operatorname{span}\\{u,v\\}$ 的有序基，求 $v$ 在这组基下的坐标。",
             "action_zh": "两基向量不成比例，且 $w=u+2v$，故 $v=(w-u)/2$。第一个数应是 $w$ 的系数。",
             "why_zh": "两基向量不成比例，且 $w=u+2v$，故 $v=(w-u)/2$。第一个数应是 $w$ 的系数。",
             "checker": "choice.exact_with_misconception",
@@ -8667,18 +8667,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "候选列要自身独立，还要能表出原组全部向量。"
+                "prompt_zh": "把两个未知系数按指定顺序放在基向量前。选只含一个未知系数的分量先求解，再代到其他分量中。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $w=u+2v$，想用 $u,w$ 表出 $v$，需除以哪个系数？",
+                "prompt_zh": "若写成 $v=aw+bu$，第二个分量给出的方程是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二，即原式里 $v$ 的系数",
-                  "一，即 $u$ 的系数"
+                  "$1=2b$，把第二个分量当成第二个权重",
+                  "$1=2a$，因为 $u$ 的该分量为零"
                 ],
-                "sub_expected": "二，即原式里 $v$ 的系数",
+                "sub_expected": "$1=2a$，因为 $u$ 的该分量为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8825,7 +8825,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看每一列是否已在原张成空间内，再看各列坐标是否唯一。"
+              "prompt_zh": "先求矩阵乘积的一列。思考哪一列的元素会和左因子的全部列逐一相乘。"
             },
             {
               "level": 2,
@@ -8879,13 +8879,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在 $B=AC$ 中，想单独求第 $j$ 个目标向量的表示，应该取哪个系数向量？",
+              "prompt_zh": "若左因子列满秩，多右端方程又已知有解，每一列的系数是否还可能有两个不同选择？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$C$ 的第 $j$ 列",
-                "$C$ 的第 $j$ 行"
+                "不可能，两个解之差只能是零向量",
+                "可能，右端个数多于一就必然多解"
               ],
-              "sub_expected": "$C$ 的第 $j$ 列",
+              "sub_expected": "不可能，两个解之差只能是零向量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8934,11 +8934,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "$A$ 的两列分别是 $u,2u$，其中 $u\\ne0$，$B=(3u,0)$。对 $AC=B$ 有何结论？",
+        "stem_zh": "实矩阵 $A$ 的两列分别是 $u,2u$，其中 $u\\ne0$，$B=(3u,0)$。求所有满足 $AC=B$ 的实矩阵 $C$ 时，哪一个判断成立？",
         "expected_answer": "有无穷多解，两列都能用 $u$ 表示且系数不唯一",
         "final_answer": "有无穷多解，两列都能用 $u$ 表示且系数不唯一",
-        "action_zh": "两个右端都在一维列空间中。若第一列系数为 $s,t$，只需 $s+2t=3$，第二列也有自由度。",
-        "why_zh": "两个右端都在一维列空间中。若第一列系数为 $s,t$，只需 $s+2t=3$，第二列也有自由度。",
+        "action_zh": "令 $C=\\begin{pmatrix}a&c\\\\ b&d\\end{pmatrix}$。由 $u\\ne0$ 得 $a+2b=3,\\ c+2d=0$。任取实数 $b,d$，均可唯一算出 $a=3-2b,\\ c=-2d$，因此有无穷多解。",
+        "why_zh": "令 $C=\\begin{pmatrix}a&c\\\\ b&d\\end{pmatrix}$。由 $u\\ne0$ 得 $a+2b=3,\\ c+2d=0$。任取实数 $b,d$，均可唯一算出 $a=3-2b,\\ c=-2d$，因此有无穷多解。",
         "final_options": [
           {
             "key": "A",
@@ -8975,7 +8975,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "右侧系数阵可以有多列吗？",
+            "point_zh": "如果其他列已有解，能否用那些列的系数替代一个无解列的系数？",
             "required": true
           },
           {
@@ -9013,18 +9013,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看每一列是否已在原张成空间内，再看各列坐标是否唯一。"
+                "prompt_zh": "按目标矩阵的列号把一个矩阵方程拆成多个列方程，判断这些约束是同时满足还是任选一个。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "右侧系数阵可以有多列吗？",
+                "prompt_zh": "如果其他列已有解，能否用那些列的系数替代一个无解列的系数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只能是单列",
-                  "可以，每列对应一个目标向量"
+                  "不行，各列都须生成各自给定的右端",
+                  "可以，矩阵方程只核对列的总和"
                 ],
-                "sub_expected": "可以，每列对应一个目标向量",
+                "sub_expected": "不行，各列都须生成各自给定的右端",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9039,9 +9039,9 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "$A$ 的两列分别是 $u,2u$，其中 $u\\ne0$，$B=(3u,0)$。对 $AC=B$ 有何结论？",
-            "action_zh": "两个右端都在一维列空间中。若第一列系数为 $s,t$，只需 $s+2t=3$，第二列也有自由度。",
-            "why_zh": "两个右端都在一维列空间中。若第一列系数为 $s,t$，只需 $s+2t=3$，第二列也有自由度。",
+            "prompt_zh": "实矩阵 $A$ 的两列分别是 $u,2u$，其中 $u\\ne0$，$B=(3u,0)$。求所有满足 $AC=B$ 的实矩阵 $C$ 时，哪一个判断成立？",
+            "action_zh": "令 $C=\\begin{pmatrix}a&c\\\\ b&d\\end{pmatrix}$。由 $u\\ne0$ 得 $a+2b=3,\\ c+2d=0$。任取实数 $b,d$，均可唯一算出 $a=3-2b,\\ c=-2d$，因此有无穷多解。",
+            "why_zh": "令 $C=\\begin{pmatrix}a&c\\\\ b&d\\end{pmatrix}$。由 $u\\ne0$ 得 $a+2b=3,\\ c+2d=0$。任取实数 $b,d$，均可唯一算出 $a=3-2b,\\ c=-2d$，因此有无穷多解。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -9062,24 +9062,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看每一列是否已在原张成空间内，再看各列坐标是否唯一。"
+                "prompt_zh": "把系数阵的两列分别记为两个二维未知列，利用给出的非零向量把每一列的条件化为标量等式，再判断自由度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对有多个右端的矩阵方程，发现其中一列无解时能否找到整个系数矩阵？",
+                "prompt_zh": "若要由 $u,2u$ 表出零向量，除了两个权重都取零，还有别的选法吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，删去那一列即可",
-                  "不能，要所有右端同时有解"
+                  "没有，只要两列都非零就不能抵消",
+                  "有，取负二与一即可抵消"
                 ],
-                "sub_expected": "不能，要所有右端同时有解",
+                "sub_expected": "有，取负二与一即可抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个右端都在一维列空间中。若第一列系数为 $s,t$，只需 $s+2t=3$，第二列也有自由度。 对应结论为“有无穷多解，两列都能用 $u$ 表示且系数不唯一”。"
+                "prompt_zh": "令 $C=\\begin{pmatrix}a&c\\\\ b&d\\end{pmatrix}$。由 $u\\ne0$ 得 $a+2b=3,\\ c+2d=0$。任取实数 $b,d$，均可唯一算出 $a=3-2b,\\ c=-2d$，因此有无穷多解。 对应结论为“有无穷多解，两列都能用 $u$ 表示且系数不唯一”。"
               }
             ]
           }
@@ -9524,7 +9524,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按列与按行各写一次乘积，注意两个空间的环境维数。"
+              "prompt_zh": "把乘积的每一列写成左因子各列的线性组合，先辨明它们处于输入空间还是输出空间。"
             },
             {
               "level": 2,
@@ -9578,13 +9578,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $B$ 的各列都看成输入向量，矩阵 $A$ 把它们送到哪里？",
+              "prompt_zh": "把 $AB$ 的一行表示成原有各行的组合，系数由哪里提供？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 的列空间内",
-                "都在一条直线上"
+                "由 $A$ 的相应行提供，组合的是 $B$ 的行",
+                "由 $B$ 的相应列提供，组合的是 $A$ 的行"
               ],
-              "sub_expected": "$A$ 的列空间内",
+              "sub_expected": "由 $A$ 的相应行提供，组合的是 $B$ 的行",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9674,7 +9674,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $W$ 是 $V$ 的子空间，能否比 $V$ 多一个独立方向？",
+            "point_zh": "若输入列为 $(p,q)^T$，输出列的第二个坐标怎样确定？",
             "required": true
           },
           {
@@ -9712,18 +9712,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按列与按行各写一次乘积，注意两个空间的环境维数。"
+                "prompt_zh": "用给出的对角阵左乘一列未知数，观察哪一个坐标会消失，再推广到每一列。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $W$ 是 $V$ 的子空间，能否比 $V$ 多一个独立方向？",
+                "prompt_zh": "若输入列为 $(p,q)^T$，输出列的第二个坐标怎样确定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要生成元更多就可以",
-                  "不能，维数至多相等"
+                  "为零，来自对角阵第二行的内积",
+                  "为 $q$，因为第二列未参与对角缩放"
                 ],
-                "sub_expected": "不能，维数至多相等",
+                "sub_expected": "为零，来自对角阵第二行的内积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9761,18 +9761,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按列与按行各写一次乘积，注意两个空间的环境维数。"
+                "prompt_zh": "把所得矩阵的各行和各列分开读。比较左右因子的相应空间时，可再根据右矩阵的行列式判断其行空间大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "以 $\\operatorname{diag}(1,0)$ 左乘二阶矩阵，对其两行有何影响？",
+                "prompt_zh": "题中 $B$ 的两行是否线性无关？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保留第一列，第二列清零",
-                  "保留第一行，第二行清零"
+                  "相关，两行都只含正数",
+                  "无关，行列式为负二"
                 ],
-                "sub_expected": "保留第一行，第二行清零",
+                "sub_expected": "无关，行列式为负二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9921,7 +9921,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较拼接前后新增了哪些方向。"
+              "prompt_zh": "分别写出从第一组到第二组和从第二组到第一组的表示要求，检查它们各能推出哪一侧的空间包含。"
             },
             {
               "level": 2,
@@ -9975,13 +9975,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两组列向量可以相互表出是什么意思？",
+              "prompt_zh": "两个向量组的秩都为一，其中一组张成横轴，另一组张成纵轴，合并后秩怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "向量的数目相同",
-                "两组所张成的子空间相等"
+                "升到二，两个方向独立",
+                "仍为一，原有两秩相等"
               ],
-              "sub_expected": "两组所张成的子空间相等",
+              "sub_expected": "升到二，两个方向独立",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10071,7 +10071,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两条过原点的不同直线维数相同吗？",
+            "point_zh": "两个不同坐标平面共享一条坐标轴，这个方向在合并计维数时应计几次？",
             "required": true
           },
           {
@@ -10109,18 +10109,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较拼接前后新增了哪些方向。"
+                "prompt_zh": "在两个平面中先找重合方向，再找合并后增加的方向。比较维数与向量总数有何差别。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条过原点的不同直线维数相同吗？",
+                "prompt_zh": "两个不同坐标平面共享一条坐标轴，这个方向在合并计维数时应计几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同为一维，但空间不同",
-                  "维数必不同"
+                  "两次，每个平面都贡献同一方向",
+                  "一次，相同方向不增加新维数"
                 ],
-                "sub_expected": "同为一维，但空间不同",
+                "sub_expected": "一次，相同方向不增加新维数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10158,18 +10158,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较拼接前后新增了哪些方向。"
+                "prompt_zh": "找出第二组中不一定属于第一组张成空间的向量，检查它的每个坐标是否可能由第一组生成，再反向比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在三维空间中把两个坐标平面的基向量合并，应当怎样求合并秩？",
+                "prompt_zh": "第一组向量的任意线性组合，其第三个分量有什么限制？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "数合并后独立的方向",
-                  "取两者中较大值即可"
+                  "可取任意实数，只需改变两个权重",
+                  "恒为零，两列这个位置都为零"
                 ],
-                "sub_expected": "数合并后独立的方向",
+                "sub_expected": "恒为零，两列这个位置都为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10316,7 +10316,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等秩后，再找一个向量检验能否由另一组线性表出。"
+              "prompt_zh": "考虑合并后每一列仍要代表一个原向量，检查矩阵的哪个尺寸必须保持为向量维数。"
             },
             {
               "level": 2,
@@ -10365,18 +10365,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等秩后，再找一个向量检验能否由另一组线性表出。"
+              "prompt_zh": "分别核对两组的秩和合并秩。若要排除等价，可寻找不能由另一组表出的具体向量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "判断两组同维列向量能否互相表出，把它们合并时应如何排列？",
+              "prompt_zh": "如果两个同秩向量组恰有一列相同，能仅凭该共同列判断它们等价吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "按列水平拼接",
-                "把分量按大小重新排序"
+                "能，共同列会迫使两个张成空间相同",
+                "不能，其余列可能张成不同的新方向"
               ],
-              "sub_expected": "按列水平拼接",
+              "sub_expected": "不能，其余列可能张成不同的新方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10466,7 +10466,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个不同坐标平面能否同时包含同一坐标轴？",
+            "point_zh": "若某一整列是零列，乘任意实数能否恢复出原来的非零方向？",
             "required": true
           },
           {
@@ -10504,18 +10504,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等秩后，再找一个向量检验能否由另一组线性表出。"
+                "prompt_zh": "先确定公因子可能消失的参数。把它当除数时，要把无法约分的情形保留下来单独代回。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个不同坐标平面能否同时包含同一坐标轴？",
+                "prompt_zh": "若某一整列是零列，乘任意实数能否恢复出原来的非零方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可能，有交就相同",
-                  "可以，共有一条轴不代表平面相同"
+                  "不能，零列不提供任何新方向",
+                  "能，取足够大的倍数即可"
                 ],
-                "sub_expected": "可以，共有一条轴不代表平面相同",
+                "sub_expected": "不能，零列不提供任何新方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10553,18 +10553,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等秩后，再找一个向量检验能否由另一组线性表出。"
+                "prompt_zh": "检查能否产生第一坐标轴上的非零方向，再检查所有新列是否仍落在原组的平面内。最后验证反向表出。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "含参矩阵的一列含有因子 $a-1$，若要除以该因子，须先做什么？",
+                "prompt_zh": "原来的两个标准基向量张成哪个平面？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只看另一个参数是否非零",
-                  "区分 $a=1$ 和 $a\\ne1$"
+                  "第一坐标为零的平面",
+                  "第三坐标为零的平面"
                 ],
-                "sub_expected": "区分 $a=1$ 和 $a\\ne1$",
+                "sub_expected": "第三坐标为零的平面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10711,7 +10711,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分维数相同和具体向量空间相同。"
+              "prompt_zh": "先从一行内有几个实数、一列内有几个实数判断各自的向量长度。行列秩相等说的是哪种维数？"
             },
             {
               "level": 2,
@@ -10765,13 +10765,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实矩阵有三行五列，行空间与列空间分别位于哪里？",
+              "prompt_zh": "初等行变换不改变矩阵的行空间，能否据此断定每一个行向量都不变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行空间在 $\\mathbb R^3$，列空间在 $\\mathbb R^5$",
-                "行空间在 $\\mathbb R^5$，列空间在 $\\mathbb R^3$"
+                "能，行空间相同要求所有行逐个相等",
+                "不能，行向量可以重新组合，张成空间仍相同"
               ],
-              "sub_expected": "行空间在 $\\mathbb R^5$，列空间在 $\\mathbb R^3$",
+              "sub_expected": "不能，行向量可以重新组合，张成空间仍相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10861,7 +10861,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "初等行变换是否改变行空间？",
+            "point_zh": "如果所有列都能用两个固定向量表示，还能找到三个独立的列吗？",
             "required": true
           },
           {
@@ -10899,18 +10899,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分维数相同和具体向量空间相同。"
+                "prompt_zh": "先从已知无关列得到秩的下界，再利用所有列都能表出得到上界，核对是否相遇。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "初等行变换是否改变行空间？",
+                "prompt_zh": "如果所有列都能用两个固定向量表示，还能找到三个独立的列吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不改变，原行和新行可相互表示",
-                  "改变，行被替换了就一定不同"
+                  "不能，固定两向量张成的空间维数至多为二",
+                  "能，只要矩阵的行数至少为三"
                 ],
-                "sub_expected": "不改变，原行和新行可相互表示",
+                "sub_expected": "不能，固定两向量张成的空间维数至多为二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10948,18 +10948,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分维数相同和具体向量空间相同。"
+                "prompt_zh": "用一行的长度确定环境空间，再根据行、列秩定理确定该空间中实际张成的维数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一个矩阵有两列独立而所有列都由这两列表示，它的列秩是多少？",
+                "prompt_zh": "五个分量的行向量组成的线性空间，维数一定达到五吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二，所给两列是一组基",
-                  "一定是矩阵的列数"
+                  "一定，分量个数就是张成空间的维数",
+                  "不一定，可能只张成其中的一条直线或一个平面"
                 ],
-                "sub_expected": "二，所给两列是一组基",
+                "sub_expected": "不一定，可能只张成其中的一条直线或一个平面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11106,7 +11106,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "标出各个矩阵的输入和输出维数，比较核与像。"
+              "prompt_zh": "先把右边两个相邻因子合成列向量，再看左边两个因子是不是这个列的转置。"
             },
             {
               "level": 2,
@@ -11160,13 +11160,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对 $m\\times n$ 实矩阵 $A$ 及 $n$ 维列向量 $x$，标量 $x^TA^TAx$ 是什么？",
+              "prompt_zh": "若 $x$ 在 $A$ 的核里，$A^TAx$ 会得到哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\|Ax\\|^2$",
-                "$\\|x\\|^2$ 对任意 $A$ 都成立"
+                "相应维数的零列，因为先发生 $Ax=0$",
+                "仍为 $x$，转置能恢复所有输入"
               ],
-              "sub_expected": "$\\|Ax\\|^2$",
+              "sub_expected": "相应维数的零列，因为先发生 $Ax=0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11215,7 +11215,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设实矩阵 $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$（$3 \\times 2$），计算 $A^T A$ 并检验 $A$ 与 $A^T A$ 哪一空间严格相等？",
+        "stem_zh": "设实矩阵 $A=\\begin{pmatrix}1&0\\\\0&0\\\\0&0\\end{pmatrix}$。计算 $A^TA$，分别比较两矩阵的行空间、列空间和秩。哪一项正确？",
         "expected_answer": "$A^T A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$，两者行空间同为 $\\mathrm{span}\\{(1, 0)\\} \\subseteq \\mathbb{R}^2$ 且 $r(A^T A) = r(A) = 1$",
         "final_answer": "$A^T A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$，两者行空间同为 $\\mathrm{span}\\{(1, 0)\\} \\subseteq \\mathbb{R}^2$ 且 $r(A^T A) = r(A) = 1$",
         "action_zh": "直接作两列的内积表得到 $\\operatorname{diag}(1,0)$，两矩阵行空间都仅沿第一坐标方向。",
@@ -11256,7 +11256,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个空间维数相等就能保证它们相等吗？",
+            "point_zh": "一个三行两列矩阵若按列分块，每个单列块有几行？",
             "required": true
           },
           {
@@ -11294,18 +11294,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出各个矩阵的输入和输出维数，比较核与像。"
+                "prompt_zh": "将矩阵的一列和一行分别单独取出，比较它们有几个分量。注意问题要求的先后次序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个空间维数相等就能保证它们相等吗？",
+                "prompt_zh": "一个三行两列矩阵若按列分块，每个单列块有几行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "维数相同就相等",
-                  "还需要检验包含或相互表出"
+                  "三行，划分列时不删行",
+                  "两行，按块数确定行数"
                 ],
-                "sub_expected": "还需要检验包含或相互表出",
+                "sub_expected": "三行，划分列时不删行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11320,7 +11320,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t09.s4",
             "answer_type": "choice",
-            "prompt_zh": "设实矩阵 $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$（$3 \\times 2$），计算 $A^T A$ 并检验 $A$ 与 $A^T A$ 哪一空间严格相等？",
+            "prompt_zh": "设实矩阵 $A=\\begin{pmatrix}1&0\\\\0&0\\\\0&0\\end{pmatrix}$。计算 $A^TA$，分别比较两矩阵的行空间、列空间和秩。哪一项正确？",
             "action_zh": "直接作两列的内积表得到 $\\operatorname{diag}(1,0)$，两矩阵行空间都仅沿第一坐标方向。",
             "why_zh": "直接作两列的内积表得到 $\\operatorname{diag}(1,0)$，两矩阵行空间都仅沿第一坐标方向。",
             "checker": "choice.exact_with_misconception",
@@ -11343,18 +11343,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出各个矩阵的输入和输出维数，比较核与像。"
+                "prompt_zh": "先逐项计算两列两两之间的内积，再比较新旧矩阵非零行的张成空间。检查列向量的长度是否仍相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个三行两列的实矩阵，列空间与行空间所在的环境维数依次是多少？",
+                "prompt_zh": "给定矩阵中第二列为零，这对两列的内积有何影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "均为二",
-                  "三与二"
+                  "两列内积为零，第二列与自身内积仍为一",
+                  "两列内积为零，第二列与自身的内积也为零"
                 ],
-                "sub_expected": "三与二",
+                "sub_expected": "两列内积为零，第二列与自身的内积也为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11501,7 +11501,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查存在性与唯一性，不要额外要求正交。"
+              "prompt_zh": "把“每个向量都能写出坐标”和“坐标只有一种”分开。先判断哪个要求确保表示存在。"
             },
             {
               "level": 2,
@@ -11555,13 +11555,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一组基为什么要有张成性？",
+              "prompt_zh": "某组能张成整个空间，若还存在非平凡的零组合，会破坏坐标的哪一性质？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "要使所有基向量正交",
-                "要让空间中的每个向量都能表出"
+                "存在性，导致任何向量都不能表示",
+                "唯一性，可以把非平凡零组合的系数加到原坐标上"
               ],
-              "sub_expected": "要让空间中的每个向量都能表出",
+              "sub_expected": "唯一性，可以把非平凡零组合的系数加到原坐标上",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11651,7 +11651,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "能构成基的向量是否必须两两垂直？",
+            "point_zh": "向量 $v$ 的第三个坐标是多少？",
             "required": true
           },
           {
@@ -11666,19 +11666,19 @@
             "step_index": 1,
             "kc_id": "u_linalg.u04.t10.s1",
             "answer_type": "choice",
-            "prompt_zh": "一个向量组包含多余向量时，它的秩怎样确定？",
-            "action_zh": "剩余能被表示的向量不提供新方向，重复项不应多计。",
-            "why_zh": "剩余能被表示的向量不提供新方向，重复项不应多计。",
+            "prompt_zh": "在 $\\mathbb R^3$ 中取标准列向量 $e_1,e_2$，并添加 $v=e_1+e_2$。若须从原列中去掉一列且保持张成空间，哪一种判断正确？",
+            "action_zh": "对于任意系数，$ae_1+be_2+cv=(a+c)e_1+(b+c)e_2$。因此至少可以删去 $v$，两个独立方向仍全部保留。",
+            "why_zh": "对于任意系数，$ae_1+be_2+cv=(a+c)e_1+(b+c)e_2$。因此至少可以删去 $v$，两个独立方向仍全部保留。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "抽出一个极大无关组数其向量个数",
-              "B": "数所有非零向量",
-              "C": "看最高维向量有几个坐标",
-              "D": "将向量的个数减一即可"
+              "A": "去掉 $v$ 可行，任一含它的组合都能改用前两列表示",
+              "B": "没有任何列能删，因为三列都非零",
+              "C": "先把三列改成消元后的两条非零行，就一定是从原列中选取",
+              "D": "空间有三个坐标，所以必须保留三列"
             },
             "distractor_misconceptions": {
               "B": "ul_lin_indep_comb_err",
@@ -11689,24 +11689,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查存在性与唯一性，不要额外要求正交。"
+                "prompt_zh": "把一个含第三列的任意线性组合写开。看能否把第三列前的系数分配给其他两列而不改变结果。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能构成基的向量是否必须两两垂直？",
+                "prompt_zh": "向量 $v$ 的第三个坐标是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无关且张成即可",
-                  "必须互相垂直"
+                  "一，新增向量自动形成第三个基向量",
+                  "零，前两个标准列都不含第三个方向"
                 ],
-                "sub_expected": "无关且张成即可",
+                "sub_expected": "零，前两个标准列都不含第三个方向",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "剩余能被表示的向量不提供新方向，重复项不应多计。 对应结论为“抽出一个极大无关组数其向量个数”。"
+                "prompt_zh": "对于任意系数，$ae_1+be_2+cv=(a+c)e_1+(b+c)e_2$。因此至少可以删去 $v$，两个独立方向仍全部保留。 对应结论为“去掉 $v$ 可行，任一含它的组合都能改用前两列表示”。"
               }
             ]
           },
@@ -11738,18 +11738,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查存在性与唯一性，不要额外要求正交。"
+                "prompt_zh": "去掉不增加新方向的向量后，再检查所保留的向量是否无关，以及能否表示原组全部向量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个向量组包含多余向量时，它的秩怎样确定？",
+                "prompt_zh": "一个向量组中若重复列出同一个非零向量，独立方向的数目会随之增加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "抽出一个极大无关组数其向量个数",
-                  "将向量的个数减一即可"
+                  "会，每次重复都允许额外选择一个系数",
+                  "不会，重复向量只提供已有方向"
                 ],
-                "sub_expected": "抽出一个极大无关组数其向量个数",
+                "sub_expected": "不会，重复向量只提供已有方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11894,7 +11894,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "不仅要数够向量，还要检验每个新增方向是否独立。"
+              "prompt_zh": "给新向量一个待定系数，与原向量放在一起。假设形成非平凡的零组合，看能否解出这个新向量。"
             },
             {
               "level": 2,
@@ -11948,13 +11948,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已有 $s<n$ 个线性无关向量，再选一个向量时应满足什么条件？",
+              "prompt_zh": "在原有无关组外，再加入其中两个向量的差，是否能增加张成空间的维数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "落在它们的张成空间以外",
-                "只需不等于任何原向量"
+                "不能，差已经是原组的线性组合",
+                "能，差一般不等于原来任意一列"
               ],
-              "sub_expected": "落在它们的张成空间以外",
+              "sub_expected": "不能，差已经是原组的线性组合",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12044,7 +12044,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "原向量的差向量能否用来补一个新方向？",
+            "point_zh": "向量 $(1,1,0)^T$ 相对前两个标准向量具有怎样的关系？",
             "required": true
           },
           {
@@ -12082,18 +12082,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不仅要数够向量，还要检验每个新增方向是否独立。"
+                "prompt_zh": "逐个写出平面内向量的一般坐标，判断哪个位置可以立即区分平面内与平面外。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原向量的差向量能否用来补一个新方向？",
+                "prompt_zh": "向量 $(1,1,0)^T$ 相对前两个标准向量具有怎样的关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要差非零就行",
-                  "原先已能表出它"
+                  "等于它们的和，仍在原平面内",
+                  "长度不是一，因而一定在平面外"
                 ],
-                "sub_expected": "原先已能表出它",
+                "sub_expected": "等于它们的和，仍在原平面内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12131,18 +12131,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不仅要数够向量，还要检验每个新增方向是否独立。"
+                "prompt_zh": "分别只选一个候选向量，检查与原两列组成的方阵是否满秩。新列长度和夹角是否影响判断还需另行论证。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在平面 $z=0$ 已有一组基，再补三维向量怎样保证不落在该平面？",
+                "prompt_zh": "三维空间中已有三条独立向量后，能否再加入一条且仍独立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "前两坐标都非零",
-                  "第三坐标非零"
+                  "不能，独立组的大小已达到空间维数",
+                  "可以，只要新向量与三条已有向量都不同"
                 ],
-                "sub_expected": "第三坐标非零",
+                "sub_expected": "不能，独立组的大小已达到空间维数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12287,7 +12287,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先在生成组中选取尽量多的独立向量。"
+              "prompt_zh": "把任一涉及待删向量的表达式写出来，试着用其余向量代替这一项，再反向检查包含关系。"
             },
             {
               "level": 2,
@@ -12341,13 +12341,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从生成组中去掉一个可由其余向量线性表示的向量，如何影响生成空间？",
+              "prompt_zh": "从有限生成组中逐步删去冗余向量，最后不能再删而保持原空间时，会剩下什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "维数减少一",
-                "生成空间不变"
+                "一组基，仍能生成且无关",
+                "只剩一个向量，与原空间维数无关"
               ],
-              "sub_expected": "生成空间不变",
+              "sub_expected": "一组基，仍能生成且无关",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12437,7 +12437,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "单个零向量可以提供一个独立方向吗？",
+            "point_zh": "若两组基中没有逐个相同的向量，能保证两子空间只交于零向量吗？",
             "required": true
           },
           {
@@ -12475,18 +12475,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在生成组中选取尽量多的独立向量。"
+                "prompt_zh": "分别描述两个子空间各自能表示的向量。有哪些向量能够同时用两组系数表示？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单个零向量可以提供一个独立方向吗？",
+                "prompt_zh": "若两组基中没有逐个相同的向量，能保证两子空间只交于零向量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，系数一就使组合为零",
-                  "可以，因为只有一项"
+                  "不能，同一子空间可以有完全不同的基",
+                  "能，公共方向必在两份基里原样出现"
                 ],
-                "sub_expected": "不可以，系数一就使组合为零",
+                "sub_expected": "不能，同一子空间可以有完全不同的基",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12524,18 +12524,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在生成组中选取尽量多的独立向量。"
+                "prompt_zh": "用和空间与交空间的维数关系核算。交空间是一条直线，应该扣去多少重复维数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在两个子空间各取一组基，合并成生成组时，哪些方向可能被重复计数？",
+                "prompt_zh": "过原点的一条直线，最少需要几个非零向量就能生成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "交空间中的方向",
-                  "每个非零方向"
+                  "一个，任意非零方向向量即可",
+                  "两个，直线有正反两侧"
                 ],
-                "sub_expected": "交空间中的方向",
+                "sub_expected": "一个，任意非零方向向量即可",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12680,7 +12680,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分清基组成的矩阵和某个向量的列坐标。"
+              "prompt_zh": "按题设的过渡矩阵约定，把两组基分别排成列矩阵。只保留待研究的新基向量及其展开等式。"
             },
             {
               "level": 2,
@@ -12734,13 +12734,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求新基中某个向量在旧基中的坐标，需要解哪个方程？",
+              "prompt_zh": "若旧基直接换成新基，再从新基换回原来的旧基，两次变换矩阵相乘应是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "以旧基为系数矩阵，新向量为右端",
-                "把旧基转置后作系数矩阵"
+                "零阵，两次变换彼此抵消",
+                "单位阵，复合后每条基向量回到原位"
               ],
-              "sub_expected": "以旧基为系数矩阵，新向量为右端",
+              "sub_expected": "单位阵，复合后每条基向量回到原位",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12830,7 +12830,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "基矩阵可否有两个相同列？",
+            "point_zh": "将一列 $(c_1,c_2)^T$ 放在旧基矩阵右边，给第一条旧基向量多少权重？",
             "required": true
           },
           {
@@ -12868,18 +12868,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分清基组成的矩阵和某个向量的列坐标。"
+                "prompt_zh": "单独写出旧基矩阵乘一个二分量的系数列所得向量。要得到第二个目标向量，应对齐哪个下标？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "基矩阵可否有两个相同列？",
+                "prompt_zh": "将一列 $(c_1,c_2)^T$ 放在旧基矩阵右边，给第一条旧基向量多少权重？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，只要这些列非零",
-                  "不可以，列必须线性无关"
+                  "$c_2$，列向量与行向量应倒序相乘",
+                  "$c_1$，按基的排列顺序取第一个数"
                 ],
-                "sub_expected": "不可以，列必须线性无关",
+                "sub_expected": "$c_1$，按基的排列顺序取第一个数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12917,18 +12917,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分清基组成的矩阵和某个向量的列坐标。"
+                "prompt_zh": "把每条新向量的系数按旧基顺序竖排，各占一列，乘回去检查两个新向量是否对得上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "验证一个候选过渡矩阵时，怎样从旧基重构第二个新基向量？",
+                "prompt_zh": "在题设有序基里，第一个新向量对第二条旧基向量的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把第二列所有系数取倒数",
-                  "用矩阵第二列作线性组合的系数"
+                  "二，取自第一个展开式的第二项",
+                  "三，取自第二个展开式的第一项"
                 ],
-                "sub_expected": "用矩阵第二列作线性组合的系数",
+                "sub_expected": "二，取自第一个展开式的第二项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13073,7 +13073,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先写下增广阵两块各自的含义。"
+              "prompt_zh": "把累计的行变换矩阵写在原阵左边。由最终结果列一个乘积等式，辨认这个左因子。"
             },
             {
               "level": 2,
@@ -13127,13 +13127,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用初等行变换将可逆阵 $A$ 化成单位阵，相当于左乘哪一个矩阵？",
+              "prompt_zh": "若两组基按列组成 $A,B$ 且 $AP=B$，按同一约定从 $B$ 换回 $A$，对应哪个矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恒为伴随矩阵",
-                "$A^{-1}$"
+                "$P^T$，任意可逆阵的转置都是它的逆",
+                "$P^{-1}$，与原过渡矩阵复合为单位阵"
               ],
-              "sub_expected": "$A^{-1}$",
+              "sub_expected": "$P^{-1}$，与原过渡矩阵复合为单位阵",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13223,7 +13223,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两组基交换先后，过渡矩阵通常怎样改变？",
+            "point_zh": "对增广阵一次交换两行，能只交换右块而让左块保持原样吗？",
             "required": true
           },
           {
@@ -13261,18 +13261,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写下增广阵两块各自的含义。"
+                "prompt_zh": "把系数阵与目标阵看成一个更宽的矩阵。比较从左边作用的一串矩阵在两块中的先后顺序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两组基交换先后，过渡矩阵通常怎样改变？",
+                "prompt_zh": "对增广阵一次交换两行，能只交换右块而让左块保持原样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取逆矩阵",
-                  "只需转置"
+                  "能，因为右端向量可自行重新排列",
+                  "不能，该操作必须同时覆盖两块的对应整行"
                 ],
-                "sub_expected": "取逆矩阵",
+                "sub_expected": "不能，该操作必须同时覆盖两块的对应整行",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13310,18 +13310,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先写下增广阵两块各自的含义。"
+                "prompt_zh": "只取目标矩阵的第二列，写出原对角阵作用于一个待定向量后的等式，分别计算两个坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同步行变换对增广阵右半块有什么影响？",
+                "prompt_zh": "这里的对角阵左乘一个二维列，对第二分量有何作用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每一步同样作用于右半块的行",
-                  "改做对应的列变换"
+                  "把它也放大为两倍",
+                  "保持第二分量，第二个对角元为一"
                 ],
-                "sub_expected": "每一步同样作用于右半块的行",
+                "sub_expected": "保持第二分量，第二个对角元为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14219,7 +14219,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "乘积的每一列属于左因子的列空间吗？",
+            "point_zh": "给定两个不同的列向量，它们的差能等于零列吗？",
             "required": true
           },
           {
@@ -14257,18 +14257,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别写出同一向量的两种线性组合，让相同的右端相消。"
+                "prompt_zh": "用同一个列矩阵分别乘两个系数列，再把两条等式逐项相减。留意两组系数不同意味着什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乘积的每一列属于左因子的列空间吗？",
+                "prompt_zh": "给定两个不同的列向量，它们的差能等于零列吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，右乘可产生新方向",
-                  "属于，它是各列的一组线性组合"
+                  "不能，至少有一个对应分量不同",
+                  "能，两个列向量只要分量和相同就可以"
                 ],
-                "sub_expected": "属于，它是各列的一组线性组合",
+                "sub_expected": "不能，至少有一个对应分量不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14306,18 +14306,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "右乘可逆阵后，新列可用原列表示。想想能否把原列也用新列表示。"
+                "prompt_zh": "分别写出两个方向的线性表出。由右乘矩阵的可逆性判断张成空间是否改变，再比较秩与列数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若同一个向量有两组不同的表示系数，作差后怎样检查它们？",
+                "prompt_zh": "已知 $B=AC$ 且 $C$ 可逆，能否用 $B$ 的列表示所有 $A$ 的列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两系数列之差一定为零",
-                  "两系数列之差非零且被原列矩阵映到零"
+                  "不能，原矩阵列不独立就无法还原列组",
+                  "能，右乘 $C^{-1}$ 即还原 $A$"
                 ],
-                "sub_expected": "两系数列之差非零且被原列矩阵映到零",
+                "sub_expected": "能，右乘 $C^{-1}$ 即还原 $A$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14766,7 +14766,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找到像向量的零组合后，把矩阵提到左边。"
+              "prompt_zh": "对原有零组合两边同时左乘同一个矩阵，利用分配律，看看原来的权重是否还可使用。"
             },
             {
               "level": 2,
@@ -14820,13 +14820,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "原向量组的线性关系在同一个矩阵左乘下怎样变化？",
+              "prompt_zh": "只知若干像向量线性无关，可以推出相应的原向量也无关吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同一系数给出像向量组的线性关系",
-                "仅正交矩阵才能保留原关系"
+                "可以，否则原非平凡关系还会出现在像中",
+                "不可以，必须先要求整个映射可逆"
               ],
-              "sub_expected": "同一系数给出像向量组的线性关系",
+              "sub_expected": "可以，否则原非平凡关系还会出现在像中",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14916,7 +14916,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "非零矩阵能把某个非零向量映成零吗？",
+            "point_zh": "若映射在整个空间有非零核，能否在某个较小子空间上仍然单射？",
             "required": true
           },
           {
@@ -14954,18 +14954,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到像向量的零组合后，把矩阵提到左边。"
+                "prompt_zh": "将映射限制在指定的子空间内。若一个非零向量的像是零，观察这条方向会发生什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非零矩阵能把某个非零向量映成零吗？",
+                "prompt_zh": "若映射在整个空间有非零核，能否在某个较小子空间上仍然单射？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，矩阵非零即可消去",
-                  "能，例如秩一的二维投影"
+                  "能，只需这个子空间避开所有非零核向量",
+                  "不能，全空间有零方向就会破坏每个非零子空间"
                 ],
-                "sub_expected": "能，例如秩一的二维投影",
+                "sub_expected": "能，只需这个子空间避开所有非零核向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15003,18 +15003,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找到像向量的零组合后，把矩阵提到左边。"
+                "prompt_zh": "写出这个矩阵作用在三维列向量上的结果，再求它的核。用张成平面与核相交的具体向量核实判断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要证明线性映射在子空间 $U$ 上不损失任何独立方向，应该检查什么？",
+                "prompt_zh": "这里矩阵作用后保留下来的坐标是哪些？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只检查一个向量的像非零",
-                  "$U$ 与核的交只有零向量"
+                  "前两个坐标，第三坐标不影响输出",
+                  "第一和第三坐标，第二坐标被消去"
                 ],
-                "sub_expected": "$U$ 与核的交只有零向量",
+                "sub_expected": "前两个坐标，第三坐标不影响输出",
                 "sub_checker": "check_closed_choice"
               },
               {

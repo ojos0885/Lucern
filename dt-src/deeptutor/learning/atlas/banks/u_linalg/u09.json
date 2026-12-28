@@ -78,7 +78,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把主元数与行数、列数分别比较，指出方阵假设在哪一步起作用。"
+              "prompt_zh": "将每次行操作表示成矩阵左乘，按实际执行次序合并，再想如何把化简过程倒过来。"
             },
             {
               "level": 2,
@@ -132,13 +132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$n$ 阶方阵能由初等行变换化成单位阵，为什么说明它可逆？",
+              "prompt_zh": "一个有三行两列的实矩阵若列满秩，它的像能否覆盖整个三维空间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为任意方阵都能这样化简",
-                "这些变换均可逆，倒过来可把原阵写成初等阵乘积"
+                "能，有两个主元就能覆盖三维",
+                "不能，像维数最多为二"
               ],
-              "sub_expected": "这些变换均可逆，倒过来可把原阵写成初等阵乘积",
+              "sub_expected": "不能，像维数最多为二",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -187,7 +187,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "对于 $n$ 阶实方阵 $A$，哪个条件与可逆性等价？",
+        "stem_zh": "考察实方阵的可逆性及适用范围。$E$ 表示相应阶数的单位阵，各乘积均有定义。下列哪项正确给出了任意 $n$ 阶方阵 $A$ 可逆的充要条件？",
         "expected_answer": "$n$ 阶方阵 $A$ 可逆当且仅当存在 $n$ 阶方阵 $B$ 使得 $AB = BA = E$",
         "final_answer": "$n$ 阶方阵 $A$ 可逆当且仅当存在 $n$ 阶方阵 $B$ 使得 $AB = BA = E$",
         "action_zh": "双侧逆正是可逆的定义。方阵中任一侧成立还可通过满秩推出另一侧，非方阵则没有该保证。",
@@ -228,7 +228,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若方阵的行向量组成一组基，列向量是否也组成一组基？",
+            "point_zh": "若 $Ax=0$ 只有零解，且 $Au=Av$，则 $u-v$ 有何约束？",
             "required": true
           },
           {
@@ -266,18 +266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把主元数与行数、列数分别比较，指出方阵假设在哪一步起作用。"
+                "prompt_zh": "对右端为零的系统先检查解的个数，再让右端在整个陪域中变化。区分有没有原像与原像是否唯一。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若方阵的行向量组成一组基，列向量是否也组成一组基？",
+                "prompt_zh": "若 $Ax=0$ 只有零解，且 $Au=Av$，则 $u-v$ 有何约束？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是，行秩等于列秩且行列数相同",
-                  "未必，行与列的秩可能不同"
+                  "属于核而且只能是零，故两输入相同",
+                  "可以是任意非零向量，因为两像相同"
                 ],
-                "sub_expected": "是，行秩等于列秩且行列数相同",
+                "sub_expected": "属于核而且只能是零，故两输入相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -292,7 +292,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "对于 $n$ 阶实方阵 $A$，哪个条件与可逆性等价？",
+            "prompt_zh": "考察实方阵的可逆性及适用范围。$E$ 表示相应阶数的单位阵，各乘积均有定义。下列哪项正确给出了任意 $n$ 阶方阵 $A$ 可逆的充要条件？",
             "action_zh": "双侧逆正是可逆的定义。方阵中任一侧成立还可通过满秩推出另一侧，非方阵则没有该保证。",
             "why_zh": "双侧逆正是可逆的定义。方阵中任一侧成立还可通过满秩推出另一侧，非方阵则没有该保证。",
             "checker": "choice.exact_with_misconception",
@@ -315,18 +315,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把主元数与行数、列数分别比较，指出方阵假设在哪一步起作用。"
+                "prompt_zh": "把逆矩阵的定义写成两个有先后次序的乘积，再把单侧逆、能否消去和对角化这些说法分别放到小矩阵上验证。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "怎样从 $Ax=b$ 对每个右端都有唯一解反推出 $A$ 的线性映射性质？",
+                "prompt_zh": "一个非零奇异方阵能否将两个不同的列向量映成同一列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "存在性给满射，唯一性给单射",
-                  "无论尺寸如何，每个系统都能做到这一点"
+                  "能，给任意输入加上一个非零核向量即可",
+                  "不能，只要矩阵非零就可以左消去"
                 ],
-                "sub_expected": "存在性给满射，唯一性给单射",
+                "sub_expected": "能，给任意输入加上一个非零核向量即可",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -450,7 +450,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u09.t01.s2",
           "answer_type": "choice",
-          "prompt_zh": "从一个非零解 $u$ 满足 $Au=0$，如何得到列相关性的证据？",
+          "prompt_zh": "对任意 $n\\ge2$ 的 $n$ 阶实方阵，从非零解 $u$ 满足 $Au=0$ 出发，怎样直接给出列相关性的证据？",
           "action_zh": "矩阵作用于输入相当于以输入的坐标作列组合，输入非零保证系数不全为零。",
           "why_zh": "矩阵作用于输入相当于以输入的坐标作列组合，输入非零保证系数不全为零。",
           "checker": "choice.exact_with_misconception",
@@ -473,7 +473,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先串联列秩、核维数和零特征值，再区分某一个右端与任意右端。"
+              "prompt_zh": "把矩阵乘列的结果改写成矩阵各列的加权和。对照线性相关的定义，注意权重需要满足什么条件。"
             },
             {
               "level": 2,
@@ -527,13 +527,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从一个非零解 $u$ 满足 $Au=0$，如何得到列相关性的证据？",
+              "prompt_zh": "若一个方阵有非零核向量，那么对一个已有特解的右端，能否构造另一个不同的解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "用 $u$ 各分量作为系数，组成一个非平凡的列零组合",
-                "说明行列式的绝对值大于一"
+                "不能，只有右端为零时才可加核向量",
+                "能，把该核向量加到特解上，右端不变"
               ],
-              "sub_expected": "用 $u$ 各分量作为系数，组成一个非平凡的列零组合",
+              "sub_expected": "能，把该核向量加到特解上，右端不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -582,7 +582,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "对 $n$ 阶实方阵 $A$，若 $\\det A=0$，哪个结论一定成立？",
+        "stem_zh": "对任意 $n\\ge2$ 的 $n$ 阶实方阵 $A$，若 $\\det A=0$，哪个结论必然成立？",
         "expected_answer": "$A$ 不可逆，存在非零解 $x$ 使 $Ax=0$",
         "final_answer": "$A$ 不可逆，存在非零解 $x$ 使 $Ax=0$",
         "action_zh": "行列式为零使齐次方程出现自由变量，可令一个自由变量为一得到非零解。对角阵中有零也可满足这一点。",
@@ -623,7 +623,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "奇异方阵能否在某个右端下恰有一个解？",
+            "point_zh": "若一个三阶方阵恰好有一行全零，另两行线性相关，主元能否达到两个？",
             "required": true
           },
           {
@@ -661,18 +661,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先串联列秩、核维数和零特征值，再区分某一个右端与任意右端。"
+                "prompt_zh": "先数一数变换后还有几行可能含有主元，再联系行变换前后的秩。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "奇异方阵能否在某个右端下恰有一个解？",
+                "prompt_zh": "若一个三阶方阵恰好有一行全零，另两行线性相关，主元能否达到两个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以，只要右端非零",
-                  "不能，一旦有解就可加任意核向量"
+                  "可以，主元数始终等于非零行数",
+                  "不能，余下两行至多提供一个主元"
                 ],
-                "sub_expected": "不能，一旦有解就可加任意核向量",
+                "sub_expected": "不能，余下两行至多提供一个主元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -687,7 +687,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "对 $n$ 阶实方阵 $A$，若 $\\det A=0$，哪个结论一定成立？",
+            "prompt_zh": "对任意 $n\\ge2$ 的 $n$ 阶实方阵 $A$，若 $\\det A=0$，哪个结论必然成立？",
             "action_zh": "行列式为零使齐次方程出现自由变量，可令一个自由变量为一得到非零解。对角阵中有零也可满足这一点。",
             "why_zh": "行列式为零使齐次方程出现自由变量，可令一个自由变量为一得到非零解。对角阵中有零也可满足这一点。",
             "checker": "choice.exact_with_misconception",
@@ -710,18 +710,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先串联列秩、核维数和零特征值，再区分某一个右端与任意右端。"
+                "prompt_zh": "从行列式为零推到秩的上界，再用齐次方程的自由变量数判断。另用含零对角元的对角阵检验其余选项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若行变换后出现一行全零，它对方阵的主元数有什么影响？",
+                "prompt_zh": "一个齐次方程组只有在行列式非零时才有零解吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "主元个数依然必等于阶数",
-                  "主元个数严格小于阶数"
+                  "是，系数矩阵不可逆就没有任何解",
+                  "否，无论矩阵是否奇异，零列都满足齐次方程"
                 ],
-                "sub_expected": "主元个数严格小于阶数",
+                "sub_expected": "否，无论矩阵是否奇异，零列都满足齐次方程",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -868,7 +868,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "留意单位阵在乘积的哪一端出现，以及它的阶数。"
+              "prompt_zh": "尝试在齐次方程两侧同时乘给定的矩阵，注意选哪一侧才能利用已知的单位阵。"
             },
             {
               "level": 2,
@@ -922,13 +922,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知 $LA=I_n$，其中 $A$ 有 $n$ 列，如何判断 $Ax=0$？",
+              "prompt_zh": "若 $AR=I_m$，就能推出 $RA$ 也一定是单位阵吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "至少有一个非零解，因为 $A$ 未必是方阵",
-                "只有零解，因为左乘 $L$ 后得到 $x=0$"
+                "不一定，列数多于行数时后一个乘积的秩会不足",
+                "一定，矩阵相乘可随意交换次序"
               ],
-              "sub_expected": "只有零解，因为左乘 $L$ 后得到 $x=0$",
+              "sub_expected": "不一定，列数多于行数时后一个乘积的秩会不足",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1018,7 +1018,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "高而窄的矩阵能有满行秩吗？",
+            "point_zh": "若 $A$ 有两行三列，右逆应有多少行和列？",
             "required": true
           },
           {
@@ -1033,7 +1033,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t01.s3",
             "answer_type": "choice",
-            "prompt_zh": "若有 $AR=I_m$，怎样看出每个 $m$ 维右端都能被表示？",
+            "prompt_zh": "对于一般的 $m\\times n$ 实矩阵 $A$，若有 $AR=I_m$，怎样构造 $Ax=b$ 的一个解以说明任意 $m$ 维右端都能被表示？",
             "action_zh": "代入 $A(Rb)=(AR)b=b$，得到一个原像，但原像未必唯一。",
             "why_zh": "代入 $A(Rb)=(AR)b=b$，得到一个原像，但原像未必唯一。",
             "checker": "choice.exact_with_misconception",
@@ -1056,18 +1056,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意单位阵在乘积的哪一端出现，以及它的阶数。"
+                "prompt_zh": "观察单位阵所在的空间。把给定右端先写成单位阵与自身的乘积，再利用结合律分组。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "高而窄的矩阵能有满行秩吗？",
+                "prompt_zh": "若 $A$ 有两行三列，右逆应有多少行和列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，秩不超过列数",
-                  "能，只要每一行都非零"
+                  "两行三列，右逆和原矩阵的尺寸总相同",
+                  "三行两列，以便右乘后得到二阶单位阵"
                 ],
-                "sub_expected": "不能，秩不超过列数",
+                "sub_expected": "三行两列，以便右乘后得到二阶单位阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1105,18 +1105,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "留意单位阵在乘积的哪一端出现，以及它的阶数。"
+                "prompt_zh": "按两个次序计算给定矩阵和转置的乘积。还要检查核中能否找到一个非零向量来排除任意其他可能的左逆。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若有 $AR=I_m$，怎样看出每个 $m$ 维右端都能被表示？",
+                "prompt_zh": "这一矩阵把第三个标准基向量送到哪儿？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "给定 $b$ 可取 $x=Rb$",
-                  "右逆保证 $b$ 必在 $A$ 的核中"
+                  "二维零向量，因为第三列为零",
+                  "第三个标准基向量，因为前两行正交"
                 ],
-                "sub_expected": "给定 $b$ 可取 $x=Rb$",
+                "sub_expected": "二维零向量，因为第三列为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1263,7 +1263,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先核对是否限定了实对称性。无此条件时不能把所有实对称矩阵的结论搬到一般方阵。"
+              "prompt_zh": "分别把两种关系写成矩阵左右乘的形式，暂时不利用左右因子之间的特殊联系，再看还剩哪些共同条件。"
             },
             {
               "level": 2,
@@ -1317,13 +1317,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么相似和合同都蕴含等价？",
+              "prompt_zh": "若两实对称矩阵有同一组按重数计的特征值，它们能否通过正交换基化到同一对角阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "二者都是在矩阵左右各乘可逆因子的特殊情形",
-                "二者都必保留原特征向量的坐标"
+                "能，分别选标准正交特征基并统一各根的位置即可",
+                "不能，除非两者的每一个特征方向也完全相同"
               ],
-              "sub_expected": "二者都是在矩阵左右各乘可逆因子的特殊情形",
+              "sub_expected": "能，分别选标准正交特征基并统一各根的位置即可",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1372,7 +1372,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "考察三个三阶实对称矩阵 $A = \\operatorname{diag}(1, 2, -1)$，$B = \\operatorname{diag}(3, 4, -2)$，$C = \\operatorname{diag}(1, 2, 1)$，下列关于三者两两关系的判断正确的是？",
+        "stem_zh": "在实数域上比较 $A=\\operatorname{diag}(1,2,-1)$、$B=\\operatorname{diag}(3,4,-2)$、$C=\\operatorname{diag}(1,2,1)$。关于 $A$ 与 $B$、$A$ 与 $C$ 两组关系，哪项判断完全正确？",
         "expected_answer": "$A$ 与 $B$ 既合同又等价但不相似；$A$ 与 $C$ 仅等价，既不合同也不相似",
         "final_answer": "$A$ 与 $B$ 既合同又等价但不相似；$A$ 与 $C$ 仅等价，既不合同也不相似",
         "action_zh": "三者都满秩。前两者的惯性指数同为 $(2,1)$，但特征值不同。第三个为正定，与第一个的惯性不同。",
@@ -1413,7 +1413,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一个实对称阵经可逆合同变换后仍对称吗？",
+            "point_zh": "实对称阵若只有一个零特征值且它是单根，有几个独立的核方向？",
             "required": true
           },
           {
@@ -1428,7 +1428,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "对实对称阵，知道特征值和代数重数后能决定哪些量？",
+            "prompt_zh": "对任意实对称阵，只知道它的全部特征值和代数重数，以下哪一项总能由这些数据确定？",
             "action_zh": "按重数数正根和负根即得两个惯性指数，二者之和为秩。具体方向仍可随正交换基改变。",
             "why_zh": "按重数数正根和负根即得两个惯性指数，二者之和为秩。具体方向仍可随正交换基改变。",
             "checker": "choice.exact_with_misconception",
@@ -1451,18 +1451,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对是否限定了实对称性。无此条件时不能把所有实对称矩阵的结论搬到一般方阵。"
+                "prompt_zh": "用实对称阵的正交对角表示来计数。区分可从对角元确定的信息与需要知道换基矩阵的信息。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个实对称阵经可逆合同变换后仍对称吗？",
+                "prompt_zh": "实对称阵若只有一个零特征值且它是单根，有几个独立的核方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，只有正交变换才行",
-                  "是，转置后仍为原乘积"
+                  "无法判断，因为还不知道全部特征向量的坐标",
+                  "一个，谱中零根的重数等于核维数"
                 ],
-                "sub_expected": "是，转置后仍为原乘积",
+                "sub_expected": "一个，谱中零根的重数等于核维数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1477,7 +1477,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "考察三个三阶实对称矩阵 $A = \\operatorname{diag}(1, 2, -1)$，$B = \\operatorname{diag}(3, 4, -2)$，$C = \\operatorname{diag}(1, 2, 1)$，下列关于三者两两关系的判断正确的是？",
+            "prompt_zh": "在实数域上比较 $A=\\operatorname{diag}(1,2,-1)$、$B=\\operatorname{diag}(3,4,-2)$、$C=\\operatorname{diag}(1,2,1)$。关于 $A$ 与 $B$、$A$ 与 $C$ 两组关系，哪项判断完全正确？",
             "action_zh": "三者都满秩。前两者的惯性指数同为 $(2,1)$，但特征值不同。第三个为正定，与第一个的惯性不同。",
             "why_zh": "三者都满秩。前两者的惯性指数同为 $(2,1)$，但特征值不同。第三个为正定，与第一个的惯性不同。",
             "checker": "choice.exact_with_misconception",
@@ -1500,18 +1500,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对是否限定了实对称性。无此条件时不能把所有实对称矩阵的结论搬到一般方阵。"
+                "prompt_zh": "为三个矩阵分别列出秩、正负项数及按重数计的谱，再用这三列信息分别判断各组关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对实对称阵，知道特征值和代数重数后能决定哪些量？",
+                "prompt_zh": "本题第三个矩阵与第一个矩阵的非零对角元个数是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只能决定秩，不能决定惯性指数",
-                  "能决定秩以及正负惯性指数"
+                  "相同，负一改成正一并未引入零元",
+                  "不同，因为负特征值不应计入秩"
                 ],
-                "sub_expected": "能决定秩以及正负惯性指数",
+                "sub_expected": "相同，负一改成正一并未引入零元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1658,7 +1658,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回到每种变换的左右乘法因子，先检验它最少需要保留哪些量。"
+              "prompt_zh": "比较相似式的左因子与合同式的左因子，找出换基矩阵的哪一条性质可以联结二者。"
             },
             {
               "level": 2,
@@ -1712,13 +1712,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正交相似为什么同时是一种合同？",
+              "prompt_zh": "若两个同阶实对称阵正负惯性指数相同，它们的秩有何关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为一般等价会自动给出正交变换",
-                "正交阵的逆等于转置，使两个表达式一致"
+                "未必相等，秩还依赖每个非零特征值的大小",
+                "相等，非零特征值的总重数相同"
               ],
-              "sub_expected": "正交阵的逆等于转置，使两个表达式一致",
+              "sub_expected": "相等，非零特征值的总重数相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1808,7 +1808,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个满秩实方阵一定相似吗？",
+            "point_zh": "正定实对称阵对应的二次型能否沿某个非零方向取负值？",
             "required": true
           },
           {
@@ -1846,18 +1846,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "回到每种变换的左右乘法因子，先检验它最少需要保留哪些量。"
+                "prompt_zh": "假设可以通过可逆替换将一个二次型变成另一个。跟踪能取严格负值的非零输入在替换后是否可能消失。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个满秩实方阵一定相似吗？",
+                "prompt_zh": "正定实对称阵对应的二次型能否沿某个非零方向取负值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，例如不同非零标量倍的单位阵",
-                  "一定，它们的秩相同"
+                  "不能，严格正号对全部非零输入成立",
+                  "能，只需该方向的坐标为负"
                 ],
-                "sub_expected": "不一定，例如不同非零标量倍的单位阵",
+                "sub_expected": "不能，严格正号对全部非零输入成立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1895,18 +1895,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "回到每种变换的左右乘法因子，先检验它最少需要保留哪些量。"
+                "prompt_zh": "将每个选项分成三条命题。先用非单位倍的单轴伸缩试探哪些变换可以改变谱，再比较它们对秩和符号的影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较两个同阶实对称方阵时，若其中一个有负特征值，另一个正定，怎样快速排除合同？",
+                "prompt_zh": "把二阶单位阵左乘 $\\operatorname{diag}(-1,1)$，这个等价变换会影响哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "比较负惯性指数，二者不同",
-                  "只要比较阶数即可断言不能合同"
+                  "改变正负惯性指数，两者仍同秩",
+                  "只改变秩，正负惯性指数仍然相同"
                 ],
-                "sub_expected": "比较负惯性指数，二者不同",
+                "sub_expected": "改变正负惯性指数，两者仍同秩",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2053,7 +2053,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区分要求一般特征向量基还是标准正交特征向量基。"
+              "prompt_zh": "把正交化的减投影步骤写开。若被减去的方向与原方向属于不同特征值，新列各部分会按同一个数缩放吗？"
             },
             {
               "level": 2,
@@ -2107,13 +2107,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知实方阵可以对角化，能否对所有不同根的特征向量作任意正交化仍保持特征关系？",
+              "prompt_zh": "同一重根的一组独立特征向量内部进行施密特正交化时，为什么仍能保持该特征值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不能，投影相减会混合不同特征方向",
-                "总可以，任意线性组合都是特征向量"
+                "因为施密特正交化在任意矩阵上都是相似变换",
+                "组合始终在同一个特征空间内，独立性又保证每步余量非零"
               ],
-              "sub_expected": "一般不能，投影相减会混合不同特征方向",
+              "sub_expected": "组合始终在同一个特征空间内，独立性又保证每步余量非零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2203,7 +2203,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "非对称实矩阵能否有一组线性无关的实特征向量？",
+            "point_zh": "若对角阵中出现了重复的实数，转置会改变它吗？",
             "required": true
           },
           {
@@ -2241,18 +2241,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分要求一般特征向量基还是标准正交特征向量基。"
+                "prompt_zh": "根据已知的特征向量基写出对角化等式，再用正交性消去求逆符号。检验整个矩阵转置后的形式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "非对称实矩阵能否有一组线性无关的实特征向量？",
+                "prompt_zh": "若对角阵中出现了重复的实数，转置会改变它吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不可以，线性无关已经保证正交",
-                  "可以，有互异实根的非对称三角阵就是例子"
+                  "会，转置需要交换重根与其余根的位置",
+                  "不会，重根不影响实对角阵的对称性"
                 ],
-                "sub_expected": "可以，有互异实根的非对称三角阵就是例子",
+                "sub_expected": "不会，重根不影响实对角阵的对称性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2290,18 +2290,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分要求一般特征向量基还是标准正交特征向量基。"
+                "prompt_zh": "先数可用的独立特征向量，再检验这两条特征直线能否选出垂直的代表。也可直接检查原阵与转置的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若实方阵有一组标准正交的实特征向量基，它能否是非对称阵？",
+                "prompt_zh": "本题特征值一的特征向量，其第二个坐标应满足什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要矩阵可逆",
-                  "不能，由正交对角化式可推出对称"
+                  "必须等于第一坐标，因为右上角为一",
+                  "必须为零，将特征方程第一行移项即可看出"
                 ],
-                "sub_expected": "不能，由正交对角化式可推出对称",
+                "sub_expected": "必须为零，将特征方程第一行移项即可看出",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2448,7 +2448,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分别列出非零特征值的个数、符号分布和带重数的具体取值。"
+              "prompt_zh": "把原谱和变换后的谱并排写出。分别比较非零个数、正负数目和多重集，检查哪些量原样保留。"
             },
             {
               "level": 2,
@@ -2502,13 +2502,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三阶实对称阵的特征值为 $-4,0,7$，若把非零特征值都换成同号的单位数，将保留哪些关系？",
+              "prompt_zh": "两个三阶实对称阵若各有一个正根、一个负根和一个零根，它们的核维数是否相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仍正交相似，因为特征方向不变",
-                "与原阵合同且等价，但不相似"
+                "未必，正根与负根的绝对值决定核的维数",
+                "相同，均有一个独立的核方向"
               ],
-              "sub_expected": "与原阵合同且等价，但不相似",
+              "sub_expected": "相同，均有一个独立的核方向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2598,7 +2598,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "三阶实对称阵仅知道迹和行列式，能保证确定全部特征值吗？",
+            "point_zh": "三阶单位阵与其相反数的矩阵秩怎样比较？",
             "required": true
           },
           {
@@ -2636,18 +2636,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分别列出非零特征值的个数、符号分布和带重数的具体取值。"
+                "prompt_zh": "把非零行列式先换成一个关于主元个数的结论。再想这个条件能否分辨单位阵和负单位阵。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三阶实对称阵仅知道迹和行列式，能保证确定全部特征值吗？",
+                "prompt_zh": "三阶单位阵与其相反数的矩阵秩怎样比较？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，中间的二次基本对称式可能不同",
-                  "能，已得到三次多项式的全部系数"
+                  "都为三，尽管二者特征值的符号相反",
+                  "一正一负，秩的符号和行列式同步"
                 ],
-                "sub_expected": "不能，中间的二次基本对称式可能不同",
+                "sub_expected": "都为三，尽管二者特征值的符号相反",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2685,18 +2685,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分别列出非零特征值的个数、符号分布和带重数的具体取值。"
+                "prompt_zh": "对两组比较分别列出秩和惯性指数。最后用每个特征值的实际数值及重数检验是否相似。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个三阶实对称矩阵的行列式均不为零，仅凭此信息能确定什么？",
+                "prompt_zh": "给定的 $B$ 中五重复出现，在正惯性指数中应计几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两者都满秩，故等价",
-                  "它们可正交相似到同一个对角阵"
+                  "两次，两个对角位置各贡献一个正项",
+                  "一次，重复根只能计作一种数值"
                 ],
-                "sub_expected": "两者都满秩，故等价",
+                "sub_expected": "两次，两个对角位置各贡献一个正项",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3449,7 +3449,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出左右两个变换因子，逐项对照是否互逆、互为转置。"
+              "prompt_zh": "先把一个实二次型的变量换成 $Ry$。观察原矩阵左边的因子如何由右边的换元因子产生。"
             },
             {
               "level": 2,
@@ -3503,13 +3503,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在 $B=LAR$ 中已知 $L,R$ 可逆，哪一附加条件可以直接把这个等式写成合同变换的定义式？",
+              "prompt_zh": "给一实方阵左、右分别乘上两个可逆因子，秩会因这些操作而改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$L=R^T$",
-                "只需两者行列式绝对值相同"
+                "会，只要左右因子不是互逆矩阵",
+                "不会，可逆因子不会减少或增加秩"
               ],
-              "sub_expected": "$L=R^T$",
+              "sub_expected": "不会，可逆因子不会减少或增加秩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3599,7 +3599,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "正交矩阵的列向量构成哪类基？",
+            "point_zh": "在 $AQ$ 的转置中，哪个因子在最左边？",
             "required": true
           },
           {
@@ -3614,7 +3614,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t03.s4",
             "answer_type": "choice",
-            "prompt_zh": "可逆换基矩阵 $Q$ 满足 $Q^TQ=I$。对任意同阶实方阵 $A$，矩阵 $AQ$ 每一列的内积组成的格拉姆阵怎样变化？",
+            "prompt_zh": "对任意同阶实方阵 $A,Q$，若 $Q^TQ=I$，则由 $AQ$ 各列两两内积组成的格拉姆矩阵如何表示？",
             "action_zh": "先对乘积转置，次序变成 $Q^TA^T$，再乘回 $AQ$。两端因子互逆但不一定能穿过中间矩阵相消。",
             "why_zh": "先对乘积转置，次序变成 $Q^TA^T$，再乘回 $AQ$。两端因子互逆但不一定能穿过中间矩阵相消。",
             "checker": "choice.exact_with_misconception",
@@ -3637,18 +3637,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出左右两个变换因子，逐项对照是否互逆、互为转置。"
+                "prompt_zh": "把格拉姆矩阵写成列矩阵的转置乘原列矩阵。先转置整个乘积，再决定正交因子分列在哪两端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正交矩阵的列向量构成哪类基？",
+                "prompt_zh": "在 $AQ$ 的转置中，哪个因子在最左边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "任意一组非零向量即可",
-                  "标准正交基"
+                  "$A^T$，正交阵可越过任何矩阵",
+                  "$Q^T$，乘积转置会颠倒顺序"
                 ],
-                "sub_expected": "标准正交基",
+                "sub_expected": "$Q^T$，乘积转置会颠倒顺序",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3686,18 +3686,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出左右两个变换因子，逐项对照是否互逆、互为转置。"
+                "prompt_zh": "先按给出的左右乘法因子判断能否直接满足等价和合同的定义，再看正交性会提供怎样的逆矩阵表示。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "可逆换基矩阵 $Q$ 满足 $Q^TQ=I$。对任意同阶实方阵 $A$，矩阵 $AQ$ 每一列的内积组成的格拉姆阵怎样变化？",
+                "prompt_zh": "在这个变换中能否只利用 $Q$ 可逆就断定左右两端用的因子也都可逆？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总是单位阵，因为 $Q$ 正交",
-                  "成为 $Q^T(A^TA)Q$，与原格拉姆阵正交相似"
+                  "不能，还要 $A$ 的所有特征值都非零",
+                  "能，转置不改变可逆性"
                 ],
-                "sub_expected": "成为 $Q^T(A^TA)Q$，与原格拉姆阵正交相似",
+                "sub_expected": "能，转置不改变可逆性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3844,7 +3844,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "反例必须逐条满足题设条件，同时推翻待否定的结论。"
+              "prompt_zh": "写出一个含正项与负项的对角阵，比较乘三前后的非零位置和符号，再用具体数值检查谱与行列式。"
             },
             {
               "level": 2,
@@ -3898,13 +3898,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用对角矩阵构造反例时，同时把所有非零对角元乘正数三，哪些量保持不变？",
+              "prompt_zh": "若要证明两个同阶实对称阵等价却不合同，除验证同秩之外，比较什么还可以排除合同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "每个非零矩阵的最大奇异值",
-                "正负惯性指数与秩"
+                "比较正负惯性指数，任一不相同就不能合同",
+                "只要两个矩阵中对角元排列的次序不同即可"
               ],
-              "sub_expected": "正负惯性指数与秩",
+              "sub_expected": "比较正负惯性指数，任一不相同就不能合同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3953,7 +3953,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "判断矩阵 $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ 与 $B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$ 之间的关系，能否用来作为「合同但不相似」的反例？",
+        "stem_zh": "矩阵 $A=\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$ 与 $B=\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$ 能否用来反驳“两个实对称矩阵若合同，就一定相似”？",
         "expected_answer": "不能，取置换正交矩阵 $Q = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$ 有 $Q^T A Q = B$，故 $A$ 与 $B$ 既相似又合同",
         "final_answer": "不能，取置换正交矩阵 $Q = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$ 有 $Q^T A Q = B$，故 $A$ 与 $B$ 既相似又合同",
         "action_zh": "交换两个坐标方向的置换阵既可作相似变换又可作合同变换，恰把一对对角元对换。",
@@ -3994,7 +3994,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "秩不相等的两个矩阵能作为合同但不相似的例子吗？",
+            "point_zh": "只交换一个二阶对角阵的两行后，原来的非零对角元会处于什么位置？",
             "required": true
           },
           {
@@ -4009,7 +4009,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "判断 $\\operatorname{diag}(a,b)$ 与 $\\operatorname{diag}(b,a)$ 是否相似，可优先使用什么变换？",
+            "prompt_zh": "对任意两个不同实数 $a,b$，用哪一种变换能直接证明 $\\operatorname{diag}(a,b)$ 与 $\\operatorname{diag}(b,a)$ 相似？",
             "action_zh": "交换两个基向量的置换阵正交，以其作相似变换会同时对调行列。",
             "why_zh": "交换两个基向量的置换阵正交，以其作相似变换会同时对调行列。",
             "checker": "choice.exact_with_misconception",
@@ -4032,18 +4032,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反例必须逐条满足题设条件，同时推翻待否定的结论。"
+                "prompt_zh": "先将两个标准基向量调换次序，再考察同一个映射在新基下的行、列编号会怎样变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "秩不相等的两个矩阵能作为合同但不相似的例子吗？",
+                "prompt_zh": "只交换一个二阶对角阵的两行后，原来的非零对角元会处于什么位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，合同保持秩",
-                  "能，合同只要求两矩阵同阶"
+                  "仍在主对角线，仅两个值交换",
+                  "落在非对角位置，单侧操作没有同步改列"
                 ],
-                "sub_expected": "不能，合同保持秩",
+                "sub_expected": "落在非对角位置，单侧操作没有同步改列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4058,7 +4058,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t04.s1",
             "answer_type": "choice",
-            "prompt_zh": "判断矩阵 $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ 与 $B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$ 之间的关系，能否用来作为「合同但不相似」的反例？",
+            "prompt_zh": "矩阵 $A=\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$ 与 $B=\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$ 能否用来反驳“两个实对称矩阵若合同，就一定相似”？",
             "action_zh": "交换两个坐标方向的置换阵既可作相似变换又可作合同变换，恰把一对对角元对换。",
             "why_zh": "交换两个坐标方向的置换阵既可作相似变换又可作合同变换，恰把一对对角元对换。",
             "checker": "choice.exact_with_misconception",
@@ -4081,18 +4081,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反例必须逐条满足题设条件，同时推翻待否定的结论。"
+                "prompt_zh": "要反驳给出的蕴含，先确认前提成立，还须排除结论。尝试寻找一个交换两轴的矩阵并检验它的逆。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断 $\\operatorname{diag}(a,b)$ 与 $\\operatorname{diag}(b,a)$ 是否相似，可优先使用什么变换？",
+                "prompt_zh": "若两个矩阵间已找到一个正交相似变换，能否再断言它们不相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "交换两坐标轴，同时对换行和列",
-                  "只交换两行，就得到对角元对调的矩阵"
+                  "不能，这个正交阵本身就给出了相似所需的可逆阵",
+                  "可以，正交相似与一般相似没有联系"
                 ],
-                "sub_expected": "交换两坐标轴，同时对换行和列",
+                "sub_expected": "不能，这个正交阵本身就给出了相似所需的可逆阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4239,7 +4239,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出两种变换中一种必保留而另一种可能改变的量，并核对阶数要求。"
+              "prompt_zh": "把给出的合同关系转置，再将转置后的关系和原式相加，最后除以二。观察能否提出共同因子。"
             },
             {
               "level": 2,
@@ -4293,13 +4293,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个方阵合同，它们的对称部分必须满足什么关系？",
+              "prompt_zh": "可逆方阵的逆如果对称，原矩阵还可能不对称吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "也合同，可用原来的合同变换矩阵",
-                "必须相等"
+                "可能，对称性只从原矩阵传给逆矩阵",
+                "不可能，对转置和求逆的交换关系再次取逆即可"
               ],
-              "sub_expected": "也合同，可用原来的合同变换矩阵",
+              "sub_expected": "不可能，对转置和求逆的交换关系再次取逆即可",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4348,7 +4348,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $N$ 三阶，只有零特征值且 $N^2\\ne0$。其约当块大小应如何分布？",
+        "stem_zh": "三阶矩阵 $N$ 的特征多项式为 $t^3$，且 $N^2\\ne0$。其若尔当块的大小怎样分布？",
         "expected_answer": "只有一个三阶块",
         "final_answer": "只有一个三阶块",
         "action_zh": "特征多项式给出 $N^3=0$，又有二次幂非零，所以最大块长度恰为三，已经用完全部维数。",
@@ -4389,7 +4389,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "相似变换会改变核的维数吗？",
+            "point_zh": "两个同阶相似矩阵的平方能否有不同的核维数？",
             "required": true
           },
           {
@@ -4427,18 +4427,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出两种变换中一种必保留而另一种可能改变的量，并核对阶数要求。"
+                "prompt_zh": "从相似关系出发，把同一个矩阵自乘几次。检查各次幂两端的因子以及它们对秩的影响。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相似变换会改变核的维数吗？",
+                "prompt_zh": "两个同阶相似矩阵的平方能否有不同的核维数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要矩阵非对称就一定改变",
-                  "不会，可逆换基保持秩与零度"
+                  "不能，平方仍相似且移去可逆因子不改变秩",
+                  "能，平方以后原来的换基关系就失去作用"
                 ],
-                "sub_expected": "不会，可逆换基保持秩与零度",
+                "sub_expected": "不能，平方仍相似且移去可逆因子不改变秩",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4453,7 +4453,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t04.s2",
             "answer_type": "choice",
-            "prompt_zh": "设 $N$ 三阶，只有零特征值且 $N^2\\ne0$。其约当块大小应如何分布？",
+            "prompt_zh": "三阶矩阵 $N$ 的特征多项式为 $t^3$，且 $N^2\\ne0$。其若尔当块的大小怎样分布？",
             "action_zh": "特征多项式给出 $N^3=0$，又有二次幂非零，所以最大块长度恰为三，已经用完全部维数。",
             "why_zh": "特征多项式给出 $N^3=0$，又有二次幂非零，所以最大块长度恰为三，已经用完全部维数。",
             "checker": "choice.exact_with_misconception",
@@ -4476,18 +4476,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找出两种变换中一种必保留而另一种可能改变的量，并核对阶数要求。"
+                "prompt_zh": "列出三的整数分拆。分别看假如最长的零特征值块只有一阶或二阶，矩阵平方将会怎样。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同阶幂零矩阵只有零特征值。还可怎样证明一对这样的矩阵不相似？",
+                "prompt_zh": "只有上超对角元为一的二阶幂零块连续作用两次，会把所有输入送往何处？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要零特征值的代数重数相同即可",
-                  "找一个正整数使两矩阵的相应幂秩不同"
+                  "送回原向量，因为超对角元为一",
+                  "送到零向量，第一次的像已在核内"
                 ],
-                "sub_expected": "找一个正整数使两矩阵的相应幂秩不同",
+                "sub_expected": "送到零向量，第一次的像已在核内",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4611,7 +4611,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u09.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "此证明想用实二次型惯性定理，首先应检查原矩阵有什么性质？",
+          "prompt_zh": "要把两个实矩阵各自的特征值正负计数直接当作二次型惯性指数并用惯性定理判断合同，首先应核实什么？",
           "action_zh": "惯性定理比较的是实对称矩阵的合同类。一般实方阵能否相似对角化，并不能保证这个前提。",
           "why_zh": "惯性定理比较的是实对称矩阵的合同类。一般实方阵能否相似对角化，并不能保证这个前提。",
           "checker": "choice.exact_with_misconception",
@@ -4634,7 +4634,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按定义分别写出相似式与合同式，再看换基阵已知的条件能否使二者相同。"
+              "prompt_zh": "把实二次型对应的标准表示矩阵与任意可相似对角化的方阵比较。用可逆合同变换来回转换时，有什么结构总被保留？"
             },
             {
               "level": 2,
@@ -4688,13 +4688,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "此证明想用实二次型惯性定理，首先应检查原矩阵有什么性质？",
+              "prompt_zh": "一个对称阵与一个非对称阵能否用实可逆合同变换相连？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两者是否具有相同的最大特征值",
-                "两阵是否对称"
+                "能，只要取两个有相同对角元的上三角阵",
+                "不能，因为对称性在合同变换及其逆变换下都保持"
               ],
-              "sub_expected": "两阵是否对称",
+              "sub_expected": "不能，因为对称性在合同变换及其逆变换下都保持",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4784,7 +4784,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "一般可逆矩阵的列向量必须两两垂直吗？",
+            "point_zh": "若将整个换基阵 $P$ 改为 $2P$，保持 $D$ 不变，$PDP^{-1}$ 会变吗？",
             "required": true
           },
           {
@@ -4822,18 +4822,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按定义分别写出相似式与合同式，再看换基阵已知的条件能否使二者相同。"
+                "prompt_zh": "暂时只用换基矩阵可逆这一条件。尝试给某一特征向量乘二，再检查相似式与含转置的式子是否仍相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一般可逆矩阵的列向量必须两两垂直吗？",
+                "prompt_zh": "若将整个换基阵 $P$ 改为 $2P$，保持 $D$ 不变，$PDP^{-1}$ 会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不必，只须线性无关",
-                  "必须，否则行列式为零"
+                  "变为四倍，左右两侧都增加了一个二",
+                  "不变，新引入的两个标量因子互为倒数"
                 ],
-                "sub_expected": "不必，只须线性无关",
+                "sub_expected": "不变，新引入的两个标量因子互为倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4871,18 +4871,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按定义分别写出相似式与合同式，再看换基阵已知的条件能否使二者相同。"
+                "prompt_zh": "解出每个根对应的直线，选任意两个非零代表。把分别缩放后的内积写成原内积与数值因子的乘积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "写出 $A=PDP^{-1}$ 后，能否总把右端直接改写为 $PDP^T$？",
+                "prompt_zh": "同一直线上换一个非零代表，是否可能让原本非零的内积变成零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，特征向量阵未必正交",
-                  "能，特征值互异就保证所有特征向量阵正交"
+                  "不能，内积只被乘上一个非零数",
+                  "可以，只需取相反方向，正负就会抵消"
                 ],
-                "sub_expected": "不能，特征向量阵未必正交",
+                "sub_expected": "不能，内积只被乘上一个非零数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5029,7 +5029,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分解给定多项式，分清根的候选集合与必然出现的根。"
+              "prompt_zh": "先用归纳法写出方阵的各次幂作用于给定向量的结果，再把它们按多项式系数相加。"
             },
             {
               "level": 2,
@@ -5083,13 +5083,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $p(A)=O$，$Av=\\lambda v$ 且 $v\\ne0$，怎样推出 $p(\\lambda)=0$？",
+              "prompt_zh": "若多项式在某个数处取零，能否仅凭它也消去一个方阵就断定该数必为矩阵的特征值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "逐次用 $A^jv=\\lambda^jv$ 得 $p(\\lambda)v=0$，再用向量非零",
-                "只对矩阵逐元素代入多项式"
+                "不能，消去多项式可含矩阵用不到的额外因子",
+                "能，多项式的每一个根都必须出现"
               ],
-              "sub_expected": "逐次用 $A^jv=\\lambda^jv$ 得 $p(\\lambda)v=0$，再用向量非零",
+              "sub_expected": "不能，消去多项式可含矩阵用不到的额外因子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5179,7 +5179,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "某个矩阵满足二次多项式，能保证它的最小多项式也是二次吗？",
+            "point_zh": "对同一方阵的两个多项式相乘，交换二者次序会改变结果吗？",
             "required": true
           },
           {
@@ -5194,7 +5194,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "若一矩阵满足 $A^2-3A+2E=O$，怎样检验一次式是某个移位矩阵的逆？",
+            "prompt_zh": "设实方阵 $A$ 满足 $A^2-3A+2E=O$，其中 $E$ 为单位阵。怎样检验给定的 $cA+dE$ 是某个移位矩阵 $A-tE$ 的逆？",
             "action_zh": "两个因子都是同一矩阵的多项式，交换次序不变。化简乘积可同时检查左右逆。",
             "why_zh": "两个因子都是同一矩阵的多项式，交换次序不变。化简乘积可同时检查左右逆。",
             "checker": "choice.exact_with_misconception",
@@ -5217,18 +5217,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分解给定多项式，分清根的候选集合与必然出现的根。"
+                "prompt_zh": "将两个因子依次相乘，找能被题设矩阵恒等式替代的项。最后的比较对象应当与矩阵逆的定义相符。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某个矩阵满足二次多项式，能保证它的最小多项式也是二次吗？",
+                "prompt_zh": "对同一方阵的两个多项式相乘，交换二者次序会改变结果吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，次数必相同",
-                  "不能，标量阵可满足含该一次因子的二次式"
+                  "不会，所有项都是同一方阵的幂的标量倍",
+                  "会，凡是矩阵相乘次序都绝对不能交换"
                 ],
-                "sub_expected": "不能，标量阵可满足含该一次因子的二次式",
+                "sub_expected": "不会，所有项都是同一方阵的幂的标量倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5266,18 +5266,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分解给定多项式，分清根的候选集合与必然出现的根。"
+                "prompt_zh": "在原关系中把前两个幂次的项合并，尝试提出已给出的移位因子。找出余下的标量倍并仔细核对正负号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一矩阵满足 $A^2-3A+2E=O$，怎样检验一次式是某个移位矩阵的逆？",
+                "prompt_zh": "若 $UV=-2E$，要使 $U(cV)=E$，标量 $c$ 应满足哪个等式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只核对两个矩阵都不为零",
-                  "将二者相乘，用已知等式降次并核对结果为 $E$"
+                  "$c-2=1$，将两倍率相加即可",
+                  "$-2c=1$，整体倍率须变成一"
                 ],
-                "sub_expected": "将二者相乘，用已知等式降次并核对结果为 $E$",
+                "sub_expected": "$-2c=1$，整体倍率须变成一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5401,7 +5401,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u09.t05.s2",
           "answer_type": "choice",
-          "prompt_zh": "给定 $A$ 的标准正交特征基，怎样由对角形检验 $p(A)=O$？",
+          "prompt_zh": "设实对称阵 $A$ 的标准正交特征基已知。若暂不假定 $p(A)=O$，怎样由对角形检验这个等式是否成立？",
           "action_zh": "若 $A=QDQ^T$，则每个幂保留两端的正交因子，中间变为对角元的幂。故应逐个检验。",
           "why_zh": "若 $A=QDQ^T$，则每个幂保留两端的正交因子，中间变为对角元的幂。故应逐个检验。",
           "checker": "choice.exact_with_misconception",
@@ -5424,7 +5424,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "注意消去多项式的根、原阵的特征值和合同规范形的对角元分别代表什么。"
+              "prompt_zh": "把幂次的运算移到对角阵上，观察原来的每一个对角位置在多项式运算后会产生什么。区分矩阵等于零与迹等于零。"
             },
             {
               "level": 2,
@@ -5478,13 +5478,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "给定 $A$ 的标准正交特征基，怎样由对角形检验 $p(A)=O$？",
+              "prompt_zh": "若正交对角形里有一个对角元为九，化为合同规范形后它贡献的是哪一种项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只需要所有对角元之和是根",
-                "对每个对角元分别计算多项式值并检验是否全为零"
+                "贡献一个正平方项，系数可通过伸缩改成一",
+                "必须保留九，否则会破坏正惯性指数"
               ],
-              "sub_expected": "对每个对角元分别计算多项式值并检验是否全为零",
+              "sub_expected": "贡献一个正平方项，系数可通过伸缩改成一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5574,7 +5574,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若 $A$ 满足 $A^2=I$，正一和负一是否都必须出现？",
+            "point_zh": "若有一个负特征值，能否靠其他很大的正特征值弥补它而获得正定？",
             "required": true
           },
           {
@@ -5589,7 +5589,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t05.s2",
             "answer_type": "choice",
-            "prompt_zh": "由实对称阵的对角形怎样识别其正定性？",
+            "prompt_zh": "对任意实对称阵，由正交对角形判断正定的充要条件是什么？",
             "action_zh": "沿每个特征方向代入二次型可检验必要性。若各系数为正，任何非零坐标组合的平方加权和为正。",
             "why_zh": "沿每个特征方向代入二次型可检验必要性。若各系数为正，任何非零坐标组合的平方加权和为正。",
             "checker": "choice.exact_with_misconception",
@@ -5612,18 +5612,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "注意消去多项式的根、原阵的特征值和合同规范形的对角元分别代表什么。"
+                "prompt_zh": "在正交特征坐标中，分别只让一个坐标非零。再检查这些逐项限制对任意非零向量是否足够。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $A$ 满足 $A^2=I$，正一和负一是否都必须出现？",
+                "prompt_zh": "若有一个负特征值，能否靠其他很大的正特征值弥补它而获得正定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，单位阵只出现正一",
-                  "必须，二次式有两个根"
+                  "不能，沿对应负根的特征向量就能取得负值",
+                  "能，只要特征值总和足够大"
                 ],
-                "sub_expected": "不一定，单位阵只出现正一",
+                "sub_expected": "不能，沿对应负根的特征向量就能取得负值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5661,18 +5661,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "注意消去多项式的根、原阵的特征值和合同规范形的对角元分别代表什么。"
+                "prompt_zh": "依次使用矩阵平方、阶数和迹，先列出根的可能值，再列出根的数量和总和需满足的条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由实对称阵的对角形怎样识别其正定性？",
+                "prompt_zh": "若一阶因子对应的特征值是零，会与哪个条件矛盾？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有特征值严格大于零",
-                  "迹大于零就足够"
+                  "迹为一，任何含零根的矩阵迹都为零",
+                  "平方后等于单位阵，故原阵必须可逆"
                 ],
-                "sub_expected": "所有特征值严格大于零",
+                "sub_expected": "平方后等于单位阵，故原阵必须可逆",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5819,7 +5819,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对行列式考虑每列的变化，对特征值只需看矩阵在一个特征向量上的作用。"
+              "prompt_zh": "行列式对其中一列线性时，其他列要保持怎样的状态？用阶数大于一的标量阵检查把这个性质推广到整阵是否可靠。"
             },
             {
               "level": 2,
@@ -5873,13 +5873,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要计算 $A+A^T$ 的行列式，能否直接把两个行列式相加？",
+              "prompt_zh": "对阶数大于一的奇异方阵，能否直接用逆矩阵乘行列式求它的经典伴随阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不能，二阶单位阵就给出左边四、右边二",
-                "可以，转置不改变行列式所以一定成立"
+                "不能，原阵没有逆，但代数余子式仍有定义",
+                "能，行列式为零时这个公式自动给出零阵"
               ],
-              "sub_expected": "一般不能，二阶单位阵就给出左边四、右边二",
+              "sub_expected": "不能，原阵没有逆，但代数余子式仍有定义",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5928,7 +5928,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设三阶方阵 $A$ 的特征值为 $1, 2, 3$，求伴随矩阵 $A^*$ 的全部三个特征值以及行列式 $|A^*|$。",
+        "stem_zh": "具体设三阶实方阵 $A$ 的特征值为 $1,2,3$。求经典伴随矩阵 $A^*$ 的全部三个特征值及行列式 $|A^*|$。",
         "expected_answer": "$|A| = 6$，故 $A^*$ 的特征值为 $6/1=6,\\ 6/2=3,\\ 6/3=2$，且 $|A^*| = 6^2 = 36$",
         "final_answer": "$|A| = 6$，故 $A^*$ 的特征值为 $6/1=6,\\ 6/2=3,\\ 6/3=2$，且 $|A^*| = 6^2 = 36$",
         "action_zh": "三个特征值相乘得原行列式为六。各特征方向上的倍率分别变为六、三、二，三数相乘得三十六。",
@@ -5969,7 +5969,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "将一个三阶矩阵的每一列都乘二，行列式放大为原来的几倍？",
+            "point_zh": "对可逆矩阵，非零列经逆矩阵作用后能否成为零向量？",
             "required": true
           },
           {
@@ -5984,9 +5984,9 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "矩阵 $A^*$ 和 $A^{-1}$ 作用于同一向量时，二者的结果之间相差什么倍数？",
-            "action_zh": "在 $AA^*=(\\det A)I$ 两边左乘逆矩阵，即可比较两算子。",
-            "why_zh": "在 $AA^*=(\\det A)I$ 两边左乘逆矩阵，即可比较两算子。",
+            "prompt_zh": "先考虑任意可逆 $n$ 阶实方阵 $A$，$A^*$ 表示经典伴随阵。对同一非零向量，$A^*$ 的作用结果是 $A^{-1}$ 的作用结果的多少倍？请选择对所有此类矩阵都成立的通式。",
+            "action_zh": "可逆时由 $AA^*=(\\det A)I$ 左乘 $A^{-1}$ 得 $A^*=(\\det A)A^{-1}$。一般不能改用迹，例如 $\\operatorname{diag}(2,3,4)$ 的迹为九而行列式为二十四。",
+            "why_zh": "可逆时由 $AA^*=(\\det A)I$ 左乘 $A^{-1}$ 得 $A^*=(\\det A)A^{-1}$。一般不能改用迹，例如 $\\operatorname{diag}(2,3,4)$ 的迹为九而行列式为二十四。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6007,24 +6007,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对行列式考虑每列的变化，对特征值只需看矩阵在一个特征向量上的作用。"
+                "prompt_zh": "先写原矩阵与经典伴随阵的乘积公式。利用原矩阵可逆，检查把伴随阵单独留下以后还会有哪些标量因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将一个三阶矩阵的每一列都乘二，行列式放大为原来的几倍？",
+                "prompt_zh": "对可逆矩阵，非零列经逆矩阵作用后能否成为零向量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两倍",
-                  "八倍"
+                  "能，特别是原矩阵有负的特征值时",
+                  "不能，否则再乘回原矩阵仍只能得到零"
                 ],
-                "sub_expected": "八倍",
+                "sub_expected": "不能，否则再乘回原矩阵仍只能得到零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在 $AA^*=(\\det A)I$ 两边左乘逆矩阵，即可比较两算子。 对应结论为“前者为后者的 $\\det A$ 倍”。"
+                "prompt_zh": "可逆时由 $AA^*=(\\det A)I$ 左乘 $A^{-1}$ 得 $A^*=(\\det A)A^{-1}$。一般不能改用迹，例如 $\\operatorname{diag}(2,3,4)$ 的迹为九而行列式为二十四。 对应结论为“前者为后者的 $\\det A$ 倍”。"
               }
             ]
           },
@@ -6033,7 +6033,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t05.s3",
             "answer_type": "choice",
-            "prompt_zh": "设三阶方阵 $A$ 的特征值为 $1, 2, 3$，求伴随矩阵 $A^*$ 的全部三个特征值以及行列式 $|A^*|$。",
+            "prompt_zh": "具体设三阶实方阵 $A$ 的特征值为 $1,2,3$。求经典伴随矩阵 $A^*$ 的全部三个特征值及行列式 $|A^*|$。",
             "action_zh": "三个特征值相乘得原行列式为六。各特征方向上的倍率分别变为六、三、二，三数相乘得三十六。",
             "why_zh": "三个特征值相乘得原行列式为六。各特征方向上的倍率分别变为六、三、二，三数相乘得三十六。",
             "checker": "choice.exact_with_misconception",
@@ -6056,18 +6056,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对行列式考虑每列的变化，对特征值只需看矩阵在一个特征向量上的作用。"
+                "prompt_zh": "用一个特征向量核对原阵与伴随阵的连续作用，再逐个求各方向的倍率。最后把所有倍率相乘复核行列式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "矩阵 $A^*$ 和 $A^{-1}$ 作用于同一向量时，二者的结果之间相差什么倍数？",
+                "prompt_zh": "在特征值三的方向上，原矩阵的逆会将向量乘以什么数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "前者为后者的 $\\operatorname{tr}(A)$ 倍",
-                  "前者为后者的 $\\det A$ 倍"
+                  "三分之一，两个倍率的乘积应为一",
+                  "负三，因为逆运算只需改符号"
                 ],
-                "sub_expected": "前者为后者的 $\\det A$ 倍",
+                "sub_expected": "三分之一，两个倍率的乘积应为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6214,7 +6214,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先标出两个乘积的阶数，再检查特征方程两边能否左乘原矩阵或它的转置。"
+              "prompt_zh": "按定义展开 $G$，将整个标量重新分组，找出一个实向量与自身的内积。区分这个向量与输入本身。"
             },
             {
               "level": 2,
@@ -6268,13 +6268,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知 $x^TGx=0$，可立即推出什么？",
+              "prompt_zh": "一般实矩阵若有 $A^TAx=\\mu x$，其中 $x\\ne0,\\ \\mu>0$，为何能用 $Ax$ 作 $AA^T$ 对应于 $\\mu$ 的特征向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 每个列向量都正交于 $x$",
-                "$Ax=0$"
+                "若 $Ax=0$ 则原等式会推出 $\\mu x=0$，且左乘 $A$ 便得所需等式",
+                "每个矩阵的像都不含零向量"
               ],
-              "sub_expected": "$Ax=0$",
+              "sub_expected": "若 $Ax=0$ 则原等式会推出 $\\mu x=0$，且左乘 $A$ 便得所需等式",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6364,7 +6364,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "$A$ 把哪个空间的向量送到哪个空间？",
+            "point_zh": "一个对角阵的所有非零列是否线性无关？",
             "required": true
           },
           {
@@ -6402,18 +6402,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先标出两个乘积的阶数，再检查特征方程两边能否左乘原矩阵或它的转置。"
+                "prompt_zh": "先用适用于实对称阵的定理得到简单形状，再考虑将它变成这种形状时，秩是否被保留。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$A$ 把哪个空间的向量送到哪个空间？",
+                "prompt_zh": "一个对角阵的所有非零列是否线性无关？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "从 $\\mathbb R^n$ 到 $\\mathbb R^m$",
-                  "从 $\\mathbb R^m$ 到 $\\mathbb R^n$，与行列数无关"
+                  "是，有非零分量的位置互不相同",
+                  "不一定，对角元重复就会出现成比例的非零列"
                 ],
-                "sub_expected": "从 $\\mathbb R^n$ 到 $\\mathbb R^m$",
+                "sub_expected": "是，有非零分量的位置互不相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6451,18 +6451,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先标出两个乘积的阶数，再检查特征方程两边能否左乘原矩阵或它的转置。"
+                "prompt_zh": "分别用三角阵和列向量内积得到两张谱表。秩则另从独立列的个数计算，不要把对称阵的结论直接用于原阵。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个实对称阵按代数重数有 $k$ 个非零根，其秩为何恰是 $k$？",
+                "prompt_zh": "原矩阵右上角的二在计算第二列与自身的内积时会贡献多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可正交对角化，秩等于所得对角阵的非零对角元数",
-                  "任意实矩阵的秩都等于非零根数"
+                  "四，要取这个分量的平方",
+                  "二，非零分量只出现一次"
                 ],
-                "sub_expected": "可正交对角化，秩等于所得对角阵的非零对角元数",
+                "sub_expected": "四，要取这个分量的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6609,7 +6609,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看要求原映射单射还是其转置单射，再对照定义域的维数。"
+              "prompt_zh": "把同一个非零输入代入乘积矩阵的二次型，先计算最右侧，再用它检验严格正定的定义。"
             },
             {
               "level": 2,
@@ -6663,13 +6663,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $Ax=0$ 有非零解，则把该解代入 $A^TA$ 的二次型可得到什么？",
+              "prompt_zh": "宽矩阵若行满秩，转置映射的核和原映射的核是否都只含零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "二次型在这个非零向量上为零",
-                "二次型必为负值"
+                "都只含零，行满秩使左右两边都没有核方向",
+                "只有转置映射的核是零空间，原映射有自由变量"
               ],
-              "sub_expected": "二次型在这个非零向量上为零",
+              "sub_expected": "只有转置映射的核是零空间，原映射有自由变量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6759,7 +6759,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "若矩阵列数大于行数，能否所有列线性无关？",
+            "point_zh": "一般的 $m\\times n$ 阵与转置相乘，参与每一对行的内积计算时有几个乘积项？",
             "required": true
           },
           {
@@ -6797,18 +6797,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看要求原映射单射还是其转置单射，再对照定义域的维数。"
+                "prompt_zh": "分别写出转置前后的行列数。相乘时相邻的两个尺寸用于配合，外侧的两个尺寸决定结果形状。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若矩阵列数大于行数，能否所有列线性无关？",
+                "prompt_zh": "一般的 $m\\times n$ 阵与转置相乘，参与每一对行的内积计算时有几个乘积项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能，只要每列都非零",
-                  "不能，列数超过列向量所在空间的维数"
+                  "$n$ 个，每一行包含 $n$ 个分量",
+                  "$m$ 个，行数决定每行的长度"
                 ],
-                "sub_expected": "不能，列数超过列向量所在空间的维数",
+                "sub_expected": "$n$ 个，每一行包含 $n$ 个分量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6846,18 +6846,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看要求原映射单射还是其转置单射，再对照定义域的维数。"
+                "prompt_zh": "把非零特征向量用转置传到另一个空间。清点剩余维数，再分别根据全部特征值的符号判定。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个 $2\\times3$ 实矩阵若行满秩，两个格拉姆矩阵的阶数依次如何？先看 $AA^T$，再看 $A^TA$。",
+                "prompt_zh": "给定两个非零特征值后，题中的两行能否线性相关？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "都是二阶",
-                  "二阶、三阶"
+                  "可以，两行都非零但成倍数仍给出两个非零根",
+                  "不能，行格拉姆阵已可逆，行向量独立"
                 ],
-                "sub_expected": "二阶、三阶",
+                "sub_expected": "不能，行格拉姆阵已可逆，行向量独立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7309,7 +7309,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分别检查两矩阵是否都能对角化，以及同一组基能否用于两个矩阵。"
+              "prompt_zh": "把乘积作用在给定特征向量上，先用交换性调换两个算子的顺序。注意经过第二个算子之后也有可能得到零。"
             },
             {
               "level": 2,
@@ -7363,13 +7363,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $AB=BA$ 且 $Av=\\lambda v$，如何描述 $Bv$？",
+              "prompt_zh": "若一个矩阵是单位阵，另一个是二阶非对角若尔当块，它们可交换，这足以保证同时对角化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "它属于 $\\ker(A-\\lambda I)$，可能为零",
-                "对应的特征值必为 $-\\lambda$"
+                "足够，单位阵会为另一矩阵补齐特征向量",
+                "不足，后一矩阵本身就无法对角化"
               ],
-              "sub_expected": "它属于 $\\ker(A-\\lambda I)$，可能为零",
+              "sub_expected": "不足，后一矩阵本身就无法对角化",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7459,7 +7459,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "两个对角矩阵在相同坐标系里相乘能否换序？",
+            "point_zh": "若 $Vu=0$ 且 $u\\ne0$，这还能给出 $V$ 的一个特征向量吗？",
             "required": true
           },
           {
@@ -7474,7 +7474,7 @@
             "step_index": 1,
             "kc_id": "u_linalg.u09.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "已知 $A$ 的每个特征空间都是一维且二者可交换，为什么任一 $A$ 的特征向量也是 $B$ 的特征向量？",
+            "prompt_zh": "先考虑一对可交换的同阶实矩阵 $U,V$，且 $U$ 的每个实特征空间均为一维。为什么 $U$ 的任一实特征向量也是 $V$ 的实特征向量？",
             "action_zh": "一维空间的线性自映射由任一基向量的像确定。即使该像为零，原向量仍是特征值零的特征向量。",
             "why_zh": "一维空间的线性自映射由任一基向量的像确定。即使该像为零，原向量仍是特征值零的特征向量。",
             "checker": "choice.exact_with_misconception",
@@ -7497,18 +7497,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别检查两矩阵是否都能对角化，以及同一组基能否用于两个矩阵。"
+                "prompt_zh": "取一条给定的特征直线，用交换性检验另一矩阵的像会不会离开它。再表示这个像与原向量的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个对角矩阵在相同坐标系里相乘能否换序？",
+                "prompt_zh": "若 $Vu=0$ 且 $u\\ne0$，这还能给出 $V$ 的一个特征向量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅两者的对角元相同时能",
-                  "能，每个位置只需标量相乘"
+                  "能，输入非零，等式对应特征值零",
+                  "不能，所有特征向量的像都要求非零"
                 ],
-                "sub_expected": "能，每个位置只需标量相乘",
+                "sub_expected": "能，输入非零，等式对应特征值零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7546,18 +7546,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别检查两矩阵是否都能对角化，以及同一组基能否用于两个矩阵。"
+                "prompt_zh": "设想同一个换基能把它们同时化成对角阵，考察两个乘积之间应有的关系。再挑一个非对角位置直接验算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $A$ 的每个特征空间都是一维且二者可交换，为什么任一 $A$ 的特征向量也是 $B$ 的特征向量？",
+                "prompt_zh": "对角阵左乘一个矩阵时按什么缩放，改为右乘又怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "该向量一定对应两个矩阵的相同特征值",
-                  "$B$ 保持这条直线，作用等于乘某个标量"
+                  "左乘按行缩放，右乘按列缩放",
+                  "两个方向都按行缩放，与次序无关"
                 ],
-                "sub_expected": "$B$ 保持这条直线，作用等于乘某个标量",
+                "sub_expected": "左乘按行缩放，右乘按列缩放",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8009,7 +8009,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u09.t07.s3",
           "answer_type": "choice",
-          "prompt_zh": "若 $C^TAC=I$ 且 $C^TBC=D$ 为对角阵，记 $C$ 的第 $j$ 列为 $c_j$，该列满足什么方程？",
+          "prompt_zh": "若同阶可逆方阵 $C$ 使 $C^TAC=I,\\ C^TBC=D$，其中 $D$ 为对角阵，$C$ 的第 $j$ 列 $c_j$ 必满足哪一关系？",
           "action_zh": "用 $C^TBC=C^TACD$ 消去可逆左因子，再逐列读取 $BC=ACD$。",
           "why_zh": "用 $C^TBC=C^TACD$ 消去可逆左因子，再逐列读取 $BC=ACD$。",
           "checker": "choice.exact_with_misconception",
@@ -8032,7 +8032,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同一个换基必须作用在两个二次型上，跟踪每次变换后两个矩阵各自的形式。"
+              "prompt_zh": "把两个等式的右端用同一个单位阵联系起来，消去共同的左因子后再逐列读取关系。"
             },
             {
               "level": 2,
@@ -8086,13 +8086,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $C^TAC=I$ 且 $C^TBC=D$ 为对角阵，记 $C$ 的第 $j$ 列为 $c_j$，该列满足什么方程？",
+              "prompt_zh": "若已将正定阵化为单位阵，为什么另一个实对称阵经过同样的可逆合同变换后仍能正交对角化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$Bc_j=d_{jj}Ac_j$",
-                "$Ac_j=d_{jj}Bc_j$ 总成立"
+                "合同保持实对称性，可继续用实对称矩阵的谱定理",
+                "因为合同会使所有实方阵自动变成对角阵"
               ],
-              "sub_expected": "$Bc_j=d_{jj}Ac_j$",
+              "sub_expected": "合同保持实对称性，可继续用实对称矩阵的谱定理",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8182,7 +8182,7 @@
           },
           {
             "id": "r2",
-            "point_zh": "任一非零向量 $x$ 能否用 $\\sqrt{x^TAx}$ 归一化？",
+            "point_zh": "若第二次变换将某一单位基向量拉长两倍，仍能保持单位阵给出的二次型吗？",
             "required": true
           },
           {
@@ -8220,18 +8220,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一个换基必须作用在两个二次型上，跟踪每次变换后两个矩阵各自的形式。"
+                "prompt_zh": "把新换基写成两次变换的乘积。利用第一次变换的结果化简，看看保留单位阵会怎样限制第二次变换。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "任一非零向量 $x$ 能否用 $\\sqrt{x^TAx}$ 归一化？",
+                "prompt_zh": "若第二次变换将某一单位基向量拉长两倍，仍能保持单位阵给出的二次型吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定，正定只保证分母非负",
-                  "可以，分母严格为正"
+                  "不能，沿该方向的值会成为原来的四倍",
+                  "可以，可逆就会保持单位阵"
                 ],
-                "sub_expected": "可以，分母严格为正",
+                "sub_expected": "不能，沿该方向的值会成为原来的四倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8269,18 +8269,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一个换基必须作用在两个二次型上，跟踪每次变换后两个矩阵各自的形式。"
+                "prompt_zh": "先算右乘对角阵对每列的作用，再算左乘转置对每行的作用。检查最终矩阵是否对称。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "先以 $C_1$ 实现 $C_1^TAC_1=I$，后续右乘矩阵要保持这个等式需满足什么？",
+                "prompt_zh": "在这两步中，原矩阵的左上角元素共会受几次首坐标缩放影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "后续矩阵只需行列式为一",
-                  "后续矩阵的转置乘自身为单位阵"
+                  "只有一次，因为它是对角元",
+                  "两次，所在的第一列和第一行各一次"
                 ],
-                "sub_expected": "后续矩阵的转置乘自身为单位阵",
+                "sub_expected": "两次，所在的第一列和第一行各一次",
                 "sub_checker": "check_closed_choice"
               },
               {
