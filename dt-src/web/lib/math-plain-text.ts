@@ -12,7 +12,8 @@ export interface StripMathPlainTextOptions {
 const MATRIX_ENV_RE =
   /\\begin\{([a-zA-Z*]+)\}([\s\S]*?)\\end\{\1\}/g;
 
-const FRAC_RE = /\\(?:d|t|c)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g;
+// A script group in either operand must not turn division into juxtaposition.
+const FRAC_RE = /\\(?:d|t|c)?frac\s*\{((?:[^{}]|\{[^{}]*\})*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;
 const BINOM_RE = /\\(?:t|d)?binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g;
 const SQRT_N_RE = /\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g;
 const SQRT_RE = /\\sqrt\s*\{([^{}]*)\}/g;

@@ -207,7 +207,25 @@ def _resolve_backup_only_finished(home: Path, name: str | None) -> tuple[Path, l
 
 
 def _run_tool(home: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    command = [sys.executable, "-X", "utf8", "-m", "deeptutor.services.backup", "--home", str(home), *args]
+    # Desktop Python runs in safe-path mode. Use only this installed core,
+    # never the working directory, an inherited PYTHONPATH or a user site.
+    bootstrap = (
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); "
+        "from deeptutor.services.backup.engine import main; sys.exit(main())"
+    )
+    command = [
+        sys.executable,
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        bootstrap,
+        str(PACKAGE_ROOT),
+        "--home",
+        str(home),
+        *args,
+    ]
     try:
         return subprocess.run(
             command,

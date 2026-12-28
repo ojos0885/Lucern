@@ -159,6 +159,7 @@ async def test_breakdown_uses_only_the_supplied_crop_or_selection(monkeypatch, u
     pipeline, prompt = _build_breakdown_prompt(ctx, monkeypatch)
     assert _SNIP_FAST_SOLVE_CONSTRAINTS_ZH not in prompt
     assert "选区" in prompt and "第一步" in prompt
+    assert "原式" in prompt and "尚未" in prompt and "A−(B+C)" in prompt
     assert pipeline._compose_enabled_tools(ctx) == []
     assert "3x + 2" not in prompt
     ctx.metadata.pop("reading_breakdown")
@@ -174,6 +175,8 @@ def test_unit_breakdown_stays_on_the_prefetched_page_or_section(monkeypatch, loc
     pipeline, prompt = _build_breakdown_prompt(ctx, monkeypatch, locale)
     assert ("本页" if locale == "zh" else "this page") in prompt
     assert ("易错" if locale == "zh" else "pitfall") in prompt
+    assert ("留空" if locale == "zh" else "unanswered") in prompt
+    assert "A−(B+C)" in prompt
     assert pipeline._compose_enabled_tools(ctx) == []
 
 

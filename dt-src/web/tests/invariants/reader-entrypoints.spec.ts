@@ -2,6 +2,18 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
+import { requestedReadingUnit } from '@/lib/learning-routes'
+
+it('recognizes all page keys emitted by built-in desktop reading links', () => {
+  const used = ['unit', 'page', 'locator']
+  for (const key of used) {
+    expect(requestedReadingUnit(new URLSearchParams([[key, '340']]))).toBe('340')
+  }
+  expect(requestedReadingUnit(new URLSearchParams('page=3&locator=1&unit=5'))).toBe('5')
+  expect(requestedReadingUnit(new URLSearchParams('page=12&locator=1'))).toBe('12')
+  expect(requestedReadingUnit(new URLSearchParams('unit=&page=&locator=7'))).toBe('7')
+  expect(requestedReadingUnit(new URLSearchParams('material=book'))).toBe('')
+})
 
 it('measures the course workspace separately from the existing reader without raising its cap', () => {
   const budgets = readFileSync('scripts/route_budgets.mjs', 'utf8')

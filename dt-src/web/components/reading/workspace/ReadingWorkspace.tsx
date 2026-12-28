@@ -7,7 +7,7 @@ import {
   resolveAnchorJumpOptions,
 } from "@/lib/pdf-anchor-navigation";
 import { scopedUrl } from "@/lib/workspace-scope";
-import { READING_HOME, readingFolderRoute, readingSessionIdFromPath } from "@/lib/learning-routes";
+import { READING_HOME, readingFolderRoute, readingSessionIdFromPath, requestedReadingUnit } from "@/lib/learning-routes";
 
 
 import dynamic from "next/dynamic";
@@ -121,7 +121,7 @@ export function ReadingWorkspacePage() {
 
   const requestedUnit = useMemo(() => {
     const sp = new URLSearchParams(query);
-    const fromQuery = (sp.get("unit") || sp.get("page") || "").trim();
+    const fromQuery = requestedReadingUnit(sp);
     if (fromQuery) return fromQuery;
     return handoff?.page ? String(handoff.page) : "";
   }, [query, handoff]);

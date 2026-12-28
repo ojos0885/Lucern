@@ -1,3 +1,4 @@
+import { requestedReadingUnit } from "@/lib/learning-routes";
 import { toCitations } from "@/lib/citation-sources";
 import fs from "node:fs";
 import path from "node:path";
@@ -276,7 +277,10 @@ describe("Phase 2A Synergies & R4 Brand Purity (SYN-01, SYN-03, R4-MED-02)", () 
       path.join(webRoot, "components/reading/workspace/ReadingWorkspace.tsx"),
       "utf8",
     );
-    expect(readerSrc).toContain('sp.get("unit") || sp.get("page")');
+    expect(readerSrc).toMatch(/requestedReadingUnit\(sp\)/);
+    expect(requestedReadingUnit(new URLSearchParams("unit=17&page=3"))).toBe("17");
+    expect(requestedReadingUnit(new URLSearchParams("page=3"))).toBe("3");
+    expect(requestedReadingUnit(new URLSearchParams("locator=340"))).toBe("340");
 
     mockGradeWorksheetReturn.mockResolvedValueOnce({
       worksheet_id: "lws_demo01",

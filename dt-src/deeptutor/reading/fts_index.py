@@ -25,10 +25,12 @@ import html
 import logging
 from pathlib import Path
 import re
+import sqlite3
 import time
 from typing import Any, Literal, Sequence
 
 from deeptutor.reading.fts_schema import FTS_DB_FILENAME as FTS_DB_FILENAME
+from deeptutor.reading.models import ReadingError
 from deeptutor.reading.store import ReadingStore
 from deeptutor.services.rag.doc_fts import (
     _WRITE_LOCK,
@@ -505,6 +507,40 @@ class ReadingFtsIndex(DocumentFtsIndex):
         if allowed_material_ids is None:
             return self
         return ScopedReadingFtsIndex(self, allowed_material_ids)
+
+
+def indexed_text_hits(
+    store: ReadingStore, query: str, allowed: set[str], *, limit: int
+) -> dict[str, tuple[int, str]]:
+    """Find literal palette matches beyond the short scan, without rebuilding an index."""
+    db = store.root / FTS_DB_FILENAME
+    if not allowed or not db.is_file():
+        return {}
+    try:
+        rows = ReadingFtsIndex(db, read_only=True).search_units_fts(
+            query=query, allowed_material_ids=allowed, limit=min(30, 3 * limit)
+        )
+    except (OSError, ValueError, sqlite3.Error):
+        logger.debug("Reading index unavailable for palette search", exc_info=True)
+        return {}
+
+    hits: dict[str, tuple[int, str]] = {}
+    # The index can expand bilingual terms or predate a page repair. Verify
+    # the literal match in the current revision before returning any text.
+    needle = query.lower()
+    for row in rows:
+        mid, page = row["material_id"], row["locator"]
+        if mid not in allowed or mid in hits:
+            continue
+        try:
+            text = store.unit_text(mid, page)
+        except (ReadingError, OSError, UnicodeError):
+            continue
+        start = text.lower().find(needle)
+        if start >= 0:
+            excerpt = text[max(0, start - 36) : start + len(query) + 84]
+            hits[mid] = page, " ".join(excerpt.split())
+    return hits
 
 
 class ScopedReadingFtsIndex:

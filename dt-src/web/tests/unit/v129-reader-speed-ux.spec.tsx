@@ -619,7 +619,11 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
     expect(readLocalSelfRatings("mat-b")).toEqual({});
   });
 
-  it.each([false, true])("retries a failed reading question with its original evidence (partial=%s)", async (partial) => {
+  it.each([
+    { partial: false, immediate: false },
+    { partial: true, immediate: false },
+    { partial: true, immediate: true },
+  ])("retries a failed reading question with its original evidence (partial=$partial, immediate=$immediate)", async ({ partial, immediate }) => {
     const payloads: unknown[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation((_url, init) => {
       payloads.push(JSON.parse(String(init?.body)));
@@ -635,6 +639,13 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
         materialId: "book-id", parentSessionId: "reading-session",
         language: "zh", sampleKind: null, fallbackErrorText: "出错了",
       });
+      // An interaction may land after the DOM commit, before passive effects.
+      const clicked = useRef(false);
+      React.useLayoutEffect(() => {
+        if (!immediate || clicked.current || api.turns[0]?.status !== "error") return;
+        clicked.current = true;
+        screen.getByTestId("fast-ask-retry").click();
+      }, [api.turns]);
       return (
         <div>
           <button onClick={() => void api.submitFastAsk({
@@ -652,9 +663,11 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
     }
     render(<RetryHarness />);
     fireEvent.click(screen.getByText("测试原题"));
-    const retry = await screen.findByTestId("fast-ask-retry");
-    expect(screen.queryByTestId("fast-ask-self-rating")).toBeNull();
-    fireEvent.click(retry);
+    if (!immediate) {
+      const retry = await screen.findByTestId("fast-ask-retry");
+      expect(screen.queryByTestId("fast-ask-self-rating")).toBeNull();
+      fireEvent.click(retry);
+    }
     await screen.findByText("恢复后的回答");
     expect(payloads).toHaveLength(2);
     expect(payloads[1]).toEqual(payloads[0]);

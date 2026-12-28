@@ -1,0 +1,195 @@
+"""The solved expression must be the full limit, including the power below the fraction."""
+
+from __future__ import annotations
+
+import pytest
+
+from deeptutor.learning import custom_lecture_compiler as lecture
+
+INTEGRAL = r"求极限 $\lim_{x \to 0} \frac{\int_0^x (e^{t^2}-1)\sin t\,dt}{x^4}$。请陪我拆题，先别直接给答案。"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("question", "expected", "order", "derivative_zero_over_zero"),
+    [
+        (INTEGRAL, "1/4", 4, True),
+        (r"$\lim_{x\to0}\dfrac{\int_{0}^{x} 3t^2\,\mathrm{d}t}{x^{3}}$", "1", 3, True),
+        (r"\[\lim_{x\to0}\frac{\int_0^x \cos t\,dt}{x}\]", "1", 1, False),
+        (r"$\lim_{x\to0}\frac{e^{4x}-1-4x}{x^2}$", "8", 2, True),
+        (r"$\displaystyle\lim_{x\to 0}\frac{\ln(1+2x)-2x}{x^2}$", "-2", 2, True),
+        (r"$\lim_{x\to0}\frac{1-\cos x}{x^2}$", "1/2", 2, True),
+        (r"$\lim_{x\to0}\frac{x^4}{x^3}$", "0", 4, True),
+    ],
+)
+async def test_zero_limit_verified_from_both_sides(
+    question, expected, order, derivative_zero_over_zero
+):
+    req = lecture.CustomLectureRequest(question_text=question)
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.solver_domain == "calculus"
+    cv = facts.computed_values
+    assert cv["kind"] == "power_limit"
+    assert cv["final_answer"] == expected
+    assert cv["numerator_order"] == order
+    assert cv["derivative_zero_over_zero"] is derivative_zero_over_zero
+    assert cv["right"] == cv["left"] == expected
+    assert "极值" not in lecture._derive_lecture_title(req, facts)
+    for lang in ("zh", "en"):
+        derivation, pitfall = lecture._format_verified_derivation_markdown(facts, lang)
+        assert cv["final_answer_latex"] in derivation
+        assert "0/0" in pitfall
+        assert "f'(" not in derivation and "驻点" not in derivation
+        question_spec = lecture._build_quick_check_from_facts(
+            facts, kc_id="test", frame_id="f", board_id="b", language=lang, step_role="inflection"
+        )
+        assert question_spec and question_spec.expected_answer_canonical == str(order)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "text",
+    [
+        r"$\lim_{x\to0}\frac{\int_0^x t\,dt}{x^3}$",  # opposite infinities
+        r"$\lim_{x\to0}\frac{1-\cos x}{x^2}+3$",
+        r"$\lim_{x\to0^+}\frac{\sqrt{x}}{x^2}$",
+        r"$\lim_{x\to0}\frac{\int_0^x t\,dt}{y^2}$",
+        r"$\lim_{x\to0}\frac{\int_0^x x^2\,dt}{x^3}$",
+        r"$\lim_{x\to0}\frac{\int_0^x \log(-t)\,dt}{x}$",
+        r"$\lim_{x\to0}\frac{f(x)}{x^2}$",
+        r"$\lim_{x\to0}\frac{\sin x}{x}$ 和 $\lim_{x\to0}\frac{\sin x}{x^2}$",
+        r"$\lim_{x\to0}\frac{\int_0^x \sin t\,dt}{x^2}=5$",
+        r"$\lim_{x\to0}\frac{unknown(x)}{x^2}$",
+    ],
+)
+async def test_no_badge_for_ambiguous_nonfinite_or_unsupported_limit(text):
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=text)
+    )
+    assert not facts.sympy_verified
+
+
+@pytest.mark.asyncio
+async def test_no_retry_or_contradiction_in_local_integral_walkthrough():
+    req = lecture.CustomLectureRequest(question_text=INTEGRAL, language="zh", pace_mode="standard")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    director, _ = lecture._build_director_prompts(req, facts)
+    assert "0/0" in director and "m+1-n" in director
+    deck = lecture._compile_deterministic_custom_deck(
+        req,
+        facts,
+        degraded=True,
+        degraded_reason="no_llm_configured",
+        reasoning_effort_applied="high",
+    )
+    board = "\n".join(
+        b.markdown for frame in deck.frames for b in frame.blocks if b.kind == "board_markdown"
+    )
+    assert r"\frac{1}{4}" in board and "驻点" not in board
+    assert "不是 0/0" not in board and "不再是" not in board
+
+
+@pytest.mark.asyncio
+async def test_generated_frames_cannot_contradict_verified_limit_in_board_or_speech():
+    import json
+
+    req = lecture.CustomLectureRequest(question_text=INTEGRAL)
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    solution = r"首项为 $x^4/4$，所以原式的极限是 $\frac{1}{4}$。"
+
+    def parse(body: str, narration: str):
+        frames = [
+            {"keypoint": "起手", "board_markdown": "直接代入先判型。"},
+            {"keypoint": "比较阶数", "board_markdown": solution},
+            {"keypoint": "再验型", "board_markdown": body, "spoken_narration": narration},
+            {"keypoint": "验算", "board_markdown": "对照分母的幂次。"},
+        ]
+        return lecture._parse_and_validate_llm_lecture(
+            json.dumps({"title": "变上限积分的极限", "frames": frames}),
+            req,
+            facts,
+            reasoning_effort_applied="high",
+        )
+
+    assert parse("求导后仍是 0/0，比较分子与分母的首项。", "还不能直接代值。") is not None
+    assert parse("此时已不是 0/0，而是可以用等价无穷小拆分。", "") is None
+    assert parse("再比较次数。", "求导后不再是零比零型。") is None
+    assert (
+        parse(
+            r"$$\frac{\int_0^x f(t)dt}{x^n}=\begin{cases}0,&n>k+1\\ \infty,&n<k+1\end{cases}$$", ""
+        )
+        is None
+    )
+    assert (
+        parse(
+            r"$$\frac{\int_0^x f(t)dt}{x^n}=\begin{cases}0,&n<k+1\\ a/(k+1),&n=k+1\end{cases}$$", ""
+        )
+        is not None
+    )
+    assert parse(r"所以原式的极限是 $\frac{1}{3}$。", "") is None
+    assert parse(r"所以原式的极限是 $0.25$。", "") is not None
+    assert parse("一开始不能直接求值。", "The limit is 0.") is None
+    target = facts.expressions[0]
+    assert parse("$$" + target + "=0.5$$", "") is None
+    assert parse("$$" + target + r"=\frac{2}{8}$$", "") is not None
+    assert parse("$$" + target + r"=\frac{1}{8}+\frac{1}{8}$$", "") is not None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question",
+    [
+        r"$\lim_{x\to0}\frac{x^2}{x^2}$ + 7",
+        r"$\lim_{x\to0}\frac{x^2}{x^2}$ = 12",
+        r"$\lim_{x\to0}\frac{\int_0^1 t\,dt}{x^2}$",
+        r"$\lim_{x\to0}\frac{\int_0^x \sin (1/t)\,dt}{x^2}$",
+        r"$\lim_{x\to0}\frac{e^{x}-1}{x^2}$",
+        r"$\lim_{x\to0}\frac{x^{-2}}{x^2}$",
+        r"$\lim_{x\to0}\frac{x^2}{x^{99999}}$",
+    ],
+)
+async def test_only_the_intended_whole_limit_can_be_credited(question):
+    req = lecture.CustomLectureRequest(question_text=question)
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified and "纯概念" not in facts.verification_summary
+
+
+@pytest.mark.parametrize("power", ["x^{2+x}", "x^{2x}", "x^2^3", "x^2^{3}", "e^x^2", "x^{-1}"])
+def test_variable_or_ambiguous_powers_do_not_reach_the_worker(power):
+    from deeptutor.learning import lecture_limits
+
+    def unexpected(*_):
+        pytest.fail("ambiguous power reached the compiler")
+
+    target = r"\lim_{x\to0}\frac{" + power + "}{x^2}"
+    assert lecture_limits.extract([target], unexpected) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question",
+    [
+        r"求 2 + $\lim_{x\to0}\frac{x^2}{x^2}$",
+        r"$\lim_{x\to0}\frac{x^2}{x^2}$ × 3",
+        r"求 $\lim_{x\to0}\frac{x^2}{x^2}$ 的平方",
+        r"$\lim_{x\to0}\frac{x^2}{x^2}$ 和 $\int_0^1 x\,dx$",
+        r"求 $\lim_{x\to0}\frac{x^2}{x^2}$ − 1",
+    ],
+)
+async def test_no_badge_for_operations_or_second_exercises_around_delimiters(question):
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=question)
+    )
+    assert not facts.sympy_verified
+
+
+@pytest.mark.asyncio
+async def test_later_arithmetic_in_guidance_is_not_an_extension_of_the_target():
+    question = INTEGRAL + "代入后还要算 $x$ + 1 吗？"
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=question)
+    )
+    assert facts.sympy_verified and facts.computed_values["final_answer"] == "1/4"

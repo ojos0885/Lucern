@@ -450,11 +450,11 @@ def calculus_checks(exercise: str, language: str) -> str:
         )
     if re.search(r"极限|洛必达|(?:\\|\b)lim(?![a-z])|\blimit\b|h[oô]pital", exercise, re.I):
         checks += (
-            "只核对所选方法涉及的条件。若选洛必达，每次独立验型，0/0 只说明代值未定。"
+            "只在心里核对所选方法，避免罗列备选方案。若选洛必达，每次独立验型，0/0 只说明代值未定。"
             "在相应去心邻域内检查两函数可导、分母导数非零。导数比有极限才能据此下结论。"
             "尚未核实的条件不可说成已满足。若选展开，相减时把截断式加括号代回，核对符号和余项。"
             if zh
-            else "Check only the chosen method. If using L'Hôpital, check the form each time, then differentiability and "
+            else "Check only the chosen method silently. If using L'Hôpital, check the form each time, then differentiability and "
             "a nonzero denominator derivative in the punctured neighborhood. The ratio of derivatives "
             "must have a limit to conclude. Distinguish pending checks from established facts. "
             "If using series, subtract in parentheses, keeping the signs and remainder. "
@@ -466,6 +466,24 @@ def calculus_checks(exercise: str, language: str) -> str:
                 else "The quadratic term of ln(1+u) is negative. Square the entire argument increment. "
             )
     return checks
+
+
+def guided_first_move(language: str) -> str:
+    """One unsolved move, including for a selected image with no extracted text."""
+    if language.startswith("zh"):
+        return (
+            "先核对当前条件。题干不全只问一个缺失条件。题目清楚时，有公式就用一行照录目标原式。"
+            "在心里核对符号，尤其连减 A−B−C=A−(B+C)。"
+            "接着只用两三句，选一条路解释第一步为何这样做，点出同一步的易错点和后果。"
+            "末句只追问一个尚未算过的量或判断，把它留空。不要重复问刚讲过的结论。"
+        )
+    return (
+        "If a condition is missing, ask for that detail alone. When clear, copy any target "
+        "expression on one line. Check signs silently, especially A−B−C=A−(B+C). "
+        "Use two or three sentences on one route: motivate the first move and explain one "
+        "pitfall in that same move and its consequence. End with one question about an "
+        "operation or decision not already covered. Leave it unanswered."
+    )
 
 
 def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_text: str = "") -> str:
@@ -480,16 +498,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool, exercise_tex
         )
     if requests_guided_breakdown(text):
         calculus = calculus_checks(f"{text}\n{exercise_text[:4000]}", language)
-        return calculus + (
-            "核对当前条件，题意不清时只问一个缺失的条件。题意清楚就从一个式子切入，"
-            "选一条路，用两三句把第一步交给学生：说明为何从这里动笔，点出同一步的易错点和后果，"
-            "最后只追问一个能写在纸上的量或判断。把这项运算留空，问完停下。"
-            if zh
-            else "If essential data is missing, ask for that detail alone. Otherwise pick one route. "
-            "Use two or three sentences: motivate the first move from one term, identify one pitfall "
-            "in that same move and its consequence, then ask one question about a calculation or "
-            "decision. Leave it unanswered and stop."
-        )
+        return calculus + guided_first_move(language)
     if checks_own_step(text):
         checks = calculus_checks(text, language)
         if _asks_for_encouragement(text):

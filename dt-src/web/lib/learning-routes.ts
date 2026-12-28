@@ -32,6 +32,11 @@ export function masterySessionsRoute(pathId: string, query?: URLSearchParams, wo
 export function masterySessionRoute(pathId: string, sessionId: string, workspaceId = activeWorkspaceId()): string {
   return inWorkspace(`${MASTERY_HOME}/${segment(pathId)}/sessions/${segment(sessionId)}`, workspaceId)
 }
+/** Old search results and sidecar citations call the target page a locator. */
+export function requestedReadingUnit(params: Pick<URLSearchParams, "get">): string {
+  return (params.get("unit") || params.get("page") || params.get("locator") || "").trim()
+}
+
 export function readingCollectionRoute(workspaceId: string, contentWorkspaceId = activeWorkspaceId()): string {
   return inWorkspace(`${READING_HOME}/${segment(workspaceId)}`, contentWorkspaceId)
 }

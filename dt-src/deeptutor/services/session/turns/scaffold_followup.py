@@ -24,13 +24,13 @@ def scaffold_turn_message(message: str, context: dict[str, Any] | None, language
     ):
         checks += (
             "在分母非零处把分式拆成和差是恒等变形，可导项也能逐项求导。"
-            "用本题的一项检查能否分别取极限再相减：普通差法则需要两项的有限极限。"
-            "讲清哪一步缺条件即可，别说拆写等式本身不合法，也别把未定式当作不存在的证明。"
+            "若要分别取极限，按原式分组，括住减去的整体，前后项数一致。"
+            "普通和差法则要求各组极限有限，若有一项不满足，就用它说明原因。未定式不能证明极限不存在。"
             if language.startswith("zh")
-            else "The algebraic split is valid wherever the denominator is nonzero. Differentiable "
-            "terms can be differentiated term by term. Use one term here to check whether taking "
-            "separate limits meets the finite-limit hypotheses of the ordinary difference rule. "
-            "An indeterminate form alone does not disprove existence. "
+            else "The algebraic split is valid off zeros of the denominator. Differentiable terms can "
+            "be differentiated term by term. For separate limits, keep the subtracted expression "
+            "grouped and the term count consistent. Show one term that fails a finite-limit "
+            "hypothesis if applicable. Indeterminacy alone does not disprove existence. "
         )
     data = json.dumps(evidence, ensure_ascii=False)
     if language.lower().startswith("zh"):

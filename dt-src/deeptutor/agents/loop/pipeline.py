@@ -1325,14 +1325,12 @@ class AgenticLoopPipeline:
         snip_constraints = ""
         breakdown = metadata.get("reading_breakdown")
         if breakdown in ("selection", "unit"):
+            from deeptutor.services.cognition.response_scope import guided_first_move
+
             selected = breakdown == "selection"
             if self.language.startswith("zh"):
                 scope = "本次选区中的文字或截图" if selected else "本页或本节中的第一道题"
-                snip_constraints = (
-                    f"只看{scope}。题干不全只问缺哪一处，不从其他位置拼题。"
-                    "用两三句话说明第一步的依据和一个易错点，最后只问一个学生能动笔回答的问题。"
-                    "留给学生算，先不说答案。"
-                )
+                snip_constraints = f"只看{scope}，不从其他位置拼题，先不说答案。"
             else:
                 scope = (
                     "the selected text or crop"
@@ -1340,10 +1338,11 @@ class AgenticLoopPipeline:
                     else "the first problem on this page or in this section"
                 )
                 snip_constraints = (
-                    f"Use only {scope}. Ask for missing details instead of filling gaps from elsewhere. "
-                    "Explain a first move and a specific pitfall. End with one unanswered question. "
-                    "Leave the calculation and answer to the learner."
+                    f"Use only {scope}. Leave the calculation and answer to the learner. "
                 )
+            guidance = guided_first_move(self.language)
+            if guidance not in pedagogy_snap:
+                snip_constraints += guidance
         elif _is_generic_reading_snip_turn(context):
             snip_constraints = (
                 _SNIP_FAST_SOLVE_CONSTRAINTS_ZH
