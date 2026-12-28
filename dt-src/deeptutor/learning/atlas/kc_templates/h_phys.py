@@ -553,8 +553,8 @@ def _hp_m3_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         stem_en=f'A ${m}\\text{{ kg}}$ person stands unsupported except by a force scale in an elevator. The rider and elevator accelerate downward together at $a={a}\\text{{ m/s}}^2$ ($g=10\\text{{ m/s}}^2$). Scale reading and state:',
         correct_zh=f'${n_val}\\text{{ N}}$，失重状态',
         correct_en=f'${n_val}\\text{{ N}}$, reduced apparent weight',
-        distractors_zh=[f'${m * (10 + a)}\\text{{ N}}$，超重状态', f'${m * 10}\\text{{ N}}$，平衡状态', f'$0\\text{{ N}}$，完全失重'],
-        distractors_en=[f'${m * (10 + a)}\\text{{ N}}$, increased apparent weight', f'${m * 10}\\text{{ N}}$, equilibrium', f'$0\\text{{ N}}$, free fall'],
+        distractors_zh=[f'${m * (10 + a)}\\text{{ N}}$，超重状态', f'${m * 10}\\text{{ N}}$，平衡状态', '$0\\text{ N}$，完全失重'],
+        distractors_en=[f'${m * (10 + a)}\\text{{ N}}$, increased apparent weight', f'${m * 10}\\text{{ N}}$, equilibrium', '$0\\text{ N}$, free fall'],
         explanation_zh=solution_zh,
         explanation_en=f'Downward acceleration gives $mg - N = ma \\implies N = {n_val}\\text{{ N}} < mg$ (reduced apparent weight).',
         misc_codes=('hp_over_under_weight_v_a', 'hp_accel_dir_vel_dir_mix', 'hp_fbd_missing_force'),
@@ -2149,9 +2149,9 @@ def _hp_u01_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"先验总刹车时间 $t_{{\text{{停}}}} = \frac{{{v0}}}{{{a}}} = {t_stop}\text{{ s}} > 1\text{{ s}}$；由逆向思维，最后 $1\text{{ s}}$ 等效于初速度为零、加速度 ${a}\text{{ m/s}}^2$ 的前 $1\text{{ s}}$ 运动：$x = \frac{{1}}{{2}}a\cdot 1^2 = {fmt_frac(x_last1)}\text{{ m}}$。",
             explanation_en=rf"Stopping time is ${t_stop}\text{{ s}} > 1\text{{ s}}$; reversing from rest gives $\frac{{1}}{{2}}({a})(1)^2 = {fmt_frac(x_last1)}\text{{ m}}$.",
             steps_zh=(
-                rf"第1步（求制动总时间）：$t_{{\text{{停}}}} = \frac{{{v0}}}{{{a}}} = {t_stop}\text{{ s}} > 1\text{{ s}}$。",
-                rf"第2步（逆向初速为零）：最后 $1\text{{ s}}$ 位移 $x = \frac{{1}}{{2}}a(1)^2 = {fmt_frac(x_last1)}\text{{ m}}$。",
-                r"第3步（排除直接代第1秒误区）：不可代正向前 $1\text{ s}$。",
+                "先核对汽车从开始制动到停下用时是否超过一秒。",
+                "在速度图上只圈出紧靠停车时刻的那一秒。由这个三角形的底和高怎样计算位移？",
+                f"停车前一秒的速度由 ${a}\\text{{ m/s}}$ 降为零，位移为 $\\frac12\\times {a}\\times 1={a/2:g}\\text{{ m}}$。不要代入刚开始刹车时的速度。",
             ),
         )
     v0 = a * rng.choice([3, 4, 5])
@@ -2209,9 +2209,9 @@ def _hp_u01_t09_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"$v$-$t$ 图像纵坐标代表瞬时速度、斜率代表加速度、有向面积代表位移。除起点和终点外速度均正，峰顶两侧加速度方向相反，尖点本身没有唯一斜率，面积 $\frac{{1}}{{2}}\times {t_tot}\times {v_peak} = {disp}\text{{ m}}$ 即位移。",
             explanation_en=rf"In a $v$-$t$ graph, ordinate is $v$ (positive between endpoints), slope is $a$ (opposite signs on the two sides of the peak), area is displacement ${disp}\text{{ m}}$.",
             steps_zh=(
-                r"第1步（看 $v$-$t$ 纵坐标符号）：起止时刻之间为正，未掉头。",
-                r"第2步（看斜率与面积）：折线两段斜率分别给出加速度，有向面积是位移。",
-                rf"第3步（求面积）：$\frac{{1}}{{2}}\times {t_tot}\times {v_peak} = {disp}\text{{ m}}$。",
+                "分别观察峰顶前后速度的符号和速度的增减。",
+                "在同一时刻，纵坐标的正负和斜率的正负各说明什么？再求图线与时间轴围成的有向面积。",
+                rf"$v$-$t$ 图像纵坐标代表瞬时速度、斜率代表加速度、有向面积代表位移。除起点和终点外速度均正，峰顶两侧加速度方向相反，尖点本身没有唯一斜率，面积 $\frac{{1}}{{2}}\times {t_tot}\times {v_peak} = {disp}\text{{ m}}$ 即位移。",
             ),
         )
     k = rng.choice([2, 3, 4])
@@ -2234,9 +2234,9 @@ def _hp_u01_t09_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"位置图斜率为 ${k}\text{{ m/s}}$，故速度图是一条水平线，加速度为零。速度图的有向面积给出位移，位置图的面积不能当作位移。",
         explanation_en=rf"The constant slope of the position graph gives $v={k}\text{{ m/s}}$. The velocity graph is horizontal, so acceleration is zero. Its signed area gives displacement.",
         steps_zh=(
-            r"第1步（明辨纵坐标）：$x$-$t$ 纵坐标是位置，$v$-$t$ 纵坐标是速度。",
-            r"第2步（明辨斜率）：$x$-$t$ 斜率是 $v$，$v$-$t$ 斜率是 $a$。",
-            r"第3步（明辨面积）：仅 $v$-$t$ 图的有向面积表示位移。",
+            "写出两张图纵轴与横轴各自的单位。",
+            "将纵坐标的变化量除以时间间隔，再把纵坐标乘以时间间隔。两种运算分别对应什么量？",
+            rf"位置图斜率为 ${k}\text{{ m/s}}$，故速度图是一条水平线，加速度为零。速度图的有向面积给出位移，位置图的面积不能当作位移。",
         ),
     )
 
@@ -2266,9 +2266,9 @@ def _hp_u02_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"先算最大静摩擦界限 $f_{{\max}} = \mu mg = {float(mu):.1f}\times {m}\times 10 = {f_max}\text{{ N}}$；因外力 ${f_pull}\text{{ N}} > f_{{\max}}$，木箱相对地面滑动，摩擦力定格为滑动摩擦力 $\mu F_N = {f_max}\text{{ N}}$。",
             explanation_en=rf"Threshold $f_{{\max}} = \mu mg = {f_max}\text{{ N}} < {f_pull}\text{{ N}}$, so kinetic friction is ${f_max}\text{{ N}}$.",
             steps_zh=(
-                rf"第1步（先求界限）：$f_{{\max}} = \mu mg = {f_max}\text{{ N}}$。",
-                rf"第2步（状态判别）：$F={f_pull}\text{{ N}} > f_{{\max}}$，发生滑动。",
-                rf"第3步（定滑动摩擦）：$f = \mu mg = {f_max}\text{{ N}}$。",
+                "箱子起初静止。要判定它会不会动，需先求哪个界限？",
+                "由竖直平衡求支持力。把拉力和静摩擦上限比较，再按相对运动情况选择摩擦力公式。",
+                f"拉力超过静摩擦上限，箱子滑动。滑动摩擦力大小为 $f=\\mu mg={f_max}\\text{{ N}}$。",
             ),
         )
     f_push = f_max - rng.choice([2, 3])
@@ -2291,9 +2291,9 @@ def _hp_u02_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"求摩擦力必须“先判动静”：因为 $F = {f_push}\text{{ N}} \le f_{{\max}} = {f_max}\text{{ N}}$，木箱仍静止，水平方向上推力与静摩擦力平衡，故 $f = F = {f_push}\text{{ N}}$。",
         explanation_en=rf"Since $F = {f_push}\text{{ N}} \le f_{{\max}}$, the box remains static and $f = F = {f_push}\text{{ N}}$.",
         steps_zh=(
-            rf"第1步（与 $f_{{\max}}$ 比较）：${f_push}\text{{ N}} \le {f_max}\text{{ N}}$。",
-            r"第2步（确定静摩擦）：推力小于静摩擦上限，实际静摩擦力小于 $\mu F_N$。",
-            rf"第3步（被动适配平衡）：$f = F = {f_push}\text{{ N}}$。",
+            "先假设箱子仍静止，画出水平方向上外力的方向。",
+            "比较维持平衡所需的摩擦力和题目给出的上限。接触面能否提供所需的摩擦力？",
+            f"所需摩擦力未超过上限，箱子静止。静摩擦力与推力平衡，大小为 ${f_push}\\text{{ N}}$。",
         ),
     )
 
@@ -2323,9 +2323,9 @@ def _hp_u02_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"从水平方向看，$A+B$ 整体受到向右的拉力 $F={f_horiz}\text{{ N}}$ 和向左的地面静摩擦力，二者平衡。地面对 $B$ 的静摩擦力大小为 ${f_horiz}\text{{ N}}$；隔离法求内力：单独隔离 $A$，水平方向若受摩擦则无法平衡，故 $f_{{BA}}=0$。",
             explanation_en=rf"Whole-system balance gives ground friction ${f_horiz}\text{{ N}}$; isolating $A$ (no other horizontal force) gives $f_{{BA}}=0$.",
             steps_zh=(
-                rf"第1步（整体法求外力）：取 $A+B$ 整体，地面对 $B$ 摩擦力 $= F = {f_horiz}\text{{ N}}$。",
-                r"第2步（隔离法求内力）：单独隔离 $A$，水平无其他外力。",
-                r"第3步（验证平衡）：$B$ 对 $A$ 摩擦力必为 $0\text{ N}$。",
+                "先圈出两物块组成的整体，哪些水平作用力来自整体以外？",
+                "再单独画出上块的受力图。如果它受到水平摩擦力，还能找到另一个水平力来平衡吗？",
+                rf"从水平方向看，$A+B$ 整体受到向右的拉力 $F={f_horiz}\text{{ N}}$ 和向左的地面静摩擦力，二者平衡。地面对 $B$ 的静摩擦力大小为 ${f_horiz}\text{{ N}}$；隔离法求内力：单独隔离 $A$，水平方向若受摩擦则无法平衡，故 $f_{{BA}}=0$。",
             ),
         )
     f_horiz = rng.choice([10, 14, 16])
@@ -2349,9 +2349,9 @@ def _hp_u02_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"求地面对 $B$ 的外力直接把 $A+B$ 看作整体：竖直方向支持力平衡总重力 $N = ({m1}+{m2})g = {n_ground}\text{{ N}}$；水平方向静摩擦力平衡拉力 $F$，得 $f = {f_horiz}\text{{ N}}$。",
         explanation_en=rf"Treating $A+B$ as one system gives $N = ({m1}+{m2})g = {n_ground}\text{{ N}}$ and ground friction $f = F = {f_horiz}\text{{ N}}$.",
         steps_zh=(
-            r"第1步（选整体法求外力）：不拆开内力直接看 $A+B$ 整体。",
-            rf"第2步（竖直外力平衡）：$N = ({m1} + {m2})\times 10 = {n_ground}\text{{ N}}$。",
-            rf"第3步（水平外力平衡）：地面对 $B$ 静摩擦 $f = F = {f_horiz}\text{{ N}}$。",
+            "把两块看成整体，逐一标出来自整体以外的力。",
+            "竖直与水平方向分别需要平衡哪些力？若再隔离上块，块间摩擦的方向怎样？",
+            rf"求地面对 $B$ 的外力直接把 $A+B$ 看作整体：竖直方向支持力平衡总重力 $N = ({m1}+{m2})g = {n_ground}\text{{ N}}$；水平方向静摩擦力平衡拉力 $F$，得 $f = {f_horiz}\text{{ N}}$。",
         ),
     )
 
@@ -2379,8 +2379,8 @@ def _hp_u02_t08_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_en=r"Orthogonal decomposition gives $N=mg\cos\theta$ and $F=mg\sin\theta$, from force balance. The flat limit $\theta\to 0$ is a necessary check. Even $N=mg$ passes this check, yet it fails for acute angles.",
             steps_zh=(
                 r"第1步（沿斜面建轴）：$x$ 轴沿斜面，$y$ 轴垂直斜面。",
-                r"第2步（重力正交分解）：沿斜面分力 $mg\sin\theta$，垂直分力 $mg\cos\theta$。",
-                r"第3步（极限角 $\theta\to 0$ 检验）：$\cos 0=1\implies N=mg$，$\sin 0=0\implies F=0$。",
+                "分别画出挡板、斜面对滑块的作用力。把重力投影到这两个方向，注意所求压力的施力物体。",
+                "由平衡及相互作用力等大得 $N=mg\\cos\\theta$、$F=mg\\sin\\theta$。当 $\\theta\\to0$，两者分别趋于 $mg$ 和零。",
             ),
         )
     # Force along slope with theta=30 deg: mg*sin30 = m*5 N, N = 5*sqrt(3)*m
@@ -2531,7 +2531,7 @@ def _hp_u03_t02_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_zh=[
                 "只需增大木板倾角补偿阻力即可自动消除系统误差",
                 "改用更长纸带即可让绳拉力 $T$ 严格等于 $mg$",
-                rf"继续用 $mg$ 代替拉力，重复测量取平均即可消除两者的差异",
+                r"继续用 $mg$ 代替拉力，重复测量取平均即可消除两者的差异",
             ],
             distractors_en=[
                 "Increase track tilt to cancel the tension error",
@@ -2542,9 +2542,9 @@ def _hp_u03_t02_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"细绳真实拉力 $T = \frac{{M}}{{M+m}}mg = {fmt_frac(t_exact)}mg < mg$；加装力传感器可直接测出 $T$，无需用 $mg$ 近似张力。若仍用 $mg$，相对真实值的偏差为 $(mg-T)/T=m/M={fmt_frac(Fraction(m_hang,m_cart))}$。",
             explanation_en=r"True tension is $T=\frac{M}{M+m}mg$; a force sensor measures $T$ directly, eliminating the $m \ll M$ requirement.",
             steps_zh=(
-                r"第1步（定真实拉力公式）：$T = \frac{M}{M+m}mg$ 严格小于 $mg$。",
-                r"第2步（力传感器改进）：直接测量细绳真实拉力 $T$。",
-                r"第3步（消除这一近似）：无需再用 $m \ll M$ 近似。",
+                "单独分析正在加速下落的槽码。绳拉力与重力能否平衡？",
+                "先分清小车实际受到的力和实验中用来代替它的量。多做几次取平均能消除这项偏差吗？",
+                rf"细绳真实拉力 $T = \frac{{M}}{{M+m}}mg = {fmt_frac(t_exact)}mg < mg$；加装力传感器可直接测出 $T$，无需用 $mg$ 近似张力。若仍用 $mg$，相对真实值的偏差为 $(mg-T)/T=m/M={fmt_frac(Fraction(m_hang,m_cart))}$。",
             ),
         )
     return kc_spec(
@@ -2566,9 +2566,9 @@ def _hp_u03_t02_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=r"由整体法得 $a = \frac{mg}{M+m}$，再隔离小车得 $T = Ma = \frac{M}{M+m}mg$；固定 $M$，随 $m$ 增大，$a$-$mg$ 图向下弯曲（实际 $T$ 小于槽码重力），故需 $m \ll M$ 或用传感器测 $T$。",
         explanation_en=r"System acceleration $a = \frac{mg}{M+m}$ gives $T = Ma = \frac{M}{M+m}mg$, approaching $mg$ only when $m \ll M$.",
         steps_zh=(
-            r"第1步（整体求加速度）：$a = \frac{mg}{M + m}$。",
-            r"第2步（隔离小车求拉力）：$T = Ma = \frac{M}{M + m}mg$。",
-            r"第3步（定条件）：只有 $m \ll M$ 时 $\frac{M}{M+m} \approx 1$。",
+            "沿绳的两个方向分别取小车和槽码的运动方向为正。它们的加速度大小有什么关系？",
+            "隔离槽码列出重力与拉力之差，再对小车列式。消去加速度，比较拉力与槽码重力的比值和 1 的差别。",
+            "由 $mg-T=ma$ 与 $T=Ma$ 得 $T=\\frac{M}{M+m}mg<mg$。当 $m\\ll M$ 时，这个系数才接近 1。",
         ),
     )
 
@@ -2682,9 +2682,9 @@ def _hp_u03_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh="国际单位制（SI）7 个基本单位含力学 3 个基本单位：长度米（$\\text{m}$）、质量千克（$\\text{kg}$，非克 $\\text{g}$）、时间秒（$\\text{s}$）；力（$\\text{N}$）和速度（$\\text{m/s}$）均为导出单位。",
             explanation_en="The 3 SI mechanical base units are m (length), kg (mass), and s (time); N and m/s are derived.",
             steps_zh=(
-                r"第1步（识记力学三基本量）：长度、质量、时间。",
-                r"第2步（排除克与导出单位）：质量基本单位是 $\text{kg}$ 而非 $\text{g}$，力 $\text{N}$ 是导出单位。",
-                r"第3步（锁定选项）：$\text{m, kg, s}$。",
+                "先列出描述位置、运动历时和惯性大小的物理量。",
+                "检查各量能否由另外两个量导出，并核对质量单位的名称和符号。",
+                "长度（米 $\\text{m}$）、质量（千克 $\\text{kg}$）、时间（秒 $\\text{s}$）",
             ),
         )
     return kc_spec(
@@ -2706,9 +2706,9 @@ def _hp_u03_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh="SI 7 个基本单位为：米 $\\text{m}$、千克 $\\text{kg}$、秒 $\\text{s}$、安培 $\\text{A}$、开尔文 $\\text{K}$、摩尔 $\\text{mol}$、坎德拉 $\\text{cd}$；$\\text{N}, \\text{J}, \\text{V}$ 均属导出单位。",
         explanation_en="SI base units are m, kg, s, A, K, mol, cd; N, J, V are derived.",
         steps_zh=(
-            r"第1步（回忆 SI 七基本单位）：$\text{m, kg, s, A, K, mol, cd}$。",
-            r"第2步（剔除导出单位与非基本词头）：排除 $\text{N, V, J, g}$。",
-            r"第3步（确认全对）：选全基本单位组。",
+            "先把各组中的单位和对应的物理量配对。",
+            "检查是否混入由其他单位组合出的导出单位。再看质量用的是否为国际单位制的基本单位。",
+            "SI 7 个基本单位为：米 $\\text{m}$、千克 $\\text{kg}$、秒 $\\text{s}$、安培 $\\text{A}$、开尔文 $\\text{K}$、摩尔 $\\text{mol}$、坎德拉 $\\text{cd}$；$\\text{N}, \\text{J}, \\text{V}$ 均属导出单位。",
         ),
     )
 
@@ -2849,9 +2849,9 @@ def _hp_u03_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"滑动摩擦力永远与相对斜面运动方向相反：上滑减速时 $f$ 沿斜面向下与重力分力同向相加得 $a_{{\text{{上}}}}={a_up}\text{{ m/s}}^2$；下滑加速时 $f$ 沿斜面向上相减得 $a_{{\text{{下}}}}={a_down}\text{{ m/s}}^2$。",
         explanation_en=rf"Friction opposes relative motion along the slope: $a_{{\text{{up}}}}={a_up}\text{{ m/s}}^2$ and $a_{{\text{{down}}}}={a_down}\text{{ m/s}}^2$.",
         steps_zh=(
-            rf"第1步（上滑受力）：重力分力与摩擦同向向下，$a_{{\text{{上}}}} = {a_up}\text{{ m/s}}^2$。",
-            rf"第2步（下滑受力）：摩擦反向沿斜面向上，$a_{{\text{{下}}}} = {a_down}\text{{ m/s}}^2$。",
-            rf"第3步（比值）：$a_{{\text{{上}}}} : a_{{\text{{下}}}} = {a_up // a_down} : 1$。",
+            "画出上滑、下滑时的受力图。运动反向时，哪些力的方向会改变？",
+            "把重力沿斜面分解。在每一段中比较滑动摩擦力与沿斜面的重力分力，再求合力大小。",
+            rf"滑动摩擦力永远与相对斜面运动方向相反：上滑减速时 $f$ 沿斜面向下与重力分力同向相加得 $a_{{\text{{上}}}}={a_up}\text{{ m/s}}^2$；下滑加速时 $f$ 沿斜面向上相减得 $a_{{\text{{下}}}}={a_down}\text{{ m/s}}^2$。",
         ),
     )
 
@@ -2878,9 +2878,9 @@ def _hp_u03_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh="超重与失重本质只看加速度方向不看速度方向：向上减速时加速度方向竖直向下，故处于失重状态；超失重仅改变视重（支持力/压力），实重 $mg$ 不变。",
             explanation_en="Downward acceleration during upward braking reduces the normal force below $mg$. True weight is unchanged here.",
             steps_zh=(
-                r"第1步（判加速度方向）：向上减速 $\implies$ 加速度竖直向下。",
-                r"第2步（定超重或失重）：加速度向下 $\implies$ 失重。",
-                r"第3步（明确实重不变）：仅视重减小，实重 $mg$ 恒定。",
+                "电梯向上运动而速度减小。请先在速度图上标出加速度的方向。",
+                "人受到的两个竖直力中，哪一个决定体重秤的示数？怎样用合力的方向比较两者大小？",
+                "加速度向下，支持力小于重力，人处于失重状态。人对地板的压力减小，重力 $mg$ 不变。",
             ),
         )
     return kc_spec(
@@ -2931,9 +2931,9 @@ def _hp_u03_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"当向下加速度达到 $a = g$ 时，由 $mg - F_N = ma = mg$ 得台秤支持力（示数）$F_N = 0\text{{ N}}$，这就是完全失重的临界特征，但地球重力 ${m * 10}\text{{ N}}$ 依然存在。",
             explanation_en=r"At $a=g$ downward, $N = m(g-a) = 0\text{ N}$ (complete weightlessness), while true gravity $mg$ persists.",
             steps_zh=(
-                r"第1步（列牛顿第二定律）：$mg - F_N = ma$。",
-                r"第2步（代入完全失重 $a=g$）：$F_N = m(g - g) = 0\text{ N}$。",
-                r"第3步（区分视重与重力）：示数为 0，重力仍为 $mg$。",
+                "分清秤测到的力和人所受的重力。以向下为正，画出人的受力图。",
+                "先保留加速度 $a$ 写出牛顿第二定律，再代入自由落体的加速度。",
+                rf"当向下加速度达到 $a = g$ 时，由 $mg - F_N = ma = mg$ 得台秤支持力（示数）$F_N = 0\text{{ N}}$，这就是完全失重的临界特征，但地球重力 ${m * 10}\text{{ N}}$ 依然存在。",
             ),
         )
     a_val = rng.choice([2, 3])
@@ -3076,9 +3076,9 @@ def _hp_u03_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"剪断绳瞬间：绳弹力突变归零，故 $B$ 自由落体 $a_B = g = 10\text{{ m/s}}^2$；而弹簧弹力不突变，仍保持平衡时的向上拉力 $(m_A+m_B)g$，对 $A$ 有 $a_A = \frac{{(m_A+m_B)g - m_A g}}{{m_A}} = {a_top}\text{{ m/s}}^2$ 向上。",
             explanation_en=rf"Rope tension drops to $0$ ($a_B=g$), while spring force stays $(m_A+m_B)g$ ($a_A={a_top}\text{{ m/s}}^2$ upward).",
             steps_zh=(
-                r"第1步（定突变与不突变）：轻绳弹力瞬时归零，弹簧弹力瞬时不变。",
-                r"第2步（求下球 $B$）：$B$ 仅受重力，$a_B = g = 10\text{ m/s}^2$。",
-                rf"第3步（求上球 $A$）：弹簧拉力仍为 $(m_A+m_B)g$，合力为 $m_B g \implies a_A = {a_top}\text{{ m/s}}^2$。",
+                "绳子被剪断前，弹簧一共承受了哪些物体的重力？",
+                "剪断瞬间弹簧的伸长量是否改变？把两球分别隔离，比较剪断前后的受力。",
+                rf"剪断绳瞬间：绳弹力突变归零，故 $B$ 自由落体 $a_B = g = 10\text{{ m/s}}^2$；而弹簧弹力不突变，仍保持平衡时的向上拉力 $(m_A+m_B)g$，对 $A$ 有 $a_A = \frac{{(m_A+m_B)g - m_A g}}{{m_A}} = {a_top}\text{{ m/s}}^2$ 向上。",
             ),
         )
     # Ceiling — ROPE — ball A (m) — SPRING — ball B (m_ratio*m). Cut top ROPE!
@@ -3104,9 +3104,9 @@ def _hp_u03_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"弹簧形变来不及恢复故弹力不突变（仍为 ${m_ratio}mg$）：$B$ 受力不变故 $a_B = 0$；上方细绳拉力瞬时消失，$A$ 受向下重力 $mg$ 和向下弹簧拉力 ${m_ratio}mg$，故 $a_A = (1+{m_ratio})g = {a_a}\text{{ m/s}}^2$。",
         explanation_en=rf"Spring force cannot jump instantaneously, keeping $B$ in balance ($a_B=0$) while pulling $A$ down so $a_A = (1+{m_ratio})g = {a_a}\text{{ m/s}}^2$.",
         steps_zh=(
-            rf"第1步（剪前找弹簧力）：由 $B$ 平衡得 $F_{{\text{{弹}}}} = {m_ratio}mg$。",
-            r"第2步（判突变特性）：上方绳弹力归零，弹簧力瞬时不变 $\implies a_B = 0$。",
-            rf"第3步（求球 $A$ 加速度）：$a_A = (mg + {m_ratio}mg)/m = {a_a}\text{{ m/s}}^2$。",
+            "由剪断前下球的平衡条件求弹簧拉力。",
+            "比较剪断后瞬间绳和弹簧的状态。分别画两球的受力图，判断它们的合力有没有改变。",
+            rf"弹簧形变来不及恢复故弹力不突变（仍为 ${m_ratio}mg$）：$B$ 受力不变故 $a_B = 0$；上方细绳拉力瞬时消失，$A$ 受向下重力 $mg$ 和向下弹簧拉力 ${m_ratio}mg$，故 $a_A = (1+{m_ratio})g = {a_a}\text{{ m/s}}^2$。",
         ),
     )
 
@@ -3209,9 +3209,9 @@ def _hp_u03_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"滑块加速度向左，大小为 $a = \mu g = {a_b}\text{{ m/s}}^2$，共速时间 $t = \frac{{{v0} - {v_belt}}}{{{a_b}}} = {t_u}\text{{ s}}$；对地位移 $x_{{\text{{块}}}} = {x_blk_u}\text{{ m}}$，传送带位移 $x_{{\text{{带}}}} = {x_belt_u}\text{{ m}}$，划痕是相对位移 $\Delta x = x_{{\text{{块}}}} - x_{{\text{{带}}}} = {scr_u}\text{{ m}}$。",
             explanation_en=rf"Leftward acceleration of magnitude $a=\mu g={a_b}\text{{ m/s}}^2$ yields $t={t_u}\text{{ s}}$, block displacement ${x_blk_u}\text{{ m}}$, belt ${x_belt_u}\text{{ m}}$, scratch $\Delta x = {scr_u}\text{{ m}}$.",
             steps_zh=(
-                rf"第1步（算共速时间）：$t = ({v0}-{v_belt})/{a_b} = {t_u}\text{{ s}}$。",
-                rf"第2步（分别求对地位移）：$x_{{\text{{块}}}}={x_blk_u}\text{{ m}}$，$x_{{\text{{带}}}}={x_belt_u}\text{{ m}}$。",
-                rf"第3步（求相对划痕长度）：$\Delta x = |x_{{\text{{块}}}} - x_{{\text{{带}}}}| = {scr_u}\text{{ m}}$。",
+                "先判断滑块相对带面的运动方向，写出滑块的加速度。",
+                "用末速度相等的条件确定滑动时长。分别求出这段时间内滑块和带面的对地位移，再比较两者。",
+                rf"滑块加速度向左，大小为 $a = \mu g = {a_b}\text{{ m/s}}^2$，共速时间 $t = \frac{{{v0} - {v_belt}}}{{{a_b}}} = {t_u}\text{{ s}}$；对地位移 $x_{{\text{{块}}}} = {x_blk_u}\text{{ m}}$，传送带位移 $x_{{\text{{带}}}} = {x_belt_u}\text{{ m}}$，划痕是相对位移 $\Delta x = x_{{\text{{块}}}} - x_{{\text{{带}}}} = {scr_u}\text{{ m}}$。",
             ),
         )
     t_s = fmt_frac(Fraction(t_eq)) if isinstance(t_eq, Fraction) else str(t_eq)
@@ -3236,9 +3236,9 @@ def _hp_u03_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"滑块加速度 $a = \mu g = {a_b}\text{{ m/s}}^2$，共速时间 $t = v/a = {t_s}\text{{ s}}$；对地位移 $x_{{\text{{块}}}} = \frac{{1}}{{2}}vt = {xb_s}\text{{ m}}$，皮带位移 $x_{{\text{{带}}}} = vt = {x_belt}\text{{ m}}$，划痕即相对位移 $|x_{{\text{{带}}}} - x_{{\text{{块}}}}| = {sc_s}\text{{ m}}$。",
         explanation_en=rf"$a=\mu g={a_b}\text{{ m/s}}^2$ gives $t={t_s}\text{{ s}}$, block displacement ${xb_s}\text{{ m}}$, belt ${x_belt}\text{{ m}}$, scratch ${sc_s}\text{{ m}}$.",
         steps_zh=(
-            rf"第1步（算加速度与共速时间）：$a={a_b}\text{{ m/s}}^2$，$t={t_s}\text{{ s}}$。",
-            rf"第2步（对地位移）：$x_{{\text{{块}}}} = {xb_s}\text{{ m}}$，$x_{{\text{{带}}}} = {x_belt}\text{{ m}}$。",
-            rf"第3步（求划痕）：$\Delta x = {x_belt} - {xb_s} = {sc_s}\text{{ m}}$。",
+            "以地面为参考系，画出滑块和带面在首次共速前的速度图线。",
+            "交点的横坐标表示什么？分别求两条图线下的面积，再判断哪一项对应划痕。",
+            rf"滑块加速度 $a = \mu g = {a_b}\text{{ m/s}}^2$，共速时间 $t = v/a = {t_s}\text{{ s}}$；对地位移 $x_{{\text{{块}}}} = \frac{{1}}{{2}}vt = {xb_s}\text{{ m}}$，皮带位移 $x_{{\text{{带}}}} = vt = {x_belt}\text{{ m}}$，划痕即相对位移 $|x_{{\text{{带}}}} - x_{{\text{{块}}}}| = {sc_s}\text{{ m}}$。",
         ),
     )
 
@@ -3391,7 +3391,7 @@ def _hp_u03_t10_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_en=rf"Since $\mu_1={mu1} \ge \mu_2={mu2}$, static friction supplies $m\mu_2 g$ so both decelerate together at $a=\mu_2 g$.",
             steps_zh=(
                 r"第1步（假设同减）：整体列式得 $a_{\text{同}} = \mu_2 g$。",
-                r"第2步（校验内摩擦极限）：滑块需摩擦 $m\mu_2 g \le \mu_1 mg$。",
+                "为了得到这个加速度，滑块需要的摩擦力能否由两接触面之间的静摩擦提供？",
                 r"第3步（判别 $\mu_1 \ge \mu_2$）：静摩擦够用，一起以 $\mu_2 g$ 同减。",
             ),
         )
@@ -3415,9 +3415,9 @@ def _hp_u03_t10_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=r"因为 $\mu_1 = 0.1 < \mu_2 = 0.3$，滑块最大减速度仅 $\mu_1 g = 1\text{ m/s}^2$，跟不上木板随地面摩擦的大减速，故共速后立即“分减”：滑块相对木板向前滑，滑块 $a_1 = 1\text{ m/s}^2$，木板受地面向后摩擦与滑块向前摩擦共同作用，向左加速度大小 $(0.3\times3mg-0.1mg)/(2m)=4\,\mathrm{m/s^2}$。",
         explanation_en=r"Because $\mu_1 < \mu_2$, the block's max deceleration $\mu_1 g = 1\text{ m/s}^2$ cannot match the plank's, forcing separate deceleration.",
         steps_zh=(
-            r"第1步（比较 $\mu_1$ 与 $\mu_2$）：$\mu_1 < \mu_2$ 静摩擦不足以同步。",
-            r"第2步（判定分减分支）：滑块以 $a_1 = \mu_1 g = 1\text{ m/s}^2$ 减速。",
-            r"第3步（防漏力）：分析木板时须同时画地面向左与滑块向右两摩擦。",
+            "先假设块、板共同减速。地面对木板的摩擦力由多大的支持力决定？",
+            "比较滑块跟着木板减速所需的摩擦力与静摩擦上限。若不能共同减速，分别对块和板列式。",
+            r"因为 $\mu_1 = 0.1 < \mu_2 = 0.3$，滑块最大减速度仅 $\mu_1 g = 1\text{ m/s}^2$，跟不上木板随地面摩擦的大减速，故共速后立即“分减”：滑块相对木板向前滑，滑块 $a_1 = 1\text{ m/s}^2$，木板受地面向后摩擦与滑块向前摩擦共同作用，向左加速度大小 $(0.3\times3mg-0.1mg)/(2m)=4\,\mathrm{m/s^2}$。",
         ),
     )
 
@@ -3448,9 +3448,9 @@ def _hp_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"平抛正交分解：竖直自由落体 $h = \frac{{1}}{{2}}gt^2 \implies t = \sqrt{{\frac{{2\times {h}}}{{10}}}} = {t}\text{{ s}}$；水平匀速直线 $x = v_0 t = {v0}\times {t} = {x_range}\text{{ m}}$。",
             explanation_en=rf"Vertical $h=\frac{{1}}{{2}}gt^2 \implies t={t}\text{{ s}}$; horizontal $x=v_0 t={x_range}\text{{ m}}$.",
             steps_zh=(
-                rf"第1步（竖直方向定时间）：$t = \sqrt{{2h/g}} = {t}\text{{ s}}$。",
-                rf"第2步（水平方向求射程）：$x = v_0 t = {x_range}\text{{ m}}$。",
-                r"第3步（区分射程与总位移）：射程只算水平分量 $x$。",
+                "把运动分成水平和竖直两部分。哪一方向上的位移直接由抛出高度给出？",
+                "用这一方向的初速度、加速度和位移求时间。再用相同的时间求水平方向的位移。",
+                rf"平抛正交分解：竖直自由落体 $h = \frac{{1}}{{2}}gt^2 \implies t = \sqrt{{\frac{{2\times {h}}}{{10}}}} = {t}\text{{ s}}$；水平匀速直线 $x = v_0 t = {v0}\times {t} = {x_range}\text{{ m}}$。",
             ),
         )
     t_p = rng.choice([1, 1.5, 2])
@@ -3478,9 +3478,9 @@ def _hp_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"平抛水平分速度恒为 $v_x = v_0 = {v0}\text{{ m/s}}$，竖直分速度 $v_y = gt = {vy_p:g}\text{{ m/s}}$；按勾股定理合成得合速度 $v = \sqrt{{v_x^2 + v_y^2}} = {spd_s}\text{{ m/s}}$。",
         explanation_en=rf"$v_x = v_0 = {v0}\text{{ m/s}}$, $v_y = gt = {vy_p:g}\text{{ m/s}}$, total speed $v = \sqrt{{v_x^2 + v_y^2}} = {spd_s}\text{{ m/s}}$.",
         steps_zh=(
-            rf"第1步（水平分速度不变）：$v_x = {v0}\text{{ m/s}}$。",
-            rf"第2步（竖直自由落体速度）：$v_y = gt = {vy_p:g}\text{{ m/s}}$。",
-            rf"第3步（正交合成）：$v = \sqrt{{v_x^2 + v_y^2}} = {spd_s}\text{{ m/s}}$。",
+            "画出速度的两个正交分量，标出平抛开始时各自的初值。",
+            "判断每个分量随时间怎样变化。求合速度大小时，能否直接把两分量的大小相加？",
+            rf"平抛水平分速度恒为 $v_x = v_0 = {v0}\text{{ m/s}}$，竖直分速度 $v_y = gt = {vy_p:g}\text{{ m/s}}$；按勾股定理合成得合速度 $v = \sqrt{{v_x^2 + v_y^2}} = {spd_s}\text{{ m/s}}$。",
         ),
     )
 
@@ -3507,9 +3507,9 @@ def _hp_u04_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh="向心力是按效果命名的力，它是物体所受全部实际性质力的合力（或沿半径指向圆心的分力之和），绝不能在受力图上把向心力当作独立于重力/弹力/摩擦力之外的额外力多画一次。",
             explanation_en="Centripetal force is a net-force role fulfilled by real forces (tension here), never an extra real force in a free-body diagram.",
             steps_zh=(
-                r"第1步（数清真实性质力）：仅重力、支持力、细线拉力。",
-                r"第2步（明确合外力角色）：拉力充当指向圆心的合外力（即向心力）。",
-                r"第3步（禁多画虚拟力）：不另画“向心力”或“离心力”。",
+                "先找出与小球发生相互作用的物体，逐一画出施加在小球上的力。",
+                "竖直方向上的加速度是多少？再检查水平方向上有哪些力能改变小球的速度方向。",
+                "小球受重力、桌面支持力和细线拉力。前两者平衡，拉力提供向心力，受力图中不能再另加一个向心力。",
             ),
         )
     return kc_spec(
@@ -3531,9 +3531,9 @@ def _hp_u04_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh="向心力指合外力沿半径指向圆心的分量。匀速圆周运动时切向分量为零，合外力全部提供向心力。变速圆周运动还要考虑切向分量。受力图只画实际作用力。",
         explanation_en="Centripetal force is the net radial force from real interactions; its direction changes continuously.",
         steps_zh=(
-            r"第1步（定效果力属性）：向心力 = 合外力沿径向指向圆心的分量。",
-            r"第2步（辨均匀圆周）：合外力不为零，方向时刻改变。",
-            r"第3步（避重画陷阱）：受力分析只画重力、弹力、摩擦力等真实力。",
+            "先以转弯的汽车为例，逐个指出施力物体。",
+            "把实际受力的合力沿半径和切线分解。哪个分量改变速度方向？能不能再找到一个独立的施力物体？",
+            "向心力指合外力沿半径指向圆心的分量。匀速圆周运动时切向分量为零，合外力全部提供向心力。变速圆周运动还要考虑切向分量。受力图只画实际作用力。",
         ),
     )
 
@@ -3563,9 +3563,9 @@ def _hp_u04_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"万有引力提供向心力：$v = \sqrt{{\frac{{GM}}{{r}}}} \propto r^{{-1/2}} \implies v_A:v_B = {sqrt_r}:1$；$T = 2\pi\sqrt{{\frac{{r^3}}{{GM}}}} \propto r^{{3/2}} \implies T_A:T_B = 1:{t_ratio}$，牢记“高轨低速大周期”。",
             explanation_en=rf"$v \propto r^{{-1/2}}$ gives ${sqrt_r}:1$, and $T \propto r^{{3/2}}$ gives $1:{t_ratio}$ (higher orbit = slower speed, longer period).",
             steps_zh=(
-                r"第1步（联立向心力）：$G\frac{Mm}{r^2} = m\frac{v^2}{r} = m\frac{4\pi^2}{T^2}r$。",
-                rf"第2步（代入速率标度）：$v \propto r^{{-1/2}} \implies v_A:v_B = {sqrt_r}:1$。",
-                rf"第3步（代入周期标度）：$T \propto r^{{3/2}} \implies T_A:T_B = 1:{t_ratio}$。",
+                "取同一中心天体，分别列出两颗卫星做圆周运动的径向方程。",
+                "将两式相除，先比较速率。再用各自的轨道周长和速率比较周期，核对比值的顺序。",
+                rf"万有引力提供向心力：$v = \sqrt{{\frac{{GM}}{{r}}}} \propto r^{{-1/2}} \implies v_A:v_B = {sqrt_r}:1$；$T = 2\pi\sqrt{{\frac{{r^3}}{{GM}}}} \propto r^{{3/2}} \implies T_A:T_B = 1:{t_ratio}$，牢记“高轨低速大周期”。",
             ),
         )
     alt_str = rng.choice(["地球", "月球"])
@@ -3588,9 +3588,9 @@ def _hp_u04_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=r"由 $\frac{GMm}{r^2} = m\frac{v^2}{r} = m\omega^2 r = m\left(\frac{2\pi}{T}\right)^2 r = ma$ 得：$v \propto r^{-1/2}$、$\omega \propto r^{-3/2}$、$a \propto r^{-2}$ 随 $r$ 增大全减小，只有 $T \propto r^{3/2}$ 增大（高轨低速大周期）。",
         explanation_en=r"$v \propto r^{-1/2}$, $\omega \propto r^{-3/2}$, $a \propto r^{-2}$ all decrease with $r$, while $T \propto r^{3/2}$ increases.",
         steps_zh=(
-            r"第1步（列出圆轨道的径向方程）：$\frac{GM}{r^2} = \frac{v^2}{r} = \omega^2 r = \frac{4\pi^2 r}{T^2} = a$。",
-            r"第2步（看 $r$ 幂次正负）：$v, \omega, a$ 均反比于 $r$ 的正次幂，故全减小。",
-            r"第3步（记总口诀）：高轨低速大周期（$T$ 唯一增大）。",
+            "比较的是两条稳定圆轨道。先用引力写出径向加速度。",
+            "用线速度、角速度和周期分别表示径向加速度。把这三个量写成轨道半径的函数。",
+            r"由 $\frac{GMm}{r^2} = m\frac{v^2}{r} = m\omega^2 r = m\left(\frac{2\pi}{T}\right)^2 r = ma$ 得：$v \propto r^{-1/2}$、$\omega \propto r^{-3/2}$、$a \propto r^{-2}$ 随 $r$ 增大全减小，只有 $T \propto r^{3/2}$ 增大（高轨低速大周期）。",
         ),
     )
 
@@ -3623,9 +3623,9 @@ def _hp_u05_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"功是标量但有正负：摩擦力与位移方向夹角 $180^\circ$，$\cos 180^\circ = -1 \implies W_f = -{f_fric}\times {s_val} = {w_f}\text{{ J}}$；总功等于各力做功的代数和 $W_F + W_f = {w_pull} + ({w_f}) = {w_tot}\text{{ J}}$。",
             explanation_en=rf"Friction makes $180^\circ$ with displacement ($\cos 180^\circ=-1$), giving $W_f={w_f}\text{{ J}}$ and $W_{{\text{{tot}}}}={w_tot}\text{{ J}}$.",
             steps_zh=(
-                rf"第1步（计算拉力功）：$W_F = {f_val}\times {s_val} = {w_pull}\text{{ J}}$。",
-                rf"第2步（代入 $\cos 180^\circ$ 算负功）：$W_f = {f_fric}\times {s_val}\cos 180^\circ = {w_f}\text{{ J}}$。",
-                rf"第3步（代数相加求总功）：$W_{{\text{{总}}}} = {w_pull} + ({w_f}) = {w_tot}\text{{ J}}$。",
+                "把位移、拉力和滑动摩擦力的方向标在同一幅图上。",
+                "分别写出两力与位移之间的夹角。计算总功时，怎样处理各项的符号？",
+                rf"功是标量但有正负：摩擦力与位移方向夹角 $180^\circ$，$\cos 180^\circ = -1 \implies W_f = -{f_fric}\times {s_val} = {w_f}\text{{ J}}$；总功等于各力做功的代数和 $W_F + W_f = {w_pull} + ({w_f}) = {w_tot}\text{{ J}}$。",
             ),
         )
     # Force F at 37 deg (cos 37 = 0.8) or 60 deg (cos 60 = 0.5) above horizontal
@@ -3649,9 +3649,9 @@ def _hp_u05_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"恒力做功必须乘以力与位移夹角余弦：$W = Fs\cos {theta_d}^\circ = {f_val}\times {s_val}\times {fmt_frac(cos_f)} = {w_ans_num}\text{{ J}}$；重力与支持力垂直位移做功为零，故总功亦为 ${w_ans_num}\text{{ J}}$。",
         explanation_en=rf"$W = Fs\cos {theta_d}^\circ = {w_ans_num}\text{{ J}}$; normal and gravity are perpendicular to displacement (zero work).",
         steps_zh=(
-            rf"第1步（定力与位移夹角）：$\theta = {theta_d}^\circ$。",
-            rf"第2步（代入 $W=Fs\cos\theta$）：${f_val}\times {s_val}\times {fmt_frac(cos_f)} = {w_ans_num}\text{{ J}}$。",
-            r"第3步（核验垂力零功）：重力、支持力功均为 $0$。",
+            "先列出滑块所受的力，在图中标出各力与位移的夹角。",
+            "把每个力投影到位移方向。哪些投影能影响合外力的功？",
+            rf"恒力做功必须乘以力与位移夹角余弦：$W = Fs\cos {theta_d}^\circ = {f_val}\times {s_val}\times {fmt_frac(cos_f)} = {w_ans_num}\text{{ J}}$；重力与支持力垂直位移做功为零，故总功亦为 ${w_ans_num}\text{{ J}}$。",
         ),
     )
 
@@ -3741,8 +3741,8 @@ def _hp_u05_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_en=rf"The normal is perpendicular to motion throughout. Gravity supplies the entire kinetic energy gain of {20*h} J, equal to the decrease in gravitational potential energy.",
             steps_zh=(
                 r"第1步（选系统）：计入滑块和地球的重力势能，检查其他力在任意一段的总功。",
-                r"第2步（查轨道支持力功）：$N \perp v \implies W_N = 0$。",
-                rf"第3步（定守恒）：重力做功 $2\times 10\times {h}={20*h}$ J，正好等于动能增量，机械能守恒。",
+                "在圆弧上任选一点，比较轨道支持力与该点切线的方向。再用高度差计算重力势能的变化。",
+                f"支持力始终垂直于运动方向，不做功。重力势能减少，动能增加 $2\\times10\\times{h}={2*10*h}\\text{{ J}}$，机械能守恒。",
             ),
         )
     return kc_spec(
@@ -3764,9 +3764,9 @@ def _hp_u05_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh="在这里，重力和弹簧弹力做的功可用相应势能的减少量计算。其他力做功之和为零，机械能守恒。仅知合外力为零还不够，两物体相对滑动生热就能使系统机械能减少。",
         explanation_en="The kinetic energy gained equals the potential energy lost when other forces do no net work. Zero net external force alone permits internal sliding and dissipation.",
         steps_zh=(
-            r"第1步（防与动量守恒混淆）：合外力为零 $\not\Rightarrow$ 机械能守恒。",
-            r"第2步（防与静摩擦混淆）：非滑动静摩擦一对做功和可为零。",
-            r"第3步（核算能量）：把重力势能和弹性势能都计入，检查其他力做功的代数和。",
+            "先划定系统，写出题中计入机械能的各项。",
+            "想象两个物块在光滑地面上相互摩擦生热。合外力和机械能的变化能否由同一个条件判断？",
+            "在这里，重力和弹簧弹力做的功可用相应势能的减少量计算。其他力做功之和为零，机械能守恒。仅知合外力为零还不够，两物体相对滑动生热就能使系统机械能减少。",
         ),
     )
 
@@ -3796,9 +3796,9 @@ def _hp_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"在中点，正电荷产生的场强背离 $+Q$，负电荷产生的场强指向 $-Q$。两矢量同向相加得 $E = E_0 + E_0 = {2 * e_single}\text{{ N/C}}$，方向指向 $-Q$。",
             explanation_en=rf"Both field vectors point from $+Q$ to $-Q$ at the midpoint, adding to ${2*e_single}\text{{ N/C}}$.",
             steps_zh=(
-                r"第1步（定 $+Q$ 在中点场强方向）：背离正电荷即指向 $-Q$。",
-                r"第2步（定 $-Q$ 在中点场强方向）：指向负电荷即同样指向 $-Q$。",
-                rf"第3步（矢量同向叠加）：$E = {e_single} + {e_single} = {2 * e_single}\text{{ N/C}}$。",
+                "在中点放一个正试探电荷，先只考虑其中一个场源对它的作用。",
+                "再独立画出另一个场源在同一点产生的场强。比较两支箭头的方向和长度后进行矢量合成。",
+                rf"在中点，正电荷产生的场强背离 $+Q$，负电荷产生的场强指向 $-Q$。两矢量同向相加得 $E = E_0 + E_0 = {2 * e_single}\text{{ N/C}}$，方向指向 $-Q$。",
             ),
         )
     # Orthogonal fields in a 3:4 ratio, with four distinct magnitudes.
@@ -3885,9 +3885,9 @@ def _hp_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"计算电势能和电场力做功时一律代入电荷与电势正负号：$E_{{pA}} = q\varphi_A = (-{q_u})({phi_a}) = {ep_a}\text{{ J}}$，$E_{{pB}} = (-{q_u})({phi_b}) = +{ep_b}\text{{ J}}$；$\Delta E_p = E_{{pB}} - E_{{pA}} = {delta_ep}\text{{ J}}$，故 $W_{{AB}} = -\Delta E_p = -{delta_ep}\text{{ J}}$。",
         explanation_en=rf"$E_{{pA}} = {ep_a}\text{{ J}}$, $E_{{pB}} = {ep_b}\text{{ J}}$, and $W_{{AB}} = -(E_{{pB}}-E_{{pA}}) = -{delta_ep}\text{{ J}}$.",
         steps_zh=(
-            rf"第1步（带符号求 $E_{{pA}}$）：$E_{{pA}} = (-{q_u})\times {phi_a} = {ep_a}\text{{ J}}$。",
-            rf"第2步（求 $E_{{pB}}$ 与 $\Delta E_p$）：$E_{{pB}}={ep_b}\text{{ J}}$，$\Delta E_p = {delta_ep}\text{{ J}}$。",
-            rf"第3步（应用 $W_{{AB}}=-\Delta E_p$）：$W_{{AB}} = -{delta_ep}\text{{ J}}$。",
+            "标出起点和终点。把电荷量连同符号分别乘以两点的电势。",
+            "用末态减初态求电势能的变化量，检查电场力做功与这个变化量的符号关系。",
+            rf"计算电势能和电场力做功时一律代入电荷与电势正负号：$E_{{pA}} = q\varphi_A = (-{q_u})({phi_a}) = {ep_a}\text{{ J}}$，$E_{{pB}} = (-{q_u})({phi_b}) = +{ep_b}\text{{ J}}$；$\Delta E_p = E_{{pB}} - E_{{pA}} = {delta_ep}\text{{ J}}$，故 $W_{{AB}} = -\Delta E_p = -{delta_ep}\text{{ J}}$。",
         ),
     )
 
@@ -3915,9 +3915,9 @@ def _hp_u06_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh="恒压源保持 $U$ 不变：由决定式 $C = \\frac{\\varepsilon_r S}{4\\pi k d}$ 知 $d$ 增大使 $C$ 减小；因 $U$ 不变故 $Q = CU$ 减小；场强 $E = \\frac{U}{d}$ 也随之减小。",
             explanation_en="Connected to battery means constant $U$: larger $d$ reduces $C$, $Q=CU$, and $E=U/d$.",
             steps_zh=(
-                r"第1步（定不变量）：接电源 $\implies U$ 恒定。",
-                r"第2步（用决定式判 $C, Q$）：$d\uparrow \implies C\downarrow \implies Q=CU\downarrow$。",
-                r"第3步（判 $E$）：$E = U/d \downarrow$。",
+                "极板间距改变时，恒压电源保证哪个量不变？",
+                "先用平行板电容的决定式，再用 $Q=CU$ 和 $E=U/d$ 分别判断电荷量和场强的变化。",
+                "电压不变，间距增大使电容和场强都变小。由 $Q=CU$ 可知极板带电量也变小。",
             ),
         )
     # Disconnected from battery (constant Q): d increases by k_d -> C decreases, U=Q/C increases, E = 4*pi*k*Q/(eps*S) INVARIANT!
@@ -3940,9 +3940,9 @@ def _hp_u06_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh="断开电源且无漏电，极板的自由电荷量 $Q$ 不变：由 $C = \\frac{\\varepsilon_r S}{4\\pi k d}$ 知 $d$ 增大使 $C$ 减小，于是 $U = \\frac{Q}{C}$ 增大；而 $E = \\frac{U}{d} = \\frac{4\\pi k Q}{\\varepsilon_r S}$ 与 $d$ 无关，故改变板距场强 $E$ 不变！",
         explanation_en="Disconnected from source keeps $Q$ fixed: $C$ drops, $U=Q/C$ rises, and $E=4\\pi k Q/(\\varepsilon_r S)$ stays independent of $d$.",
         steps_zh=(
-            r"第1步（定不变量）：断开电源 $\implies Q$ 恒定。",
-            r"第2步（算 $C, U$）：$d\uparrow \implies C\downarrow \implies U=Q/C\uparrow$。",
-            r"第3步（比较板间场强）：$E = \frac{4\pi k Q}{\varepsilon_r S}$ 与 $d$ 无关故不变。",
+            "断开电源后，极板的电荷有没有流出的通路？",
+            "由极板间距判断电容的变化，再分别用 $Q=CU$ 和 $E=U/d$ 比较电压和场强。",
+            "电荷量不变，电容与间距成反比，电压与间距成正比。因此电容变小，电压变大，板间场强不变。",
         ),
     )
 
@@ -4003,9 +4003,9 @@ def _hp_u07_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"这把游标卡尺按分度值直接读数，${main_mm}\text{{ mm}} + {idx_10}\times 0.1\text{{ mm}} = {total_mm:.1f}\text{{ mm}} = {cm_str}\text{{ cm}}$（本题 10 分度游标记录到 $0.01\text{{ cm}}$，即保留两位小数）。",
         explanation_en=rf"For this vernier do not estimate an extra digit: ${main_mm} + {idx_10}\times 0.1 = {total_mm:.1f}\text{{ mm}} = {cm_str}\text{{ cm}}$.",
         steps_zh=(
-            rf"第1步（定游标读数）：${idx_10}\times 0.1 = {idx_10 * 0.1:.1f}\text{{ mm}}$。",
-            rf"第2步（相加不估读）：${main_mm} + {idx_10 * 0.1:.1f} = {total_mm:.1f}\text{{ mm}}$。",
-            rf"第3步（换算厘米）：${cm_str}\text{{ cm}}$。",
+            "检查主尺读数所在的刻线和游标零线的位置。",
+            "用对齐的游标格数和分度值计算不足一毫米的部分。合并两次读数后再换单位，要保留到哪一位？",
+            rf"这把游标卡尺按分度值直接读数，${main_mm}\text{{ mm}} + {idx_10}\times 0.1\text{{ mm}} = {total_mm:.1f}\text{{ mm}} = {cm_str}\text{{ cm}}$（本题 10 分度游标记录到 $0.01\text{{ cm}}$，即保留两位小数）。",
         ),
     )
 
@@ -4040,9 +4040,9 @@ def _hp_u07_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_zh=rf"理想电压表不分流，负载电流为 $I=U/R={i_tot}\text{{ A}}$。电源电动势还要加上内阻的分压，故 $E=U+Ir={e_val}\text{{ V}}$。",
             explanation_en=rf"The ideal meter draws no current. From the load, $I=U/R={i_tot}\text{{ A}}$. Add the internal drop for $E=U+Ir={e_val}\text{{ V}}$.",
             steps_zh=(
-                rf"第1步（求负载电流）：$I={u_term}/{r_ext}={i_tot}\text{{ A}}$。",
-                rf"第2步（求内电压）：$Ir={i_tot}\times {r_int}={i_tot*r_int}\text{{ V}}$。",
-                rf"第3步（合计电压）：$E={u_term}+{i_tot*r_int}={e_val}\text{{ V}}$。",
+                "电压表跨接在哪个元件上？它是否分走一部分干路电流？",
+                "先由外电路求电流，再将电源内部电压降与路端电压一起列入回路方程。",
+                rf"理想电压表不分流，负载电流为 $I=U/R={i_tot}\text{{ A}}$。电源电动势还要加上内阻的分压，故 $E=U+Ir={e_val}\text{{ V}}$。",
             ),
         )
     w_no_r = fmt_frac(Fraction(e_val, r_ext))
@@ -4068,8 +4068,8 @@ def _hp_u07_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_en=rf"Parallel $R_{{\text{{ext}}}}={r_ext}\,\Omega$ gives $I={e_val}/({r_ext}+{r_int})={i_tot}\text{{ A}}$ and $U={u_term}\text{{ V}}$.",
         steps_zh=(
             rf"第1步（算并联外阻）：$R_{{\text{{外}}}} = \frac{{{r1}\cdot {r2}}}{{{r1}+{r2}}} = {r_ext}\,\Omega$。",
-            rf"第2步（求总电流）：$I = \frac{{{e_val}}}{{{r_ext}+{r_int}}} = {i_tot}\text{{ A}}$。",
-            rf"第3步（求路端电压）：$U = {i_tot}\times {r_ext} = {u_term}\text{{ V}}$。",
+            "内阻与并联支路的等效电阻怎样连接？求出干路电流后，分别由负载电压和电源内部的电压降核对路端电压。",
+            rf"先求并联外电阻 $R_{{\text{{外}}}} = \frac{{{r1}\times {r2}}}{{{r1}+{r2}}} = {r_ext}\,\Omega$；再由闭合电路欧姆定律得 $I = \frac{{E}}{{R_{{\text{{外}}}}+r}} = {i_tot}\text{{ A}}$，路端电压 $U = I R_{{\text{{外}}}} = {u_term}\text{{ V}}$。",
         ),
     )
 
@@ -4102,7 +4102,7 @@ def _hp_u07_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             steps_zh=(
                 r"第1步（查坐标原点）：检查 $U$ 轴起点是否为 $0$。",
                 r"第2步（定截距读 $E$）：$I=0$ 处纵轴交点仍等于 $E$。",
-                r"第3步（斜率算内阻）：$r = |\Delta U / \Delta I|$ ，本题不能代 $E/I_{\text{底边}}$。",
+                rf"图框底边对应电压 $U_0$，交点电流不是短路电流。直线斜率为 $-r$，故 $r=({e_v:.1f}-{e_v/2:.1f})/{i_sc/2:.1f}={r_v:.1f}\,\Omega$。",
             ),
         )
     return kc_spec(
@@ -4220,7 +4220,7 @@ def _hp_u08_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_en=rf"Elastic 1D collision gives $v_1'=\frac{{m_1-m_2}}{{m_1+m_2}}v_1={v1_p}\text{{ m/s}}$ (rebounds) and $v_2'=\frac{{2m_1}}{{m_1+m_2}}v_1={v2_p}\text{{ m/s}}$.",
             steps_zh=(
                 r"第1步（定正方向）：设碰撞前 $A$ 运动方向为正。",
-                rf"第2步，试用动量与动能两个守恒条件消去第二球的末速度，再判断第一球是否反弹。",
+                r"第2步，试用动量与动能两个守恒条件消去第二球的末速度，再判断第一球是否反弹。",
                 rf"第3步，$v_1'=\frac{{{m1}-{m2}}}{{{m1}+{m2}}}\times {v1}={v1_p}\text{{ m/s}}$，$v_2' = \frac{{2\times {m1}}}{{{m1}+{m2}}}\times {v1} = {v2_p}\text{{ m/s}}$。",
             ),
         )
@@ -4648,7 +4648,7 @@ def _hp_u11_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         steps_zh=(
             "第1步，区分电流的方向与电阻发热的正负。",
             "第2步，考虑正弦函数平方在一周期内的平均值。",
-            rf"第3步，电压有效值的平方为 ${e_m}^2/2=${mean_square}\text{{ V}}^2$。净电荷量用该时段有向平均电流乘以时间。",
+            f"电压有效值的平方为 $\\frac{{({e_m}\\text{{ V}})^2}}{{2}}={mean_square}\\text{{ V}}^2$。净电荷量等于该时段有向平均电流乘以时长。",
         ),
     )
 
@@ -4682,7 +4682,7 @@ def _hp_u11_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             explanation_en=rf"With multiple secondaries, conservation of power $P_1 = P_2 + P_3 = {p1}\text{{ W}}$ gives $I_1 = P_1/U_1 = {i1}\text{{ A}}$.",
             steps_zh=(
                 r"第1步，确认两个独立副绕组都在供电，不能直接用 $I_1/I_2=n_2/n_1$。",
-                rf"第2步，分别列出两个负载的功率，核对理想变压器能量收支。",
+                r"第2步，分别列出两个负载的功率，核对理想变压器能量收支。",
                 rf"第3步，$P_1={p2}+{p3}={p1}\text{{ W}}$，$I_1 = P_1/U_1 = {i1}\text{{ A}}$。",
             ),
         )
@@ -4709,8 +4709,8 @@ def _hp_u11_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"电压比等于匝数比：$U_2 = \frac{{n_2}}{{n_1}}U_1 = {u2}\text{{ V}}$。由欧姆定律 $I_2 = \frac{{U_2}}{{R}} = {i2}\text{{ A}}$。功率守恒得 $P_1 = P_2 = U_2 I_2 = {p_in}\text{{ W}}$。",
         explanation_en=rf"Turns ratio gives $U_2={u2}\text{{ V}}$, load current $I_2={i2}\text{{ A}}$, and power balance $P_1=P_2={p_in}\text{{ W}}$.",
         steps_zh=(
-            rf"第1步，按同一铁芯上每匝电压相同列出电压比。",
-            rf"第2步，先在负载两端应用欧姆定律，再比较输入和输出功率。",
+            r"第1步，按同一铁芯上每匝电压相同列出电压比。",
+            r"第2步，先在负载两端应用欧姆定律，再比较输入和输出功率。",
             rf"第3步，$U_2={u2}\text{{ V}}$，$I_2={i2}\text{{ A}}$。$P_1 = P_2 = {u2}\times {i2} = {p_in}\text{{ W}}$。",
         ),
     )
@@ -4750,7 +4750,7 @@ def _hp_u12_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ),
             steps_zh=(
                 "第1步，将两态数据对齐，检查温度比可以用哪一种温标计算。",
-                "第2步，分别从等温压缩和等容升温两段分析，观察压强变化方向。",
+                "可以设想先等温压缩到末态体积，再等容升温到末态温度。这个假想过程的两段分别怎样影响压强？",
                 "第3步，" + solution,
             ),
         )
@@ -5020,8 +5020,8 @@ def _hp_u13_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_zh=rf"先由 $\beta^-$ 衰变质量数不变定 $\alpha$ 衰变次数：$n_\alpha = \frac{{{da_p} - {da_d}}}{{4}} = {n_alpha}$；再由电荷数守恒列 ${dz_p} = {dz_d} + 2\times {n_alpha} - n_\beta \implies n_\beta = {n_beta}$。",
         explanation_en=rf"Since $\beta^-$ preserves $A$, $n_\alpha = ({da_p}-{da_d})/4 = {n_alpha}$; charge balance ${dz_p} = {dz_d} + 2({n_alpha}) - n_\beta$ gives $n_\beta = {n_beta}$.",
         steps_zh=(
-            rf"第1步，比较母核和子核的质量数，写出每次 $\alpha$、$\beta^-$ 衰变移走的核子数。",
-            rf"第2步，把第一步的结果保留为符号，列出核电荷数的守恒式，注意电子电荷数的符号。",
+            "比较母核和子核的质量数。两类衰变各会使质量数改变多少？",
+            "用符号表示两类衰变的次数。列出电荷数守恒式，注意电子电荷数的符号。",
             rf"第3步，$n_\alpha=({da_p}-{da_d})/4={n_alpha}$，$n_\beta={dz_d}+2\times{n_alpha}-{dz_p}={n_beta}$。",
         ),
     )
