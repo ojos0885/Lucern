@@ -1456,40 +1456,40 @@
           "sc": "左侧r处有+2Q，右侧r处有+Q",
           "ok": "向右$E_0$",
           "w1": "向左$E_0$",
-          "w2": "向右$2E_0$",
-          "w3": "零场",
+          "w2": "向右$3E_0$",
+          "w3": "向右$2E_0$",
           "proof": "两场相反，向右多一份。"
         },
         {
           "sc": "右侧r处只有+Q",
           "ok": "向左$E_0$",
-          "w1": "向右$2E_0$",
+          "w1": "向右$E_0$",
           "w2": "零场",
-          "w3": "向右$3E_0$",
+          "w3": "向左$2E_0$",
           "proof": "观测点位于正电荷左侧，场强背离电荷，向左。"
         },
         {
           "sc": "左侧r处有+Q，右侧r处有−Q",
           "ok": "向右$2E_0$",
-          "w1": "零场",
-          "w2": "向右$3E_0$",
+          "w1": "向左$2E_0$",
+          "w2": "零场",
           "w3": "向右$E_0$",
           "proof": "两场均向右。"
         },
         {
           "sc": "等边三角形三个顶点各有+Q，中心为观测点，各顶点到中心的距离均为r",
           "ok": "零场",
-          "w1": "向右$3E_0$",
-          "w2": "向右$E_0$",
-          "w3": "向左$E_0$",
+          "w1": "场强大小为$3E_0$",
+          "w2": "场强大小为$\\sqrt3 E_0$",
+          "w3": "场强大小为$E_0$",
           "proof": "三场等大互成120°。"
         },
         {
           "sc": "左侧r处有+2Q，右侧2r处有−4Q",
           "ok": "向右$3E_0$",
-          "w1": "向右$E_0$",
-          "w2": "向左$E_0$",
-          "w3": "向右$2E_0$",
+          "w1": "向左$3E_0$",
+          "w2": "向右$E_0$",
+          "w3": "向右$4E_0$",
           "proof": "向右两份再加一份。"
         }
       ],
@@ -1563,7 +1563,7 @@
           "distractor_misconceptions": {
             "A": "hp_coulomb_field_dir_err",
             "C": "hp_force_parallelogram_err",
-            "D": "hp_vector_sign_unassigned"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -1618,7 +1618,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -1826,7 +1826,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -3408,9 +3408,9 @@
         {
           "sc": "两个外源产生方向相反且等大的场",
           "ok": "为零",
-          "w1": "向左4 N/C",
-          "w2": "向右4 N/C",
-          "w3": "向上3 N/C",
+          "w1": "必有非零感应场",
+          "w2": "还须知道两个外场各自的大小",
+          "w3": "接地后才可能为零",
           "proof": "合外场已经为零。"
         }
       ],
@@ -7532,15 +7532,15 @@
           "ok": "电容减小，电量不变",
           "w1": "电容与电量都减小",
           "w2": "电容增大，电量不变",
-          "w3": "电容与电量都增大",
+          "w3": "电容不变，电量减小",
           "proof": "孤立极板，电容与板距成反比。"
         },
         {
           "sc": "恒压连接，增大板距",
           "ok": "电容与电量都减小",
-          "w1": "电容增大，电量不变",
+          "w1": "电容减小，电量不变",
           "w2": "电容与电量都增大",
-          "w3": "电容减小，电量不变",
+          "w3": "电容与电量都不变",
           "proof": "电源回收部分电荷。"
         },
         {
@@ -7548,15 +7548,15 @@
           "ok": "电容增大，电量不变",
           "w1": "电容与电量都增大",
           "w2": "电容减小，电量不变",
-          "w3": "电容与电量都减小",
+          "w3": "电容与电量都不变",
           "proof": "极化改变电容。"
         },
         {
           "sc": "恒压连接，减小正对面积",
           "ok": "电容与电量都减小",
-          "w1": "电容增大，电量不变",
+          "w1": "电容减小，电量不变",
           "w2": "电容与电量都增大",
-          "w3": "电容减小，电量不变",
+          "w3": "电容与电量都不变",
           "proof": "储电能力减弱。"
         }
       ],
@@ -7634,7 +7634,7 @@
           "distractor_misconceptions": {
             "A": "hp_cap_const_q_vs_u",
             "C": "formula_misapplied",
-            "D": "domain_boundary_omitted"
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -7685,7 +7685,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "converse_confusion"
         }
       ],
       "unseen_transfer": {
@@ -7893,7 +7893,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "converse_confusion"
         }
       ]
     },

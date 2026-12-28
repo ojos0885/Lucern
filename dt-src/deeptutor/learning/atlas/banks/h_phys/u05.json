@@ -2940,40 +2940,40 @@
           "sc": "沿斜面从高3 m处到高1 m处",
           "ok": "14 J",
           "w1": "−14 J",
-          "w2": "0",
-          "w3": "28 J",
+          "w2": "还须知道斜面长度",
+          "w3": "21 J",
           "proof": "净下降2 m。"
         },
         {
           "sc": "沿弧轨运动，末位置比起点低4 m",
           "ok": "28 J",
-          "w1": "7 J",
-          "w2": "14 J",
-          "w3": "−14 J",
+          "w1": "−28 J",
+          "w2": "还须知道弧长",
+          "w3": "还须知道起点离地高度",
           "proof": "竖直位移向下。"
         },
         {
           "sc": "从半径1 m竖直圆环最右端到最低点",
           "ok": "7 J",
-          "w1": "14 J",
-          "w2": "−14 J",
-          "w3": "0",
+          "w1": "−7 J",
+          "w2": "约11.0 J",
+          "w3": "14 J",
           "proof": "下降一个半径。"
         },
         {
           "sc": "在水平轨道走2 m",
           "ok": "0",
-          "w1": "28 J",
-          "w2": "7 J",
-          "w3": "14 J",
+          "w1": "−14 J",
+          "w2": "14 J",
+          "w3": "还须知道离地高度",
           "proof": "高度不变。"
         },
         {
           "sc": "沿斜面升到高2 m的平台，起点高0 m",
           "ok": "−14 J",
-          "w1": "0",
-          "w2": "28 J",
-          "w3": "7 J",
+          "w1": "14 J",
+          "w2": "还须知道斜面长度",
+          "w3": "0 J",
           "proof": "高度增加2 m。"
         }
       ],
@@ -3715,41 +3715,41 @@
         {
           "sc": "链条沿斜面下滑，整体重心由3 m降到2 m",
           "ok": "−12 J",
-          "w1": "0",
-          "w2": "−24 J",
-          "w3": "12 J",
+          "w1": "12 J",
+          "w2": "24 J",
+          "w3": "−36 J",
           "proof": "下降1 m。"
         },
         {
           "sc": "绳索和重物沿等高平台移动20 m，形状不变",
           "ok": "0",
-          "w1": "−24 J",
-          "w2": "12 J",
-          "w3": "24 J",
+          "w1": "240 J",
+          "w2": "还须知道平台高度",
+          "w3": "−240 J",
           "proof": "高度无变化。"
         },
         {
           "sc": "水桶沿斜面下降，桶与水的共同重心降低2 m",
           "ok": "−24 J",
-          "w1": "12 J",
-          "w2": "24 J",
+          "w1": "24 J",
+          "w2": "还须知道起点高度",
           "w3": "−12 J",
           "proof": "净降低2 m。"
         },
         {
           "sc": "链条沿曲面滑动，初重心高1 m，末重心高2 m",
           "ok": "12 J",
-          "w1": "24 J",
-          "w2": "−12 J",
-          "w3": "0",
+          "w1": "−12 J",
+          "w2": "24 J",
+          "w3": "还须知道滑过的弧长",
           "proof": "重心升高1 m。"
         },
         {
           "sc": "密闭活塞推动等截面管内整段液柱整体上移2 m",
           "ok": "24 J",
-          "w1": "−12 J",
-          "w2": "0",
-          "w3": "−24 J",
+          "w1": "−24 J",
+          "w2": "还须知道原来离地高度",
+          "w3": "12 J",
           "proof": "所有液层等量升高。"
         }
       ],
@@ -5852,8 +5852,8 @@
         {
           "sc": "由静止自由下落，势能减少6 J",
           "ok": "6 J",
-          "w1": "8 J",
-          "w2": "10 J",
+          "w1": "还须知道下落高度",
+          "w2": "−6 J",
           "w3": "12 J",
           "proof": "等量转化。"
         },
@@ -5862,22 +5862,22 @@
           "ok": "8 J",
           "w1": "10 J",
           "w2": "12 J",
-          "w3": "14 J",
+          "w3": "2 J",
           "proof": "总量扣除势能。"
         },
         {
           "sc": "光滑斜面上滑，初动能16 J，势能增加6 J",
           "ok": "10 J",
-          "w1": "12 J",
-          "w2": "14 J",
+          "w1": "16 J",
+          "w2": "22 J",
           "w3": "6 J",
           "proof": "动能相应减少。"
         },
         {
           "sc": "竖直弹簧下端重物从静止下落，重力势能减少20 J，弹性势能增加8 J",
           "ok": "12 J",
-          "w1": "14 J",
-          "w2": "6 J",
+          "w1": "20 J",
+          "w2": "28 J",
           "w3": "8 J",
           "proof": "两势能共减少12 J。"
         },
@@ -5885,8 +5885,8 @@
           "sc": "水平滑块原动能6 J，弹簧释放8 J",
           "ok": "14 J",
           "w1": "6 J",
-          "w2": "8 J",
-          "w3": "10 J",
+          "w2": "−2 J",
+          "w3": "8 J",
           "proof": "无重力势能改变。"
         }
       ],
@@ -5959,8 +5959,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_energy_conserv_noncons",
-            "C": "hp_grav_pe_zero_ref_err",
-            "D": "hp_elastic_pe_work_err"
+            "C": "hp_vector_sign_unassigned",
+            "D": "hp_kinetic_thm_frame_err"
           },
           "hints": [
             {
@@ -6009,13 +6009,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_elastic_pe_work_err"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         }
       ],
       "unseen_transfer": {
@@ -6218,12 +6218,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hp_grav_pe_zero_ref_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_elastic_pe_work_err"
+          "misconception_code": "hp_kinetic_thm_frame_err"
         }
       ]
     },
@@ -9195,41 +9195,41 @@
         {
           "sc": "块在固定水平板上向前滑2 m",
           "ok": "8 J",
-          "w1": "12 J",
-          "w2": "16 J",
-          "w3": "0",
+          "w1": "0 J",
+          "w2": "4 J",
+          "w3": "−8 J",
           "proof": "相对2 m。"
         },
         {
           "sc": "块在固定斜板沿板下滑3 m",
           "ok": "12 J",
-          "w1": "16 J",
-          "w2": "20 J",
-          "w3": "0",
+          "w1": "0 J",
+          "w2": "4 J",
+          "w3": "−12 J",
           "proof": "直接用沿坡距离。"
         },
         {
           "sc": "板水平向右匀速走2 m，块对地向右走3 m，未反向相对滑动",
           "ok": "4 J",
-          "w1": "8 J",
-          "w2": "12 J",
-          "w3": "0",
+          "w1": "12 J",
+          "w2": "8 J",
+          "w3": "20 J",
           "proof": "相对1 m。"
         },
         {
           "sc": "斜板沿水平地面匀速平移，板上刻度显示块沿斜板单向滑了4 m",
           "ok": "16 J",
-          "w1": "20 J",
+          "w1": "还须知道板的对地速度",
           "w2": "4 J",
-          "w3": "0",
+          "w3": "32 J",
           "proof": "刻度直接记录相对位移。"
         },
         {
           "sc": "块在加速板上相对前滑3 m，随后相对后滑2 m",
           "ok": "20 J",
-          "w1": "4 J",
-          "w2": "8 J",
-          "w3": "0",
+          "w1": "12 J",
+          "w2": "4 J",
+          "w3": "40 J",
           "proof": "路程为5 m。"
         }
       ],
@@ -9303,7 +9303,7 @@
           "distractor_misconceptions": {
             "B": "hp_friction_heat_abs_vs_rel",
             "C": "hp_disp_vs_dist_scalar_err",
-            "D": "hp_conveyor_scratch_vs_disp"
+            "D": "hp_work_angle_cos_omitted"
           },
           "hints": [
             {
@@ -9358,7 +9358,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_work_angle_cos_omitted"
         }
       ],
       "unseen_transfer": {
@@ -9566,7 +9566,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_work_angle_cos_omitted"
         }
       ]
     },
@@ -9584,41 +9584,41 @@
         {
           "sc": "带速1 m/s",
           "ok": "2 J",
-          "w1": "8 J",
-          "w2": "18 J",
-          "w3": "32 J",
+          "w1": "1 J",
+          "w2": "3 J",
+          "w3": "0 J",
           "proof": "质量乘1的平方。"
         },
         {
           "sc": "带速2 m/s",
           "ok": "8 J",
-          "w1": "18 J",
-          "w2": "32 J",
-          "w3": "50 J",
+          "w1": "4 J",
+          "w2": "12 J",
+          "w3": "0 J",
           "proof": "质量乘4。"
         },
         {
           "sc": "带速3 m/s",
           "ok": "18 J",
-          "w1": "32 J",
-          "w2": "50 J",
-          "w3": "2 J",
+          "w1": "9 J",
+          "w2": "27 J",
+          "w3": "0 J",
           "proof": "质量乘9。"
         },
         {
           "sc": "带速4 m/s",
           "ok": "32 J",
-          "w1": "50 J",
-          "w2": "2 J",
-          "w3": "8 J",
+          "w1": "16 J",
+          "w2": "48 J",
+          "w3": "0 J",
           "proof": "质量乘16。"
         },
         {
           "sc": "带速5 m/s",
           "ok": "50 J",
-          "w1": "2 J",
-          "w2": "8 J",
-          "w3": "18 J",
+          "w1": "25 J",
+          "w2": "75 J",
+          "w3": "0 J",
           "proof": "质量乘25。"
         }
       ],
@@ -9691,8 +9691,8 @@
           },
           "distractor_misconceptions": {
             "A": "hp_friction_heat_abs_vs_rel",
-            "B": "hp_kinetic_thm_frame_err",
-            "D": "hp_conveyor_scratch_vs_disp"
+            "B": "hp_conveyor_scratch_vs_disp",
+            "D": "hp_energy_conserv_noncons"
           },
           "hints": [
             {
@@ -9735,7 +9735,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_conveyor_scratch_vs_disp"
         },
         {
           "is_correct": true,
@@ -9747,7 +9747,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ],
       "unseen_transfer": {
@@ -9945,7 +9945,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_kinetic_thm_frame_err"
+          "misconception_code": "hp_conveyor_scratch_vs_disp"
         },
         {
           "key": "C",
@@ -9955,7 +9955,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_conveyor_scratch_vs_disp"
+          "misconception_code": "hp_energy_conserv_noncons"
         }
       ]
     },

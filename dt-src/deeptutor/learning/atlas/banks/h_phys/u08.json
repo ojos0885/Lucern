@@ -7383,41 +7383,41 @@
         {
           "sc": "质量1、2，速度3、−3",
           "ok": "−5与1",
-          "w1": "2与5",
-          "w2": "−5与2",
-          "w3": "−1与6",
+          "w1": "3与−3",
+          "w2": "−1与−1",
+          "w3": "−3与3",
           "proof": "质心速度−1。"
         },
         {
           "sc": "质量2、1，速度4、1",
           "ok": "2与5",
-          "w1": "−5与2",
-          "w2": "−1与6",
-          "w3": "−6与5",
+          "w1": "4与1",
+          "w2": "3与3",
+          "w3": "1与4",
           "proof": "质心速度3。"
         },
         {
           "sc": "质量3、4，速度3、−4",
           "ok": "−5与2",
-          "w1": "−1与6",
-          "w2": "−6与5",
-          "w3": "−5与1",
+          "w1": "3与−4",
+          "w2": "−1与−1",
+          "w3": "−4与3",
           "proof": "质心速度−1。"
         },
         {
           "sc": "质量4、3，速度5、−2",
           "ok": "−1与6",
-          "w1": "−6与5",
-          "w2": "−5与1",
-          "w3": "2与5",
+          "w1": "5与−2",
+          "w2": "2与2",
+          "w3": "−2与5",
           "proof": "质心速度2。"
         },
         {
           "sc": "质量5、6，速度6、−5",
           "ok": "−6与5",
-          "w1": "−5与1",
-          "w2": "2与5",
-          "w3": "−5与2",
+          "w1": "6与−5",
+          "w2": "0与0",
+          "w3": "−5与6",
           "proof": "质心静止。"
         }
       ],
@@ -7489,7 +7489,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_vector_sign_unassigned",
+            "A": "domain_boundary_omitted",
             "B": "hp_particle_model_ref_err",
             "D": "hp_elastic_mass_ratio_rebound"
           },
@@ -7528,7 +7528,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -7739,7 +7739,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
