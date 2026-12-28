@@ -79,7 +79,7 @@
           "kc_id": "h_phys.u03.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "在惯性系中，物体以非零恒定速度做直线运动，哪项一定成立？",
-          "action_zh": "合力为零。",
+          "action_zh": "由速度的大小和方向都保持不变推断加速度，再核对合力。",
           "why_zh": "匀速直线运动的加速度为零。",
           "checker": "check_fbd_balance",
           "expected_answer": "B",
@@ -128,7 +128,7 @@
           "kc_id": "h_phys.u03.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "这会如何影响物体的惯性？",
-          "action_zh": "{ok}。",
+          "action_zh": "找出物体质量在变化前后是否相同，分清惯性与运动速度的影响。",
           "why_zh": "惯性大小由质量衡量，运动状态和外力不直接改变惯性。{proof}",
           "checker": "check_fbd_balance",
           "expected_answer": "A",
@@ -225,7 +225,7 @@
             "kc_id": "h_phys.u03.t01.s1",
             "answer_type": "choice",
             "prompt_zh": "比较两辆质量不变的小车对速度变化的抵抗程度，实验时可以怎样控制？",
-            "action_zh": "施加相同的合力并比较加速度。",
+            "action_zh": "用同一非零合力比较产生的加速度，或以合力与加速度的比值确定质量。",
             "why_zh": "在相同非零合力下质量越大，加速度越小。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -274,7 +274,7 @@
             "kc_id": "h_phys.u03.t01.s1",
             "answer_type": "choice",
             "prompt_zh": "哪辆车惯性较大？",
-            "action_zh": "甲车。",
+            "action_zh": "在相同合力下比较两次加速度大小，求出两车的质量关系。",
             "why_zh": "质量等于非零合力大小与加速度大小之比。质量分别为2 kg和1 kg。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -468,7 +468,7 @@
           "kc_id": "h_phys.u03.t01.s2",
           "answer_type": "choice",
           "prompt_zh": "伽利略理想斜面实验在论证惯性时采用了什么方法？",
-          "action_zh": "以可重复的观察为基础作理想化推论。",
+          "action_zh": "从实际斜面上逐步减小阻力的观察结果出发，分析理想条件下会怎样延续。",
           "why_zh": "实际装置能逼近低阻力条件，再外推到理想极限。",
           "checker": "check_fbd_balance",
           "expected_answer": "B",
@@ -517,7 +517,7 @@
           "kc_id": "h_phys.u03.t01.s2",
           "answer_type": "choice",
           "prompt_zh": "属于哪种陈述？",
-          "action_zh": "{ok}。",
+          "action_zh": "把直接可测的现象、逐步减小阻力的趋势和理想极限下的推论分开。",
           "why_zh": "有限实验提供证据，忽略阻力后的结论属于模型推演。{proof}",
           "checker": "check_fbd_balance",
           "expected_answer": "B",
@@ -614,7 +614,7 @@
             "kc_id": "h_phys.u03.t01.s2",
             "answer_type": "choice",
             "prompt_zh": "用同一小车比较不同水平路面的阻力作用，重点控制什么？",
-            "action_zh": "进入水平路面的速度。",
+            "action_zh": "核实两次释放高度和初速度，确保小车到达两路面起点时的运动状态可比。",
             "why_zh": "从同一斜面的同一高度由静止释放可使入口速度近似相同。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -663,7 +663,7 @@
             "kc_id": "h_phys.u03.t01.s2",
             "answer_type": "choice",
             "prompt_zh": "该实验能得出的稳妥判断是？",
-            "action_zh": "甲路面平均阻力较大。",
+            "action_zh": "同高释放时比较小车损失相同动能各需的水平距离，由此求平均阻力大小关系。",
             "why_zh": "初态可比并控制其他因素，才能用停止距离判断平均阻力大小。初动能相同，甲停止距离小。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -858,7 +858,7 @@
           "kc_id": "h_phys.u03.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "对列车沿水平直轨平动、摆球相对车厢稳定的各类情形，地面参考系中哪条关系普遍适用？",
-          "action_zh": "摆球所受合力等于摆球质量乘列车的加速度。",
+          "action_zh": "用球与车厢的相对位置保持不变确定共同加速度，再在地面系给球列受力方程。",
           "why_zh": "相对位置固定意味着摆球和车厢有相同的加速度。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
@@ -907,7 +907,7 @@
           "kc_id": "h_phys.u03.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "车的加速度为多少？",
-          "action_zh": "{ok}。",
+          "action_zh": "由绳的水平和竖直分量之比求加速度大小，按拉力水平分量确定正负。",
           "why_zh": "加速度大小为重力加速度乘偏角正切，水平指向悬点所在侧。{proof}",
           "checker": "check_fbd_balance",
           "enforce_target_unit": false,
@@ -1003,7 +1003,7 @@
             "kc_id": "h_phys.u03.t01.s3",
             "answer_type": "choice",
             "prompt_zh": "平直车道上，稳定的摆球偏角能直接确定什么？",
-            "action_zh": "水平加速度。",
+            "action_zh": "取地面为参考系，用稳定偏角判断合力方向，再检查是否还需初速度才能确定运动方向。",
             "why_zh": "绳力分量决定加速度，速度还与初态和时间有关。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -1052,7 +1052,7 @@
             "kc_id": "h_phys.u03.t01.s3",
             "answer_type": "choice",
             "prompt_zh": "2 s后速度是多少？",
-            "action_zh": "+6 m/s。",
+            "action_zh": "由向后的偏移量与竖直落差求偏角正切，按车头方向给初速度加上两秒的速度增量。",
             "why_zh": "绳的水平和竖直投影之比给出加速度与重力加速度之比，末速度等于初速度与速度变化量之和。加速度为+2 m/s²。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -1062,13 +1062,13 @@
               "A": "−2 m/s",
               "B": "+2 m/s",
               "C": "+6 m/s",
-              "D": "−6 m/s"
+              "D": "+102 m/s"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_vector_sign_unassigned",
               "B": "hp_accel_dir_vel_dir_mix",
-              "D": "hp_vector_sign_unassigned"
+              "D": "hp_incline_sin_cos_swap"
             },
             "hints": [
               {
@@ -1114,8 +1114,8 @@
           },
           {
             "key": "D",
-            "text": "−6 m/s",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "text": "+102 m/s",
+            "misconception_code": "hp_incline_sin_cos_swap"
           }
         ],
         "concept_rubric": [
@@ -1239,7 +1239,7 @@
           "kc_id": "h_phys.u03.t02.s1",
           "answer_type": "choice",
           "prompt_zh": "探究小车加速度与合力关系，垫高轨道远离滑轮的一端是为了什么？",
-          "action_zh": "让重力沿轨道的分量补偿阻力。",
+          "action_zh": "去掉牵引作用，检查沿轨道的重力分量能否抵消小车运动中的阻力。",
           "why_zh": "只抵消运动阻力时绳拉力才等于沿轨道的合力。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -1288,7 +1288,7 @@
           "kc_id": "h_phys.u03.t02.s1",
           "answer_type": "choice",
           "prompt_zh": "应怎样判断？",
-          "action_zh": "{ok}。",
+          "action_zh": "将沿轨道向下的重力分量减去运动阻力，判断残余合力对加速度的影响。",
           "why_zh": "净剩余力由下坡重力分量减阻力得到。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -1396,7 +1396,7 @@
             "kc_id": "h_phys.u03.t02.s1",
             "answer_type": "choice",
             "prompt_zh": "沿用原来倾角时，哪些量需要分别比较新旧两次的变化？",
-            "action_zh": "沿坡的重力分量和沿坡的总阻力",
+            "action_zh": "固定原倾角，分别求载荷改变后重力沿坡分量和各部分阻力的变化倍数。",
             "why_zh": "无牵引的下行滑动中，比较沿坡向下和沿坡向上的作用才能判断剩余合力。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -1445,7 +1445,7 @@
             "kc_id": "h_phys.u03.t02.s1",
             "answer_type": "choice",
             "prompt_zh": "若沿用原倾角，沿坡重力与阻力的合力怎样？",
-            "action_zh": "仍为零。",
+            "action_zh": "由原补偿关系出发，比较两项随总质量同比例变化后的差。",
             "why_zh": "沿坡重力加倍，再比较新阻力与原来的两倍。两项同倍变化。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -2136,7 +2136,7 @@
           "kc_id": "h_phys.u03.t02.s4",
           "answer_type": "choice",
           "prompt_zh": "轻绳和定滑轮理想，车端阻力已补偿，槽码下落带动车运动。哪一项解释了绳张力与槽码重力的差异？",
-          "action_zh": "槽码有向下的加速度。",
+          "action_zh": "单独取下落的槽码，按向下加速所需的合力比较重力与绳张力。",
           "why_zh": "槽码的重力与张力之差提供其加速度。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -2185,7 +2185,7 @@
           "kc_id": "h_phys.u03.t02.s4",
           "answer_type": "choice",
           "prompt_zh": "哪项结论正确？",
-          "action_zh": "{ok}。",
+          "action_zh": "把车与槽码作为整体求加速度，再隔离车端求张力，核对近似条件。",
           "why_zh": "车的拉力等于车端质量乘加速度，系统加速度为悬挂端重量除以总质量。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -2293,7 +2293,7 @@
             "kc_id": "h_phys.u03.t02.s4",
             "answer_type": "choice",
             "prompt_zh": "力传感器固定在小车上且随车运动，分析实验时应如何处理它的质量？",
-            "action_zh": "计入车端的总惯性质量。",
+            "action_zh": "沿车端系统边界列出随车一起加速的部件，确定水平受力方程应使用的总质量。",
             "why_zh": "与车等加速度运动的部件都需计入车端。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -2342,7 +2342,7 @@
             "kc_id": "h_phys.u03.t02.s4",
             "answer_type": "choice",
             "prompt_zh": "不计仪器零偏，传感器直接测绳的拉力，示数为多少？",
-            "action_zh": "0.6 N。",
+            "action_zh": "把车身质量与传感器质量相加并换成千克，再乘由一秒记录求出的加速度。",
             "why_zh": "用车端全部质量乘速度变化率。总质量0.30 kg，加速度2 m/s²。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -2525,7 +2525,7 @@
           "kc_id": "h_phys.u03.t03.s1",
           "answer_type": "choice",
           "prompt_zh": "在惯性系内研究恒质量质点，哪两个矢量只要非零就必定同向，且一个变化时另一个也立即变化？",
-          "action_zh": "非零合力与加速度。",
+          "action_zh": "将各个实际作用力作矢量相加，再由牛顿第二定律判断合力与加速度的对应关系。",
           "why_zh": "各分力的效果按矢量叠加，合力决定该瞬间加速度。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
@@ -2574,7 +2574,7 @@
           "kc_id": "h_phys.u03.t03.s1",
           "answer_type": "choice",
           "prompt_zh": "此时合力与速度的夹角如何？",
-          "action_zh": "{ok}。",
+          "action_zh": "根据轨迹弯曲与速率变化的情况判断合力在切向和法向上的分量。",
           "why_zh": "直线加速同向，直线减速反向，匀速转弯垂直，既加速又转向时夹角为锐角。{proof}",
           "checker": "check_fbd_balance",
           "enforce_target_unit": false,
@@ -2670,7 +2670,7 @@
             "kc_id": "h_phys.u03.t03.s1",
             "answer_type": "choice",
             "prompt_zh": "在速度非零的瞬间把合力分解，哪个分量除以质量后给出速率的瞬时变化率？",
-            "action_zh": "沿速度的有向分量。",
+            "action_zh": "将非零速度方向选为切线正向，找出直接决定速度大小变化的合力分量。",
             "why_zh": "切向分量决定速率改变，法向分量决定转向。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -2719,7 +2719,7 @@
             "kc_id": "h_phys.u03.t03.s1",
             "answer_type": "choice",
             "prompt_zh": "此刻速率的瞬时变化率是什么符号？",
-            "action_zh": "正。",
+            "action_zh": "把东北向的合力投影到向北的速度方向上，核对切向加速度的符号。",
             "why_zh": "取合力的北向分量除以正质量。北向分量为正。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -2906,7 +2906,7 @@
           "kc_id": "h_phys.u03.t03.s2",
           "answer_type": "choice",
           "prompt_zh": "固定正交坐标系中按分量应用牛顿第二定律，需要怎样处理各个外力？",
-          "action_zh": "按各力的有向投影分别求和。",
+          "action_zh": "在同一对正交轴上逐力分解，分别用对应的合力分量除以物体质量。",
           "why_zh": "同一个质量乘各轴加速度等于对应合力投影。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -2955,7 +2955,7 @@
           "kc_id": "h_phys.u03.t03.s2",
           "answer_type": "choice",
           "prompt_zh": "此时加速度如何？",
-          "action_zh": "{ok}。",
+          "action_zh": "先检查运动约束，在各自由方向合成实际作用力后计算加速度。",
           "why_zh": "沿自由方向求合力，再除以质量。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -3063,7 +3063,7 @@
             "kc_id": "h_phys.u03.t03.s2",
             "answer_type": "choice",
             "prompt_zh": "水平合力发生有限大小的突变，不存在碰撞等瞬时冲击，哪一个量可以发生跃变？",
-            "action_zh": "水平加速度。",
+            "action_zh": "比较力改变前后极短一段时间内的冲量，区分速度本身与速度变化率的突变。",
             "why_zh": "有限的合力变化改变瞬时速度变化率，速度保持连续。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -3112,7 +3112,7 @@
             "kc_id": "h_phys.u03.t03.s2",
             "answer_type": "choice",
             "prompt_zh": "刚改变力时，滑块的运动情况如何？",
-            "action_zh": "向东加速。",
+            "action_zh": "保留原有东向力并加上较小的西向力，比较合力与原速度方向。",
             "why_zh": "先按原速度判断运动方向，再按合力判断速度变化。合力向东4 N。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -3548,7 +3548,7 @@
           "kc_id": "h_phys.u03.t04.s1",
           "answer_type": "choice",
           "prompt_zh": "哪组单位都是国际单位制基本单位且足以表示通常的力学量？",
-          "action_zh": "kg、m、s。",
+          "action_zh": "把质量、长度、时间分别对应到国际单位制的基本单位，检查选项是否含派生单位。",
           "why_zh": "质量、长度和时间的国际单位制基本单位分别为千克、米、秒。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
@@ -3597,7 +3597,7 @@
           "kc_id": "h_phys.u03.t04.s1",
           "answer_type": "choice",
           "prompt_zh": "正确的换算结果是什么？",
-          "action_zh": "{ok}。",
+          "action_zh": "将各原始量分别换成相干单位，保留乘除关系和指数后再计算。",
           "why_zh": "先化成相干的国际单位制单位，平均速率按路程除以时间。{proof}",
           "checker": "check_si_dimensions",
           "enforce_target_unit": false,
@@ -3693,7 +3693,7 @@
             "kc_id": "h_phys.u03.t04.s1",
             "answer_type": "choice",
             "prompt_zh": "换算面积或体积单位，如何处理长度的换算倍率？",
-            "action_zh": "对倍率取相应次方。",
+            "action_zh": "把面积和体积分别写成两段、三段长度的乘积，逐个因子换算。",
             "why_zh": "面积对应两个长度因子，体积对应三个。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -3742,7 +3742,7 @@
             "kc_id": "h_phys.u03.t04.s1",
             "answer_type": "choice",
             "prompt_zh": "换成相干单位后数值是多少？",
-            "action_zh": "0.0001。",
+            "action_zh": "将一平方厘米写成两个一厘米的乘积，把两个长度都换成米。",
             "why_zh": "每个长度因子都独立换算。0.01的平方。",
             "checker": "check_si_dimensions",
             "enforce_target_unit": false,
@@ -3996,7 +3996,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t04.s2",
           "prompt_zh": "拆解 {vunit} 时，可从哪种关系出发？",
-          "action_zh": "{vlaw}",
+          "action_zh": "从待换算物理量的定义式出发，逐层把派生单位还原为质量、长度和时间单位。",
           "why_zh": "可从{vdef}入手。注意式中每个量的种类和量纲。",
           "answer_type": "choice",
           "expected_answer": "A",
@@ -4104,7 +4104,7 @@
             "step_index": 1,
             "kc_id": "h_phys.u03.t04.s2",
             "prompt_zh": "先看密度，它的 SI 单位是哪个？",
-            "action_zh": "kg/m³",
+            "action_zh": "把密度写成单位体积的质量，分别将分子与分母换成千克和立方米。",
             "why_zh": "密度是质量除以体积。",
             "answer_type": "choice",
             "expected_answer": "C",
@@ -4587,7 +4587,7 @@
           "kc_id": "h_phys.u03.t05.s1",
           "answer_type": "choice",
           "prompt_zh": "受力已知、初始条件已给，用牛顿定律求后续运动时，直接连接受力与运动的量是什么？",
-          "action_zh": "加速度。",
+          "action_zh": "先把合外力和质量联系到加速度，再用初始条件确定所求的运动量。",
           "why_zh": "合力和质量决定加速度，再结合初态求速度与位置。",
           "checker": "check_fbd_balance",
           "expected_answer": "D",
@@ -4636,7 +4636,7 @@
           "kc_id": "h_phys.u03.t05.s1",
           "answer_type": "choice",
           "prompt_zh": "该选哪一步建模？",
-          "action_zh": "{ok}。",
+          "action_zh": "按已知条件判断先求合力还是先从运动反推加速度，再连接两类关系。",
           "why_zh": "先列受力或求运动学加速度，依据对象选择平动、圆周或转动模型。{proof}",
           "checker": "check_fbd_balance",
           "expected_answer": "D",
@@ -4733,7 +4733,7 @@
             "kc_id": "h_phys.u03.t05.s1",
             "answer_type": "choice",
             "prompt_zh": "已知物体做直线匀变速运动，怎样用两次速度记录求合力？",
-            "action_zh": "用质量乘有向速度差再除以时间差。",
+            "action_zh": "把首末速度投到同一正轴上，用分量之差除以相应时长。",
             "why_zh": "加速度等于速度变化量与对应时间之比。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -4782,7 +4782,7 @@
             "kc_id": "h_phys.u03.t05.s1",
             "answer_type": "choice",
             "prompt_zh": "水平合力是多少？",
-            "action_zh": "+4 N。",
+            "action_zh": "将向西到向东的两次速度按正负号作差，除以两秒后再乘滑块质量。",
             "why_zh": "质量乘末速度减初速度的差再除以时长。速度增加4 m/s。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -5349,47 +5349,47 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "比较由静止开始的匀加速直线下滑时间，需要一起比较哪些量？",
-          "action_zh": "路程与沿轨道加速度。",
-          "why_zh": "时间平方等于两倍路程除以沿轨道加速度。",
+          "prompt_zh": "改变轨道倾角或拉力仰角时，怎样分析角度对运动的影响？",
+          "action_zh": "对直轨分解重力，对斜拉的箱子分解拉力，并检查接触面上的作用随角度怎样改变。",
+          "why_zh": "光滑直轨上要把重力投影到轨道方向。粗糙水平地面上斜拉箱子时，向上的拉力分量会减小压力，从而改变滑动摩擦力。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "水平距离与质量",
-            "B": "轨道宽度与支持力",
-            "C": "路程与沿轨道加速度",
-            "D": "末速方向与物重"
+            "A": "把与水平线的夹角当成与竖直线的夹角来求重力投影",
+            "B": "把角度变化只算在路程上，沿运动方向的加速度保持不变",
+            "C": "沿运动方向列式，需要滑动摩擦力时由法向平衡求压力",
+            "D": "只算拉力的水平分量，认为滑动摩擦力和拉力仰角无关"
           },
           "distractor_misconceptions": {
             "A": "hp_incline_sin_cos_swap",
-            "B": "hp_fbd_missing_force",
-            "D": "hp_accel_dir_vel_dir_mix"
+            "B": "formula_misapplied",
+            "D": "hp_fbd_missing_force"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选沿轨道方向作轴。"
+              "prompt_zh": "先看物体在哪个方向没有加速度，哪些力在这个方向有投影。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "重力需要投影吗？",
+              "prompt_zh": "在直轨上改变倾角时，重力本身的大小会因倾角改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不要",
-                "要"
+                "会",
+                "不会"
               ],
-              "sub_expected": "要",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "时间平方等于两倍路程除以沿轨道加速度。据此可得“路程与沿轨道加速度”。"
+              "prompt_zh": "光滑直轨上要把重力投影到轨道方向。粗糙水平地面上斜拉箱子时，向上的拉力分量会减小压力，从而改变滑动摩擦力。因此可选“沿运动方向列式，需要滑动摩擦力时由法向平衡求压力”。"
             }
           ]
         },
@@ -5399,7 +5399,7 @@
           "kc_id": "h_phys.u03.t05.s3",
           "answer_type": "choice",
           "prompt_zh": "哪项比较正确？",
-          "action_zh": "{ok}。",
+          "action_zh": "沿运动方向列方程，滑行时比较路程与加速度，匀速拉箱时另查正压力。",
           "why_zh": "同顶或同底的光滑直弦，弦长和沿弦加速度都与倾角的正弦成正比。水平匀速拉箱则要让拉力的水平分量平衡滑动摩擦力，同时考虑上提分量。{proof}",
           "checker": "check_incline_decomp",
           "enforce_target_unit": false,
@@ -5421,7 +5421,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分清同圆、同落差和同倾角。"
+              "prompt_zh": "下滑时核对弦的端点和落差。若匀速拉箱，检查仰角改变时水平和竖直两个分量。"
             },
             {
               "level": 2,
@@ -5495,7 +5495,7 @@
             "kc_id": "h_phys.u03.t05.s3",
             "answer_type": "choice",
             "prompt_zh": "在粗糙水平面上以大小不变的力斜向上拉滑块，始终接触并向前滑动，逐渐增大拉力仰角，要同时考虑哪两种影响？",
-            "action_zh": "水平分量和摩擦力均减小。",
+            "action_zh": "沿竖直方向求出斜拉时的支持力，再把摩擦力和水平拉力同时写成仰角的函数。",
             "why_zh": "拉力大小一定且保持接触时，上提分量增大，法向力减小。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -5544,7 +5544,7 @@
             "kc_id": "h_phys.u03.t05.s3",
             "answer_type": "choice",
             "prompt_zh": "在题设范围内，仰角取何值合适？",
-            "action_zh": "45°。",
+            "action_zh": "将水平牵引和减小摩擦的贡献合并，求正弦与余弦之和最大时的仰角。",
             "why_zh": "由竖直平衡和动摩擦因数为一可知，向前合力等于拉力乘仰角正弦与余弦之和，再减去物重。拉力一定，正弦与余弦相等时二者之和最大。",
             "checker": "check_incline_decomp",
             "enforce_target_unit": false,
@@ -5731,7 +5731,7 @@
           "kc_id": "h_phys.u03.t05.s4",
           "answer_type": "choice",
           "prompt_zh": "质量不变，合力随时间变化，比较速度时间图各段斜率要看什么？",
-          "action_zh": "各段合力与质量之比。",
+          "action_zh": "在速度图上选定时刻作切线，以切线斜率的符号和大小比较合力。",
           "why_zh": "图线切线斜率给出有向加速度。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -5780,7 +5780,7 @@
           "kc_id": "h_phys.u03.t05.s4",
           "answer_type": "choice",
           "prompt_zh": "后一段速度时间图形状如何？",
-          "action_zh": "{ok}。",
+          "action_zh": "按后段各时刻的合力求速度图的斜率，从分界处原有速度开始续画图线。",
           "why_zh": "斜率等于合力除以质量，有限力变化时速度连续。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -5888,7 +5888,7 @@
             "kc_id": "h_phys.u03.t05.s4",
             "answer_type": "choice",
             "prompt_zh": "力时间图中一段有向面积表示什么？",
-            "action_zh": "该力的冲量。",
+            "action_zh": "把各小段的力乘作用时间并按符号累加，核对所得物理量的单位。",
             "why_zh": "力对时间累计得到冲量，对位移累计才得到功。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -5937,7 +5937,7 @@
             "kc_id": "h_phys.u03.t05.s4",
             "answer_type": "choice",
             "prompt_zh": "最终运动状态如何？",
-            "action_zh": "向右且比初速快。",
+            "action_zh": "分别算出时间轴上方的三角形和下方的矩形所给冲量，合并到初动量中。",
             "why_zh": "初动量为向右4 kg·m/s，叠加图中有向面积。净冲量为+2 N·s。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6120,7 +6120,7 @@
           "kc_id": "h_phys.u03.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "在竖直运动的电梯里，人只受重力和秤的弹力，判断视重需要比较什么？",
-          "action_zh": "人的竖直加速度与零的关系。",
+          "action_zh": "在地面参考系取竖直向上为正，用秤的支持力减重力求人的合力。",
           "why_zh": "秤对人的支持力减去重力等于质量乘向上加速度。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
@@ -6169,7 +6169,7 @@
           "kc_id": "h_phys.u03.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "秤示数与实际重力相比如何？",
-          "action_zh": "{ok}。",
+          "action_zh": "从电梯加速度的方向判断竖直合力的方向，再比较支持力和重力。",
           "why_zh": "向上加速分量使示数高于重力，向下则低于重力，自由落体时为零。{proof}",
           "checker": "check_fbd_balance",
           "enforce_target_unit": false,
@@ -6265,7 +6265,7 @@
             "kc_id": "h_phys.u03.t06.s1",
             "answer_type": "choice",
             "prompt_zh": "人对秤的压力和秤对人的支持力有什么关系？",
-            "action_zh": "同一时刻等大反向，作用对象不同。",
+            "action_zh": "分别在人的脚底和秤面上画出同一接触处的两个力，核对它们的作用对象。",
             "why_zh": "它们是一对相互作用力。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -6314,7 +6314,7 @@
             "kc_id": "h_phys.u03.t06.s1",
             "answer_type": "choice",
             "prompt_zh": "人对秤的压力大小是多少？",
-            "action_zh": "550 N。",
+            "action_zh": "将两次下降速度记成负数，先求竖直加速度，再从人的受力反推压力。",
             "why_zh": "支持力等于500 N加质量乘有向加速度，压力大小与支持力相等。向上加速度为1 m/s²。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -6760,7 +6760,7 @@
           "kc_id": "h_phys.u03.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "人站在水平力传感器上运动，除重力和支持力外无其他竖直力，怎样从读数判断重心加速度？",
-          "action_zh": "比较读数与人的重力。",
+          "action_zh": "把传感器读数换成人受到的支持力，减去重力后分析重心的竖直运动。",
           "why_zh": "读数减去重力给出竖直合力。",
           "checker": "check_fbd_balance",
           "expected_answer": "C",
@@ -6809,7 +6809,7 @@
           "kc_id": "h_phys.u03.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "图线应处于何处？",
-          "action_zh": "{ok}。",
+          "action_zh": "按每一阶段重心加速度的方向，确定曲线应在重力基线的上方、下方还是线上。",
           "why_zh": "重心加速度向上时读数高于重力，向下时低于重力。{proof}",
           "checker": "check_fbd_balance",
           "expected_answer": "B",
@@ -6906,7 +6906,7 @@
             "kc_id": "h_phys.u03.t06.s3",
             "answer_type": "choice",
             "prompt_zh": "这段时间内，图线与重力基线间的有向面积给出什么？",
-            "action_zh": "竖直动量变化量。",
+            "action_zh": "把支持力曲线相对重力基线的有向高度乘以小段历时，再合并各段冲量。",
             "why_zh": "竖直合力对时间的累计等于动量变化。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -6955,7 +6955,7 @@
             "kc_id": "h_phys.u03.t06.s3",
             "answer_type": "choice",
             "prompt_zh": "这段记录结束时重心的竖直速度是多少？",
-            "action_zh": "+0.2 m/s。",
+            "action_zh": "将基线上方的冲量减去下方的冲量大小，除以质量后与初速度相加。",
             "why_zh": "上方面积减下方面积，除以质量得到有向末速度。净冲量向上10 N·s。",
             "checker": "check_fbd_balance",
             "enforce_target_unit": false,
@@ -7149,7 +7149,7 @@
           "kc_id": "h_phys.u03.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "同向同加速度的连接体作为一个整体处理，有什么直接好处？",
-          "action_zh": "成对内力在合力中抵消。",
+          "action_zh": "把各连接物体的动力学方程相加，检查边界内的相互作用在合力中怎样抵消。",
           "why_zh": "同一对内力大小相等方向相反，外力要保留。",
           "checker": "check_newton_instant_cut",
           "expected_answer": "A",
@@ -7198,7 +7198,7 @@
           "kc_id": "h_phys.u03.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "选哪种处理最直接？",
-          "action_zh": "{ok}。",
+          "action_zh": "若求共同加速度就列整体方程，若求连接处的力再单独隔离相应物体。",
           "why_zh": "求共同加速度可取整体，求内部作用须暴露相应界面。{proof}",
           "checker": "check_newton_instant_cut",
           "expected_answer": "B",
@@ -7295,7 +7295,7 @@
             "kc_id": "h_phys.u03.t07.s1",
             "answer_type": "choice",
             "prompt_zh": "已得两车的共同加速度，求车间绳张力最方便的下一步是什么？",
-            "action_zh": "隔离一辆车分析沿线受力。",
+            "action_zh": "将拖车单独圈出，使绳张力成为外力，再把已知共同加速度代入。",
             "why_zh": "隔离后张力成为所选对象受到的外力。",
             "checker": "check_newton_instant_cut",
             "enforce_target_unit": false,
@@ -7344,7 +7344,7 @@
             "kc_id": "h_phys.u03.t07.s1",
             "answer_type": "choice",
             "prompt_zh": "绳张力为多少？",
-            "action_zh": "5 N。",
+            "action_zh": "用拖车所需的向前合力加上阻力大小，得到绳的拉力。",
             "why_zh": "张力等于拖车的质量乘有向加速度再加阻力大小。合力向前4 N。",
             "checker": "check_newton_instant_cut",
             "enforce_target_unit": false,
@@ -8086,7 +8086,7 @@
           "kc_id": "h_phys.u03.t07.s4",
           "answer_type": "choice",
           "prompt_zh": "无黏附的两块在平直导轨上前后相贴，外力连续变化。接触法向力降至零后还要查什么？",
-          "action_zh": "各自运动是否使间隙增大。",
+          "action_zh": "暂时去掉接触力，比较前后两块各自的加速度，特别检查两者相等的边界。",
           "why_zh": "零压力下仍可能并行，分离要求间隙出现。",
           "checker": "check_newton_instant_cut",
           "expected_answer": "D",
@@ -8135,7 +8135,7 @@
           "kc_id": "h_phys.u03.t07.s4",
           "answer_type": "choice",
           "prompt_zh": "随后会怎样？",
-          "action_zh": "{ok}。",
+          "action_zh": "从相同初速度出发，比较两块自由运动时的间距趋势，决定是否需要推力。",
           "why_zh": "后块自由加速度大则产生推力，小则分离，相等时可保持零压相贴。{proof}",
           "checker": "check_newton_instant_cut",
           "expected_answer": "B",
@@ -8232,7 +8232,7 @@
             "kc_id": "h_phys.u03.t07.s4",
             "answer_type": "choice",
             "prompt_zh": "若外力突变，两块间没有冲击，应保留哪个初始条件？",
-            "action_zh": "两块刚改变受力时的速度连续。",
+            "action_zh": "保留外力突变前的瞬时速度，重新按新外力检验接触约束。",
             "why_zh": "有限力不能在一瞬间产生非零冲量，接触约束可能立即失效。",
             "checker": "check_newton_instant_cut",
             "enforce_target_unit": false,
@@ -8281,7 +8281,7 @@
             "kc_id": "h_phys.u03.t07.s4",
             "answer_type": "choice",
             "prompt_zh": "刚调整后加速度关系如何？",
-            "action_zh": "前车加速度较大。",
+            "action_zh": "比较两车各自外力与质量的比值，判断前车是否会拉开间距。",
             "why_zh": "后车自由加速度小就分开，否则以非负接触力维持共同加速度。自由加速度为1和2 m/s²。",
             "checker": "check_newton_instant_cut",
             "enforce_target_unit": false,
@@ -8468,7 +8468,7 @@
           "kc_id": "h_phys.u03.t08.s1",
           "answer_type": "choice",
           "prompt_zh": "突然撤去另一外力，完好的理想轻弹簧两端位置连续，弹簧力为何一般连续？",
-          "action_zh": "形变量来不及发生跳变。",
+          "action_zh": "按弹簧两端位置在瞬间连续，核对完好弹簧的形变量与弹力。",
           "why_zh": "在弹性限度内，完好弹簧受力由当前形变决定。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -8517,7 +8517,7 @@
           "kc_id": "h_phys.u03.t08.s1",
           "answer_type": "choice",
           "prompt_zh": "瞬间哪一判断成立？",
-          "action_zh": "{ok}。",
+          "action_zh": "逐一确认当前仍在起作用的约束，按完好弹簧当时的形变量判断弹力。",
           "why_zh": "解除约束可使约束力突变，两端位置连续的弹簧力保持瞬时原值。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -8625,7 +8625,7 @@
             "kc_id": "h_phys.u03.t08.s1",
             "answer_type": "choice",
             "prompt_zh": "理想不可伸长轻绳与弹簧的处理有何区别？",
-            "action_zh": "绳张力可随约束改变而跳变。",
+            "action_zh": "分别依据绳长约束和弹簧当前形变量判断解除外力后哪些力会立即改变。",
             "why_zh": "绳张力由约束和受力共同决定，绳松弛时为零。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -8674,7 +8674,7 @@
             "kc_id": "h_phys.u03.t08.s1",
             "answer_type": "choice",
             "prompt_zh": "解除该约束的瞬间合力怎样？",
-            "action_zh": "向下2 N。",
+            "action_zh": "从原平衡式扣除上方轻绳向上的拉力，保持弹簧长度不变求新合力。",
             "why_zh": "其余力暂未改变，原约束力的反向量即现在的合力。弹簧向上拉4 N。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -9290,9 +9290,9 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "平衡系统突然剪断一根轻绳，怎样求当时加速度？",
-          "action_zh": "保留未变的力并重算其他约束力。",
-          "why_zh": "必须区分解除的约束、剩余的约束和仍有形变的弹簧。",
+          "prompt_zh": "平衡系统的约束或外力突然改变，怎样求指定物体此刻的加速度？",
+          "action_zh": "从平衡受力图中去掉已消失的力，添上新施加的力，并按保留的约束核算各力。",
+          "why_zh": "先核对有哪些外力增减。仍连接两物体的弹簧来不及改变形变，轻绳和接触面的约束力则要按当时条件重算。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9313,24 +9313,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先逐个隔离。"
+              "prompt_zh": "对照变化前后的连接和接触情况，分别给指定物体画两幅受力图。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不同物体的加速度一定相同吗？",
+              "prompt_zh": "没有冲击时，物块的位置能在这一瞬间跳变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定",
-                "一定"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "必须区分解除的约束、剩余的约束和仍有形变的弹簧。据此可得“保留未变的力并重算其他约束力”。"
+              "prompt_zh": "先核对有哪些外力增减。仍连接两物体的弹簧来不及改变形变，轻绳和接触面的约束力则要按当时条件重算。据此可得“保留未变的力并重算其他约束力”。"
             }
           ]
         },
@@ -9340,8 +9340,8 @@
           "kc_id": "h_phys.u03.t08.s3",
           "answer_type": "choice",
           "prompt_zh": "指定物体瞬时加速度如何？",
-          "action_zh": "{ok}。",
-          "why_zh": "保留完好弹簧原有力，剪断的理想连接不再传力，余下约束单独处理。{proof}",
+          "action_zh": "重画解除约束后的受力图，保留完好弹簧当时的力，再求瞬时加速度。",
+          "why_zh": "先移除已经消失的约束力。仍连在原物体之间的弹簧形变尚未改变，余下约束须单独核算。{proof}",
           "checker": "check_newton_instant_cut",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9362,24 +9362,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画清原来哪一个力平衡了哪几个物体。"
+              "prompt_zh": "先从原来的平衡状态求出弹簧力，再检查连接是否保留。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "上下物体间的弹簧有伸长就有力吗？",
+              "prompt_zh": "求物块沿光滑斜面的加速度时，支持力有沿坡分量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "没有",
                 "有"
               ],
-              "sub_expected": "有",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "保留完好弹簧原有力，剪断的理想连接不再传力，余下约束单独处理。{proof}因此，{ok}。"
+              "prompt_zh": "先移除已经消失的约束力。仍连在原物体之间的弹簧形变尚未改变，余下约束须单独核算。{proof}因此，{ok}。"
             }
           ]
         }
@@ -9448,7 +9448,7 @@
             "kc_id": "h_phys.u03.t08.s3",
             "answer_type": "choice",
             "prompt_zh": "物块始终贴着斜面。剪断沿坡绳后，只考察最大坡度方向所在的竖直平面，哪个方向上的加速度分量一定为零？",
-            "action_zh": "垂直固定斜面方向。",
+            "action_zh": "利用物块紧贴固定直斜面这一条件确定法向加速度，把沿坡方向留给运动方程。",
             "why_zh": "不离开固定直斜面意味着法向坐标不变。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -9497,7 +9497,7 @@
             "kc_id": "h_phys.u03.t08.s3",
             "answer_type": "choice",
             "prompt_zh": "剪绳后瞬时加速度为多少？",
-            "action_zh": "沿坡向下2 m/s²。",
+            "action_zh": "以沿坡向下为正，从重力沿坡分量扣掉弹簧上拉力，再除以质量。",
             "why_zh": "重力沿坡分量为10 N，剪绳后与原弹簧力合成再除以2 kg。合力沿坡向下4 N。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -9680,7 +9680,7 @@
           "kc_id": "h_phys.u03.t08.s4",
           "answer_type": "choice",
           "prompt_zh": "叠块下方的弹簧推力改变时，想检验两块是否一起运动，应该先做什么？",
-          "action_zh": "假定贴合求加速度，再核验接触力。",
+          "action_zh": "先假设两块共同运动，由整体和上块的方程检验接触压力能否保持非负。",
           "why_zh": "无黏附叠块只能相互挤压，不能传递拉力。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
@@ -9729,7 +9729,7 @@
           "kc_id": "h_phys.u03.t08.s4",
           "answer_type": "choice",
           "prompt_zh": "怎样判断？",
-          "action_zh": "{ok}。",
+          "action_zh": "沿叠块可能运动的方向列整体方程，再隔离其中一块检验接触力。",
           "why_zh": "若只有弹簧和重力作用，共同加速度由总质量和弹簧力决定，接触力为弹簧推力乘上块质量占比。{proof}",
           "checker": "check_newton_instant_cut",
           "enforce_target_unit": false,
@@ -9825,7 +9825,7 @@
             "kc_id": "h_phys.u03.t08.s4",
             "answer_type": "choice",
             "prompt_zh": "上下块释放后共同运动，竖直弹簧只推下块，且上块只受支持力与重力。怎样用上块求接触力？",
-            "action_zh": "用上块质量乘重力加速度与向上加速度之和。",
+            "action_zh": "给上块列竖直动力学方程，用支持力与重力之差提供共同加速度。",
             "why_zh": "上块的向上合力等于接触力减去重力。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -9874,7 +9874,7 @@
             "kc_id": "h_phys.u03.t08.s4",
             "answer_type": "choice",
             "prompt_zh": "刚释放时上块给下块的压力是多少？",
-            "action_zh": "10 N。",
+            "action_zh": "将弹簧推力乘以上块质量占总质量的比例，再由反作用关系确定压力。",
             "why_zh": "上块质量分数乘总推力等于接触压力。上块占三分之一。",
             "checker": "check_newton_instant_cut",
             "enforce_target_unit": false,
@@ -10069,7 +10069,7 @@
           "kc_id": "h_phys.u03.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "滑块与匀速带刚好同速时，如何判断接下来摩擦的性质？",
-          "action_zh": "试算共速所需的静摩擦并与上限比较。",
+          "action_zh": "先令物块随带面运动求所需切向力，再和界面可提供的静摩擦上限比较。",
           "why_zh": "若所需静摩擦可实现，就能够继续共速。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
@@ -10118,7 +10118,7 @@
           "kc_id": "h_phys.u03.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "首次共速后的一小段时间，摩擦力如何？",
-          "action_zh": "{ok}。",
+          "action_zh": "先确认能否达到共速，再比较维持共速所需摩擦力与静摩擦上限。",
           "why_zh": "水平带匀速无需摩擦，斜带保持共速须有沿坡向上的静摩擦，否则会向下相对滑动。{proof}",
           "checker": "check_conveyor_plank_crit",
           "enforce_target_unit": false,
@@ -10214,7 +10214,7 @@
             "kc_id": "h_phys.u03.t09.s1",
             "answer_type": "choice",
             "prompt_zh": "滑动摩擦力直接反对哪种运动？",
-            "action_zh": "接触面间的相对滑动。",
+            "action_zh": "用物块对地速度减去带面对地速度，找出接触处相对运动的方向。",
             "why_zh": "看滑块相对带速的有向差。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -10263,7 +10263,7 @@
             "kc_id": "h_phys.u03.t09.s1",
             "answer_type": "choice",
             "prompt_zh": "块受到的滑动摩擦力方向怎样？",
-            "action_zh": "向左。",
+            "action_zh": "给向左的两个速度都加负号，再用物块速度减去带速来确定摩擦方向。",
             "why_zh": "相对带向左则摩擦向右，反之向左。相对速度为+2 m/s。",
             "checker": "check_conveyor_plank_crit",
             "enforce_target_unit": false,
@@ -10675,47 +10675,42 @@
         {
           "sc": "块初速−2 m/s，带静止，求停止时间，单位s",
           "ok": "1",
-          "w1": "2",
-          "w2": "3",
-          "w3": "4",
-          "proof": "速度差2 m/s。",
-          "target_unit": "s"
+          "w1": "0",
+          "w2": "−1",
+          "w3": "2",
+          "proof": "速度差2 m/s。"
         },
         {
           "sc": "块初速−1 m/s，带速+3 m/s，求共速时间，单位s",
           "ok": "2",
-          "w1": "3",
-          "w2": "4",
-          "w3": "9",
-          "proof": "速度差4 m/s。",
-          "target_unit": "s"
+          "w1": "1.5",
+          "w2": "1",
+          "w3": "4",
+          "proof": "速度差4 m/s。"
         },
         {
           "sc": "块初速−4 m/s，带速+2 m/s，求共速时间，单位s",
           "ok": "3",
-          "w1": "4",
-          "w2": "9",
-          "w3": "1",
-          "proof": "速度差6 m/s。",
-          "target_unit": "s"
+          "w1": "1",
+          "w2": "−1",
+          "w3": "2",
+          "proof": "速度差6 m/s。"
         },
         {
           "sc": "块初速−2 m/s，带速+2 m/s，求划痕长度，单位m",
           "ok": "4",
-          "w1": "9",
+          "w1": "0",
           "w2": "1",
-          "w3": "2",
-          "proof": "相对平均速率2 m/s，历时2 s。",
-          "target_unit": "m"
+          "w3": "6",
+          "proof": "相对平均速率2 m/s，历时2 s。"
         },
         {
           "sc": "块初速−5 m/s，带速+1 m/s，求共速前相对路程，单位m",
           "ok": "9",
-          "w1": "1",
-          "w2": "2",
-          "w3": "3",
-          "proof": "相对平均速率3 m/s，历时3 s。",
-          "target_unit": "m"
+          "w1": "6",
+          "w2": "4",
+          "w3": "18",
+          "proof": "相对平均速率3 m/s，历时3 s。"
         }
       ],
       "stem_zh_template": "水平长带，向右为正，滑块滑动时加速度为+2 m/s²，带速恒定，均能达到共速，忽略带的回绕。{sc}。所求量的数值是多少？",
@@ -10726,9 +10721,9 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "先看传送带向右运动的情形。滑块向左滑入，速度降至零的瞬间，它相对传送带怎样运动？",
-          "action_zh": "此刻滑块对地的速度为零，减去带向右的速度，得到向左的相对速度。",
-          "why_zh": "此刻滑块对地的速度为零，减去带向右的速度，得到向左的相对速度。",
+          "prompt_zh": "先单独考察带面始终向右匀速运行、滑块先向左再向右的情形。块对地速度刚好为零时，哪项成立？",
+          "action_zh": "沿带面运动方向取正，追踪物块与带面速度差直到第一次变为零。",
+          "why_zh": "向左的相对速度直到追平带速才为零。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -10741,9 +10736,9 @@
             "D": "滑动摩擦一定消失"
           },
           "distractor_misconceptions": {
-            "B": "hp_conveyor_scratch_vs_disp",
-            "C": "hp_conveyor_crit_fric_err",
-            "D": "hp_vector_sign_unassigned"
+            "B": "hp_conveyor_crit_fric_err",
+            "C": "hp_fric_dir_vs_motion_dir",
+            "D": "hp_conveyor_crit_fric_err"
           },
           "hints": [
             {
@@ -10775,8 +10770,8 @@
           "step_index": 2,
           "kc_id": "h_phys.u03.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "回到题设，按所求物理量选择结果。",
-          "action_zh": "{proof}所以结果是 {ok} {target_unit}。",
+          "prompt_zh": "所求量的数值是多少？",
+          "action_zh": "先由初始速度差和滑动期间的加速度求共速时间，再核对题目所需的位移或速度。",
           "why_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}",
           "checker": "check_conveyor_plank_crit",
           "enforce_target_unit": false,
@@ -10784,15 +10779,15 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "{w1} {target_unit}",
-            "B": "{w2} {target_unit}",
-            "C": "{w3} {target_unit}",
-            "D": "{ok} {target_unit}"
+            "A": "{w1}",
+            "B": "{w2}",
+            "C": "{w3}",
+            "D": "{ok}"
           },
           "distractor_misconceptions": {
             "A": "hp_conveyor_scratch_vs_disp",
-            "B": "hp_conveyor_crit_fric_err",
-            "C": "hp_vector_sign_unassigned"
+            "B": "hp_vector_sign_unassigned",
+            "C": "hp_disp_vs_dist_scalar_err"
           },
           "hints": [
             {
@@ -10815,7 +10810,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}所以结果是 {ok} {target_unit}。"
+              "prompt_zh": "共速时间为初始速度差的大小除以加速度，划痕为相对速率图的三角形面积。{proof}因此，{ok}。"
             }
           ]
         }
@@ -10831,13 +10826,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_conveyor_crit_fric_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "is_correct": true,
@@ -10858,7 +10853,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "右行的长带和左行的块在一段时间后共速，期间无回绕。带右移6 m，块净左移1 m。",
+        "stem_zh": "水平长带始终向右匀速运行，滑块以向左初速进入，水平方向只受滑动摩擦力。到首次共速为止，带面无回绕，滑块按点接触处理。带右移6 m，块净左移1 m。",
         "expected_answer": "7 m",
         "final_answer": "7 m",
         "action_zh": "7 m。",
@@ -10872,7 +10867,7 @@
             "kc_id": "h_phys.u03.t09.s3",
             "answer_type": "choice",
             "prompt_zh": "无重复覆盖时，带面上一条连续划痕的长度由什么决定？",
-            "action_zh": "块相对带的单向滑行距离。",
+            "action_zh": "在随带运动的坐标系标出接触点经过的范围，核实有无折返和重复划过。",
             "why_zh": "在随带坐标中跟踪接触点，单向移动的首末位置差给出痕长。",
             "checker": "check_closed_choice",
             "enforce_target_unit": false,
@@ -10887,8 +10882,8 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hp_conveyor_scratch_vs_disp",
-              "B": "hp_conveyor_crit_fric_err",
-              "D": "hp_vector_sign_unassigned"
+              "B": "hp_conveyor_scratch_vs_disp",
+              "D": "hp_disp_vs_dist_scalar_err"
             },
             "hints": [
               {
@@ -10921,7 +10916,7 @@
             "kc_id": "h_phys.u03.t09.s3",
             "answer_type": "choice",
             "prompt_zh": "划痕多长？",
-            "action_zh": "7 m。",
+            "action_zh": "向右取正，用带面位移减去滑块向左的有向位移，核对相对路程。",
             "why_zh": "相对滑动始终朝左，痕长等于带位移减块的有向位移。两个方向相反。",
             "checker": "check_conveyor_plank_crit",
             "enforce_target_unit": false,
@@ -10935,9 +10930,9 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hp_conveyor_scratch_vs_disp",
-              "B": "hp_conveyor_crit_fric_err",
-              "C": "hp_vector_sign_unassigned"
+              "A": "hp_vector_sign_unassigned",
+              "B": "hp_conveyor_scratch_vs_disp",
+              "C": "hp_conveyor_scratch_vs_disp"
             },
             "hints": [
               {
@@ -10969,17 +10964,17 @@
           {
             "key": "A",
             "text": "5 m",
-            "misconception_code": "hp_conveyor_scratch_vs_disp"
+            "misconception_code": "hp_vector_sign_unassigned"
           },
           {
             "key": "B",
             "text": "6 m",
-            "misconception_code": "hp_conveyor_crit_fric_err"
+            "misconception_code": "hp_conveyor_scratch_vs_disp"
           },
           {
             "key": "C",
             "text": "1 m",
-            "misconception_code": "hp_vector_sign_unassigned"
+            "misconception_code": "hp_conveyor_scratch_vs_disp"
           },
           {
             "key": "D",
@@ -11041,12 +11036,12 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_conveyor_crit_fric_err"
+          "misconception_code": "hp_vector_sign_unassigned"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hp_vector_sign_unassigned"
+          "misconception_code": "hp_disp_vs_dist_scalar_err"
         },
         {
           "key": "D",
@@ -11108,7 +11103,7 @@
           "kc_id": "h_phys.u03.t09.s4",
           "answer_type": "choice",
           "prompt_zh": "物块只受重力和匀速斜带的接触力。要保持共速，对任意给定锐角斜坡，最大静摩擦力所需的下限应怎样表示？",
-          "action_zh": "等于重力沿坡分量的大小。",
+          "action_zh": "设物块随带匀速，沿斜面列平衡式并核验摩擦上限。",
           "why_zh": "沿带重力分量需由静摩擦抵消。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -11157,7 +11152,7 @@
           "kc_id": "h_phys.u03.t09.s4",
           "answer_type": "choice",
           "prompt_zh": "指定时段加速度怎样？",
-          "action_zh": "{ok}。",
+          "action_zh": "先用相对速度分清静摩擦和滑动摩擦，再求沿坡合力。",
           "why_zh": "沿坡重力分量与支持力之比为倾角正切，是否滑动还要看已有相对速度。{proof}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -11265,7 +11260,7 @@
             "kc_id": "h_phys.u03.t09.s4",
             "answer_type": "choice",
             "prompt_zh": "物块相对倾斜带向下滑时，怎样判定沿坡加速度方向？",
-            "action_zh": "比较沿坡重力和滑动摩擦。",
+            "action_zh": "由块相对带面的滑动方向画出摩擦力，沿坡合成两力。",
             "why_zh": "向上的滑动摩擦与向下的重力分量合成决定加速度。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -11314,7 +11309,7 @@
             "kc_id": "h_phys.u03.t09.s4",
             "answer_type": "choice",
             "prompt_zh": "沿坡向下取正，加速度是多少？",
-            "action_zh": "+2 m/s²。",
+            "action_zh": "用动摩擦因数和法向力算向上阻力，再由有向合力求加速度。",
             "why_zh": "用12 N减掉滑动摩擦大小再除以质量。摩擦为8 N。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -11495,9 +11490,9 @@
           "step_id": "s1",
           "kc_id": "h_phys.u03.t10.s1",
           "answer_type": "choice",
-          "prompt_zh": "水平木板与块能否一起加速，第一步可采用什么假设？",
-          "action_zh": "先假设无相对滑动并求所需静摩擦。",
-          "why_zh": "无滑动假设给出共同加速度，再隔离一方检验摩擦需求。",
+          "prompt_zh": "检验物体能否随承载面一起运动或静止，第一步可采用什么假设？",
+          "action_zh": "让物体与接触处有相同的加速度，隔离物体计算保持这种运动所需的摩擦力。",
+          "why_zh": "没有相对滑动时，物体与承载面接触处一起运动。由运动条件求静摩擦力，再检查它是否在允许范围内。",
           "checker": "check_conveyor_plank_crit",
           "expected_answer": "C",
           "options": {
@@ -11515,24 +11510,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分地面和板面。"
+              "prompt_zh": "先确定承载面上与物体接触的那个位置怎样运动。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "地面光滑意味着板面也必须光滑吗？",
+              "prompt_zh": "物体相对承载面静止，相对地面也一定静止吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不意味着",
-                "意味着"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "不意味着",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "无滑动假设给出共同加速度，再隔离一方检验摩擦需求。据此可得“先假设无相对滑动并求所需静摩擦”。"
+              "prompt_zh": "没有相对滑动时，物体与承载面接触处一起运动。由运动条件求静摩擦力，再检查它是否在允许范围内。据此可得“先假设无相对滑动并求所需静摩擦”。"
             }
           ],
           "step_index": 1,
@@ -11545,7 +11540,7 @@
           "kc_id": "h_phys.u03.t10.s1",
           "answer_type": "choice",
           "prompt_zh": "保持不相对滑动需要多大摩擦力？",
-          "action_zh": "{ok}。",
+          "action_zh": "沿接触面列出随动所需合力，扣除其他力在该方向的分量。",
           "why_zh": "试算随承载面运动所需的切向接触力，再与最大静摩擦比较。{proof}",
           "checker": "check_conveyor_plank_crit",
           "expected_answer": "D",
@@ -11564,18 +11559,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "仅对物体分析。"
+              "prompt_zh": "把重力分解到接触面内和法线方向，留意哪一部分参与面内运动。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向心加速度是否也需由实际的力提供？",
+              "prompt_zh": "匀速转动的水平圆盘上，离轴的点有加速度吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "需要",
-                "不需要"
+                "没有",
+                "有"
               ],
-              "sub_expected": "需要",
+              "sub_expected": "有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11642,7 +11637,7 @@
             "kc_id": "h_phys.u03.t10.s1",
             "answer_type": "choice",
             "prompt_zh": "上块仅靠水平方向的摩擦随板加速，保持贴合，最大共速加速度等于什么？",
-            "action_zh": "最大静摩擦力除以上块质量。",
+            "action_zh": "将防止上块滑动的条件写成水平合力的不等式，求加速度上界。",
             "why_zh": "上块的水平合力只有摩擦力，静摩擦不能超过上限。",
             "checker": "check_conveyor_plank_crit",
             "enforce_target_unit": false,
@@ -11691,7 +11686,7 @@
             "kc_id": "h_phys.u03.t10.s1",
             "answer_type": "choice",
             "prompt_zh": "上块与板间的最大静摩擦力为多少？",
-            "action_zh": "2 N。",
+            "action_zh": "隔离临界状态下的上块，把其水平合力换算成静摩擦上限。",
             "why_zh": "用上块质量乘临界加速度。两者乘积为2 N。",
             "checker": "check_conveyor_plank_crit",
             "enforce_target_unit": false,
