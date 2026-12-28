@@ -226,3 +226,32 @@ def test_later_public_receipt_applies_only_to_same_pending_attempt_session(
     progress, graded, _ = service.grade_interaction("p", question_id="one", answer="A")
     assert progress.quiz_attempts[0].independent is independent
     assert graded.result["independent"] is independent
+
+
+@pytest.mark.parametrize("later_receipt", [False, True])
+def test_source_receipts_follow_registration_order_with_a_coarse_clock(
+    service, monkeypatch, later_receipt
+):
+    from types import SimpleNamespace
+
+    from deeptutor.learning import service as learning_service
+
+    clock = SimpleNamespace(time=lambda: 1_750_000_000.0)
+    monkeypatch.setattr(learning_service, "time", clock)
+    service.present_sources("p", [source()], "teaching", session_id="s", turn_id="past")
+    service.register_question("p", question(), session_id="s", turn_id="quiz")
+
+    if later_receipt:
+
+        def append_receipt(tx):
+            tx.progress.source_exposures.append(
+                {**source(), "session_id": "s", "turn_id": "hint", "created_at": clock.time()}
+            )
+            tx.touch()
+
+        service.store.mutate("p", append_receipt)
+
+    reloaded = LearningService(LearningStore(service.store._root))
+    progress, graded, _ = reloaded.grade_interaction("p", question_id="one", answer="A")
+    assert progress.quiz_attempts[0].independent is (not later_receipt)
+    assert graded.result["independent"] is (not later_receipt)

@@ -110,12 +110,23 @@ def _apply_source_assistance(progress: LearningProgress, question: PendingQuesti
     session_id, turn_id = context.get("session_id"), context.get("turn_id")
     if not session_id or not turn_id:
         return
+    # Receipts are appended in the same transaction stream as registrations.
+    # Two turns can share a clock tick. Only legacy cards need the time heuristic.
+    boundary = context.get("source_count_at_registration")
+    first_later = int(boundary) if boundary is not None else None
     exposed = {
         key
-        for source in progress.source_exposures
+        for index, source in enumerate(progress.source_exposures)
         if (key := _source_page_key(source)) is not None
         and source.get("session_id") == session_id
-        and (source.get("turn_id") == turn_id or source.get("created_at", 0) >= question.created_at)
+        and (
+            source.get("turn_id") == turn_id
+            or (
+                index >= first_later
+                if first_later is not None
+                else source.get("created_at", 0) >= question.created_at
+            )
+        )
     }
     pages = _question_source_pages(question)
     # Without a source identity, independence after public source display is
@@ -1732,7 +1743,11 @@ class LearningService:
                         question.source_evidence = question_snapshot(
                             self._store, tx.progress, question.knowledge_point_id
                         )
-                    question.assistance_context = {"session_id": session_id, "turn_id": turn_id}
+                    question.assistance_context = {
+                        "session_id": session_id,
+                        "turn_id": turn_id,
+                        "source_count_at_registration": str(len(tx.progress.source_exposures)),
+                    }
                     question.created_at = time.time()
                     _apply_source_assistance(tx.progress, question)
             except LessonUnavailable as exc:
