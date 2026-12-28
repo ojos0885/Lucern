@@ -5016,6 +5016,77 @@ def test_survival_over_next_half_life_is_conditional_and_counting_requires_inven
     assert answer == "合理" and "二分之一" in raw["proof"]
 
 
+# Some stored codes predate the current distractors. Direct retrieval of those
+# codes must stay on the subject of the original KC, including after updates.
+@pytest.mark.parametrize(
+    "kid,code,model,observation,unrelated",
+    [
+        ("j_phys.u01.t02.s1", "jp_si_area_vol_unit_err", "车厢", "相对静止", "正方形"),
+        ("j_phys.u02.t03.s1", "jp_speed_unit_unconverted", "横轴", "振动次数", "一小时"),
+        ("j_phys.u03.t03.s1", "jp_white_vapor_gas_err", "熔化", "凝固", "水蒸气"),
+        ("j_phys.u04.t04.s2", "jp_reflect_causal_order_err", "玻璃板", "蜡烛", "纸板"),
+        ("j_phys.u05.t03.s2", "jp_ruler_zero_offset_miss", "实心", "体积", "空心"),
+        ("j_phys.u06.t08.s3", "jp_spring_scale_two_ends", "弹力", "最低点", "两人"),
+        ("j_phys.u07.t03.s2", "jp_atm_exist_suction_err", "总压强", "液体", "抽气"),
+        ("j_phys.u07.t07.s2", "jp_buoyancy_sink_bottom_zero", "船间", "横向", "石块"),
+        ("j_phys.u08.t05.s2", "jp_balance_nut_dir_swap", "杠杆", "力臂", "平衡螺母"),
+        ("j_phys.u09.t08.s3", "jp_engine_stroke_valves_mix", "叶轮", "蒸汽", "活塞"),
+        ("j_phys.u10.t01.s1", "jp_reading_parallax_div_err", "验电器", "金属箔", "标尺"),
+        ("j_phys.u10.t05.s4", "jp_charge_create_proton_move", "电流表", "电压表", "摩擦"),
+        ("j_phys.u11.t07.s3", "jp_joule_non_pure_r_err", "电热丝", "散热", "电机"),
+        ("j_phys.u11.t10.s3", "jp_si_area_vol_unit_err", "氖管", "危险电压", "正方形"),
+        ("j_phys.u12.t04.s2", "jp_charge_attract_current_err", "换向器", "电流方向", "自由移动"),
+    ],
+)
+def test_j_retained_misconception_queries_stay_with_the_current_model(
+    kid, code, model, observation, unrelated
+):
+    tree = tutor.get_tutor_tree(kid)
+    (branch,) = [row for row in tree["misconception_socratic_branches"] if row["code"] == code]
+    assert branch == tree["misconception_index"][code]
+    text = branch["socratic_zh"]
+    assert model in text and observation in text and unrelated not in text
+    assert "？" in text and not re.search(r"(?:正确选项|答案是|应选[ABCD])", text)
+    for step_id in tree["step_branch_index"]:
+        assert _followup(kid, step_id, code) == _plain(text)
+
+
+# Some stored codes predate the current distractors. Direct retrieval of those
+# codes must stay on the subject of the original KC, including after updates.
+@pytest.mark.parametrize(
+    "kid,code,model,observation,unrelated",
+    [
+        ("h_phys.u01.t02.s1", "hp_particle_model_ref_err", "平均速率", "参考系", "车轮"),
+        ("h_phys.u02.t01.s1", "hp_xt_vt_slope_area_mix", "重力", "质量", "时间"),
+        ("h_phys.u03.t02.s1", "hp_diff_method_odd_drop", "补偿", "匀速", "奇数"),
+        ("h_phys.u04.t01.s3", "hp_accel_dir_vel_dir_mix", "船头", "过河", "箭头"),
+        ("h_phys.u05.t01.s4", "hp_derived_unit_decomp_err", "位置", "面积", "一焦耳"),
+        ("h_phys.u06.t01.s1", "hp_derived_unit_decomp_err", "电荷量", "电子", "焦耳"),
+        ("h_phys.u07.t01.s1", "hp_derived_unit_decomp_err", "数密度", "漂移速率", "焦耳"),
+        ("h_phys.u08.t02.s1", "hp_kinetic_thm_frame_err", "动量", "冲量", "车内"),
+        ("h_phys.u09.t01.s1", "hp_micrometer_half_mm_miss", "振子", "平衡位置", "螺距"),
+        ("h_phys.u10.t01.s1", "hp_centripetal_extra_force", "导线", "安培力", "向心力"),
+        ("h_phys.u11.t04.s1", "hp_brake_stop_overshoot", "原线圈", "磁通量", "车轮"),
+        ("h_phys.u11.t04.s2", "hp_brake_stop_overshoot", "抽头", "匝数", "车轮"),
+        ("h_phys.u12.t01.s4", "hp_exp_er_sys_bias_dir", "滴数", "厚度", "电流表"),
+        ("h_phys.u12.t08.s1", "hp_brownian_thermal_motion_err", "自由膨胀", "内能", "悬浮微粒"),
+        ("h_phys.u13.t01.s2", "hp_optics_medium_ray_geom_err", "光强", "逸出功", "球面"),
+        ("h_phys.u13.t06.s3", "hp_brownian_thermal_motion_err", "半衰期", "母核", "悬浮微粒"),
+    ],
+)
+def test_h_retained_misconception_queries_stay_with_the_current_model(
+    kid, code, model, observation, unrelated
+):
+    tree = tutor.get_tutor_tree(kid)
+    (branch,) = [row for row in tree["misconception_socratic_branches"] if row["code"] == code]
+    assert branch == tree["misconception_index"][code]
+    text = branch["socratic_zh"]
+    assert model in text and observation in text and unrelated not in text
+    assert "？" in text and not re.search(r"(?:正确选项|答案是|应选[ABCD])", text)
+    for step_id in tree["step_branch_index"]:
+        assert _followup(kid, step_id, code) == _plain(text)
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
