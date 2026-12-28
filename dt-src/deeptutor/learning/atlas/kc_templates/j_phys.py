@@ -673,7 +673,7 @@ def _jp_m2_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         ],
         distractors_en=[
             "Hotter objects contain more heat",
-            "A rise in internal energy always raises temperature",
+            "An increase in internal energy implies a rise in temperature",
             "Ice at 0°C has zero internal energy",
         ],
         explanation_zh=solution_zh,
@@ -4149,7 +4149,7 @@ def _jp_u07_t03_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ],
         distractors_en=[
             "$F > G$" if is_wide_top else "$F < G$",
-            "Bottom pressure always equals the weight of the liquid divided by the base area, so F = G",
+            "Divide the liquid’s weight by the base area to find the bottom pressure, giving F = G",
             "Table force less than total weight",
         ],
         misc_codes=(
@@ -4216,7 +4216,7 @@ def _jp_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "换粗一点的杯子装同样深度的水，高度差会明显增大",
         ],
         distractors_en=[
-            "Both ends are exposed to air, so the levels are always equal",
+            "Both ends are open to the air, so the levels stay equal during measurement",
             "Changing both depth and orientation isolates the effect of orientation",
             "Wider beaker increases height difference",
         ],
@@ -4924,7 +4924,7 @@ def _jp_u07_t12_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "液面下降，因为冰熔化前的整个体积都应算作排液体积",
         ],
         distractors_en=[
-            "Unchanged because a floating object always displaces its entire volume",
+            "Unchanged because the floating object displaces a volume equal to its own",
             "It rises because melting increases mass",
             "It drops because the entire ice volume was displaced",
         ],
@@ -5245,7 +5245,7 @@ def _jp_u09_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ],
             distractors_en=[
                 "Heat transfer increases contained heat",
-                "Higher U always raises T and requires work",
+                "An increase in internal energy implies that work was done on the body and its temperature rose",
                 "Heat flows spontaneously from colder surroundings into the warmer object",
             ],
             misc_codes=(
@@ -5583,7 +5583,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_en=[
                 "$R_A > R_B$; A (100 W) draws more power and glows brighter",
                 "B has the higher resistance, but the 100 W rating makes A brighter for any connection",
-                "Series bulbs always split the voltage equally at 110 V and are equally bright",
+                "The series connection gives each bulb 110 V, so they are equally bright",
             ],
             misc_codes=(
                 "jp_power_series_parallel",
@@ -5622,7 +5622,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ],
         distractors_en=[
             "Use $P=U^2/R$, so $P\\propto 1/R$" if is_ser else "Use $P=I^2 R$, so $P\\propto R$",
-            "Rated power always determines actual power",
+            "The bulb with the higher rated power draws more power in either connection",
             "Use $U^2/R$ with winding resistance for a DC motor delivering shaft power",
         ],
         misc_codes=(
