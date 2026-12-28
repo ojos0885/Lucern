@@ -3394,12 +3394,12 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "行阶梯形矩阵（REF）与行最简形矩阵（RREF）的本质区别",
-          "ok": "行阶梯形矩阵（REF）允许主元上方有非零元素，而行最简形矩阵（RREF）要求主元上方和下方均为零，且主元必须为1。",
-          "w1": "行阶梯形矩阵（REF）的主元下方可以有非零元素，而行最简形矩阵（RREF）的主元下方必须为零。",
-          "w2": "行阶梯形矩阵（REF）和行最简形矩阵（RREF）在形式上没有区别，都是通过消元法得到的。",
-          "w3": "行最简形的非主元列也都必须清零",
-          "reason": "两者都要求主元下方为零，最简形还固定主元数值并清除上方。"
+          "sc": "对 $R=\\begin{pmatrix}1&3&0\\\\0&1&2\\end{pmatrix}$，判断它属于哪种阶梯形，并指出行等价类中的行最简形",
+          "ok": "$R$ 是阶梯形，唯一的行最简形第一行为 $(1,0,-6)$，第二行不变",
+          "w1": "$R$ 已是行最简形，只需主元都是一且下方为零",
+          "w2": "$R$ 是阶梯形，行最简形第一行为 $(1,0,6)$，第二行不变",
+          "w3": "把第三列清零可得到与 $R$ 行等价的另一行最简形",
+          "reason": "第二个主元上方仍有非零元。第一行减去第二行的三倍得到 $(1,0,-6)$，现在每个主元列都是标准列。非主元列的系数由原来的列依赖关系确定。"
         },
         {
           "sc": "行阶梯形矩阵（REF）与行最简形矩阵（RREF）的唯一性",
@@ -3745,7 +3745,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "行阶梯形与行最简形的唯一性",
+      "name_zh": "行阶梯形的多样性与行最简形的唯一性",
       "problem_id": "bank_u_linalg_u03_t03_s3",
       "atlas_kc_id": "u_linalg.u03.t03.s3",
       "supports_unseen_transfer": true,
@@ -8817,7 +8817,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "初等行变换求 $3\\times 4$ 与 $4\\times 4$ 数值矩阵的秩",
+      "name_zh": "行变换求三行四列和四阶矩阵的秩",
       "problem_id": "bank_u_linalg_u03_t08_s1",
       "atlas_kc_id": "u_linalg.u03.t08.s1",
       "supports_unseen_transfer": true,
@@ -11005,7 +11005,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "乘积的秩上界及单侧满秩时的等号",
+      "name_zh": "矩阵乘积的秩上界与保证等号的满秩条件",
       "problem_id": "bank_u_linalg_u03_t10_s1",
       "atlas_kc_id": "u_linalg.u03.t10.s1",
       "supports_unseen_transfer": true,

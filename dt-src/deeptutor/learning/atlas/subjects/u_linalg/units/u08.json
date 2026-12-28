@@ -1175,7 +1175,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u08",
       "topic_id": "u_linalg.u08.t08",
-      "name_zh": "实对称正定阵的逆、伴随、正数倍、和及满列秩合同型乘积",
+      "name_zh": "正定阵的逆、伴随、正数组合与满列秩变换",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,

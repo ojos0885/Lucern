@@ -1787,7 +1787,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "任意方阵唯一拆分为对称阵与反对称阵之和",
+      "name_zh": "实方阵分解为对称阵与反对称阵之和的唯一性",
       "problem_id": "bank_u_linalg_u02_t02_s2",
       "atlas_kc_id": "u_linalg.u02.t02.s2",
       "supports_unseen_transfer": true,
@@ -1855,12 +1855,12 @@
           "reason": "逐因子转置后 $(AB)^T=BA$，与 $AB$ 相等恰好要求两者可交换。"
         },
         {
-          "sc": "将任意 $n$ 阶方阵 $A$ 唯一分解为对称矩阵与反对称矩阵之和",
-          "ok": "任意方阵均可唯一写为 $A = \\frac{A + A^T}{2} + \\frac{A - A^T}{2}$，前者对称后者反对称",
-          "w1": "只有可逆方阵才能分解为对称矩阵与反对称矩阵之和",
-          "w2": "分解式为 $A = (A + A^T) + (A - A^T)$，不需要除以 $2$",
-          "w3": "反对称部分 $\\frac{A - A^T}{2}$ 的主对角元保留原矩阵 $A$ 的主对角元",
-          "reason": "求和与作差分别隔离对称及反对称部分，乘二分之一才能使它们相加回到原阵。"
+          "sc": "三阶方阵 $A$ 分解为对称部分 $S$ 与反对称部分 $K$。如何由 $A$ 确定 $K$，并判断 $K^TK$ 是否可逆",
+          "ok": "$K=(A-A^T)/2$，且 $K^TK$ 必奇异",
+          "w1": "$K=A-A^T$，且 $K^TK$ 的对角元一定全为零",
+          "w2": "$K=(A-A^T)/2$，且只要 $K$ 非零，$K^TK$ 就可逆",
+          "w3": "$K=(A+A^T)/2$，且 $K^TK$ 一定正定",
+          "reason": "由 $A=S+K$ 和 $A^T=S-K$ 相减得 $2K=A-A^T$。三阶反对称阵的行列式等于自身的相反数，故 $\\det(K^TK)=(\\det K)^2=0$。"
         }
       ],
       "stem_zh_template": "对实矩阵考察「{sc}」，哪项正确？",
@@ -4461,7 +4461,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "零因子 $AB=O$ 与消去律 $AB=AC$ 失效反例构造",
+      "name_zh": "矩阵零因子与消去律失效的反例",
       "problem_id": "bank_u_linalg_u02_t04_s2",
       "atlas_kc_id": "u_linalg.u02.t04.s2",
       "supports_unseen_transfer": true,
@@ -5462,7 +5462,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 4,
-      "name_zh": "矩阵多项式 $f(A)$ 常数项补 $E$ 与提公因式规范",
+      "name_zh": "矩阵多项式的常数项与提公因式",
       "problem_id": "bank_u_linalg_u02_t05_s1",
       "atlas_kc_id": "u_linalg.u02.t05.s1",
       "supports_unseen_transfer": true,
@@ -9680,7 +9680,7 @@
           "reason": "移项后积为 $-bE$，除以负的常数系数才能得到单位矩阵。"
         },
         {
-          "sc": "辨析「$b \\neq 0$」对「$A$ 可逆」是充分条件还是充要条件",
+          "sc": "在给定多项式关系的所有实例中，$b\\ne0$ 与 $A$ 可逆之间可以作哪些方向的推断",
           "ok": "$b \\neq 0$ 是 $A$ 可逆的充分非必要条件；例如单位阵 $A = E$ 满足 $A^2 - A + 0\\cdot E = O$，虽 $b = 0$ 但 $A$ 仍可逆",
           "w1": "$b \\neq 0$ 是 $A$ 可逆的充分必要条件，若 $b = 0$ 则 $A$ 必然不可逆",
           "w2": "$b \\neq 0$ 既不是充分条件也不是必要条件",
@@ -14351,28 +14351,28 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "求副对角分块矩阵 $M = \\begin{pmatrix} O & A \\\\ B & O \\end{pmatrix}$ 的逆矩阵 $M^{-1}$",
-          "ok": "$M^{-1} = \\begin{pmatrix} O & B^{-1} \\\\ A^{-1} & O \\end{pmatrix}$，必须将 $A^{-1}$ 与 $B^{-1}$ 对调副对角位置",
-          "w1": "$M^{-1} = \\begin{pmatrix} O & A^{-1} \\\\ B^{-1} & O \\end{pmatrix}$，保持原位各自求逆即可",
-          "w2": "$M^{-1} = \\begin{pmatrix} A^{-1} & O \\\\ O & B^{-1} \\end{pmatrix}$，逆矩阵退化为主对角分块阵",
-          "w3": "$M^{-1} = (-1)^{mn}\\begin{pmatrix} O & B^{-1} \\\\ A^{-1} & O \\end{pmatrix}$，逆矩阵前须附加行列式符号因子",
-          "reason": "为使主对角块还原为单位块，两块逆都须放到与原位置相反的副对角位置。"
+          "sc": "设 $M=\\begin{pmatrix}O&A\\\\ B&O\\end{pmatrix}$，比较分块求逆与交换两组列计算行列式时的符号",
+          "ok": "$M^{-1}=\\begin{pmatrix}O&B^{-1}\\\\ A^{-1}&O\\end{pmatrix}$，$\\det M=(-1)^{mn}\\det A\\det B$",
+          "w1": "$M^{-1}=(-1)^{mn}\\begin{pmatrix}O&B^{-1}\\\\ A^{-1}&O\\end{pmatrix}$，$\\det M=(-1)^{mn}\\det A\\det B$",
+          "w2": "$M^{-1}=\\begin{pmatrix}O&A^{-1}\\\\ B^{-1}&O\\end{pmatrix}$，$\\det M=(-1)^{mn}\\det A\\det B$",
+          "w3": "$M^{-1}=\\begin{pmatrix}O&B^{-1}\\\\ A^{-1}&O\\end{pmatrix}$，$\\det M=\\det A\\det B$",
+          "reason": "两组列互换时每列跨过另一组的所有列，需 $mn$ 次对换。乘逆阵时只需令右下块为 $BB^{-1}$、左上块为 $AA^{-1}$，没有符号因子。"
         },
         {
-          "sc": "求主对角分块矩阵 $D = \\begin{pmatrix} A & O \\\\ O & B \\end{pmatrix}$ 的逆矩阵 $D^{-1}$ 与行列式 $\\det(D)$",
-          "ok": "$D^{-1} = \\begin{pmatrix} A^{-1} & O \\\\ O & B^{-1} \\end{pmatrix}$ 且 $\\det(D) = \\det(A)\\det(B)$",
-          "w1": "$D^{-1} = \\begin{pmatrix} B^{-1} & O \\\\ O & A^{-1} \\end{pmatrix}$ 且 $\\det(D) = (-1)^{mn}\\det(A)\\det(B)$",
-          "w2": "$D^{-1} = \\begin{pmatrix} A^{-1} & O \\\\ O & B^{-1} \\end{pmatrix}$ 且 $\\det(D) = \\det(A) + \\det(B)$",
-          "w3": "只有当 $m = n$ 时主对角分块矩阵才可按块求逆",
-          "reason": "原阵不混合两个子空间，求逆可分别处理，按块三角公式行列式相乘。"
+          "sc": "记 $D=\\begin{pmatrix}A&O\\\\O&B\\end{pmatrix}$，$H=\\begin{pmatrix}A&C\\\\F&B\\end{pmatrix}$。在求出 $D$ 的逆与行列式后，用左上主块消元求 $\\det H$",
+          "ok": "$D^{-1}=\\operatorname{diag}(A^{-1},B^{-1})$，$\\det D=\\det A\\det B$，$\\det H=\\det A\\det(B-FA^{-1}C)$",
+          "w1": "$D^{-1}=\\operatorname{diag}(A^{-1},B^{-1})$，$\\det D=\\det A+\\det B$，$\\det H=\\det A+\\det(B-FA^{-1}C)$",
+          "w2": "$D^{-1}=\\operatorname{diag}(B^{-1},A^{-1})$，$\\det D=\\det A\\det B$，$\\det H=\\det D$",
+          "w3": "$D^{-1}=\\operatorname{diag}(A^{-1},B^{-1})$，$\\det D=\\det A\\det B$，$\\det H=\\det A\\det(B+FA^{-1}C)$",
+          "reason": "沿对角块分别求逆并乘回。把 $H$ 的第一块行左乘 $-FA^{-1}$ 加到第二块行，行列式不变，右下块为舒尔补 $B-FA^{-1}C$。令非对角块都为零即得 $\\det D$。"
         },
         {
-          "sc": "求分块上三角矩阵 $U = \\begin{pmatrix} A & C \\\\ O & B \\end{pmatrix}$ 的逆矩阵 $U^{-1}$",
-          "ok": "$U^{-1} = \\begin{pmatrix} A^{-1} & -A^{-1} C B^{-1} \\\\ O & B^{-1} \\end{pmatrix}$，右上块必须严格保序 $-A^{-1} C B^{-1}$",
-          "w1": "$U^{-1} = \\begin{pmatrix} A^{-1} & -B^{-1} C A^{-1} \\\\ O & B^{-1} \\end{pmatrix}$",
-          "w2": "$U^{-1} = \\begin{pmatrix} A^{-1} & C^{-1} \\\\ O & B^{-1} \\end{pmatrix}$",
-          "w3": "$U^{-1} = \\begin{pmatrix} A^{-1} & -C \\\\ O & B^{-1} \\end{pmatrix}$",
-          "reason": "令待求右上块为 $Y$，由 $AY+CB^{-1}=O$ 得 $Y=-A^{-1}CB^{-1}$，顺序不能交换。"
+          "sc": "对 $U=\\begin{pmatrix}A&C\\\\O&B\\end{pmatrix}$，求以 $A$ 为主块的舒尔补 $S$ 和 $U^{-1}$ 的右上块 $Y$，再用 $Y$ 写出逆阵",
+          "ok": "$S=B$，$Y=-A^{-1}CB^{-1}$，逆阵为 $\\begin{pmatrix}A^{-1}&Y\\\\O&B^{-1}\\end{pmatrix}$",
+          "w1": "$S=B$，$Y=-B^{-1}CA^{-1}$，逆阵为 $\\begin{pmatrix}A^{-1}&Y\\\\O&B^{-1}\\end{pmatrix}$",
+          "w2": "$S=B$，$Y=-C$，逆阵为 $\\begin{pmatrix}A^{-1}&Y\\\\O&B^{-1}\\end{pmatrix}$",
+          "w3": "$S=B-C^TA^{-1}C$，$Y=C^{-1}$，逆阵为 $\\begin{pmatrix}A^{-1}&Y\\\\O&S^{-1}\\end{pmatrix}$",
+          "reason": "左下块为零，消元不改变右下块，所以舒尔补为 $B$。乘回后右上块必须是零，解 $AY+CB^{-1}=O$，从左侧乘 $A^{-1}$ 即可。"
         },
         {
           "sc": "检验副对角分块阵 $M = \\begin{pmatrix} O & A \\\\ B & O \\end{pmatrix}$ 乘以其正确逆矩阵 $M^{-1}$ 的分块匹配维度",

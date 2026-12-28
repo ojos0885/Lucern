@@ -381,7 +381,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t03",
-      "name_zh": "由已知特征向量反求未知参数矩阵中的元素及对应特征值",
+      "name_zh": "由特征向量反求矩阵元素与对应特征值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
