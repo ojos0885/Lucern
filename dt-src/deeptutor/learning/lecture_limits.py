@@ -135,6 +135,16 @@ def derivation(cv: dict[str, Any], en: bool) -> tuple[str, str]:
             if en
             else f"被积函数的首项为 {lead}。从 0 积到 $x$，次数增到 {p}，系数也要除以 {p}。"
         )
+        start += (
+            "\n\n"
+            + rf"$$\int_0^x \left({cv['leading_term_latex']}\right)\,dt={term}$$"
+            + "\n\n"
+            + (
+                f"The remaining terms integrate to $o(x^{{{p}}})$."
+                if en
+                else f"余项的积分是 $o(x^{{{p}}})$，不影响这一项的系数。"
+            )
+        )
     else:
         start = (
             f"After cancellation the numerator starts with ${term}$."
@@ -159,6 +169,13 @@ def derivation(cv: dict[str, Any], en: bool) -> tuple[str, str]:
             if en
             else "起初的 $0/0$ 只说明直接代值不能确定极限。若选求导，先检查分母的导数。"
         )
+    tip += (
+        " For L’Hôpital’s rule both functions must be differentiable near zero, excluding zero, "
+        "with nonzero denominator derivative there. Establish the derivative-ratio limit before concluding."
+        if en
+        else " 若用洛必达法则，须先确认分子、分母在零点的去心邻域内可导，分母的导数在那里不为零。"
+        "先求出导数比的极限，再回推原极限。"
+    )
     return f"{start}\n\n{comparison}\n\n{equation}", tip
 
 
@@ -168,6 +185,14 @@ _WRONG_FORM = re.compile(
     r"(?:此时|求导后|求导一次后|导数比|现在)(?:已|已经)?(?:不再是|不是|不属于|不再属于)"
     r"(?:0/0|零比零|\\[dt]?frac00)|"
     r"(?:not|nolonger)(?:of(?:the)?form)?0/0",
+    re.I,
+)
+# A nonzero divisor alone does not justify applying L’Hôpital’s rule.
+_WRONG_HOPITAL = re.compile(
+    r"分母(?:在[^。；，,导]{0,22})?(?:不(?:等于|为)|非|≠|\\neq?)(?:0|零)"
+    r"[，,]?(?:所以|因此|故)?(?:即|就)?(?:可|能|可以)?(?:使用|应用|用)?洛[必比]达"
+    r"|denominator(?:is)?(?:nonzero|notzero|≠0)[,]?(?:so|thus|hence|therefore)"
+    r"(?:we)?(?:can|may)?(?:apply|use)?l['’]?h[oô]pital",
     re.I,
 )
 _VALUE = re.compile(
@@ -184,6 +209,8 @@ def contradicts(text: str, values: dict[str, Any], target: str = "") -> bool:
     if values.get("kind") != "power_limit":
         return False
     compact = re.sub(r"[\s$*]", "", text).replace("−", "-")
+    if _WRONG_HOPITAL.search(compact) or re.search(r"\\ne\^|≠\^|\\int_\{?0\}?\^\{?0\}?=0", compact):
+        return True
     if values["derivative_zero_over_zero"] and _WRONG_FORM.search(
         compact.replace("{", "").replace("}", "")
     ):

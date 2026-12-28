@@ -3552,6 +3552,57 @@ def _compile_deterministic_custom_deck(
             ),
         ]
 
+    cv = facts.computed_values
+    if facts.sympy_verified and cv.get("kind") == "power_limit":
+        p, n = cv["numerator_order"], cv["denominator_power"]
+        intro = "What survives?" if is_en else "代入后为什么还不能算？"
+        middle = "Compare leading terms" if is_en else "把分子的首项写清楚"
+        end = "Check the coefficient" if is_en else "用次数和系数验算"
+        first_cue = (
+            "Direct substitution gives zero over zero. Which term survives in the numerator?"
+            if is_en
+            else "代入零得到零比零。先不求商，看看分子最先留下的是哪一项？"
+        )
+        if cv["integral"]:
+            cue = (
+                "Integrate the leading term. Divide its coefficient by the new power."
+                if is_en
+                else "先积首项。次数增加一，原来的系数还要除以新的次数。"
+            )
+        else:
+            cue = (
+                "Combine the terms before keeping the first nonzero power."
+                if is_en
+                else "先合并同次项，把抵消后的第一个非零项留下。"
+            )
+        if p == n:
+            check = (
+                "The powers match. Read off the coefficient."
+                if is_en
+                else "分子、分母同阶，约去同次幂后看系数。"
+            )
+        else:
+            check = (
+                f"The remaining factor $x^{{{p - n}}}$ tends to zero."
+                if is_en
+                else f"约分后还剩因子 $x^{{{p - n}}}$，它趋于零。"
+            )
+        last = rf"$$\frac{{{cv['numerator_term_latex']}}}{{x^{{{n}}}}} \to {cv['value_latex']}$$"
+        if facts.expressions:
+            intro_md = "$$" + facts.expressions[0] + "$$"
+        frame_specs[0] = ("cf1", "p1_hook", intro, intro_md, first_cue, False, "none")
+        step = 2 if req.pace_mode == "socratic" else 1
+        frame_specs[step] = (f"cf{step + 1}", "p2_build", middle, step_md, cue, True, "none")
+        frame_specs[-1] = (
+            f"cf{len(frame_specs)}",
+            "p3_l0_demo",
+            end,
+            f"{check}\n\n{last}\n\n{pitfall_md}",
+            check,
+            False,
+            "none",
+        )
+
     for idx, (fid, phase, kp_title, md_body, spoken_txt, attach_chart, qc_role) in enumerate(frame_specs, start=1):
         board_id = f"{fid}_board"
         blocks: list[WhiteboardBlock] = [
@@ -3708,12 +3759,15 @@ def _build_director_prompts(
     if facts.computed_values.get("kind") == "power_limit":
         sys_prompt += (
             "\nUse one derivation. Check the form again after differentiating. "
+            "For L’Hôpital, verify differentiability and a nonzero denominator derivative in a punctured "
+            "neighbourhood. Establish the derivative-ratio limit before concluding. Write the integrand and differential. "
             "Respect derivative_zero_over_zero. Compare the actual powers. For an integral "
             "of a leading term a*t^m over [0,x] divided by x^n, the exponent is m+1-n. "
             "Do not extend to unrequested cases. Use the last frame to check this example."
             if is_en
             else "\n只讲一条推导路线。若用洛必达，先验条件，求导后重新代入验型。"
-            "derivative_zero_over_zero 为真表示求导一次后仍是 0/0 型，先求导数比的极限再回推。"
+            "洛必达的条件包括去心邻域内分子与分母可导且分母的导数不为零，写出分母导数并说明它在哪里非零。"
+            "写积分时给全被积函数与微分。derivative_zero_over_zero 为真表示求导一次后仍是 0/0 型，先求导数比的极限再回推。"
             "用题中的实际次数和系数验算。若被积函数首项为 a·t^m，积分后除以 x^n 的幂次是 m+1-n。"
             "末幕用原题反查一个具体易错点，省去题目未要求的分段推广。"
         )

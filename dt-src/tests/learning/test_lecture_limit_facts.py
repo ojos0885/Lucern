@@ -89,6 +89,31 @@ async def test_no_retry_or_contradiction_in_local_integral_walkthrough():
     )
     assert r"\frac{1}{4}" in board and "驻点" not in board
     assert "不是 0/0" not in board and "不再是" not in board
+    assert r"\int_0^x \left(t^{3}\right)\,dt=" in board
+    assert "分母的导数" in board and "去心邻域" in board
+    assert "先求出导数比的极限" in board
+    for lang in ("en", "zh"):
+        for pace in ("socratic", "fast_45s", "standard"):
+            run = lecture._compile_deterministic_custom_deck(
+                req.model_copy(update={"pace_mode": pace, "language": lang}),
+                facts,
+                degraded=True,
+                degraded_reason="no_llm_configured",
+                reasoning_effort_applied="high",
+            )
+            assert len(run.frames) == {"fast_45s": 3, "standard": 4, "socratic": 5}[pace]
+            assert "1/4" not in run.frames[0].narration.spoken_narration_zh
+            assert "先别直接" not in run.frames[0].model_dump_json()
+            assert any(
+                getattr(b, "markdown", "") == "$$" + facts.expressions[0] + "$$"
+                for b in run.frames[0].blocks
+            )
+            assert any(
+                ("denominator derivative" if lang == "en" else "分母的导数") in b.markdown
+                for f in run.frames
+                for b in f.blocks
+                if b.kind == "board_markdown"
+            )
 
 
 @pytest.mark.asyncio
@@ -117,6 +142,13 @@ async def test_generated_frames_cannot_contradict_verified_limit_in_board_or_spe
     assert parse("求导后仍是 0/0，比较分子与分母的首项。", "还不能直接代值。") is not None
     assert parse("此时已不是 0/0，而是可以用等价无穷小拆分。", "") is None
     assert parse("再比较次数。", "求导后不再是零比零型。") is None
+    assert parse("因为分子分母都趋于 0，且分母在 0 附近不为 0，可用洛必达。", "") is None
+    assert parse("分母的导数在去心邻域内不为零，可用洛必达。", "") is not None
+    assert parse("The denominator is nonzero, so apply L’Hôpital.", "") is None
+    assert parse("The denominator derivative is nonzero, so apply L’Hôpital.", "") is not None
+    assert parse(r"$$\ne^{x^2}-1\sim x^2$$", "") is None
+    assert parse(r"$$\int_0^0=0$$", "") is None
+    assert parse("$$\ne^{x^2}-1\\sim x^2\n$$", "") is not None
     assert (
         parse(
             r"$$\frac{\int_0^x f(t)dt}{x^n}=\begin{cases}0,&n>k+1\\ \infty,&n<k+1\end{cases}$$", ""
