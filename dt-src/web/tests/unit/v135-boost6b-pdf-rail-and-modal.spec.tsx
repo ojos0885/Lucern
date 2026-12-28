@@ -578,6 +578,45 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     });
   });
 
+  it.each([
+    ["same-line dollars", "$$", "$$"],
+    ["separate dollars", "$$\n", "\n$$"],
+    ["same-line brackets", "\\[", "\\]"],
+    ["separate brackets", "\\[\n", "\n\\]"],
+  ])("renders the final derivation as display math (%s)", async (_, open, close) => {
+    inlineMathControl.useReal = true;
+    const aligned = String.raw`\begin{aligned}
+\lim_{x\to0}\frac{\int_0^x t^3\,dt}{x^4} &= \lim_{x\to0}\frac{x^4/4}{x^4}\\
+&= \frac14
+\end{aligned}`;
+    const transfer = String.raw`\lim_{x\to0}\frac{x^4/4+O(x^6)}{x^3}=\lim_{x\to0}\left(\frac{x}4+O(x^3)\right)=0`;
+    const markdown = [
+      "### 收束", open + aligned + close, "若分母改为 $x^3$：", open + transfer + close, "再核对阶数。",
+    ].join("\n");
+    const lecture = makeSampleLecture({
+      frames: [{
+        ...makeSampleLecture().frames[0],
+        blocks: [{ id: "cf1_board", kind: "board_markdown", markdown, tone: "neutral" }],
+      }],
+    });
+    render(
+      <CustomLectureHostModal
+        open
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={lecture}
+        useStreaming={false}
+      />,
+    );
+    const board = await screen.findByTestId("custom-lecture-board-cf1_board");
+    const shown = board.cloneNode(true) as HTMLElement;
+    shown.querySelectorAll(".katex").forEach((node) => node.remove());
+    expect(shown.textContent).not.toMatch(/\$\$|\\(?:begin|end|lim|frac|\[|\])/);
+    expect(shown).toHaveTextContent("再核对阶数。");
+    expect(board.querySelectorAll(".katex-display")).toHaveLength(2);
+    expect(board.querySelector(".dt-math-error,.katex-error")).toBeNull();
+  });
+
   it("renders single-newline ### headings/lists without raw hashes, syncs native <dialog> close, retries failed pace, and aborts stale rapid pace switches", async () => {
     const onClose = vi.fn();
     const mdLecture = makeSampleLecture({

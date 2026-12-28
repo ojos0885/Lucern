@@ -415,3 +415,11 @@ test("standalone signs render as math without merging a pair of prices", () => {
   assert.equal(normalizeMathMarkup(signs), signs);
   assert.equal(normalizeMathMarkup("$5-$10"), "\\$5-$10");
 });
+
+test("a multiline display may close on its final expression without swallowing the next one", () => {
+  const expression = "$$\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}$$";
+  assert.equal(normalizeMathMarkup(expression).trim(), expression);
+  assert.equal(normalizeMathMarkup(expression + "\n正文").trim(), expression + "\n正文");
+  const separate = "$$a_1\n\n$$x^2$$";
+  assert.equal(normalizeMathMarkup(separate), "\\$\\$a_1\n\n$$x^2$$");
+});

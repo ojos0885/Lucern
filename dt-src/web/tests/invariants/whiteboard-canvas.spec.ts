@@ -10,6 +10,8 @@ it("uses a complete title and preserves the original formula and method constrai
   for (const prompt of [
     "先给我第一步思路，别直接给最终答案。",
     "请帮我拆题，先别直接给答案。",
+    "请陪我拆题，先别直接给答案。",
+    "带我拆解这道题，只给提示。",
     "\n请只给提示，不要告诉我答案。",
   ]) {
     expect(lectureQuestionStem(formula + prompt)).toBe(formula);

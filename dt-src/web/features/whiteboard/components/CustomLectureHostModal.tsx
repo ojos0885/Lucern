@@ -239,6 +239,12 @@ function splitMdTableRow(line: string): string[] {
   return stripped.split("|").map((cell) => cell.trim());
 }
 
+function boardDisplayClose(line: string): string | null {
+  if (line.startsWith("$$")) return "$$";
+  if (line.startsWith("\\[")) return "\\]";
+  return null;
+}
+
 function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
   const rawLines = (markdown || "").replace(/\r\n/g, "\n").split("\n");
   const blocks: ParsedMdBlock[] = [];
@@ -250,27 +256,28 @@ function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
       idx += 1;
       continue;
     }
-    // Multi-line display math fence: `$$\n...\n$$`
-    if (trimmed.startsWith("$$") && (trimmed === "$$" || !trimmed.slice(2).includes("$$"))) {
-      const firstBody = trimmed.slice(2).trim();
-      const mathLines: string[] = firstBody ? [firstBody] : [];
-      idx += 1;
-      while (idx < rawLines.length) {
-        const cur = rawLines[idx].trim();
-        const closePos = cur.indexOf("$$");
-        if (closePos >= 0) {
-          const before = cur.slice(0, closePos).trim();
-          if (before) mathLines.push(before);
-          idx += 1;
+    // Group the entire equation before parsing line-level Markdown. Keep
+    // trailing text after a closing delimiter, including another expression.
+    const close = boardDisplayClose(trimmed);
+    if (close) {
+      const lines: string[] = [];
+      let rest = trimmed.slice(2);
+      while (true) {
+        const end = rest.indexOf(close);
+        if (end >= 0) {
+          lines.push(rest.slice(0, end));
+          const suffix = rest.slice(end + close.length).trim();
+          if (suffix) rawLines[idx] = suffix;
+          else idx += 1;
           break;
         }
-        mathLines.push(cur);
+        lines.push(rest);
         idx += 1;
+        if (idx >= rawLines.length) break;
+        rest = rawLines[idx].trim();
       }
-      const tex = mathLines.join("\n").trim();
-      if (tex) {
-        blocks.push({ kind: "math_block", tex });
-      }
+      const tex = lines.join("\n").trim();
+      if (tex) blocks.push({ kind: "math_block", tex });
       continue;
     }
     if (/^#{1,4}\s+/.test(trimmed)) {
@@ -327,7 +334,7 @@ function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
       const line = rawLines[idx].trim();
       if (
         !line ||
-        (line.startsWith("$$") && (line === "$$" || !line.slice(2).includes("$$"))) ||
+        boardDisplayClose(line) ||
         /^#{1,4}\s+/.test(line) ||
         /^[-*+]\s+/.test(line) ||
         /^\d+\.\s+/.test(line) ||
