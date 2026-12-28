@@ -839,8 +839,8 @@ def _jp_m4_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         stem_en=f'Neglect air buoyancy. A freely suspended stationary metal block weighs ${g_w}\\text{{ N}}$ in air and reads ${f_show}\\text{{ N}}$ when submerged in water. Buoyant force:',
         correct_zh=f'${f_buoy}\\text{{ N}}$',
         correct_en=f'${f_buoy}\\text{{ N}}$',
-        distractors_zh=[f'${f_show}\\text{{ N}}$', f'${g_w}\\text{{ N}}$', f'$0\\text{{ N}}$'],
-        distractors_en=[f'${f_show}\\text{{ N}}$', f'${g_w}\\text{{ N}}$', f'$0\\text{{ N}}$'],
+        distractors_zh=[f'${f_show}\\text{{ N}}$', f'${g_w}\\text{{ N}}$', '$0\\text{ N}$'],
+        distractors_en=[f'${f_show}\\text{{ N}}$', f'${g_w}\\text{{ N}}$', '$0\\text{ N}$'],
         explanation_zh=solution_zh,
         explanation_en=f'By spring-scale weighing method, $F_B = G - T = {g_w} - {f_show} = {f_buoy}\\text{{ N}}$.',
         misc_codes=('jp_buoyancy_weighing_swap', 'jp_buoyancy_sink_bottom_zero', 'domain_boundary_omitted'),
@@ -1911,7 +1911,7 @@ def _jp_u01_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_si_area_vol_unit_err', 'jp_reading_parallax_div_err', 'formula_misapplied'),
             explanation_zh=f"倒数第二位数字所在数位即分度值所在位：${val_rec:.2f}\\text{{ cm}}$ 中十分位为分度值（$0.1\\text{{ cm}} = 1\\text{{ mm}}$），去掉末位后，${scale_reading:.1f}\\text{{ cm}}$ 是直接读出的部分，末位为估读值。",
             explanation_en=f"The second-to-last digit is the division place ($0.1\\text{{ cm}} = 1\\text{{ mm}}$); ${scale_reading:.1f}\\text{{ cm}}$ is read from the scale.",
-            steps_zh=("锁定记录数值倒数第二位对应的单位量级", "确定分度值为 $0.1\\text{ cm} = 1\\text{ mm}$", f"分离准确值 ${scale_reading:.1f}\\text{{ cm}}$ 与最后一位估读值"),
+            steps_zh=("记录以厘米为单位。先找出最后一位数字所在的数位。", "规范读数中只有末位是估读位。保留分度值对应的那一位时，不把估读位四舍五入进去。", f"分度值是 $0.1\\text{{ cm}}=1\\text{{ mm}}$，直接读出的部分为 ${scale_reading:.1f}\\text{{ cm}}$。"),
         )
     return kc_spec(
         stem_zh=f"用分度值为 $1\\text{{ mm}}$ 的刻度尺测木块长度：木块左端对齐 ${start_cm}.00\\text{{ cm}}$ 刻度线，右端估读为 ${end_cm:.2f}\\text{{ cm}}$（视线垂直尺面并估读到分度值下一位）。木块长度的正确记录是：",
@@ -1982,7 +1982,7 @@ def _jp_u01_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_speed_unit_unconverted', 'formula_misapplied', 'jp_si_area_vol_unit_err'),
         explanation_zh=f"$1\\text{{ m/s}} = 3.6\\text{{ km/h}}$，故 ${v_ms}\\text{{ m/s}} = {v_kmh:g}\\text{{ km/h}}$；行驶 ${t_h}\\text{{ h}}$ 路程 $s = vt = {v_kmh:g}\\times{t_h} = {s_km:g}\\text{{ km}}$。",
         explanation_en=f"Multiply m/s by 3.6 to get {v_kmh:g} km/h, then $s = vt = {s_km:g}$ km.",
-        steps_zh=(f"利用 $1\\text{{ m/s}} = 3.6\\text{{ km/h}}$ 换算得 ${v_kmh:g}\\text{{ km/h}}$", "统一时间单位小时后代入 $s=vt$", f"求得路程 ${s_km:g}\\text{{ km}}$"),
+        steps_zh=("分别把一米和一秒换成千米和小时，写出速度单位之间的进率。", "先统一速度和时间的单位，再用 $s=vt$ 求这段路程。", f"${v_kmh:g}\\text{{ km/h}}$，路程 ${s_km:g}\\text{{ km}}$"),
     )
 
 
@@ -2055,7 +2055,7 @@ def _jp_u02_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_sound_pitch_loud_mix', 'jp_ctrl_var_uncontrolled', 'jp_sound_vacuum_propagate'),
             explanation_zh="在这里，弦的有效振动部分或空气柱变短，频率增大，音调升高；声音的“尖细/低沉”对应音调，“大小/强弱”对应响度。",
             explanation_en="Shorter vibrating lengths vibrate faster (higher frequency), raising pitch.",
-            steps_zh=("判断变化的是振动体长度（影响振动快慢）", "振动快慢→频率→音调", "确认“尖细”指音调变高而非响度变大"),
+            steps_zh=("先看发声部分的长度怎样变化，哪些条件保持不变。", "比较同样长的一段时间内振动的次数。音调和响度分别由什么因素影响？", "在这里，弦的有效振动部分或空气柱变短，频率增大，音调升高；声音的“尖细/低沉”对应音调，“大小/强弱”对应响度。"),
         )
     mode = rng.choice(["拨动同一伸出长度的钢尺，改变拨动幅度", "保持初始振幅大致相同，改变钢尺伸出桌沿的长度"])
     is_amp = "改变拨动幅度" in mode
@@ -2128,7 +2128,7 @@ def _jp_u02_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_echo_roundtrip_half_miss', 'domain_boundary_omitted', 'formula_misapplied'),
         explanation_zh=f"声音往返走过 $2s = vt$，所以单程距离 $s = \\frac{{1}}{{2}}vt = \\frac{{1}}{{2}}\\times 340\\times {t_echo} = {dist}\\text{{ m}}$；这里采用的回声分辨时间约为 $0.1\\text{{ s}}$（$17\\text{{ m}}$）。",
         explanation_en=f"Echo travels round-trip $2s$, so $s = \\frac{{1}}{{2}}(340)({t_echo}) = {dist}$ m; the model uses $\\Delta t \\ge 0.1$ s.",
-        steps_zh=("识别回声路程为往返两倍距离", f"代入 $s = \\frac{{1}}{{2}}vt = {dist}\\text{{ m}}$", "回忆回声分辨阈值 $0.1\\text{ s}$ / $17\\text{ m}$"),
+        steps_zh=("把发声处、山崖和接收处标在同一张草图上。", "将声音的路程与单程距离比较，再检查回声返回的时间间隔是否足够。", f"单程距离为 $340\\times {t_echo}/2={dist}\\text{{ m}}$。按题设近似条件，反射声足够强时，延迟至少 $0.1\\text{{ s}}$ 可与原声分开。"),
     )
 
 
@@ -2233,7 +2233,7 @@ def _jp_u03_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_phase_change_heat_dir', 'jp_white_vapor_gas_err', 'domain_boundary_omitted'),
         explanation_zh="水蒸气在叶面直接转为固态冰晶，凝华放热。" if "白霜" in case[0] else "干冰升华吸热，附近的水蒸气遇冷液化放热，形成雾滴。",
         explanation_en="Frost forms directly from water vapor by deposition, releasing heat." if "白霜" in case[0] else "Dry ice absorbs heat as it sublimes. Cooling causes nearby water vapor to condense and release heat.",
-        steps_zh=("辨认变化前后的物态", "确定对应的物态变化名称", "判定吸放热方向：凝华/液化/凝固放热"),
+        steps_zh=("先认清要解释的是哪种物质，尤其要分清气态的水与可见的小水滴。", "比较这种物质变化前后的状态，再判断能量传递方向。", "水蒸气在叶面直接转为固态冰晶，凝华放热。" if "白霜" in case[0] else "干冰升华吸热，附近的水蒸气遇冷液化放热，形成雾滴。"),
     )
 
 
@@ -2262,7 +2262,7 @@ def _jp_u04_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_rel_motion_ref_swap', 'jp_plane_mirror_size_err', 'domain_boundary_omitted'),
             explanation_zh=f"平面镜远离人移动 $\\Delta d$ 时，像距也增大 $\\Delta d$，故像到人的距离共增大 $2\\Delta d$，像相对人退离速度为 $2v = {2 * v_obj:g}\\text{{ m/s}}$，且像始终与人等大。",
             explanation_en=f"When the mirror shifts $\\Delta d$, object-to-image distance grows by $2\\Delta d$, so speed is $2v = {2 * v_obj:g}$ m/s; size never changes.",
-            steps_zh=("利用“像到镜距离 = 物到镜距离”列总间距 $2d$", f"镜退速度 ${v_obj:g}\\text{{ m/s}}$ 令间距变化率翻倍为 ${2 * v_obj:g}\\text{{ m/s}}$", "牢记平面镜像物永远等大"),
+            steps_zh=("把镜子移动前后的镜面位置都画出来。人相对地面不动。", "分别标出两次成像时像与镜面的距离。求像相对人的速度，应比较哪段距离的变化？", f"平面镜远离人移动 $\\Delta d$ 时，像距也增大 $\\Delta d$，故像到人的距离共增大 $2\\Delta d$，像相对人退离速度为 $2v = {2 * v_obj:g}\\text{{ m/s}}$，且像始终与人等大。"),
         )
     return kc_spec(
         stem_zh=f"身高 ${height:.1f}\\text{{ m}}$ 的同学站在平面镜前 ${d1}\\text{{ m}}$ 处，若他垂直于镜面走近 ${d2}\\text{{ m}}$，则他在镜中所成像的大小及像到镜面的距离变化为：",
@@ -2282,7 +2282,7 @@ def _jp_u04_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_plane_mirror_size_err', 'jp_rel_motion_ref_swap', 'domain_boundary_omitted'),
         explanation_zh=f"平面镜成像特点“等大、等距、正立、虚像”：像的大小始终等于物体自身大小 ${height:.1f}\\text{{ m}}$，不随物距变化（走近显得“变大”只是视角变化错觉）；像到镜面距离等于物距 ${d1 - d2}\\text{{ m}}$。",
         explanation_en=f"Plane mirror images are virtual, upright, same size (${height:.1f}$ m) regardless of distance, and equidistant (${d1 - d2}$ m).",
-        steps_zh=("破除“近大远小”视角错觉，牢记像物等大", f"更新物距为 ${d1}-{d2}={d1-d2}\\text{{ m}}$，像距等于物距", "确认像为正立等大虚像"),
+        steps_zh=("在镜面两侧标出人和像的位置，将物距、像距和像高分开。", "人走近后，重新计算人到镜面的垂直距离。视角改变能否说明像高改变？", f"平面镜成像特点“等大、等距、正立、虚像”：像的大小始终等于物体自身大小 ${height:.1f}\\text{{ m}}$，不随物距变化（走近显得“变大”只是视角变化错觉）；像到镜面距离等于物距 ${d1 - d2}\\text{{ m}}$。"),
     )
 
 
@@ -2310,7 +2310,7 @@ def _jp_u04_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('domain_boundary_omitted', 'jp_convex_lens_focal_err', 'formula_misapplied'),
             explanation_zh=f"成倒立等大实像时 $u = 2f = {2 * f}\\text{{ cm}} \\implies f = {f}\\text{{ cm}}$；当物距变为 ${f - 3}\\text{{ cm}} < f$ 时，成正立、放大的虚像（放大镜原理，虚像无法呈现在光屏上）。",
             explanation_en=f"Same-size real image occurs at $u=2f={2*f}$ cm, giving $f={f}$ cm; at $u={f-3}<f$, an upright virtual image forms.",
-            steps_zh=(f"利用 $u=2f$ 等大实像定出 $f={f}\\text{{ cm}}$", f"比较新物距 ${f - 3}\\text{{ cm}} < f$", "判定正立放大虚像"),
+            steps_zh=("先根据等大实像的条件找出焦距与原物距的关系。", "把新物距和焦距比较，再区分光屏接收与直接观察。", f"成倒立等大实像时 $u = 2f = {2 * f}\\text{{ cm}} \\implies f = {f}\\text{{ cm}}$；当物距变为 ${f - 3}\\text{{ cm}} < f$ 时，成正立、放大的虚像（放大镜原理，虚像无法呈现在光屏上）。"),
         )
     return kc_spec(
         stem_zh=f"已知某凸透镜焦距 $f = {f}\\text{{ cm}}$，将点燃的蜡烛放在距凸透镜 $u = {u}\\text{{ cm}}$ 处，调节光屏直到出现清晰像。此时成像性质及生活应用对应正确的是：",
@@ -2359,7 +2359,7 @@ def _jp_u04_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_myopia_hyperopia_lens_swap', 'jp_lens_dynamic_dir_err', 'jp_convex_lens_focal_err'),
             explanation_zh="近视眼镜是凹透镜（对光线有发散作用，推迟会聚，像向后移故光屏需远离透镜）；远视镜片是凸透镜（提前会聚，像向前移故光屏需靠近透镜）。",
             explanation_en="Concave myopia glasses diverge rays (image shifts farther); convex hyperopia glasses converge rays (image shifts closer).",
-            steps_zh=("确定眼镜属于凹透镜（发散）还是凸透镜（会聚）", "判断光路提前会聚还是推迟会聚", "决定光屏靠近或远离透镜"),
+            steps_zh=("观察附加镜片使同一束入射光会聚得更快还是更慢。", "在物距不变且仍成实像时，对照新旧会聚点的位置确定光屏移动方向。", "光屏应远离凸透镜向右移" if is_conc else "光屏应靠近凸透镜向左移"),
         )
     ans = "相对眼轴长度折光过强，像成在视网膜前方；需戴凹透镜发散矫正" if is_myopia else "相对眼轴长度折光过弱，像成在视网膜后方；需戴凸透镜会聚矫正"
     wrong = "晶状体太薄像在视网膜后方；需戴凸透镜" if is_myopia else "晶状体太厚像在视网膜前方；需戴凹透镜"
@@ -2381,7 +2381,7 @@ def _jp_u04_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_myopia_hyperopia_lens_swap', 'jp_lens_converge_diverge_err', 'domain_boundary_omitted'),
         explanation_zh="看远处且调节放松时，近视眼的眼轴偏长或折光过强，焦点落在视网膜前，可用凹透镜矫正。远视眼的眼轴偏短或折光过弱，焦点偏后，可用凸透镜矫正。老视主要是年龄增长导致调节能力下降，和远视成因有别。",
         explanation_en="Myopia focuses light in front of the retina (needs concave diverging lens); hyperopia behind (convex lens). Presbyopia is an age-related decrease in accommodation.",
-        steps_zh=(f"判断{eye}折光强弱与像在视网膜前/后位置", "回忆凹透镜发散、凸透镜会聚光路特点", "匹配正确矫正眼镜"),
+        steps_zh=("比较眼睛放松时平行光会聚的位置和视网膜的位置。", "若要使会聚点移到视网膜上，需要入眼前的光束更会聚，还是更发散？", ans),
     )
 
 
@@ -2409,7 +2409,7 @@ def _jp_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_balance_nut_dir_swap', 'jp_reading_parallax_div_err', 'formula_misapplied'),
             explanation_zh=f"天平平衡恒有“左盘质量 = 右盘质量 + 游码示数”。放反后左盘是砝码，故 $m_\\text{{物}} = m_\\text{{码}} - m_\\text{{游}} = {sum(weights)} - {rider:.1f} = {sum(weights) - rider:.1f}\\text{{ g}}$。",
             explanation_en=f"Balance equation: $m_\\text{{left}} = m_\\text{{right}} + m_\\text{{rider}}$, so $m_\\text{{obj}} = {sum(weights)} - {rider:.1f} = {sum(weights) - rider:.1f}$ g.",
-            steps_zh=("写出通用平衡式：左盘 = 右盘 + 游码", f"代入得 {sum(weights)} = m_物 + {rider:.1f}", f"反解得 {sum(weights) - rider:.1f} g"),
+            steps_zh=("先确认天平已调平，再辨认砝码和物体各在哪个托盘。", "游码右移的效果相当于给右盘加砝码。用克作单位列出两盘的平衡关系。", f"天平平衡恒有“左盘质量 = 右盘质量 + 游码示数”。放反后左盘是砝码，故 $m_\\text{{物}} = m_\\text{{码}} - m_\\text{{游}} = {sum(weights)} - {rider:.1f} = {sum(weights) - rider:.1f}\\text{{ g}}$。"),
         )
     return kc_spec(
         stem_zh=f"使用已调平的托盘天平按“左物右码”称量矿石质量：右盘所加砝码有 {'、'.join(f'${w}\\text{{ g}}$' for w in weights)}，标尺分度值为 $0.2\\text{{ g}}$，游码左侧边缘对齐 ${rider:.1f}\\text{{ g}}$ 刻度线，横梁平衡。矿石质量为：",
@@ -2480,7 +2480,7 @@ def _jp_u05_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_density_mass_unit_mix', 'formula_misapplied', 'jp_si_area_vol_unit_err'),
         explanation_zh=f"$1\\text{{ g/cm}}^3 = 10^3\\text{{ kg/m}}^3$，故 ${rho_gcm3}\\text{{ g/cm}}^3 = {rho_kgm3}\\text{{ kg/m}}^3$；质量 $m = \\rho V = {rho_gcm3}\\times{vol_cm3} = {mass_g}\\text{{ g}}$。",
         explanation_en=f"$1\\text{{ g/cm}}^3 = 1000\\text{{ kg/m}}^3 \\implies {rho_kgm3}\\text{{ kg/m}}^3$; $m = \\rho V = {mass_g}$ g.",
-        steps_zh=(f"乘以进率 $10^3$ 得 ${rho_kgm3}\\text{{ kg/m}}^3$", "同用 $\\text{g/cm}^3$ 与 $\\text{cm}^3$ 相乘得克", f"算出 $m = {mass_g}\\text{{ g}}$"),
+        steps_zh=("一克换成千克，分母中的一立方厘米也要换成立方米。", "可先用克和立方厘米算质量，再用国际单位制复核。", f"${rho_kgm3}\\text{{ kg/m}}^3$，质量 ${mass_g}\\text{{ g}}$"),
     )
 
 
@@ -2509,7 +2509,7 @@ def _jp_u05_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_density_exp_order_bias', 'domain_boundary_omitted', 'jp_formula_causal_reverse'),
             explanation_zh="由 $\\rho = m/V$ 逐项定性判定误差方向：使用原有全部盐水的质量时，挂壁使 $V_\\text{测}$ 偏小故 $\\rho$ 偏大；俯视量筒读数偏大（高估 $V_2$）使 $V_\\text{石}$ 偏大故 $\\rho$ 偏小。",
             explanation_en="Track whether $m$ or $V$ is biased in $\\rho = m/V$: sticky residue lowers $V$ (raises $\\rho$); looking down over-reads $V$ (lowers $\\rho$).",
-            steps_zh=("锁定出现偏差的是质量 $m$ 还是体积 $V$", "判断该量测量值比真实值偏大还是偏小", "代入 $\\rho = m/V$ 得出结果"),
+            steps_zh=("先核对天平称得的质量和量筒量得的体积是否对应同一份物质。", "检查转移液体时有无残留，或画出读液面时的视线。用密度公式判断误差传到结果后偏向哪边。", case_liq[1]),
         )
     case = rng.choice(["先用量筒排水测矿石体积，再带着表面附着的水称质量", "量筒内水未完全淹没矿石就读体积"])
     is_wet = "排水" in case
@@ -2561,7 +2561,7 @@ def _jp_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_balance_scale_mass_err', 'jp_gravity_dir_mass_mix', 'jp_si_area_vol_unit_err'),
             explanation_zh=f"质量不随地理位置改变：$m = G/g = {G_earth}/10 = {m}\\text{{ kg}}$；月球重力约为地球上的 $1/6$，即 ${fmt_frac(Fraction(G_earth, 6))}\\text{{ N}}$。",
             explanation_en=f"Mass $m={m}$ kg is invariant; Moon weight is about $G_\\text{{Earth}}/6 = {fmt_frac(Fraction(G_earth, 6))}$ N.",
-            steps_zh=(f"先用地球重力求质量 $m = {G_earth}/10 = {m}\\text{{ kg}}$", "确认质量与位置无关，登月不变", "按 $1/6$ 求月球重力"),
+            steps_zh=("先根据地球上的重力和当地的 $g$ 求质量。", "物体移到月球后，物质的多少和单位质量受到的重力分别怎样变化？", f"质量 ${m}\\text{{ kg}}$，月球重力约 ${fmt_frac(Fraction(G_earth, 6))}\\text{{ N}}$"),
         )
     return kc_spec(
         stem_zh=f"取 $g = 10\\text{{ N/kg}}$，质量为 ${m}\\text{{ kg}}$ 的物体所受重力大小及其与质量的关系分别是：",
@@ -2581,7 +2581,7 @@ def _jp_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_balance_scale_mass_err', 'formula_misapplied', 'jp_gravity_dir_mass_mix'),
         explanation_zh=f"重力 $G = mg = {m}\\times 10 = {G}\\text{{ N}}$，方向竖直向下。在同一地点，重力与质量成正比。改变地点可能改变重力，但不改变物体的质量。",
         explanation_en=f"$G = mg = {G}$ N; at fixed $g$, weight is proportional to mass. Moving to a different location leaves mass unchanged.",
-        steps_zh=(f"用 $G=mg$ 算出 ${G}\\text{{ N}}$", "注意重力单位是牛顿（N）而非 kg", "比较同一地点的重力和质量，再考虑换地点时哪个量改变"),
+        steps_zh=("先分清题目给的是质量还是重力，写出本地的 $g$。", "保持地点不变，比较单位质量受到的重力。最后检查结果的单位。", f"$G = {G}\\text{{ N}}$；物体所受重力跟它的质量成正比"),
     )
 
 
@@ -2607,7 +2607,7 @@ def _jp_u06_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_action_reaction_vs_balance', 'jp_inertia_speed_depend', 'jp_gravity_dir_mass_mix'),
             explanation_zh="相互作用力作用在两个互为施力/受力的不同物体上（如压桌面与支物体）；一切物体任何状态下都有惯性；静止时支持力等于重力。",
             explanation_en="Action-reaction pairs act on two different interacting bodies; inertia exists at rest as well as in motion.",
-            steps_zh=("区分“同物”（平衡力）与“异物互施”（相互作用力）", "确认静止物体依然具有惯性", "核对重力与压力的施力者和受力者"),
+            steps_zh=("把接触处的两个物体分开，各画出对方施加的力。", "检查这一对力的施力物体与受力物体是否互换。惯性属于物体的性质。", "物体对桌面的压力和桌面对物体的支持力是一对相互作用力，两者永远同时产生、等大反向"),
         )
     return kc_spec(
         stem_zh=f"关于“{obj}”所涉及的受力分析，下列哪一组力构成一对平衡力？",
@@ -2627,7 +2627,7 @@ def _jp_u06_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_action_reaction_vs_balance', 'jp_gravity_dir_mass_mix', 'jp_inertia_force_miscon'),
         explanation_zh="一对平衡力必须“同物、等大、反向、共线”。物体给桌面的压力作用在桌面上。物体的重力来自地球，支持力来自桌面，惯性不会额外施力。",
         explanation_en="Balanced forces act on the SAME object; action-reaction pairs act on TWO different objects.",
-        steps_zh=("用“是否作用在同一物体上”快速排查", "物体受到的重力和支持力都作用在该物体上", "给每个力找出真正的施力者，惯性是物体的性质"),
+        steps_zh=("只给静止在桌上的物体画受力图，标出每个力的施力物体。", "平衡力必须作用在同一物体上，还要核对大小、方向和作用线。", "物体受到的重力与桌面给它的支持力等大、反向且共线。物体对桌面的压力作用在桌面上，不能画在物体的受力图里。"),
     )
 
 
@@ -2640,7 +2640,7 @@ def _jp_u06_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         f_inc = f_k + 8
         return kc_spec(
             stem_zh=f"用 ${f_k}\\text{{ N}}$ 的水平拉力拉着木块在水平木板上做匀速直线运动，水平方向只计拉力与摩擦力。若瞬间把水平拉力增大到 ${f_inc}\\text{{ N}}$（接触面与木块重力均未改变，忽略速度对滑动摩擦力的影响），在木块加速滑行过程中木块受到的滑动摩擦力大小为：",
-            stem_en=f"Assume speed-independent kinetic friction. On a fixed level board a block slides at constant speed. Only friction and a horizontal pull act along its path. The pull is ${f_k}\\text{{ N}}$. Increasing the pull in the same direction, with the surfaces unchanged, to ${f_inc}\\text{{ N}}$ changes kinetic friction to:",
+            stem_en=f"Assume speed-independent kinetic friction. On a fixed level board a block slides at constant speed. Only friction and a horizontal pull act along its path. The pull is ${f_k}\\text{{ N}}$. The pull is increased in the same direction, with the surfaces unchanged, to ${f_inc}\\text{{ N}}$. What is the magnitude of kinetic friction during the resulting acceleration?",
             correct_zh=f"${f_k}\\text{{ N}}$",
             correct_en=f"${f_k}\\text{{ N}}$",
             distractors_zh=[
@@ -2655,8 +2655,8 @@ def _jp_u06_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ],
             misc_codes=('jp_static_fric_vs_push', 'jp_action_reaction_vs_balance', 'formula_misapplied'),
             explanation_zh=f"匀速滑行时二力平衡得出 $f_\\text{{滑}} = {f_k}\\text{{ N}}$；拉力增为 ${f_inc}\\text{{ N}}$ 后物体做加速运动，但压力和接触面粗糙程度均不变，滑动摩擦力仍为 ${f_k}\\text{{ N}}$。",
-            explanation_en=f"At constant speed $f_k = {f_k}$ N; changing pull or speed leaves normal force and roughness unchanged, so $f_k$ stays ${f_k}$ N.",
-            steps_zh=(f"由初始匀速确定 $f_\\text{{滑}} = {f_k}\\text{{ N}}$", "检查压力和粗糙程度是否改变（未变）", f"结论：滑动摩擦力仍为 ${f_k}\\text{{ N}}$"),
+            explanation_en=f"At constant speed the two horizontal forces balance. The stronger pull changes neither the normal force nor the surfaces, so kinetic friction stays at ${f_k}$ N.",
+            steps_zh=("用匀速阶段的受力平衡确定原来的滑动摩擦力。", "拉力改变后，支持力和接触面的粗糙程度是否改变？加速时还能用水平二力平衡吗？", f"依题设滑动摩擦力仍为 ${f_k}\\text{{ N}}$。增加的拉力使合力不再为零。"),
         )
     return kc_spec(
         stem_zh=f"某同学用 ${push1}\\text{{ N}}$ 的水平推力推水平地面上的大木箱，木箱静止未动；改用 ${push2}\\text{{ N}}$ 的水平推力时木箱仍未推动。水平方向只考虑推力和地面摩擦力。这两种情况下木箱受到地面的静摩擦力大小分别为：",
@@ -2676,7 +2676,7 @@ def _jp_u06_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_static_fric_vs_push', 'jp_kinetic_fric_speed_area', 'jp_action_reaction_vs_balance'),
         explanation_zh=f"木箱均处于静止平衡状态，水平方向合外力为零，故这两次静摩擦力分别与水平推力二力平衡：$f_1 = {push1}\\text{{ N}}, f_2 = {push2}\\text{{ N}}$。",
         explanation_en=f"Since the crate stays at rest, horizontal equilibrium forces $f = F_\\text{{push}}$ in both cases: ${push1}$ N and greater than ${push2}$ N.",
-        steps_zh=("看到“未推动/静止”立刻判定受力平衡", f"两次静摩擦力均分别等于推力 ${push1}\\text{{ N}}$、${push2}\\text{{ N}}$", "破除“推不动是因为摩擦大于推力”错觉"),
+        steps_zh=("分别画出两次推箱时的水平受力图，注意两次的运动状态。", "每一次静止时水平方向的合力应为多少？判定实际摩擦力前，先区分它和最大静摩擦力。", f"木箱均处于静止平衡状态，水平方向合外力为零，故这两次静摩擦力分别与水平推力二力平衡：$f_1 = {push1}\\text{{ N}}, f_2 = {push2}\\text{{ N}}$。"),
     )
 
 
@@ -2858,7 +2858,7 @@ def _jp_u07_t03_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_vessel_shape_force_mix', 'jp_liquid_pressure_area', 'jp_liquid_depth_from_bottom'),
             explanation_zh="同种液体等深度时由 $p = \\rho gh$ 知底面压强相等；又因底面积 $S$ 相同，由 $F = pS$ 知水对容器底的压力也全部相等（与容器装水总重力无关）。",
             explanation_en="Same liquid and depth gives equal $p = \\rho gh$; equal base $S$ then gives equal bottom force $F = pS$.",
-            steps_zh=("先用 $p = \\rho gh$ 判三容器底面压强相等", "再用 $F = pS$ 判底面压力也相等", "破除“装水重越多底面压力越大”错觉"),
+            steps_zh=("先在液面与各自的容器底之间画出竖直的深度线。", "由液体密度和深度比较底面所受的液体压强，再检查底面积是否相同。", "同种液体等深度时由 $p = \\rho gh$ 知底面压强相等；又因底面积 $S$ 相同，由 $F = pS$ 知水对容器底的压力也全部相等（与容器装水总重力无关）。"),
         )
     ans = "液体对容器底的压力 $F < G_\\text{液}$" if is_wide_top else "液体对容器底的压力 $F > G_\\text{液}$"
     wrong = "液体对容器底的压力 $F > G_\\text{液}$" if is_wide_top else "液体对容器底的压力 $F < G_\\text{液}$"
@@ -2905,7 +2905,7 @@ def _jp_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_pressure_gauge_u_conn', 'jp_ctrl_var_uncontrolled', 'jp_liquid_pressure_area'),
             explanation_zh="使用前 U 形管若不等高说明膜盒内外气压可能不等，应拆下软管重装使其通大气自然平齐；下移深度增大时 $p = \\rho gh$ 增大，高度差变大。",
             explanation_en="Re-seat tubing to equalize internal pressure to atmosphere; increasing depth raises $p = \\rho gh$.",
-            steps_zh=("拆下软管重装调平 U 形管初值", "探头下移使深度 $h$ 增大", "确认液体压强随深度增加而增大"),
+            steps_zh=("探头尚在空气中，先检查压强计的两端是否都与大气等压。", "怎样让软管中的空气与外界重新相通？调平后再根据深度与液体压强的关系判断。", "先取下软管重新安装使液面相平；下移时高度差增大"),
         )
     var = rng.choice(["只把金属盒探头在同一深度旋转不同朝向", "保持深度和朝向不变，把清水换成浓盐水"])
     is_dir = "旋转" in var
@@ -2977,7 +2977,7 @@ def _jp_u07_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_pressure_gauge_u_conn', 'jp_liquid_pressure_area', 'jp_atm_exist_suction_err'),
         explanation_zh="同种静止液体下部连通，同一水平面的压强相等。上方气压相等时，液面相平。敞口容器都通大气，锅炉水位计则与锅炉上部气室相通。",
         explanation_en="Equal pressures on top of the same connected liquid at rest give equal levels. A boiler gauge also shares the gas pressure above the water.",
-        steps_zh=("核查下部是否连通", "检查两侧液面气压和液体密度是否相同", "在液体静止时比较液面高度"),
+        steps_zh=("检查底部是否连通，液体是否静止。", "比较两侧液面上的气压和液柱密度，再从同一水平面的压强关系判断。", "下端连通，液面上方气压相等时，同种均匀液体静止后各部分液面相平"),
     )
 
 
@@ -3004,7 +3004,7 @@ def _jp_u07_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_si_area_vol_unit_err', 'jp_atm_exist_suction_err', 'jp_inertia_force_miscon'),
             explanation_zh=f"$S = {area_cm2}\\times 10^{{-4}}\\text{{ m}}^2$，压力 $F = p_0 S = 1.0\\times 10^5 \\times {area_cm2 * 1e-4:g} = {f_max}\\text{{ N}}$；此处的“吸附”来自外界大气压强把吸盘紧压在墙面上。",
             explanation_en=f"$F = p_0 S = {f_max}$ N; external air pressure pushes the cup onto the wall.",
-            steps_zh=(f"换算吸盘面积 ${area_cm2}\\text{{ cm}}^2 = {area_cm2 * 1e-4:g}\\text{{ m}}^2$", f"代入 $F = p_0 S = {f_max}\\text{{ N}}$", "明确是外界大气压推压而非“真空吸力”"),
+            steps_zh=(f"换算吸盘面积 ${area_cm2}\\text{{ cm}}^2 = {area_cm2 * 1e-4:g}\\text{{ m}}^2$", "用内外压强差乘有效面积。想一想，哪一侧的空气在施力？", f"真空侧的气压按零计。外界大气压产生的法向压力为 $p_0 S={f_max}\\text{{ N}}$，方向指向墙面。"),
         )
     phenom = rng.choice(["覆杯实验中杯口密封，倒置后纸片和杯中水都不掉落", "用吸管把敞口杯中的牛奶吸入口中"])
     return kc_spec(
@@ -3025,7 +3025,7 @@ def _jp_u07_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_si_area_vol_unit_err', 'jp_solid_pressure_area_err', 'jp_atm_exist_suction_err'),
         explanation_zh="覆杯时纸片密封杯口，外侧空气向上的压力能托住纸片和水。用吸管时管内气压降低，杯中液面上方的空气把液体压入管内。两例都要比较内外压强。",
         explanation_en="Atmospheric pressure supports the card under the inverted glass and raises milk when pressure in a straw is reduced.",
-        steps_zh=("破除“吸力”前概念，改用内外压强差分析", "确认外界大气压把液体/纸片托住或压上", "识记 $1$ 标准大气压 $\\approx 1.013\\times 10^5\\text{ Pa}$"),
+        steps_zh=("找出外界空气在哪里施加压力，在图中标明方向。", "若两侧压强相同，原来的现象还能保持吗？检查选项中的压强单位和数量级。", "外界空气从压强较大的一侧施压。一个标准大气压约为 $1.013\\times10^5\\text{ Pa}$。"),
     )
 
 
@@ -3075,7 +3075,7 @@ def _jp_u07_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_atm_torricelli_tilt_err', 'jp_liquid_depth_from_bottom', 'jp_pressure_gauge_u_conn'),
         explanation_zh="由 $p_0 = \\rho_{\\text{水银}}gh$ 可知，水银柱**竖直高度** $h$ 在同一地点只取决于外部大气压 $p_0$ 与液体密度，与玻璃管粗细、倾斜角度、上提/下压深度均无关。",
         explanation_en="Since $p_0 = \\rho g h$, vertical column height $h$ is independent of tube tilt, diameter, or submergence depth.",
-        steps_zh=("写出原理公式 $p_0 = \\rho_\\text{Hg} g h$", "确认“倾斜变长的是柱长而非竖直高度”", "判定在题设条件下，竖直高度差 $760\\text{ mm}$ 不变"),
+        steps_zh=("水银静止后，在管内找到与槽内自由液面等高的位置，比较两处压强。", "公式 $p_0=\\rho g h$ 中的 $h$ 是沿管的长度还是竖直高度差？检查操作改变了哪些量。", "判定在题设条件下，竖直高度差 $760\\text{ mm}$ 不变"),
     )
 
 
@@ -3104,7 +3104,7 @@ def _jp_u07_t07_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_bernoulli_flow_p_invert', 'jp_atm_exist_suction_err', 'jp_solid_pressure_area_err'),
             explanation_zh="根据实测静压比较两侧压力。人偶外侧压力较大，合力指向车侧。机翼下方压力较大，合力向上。真实列车周围的气流随位置和时刻变化，机翼上下的气流也不必同时到达后缘。",
             explanation_en="Compare measured pressures. The net push is toward the train or upward on the wing. Real flows vary, and air parcels need not meet again at the trailing edge.",
-            steps_zh=("找出两侧流速快慢对比", "核对题中静压差", "判定压力差方向（高压→低压）"),
+            steps_zh=("根据实测数据找出两侧静压的高低，标出两侧压力的方向。", "有效面积相同，比较压力大小。两侧压力能否相互抵消？", case_b[1]),
         )
     scene = rng.choice(["向两张自然下垂的白纸中间吹气", "用倒置漏斗演示乒乓球悬停，稳定气流经过球和漏斗之间的窄缝"])
     ans = "外侧较高的气压使两张纸向中间靠拢" if "白纸" in scene else "球上方较低的静压使上下压力差能够托住球"
@@ -3126,7 +3126,7 @@ def _jp_u07_t07_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_bernoulli_flow_p_invert', 'jp_atm_exist_suction_err', 'jp_solid_pressure_area_err'),
         explanation_zh="在这个装置中，缝隙处流速较大、静压较小，外侧或下方的较大气压把纸或球压向低压高速区。",
         explanation_en="Here the fast flow in the gap has lower measured static pressure, creating a net push from slower high-pressure ambient air.",
-        steps_zh=("比较吹气区域与周围静止空气的流速大小", "核对题中静压差", "由高压指向低压判定合力方向与运动结果"),
+        steps_zh=("先在物体两侧标出气流方向，找出给定的流速和静压条件。", "在图上标出空气压向物体的方向。考虑形状和位置，哪一侧的压力作用更强？", ans),
     )
 
 
@@ -3206,7 +3206,7 @@ def _jp_u07_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_buoyancy_v_disp_mix', 'jp_inertia_force_miscon', 'formula_misapplied'),
             explanation_zh=f"漂浮时浮力等于重力 ${f_alc:g}\\text{{ N}}$。由浮力除以酒精密度和 $g$ 的乘积，得到浸入体积 ${v_sub}\\text{{ cm}}^3$。露出部分为 ${v_tot}-{v_sub}={v_tot-v_sub}\\text{{ cm}}^3$。",
             explanation_en=f"Floating gives $F_b={f_alc:g}$ N, thus $V_{{sub}}=F_b/(800\\times10)={v_sub*1e-6:g}$ m³. Subtract the submerged volume to get ${v_tot-v_sub}$ cm³ exposed.",
-            steps_zh=("先在漂浮状态下列二力平衡", "根据排开酒精的重量算出浸入体积", "统一单位，用总体积减去浸入体积"),
+            steps_zh=("先在漂浮状态下列二力平衡", "根据排开酒精的重量算出浸入体积", f"$V_\\text{{露}} = {v_tot - v_sub}\\text{{ cm}}^3$，$F_\\text{{浮}} = {f_alc:g}\\text{{ N}}$"),
         )
     return kc_spec(
         stem_zh=f"一体积为 $V_\\text{{物}} = {v_obj}\\text{{ cm}}^3$ 的木块漂浮在水面上，此时有一半体积露出水面（取 $\\rho_\\text{{水}} = 1.0\\times 10^3\\text{{ kg/m}}^3, g = 10\\text{{ N/kg}}$）。则木块排开水的体积与所受浮力分别是：",
@@ -3226,7 +3226,7 @@ def _jp_u07_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_buoyancy_v_disp_mix', 'jp_si_area_vol_unit_err', 'formula_misapplied'),
         explanation_zh=f"“一半露出水面”说明浸入水中的 $V_\\text{{排}} = {v_disp}\\text{{ cm}}^3 = {v_disp * 1e-6:g}\\text{{ m}}^3$（非物体总体积 $V_\\text{{物}}$），故 $F_\\text{{浮}} = \\rho_\\text{{水}} g V_\\text{{排}} = {f_buoy:g}\\text{{ N}}$。",
         explanation_en=f"Half exposed means $V_\\text{{disp}} = {v_disp}\\text{{ cm}}^3 = {v_disp*1e-6:g}\\text{{ m}}^3$, so $F_b = \\rho g V_\\text{{disp}} = {f_buoy:g}$ N.",
-        steps_zh=("注意题干是“露出”还是“浸入”，确定 $V_\\text{排}$", f"把 ${v_disp}\\text{{ cm}}^3$ 乘 $10^{{-6}}$ 换算为 $\\text{{m}}^3$", f"代入阿基米德原理得 ${f_buoy:g}\\text{{ N}}$"),
+        steps_zh=("区分总体积、露出水面的体积和排开水的体积。", "将排水体积由立方厘米换为立方米后，用 $F_\\text{浮}=\\rho_\\text{水}g V_\\text{排}$ 计算。", f"$V_\\text{{排}} = {v_disp}\\text{{ cm}}^3$，$F_\\text{{浮}} = {f_buoy:g}\\text{{ N}}$"),
     )
 
 
@@ -3252,7 +3252,7 @@ def _jp_u07_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_buoyancy_v_disp_mix', 'jp_buoyancy_sink_bottom_zero', 'jp_float_sink_density_err'),
             explanation_zh="沉底时 $F_\\text{浮} < G$；悬浮和漂浮均为二力平衡态，均满足 $F_\\text{浮} = G = 0.55\\text{ N}$，虽然漂浮时 $V_\\text{排}$ 减小但盐水密度增大使乘积不变。",
             explanation_en="At rest on the bottom, $F_b < G$; both suspension and floating balance weight ($F_b = G = 0.55$ N).",
-            steps_zh=("沉底：支持力分担重力，故 $F_\\text{浮} < G$", "悬浮与漂浮均只受重力与浮力二力平衡：$F_\\text{浮} = G$", "排查错误比较关系"),
+            steps_zh=("给三种状态分别画出受力图，确定是否有容器底的支持力。", "静止时各个向上的力合计都要平衡重力。哪些状态完全靠浮力平衡重力？", "$F_\\text{沉底} < F_\\text{悬浮} = F_\\text{漂浮} = 0.55\\text{ N}$"),
         )
     return kc_spec(
         stem_zh=f"将一均质不吸水实心块（密度 ${rho_obj}\\times 10^3\\text{{ kg/m}}^3$）按压浸没在密度为 ${rho_liq}\\times 10^3\\text{{ kg/m}}^3$ 的足量均匀液体中，在不接触容器处从静止释放，忽略吸水和空气浮力，关于松手瞬间及静止最终状态判定正确的是：",
@@ -3272,7 +3272,7 @@ def _jp_u07_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_float_sink_density_err', 'jp_buoyancy_sink_bottom_zero', 'jp_buoyancy_v_disp_mix'),
         explanation_zh=f"比较密度（单位均为千克每立方米），${rho_obj}\\times10^3 < {rho_liq}\\times10^3$，浸没时 $F_\\text{{浮}} > G$ 必上浮；露出液面 $V_\\text{{排}}$ 减小直到 $F_\\text{{浮}}' = G$ 静止漂浮（悬浮需 $\\rho_\\text{{物}} = \\rho_\\text{{液}}$）。",
         explanation_en="Solid object with $\\rho_\\text{obj} < \\rho_\\text{liq}$ rises and floats; suspension requires equal densities.",
-        steps_zh=(f"比较同一密度单位下的数值 {rho_obj} 与 {rho_liq}（均按克每立方厘米计）", "判定上浮直至漂浮，区别于“悬浮”", "明确静止漂浮后满足 $F_\\text{浮}' = G$"),
+        steps_zh=("比较物体与液体的密度，先按完全浸没的体积计算排液的质量。", "由刚释放时的合力方向判断运动趋势，再检查露出液面后排液体积怎样变化。", "松手瞬间 $F_\\text{浮} > G$ 故上浮，最终漂浮在液面上"),
     )
 
 
@@ -3320,7 +3320,7 @@ def _jp_u07_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_float_sink_density_err', 'jp_buoyancy_sink_bottom_zero', 'jp_buoyancy_weighing_swap'),
         explanation_zh=f"沉底物体完全浸没，$V_\\text{{排}} = V_\\text{{物}}$，故 $F_\\text{{浮}} = \\frac{{\\rho_\\text{{水}}}}{{\\rho_\\text{{物}}}}G = {f_b:g}\\text{{ N}}$；由三力平衡 $F_\\text{{浮}} + F_N = G$ 得支持力 $F_N = {f_n:g}\\text{{ N}}$（水能到达下表面是这里使用排水体积计算浮力的前提）。",
         explanation_en=f"Submerged on bottom: $F_b = G/(\\rho_\\text{{obj}}/\\rho_\\text{{w}}) = {f_b:g}$ N, and $F_N = G - F_b = {f_n:g}$ N.",
-        steps_zh=("确认下表面有水且接触面积可忽略", f"由密度比算出 $F_\\text{{浮}} = G/{rho_ratio:g} = {f_b:g}\\text{{ N}}$", f"用 $F_\\text{{浮}}+F_N=G$ 求得 $F_N = {f_n:g}\\text{{ N}}$"),
+        steps_zh=("确认下表面有水且接触面积可忽略", "由密度比求浸没时排开水的重力，再列物体在竖直方向的平衡方程。", f"$F_\\text{{浮}} = {f_b:g}\\text{{ N}}$，$F_N = {f_n:g}\\text{{ N}}$"),
     )
 
 
@@ -3370,7 +3370,7 @@ def _jp_u07_t11_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_hydrometer_scale_dir_err', 'jp_float_sink_density_err', 'jp_buoyancy_v_disp_mix'),
         explanation_zh="同一支密度计始终漂浮，故 $F_\\text{浮} = G$ 恒定不变。由 $G = \\rho_\\text{液} g S h_\\text{浸}$ 得 $h_\\text{浸} = \\frac{G}{\\rho_\\text{液}gS}$（与 $\\rho$ 成反比）：密度越大浸入越浅，故刻度“上小下大”且上疏下密不均匀。",
         explanation_en="Floating means $F_b = G$ is constant, so submerged depth $h \\propto 1/\\rho$: readings increase downward non-uniformly.",
-        steps_zh=("由“始终漂浮”锁定 $F_\\text{浮} = G$ 恒定", "由 $h_\\text{浸} \\propto 1/\\rho_\\text{液}$ 推知密度大时浸得浅", "确认刻度“上小下大”且反比不均匀"),
+        steps_zh=("同一支密度计在两种液体中均竖直漂浮。比较两次排开液体的质量。", "从密度计底端向上量浸入长度。液体密度改变时，液面与哪一条刻度对齐？", "同一支密度计始终漂浮，故 $F_\\text{浮} = G$ 恒定不变。由 $G = \\rho_\\text{液} g S h_\\text{浸}$ 得 $h_\\text{浸} = \\frac{G}{\\rho_\\text{液}gS}$（与 $\\rho$ 成反比）：密度越大浸入越浅，故刻度“上小下大”且上疏下密不均匀。"),
     )
 
 
@@ -3430,7 +3430,7 @@ def _jp_u07_t12_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_ice_melt_level_err', 'jp_balance_scale_mass_err', 'jp_buoyancy_v_disp_mix'),
         explanation_zh="统一比较熔化前总 $V_\\text{排}$ 与熔化后冰化水体积加杂质沉底/漂浮排水体积：$V_\\text{前}=G_\\text{总}/(\\rho_\\text{液}g)$。纯冰在纯水中熔化，熔成水的体积就等于原排水体积。盐水里 $\\rho_\\text{液}>\\rho_\\text{水}$ 故化水体积更大液面升；含石块沉底后 $F_\\text{浮}<G_\\text{石}$ 故总排水变小液面降。",
         explanation_en="Compare $V_\\text{disp,before} = G/(\\rho_\\text{liq} g)$ with the meltwater volume plus any submerged stone. Equal masses of water occupy equal volumes. Meltwater occupies more volume than the displaced brine, and a sunken stone less than its weight in water.",
-        steps_zh=("列出熔化前总排水体积 $V_\\text{排}$", "写出熔化后水体积与杂质排水体积之和", f"得出结论：{case[1]}"),
+        steps_zh=("漂浮时排开液体的质量等于漂浮物的总质量。先求这部分液体的体积。", "熔化后分别计入冰化成水的体积和沉底石块的体积，再与原排水体积比较。" if "石块" in case[0] else "冰化成水后的质量如何？比较熔成的水和原先排开的液体的密度。", f"得出结论：{case[1]}"),
     )
 
 
@@ -3454,7 +3454,7 @@ def _jp_u07_t13_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_hydrometer_scale_dir_err', 'jp_formula_causal_reverse', 'jp_ctrl_var_uncontrolled'),
             explanation_zh="液体密度越小，密度计就浸入得越深，所以液面位置更高，即 $0.8$ 刻度线在 $1.0$ 刻度线之上（上小下大）；又因 $h \\propto 1/\\rho$ 非线性，刻度上疏下密不均匀。",
             explanation_en="Lower density submerges deeper, placing 0.8 above 1.0; $h \\propto 1/\\rho$ makes spacing non-uniform.",
-            steps_zh=("在已知密度标准液中直立漂浮标记液面", "由 $h \\propto 1/\\rho$ 确定小密度刻度在上方", "注意刻度并非均匀等距"),
+            steps_zh=("要标定刻度，先找密度已知的几种液体。", "利用同一密度计在不同液体中漂浮时的受力平衡，比较浸入长度。", "先分别直立漂浮在纯水和酒精中标出液面位置，$0.8$ 刻度线在 $1.0$ 刻度线的上方"),
         )
     is_stable, goal = rng.choice([
         (True, "使吸管能在液体中竖直漂浮不倾倒"),
@@ -3510,7 +3510,7 @@ def _jp_u08_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_work_zero_perp_miss', 'jp_gravity_dir_mass_mix', 'jp_si_area_vol_unit_err'),
             explanation_zh=f"重力方向竖直向下，木箱在竖直方向没有移动距离（与水平位移垂直），故重力做功 $0\\text{{ J}}$；水平拉力与位移同向，做功 $W = Fs = {f_drag}\\times{d_drag} = {w_drag}\\text{{ J}}$。",
             explanation_en=f"Gravity is perpendicular to horizontal motion ($W_G=0$); horizontal pull does $W = Fs = {w_drag}$ J.",
-            steps_zh=("逐力判断力和位移方向是否垂直", "重力竖直向下⊥水平位移→做功为 $0$", f"拉力沿位移方向做功 $W = {f_drag}\\times{d_drag} = {w_drag}\\text{{ J}}$"),
+            steps_zh=("先确定题目所问的两个力分别沿什么方向。", "对每个力都要看物体沿这个力的方向移动了多少距离。", f"重力做功 $0\\text{{ J}}$，拉力做功 ${w_drag}\\text{{ J}}$"),
         )
     return kc_spec(
         stem_zh=f"某起重机把重为 ${G}\\text{{ N}}$ 的货箱先从地面匀速竖直抬高 ${h}\\text{{ m}}$，然后用竖直吊绳吊着货箱水平匀速向前移动了 ${s_horiz}\\text{{ m}}$。忽略转段过程，求两段中吊绳对货箱所做的总功：",
@@ -3530,7 +3530,7 @@ def _jp_u08_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_work_zero_perp_miss', 'jp_gravity_dir_mass_mix', 'jp_inertia_force_miscon'),
         explanation_zh=f"竖直抬高阶段 $W_1 = Gh = {G}\\times{h} = {work}\\text{{ J}}$；水平匀速段绳的拉力竖直向上、位移水平向前（两者垂直 $90^\\circ$），不做功 $W_2 = 0\\text{{ J}}$，总功 ${work}\\text{{ J}}$。",
         explanation_en=f"Lifting does $W_1 = Gh = {work}$ J; horizontal carry has vertical force perpendicular to horizontal displacement ($W_2 = 0$).",
-        steps_zh=(f"算竖直克服重力做功 $W_1 = Gh = {work}\\text{{ J}}$", "判断水平阶段托力与位移夹角 $90^\\circ$，故 $W_2 = 0$", f"相加得总功 ${work}\\text{{ J}}$"),
+        steps_zh=("把匀速提升和水平匀速移动分开，分别标出吊绳拉力和货箱位移的方向。", "提升时先由平衡条件找出拉力。水平移动时货箱在拉力方向上有位移吗？", f"提升时做功 $Gh={G}\\times {h}={work}\\text{{ J}}$。水平段拉力与位移垂直，做功为零，因此两段总功为 ${work}\\text{{ J}}$。"),
     )
 
 
@@ -3552,9 +3552,9 @@ def _jp_u08_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "An ideal moving pulley with two vertical strands acts as an equal-arm lever",
             ],
             misc_codes=('jp_lever_arm_rod_len', 'jp_mech_efficiency_err', 'jp_lever_balance_torque_err'),
-            explanation_zh="力臂必须是支点到力作用线的**垂直距离**（斜拉时力臂小于杆长）；省力必定费距离、费力必定省距离，机械永远不省功；理想动滑轮在两段承重绳平行时可以看成是 $l_1 = 2l_2$ 的省力杠杆。",
-            explanation_en="Lever arm is the perpendicular distance from fulcrum to the line of action; work is never saved by any lever.",
-            steps_zh=("区分“垂线段”与“杆长”定义", "牢记“省力费距离、费力省距离，均不省功”", "确认动滑轮是省力杠杆"),
+            explanation_zh="从支点向力的作用线作垂线，垂线段的长度就是力臂。力的作用线穿过支点时，即使作用点离支点很远，力臂也为零。题设理想杠杆没有额外能量来源，输入功等于输出功。要用较小的力完成同样的功，动力作用点沿力方向就要移动更长的距离。",
+            explanation_en="Measure the lever arm perpendicular to the line of action from the pivot. In an ideal lever with no other energy input, reducing the force for the same work requires a greater displacement along the force.",
+            steps_zh=("在示意图上标出支点、作用点和力的作用线。", "保持作用点不动，只改变力的方向，转动效果会怎样？再用功的关系检查能否同时减少力和移动距离。", "力臂是支点到力的作用线的垂直距离。理想杠杆的输入功等于输出功，不能同时省力和省距离。"),
         )
     ex = rng.choice(["镊子（手指在中部用力，尖端夹物）", "羊角锤起钉（手握长柄末端，支点靠近钉子）"])
     is_effort_more = "镊子" in ex
@@ -3626,7 +3626,7 @@ def _jp_u08_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_mech_efficiency_err', 'jp_pulley_rope_n_count', 'jp_gravity_dir_mass_mix'),
             explanation_zh=f"由 $\\eta = \\frac{{G}}{{nF}}$ 反解得 $F = \\frac{{{G}}}{{2\\times {eta_inv/100:.4f}}} \\approx {f_inv}\\text{{ N}}$；再用未取整的拉力，由 $nF = G + G_\\text{{动}}$ 得 $G_\\text{{动}} = {G}/{eta_inv/100:.4f} - {G} \\approx {g_pul}\\text{{ N}}$。",
             explanation_en=f"$F = G/(n\\eta) \\approx {f_inv}$ N, then $G_\\text{{pul}} = G/\\eta - G \\approx {g_pul}$ N.",
-            steps_zh=("利用 $\\eta = G/(nF)$ 反求绳端拉力 $F$", f"得 $F = {f_inv}\\text{{ N}}$", f"由 $G_\\text{{动}} = nF - G$ 求得 ${g_pul}\\text{{ N}}$"),
+            steps_zh=("由承重绳段数写出绳端与物体移动距离之间的关系。", "用有用功与总功之比求绳端拉力，再给动滑轮和重物整体列平衡方程。在两项结果算完前不要取整。", f"由 $\\eta = \\frac{{G}}{{nF}}$ 反解得 $F = \\frac{{{G}}}{{2\\times {eta_inv/100:.4f}}} \\approx {f_inv}\\text{{ N}}$；再用未取整的拉力，由 $nF = G + G_\\text{{动}}$ 得 $G_\\text{{动}} = {G}/{eta_inv/100:.4f} - {G} \\approx {g_pul}\\text{{ N}}$。"),
         )
     return kc_spec(
         stem_zh=f"利用动滑轮竖直承重绳段数 $n = {n}$ 的滑轮组，将重 $G = {G}\\text{{ N}}$ 的货物匀速竖直提起 $2\\text{{ m}}$，所用绳端拉力 $F = {F}\\text{{ N}}$。该滑轮组的机械效率 $\\eta$（百分数保留一位小数）约为：",
@@ -3671,7 +3671,7 @@ def _jp_u09_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_heat_contain_temp_mix', 'domain_boundary_omitted', 'jp_heat_transfer_energy_dir'),
             explanation_zh="弯折铁丝、压缩空气打气都是克服阻力/压缩气体做功，把机械能转化为内能；热传递是内能的转移，两者改变内能等效。",
             explanation_en="Bending wire or compressing gas does mechanical work converting to internal energy; work and heat transfer are equivalent for changing U.",
-            steps_zh=("辨别是能量转化（做功）还是转移（热传递）", "“发烫/升温”伴随机械能消耗→做功改变内能", "确认两者改变内能等效"),
+            steps_zh=("先选定研究对象，再找出外界对它施加的力以及力作用下的形变。", "想一想，若想使同一物体的内能增加，还可以利用温度差做什么？", "主要通过做功增加内能，热传递也能使物体的内能增加"),
         )
     stmt_ver = rng.choice(["冰水混合物在标准大气压下吸热熔化", "沸水在标准大气压下继续吸热汽化"])
     return kc_spec(
@@ -3692,7 +3692,7 @@ def _jp_u09_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_heat_contain_temp_mix', 'jp_phase_change_heat_dir', 'jp_crystal_melt_temp_rise'),
         explanation_zh="在一定气压下，纯冰熔化或水沸腾时，两相共存期间温度可保持不变。热量记录的是热传递过程中传递的能量，不能把它当成物体储存的量。",
         explanation_en="Temperature can remain constant during melting or boiling at fixed pressure. Heat describes transfer, not storage.",
-        steps_zh=("先核对气压和两相共存条件", "热量为过程量禁止说“含有热量”", "排查晶体熔化/沸腾吸热温度不变特例"),
+        steps_zh=("核对气压、物态和物质是否处于相变过程中。", "把物体状态的变化与过程中传递的能量分开说明。", "吸热时温度可以不变，热量指热传递过程中传递的能量"),
     )
 
 
@@ -3726,7 +3726,7 @@ def _jp_u09_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_boil_pressure_temp_mix', 'jp_specific_heat_dt_err', 'formula_misapplied'),
             explanation_zh=f"先算升到沸点 $100^\\circ\\text{{C}}$ 所需热量 $Q_\\text{{需}} = 4.2\\times {m_w}\\times(100-{t_start}) = {4.2 * m_w * (100 - t_start):g}\\text{{ kJ}} \\le {q_in_kj}\\text{{ kJ}}$，故水恰好达到沸点或已有部分汽化。因液态水仍存在且无过热，末温为 $100^\\circ\\text{{C}}$。",
             explanation_en="At 1 atm this input equals or exceeds the energy to reach boiling. Liquid water remains without superheating, so its temperature is 100°C.",
-            steps_zh=("先算升至 $100^\\circ\\text{C}$ 需热量 $Q_\\text{需}$", "若 $Q_\\text{吸} \\ge Q_\\text{需}$，则水已达沸点", "有液态水剩余且无过热，末温为 $100^\\circ\\text{C}$"),
+            steps_zh=("按题给气压确定水的沸点，用初温和沸点的差计算升至沸点所需的热量。", "把所需热量与实际吸收的热量换成同一单位比较。达到沸点后还剩液态水吗？", f"升到沸点需要 ${4.2 * m_w * (100 - t_start):g}\\text{{ kJ}}$，不超过所吸收的 ${q_in_kj}\\text{{ kJ}}$。仍有液态水且无过热，末温为 $100^\\circ\\text{{C}}$。"),
         )
     return kc_spec(
         stem_zh=f"已知水的比热容 $c_\\text{{水}} = 4.2\\times 10^3\\text{{ J/(kg}}\\cdot^\\circ\\text{{C)}}$。质量为 ${m}\\text{{ kg}}$ 的水从 ${t0}^\\circ\\text{{C}}$ 加热**升高到** ${t1}^\\circ\\text{{C}}$，水吸收的热量 $Q_\\text{{吸}}$ 为：",
@@ -3782,7 +3782,7 @@ def _jp_u10_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_meter_range_5x_read_err', 'jp_ruler_zero_offset_miss', 'jp_reading_parallax_div_err'),
             explanation_zh=f"电流表大量程 $0\\text{{–}}3\\text{{ A}}$ 分度值 $0.1\\text{{ A}}$，小量程 $0\\text{{–}}0.6\\text{{ A}}$ 分度值 $0.02\\text{{ A}}$（恰为 5 倍关系）；第 ${idx}$ 格对应 ${ans_a:g}\\text{{ A}}$。",
             explanation_en=f"Range ${rng_a}$ gives ${div_a:g}$ A/tick, so tick {idx} reads ${ans_a:g}$ A.",
-            steps_zh=(f"确认接线柱选中 ${rng_a}$", f"得出分度值 ${div_a:g}\\text{{ A}}$", f"读出 ${ans_a:g}\\text{{ A}}$"),
+            steps_zh=(f"确认接线柱选中 ${rng_a}$", "看清电流表满偏值和总格数，用每格表示的电流乘指针偏转的格数。", f"分度值 ${div_a:g}\\text{{ A}}$，读数 ${ans_a:g}\\text{{ A}}$"),
         )
     if use_small:
         rng_label = "0\\text{–}3\\text{ V}"
@@ -3812,7 +3812,7 @@ def _jp_u10_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_meter_range_5x_read_err', 'jp_ruler_zero_offset_miss', 'jp_reading_parallax_div_err'),
         explanation_zh=f"读电表先看接线柱选定实际量程：${rng_label}$ 对应分度值为 ${div_v:g}\\text{{ V}}$，第 ${idx}$ 小格即 ${ans_v:g}\\text{{ V}}$，严防按错另一套 5 倍关系的刻度盘读数。",
         explanation_en=f"Check selected range first: ${rng_label}$ has ${div_v:g}$ V/tick, giving ${ans_v:g}$ V (avoid 5x range mismatch).",
-        steps_zh=(f"先看接线柱确定接入 ${rng_label}$ 量程", f"得出分度值 ${div_v:g}\\text{{ V}}$", f"读出 ${idx}\\times {div_v:g} = {ans_v:g}\\text{{ V}}$"),
+        steps_zh=(f"先看接线柱确定接入 ${rng_label}$ 量程", "用选定量程的满偏值除以总格数，再看指针从零线起走了几格。", f"分度值 ${div_v:g}\\text{{ V}}$，读数 ${ans_v:g}\\text{{ V}}$"),
     )
 
 
@@ -3883,7 +3883,7 @@ def _jp_u10_t12_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_series_parallel_id_err', 'domain_boundary_omitted', 'jp_ohm_local_mismatch'),
             explanation_zh="并联各支路两端电压恒等于电源电压，因此 $I_1 = U/R_1$ 完全不变；$R_2$ 变大只减小 $I_2 = U/R_2$，使干路电流 $I_\\text{总}=I_1+I_2$ 变小。",
             explanation_en="In parallel across fixed $U$, $I_1=U/R_1$ is invariant while $I_2=U/R_2$ falls, decreasing $I_\\text{tot}$.",
-            steps_zh=("先确认电路为并联而非串联", "支路 $R_1$ 电压电阻均不变→$A_1$ 不变", "支路 $R_2$ 电流减小→干路 $A_\\text{总}$ 变小"),
+            steps_zh=("先确认电流表分别接在干路还是支路，电压表接在哪两点。", "电源电压不变时，改变一条并联支路会怎样影响另一支路？再列干路与支路电流关系。", "$V$ 与 $A_1$ 示数均不变，$A_\\text{总}$ 示数变小"),
         )
     slide = rng.choice(["向右移动使接入电阻变大", "向左移动使接入电阻变小"])
     inc = "变大" in slide
@@ -3936,7 +3936,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_power_series_parallel', 'jp_rated_actual_bright_err', 'jp_series_parallel_id_err'),
             explanation_zh="由 $R = U_\\text{额}^2 / P_\\text{额}$ 知 $25\\text{ W}$ 乙灯电阻是 $100\\text{ W}$ 甲灯的 4 倍；串联电流相等，由 $P_\\text{实} = I^2 R$ 知电阻大的乙灯更亮。",
             explanation_en="From $R=U^2/P$, $R_B = 4 R_A$; in series ($I$ equal), $P = I^2 R$ makes B brighter.",
-            steps_zh=("先由 $R = U_\\text{额}^2/P_\\text{额}$ 比出 $R_\\text{乙} = 4R_\\text{甲}$", "串联用 $P_\\text{实} = I^2R$", "判定电阻大的 $25\\text{ W}$ 灯反而更亮"),
+            steps_zh=("先用额定电压与额定功率比较两灯的电阻。", "按题设把电阻看作不变。串联工作时两灯的哪一个量相等？应怎样比较实际功率？", "$R_\\text{乙} > R_\\text{甲}$，串联时乙灯（$25\\text{ W}$）实际功率更大、更亮"),
         )
     ans = "优选 $P = I^2 R$，因此时实际电功率与电阻成正比" if is_ser else "优选 $P = U^2 / R$，因此时实际电功率与电阻成反比"
     wrong = "优选 $P = U^2 / R$，电功率与电阻成反比" if is_ser else "优选 $P = I^2 R$，电功率与电阻成正比"
@@ -3958,7 +3958,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_power_series_parallel', 'jp_rated_actual_bright_err', 'jp_joule_non_pure_r_err'),
         explanation_zh="控制变量选公式：串联抓“电流 $I$ 相等”用 $P = I^2R$（$P\\propto R$）；并联抓“电压 $U$ 相等”用 $P = U^2/R$（$P\\propto 1/R$）；在直流电路中，电动机等非纯电阻的输入电功率可用 $P = UI$。",
         explanation_en="Match constant quantity: same $I$ in series -> $P=I^2 R$; same $U$ in parallel -> $P=U^2/R$.",
-        steps_zh=("判断两电阻的连接方式（定同电流还是同电压）", "串联选 $I^2 R$、并联选 $U^2/R$", "得出正比或反比大小结论"),
+        steps_zh=("找出题中两电阻相同的物理量。", "从 $P=UI$ 出发，用欧姆定律消去随电阻变化的那一项。", ans),
     )
 
 
@@ -3993,7 +3993,7 @@ def _jp_u11_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_joule_non_pure_r_err', 'jp_ohm_local_mismatch', 'domain_boundary_omitted'),
             explanation_zh=f"非纯电阻用电器总电能 $W_\\text{{总}} = UIt = {w_m}\\text{{ J}}$，线圈焦耳热按 $Q = I^2Rt = {q_m}\\text{{ J}}$，输出机械能 $W_\\text{{机}} = W_\\text{{总}} - Q = {w_mech}\\text{{ J}}$。",
             explanation_en=f"Total $W = UIt = {w_m}$ J; heat $Q = I^2Rt = {q_m}$ J; mechanical $W - Q = {w_mech}$ J.",
-            steps_zh=(f"算总电能 $W_\\text{{总}} = UIt = {w_m}\\text{{ J}}$", f"用焦耳定律求电热 $Q = I^2Rt = {q_m}\\text{{ J}}$", f"相减得机械能 ${w_mech}\\text{{ J}}$"),
+            steps_zh=(f"算总电能 $W_\\text{{总}} = UIt = {w_m}\\text{{ J}}$", "把输入的电能分成线圈发热和机械能两部分。计算发热量时应使用线圈电阻。", f"线圈发热 $I^2 Rt={q_m}\\text{{ J}}$。按题设忽略其他损耗，机械能为 ${w_m}-{q_m}={w_mech}\\text{{ J}}$。"),
         )
     return kc_spec(
         stem_zh=f"设工作期间电阻和电流稳定。某电炉丝电阻为 $R = {res_ohm}\\ \\Omega$，与几乎没有电阻的铜导线**串联**接在电路中，工作电流 $I = {curr_a}\\text{{ A}}$，通电时间 $t = {time_s}\\text{{ s}}$。电炉丝产生的热量及它比铜导线产生热量多的核心原因是：",
@@ -4013,7 +4013,7 @@ def _jp_u11_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('formula_misapplied', 'jp_series_current_attenuate', 'jp_power_vs_work_mix'),
         explanation_zh=f"由焦耳定律 $Q = I^2Rt = {curr_a}^2\\times{res_ohm}\\times{time_s} = {heat_j}\\text{{ J}}$；铜导线与电炉丝串联电流和通电时间相等，电阻越大产热越多。",
         explanation_en=f"Joule's law $Q = I^2Rt = {heat_j}$ J; series components share $I$ and $t$, so larger $R$ produces vastly more heat.",
-        steps_zh=("应用 $Q = I^2Rt$ 注意电流必须平方", f"算出 ${curr_a}^2\\times{res_ohm}\\times{time_s} = {heat_j}\\text{{ J}}$", "用“串联 $I,t$ 等，电阻悬殊”解释铜线产热少"),
+        steps_zh=("找出电阻、通过的电流和通电时间，确认单位。", "按焦耳定律计算。比较不同导体时，还要检查电路连接方式能保证哪些量相同。", f"电炉丝产热 $Q={curr_a}^2\\times {res_ohm}\\times {time_s}={heat_j}\\text{{ J}}$。串联时电流和通电时间相同，铜线电阻小得多，所以产热少得多。"),
     )
 
 
@@ -4040,7 +4040,7 @@ def _jp_u11_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_series_parallel_id_err', 'jp_short_open_state_mix', 'jp_house_circuit_safe_err'),
             explanation_zh=f"总电流超过额定值有过载风险，实际脱扣时间还取决于保护特性。本题中 $P_\\text{{总}} = {p_ac + p_oven}\\text{{ W}}$，总电流 $I = P_\\text{{总}}/220 = {i_tot:g}\\text{{ A}} > 15\\text{{ A}}$ 属于总功率过大。",
             explanation_en=f"Total power ${p_ac + p_oven}$ W draws ${i_tot:g}$ A $> 15$ A, so sustained overload could trip the breaker.",
-            steps_zh=(f"累加同时工作的用电器总功率 ${p_ac + p_oven}\\text{{ W}}$", f"由 $I = P_\\text{{总}}/U$ 算出 ${i_tot:g}\\text{{ A}}$", "比较额定电流 $15\\text{ A}$ 判定总功率过大"),
+            steps_zh=(f"累加同时工作的用电器总功率 ${p_ac + p_oven}\\text{{ W}}$", "按题给电压和总功率求干路电流，再和额定电流比较。仅凭这些数据能否确定实际脱扣时间？", f"干路电流为 ${i_tot:g}\\text{{ A}}$，超过额定的 $15\\text{{ A}}$。持续过载有跳闸风险，实际脱扣时间还取决于保护特性。"),
         )
     focus = rng.choice(["带开关的白炽灯与三孔插座", "家庭总开关后大功率空调与照明灯"])
     return kc_spec(
@@ -4089,7 +4089,7 @@ def _jp_u12_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             misc_codes=('jp_magnet_pole_field_err', 'jp_ampere_right_hand_err', 'jp_charge_attract_current_err'),
             explanation_zh=f"由磁极间作用规律（异名相吸、同名相斥）先锁定螺线管{'左' if is_left_n else '右'}端为 N 极；再用右手大拇指指向 N 极，弯曲四指在正面指向{'上' if is_left_n else '下'}即为电流方向。",
             explanation_en="Use magnetic pole interaction to find N pole, then point right thumb toward N pole to read front current direction.",
-            steps_zh=("利用“异名吸引/同名排斥”先定螺线管 N 极", "伸出右手使大拇指指向 N 极", "读取正面四指环绕方向即电流方向"),
+            steps_zh=("利用“异名吸引/同名排斥”先定螺线管 N 极", "伸出右手使大拇指指向 N 极", f"{'左' if is_left_n else '右'}端为 N 极；正面导线电流方向向{'上' if is_left_n else '下'}"),
         )
     pole = "左端为 N 极、右端为 S 极" if up else "左端为 S 极、右端为 N 极"
     wrong_pole = "左端为 S 极、右端为 N 极" if up else "左端为 N 极、右端为 S 极"
@@ -4111,7 +4111,7 @@ def _jp_u12_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_ampere_right_hand_err', 'jp_mag_field_line_geomag_err', 'jp_charge_attract_current_err'),
         explanation_zh=f"伸出右手握住螺线管，让弯曲四指顺着正面{'向上' if up else '向下'}的电流方向，大拇指指向{'左' if up else '右'}端即为 N 极；磁体外部磁感线从 N 极出发回到 S 极，由对称性，中点正上方小磁针 N 极平行于轴线，朝 S 极所在的一侧。",
         explanation_en="Right-hand fingers follow current; thumb gives N pole. External field lines run N to S, so at this symmetric point the needle points parallel to the axis toward the S side.",
-        steps_zh=("用右手（非左手）四指顺着正面可见导线电流方向", "大拇指指向为螺线管 N 极", "区分管内（S→N）与管外（N→S）小磁针指向"),
+        steps_zh=("用右手（非左手）四指顺着正面可见导线电流方向", "大拇指指向为螺线管 N 极", f"{pole}；外上方小磁针 N 极指向{'右' if up else '左'}"),
     )
 
 
@@ -4172,7 +4172,7 @@ def _jp_u12_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=('jp_motor_vs_gen_principle', 'converse_confusion', 'domain_boundary_omitted'),
         explanation_zh="动圈式话筒把声波机械振动变为感应电信号（无电源→电磁感应→机械能转电能，同发电机）；扬声器通电发声（有电流信号→受力运动→电能转机械能，同电动机）。",
         explanation_en="The moving-coil microphone generates a signal from motion (electromagnetic induction, like generator); speaker moves from current (like motor).",
-        steps_zh=("判断装置输入的是机械运动还是电能", "判断是线圈运动产生感应电信号，还是通电后线圈受力运动", "写出对应能量转化方向"),
+        steps_zh=("判断装置输入的是机械运动还是电能", "判断是线圈运动产生感应电信号，还是通电后线圈受力运动", ans),
     )
 
 
