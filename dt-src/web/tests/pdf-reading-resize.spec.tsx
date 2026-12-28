@@ -72,6 +72,7 @@ async function resize(width: number): Promise<void> {
   await act(async () => {
     containerWidth = width;
     for (const notify of resizeCallbacks) notify();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   });
 }
 
@@ -315,7 +316,10 @@ describe("PDF reading position during layout changes", () => {
       for (const notify of resizeCallbacks) notify();
       containerWidth = 848;
       for (const notify of resizeCallbacks) notify();
+      expect(pageAt(root, 99).style.width).toBe("600px");
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     });
+    expect(pageAt(root, 99).style.width).toBe("800px");
     expect(positionWithin(root, 99)).toBeCloseTo(0.3, 5);
     await act(async () => {
       containerWidth = 1098;

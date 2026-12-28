@@ -912,7 +912,10 @@ const DISPLAY_FENCE_OPEN_RE = /^ {0,3}\$\$(?!\s*$)(?!.*\$\$)/;
 // An opener this pass already escaped; normalisation must stay idempotent.
 const ESCAPED_DISPLAY_FENCE_OPEN_RE = /^ {0,3}\\\$\\\$(?!\s*$)(?!.*\$\$)/;
 const DISPLAY_FENCE_BARE_RE = /^ {0,3}\$\$\s*$/;
-const DISPLAY_FENCE_CLOSE_RE = /^ {0,3}\${2,}\s*$/;
+// A complete multiline display can end directly after its final TeX token.
+// Requiring a line of its own made the opening fence look abandoned, while
+// another full display on a later line must not be mistaken for its close.
+const DISPLAY_FENCE_CLOSE_RE = /^(?: {0,3}\${2,}|[^$]*[^\\$]\$\$)\s*$/;
 
 /**
  * Keep an abandoned `$$` from eating the rest of the answer.

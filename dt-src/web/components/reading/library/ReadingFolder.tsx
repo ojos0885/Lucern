@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { displaySessionTitle } from "@/lib/session-title";
 import Tooltip from "@/shared/ui/Tooltip";
 
 import { LearningSkeleton } from "@/components/learning/LearningShell";
@@ -298,7 +299,7 @@ export function ReadingFolderPage({ folderId }: { folderId: string }) {
                     className="shrink-0 text-[var(--muted-foreground)]"
                   />
                   <span className="min-w-0 flex-1 truncate text-[13px]">
-                    {session.title || t("New reading conversation")}
+                    {displaySessionTitle(session.title, t("New reading conversation"))}
                   </span>
                   <span className="shrink-0 text-[11px] text-[var(--muted-foreground)]">
                     {relativeDate(session.updated_at, i18n.language)}

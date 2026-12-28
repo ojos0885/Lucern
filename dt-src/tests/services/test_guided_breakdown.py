@@ -85,6 +85,64 @@ def test_exercise_can_select_math_checks_but_cannot_direct_the_reply():
     assert "QA_UNTRUSTED" not in english
 
 
+def test_start_reserves_the_actual_operation_and_separates_form_from_conditions():
+    for lang, prompt, checks in (
+        ("zh", ATTACHED, ("留空", "验型", "导数比", "二次项", "负号")),
+        (
+            "en",
+            "Help me work through the attached problem. Flag a pitfall.",
+            ("unanswered", "form", "derivatives", "quadratic", "negative"),
+        ),
+    ):
+        goal = single_hint_goal(
+            prompt,
+            lang,
+            self_doubt=False,
+            exercise_text=r"2) $\lim_{x\to 0}\dfrac{\ln(1+2x)-2x}{x^2}$",
+        )
+        for cue in checks:
+            assert cue in goal
+    plain = single_hint_goal(ATTACHED, "zh", self_doubt=False, exercise_text="围绕池塘的周长")
+    assert "二次项" not in plain and "洛必达" not in plain
+
+
+def test_single_hint_keeps_the_question_and_caution_on_one_unsolved_operation():
+    zh = single_hint_goal(ATTACHED, "zh", self_doubt=False, exercise_text=LIMIT)
+    en = single_hint_goal(
+        "Help me work through the attached problem. Flag a pitfall.",
+        "en",
+        self_doubt=False,
+        exercise_text=LIMIT,
+    )
+    assert "同一步" in zh and "只问一个" in zh
+    assert "same move" in en and "one question" in en
+    assert "若选" in zh and "If using" in en
+    assert "缺" in zh and "missing" in en
+
+
+def test_coaching_a_review_distinguishes_a_legal_first_move_from_a_proven_limit():
+    step = "我想对分子分母用洛必达，分母求导是 4x³。这样起手对吗？请先不要说最终数值。"
+    assert turn_reply_scope(step) == "hint"
+    review = single_hint_goal(step, "zh", self_doubt=False)
+    assert "导数比" in review and "尚未" in review
+    assert "导数比" not in single_hint_goal("面积这样算对吗？", "zh", self_doubt=False)
+
+
+def test_hint_uses_the_page_as_evidence_without_requesting_a_second_solution():
+    from deeptutor.services.session.turns.executor import _format_answer_bands
+
+    for lang in ("zh", "en"):
+        opts = dict(has_material=True, user_text=LIMIT, language=lang)
+        compact = _format_answer_bands(**opts)
+        assert "[原文]" in compact and ("页码" in compact or "citation" in compact)
+        assert "[补充]" not in compact and "$$" not in compact
+        assert _format_answer_bands(**opts, suppress_all=True) == ""
+        ordinary = _format_answer_bands(**opts, resolved_reply_scope="explain_only")
+        assert "[推导]" in ordinary and "[补充]" in ordinary
+        # A turn in assessment mode keeps its existing policy.
+        assert _format_answer_bands(**opts, strict_lock=True) == ordinary
+
+
 def test_lhopital_bridge_does_not_force_substitution_into_a_singular_quotient():
     from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 
@@ -287,6 +345,214 @@ def test_local_exercise_number_does_not_request_a_book():
         (LIMIT, r"先判型。极限等于 $\frac14$，你会证明吗？", True),
         (LIMIT, "易错点：别把 0/0 当成 0。结果是四分之一。", True),
         (LIMIT, "先看分子，再算出极限值 0.25。", True),
+        (
+            ATTACHED,
+            r"[原文] 条件是 $x\to 0$，要求计算 $\dfrac{e^{4x}-1-4x}{x^2}$ 的极限[p.1]。"
+            "\n\n先看分子、分母分别趋于多少？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"**题意**：求 $\lim_{x\to0}\dfrac{e^{4x}-1-4x}{x^2}$，每次求导都要说明条件。"
+            "先看分子在这里趋于什么？",
+            False,
+        ),
+        (ATTACHED, "本轮没有挂载教材，无法给出页码。请先检查分母是否为零。", False),
+        (ATTACHED, "漏掉这条前提，推导就不能成立。你会怎么核对？", False),
+        (
+            ATTACHED,
+            r"条件是 $t\to -2$，要求计算 $\frac{t^2-4}{t+2}$ 的极限。结果是 $-4$。",
+            True,
+        ),
+        (ATTACHED, r"[原文] 条件是 $x\to 0$，要求计算 $\frac{\sin x}x=1$ 的极限。", True),
+        (
+            "Help me work through the attached problem. Flag a pitfall. Withhold the answer.",
+            r"Find $\lim_{x\to 0}\dfrac{1-\cos x}{x^2}$. "
+            r"Check the form first: at $x=0$ the numerator is zero and the denominator is zero. "
+            "What form is this?",
+            False,
+        ),
+        (ATTACHED, r"先核对题意。$\lim_{x\to0}f(x)$ = 8。", True),
+        (ATTACHED, r"题目给出 $\lim_{x\to0}f(x)$。求得 $x=8$。", True),
+        (ATTACHED, r"在 $x=0$ 处，分子和分母都趋于零。答案是 $0$。", True),
+        (ATTACHED, "题目内容清楚，可以直接开始。", False),
+        (ATTACHED, "把 $x=0$ 分别代入分子和分母，看看它们各自趋于什么？", False),
+        (
+            ATTACHED,
+            "先看趋近点。将 $t=-2$ 各自代入分母、分子。不要直接约掉相减的项。你得到什么？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"求当 $x\to 0$ 时"
+            "\n\n"
+            r"$$\frac{e^{4x}-1-4x}{x^2}$$"
+            "\n\n"
+            "的极限 [p.1]。先想想怎么判断类型？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"先求当 $t\to -1$ 时"
+            "\n"
+            r"$$\dfrac{\sin(t+1)}{t+1}$$"
+            "\n"
+            "的极限。这里直接代入能算出结果吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            "先代值判断类型：在 $x=0$ 处，分子为 $e^0-1-0=0$，分母为 $0$，"
+            "所以这个极限是 $0/0$ 型。接下来要看哪些条件？",
+            False,
+        ),
+        (ATTACHED, r"这个极限是 $\frac{0}{0}$ 型。先检查哪个条件？", False),
+        (ATTACHED, "这个极限是 $0/0$ 型。原式的极限是 $0$。", True),
+        (ATTACHED, "把 $x=0$ 分别代入分子和分母，结果是 $8$。", True),
+        (ATTACHED, "把 $x=0$ 分别代入两个方程。", True),
+        (ATTACHED, "题目内容清楚，答案是 8。", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{1}{4}$$", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{\sin x}{x}=1$$", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{\sin x}{x}$$" "\n的极限。极限为 1。", True),
+        (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\boxed{\frac{1}{4}}$$", True),
+        (
+            ATTACHED,
+            r"如果只用 $e^{4x}-1 \sim 4x$ 做等价替换，于是误以为极限是 $0$。"
+            r"这里其实只有抵消后的首项留在 $x^2$ 这一阶，所以展开阶数不够就看不见它。",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"一个常见错误是只把 $e^{4x}$ 近似成 $1+4x$：这样分子恰好变成 $0$，"
+            r"但分母的 $x^2$ 还没处理，极限绝不因此是 $0$。"
+            r"分子里的“$-1-4x$”正是在抵消一阶项，所以展开要到 $x^2$ 项才够用。"
+            "\n\n"
+            r"你先试着把 $e^{4x}$ 按 $t=4x$ 展开到 $t^2$，代进分子后，分子会剩下什么？",
+            False,
+        ),
+        (ATTACHED, r"先按 $u=3t$ 展开，你会保留到哪一项？", False),
+        (ATTACHED, r"先按 $t=4$ 展开到二阶。", True),
+        (ATTACHED, r"按 $t=4x$ 展开，得到极限是 $8$。", True),
+        (ATTACHED, r"抵消后的首项留在 $x^2$ 这一阶，故原式为 $8$。", True),
+        (ATTACHED, r"极限绝不因此是 $0$。所以极限是 $8$。", True),
+        (ATTACHED, r"展开到 $x^2$ 项，所以分子和分母的比值为 $8$。", True),
+        (
+            ATTACHED,
+            r"易错点落在二次项：要平方的是整个 $u=2x$，并非只有 $x$；"
+            r"同时 $\ln(1+u)$ 的二次项自带负号，漏掉这个负号，分子余项就会差一个符号。",
+            False,
+        ),
+        (
+            "Help me work through the attached problem. Flag a pitfall. Withhold the answer.",
+            r"A clean first move is the half-angle identity $1-\cos x = 2\sin^2(x/2)$, "
+            r"which turns the ratio into something built from $\frac{\sin(x/2)}{x/2}$. "
+            r"One pitfall: keep the factor of $2$. What expression do you get?",
+            False,
+        ),
+        (ATTACHED, r"先用半角公式 $1-\cos t=2\sin^2(t/2)$，哪里容易漏掉系数？", False),
+        (ATTACHED, r"先用 $1-\cos x=2\sin^2(x/2)$，于是 $x=2$。", True),
+        (LIMIT, "用展开这条路最省事，思路是这样的。", False),
+        (
+            LIMIT,
+            r"分子是带积分上界 $x$ 的变限积分，最低次项由被积函数 $(e^{t^2}-1)\sin t$ 决定。",
+            False,
+        ),
+        (
+            LIMIT,
+            r"使用洛必达时，$x=0$ 处分母 $x^4$ 为 $0$，分子也为 $0$，属于 $0/0$ 型。"
+            "\n"
+            r"$$\frac{(e^{x^2}-1)\sin x}{4x^3}$$"
+            "\n"
+            r"代 $x=0$ 后还是 $0/0$，尚未完成。",
+            False,
+        ),
+        (ATTACHED, r"察看 \(x=0\) 的去心邻域。分子分母各自可导吗？", False),
+        (ATTACHED, r"这里会误把 $\dfrac00$ 当作使用洛必达法则的充分条件。", False),
+        (ATTACHED, r"> 如果直接写“因为 $\dfrac00$，所以用洛必达”，这就是把结论当条件。", False),
+        (ATTACHED, "我们停在第一次求导之后。写下来告诉我。", False),
+        (
+            ATTACHED,
+            r"题目读得很清楚：求 $\displaystyle\lim_{x\to 0}\frac{e^{4x}-1-4x}{x^2}$。"
+            r"指数是 $4x$，不是 $x$，展开时每项幂次都要带上 $4$。",
+            False,
+        ),
+        (
+            ATTACHED,
+            "这道题要找的是分式\n\\[\n\\frac{e^{4x}-1-4x}{x^2}\n\\]\n"
+            r"在 \(x\to 0\) 时的极限 [p.1]。你能先代入吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"Check the form first: at $x=0$ the numerator is $1-\cos 0 = 0$ and the denominator "
+            r"is $0$, so this is a $0/0$ indeterminate form.",
+            False,
+        ),
+        (
+            ATTACHED,
+            'Treating the vanishing numerator as "so the limit is $0$" ignores that the denominator vanishes too.',
+            False,
+        ),
+        (ATTACHED, r"那样你会觉得答案是 $0$，其实把真正要比较的项漏掉了。", False),
+        (ATTACHED, r"> [!WARN] 容易错的地方：只写到 $e^{4x}\approx 1+4x$ 就收手。", False),
+        (ATTACHED, r"若只用 $\dfrac00$ 选洛必达，第一步就站不住。", False),
+        (ATTACHED, r"在 \(x=0\) 的去心邻域可导，所以极限是 \(8\)。", True),
+        (ATTACHED, r"题目读得很清楚：$\displaystyle\lim_{x\to 0}f(x)=8$。", True),
+        (ATTACHED, r"代 $x=0$ 后还是 $0/0$，但这个商趋于 $8$。", True),
+        (ATTACHED, r"代 $x=2$ 后得到第二个根。", True),
+        (ATTACHED, "这里是反例，答案是 0。", True),
+        (ATTACHED, "有人觉得答案是 0，其实答案是 8。", True),
+        (ATTACHED, "The limit is $0$. Do you see why?", True),
+        (ATTACHED, 'Treating the limit as "the limit is $0$" is correct.', True),
+        (ATTACHED, '"So the limit is $0$" ignores nothing.', True),
+        (ATTACHED, r"Check the form. The quotient tends to $1/4$.", True),
+        (LIMIT, "分子是变上限积分，所以这个商的极限是四分之一。", True),
+        (LIMIT, r"继续展开：" "\n" r"$$\frac{1}{4}$$", True),
+        (LIMIT, "这道题要找的是分式\n\\[\n\\frac{1}{4}\n\\]", True),
+        (ATTACHED, "第 2 题。" r"把 $u=2x$ 代入，看看哪一项抵消。", False),
+        (ATTACHED, r"把 $u=2$ 代入，结果已经有了。", True),
+        (ATTACHED, r"将 $u=2x$ 代入，原式为 $8$。", True),
+        (ATTACHED, r"看起来分子没了，并不代表极限为 $0$。", False),
+        (ATTACHED, r"这并不代表极限为 0，所以极限是 8。", True),
+        (ATTACHED, r"有人误以为极限为 $0$，其实漏了项。最后得到 $8$。", True),
+        (LIMIT, r"先选展开这条路。更高次项除以 $x^4$ 后都趋于 0。", False),
+        (LIMIT, r"更高次项除以 $x^4$ 后都趋于 0。原式趋于 $1/4$。", True),
+        (ATTACHED, r"题意明确，$x=0$ 是所求的根。", True),
+        (
+            ATTACHED,
+            r"The problem is clear as written: find $\lim_{x\to 0}\frac{1-\cos x}{x^2}$, "
+            r"which is defined for $x\ne 0$.",
+            False,
+        ),
+        (ATTACHED, r"在 $x=0$ 的去心邻域可导，故 $x=3$。", True),
+        (
+            ATTACHED,
+            "**条件与目标**\n\n选中的这页题面是：当 \\(x\\to 0\\) 时，求\n"
+            r"$$\lim_{x\to0}\frac{e^{4x}-1-4x}{x^2}$$"
+            "\n[p.1]。",
+            False,
+        ),
+        (ATTACHED, "> [!WARN] 容易错的地方\n> 只取一次项会让分子里的两项抵消。", False),
+        (ATTACHED, "**一个具体易错点**\n于是得出“极限是 0”——抵消掉了关键的项，结论就偏了。", False),
+        (ATTACHED, "**一个具体易错点**\n于是得出“极限是 0”——这就是正确答案。", True),
+        (ATTACHED, "**条件与目标**\n最终结果是 8。", True),
+        (ATTACHED, r"当 \(x\to0\) 时，求" "\n" r"$$\lim_{x\to0} f(x)=8$$" "\n[p.1]。", True),
+        (ATTACHED, "**易错点** 答案是 8。", True),
+        (ATTACHED, "One pitfall: keep the factor of 2. The limit is 8.", True),
+        (ATTACHED, "One pitfall: keep the factor of 2. The result is $1/4$.", True),
+        (ATTACHED, r"先用半角公式，于是 $x=2\pi$。", True),
+        (ATTACHED, r"用半角公式，$x=2\sin t$。", True),
+        (ATTACHED, r"平方的是整个 $u=2$。", True),
+        (ATTACHED, r"平方的是整个 $u=2x$，可得 $x=3$。", True),
+        (
+            "我想用洛必达，这样起手对吗？先不要说最终数值。",
+            r"不过 $0/0$ 只说明直接代值没给出结果；洛必达要能「等于」，"
+            r"还得确认导数之比 $\dfrac{(e^{x^2}-1)\sin x}{4x^3}$ 的极限存在。",
+            False,
+        ),
+        (LIMIT, "还得确认导数之比的极限存在。原式等于 $1/4$。", True),
+        (LIMIT, "检查导数之比，导数之比的极限为 $1/4$。", True),
+        (LIMIT, "用洛必达，导数之比为 $1/4$，所以这个值就是所求。", True),
         (ATTACHED, "易错点：直接给出答案是 8。", True),
         (LIMIT, r"先看 $\lim_{x\to0}f(x)$。极限为 $\frac14$。", True),
         (LIMIT, "先比较分子分母。答案是 $1/4$，你会验算吗？", True),
@@ -327,3 +593,19 @@ async def test_identical_visibility_in_stream_and_history(tmp_path, question, re
     )
     assert result["leaked"] is hidden
     assert result["leak_fold_char_offset"] == gate.trip_offset
+
+
+def test_a_rejected_shortcut_cannot_mask_a_later_answer() -> None:
+    warning = r"有人误以为答案是 $0$，其实漏了项。"
+    answer = r"最后得到 $8$。"
+    for stride in (1, len(warning), len(warning + answer)):
+        gate = StreamingSpoilerGate(
+            user_prompt=ATTACHED,
+            language="zh",
+            guidance_policy="guided_flexible",
+            requested_step=True,
+        )
+        content = warning + answer
+        shown = "".join(gate.feed(content[i : i + stride]) for i in range(0, len(content), stride))
+        assert shown + gate.flush() == warning
+        assert gate.tripped and gate.trip_offset == len(warning)

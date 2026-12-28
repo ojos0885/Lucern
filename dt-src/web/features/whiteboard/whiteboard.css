@@ -60,6 +60,22 @@
   border-color: var(--primary);
 }
 
+.wb-lesson {
+  container: lecture / inline-size;
+}
+
+@container lecture (max-width: 1100px) {
+  .wb-lecture-tools .wb-compact-label,
+  .wb-class-progress > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .wb-subtitle-glass {
   background: color-mix(in srgb, var(--card) 86%, transparent);
   backdrop-filter: blur(12px);

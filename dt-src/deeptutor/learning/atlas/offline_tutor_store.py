@@ -96,7 +96,7 @@ _WHY_STEP_RE = re.compile(
     re.IGNORECASE,
 )
 _ANALOGY_RE = re.compile(
-    r"换.*类比|生活类比|举个例子|打个比方|大白话|通俗解释|analogy|example",
+    r"换.*类比|生活类比|举个例子|打个比方|大白话|通俗解释|analogy|(?<!counter)example",
     re.IGNORECASE,
 )
 _WHY_INVENT_RE = re.compile(
@@ -508,6 +508,7 @@ def clear_caches() -> None:
     global _pack_generation
     _pack_generation += 1
     _load_feynman_subject.cache_clear()
+    _load_calculus_guidance.cache_clear()
     _load_trees_subject.cache_clear()
     _load_boss_subject.cache_clear()
     _load_bridges.cache_clear()
@@ -1096,6 +1097,46 @@ def get_feynman_card(kc_id: str, *, include_quarantined: bool = False) -> dict[s
     return row
 
 
+@lru_cache(maxsize=1)
+def _load_calculus_guidance() -> dict[str, Any]:
+    """Share the old-pack fixes with the bank reader without importing the course registry."""
+    path = Path(__file__).with_name("calculus_guidance.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def match_step_guidance(row: dict[str, Any]) -> dict[str, Any]:
+    """Keep the step list and its lookup index consistent without editing the cache."""
+    changes = _load_calculus_guidance()["branches"].get(row.get("sub_kc_id"))
+    if not changes:
+        return row
+    branches = row.get("step_branches")
+    index = row.get("step_branch_index")
+    if not isinstance(branches, list) or not isinstance(index, dict):
+        return row
+    updates = {}
+    for branch in branches:
+        if not isinstance(branch, dict):
+            continue
+        key = branch.get("step_id")
+        if key not in changes or branch != index.get(key):
+            continue
+        corrections = {
+            field: new for field, (old, new) in changes[key].items() if branch.get(field) == old
+        }
+        if corrections:
+            updates[key] = {**branch, **corrections}
+    if not updates:
+        return row
+    return {
+        **row,
+        "step_branches": [
+            updates.get(branch.get("step_id"), branch) if isinstance(branch, dict) else branch
+            for branch in branches
+        ],
+        "step_branch_index": {**index, **updates},
+    }
+
+
 def get_tutor_tree(kc_id: str, *, include_quarantined: bool = False) -> dict[str, Any] | None:
     """Return the pre-baked tutor tree record for ``kc_id``, or ``None``."""
     sid = _extract_subject_id(kc_id)
@@ -1105,8 +1146,6 @@ def get_tutor_tree(kc_id: str, *, include_quarantined: bool = False) -> dict[str
     if not include_quarantined and _is_quarantined_row(row):
         return None
     if sid == "u_calc" and row is not None:
-        from .calculus_guidance import match_step_guidance
-
         return match_step_guidance(row)
     return row
 

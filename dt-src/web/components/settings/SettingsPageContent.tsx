@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Skeleton } from "@/shared/ui/Skeleton";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -17,7 +18,19 @@ import {
 } from "@/features/settings/navigation/settings-pages";
 
 const loading = () => (
-  <div className="min-h-48 rounded-xl" aria-busy="true" />
+  <div role="status" aria-busy="true" data-testid="settings-page-skeleton" className="min-h-48 space-y-5 py-2">
+    <Skeleton className="h-7 w-44" />
+    <Skeleton className="h-4 w-2/3" />
+    {[1, 2, 3].map((key) => (
+      <div key={key} className="flex items-center gap-6 border-t py-4">
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="h-3 w-3/4" />
+        </div>
+        <Skeleton className="h-8 w-20" />
+      </div>
+    ))}
+  </div>
 );
 
 const SECTION_LOADERS: Record<string, () => Promise<unknown>> = {

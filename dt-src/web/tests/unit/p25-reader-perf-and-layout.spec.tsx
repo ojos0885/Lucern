@@ -646,18 +646,24 @@ describe("P2.5 Track T1 — PdfDocumentView resize jitter & fallbackNotice", () 
     await act(async () => {
       containerWidth = 650; // +2px jitter
       for (const cb of resizeCallbacks) cb();
+      expect(pageOne().style.width).toBe("600px");
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     });
     expect(pageOne().style.width).toBe("600px");
 
     await act(async () => {
       containerWidth = 647; // -1px jitter
       for (const cb of resizeCallbacks) cb();
+      expect(pageOne().style.width).toBe("600px");
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     });
     expect(pageOne().style.width).toBe("600px");
 
     await act(async () => {
       containerWidth = 660; // +12px real resize
       for (const cb of resizeCallbacks) cb();
+      expect(pageOne().style.width).toBe("600px");
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     });
     expect(pageOne().style.width).toBe("612px");
   });

@@ -5,6 +5,7 @@ import { notify } from "@/lib/notifications";
 export function notifySnapshotSaved(t: TFunction, id: string) {
   notify(t("lab.snapshot.savedToast"), {
     tone: "success",
+    placement: "top-center",
     action: {
       label: t("lab.snapshot.copyId"),
       onClick: async () => {

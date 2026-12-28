@@ -142,6 +142,54 @@ test("G3 · Mixed-language inline math preserves independent Markdown blocks and
   expect(Math.abs(height[1] - height[0])).toBeLessThanOrEqual(3);
 });
 
+test("Desktop formula cards fit short sums and still scroll long matrices", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const row = Array.from({ length: 22 }, (_, i) => "a_{" + i + "}").join(" & ");
+  const prose = await openSample(page, [
+    "$$", "U_g=I_gR_g", "$$", "",
+    "$$", "(AB)_{ij}=\\sum_{r=1}^{k}a_{ir}b_{rj}", "$$", "",
+    "$$", "\\begin{bmatrix}" + row + "\\end{bmatrix}", "$$",
+  ].join("\n"));
+  const displays = prose.locator(".katex-display");
+  await expect(displays).toHaveCount(3);
+  const overflow = await displays.evaluateAll(async nodes => {
+    await document.fonts.ready;
+    // The two small equations use the whiteboard's centered FitFormulaBox,
+    // outside prose typography. Keep the long matrix in its reading column.
+    const widths: number[][] = [];
+    for (const node of nodes.slice(0, 2)) {
+      const view = document.createElement("div");
+      view.style.cssText = "display:flex;justify-content:center;overflow:hidden;width:320px;font-size:16.5px;text-align:center";
+      const content = document.createElement("div");
+      content.className = "inline-block shrink-0";
+      const math = document.createElement("span");
+      const card = document.createElement("span");
+      card.className = "dt-math-display group relative block max-w-full";
+      card.append(node.cloneNode(true));
+      math.append(card);
+      content.append(math);
+      view.append(content);
+      document.body.append(view);
+      const display = view.querySelector<HTMLElement>(".katex-display")!;
+      for (const scale of [1, 1.25, 1.5]) {
+        view.style.zoom = String(scale);
+        widths.push([scale, display.clientWidth, display.scrollWidth - display.clientWidth]);
+      }
+      view.remove();
+    }
+    return widths;
+  });
+  expect(overflow.filter(([, width, excess]) => width === 0 || excess > 0)).toEqual([]);
+  await displays.last().evaluate(el => {
+    el.closest<HTMLElement>(".dt-math-display")!.style.maxInlineSize = "320px";
+  });
+  expect(await displays.last().evaluate(el => {
+    el.scrollLeft = el.scrollWidth;
+    return el.scrollLeft > 0 && getComputedStyle(el).overflowX === "auto";
+  })).toBe(true);
+  expect(await documentFits(page)).toBe(true);
+});
+
 test.describe("G4 · Formulae on touch screens", () => {
   test.use({ hasTouch: true, viewport: { width: 700, height: 950 } });
   test("keeps the first painted formula clean, scrolls a wide matrix locally and preserves the equation target", async ({ page }) => {

@@ -478,9 +478,9 @@ describe("F2 Track A: Single-Workspace, LRU Cache, AppShell Split & Header Conve
     const menu = screen.getByTestId("header-subject-focus-menu");
     expect(menu).toBeInTheDocument();
     fireEvent.click(screen.getByRole("menuitemradio", { name: "University Calculus" }));
-    expect(screen.getByTestId("header-subject-focus-trigger")).toHaveTextContent(
-      "University Calculus",
-    );
+    const subjectTrigger = screen.getByTestId("header-subject-focus-trigger");
+    expect(subjectTrigger).toHaveAccessibleName("University Calculus");
+    expect(subjectTrigger).toHaveTextContent(/^Calculus$/);
 
     // Dialog scroll is ignored
     const dialogScroller = screen.getByTestId("dialog-scroller");

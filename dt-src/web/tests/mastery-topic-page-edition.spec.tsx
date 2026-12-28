@@ -519,6 +519,9 @@ describe("MasteryTopicPage textbook edition integration & race hardening", () =>
       );
     });
 
+    const toolbar = screen.getByTestId("mastery-edition-switcher").closest('[role="group"]');
+    expect(toolbar).toContainElement(screen.getByTestId("mastery-outline-mode-outline"));
+
     cleanup();
 
     // Now test ?edition=bnu_2019 deep link -> opens Textbook outline & persists into target workspace

@@ -339,7 +339,8 @@ html[data-desktop-shell="true"][data-desktop-overlay="true"] :is(.dt-studio-head
 }
 
 /* Manual paper themes take precedence. Only auto follows adaptive dark ink. */
-html[data-pdf-ink="adaptive"][data-theme-mode="dark"] .dt-pdf-page[data-reader-theme="auto"] {
+html[data-pdf-ink="adaptive"]:is([data-theme-mode="dark"], [data-theme="dark"], .dark) .dt-pdf-page[data-reader-theme="auto"] {
+  background-color: var(--card);
   --reader-paper-filter: invert(0.88) hue-rotate(180deg) brightness(0.88) contrast(0.92);
 }
 

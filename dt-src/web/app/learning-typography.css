@@ -538,6 +538,9 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   padding-inline: 0.08em;
 }
 .dt-math-display > .katex-display > .katex {
+  /* KaTeX offsets its final .vlist-s cell with a -2px margin. Reserve the
+     cell on both sides to keep short expressions centered and long ones scrollable. */
+  padding-inline: 2px;
   inline-size: max-content;
   min-inline-size: 100%;
   max-inline-size: none;

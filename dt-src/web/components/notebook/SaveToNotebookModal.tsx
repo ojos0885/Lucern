@@ -15,6 +15,7 @@ import PickerShell from "@/components/common/PickerShell";
 import PickerHeader from "@/components/common/PickerHeader";
 import { apiFetch, apiUrl } from "@/lib/api";
 import { isImeComposing } from "@/lib/ime";
+import { plainMathLabel } from "@/lib/session-title";
 import {
   createNotebook,
   listNotebooks,
@@ -219,8 +220,8 @@ export default function SaveToNotebookModal({
       // Pre-select it: the user made this notebook in order to save here.
       setSelectedIds([created.id]);
       setNewNotebookName("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(t("Could not create the notebook. Please try again."));
     } finally {
       setIsCreatingNotebook(false);
     }
@@ -380,7 +381,9 @@ export default function SaveToNotebookModal({
             setSummaryPreview(finalSummary);
           } else if (type === "error") {
             throw new Error(
-              String(event.payload.detail || t("Failed to save to notebook.")),
+              event.payload.code === "summary_auth"
+                ? t("Check your model provider credentials and try saving again.")
+                : t("Failed to save to notebook."),
             );
           } else if (type === "result") {
             // The backend skips notebooks it cannot write to and still
@@ -571,7 +574,7 @@ export default function SaveToNotebookModal({
                               : "text-foreground/85"
                           }`}
                         >
-                          {empty ? t("(empty message)") : preview}
+                          {empty ? t("(empty message)") : plainMathLabel(preview)}
                         </p>
                       </div>
                     </button>
@@ -687,7 +690,7 @@ export default function SaveToNotebookModal({
               {t("Summary preview")}
             </div>
             <div className="min-h-24 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm leading-6 text-foreground/85">
-              {summaryPreview || (
+              {plainMathLabel(summaryPreview) || (
                 <span className="text-[var(--muted-foreground)]">
                   {t("The generated summary will appear here during saving.")}
                 </span>
@@ -695,14 +698,16 @@ export default function SaveToNotebookModal({
             </div>
           </div>
 
+        </div>
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--card)] px-5 py-4">
           {error && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/8 px-4 py-3 text-sm text-[var(--destructive)]">
+            <div
+              role="alert"
+              className="mr-auto max-h-20 min-w-0 overflow-y-auto break-words text-sm leading-5 text-[var(--destructive)]"
+            >
               {error}
             </div>
           )}
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--card)] px-5 py-4">
           <button
             onClick={onClose}
             className="rounded-xl px-4 py-2 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"

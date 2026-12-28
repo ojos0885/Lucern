@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import { cn } from "./styles";
+import { clsx } from "clsx";
 
 export function Skeleton({
   className,
@@ -8,7 +8,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse rounded-lg bg-muted", className)}
+      className={clsx("animate-pulse rounded-lg bg-muted", className)}
       {...props}
     />
   );

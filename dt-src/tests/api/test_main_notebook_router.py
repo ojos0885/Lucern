@@ -161,6 +161,38 @@ def test_stream_add_record_with_summary_strips_thinking_tags(
     assert detail["records"][0]["summary"] == "Final reusable summary."
 
 
+@pytest.mark.parametrize("auth", [False, True])
+def test_failed_summary_keeps_provider_diagnostics_out_of_the_save_stream(
+    manager: NotebookManager, monkeypatch, auth: bool
+) -> None:
+    from deeptutor.services.llm.exceptions import LLMAuthenticationError
+
+    router = importlib.import_module("deeptutor.api.routers.notebook")
+    nb = manager.create_notebook(name="My Notes")
+    error = LLMAuthenticationError if auth else RuntimeError
+
+    class RejectSummary:
+        def __init__(self, language: str) -> None:
+            raise error("private provider diagnostic")
+
+    monkeypatch.setattr(router, "NotebookSummarizeAgent", RejectSummary)
+
+    async def collect() -> list[dict]:
+        request = router.AddRecordRequest(
+            notebook_ids=[nb["id"]], record_type="chat", title="Limit", user_query="", output="Hint"
+        )
+        return [
+            json.loads(raw.removeprefix("data: "))
+            async for raw in router._stream_add_record_with_summary(request)
+        ]
+
+    events = asyncio.run(collect())
+    assert len(events) == 1 and events[0]["type"] == "error"
+    assert "private provider diagnostic" not in str(events)
+    assert events[0]["code"] == ("summary_auth" if auth else "notebook_save")
+    assert not manager.get_notebook(nb["id"])["records"]
+
+
 def test_health_is_not_shadowed_by_the_notebook_id_route(manager: NotebookManager) -> None:
     """`/health` is a literal path and must win over `/{notebook_id}`.
 

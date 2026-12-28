@@ -598,6 +598,16 @@ describe("P0-B: KitLab subscript rendering & 1440x900 anti-clipping", () => {
     });
     await position(1);
     expect(panel).toBeVisible();
+    const canvas = screen.getByTestId("wb-scrollable-canvas");
+    const tools = screen.getByTestId("wb-canvas-tools-row");
+    expect(canvas).not.toContainElement(tools);
+    expect(tools).toContainElement(await screen.findByTestId("wb-canvas-controls-pill"));
+    fireEvent.click(screen.getByTestId("wb-tutor-drawer-toggle"));
+    expect(panel).not.toBeVisible();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByTestId("wb-tutor-drawer-backdrop"));
+    expect(panel).toBeVisible();
+    expect(screen.getByTestId("wb-kit-lab-iframe")).toBe(iframe);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     await position(2);
     expect(panel).not.toBeVisible();

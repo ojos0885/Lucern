@@ -388,7 +388,7 @@ export default function OrganizedSessionList({
             />
           ) : (
             <Tooltip
-              label={`${t("Conversation")}: ${isPlaceholderSessionTitle(session.title) ? placeholderLabel : session.title}`}
+              label={`${t("Conversation")}: ${displaySessionTitle(session.title, placeholderLabel)}`}
               side="top"
               className="min-w-0 flex-1"
             >
@@ -674,7 +674,8 @@ export default function OrganizedSessionList({
     const time = (row: SessionSummary) =>
       timeline.sort === "createdAt" ? row.created_at : row.updated_at;
     const found = roots.filter((row) =>
-      matches(displaySessionTitle(row.title, placeholderLabel), timeline.query),
+      matches(displaySessionTitle(row.title, placeholderLabel), timeline.query) ||
+      matches(row.title ?? "", timeline.query),
     );
     return (
       <div className="py-0.5">

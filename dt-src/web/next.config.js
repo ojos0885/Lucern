@@ -247,7 +247,7 @@ const nextConfig = {
       ),
     };
     // Deduplicate tiny app-wide runtime primitives (apiFetch, browserStorage,
-    // workspace-scope, theme-preference, learning-routes, studio-chrome, Tooltip)
+    // workspace-scope, storage, theme, learning-routes, studio-chrome, Tooltip)
     // that Webpack otherwise duplicates across 20+ route chunks when individual
     // subsets fall under splitChunks' 20 KB minSize threshold.
     if (
@@ -258,10 +258,21 @@ const nextConfig = {
     ) {
       config.optimization.splitChunks.cacheGroups = {
         ...config.optimization.splitChunks.cacheGroups,
+        // The sidebar and the title bar can both format math. Keep the
+        // formatter shared among its consumers, out of the login shell.
+        sessionTitles: {
+          name: "session-titles",
+          chunks: "all",
+          test: /[\\/]lib[\\/](?:math-plain-text|session-title)\.ts$/,
+          minChunks: 2,
+          minSize: 0,
+          priority: 25,
+          reuseExistingChunk: true,
+        },
         appCore: {
           name: "app-core",
           chunks: "all",
-          test: /[\\/](?:shared[\\/](?:api[\\/](?:client|errors)|auth[\\/](?:auth-expired|return-url)|storage[\\/]|ui[\\/]Tooltip)|lib[\\/](?:api|notifications|workspace-scope|theme-preference|learning-routes|studio-chrome|code-block-theme-id))(?:\.[jt]sx?)?$/,
+          test: /[\\/](?:shared[\\/](?:api[\\/](?:client|errors)|auth[\\/](?:auth-expired|return-url)|storage[\\/](?:keys|schema|store)|ui[\\/]Tooltip)|lib[\\/](?:api|notifications|workspace-scope|theme|app-shell-storage|learning-routes|studio-chrome|code-block-theme-id))(?:\.[jt]sx?)?$/,
           minChunks: 2,
           minSize: 0,
           priority: 25,

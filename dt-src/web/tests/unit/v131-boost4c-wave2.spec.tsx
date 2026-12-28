@@ -739,6 +739,8 @@ describe("Lucern v1.3.1 Boost #4C — Wave 2 frontend stability & security", () 
       name: /198\.18\.0\.0\/15/,
     });
     expect(fakeIpSwitch).not.toBeChecked();
+    const networkApply = screen.getByTestId("network-apply");
+    expect(networkApply).toBeDisabled();
     expect(screen.getByText(/169\.254\.0\.0\/16/)).toBeInTheDocument();
     expect(screen.getByText(/fd00:ec2::254/)).toBeInTheDocument();
     expect(screen.getByText(/100\.100\.100\.200/)).toBeInTheDocument();
@@ -763,6 +765,23 @@ describe("Lucern v1.3.1 Boost #4C — Wave 2 frontend stability & security", () 
       "192.168.1.0/24",
       "10.0.0.5",
     ]);
+    await waitFor(() => expect(networkApply).toBeDisabled());
+    fireEvent.click(fakeIpSwitch);
+    fireEvent.change(whitelistInput, { target: { value: "" } });
+    expect(networkApply).toBeEnabled();
+    expect(savedBodies).toHaveLength(1);
+    // The card and the global toolbar share the same in-flight write.
+    await act(async () => {
+      fireEvent.click(networkApply);
+      await registeredExtensions.get("network")?.save();
+    });
+    expect(savedBodies).toHaveLength(2);
+    expect(savedBodies[1]).toMatchObject({
+      ssrf_allow_proxy_fake_ip: false,
+      ssrf_lan_whitelist: [],
+    });
+    expect(networkApply).toBeDisabled();
+    expect(registeredExtensions.get("network")?.dirty).toBe(false);
   });
 
   // =========================================================================

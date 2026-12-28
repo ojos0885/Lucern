@@ -495,7 +495,10 @@ describe("M8-Review Workbench Frontend", () => {
       { scroll: false },
     );
 
-    fireEvent.click(screen.getByTestId("review-tab-diagnosis"));
+    const diagnosis = screen.getByTestId("review-tab-diagnosis");
+    expect(diagnosis).toHaveClass("transition-shadow");
+    fireEvent.click(diagnosis);
+    expect(diagnosis).toHaveAttribute("aria-selected", "true");
     expect(mockReplace).toHaveBeenLastCalledWith(
       "/learning/practice?tab=diagnosis&grade=high_school&subject=h_phys",
       { scroll: false },

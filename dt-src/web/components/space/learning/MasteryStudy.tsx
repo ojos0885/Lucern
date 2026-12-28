@@ -2029,7 +2029,7 @@ export function MasteryStudy({
   };
 
   return (
-    <main className="mastery-shell flex h-full min-h-0 flex-col overflow-hidden">
+    <div className="mastery-shell flex h-full min-h-0 flex-col overflow-hidden">
       {/* One line, not two: the topic and the waypoint the tutor is on read
           as a single "where am I" statement, and the ring + count are one
           unit rather than a ring on the left and its own number on the
@@ -2468,8 +2468,10 @@ export function MasteryStudy({
           {sessionMode === "study" &&
           learningStage === "learn" &&
           (activeKcId || waypoint.id) ? (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-2 sm:p-2.5">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 py-1">
               <WhiteboardLectureStage
+                outlineOpen={effectiveOutlineOpen}
+                onFocusBoard={() => setLearnOutlineOverride({ pathId, open: false })}
                 key={JSON.stringify([effectiveWorkspaceId, pathId, activeKcId || waypoint.id])}
                 pathId={pathId}
                 kpId={activeKcId || waypoint.id}
@@ -3006,7 +3008,7 @@ export function MasteryStudy({
               {composerVisible ? (
                 <div
                   data-testid="mastery-composer-panel"
-                  className="mx-auto w-full max-w-[780px]"
+                  className="mx-auto max-h-[min(52dvh,460px)] w-full max-w-[780px] overflow-y-auto overscroll-contain pb-3"
                 >
                   {isFoldableStemStudy ? (
                     <div className="flex justify-end px-4 pt-1.5 sm:px-7">
@@ -3028,6 +3030,7 @@ export function MasteryStudy({
                     })}
                     askHint={inPractice ? "" : askHint}
                     stepQuestion={stepQuestion}
+                    activePointId={activeKcId || waypoint.id}
                     disabled={sessionLoading || Boolean(sessionError)}
                     prefillInputRef={prefillInputRef}
                     focusInputRef={focusComposerRef}
@@ -3218,6 +3221,6 @@ export function MasteryStudy({
           }
         />
       ) : null}
-    </main>
+    </div>
   );
 }

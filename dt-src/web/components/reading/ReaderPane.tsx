@@ -96,6 +96,7 @@ import {
 import { ReaderSearchBar } from "./ReaderSearchBar";
 import { useReadingStudioCopy } from "@/hooks/useReadingStudioCopy";
 import { scopedUrl } from "@/lib/workspace-scope";
+import { useActiveWorkspaceId } from "@/hooks/useActiveWorkspaceId";
 import { citationTargetFromHref } from "@/lib/reading-citations";
 import {
   fetchExport,
@@ -216,6 +217,8 @@ export interface ReaderPaneProps {
    * clicked while the header counted up (#1447).
    */
   onLocatorChange?: (locator: number) => void;
+  onSearchOpen?: () => void;
+  workspaceId?: string;
   /**
    * Whether the pane shows its own annotation column beside the document.
    * The workspace turns it off and lists notes in its navigator instead: a
@@ -278,11 +281,16 @@ export function ReaderPane({
   bookmarks = [],
   onToggleBookmark,
   onLocatorChange,
+  onSearchOpen,
+  workspaceId,
   ownAnnotationList = true,
   headSlot,
 }: ReaderPaneProps) {
   const { t, i18n } = useTranslation();
   const appShell = useOptionalAppShell();
+  // The reader route identifies a set of open tabs. Material links and the
+  // subject catalog belong to the content workspace ("" means General).
+  const contentWorkspaceId = useActiveWorkspaceId();
   const { effectiveUiPreset } = useCognitiveProfile();
   // Document + annotations live in the provider (workspace layout), so they
   // survive the remount that sending the first message causes.
@@ -390,9 +398,10 @@ export function ReaderPane({
     } else {
       searchFocusedPaneRef.current =
         splitModeRef.current !== "single" ? lastActivePaneRef.current : "primary";
+      onSearchOpen?.();
       setSearchOpen(true);
     }
-  }, [closeSearch, searchOpen]);
+  }, [closeSearch, onSearchOpen, searchOpen]);
   const [flashcardBanner, setFlashcardBanner] = useState<{
     status: "saving" | "saved" | "error";
     locator: number;
@@ -463,6 +472,9 @@ export function ReaderPane({
         material.title?.startsWith("【体验章节】") ||
         material.title?.startsWith("[Sample]")),
   );
+  const sampleFinishKey = isSampleMaterial && material
+    ? `dt.reader.sample-finish.${workspaceId ?? ""}.${material.material_id}`
+    : null;
   const reportedSample = useRef("");
   useEffect(() => {
     if (!material || !isSampleMaterial || !sampleReachedEnd || reportedSample.current === material.material_id) return;
@@ -614,6 +626,7 @@ export function ReaderPane({
               ? "primary"
               : lastActivePaneRef.current
           : "primary";
+        onSearchOpen?.();
         const alreadyOpen = searchFocusedPaneRef.current !== null;
         if (alreadyOpen && (!isSplit || searchFocusedPaneRef.current === targetPane)) {
           return;
@@ -642,7 +655,7 @@ export function ReaderPane({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePaneZoomScale, material, updateActivePaneZoomScale]);
+  }, [activePaneZoomScale, material, onSearchOpen, updateActivePaneZoomScale]);
 
   const toggleLockedHighlight = useCallback(() => {
     setLockedHighlight((current) => {
@@ -785,7 +798,7 @@ export function ReaderPane({
     initialLocatorCommittedRef.current = false;
     setSampleReachedEnd(false);
     setSampleTourDismissed(false);
-    setSampleFinishDismissed(false);
+    setSampleFinishDismissed(Boolean(sampleFinishKey && browserStorage.readRaw("session", sampleFinishKey) === "1"));
     setCitationReturnOrigin(null);
     splitModeRef.current = "single";
     setSplitMode("single");
@@ -802,7 +815,7 @@ export function ReaderPane({
       active: false,
       materialId: material?.material_id ?? null,
     };
-  }, [clearSettledTimer, material?.material_id]);
+  }, [clearSettledTimer, material?.material_id, sampleFinishKey]);
 
   useEffect(() => {
     if (isSampleMaterial && material && material.unit_count > 0 && currentLocator >= material.unit_count) {
@@ -2717,7 +2730,7 @@ export function ReaderPane({
       : null;
 
   return (
-    <div ref={paneRef} className="dt-reader-pane relative flex h-full min-w-0 flex-col bg-[var(--background)]">
+    <div ref={paneRef} className="dt-reader-pane relative flex h-full min-h-0 min-w-0 flex-col bg-[var(--background)]">
       <ReaderHead slot={headSlot}>
         {/* Under the workspace's bar the document is a crumb of that bar
             (it switches between the collection's files), so the head only
@@ -2976,6 +2989,8 @@ export function ReaderPane({
             )}
             {material && (
               <TextbookKcBridgeChip
+                key={`${contentWorkspaceId}:${material.material_id}`}
+                workspaceId={contentWorkspaceId}
                 materialId={material.material_id}
                 currentLocator={activePaneLocator}
                 materialTitle={material.title || material.filename}
@@ -3196,6 +3211,7 @@ export function ReaderPane({
       {activeTopBanner === "search" && material && (
         <div
           ref={searchBannerRef}
+          className="relative z-30 shrink-0"
           data-reader-banner="top"
           onFocusCapture={syncSearchFocusedPane}
         >
@@ -3416,7 +3432,7 @@ export function ReaderPane({
         )}
 
       <div className="relative flex min-h-0 flex-1">
-        <div className="min-w-0 flex-1">
+        <div className="min-h-0 min-w-0 flex-1">
           {loadingMaterial || (!material && !(openFailedFor ?? notice)) ? (
             // The page is a white sheet at a fixed ratio; showing that sheet's
             // shape (and two sidebar lines) means the real page replaces it
@@ -3715,7 +3731,7 @@ export function ReaderPane({
         <div
           data-testid="sample-tour-finish-cta"
           data-reader-banner="bottom"
-          className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-primary/30 bg-primary/[0.08] px-4 py-3 shadow-sm"
+          className="flex max-h-[22dvh] shrink-0 flex-wrap items-center justify-between gap-2 overflow-y-auto overscroll-contain border-t border-primary/30 bg-primary/[0.08] px-3 py-2"
         >
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
             <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">
@@ -3745,7 +3761,10 @@ export function ReaderPane({
             <QuickPdfDropEntry />
             <button
               type="button"
-              onClick={() => setSampleFinishDismissed(true)}
+              onClick={() => {
+                setSampleFinishDismissed(true);
+                if (sampleFinishKey) browserStorage.writeRaw("session", sampleFinishKey, "1");
+              }}
               aria-label={t("Dismiss")}
               className="rounded-lg p-1.5 text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
             >

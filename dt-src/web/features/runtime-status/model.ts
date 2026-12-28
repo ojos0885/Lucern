@@ -141,9 +141,10 @@ export function runtimeHealth(
   const redisRequired =
     status.workerCount > 1 || status.coordinationMode === "redis";
   if (
-    (redisRequired &&
-      (!status.redisConfigured || status.redisStatus !== "ok")) ||
-    status.leaderHealthy === false
+    redisRequired &&
+    (!status.redisConfigured ||
+      status.redisStatus !== "ok" ||
+      status.leaderHealthy === false)
   ) {
     return "degraded";
   }

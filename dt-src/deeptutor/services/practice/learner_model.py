@@ -2479,13 +2479,16 @@ def compute_kc_mastery_states(
                 )
 
         # Also fold verified unseen transfer attempts into the same KC evidence stream!
-        has_tc = conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_transfer_challenges'"
-        ).fetchone()
-        if has_tc:
+        # The queue may be read before the first writer has migrated the workspace.
+        # Transfers predating generative questions were all choice questions.
+        tc_columns = {
+            row[1] for row in conn.execute("PRAGMA table_info(practice_transfer_challenges)")
+        }
+        if {"entry_id", "verified", "verified_at", "created_at", "passed"} <= tc_columns:
+            mode_sql = "tc.question_mode" if "question_mode" in tc_columns else "'choice'"
             tc_rows = conn.execute(
                 f"""
-                SELECT tc.verified_at, tc.created_at, tc.passed, tc.question_mode,
+                SELECT tc.verified_at, tc.created_at, tc.passed, {mode_sql} AS question_mode,
                        n.knowledge_point_id, n.section_title
                 FROM practice_transfer_challenges tc
                 JOIN notebook_entries n ON n.id = tc.entry_id

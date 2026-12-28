@@ -20,6 +20,21 @@ def test_new_staged_table_includes_review_fields_before_follow_up_migrations() -
                 self.observed = True
                 names = {row[1] for row in self.execute("PRAGMA table_info(practice_staged_cards)")}
                 assert {"source_kind", "committed_entry_id"} <= names
+            if "CREATE TABLE IF NOT EXISTS practice_transfer_challenges" in sql_script:
+                defaults = {
+                    row[1]: row[4]
+                    for row in self.execute("PRAGMA table_info(practice_transfer_challenges)")
+                    if row[3]
+                }
+                assert (
+                    defaults.items()
+                    >= {
+                        "question_mode": "'choice'",
+                        "expected_answer": "''",
+                        "key_concepts_json": "'[]'",
+                        "prompt_hint": "''",
+                    }.items()
+                )
             return cursor
 
     db = InspectCreation(":memory:")

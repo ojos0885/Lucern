@@ -699,6 +699,23 @@ describe("P2.5 Reader Workspace 2-Column Layout, Re-render Firewall & UX Cleanup
     expect(document.querySelector('[data-reading-focus-bar="true"]')).toBeNull();
   });
 
+  it.each(["", "ws-math"])("uses content scope '%s' for textbook links, not the reader route", async (scope) => {
+    stableSearchParams.set("dt_workspace", scope);
+    try {
+      render(<ReaderPane expectedMaterialId="mat_p25_1" workspaceId="rw_algebra" onClose={vi.fn()} />);
+      fireEvent.click(screen.getByTestId("textbook-kc-bridge-trigger"));
+      await waitFor(() => {
+        expect(mocks.apiRequest).toHaveBeenCalledWith(
+          "get",
+          "/api/reading/materials/{material_id}/kc-links",
+          expect.objectContaining({ path: { material_id: "mat_p25_1" }, workspaceId: scope }),
+        );
+      });
+    } finally {
+      stableSearchParams.delete("dt_workspace");
+    }
+  });
+
   it("debounces ReaderPane settledLocator by 350ms on scroll, aligns immediately on explicit jump, and ignores in-flight jump page-1 reports", async () => {
     vi.useFakeTimers();
     const { rerender } = render(

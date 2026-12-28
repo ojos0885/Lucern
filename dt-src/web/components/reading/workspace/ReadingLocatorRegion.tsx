@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
-  useState,
   useSyncExternalStore,
   type ComponentProps,
   type ReactNode,
@@ -34,38 +32,40 @@ export function ReadingLocatorRegion({ store, children }: {
   return children(useLocator(store));
 }
 
+// Read a restored page immediately when the subscription starts. Only later
+// scroll changes should defer chapter lookups and composer updates.
+function createSettledLocator(store: ReadingLocatorStore) {
+  let page = store.get();
+  const get = () => page;
+  const subscribe = (notify: () => void) => {
+    let timer: number | undefined;
+    const sync = () => {
+      const next = store.get();
+      if (page === next) return;
+      page = next;
+      notify();
+    };
+    const unsubscribe = store.subscribe(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(sync, 300);
+    });
+    sync();
+    return () => {
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  };
+  return { get, subscribe };
+
+}
+
 export function ReadingRangeRegion({ store, material, children }: {
   store: ReadingLocatorStore;
   material: MaterialDetail | null;
   children: (locator: number, range: SearchScopeRange | null) => ReactNode;
 }) {
-  const [prevStore, setPrevStore] = useState(store);
-  const [debouncedLocator, setDebouncedLocator] = useState(() => store.get());
-
-  if (prevStore !== store) {
-    setPrevStore(store);
-    setDebouncedLocator(store.get());
-  }
-
-  useEffect(() => {
-    let timer: number | null = null;
-    const unsubscribe = store.subscribe(() => {
-      if (timer !== null) {
-        window.clearTimeout(timer);
-      }
-      timer = window.setTimeout(() => {
-        timer = null;
-        setDebouncedLocator(store.get());
-      }, 300);
-    });
-    return () => {
-      if (timer !== null) {
-        window.clearTimeout(timer);
-      }
-      unsubscribe();
-    };
-  }, [store]);
-
+  const settled = useMemo(() => createSettledLocator(store), [store]);
+  const debouncedLocator = useSyncExternalStore(settled.subscribe, settled.get, settled.get);
   const headerSpan = useSectionHeaderSpan(material, debouncedLocator);
 
   // The pages "this section" means for the retrieval-scope chip: a chapter the

@@ -127,6 +127,7 @@ const PALETTE_QUICK_FILTERS: readonly PaletteQuickFilterOption[] = [
  */
 export function CommandPalette({
   open,
+  initialQuery = '',
   onClose,
   allowedSurfaces,
   sessions,
@@ -135,6 +136,7 @@ export function CommandPalette({
   onNavigate,
 }: {
   open: boolean
+  initialQuery?: string
   onClose: () => void
   categories?: readonly { id: string; label: string; icon: LucideIcon; href: string }[]
   allowedSurfaces: string[] | null
@@ -160,7 +162,7 @@ export function CommandPalette({
     getServerPaletteContextActions,
   )
   const desktopPopoutAvailable = useDesktopOsPopoutAvailable()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [quickFilter, setQuickFilter] = useState<PaletteQuickFilterId>('all')
   const [filterStop, setFilterStop] = useState<PaletteQuickFilterId>('all')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -751,7 +753,7 @@ export function CommandPalette({
     setPrevPaletteOpen(open)
     if (open) {
       setPaletteExiting(false)
-      setQuery('')
+      setQuery(initialQuery)
       setQuickFilter('all')
       setFilterStop('all')
       setActiveIndex(0)

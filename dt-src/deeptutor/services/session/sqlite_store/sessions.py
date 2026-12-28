@@ -344,6 +344,33 @@ class SQLiteSessionsMixin:
     ) -> bool:
         return await self._run(self._update_session_title_sync, session_id, title, only_if_untitled)
 
+    def _refresh_mastery_title_sync(self, session_id: str, previous: str, title: str) -> bool:
+        # The admission journal already records automatic titles from older
+        # desktop versions. Compare it and the current title in the same write
+        # so a user rename, even a concurrent one, always wins.
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                UPDATE sessions SET title = ?, updated_at = ?
+                WHERE id = ? AND deleted_at IS NULL AND title = ?
+                  AND title = (
+                    SELECT json_extract(e.metadata_json, '$.title')
+                    FROM turns t JOIN turn_events e ON e.turn_id = t.id
+                    WHERE t.session_id = sessions.id AND t.capability = 'mastery_path'
+                      AND e.type = 'session' AND e.source = 'turn_runtime'
+                      AND json_valid(e.metadata_json)
+                      AND json_type(e.metadata_json, '$.title') = 'text'
+                    ORDER BY e.id DESC LIMIT 1
+                  )
+                """,
+                (title, time.time(), session_id, previous),
+            )
+            conn.commit()
+        return cur.rowcount > 0
+
+    async def refresh_mastery_title(self, session_id: str, previous: str, title: str) -> bool:
+        return await self._run(self._refresh_mastery_title_sync, session_id, previous, title)
+
     def _delete_session_sync(self, session_id: str) -> bool:
         with self._connect() as conn:
             cur = conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,))

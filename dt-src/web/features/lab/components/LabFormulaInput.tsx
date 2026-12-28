@@ -15,7 +15,8 @@ import {
   MathVisualField,
   type MathVisualFieldHandle,
 } from "@/components/common/math/MathVisualField";
-import { labExprToLatex } from "@/features/lab/model/lab-math-format";
+import { labExprToLatex, mapLabParameterSymbols } from "@/features/lab/model/lab-math-format";
+import type { MathLabParam } from "@/lib/math-lab-eval";
 import { Tooltip } from "@/shared/ui/Tooltip";
 
 const LazyMathSymbolPalette = dynamic(
@@ -25,6 +26,7 @@ const LazyMathSymbolPalette = dynamic(
 
 export interface LabFormulaInputProps {
   value: string;
+  parameters?: readonly MathLabParam[];
   onChange: (next: string) => void;
   onCommit?: () => void;
   placeholder?: string;
@@ -42,6 +44,7 @@ export interface LabFormulaInputProps {
  */
 export function LabFormulaInput({
   value,
+  parameters,
   onChange,
   onCommit,
   placeholder,
@@ -63,9 +66,9 @@ export function LabFormulaInput({
   const visualValue = useMemo(() => {
     const trimmed = String(value ?? "");
     if (!trimmed.trim()) return "";
-    if (/\\[A-Za-z]+/.test(trimmed)) return trimmed;
-    return labExprToLatex(trimmed);
-  }, [value]);
+    const latex = /\\[A-Za-z]+/.test(trimmed) ? trimmed : labExprToLatex(trimmed);
+    return mapLabParameterSymbols(latex, parameters, "display");
+  }, [value, parameters]);
 
   useEffect(() => {
     if (!paletteOpen) return;
@@ -92,9 +95,9 @@ export function LabFormulaInput({
 
   const handleVisualChange = useCallback(
     (nextLatex: string) => {
-      onChange(sanitizeMathliveLatex(nextLatex));
+      onChange(mapLabParameterSymbols(sanitizeMathliveLatex(nextLatex), parameters, "source"));
     },
-    [onChange],
+    [onChange, parameters],
   );
 
   const handleInsertSymbol = useCallback(
@@ -126,10 +129,10 @@ export function LabFormulaInput({
     (latex: string) => {
       const clean = sanitizeMathliveLatex(latex);
       if (!clean) return;
-      onChange(clean);
+      onChange(mapLabParameterSymbols(clean, parameters, "source"));
       visualRef.current?.setLatex(clean);
     },
-    [onChange],
+    [onChange, parameters],
   );
 
   const handleSourceKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

@@ -61,6 +61,7 @@ import type { ScaffoldFollowup } from "./scaffold-follow-up";
 
 export function MasteryComposer({
   stepQuestion,
+  activePointId,
   placeholder,
   askHint,
   disabled,
@@ -74,6 +75,7 @@ export function MasteryComposer({
   subjectId,
 }: {
   stepQuestion?: ScaffoldFollowup;
+  activePointId?: string;
   placeholder: string;
   /** A question the tutor suggests asking here; Tab takes it. "" for none. */
   askHint?: string;
@@ -167,7 +169,9 @@ export function MasteryComposer({
           : submission.content;
         const config = stepQuestion && !submission.config?.followup_question_context
           ? { ...submission.config, followup_question_context: stepQuestion }
-          : submission.config;
+          : activePointId
+            ? { ...submission.config, mastery_view_kc_id: activePointId }
+            : submission.config;
         sendMessage(
           outgoingContent,
           submission.attachments,
@@ -217,7 +221,7 @@ export function MasteryComposer({
       }
       sendAsNewMessage();
     },
-    [awaitingUserReply, disabled, sendMessage, state.sessionId, stepQuestion, submitUserReply, replyInputRef, t],
+    [activePointId, awaitingUserReply, disabled, sendMessage, state.sessionId, stepQuestion, submitUserReply, replyInputRef, t],
   );
 
   return (

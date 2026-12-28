@@ -344,6 +344,9 @@ class TurnRequestPreparer:
 
             payload = {**payload, "language": get_response_language(default="en")}
         raw_config = dict(payload.get("config", {}) or {})
+        # Navigation scopes the automatic label only. It is neither evidence
+        # of mastery nor an instruction to advance the learning plan.
+        mastery_view_kc_id = str(raw_config.pop("mastery_view_kc_id", "") or "").strip()
         linked_task_ids = raw_config.pop("linked_task_ids", None)
         resource_reuse = raw_config.pop("_resource_reuse", None)
         persistent_kbs = raw_config.pop("_persistent_knowledge_bases", None)
@@ -1283,38 +1286,49 @@ class TurnRequestPreparer:
             if capability_route is not None:
                 session_metadata["capability_route"] = capability_route.as_metadata()
             initial_mastery_title = ""
-            if mastery_path_id and str(session.get("title") or "").strip() in (
-                "",
-                "New conversation",
-            ):
+            previous_title = str(session.get("title") or "").strip()
+            untitled = previous_title in ("", "New conversation")
+            followup = payload.get("followup_question_context")
+            if not mastery_view_kc_id and isinstance(followup, dict):
+                if followup.get("question_type") == "step_scaffold":
+                    mastery_view_kc_id = str(followup.get("atlas_kc_id") or "").strip()
+            if mastery_path_id and (untitled or mastery_view_kc_id):
 
                 def _derive_mastery_session_title() -> str:
-                    try:
-                        from deeptutor.learning import policy as learning_policy
-                        from deeptutor.learning.storage import LearningStore
+                    from deeptutor.learning import policy as learning_policy
+                    from deeptutor.learning.storage import LearningStore
 
-                        progress = LearningStore().load(mastery_path_id)
-                        if progress is None:
-                            return ""
-                        topic_name = learning_policy.path_display_name(progress).strip()
+                    progress = LearningStore().load(mastery_path_id)
+                    if progress is None:
+                        return ""
+                    topic_name = learning_policy.path_display_name(progress).strip()
+                    point, _, _ = learning_policy.find_knowledge_point(progress, mastery_view_kc_id)
+                    if point is not None:
+                        obj_name = point.name.strip()
+                    elif untitled:
                         nxt = learning_policy.next_objective(progress)
                         obj_name = str(nxt.knowledge_point_name or nxt.module_name or "").strip()
-                        if topic_name and obj_name:
-                            return f"{topic_name} · {obj_name}"[:80]
-                        return (topic_name or obj_name)[:80]
-                    except Exception:
+                    else:
                         return ""
+                    return " · ".join(filter(None, (topic_name, obj_name)))[:80]
 
-                initial_mastery_title = await asyncio.to_thread(_derive_mastery_session_title)
-                if initial_mastery_title:
-                    with contextlib.suppress(Exception):
-                        if await self.store.update_session_title(
-                            session["id"], initial_mastery_title, only_if_untitled=True
-                        ):
-                            session["title"] = initial_mastery_title
-                            session_metadata["title"] = initial_mastery_title
+                # Naming cannot reject an otherwise admitted turn. Only the course
+                # supplies display text, never the caller's question or title.
+                with contextlib.suppress(Exception):
+                    candidate = await asyncio.to_thread(_derive_mastery_session_title)
+                    if candidate and candidate != previous_title:
+                        if untitled:
+                            renamed = await self.store.update_session_title(
+                                session["id"], candidate, only_if_untitled=True
+                            )
                         else:
-                            initial_mastery_title = ""
+                            renamed = await self.store.refresh_mastery_title(
+                                session["id"], previous_title, candidate
+                            )
+                        if renamed:
+                            initial_mastery_title = candidate
+                            session["title"] = candidate
+                            session_metadata["title"] = candidate
             await self._publish_live_event(
                 execution,
                 StreamEvent(

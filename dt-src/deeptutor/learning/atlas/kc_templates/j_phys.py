@@ -673,7 +673,7 @@ def _jp_m2_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         ],
         distractors_en=[
             "Hotter objects contain more heat",
-            "A rise in internal energy always raises temperature",
+            "An increase in internal energy implies a rise in temperature",
             "Ice at 0°C has zero internal energy",
         ],
         explanation_zh=solution_zh,
@@ -3476,10 +3476,11 @@ def _jp_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     weights = rng.choice([(50, 10), (20, 10, 5)])
     rider = rng.choice([2.4, 3.6])
     m_total = sum(weights) + rider
+    weights_label = "、".join(rf"${w}\text{{ g}}$" for w in weights)
     if unseen:
         # Swapped pans (right object, left weights) or forgotten rider zeroing!
         return kc_spec(
-            stem_zh=f"托盘天平已归零调平，某同学误将物体放在右盘、砝码（{'、'.join(f'${w}\\text{{ g}}$' for w in weights)}）放在左盘，游码左侧对齐 ${rider:.1f}\\text{{ g}}$ 时天平恰平衡。该物体的真实质量应为：",
+            stem_zh=f"托盘天平已归零调平，某同学误将物体放在右盘、砝码（{weights_label}）放在左盘，游码左侧对齐 ${rider:.1f}\\text{{ g}}$ 时天平恰平衡。该物体的真实质量应为：",
             stem_en=f"On a correctly zeroed balance a student accidentally puts the object on the RIGHT pan and {sum(weights)} g weights on the LEFT pan, with rider at {rider:.1f} g. Find true object mass:",
             correct_zh=f"${sum(weights) - rider:.1f}\\text{{ g}}$",
             correct_en=f"${sum(weights) - rider:.1f}\\text{{ g}}$",
@@ -3507,7 +3508,7 @@ def _jp_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ),
         )
     return kc_spec(
-        stem_zh=f"使用已调平的托盘天平按“左物右码”称量矿石质量：右盘所加砝码有 {'、'.join(f'${w}\\text{{ g}}$' for w in weights)}，标尺分度值为 $0.2\\text{{ g}}$，游码左侧边缘对齐 ${rider:.1f}\\text{{ g}}$ 刻度线，横梁平衡。矿石质量为：",
+        stem_zh=f"使用已调平的托盘天平按“左物右码”称量矿石质量：右盘所加砝码有 {weights_label}，标尺分度值为 $0.2\\text{{ g}}$，游码左侧边缘对齐 ${rider:.1f}\\text{{ g}}$ 刻度线，横梁平衡。矿石质量为：",
         stem_en=f"With the object on the left of a zeroed balance, weights on the right pan total {sum(weights)} g and the rider's left edge aligns at {rider:.1f} g. Both pans balance. Find the mass:",
         correct_zh=f"${m_total:.1f}\\text{{ g}}$",
         correct_en=f"${m_total:.1f}\\text{{ g}}$",
@@ -4149,7 +4150,7 @@ def _jp_u07_t03_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ],
         distractors_en=[
             "$F > G$" if is_wide_top else "$F < G$",
-            "Bottom pressure always equals the weight of the liquid divided by the base area, so F = G",
+            "Divide the liquid’s weight by the base area to find the bottom pressure, giving F = G",
             "Table force less than total weight",
         ],
         misc_codes=(
@@ -4216,7 +4217,7 @@ def _jp_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "换粗一点的杯子装同样深度的水，高度差会明显增大",
         ],
         distractors_en=[
-            "Both ends are exposed to air, so the levels are always equal",
+            "Both ends are open to the air, so the levels stay equal during measurement",
             "Changing both depth and orientation isolates the effect of orientation",
             "Wider beaker increases height difference",
         ],
@@ -4924,7 +4925,7 @@ def _jp_u07_t12_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "液面下降，因为冰熔化前的整个体积都应算作排液体积",
         ],
         distractors_en=[
-            "Unchanged because a floating object always displaces its entire volume",
+            "Unchanged because the floating object displaces a volume equal to its own",
             "It rises because melting increases mass",
             "It drops because the entire ice volume was displaced",
         ],
@@ -5245,7 +5246,7 @@ def _jp_u09_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ],
             distractors_en=[
                 "Heat transfer increases contained heat",
-                "Higher U always raises T and requires work",
+                "An increase in internal energy implies that work was done on the body and its temperature rose",
                 "Heat flows spontaneously from colder surroundings into the warmer object",
             ],
             misc_codes=(
@@ -5583,7 +5584,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_en=[
                 "$R_A > R_B$; A (100 W) draws more power and glows brighter",
                 "B has the higher resistance, but the 100 W rating makes A brighter for any connection",
-                "Series bulbs always split the voltage equally at 110 V and are equally bright",
+                "The series connection gives each bulb 110 V, so they are equally bright",
             ],
             misc_codes=(
                 "jp_power_series_parallel",
@@ -5622,7 +5623,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ],
         distractors_en=[
             "Use $P=U^2/R$, so $P\\propto 1/R$" if is_ser else "Use $P=I^2 R$, so $P\\propto R$",
-            "Rated power always determines actual power",
+            "The bulb with the higher rated power draws more power in either connection",
             "Use $U^2/R$ with winding resistance for a DC motor delivering shaft power",
         ],
         misc_codes=(

@@ -1743,9 +1743,9 @@ export function WhiteboardSubtitleBar({
   return (
     <div
       data-testid="wb-subtitle-bar"
-      className="wb-subtitle-glass flex min-h-[46px] flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] px-3.5 py-1.5"
+      className="wb-subtitle-glass flex min-h-[46px] shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] px-3.5 py-1.5"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      <div className="flex min-w-0 flex-[1_1_28rem] items-center gap-2.5">
         <button
           type="button"
           data-testid="wb-subtitle-play-btn"
@@ -1781,12 +1781,12 @@ export function WhiteboardSubtitleBar({
             <p
               data-testid="wb-subtitle-caption"
               title={captionPlainTitle}
-              className="min-w-0 flex-1 overflow-x-clip overflow-y-visible text-ellipsis whitespace-nowrap py-1 text-[13px] leading-[26px] text-[var(--foreground)]"
+              className="min-w-[min(100%,14rem)] flex-[1_1_14rem] overflow-x-clip overflow-y-visible text-ellipsis whitespace-nowrap py-1 text-[13px] leading-[26px] text-[var(--foreground)]"
             >
               <InlineMathText text={captionText} inlineDisplayMath />
             </p>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <div className="flex max-w-full flex-wrap items-center gap-1.5">
               {hasOpusAudio ? (
                 <span
                   data-testid="wb-opus-audio-badge"

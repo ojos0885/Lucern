@@ -87,6 +87,16 @@ export function ChapterScrubberBar({
   const safeActiveIdx =
     cues.length === 0 ? -1 : Math.max(0, Math.min(cues.length - 1, activeCueIndex));
   const activeCue = safeActiveIdx >= 0 ? cues[safeActiveIdx] : null;
+  const cueList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = cueList.current;
+    const selected = row?.children[safeActiveIdx];
+    if (!row || !selected || row.scrollWidth <= row.clientWidth) return;
+    const bounds = row.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    if (item.left < bounds.left) row.scrollLeft -= bounds.left - item.left;
+    else if (item.right > bounds.right) row.scrollLeft += item.right - bounds.right;
+  }, [safeActiveIdx, cues.length]);
 
   const clientXToMs = useCallback((clientX: number): number => {
     const { clampedElapsedMs: fallbackMs, safeTotalMs: totalMs } = latestRef.current;
@@ -395,11 +405,12 @@ export function ChapterScrubberBar({
       {showChapterPills ? (
         <div
           role="group"
+          ref={cueList}
           data-testid="wb-chapter-cue-list"
           aria-label={t("whiteboard.chapterAnchorsAria", {
             defaultValue: "Step chapter markers",
           })}
-          className="flex flex-wrap items-center gap-1"
+          className="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5"
         >
           {cues.map((cue, idx) => {
             const isActive = idx === safeActiveIdx;
@@ -420,7 +431,7 @@ export function ChapterScrubberBar({
                   if (onSeekCue) onSeekCue(idx);
                   else onSeekMs(cue.startMs);
                 }}
-                className={`inline-flex max-w-[168px] items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] leading-[18px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
+                className={`inline-flex min-w-[54px] max-w-[168px] items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] leading-[18px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
                   isActive
                     ? "border-[var(--primary)] bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
                     : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"

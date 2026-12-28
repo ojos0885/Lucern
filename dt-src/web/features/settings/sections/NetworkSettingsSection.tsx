@@ -6,6 +6,7 @@ import NetworkGatewaySettings from "@/components/settings/NetworkGatewaySettings
 import { useGatewayCopy } from "@/components/settings/network-gateway-copy";
 import { ChevronDown, Loader2, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/shared/ui/Button";
 
 import {
   SettingRow,
@@ -80,7 +81,7 @@ function DetailTile({
 export default function NetworkSettingsPage() {
   const { t } = useTranslation();
   const copy = useGatewayCopy();
-  const { registerExtension, pendingExtensionPayload, draftRevision } =
+  const { registerExtension, pendingExtensionPayload, draftRevision, saving, applying } =
     useSettings();
   const apiBasePlaceholder = "https://api.example.com";
   const corsPlaceholder = "https://learn.example.com\nhttp://10.0.0.5:3782";
@@ -138,15 +139,20 @@ export default function NetworkSettingsPage() {
     );
   }, [corsText, draft, lanWhitelistText, payload]);
 
-  // Flush through the global Apply (top toolbar) instead of a local button.
-  // Refs keep the registered ``save`` closure reading the latest draft.
+  // The existing PUT covers the whole network form, including advanced server
+  // settings. The local and global actions share a single in-flight request.
+  const [networkSaving, setNetworkSaving] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const locked = networkSaving || saving || applying;
+  useEffect(() => { if (dirty) setApplied(false); }, [dirty]);
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const corsRef = useRef(corsText);
   corsRef.current = corsText;
   const lanWhitelistRef = useRef(lanWhitelistText);
   lanWhitelistRef.current = lanWhitelistText;
-  const save = useCallback(async () => {
+  const persistNetwork = useCallback(async () => {
     const current = draftRef.current;
     if (!current) return;
     setError(null);
@@ -162,6 +168,7 @@ export default function NetworkSettingsPage() {
       );
       setPayload(next);
       const normalized = normalizeDraft(next);
+      setApplied(true);
       setDraft(normalized);
       setCorsText((normalized.cors_origins || []).join("\n"));
       setLanWhitelistText((normalized.ssrf_lan_whitelist || []).join("\n"));
@@ -170,6 +177,17 @@ export default function NetworkSettingsPage() {
       throw err;
     }
   }, [t]);
+
+  const save = useCallback(() => {
+    if (inFlight.current) return inFlight.current;
+    setNetworkSaving(true);
+    const job = persistNetwork().finally(() => {
+      setNetworkSaving(false);
+      inFlight.current = null;
+    });
+    inFlight.current = job;
+    return job;
+  }, [persistNetwork]);
 
   useEffect(() => {
     registerExtension("network", {
@@ -226,7 +244,7 @@ export default function NetworkSettingsPage() {
         )}
 
         {!loading && draft && (
-          <div className="space-y-4">
+          <fieldset className="min-w-0 space-y-4" disabled={locked}>
             <SettingRow
               title={t("networkSsrf.fakeIpTitle")}
               description={t("networkSsrf.fakeIpDescription")}
@@ -284,7 +302,17 @@ export default function NetworkSettingsPage() {
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dt-color-warn,var(--primary))]" aria-hidden="true" />
               <span>{t("networkSsrf.metadataHardBlockNotice")}</span>
             </div>
-          </div>
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <span role="status" className="text-xs text-muted-foreground">
+                {applied && !dirty ? t("Saved") : null}
+              </span>
+              <Button type="button" variant="secondary" disabled={!dirty || locked}
+                data-testid="network-apply" loading={networkSaving}
+                onClick={() => void save().catch(() => { /* persistent error above */ })}>
+                {t("networkSsrf.apply")}
+              </Button>
+            </div>
+          </fieldset>
         )}
       </section>
 
@@ -293,7 +321,7 @@ export default function NetworkSettingsPage() {
           <span>{copy('Advanced server settings')}</span>
           <ChevronDown size={16} className="shrink-0 text-[var(--muted-foreground)] transition-transform group-open:rotate-180" />
         </summary>
-        <div className="mt-4 border-t border-border/60 pt-4">
+        <fieldset className="mt-4 min-w-0 border-t border-border/60 pt-4" disabled={locked}>
           <p className="mb-3 max-w-prose text-sm leading-6 text-[var(--muted-foreground)]">{copy('Advanced server explanation')}</p>
           <p className="mb-6 text-[12px] text-[var(--muted-foreground)]">
             {t("Network changes take effect after restart.")}
@@ -461,7 +489,7 @@ export default function NetworkSettingsPage() {
           )}
         </>
       )}
-        </div>
+        </fieldset>
       </details>
     </div>
   );

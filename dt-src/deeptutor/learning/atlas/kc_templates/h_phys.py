@@ -4648,7 +4648,7 @@ def _hp_u05_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ],
         distractors_en=[
             "Zero net external force guarantees mechanical energy conservation",
-            "Static friction always decreases the mechanical energy of the system",
+            "The presence of static friction implies a loss of mechanical energy",
             "The sum of the block’s kinetic and gravitational potential energies is conserved even as a smooth wedge starts to recoil",
         ],
         misc_codes=(
@@ -5397,16 +5397,16 @@ def _hp_u10_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Identify the instantaneous magnetic power, the speed after half a turn and whether the force on a moving current-carrying wire can do mechanical work."
         ),
         correct_zh=rf"功率恒为零，速率为 ${v_val}\text{{ m/s}}$，安培力可以做功",
-        correct_en=rf"Power is always zero, speed is ${v_val}\text{{ m/s}}$, the force on the wire can do work",
+        correct_en=rf"Power stays at zero, speed is ${v_val}\text{{ m/s}}$, the force on the wire can do work",
         distractors_zh=[
             rf"功率始终为正，速率增至 ${2*v_val}\text{{ m/s}}$，安培力可以做功",
             rf"功率有正有负，速率降至 ${v_val//2}\text{{ m/s}}$，安培力可以做功",
             rf"功率恒为零，速率为 ${v_val}\text{{ m/s}}$，安培力也不能做功",
         ],
         distractors_en=[
-            rf"Power is always positive, speed rises to ${2*v_val}\text{{ m/s}}$, the force on the wire can do work",
+            rf"Power stays positive, speed rises to ${2*v_val}\text{{ m/s}}$, the force on the wire can do work",
             rf"Power changes sign, speed drops to ${v_val//2}\text{{ m/s}}$, the force on the wire can do work",
-            rf"Power is always zero, speed is ${v_val}\text{{ m/s}}$, the force on the wire cannot do work",
+            rf"Power stays at zero, speed is ${v_val}\text{{ m/s}}$, the force on the wire cannot do work",
         ],
         misc_codes=(
             "hp_lorentz_work_nonzero",
@@ -5623,7 +5623,7 @@ def _hp_u11_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         steps_zh=(
             "第1步，区分电流的方向与电阻发热的正负。",
             "第2步，考虑正弦函数平方在一周期内的平均值。",
-            rf"第3步，电压有效值的平方为 ${e_m}^2/2=${mean_square}\text{{ V}}^2$。净电荷量用该时段有向平均电流乘以时间。",
+            rf"第3步，电压有效值的平方为 ${e_m}^2/2={mean_square}\text{{ V}}^2$。净电荷量用该时段有向平均电流乘以时间。",
         ),
     )
 

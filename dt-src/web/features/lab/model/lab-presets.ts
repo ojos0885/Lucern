@@ -546,6 +546,28 @@ export function getReactiveLabPresetPayload(
   return zh ? found.zhPayload : found.payload;
 }
 
+// Match the mathematical structure, not translated titles or live slider values.
+function mathSignature(p: MathLabPayloadV2): string {
+  return JSON.stringify([
+    (p.params ?? []).map((param) => param.name),
+    (p.functions ?? []).map((f) => f.expr),
+    (p.parametric ?? []).map((f) => [f.x_expr, f.y_expr]),
+    (p.polar ?? []).map((f) => f.r_expr),
+    (p.vectors ?? []).map((v) => [v.x, v.y]),
+    p.matrix?.entries,
+    p.vector_field && [p.vector_field.dx_expr, p.vector_field.dy_expr],
+    Boolean(p.tangent), Boolean(p.integral), Boolean(p.series), p.series?.expr,
+  ]);
+}
+
+export function matchBuiltinMathPresetId(
+  payload: MathLabPayloadV2 | null | undefined,
+): string | null {
+  if (!payload) return null;
+  const signature = mathSignature(payload);
+  return MATH_LAB_PRESETS.find((preset) => mathSignature(preset.payload) === signature)?.id ?? null;
+}
+
 export function matchBuiltinReactivePresetId(
   payload: ReactiveNotebookPayloadV2 | null | undefined,
 ): string | null {

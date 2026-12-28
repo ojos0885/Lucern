@@ -814,9 +814,17 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
+    let frame: number | null = null;
+    let lastWidth = -1;
+    let lastHeight = -1;
     const measure = () => {
+      frame = null;
+      const { clientWidth, clientHeight } = element;
+      if (clientWidth === lastWidth && clientHeight === lastHeight) return;
+      lastWidth = clientWidth;
+      lastHeight = clientHeight;
       // Leave room for the scrollbar gutter and the page's own margin.
-      const available = element.clientWidth - 48;
+      const available = clientWidth - 48;
       const index = layoutIndexRef.current;
       const centre = index.locatorAt(element.scrollTop + element.clientHeight / 2 - PAGE_GAP);
       setExposedNeighbour(index.exposedNeighbour(centre, element.scrollTop, element.clientHeight));
@@ -832,9 +840,16 @@ export const PdfDocumentView = memo(function PdfDocumentView({
       setPageWidth(nextWidth);
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    // React's layout writes may themselves resize this surface. Read at most once
+    // in the next frame, outside the observer's synchronous delivery loop.
+    const observer = new ResizeObserver(() => {
+      if (frame === null) frame = requestAnimationFrame(measure);
+    });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, [captureAnchor]);
 
   // -- which page is on screen --------------------------------------------

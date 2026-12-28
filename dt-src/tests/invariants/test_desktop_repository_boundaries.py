@@ -6,6 +6,7 @@ import ast
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
+import sqlite3
 import sys
 from threading import Event
 
@@ -243,3 +244,75 @@ def test_shipped_science_presets_and_fare_controls_do_not_fork(desktop_views):
                 controls.append(path)
                 assert "step={1}" in tag and "aria-valuetext" in tag, path
     assert controls
+
+
+def test_all_initial_transfer_schemas_can_serve_the_first_queue(backend):
+    """The first read can precede any later ADD COLUMN in a second connection."""
+    ddl = re.compile(
+        r"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"
+        r"practice_transfer_challenges\s*\([^;]+\)\s*;",
+        re.I,
+    )
+    inspected = []
+    for path, source in backend.items():
+        if "practice_transfer_challenges" not in source:
+            continue
+        for match in ddl.finditer(source):
+            inspected.append(path)
+            db = sqlite3.connect(":memory:")
+            try:
+                db.execute(match.group())
+                columns = {
+                    row[1]: row[4]
+                    for row in db.execute("PRAGMA table_info(practice_transfer_challenges)")
+                    if row[3]
+                }
+                assert {
+                    "question_mode": "'choice'",
+                    "expected_answer": "''",
+                    "key_concepts_json": "'[]'",
+                    "prompt_hint": "''",
+                }.items() <= columns.items(), path
+            finally:
+                db.close()
+    assert inspected
+
+
+def test_status_producers_do_not_coerce_an_absent_leader_to_an_outage(backend):
+    producers = []
+    for path, source in backend.items():
+        if "leader_healthy" not in source:
+            continue
+        for node in ast.walk(ast.parse(source)):
+            if not isinstance(node, ast.Dict):
+                continue
+            for key, value in zip(node.keys, node.values, strict=True):
+                if not isinstance(key, ast.Constant) or key.value != "leader_healthy":
+                    continue
+                producers.append(path)
+                assert not (
+                    isinstance(value, ast.Call)
+                    and isinstance(value.func, ast.Name)
+                    and value.func.id == "bool"
+                ), (path, node.lineno)
+    assert producers
+
+
+def test_all_stored_page_speech_routes_bound_synthesis_and_read_verified_text(backend):
+    handlers = []
+    for path, source in backend.items():
+        if "/read-aloud" not in source:
+            continue
+        for fn in ast.walk(ast.parse(source)):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if not any("/read-aloud" in ast.unparse(d) for d in fn.decorator_list):
+                continue
+            handlers.append(path)
+            body = ast.unparse(fn)
+            assert "assert_learning_material(" in body and ".unit_text(" in body, path
+            assert "payload.text" not in body, path
+            assert re.search(
+                r"await asyncio\.wait_for\(synthesize_speech\(\w+\), timeout=[^)]+\)", body
+            ), path
+    assert handlers

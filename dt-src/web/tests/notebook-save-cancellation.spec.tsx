@@ -51,3 +51,30 @@ it("keeps successful saves and their callbacks working", async () => {
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ summary: "Saved summary" }));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+it("shows a safe, persistent retry hint beside Save when the provider rejects the summary", async () => {
+  vi.mocked(apiFetch).mockResolvedValueOnce(new Response(
+    'data: {"type":"error","code":"summary_auth","detail":"private provider diagnostic"}\n\n',
+  ));
+  const onClose = vi.fn();
+  render(
+    <SaveToNotebookModal
+      open
+      payload={payload}
+      messages={[{ role: "assistant", content: "先看 $x^2$ 的系数。" }]}
+      onClose={onClose}
+    />,
+  );
+  fireEvent.click(await screen.findByText("My notes"));
+  const save = screen.getByRole("button", { name: "Save" });
+  fireEvent.click(save);
+  const alert = await screen.findByRole("alert");
+  expect(alert.parentElement).toContainElement(save);
+  expect(alert).toHaveTextContent(/model provider/i);
+  expect(document.body).not.toHaveTextContent("private provider diagnostic");
+  expect(screen.getByText("先看 x² 的系数。")).toBeInTheDocument();
+  expect(document.querySelector("button button")).toBeNull();
+  expect(JSON.parse(String(vi.mocked(apiFetch).mock.calls[0][1]?.body)).output).toContain("$x^2$");
+  expect(save).toBeEnabled();
+  expect(onClose).not.toHaveBeenCalled();
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenText,
   Loader2,
@@ -116,7 +116,13 @@ function ExtensionToolbar({
   }, []);
   const [resultLocator, setResultLocator] = useState(locator);
   const [ageMode, setAgeMode] = useState<ReadingAgeMode>("default");
-  const { speak, speaking, stop: stopSpeaking } = useReadAloudSpeech();
+  const { speak, speaking, stop } = useReadAloudSpeech();
+  const speechGeneration = useRef(0);
+  const stopSpeaking = useCallback(() => {
+    speechGeneration.current += 1;
+    stop();
+    setBusy((current) => current === "read_aloud:read" ? "" : current);
+  }, [stop]);
 
   useEffect(() => {
     let active = true;
@@ -178,6 +184,9 @@ function ExtensionToolbar({
   ) {
     const key = `${extension.id}:${action.id}`;
     const requestedLocator = selection?.trim() ? (selectionLocator ?? locator) : locator;
+    const speechId = key === "read_aloud:read" ? ++speechGeneration.current : null;
+    const current = () =>
+      active.current && (speechId === null || speechId === speechGeneration.current);
     setBusy(key);
     setFailure(null);
     try {
@@ -187,7 +196,7 @@ function ExtensionToolbar({
         locale: i18n.language,
         session_id: sessionId || "",
       });
-      if (!active.current) return;
+      if (!current()) return;
       setResult(next);
       setResultLocator(requestedLocator);
       if (next.type === "browser_speech") {
@@ -197,19 +206,22 @@ function ExtensionToolbar({
           locator: requestedLocator,
           locale: String(next.payload.locale || i18n.language),
           fallbackText: text,
+          onPlaybackError: () => {
+            if (current()) onError(t("reading.readAloudFailed"));
+          },
         });
-        if (!played) {
+        if (!played && current()) {
           onError(t("No speech voice is available in this browser."));
         }
       }
     } catch (error) {
-      if (!active.current) return;
+      if (!current()) return;
       const message = error instanceof Error ? error.message : String(error);
       setFailure({ message, receipt: errorUsageReceipt(error) });
       // This request owns its inline error. Do not also leave a global reader
       // notice behind, or clear unrelated notices when this action retries.
     } finally {
-      if (active.current) setBusy("");
+      if (current()) setBusy((pending) => pending === key ? "" : pending);
     }
   }
 

@@ -193,6 +193,10 @@ export function StudioWorkspaceHeader() {
       ? activeSubject.nameZh
       : activeSubject.nameEn
     : t("navigation.subjectFocusAll", { defaultValue: "All subjects" });
+  // The menu and accessible name keep the full catalog title.
+  const subjectLabel = zh
+    ? activeSubject?.subjectId === "u_calc" ? "高等数学" : subjectName
+    : subjectName.replace(/^University /, "");
   const showSubjectFocus =
     !pathname.startsWith("/settings") && !pathname.startsWith("/help");
 
@@ -426,14 +430,14 @@ export function StudioWorkspaceHeader() {
                   setWsOpen(false);
                   setSubjectOpen((open) => !open);
                 }}
-                className={`dt-studio-header-btn max-w-[160px] border text-[12.5px] ${
+                className={`dt-studio-header-btn max-w-[220px] border text-[12.5px] ${
                   isScoped
                     ? "border-[var(--primary)] bg-[var(--accent)] font-medium text-[var(--foreground)]"
                     : "border-border/70 bg-secondary/50 text-[var(--muted-foreground)]"
                 }`}
               >
                 <BookOpen size={13.5} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
-                <span className="dt-studio-subject-name truncate">{subjectName}</span>
+                <span className="dt-studio-subject-name truncate">{subjectLabel}</span>
                 <ChevronDown size={12} strokeWidth={1.8} className="shrink-0 opacity-60" aria-hidden="true" />
               </button>
             </Tooltip>

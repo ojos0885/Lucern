@@ -141,32 +141,33 @@ const PAPER_I18N_KEY: Record<WhiteboardPaperSurface, WhiteboardCanvasI18nKey> = 
 };
 
 export interface WhiteboardCanvasControlsPillProps {
-  zoom: number;
-  onResetZoom: () => void;
-  onCenter: () => void;
+  /** Omit viewport tools for a static, scroll-only lecture. */
+  zoom?: number;
+  onResetZoom?: () => void;
+  onCenter?: () => void;
   answersHidden: boolean;
   onToggleAnswersHidden: (nextHidden: boolean) => void;
   paperSurface: WhiteboardPaperSurface;
   onPaperSurfaceChange: (surface: WhiteboardPaperSurface) => void;
-  locked: boolean;
-  onToggleLocked: (nextLocked: boolean) => void;
+  locked?: boolean;
+  onToggleLocked?: (nextLocked: boolean) => void;
   /** Optional draggable repositioning clamped cleanly inside the viewport. */
   draggable?: boolean;
-  /** Default "fixed" pins to viewport bottom-right; "inline" sits inside a sticky canvas footer without overlapping sibling audio bars. */
+  /** Default "fixed" pins to viewport bottom-right; "inline" sits in a dedicated row without overlapping sibling audio bars. */
   positioning?: "fixed" | "inline";
   viewportMargin?: number;
   className?: string;
 }
 
 export function WhiteboardCanvasControlsPill({
-  zoom,
+  zoom = 1,
   onResetZoom,
   onCenter,
   answersHidden,
   onToggleAnswersHidden,
   paperSurface,
   onPaperSurfaceChange,
-  locked,
+  locked = false,
   onToggleLocked,
   draggable = false,
   positioning = "fixed",
@@ -314,6 +315,7 @@ export function WhiteboardCanvasControlsPill({
       ref={pillRef}
       role="toolbar"
       data-testid="wb-canvas-controls-pill"
+      data-positioning={positioning}
       data-wb-interactive="true"
       data-wb-lock-exempt="true"
       data-paper-surface={paperSurface}
@@ -344,28 +346,32 @@ export function WhiteboardCanvasControlsPill({
         </button>
       ) : null}
 
-      <button
-        type="button"
-        data-testid="wb-pill-zoom-reset"
-        aria-label={tr("whiteboard.canvas.resetZoomAria")}
-        onClick={onResetZoom}
-        className="wb-canvas-pill-btn font-mono tabular-nums"
-      >
-        {zoomPercent}
-      </button>
+      {onResetZoom && onCenter ? (
+        <>
+          <button
+            type="button"
+            data-testid="wb-pill-zoom-reset"
+            aria-label={tr("whiteboard.canvas.resetZoomAria")}
+            onClick={onResetZoom}
+            className="wb-canvas-pill-btn font-mono tabular-nums"
+          >
+            {zoomPercent}
+          </button>
 
-      <button
-        type="button"
-        data-testid="wb-pill-center"
-        aria-label={tr("whiteboard.canvas.centerAria")}
-        onClick={onCenter}
-        className="wb-canvas-pill-btn"
-      >
-        <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{tr("whiteboard.canvas.centerLabel")}</span>
-      </button>
+          <button
+            type="button"
+            data-testid="wb-pill-center"
+            aria-label={tr("whiteboard.canvas.centerAria")}
+            onClick={onCenter}
+            className="wb-canvas-pill-btn"
+          >
+            <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{tr("whiteboard.canvas.centerLabel")}</span>
+          </button>
 
-      <span className="wb-canvas-controls-sep" aria-hidden="true" />
+          <span className="wb-canvas-controls-sep" aria-hidden="true" />
+        </>
+      ) : null}
 
       <button
         type="button"
@@ -425,31 +431,35 @@ export function WhiteboardCanvasControlsPill({
         })}
       </div>
 
-      <span className="wb-canvas-controls-sep" aria-hidden="true" />
+      {onToggleLocked ? (
+        <>
+          <span className="wb-canvas-controls-sep" aria-hidden="true" />
 
-      <button
-        type="button"
-        data-testid="wb-pill-lock"
-        aria-pressed={locked}
-        aria-label={
-          locked
-            ? tr("whiteboard.canvas.unlockAria")
-            : tr("whiteboard.canvas.lockAria")
-        }
-        onClick={() => onToggleLocked(!locked)}
-        className="wb-canvas-pill-btn"
-      >
-        {locked ? (
-          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : (
-          <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-        )}
-        <span>
-          {locked
-            ? tr("whiteboard.canvas.lockedLabel")
-            : tr("whiteboard.canvas.unlockedLabel")}
-        </span>
-      </button>
+          <button
+            type="button"
+            data-testid="wb-pill-lock"
+            aria-pressed={locked}
+            aria-label={
+              locked
+                ? tr("whiteboard.canvas.unlockAria")
+                : tr("whiteboard.canvas.lockAria")
+            }
+            onClick={() => onToggleLocked(!locked)}
+            className="wb-canvas-pill-btn"
+          >
+            {locked ? (
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>
+              {locked
+                ? tr("whiteboard.canvas.lockedLabel")
+                : tr("whiteboard.canvas.unlockedLabel")}
+            </span>
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }

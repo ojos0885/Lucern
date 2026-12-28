@@ -596,6 +596,12 @@ async def generate_exam_cheatsheet(
             )
 
         # Build structured metrics (3 pills)
+        attempts = int(ledger.get("total_transfer_tested") or 0)
+        transfer_value = (
+            f"{ledger.get('first_pass_transfer_rate', 0)}%"
+            if attempts
+            else ("尚未练习" if zh else "Not yet tried")
+        )
         dr_rate = ledger.get("delayed_retention_rate")
         dr_samples = int(ledger.get("delayed_retention_samples", 0) or 0)
         if zh:
@@ -608,8 +614,8 @@ async def generate_exam_cheatsheet(
                 {
                     "key": "first_pass_transfer_rate",
                     "label": "变式首次通关率",
-                    "value": f"{ledger.get('first_pass_transfer_rate', 0)}%",
-                    "detail": f"n={ledger.get('total_transfer_tested', 0)}",
+                    "value": transfer_value,
+                    "detail": f"n={attempts}",
                 },
                 {
                     "key": "verified_mastered_count",
@@ -634,8 +640,8 @@ async def generate_exam_cheatsheet(
                 {
                     "key": "first_pass_transfer_rate",
                     "label": "1st-Pass Transfer",
-                    "value": f"{ledger.get('first_pass_transfer_rate', 0)}%",
-                    "detail": f"n={ledger.get('total_transfer_tested', 0)}",
+                    "value": transfer_value,
+                    "detail": f"n={attempts}",
                 },
                 {
                     "key": "verified_mastered_count",
@@ -773,7 +779,7 @@ async def generate_exam_cheatsheet(
         lines: list[str] = [f"# {title}", ""]
         if zh:
             lines.append(
-                f"> 变式首次通关率 **{ledger.get('first_pass_transfer_rate', 0)}%** (n={ledger.get('total_transfer_tested', 0)}) · "
+                f"> 变式首次通关率 **{transfer_value}** (n={attempts}) · "
                 f"独立验证掌握 **{ledger.get('verified_mastered_count', 0)}** 题 · "
                 f"隔日延迟留存 **{dr_str}**"
             )
@@ -849,7 +855,7 @@ async def generate_exam_cheatsheet(
                 lines.extend(sec_lines)
         else:
             lines.append(
-                f"> 1st-Pass Transfer **{ledger.get('first_pass_transfer_rate', 0)}%** (n={ledger.get('total_transfer_tested', 0)}) · "
+                f"> 1st-Pass Transfer **{transfer_value}** (n={attempts}) · "
                 f"Verified Mastered **{ledger.get('verified_mastered_count', 0)}** · "
                 f"Delayed Retention **{dr_str}**"
             )

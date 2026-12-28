@@ -154,6 +154,7 @@ export function MathExprEditor({ payload, onChange }: MathExprEditorProps) {
                 </span>
                 <LabFormulaInput
                   value={fn.expr}
+                  parameters={params}
                   onChange={(next) => updateFunctionExpr(idx, next)}
                   ariaLabel={t("lab.math.exprInputAria", { index: idx + 1 })}
                   placeholder={t("lab.math.exprPlaceholder")}

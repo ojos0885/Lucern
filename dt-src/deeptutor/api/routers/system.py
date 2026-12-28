@@ -209,10 +209,11 @@ async def get_runtime_status(request: Request) -> RuntimeStatus:
         container = get_application_container()
         await container.start()
     report = await container.runtime_report()
+    needs_leader = report["coordination_mode"] == "redis" or report["worker_count"] > 1
     return RuntimeStatus.model_validate(
         {
             **report,
-            "leader_healthy": bool(report.get("leader_id")),
+            "leader_healthy": bool(report.get("leader_id")) if needs_leader else None,
             "protocol_version": PROTOCOL_VERSION,
             "minimum_web_protocol_version": MINIMUM_WEB_PROTOCOL_VERSION,
         }

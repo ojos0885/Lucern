@@ -39,6 +39,9 @@ router = APIRouter()
 # quiz on a reasoning model — and a timeout used to circuit-break the extension
 # for the rest of the process.
 ACTION_TIMEOUT_S = 120
+# A page already has a verified, local speech fallback. Avoid waiting for a
+# full provider timeout or trying multiple synthesis engines on a single click.
+READ_ALOUD_TIMEOUT_S = 8
 
 
 def _unavailable_detail(
@@ -189,11 +192,21 @@ async def read_material_aloud(material_id: str, payload: ReadAloudAudioPayload) 
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     try:
-        audio, content_type = await synthesize_speech(text)
+        audio, content_type = await asyncio.wait_for(
+            synthesize_speech(text), timeout=READ_ALOUD_TIMEOUT_S
+        )
+    except TimeoutError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail="Speech synthesis timed out. Try browser speech.",
+        ) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No speech service is available. Use browser speech or check Voice settings.",
+        ) from exc
     except VoiceProviderError as exc:
-        logger.warning("Reading TTS provider error for %s: %s", material_id, exc)
+        logger.warning("Reading speech provider unavailable (%s)", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The speech provider is unavailable. Browser speech will be used instead.",

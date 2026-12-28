@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Brain, PauseCircle, PlayCircle, RefreshCw, X } from "lucide-react";
+import { Brain, PauseCircle, PlayCircle, RefreshCw, Settings2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader, pageActionClass } from "@/components/layout/FeaturePage";
 import { MemoryMastery } from "./MemoryMastery";
@@ -76,8 +76,9 @@ export default function MemoryHub() {
             </button>
             <Link
               href="/settings#memory"
-              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 transition hover:bg-[var(--muted)]"
+              className={pageActionClass("secondary")}
             >
+              <Settings2 className="h-3 w-3" aria-hidden="true" />
               {t("Memory settings")}
             </Link>
           </div>

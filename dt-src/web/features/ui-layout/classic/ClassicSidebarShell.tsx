@@ -112,12 +112,22 @@ const OrganizedSessionList = dynamic(
   },
 );
 
+function PaletteLoading() {
+  const { t } = useTranslation();
+  return (
+    <div data-testid="palette-loading" role="status" aria-busy="true"
+      className="fixed left-1/2 top-20 z-modal -translate-x-1/2 rounded-xl border bg-popover px-6 py-3 text-sm text-popover-foreground shadow-md">
+      {t("navigation.search")} · {t("Loading…")}
+    </div>
+  );
+}
+
 const CommandPalette = dynamic(
   () =>
     import("@/components/sidebar/CommandPalette").then(
       (module) => module.CommandPalette,
     ),
-  { ssr: false },
+  { ssr: false, loading: PaletteLoading },
 );
 
 const EXACT_OVERVIEW_HREFS = new Set<string>(["/chat", LEARNING_HUB]);
@@ -224,6 +234,16 @@ export function ClassicSidebarShell({
   const [readingExpandedPath, setReadingExpandedPath] = useState<string | null>(null);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  useEffect(() => {
+    if (bodySlot || pathname !== "/search") {
+      setPaletteQuery("");
+      return;
+    }
+    const query = new URLSearchParams(window.location.search).get("q");
+    setPaletteQuery((query ?? "").trim().slice(0, 200));
+    setPaletteOpen(true);
+  }, [bodySlot, pathname]);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   if (paletteOpen && !paletteLoaded) {
     setPaletteLoaded(true);
@@ -619,6 +639,7 @@ export function ClassicSidebarShell({
     !bodySlot && (paletteOpen || paletteLoaded) ? (
       <CommandPalette
         open={paletteOpen}
+        initialQuery={paletteQuery}
         onClose={() => setPaletteOpen(false)}
         allowedSurfaces={learningPolicy?.allowedSurfaces ?? null}
         sessions={sessions}
@@ -754,7 +775,11 @@ export function ClassicSidebarShell({
           >
             <button
               type="button"
-              onClick={() => triggerStudioPalette("open")}
+              onClick={() => {
+                if (bodySlot) triggerStudioPalette("open");
+                else setPaletteOpen(true);
+              }}
+              aria-expanded={bodySlot ? undefined : paletteOpen}
               aria-label={t("navigation.search")}
               aria-haspopup="dialog"
               className="dt-studio-rail-btn dt-studio-rail-btn--labeled"
@@ -995,6 +1020,7 @@ export function ClassicSidebarShell({
                       </div>
                       <SessionList
                         sessions={domainSessions.slice(0, domainLimit)}
+                        masteryTopics={masteryTopics}
                         activeSessionId={activeSessionId}
                         onSelect={onSelectSession}
                         onSelectRow={selectSessionRow}

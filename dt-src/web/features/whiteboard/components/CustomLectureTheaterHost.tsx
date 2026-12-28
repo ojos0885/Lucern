@@ -11,6 +11,7 @@ import {
   type VerificationEngineType,
   type VerifiedQuantityItem,
 } from "@/shared/ui/DeterministicVerificationBadge";
+import { lectureQuestionStem } from "../model/lecture-question";
 import type { OpenCustomLectureDetail } from "../model/custom-lecture-events";
 import type {
   CustomLectureLanguage,
@@ -194,8 +195,8 @@ export default function CustomLectureTheaterHost({
         detail.request.question_text,
       );
       const question =
-        detail.request.question_text?.trim() ||
-        ctx.closureSeed.capture_title ||
+        lectureQuestionStem(detail.request.question_text) ||
+        lectureQuestionStem(ctx.closureSeed.capture_title) ||
         ctx.lecture.frames[0]?.keypoint_zh ||
         ctx.lecture.kp_id;
       if (!question) return null;

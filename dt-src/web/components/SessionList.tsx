@@ -17,17 +17,35 @@ import {
   getDayGroupKey,
   type DayGroupKey,
 } from "@/lib/relative-time";
-import { isPlaceholderSessionTitle } from "@/lib/session-title";
+import { displaySessionTitle, isPlaceholderSessionTitle, plainMathLabel } from "@/lib/session-title";
+import type { MasteryTopicLabel } from "@/lib/learning-api";
+import { masteryPathIdOf } from "@/lib/mastery-session";
+import Tooltip from "@/shared/ui/Tooltip";
 
 interface SessionListProps {
   sessions: SessionSummary[];
   activeSessionId: string | null;
   loading?: boolean;
   compact?: boolean;
+  masteryTopics?: readonly MasteryTopicLabel[];
   onSelect: (sessionId: string) => void | Promise<void>;
   onSelectRow?: (row: SessionSummary) => void | Promise<void>;
   onRename: (sessionId: string, title: string) => void | Promise<void>;
   onDelete: (sessionId: string) => void | Promise<void>;
+}
+
+// Only split the generated course prefix. A learner's own middle dot in a
+// chat title, or a same-id course in a different workspace, is unrelated.
+function compactStudyTitle(session: SessionSummary, topics: readonly MasteryTopicLabel[]) {
+  const pathId = masteryPathIdOf(session);
+  if (!pathId) return null;
+  const topic = topics.find((item) =>
+    item.path_id === pathId && (item.content_workspace_id ?? "") === sessionWorkspaceId(session),
+  );
+  const course = topic?.name.trim();
+  if (!course || !session.title.startsWith(course + " · ")) return null;
+  const chapter = session.title.slice(course.length + 3).trim();
+  return chapter ? { course: plainMathLabel(course), chapter: plainMathLabel(chapter) } : null;
 }
 
 export default function SessionList({
@@ -35,6 +53,7 @@ export default function SessionList({
   activeSessionId,
   loading = false,
   compact = false,
+  masteryTopics = [],
   onSelect,
   onSelectRow = (row) => onSelect(row.session_id),
   onRename,
@@ -142,6 +161,7 @@ export default function SessionList({
         {sessions.map((session) => {
           const active = activeSessionId === session.session_id;
           const isEditing = editingId === session.session_id;
+          const study = compactStudyTitle(session, masteryTopics);
           return (
             <div
               key={JSON.stringify([sessionWorkspaceId(session), session.session_id])}
@@ -187,6 +207,21 @@ export default function SessionList({
                   onClick={(event) => event.stopPropagation()}
                   className="min-w-0 flex-1 rounded border border-[var(--border)] bg-[var(--background)] px-1.5 py-px text-[12px] text-[var(--foreground)] outline-none focus:ring-1 focus:ring-primary/40"
                 />
+              ) : study ? (
+                <Tooltip
+                  label={displaySessionTitle(session.title, placeholderLabel)}
+                  side="top"
+                  className="min-w-0 flex-1"
+                >
+                  <span className="block min-w-0 flex-1">
+                    <span className={`block truncate text-[13px] leading-5 ${active ? "font-medium" : ""}`}>
+                      {study.chapter}
+                    </span>
+                    <span className="block truncate text-xs leading-4 text-[var(--muted-foreground)]">
+                      {study.course}
+                    </span>
+                  </span>
+                </Tooltip>
               ) : isPlaceholderSessionTitle(session.title) ? (
                 <span
                   className={`dt-breathing-text min-w-0 flex-1 truncate text-[13px] italic text-[var(--foreground)] ${active ? "font-medium" : ""}`}
@@ -197,10 +232,10 @@ export default function SessionList({
                 <span
                   className={`min-w-0 flex-1 truncate text-[13px] ${active ? "font-medium" : ""}`}
                 >
-                  {session.title}
+                  {displaySessionTitle(session.title, placeholderLabel)}
                 </span>
               )}
-              <div className="flex shrink-0 items-center gap-px opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="flex shrink-0 items-center gap-px opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                 {isEditing ? (
                   <button
                     onClick={(event) => {
@@ -313,7 +348,7 @@ export default function SessionList({
                                 active ? "font-medium" : "font-normal"
                               }`}
                             >
-                              {session.title}
+                              {displaySessionTitle(session.title, placeholderLabel)}
                             </span>
                           )}
                         </div>
