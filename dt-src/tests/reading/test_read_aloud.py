@@ -179,7 +179,7 @@ def test_read_aloud_audio_requires_the_extension_grant(monkeypatch, tmp_path):
 @pytest.mark.parametrize(
     ("error", "status_code"),
     [
-        (ValueError("No active TTS model is configured."), 400),
+        (ValueError("No active TTS model is configured."), 503),
         (VoiceProviderError("provider down"), 502),
     ],
 )

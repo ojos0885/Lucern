@@ -92,7 +92,9 @@ it("prefers server audio and sends only the material locator and locale", async 
   });
   expect(played).toBe(true);
 
-  expect(readReadingAloudAudio).toHaveBeenCalledWith("material-1", { locator: 3 });
+  expect(readReadingAloudAudio).toHaveBeenCalledWith(
+    "material-1", { locator: 3 }, expect.any(AbortSignal),
+  );
   expect(audioInstances).toHaveLength(1);
   expect(audioInstances[0].play).toHaveBeenCalledTimes(1);
   expect(speechSynthesis.speak).not.toHaveBeenCalled();

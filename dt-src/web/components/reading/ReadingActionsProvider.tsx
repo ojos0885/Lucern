@@ -81,7 +81,13 @@ export function ReadingActionsProvider({
     requestGeneration.current += 1;
     return () => { requestGeneration.current += 1; };
   }, [scope]);
-  const { speak, speaking, stop: stopSpeaking } = useReadAloudSpeech();
+  const { speak, speaking, stop } = useReadAloudSpeech();
+  const speechGeneration = useRef(0);
+  const stopSpeaking = useCallback(() => {
+    speechGeneration.current += 1;
+    stop();
+    setBusy((current) => current?.key === "read_aloud:read" ? null : current);
+  }, [stop]);
   const onStartRef = useRef(onStart);
   onStartRef.current = onStart;
   const locatorRef = useRef(locator);
@@ -187,7 +193,10 @@ export function ReadingActionsProvider({
       const speech = entry.key === "read_aloud:read";
       const cardId = randomUuid();
       const generation = requestGeneration.current;
-      const isCurrent = () => generation === requestGeneration.current;
+      const speechId = speech ? ++speechGeneration.current : null;
+      const isCurrent = () =>
+        generation === requestGeneration.current &&
+        (!speech || speechId === speechGeneration.current);
       const card: ReadingActionCard = {
         id: cardId,
         key: entry.key,
@@ -215,6 +224,18 @@ export function ReadingActionsProvider({
         setCards((current) =>
           current.map((row) => (row.id === cardId ? { ...row, ...patch } : row)),
         );
+      };
+      const playbackFailed = (message: string) => {
+        if (!isCurrent()) return;
+        notify(message, {
+          tone: "error",
+          dedupeKey: "read-aloud-unavailable",
+          action: {
+            label: t("voice.openVoiceSettings"),
+            onClick: () => window.location.assign("/settings/voice"),
+          },
+        });
+        settle({ status: "error", error: message });
       };
       try {
         const next = await runReadingExtension(
@@ -246,26 +267,17 @@ export function ReadingActionsProvider({
             locale: String(next.payload.locale || i18n.language),
             fallbackText: text,
             onPlaybackError: () => {
-              if (!isCurrent()) return;
-              const message = t("reading.readAloudFailed", {
-                defaultValue: "Speech playback failed in this browser.",
-              });
-              notify(message, { tone: "error", dedupeKey: "read-aloud-unavailable" });
-              settle({ status: "error", error: message });
+              playbackFailed(t("reading.readAloudFailed"));
             },
           });
           if (!played) {
-            const message = t("No speech voice is available in this browser.");
-            notify(message, { tone: "error", dedupeKey: "read-aloud-unavailable" });
-            settle({
-              status: "error",
-              error: message,
-            });
+            playbackFailed(t("No speech voice is available in this browser."));
           }
           return;
         }
         settle({ status: "done", result: next });
       } catch (error) {
+        if (!isCurrent()) return;
         const message = error instanceof Error ? error.message : String(error);
         if (speech) {
           notify(message, { tone: "error", dedupeKey: "read-aloud-unavailable" });

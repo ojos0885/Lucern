@@ -493,6 +493,7 @@ export async function runReadingExtension(
       ),
       {
         method: "POST",
+        timeoutMs: extensionId === "read_aloud" ? 8_000 : undefined,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(context),
       },
@@ -509,11 +510,13 @@ export async function runReadingExtension(
 export async function readReadingAloudAudio(
   materialId: string,
   context: { locator: number },
+  signal?: AbortSignal,
 ): Promise<Blob> {
   const response = await apiFetch(
     apiUrl(`${BASE}/materials/${materialId}/read-aloud`),
     {
       method: "POST",
+      signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(context),
     },
