@@ -82,7 +82,14 @@ def sanitize_latex_json_escapes(text: str) -> str:
         if esc == "u" and _HEX.match(text[pos + 2 : pos + 6]):
             valid = True
         elif short_command:
-            valid = not short_tex
+            # At a math opener, JSON newline + e^x cannot be an infix "not equal".
+            exp_on_new_line = (
+                in_inline_math
+                and command == "ne"
+                and text[pos - 1] == "$"
+                and text.startswith("^", pos + 3)
+            )
+            valid = not short_tex or exp_on_new_line
         else:
             valid = (
                 esc in "bfnrt"
