@@ -1,0 +1,509 @@
+{
+  "templates": {
+    "ucalc_eps_delta_v1": {
+      "labels": [
+        "Function",
+        "Tolerance ε",
+        "Radius δ"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Limits and ε–δ neighborhoods",
+        ".kit-sub": "Choose ε, then vary δ to compare a removable discontinuity with a jump.",
+        "#ue-fn [data-val=\"linear\"]": "Continuous f=x+1",
+        "#ue-fn [data-val=\"removable\"]": "Removable",
+        "#ue-fn [data-val=\"jump\"]": "Jump",
+        "#ue-reset": "Reset",
+        ".lk-kpi > span": [
+          "Tolerance ε",
+          "Radius δ",
+          "Band test"
+        ],
+        "#ue-k-s": "Inside ✓",
+        "svg title": "Testing a limit on a punctured neighborhood",
+        "desc": "Fix the band L±ε, then choose 0<|x−1|<δ. The value f(1) does not affect the limit.",
+        "#ue-dtag": "0<|x−1|<δ",
+        "#ue-st-svg": "Test passed ✓",
+        "figcaption": "For every ε > 0 we must find a δ(ε) > 0. The condition 0 < |x−x₀| < δ excludes x₀, so f(x₀) is irrelevant.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "First fix L±ε. Choose δ so the whole graph in the punctured neighborhood lies strictly within the band.",
+          "The filled point at x₀ has moved up, but the values around it still approach L. The limit exists.",
+          "The two one-sided limits differ by 1. For ε ≤ 0.5 no positive δ works. There is no two-sided limit."
+        ],
+        "#ue-eps-r": "ε",
+        "#ue-dstar": "Largest allowable δ",
+        "#ue-dev": "Supremum of the error",
+        "#ue-status": "Testing the band"
+      },
+      "aria": {
+        "#ue-fn": "Select a function near the limit point",
+        "#ue-eps": "Adjust the tolerance ε",
+        "#ue-delta": "Adjust the radius δ",
+        "#ue-reset": "Reset the controls",
+        "svg.ve-svg": "Explore the ε and δ bands"
+      }
+    },
+    "ucalc_taylor_approx_v1": {
+      "labels": [
+        "Function",
+        "Order n",
+        "Point x₀",
+        "Check (x−sin x)/x³"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Taylor approximation and cancellation",
+        ".kit-sub": "Vary n and x₀ to see how the remainder changes, where the series for ln(1+x) converges and which term survives cancellation.",
+        "#ut-reset": "Reset",
+        ".lk-kpi > span": [
+          "Order n",
+          "Error |Rₙ(x₀)|",
+          "Sine test"
+        ],
+        "#ut-k-c": "Enough terms",
+        "svg title": "Taylor error, convergence and cancellation",
+        "desc": "Compare f, its tangent and Tₙ. The gap between f and Tₙ is |Rₙ|.",
+        "text[x=\"56\"][y=\"34\"]": "f and T₁",
+        "#ut-wtxt": "Tₙ and |Rₙ|",
+        "#ut-ztxt": "Keep x³/6 in x−sin x",
+        "figcaption": "Locally f(x) = Tₙ(x) + o(xⁿ). Equivalent infinitesimals can replace factors in products or quotients with a nonzero denominator near 0. After cancellation, expand to the first surviving term.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "Check the error order near zero. Raising the order need not reduce the error at every fixed point. The vertical scale adjusts automatically. The dot marks f and the diamond marks Tₙ.",
+          "The Maclaurin series of ln(1+x) converges on (−1, 1]. For x > 1 the series diverges, although each finite polynomial has a value.",
+          "Replacing sin x by x in (x−sin x)/x³ gives a spurious zero. The cubic term gives the limit 1/6."
+        ],
+        "#ut-ord": "Order n",
+        "#ut-poly": "Polynomial Tₙ",
+        "#ut-err": "Absolute error",
+        "#ut-cancel": "Cancellation test"
+      },
+      "aria": {
+        "#ut-fn": "Select a function for the Maclaurin expansion",
+        "#ut-n": "Change the Taylor order n",
+        "#ut-x": "Change the evaluation point x₀",
+        "#ut-zoom": "Show how cancellation affects the quotient",
+        "#ut-reset": "Reset the controls",
+        "svg.ve-svg": "Compare the Taylor polynomial with the function"
+      }
+    },
+    "ucalc_riemann_rev_3d_v1": {
+      "labels": [
+        "Intervals n",
+        "Axis c"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Riemann sums, washers and shells",
+        ".kit-sub": "Compare signed areas and two ways to compute volumes about a shifted axis.",
+        "#ur-mode [data-val=\"riemann\"]": "Riemann sum",
+        "#ur-mode [data-val=\"washer\"]": "Washers",
+        "#ur-mode [data-val=\"shell\"]": "Shells",
+        "#ur-rule [data-val=\"left\"]": "Left",
+        "#ur-rule [data-val=\"mid\"]": "Middle",
+        "#ur-rule [data-val=\"right\"]": "Right",
+        "#ur-reset": "Reset",
+        "#ur-n-r": "Intervals",
+        "#ur-sn": "Sum Sₙ",
+        "#ur-exact": "Integral I",
+        "#ur-rel": "Relative error",
+        "svg title": "Riemann sums, washers and cylindrical shells",
+        "desc": "The left plot colors positive and negative areas separately. The right plot shows the geometry of the volume element.",
+        "#ur-axlbl": "Axis",
+        "#ur-steplbl": "Partition",
+        "#ur-ztitle": "Volume element",
+        "figcaption": "A definite integral counts area below the axis as negative. Rotate 0 ≤ x ≤ 1, x² ≤ y ≤ √x. Use perpendicular slices for washers and parallel strips for shells. Measure each radius from the axis.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "Rectangles below the x-axis contribute negative terms to Sₙ. Here the signed area is smaller than the total geometric area.",
+          "A perpendicular slice gives dV = π(R²−r²) dx. Squaring the difference of the radii would give the wrong area.",
+          "A thin shell unrolls to length 2πR, height h and thickness dr. Where the axis cuts the region, take the union of height intervals at each radius to avoid double counting."
+        ]
+      },
+      "aria": {
+        "#ur-mode": "Select a Riemann sum or volume element",
+        "#ur-n": "Change the number of intervals",
+        "#ur-rule": "Select the sample point",
+        "#ur-c": "Shift the axis of revolution",
+        "#ur-reset": "Reset the controls",
+        "svg.ve-svg": "Signed rectangles and slices of a solid of revolution"
+      }
+    },
+    "ucalc_double_int_polar_v1": {
+      "labels": [
+        "Region D",
+        "Sweep",
+        "Outer variable"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Double integrals and the polar Jacobian",
+        ".kit-sub": "Choose a region, then sweep a vertical line, horizontal line or polar ray to find the bounds.",
+        "#ud-reg [data-val=\"triangle\"]": "Triangle",
+        "#ud-reg [data-val=\"parabola\"]": "Parabola and line",
+        "#ud-reg [data-val=\"ecc_circle\"]": "Offset disk",
+        "#ud-reg [data-val=\"annulus\"]": "Quarter annulus",
+        "#ud-scan [data-val=\"x_type\"]": "Vertical",
+        "#ud-scan [data-val=\"y_type\"]": "Horizontal",
+        "#ud-scan [data-val=\"polar\"]": "Polar rays",
+        "#ud-reset": "Reset",
+        ".lk-kpi > span": [
+          "Outer variable",
+          "Entry / exit",
+          "Jacobian"
+        ],
+        "#ud-k-jac": "r (polar)",
+        "svg title": "Bounds for double integrals",
+        "desc": "Trace the entry and exit of each slice. The offset disk uses −π/2 ≤ θ ≤ π/2. The area element is r dr dθ.",
+        "#ud-dnote": "Region D",
+        "#ud-bnd": "Entry → exit",
+        "text[x=\"505\"][y=\"92\"]": "Area element",
+        "#ud-elbl1": "Arc r dθ, width dr",
+        "figcaption": "Choose the outer bounds first. The first and last intersections of each slice give the inner bounds here. For a > 0 the disk (x−a)²+y² ≤ a² lies in the right half-plane, with −π/2 ≤ θ ≤ π/2.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "A vertical slice enters at the lower boundary and leaves at the upper one. Split the integral where a boundary formula changes.",
+          "A polar ray starts at the origin. A thin sector has arc length r dθ and width dr, giving area r dr dθ.",
+          "For r = 2a cos θ with a > 0, use −π/2 ≤ θ ≤ π/2. Both [0, 2π] and [0, π] would include negative radii."
+        ],
+        "#ud-outer": "Outer angle",
+        "#ud-lo": "Lower bound",
+        "#ud-hi": "Upper bound",
+        "#ud-jac": "Jacobian"
+      },
+      "aria": {
+        "#ud-reg": "Choose an integration region",
+        "#ud-scan": "Choose the order or use polar coordinates",
+        "#ud-pos": "Move the outer coordinate",
+        "#ud-reset": "Reset the controls",
+        "svg.ve-svg": "Switching the order of a double integral and finding the polar Jacobian"
+      }
+    },
+    "ucalc_grad_contour_v1": {
+      "labels": [
+        "Surface",
+        "Point x",
+        "Point y",
+        "Angle α",
+        "Try the error of using 2e"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Gradients and directional derivatives",
+        ".kit-sub": "Rotate a unit vector to see how Dₑ f = |∇f|cos φ changes. Try a vector twice as long to check the effect of normalization.",
+        "#ug-surf [data-val=\"paraboloid\"]": "Elliptic paraboloid",
+        "#ug-surf [data-val=\"saddle\"]": "Saddle",
+        "#ug-surf [data-val=\"tangent_circle\"]": "Circle constraint",
+        "#ug-reset": "Reset",
+        ".lk-kpi > span": [
+          "Gradient ∇f",
+          "Angle φ",
+          "Derivative Dₑ f"
+        ],
+        "svg title": "Projecting the gradient onto a unit vector",
+        "desc": "Rotate e to see Dₑ f = |∇f|cos φ. Using 2e doubles the dot product.",
+        "text[x=\"503\"][y=\"92\"]": "Projection",
+        "#ug-warn": "Unit vector ✓",
+        "figcaption": "For a differentiable function, a nonzero gradient is normal to its level curve and points uphill most steeply. If ∇f = 0, every directional derivative is zero and there is no angle φ. The arrow shows direction only. Use a unit e in Dₑ f = ∇f · e.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "For a nonzero gradient, φ = 0° gives the maximum |∇f|. The tangent direction at 90° gives zero.",
+          "When ∇f ≠ 0 the opposite direction, φ = 180°, gives the minimum −|∇f| and hence the steepest descent.",
+          "Using 2e directly gives twice the rate of change per unit distance."
+        ],
+        "#ug-grad-r": "Gradient",
+        "#ug-phi": "Angle",
+        "#ug-df": "Directional derivative",
+        "#ug-dev": "Normalization"
+      },
+      "aria": {
+        "#ug-surf": "Select a surface and its level curves",
+        "#ug-x0": "Change x₀",
+        "#ug-y0": "Change y₀",
+        "#ug-ang": "Change the direction angle α",
+        "#ug-unnorm": "Compare the result without normalization",
+        "#ug-reset": "Reset the controls",
+        "svg.ve-svg": "Level curves, gradient and directional derivative"
+      }
+    },
+    "ucalc_green_gauss_hole_v1": {
+      "labels": [
+        "Region",
+        "Hole radius ε",
+        "Show the two sides of the cut"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Green’s theorem and the divergence theorem",
+        ".kit-sub": "Compare a disk, an open arc, an annulus and an open bowl. Track each orientation and subtract any added boundary.",
+        "#uh-scene [data-val=\"simply_conn\"]": "Disk",
+        "#uh-scene [data-val=\"gap_close\"]": "Close the gap",
+        "#uh-scene [data-val=\"origin_hole\"]": "Exclude a pole",
+        "#uh-scene [data-val=\"gauss_cap\"]": "Cap the bowl",
+        "#uh-reset": "Reset",
+        ".lk-kpi > span": [
+          "Outer direction",
+          "Hole or closure",
+          "Circulation or flux"
+        ],
+        "#uh-k-o": "CCW",
+        "#uh-k-i": "CW C_ε⁻",
+        "svg title": "Cuts, holes and closing surfaces",
+        "desc": "Keep the region on your left. The outer curve runs counterclockwise and the inner curve clockwise. The cut cancels and the outer circulation is 2π.",
+        "#uh-stxt": "Pole (0,0)",
+        "#uh-cuttxt": "Cuts cancel",
+        "text[x=\"500\"][y=\"96\"]": "Boundary identity",
+        "#uh-eq1": "Outer + inner",
+        "#uh-eq3": "Independent of ε",
+        "figcaption": "Use a positively oriented piecewise smooth closed boundary and a field continuously differentiable on a neighborhood of the closed region. Excise a singularity and reverse the inner orientation. Subtract the contribution of any segment or cap added to close the boundary.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "In the plane the positive direction keeps the region on the left. Go counterclockwise outside and clockwise around a hole.",
+          "The two sides of the cut cover the same curve in opposite directions. Their integrals sum to zero.",
+          "F = (−y, x)/(x²+y²) has no value at the origin. On the annulus its curl vanishes. The outer circulation is 2π and the clockwise inner circulation is −2π."
+        ],
+        "#uh-outer-r": "Outer curve CCW",
+        "#uh-inner-r": "Inner curve CW",
+        "#uh-int": "Curl integral",
+        "#uh-total": "Outer circulation"
+      },
+      "aria": {
+        "#uh-scene": "Choose a boundary for the integral",
+        "#uh-eps": "Adjust the hole radius ε",
+        "#uh-cuts": "Show cancellation along the cut",
+        "#uh-reset": "Reset the controls",
+        "svg.ve-svg": "Oriented boundaries for Green’s theorem and the divergence theorem"
+      }
+    },
+    "ucalc_deriv_tangent_mvt_v1": {
+      "labels": [
+        "Left end a",
+        "Right end b",
+        "Point x",
+        "Step h"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Tangents and mean value theorems",
+        ".kit-sub": "Move the secant towards the tangent, compare three mean value theorems and measure the error in a linear approximation.",
+        "#udm-mode [data-val=\"deriv\"]": "Secant limit",
+        "#udm-mode [data-val=\"rolle\"]": "Rolle",
+        "#udm-mode [data-val=\"lagrange\"]": "Lagrange",
+        "#udm-mode [data-val=\"cauchy\"]": "Cauchy",
+        "#udm-reset": "Reset",
+        "#udm-k1": "Secant slope k",
+        "#udm-k2": "Tangent slope",
+        "#udm-k3": "Interior point ξ",
+        "#udm-k4": "Error |Δy−dy|",
+        "svg title": "Secant limits and the theorems of Rolle, Lagrange and Cauchy",
+        "desc": "Find the point where the tangent is parallel to the secant. Compare the true increment with its linear approximation.",
+        "#udm-tag": "MVT tangent ∥ secant",
+        "figcaption": "For a function continuous on [a,b] and differentiable on (a,b), some interior tangent is parallel to the secant AB. At a differentiable point, secant slopes tend to the derivative as h → 0.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "Rolle’s theorem is the case f(a) = f(b). The tangent at some interior ξ is horizontal, with f′(ξ) = 0.",
+          "The mean value theorem gives the exact increment Δy = f′(ξ)(b−a). The shaded gap shows the effect of curvature.",
+          "In Cauchy’s theorem the horizontal coordinate is g(t). Here g′(t) ≥ 0.25, so the slope is f′(ξ)/g′(ξ)."
+        ]
+      },
+      "aria": {
+        "#udm-mode": "Choose a tangent or mean value experiment",
+        "#udm-a": "Move the left endpoint a",
+        "#udm-b": "Move the right endpoint b",
+        "#udm-x0": "Move the tangent point x₀",
+        "#udm-h": "Change the secant step h",
+        "#udm-reset": "Reset the controls",
+        "svg.ve-svg": "Derivatives and three mean value theorems"
+      }
+    },
+    "ucalc_antideriv_ftc_area_v1": {
+      "labels": [
+        "Upper limit x",
+        "Constant C",
+        "Width Δx"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Antiderivatives and the fundamental theorem of calculus",
+        ".kit-sub": "Compare the slope of F with the increment in accumulated area ΔA ≈ f(x)Δx.",
+        "#uft-mode [data-val=\"family\"]": "Family +C",
+        "#uft-mode [data-val=\"ftc\"]": "Fundamental theorem",
+        "#uft-mode [data-val=\"subst\"]": "Substitution",
+        "#uft-reset": "Reset",
+        "#uft-k1": "Antiderivative F(x)",
+        "#uft-k2": "Integrand f(x)",
+        "#uft-k3": "Slope F′(x)",
+        "#uft-k4": "Area increment",
+        "svg title": "The slope of F and the area under f",
+        "desc": "The upper plot shows vertical translates of an antiderivative. The lower plot shows accumulated area and the added strip.",
+        "#uft-tag": "Area rate F′(x) = f(x)",
+        "figcaption": "At points of continuity the rate of accumulation is F′(x) = f(x). Adding a constant to F leaves every difference F(b)−F(a) unchanged.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "On an interval any two antiderivatives differ by a constant. Their tangents at each common abscissa are parallel.",
+          "Move the upper limit by Δx. The rectangle f(x)Δx gives the tangent increment dF. For the exact increment ΔF, integrate over the added interval.",
+          "With t = 1.5u the upper limit becomes x/1.5 and the integrand gains a factor of 1.5. The integral stays the same."
+        ]
+      },
+      "aria": {
+        "#uft-mode": "Choose how to display an antiderivative",
+        "#uft-x": "Change the upper integration limit",
+        "#uft-c": "Shift the antiderivative vertically",
+        "#uft-dx": "Change the width of the final strip",
+        "#uft-reset": "Reset the controls",
+        "svg.ve-svg": "Antiderivatives, accumulated area and its rate of change"
+      }
+    },
+    "ucalc_ode_slope_field_v1": {
+      "labels": [
+        "Initial ordinate",
+        "Parameter k",
+        "Damping ζ"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Slope fields and solution curves",
+        ".kit-sub": "Follow an initial value through a 13×9 direction field. Explore equilibria, asymptotes and damped motion in the phase plane.",
+        "#uos-mode [data-val=\"separable\"]": "Separable",
+        "#uos-mode [data-val=\"linear\"]": "First-order linear",
+        "#uos-mode [data-val=\"logistic\"]": "Logistic growth",
+        "#uos-mode [data-val=\"damped\"]": "Damped motion",
+        "#uos-reset": "Reset",
+        "#uos-k1": "Initial point",
+        "#uos-k2": "Tangent slope",
+        "#uos-k3": "Equilibrium",
+        "#uos-k4": "Model",
+        "svg title": "Direction field and initial value trajectory",
+        "desc": "Trace the solution from its initial value and compare it with the equilibrium lines.",
+        "#uos-tag": "Tangent to field",
+        "#uos-albl": "Equilibrium",
+        "figcaption": "For a first-order equation y′ = f(x,y), a short segment indicates the slope at each point of the domain. Solution curves follow these slopes.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "Change y₀ to select a different solution. Where the local Lipschitz condition gives uniqueness, distinct solution curves cannot cross.",
+          "The logistic equation y′ = ky(1−y/2) has equilibria 0 and 2. For k > 0, positive initial values approach 2. A negative initial value can lead to finite-time blow-up.",
+          "In the (y,y′) plane, compare a damped spiral with decay without oscillations. Initial displacement is 1.4. The slider sets the initial velocity."
+        ]
+      },
+      "aria": {
+        "#uos-mode": "Select an ordinary differential equation",
+        "#uos-y0": "Adjust the initial ordinate y₀",
+        "#uos-k": "Adjust the growth rate or coefficient k",
+        "#uos-zeta": "Change the damping ratio ζ",
+        "#uos-reset": "Reset the controls",
+        "svg.ve-svg": "Direction field and particular solution"
+      }
+    },
+    "ucalc_space_surface_quadric_v1": {
+      "labels": [
+        "Azimuth α",
+        "Elevation β",
+        "Plane z"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Quadric surfaces and horizontal sections",
+        ".kit-sub": "Rotate the wireframe and move the plane z = z₀. Watch how the section changes with height.",
+        "#usq-surf [data-val=\"ellipsoid\"]": "Ellipsoid",
+        "#usq-surf [data-val=\"hyper1\"]": "One-sheet hyperboloid",
+        "#usq-surf [data-val=\"hyper2\"]": "Two-sheet hyperboloid",
+        "#usq-surf [data-val=\"saddle\"]": "Hyperbolic paraboloid",
+        "#usq-reset": "Reset",
+        "#usq-k1": "Surface",
+        "#usq-k2": "Horizontal plane",
+        "#usq-k3": "Section",
+        "#usq-k4": "Feature",
+        "svg title": "Conic sections of a quadric",
+        "desc": "Compare horizontal sections of the ellipsoid, both hyperboloids and the saddle at different heights.",
+        "#usq-tag": "Hyperbola",
+        "#usq-sub": "Section plane",
+        "figcaption": "Set z = z₀ in the standard equation. The resulting conic shows how signs in the equation determine the vertices or saddle point.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "The ellipsoid has an elliptical section for |z₀| < c and a single point at equality. A one-sheet hyperboloid has a closed elliptical section at every height.",
+          "For a two-sheet hyperboloid the section is empty for |z₀| < c. Equality gives a vertex. Beyond it the plane meets just one sheet.",
+          "On the hyperbolic paraboloid, changing the sign of z₀ turns the opening direction by 90°. At z₀ = 0 the section is a pair of intersecting lines."
+        ]
+      },
+      "aria": {
+        "#usq-surf": "Choose a quadric surface",
+        "#usq-alpha": "Change the azimuth α",
+        "#usq-beta": "Change the elevation β",
+        "#usq-z0": "Move the horizontal plane z = z₀",
+        "#usq-reset": "Reset the controls",
+        "svg.ve-svg": "Quadric wireframe and horizontal section"
+      }
+    },
+    "ucalc_multivar_tangent_extrema_v1": {
+      "labels": [
+        "x",
+        "y",
+        "Radius R",
+        "Project radially onto the circle"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Tangent planes, extrema and Lagrange multipliers",
+        ".kit-sub": "Follow the gradient, check tangency on a circle and use the Hessian to classify stationary points.",
+        "#umt-mode [data-val=\"tangent\"]": "Tangent plane",
+        "#umt-mode [data-val=\"extrema\"]": "Hessian test",
+        "#umt-mode [data-val=\"lagrange\"]": "Lagrange multipliers",
+        "#umt-reset": "Reset",
+        "#umt-k1": "Partial derivatives",
+        "#umt-k3": "Angle between gradients",
+        "#umt-k4": "Tangency test",
+        "svg title": "Constrained tangency and parallel gradients",
+        "desc": "Compare the gradients when a level curve touches the circle. Use the Hessian to distinguish local extrema from saddles.",
+        "#umt-rtitle": "Circle test",
+        "#umt-r2": "Alignment",
+        "#umt-r5": "Near an extremum",
+        "figcaption": "For a C² function, check that an interior point is stationary before testing the Hessian determinant. A zero determinant is inconclusive. An extremum on the circle must satisfy both the constraint and the multiplier condition.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "A nonzero gradient is normal to the level curve through the point and points in the direction of steepest ascent.",
+          "On the circle, f = x²+0.8xy+y² = R²+0.8xy. Since 2|xy| ≤ R², the maximum occurs at x = y and the minimum at x = −y. Both gradients point the same way at each extremum. Arrows indicate direction only.",
+          "In the Hessian example, AC−B² < 0 at the saddle. Look for the change of curvature between directions."
+        ]
+      },
+      "aria": {
+        "#umt-mode": "Select a multivariable calculus experiment",
+        "#umt-x0": "Change x₀",
+        "#umt-y0": "Change y₀",
+        "#umt-r": "Change the radius R",
+        "#umt-project": "Move to the circle along this radius",
+        "#umt-reset": "Reset the controls",
+        "svg.ve-svg": "Level curves, gradient alignment and the Hessian"
+      }
+    },
+    "ucalc_series_convergence_radius_v1": {
+      "labels": [
+        "First N terms",
+        "Exponent p",
+        "Point x"
+      ],
+      "texts": {
+        "head title, .kit-head h1": "Series convergence and endpoints",
+        ".kit-sub": "Track partial sums Sₙ and the alternating-series error bound. Test both endpoints of [−1, 1).",
+        "#usr-mode [data-val=\"p_series\"]": "p-series",
+        "#usr-mode [data-val=\"alternating\"]": "Alternating error",
+        "#usr-mode [data-val=\"power\"]": "Power series",
+        "#usr-reset": "Reset",
+        "#usr-k1": "Partial sum",
+        "#usr-k2": "Term",
+        "#usr-k3": "Radius",
+        "#usr-k4": "Convergence",
+        "svg title": "Partial sums, error bound and endpoints",
+        "desc": "The upper graph plots partial sums. The number line shows which endpoints are included for the power series.",
+        "#usr-tag": "|Rₙ| ≤ |aₙ₊₁|",
+        "text[x=\"202\"][y=\"376\"]": "−1 included",
+        "text[x=\"442\"][y=\"376\"]": "1 excluded",
+        "#usr-xtxt": "Converges",
+        "figcaption": "A series converges if its partial sums approach a finite limit. This power series converges absolutely for |x| < R. Test −R and R separately.",
+        "summary": "Show the reasoning",
+        ".ve-cap > li": [
+          "For the p-series the integral test gives convergence for p > 1 and divergence for p ≤ 1. The harmonic series is the boundary case p = 1.",
+          "When the magnitudes of alternating terms decrease to zero, partial sums bracket the limit. The error is at most the magnitude of the first omitted term.",
+          "For Σ xⁿ/n, x = −1 gives the convergent alternating harmonic series and a filled endpoint. At x = 1 the harmonic series diverges, so the endpoint is open."
+        ]
+      },
+      "aria": {
+        "#usr-mode": "Choose a series",
+        "#usr-n": "Change the truncation index N",
+        "#usr-p": "Change the exponent p",
+        "#usr-x": "Move x to test endpoint convergence",
+        "#usr-reset": "Reset the controls",
+        "svg.ve-svg": "Partial sums and interval of convergence"
+      }
+    }
+  }
+}
