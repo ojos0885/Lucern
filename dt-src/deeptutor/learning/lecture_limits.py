@@ -1,0 +1,181 @@
+"""Ground a small class of zero limits in the existing pure-math worker.
+
+Only an entire, unambiguous quotient qualifies. A solvable subexpression
+inside a larger problem must not give that problem a verification badge.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from fractions import Fraction
+import re
+from typing import Any
+
+_LIMIT = re.compile(
+    r"(?:\\displaystyle\s*)?\\lim\s*_\s*\{\s*x\s*(?:\\to|\\rightarrow|→)\s*0\s*\}"
+    r"\s*\\[dt]?frac\s*\{(?P<num>[^=$\n]{1,260})\}\s*"
+    r"\{\s*x(?:\s*\^\s*(?:(?P<n>[1-8])|\{(?P<braced>[1-8])\}))?\s*\}"
+)
+_INTEGRAL = re.compile(
+    r"\\int\s*_\s*(?:0|\{0\})\s*\^\s*(?:x|\{x\})\s*(?P<f>.+?)"
+    r"(?:\\[,;!]|\s)*(?:\\(?:mathrm|text)\{d\}|(?<![A-Za-z\\])d)\s*t"
+)
+
+
+def extract(
+    segments: list[str],
+    compile_expr: Callable[[str, set[str]], str | None],
+) -> dict[str, Any] | None:
+    limits = [part for part in segments if r"\lim" in part]
+    if len(limits) != 1 or not (match := _LIMIT.fullmatch(limits[0])):
+        return None
+    numerator = match["num"].strip()
+    integral = _INTEGRAL.fullmatch(numerator)
+    arg = "t" if integral else "x"
+    source = integral["f"].strip() if integral else numerator
+    # Restrict the grammar to analytic inputs near zero. A pole, radical,
+    # arbitrary power or logarithm of unknown sign needs domain analysis.
+    if not source or len(source) > 160 or source.count("{") != source.count("}"):
+        return None
+    shape = re.sub(r"\\(?:sin|cos|exp|left|right|cdot|times)\b", "", source)
+    shape = re.sub(rf"\\ln\s*\(\s*1\s*[+-]\s*\d{{0,3}}\s*{arg}\s*\)", arg, shape)
+    if not re.fullmatch(rf"[0-9{arg}e+*()^{{}}\s-]+", shape):
+        return None
+    if "**" in shape or re.search(r"(?<!e)\^(?!\{?[1-8](?:\}|(?!\d)))", shape):
+        return None
+    compiled = compile_expr(source, {arg})
+    if not compiled:
+        return None
+    return {
+        "kind": "power_limit",
+        "expression": limits[0],
+        "sympy_expr": compiled,
+        "integral": bool(integral),
+        "degree": int(match["n"] or match["braced"] or "1"),
+    }
+
+
+def script(spec: dict[str, Any], prefix: str) -> str:
+    """Use only the AST compiler's expression. Never interpolate the original TeX."""
+    var = "t" if spec["integral"] else "x"
+    n = int(spec["degree"])
+    # For the integral, compare f(x) / (n x^(n-1)) by FTC and L'Hôpital.
+    # Independently integrate the leading term and require agreement.
+    return f"""import sympy as sp
+x = sp.Symbol('x', real=True)
+t = sp.Symbol('t', real=True)
+f = {spec["sympy_expr"]}
+z = {var}
+n = {n}
+integral = {bool(spec["integral"])}
+h = f
+fac = 1
+m = -1
+for k in range(n + 2):
+    a = sp.simplify(h.subs(z, 0) / fac)
+    if a != 0:
+        m = k
+        break
+    h = sp.diff(h, z)
+    fac = fac * (k+1)
+p = m+1 if integral else m
+if m >= 0 and p >= n and a.is_real is True and a.is_finite is True:
+    ratio = f / (n*z**(n-1)) if integral else f / z**n
+    # At zero the default is a right-hand limit. Reflect the variable
+    # to compute the left-hand limit as h approaches zero from above.
+    left = sp.limit(ratio.subs(z, -z), z, 0)
+    right = sp.limit(ratio, z, 0)
+    c = sp.simplify(a/p) if integral else a
+    check = c if n == p else sp.Integer(0)
+    if left == right and right == check and check.is_finite is True:
+        out = {{
+            'kind':'power_limit', 'domain':'calculus', 'variable':'x',
+            'integral':integral, 'denominator_power':n, 'numerator_order':p,
+            'leading_term_latex':sp.latex(a*z**m),
+            'numerator_term_latex':sp.latex(c*x**p),
+            'derivative_zero_over_zero':n > 1 and p > 1,
+            'left':str(left), 'right':str(right), 'value_latex':sp.latex(check),
+        }}
+        print({prefix!r} + repr(out))"""
+
+
+def derivation(cv: dict[str, Any], en: bool) -> tuple[str, str]:
+    """Explain the order of the numerator, including integration if present."""
+    p, n = cv["numerator_order"], cv["denominator_power"]
+    term, value = cv["numerator_term_latex"], cv["value_latex"]
+    if cv["integral"]:
+        lead = "$" + cv["leading_term_latex"] + "$"
+        start = (
+            f"The integrand starts with {lead}. Integration raises the power to {p} and divides the coefficient by {p}."
+            if en
+            else f"被积函数的首项为 {lead}。从 0 积到 $x$，次数增到 {p}，系数也要除以 {p}。"
+        )
+    else:
+        start = (
+            f"After cancellation the numerator starts with ${term}$."
+            if en
+            else f"合并同类项后，分子的首项是 ${term}$。"
+        )
+    equation = rf"$$\lim_{{x\to0}}\frac{{{term}+o(x^{{{p}}})}}{{x^{{{n}}}}}={value}$$"
+    comparison = (
+        f"The numerator has order {p} and the denominator has order {n}."
+        if en
+        else f"分子是 {p} 阶，分母是 {n} 阶。"
+    )
+    if cv["derivative_zero_over_zero"]:
+        tip = (
+            "Substitution after one differentiation still gives $0/0$. Compare leading terms before evaluating."
+            if en
+            else "分子、分母各求导一次再代入，仍是 $0/0$ 型。先比较首项的次数，再看系数。"
+        )
+    else:
+        tip = (
+            "The initial $0/0$ is a form, not a value. Check the derivative of the denominator before taking the limit."
+            if en
+            else "起初的 $0/0$ 只说明直接代值不能确定极限。若选求导，先检查分母的导数。"
+        )
+    return f"{start}\n\n{comparison}\n\n{equation}", tip
+
+
+# Reject direct contradictions of the checked quantity. Neither arbitrary
+# prose nor additional examples receive a verification badge of their own.
+_WRONG_FORM = re.compile(
+    r"(?:此时|求导后|求导一次后|导数比|现在)(?:已|已经)?(?:不再是|不是|不属于|不再属于)"
+    r"(?:0/0|零比零|\\[dt]?frac00)|"
+    r"(?:not|nolonger)(?:of(?:the)?form)?0/0",
+    re.I,
+)
+_VALUE = re.compile(
+    r"(?:原式(?:的极限)?|所求极限|最终(?:的)?(?:值|答案|结果|极限)|the(?:original)?limit)"
+    r"(?:就?是|为|等于|趋于|[=＝]|is|equals)"
+    r"(?P<value>[-+]?(?:\\[dt]?frac\{[-+]?\d{1,8}\}\{\d{1,8}\}|\d{1,8}(?:[./]\d{1,8})?))"
+    r"(?=$|[.。；;，,！!])",
+    re.I,
+)
+
+
+def contradicts(text: str, values: dict[str, Any]) -> bool:
+    """Check a generated frame before publishing it to the lecture stream."""
+    if values.get("kind") != "power_limit":
+        return False
+    compact = re.sub(r"[\s$*]", "", text).replace("−", "-")
+    if values["derivative_zero_over_zero"] and _WRONG_FORM.search(
+        compact.replace("{", "").replace("}", "")
+    ):
+        return True
+    if values["integral"] and r"\begin{cases}" in compact:
+        # For an integrand of order m, divide x^(m+1) by x^n.
+        for row in compact.split(r"\\"):
+            if re.search(
+                r"(?:^|\})0[,，]?&[,，]?n>[km]\+1|(?:\\infty|∞)[,，]?&[,，]?n<[km]\+1", row
+            ):
+                return True
+
+    for match in _VALUE.finditer(compact):
+        raw = re.sub(r"\\[dt]?frac\{([-+]?\d+)\}\{(\d+)\}", r"\1/\2", match["value"])
+        try:
+            if Fraction(raw) != Fraction(values["final_answer"]):
+                return True
+        except (ValueError, ZeroDivisionError):
+            return True
+    return False
