@@ -418,10 +418,10 @@ def _jp_m2_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         stem_en='Which statement correctly relates temperature, heat, and internal energy?',
         correct_zh='物体吸收热量，温度可能保持不变',
         correct_en='A body can absorb heat without changing temperature',
-        distractors_zh=['温度高的物体含有的热量多', '物体内能增加，温度一定升高', '零摄氏度冰块的内能为零'],
-        distractors_en=['Hotter objects contain more heat', 'A rise in internal energy always raises temperature', 'Ice at 0°C has zero internal energy'],
+        distractors_zh=['温度高的物体含有的热量多', '标准大气压下，纯冰在熔化过程中吸热，温度随之持续升高', '零摄氏度冰块的内能为零'],
+        distractors_en=['Hotter objects contain more heat', 'Pure ice at its melting point warms steadily as it melts at standard atmospheric pressure', 'Ice at 0°C has zero internal energy'],
         explanation_zh=solution_zh,
-        explanation_en='Heat is energy in transit; when pure ice melts at constant atmospheric pressure its internal energy increases at constant temperature.',
+        explanation_en='Heat is energy transferred because of a temperature difference. While pure ice melts at standard atmospheric pressure, its internal energy rises at constant temperature.',
         misc_codes=('jp_heat_contain_temp_mix', 'jp_crystal_melt_temp_rise', 'domain_boundary_omitted'),
         steps_zh=(
             '第1步，区分描述物体状态的量与描述传热过程的量。',
@@ -1993,8 +1993,8 @@ def _jp_u01_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     if unseen:
         # Equal TIME halves vs harmonic mean contrast + return trip!
         return kc_spec(
-            stem_zh=f"小车在平直轨道上行驶，**前一半时间**内平均速度为 ${v1}\\text{{ m/s}}$，**后一半时间**内平均速度为 ${v2}\\text{{ m/s}}$（两段耗时相等），则全程的平均速度为：",
-            stem_en=f"A cart moves at ${v1}\\text{{ m/s}}$ for the first half of time and ${v2}\\text{{ m/s}}$ for the second half of time. Average speed:",
+            stem_zh=f"小车沿平直轨道单向行驶，前一半时间内平均速度为 ${v1}\\text{{ m/s}}$，后一半时间内平均速度为 ${v2}\\text{{ m/s}}$（两段耗时相等），则全程的平均速度为：",
+            stem_en=f"A cart travels in one direction on a straight track at ${v1}\\text{{ m/s}}$ for the first half of time and ${v2}\\text{{ m/s}}$ for the second half of time. Average speed:",
             correct_zh=f"${fmt_frac(arith)}\\text{{ m/s}}$",
             correct_en=f"${fmt_frac(arith)}\\text{{ m/s}}$",
             distractors_zh=[
@@ -2013,7 +2013,7 @@ def _jp_u01_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             steps_zh=("注意题干是“前一半时间”而非“前一半路程”", f"设总时间 $2t$，算出总路程 $({v1}+{v2})t$", f"平均速度为 ${fmt_frac(arith)}\\text{{ m/s}}$"),
         )
     return kc_spec(
-        stem_zh=f"一物体做直线运动，**前半程**速度为 ${v1}\\text{{ m/s}}$，**后半程**速度为 ${v2}\\text{{ m/s}}$（两段路程相等），则全程的平均速度是：",
+        stem_zh=f"一物体沿直线单向运动，前半程速度为 ${v1}\\text{{ m/s}}$，后半程速度为 ${v2}\\text{{ m/s}}$（两段路程相等），则全程的平均速度是：",
         stem_en=f"An object travels the first half of distance at ${v1}\\text{{ m/s}}$ and the second half at ${v2}\\text{{ m/s}}$. Find average speed:",
         correct_zh=f"${fmt_frac(harm)}\\text{{ m/s}}$",
         correct_en=f"${fmt_frac(harm)}\\text{{ m/s}}$",
@@ -2841,7 +2841,7 @@ def _jp_u07_t03_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     if unseen:
         # Quantitative cylindrical vs flared vs tapered bottom pressure & force comparison!
         return kc_spec(
-            stem_zh="忽略大气压，三个水平底面积 $S$ 相等的容器（甲为直柱形、乙为上宽下窄、丙为上窄下宽），装入**相同深度 $h$** 的静水，比较水对容器底部的**压强** $p$ 和**压力** $F$：",
+            stem_zh="忽略大气压，三个水平底面积 $S$ 相等的容器（甲为直柱形、乙为上宽下窄、丙为上窄下宽），装入相同深度 $h$ 的静水，比较水对容器底部的压强 $p$ 和压力 $F$：",
             stem_en="Neglect atmospheric pressure. Three open containers with equal base $S$ (cylinder A, flared B, tapered C) hold water to the SAME depth $h$. Compare bottom pressure $p$ and force $F$:",
             correct_zh="$p_\\text{甲} = p_\\text{乙} = p_\\text{丙}$，且 $F_\\text{甲} = F_\\text{乙} = F_\\text{丙}$",
             correct_en="$p_A = p_B = p_C$ and $F_A = F_B = F_C$",
@@ -2869,13 +2869,13 @@ def _jp_u07_t03_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         correct_en="$F < G$" if is_wide_top else "$F > G$",
         distractors_zh=[
             wrong,
-            "液体在底面产生的压强总等于液重除以底面积，所以底面压力等于液重",
-            "容器对桌面的压力小于 $G_\\text{容器} + G_\\text{液}$",
+            "这种形状也可用液重除以底面积求底面压强，故底面压力等于液重",
+            "还须知道容器对桌面的压力才能比较",
         ],
         distractors_en=[
             "$F > G$" if is_wide_top else "$F < G$",
-            "Bottom pressure always equals the weight of the liquid divided by the base area, so F = G",
-            "Table force less than total weight",
+            "Dividing the liquid weight by the base area gives the bottom pressure for this shape, so $F=G$",
+            "The force on the table is needed before the comparison can be made",
         ],
         misc_codes=('jp_vessel_shape_force_mix', 'jp_liquid_pressure_area', 'jp_solid_pressure_area_err'),
         explanation_zh="求液体对非柱形容器底压力应先求压强 $p = \\rho gh$，再求 $F = pS = \\rho ghS$（对应以底面积 $S$ 为底的等高液柱重）：上宽下窄时侧壁分担部分液重故 $F < G$；上窄下宽时 $F > G$。",
@@ -2895,12 +2895,12 @@ def _jp_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_zh=[
                 "将仪器倾斜调到等高，下移时高度差不变",
                 "下移时还必须改变液体密度才能探究深度的影响",
-                "实验时必须保证容器底面积越大，高度差才能增大",
+                "先让两侧液面相平，下移时只有换成底面积更大的容器，高度差才会增大",
             ],
             distractors_en=[
                 "Tilt the gauge until level. The difference stays constant with depth",
                 "Change density as well to test the effect of depth",
-                "Wider beaker increases height difference",
+                "Level the columns first. A deeper reading will increase only in a wider container",
             ],
             misc_codes=('jp_pressure_gauge_u_conn', 'jp_ctrl_var_uncontrolled', 'jp_liquid_pressure_area'),
             explanation_zh="使用前 U 形管若不等高说明膜盒内外气压可能不等，应拆下软管重装使其通大气自然平齐；下移深度增大时 $p = \\rho gh$ 增大，高度差变大。",
@@ -2911,19 +2911,19 @@ def _jp_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     is_dir = "旋转" in var
     ans = "U 形管两侧液面高度差不变" if is_dir else "U 形管两侧液面高度差变大"
     return kc_spec(
-        stem_zh=f"用 U 形管微小压强计探究液体内部压强规律时，实验操作为“{var}”，则可观察到的正确现象是：",
-        stem_en="Rotate a U-tube pressure probe at the same depth in still water. What happens?" if is_dir else "At fixed depth and orientation, replace water with dense brine. What happens to the U-tube?",
+        stem_zh=f"用 U 形管微小压强计探究液体内部压强规律时，探头浸在液面下，压强计已调零且气密性良好。实验操作为“{var}”。哪一项描述符合实验条件和测量结果？",
+        stem_en="A leak-free U-tube gauge has been zeroed. Rotate its probe at a fixed depth in still water. Which statement fits the setup and the readings?" if is_dir else "A leak-free U-tube gauge has been zeroed. Replace water with denser brine while keeping probe depth below the surface and orientation fixed. Which statement fits the setup and the readings?",
         correct_zh=ans,
         correct_en="Unchanged level difference" if is_dir else "Larger level difference",
         distractors_zh=[
-            "U 形管两端都通大气，液面在测量中始终相平",
+            "测量中两端都通大气，U 形管两侧液面仍相平",
             "如果同时改变探头朝向和深度，仍能单独判断朝向的影响",
             "换粗一点的杯子装同样深度的水，高度差会明显增大",
         ],
         distractors_en=[
-            "Both ends are exposed to air, so the levels are always equal",
+            "Both ends are open to air during measurement, so the two levels stay equal",
             "Changing both depth and orientation isolates the effect of orientation",
-            "Wider beaker increases height difference",
+            "Using a wider beaker at the same water depth increases the level difference",
         ],
         misc_codes=('jp_pressure_gauge_u_conn', 'jp_ctrl_var_uncontrolled', 'jp_liquid_pressure_area'),
         explanation_zh="U 形管压强计左端封闭有橡皮膜并非连通器。在同种液体同一深度处向各个方向压强相等；深度相同时液体密度越大压强越大。",
@@ -3058,7 +3058,7 @@ def _jp_u07_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         )
     op = rng.choice(["将玻璃管略微倾斜（管口仍在水银槽液面下）", "换用更粗一些的玻璃管", "将玻璃管略微向上提一些（管口未离开水银面）"])
     return kc_spec(
-        stem_zh=f"模拟托里拆利实验，外界气压和温度不变，管足够长，忽略毛细现象（测得水银柱竖直高度差为 $760\\text{{ mm}}$ ）。若保持管顶仍为真空而执行“{op}”，则管内外水银面的**竖直高度差**将：",
+        stem_zh=f"模拟托里拆利实验，外界气压和温度不变，管足够长，忽略毛细现象（测得水银柱竖直高度差为 $760\\text{{ mm}}$ ）。若保持管顶仍为真空而执行“{op}”，则管内外水银面的竖直高度差将：",
         stem_en=f"Simulate a 760 mm Torricelli column at fixed temperature and pressure, with vacuum at the top and negligible capillarity. What happens to the height difference if a sufficiently long tube is {'tilted a little' if '倾斜' in op else 'replaced by a wider one' if '粗' in op else 'raised slightly without removing its end from the liquid'}?",
         correct_zh="保持 $760\\text{ mm}$ 不变",
         correct_en="Remains $760\\text{ mm}$",
@@ -3073,7 +3073,7 @@ def _jp_u07_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Drops flush to reservoir",
         ],
         misc_codes=('jp_atm_torricelli_tilt_err', 'jp_liquid_depth_from_bottom', 'jp_pressure_gauge_u_conn'),
-        explanation_zh="由 $p_0 = \\rho_{\\text{水银}}gh$ 可知，水银柱**竖直高度** $h$ 在同一地点只取决于外部大气压 $p_0$ 与液体密度，与玻璃管粗细、倾斜角度、上提/下压深度均无关。",
+        explanation_zh="由 $p_0 = \\rho_{\\text{水银}}gh$ 可知，水银柱竖直高度 $h$ 在同一地点只取决于外部大气压 $p_0$ 与液体密度，与玻璃管粗细、倾斜角度、上提/下压深度均无关。",
         explanation_en="Since $p_0 = \\rho g h$, vertical column height $h$ is independent of tube tilt, diameter, or submergence depth.",
         steps_zh=("水银静止后，在管内找到与槽内自由液面等高的位置，比较两处压强。", "公式 $p_0=\\rho g h$ 中的 $h$ 是沿管的长度还是竖直高度差？检查操作改变了哪些量。", "判定在题设条件下，竖直高度差 $760\\text{ mm}$ 不变"),
     )
@@ -3138,7 +3138,7 @@ def _jp_u07_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     f_buoy = round(G - F_show, 2)
     if unseen:
         return kc_spec(
-            stem_zh=f"同一桶水密度均匀，石块不吸水、不变形。石块重 $G = {G}\\text{{ N}}$，挂在弹簧测力计下**完全浸没**在深水桶中 $20\\text{{ cm}}$ 深处时受到浮力为 ${f_buoy:g}\\text{{ N}}$。若再将它缓慢下移到 $50\\text{{ cm}}$ 深处（仍未触底，静止后读数），此时测力计示数应为：",
+            stem_zh=f"同一桶水密度均匀，石块不吸水、不变形。石块重 $G = {G}\\text{{ N}}$，挂在弹簧测力计下完全浸没在深水桶中 $20\\text{{ cm}}$ 深处时受到浮力为 ${f_buoy:g}\\text{{ N}}$。若再将它缓慢下移到 $50\\text{{ cm}}$ 深处（仍未触底，静止后读数），此时测力计示数应为：",
             stem_en=f"With uniform water and a rigid, nonabsorbing stone, the ${G}\\text{{ N}}$ stone fully submerged at $20\\text{{ cm}}$ experiences ${f_buoy:g}\\text{{ N}}$ buoyancy. Lowered to $50\\text{{ cm}}$ (off bottom and at rest), the scale reads:",
             correct_zh=f"${F_show:g}\\text{{ N}}$",
             correct_en=f"${F_show:g}\\text{{ N}}$",
@@ -3235,7 +3235,7 @@ def _jp_u07_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     rho_liq = rng.choice([1.0, 1.2])
     if unseen:
         return kc_spec(
-            stem_zh="将一只重 $0.55\\text{ N}$ 的鸡蛋放入清水中，鸡蛋完全浸没并压在杯底，水能到达下方，忽略接触面积及鸡蛋质量和体积的变化；随后向杯中不断加盐并搅拌，直到鸡蛋恰好**悬浮**在盐水中，继续加盐后鸡蛋最终**漂浮**在液面上。每次都待液体均匀且静止后比较。关于三个状态中鸡蛋所受浮力的比较正确的是：",
+            stem_zh="将一只重 $0.55\\text{ N}$ 的鸡蛋放入清水中，鸡蛋完全浸没并压在杯底，水能到达下方，忽略接触面积及鸡蛋质量和体积的变化；随后向杯中不断加盐并搅拌，直到鸡蛋恰好悬浮在盐水中，继续加盐后鸡蛋最终漂浮在液面上。每次都待液体均匀且静止后比较。关于三个状态中鸡蛋所受浮力的比较正确的是：",
             stem_en="An egg ($G=0.55\\text{ N}$) rests fully submerged on the bottom with water underneath, then suspends and finally floats as salt is added. Compare the three static states with unchanged egg mass and volume:",
             correct_zh="$F_\\text{沉底} < F_\\text{悬浮} = F_\\text{漂浮} = 0.55\\text{ N}$",
             correct_en="$F_\\text{sink} < F_\\text{suspend} = F_\\text{float} = 0.55\\text{ N}$",
@@ -3418,12 +3418,12 @@ def _jp_u07_t12_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Level unchanged because meltwater and initially displaced water have equal mass and volume"
         ),
         distractors_zh=[
-            "液面不变，因为漂浮的物体排开的必定是与其自身同体积的液体",
+            "液面不变，因为冰熔化前后的体积相等",
             "液面上升，因为冰熔成水后质量增大了",
             "液面下降，因为冰熔化前的整个体积都应算作排液体积",
         ],
         distractors_en=[
-            "Unchanged because a floating object always displaces its entire volume",
+            "The level is unchanged because the ice and its meltwater have equal volumes",
             "It rises because melting increases mass",
             "It drops because the entire ice volume was displaced",
         ],
@@ -3493,7 +3493,7 @@ def _jp_u08_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         d_drag = rng.choice([4, 6])
         w_drag = f_drag * d_drag
         return kc_spec(
-            stem_zh=f"某同学用 ${f_drag}\\text{{ N}}$ 的水平拉力拉着重 ${G}\\text{{ N}}$ 的木箱沿水平地面匀速滑行了 ${d_drag}\\text{{ m}}$，此过程中**重力**和**水平拉力**对木箱所做的功分别为：",
+            stem_zh=f"某同学用 ${f_drag}\\text{{ N}}$ 的水平拉力拉着重 ${G}\\text{{ N}}$ 的木箱沿水平地面匀速滑行了 ${d_drag}\\text{{ m}}$，此过程中重力和水平拉力对木箱所做的功分别为：",
             stem_en=f"A ${f_drag}\\text{{ N}}$ horizontal pull drags a ${G}\\text{{ N}}$ crate ${d_drag}\\text{{ m}}$ across a level floor. Work by gravity and pull:",
             correct_zh=f"重力做功 $0\\text{{ J}}$，拉力做功 ${w_drag}\\text{{ J}}$",
             correct_en=f"Gravity $0\\text{{ J}}$, pull ${w_drag}\\text{{ J}}$",
@@ -3655,22 +3655,22 @@ def _jp_u09_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         proc = rng.choice(["反复弯折铁丝使弯折处发烫", "封闭打气筒出口，活塞迅速压缩空气使筒内空气升温（忽略热交换）"])
         return kc_spec(
             stem_zh=f"观察到“{proc}”。哪一项说明了内能改变的主要途径及它与另一种途径的联系？",
-            stem_en=f"When {'a wire heats at a repeatedly bent point' if '铁丝' in proc else 'air warms during rapid compression with negligible heat exchange'}, how does internal energy change?",
+            stem_en=f"When {'a wire heats where it is repeatedly bent' if '铁丝' in proc else 'trapped air warms during rapid compression with negligible heat exchange'}, how does internal energy increase here and how else could it increase?",
             correct_zh="主要通过做功增加内能，热传递也能使物体的内能增加",
             correct_en="Work increases internal energy here. Heat transfer can also increase it",
             distractors_zh=[
                 "通过热传递增加了物体含有的热量",
-                "物体内能增加时，外界一定对物体做了功且温度也一定同时升高",
+                "内能增加只能靠外界做功，且增加内能必然伴随升温",
                 "物体升温是因为热量自发地从温度较低的周围环境传来",
             ],
             distractors_en=[
-                "Heat transfer increases contained heat",
-                "Higher U always raises T and requires work",
+                "Heat transfer increases the amount of heat stored in the body",
+                "Increasing internal energy requires external work and a rise in temperature",
                 "Heat flows spontaneously from colder surroundings into the warmer object",
             ],
             misc_codes=('jp_heat_contain_temp_mix', 'domain_boundary_omitted', 'jp_heat_transfer_energy_dir'),
             explanation_zh="弯折铁丝、压缩空气打气都是克服阻力/压缩气体做功，把机械能转化为内能；热传递是内能的转移，两者改变内能等效。",
-            explanation_en="Bending wire or compressing gas does mechanical work converting to internal energy; work and heat transfer are equivalent for changing U.",
+            explanation_en="Bending the wire or compressing the gas transfers energy by work. Heating due to a temperature difference can also increase internal energy.",
             steps_zh=("先选定研究对象，再找出外界对它施加的力以及力作用下的形变。", "想一想，若想使同一物体的内能增加，还可以利用温度差做什么？", "主要通过做功增加内能，热传递也能使物体的内能增加"),
         )
     stmt_ver = rng.choice(["冰水混合物在标准大气压下吸热熔化", "沸水在标准大气压下继续吸热汽化"])
@@ -3709,7 +3709,7 @@ def _jp_u09_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         q_in_kj = rng.choice([420, 504])
         t_uncapped = t_start + round(q_in_kj / (4.2 * m_w), 1)
         return kc_spec(
-            stem_zh=f"在 $1$ 标准大气压下，质量为 ${m_w}\\text{{ kg}}$、初温为 ${t_start}^\\circ\\text{{C}}$ 的纯水在敞口容器中吸收了 ${q_in_kj}\\text{{ kJ}}$ 的热量（已知 $c_\\text{{水}} = 4.2\\times 10^3\\text{{ J/(kg}}\\cdot^\\circ\\text{{C)}}$）。加热后仍有液态水且无过热，水的**末温**是：",
+            stem_zh=f"在 $1$ 标准大气压下，质量为 ${m_w}\\text{{ kg}}$、初温为 ${t_start}^\\circ\\text{{C}}$ 的纯水在敞口容器中吸收了 ${q_in_kj}\\text{{ kJ}}$ 的热量（已知 $c_\\text{{水}} = 4.2\\times 10^3\\text{{ J/(kg}}\\cdot^\\circ\\text{{C)}}$）。加热后仍有液态水且无过热，水的末温是：",
             stem_en=f"At $1\\text{{ atm}}$, ${m_w}\\text{{ kg}}$ of pure water in an open container at ${t_start}^\\circ\\text{{C}}$ absorbs ${q_in_kj}\\text{{ kJ}}$ ($c=4.2\\text{{ kJ/(kg}}\\cdot^\\circ\\text{{C)}}$). Liquid remains and there is no superheating. Find final water temperature:",
             correct_zh="$100^\\circ\\text{C}$",
             correct_en="$100^\\circ\\text{C}$",
@@ -3729,7 +3729,7 @@ def _jp_u09_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             steps_zh=("按题给气压确定水的沸点，用初温和沸点的差计算升至沸点所需的热量。", "把所需热量与实际吸收的热量换成同一单位比较。达到沸点后还剩液态水吗？", f"升到沸点需要 ${4.2 * m_w * (100 - t_start):g}\\text{{ kJ}}$，不超过所吸收的 ${q_in_kj}\\text{{ kJ}}$。仍有液态水且无过热，末温为 $100^\\circ\\text{{C}}$。"),
         )
     return kc_spec(
-        stem_zh=f"已知水的比热容 $c_\\text{{水}} = 4.2\\times 10^3\\text{{ J/(kg}}\\cdot^\\circ\\text{{C)}}$。质量为 ${m}\\text{{ kg}}$ 的水从 ${t0}^\\circ\\text{{C}}$ 加热**升高到** ${t1}^\\circ\\text{{C}}$，水吸收的热量 $Q_\\text{{吸}}$ 为：",
+        stem_zh=f"已知水的比热容 $c_\\text{{水}} = 4.2\\times 10^3\\text{{ J/(kg}}\\cdot^\\circ\\text{{C)}}$。质量为 ${m}\\text{{ kg}}$ 的水从 ${t0}^\\circ\\text{{C}}$ 加热升高到 ${t1}^\\circ\\text{{C}}$，水吸收的热量 $Q_\\text{{吸}}$ 为：",
         stem_en=f"${m}\\text{{ kg}}$ of water is heated from ${t0}^\\circ\\text{{C}}$ to ${t1}^\\circ\\text{{C}}$ ($c=4200\\text{{ J/(kg}}\\cdot^\\circ\\text{{C)}}$). Find heat absorbed:",
         correct_zh=f"${q_j}\\text{{ J}}$",
         correct_en=f"${q_j}\\text{{ J}}$",
@@ -3765,8 +3765,8 @@ def _jp_u10_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             wrong_a = round(idx * 0.02, 2)
             div_a = 0.1
         return kc_spec(
-            stem_zh=f"双量程电流表（$0\\text{{–}}0.6\\text{{ A}}$ 与 $0\\text{{–}}3\\text{{ A}}$，表盘从零到满偏均分为 30 小格）接入电路时选用了 **${rng_a}$** 量程，指针指在从零起第 ${idx}$ 小格处。其分度值与示数分别是：",
-            stem_en=f"A dual-range ammeter (30 equal divisions) wired to **${rng_a}$** points to tick {idx}. Find division and current:",
+            stem_zh=f"双量程电流表（$0\\text{{–}}0.6\\text{{ A}}$ 与 $0\\text{{–}}3\\text{{ A}}$，表盘从零到满偏均分为 30 小格）接入电路时选用了 ${rng_a}$ 量程，指针指在从零起第 ${idx}$ 小格处。其分度值与示数分别是：",
+            stem_en=f"A dual-range ammeter (30 equal divisions) wired to ${rng_a}$ points to tick {idx}. Find division and current:",
             correct_zh=f"分度值 ${div_a:g}\\text{{ A}}$，读数 ${ans_a:g}\\text{{ A}}$",
             correct_en=f"div ${div_a:g}\\text{{ A}}$, reading ${ans_a:g}\\text{{ A}}$",
             distractors_zh=[
@@ -3795,8 +3795,8 @@ def _jp_u10_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         wrong_v = idx * 0.1
         div_v = 0.5
     return kc_spec(
-        stem_zh=f"实验室双量程电压表（小量程 $0\\text{{–}}3\\text{{ V}}$，大量程 $0\\text{{–}}15\\text{{ V}}$，表盘从零到满偏均分为 30 小格）接在电路中时选用了 **${rng_label}$** 量程，指针指在从零刻度起第 ${idx}$ 小格处。此时分度值与正确读数分别是：",
-        stem_en=f"A dual-range voltmeter (30 equal divisions total) is wired to **${rng_label}$** and reads tick {idx}. Find its division and voltage:",
+        stem_zh=f"实验室双量程电压表（小量程 $0\\text{{–}}3\\text{{ V}}$，大量程 $0\\text{{–}}15\\text{{ V}}$，表盘从零到满偏均分为 30 小格）接在电路中时选用了 ${rng_label}$ 量程，指针指在从零刻度起第 ${idx}$ 小格处。此时分度值与正确读数分别是：",
+        stem_en=f"A dual-range voltmeter (30 equal divisions total) is wired to ${rng_label}$ and reads tick {idx}. Find its division and voltage:",
         correct_zh=f"分度值 ${div_v:g}\\text{{ V}}$，读数 ${ans_v:g}\\text{{ V}}$",
         correct_en=f"div ${div_v:g}\\text{{ V}}$, reading ${ans_v:g}\\text{{ V}}$",
         distractors_zh=[
@@ -3822,7 +3822,7 @@ def _jp_u10_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     r_ser = r1 + r2
     if unseen:
         return kc_spec(
-            stem_zh=f"将一个阻值为 $R_1 = {r1}\\ \\Omega$ 的电阻与另一未知电阻 $R_2$ **并联**后，测得它们的等效总电阻为 $R_\\text{{并}} = {fmt_frac(r_par)}\\ \\Omega$，则未知电阻 $R_2$ 的阻值为：",
+            stem_zh=f"将一个阻值为 $R_1 = {r1}\\ \\Omega$ 的电阻与另一未知电阻 $R_2$ 并联后，测得它们的等效总电阻为 $R_\\text{{并}} = {fmt_frac(r_par)}\\ \\Omega$，则未知电阻 $R_2$ 的阻值为：",
             stem_en=f"Resistor $R_1={r1}\\ \\Omega$ in parallel with unknown $R_2$ gives equivalent resistance ${fmt_frac(r_par)}\\ \\Omega$. Find $R_2$:",
             correct_zh=f"${r2}\\ \\Omega$",
             correct_en=f"${r2}\\ \\Omega$",
@@ -3842,7 +3842,7 @@ def _jp_u10_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             steps_zh=("列出并联倒数公式 $\\frac{1}{R_\\text{并}} = \\frac{1}{R_1} + \\frac{1}{R_2}$", "移项通分并取倒数", f"解得 $R_2 = {r2}\\ \\Omega$"),
         )
     return kc_spec(
-        stem_zh=f"已知两个定值电阻 $R_1 = {r1}\\ \\Omega$、$R_2 = {r2}\\ \\Omega$。将它们**并联**后得到的等效总电阻 $R_\\text{{并}}$ 与原电阻大小比较分别是：",
+        stem_zh=f"已知两个定值电阻 $R_1 = {r1}\\ \\Omega$、$R_2 = {r2}\\ \\Omega$。将它们并联后得到的等效总电阻 $R_\\text{{并}}$ 与原电阻大小比较分别是：",
         stem_en=f"Two resistors $R_1={r1}\\ \\Omega$ and $R_2={r2}\\ \\Omega$ are connected in parallel. Find equivalent resistance and compare:",
         correct_zh=f"$R_\\text{{并}} = {fmt_frac(r_par)}\\ \\Omega$，且总电阻小于其中任一支路电阻",
         correct_en=f"$R_\\text{{p}} = {fmt_frac(r_par)}\\ \\Omega$, smaller than both branches",
@@ -3866,7 +3866,7 @@ def _jp_u10_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 def _jp_u10_t12_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         return kc_spec(
-            stem_zh="电表理想，电源电压恒定且为正，各电阻均为有限正值，定值电阻 $R_1$ 与滑动变阻器 $R_2$ **并联**，电流表 $A_1$ 测 $R_1$ 支路、$A_\\text{总}$ 测干路总电流，电压表 $V$ 测电源电压。当滑片移动使 $R_2$ 接入阻值**变大**时：",
+            stem_zh="电表理想，电源电压恒定且为正，各电阻均为有限正值，定值电阻 $R_1$ 与滑动变阻器 $R_2$ 并联，电流表 $A_1$ 测 $R_1$ 支路、$A_\\text{总}$ 测干路总电流，电压表 $V$ 测电源电压。当滑片移动使 $R_2$ 接入阻值变大时：",
             stem_en="Fixed $R_1$ and rheostat $R_2$ are in PARALLEL across a constant voltage $U>0$. Both resistances are positive. Ideal meters measure supply voltage $V$, current $A_1$ in the fixed branch and total current. When $R_2$ increases, how do $V$, $A_1$, and $A_\\text{tot}$ change?",
             correct_zh="$V$ 与 $A_1$ 示数均不变，$A_\\text{总}$ 示数变小",
             correct_en="$V$ and $A_1$ stay constant; $A_\\text{tot}$ decreases",
@@ -3919,8 +3919,8 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     is_ser = "串联" in topo
     if unseen:
         return kc_spec(
-            stem_zh="在电路仿真中，将标有「$220\\text{ V}\\; 100\\text{ W}$」的甲灯和「$220\\text{ V}\\; 25\\text{ W}$」的乙灯**串联**接在 $220\\text{ V}$ 电路中（忽略灯丝电阻随温度变化，以实际功率大小比较亮度），关于两灯电阻大小和实际亮度的比较正确的是：",
-            stem_en="Assume constant resistance and use actual power to compare brightness. A $220\\text{ V}, 100\\text{ W}$ bulb (A) and a $220\\text{ V}, 25\\text{ W}$ bulb (B) are wired in **series** across $220\\text{ V}$. Compare resistance and brightness:",
+            stem_zh="在电路仿真中，将标有「$220\\text{ V}\\; 100\\text{ W}$」的甲灯和「$220\\text{ V}\\; 25\\text{ W}$」的乙灯串联接在 $220\\text{ V}$ 电路中（忽略灯丝电阻随温度变化，以实际功率大小比较亮度），关于两灯电阻大小和实际亮度的比较正确的是：",
+            stem_en="Assume constant resistance and use actual power to compare brightness. A $220\\text{ V}, 100\\text{ W}$ bulb (A) and a $220\\text{ V}, 25\\text{ W}$ bulb (B) are wired in series across $220\\text{ V}$. Compare resistance and brightness:",
             correct_zh="$R_\\text{乙} > R_\\text{甲}$，串联时乙灯（$25\\text{ W}$）实际功率更大、更亮",
             correct_en="$R_B > R_A$; in series bulb B (25 W) draws more power and glows brighter",
             distractors_zh=[
@@ -3931,7 +3931,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_en=[
                 "$R_A > R_B$; A (100 W) draws more power and glows brighter",
                 "B has the higher resistance, but the 100 W rating makes A brighter for any connection",
-                "Series bulbs always split the voltage equally at 110 V and are equally bright",
+                "The two bulbs each get 110 V in this series circuit and glow equally brightly",
             ],
             misc_codes=('jp_power_series_parallel', 'jp_rated_actual_bright_err', 'jp_series_parallel_id_err'),
             explanation_zh="由 $R = U_\\text{额}^2 / P_\\text{额}$ 知 $25\\text{ W}$ 乙灯电阻是 $100\\text{ W}$ 甲灯的 4 倍；串联电流相等，由 $P_\\text{实} = I^2 R$ 知电阻大的乙灯更亮。",
@@ -3952,7 +3952,7 @@ def _jp_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ],
         distractors_en=[
             "Use $P=U^2/R$, so $P\\propto 1/R$" if is_ser else "Use $P=I^2 R$, so $P\\propto R$",
-            "Rated power always determines actual power",
+            "The higher-rated resistor uses more power in both series and parallel connections",
             "Use $U^2/R$ with winding resistance for a DC motor delivering shaft power",
         ],
         misc_codes=('jp_power_series_parallel', 'jp_rated_actual_bright_err', 'jp_joule_non_pure_r_err'),
@@ -3996,7 +3996,7 @@ def _jp_u11_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             steps_zh=(f"算总电能 $W_\\text{{总}} = UIt = {w_m}\\text{{ J}}$", "把输入的电能分成线圈发热和机械能两部分。计算发热量时应使用线圈电阻。", f"线圈发热 $I^2 Rt={q_m}\\text{{ J}}$。按题设忽略其他损耗，机械能为 ${w_m}-{q_m}={w_mech}\\text{{ J}}$。"),
         )
     return kc_spec(
-        stem_zh=f"设工作期间电阻和电流稳定。某电炉丝电阻为 $R = {res_ohm}\\ \\Omega$，与几乎没有电阻的铜导线**串联**接在电路中，工作电流 $I = {curr_a}\\text{{ A}}$，通电时间 $t = {time_s}\\text{{ s}}$。电炉丝产生的热量及它比铜导线产生热量多的核心原因是：",
+        stem_zh=f"设工作期间电阻和电流稳定。某电炉丝电阻为 $R = {res_ohm}\\ \\Omega$，与几乎没有电阻的铜导线串联接在电路中，工作电流 $I = {curr_a}\\text{{ A}}$，通电时间 $t = {time_s}\\text{{ s}}$。电炉丝产生的热量及它比铜导线产生热量多的核心原因是：",
         stem_en=f"Assume constant resistance and steady current. A heating coil ($R={res_ohm}\\ \\Omega$) is in series with low-resistance copper leads at $I={curr_a}\\text{{ A}}$ for $t={time_s}\\text{{ s}}$. Find heat generated and why the coil produces more heat:",
         correct_zh=f"$Q = {heat_j}\\text{{ J}}$；串联时 $I$ 与 $t$ 相同，由 $Q = I^2Rt$ 知电炉丝电阻远大于铜导线故发热多得多",
         correct_en=f"$Q = {heat_j}\\text{{ J}}$; same $I, t$ in series means $Q = I^2Rt \\propto R$",
