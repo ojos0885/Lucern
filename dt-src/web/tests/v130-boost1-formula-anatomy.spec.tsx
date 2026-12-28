@@ -659,6 +659,49 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     window.removeEventListener(FORMULA_ANATOMY_OPEN_EVENT, onOpen);
   });
 
+  it("puts dissection in the same action group as both exports on a formula card", async () => {
+    vi.spyOn(whiteboardApi, "fetchWhiteboardLessonDeck").mockResolvedValue({
+      deck_id: "deck-1",
+      path_id: "path-1",
+      kp_id: "kp-1",
+      title_zh: "梯度与极值",
+      source_mode: "offline_compiled",
+      total_frames: 1,
+      familiar_progress: 0.25,
+      last_frame_id: "f1",
+      frames: [
+        {
+          frame_id: "f1",
+          frame_index: 1,
+          lesson_phase: "p2_build",
+          keypoint_zh: "拉格朗日乘子几何条件",
+          narration: {
+            spoken_narration_zh: "观察梯度共线条件。",
+            estimated_duration_sec: 12,
+          },
+          blocks: [{
+            id: "formula", kind: "micro_chart", chart_type: "formula_anatomy_card",
+            normalized_spec: {
+              kind: "formula_anatomy_card", title_zh: "速度", intuition_one_liner_zh: "单位时间通过的路程",
+              hero_formula_latex: "v=\\frac{s}{t}", symbol_breakdowns: [
+                { symbol_latex: "t", role_label_zh: "时间", explanation_zh: "所用时间", semantic_tone: "info" },
+              ],
+            },
+          },
+          ],
+        },
+      ],
+    } as unknown as whiteboardApi.WhiteboardLessonDeck);
+    vi.spyOn(whiteboardApi, "listWhiteboardHighlights").mockResolvedValue([]);
+    render(<WhiteboardLectureStage pathId="path-1" kpId="kp-1" kpTitle="速度" language="zh" />);
+    const action = await screen.findByTestId("wb-formula-anatomy-badge", {}, { timeout: 8000 });
+    const group = screen.getByTestId("wb-chart-export-svg").closest('[role="group"]');
+    expect(group).toContainElement(screen.getByTestId("wb-chart-export-png"));
+    expect(group).toContainElement(action);
+    expect(action).not.toHaveClass("absolute");
+    expect(action).toHaveAttribute("data-formula-tex", "v=\\frac{s}{t}");
+  });
+
   it("wires Entry #3 (WhiteboardLectureStage hover micro-badge) without clearing canvas on 429", async () => {
     vi.spyOn(whiteboardApi, "fetchWhiteboardLessonDeck").mockResolvedValue({
       deck_id: "deck-1",

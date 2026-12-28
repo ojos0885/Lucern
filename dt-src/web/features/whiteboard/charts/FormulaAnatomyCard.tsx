@@ -93,6 +93,7 @@ function FitFormulaBox({ children }: { children: ReactNode }) {
 export interface FormulaAnatomyCardProps {
   spec: FormulaAnatomyCardSpec;
   titleOverride?: string;
+  dissectAction?: ReactNode;
   onPinHighlight?: () => void;
   anchorId?: string;
   isPulsed?: boolean;
@@ -104,6 +105,7 @@ export interface FormulaAnatomyCardProps {
 export function FormulaAnatomyCard({
   spec,
   titleOverride,
+  dissectAction,
   onPinHighlight,
   anchorId,
   isPulsed = false,
@@ -169,6 +171,7 @@ export function FormulaAnatomyCard({
         onExportPng={() => void handleExportPng()}
         exporting={exporting}
         onPinHighlight={onPinHighlight}
+        extraAction={dissectAction}
         className="mb-2.5"
       />
 

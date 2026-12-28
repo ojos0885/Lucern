@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { BookmarkPlus, Download, Image as ImageIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeChemProseAndMath, parseSvgMathSegments } from "@/lib/katex-config";
@@ -45,6 +46,7 @@ export interface WbChartHeaderProps {
   onExportPng: () => void;
   exporting?: boolean;
   onPinHighlight?: () => void;
+  extraAction?: ReactNode;
   className?: string;
 }
 
@@ -55,6 +57,7 @@ export function WbChartHeader({
   onExportPng,
   exporting = false,
   onPinHighlight,
+  extraAction,
   className = "mb-3",
 }: WbChartHeaderProps) {
   const { t } = useTranslation();
@@ -88,8 +91,9 @@ export function WbChartHeader({
         aria-label={t("v1_1_polish_a.trackC.chartActionsAria", {
           defaultValue: "Chart actions",
         })}
-        className="flex shrink-0 items-center gap-1"
+        className="flex max-w-full flex-wrap items-center justify-end gap-1"
       >
+        {extraAction}
         <Tooltip label={svgLabel}>
           <button
             type="button"

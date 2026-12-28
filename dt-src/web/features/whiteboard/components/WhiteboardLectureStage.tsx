@@ -434,6 +434,7 @@ function renderMicroChart(
     isPulsed: boolean;
     onPinHighlight?: () => void;
     compactFormula?: boolean;
+    dissectAction?: ReactNode;
     activeByrneRefs?: string[] | null;
     onByrneHover?: (refs: string[] | null) => void;
   },
@@ -450,6 +451,7 @@ function renderMicroChart(
           anchorId={opts.anchorId}
           isPulsed={opts.isPulsed}
           compact={opts.compactFormula}
+          dissectAction={opts.dissectAction}
           activeByrneRefs={opts.activeByrneRefs}
           onByrneHover={opts.onByrneHover}
         />
@@ -1615,6 +1617,28 @@ function WhiteboardLesson({
     ? "clamp(400px, calc(100vh - 205px), 620px)"
     : "clamp(360px, calc(100vh - 195px), 560px)";
 
+  const dissectAction = (latex: string) => latex ? (
+    <button
+      type="button"
+      data-testid="wb-formula-anatomy-badge"
+      data-wb-interactive="true"
+      data-formula-tex={latex}
+      aria-label={t("v130Formula.dissectFormulaAria", { formula: latex })}
+      onClick={(event) => {
+        event.stopPropagation();
+        dispatchOpenFormulaAnatomy({
+          latex,
+          context: currentFrame.keypoint_zh || kpTitle || "",
+          source: "whiteboard",
+        });
+      }}
+      className="inline-flex min-h-8 items-center gap-1 rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--background)] px-2 text-xs font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+    >
+      <Atom size={13} aria-hidden="true" />
+      <span>{t("v130Formula.wbDissectBadge")}</span>
+    </button>
+  ) : null;
+
   const leftBlockNodes: ReactNode[] = leftEntries.map(({ block, domId, isPulsed }) => {
     if (block.kind === "concept_heading") {
       return (
@@ -1659,33 +1683,11 @@ function WhiteboardLesson({
           key={block.id}
           id={domId}
           data-anchor-pulse={isPulsed ? "true" : undefined}
-          className={`wb-anchor-target group/wb-formula relative rounded-[var(--dt-radius-xl)] border text-[14.5px] leading-[1.65] text-[var(--foreground)] ${
+          className={`wb-anchor-target rounded-[var(--dt-radius-xl)] border text-[14.5px] leading-[1.65] text-[var(--foreground)] ${
             useCenteredVisualLayout ? "px-3.5 py-2" : "px-4 py-3"
           } ${toneClass}`}
         >
-          {syncFormula ? (
-            <button
-              type="button"
-              data-testid="wb-formula-anatomy-badge"
-              data-wb-interactive="true"
-              data-formula-tex={syncFormula}
-              aria-label={t("v130Formula.dissectFormulaAria", {
-                formula: syncFormula.slice(0, 60),
-              })}
-              onClick={(e) => {
-                e.stopPropagation();
-                dispatchOpenFormulaAnatomy({
-                  latex: syncFormula,
-                  context: currentFrame.keypoint_zh || kpTitle || "",
-                  source: "whiteboard",
-                });
-              }}
-              className="absolute right-2 top-2 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
-            >
-              <Atom size={12} aria-hidden="true" />
-              <span>{t("v130Formula.wbDissectBadge")}</span>
-            </button>
-          ) : null}
+          {syncFormula ? <div className="mb-1 flex justify-end">{dissectAction(syncFormula)}</div> : null}
           {syncNode ?? <Markdown content={normalizeChemProseAndMath(block.markdown)} enableMath />}
         </div>
       );
@@ -1711,30 +1713,7 @@ function WhiteboardLesson({
         ? (microBlock.normalized_spec.hero_formula_latex || "").trim()
         : "";
     return (
-      <div key={block.id} className="group/wb-formula relative">
-        {leftFormulaLatex ? (
-          <button
-            type="button"
-            data-testid="wb-formula-anatomy-badge"
-            data-wb-interactive="true"
-            data-formula-tex={leftFormulaLatex}
-            aria-label={t("v130Formula.dissectFormulaAria", {
-              formula: leftFormulaLatex.slice(0, 60),
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              dispatchOpenFormulaAnatomy({
-                latex: leftFormulaLatex,
-                context: currentFrame.keypoint_zh || kpTitle || "",
-                source: "whiteboard",
-              });
-            }}
-            className="absolute right-2.5 top-2.5 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
-          >
-            <Atom size={12} aria-hidden="true" />
-            <span>{t("v130Formula.wbDissectBadge")}</span>
-          </button>
-        ) : null}
+      <div key={block.id} className="min-w-0">
         <ChartErrorBoundary
           fallbackMessage={t("whiteboard.chartRenderError", {
             defaultValue: "Chart failed to render; board text remains intact.",
@@ -1743,6 +1722,7 @@ function WhiteboardLesson({
           {renderMicroChart(microBlock, {
             anchorId: domId,
             isPulsed,
+            dissectAction: dissectAction(leftFormulaLatex),
             compactFormula: true,
             activeByrneRefs,
             onByrneHover: setActiveByrneRefs,
@@ -1804,30 +1784,7 @@ function WhiteboardLesson({
         ? (microBlock.normalized_spec.hero_formula_latex || "").trim()
         : "";
     return (
-      <div key={block.id} className="group/wb-formula relative">
-        {rightFormulaLatex ? (
-          <button
-            type="button"
-            data-testid="wb-formula-anatomy-badge"
-            data-wb-interactive="true"
-            data-formula-tex={rightFormulaLatex}
-            aria-label={t("v130Formula.dissectFormulaAria", {
-              formula: rightFormulaLatex.slice(0, 60),
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              dispatchOpenFormulaAnatomy({
-                latex: rightFormulaLatex,
-                context: currentFrame.keypoint_zh || kpTitle || "",
-                source: "whiteboard",
-              });
-            }}
-            className="absolute right-2.5 top-2.5 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
-          >
-            <Atom size={12} aria-hidden="true" />
-            <span>{t("v130Formula.wbDissectBadge")}</span>
-          </button>
-        ) : null}
+      <div key={block.id} className="min-w-0">
         <ChartErrorBoundary
           fallbackMessage={t("whiteboard.chartRenderError", {
             defaultValue: "Chart failed to render; board text remains intact.",
@@ -1836,6 +1793,7 @@ function WhiteboardLesson({
           {renderMicroChart(microBlock, {
             anchorId: domId,
             isPulsed,
+            dissectAction: dissectAction(rightFormulaLatex),
             onPinHighlight: () => void handlePinChartHighlight(microBlock, bIdx + 1),
             activeByrneRefs,
             onByrneHover: setActiveByrneRefs,
