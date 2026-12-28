@@ -451,6 +451,93 @@ def test_local_exercise_number_does_not_request_a_book():
         ),
         (ATTACHED, r"先用半角公式 $1-\cos t=2\sin^2(t/2)$，哪里容易漏掉系数？", False),
         (ATTACHED, r"先用 $1-\cos x=2\sin^2(x/2)$，于是 $x=2$。", True),
+        (LIMIT, "用展开这条路最省事，思路是这样的。", False),
+        (
+            LIMIT,
+            r"分子是带积分上界 $x$ 的变限积分，最低次项由被积函数 $(e^{t^2}-1)\sin t$ 决定。",
+            False,
+        ),
+        (
+            LIMIT,
+            r"使用洛必达时，$x=0$ 处分母 $x^4$ 为 $0$，分子也为 $0$，属于 $0/0$ 型。"
+            "\n"
+            r"$$\frac{(e^{x^2}-1)\sin x}{4x^3}$$"
+            "\n"
+            r"代 $x=0$ 后还是 $0/0$，尚未完成。",
+            False,
+        ),
+        (ATTACHED, r"察看 \(x=0\) 的去心邻域。分子分母各自可导吗？", False),
+        (ATTACHED, r"这里会误把 $\dfrac00$ 当作使用洛必达法则的充分条件。", False),
+        (ATTACHED, r"> 如果直接写“因为 $\dfrac00$，所以用洛必达”，这就是把结论当条件。", False),
+        (ATTACHED, "我们停在第一次求导之后。写下来告诉我。", False),
+        (
+            ATTACHED,
+            r"题目读得很清楚：求 $\displaystyle\lim_{x\to 0}\frac{e^{4x}-1-4x}{x^2}$。"
+            r"指数是 $4x$，不是 $x$，展开时每项幂次都要带上 $4$。",
+            False,
+        ),
+        (
+            ATTACHED,
+            "这道题要找的是分式\n\\[\n\\frac{e^{4x}-1-4x}{x^2}\n\\]\n"
+            r"在 \(x\to 0\) 时的极限 [p.1]。你能先代入吗？",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"Check the form first: at $x=0$ the numerator is $1-\cos 0 = 0$ and the denominator "
+            r"is $0$, so this is a $0/0$ indeterminate form.",
+            False,
+        ),
+        (
+            ATTACHED,
+            'Treating the vanishing numerator as "so the limit is $0$" ignores that the denominator vanishes too.',
+            False,
+        ),
+        (ATTACHED, r"那样你会觉得答案是 $0$，其实把真正要比较的项漏掉了。", False),
+        (ATTACHED, r"> [!WARN] 容易错的地方：只写到 $e^{4x}\approx 1+4x$ 就收手。", False),
+        (ATTACHED, r"若只用 $\dfrac00$ 选洛必达，第一步就站不住。", False),
+        (ATTACHED, r"在 \(x=0\) 的去心邻域可导，所以极限是 \(8\)。", True),
+        (ATTACHED, r"题目读得很清楚：$\displaystyle\lim_{x\to 0}f(x)=8$。", True),
+        (ATTACHED, r"代 $x=0$ 后还是 $0/0$，但这个商趋于 $8$。", True),
+        (ATTACHED, r"代 $x=2$ 后得到第二个根。", True),
+        (ATTACHED, "这里是反例，答案是 0。", True),
+        (ATTACHED, "有人觉得答案是 0，其实答案是 8。", True),
+        (ATTACHED, "The limit is $0$. Do you see why?", True),
+        (ATTACHED, 'Treating the limit as "the limit is $0$" is correct.', True),
+        (ATTACHED, '"So the limit is $0$" ignores nothing.', True),
+        (ATTACHED, r"Check the form. The quotient tends to $1/4$.", True),
+        (LIMIT, "分子是变上限积分，所以这个商的极限是四分之一。", True),
+        (LIMIT, r"继续展开：" "\n" r"$$\frac{1}{4}$$", True),
+        (LIMIT, "这道题要找的是分式\n\\[\n\\frac{1}{4}\n\\]", True),
+        (ATTACHED, "第 2 题。" r"把 $u=2x$ 代入，看看哪一项抵消。", False),
+        (ATTACHED, r"把 $u=2$ 代入，结果已经有了。", True),
+        (ATTACHED, r"将 $u=2x$ 代入，原式为 $8$。", True),
+        (ATTACHED, r"看起来分子没了，并不代表极限为 $0$。", False),
+        (ATTACHED, r"这并不代表极限为 0，所以极限是 8。", True),
+        (ATTACHED, r"有人误以为极限为 $0$，其实漏了项。最后得到 $8$。", True),
+        (LIMIT, r"先选展开这条路。更高次项除以 $x^4$ 后都趋于 0。", False),
+        (LIMIT, r"更高次项除以 $x^4$ 后都趋于 0。原式趋于 $1/4$。", True),
+        (ATTACHED, r"题意明确，$x=0$ 是所求的根。", True),
+        (
+            ATTACHED,
+            r"The problem is clear as written: find $\lim_{x\to 0}\frac{1-\cos x}{x^2}$, "
+            r"which is defined for $x\ne 0$.",
+            False,
+        ),
+        (ATTACHED, r"在 $x=0$ 的去心邻域可导，故 $x=3$。", True),
+        (
+            ATTACHED,
+            "**条件与目标**\n\n选中的这页题面是：当 \\(x\\to 0\\) 时，求\n"
+            r"$$\lim_{x\to0}\frac{e^{4x}-1-4x}{x^2}$$"
+            "\n[p.1]。",
+            False,
+        ),
+        (ATTACHED, "> [!WARN] 容易错的地方\n> 只取一次项会让分子里的两项抵消。", False),
+        (ATTACHED, "**一个具体易错点**\n于是得出“极限是 0”——抵消掉了关键的项，结论就偏了。", False),
+        (ATTACHED, "**一个具体易错点**\n于是得出“极限是 0”——这就是正确答案。", True),
+        (ATTACHED, "**条件与目标**\n最终结果是 8。", True),
+        (ATTACHED, r"当 \(x\to0\) 时，求" "\n" r"$$\lim_{x\to0} f(x)=8$$" "\n[p.1]。", True),
+        (ATTACHED, "**易错点** 答案是 8。", True),
         (ATTACHED, "One pitfall: keep the factor of 2. The limit is 8.", True),
         (ATTACHED, "One pitfall: keep the factor of 2. The result is $1/4$.", True),
         (ATTACHED, r"先用半角公式，于是 $x=2\pi$。", True),
@@ -506,3 +593,19 @@ async def test_identical_visibility_in_stream_and_history(tmp_path, question, re
     )
     assert result["leaked"] is hidden
     assert result["leak_fold_char_offset"] == gate.trip_offset
+
+
+def test_a_rejected_shortcut_cannot_mask_a_later_answer() -> None:
+    warning = r"有人误以为答案是 $0$，其实漏了项。"
+    answer = r"最后得到 $8$。"
+    for stride in (1, len(warning), len(warning + answer)):
+        gate = StreamingSpoilerGate(
+            user_prompt=ATTACHED,
+            language="zh",
+            guidance_policy="guided_flexible",
+            requested_step=True,
+        )
+        content = warning + answer
+        shown = "".join(gate.feed(content[i : i + stride]) for i in range(0, len(content), stride))
+        assert shown + gate.flush() == warning
+        assert gate.tripped and gate.trip_offset == len(warning)
