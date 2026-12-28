@@ -241,6 +241,14 @@
   line-height: var(--dt-leading-caption);
 }
 
+.wb-canvas-controls-pill[data-positioning="inline"] {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  max-width: none;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
 .wb-canvas-controls-sep {
   width: 1px;
   height: 16px;

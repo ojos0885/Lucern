@@ -513,6 +513,11 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     );
     expect(screen.getByTestId("slot-badge")).toHaveTextContent("HONEST_CONCEPT");
     expect(screen.getByTestId("slot-subtitle")).toHaveTextContent("Slot6A 1/3");
+    expect(screen.queryByTestId("slot-closure")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("custom-lecture-frame-tab-3"));
+    expect(screen.getByTestId("custom-lecture-canvas")).toContainElement(
+      screen.getByTestId("custom-lecture-closure-slot"),
+    );
     expect(screen.getByTestId("slot-closure")).toHaveTextContent(
       "Slot6C 斜面受力分析与加速度",
     );
@@ -952,10 +957,12 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
 
     // 4) Complete Attempt 3 -> committed lecture commits cleanly with socratic active
     retryStreamGate.finish?.();
-    await waitFor(() => {
-      expect(screen.getByTestId("custom-lecture-closure-slot")).toBeInTheDocument();
-    });
-    expect(screen.getByTestId("custom-lecture-frame-tab-2")).toBeInTheDocument();
+    const lastTab = await screen.findByTestId("custom-lecture-frame-tab-2");
+    expect(screen.queryByTestId("custom-lecture-closure-slot")).not.toBeInTheDocument();
+    fireEvent.click(lastTab);
+    expect(screen.getByTestId("custom-lecture-closure-slot")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("custom-lecture-frame-tab-1"));
+    expect(screen.queryByTestId("custom-lecture-closure-slot")).not.toBeInTheDocument();
     expect(screen.getByTestId("custom-lecture-pace-socratic")).toHaveAttribute(
       "aria-pressed",
       "true",

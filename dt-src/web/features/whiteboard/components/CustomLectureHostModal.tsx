@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { lectureHeading } from "../model/lecture-question";
 import type {
   CausalDependencyTreeSpec,
   ContrastPairCardSpec,
@@ -908,7 +909,6 @@ export function CustomLectureHostModal({
   const [customPaperSurface, setCustomPaperSurface] =
     useState<WhiteboardPaperSurface>("warm-parchment");
   const [customAnswersHidden, setCustomAnswersHidden] = useState(false);
-  const [customCanvasLocked, setCustomCanvasLocked] = useState(false);
 
   // Sync external initialLecture updates without wiping user state needlessly
   const prevInitialIdRef = useRef<string | null>(initialLecture?.deck_id ?? null);
@@ -1373,8 +1373,10 @@ export function CustomLectureHostModal({
   };
 
   const modalTitle =
-    committedLecture?.custom_meta.closure_seed.capture_title ||
-    (request?.question_text || "").trim().slice(0, 32) ||
+    lectureHeading(
+      committedLecture?.custom_meta.closure_seed.capture_title,
+      request?.question_text,
+    ) ||
     t("whiteboard.customLecture.defaultModalTitle", {
       defaultValue: isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场",
     });
@@ -1430,11 +1432,11 @@ export function CustomLectureHostModal({
         }
       }}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="wb-stage-shell m-auto open:flex max-h-[92vh] w-[min(96vw,1220px)] flex-col overflow-hidden overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--background)] p-0 text-[var(--foreground)] backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-[2px]"
+      className="wb-stage-shell m-auto open:flex h-[94dvh] max-h-[94dvh] w-[min(96vw,1220px)] flex-col overflow-hidden overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--background)] p-0 text-[var(--foreground)] backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-[2px]"
     >
       {/* Top Header Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-4 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <span
             data-testid="custom-lecture-source-badge"
             className="inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 text-xs font-medium text-[var(--foreground)]"
@@ -1444,12 +1446,13 @@ export function CustomLectureHostModal({
           </span>
           <h1
             id={titleId}
-            className="wb-board-serif m-0 truncate text-base font-semibold text-[var(--foreground)]"
+            title={modalTitle}
+            className="wb-board-serif m-0 min-w-0 truncate text-base font-semibold text-[var(--foreground)]"
           >
             <InlineMathText text={modalTitle} />
           </h1>
           {activeFacts ? (
-            <div data-testid="custom-lecture-verification-slot">
+            <div className="shrink-0" data-testid="custom-lecture-verification-slot">
               {renderVerificationBadge ? (
                 renderVerificationBadge({
                   verifiedFacts: activeFacts,
@@ -1690,42 +1693,52 @@ export function CustomLectureHostModal({
           ) : (
             <>
               {/* Frame Step Pills */}
-              <nav
-                aria-label={t("whiteboard.customLecture.frameNavAria", {
-                  defaultValue: isEn ? "Lecture frames" : "白板分镜导航",
-                })}
-                className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--card)] px-4 py-2"
-              >
-                {displayFrames.map((frame, idx) => {
-                  const isCurrent = idx === safeFrameIdx;
-                  return (
-                    <button
-                      key={frame.frame_id}
-                      type="button"
-                      data-testid={`custom-lecture-frame-tab-${idx + 1}`}
-                      aria-current={isCurrent ? "step" : undefined}
-                      onClick={() => setActiveFrameIdx(idx)}
-                      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
-                        isCurrent
-                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                          : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]"
-                      }`}
-                    >
-                      <span className="wb-mono-num">{idx + 1}</span>
-                      <span className="max-w-[140px] truncate">
-                        <InlineMathText text={frame.keypoint_zh} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </nav>
+              <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-4 py-1">
+                <nav
+                  aria-label={t("whiteboard.customLecture.frameNavAria", {
+                    defaultValue: isEn ? "Lecture frames" : "白板分镜导航",
+                  })}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1"
+                >
+                  {displayFrames.map((frame, idx) => {
+                    const isCurrent = idx === safeFrameIdx;
+                    return (
+                      <button
+                        key={frame.frame_id}
+                        type="button"
+                        data-testid={`custom-lecture-frame-tab-${idx + 1}`}
+                        aria-current={isCurrent ? "step" : undefined}
+                        onClick={() => setActiveFrameIdx(idx)}
+                        className={`inline-flex min-h-8 min-w-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                          isCurrent
+                            ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                            : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]"
+                        }`}
+                      >
+                        <span className="wb-mono-num">{idx + 1}</span>
+                        <span className="min-w-0 max-w-[140px] truncate">
+                          <InlineMathText text={frame.keypoint_zh} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
+                <LazyCustomCanvasControlsPill
+                  answersHidden={customAnswersHidden}
+                  onToggleAnswersHidden={setCustomAnswersHidden}
+                  paperSurface={customPaperSurface}
+                  onPaperSurfaceChange={setCustomPaperSurface}
+                  positioning="inline"
+                />
+              </div>
 
               {/* Active Frame Board Canvas */}
               {currentFrame ? (
                 <div
+                  key={currentFrame.frame_id}
                   data-testid="custom-lecture-canvas"
                   data-frame-id={currentFrame.frame_id}
-                  className="flex-1 space-y-4 overflow-y-auto p-5"
+                  className="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
@@ -1800,6 +1813,34 @@ export function CustomLectureHostModal({
                       language={effectiveLanguage}
                     />
                   ) : null}
+
+                  {/* Closure Footer Integration Slot (#6C) */}
+                  {committedLecture && safeFrameIdx === displayFrames.length - 1 ? (
+                    <footer
+                      data-testid="custom-lecture-closure-slot"
+                      className="pt-2"
+                    >
+                      {renderClosureFooter ? (
+                        renderClosureFooter({
+                          lecture: committedLecture,
+                          closureSeed: committedLecture.custom_meta.closure_seed,
+                          verifiedFacts: committedLecture.custom_meta.verified_facts,
+                          language: effectiveLanguage,
+                        })
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+                          <span className="truncate">
+                            {t("whiteboard.customLecture.closureSummaryLabel", {
+                              summary: committedLecture.custom_meta.closure_seed.capture_summary,
+                              defaultValue: isEn
+                                ? `Ready for mistake capture & variant drill: ${committedLecture.custom_meta.closure_seed.capture_summary}`
+                                : `已生成闭环种子（支持收编错题与同构变式）：${committedLecture.custom_meta.closure_seed.capture_summary}`,
+                            })}
+                          </span>
+                        </div>
+                      )}
+                    </footer>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -1807,7 +1848,7 @@ export function CustomLectureHostModal({
               {currentFrame ? (
                 <div
                   data-testid="custom-lecture-subtitle-slot"
-                  className="wb-subtitle-glass border-t border-[var(--border)] px-4 py-2.5"
+                  className={renderSubtitleBar ? "shrink-0" : "wb-subtitle-glass shrink-0 border-t border-[var(--border)] px-4 py-2"}
                 >
                   {renderSubtitleBar ? (
                     renderSubtitleBar({
@@ -1863,22 +1904,6 @@ export function CustomLectureHostModal({
                   )}
                 </div>
               ) : null}
-              <div className="pointer-events-none sticky bottom-3 z-10 flex justify-end px-4 pb-2">
-                <div className="pointer-events-auto">
-                  <LazyCustomCanvasControlsPill
-                    zoom={1}
-                    onResetZoom={() => {}}
-                    onCenter={() => {}}
-                    answersHidden={customAnswersHidden}
-                    onToggleAnswersHidden={setCustomAnswersHidden}
-                    paperSurface={customPaperSurface}
-                    onPaperSurfaceChange={setCustomPaperSurface}
-                    locked={customCanvasLocked}
-                    onToggleLocked={setCustomCanvasLocked}
-                    positioning="inline"
-                  />
-                </div>
-              </div>
             </>
           )}
         </div>
@@ -1886,33 +1911,6 @@ export function CustomLectureHostModal({
         {pdfRailSide === "right" ? pdfRailElement : null}
       </div>
 
-      {/* Closure Footer Integration Slot (#6C) */}
-      {committedLecture ? (
-        <footer
-          data-testid="custom-lecture-closure-slot"
-          className="border-t border-[var(--border)] bg-[var(--card)] px-4 py-2.5"
-        >
-          {renderClosureFooter ? (
-            renderClosureFooter({
-              lecture: committedLecture,
-              closureSeed: committedLecture.custom_meta.closure_seed,
-              verifiedFacts: committedLecture.custom_meta.verified_facts,
-              language: effectiveLanguage,
-            })
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-              <span className="truncate">
-                {t("whiteboard.customLecture.closureSummaryLabel", {
-                  summary: committedLecture.custom_meta.closure_seed.capture_summary,
-                  defaultValue: isEn
-                    ? `Ready for mistake capture & variant drill: ${committedLecture.custom_meta.closure_seed.capture_summary}`
-                    : `已生成闭环种子（支持收编错题与同构变式）：${committedLecture.custom_meta.closure_seed.capture_summary}`,
-                })}
-              </span>
-            </div>
-          )}
-        </footer>
-      ) : null}
     </dialog>
   );
 }

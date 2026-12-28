@@ -2468,8 +2468,10 @@ export function MasteryStudy({
           {sessionMode === "study" &&
           learningStage === "learn" &&
           (activeKcId || waypoint.id) ? (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-2 sm:p-2.5">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 py-1">
               <WhiteboardLectureStage
+                outlineOpen={effectiveOutlineOpen}
+                onFocusBoard={() => setLearnOutlineOverride({ pathId, open: false })}
                 key={JSON.stringify([effectiveWorkspaceId, pathId, activeKcId || waypoint.id])}
                 pathId={pathId}
                 kpId={activeKcId || waypoint.id}

@@ -297,6 +297,8 @@ export interface WhiteboardLectureStageProps {
   internationalMode?: boolean;
   onEnterPractice?: () => void;
   onFamiliarProgressChange?: (progress: number) => void;
+  outlineOpen?: boolean;
+  onFocusBoard?: () => void;
 }
 
 const SYNC_BOARD_INLINE_TOKEN_RE =
@@ -619,6 +621,8 @@ function WhiteboardLesson({
   internationalMode = false,
   onEnterPractice,
   onFamiliarProgressChange,
+  outlineOpen = false,
+  onFocusBoard,
 }: WhiteboardLectureStageProps) {
   const { t } = useTranslation();
   const {
@@ -664,6 +668,27 @@ function WhiteboardLesson({
   >({});
   const [zoomControlsOpen, setZoomControlsOpen] = useState(false);
   const [isNarrowViewport, setIsNarrowViewport] = useState(false);
+  const [compactDesktop, setCompactDesktop] = useState(false);
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const [compactStage, setCompactStage] = useState(false);
+
+  useEffect(() => {
+    if (!stage || typeof ResizeObserver === "undefined") return;
+    let frame = 0;
+    let compact: boolean | undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry?.contentRect.width;
+      if (!width || compact === (width < 1040)) return;
+      compact = width < 1040;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setCompactStage(width < 1040));
+    });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [stage]);
   const [persistentVisualOpen, setPersistentVisualOpen] = useState(true);
   const [activeByrneRefs, setActiveByrneRefs] = useState<string[] | null>(null);
   const [labCapabilities, setLabCapabilities] = useState<string[]>([]);
@@ -818,11 +843,19 @@ function WhiteboardLesson({
       return;
     }
     const mq = window.matchMedia("(max-width: 1023px)");
-    const update = () => setIsNarrowViewport(Boolean(mq.matches));
+    const compact = window.matchMedia("(max-width: 1439px)");
+    const update = () => {
+      setIsNarrowViewport(Boolean(mq.matches));
+      setCompactDesktop(Boolean(compact.matches));
+    };
     update();
     if (typeof mq.addEventListener === "function") {
       mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
+      compact.addEventListener("change", update);
+      return () => {
+        mq.removeEventListener("change", update);
+        compact.removeEventListener("change", update);
+      };
     }
     return undefined;
   }, []);
@@ -877,8 +910,10 @@ function WhiteboardLesson({
   const labStep = Array.isArray(pinnedLab?.step_keyframes)
     ? pinnedLab.step_keyframes.find((step) => step.frame_index === currentFrame?.frame_index)
     : undefined;
-  const showLab = pinnedLabActive && (
-    labChoice?.kpId === kpId ? labChoice.open : !labStep?.collapsed_by_default
+  // Keep the experiment mounted. Temporary drawers should not discard its state.
+  const compactBoard = compactDesktop || compactStage;
+  const showLab = pinnedLabActive && !tutorDrawerOpen && !(compactBoard && outlineOpen) && (
+    labChoice?.kpId === kpId ? labChoice.open : !compactBoard && !labStep?.collapsed_by_default
   );
   const activeKeyframe = useMemo<SandboxedKitKeyframe | null>(() => {
     if (!labStep) return null;
@@ -1202,13 +1237,11 @@ function WhiteboardLesson({
   ]);
 
   const handleToggleTutorDrawer = () => {
-    setTutorDrawerOpen((prev) => {
-      const next = !prev;
-      if (next) {
-        setDrawerPauseSignal((n) => n + 1);
-      }
-      return next;
-    });
+    if (!tutorDrawerOpen) {
+      if (outlineOpen) onFocusBoard?.();
+      setDrawerPauseSignal((n) => n + 1);
+    }
+    setTutorDrawerOpen(!tutorDrawerOpen);
   };
 
   const handleOpenInlineInterruptQa = () => {
@@ -2081,12 +2114,13 @@ function WhiteboardLesson({
 
   return (
     <div
+      ref={setStage}
       data-testid="whiteboard-lecture-stage"
-      className="wb-stage-shell relative flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--dt-radius-xl)] border border-[var(--border)]"
+      className="wb-stage-shell wb-lesson relative flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--dt-radius-xl)] border border-[var(--border)]"
     >
       {/* Compact Single-Row Top Toolbar (~40px) */}
-      <div className="flex min-h-[40px] flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3 py-1">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="wb-lecture-tools flex min-h-[40px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3 py-1">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <h2
             data-testid="wb-top-frame-title"
             className="wb-board-serif min-w-0 truncate text-[15px] font-semibold text-[var(--foreground)]"
@@ -2146,6 +2180,7 @@ function WhiteboardLesson({
           <button
             type="button"
             data-testid="wb-export-offline-html-btn"
+            title={offlineExporting ? t("whiteboard.exportingOffline") : t("whiteboard.exportOfflineHtmlBtn")}
             disabled={offlineExporting}
             onClick={() => {
               if (!deck || offlineExporting) return;
@@ -2175,7 +2210,7 @@ function WhiteboardLesson({
             className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] disabled:opacity-55"
           >
             <Download size={13} className="text-[var(--primary)]" aria-hidden="true" />
-            <span>
+            <span className="wb-compact-label">
               {offlineExporting
                 ? t("whiteboard.exportingOffline")
                 : t("whiteboard.exportOfflineHtmlBtn")}
@@ -2185,11 +2220,12 @@ function WhiteboardLesson({
           <button
             type="button"
             data-testid="wb-pin-frame-btn"
+            title={t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}
             onClick={() => void handlePinFrameHighlight()}
             className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)]"
           >
             <BookmarkPlus size={13} className="text-[var(--primary)]" aria-hidden="true" />
-            <span>{t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}</span>
+            <span className="wb-compact-label">{t("whiteboard.pinHighlight", { defaultValue: "Pin Keypoint" })}</span>
           </button>
 
           {pinnedNotice ? (
@@ -2242,17 +2278,18 @@ function WhiteboardLesson({
             <button
               type="button"
               data-testid="wb-zoom-toggle-btn"
+              title={t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}
               aria-expanded={zoomControlsOpen}
               onClick={() => setZoomControlsOpen(true)}
               className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12px] font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
             >
               <ZoomIn size={13} aria-hidden="true" />
-              <span>{t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}</span>
+              <span className="wb-compact-label">{t("whiteboard.zoomControlToggle", { defaultValue: "Zoom" })}</span>
             </button>
           )}
 
           {/* Compact Class Keypoints ProgressRing */}
-          <div className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-2 py-0.5">
+          <div className="wb-class-progress inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-2 py-0.5">
             <ProgressRing value={familiarProgress} size={18} stroke={2} showLabel={false} />
             <span className="wb-mono-num text-[12px] font-medium text-[var(--muted-foreground)]">
               {Math.round(familiarProgress * 100)}%
@@ -2268,7 +2305,10 @@ function WhiteboardLesson({
               type="button"
               data-testid="wb-lab-toggle"
               aria-expanded={showLab}
-              onClick={() => setLabChoice({ kpId, open: !showLab })}
+              onClick={() => {
+                if (!showLab && outlineOpen && compactBoard) onFocusBoard?.();
+                setLabChoice({ kpId, open: !showLab });
+              }}
               className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12px] font-medium text-[var(--foreground-secondary)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
             >
               <Atom size={13} aria-hidden="true" />
@@ -2342,6 +2382,7 @@ function WhiteboardLesson({
         >
           <div
             ref={containerRef}
+            data-testid="wb-scrollable-canvas"
             {...bindContainerProps}
             data-paper-surface={paperSurface}
             data-answers-hidden={answersHidden ? "true" : "false"}
@@ -2431,29 +2472,12 @@ function WhiteboardLesson({
                 </div>
               ) : null}
             </div>
-            <div className="pointer-events-none sticky bottom-3 z-10 mt-3 flex justify-end pr-1">
-              <div className="pointer-events-auto">
-                <LazyWhiteboardCanvasControlsPill
-                  zoom={viewport.zoom}
-                  onResetZoom={resetViewport}
-                  onCenter={() => centerOnElement(canvasRef.current)}
-                  answersHidden={answersHidden}
-                  onToggleAnswersHidden={setAnswersHidden}
-                  paperSurface={paperSurface}
-                  onPaperSurfaceChange={setPaperSurface}
-                  locked={locked}
-                  onToggleLocked={setLocked}
-                  positioning="inline"
-                  draggable
-                />
-              </div>
-            </div>
           </div>
 
           {pinnedLabActive && pinnedLab?.html ? (
             <aside
               data-testid="wb-pinned-lab-panel"
-                style={showLab ? undefined : { display: "none" }}
+              style={showLab ? undefined : { display: "none" }}
               data-wb-interactive="true"
               className={`flex min-h-0 flex-col overflow-hidden border-t border-[var(--border)] bg-[var(--card)] ${
                 isLightPinnedFrame ? "lg:col-span-8" : "lg:col-span-7"
@@ -2564,6 +2588,24 @@ function WhiteboardLesson({
           ) : null}
         </div>
 
+        <div
+          data-testid="wb-canvas-tools-row"
+          className="flex shrink-0 items-center justify-end overflow-x-auto border-t border-[var(--border)] bg-[var(--card)] px-3 py-1"
+        >
+          <LazyWhiteboardCanvasControlsPill
+            zoom={viewport.zoom}
+            onResetZoom={resetViewport}
+            onCenter={() => centerOnElement(canvasRef.current)}
+            answersHidden={answersHidden}
+            onToggleAnswersHidden={setAnswersHidden}
+            paperSurface={paperSurface}
+            onPaperSurfaceChange={setPaperSurface}
+            locked={locked}
+            onToggleLocked={setLocked}
+            positioning="inline"
+            draggable
+          />
+        </div>
         <WhiteboardSubtitleBar
           frameId={currentFrame.frame_id}
           narration={currentFrame.narration}
