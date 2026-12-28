@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ChatSpaceMenu from "@/components/chat/space/ChatSpaceMenu";
 import MemoryHub from "@/components/memory/MemoryHub";
+import MemoryLayout from "@/app/(utility)/memory/layout";
 
 const mocks = vi.hoisted(() => ({
   apiFetch: vi.fn(),
@@ -106,7 +107,11 @@ describe("R81 Batch 3 — ChatSpaceMenu slimming & single-page MemoryHub", () =>
       return new Response(JSON.stringify({ docs: [], backups: [] }), { status: 200 });
     });
 
-    render(<MemoryHub />);
+    render(<main><MemoryLayout><MemoryHub /></MemoryLayout></main>);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    const settingsLink = screen.getByRole("link", { name: "Memory settings" });
+    expect(settingsLink).toHaveAttribute("href", "/settings#memory");
+    expect(settingsLink.className).toBe(screen.getByRole("button", { name: "Refresh" }).className);
     expect(await screen.findByText("What AI knows about me")).toBeVisible();
     expect(await screen.findByText("Explain with worked examples")).toBeVisible();
     expect(await screen.findByText("Preparing for CS 408")).toBeVisible();

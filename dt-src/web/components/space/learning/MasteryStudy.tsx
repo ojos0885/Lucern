@@ -2029,7 +2029,7 @@ export function MasteryStudy({
   };
 
   return (
-    <main className="mastery-shell flex h-full min-h-0 flex-col overflow-hidden">
+    <div className="mastery-shell flex h-full min-h-0 flex-col overflow-hidden">
       {/* One line, not two: the topic and the waypoint the tutor is on read
           as a single "where am I" statement, and the ring + count are one
           unit rather than a ring on the left and its own number on the
@@ -3221,6 +3221,6 @@ export function MasteryStudy({
           }
         />
       ) : null}
-    </main>
+    </div>
   );
 }

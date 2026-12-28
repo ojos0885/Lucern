@@ -1339,7 +1339,7 @@ export function ReviewWorkbenchShell() {
                           switchTab(nextTab);
                           document.getElementById(`review-tab-${nextTab}`)?.focus();
                         }}
-                        className={`shrink-0 whitespace-nowrap rounded-[var(--dt-radius-sm)] px-3 py-1 font-medium transition-[color,opacity] duration-[var(--dt-duration-short)] ${
+                        className={`shrink-0 whitespace-nowrap rounded-[var(--dt-radius-sm)] px-3 py-1 font-medium transition-shadow duration-[var(--dt-duration-short)] ${
                           active
                             ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
                             : "bg-transparent text-[var(--muted-foreground)] hover:bg-muted/60 hover:text-[var(--foreground)]"

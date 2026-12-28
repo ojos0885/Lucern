@@ -1208,7 +1208,7 @@ export default function MasteryTopicPage() {
     // Under `lg` the columns stack and the page scrolls normally — a phone has
     // no second column to balance, and a fixed-height stack there would just
     // be three tiny scrollers.
-    <main className="mastery-shell flex h-full flex-col overflow-y-auto [scrollbar-gutter:stable]">
+    <div className="mastery-shell flex h-full flex-col overflow-y-auto [scrollbar-gutter:stable]">
       <PageContainer className="flex flex-col pb-10 lg:min-h-0 lg:flex-1">
         <MasteryPathCrumb
           id={pathId}
@@ -2121,6 +2121,6 @@ export default function MasteryTopicPage() {
           }}
         />
       </Dialog>
-    </main>
+    </div>
   );
 }
