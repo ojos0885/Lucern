@@ -184,7 +184,9 @@ _TITLES = {
         "实际电表内阻分别为 2 Ω 和 1 kΩ。虚线为理想关系，实线由电表读数拟合。",
     ),
 }
+_INTRO_CONDITIONS = "表头满偏电流为 1 mA。测电压时直接接理想电源，测电流时串联 200 Ω 保护电阻。"
 _LABELS = {
+    _INTRO_CONDITIONS: "Full scale is 1 mA. An ideal supply drives the voltmeter directly and the ammeter through 200 Ω.",
     **{entry[4]: entry[5] for entry in _LESSONS.values()},
     _TITLES["range"][0]: "Meter conversion",
     _TITLES["range"][
@@ -253,11 +255,11 @@ _RANGE_FIGURE = """
 <g class="th" text-anchor="middle">
   <text x="285" y="162">G</text>
   <text x="365" y="197">0</text>
-  <text x="481" y="33">5</text>
-  <text x="597" y="197">10</text>
-  <text x="481" y="196">mA</text>
-  <text id="met-deflection" x="481" y="228">I</text>
-  <text id="met-scale" x="481" y="256">U</text>
+  <text x="481" y="33">__HALF_SCALE__</text>
+  <text x="597" y="197">__FULL_SCALE__</text>
+  <text x="481" y="191">mA</text>
+  <text id="met-deflection" x="481" y="213">I</text>
+  <text id="met-scale" x="481" y="234">U</text>
 </g>
 """
 
@@ -322,8 +324,9 @@ _RANGE_JS = """
   function update(m,R,g,E){
     var volts=m==='range_v',parallel=R*g/(R+g),I=E/(200+parallel);
     var coil=1000*(volts?E/(R+g):I*R/(R+g));
-    var limit=volts?num(.01*(R+g),2)+' V':num(10*(1+g/R),2)+' mA';
-    var a=Math.PI*Math.min(coil/10,1),over=coil>10+1e-8;
+    var full=__FULL_SCALE__,amps=full/1000,ratio=coil/full;
+    var limit=volts?num(amps*(R+g),full===1&&(R+g)%10!==0?3:2)+' V':num(full*(1+g/R),2)+' mA';
+    var a=Math.PI*Math.min(ratio,1),over=ratio>1+1e-8;
     show('met-shunt',!volts);
     txt('met-top',volts?'R':'200 Ω');
     txt('met-bottom',volts?'U = '+num(E,2)+' V':'I = '+num(1000*I,2)+' mA');
@@ -332,10 +335,10 @@ _RANGE_JS = """
     ln('met-pointer',481,171,481-106*Math.cos(a),171-106*Math.sin(a));
     attrs('met-pointer',{stroke:over?'var(--risk)':'var(--accent)'});
     attrs('met-scale',{fill:over?'var(--risk)':'var(--text)'});
-    txt('met-one',say('满偏电压 ','Coil limit ')+num(.01*g,2)+' V');
+    txt('met-one',say('满偏电压 ','Coil limit ')+num(amps*g,full===1&&g%10!==0?3:2)+' V');
     txt('met-two',say('改装量程 ','Range ')+limit);
-    txt('met-three',say('满偏比例 ','Deflection ')+num(coil*10,1)+'%');
-    txt('met-formula',volts?'Uₘ = 0.010 A × (Rɢ + R) = '+limit:'Iₘ = 10 mA × (1 + Rɢ / R) = '+limit);
+    txt('met-three',say('满偏比例 ','Deflection ')+num(ratio*100,1)+'%');
+    txt('met-formula',volts?'Uₘ = '+num(amps,3)+' A × (Rɢ + R) = '+limit:'Iₘ = '+full+' mA × (1 + Rɢ / R) = '+limit);
     txt('met-note',over?say('表针已经到头。先降低电动势，再比较读数。','The pointer has reached its stop. Lower the EMF before comparing readings.'):
       volts?say('串联时电流相同。表头到达满偏，多出的电压降落在附加电阻上。',
         'Series elements carry the same current. The added resistor takes the extra voltage.'):
@@ -422,7 +425,7 @@ _METER_EVENTS = """
     var m=connection.value(),R=val('met-rv'),x=val('met-rx'),E=val('met-emf');
     txt('met-rvv',num(R,1)+' Ω');
     txt('met-rxv',num(x,1)+' Ω');
-    txt('met-ev',num(E,1)+' V');
+    txt('met-ev',num(E,2)+' V');
     txt('met-var-label',m==='va_divider'?say('滑片上段 R₁','Upper part R₁'):m.indexOf('va_')===0?say('限流 R','Series R'):
         m.indexOf('emf_')===0?say('负载 R','Load R'):say('附加 R','Added R'));
     update(m,R,x,E);
@@ -444,14 +447,30 @@ def build_meter(mode: str, params: dict[str, Any]) -> str:
         "va": (_VA_WIRING + _COMPARE, _VA_JS, "变阻器", "待测电阻"),
         "emf": (_VA_WIRING + _SOURCE_LINE, _SOURCE_JS, "负载电阻", "电源内阻"),
     }[group]
+    rv_max, e_min, e_step = 200, 1.5, 0.1
+    if group == "range":
+        # Installed packs still contain the old 1.5 V supply. Match the complete
+        # authored preset so a custom circuit or the 2 V → 2.5 V lesson stays intact.
+        intro = meter_lesson("h_phys.u07.t03.s1")
+        use_intro = intro is not None and all(params.get(k) == v for k, v in intro.items())
+        full_ma = 1 if use_intro else 10
+        if use_intro:
+            # Keep the pointer at 75%. Allow the 2.9 kΩ series resistor in the follow-up.
+            conditions, e = _INTRO_CONDITIONS, 0.15
+            rv_max, e_min, e_step = 3000, 0.01, 0.01
+        circuit = circuit.replace("__FULL_SCALE__", str(full_ma)).replace(
+            "__HALF_SCALE__", f"{full_ma / 2:g}"
+        )
+        script = script.replace("__FULL_SCALE__", str(full_ma))
+
     body = f"""<section class="ctrl-bar">
   {controls}
   <label for="met-rv"><span id="met-var-label">{adjustable}</span> <strong id="met-rvv">{rv:g} Ω</strong>
-    <input class="lk-slider" id="met-rv" type="range" min="10" max="200" step="1" value="{rv}" aria-label="{adjustable}"></label>
+    <input class="lk-slider" id="met-rv" type="range" min="10" max="{rv_max}" step="1" value="{rv}" aria-label="{adjustable}"></label>
   <label for="met-rx"><span>{device}</span> <strong id="met-rxv">{rx:g} Ω</strong>
     <input class="lk-slider" id="met-rx" type="range" min="10" max="200" step="1" value="{rx}" aria-label="{device}"></label>
   <label for="met-emf">E <strong id="met-ev">{e:g} V</strong>
-    <input class="lk-slider" id="met-emf" type="range" min="1.5" max="6" step="0.1" value="{e}" aria-label="电源电动势"></label>
+    <input class="lk-slider" id="met-emf" type="range" min="{e_min}" max="6" step="{e_step}" value="{e}" aria-label="电源电动势"></label>
   <button type="button" id="met-reset" data-go="reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">

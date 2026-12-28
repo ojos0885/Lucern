@@ -59,6 +59,32 @@ def _pressed(html, group):
     return selected[0]
 
 
+def test_intro_meter_uses_the_same_coil_as_the_whiteboard_and_resets_after_switching():
+    from deeptutor.learning.atlas.kit_v2.subjects.h_phys_meters import meter_lesson
+
+    kid = "h_phys.u07.t03.s1"
+    params = meter_lesson(kid)
+    assert params is not None
+    html = render_visualizer_template(_METERS, params)
+    assert "表头满偏电流为 1 mA" in html
+    assert 'x="481" y="33">0.5</text>' in html
+    assert 'x="597" y="197">1</text>' in html
+    assert 'id="met-scale" x="481" y="234"' in html
+    assert "Full scale is 1 mA" in render_visualizer_template(_METERS, params, lang="en")
+    states = _exec_single_template(_METERS, params, exercise_all=True)["states"]
+    # 100 ohm coil and 100 ohm series resistor, supplied with 0.15 V.
+    assert [v["text"] for v in states[0]["kpis"]] == [
+        "满偏电压 0.10 V",
+        "改装量程 0.20 V",
+        "满偏比例 75.0%",
+    ]
+    assert states[-1]["kpis"] == states[0]["kpis"]
+    assert all("NaN" not in str(s["kpis"]) and "Infinity" not in str(s["kpis"]) for s in states)
+    for other in ("s2", "s3"):
+        other_params = meter_lesson(f"h_phys.u07.t03.{other}")
+        assert "表头满偏电流为 10 mA" in render_visualizer_template(_METERS, other_params)
+
+
 def _experiment(mode):
     result = _exec_single_template(
         _METERS,

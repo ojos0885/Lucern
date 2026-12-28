@@ -142,6 +142,34 @@ test("G3 · Mixed-language inline math preserves independent Markdown blocks and
   expect(Math.abs(height[1] - height[0])).toBeLessThanOrEqual(3);
 });
 
+test("Desktop formula cards fit short sums and still scroll long matrices", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const row = Array.from({ length: 22 }, (_, i) => "a_{" + i + "}").join(" & ");
+  const prose = await openSample(page, [
+    "$$", "U_g=I_gR_g", "$$", "",
+    "$$", "(AB)_{ij}=\\sum_{r=1}^{k}a_{ir}b_{rj}", "$$", "",
+    "$$", "\\begin{bmatrix}" + row + "\\end{bmatrix}", "$$",
+  ].join("\n"));
+  const displays = prose.locator(".katex-display");
+  await expect(displays).toHaveCount(3);
+  await displays.evaluateAll(async nodes => {
+    await document.fonts.ready;
+    for (const node of nodes) {
+      const card = node.closest<HTMLElement>(".dt-math-display")!;
+      card.style.inlineSize = "fit-content";
+      card.style.maxInlineSize = "320px";
+    }
+  });
+  for (const short of [displays.nth(0), displays.nth(1)]) {
+    expect(await short.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  expect(await displays.last().evaluate(el => {
+    el.scrollLeft = el.scrollWidth;
+    return el.scrollLeft > 0 && getComputedStyle(el).overflowX === "auto";
+  })).toBe(true);
+  expect(await documentFits(page)).toBe(true);
+});
+
 test.describe("G4 · Formulae on touch screens", () => {
   test.use({ hasTouch: true, viewport: { width: 700, height: 950 } });
   test("keeps the first painted formula clean, scrolls a wide matrix locally and preserves the equation target", async ({ page }) => {

@@ -538,6 +538,9 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   padding-inline: 0.08em;
 }
 .dt-math-display > .katex-display > .katex {
+  /* Include italic glyph overhang in the intrinsic width of centered formulae.
+     The outer display remains scrollable for genuinely wide expressions. */
+  padding-inline: 0.12em;
   inline-size: max-content;
   min-inline-size: 100%;
   max-inline-size: none;
