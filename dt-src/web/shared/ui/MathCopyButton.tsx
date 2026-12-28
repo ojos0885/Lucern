@@ -82,7 +82,7 @@ export function MathCopyButton({
           <button
             type="button"
             data-math-explore-lab
-            aria-label={t("lab.entry.exploreFormulaAria", { formula: tex.slice(0, 60) })}
+            aria-label={t("lab.entry.exploreFormulaAria", { formula: tex })}
             onClick={() => onExploreInLab(tex)}
             className={`${className} inline-flex min-h-[26px] max-sm:min-h-[44px] items-center rounded-[var(--dt-radius-sm)] border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] px-2 text-xs leading-none text-[var(--dt-color-primary)] opacity-0 transition-opacity duration-short ease-standard group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] max-sm:opacity-100`}
           >
@@ -100,7 +100,7 @@ export function MathCopyButton({
           type="button"
           data-math-copy
           data-math-copy-state={state}
-          aria-label={t("Copy formula as LaTeX: {{formula}}", {formula: tex.slice(0, 60)})}
+          aria-label={t("Copy formula as LaTeX: {{formula}}", { formula: tex })}
           onClick={handleCopy}
           className={`${className} inline-flex min-h-[26px] max-sm:min-h-[44px] items-center rounded-[var(--dt-radius-sm)] border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] px-2 text-[11px] leading-none text-[var(--dt-color-ink-2)] opacity-0 transition-opacity duration-short ease-standard group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] max-sm:opacity-100`}
         >

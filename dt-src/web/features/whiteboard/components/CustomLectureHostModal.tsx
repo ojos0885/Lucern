@@ -29,7 +29,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
-import { lectureHeading } from "../model/lecture-question";
+import { plainMathLabel } from "@/lib/session-title";
+import { customCheckFrame, lectureHeading, lectureQuestionStem } from "../model/lecture-question";
 import type {
   CausalDependencyTreeSpec,
   ContrastPairCardSpec,
@@ -664,6 +665,8 @@ function normalizeQuickCheckAnswer(raw: string): string {
   let s = (raw || "")
     .trim()
     .toLowerCase()
+    .replace(/\\(?:d|t)?frac\s*\{(-?\d+)\}\s*\{(\d+)\}/g, "$1/$2")
+    .replace(/^\$+|\$+$/g, "")
     .replace(/√\s*\(/g, "sqrt(")
     .replace(/√\s*(\d+(?:\.\d+)?|[a-z])/g, "sqrt($1)")
     .replace(/，/g, ",")
@@ -734,9 +737,13 @@ function isQuickCheckMatch(rawInput: string, spec: WhiteboardQuickCheckSpec): bo
 function InlineQuickCheckCard({
   spec,
   language,
+  reviewed,
+  onReview,
 }: {
   spec: WhiteboardQuickCheckSpec;
   language: CustomLectureLanguage;
+  reviewed: boolean;
+  onReview: (review: boolean) => void;
 }) {
   const { t } = useTranslation();
   const isEn = language === "en";
@@ -746,7 +753,9 @@ function InlineQuickCheckCard({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!answer.trim()) return;
-    setVerdict(isQuickCheckMatch(answer, spec) ? "correct" : "nudge");
+    const correct = isQuickCheckMatch(answer, spec);
+    setVerdict(correct ? "correct" : "nudge");
+    onReview(correct);
   };
 
   return (
@@ -771,6 +780,7 @@ function InlineQuickCheckCard({
           onChange={(e) => {
             setAnswer(e.target.value);
             if (verdict !== "idle") setVerdict("idle");
+            if (reviewed) onReview(false);
           }}
           placeholder={t("whiteboard.customLecture.quickCheckPlaceholder", {
             defaultValue: isEn ? "Type your quick answer..." : "输入你的 10 秒快检答案…",
@@ -789,7 +799,16 @@ function InlineQuickCheckCard({
           })}
         </button>
       </form>
-      {verdict === "correct" ? (
+      <button
+        type="button"
+        data-testid="custom-check-review"
+        aria-expanded={reviewed}
+        onClick={() => onReview(!reviewed)}
+        className="min-h-8 rounded-md text-xs font-medium text-[var(--primary)] hover:underline"
+      >
+        {reviewed ? t("whiteboard.customLecture.hideWork") : t("whiteboard.customLecture.showWork")}
+      </button>
+      {verdict === "correct" && reviewed ? (
         <p className="m-0 rounded-[var(--dt-radius-md)] bg-success-surface px-2.5 py-1.5 text-xs text-success-foreground">
           <InlineMathText
             text={
@@ -801,7 +820,22 @@ function InlineQuickCheckCard({
           />
         </p>
       ) : null}
-      {verdict === "nudge" ? (
+      {reviewed ? (
+        <section
+          data-wb-answer=""
+          data-local-reveal="true"
+          className="wb-answer-layer space-y-3 border-t border-[var(--border)] pt-3 text-sm"
+        >
+          <div className="flex flex-wrap items-center gap-2 font-medium">
+            {t("whiteboard.customLecture.referenceAnswer")}
+            <InlineMathText text={spec.expected_answer_canonical} />
+          </div>
+          {spec.solution_markdown && spec.solution_markdown !== spec.expected_answer_canonical ? (
+            <BoardMarkdownView markdown={spec.solution_markdown} />
+          ) : null}
+        </section>
+      ) : null}
+      {verdict === "nudge" && !reviewed ? (
         <p className="m-0 rounded-[var(--dt-radius-md)] bg-warning-surface px-2.5 py-1.5 text-xs text-warning-foreground">
           <InlineMathText
             text={
@@ -916,6 +950,12 @@ export function CustomLectureHostModal({
   const [customPaperSurface, setCustomPaperSurface] =
     useState<WhiteboardPaperSurface>("warm-parchment");
   const [customAnswersHidden, setCustomAnswersHidden] = useState(false);
+  const [reviewedCheck, setReviewedCheck] = useState<WhiteboardQuickCheckSpec | null>(null);
+  const displayFrames = useMemo(
+    () => (committedLecture?.frames ?? streamingFrames).map((frame) => customCheckFrame(frame, isEn)),
+    [committedLecture, streamingFrames, isEn],
+  );
+  useEffect(() => { setReviewedCheck(null); }, [activeFrameIdx, open]);
 
   // Sync external initialLecture updates without wiping user state needlessly
   const prevInitialIdRef = useRef<string | null>(initialLecture?.deck_id ?? null);
@@ -1312,14 +1352,14 @@ export function CustomLectureHostModal({
 
   if (!open) return null;
 
-  const displayFrames = committedLecture?.frames ?? streamingFrames;
   const safeFrameIdx = Math.min(
     Math.max(0, activeFrameIdx),
     Math.max(0, displayFrames.length - 1),
   );
   const currentFrame = displayFrames[safeFrameIdx] ?? null;
-  const activeFacts =
-    committedLecture?.custom_meta.verified_facts ?? verifiedFactsPreview;
+  const reviewOpen = Boolean(currentFrame?.quick_check && currentFrame.quick_check === reviewedCheck);
+  const asking = currentFrame?.quick_check && !reviewOpen;
+  const activeFacts = asking ? null : committedLecture?.custom_meta.verified_facts ?? verifiedFactsPreview;
 
   const sourceLabel = (kind: CustomLectureSourceKind): string => {
     switch (kind) {
@@ -1388,6 +1428,11 @@ export function CustomLectureHostModal({
       defaultValue: isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场",
     });
 
+  const questionLabel = plainMathLabel(lectureQuestionStem(request?.question_text));
+  const dialogLabel = t("whiteboard.customLecture.defaultModalTitle", {
+    defaultValue: isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场",
+  });
+  const topic = questionLabel && questionLabel.length <= 180 ? questionLabel : modalTitle;
   const activeSourceKind: CustomLectureSourceKind =
     committedLecture?.custom_meta.source_kind ??
     request?.source_kind ??
@@ -1441,6 +1486,9 @@ export function CustomLectureHostModal({
       {...({ closedby: "any" } as Record<string, string>)}
       className="wb-stage-shell m-auto open:flex h-[94dvh] max-h-[94dvh] w-[min(96vw,1220px)] flex-col overflow-hidden overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--background)] p-0 text-[var(--foreground)] backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-[2px]"
     >
+      <span className="sr-only" id={titleId}>
+        {topic === dialogLabel ? dialogLabel : dialogLabel + " · " + topic}
+      </span>
       {/* Top Header Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-4 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -1452,7 +1500,6 @@ export function CustomLectureHostModal({
             <span>{sourceLabel(activeSourceKind)}</span>
           </span>
           <h1
-            id={titleId}
             title={modalTitle}
             className="wb-board-serif m-0 min-w-0 truncate text-base font-semibold text-[var(--foreground)]"
           >
@@ -1543,7 +1590,7 @@ export function CustomLectureHostModal({
                 void import("../lib/offline-lecture-exporter")
                   .then(({ buildOfflineInteractiveHtml }) => {
                     const html = buildOfflineInteractiveHtml(committedLecture, {
-                      title: committedLecture.frames[0]?.keypoint_zh || undefined,
+                      title: displayFrames[0]?.keypoint_zh || undefined,
                       paperSurface: customPaperSurface,
                       includeAnswerMask: true,
                       language: effectiveLanguage === "en" ? "en" : "zh",
@@ -1732,7 +1779,10 @@ export function CustomLectureHostModal({
                 </nav>
                 <LazyCustomCanvasControlsPill
                   answersHidden={customAnswersHidden}
-                  onToggleAnswersHidden={setCustomAnswersHidden}
+                  onToggleAnswersHidden={(hidden) => {
+                    if (hidden) setReviewedCheck(null);
+                    setCustomAnswersHidden(hidden);
+                  }}
                   paperSurface={customPaperSurface}
                   onPaperSurfaceChange={setCustomPaperSurface}
                   positioning="inline"
@@ -1818,11 +1868,13 @@ export function CustomLectureHostModal({
                       key={currentFrame.quick_check.check_id}
                       spec={currentFrame.quick_check}
                       language={effectiveLanguage}
+                      reviewed={reviewOpen}
+                      onReview={(show) => setReviewedCheck(show ? currentFrame.quick_check ?? null : null)}
                     />
                   ) : null}
 
                   {/* Closure Footer Integration Slot (#6C) */}
-                  {committedLecture && safeFrameIdx === displayFrames.length - 1 ? (
+                  {!asking && committedLecture && safeFrameIdx === displayFrames.length - 1 ? (
                     <footer
                       data-testid="custom-lecture-closure-slot"
                       className="pt-2"

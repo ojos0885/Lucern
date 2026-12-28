@@ -13,6 +13,7 @@
  *    cancellation without blocking the main thread or mutating any live DOM canvas.
  */
 
+import { customCheckFrame } from "../model/lecture-question";
 import type {
   WhiteboardBlock,
   WhiteboardKitLabBlock,
@@ -543,7 +544,10 @@ export function normalizeDeckToMotionScene(
     };
   }
 
-  const frames: MotionSceneFrame[] = (deck.frames ?? []).map((frame) => {
+  const meta = "custom_meta" in deck ? deck.custom_meta : null;
+  const isEn = Boolean(meta && typeof meta === "object" && "language" in meta && meta.language === "en");
+  const frames: MotionSceneFrame[] = (deck.frames ?? []).map((source) => {
+    const frame = meta ? customCheckFrame(source, isEn) : source;
     const dur = Math.max(100, Math.round(frame.narration?.duration_ms || 3000));
     return {
       ...frame,
@@ -753,6 +757,7 @@ export function buildOfflineInteractiveHtml(
         ? {
             question: scrubSensitiveText(qc.question_zh),
             answer: scrubSensitiveText(qc.expected_answer_canonical),
+            solution: scrubSensitiveText(qc.solution_markdown || ""),
             nudge: scrubSensitiveText(qc.gentle_nudge_zh || ""),
           }
         : null,
@@ -1096,9 +1101,12 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
     if (f.quick_check) {
       var qc = document.createElement("article"); qc.className = "card";
       var q = document.createElement("p"); q.textContent = f.quick_check.question || ""; qc.appendChild(q);
-      var d = document.createElement("div"); d.className = "divider";
-      var lbl = document.createElement("strong"); lbl.textContent = labels.answerLabel + ": ";
-      var ans = document.createElement("span"); ans.className = "answer-body"; ans.textContent = f.quick_check.answer || "";
+      var d = document.createElement("details"); d.className = "divider";
+      var lbl = document.createElement("summary"); lbl.textContent = labels.answerLabel;
+      var ans = document.createElement("div"); ans.className = "answer-body"; ans.textContent = f.quick_check.answer || "";
+      if (f.quick_check.solution && f.quick_check.solution !== f.quick_check.answer) {
+        var work = document.createElement("p"); work.textContent = f.quick_check.solution; ans.appendChild(work);
+      }
       d.appendChild(lbl); d.appendChild(ans); qc.appendChild(d); stage.appendChild(qc);
     }
     (f.word_timings || []).forEach(function(wt) {

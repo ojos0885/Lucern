@@ -225,3 +225,75 @@ async def test_later_arithmetic_in_guidance_is_not_an_extension_of_the_target():
         lecture.CustomLectureRequest(question_text=question)
     )
     assert facts.sympy_verified and facts.computed_values["final_answer"] == "1/4"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("language", ["zh", "en"])
+async def test_custom_check_hides_work_until_review_without_losing_limit_stem(language):
+    import json
+
+    req = lecture.CustomLectureRequest(question_text=INTEGRAL, language=language)
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    target = r"\lim_{x\to0}\frac{\int_0^x (e^t-1)\,dt}{x^2}"
+    worked = "$$" + target + r"\stackrel{\text{洛}}{=}\lim_{x\to0}\frac{e^x-1}{2x}=\frac{1}{2}$$"
+    question = "用四步法算该极限等于多少？" if language == "zh" else "What is this limit?"
+    solution = "试算得 1/2" if language == "zh" else "The new result is 1/2."
+    normal = {"keypoint": "对照", "board_markdown": "保留普通板书。"}
+    test_frame = {
+        "keypoint": solution,
+        "board_markdown": worked,
+        "spoken_narration": solution,
+        "quick_check": {
+            "question": question,
+            "expected_answer": "1/2",
+            "praise": solution,
+            "nudge": "看一眼最低次项。",
+        },
+    }
+    deck = lecture._parse_and_validate_llm_lecture(
+        json.dumps({"title": "积分与极限", "frames": [normal, normal, normal, test_frame]}),
+        req,
+        facts,
+        reasoning_effort_applied="high",
+    )
+    assert deck
+    assert any(getattr(b, "markdown", "") == "保留普通板书。" for b in deck.frames[0].blocks)
+    frame = deck.frames[-1]
+    qc = frame.quick_check
+    assert qc and question in qc.question_zh and target in qc.question_zh
+    public = json.dumps(frame.model_dump(exclude={"quick_check"}), ensure_ascii=False)
+    for answer in ("1/2", "frac{1}{2}", "stackrel", "1/4", "Verified Anchor", "验算"):
+        assert answer not in public
+    assert "stackrel" in qc.solution_markdown and "frac{1}{2}" in qc.solution_markdown
+    assert qc.expected_answer_canonical == "1/2"
+    assert qc.anchor_block_id in {block.id for block in frame.blocks}
+    assert deck.to_whiteboard_deck().frames[-1].quick_check == qc
+    director, _ = lecture._build_director_prompts(req, facts)
+    assert "worked_solution" in director
+
+
+@pytest.mark.asyncio
+async def test_custom_check_covers_local_and_injected_socratic_checks():
+    import json
+
+    req = lecture.CustomLectureRequest(question_text=INTEGRAL, pace_mode="socratic")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    local = lecture._compile_deterministic_custom_deck(
+        req, facts, degraded=True, degraded_reason="timeout", reasoning_effort_applied="high"
+    )
+    normal = {"keypoint": "首项", "board_markdown": "积分后为四次，答案为 1/4。"}
+    injected = lecture._parse_and_validate_llm_lecture(
+        json.dumps({"title": "先比较次数", "frames": [normal] * 5}),
+        req,
+        facts,
+        reasoning_effort_applied="high",
+    )
+    for deck in (local, injected):
+        assert deck
+        checks = [frame for frame in deck.frames if frame.quick_check]
+        assert checks
+        for frame in checks:
+            assert frame.quick_check.solution_markdown
+            assert "1/4" not in frame.model_dump_json(exclude={"quick_check"})
+            assert not frame.narration.audio_url
+            assert all("答案" not in cue.text for cue in frame.narration.captions)

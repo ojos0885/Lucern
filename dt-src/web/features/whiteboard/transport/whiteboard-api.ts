@@ -194,6 +194,7 @@ export interface WhiteboardQuickCheckSpec {
   kc_id: string;
   question_zh: string;
   expected_answer_canonical: string;
+  solution_markdown?: string | null;
   accepted_variants: string[];
   sympy_expr?: string | null;
   praise_zh?: string;

@@ -3346,6 +3346,87 @@ def _source_context_intro_md(req: CustomLectureRequest) -> str:
     return "\n".join(lines)
 
 
+def _protect_custom_checks(
+    frames: list[WhiteboardLessonFrame],
+    facts: VerifiedFactSheet,
+    language: CustomLectureLanguage,
+) -> list[WhiteboardLessonFrame]:
+    """Expose the question, never a worked board or audio, before a custom check."""
+    is_en = language == "en"
+    protected = []
+    for frame in frames:
+        qc = frame.quick_check
+        if qc is None:
+            protected.append(frame)
+            continue
+        board = "\n\n".join(
+            b.markdown
+            for b in frame.blocks
+            if b.kind == "board_markdown" and b.id == qc.anchor_block_id
+        )
+        question = qc.question_zh
+        # Older directors put the exercise on the board, then ask only "this limit?".
+        # Keep the entire left operand, never the steps to the right of a relation.
+        if r"\lim" not in question and re.search(r"极限|\blimit\b", question, re.I):
+            stem = ""
+            for formula in _MATH_SEGMENT_STRIP_RE.findall(board):
+                if r"\lim" not in formula:
+                    continue
+                expr = (
+                    formula[formula.index(r"\lim") :]
+                    .rstrip("$")
+                    .removesuffix(r"\]")
+                    .removesuffix(r"\)")
+                )
+                stem = re.split(
+                    r"\\(?:stackrel|overset|sim|approx|equiv|xrightarrow|Rightarrow)\b|[=＝≈]",
+                    expr,
+                    1,
+                )[0].strip()
+                if stem.count("{") != stem.count("}") or stem.endswith("\\"):
+                    stem = ""
+                break
+            if (
+                not stem
+                and facts.computed_values.get("kind") == "power_limit"
+                and facts.expressions
+            ):
+                stem = facts.expressions[0]
+            if stem:
+                question = "$" + stem + "$\n" + question
+        label = (
+            ("Pause and try" if is_en else "拐点微停顿")
+            if "微停顿" in frame.keypoint_zh or "Micro-Pause" in frame.keypoint_zh
+            else ("Quick check" if is_en else "10 秒快检")
+        )
+        solution = qc.solution_markdown or board or qc.expected_answer_canonical
+        check = qc.model_copy(update={"question_zh": question, "solution_markdown": solution})
+        blocks: list[WhiteboardBlock] = [
+            BoardMarkdownBlock(id=qc.anchor_block_id, markdown=question),
+            QuickCheckAnchorBlock(
+                id=f"{frame.frame_id}_qc_anchor", check_id=qc.check_id, prompt=question
+            ),
+        ]
+        narration = _build_narration(
+            question,
+            frame_id=frame.frame_id,
+            block_id=qc.anchor_block_id,
+            raw_duration_ms=10_000,
+            lang=language,
+        )
+        protected.append(
+            frame.model_copy(
+                update={
+                    "blocks": blocks,
+                    "narration": narration,
+                    "keypoint_zh": label,
+                    "quick_check": check,
+                }
+            )
+        )
+    return protected
+
+
 def _compile_deterministic_custom_deck(
     req: CustomLectureRequest,
     facts: VerifiedFactSheet,
@@ -3663,6 +3744,7 @@ def _compile_deterministic_custom_deck(
             )
         )
 
+    frames = _protect_custom_checks(frames, facts, req.language)
     total_ms = sum(f.narration.duration_ms for f in frames)
     estimated_minutes = 0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
     pdf_anchor = _build_pdf_anchor(req, frames)
@@ -3750,8 +3832,12 @@ def _build_director_prompts(
         '{"frame_index": 1, "lesson_phase": "p1_hook|p2_build|p3_l0_demo", '
         '"keypoint": "concise frame title", "board_markdown": "clear step markdown with $...$/$$...$$", '
         '"spoken_narration": "natural teacher voiceover", '
-        '"quick_check": null | {"question": "...", "expected_answer": "...", "praise": "...", "nudge": "..."}}'
+        '"quick_check": null | {"question": "...", "expected_answer": "...", "worked_solution": "...", "praise": "...", "nudge": "..."}}'
         "]}\n"
+        "Each quick_check.question must include its entire exercise, including the unsolved expression. "
+        "Keep its board_markdown, keypoint, spoken_narration and nudge free of solution steps and answers. "
+        "Reserve the worked derivation for quick_check.worked_solution. Ask for a new step or transfer, "
+        "not an answer already shown on the previous frame.\n"
         "CRITICAL GROUNDING RULE: Whenever verified_facts.sympy_verified is true, ALL numerical values, "
         "derivatives, roots, coordinates, forces, currents, and final answers MUST match verified_facts EXACTLY. "
         "Never alter or hallucinate numbers. When sympy_verified is false, NEVER claim symbolic calculation verification."
@@ -3891,12 +3977,28 @@ def _parse_and_validate_llm_lecture(
                     kc_id=kp_id,
                     question_zh=norm_fn(q_txt),
                     expected_answer_canonical=str(ans_raw).strip(),
+                    solution_markdown=_truncate_preserving_math(
+                        norm_fn(
+                            _strip_cot_and_internal_ids(str(raw_qc.get("worked_solution") or ""))
+                        ),
+                        2400,
+                    )
+                    or None,
                     praise_zh=norm_fn(
-                        _strip_cot_and_internal_ids(str(raw_qc.get("praise") or ("回答正确！" if not is_en else "Correct!")))
+                        _strip_cot_and_internal_ids(
+                            str(raw_qc.get("praise") or ("回答正确！" if not is_en else "Correct!"))
+                        )
                     ),
                     gentle_nudge_zh=norm_fn(
                         _strip_cot_and_internal_ids(
-                            str(raw_qc.get("nudge") or ("结合板书关键式再核对一遍。" if not is_en else "Check the board derivation again."))
+                            str(
+                                raw_qc.get("nudge")
+                                or (
+                                    "结合板书关键式再核对一遍。"
+                                    if not is_en
+                                    else "Check the board derivation again."
+                                )
+                            )
                         )
                     ),
                     anchor_frame_id=fid,
@@ -3996,6 +4098,7 @@ def _parse_and_validate_llm_lecture(
         if isinstance(raw_sq, list)
         else []
     )
+    built_frames = _protect_custom_checks(built_frames, facts, req.language)
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     estimated_minutes = 0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
     pdf_anchor = _build_pdf_anchor(req, built_frames)
