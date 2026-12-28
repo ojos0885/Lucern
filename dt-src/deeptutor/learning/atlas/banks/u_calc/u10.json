@@ -7200,10 +7200,10 @@
               "prompt_zh": "原斜边平行四边形 $D$ 的实际面积等于新矩形面积 $\\textstyle {a}\\cdot {b}$ 的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$ 倍（即 $\\frac{1}{2}{a}\\cdot {b}$）",
+                "$1/2$ 倍（即 $\\frac{1}{2}\\cdot {a}\\cdot {b}$）",
                 "$2$ 倍"
               ],
-              "sub_expected": "$1/2$ 倍（即 $\\frac{1}{2}{a}\\cdot {b}$）",
+              "sub_expected": "$1/2$ 倍（即 $\\frac{1}{2}\\cdot {a}\\cdot {b}$）",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12305,7 +12305,7 @@
           "kc_id": "u_calc.u10.t10.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求对纵轴的静矩，再归一化得到质心横坐标。",
-          "action_zh": "$\\bar{x} = \\frac{{b}\\cdot {a}^3 / 3}{{b}\\cdot {a}^2 / 2} = \\frac{2}{3}{a} = {xbar}$。",
+          "action_zh": "$\\bar{x} = \\frac{{b}\\cdot {a}^3 / 3}{{b}\\cdot {a}^2 / 2} = \\frac{2}{3}\\cdot {a} = {xbar}$。",
           "why_zh": "密度随 $x$ 增大，故质心向右偏离几何中点 $\\frac{{a}}{2}$ 到 $\\frac{2\\cdot {a}}{3}$。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "{xbar}",
@@ -12566,7 +12566,7 @@
           "kc_id": "u_calc.u10.t10.s3",
           "answer_type": "symbolic",
           "prompt_zh": "先求总质量 $M = \\iiint_\\Omega z\\,dV = {a}^2 \\int_0^{{h}} z\\,dz$。",
-          "action_zh": "$M = \\frac{{a}^2 {h}^2}{2}$。",
+          "action_zh": "$M = \\frac{{a}^2\\cdot {h}^2}{2}$。",
           "why_zh": "先算总质量 $M$ 作为分母，防止只算静矩分子。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "({a}**2 * {h}**2)/2",
@@ -12581,8 +12581,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若只算分子 $M_{xy} = \\iiint_\\Omega z^2\\,dV = \\frac{{a}^2 {h}^3}{3}$ 而忘除以总质量 $M$，会犯什么错？",
-              "prompt_zh": "若只算分子 $M_{xy} = \\iiint_\\Omega z^2\\,dV = \\frac{{a}^2 {h}^3}{3}$ 而忘除以总质量 $M$，会犯什么错？",
+              "text_zh": "若只算分子 $M_{xy} = \\iiint_\\Omega z^2\\,dV = \\frac{{a}^2\\cdot {h}^3}{3}$ 而忘除以总质量 $M$，会犯什么错？",
+              "prompt_zh": "若只算分子 $M_{xy} = \\iiint_\\Omega z^2\\,dV = \\frac{{a}^2\\cdot {h}^3}{3}$ 而忘除以总质量 $M$，会犯什么错？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "把静矩当成质心坐标（错得 $\\textstyle {w3}$）",
@@ -12594,8 +12594,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总质量为 $\\frac{{a}^2 {h}^2}{2}$。",
-              "prompt_zh": "总质量为 $\\frac{{a}^2 {h}^2}{2}$。"
+              "text_zh": "总质量为 $\\frac{{a}^2\\cdot {h}^2}{2}$。",
+              "prompt_zh": "总质量为 $\\frac{{a}^2\\cdot {h}^2}{2}$。"
             }
           ]
         },
@@ -12605,8 +12605,8 @@
           "kc_id": "u_calc.u10.t10.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求相对于水平坐标面的静矩，结合总质量计算质心竖坐标。",
-          "action_zh": "$\\bar{z} = \\frac{2}{3}{h} = {zbar}$。",
-          "why_zh": "底面边长 $\\textstyle {a}$ 约去，越高越重使质心上移至 $\\frac{2}{3}{h}$。",
+          "action_zh": "$\\bar{z} = \\frac{2}{3}\\cdot {h} = {zbar}$。",
+          "why_zh": "底面边长 $\\textstyle {a}$ 约去，越高越重使质心上移至 $\\frac{2}{3}\\cdot {h}$。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "{zbar}",
           "distractor_misconceptions": {
@@ -12628,10 +12628,10 @@
               "prompt_zh": "若体密度改为 $\\rho = z^2$，质心竖坐标 $\\bar{z}$ 会移至？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{3}{4}{h}$（重心进一步上移）",
-                "$\\frac{1}{2}{h}$"
+                "$\\frac{3}{4}\\cdot {h}$（重心进一步上移）",
+                "$\\frac{1}{2}\\cdot {h}$"
               ],
-              "sub_expected": "$\\frac{3}{4}{h}$（重心进一步上移）",
+              "sub_expected": "$\\frac{3}{4}\\cdot {h}$（重心进一步上移）",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12870,7 +12870,7 @@
           "kc_id": "u_calc.u10.t10.s4",
           "answer_type": "symbolic",
           "prompt_zh": "由密度和圆柱体积求总质量，结果保留 $\\pi$。",
-          "action_zh": "$M = ({rho}*{H}*{R2})\\pi$。",
+          "action_zh": "$M = ({rho}\\cdot{H}\\cdot{R2})\\pi$。",
           "why_zh": "实心均匀圆柱绕轴转动惯量可验证 $I_z = \\frac{1}{2}MR^2$。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "({rho}*{H}*{R2})*pi",

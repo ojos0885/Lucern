@@ -10734,7 +10734,7 @@
           "kc_id": "u_calc.u11.t09.s3",
           "answer_type": "symbolic",
           "prompt_zh": "补上上侧顶盖，计算封闭曲面上的总通量。",
-          "action_zh": "散度 $= 3$，圆柱体积 $= \\pi {R}^2 {h}$，故封闭总通量 $= ({closed_c})\\pi$。",
+          "action_zh": "散度 $= 3$，圆柱体积 $= \\pi\\cdot {R}^2\\cdot {h}$，故封闭总通量 $= ({closed_c})\\pi$。",
           "why_zh": "原曲面缺少上盖。用高斯公式之前，应选取合适的补面使边界封闭，且各部分取相应的外向定向。",
           "checker": "univ_stem.check_calc_equiv",
           "expected_answer": "({closed_c})*pi",

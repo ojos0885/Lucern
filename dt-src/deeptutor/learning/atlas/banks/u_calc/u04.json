@@ -12094,7 +12094,7 @@
           "action_zh": "$\\frac{{a}}{t}\\cdot 2t\\,dt = {two_a}\\,dt$，故 $c = {two_a}$。",
           "why_zh": "根式换元消去分母根号的关键在于把 $dx$ 同步替换为 $2t\\,dt$。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$2*{a}$",
+          "expected_answer": "${two_a}$",
           "distractor_misconceptions": {},
           "hints": [
             {

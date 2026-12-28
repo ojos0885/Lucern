@@ -8424,7 +8424,8 @@
           "w2": "Fraction(-a, b)",
           "w3": "Fraction(-(2*a + c), 2*b)",
           "two_a": "2 * a",
-          "two_b": "2 * b"
+          "two_b": "2 * b",
+          "slope_c": "2 * b + c"
         }
       },
       "stem_zh_template": "曲线由隐方程 $\\textstyle {a}x^2 + {c}xy + {b}y^2 = {rhs}$ 确定，求曲线在点 $(1, 1)$ 处的切线斜率 $\\left.\\frac{dy}{dx}\\right|_{(1,1)}$。",
@@ -8487,7 +8488,7 @@
           "action_zh": "求导得 $\\textstyle {two_a}x + {c}(y + xy') + {two_b}yy' = 0$，代入 $(1,1)$ 得 $y'$ 的系数为 $\\textstyle {two_b} + {c}$。",
           "why_zh": "含 $y$ 的每一项对 $x$ 求导时均须由链式法则乘上 $y'$，乘积项 $xy$ 须用乘积法则。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$2*{b} + {c}$",
+          "expected_answer": "${slope_c}$",
           "distractor_misconceptions": {},
           "hints": [
             {
@@ -11249,7 +11250,8 @@
           "d2": "Fraction(2 * b, a**2)",
           "w1": "Fraction(b, a)",
           "w2": "Fraction(2 * b, a)",
-          "w3": "-Fraction(2 * b, a**2)"
+          "w3": "-Fraction(2 * b, a**2)",
+          "two_b": "2 * b"
         }
       },
       "stem_zh_template": "设参数曲线 $x={a}t+1,\\ y={b}t^2+3t$，求曲线对应函数 $y(x)$ 的二阶导数。",
@@ -11312,7 +11314,7 @@
           "action_zh": "$x'(t) = {a}$，$y'(t) = 2\\cdot {b}t + 3$，故 $y'_x = \\frac{2\\cdot {b}t + 3}{{a}}$。",
           "why_zh": "先求一阶导数 $y'_x$，再对其关于 $t$ 求导并除以 $x'(t)$。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$(2*{b}*t + 3)/{a}$",
+          "expected_answer": "$\\frac{{two_b}t+3}{{a}}$",
           "distractor_misconceptions": {},
           "hints": [
             {

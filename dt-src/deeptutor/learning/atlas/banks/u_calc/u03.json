@@ -5591,10 +5591,10 @@
               "prompt_zh": "为什么本题不可在原式分子中直接用 $e^{{a}x}-1 \\sim {a}x$ 替换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}{a}^2 x^2$",
+                "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}\\cdot {a}^2 x^2$",
                 "因为 $e^{{a}x}-1$ 与 $\\textstyle {a}x$ 不等价"
               ],
-              "sub_expected": "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}{a}^2 x^2$",
+              "sub_expected": "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}\\cdot {a}^2 x^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -16363,7 +16363,7 @@
           "action_zh": "$y'(0) = 0,\\ y''(0) = {two_a}$，故 $K = {two_a}$。",
           "why_zh": "顶点处切线水平 $y'(0)=0$，曲率直接等于 $|y''(0)|$。",
           "checker": "univ_stem.check_calc_equiv",
-          "expected_answer": "$2*{a}$",
+          "expected_answer": "${two_a}$",
           "distractor_misconceptions": {},
           "hints": [
             {
