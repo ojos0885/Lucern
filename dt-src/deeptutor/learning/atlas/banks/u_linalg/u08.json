@@ -3020,7 +3020,7 @@
           "kc_id": "u_linalg.u08.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算合同矩阵 $C^T A C$ 的右下 $(2, 2)$ 元。",
-          "action_zh": "$(1/2)^2 {b} = {c11}$。",
+          "action_zh": "$(1/2)^2\\cdot {b} = {c11}$。",
           "why_zh": "直接代入验算：$y_2 = 2x_2 \\Rightarrow x_2 = y_2/2 \\Rightarrow {b}x_2^2 = \\frac{{b}}{4}y_2^2$，完全吻合。",
           "checker": "check_quad_congruence_and_sylvester",
           "expected_answer": "{c11}",
@@ -3052,8 +3052,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$(1/2)^2 {b} = {c11}$。",
-              "prompt_zh": "$(1/2)^2 {b} = {c11}$。"
+              "text_zh": "$(1/2)^2\\cdot {b} = {c11}$。",
+              "prompt_zh": "$(1/2)^2\\cdot {b} = {c11}$。"
             }
           ]
         }

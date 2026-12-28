@@ -7729,7 +7729,7 @@
           "kc_id": "u_linalg.u09.t07.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求 $C$ 的第一行第一列元素。",
-          "action_zh": "$1/{s1}$（注意是开方取倒数 $1/\\sqrt{{a1}}$，从而 $(1/{s1})^2 {a1} = 1$）。",
+          "action_zh": "$1/{s1}$（注意是开方取倒数 $1/\\sqrt{{a1}}$，从而 $(1/{s1})^2\\cdot {a1} = 1$）。",
           "why_zh": "双二次型同时对角化两步法：先对正定二次型 $A$ 化单位阵（$C_1^T A C_1 = E$），再对变换后的对称阵 $C_1^T B C_1$ 做正交对角化（$Q^T E Q = E$ 保持第一型不变）。",
           "checker": "check_quad_congruence_and_sylvester",
           "expected_answer": "1/{s1}",
@@ -7757,8 +7757,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$1/{s1}$（注意是开方取倒数 $1/\\sqrt{{a1}}$，从而 $(1/{s1})^2 {a1} = 1$）。",
-              "prompt_zh": "$1/{s1}$（注意是开方取倒数 $1/\\sqrt{{a1}}$，从而 $(1/{s1})^2 {a1} = 1$）。"
+              "text_zh": "$1/{s1}$（注意是开方取倒数 $1/\\sqrt{{a1}}$，从而 $(1/{s1})^2\\cdot {a1} = 1$）。",
+              "prompt_zh": "$1/{s1}$（注意是开方取倒数 $1/\\sqrt{{a1}}$，从而 $(1/{s1})^2\\cdot {a1} = 1$）。"
             }
           ]
         },

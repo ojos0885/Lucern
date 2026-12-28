@@ -4951,7 +4951,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\textstyle {k}^3 \\cdot \\frac{{db}}{{da}}$",
-                "$\\textstyle {k}^3 {da}\\cdot {db}$"
+                "$\\textstyle {k}^3\\cdot {da}\\cdot {db}$"
               ],
               "sub_expected": "$\\textstyle {k}^3 \\cdot \\frac{{db}}{{da}}$",
               "sub_checker": "check_closed_choice"

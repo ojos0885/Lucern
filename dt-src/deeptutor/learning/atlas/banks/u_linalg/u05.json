@@ -8157,7 +8157,7 @@
           "kc_id": "u_linalg.u05.t07.s3",
           "answer_type": "symbolic",
           "prompt_zh": "现在求齐次方向。令 $\\xi$ 的第三分量为 $1$，计算它的第一分量。",
-          "action_zh": "$x_1 = -{a}x_3 = -{a} = {neg_a}$（完整通解 $x = ({b}, 2, 0)^T + c({neg_a}, 1, 1)^T$）。",
+          "action_zh": "齐次方向取 $v_3=1$，由 $v_1+{a}v_3=0$ 得 $v_1={neg_a}$。原非齐次方程组的通解为 $x=({b},2,0)^T+c({neg_a},1,1)^T$，其中 $c\\in\\mathbb R$。",
           "why_zh": "将主元行中的 $\\textstyle {a}$ 移到等号右侧必须变号为 $-{a}$。 用自由元等于一求齐次方向，不能把系数同非齐次右端相加。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{neg_a}",
@@ -8189,8 +8189,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$x_1 = -{a}x_3 = -{a} = {neg_a}$（完整通解 $x = ({b}, 2, 0)^T + c({neg_a}, 1, 1)^T$）。",
-              "prompt_zh": "$x_1 = -{a}x_3 = -{a} = {neg_a}$（完整通解 $x = ({b}, 2, 0)^T + c({neg_a}, 1, 1)^T$）。"
+              "text_zh": "齐次方向取 $v_3=1$，由 $v_1+{a}v_3=0$ 得 $v_1={neg_a}$。原非齐次方程组的通解为 $x=({b},2,0)^T+c({neg_a},1,1)^T$，其中 $c\\in\\mathbb R$。",
+              "prompt_zh": "齐次方向取 $v_3=1$，由 $v_1+{a}v_3=0$ 得 $v_1={neg_a}$。原非齐次方程组的通解为 $x=({b},2,0)^T+c({neg_a},1,1)^T$，其中 $c\\in\\mathbb R$。"
             }
           ]
         }

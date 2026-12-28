@@ -5262,7 +5262,7 @@
           "kc_id": "u_linalg.u01.t05.s2",
           "answer_type": "symbolic",
           "prompt_zh": "乘以 $a_{21} = {a}$ 及代数余子式符号 $(-1)^{2+1} = -1$，写出四阶行列式 $D$ 的值。",
-          "action_zh": "$D = (-1)^{2+1} {a} M_{21} = -{a}({sub}) = {detv}$。",
+          "action_zh": "$D = (-1)^{2+1}\\cdot {a} M_{21} = -{a}({sub}) = {detv}$。",
           "why_zh": "切忌漏掉代数余子式符号 $(-1)^{i+j}$。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{detv}",
@@ -5294,8 +5294,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D = (-1)^{2+1} {a} M_{21} = -{a}({sub}) = {detv}$。",
-              "prompt_zh": "$D = (-1)^{2+1} {a} M_{21} = -{a}({sub}) = {detv}$。"
+              "text_zh": "$D = (-1)^{2+1}\\cdot {a} M_{21} = -{a}({sub}) = {detv}$。",
+              "prompt_zh": "$D = (-1)^{2+1}\\cdot {a} M_{21} = -{a}({sub}) = {detv}$。"
             }
           ]
         }
