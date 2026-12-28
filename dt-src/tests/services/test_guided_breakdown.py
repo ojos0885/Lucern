@@ -401,6 +401,57 @@ def test_local_exercise_number_does_not_request_a_book():
         (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{\sin x}{x}=1$$", True),
         (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\frac{\sin x}{x}$$" "\n的极限。极限为 1。", True),
         (ATTACHED, r"求当 $x\to 0$ 时" "\n" r"$$\boxed{\frac{1}{4}}$$", True),
+        (
+            ATTACHED,
+            r"如果只用 $e^{4x}-1 \sim 4x$ 做等价替换，于是误以为极限是 $0$。"
+            r"这里其实只有抵消后的首项留在 $x^2$ 这一阶，所以展开阶数不够就看不见它。",
+            False,
+        ),
+        (
+            ATTACHED,
+            r"一个常见错误是只把 $e^{4x}$ 近似成 $1+4x$：这样分子恰好变成 $0$，"
+            r"但分母的 $x^2$ 还没处理，极限绝不因此是 $0$。"
+            r"分子里的“$-1-4x$”正是在抵消一阶项，所以展开要到 $x^2$ 项才够用。"
+            "\n\n"
+            r"你先试着把 $e^{4x}$ 按 $t=4x$ 展开到 $t^2$，代进分子后，分子会剩下什么？",
+            False,
+        ),
+        (ATTACHED, r"先按 $u=3t$ 展开，你会保留到哪一项？", False),
+        (ATTACHED, r"先按 $t=4$ 展开到二阶。", True),
+        (ATTACHED, r"按 $t=4x$ 展开，得到极限是 $8$。", True),
+        (ATTACHED, r"抵消后的首项留在 $x^2$ 这一阶，故原式为 $8$。", True),
+        (ATTACHED, r"极限绝不因此是 $0$。所以极限是 $8$。", True),
+        (ATTACHED, r"展开到 $x^2$ 项，所以分子和分母的比值为 $8$。", True),
+        (
+            ATTACHED,
+            r"易错点落在二次项：要平方的是整个 $u=2x$，并非只有 $x$；"
+            r"同时 $\ln(1+u)$ 的二次项自带负号，漏掉这个负号，分子余项就会差一个符号。",
+            False,
+        ),
+        (
+            "Help me work through the attached problem. Flag a pitfall. Withhold the answer.",
+            r"A clean first move is the half-angle identity $1-\cos x = 2\sin^2(x/2)$, "
+            r"which turns the ratio into something built from $\frac{\sin(x/2)}{x/2}$. "
+            r"One pitfall: keep the factor of $2$. What expression do you get?",
+            False,
+        ),
+        (ATTACHED, r"先用半角公式 $1-\cos t=2\sin^2(t/2)$，哪里容易漏掉系数？", False),
+        (ATTACHED, r"先用 $1-\cos x=2\sin^2(x/2)$，于是 $x=2$。", True),
+        (ATTACHED, "One pitfall: keep the factor of 2. The limit is 8.", True),
+        (ATTACHED, "One pitfall: keep the factor of 2. The result is $1/4$.", True),
+        (ATTACHED, r"先用半角公式，于是 $x=2\pi$。", True),
+        (ATTACHED, r"用半角公式，$x=2\sin t$。", True),
+        (ATTACHED, r"平方的是整个 $u=2$。", True),
+        (ATTACHED, r"平方的是整个 $u=2x$，可得 $x=3$。", True),
+        (
+            "我想用洛必达，这样起手对吗？先不要说最终数值。",
+            r"不过 $0/0$ 只说明直接代值没给出结果；洛必达要能「等于」，"
+            r"还得确认导数之比 $\dfrac{(e^{x^2}-1)\sin x}{4x^3}$ 的极限存在。",
+            False,
+        ),
+        (LIMIT, "还得确认导数之比的极限存在。原式等于 $1/4$。", True),
+        (LIMIT, "检查导数之比，导数之比的极限为 $1/4$。", True),
+        (LIMIT, "用洛必达，导数之比为 $1/4$，所以这个值就是所求。", True),
         (ATTACHED, "易错点：直接给出答案是 8。", True),
         (LIMIT, r"先看 $\lim_{x\to0}f(x)$。极限为 $\frac14$。", True),
         (LIMIT, "先比较分子分母。答案是 $1/4$，你会验算吗？", True),

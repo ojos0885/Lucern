@@ -1472,7 +1472,7 @@ _DISPLACEMENT_RESULT = re.compile(
 _LIMIT_VALUE = re.compile(
     r"(?:(?:\\lim(?![a-zA-Z])|时求\s*\$)"
     r"[^$=＝。！？!?\n]{0,240}?\${0,2}\s*[=＝≈]|"
-    r"(?:极限(?:值)?|原式|这个商|比值|结果|the limit|the quotient)\s*"
+    r"(?:极限(?:值)?|原式|这个商|比值|结果|\bthe (?:limit|quotient|result))\s*"
     r"(?:就?是|为|等于|趋近?于|趋向|is|equals|tends to|[=＝≈])|"
     r"(?:最后|最终)(?:得到|得出|算出|可得)|(?:算出|得到|得出)极限值?|的极限值)"
     r"[\s$*\\(：:]*"
@@ -1493,9 +1493,20 @@ _LIMIT_INPUT = re.compile(
 
 
 _LINEAR_SUBSTITUTION = re.compile(
-    r"(?:代入|换元|令|substitute)\s*[$\\(]*"
+    r"(?:代入|换元|令|按|(?:平方|代入|括起)(?:的)?(?:是)?整个|\b(?:substitute|let|set)\b)\s*[$\\(]*"
     r"(?P<binding>(?P<lhs>[a-z])\s*[=＝]\s*[+\-−]?\d+\s*\*?\s*(?P<rhs>[a-z]))"
     r"(?=[$\s，,。！？;；、)）]|\\[)\]]|时|后|$)",
+    re.I,
+)
+
+
+# A bare variable assignment detector must not start at the *argument*
+# of a trigonometric function in an identity, e.g. 1 - cos x = 2 sin²(x/2).
+# Require the same variable on the other side, and stop at the first relation.
+_TRIG_IDENTITY = re.compile(
+    r"(?:\\|\b)(?:sin|cos|tan|cot|sec|csc)\s+(?P<arg>[a-z])\s*"
+    r"[=＝](?=\s*[+\-−]?\d*\s*\\(?:sin|cos|tan|cot|sec|csc)"
+    r"(?![a-zA-Z])[^=＝$。！？\n]{0,32}?(?<![a-zA-Z])(?P=arg)(?![a-zA-Z]))",
     re.I,
 )
 
@@ -1566,6 +1577,7 @@ def _mask_limit_input(text: str, prompt: str) -> str:
             return m.group()
         return m.group()[: -len(m["binding"])] + " " * len(m["binding"])
 
+    text = _TRIG_IDENTITY.sub(lambda m: m.group()[:-1] + " ", text)
     return _LINEAR_SUBSTITUTION.sub(symbolic, _POINT_CHECK.sub(check, text))
 
 
@@ -1706,6 +1718,7 @@ _BREAKDOWN_GUIDANCE = re.compile(
     r"(?:抵消|相消|同阶|前提|适用|条件|验型|漏掉|丢掉|忽略)|"
     r"(?:误判|误认为|误以为|错误地认为)(?:极限|原式|这个商|比值)|"
     r"(?:展开|分子|余项|易错|常见坑).{0,64}(?:被减|减掉|消失|截掉|丢掉|遮住|展到)|"
+    r"\b(?:one|a common) pitfall:\s*(?:keep|remember|watch)\b.{0,24}\b(?:factor|sign|coefficient)\b|"
     r"\bcheck the form\b.{0,40}\bnumerator\b.{0,40}\bdenominator\b|"
     r"\b(?:watch(?: for)?|beware of|avoid|don't overlook)\s+"
     r"[a-z '-]{0,60}\b(?:cancellation|sign|factor|chain rule|leading term|denominator)\b",
@@ -1826,6 +1839,20 @@ def _limit_step_feedback(text: str, prompt: str) -> bool:
         r"答案|最终|选项|(?:商|比值|原式|结果|极限)(?:就)?(?:为|是|等于|趋于)|[=＝≈]", text
     ):
         return False
+    # A caution about lost orders or a pending condition may be a separate
+    # streamed sentence. Look for the mathematical operation, and exclude a
+    # claimed coefficient or quotient even when the cue occurs in that sentence.
+    if not re.search(
+        r"(?:得出|可得|得到|算出|故为|等于|趋于|系数(?:为|是)|之比(?:为|是)|因此可知)"
+        r"[\s$*\\(：:]*[+\-−]?(?:\d|[dt]?frac|sqrt|pi|π|∞|[一二三四五六七八九十])",
+        text,
+    ) and re.search(
+        r"(?:相消|抵消|消去).{0,36}(?:展开|首项|阶数|阶项).{0,32}(?:展开|阶|次项|\^)|"
+        r"(?:常见的?错误|误区|易错).{0,70}(?:近似|截断|等价替换).{0,75}(?:不能|不应|绝不|并不|漏|丢)|"
+        r"(?:核对|确认|检查|验证|还需|必须).{0,20}导数(?:的?比|之比|之商).{0,96}(?:极限存在|有极限)",
+        text,
+    ):
+        return True
     # A numerator and a denominator tending to zero establish the form only.
     compact = re.sub(r"[\s$*{}]", "", text).replace("一个", "")
     if re.fullmatch(
