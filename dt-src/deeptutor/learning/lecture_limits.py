@@ -124,7 +124,9 @@ if m >= 0 and p >= n and a.is_real is True and a.is_finite is True:
         print({prefix!r} + repr(out))"""
 
 
-def derivation(cv: dict[str, Any], en: bool) -> tuple[str, str]:
+def derivation(
+    cv: dict[str, Any], en: bool, *, defer_value: bool = False
+) -> tuple[str, str]:
     """Explain the order of the numerator, including integration if present."""
     p, n = cv["numerator_order"], cv["denominator_power"]
     term, value = cv["numerator_term_latex"], cv["value_latex"]
@@ -176,6 +178,24 @@ def derivation(cv: dict[str, Any], en: bool) -> tuple[str, str]:
         else " 若用洛必达法则，须先确认分子、分母在零点的去心邻域内可导，分母的导数在那里不为零。"
         "先求出导数比的极限，再回推原极限。"
     )
+    if defer_value:
+        # The standard deck checks the quotient on the final board. Explain
+        # how far to expand here without evaluating that quotient in advance.
+        if cv["integral"]:
+            target = (
+                f"The denominator is $x^{{{n}}}$. Integration adds one power, so look for "
+                f"the term of degree {n - 1} or lower in the integrand first."
+                if en
+                else f"分母是 $x^{{{n}}}$。积分会让次数加一，先看被积函数在 {n - 1} 次及以下有没有非零项。"
+            )
+        else:
+            target = (
+                f"The denominator is $x^{{{n}}}$. Collect like powers through degree {n} "
+                "to see what survives division."
+                if en
+                else f"分母是 $x^{{{n}}}$。先把分子展开到 {n} 次，合并同次项，看看约分后还剩什么。"
+            )
+        return f"{target}\n\n{start}\n\n{comparison}", tip
     return f"{start}\n\n{comparison}\n\n{equation}", tip
 
 

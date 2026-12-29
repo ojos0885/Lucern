@@ -297,12 +297,26 @@ describe("Lab memory recovery and offline availability", () => {
       .mockResolvedValueOnce({ pressure_level: "NORMAL", local_pyodide_hint: false });
     fireEvent.click(release);
     expect(await screen.findByText(/CRITICAL/)).toBeInTheDocument();
+    const hint = /offline formula verification|改用离线公式验算/i;
+    expect(await screen.findByText(hint)).toHaveAttribute("role", "status");
     fireEvent.click(release);
+    expect(screen.getByText(/checking available system memory|正在检查系统可用内存/i)).toBeVisible();
     fireEvent.click(release);
     await waitFor(() => expect(screen.queryByText(/CRITICAL/)).toBeNull());
     await act(async () => slow.resolve({ pressure_level: "CRITICAL" }));
     expect(screen.queryByText(/CRITICAL/)).toBeNull();
+    expect(screen.queryByText(hint)).toBeNull();
+    expect(screen.getByText(/^(Python reset\.|已重置 Python 环境。)$/)).toBeVisible();
     expect(api.runtime).toHaveBeenCalledTimes(3);
+    expect(api.run).not.toHaveBeenCalled();
+  });
+
+  it("acknowledges a reset without claiming the host recovered after a failed reading", async () => {
+    const release = await openPython();
+    api.runtime.mockRejectedValueOnce(new Error("unavailable"));
+    fireEvent.click(release);
+    expect(await screen.findByText(/memory status is currently unavailable|暂时无法获取系统内存状态/i))
+      .toHaveAttribute("role", "status");
     expect(api.run).not.toHaveBeenCalled();
   });
 

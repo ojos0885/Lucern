@@ -47,7 +47,7 @@ export interface PyodideLabModeProps {
   onCodeChange: (code: string) => void;
   pressureLevel?: LabRuntimePressureLevel;
   offlineAvailable?: boolean;
-  onRefreshRuntime?: () => void;
+  onRefreshRuntime?: () => Promise<boolean>;
   onSwitchToMathMode?: () => void;
   result: PyodideRunResult | null;
   onResultChange: (result: PyodideRunResult | null) => void;
@@ -81,6 +81,8 @@ export default function PyodideLabMode({
   );
   const abortControllerRef = useRef<AbortController | null>(null);
   const probeId = useRef(0);
+  const releaseId = useRef(0);
+  const [releaseStatus, setReleaseStatus] = useState<"checking" | "checked" | "unknown" | null>(null);
   const localSelected = isLocalPyodideIndexUrl(mirrorUrl);
   const missingLocal = localSelected && !offlineAvailable;
   useEffect(() => {
@@ -88,7 +90,10 @@ export default function PyodideLabMode({
   }, [showMirrorDrawer, localSelected, onRefreshRuntime]);
 
   useEffect(() => subscribePyodideKernelState(setKernelState), []);
-  useLayoutEffect(() => () => abortControllerRef.current?.abort(), []);
+  useLayoutEffect(() => () => {
+    releaseId.current++;
+    abortControllerRef.current?.abort();
+  }, []);
 
   // The console, snapshot and tutor must agree on the last explicitly run script.
   // Only cancel this editor's job. The runtime may be shared by other activities.
@@ -134,6 +139,8 @@ export default function PyodideLabMode({
       prevKernel.status !== "ready" ||
       detectedPackages.some((pkg) => !prevKernel.loadedPackages.includes(pkg));
 
+    releaseId.current++;
+    setReleaseStatus(null);
     setBusy(true);
     setStopped(false);
     onResultChange(null);
@@ -178,10 +185,13 @@ export default function PyodideLabMode({
     setStopped(true);
   }, [cancelRun]);
 
-  const handleResetMemory = useCallback(() => {
+  const handleResetMemory = useCallback(async () => {
+    const id = ++releaseId.current;
     cancelRun();
     resetPyodideWorker();
-    onRefreshRuntime?.();
+    setReleaseStatus("checking");
+    const measured = await onRefreshRuntime?.();
+    if (releaseId.current === id) setReleaseStatus(measured ? "checked" : "unknown");
   }, [cancelRun, onRefreshRuntime]);
 
   const handleChecklistAction = useCallback(
@@ -295,6 +305,18 @@ export default function PyodideLabMode({
           </Tooltip>
         </div>
       </div>
+
+      {releaseStatus && (
+        <p role="status" className="m-0 text-sm leading-relaxed text-[var(--foreground)]">
+          {releaseStatus === "checking"
+            ? t("lab.pyodide.checkingMemory")
+            : releaseStatus === "unknown"
+              ? t("lab.pyodide.memoryUnknown")
+              : pressureLevel === "CRITICAL"
+                ? t("lab.pyodide.lowMemory")
+                : t("lab.pyodide.kernelReleased")}
+        </p>
+      )}
 
       {/* Mirror & Offline Asset Source Selector */}
       {showMirrorDrawer && (

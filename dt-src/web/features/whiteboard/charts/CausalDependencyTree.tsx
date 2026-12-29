@@ -171,9 +171,14 @@ export function CausalDependencyTree({
     const levels = Array.from(byLevel.keys()).sort((a, b) => a - b);
 
     const leftRight = spec.orientation === "left_right";
+    // Plain vertical branches need only their node bounds in the split view.
+    // Keep room for edge captions and for the horizontal lecture layout.
+    const compactTree = !leftRight && !edges.some(
+      (edge) => edge.edge_latex?.trim() || edge.edge_label_zh?.trim(),
+    );
     const gapX = leftRight ? 96 : 24;
-    const gapY = leftRight ? 26 : 72;
-    const padX = 24;
+    const gapY = leftRight ? 26 : compactTree ? 44 : 72;
+    const padX = compactTree ? 8 : 24;
     const padY = 24;
 
     // Dynamically size each node box so formulas like "函数增量 $f(b) - f(a)$"
@@ -231,7 +236,7 @@ export function CausalDependencyTree({
             levelWidths.reduce((a, b) => a + b, 0) +
             Math.max(0, levels.length - 1) * gapX,
         )
-      : Math.max(540, padX * 2 + Math.max(0, ...levelWidths));
+      : Math.max(compactTree ? 220 : 540, padX * 2 + Math.max(0, ...levelWidths));
 
     const h = leftRight
       ? Math.max(220, padY * 2 + Math.max(0, ...levelHeights))

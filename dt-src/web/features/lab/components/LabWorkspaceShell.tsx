@@ -80,7 +80,7 @@ export interface LabWorkspaceShellProps {
   compact?: boolean;
   pressureLevel?: LabRuntimePressureLevel;
   offlineAvailable?: boolean;
-  onRefreshRuntime?: () => void;
+  onRefreshRuntime?: () => Promise<boolean>;
   offlineSympySlot?: React.ReactNode;
   onSaveSnapshot?: (snapshot: {
     mode: LabMode;

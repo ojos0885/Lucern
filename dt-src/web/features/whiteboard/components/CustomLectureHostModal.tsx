@@ -689,7 +689,7 @@ function normalizeQuickCheckAnswer(raw: string): string {
   return s;
 }
 
-function isQuickCheckMatch(rawInput: string, spec: WhiteboardQuickCheckSpec): boolean {
+function isQuickCheckMatch(rawInput: string, spec: WhiteboardQuickCheckSpec, open: boolean): boolean {
   const cleanedRaw = rawInput.trim().toLowerCase();
   const normalized = normalizeQuickCheckAnswer(rawInput);
   if (!normalized) return false;
@@ -701,6 +701,16 @@ function isQuickCheckMatch(rawInput: string, spec: WhiteboardQuickCheckSpec): bo
     .map((item) => normalizeQuickCheckAnswer(item))
     .filter(Boolean);
 
+  if (open) {
+    // Older decks also used empty variants for a single option or a numeric key.
+    // Do not grade a reflection by its keywords or by copying the rubric.
+    const key = accepted[0] ?? "";
+    return (
+      !spec.must_include_any?.length &&
+      /^(?:[a-z]|[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/[1-9]\d*)?)$/.test(key) &&
+      key === normalized
+    );
+  }
   if (accepted.includes(normalized)) return true;
 
   // Order-insensitive match for comma-separated multi-root answers (e.g. "3, -1/2" vs "-1/2, 3")
@@ -748,13 +758,14 @@ function InlineQuickCheckCard({
   const { t } = useTranslation();
   const isEn = language === "en";
   const [answer, setAnswer] = useState("");
-  const [verdict, setVerdict] = useState<"idle" | "correct" | "nudge">("idle");
+  const [verdict, setVerdict] = useState<"idle" | "correct" | "nudge" | "compare">("idle");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!answer.trim()) return;
-    const correct = isQuickCheckMatch(answer, spec);
-    setVerdict(correct ? "correct" : "nudge");
+    const open = !spec.sympy_expr?.trim() && !spec.accepted_variants?.some((v) => v.trim());
+    const correct = isQuickCheckMatch(answer, spec, open);
+    setVerdict(correct ? "correct" : open ? "compare" : "nudge");
     onReview(correct);
   };
 
@@ -799,6 +810,16 @@ function InlineQuickCheckCard({
           })}
         </button>
       </form>
+      {verdict === "compare" ? (
+        <div role="status" className="space-y-1 text-sm leading-relaxed text-[var(--foreground)]">
+          {t("whiteboard.customLecture.compareWork")}
+          {!reviewed && spec.gentle_nudge_zh?.trim() ? (
+            <p className="m-0 text-[var(--muted-foreground)]">
+              <InlineMathText text={spec.gentle_nudge_zh} />
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <button
         type="button"
         data-testid="custom-check-review"
@@ -1419,19 +1440,18 @@ export function CustomLectureHostModal({
     }
   };
 
+  const defaultTitle = isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场";
+  const dialogLabel = t("whiteboard.customLecture.defaultModalTitle", {
+    defaultValue: defaultTitle,
+  }).trim() || defaultTitle;
   const modalTitle =
     lectureHeading(
       committedLecture?.custom_meta.closure_seed.capture_title,
       request?.question_text,
     ) ||
-    t("whiteboard.customLecture.defaultModalTitle", {
-      defaultValue: isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场",
-    });
+    dialogLabel;
 
   const questionLabel = plainMathLabel(lectureQuestionStem(request?.question_text));
-  const dialogLabel = t("whiteboard.customLecture.defaultModalTitle", {
-    defaultValue: isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场",
-  });
   const topic = questionLabel && questionLabel.length <= 180 ? questionLabel : modalTitle;
   const activeSourceKind: CustomLectureSourceKind =
     committedLecture?.custom_meta.source_kind ??

@@ -618,6 +618,44 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     expect(board.querySelector(".dt-math-error,.katex-error")).toBeNull();
   });
 
+  it.each(["因为不同，所以都可以", "先核对相消后保留的阶数。"])(
+    "lets an open response compare the reasoning without grading the prose (%s)",
+    (answer) => {
+      const test = makeSampleLecture();
+      const frame = test.frames[0];
+      test.custom_meta.closure_seed.capture_title = " ";
+      test.frames = [frame];
+      test.total_frames = 1;
+      frame.quick_check = {
+        check_id: "explain", kc_id: "id", anchor_frame_id: frame.frame_id, anchor_block_id: "cf1_board",
+        question_zh: "加减时能否直接替换等价无穷小？",
+        expected_answer_canonical: "先核对相消后保留的阶数。",
+        accepted_variants: [], sympy_expr: " ", must_include_any: [["因为"]],
+        praise_zh: "自动通过", gentle_nudge_zh: "",
+        solution_markdown: "检查被消去的首项。",
+      };
+      render(<CustomLectureHostModal open onClose={vi.fn()} initialLecture={test}
+        request={{ ...baseRequest, question_text: " " }} useStreaming={false} />);
+      const dialog = screen.getByTestId("custom-lecture-host-modal");
+      const label = document.getElementById(dialog.getAttribute("aria-labelledby")!);
+      expect(label?.textContent?.trim()).toBeTruthy();
+      expect(dialog).toHaveAccessibleName(/定制白板讲题剧场/);
+      const input = screen.getByLabelText("快检答案输入");
+      fireEvent.change(input, { target: { value: answer } });
+      fireEvent.submit(input.closest("form")!);
+      const feedback = screen.getByText(/暂不自动判分/);
+      expect(feedback).toHaveAttribute("role", "status");
+      expect(dialog).not.toHaveTextContent(/自动通过|相消后|被消去/);
+      const toggle = screen.getByTestId("custom-check-review");
+      fireEvent.click(toggle);
+      expect(dialog).toHaveTextContent("先核对相消后保留的阶数。");
+      expect(dialog).toHaveTextContent("检查被消去的首项。");
+      fireEvent.change(input, { target: { value: "再想想" } });
+      expect(dialog).not.toHaveTextContent(/暂不自动判分|相消后|被消去/);
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+    },
+  );
+
   it.each(["cached", "new"])("guards %s transfer checks, including captions, grading and offline review", (kind) => {
     const stem = "\\lim_{x\\to0}\\frac{\\int_0^x(e^t-1)dt}{x^2}";
     const worked = "$$" + stem + "\\stackrel{洛}{=}\\lim_{x\\to0}\\frac{e^x-1}{2x}=\\frac{1}{2}$$";

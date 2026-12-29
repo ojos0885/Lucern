@@ -115,3 +115,17 @@ def test_stacked_labs_offer_notes_before_the_diagram_and_keep_panels_in_bounds()
                 assert 0 <= x + dx < x + dx + w <= width
                 assert 0 <= y + dy < y + dy + h <= height
     assert "prob_bayes_rect_v1" in stacked
+
+
+def test_bayes_screening_experiment_starts_with_the_same_counts_as_the_lesson():
+    key = "u_prob.u01.t09.s1"
+    deck = board.compile_whiteboard_deck(key, path_id="lesson", subject_id="u_prob")
+    assert deck.pinned_lab and deck.pinned_lab.html
+    html = deck.pinned_lab.html
+    # The two branches are 95 out of 100 and 99 out of 9900, on a base of 10,000.
+    for control, per_thousand in (("prior", 10), ("tpr", 950), ("fpr", 10)):
+        slider = html.split(f'id="pb-{control}"', 1)[1].split(">", 1)[0]
+        assert f'value="{per_thousand}"' in slider
+    # All positives have denominator 10000, the posterior has denominator 194.
+    assert f"P(+) = {(95 + 99) / 10000:.2%}" in html
+    assert f"P(D|+) = {95 / (95 + 99):.1%}" in html

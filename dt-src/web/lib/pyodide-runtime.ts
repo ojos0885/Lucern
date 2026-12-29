@@ -954,6 +954,7 @@ let cachedIframe: HTMLIFrameElement | null = null;
 let cachedIndexUrl = "";
 let cachedChannelId = "";
 let cachedReadyPromise: Promise<void> | null = null;
+let cancelPendingReady: (() => void) | null = null;
 let cachedPreloadedSent = false;
 
 let activeRunAbort: ((reason?: string) => void) | null = null;
@@ -1083,6 +1084,7 @@ export function abortCurrentPyodideRun(reason = "Execution stopped by user."): v
 
 export function resetPyodideWorker(): void {
   clearReclaimTimers();
+  cancelPendingReady?.();
   if (cachedIframe) {
     try {
       cachedIframe.contentWindow?.postMessage(
@@ -1135,6 +1137,7 @@ async function fetchLocalPreloadBuffers(
 function ensureSandboxIframe(
   indexUrl: string,
   fresh: boolean,
+  signal?: AbortSignal,
 ): Promise<{ iframe: HTMLIFrameElement; channelId: string }> {
   if (!fresh && cachedIframe && cachedIndexUrl === indexUrl && cachedReadyPromise) {
     const iframe = cachedIframe;
@@ -1150,23 +1153,44 @@ function ensureSandboxIframe(
   iframe.setAttribute("aria-hidden", "true");
 
   const readyPromise = new Promise<void>((resolve, reject) => {
-    const readyTimer = window.setTimeout(() => {
+    const clearHandshake = () => {
+      window.clearTimeout(readyTimer);
       window.removeEventListener("message", onReady);
-      iframe.remove();
+      signal?.removeEventListener("abort", cancel);
+      if (cancelPendingReady === cancel) cancelPendingReady = null;
+    };
+    const cancel = () => {
+      clearHandshake();
+      reject(new Error("Execution cancelled."));
+    };
+    const readyTimer = window.setTimeout(() => {
+      clearHandshake();
       reject(new Error("Pyodide sandbox iframe failed to initialize."));
     }, 8000);
-
     const onReady = (event: MessageEvent) => {
       if (event.source !== iframe.contentWindow) return;
       if (event.data?.channel === channelId && event.data?.ready === true) {
-        window.clearTimeout(readyTimer);
-        window.removeEventListener("message", onReady);
+        clearHandshake();
         resolve();
       }
     };
+    if (signal?.aborted) return cancel();
+    if (!fresh) cancelPendingReady = cancel;
+    signal?.addEventListener("abort", cancel, { once: true });
     window.addEventListener("message", onReady);
-    iframe.srcdoc = buildSandboxIframeHtml(indexUrl, channelId);
-    document.body.appendChild(iframe);
+    try {
+      iframe.srcdoc = buildSandboxIframeHtml(indexUrl, channelId);
+      document.body.appendChild(iframe);
+    } catch (error) {
+      clearHandshake();
+      reject(error);
+    }
+  }).catch((error) => {
+    // Evict the failed handshake before any queued consumer can reuse it.
+    // Fresh runs and a stale rejection must never evict someone else's kernel.
+    if (cachedIframe === iframe) resetPyodideWorker();
+    else iframe.remove();
+    throw error;
   });
 
   if (!fresh) {
@@ -1271,6 +1295,7 @@ async function executePyodideOnce(
     sourceKind,
   });
 
+  const bootStart = performance.now();
   let preloadedBuffers: Record<string, ArrayBuffer> | undefined;
   if (isLocal && (fresh || !cachedPreloadedSent)) {
     try {
@@ -1282,7 +1307,7 @@ async function executePyodideOnce(
         stdout: "",
         stderr: "",
         result: "",
-        elapsedMs: 0,
+        elapsedMs: performance.now() - bootStart,
         error:
           err instanceof Error
             ? err.message
@@ -1294,19 +1319,18 @@ async function executePyodideOnce(
 
   let sandbox: { iframe: HTMLIFrameElement; channelId: string };
   try {
-    sandbox = await ensureSandboxIframe(indexUrl, fresh);
+    sandbox = await ensureSandboxIframe(indexUrl, fresh, options?.signal);
+    if (!fresh && sandbox.iframe !== cachedIframe) throw new Error("Execution cancelled.");
   } catch (err) {
-    if (!fresh) resetPyodideWorker();
+    const error = err instanceof Error ? err.message : "Failed to initialize Pyodide sandbox.";
+    options?.onStage?.({ stage: "error", failedStage: "fetch_runtime", detail: error, sourceKind });
     return {
       ok: false,
       stdout: "",
       stderr: "",
       result: "",
-      elapsedMs: 0,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Failed to initialize Pyodide sandbox.",
+      elapsedMs: performance.now() - bootStart,
+      error,
       sourceKind,
     };
   }

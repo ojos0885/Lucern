@@ -97,6 +97,8 @@ describe("10-subject STEM Atlas discovery & inline Learning sub-bar", () => {
       expect(
         screen.getByTestId(`stem-subject-card-${subj.subjectId}`),
       ).toHaveTextContent(subj.nameZh);
+      const button = screen.getByTestId(`stem-subject-launch-${subj.subjectId}`);
+      expect(button.parentElement).toHaveClass("mt-auto");
     }
 
     const hMathCard = screen.getByTestId("stem-subject-card-h_math");

@@ -115,3 +115,14 @@ it("cleans a reply-only fallback and leaves prices alone", async () => {
   await screen.findByText("My notes");
   expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Cost $5 or $8. Compare 1/2 with x².");
 });
+
+it("strips fold markup from the suggested title and preview without touching the source", async () => {
+  const source = '<details open><summary>条件 $x\\ne0$</summary>再看 $x\\sin x$ 和 $\\dfrac13$</details>';
+  const message = { role: "user" as const, content: source };
+  render(<SaveToNotebookModal open payload={payload} messages={[message]} onClose={vi.fn()} />);
+  await screen.findByText("My notes");
+  const preview = "条件 x ≠ 0 再看 x sin x 和 1/3";
+  expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue(preview);
+  expect(screen.getByText(preview)).toBeVisible();
+  expect(message.content).toBe(source);
+});

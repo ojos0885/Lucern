@@ -29,6 +29,7 @@ import { InlineMathText } from "@/shared/ui/InlineMathText";
 
 import type { MapKnowledgePoint, MapModule, MasteryTopic } from "@/lib/learning-api";
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
+import { plainMathLabel } from "@/lib/session-title";
 import type { StopLineSpec } from "@/features/pedagogy/model/stop-line";
 import { toggleStopLineCriterion } from "@/features/pedagogy/transport/stop-line-api";
 
@@ -375,7 +376,7 @@ export function StudyOutline({
                       data-testid={`study-outline-point-${point.id}`}
                       aria-current={current ? "location" : undefined}
                       aria-label={t("phase3_ui.outline.selectPointAria", {
-                        name: cleanPointName,
+                        name: plainMathLabel(cleanPointName),
                       })}
                       onClick={() => onSelectPoint?.(point, module)}
                       className={`flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-md py-2 pl-[18px] pr-2 text-left transition-colors duration-150 motion-reduce:transition-none hover:bg-muted/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ring)] ${
@@ -432,7 +433,7 @@ export function StudyOutline({
                       data-testid={`study-outline-module-toggle-${module.id}`}
                       aria-expanded={!isModuleCollapsed}
                       aria-label={t("phase3_ui.outline.toggleUnitAria", {
-                        unit: cleanModuleName,
+                        unit: plainMathLabel(cleanModuleName),
                       })}
                       onClick={() =>
                         setCollapsedModules((prev) => ({
