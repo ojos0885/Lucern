@@ -7963,9 +7963,9 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t07.s3",
           "answer_type": "choice",
-          "prompt_zh": "实矩阵 $P=\\begin{pmatrix}1&2\\\\0&0\\end{pmatrix}$。它能否在实数域对角化？",
+          "prompt_zh": "实矩阵 $P=\\begin{pmatrix}-1&2\\\\-1&2\\end{pmatrix}$ 能否在实数域对角化？",
           "action_zh": "先求平方与本身的关系，再检查两个特征空间。",
-          "why_zh": "例如考察幂等矩阵 $P=\\begin{pmatrix}1&2\\\\0&0\\end{pmatrix}$。向量 $(1,0)^T,(-2,1)^T$ 分别属于特征值一和零，且线性无关。可逆性和对称性都不是一般实对角化的必要条件。",
+          "why_zh": "考察两行均为 $(-1,2)$ 的幂等矩阵 $P$。向量 $(1,1)^T,(2,1)^T$ 分别属于特征值一和零，且线性无关。一般的实相似对角化并不要求原矩阵可逆或对称。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -7991,19 +7991,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "原向量中的第二个坐标非零时，有没有非零向量会被 $P$ 送到零？",
+              "prompt_zh": "若向量的第二个坐标为一，能否让它被 $P$ 送到零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "没有，右上角元素为二",
-                "有，例如 $(-2,1)^T$"
+                "不能，两行都含有非零系数",
+                "能，例如 $(2,1)^T$"
               ],
-              "sub_expected": "有，例如 $(-2,1)^T$",
+              "sub_expected": "能，例如 $(2,1)^T$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "向量 $(1,0)^T,(-2,1)^T$ 分别属于特征值一和零，且线性无关。可逆性和对称性都不是一般实对角化的必要条件。 本步应选“能，特征值为零和一”。"
+              "prompt_zh": "向量 $(1,1)^T,(2,1)^T$ 分别属于特征值一和零，且线性无关。一般的实相似对角化并不要求原矩阵可逆或对称。 本步应选“能，特征值为零和一”。"
             }
           ]
         },
