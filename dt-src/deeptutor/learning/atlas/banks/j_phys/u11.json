@@ -51,7 +51,7 @@
           "action_zh": "由 $P=UI$ 求出功率，换成千瓦再乘工作时长。$W=\\frac{220\\times {I_A}}{1000}\\times {t_h}\\,\\text{kW}\\cdot\\text{h}={W_kWh}\\,\\text{kW}\\cdot\\text{h}$。",
           "why_zh": "$1\\text{ kW} = 1000\\text{ W}$，$W = \\frac{220 \\times {I_A}}{1000} \\times {t_h} = {W_kWh}\\text{ kW}\\cdot\\text{h}$。",
           "checker": "physics.check_si_dimensions",
-          "enforce_target_unit": false,
+          "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kWh",
           "expected_answer": "{W_kWh}",
