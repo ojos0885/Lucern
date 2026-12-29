@@ -6488,12 +6488,12 @@
             4
           ]
         },
-        "constraint": "a >= 2 and k >= 2 and a != 3 and a != k",
+        "constraint": "a > 0 and k > 0",
         "derived": {
           "ans": "3 * k * a**2",
           "w1": "k * a**2",
-          "w2": "5*k*a**2",
-          "w3": "3 * k * a",
+          "w2": "Fraction(k*a**2,3)",
+          "w3": "6*k*a**2",
           "three_k": "3 * k"
         }
       },
