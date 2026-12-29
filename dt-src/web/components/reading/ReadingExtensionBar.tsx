@@ -34,6 +34,7 @@ import {
   type ReadingQuizSummary,
 } from "@/lib/reading-api";
 import { useReadingActions } from "./reading-actions-context";
+import { useReadAloudRequest } from "./use-read-aloud-request";
 import { useReadAloudSpeech } from "./use-read-aloud-speech";
 import Tooltip from "@/shared/ui/Tooltip";
 import { OperationUsageDetails } from "@/components/common/OperationUsageDetails";
@@ -117,12 +118,12 @@ function ExtensionToolbar({
   const [resultLocator, setResultLocator] = useState(locator);
   const [ageMode, setAgeMode] = useState<ReadingAgeMode>("default");
   const { speak, speaking, stop } = useReadAloudSpeech();
-  const speechGeneration = useRef(0);
+  const { begin, complete, cancel, waiting } = useReadAloudRequest();
   const stopSpeaking = useCallback(() => {
-    speechGeneration.current += 1;
+    cancel();
     stop();
     setBusy((current) => current === "read_aloud:read" ? "" : current);
-  }, [stop]);
+  }, [cancel, stop]);
 
   useEffect(() => {
     let active = true;
@@ -184,9 +185,9 @@ function ExtensionToolbar({
   ) {
     const key = `${extension.id}:${action.id}`;
     const requestedLocator = selection?.trim() ? (selectionLocator ?? locator) : locator;
-    const speechId = key === "read_aloud:read" ? ++speechGeneration.current : null;
+    const signal = key === "read_aloud:read" ? begin() : undefined;
     const current = () =>
-      active.current && (speechId === null || speechId === speechGeneration.current);
+      active.current && !signal?.aborted;
     setBusy(key);
     setFailure(null);
     try {
@@ -195,7 +196,7 @@ function ExtensionToolbar({
         selection: selection || "",
         locale: i18n.language,
         session_id: sessionId || "",
-      });
+      }, ...(signal ? [signal] : []));
       if (!current()) return;
       setResult(next);
       setResultLocator(requestedLocator);
@@ -206,6 +207,7 @@ function ExtensionToolbar({
           locator: requestedLocator,
           locale: String(next.payload.locale || i18n.language),
           fallbackText: text,
+          ttsConfigured: next.payload.tts_configured !== false,
           onPlaybackError: () => {
             if (current()) onError(t("reading.readAloudFailed"));
           },
@@ -221,6 +223,7 @@ function ExtensionToolbar({
       // This request owns its inline error. Do not also leave a global reader
       // notice behind, or clear unrelated notices when this action retries.
     } finally {
+      if (signal) complete(signal);
       if (current()) setBusy((pending) => pending === key ? "" : pending);
     }
   }
@@ -238,7 +241,8 @@ function ExtensionToolbar({
           // `busy === key`, not `Boolean(busy)`: an action can take the full
           // server timeout, and disabling all six meanwhile is
           // indistinguishable from the toolbar being broken.
-          const disabled = busy === key || needsSelection;
+          const canStop = key === "read_aloud:read" && (waiting || speaking);
+          const disabled = !canStop && (busy === key || needsSelection);
           const builtInLabel = builtInActionLabel(extension.id, action.id);
           const primaryRank = primaryReadingActionRank(key);
           const shortLabel =
@@ -259,15 +263,18 @@ function ExtensionToolbar({
               key={key}
               type="button"
               disabled={disabled}
+              aria-busy={busy === key || undefined}
               aria-label={
-                shortLabel && builtInLabel
+                canStop ? t("Stop reading aloud") : shortLabel && builtInLabel
                   ? `${t(shortLabel)} — ${t(builtInLabel)}`
                   : undefined
               }
-              onClick={() => void run(extension, action)}
+              onClick={() => canStop ? stopSpeaking() : void run(extension, action)}
               className={readingActionClass(ageMode, key)}
             >
-              {busy === key ? (
+              {canStop ? (
+                <Square size={iconSize} fill="currentColor" />
+              ) : busy === key ? (
                 <Loader2 size={iconSize} className="animate-spin" />
               ) : (
                 <Icon size={iconSize} aria-hidden="true" />
@@ -279,7 +286,7 @@ function ExtensionToolbar({
                     : "truncate text-center"
                 }
               >
-                {shortLabel ? t(shortLabel) : builtInLabel ? t(builtInLabel) : action.label}
+                {canStop ? t("readingSpeed.chrome.stopAloudShort") : shortLabel ? t(shortLabel) : builtInLabel ? t(builtInLabel) : action.label}
               </span>
             </button>
           );

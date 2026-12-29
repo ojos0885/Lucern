@@ -1,3 +1,4 @@
+import { ReadAloudButton } from "@/components/reading/workspace/ReadAloudButton";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ReadingActionsProvider } from "@/components/reading/ReadingActionsProvider";
@@ -62,4 +63,33 @@ it("frees the next page immediately and ignores prior verified text", async () =
   await act(async () => resolve(text));
   expect(mocks.speak).not.toHaveBeenCalled();
   expect(mocks.notify).not.toHaveBeenCalled();
+});
+
+it("keeps the real header stop button usable while fetching verified text and ignores late results", async () => {
+  let resolve!: (result: typeof text) => void;
+  mocks.run.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  render(<ReadingActionsProvider materialId="lesson" locator={1}><ReadAloudButton /></ReadingActionsProvider>);
+  const button = await screen.findByRole("button", { name: "Read this page aloud" });
+  fireEvent.click(button);
+  expect(button).toBeEnabled();
+  expect(button).toHaveAccessibleName("Stop reading aloud");
+  expect(button).toHaveAttribute("aria-busy", "true");
+  const signal = mocks.run.mock.calls[0][4];
+  expect(signal.aborted).toBe(false);
+  fireEvent.click(button);
+  expect(signal.aborted).toBe(true);
+  expect(button).toHaveAccessibleName("Read this page aloud");
+  await act(async () => resolve(text));
+  expect(mocks.speak).not.toHaveBeenCalled();
+  expect(mocks.notify).not.toHaveBeenCalled();
+});
+
+it("forwards the verified voice flag to the shared player", async () => {
+  mocks.run.mockResolvedValueOnce({ type: "browser_speech", payload: { text: "Verified page", tts_configured: false } });
+  mocks.speak.mockResolvedValueOnce(true);
+  render(reader(1));
+  fireEvent.click(await screen.findByText("Read"));
+  await waitFor(() => expect(mocks.speak).toHaveBeenCalledWith(expect.objectContaining({
+    fallbackText: "Verified page", ttsConfigured: false,
+  })));
 });

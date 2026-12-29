@@ -110,3 +110,61 @@ it("bounds unresponsive audio requests and resets when a started voice loses its
   expect(result.current.speaking).toBe(false);
   expect(input.onPlaybackError).not.toHaveBeenCalled();
 });
+
+it("uses a local browser voice without starting audio synthesis if no server voice is configured", async () => {
+  const { result } = renderHook(() => useReadAloudSpeech());
+  await act(async () => {
+    expect(await result.current.speak({ ...input, ttsConfigured: false })).toBe(true);
+  });
+  expect(readReadingAloudAudio).not.toHaveBeenCalled();
+  expect(speak).toHaveBeenCalledOnce();
+  expect(result.current.speaking).toBe(true);
+  act(() => result.current.stop());
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(result.current.speaking).toBe(false);
+});
+
+it("waits for the Windows voice list, and lets Stop cancel that wait", async () => {
+  getVoices.mockReturnValue([]);
+  const events = new EventTarget();
+  const remove = vi.spyOn(events, "removeEventListener");
+  vi.stubGlobal("speechSynthesis", Object.assign(events, { speak, cancel, getVoices }));
+  const { result } = renderHook(() => useReadAloudSpeech());
+  await act(async () => {
+    const pending = result.current.speak({ ...input, ttsConfigured: false });
+    await vi.advanceTimersByTimeAsync(10);
+    result.current.stop();
+    getVoices.mockReturnValue([{}]);
+    events.dispatchEvent(new Event("voiceschanged"));
+    await pending;
+  });
+  expect(remove).toHaveBeenCalledWith("voiceschanged", expect.any(Function));
+  expect(readReadingAloudAudio).not.toHaveBeenCalled();
+  expect(speak).not.toHaveBeenCalled();
+  expect(vi.getTimerCount()).toBe(0);
+  getVoices.mockReturnValue([]);
+  await act(async () => {
+    const pending = result.current.speak({ ...input, ttsConfigured: false });
+    await vi.advanceTimersByTimeAsync(30);
+    getVoices.mockReturnValue([{}]);
+    events.dispatchEvent(new Event("voiceschanged"));
+    expect(await pending).toBe(true);
+  });
+  expect(speak).toHaveBeenCalledOnce();
+  expect(readReadingAloudAudio).not.toHaveBeenCalled();
+});
+
+it("preserves explicitly configured voices and server fallback on hosts without a browser voice", async () => {
+  const { result } = renderHook(() => useReadAloudSpeech());
+  await act(async () => {
+    await result.current.speak({ ...input, ttsConfigured: true });
+  });
+  expect(readReadingAloudAudio).toHaveBeenCalledOnce();
+  expect(speak).toHaveBeenCalledOnce();
+  vi.stubGlobal("SpeechSynthesisUtterance", undefined);
+  await act(async () => {
+    expect(await result.current.speak({ ...input, ttsConfigured: false })).toBe(false);
+  });
+  expect(readReadingAloudAudio).toHaveBeenCalledTimes(2);
+  expect(speak).toHaveBeenCalledOnce();
+});

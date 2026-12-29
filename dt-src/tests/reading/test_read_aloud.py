@@ -17,7 +17,17 @@ from deeptutor.services.path_service import PathService
 from deeptutor.services.voice import VoiceProviderError
 
 
-def test_read_aloud_returns_verified_visible_text_only():
+@pytest.mark.parametrize("configured", [True, False])
+def test_read_aloud_returns_verified_text_and_only_a_voice_flag(monkeypatch, configured):
+    from deeptutor.services.config import provider_runtime
+
+    def explicit_voice(*, allow_offline_fallback):
+        assert allow_offline_fallback is False
+        if not configured:
+            raise ValueError("No explicit voice")
+        return {"provider_name": "private", "api_key": "never return this"}
+
+    monkeypatch.setattr(provider_runtime, "resolve_tts_runtime_config", explicit_voice)
     context = ReadingContext(
         material_id="material",
         locator=2,
@@ -28,7 +38,11 @@ def test_read_aloud_returns_verified_visible_text_only():
     result = ReadAloudExtension().run_action("read", context)
 
     assert result.type == "browser_speech"
-    assert result.payload == {"text": "Visible passage", "locale": "zh-CN"}
+    assert result.payload == {
+        "text": "Visible passage",
+        "locale": "zh-CN",
+        "tts_configured": configured,
+    }
 
 
 def test_read_aloud_is_registered_as_a_packaged_extension():
@@ -38,6 +52,12 @@ def test_read_aloud_is_registered_as_a_packaged_extension():
 
 
 def test_read_aloud_crosses_the_authenticated_api_boundary_with_stored_text(monkeypatch, tmp_path):
+    def no_voice(**_):
+        raise ValueError("No server voice configured")
+
+    monkeypatch.setattr(
+        "deeptutor.services.config.provider_runtime.resolve_tts_runtime_config", no_voice
+    )
     monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
@@ -70,7 +90,7 @@ def test_read_aloud_crosses_the_authenticated_api_boundary_with_stored_text(monk
         "type": "browser_speech",
         "title": "",
         "message": "",
-        "payload": {"text": "Stored unit text only.", "locale": "zh-CN"},
+        "payload": {"text": "Stored unit text only.", "locale": "zh-CN", "tts_configured": False},
     }
 
 

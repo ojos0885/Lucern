@@ -485,7 +485,10 @@ export async function runReadingExtension(
     locale?: string;
     session_id?: string;
   },
+  signal?: AbortSignal,
 ): Promise<ReadingExtensionResult> {
+  // apiFetch defers timeout ownership to callers that pass a signal.
+  const deadline = extensionId === "read_aloud" ? AbortSignal.timeout(8_000) : undefined;
   return unwrap(
     await apiFetch(
       apiUrl(
@@ -493,7 +496,7 @@ export async function runReadingExtension(
       ),
       {
         method: "POST",
-        timeoutMs: extensionId === "read_aloud" ? 8_000 : undefined,
+        signal: deadline && signal ? AbortSignal.any([signal, deadline]) : deadline ?? signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(context),
       },
