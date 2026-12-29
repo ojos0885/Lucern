@@ -898,14 +898,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$m$ 次多项式的实根总个数最多不超过多少个？",
-              "prompt_zh": "$m$ 次多项式的实根总个数最多不超过多少个？",
+              "text_zh": "次数恰为 $m$ 的非零实多项式能有多少个不同实根？",
+              "prompt_zh": "次数恰为 $m$ 的非零实多项式能有多少个不同实根？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最多不超过次数 $m$ 个（代数基本定理）",
-                "可以超过次数 $m$"
+                "至多 $m$ 个，每个不同实根对应一个一次因子",
+                "至多 $m+1$ 个，每个系数都对应一个不同实根"
               ],
-              "sub_expected": "最多不超过次数 $m$ 个（代数基本定理）",
+              "sub_expected": "至多 $m$ 个，每个不同实根对应一个一次因子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3531,10 +3531,10 @@
               "prompt_zh": "当 $x \\to +\\infty$ 且 $x < \\xi < x+{b}$ 时，$\\lim_{x\\to+\\infty} \\frac{x}{\\xi}$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$）",
-                "$0$"
+                "趋于一，两侧界 $x/(x+{b})$ 和 $1$ 都趋于一",
+                "趋于零，分母 $\\xi$ 无界而分子保持有界"
               ],
-              "sub_expected": "$1$（由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$）",
+              "sub_expected": "趋于一，两侧界 $x/(x+{b})$ 和 $1$ 都趋于一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3658,10 +3658,10 @@
                 "prompt_zh": "中值点 $\\xi$ 介于 $\\frac{1}{x+2}$ 与 $\\frac{1}{x}$ 之间，当 $x\\to+\\infty$ 时 $\\frac{1}{1+\\xi^2}$ 趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$（因 $\\xi \\to 0$）",
-                  "$0$"
+                  "趋于一，$\\xi^2$ 趋于零",
+                  "趋于零，$\\xi^2$ 趋于正无穷"
                 ],
-                "sub_expected": "$1$（因 $\\xi \\to 0$）",
+                "sub_expected": "趋于一，$\\xi^2$ 趋于零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8508,10 +8508,10 @@
               "prompt_zh": "泰勒展开中 $(x - x_0)^n$ 项的系数公式是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{f^{(n)}(x_0)}{n!}$（必须除以阶乘 $n!$）",
-                "$f^{(n)}(x_0)$（不除以 $n!$）"
+                "$\\frac{f^{(n)}(x_0)}{n!}$",
+                "$f^{(n)}(x_0)$"
               ],
-              "sub_expected": "$\\frac{f^{(n)}(x_0)}{n!}$（必须除以阶乘 $n!$）",
+              "sub_expected": "$\\frac{f^{(n)}(x_0)}{n!}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12348,10 +12348,10 @@
                 "prompt_zh": "当 $0 < x < 2$ 时，$g'(x)$ 的符号是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负（单调递减）",
-                  "正（单调递增）"
+                  "负，此时 $4/x^2>1$",
+                  "正，此时 $4/x^2<1$"
                 ],
-                "sub_expected": "负（单调递减）",
+                "sub_expected": "负，此时 $4/x^2>1$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12646,10 +12646,10 @@
                 "prompt_zh": "几何上 $y = 2x$ 是曲线 $y = \\ln(1+2x)$ 在原点处的什么直线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "切线（因曲线上凸，切线恒位于曲线上方）",
-                  "法线"
+                  "切线，两者在原点的斜率都为二",
+                  "法线，它与原点切线的斜率乘积为负一"
                 ],
-                "sub_expected": "切线（因曲线上凸，切线恒位于曲线上方）",
+                "sub_expected": "切线，两者在原点的斜率都为二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16794,10 +16794,10 @@
                 "prompt_zh": "当 $x \\to +\\infty$ 时 $\\ln x$ 的曲率趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "趋于 $0$（曲线逐渐平缓）",
-                  "趋于 $+\\infty$"
+                  "趋于零，曲率分子 $|y''|$ 趋于零且分母趋于一",
+                  "趋于正无穷，曲率分子 $|y''|$ 无界而分母趋于一"
                 ],
-                "sub_expected": "趋于 $0$（曲线逐渐平缓）",
+                "sub_expected": "趋于零，曲率分子 $|y''|$ 趋于零且分母趋于一",
                 "sub_checker": "check_closed_choice"
               },
               {

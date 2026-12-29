@@ -940,14 +940,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若某函数有跳跃间断点，它在该区间上存在原函数吗？",
-              "prompt_zh": "若某函数有跳跃间断点，它在该区间上存在原函数吗？",
+              "text_zh": "若函数在区间内有跳跃间断点，能在整个区间上作它的原函数吗？",
+              "prompt_zh": "若函数在区间内有跳跃间断点，能在整个区间上作它的原函数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不存在（达布介值定理排除了原函数导数的第一类间断点）",
-                "存在，只需分段积分衔接即可"
+                "不能，导数的介值性排除了跳跃",
+                "能，调整分段常数使两边连续就可导"
               ],
-              "sub_expected": "不存在（达布介值定理排除了原函数导数的第一类间断点）",
+              "sub_expected": "不能，导数的介值性排除了跳跃",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5764,10 +5764,10 @@
               "prompt_zh": "在 $t \\in [0, \\pi/2]$ 上，$\\sqrt{\\cos^2 t}$ 化简为什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\cos t$（因该区间上 $\\cos t \\ge 0$，无需负号）",
-                "$-\\cos t$"
+                "取 $\\cos t$，因为该区间上余弦非负",
+                "取 $-\\cos t$，因为该区间上余弦非正"
               ],
-              "sub_expected": "$\\cos t$（因该区间上 $\\cos t \\ge 0$，无需负号）",
+              "sub_expected": "取 $\\cos t$，因为该区间上余弦非负",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5887,14 +5887,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "配方后 $4 - (x-1)^2$ 适合选用哪一类三角代换？",
-                "prompt_zh": "配方后 $4 - (x-1)^2$ 适合选用哪一类三角代换？",
+                "text_zh": "若要用 $1-\\sin^2 t=\\cos^2t$ 把 $4-(x-1)^2$ 化成 $4\\cos^2t$，怎样代换？",
+                "prompt_zh": "若要用 $1-\\sin^2 t=\\cos^2t$ 把 $4-(x-1)^2$ 化成 $4\\cos^2t$，怎样代换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x - 1 = 2\\sin t$（对应 $a^2 - u^2$ 型）",
-                  "$x - 1 = 2\\tan t$（对应 $a^2 + u^2$ 型）"
+                  "$x - 1 = 2\\sin t$",
+                  "$x - 1 = 2\\tan t$"
                 ],
-                "sub_expected": "$x - 1 = 2\\sin t$（对应 $a^2 - u^2$ 型）",
+                "sub_expected": "$x - 1 = 2\\sin t$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10850,14 +10850,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "积分 $\\int \\frac{A}{x-{a}}\\,dx$ 时必须注意哪一写法细节？",
-              "prompt_zh": "积分 $\\int \\frac{A}{x-{a}}\\,dx$ 时必须注意哪一写法细节？",
+              "text_zh": "在 $x<{a}$ 与 $x>{a}$ 两个区间上分别积分 $A/(x-{a})$，哪一种写法在两边都适用？",
+              "prompt_zh": "在 $x<{a}$ 与 $x>{a}$ 两个区间上分别积分 $A/(x-{a})$，哪一种写法在两边都适用？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "写作 $A\\ln|x-{a}| + C$（对数真数加绝对值并加 $+C$）",
-                "直接写 $A\\ln(x-{a})$"
+                "$A\\ln|x-{a}|+C$，两边的常数可分别选取",
+                "$A\\ln(x-{a})+C$，两边的常数须相同"
               ],
-              "sub_expected": "写作 $A\\ln|x-{a}| + C$（对数真数加绝对值并加 $+C$）",
+              "sub_expected": "$A\\ln|x-{a}|+C$，两边的常数可分别选取",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11108,14 +11108,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算 $\\int \\frac{dx}{x^2 + {b}^2}$ 时，反正切前面的系数是什么？",
-              "prompt_zh": "计算 $\\int \\frac{dx}{x^2 + {b}^2}$ 时，反正切前面的系数是什么？",
+              "text_zh": "将 $\\int dx/(x^2+{b}^2)$ 写成 $K\\arctan(x/{b})+C$，应取哪一个系数？",
+              "prompt_zh": "将 $\\int dx/(x^2+{b}^2)$ 写成 $K\\arctan(x/{b})+C$，应取哪一个系数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{{b}}$（再乘分子 $\\textstyle {b}$ 恰约成 $1$）",
-                "$1$（再乘分子 $\\textstyle {b}$ 得 $\\textstyle {b}$）"
+                "$K=1/{b}$，抵消求导产生的分子 ${b}$",
+                "$K=1$，求导后分子本来就是一"
               ],
-              "sub_expected": "$\\frac{1}{{b}}$（再乘分子 $\\textstyle {b}$ 恰约成 $1$）",
+              "sub_expected": "$K=1/{b}$，抵消求导产生的分子 ${b}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11278,14 +11278,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "不可约二次因式 $x^2+px+q$ 拆部分分式时，分子必须设为？",
-                "prompt_zh": "不可约二次因式 $x^2+px+q$ 拆部分分式时，分子必须设为？",
+                "text_zh": "在实部分分式分解中，对不可约二次因式 $x^2+px+q$ 应如何预设一般分子？",
+                "prompt_zh": "在实部分分式分解中，对不可约二次因式 $x^2+px+q$ 应如何预设一般分子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一次式 $Ax + B$（不能只设常数 $A$）",
-                  "只需设常数 $A$"
+                  "设 $Ax+B$，允许 $A=0$",
+                  "只设常数，因为分母没有实根"
                 ],
-                "sub_expected": "一次式 $Ax + B$（不能只设常数 $A$）",
+                "sub_expected": "设 $Ax+B$，允许 $A=0$",
                 "sub_checker": "check_closed_choice"
               },
               {

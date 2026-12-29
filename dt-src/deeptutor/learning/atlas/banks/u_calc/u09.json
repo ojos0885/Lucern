@@ -10437,10 +10437,10 @@
               "prompt_zh": "求 $\\frac{\\partial u}{\\partial x}$ 时，对方程组两端关于 $x$ 求偏导应把 $y$ 视为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "常数（故 $y$ 对 $x$ 的偏导为 $0$）",
-                "$x$ 的函数"
+                "固定 $y$，取 $\\partial y/\\partial x=0$",
+                "令 $y$ 随 $x$ 变化，将 $dy/dx$ 一并带入"
               ],
-              "sub_expected": "常数（故 $y$ 对 $x$ 的偏导为 $0$）",
+              "sub_expected": "固定 $y$，取 $\\partial y/\\partial x=0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10734,14 +10734,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "正变换雅可比与反变换雅可比的乘积恒等于？",
-              "prompt_zh": "正变换雅可比与反变换雅可比的乘积恒等于？",
+              "text_zh": "在正变换可微且有可微逆变换处，正反两个雅可比行列式在对应点的乘积为多少？",
+              "prompt_zh": "在正变换可微且有可微逆变换处，正反两个雅可比行列式在对应点的乘积为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（当 $J \\neq 0$ 时互为倒数）",
-                "$0$"
+                "为一，复合变换的导数矩阵为单位阵",
+                "为零，反变换会抵消全部坐标增量"
               ],
-              "sub_expected": "$1$（当 $J \\neq 0$ 时互为倒数）",
+              "sub_expected": "为一，复合变换的导数矩阵为单位阵",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11970,10 +11970,10 @@
               "prompt_zh": "在点 $P({a}, {b}, 1)$ 处该曲线的法平面方程是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$（即 $\\textstyle {b}x - {a}y = 0$）",
+                "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
                 "$2\\cdot {a}(x-{a}) + 2\\cdot {b}(y-{b}) + 2(z-1) = 0$"
               ],
-              "sub_expected": "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$（即 $\\textstyle {b}x - {a}y = 0$）",
+              "sub_expected": "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12405,10 +12405,10 @@
                 "prompt_zh": "点 $(1, 2, 3)$ 是否在椭球面 $x^2 + 2y^2 + 3z^2 = 6$ 上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不在！（$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程）",
-                  "在曲面上"
+                  "不在，左侧代入后得到 $1+8+27=36$",
+                  "在，三个坐标之和为 $1+2+3=6$"
                 ],
-                "sub_expected": "不在！（$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程）",
+                "sub_expected": "不在，左侧代入后得到 $1+8+27=36$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13552,14 +13552,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "函数 $u$ 在点 $(1,1)$ 处沿所有方向中最大的方向导数等于什么？",
-              "prompt_zh": "函数 $u$ 在点 $(1,1)$ 处沿所有方向中最大的方向导数等于什么？",
+              "text_zh": "回到原题中的 $u(x,y)={a}x^2+{b}y$，在 $(1,1)$ 处沿各单位方向的方向导数最大值是多少？",
+              "prompt_zh": "回到原题中的 $u(x,y)={a}x^2+{b}y$，在 $(1,1)$ 处沿各单位方向的方向导数最大值是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$（沿梯度方向取得）",
-                "等于 $0$"
+                "$\\sqrt{({gx})^2+({gy})^2}$，取梯度的模长",
+                "$0$，取与梯度正交方向上的导数"
               ],
-              "sub_expected": "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$（沿梯度方向取得）",
+              "sub_expected": "$\\sqrt{({gx})^2+({gy})^2}$，取梯度的模长",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14206,14 +14206,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若在某驻点处 $AC - B^2 < 0$，该驻点是？",
-              "prompt_zh": "若在某驻点处 $AC - B^2 < 0$，该驻点是？",
+              "text_zh": "设函数在驻点附近二阶连续可微，$A=f_{xx}, B=f_{xy}, C=f_{yy}$。若该点 $AC-B^2<0$，如何分类？",
+              "prompt_zh": "设函数在驻点附近二阶连续可微，$A=f_{xx}, B=f_{xy}, C=f_{yy}$。若该点 $AC-B^2<0$，如何分类？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "鞍点（不是极值点）",
-                "极小值点"
+                "鞍点，二次项能取正值也能取负值",
+                "极小值点，二次项沿任意非零方向都为正"
               ],
-              "sub_expected": "鞍点（不是极值点）",
+              "sub_expected": "鞍点，二次项能取正值也能取负值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14337,10 +14337,10 @@
                 "prompt_zh": "驻点 $(0, 0)$ 处 $A=0, B=-3, C=0$，$AC - B^2 = -9 < 0$ 说明 $(0,0)$ 是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "鞍点（非极值点）",
-                  "极大值点"
+                  "鞍点，混合项在不同方向可以变号",
+                  "极大值点，混合项在各个方向都非正"
                 ],
-                "sub_expected": "鞍点（非极值点）",
+                "sub_expected": "鞍点，混合项在不同方向可以变号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15690,14 +15690,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若题目改为在闭圆盘 $x^2 + y^2 \\le {r2}$ 上求最值，除了用拉格朗日法查边界圆周外，还必须查什么？",
-              "prompt_zh": "若题目改为在闭圆盘 $x^2 + y^2 \\le {r2}$ 上求最值，除了用拉格朗日法查边界圆周外，还必须查什么？",
+              "text_zh": "若把等式约束改为包含圆周的闭圆盘，检查过边界后，还要排查哪些最值候选点？",
+              "prompt_zh": "若把等式约束改为包含圆周的闭圆盘，检查过边界后，还要排查哪些最值候选点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须同时排查区域内部的无条件驻点（本题内部无驻点，故最值仍在边界上）",
-                "只需查内部驻点即可"
+                "还要检验内部是否有无约束驻点",
+                "只看边界，无须检验内部驻点"
               ],
-              "sub_expected": "必须同时排查区域内部的无条件驻点（本题内部无驻点，故最值仍在边界上）",
+              "sub_expected": "还要检验内部是否有无约束驻点",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15778,10 +15778,10 @@
                 "prompt_zh": "为什么本题优化目标取距离平方 $x^2+y^2+z^2$ 而非直接取 $\\sqrt{x^2+y^2+z^2}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平方后去掉根号求导更简洁且最值点位置完全一致（最后看清题目问的是距离还是距离平方！）",
-                  "两者最小值数值也相等"
+                  "距离非负，平方严格递增并保留最小值点",
+                  "平方会保留最小距离的数值，无需区分单位"
                 ],
-                "sub_expected": "平方后去掉根号求导更简洁且最值点位置完全一致（最后看清题目问的是距离还是距离平方！）",
+                "sub_expected": "距离非负，平方严格递增并保留最小值点",
                 "sub_checker": "check_closed_choice"
               },
               {

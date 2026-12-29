@@ -853,14 +853,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么圆周方程 $x^2+y^2={R2}$ 可以直接代入第一型曲线积分被积函数，却绝不能直接代入圆盘二重积分 $\\iint_{x^2+y^2\\le {R2}} (x^2+y^2)\\,d\\sigma$？",
-              "prompt_zh": "为什么圆周方程 $x^2+y^2={R2}$ 可以直接代入第一型曲线积分被积函数，却绝不能直接代入圆盘二重积分 $\\iint_{x^2+y^2\\le {R2}} (x^2+y^2)\\,d\\sigma$？",
+              "text_zh": "为什么圆周上关于距离平方的等式不能直接用于整个圆盘上被积函数 $x^2+y^2$ 的化简？",
+              "prompt_zh": "为什么圆周上关于距离平方的等式不能直接用于整个圆盘上被积函数 $x^2+y^2$ 的化简？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点（内部 $x^2+y^2 < {R2}$）",
-                "两者都可以直接代入"
+                "圆内点到圆心的距离平方严格小于半径平方",
+                "圆内各点和圆周上各点到圆心的距离平方相同"
               ],
-              "sub_expected": "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点（内部 $x^2+y^2 < {R2}$）",
+              "sub_expected": "圆内点到圆心的距离平方严格小于半径平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -984,10 +984,10 @@
                 "prompt_zh": "圆周 $x^2 + y^2 = 9$ 的周长是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6\\pi$（半径 $R=3$）",
-                  "$18\\pi$"
+                  "$6\\pi$，半径是三",
+                  "$18\\pi$，半径是九"
                 ],
-                "sub_expected": "$6\\pi$（半径 $R=3$）",
+                "sub_expected": "$6\\pi$，半径是三",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1678,14 +1678,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "起点是 $A(2,4)$、终点是 $B(0,0)$，定积分下限和上限分别是？",
-                "prompt_zh": "起点是 $A(2,4)$、终点是 $B(0,0)$，定积分下限和上限分别是？",
+                "text_zh": "以 $x$ 作参数，沿抛物线从 $A(2,4)$ 走到 $B(0,0)$，若不另加负号，积分限怎么写？",
+                "prompt_zh": "以 $x$ 作参数，沿抛物线从 $A(2,4)$ 走到 $B(0,0)$，若不另加负号，积分限怎么写？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "下限 $2$、上限 $0$（绝不能擅自改写成从 $0$ 到 $2$！）",
+                  "下限 $2$、上限 $0$",
                   "下限 $0$、上限 $2$"
                 ],
-                "sub_expected": "下限 $2$、上限 $0$（绝不能擅自改写成从 $0$ 到 $2$！）",
+                "sub_expected": "下限 $2$、上限 $0$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3478,10 +3478,10 @@
               "prompt_zh": "补线 $L_1$（$y=0, dy=0$，$x$ 从 $-{R}$ 到 $\\textstyle {R}$）上的积分 $\\int_{L_1} x^3\\,dx$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（奇函数在对称区间 $[-{R}, {R}]$ 上积分为零）",
-                "$2\\cdot {R}^4$"
+                "$0$，关于原点对称的两段贡献相消",
+                "$2\\cdot {R}^4$，直接相加两个端点的四次方"
               ],
-              "sub_expected": "$0$（奇函数在对称区间 $[-{R}, {R}]$ 上积分为零）",
+              "sub_expected": "$0$，关于原点对称的两段贡献相消",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4197,14 +4197,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "题干给定的 $L$ 是顺时针（负向）还是逆时针（正向）？",
-                "prompt_zh": "题干给定的 $L$ 是顺时针（负向）还是逆时针（正向）？",
+                "text_zh": "对比标准逆时针小圆，题中顺时针走一周的 $L$ 应如何确定环流符号？",
+                "prompt_zh": "对比标准逆时针小圆，题中顺时针走一周的 $L$ 应如何确定环流符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "顺时针（负向），故最终应取相反数",
-                  "逆时针（正向）"
+                  "绕数为负一，环流取相反数",
+                  "绕数为正一，环流保持同号"
                 ],
-                "sub_expected": "顺时针（负向），故最终应取相反数",
+                "sub_expected": "绕数为负一，环流取相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4781,10 +4781,10 @@
               "prompt_zh": "若小圆 $L'$ 仅包围 $P_1(1,0)$ 而不包围 $P_2(-1,0)$，则第二项在 $L'$ 上的积分等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$）",
-                "$2\\pi {b}$"
+                "为零，第二个奇点在小圆外，圆内满足 $Q_x=P_y$",
+                "为 $2\\pi\\cdot {b}$，只要围住一个奇点就要计入两项"
               ],
-              "sub_expected": "$0$（$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$）",
+              "sub_expected": "为零，第二个奇点在小圆外，圆内满足 $Q_x=P_y$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6002,14 +6002,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在起点 $(1, 0)$ 处 $u(1, 0)$ 等于多少？",
-                "prompt_zh": "在起点 $(1, 0)$ 处 $u(1, 0)$ 等于多少？",
+                "text_zh": "取势函数常数项为零，起点 $(1,0)$ 对应的函数值是多少？",
+                "prompt_zh": "取势函数常数项为零，起点 $(1,0)$ 对应的函数值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$（切勿漏减！）",
-                  "$0$"
+                  "为一，$x^3$ 的贡献仍然保留",
+                  "为零，令 $y=0$ 后所有项均消失"
                 ],
-                "sub_expected": "$1$（切勿漏减！）",
+                "sub_expected": "为一，$x^3$ 的贡献仍然保留",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6700,10 +6700,10 @@
                 "prompt_zh": "投影到 $xOy$ 面转为极坐标后，被积式 $z\\,dS$ 变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$（$z=r$ 再乘极坐标雅可比 $r$！）",
+                  "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$",
                   "$\\sqrt{2}\\,r\\,dr\\,d\\theta$"
                 ],
-                "sub_expected": "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$（$z=r$ 再乘极坐标雅可比 $r$！）",
+                "sub_expected": "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8091,14 +8091,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若曲面 $\\Sigma$ 是平行于 $z$ 轴的竖直圆柱面，则 $\\iint_\\Sigma R\\,dx\\,dy$ 恒等于多少？",
-              "prompt_zh": "若曲面 $\\Sigma$ 是平行于 $z$ 轴的竖直圆柱面，则 $\\iint_\\Sigma R\\,dx\\,dy$ 恒等于多少？",
+              "text_zh": "对轴线平行于 $z$ 轴的竖直圆柱侧面，若 $R$ 连续，第二型曲面积分 $\\iint_\\Sigma R\\,dx\\,dy$ 等于什么？",
+              "prompt_zh": "对轴线平行于 $z$ 轴的竖直圆柱侧面，若 $R$ 连续，第二型曲面积分 $\\iint_\\Sigma R\\,dx\\,dy$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（在 $xOy$ 面上投影退化为一维曲线，面积为零）",
-                "等于圆柱侧面积"
+                "为零，侧面法向的竖直分量为零",
+                "为侧面积，竖直分量处处为一"
               ],
-              "sub_expected": "$0$（在 $xOy$ 面上投影退化为一维曲线，面积为零）",
+              "sub_expected": "为零，侧面法向的竖直分量为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10894,10 +10894,10 @@
               "prompt_zh": "本例中底面 $z = 0$（已含在 $\\Sigma$ 内）的通量 $\\iint z\\,dx\\,dy$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（底面上 $z = 0$）",
-                "$({cap_c})\\pi$"
+                "为零，底面上的被积因子 $z$ 恒为零",
+                "为 ${h}$ 乘圆盘面积，底面与顶盖通量相等"
               ],
-              "sub_expected": "$0$（底面上 $z = 0$）",
+              "sub_expected": "为零，底面上的被积因子 $z$ 恒为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11938,10 +11938,10 @@
               "prompt_zh": "因为从 $z$ 轴正向看 $\\Gamma$ 为逆时针，由右手法则平面片 $\\Sigma: z = x+y+1$ 应取哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "上侧（法向量 $(-1, -1, +1)$，第三分量为正）",
-                "下侧"
+                "上侧，可取法向量 $(-1,-1,1)$",
+                "下侧，可取法向量 $(1,1,-1)$"
               ],
-              "sub_expected": "上侧（法向量 $(-1, -1, +1)$，第三分量为正）",
+              "sub_expected": "上侧，可取法向量 $(-1,-1,1)$",
               "sub_checker": "check_closed_choice"
             },
             {

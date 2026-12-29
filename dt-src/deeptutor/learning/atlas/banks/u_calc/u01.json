@@ -511,10 +511,10 @@
               "prompt_zh": "偶次根式 $\\sqrt{u - {a}}$ 要求 $u$ 满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$u \\ge {a}$（包含端点）",
-                "$u > {a}$（不含端点）"
+                "$u \\ge {a}$",
+                "$u > {a}$"
               ],
-              "sub_expected": "$u \\ge {a}$（包含端点）",
+              "sub_expected": "$u \\ge {a}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15495,10 +15495,10 @@
               "prompt_zh": "可去间断点属于第几类间断点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第一类间断点（左右极限均存在且相等）",
-                "第二类间断点"
+                "第一类，左右极限相等且有限",
+                "第二类，至少一个单侧极限不为有限数"
               ],
-              "sub_expected": "第一类间断点（左右极限均存在且相等）",
+              "sub_expected": "第一类，左右极限相等且有限",
               "sub_checker": "check_closed_choice"
             },
             {

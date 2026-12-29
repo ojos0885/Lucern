@@ -2586,10 +2586,10 @@
                 "prompt_zh": "过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条（$t=2$ 与 $t=-2$）",
-                  "只有一条"
+                  "两条，切点横坐标分别为 $2$ 和 $-2$",
+                  "一条，只有横坐标为 $2$ 的切点"
                 ],
-                "sub_expected": "两条（$t=2$ 与 $t=-2$）",
+                "sub_expected": "两条，切点横坐标分别为 $2$ 和 $-2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8974,14 +8974,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "此处为什么不能忽略 $(y')^2$？",
-                "prompt_zh": "此处为什么不能忽略 $(y')^2$？",
+                "text_zh": "对 $(1-y)y'=1$ 再求导时，乘积法则中的 $(y')^2$ 在原点有何贡献？",
+                "prompt_zh": "对 $(1-y)y'=1$ 再求导时，乘积法则中的 $(y')^2$ 在原点有何贡献？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "忽略 $(y')^2$ 会误得 $y''(0)=0$",
-                  "因为 $y'(0)=0$"
+                  "贡献为一，因为 $y'(0)=1$",
+                  "贡献为零，因为 $y(0)=0$"
                 ],
-                "sub_expected": "忽略 $(y')^2$ 会误得 $y''(0)=0$",
+                "sub_expected": "贡献为一，因为 $y'(0)=1$",
                 "sub_checker": "check_closed_choice"
               },
               {
