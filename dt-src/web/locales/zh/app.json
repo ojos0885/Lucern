@@ -11404,6 +11404,8 @@
   "reviewWorkbench.history.verdict.hinted": "提示后做对",
   "reviewWorkbench.history.verdict.independent": "独立做对",
   "reviewWorkbench.history.verdict.revealed": "查看解析",
+  "reviewWorkbench.history.verdict.self_report": "自评",
+  "reviewWorkbench.history.verdict.ungraded": "未评分",
   "reviewWorkbench.history.verdict.wrong": "答错",
   "reviewWorkbench.history.verdictLabel": "判定筛选",
   "reviewWorkbench.recap.focusedPractice": "专项练习已结束，常规复习时间不变。",

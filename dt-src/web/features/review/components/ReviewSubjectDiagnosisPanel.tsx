@@ -36,6 +36,7 @@ import {
   type SubjectOverviewNode,
   type SubjectsOverviewResponse,
 } from "../transport/review-workbench-api";
+import { historyVerdictLabel } from "../model/history-verdict";
 import { STEM_GRADE_BAND_ORDER } from "../model/review-scope";
 import {
   deriveKcConfidence,
@@ -1822,7 +1823,7 @@ export function ReviewSubjectDiagnosisPanel({
                                               <span>{`#${item.entry_id}`}</span>
                                               {item.verdict_badge ? (
                                                 <span className="text-[var(--foreground-secondary)]">
-                                                  {item.verdict_badge}
+                                                  {historyVerdictLabel(item.verdict_badge, t)}
                                                 </span>
                                               ) : null}
                                             </button>

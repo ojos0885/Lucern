@@ -22,6 +22,7 @@ import {
   type PracticeHistoryAttemptItem,
   type PracticeHistorySessionRun,
 } from "../transport/review-workbench-api";
+import { historyVerdictLabel } from "../model/history-verdict";
 import { toApiScopeFilterParams, type ReviewScope } from "../model/review-scope";
 
 export interface PracticeHistoryTimelineProps {
@@ -400,7 +401,7 @@ export function PracticeHistoryTimeline({
                       />
                     ) : null}
                     <span className="font-medium text-[var(--foreground)]">
-                      {item.verdict_badge}
+                      {historyVerdictLabel(item.verdict_badge, t)}
                     </span>
                     {(item.subject_name || item.module_name || item.kc_label) && (
                       <span>
@@ -412,7 +413,7 @@ export function PracticeHistoryTimeline({
                         />
                       </span>
                     )}
-                    {item.is_cram && (
+                    {item.is_cram && item.verdict_badge !== "cram" && (
                       <span className="font-medium text-[var(--warning)]">
                         {`· ${t("reviewWorkbench.history.cramBadge")}`}
                       </span>

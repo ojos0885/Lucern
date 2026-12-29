@@ -49,6 +49,7 @@ const labels: Record<string, [string, string]> = {
   learning_journal: ['Learning journal', '学习日志'],
   files: ['File library', '文件库'],
   knowledge_bases: ['Knowledge bases', '知识库'],
+  doc_hub: ['Shared document content', '共享文档内容'],
   parse_cache: ['Document cache', '文档解析缓存'],
   outputs: ['Generated outputs', '生成产物'],
   presentations: ['Presented files', '已展示文件'],

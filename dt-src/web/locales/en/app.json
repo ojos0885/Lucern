@@ -11404,6 +11404,8 @@
   "reviewWorkbench.history.verdict.hinted": "Hinted",
   "reviewWorkbench.history.verdict.independent": "Independent",
   "reviewWorkbench.history.verdict.revealed": "Revealed",
+  "reviewWorkbench.history.verdict.self_report": "Self-assessed",
+  "reviewWorkbench.history.verdict.ungraded": "Ungraded",
   "reviewWorkbench.history.verdict.wrong": "Wrong",
   "reviewWorkbench.history.verdictLabel": "Verdict filter",
   "reviewWorkbench.recap.focusedPractice": "Focused practice complete. Your regular review schedule is unchanged.",
