@@ -157,15 +157,17 @@ function LabPageContent() {
     const request = ++statusRequest.current;
     try {
       const status = await getLabRuntimeStatus();
-      if (request !== statusRequest.current) return;
+      if (request !== statusRequest.current) return false;
       setOfflineAvailable(status.local_pyodide_hint);
       setPressureLevel(status.pressure_level);
       if (status.pressure_level === "CRITICAL" || status.pressure_level === "SUSPENDED") {
         abortCurrentPyodideRun();
         resetPyodideWorker();
       }
+      return true;
     } catch {
       // Retain the last measured pressure when the service is unavailable.
+      return false;
     }
   }, []);
   useEffect(() => () => { statusRequest.current++; }, []);

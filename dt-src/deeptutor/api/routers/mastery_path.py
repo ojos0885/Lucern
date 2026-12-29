@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager, contextmanager, suppress
 import html
 import json
 import os
@@ -1708,15 +1708,52 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
     user_token = await ws_require_auth(ws)
     if user_token is ws_auth_failed:
         return
-    await ws.accept()
     send_lock = asyncio.Lock()
     subscription = None
     forward_task: asyncio.Task | None = None
     cursor = 0
 
+    @contextmanager
+    def transport():
+        # Only socket I/O belongs here. A failed event read must remain visible.
+        try:
+            yield
+        except OSError as exc:  # ASGI closed-connection errors, including ClientDisconnected
+            raise WebSocketDisconnect(code=1006) from exc
+        except RuntimeError as exc:
+            message = str(exc)
+            if not message.startswith(
+                (
+                    'Cannot call "send" once a close message has been sent',
+                    'Cannot call "receive" once a disconnect message has been received',
+                    "Unexpected ASGI message 'websocket.send', after sending 'websocket.close'",
+                )
+            ):
+                raise
+            raise WebSocketDisconnect(code=1006) from exc
+
     async def send(payload: dict) -> None:
         async with send_lock:
-            await ws.send_json(payload)
+            with transport():
+                await ws.send_json(payload)
+
+    async def receive() -> dict:
+        if forward_task is None:
+            return await ws.receive_json()
+        # A background send can discover a disconnect before ASGI delivers
+        # websocket.disconnect. Do not leave its subscription waiting for input.
+        reader = asyncio.create_task(ws.receive_json())
+        try:
+            done, _ = await asyncio.wait(
+                (reader, forward_task), return_when=asyncio.FIRST_COMPLETED
+            )
+            if forward_task in done:
+                # stop_forwarding retrieves the sender's exception, if any.
+                raise WebSocketDisconnect()
+            return reader.result()
+        finally:
+            reader.cancel()
+            await asyncio.gather(reader, return_exceptions=True)
 
     async def stop_forwarding() -> None:
         nonlocal subscription, forward_task
@@ -1725,7 +1762,7 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
             subscription = None
         if forward_task is not None:
             forward_task.cancel()
-            with suppress(asyncio.CancelledError):
+            with suppress(asyncio.CancelledError, WebSocketDisconnect):
                 await forward_task
             forward_task = None
 
@@ -1756,11 +1793,11 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
             )
 
     try:
+        with transport():
+            await ws.accept()
         while True:
-            try:
-                message = await ws.receive_json()
-            except WebSocketDisconnect:
-                break
+            with transport():
+                message = await receive()
             message_type = str(message.get("type") or "").strip()
             if message_type != "subscribe":
                 await send({"type": "error", "content": "Expected a subscribe message"})
@@ -1812,9 +1849,13 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
                 }
             )
             forward_task = asyncio.create_task(forward(path_id, store))
+    except WebSocketDisconnect:
+        pass
     finally:
-        await stop_forwarding()
-        reset_current_user(user_token)
+        try:
+            await stop_forwarding()
+        finally:
+            reset_current_user(user_token)
 
 
 @router.get(

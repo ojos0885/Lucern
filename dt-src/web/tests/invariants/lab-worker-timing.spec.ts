@@ -70,6 +70,70 @@ afterEach(() => {
 });
 
 describe("lab worker budgets", () => {
+  it("times a lost handshake, removes it and retries with a new channel", async () => {
+    vi.useFakeTimers();
+    const stages: PyodideStageEvent[] = [];
+    const failed = runPyodideCode(code, { onStage: step => stages.push(step) });
+    await vi.advanceTimersByTimeAsync(1);
+    const first = document.querySelector("iframe")!;
+    expect(first.getAttribute("sandbox")).toBe("allow-scripts");
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(await failed).toMatchObject({ ok: false, elapsedMs: 8000 });
+    expect(stages.at(-1)?.stage).toBe("error");
+    expect(first.isConnected).toBe(false);
+    expect(getPyodideKernelState().status).toBe("idle");
+
+    const { result } = sandbox(1, 1, 1);
+    await vi.advanceTimersByTimeAsync(80);
+    expect(await result).toMatchObject({ ok: true, result: "4" });
+    const second = document.querySelector("iframe")!;
+    expect(second.srcdoc).not.toBe(first.srcdoc);
+    expect(second.getAttribute("sandbox")).toBe("allow-scripts");
+  });
+
+  it("releases a pending handshake immediately, even before the worker is active", async () => {
+    vi.useFakeTimers();
+    const waiting = runPyodideCode(code);
+    await vi.advanceTimersByTimeAsync(5);
+    resetPyodideWorker();
+    const { result } = sandbox(1, 1, 1);
+    await vi.advanceTimersByTimeAsync(80);
+    expect((await waiting).error).toMatch(/cancelled/);
+    expect(await result).toMatchObject({ ok: true });
+    await vi.advanceTimersByTimeAsync(8100);
+    expect(getPyodideKernelState().status).toBe("ready");
+    expect(document.querySelectorAll("iframe")).toHaveLength(1);
+  });
+
+  it("isolates an independent failed iframe from a warm interactive kernel", async () => {
+    vi.useFakeTimers();
+    const { result } = sandbox(1, 1, 1);
+    await vi.advanceTimersByTimeAsync(80);
+    expect(await result).toMatchObject({ ok: true });
+    const warm = document.querySelector("iframe");
+    vi.restoreAllMocks();
+    const independent = runPyodideCode(code, { fresh: true });
+    await vi.advanceTimersByTimeAsync(8010);
+    expect((await independent).error).toMatch(/failed to initialize/);
+    expect(document.querySelectorAll("iframe")).toHaveLength(1);
+    expect(warm?.isConnected).toBe(true);
+    expect(getPyodideKernelState().status).toBe("ready");
+  });
+
+  it("clears the listener and timer after a synchronous iframe mounting error", async () => {
+    vi.useFakeTimers();
+    const listen = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    vi.spyOn(document.body, "appendChild").mockImplementationOnce(() => {
+      throw new Error("Cannot mount");
+    });
+    expect((await runPyodideCode(code)).error).toBe("Cannot mount");
+    const listener = listen.mock.calls.find(([type]) => type === "message")?.[1];
+    expect(listener).toBeDefined();
+    expect(remove).toHaveBeenCalledWith("message", listener);
+    expect(getPyodideKernelState().status).toBe("idle");
+  });
+
   it("allows a long download and initialization before a two-second script", async () => {
     vi.useFakeTimers();
     const { result, steps, calls } = sandbox(18000, 16000, 2000);

@@ -488,7 +488,7 @@ export function StemAtlasCatalogPanel({
                     <article
                       key={subject.subjectId}
                       data-testid={`stem-subject-card-${subject.subjectId}`}
-                      className="flex flex-col justify-between gap-3 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-4 transition-colors hover:border-primary/35"
+                      className="flex flex-col gap-3 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-4 transition-colors hover:border-primary/35"
                     >
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex items-start gap-2.5">
@@ -514,7 +514,7 @@ export function StemAtlasCatalogPanel({
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                         {existing ? (() => {
                           const targetWsId =
                             existing.content_workspace_id ?? activeWorkspaceId();

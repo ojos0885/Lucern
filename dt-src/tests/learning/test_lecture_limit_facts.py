@@ -87,7 +87,11 @@ async def test_no_retry_or_contradiction_in_local_integral_walkthrough():
     board = "\n".join(
         b.markdown for frame in deck.frames for b in frame.blocks if b.kind == "board_markdown"
     )
-    assert r"\frac{1}{4}" in board and "驻点" not in board
+    check = deck.frames[-1].quick_check
+    assert check and check.expected_answer_canonical == "1/4"
+    assert r"\to \frac{1}{4}" in check.solution_markdown
+    assert r"\frac{1}{4}" not in board and "驻点" not in board
+    assert "驻点" not in check.solution_markdown
     assert "不是 0/0" not in board and "不再是" not in board
     assert r"\int_0^x \left(t^{3}\right)\,dt=" in board
     assert "分母的导数" in board and "去心邻域" in board

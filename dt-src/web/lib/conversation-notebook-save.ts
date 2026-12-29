@@ -4,9 +4,18 @@ import type { MessageItem } from "@/features/chat/ChatStateAdapter";
 import { plainTextPreview } from "@/lib/chat-outline";
 import { plainMathLabel } from "@/lib/session-title";
 
+/** Only remove disclosure markup in labels. Save the original transcript verbatim. */
+export function notebookPreview(text: string): string {
+  return plainMathLabel(withoutFoldTags(text).replace(/\s+/g, " ").trim());
+}
+
+function withoutFoldTags(text: string): string {
+  return text.replace(/<\/?(?:details|summary)\b[^<>]*>/gi, " ");
+}
+
 /** Convert complete formulas before taking a short, editable title. */
 export function notebookTitle(text: string, length = 80): string {
-  const singleLineMath = text.replace(/\\\[[\s\S]*?\\\]|\$\$[^$]+\$\$/g, (math) =>
+  const singleLineMath = withoutFoldTags(text).replace(/\\\[[\s\S]*?\\\]|\$\$[^$]+\$\$/g, (math) =>
     math.replace(/\s+/g, " "),
   );
   return plainTextPreview(plainMathLabel(singleLineMath), length);

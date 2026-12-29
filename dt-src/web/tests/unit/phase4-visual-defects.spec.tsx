@@ -92,6 +92,22 @@ describe("Phase 4 Stage 4.2 visual defect regressions", () => {
     expect(appEn["pedagogy.stem.catalogTitle"]).not.toContain("9-Subject");
   });
 
+  it.each([
+    ["\\dfrac13", "1/3"],
+    ["\\dfrac00", "0/0"],
+    ["\\frac12", "1/2"],
+    ["\\tfrac{1}2", "1/2"],
+    ["\\dfrac1{x+1}", "1/(x+1)"],
+    ["\\frac a b", "a/b"],
+    ["x\\ne0", "x ≠ 0"],
+    ["x\\sin x", "x sin x"],
+    ["2\\cos{t}", "2 cos t"],
+    ["\\chi^2", "χ²"],
+    ["\\fraction", "fraction"],
+  ])("keeps token boundaries in labels for %s", (tex, expected) => {
+    expect(stripMathDelimitersToPlainText(tex)).toBe(expected);
+  });
+
   it("converts LaTeX delimiters and operators like \\mid to clean plain text without $ or Amid", () => {
     expect(
       stripMathDelimitersToPlainText("条件概率与全概率公式 $P(A\\mid B)$"),

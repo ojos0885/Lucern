@@ -320,6 +320,7 @@ export const SETTINGS_ALIASES: Record<string, string> = {
   overview: "general",
   chat: "starters",
   learning: "starters",
+  preferences: "starters",
   "learning-progress": "progress",
   agents: "labs",
   "document-parsing": "knowledge",

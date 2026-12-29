@@ -49,6 +49,40 @@ afterEach(() => {
 });
 
 describe("P0-B: CausalDependencyTree KaTeX rendering & zero formula truncation", () => {
+  it("keeps both branches of an unlabelled tree in view beside the pinned lab", () => {
+    const spec: CausalDependencyTreeSpec = {
+      kind: "causal_dependency_tree",
+      title_zh: "虚拟筛查记录",
+      orientation: "top_down",
+      nodes: ["一万人", "患病 100", "未患病 9900", "真阳性 95", "假阳性 99"].map(
+        (label, index) => ({
+          id: String(index),
+          label_zh: label,
+          symbol_latex: label,
+          role: "dependent" as const,
+          level: [0, 1, 1, 2, 2][index],
+        }),
+      ),
+      edges: [
+        { from: "0", to: "1" }, { from: "0", to: "2" },
+        { from: "1", to: "3" }, { from: "2", to: "4" },
+      ],
+    };
+    render(<CausalDependencyTree spec={spec} />);
+    const right = screen.getByTestId("wb-causal-node-2");
+    const canvas = right.parentElement!;
+    const width = parseFloat(canvas.style.width);
+    // 369 px viewport, 10 px padding and one border on each side.
+    expect(width).toBeLessThanOrEqual(347);
+    expect(canvas.querySelector("svg")?.getAttribute("width")).toBe(String(width));
+    expect(right).toHaveTextContent("未患病 9900");
+    for (const { id } of spec.nodes) {
+      const { left, width: box } = screen.getByTestId("wb-causal-node-" + id).style;
+      expect(parseFloat(left)).toBeGreaterThanOrEqual(0);
+      expect(parseFloat(left) + parseFloat(box)).toBeLessThanOrEqual(width);
+    }
+  });
+
   it("renders mixed prose + LaTeX formulas via KaTeX without slicing or leaving raw $/\\xi", () => {
     const spec: CausalDependencyTreeSpec = {
       kind: "causal_dependency_tree",

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { lectureHeading, lectureQuestionStem } from "@/features/whiteboard/model/lecture-question";
+import { lectureHeading, lectureQuestionStem, practiceQuestion } from "@/features/whiteboard/model/lecture-question";
 
 it("uses a complete title and preserves the original formula and method constraints", () => {
   const formula = "求极限 $\\lim_{x\\to0}\\frac{\\int_0^x t\\,dt}{x^2}$。";
@@ -19,6 +19,21 @@ it("uses a complete title and preserves the original formula and method constrai
   expect(lectureQuestionStem("求极限，不要用洛必达法则。只给提示。")).toBe("求极限，不要用洛必达法则。");
   expect(lectureQuestionStem("Find x. Prove uniqueness. Give me a hint.")).toBe("Find x. Prove uniqueness.");
   expect(lectureQuestionStem("给定 $x=1.25$，先求导，再取极限。")).toBe("给定 $x=1.25$，先求导，再取极限。");
+});
+
+it("separates an attempted answer from the original unsolved exercise", () => {
+  const expr = "\\lim_{x\\to0}\\frac{x\\sin x}{x^2}";
+  const followUp = "那用洛必达可以吗？我试试算出来是不是 1/3？";
+  const facts = { sympy_verified: true, computed_values: { kind: "power_limit" }, expressions: [expr] };
+  const empty = { sympy_verified: false, computed_values: {}, expressions: [] };
+  expect(practiceQuestion(followUp, facts, "参考结果 1/3")).toBe("$" + expr + "$");
+  expect(practiceQuestion(followUp, empty, "讨论极限")).toBe("");
+  expect(practiceQuestion("那用洛必达求 $" + expr + "$ 呢？", empty)).toBe("$" + expr + "$");
+  const exact = "不用洛必达法则，求 $" + expr + "$";
+  expect(practiceQuestion(exact + "。我算出来是 1/3。", facts)).toBe(exact);
+  expect(practiceQuestion("求 $x\\sin x$ 的导数。", empty)).toBe("求 $x\\sin x$ 的导数。");
+  expect(practiceQuestion("判断这个命题是不是正确。", empty)).toBe("判断这个命题是不是正确。");
+  expect(practiceQuestion("I got 3/7. Is that right?", empty, "I got 3/7")).toBe("");
 });
 
 it("keeps the controls in flow for every inline whiteboard host", () => {

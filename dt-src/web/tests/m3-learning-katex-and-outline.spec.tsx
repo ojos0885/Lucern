@@ -262,6 +262,23 @@ describe("M3 Live Bug #9 — ModuleOutline repeated expand/collapse DOM stabilit
 });
 
 describe("M3 Live Bug #10 — Unmocked KaTeX rendering in learning components", () => {
+  it("keeps symbolic topic names in the visible math and accessible button labels", () => {
+    const topic = makeMathTopic();
+    const unit = topic.map.modules[0];
+    unit.name = "假设检验体系（单/双总体、对偶性与 $\\chi^2$ 检验）";
+    unit.knowledge_points[0].name = "样本数 $n$ 与 $\\chi^2$";
+    render(<StudyOutline topic={topic} currentPointId="kp_2" collapsed={false} onToggleCollapsed={vi.fn()} />);
+    const toggle = screen.getByTestId("study-outline-module-toggle-mod_1");
+    const point = screen.getByTestId("study-outline-point-kp_1");
+    expect(toggle).toHaveAccessibleName(/对偶性与 χ² 检验/);
+    expect(point).toHaveAccessibleName(/样本数 n 与 χ²/);
+    for (const button of [point, toggle]) {
+      expect(button.getAttribute("aria-label")).not.toMatch(/[$\\]/);
+      const math = Array.from(button.querySelectorAll(".katex-html"), (el) => el.textContent);
+      expect(math).toContain("χ2");
+    }
+  });
+
   it("renders real .katex with zero .katex-error and zero raw $...$ source across ModuleOutline, StudyOutline, PrerequisiteGraph, LearningBoard, and SubjectCockpitBar", async () => {
     const topic = makeMathTopic();
     const targetPoint = topic.map.modules[0].knowledge_points[1];

@@ -13,7 +13,9 @@ const MATRIX_ENV_RE =
   /\\begin\{([a-zA-Z*]+)\}([\s\S]*?)\\end\{\1\}/g;
 
 // A script group in either operand must not turn division into juxtaposition.
-const FRAC_RE = /\\(?:d|t|c)?frac\s*\{((?:[^{}]|\{[^{}]*\})*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;
+// TeX also accepts one token per operand, e.g. \dfrac13 or \tfrac{1}2.
+const FRAC_RE =
+  /\\[dtc]?frac(?![a-zA-Z])\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|([a-zA-Z0-9]))\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|([a-zA-Z0-9]))/g;
 const BINOM_RE = /\\(?:t|d)?binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g;
 const SQRT_N_RE = /\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g;
 const SQRT_RE = /\\sqrt\s*\{([^{}]*)\}/g;
@@ -296,18 +298,20 @@ export function stripMathDelimitersToPlainText(
 
   // Replace symbol/function control sequences BEFORE unwrapping `\text{...}` so
   // boundaries like `\circ\text{C}` keep `\circ` separated from `C`.
-  out = out.replace(/\\([a-zA-Z]+)\b/g, (fullMatch, cmd: string, offset: number, full: string) => {
+  out = out.replace(/\\([a-zA-Z]+)(?![a-zA-Z])/g, (fullMatch, cmd: string, offset: number, full: string) => {
     if (STRUCTURAL_WRAPPER_RE.test(cmd)) {
       return fullMatch;
     }
-    if (cmd in SYMBOL_MAP) {
+    if (Object.hasOwn(SYMBOL_MAP, cmd)) {
       return SYMBOL_MAP[cmd];
     }
+    const prev = offset > 0 ? full[offset - 1] : "";
     if (NAMED_FUNCTIONS.has(cmd)) {
       const next = full[offset + cmd.length + 1] ?? "";
-      return next === "\\" || /[a-zA-Z0-9]/.test(next) ? `${cmd} ` : cmd;
+      const left = /[\p{Script=Latin}\p{Number}\p{Script=Greek})\]}]/u.test(prev) ? " " : "";
+      const right = next === "\\" || /[a-zA-Z0-9{]/.test(next) ? " " : "";
+      return left + cmd + right;
     }
-    const prev = offset > 0 ? full[offset - 1] : "";
     return /[a-zA-Z0-9)]/.test(prev) ? ` ${cmd}` : cmd;
   });
 
@@ -316,9 +320,9 @@ export function stripMathDelimitersToPlainText(
     const prev = out;
     out = out
       .replace(UNWRAP_CMD_RE, "$1")
-      .replace(FRAC_RE, (_m, num: string, den: string) => {
-        const left = wrapFracOperand(num);
-        const right = wrapFracOperand(den);
+      .replace(FRAC_RE, (_m, num, numToken, den, denToken) => {
+        const left = wrapFracOperand(num ?? numToken);
+        const right = wrapFracOperand(den ?? denToken);
         return `${left}/${right}`;
       })
       .replace(BINOM_RE, (_m, n: string, k: string) => `C(${n.trim()},${k.trim()})`)
@@ -333,7 +337,7 @@ export function stripMathDelimitersToPlainText(
   }
 
   // Strip any remaining bare wrapper names (without braces).
-  out = out.replace(/\\([a-zA-Z]+)\b/g, (_m, cmd: string) =>
+  out = out.replace(/\\([a-zA-Z]+)(?![a-zA-Z])/g, (_m, cmd: string) =>
     STRUCTURAL_WRAPPER_RE.test(cmd) ? "" : cmd,
   );
 

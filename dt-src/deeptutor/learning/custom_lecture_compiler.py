@@ -3114,60 +3114,25 @@ def _build_quick_check_from_facts(
             anchor_block_id=board_id,
         )
 
-    # Conceptual Socratic quick check (uses must_include_any so genuine student reflections pass)
+    # Offer a criterion for comparing the argument without auto-grading prose.
     return WhiteboardQuickCheckSpec(
         check_id=f"{frame_id}_qc_concept",
         kc_id=kc_id,
         question_zh=(
-            "10s reflection: In one phrase, what is the key condition or causal link in this step?"
+            "Which condition lets you take this step? What could fail without it?"
             if is_en
-            else "10 秒概念快检：用一句话说出这一步最关键的成立条件或因果关系："
+            else "这一步用到了题里的哪个条件？少了它，哪一步可能做不下去？"
         ),
-        expected_answer_canonical="核心条件与因果机制"
-        if not is_en
-        else "key condition and causal mechanism",
-        accepted_variants=[],
-        must_include_any=(
-            [
-                [
-                    "condition",
-                    "cause",
-                    "law",
-                    "because",
-                    "force",
-                    "mass",
-                    "energy",
-                    "limit",
-                    "slope",
-                    "rate",
-                    "equal",
-                    "conserve",
-                ]
-            ]
+        expected_answer_canonical=(
+            "Name the condition, the step it justifies and a case where that step would fail."
             if is_en
-            else [
-                [
-                    "条件",
-                    "前提",
-                    "原因",
-                    "因为",
-                    "机制",
-                    "因果",
-                    "质量",
-                    "力",
-                    "守恒",
-                    "平衡",
-                    "导数",
-                    "斜率",
-                    "极限",
-                    "边界",
-                ]
-            ]
+            else "对照你的答案，找出题中的条件、用到它的那一步，以及条件不满足时的一个反例。"
         ),
-        praise_zh="抓住了概念的本质脉络！" if not is_en else "You captured the core mechanism!",
-        gentle_nudge_zh="回顾板书中加粗的前提条件，再对比反例。"
-        if not is_en
-        else "Re-read the highlighted precondition on the board.",
+        gentle_nudge_zh=(
+            "Try crossing out one condition. Look for the first step you can no longer justify."
+            if is_en
+            else "试着删去一个条件，找到第一处需要补理由的地方。"
+        ),
         anchor_frame_id=frame_id,
         anchor_block_id=board_id,
     )
@@ -3176,6 +3141,8 @@ def _build_quick_check_from_facts(
 def _format_verified_derivation_markdown(
     facts: VerifiedFactSheet,
     language: CustomLectureLanguage,
+    *,
+    defer_limit_value: bool = False,
 ) -> tuple[str, str]:
     """Produce ``(step_derivation_md, pitfall_and_check_md)`` grounded in SymPy facts."""
     is_en = language == "en"
@@ -3212,7 +3179,7 @@ def _format_verified_derivation_markdown(
     if domain == "calculus":
         var = str(cv.get("variable") or "x")
         if cv.get("kind") == "power_limit":
-            return lecture_limits.derivation(cv, is_en)
+            return lecture_limits.derivation(cv, is_en, defer_value=defer_limit_value)
         if cv.get("kind") in ("definite_integral", "indefinite_integral"):
             expr_tex = cv.get("expression_latex", "")
             anti_tex = cv.get("antiderivative_latex", "")
@@ -3596,12 +3563,20 @@ def _protect_custom_checks(
     frames: list[WhiteboardLessonFrame],
     facts: VerifiedFactSheet,
     language: CustomLectureLanguage,
+    pace_mode: CustomLecturePaceMode,
 ) -> list[WhiteboardLessonFrame]:
     """Expose the question, never a worked board or audio, before a custom check."""
     is_en = language == "en"
     protected = []
-    for frame in frames:
+    for index, frame in enumerate(frames):
         qc = frame.quick_check
+        if pace_mode == "standard" and index < len(frames) - 1 and qc is not None:
+            # An overeager director can attach a quiz to every worked step.
+            # Keep the original board, charts and voice. Do not move a quiz
+            # to an unrelated step or leave an interactive anchor behind.
+            blocks = [b for b in frame.blocks if not isinstance(b, QuickCheckAnchorBlock)]
+            protected.append(frame.model_copy(update={"blocks": blocks, "quick_check": None}))
+            continue
         if qc is None:
             protected.append(frame)
             continue
@@ -3703,7 +3678,9 @@ def _compile_deterministic_custom_deck(
         )
 
     intro_md = norm_fn(_source_context_intro_md(req))
-    step_md, pitfall_md = _format_verified_derivation_markdown(facts, req.language)
+    step_md, pitfall_md = _format_verified_derivation_markdown(
+        facts, req.language, defer_limit_value=req.pace_mode == "standard"
+    )
     step_md = norm_fn(step_md)
     pitfall_md = norm_fn(pitfall_md)
 
@@ -3814,7 +3791,7 @@ def _compile_deterministic_custom_deck(
                     else "Before finishing, let us check the highest-frequency traps and verify boundary behavior."
                 ),
                 False,
-                "final",
+                "none",
             ),
             (
                 "cf4",
@@ -3827,7 +3804,7 @@ def _compile_deterministic_custom_deck(
                     else f"To wrap up: {final_ans or 'Follow the model-solve-verify loop on isomorphic variants'}."
                 ),
                 False,
-                "none",
+                "final",
             ),
         ]
     else:
@@ -3952,14 +3929,22 @@ def _compile_deterministic_custom_deck(
         frame_specs[0] = ("cf1", "p1_hook", intro, intro_md, first_cue, False, "none")
         step = 2 if req.pace_mode == "socratic" else 1
         frame_specs[step] = (f"cf{step + 1}", "p2_build", middle, step_md, cue, True, "none")
+        # Standard mode already devoted the third board to the pitfall.
+        # Let the learner finish the quotient and reveal its value on request.
+        final_check = req.pace_mode == "standard"
+        if final_check:
+            last = (
+                rf"$$\frac{{{cv['numerator_term_latex']}+o(x^{{{p}}})}}"
+                rf"{{x^{{{n}}}}} \to {cv['value_latex']}$$"
+            )
         frame_specs[-1] = (
             f"cf{len(frame_specs)}",
             "p3_l0_demo",
             end,
-            f"{check}\n\n{last}\n\n{pitfall_md}",
+            f"{check}\n\n{last}" if final_check else f"{check}\n\n{last}\n\n{pitfall_md}",
             check,
             False,
-            "none",
+            "final" if final_check else "none",
         )
 
     for idx, (fid, phase, kp_title, md_body, spoken_txt, attach_chart, qc_role) in enumerate(
@@ -4030,7 +4015,7 @@ def _compile_deterministic_custom_deck(
             )
         )
 
-    frames = _protect_custom_checks(frames, facts, req.language)
+    frames = _protect_custom_checks(frames, facts, req.language, req.pace_mode)
     total_ms = sum(f.narration.duration_ms for f in frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
@@ -4099,9 +4084,12 @@ def _build_director_prompts(
             else f"严格输出 {default_f} 幕（45 秒速通：破题锁条件 → 核心一步推导 → 结论与避坑速记），每幕精炼直击重点。"
         ),
         "standard": (
-            f"{min_f}-{max_f} frames (default {default_f}): full derivation covering framing, main steps, pitfall verification, and synthesis."
+            f"{min_f}-{max_f} frames (default {default_f}): full derivation covering framing, main steps, pitfall verification, and synthesis. "
+            "Use quick_check on the final frame only, for optional transfer. In every earlier frame "
+            "set quick_check to null and give the full worked step in both board and narration."
             if is_en
             else f"输出 {min_f}–{max_f} 幕（推荐 {default_f} 幕）：完整推导，涵盖破题建模、主干推导、易错验算与总结迁移。"
+            "仅最后一幕可设一道迁移快检。此前各幕的 quick_check 必须为 null，板书和口播都要保留完整推导。"
         ),
         "socratic": (
             f"{min_f}-{max_f} frames (default {default_f}): include an inflection micro-pause frame and at least one 10-second quick_check anchor."
@@ -4406,7 +4394,7 @@ def _parse_and_validate_llm_lecture(
         if isinstance(raw_sq, list)
         else []
     )
-    built_frames = _protect_custom_checks(built_frames, facts, req.language)
+    built_frames = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))

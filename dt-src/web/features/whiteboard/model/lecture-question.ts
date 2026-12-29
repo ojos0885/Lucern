@@ -1,3 +1,4 @@
+import type { VerifiedFactSheet } from "../transport/custom-lecture-api";
 import type { WhiteboardLessonFrame } from "../transport/whiteboard-api";
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 
@@ -12,6 +13,41 @@ export function lectureQuestionStem(raw?: string | null): string {
   while (parts.length && coaching(parts.at(-1)!)) parts.pop();
   while (parts.length && coaching(parts[0])) parts.shift();
   return parts.join("").trim().replace(/[，；,;]$/u, "").trim();
+}
+
+// A reply about an attempted answer is not an exercise. Never derive an
+// exercise from a generated summary, solved board or internal topic ID.
+export function practiceQuestion(
+  prompt: string | undefined,
+  facts: Pick<VerifiedFactSheet, "sympy_verified" | "computed_values" | "expressions">,
+  title?: string,
+): string {
+  const stem = lectureQuestionStem(prompt);
+  const followUp = /^(?:那(?:么)?(?:我|如果|用|换|再|按|这个)|我(?:试试|试了|算出|得到|的答案)|(?:so|then)[, ]+(?:if |can |what |using )|i (?:got|tried|think)\b)/iu;
+  const guess = /(?:^|[，。！？；,;!?\n])\s*(?:我(?:试试|试了|算出|得到|的答案)|(?:我)?算出来是不是|i (?:got|think|tried)\b)/iu;
+  const clean = (text: string) => {
+    if (followUp.test(text)) return "";
+    const start = text.search(guess);
+    return start < 0 ? text : text.slice(0, start).trimEnd();
+  };
+  const question = clean(stem);
+  if (question) return question;
+
+  // A verified limit stores the unsolved input separately from its value.
+  const expr = facts.expressions[0]?.trim();
+  if (facts.sympy_verified && facts.computed_values.kind === "power_limit" &&
+      expr && /^\\lim(?![a-z])/iu.test(expr) && !/[=＝$]/u.test(expr)) {
+    return "$" + expr + "$";
+  }
+  const fallback = clean(lectureQuestionStem(title));
+  if (!stem) return fallback;
+  // Only retain a concrete unsolved expression on a conversational turn.
+  // Keep the entire delimited original, including backslashes and spacing.
+  for (const candidate of [stem, fallback]) {
+    const formula = candidate.match(/(\${1,2})\s*\\lim(?![a-z])[^$=＝]+\1/iu)?.[0];
+    if (formula) return formula;
+  }
+  return "";
 }
 
 /** A display-only title. Never cut a formula or use the summary as the exercise. */

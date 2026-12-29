@@ -15,8 +15,7 @@ import PickerShell from "@/components/common/PickerShell";
 import PickerHeader from "@/components/common/PickerHeader";
 import { apiFetch, apiUrl } from "@/lib/api";
 import { isImeComposing } from "@/lib/ime";
-import { notebookTitle } from "@/lib/conversation-notebook-save";
-import { plainMathLabel } from "@/lib/session-title";
+import { notebookPreview, notebookTitle } from "@/lib/conversation-notebook-save";
 import {
   createNotebook,
   listNotebooks,
@@ -191,7 +190,7 @@ export default function SaveToNotebookModal({
       setTitle(deriveTitle(messages, payload?.title || ""));
     } else {
       setSelectedMessageIdx(new Set());
-      setTitle(payload?.title || "");
+      setTitle(notebookPreview(payload?.title || ""));
     }
     setIsLoadingNotebooks(true);
     void (async () => {
@@ -536,7 +535,7 @@ export default function SaveToNotebookModal({
                       : msg.role === "assistant"
                         ? Sparkles
                         : MessageSquare;
-                  const preview = msg.content.replace(/\s+/g, " ").trim();
+                  const preview = notebookPreview(msg.content);
                   const empty = preview.length === 0;
                   return (
                     <button
@@ -574,7 +573,7 @@ export default function SaveToNotebookModal({
                               : "text-foreground/85"
                           }`}
                         >
-                          {empty ? t("(empty message)") : plainMathLabel(preview)}
+                          {empty ? t("(empty message)") : preview}
                         </p>
                       </div>
                     </button>
@@ -690,7 +689,7 @@ export default function SaveToNotebookModal({
               {t("Summary preview")}
             </div>
             <div className="min-h-24 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm leading-6 text-foreground/85">
-              {plainMathLabel(summaryPreview) || (
+              {notebookPreview(summaryPreview) || (
                 <span className="text-[var(--muted-foreground)]">
                   {t("The generated summary will appear here during saving.")}
                 </span>

@@ -22,6 +22,12 @@ const admin = {
 test("legacy settings bookmarks resolve to independent pages, preserving profile links", () => {
   assert.equal(legacySettingsDestination("", ""), "/settings/general");
   assert.equal(legacySettingsDestination("#overview", ""), "/settings/general");
+  assert.equal(settingsAnchorHref("preferences"), "/settings/starters");
+  assert.equal(
+    legacySettingsDestination("#preferences", "?from=course"),
+    "/settings/starters?from=course",
+  );
+  assert.equal(settingsAnchorHref("preferences-extra"), "/settings/preferences-extra");
   assert.equal(
     legacySettingsDestination("#document-parsing", ""),
     "/settings/knowledge",
