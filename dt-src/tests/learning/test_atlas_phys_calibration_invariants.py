@@ -7767,6 +7767,115 @@ def test_damper_travel_closes_both_kinematic_and_energy_balances():
     assert seen == {0: 36, 1: 36, 2: 36}
 
 
+def _check_conversion_step(subject, step, unit, other_unit, multiplier):
+    assert step["answer_type"] == "numeric" and step["unit_suffix"] == unit
+    value = _response(step)
+    other = f"{Decimal(value)*Decimal(multiplier):f} {other_unit}"
+    assert _grade(step, subject, value).is_correct
+    assert _grade(step, subject, f"{value} {unit}").is_correct
+    # Check that the comparator actually recognizes the same measurement
+    # before testing the instructional requirement for a particular unit.
+    assert physics.verify_physics_answer(f"{value} {unit}", other, subject_id=subject).passed
+    result = _grade(step, subject, other)
+    assert not result.is_correct and step["enforce_target_unit"], (
+        step["prompt_zh"],
+        value,
+        other,
+        result,
+    )
+    return _followup(step["kc_id"], step["step_id"], result.misconception_code)
+
+
+@pytest.mark.parametrize(
+    "suffix,step,unit,other,multiplier,n",
+    [
+        ("u01.t01.s3", 2, "s", "ms", "1000", 144),
+        ("u01.t08.s2", 1, "m/s", "km/h", "3.6", 27),
+        ("u05.t01.s2", 2, "kg", "g", "1000", 16),
+        ("u05.t03.s2", 1, "g/cm^3", "kg/m^3", "1000", 12),
+        ("u05.t03.s3", 1, "g/cm^3", "kg/m^3", "1000", 20),
+        ("u05.t05.s2", 1, "g/cm^3", "kg/m^3", "1000", 20),
+        ("u11.t01.s1", 1, "kWh", "J", "3600000", 8),
+    ],
+)
+def test_junior_conversion_outputs_require_the_requested_unit(
+    suffix, step, unit, other, multiplier, n
+):
+    total = 0
+    for row, _ in _bank_cases(J, suffix):
+        text = _check_conversion_step(J, row["steps"][step - 1], unit, other, multiplier)
+        assert re.search("分钟|车速|克|质量|体积|小时", text)
+        total += 1
+    assert total == n
+
+
+@pytest.mark.parametrize("family", [0, 1, 2])
+def test_vernier_both_unit_fields_require_the_requested_scale(family):
+    total = 0
+    for index, row, p in _cases(_senior_specs("u07.t02.s2")[family]):
+        if index < 0 and family != 2:
+            # No conversion task. For the zero correction and scale readings,
+            # equivalent physical lengths remain acceptable.
+            if family == 0:
+                raw = Decimal(16) + 13 * Decimal("0.02")
+                pair = (raw, raw - Decimal("0.04"))
+            else:
+                resolution = 1 - Decimal(19) / 20
+                pair = (resolution, 15 + 7 * resolution)
+            for step, v in zip(row["steps"], pair, strict=True):
+                assert Decimal(_response(step)) == v
+                assert _grade(step, H, f"{v/10:f} cm").is_correct
+                assert not _grade(step, H, f"{v:f} cm").is_correct
+            total += 1
+            continue
+        mm, cm = row["steps"]
+        if index < 0:
+            actual = Decimal("2.34") - Decimal("-0.02")
+        else:
+            actual = Decimal(str(p["L0"])) + Decimal(str(p["n"])) * Decimal("0.02")
+        assert Decimal(_response(mm)) == actual and Decimal(_response(cm)) * 10 == actual
+        assert len(_response(mm).split(".")[1]) == 2 and len(_response(cm).split(".")[1]) == 3
+        for step, unit, other, multiplier in ((mm, "mm", "cm", "0.1"), (cm, "cm", "mm", "10")):
+            text = _check_conversion_step(H, step, unit, other, multiplier)
+            assert "毫米" in text and "厘米" in text
+            assert not _grade(step, H, _response(step) + "0").is_correct
+        total += 1
+    assert total == 25
+
+
+def test_orbit_speed_conversion_distinguishes_target_from_general_speed():
+    t = _senior_specs("u04.t10.s1")[2]["unseen_transfer"]
+    velocity, acceleration = t["steps"]
+    assert _response(velocity) == "8000"
+    assert (
+        Decimal(_response(velocity)) ** 2 / Decimal(6400000)
+        == Decimal(_response(acceleration))
+        == 10
+    )
+    text = _check_conversion_step(H, velocity, "m/s", "km/s", "0.001")
+    assert "单位" in text and "半径" in text
+    # Ordinary speed calculations still accept a correct scaled quantity.
+    seen = 0
+    for row, _ in _senior_rows("u04.t10.s1"):
+        step = row["steps"][1]
+        km = Decimal(_response(step)) / 1000
+        assert _grade(step, H, f"{km:f} km/s").is_correct
+        assert not _grade(step, H, f"{km:f} m/s").is_correct
+        seen += 1
+    assert seen
+
+
+def test_isobaric_interval_step_has_kelvin_target_without_offset():
+    transfer = bank(H)[H + ".u12.t05.s2"]["unseen_transfer"]
+    delta, volume = transfer["steps"]
+    assert delta["quantity_kind"] == "temp_diff" and delta["unit_suffix"] == "K"
+    assert delta["enforce_target_unit"]
+    assert _grade(delta, H, "20").is_correct and _grade(delta, H, "20 K").is_correct
+    assert not _grade(delta, H, "293.15 K").is_correct
+    assert not _grade(delta, H, "20 J").is_correct
+    assert math.isclose(float(_response(volume)), 2 * (1 + 20 / 293.15), rel_tol=1e-10)
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
