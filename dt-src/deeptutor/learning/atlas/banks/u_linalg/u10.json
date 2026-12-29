@@ -11577,13 +11577,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $u,v$ 都是单位向量，$12uv^T$ 的弗罗贝尼乌斯范数平方是多少？",
+              "prompt_zh": "若 $u,v$ 是单位向量，$12uv^T$ 和 $4uv^T$ 的弗罗贝尼乌斯范数平方依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$12^2$",
-                "$12$"
+                "$(12^2,4^2)$",
+                "$(12,4)$"
               ],
-              "sub_expected": "$12^2$",
+              "sub_expected": "$(12^2,4^2)$",
               "sub_checker": "check_closed_choice"
             },
             {

@@ -4954,13 +4954,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "先只算 $\\det(A^TB)$，应取哪种组合？",
+              "prompt_zh": "把第二个因子从 $B$ 改为 $B^{-1}$。$\\det(A^TB)$ 和 $\\det(A^TB^{-1})$ 依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3\\cdot(-5)$",
-                "$3+(-5)$"
+                "$(3\\cdot(-5),3/(-5))$",
+                "$(3+(-5),3-(-5))$"
               ],
-              "sub_expected": "$3\\cdot(-5)$",
+              "sub_expected": "$(3\\cdot(-5),3/(-5))$",
               "sub_checker": "check_closed_choice"
             },
             {

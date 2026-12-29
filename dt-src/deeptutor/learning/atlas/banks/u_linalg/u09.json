@@ -5031,13 +5031,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$A$ 的对称部分的行列式怎样计算？",
+              "prompt_zh": "依次计算 $A$ 及其对称部分 $(A+A^T)/2$ 的行列式，得到哪一对数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1\\cdot2-4\\cdot0$",
-                "$1\\cdot2-2^2$"
+                "$(1\\cdot2,1\\cdot2-4\\cdot0)$",
+                "$(1\\cdot2,1\\cdot2-2^2)$"
               ],
-              "sub_expected": "$1\\cdot2-2^2$",
+              "sub_expected": "$(1\\cdot2,1\\cdot2-2^2)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6314,13 +6314,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求 $B^*$ 的第一个对角元时，应当保留哪两个因子？",
+              "prompt_zh": "对 $B$ 分别取第一、第三个对角元的代数余子式，得到的 $B^*$ 对角元依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1\\cdot2$",
-                "$2\\cdot4$"
+                "$(1\\cdot2,2\\cdot4)$",
+                "$(2\\cdot4,1\\cdot2)$"
               ],
-              "sub_expected": "$2\\cdot4$",
+              "sub_expected": "$(2\\cdot4,1\\cdot2)$",
               "sub_checker": "check_closed_choice"
             },
             {

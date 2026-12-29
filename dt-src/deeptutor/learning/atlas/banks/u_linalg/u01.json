@@ -5915,13 +5915,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "沿和矩阵的末行展开，删去第三行、第三列所得的余子式为多少？",
+              "prompt_zh": "和矩阵中，位置 $(3,3)$ 和 $(2,2)$ 的余子式依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1+2$",
-                "$1\\cdot2$"
+                "$(1+2,1+5)$",
+                "$(1\\cdot2,1\\cdot5)$"
               ],
-              "sub_expected": "$1\\cdot2$",
+              "sub_expected": "$(1\\cdot2,1\\cdot5)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7451,13 +7451,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若只把转置阵的一行乘二，另两行不动，所得行列式是多少？",
+              "prompt_zh": "对 $A^T$ 分别做两种操作，一种只把第一行乘二，另一种只把前两行各乘二。所得行列式依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot5$",
-                "$2^3\\cdot5$"
+                "$(2\\cdot5,2^2\\cdot5)$",
+                "$(2^3\\cdot5,2^3\\cdot5)$"
               ],
-              "sub_expected": "$2\\cdot5$",
+              "sub_expected": "$(2\\cdot5,2^2\\cdot5)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8265,14 +8265,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果原题第三列改为 $\\alpha_3 - \\alpha_1$，系数矩阵行列式将变为？",
-              "prompt_zh": "如果原题第三列改为 $\\alpha_3 - \\alpha_1$，系数矩阵行列式将变为？",
+              "text_zh": "组合行列式的第三列若改为 $\\alpha_3-\\alpha_1$，系数矩阵的行列式是多少？在此基础上再交换前两列，又是多少？",
+              "prompt_zh": "组合行列式的第三列若改为 $\\alpha_3-\\alpha_1$，系数矩阵的行列式是多少？在此基础上再交换前两列，又是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - {k}$",
-                "$1 + {k}$"
+                "$(1-{k},{k}-1)$",
+                "$(1+{k},-1-{k})$"
               ],
-              "sub_expected": "$1 - {k}$",
+              "sub_expected": "$(1-{k},{k}-1)$",
               "sub_checker": "check_closed_choice"
             },
             {
