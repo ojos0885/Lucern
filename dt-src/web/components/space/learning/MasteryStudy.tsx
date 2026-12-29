@@ -1184,6 +1184,19 @@ export function MasteryStudy({
     }
     if (pendingFocusComposerRef.current && focusComposerRef.current) {
       pendingFocusComposerRef.current = false;
+      if (isFoldableStemStudy && !hasMessages) {
+        // Only on explicit expansion. Reveal the last choice without moving
+        // the prompt above this scrollport, or disturbing a reader below it.
+        const root = messagesContainerRef.current;
+        const step = root?.querySelector("[data-active-step]");
+        const choices = step?.querySelector('[role="radiogroup"]');
+        if (root && step && choices) {
+          const view = root.getBoundingClientRect();
+          const overflow = choices.getBoundingClientRect().bottom - view.bottom + 12;
+          const room = step.getBoundingClientRect().top - view.top - 12;
+          if (overflow > 0 && room > 0) root.scrollTop += Math.min(overflow, room);
+        }
+      }
       focusComposerRef.current();
     }
     if (pendingOpenTextbookRef.current && openTextbookRef.current) {
@@ -1194,7 +1207,9 @@ export function MasteryStudy({
     composerExpanded,
     composerReadyTick,
     composerVisible,
+    hasMessages,
     isFoldableStemStudy,
+    messagesContainerRef,
     pendingPrompt,
     sessionError,
     sessionLoading,

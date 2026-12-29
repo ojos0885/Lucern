@@ -2435,6 +2435,7 @@ export function StepScaffoldCard({
               return (
                 <div
                   key={step.step_id}
+                  data-active-step=""
                   data-testid={`step-active-panel-${step.step_index}`}
                   className="space-y-4 rounded-[var(--dt-radius-xl)] border-2 border-[var(--primary)] bg-[var(--card)] p-4"
                 >
