@@ -74,7 +74,7 @@
           "legacy_v1_hint": "j_phys.m1.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "速度定义与 km/h 和 m/s 换算"
+          "concept_zh": "先把速率和时间换成相配的单位。计算位移还要考虑运动方向"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -133,7 +133,7 @@
           "legacy_v1_hint": "h_math.m5.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平面向量基本定理与正交分解"
+          "concept_zh": "在同一直线上选定基准方向，反向位移的系数为负"
         },
         {
           "source_kc_id": "h_phys.u01.t01.s3",
@@ -142,7 +142,7 @@
           "legacy_v1_hint": "h_math.m5.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平面向量基本定理与正交分解"
+          "concept_zh": "把各段位移按正负号相加，所得坐标变化可为零"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -199,7 +199,7 @@
           "legacy_v1_hint": "j_phys.m1.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "变速运动平均速度总路程除以总时间"
+          "concept_zh": "平均速度用位移除以总时间，平均速率用总路程除以总时间"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -698,7 +698,7 @@
           "legacy_v1_hint": "j_math.m4.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "根的判别式与韦达定理"
+          "concept_zh": "由位移反求时刻，先检查方程次数。二次方程可用判别式判断实根个数"
         },
         {
           "source_kc_id": "h_phys.u01.t05.s2",
@@ -707,7 +707,7 @@
           "legacy_v1_hint": "j_math.m4.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "根的判别式与韦达定理"
+          "concept_zh": "用根与系数的关系核对两次到达同一位置的时刻，再检查时间范围"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -1272,7 +1272,7 @@
           "legacy_v1_hint": "j_math.m3.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "一次函数图像与斜率截距意义"
+          "concept_zh": "读图先看纵轴。位置图的斜率给速度，速度图的斜率给加速度"
         },
         {
           "source_kc_id": "h_phys.u01.t09.s1",
@@ -1281,7 +1281,7 @@
           "legacy_v1_hint": "h_math.m9.k1",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平均变化率与瞬时导数几何意义"
+          "concept_zh": "位置图的割线斜率给平均速度，切线斜率给瞬时速度"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -1521,7 +1521,7 @@
           "legacy_v1_hint": "j_math.m4.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二次函数配方顶点与闭区间最值"
+          "concept_zh": "先写两物体的相对位置，比较有效时段内的间距，核对端点、相遇时刻和可能的顶点"
         }
       ],
       "legacy_v1_kc_ids": [],

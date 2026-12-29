@@ -77,7 +77,7 @@
           "legacy_v1_hint": "h_math.m4.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "正弦型函数相位平移提 ω"
+          "concept_zh": "向右为正。初相除以角频率再取相反数，得到正弦振动图的时间平移量"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -935,7 +935,7 @@
           "legacy_v1_hint": "j_phys.m1.k6",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "光的折射规律与凸透镜成像"
+          "concept_zh": "入射角和折射角都从法线量起，计算光路时要用两侧介质各自的折射率"
         },
         {
           "source_kc_id": "h_phys.u09.t07.s1",
@@ -944,7 +944,7 @@
           "legacy_v1_hint": "j_phys.m1.k6",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "光的折射规律与凸透镜成像"
+          "concept_zh": "用凸透镜两侧光路检查折射后的会聚方向，再按物距判断像的性质"
         }
       ],
       "legacy_v1_kc_ids": [

@@ -1291,7 +1291,7 @@
      "legacy_v1_hint": "j_phys.m8.k5",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "法拉第电磁感应现象与发电机"
+     "concept_zh": "闭合回路的感应电流产生的磁场阻碍穿过回路的磁通量变化"
     }
    ],
    "legacy_v1_kc_ids": [

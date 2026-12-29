@@ -4238,11 +4238,11 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "工装夹住重10 N的物块，夹面竖直，只有摩擦提供竖直支承。物块未滑动。工装匀速下降。",
+        "stem_zh": "工装夹住重10 N的物块，夹面竖直，只有摩擦提供竖直支承。物块相对工装保持静止。工装匀速下降。",
         "expected_answer": "等于10 N",
         "final_answer": "等于10 N",
         "action_zh": "等于10 N。",
-        "why_zh": "摩擦减重力决定向上加速度。竖直合力为零。",
+        "why_zh": "取竖直向上为正，物块随工装匀速下降，加速度为零。两侧静摩擦力的合力与重力平衡。",
         "final_options": [
           {
             "key": "A",
@@ -4324,7 +4324,7 @@
             "answer_type": "choice",
             "prompt_zh": "总摩擦力大小如何？",
             "action_zh": "按匀速下降的竖直平衡条件比较两侧总摩擦力与重力。",
-            "why_zh": "摩擦减重力决定向上加速度。竖直合力为零。",
+            "why_zh": "取竖直向上为正，物块随工装匀速下降，加速度为零。两侧静摩擦力的合力与重力平衡。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -4350,7 +4350,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "运动向上时合力必定向上吗？",
+                "prompt_zh": "仅知道物体在下降，它受到的合力就一定向下吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "一定",
@@ -4362,7 +4362,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "摩擦减重力决定向上加速度。竖直合力为零。据此可得“等于10 N”。"
+                "prompt_zh": "取竖直向上为正，物块随工装匀速下降，加速度为零。两侧静摩擦力的合力与重力平衡。据此可得“等于10 N”。"
               }
             ]
           }

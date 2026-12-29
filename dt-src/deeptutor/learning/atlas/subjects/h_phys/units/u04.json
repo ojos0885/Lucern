@@ -386,7 +386,7 @@
           "legacy_v1_hint": "j_math.m4.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二次函数解析式与开口对称轴"
+          "concept_zh": "取抛出点为原点，消去时间，用二次函数表示平抛轨迹"
         }
       ],
       "legacy_v1_kc_ids": [

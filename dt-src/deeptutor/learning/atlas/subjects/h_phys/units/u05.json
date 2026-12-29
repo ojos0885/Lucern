@@ -77,7 +77,7 @@
           "legacy_v1_hint": "j_phys.m5.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "做功两要素与 $W=Fs$ 计算"
+          "concept_zh": "力恒定且与位移同向时，功等于力和位移大小的乘积"
         },
         {
           "source_kc_id": "h_phys.u05.t01.s2",
@@ -86,7 +86,7 @@
           "legacy_v1_hint": "h_math.m5.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "向量数量积与共起点夹角余弦"
+          "concept_zh": "恒力与位移的数量积给出功，夹角为钝角时功为负"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -237,7 +237,7 @@
           "legacy_v1_hint": "j_phys.m5.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "功率 $P=W/t=Fv$ 物理意义"
+          "concept_zh": "功率表示做功快慢。平均功率用功除以用时，力的瞬时功率为力与速度的数量积"
         }
       ],
       "legacy_v1_kc_ids": [

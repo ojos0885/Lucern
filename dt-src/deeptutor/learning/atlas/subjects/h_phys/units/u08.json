@@ -997,7 +997,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t07",
-      "name_zh": "滑块嵌入模型的共同速度与相对滑动距离",
+      "name_zh": "两物体的共同速度与共速前的相对运动距离",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
