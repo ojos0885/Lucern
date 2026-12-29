@@ -147,6 +147,15 @@ vi.mock("@/components/common/MarkdownRenderer", () => ({
   default: ({ content }: { content: string }) => <div>{content}</div>,
 }));
 
+// The question renders before HintPanel has restored its saved state.
+function findReadyHintButton() {
+  return waitFor(() => {
+    const button = document.querySelector<HTMLButtonElement>('[data-hint-request="1"]');
+    expect(button).toBeEnabled();
+    return button!;
+  });
+}
+
 function makePracticeQuestion(
   overrides?: Partial<PracticeQuestion["entry"]>,
 ): PracticeQuestion {
@@ -453,6 +462,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     );
 
     await screen.findByText("Which matrix preserves Euclidean length?");
+    await findReadyHintButton();
 
     // Press "1" -> selects option A + flashes keycap echo [data-key-pressed="true"]
     fireEvent.keyDown(window, { key: "1" });
@@ -469,6 +479,9 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     fireEvent.keyDown(window, { key: "h" });
     window.removeEventListener("dt-practice-hint-hotkey", hintSpy);
     expect(hintSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(document.querySelector("[data-hint-panel]")).toHaveAttribute("data-hint-level", "1");
+    });
 
     // Single-key Enter submits and synchronously shows <16ms optimistic checking status
     fireEvent.keyDown(window, { key: "Enter" });
@@ -846,6 +859,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     );
 
     await screen.findByText("State the Rank-Nullity Theorem.");
+    await findReadyHintButton();
 
     // Esc unwinds open pocket sub-layer cleanly
     fireEvent.keyDown(window, { key: "Escape" });
@@ -1168,6 +1182,11 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       cleanup();
 
       // Multi-choice PracticeTurn: Space on focused checkbox must NOT hijack toggling and submit prematurely
+      const hintState = { hint_level_used: 0, hints: {} };
+      let restoreHints!: (state: typeof hintState) => void;
+      mocks.getPracticeHintState.mockReturnValueOnce(new Promise<typeof hintState>((resolve) => {
+        restoreHints = resolve;
+      }));
       mocks.getPracticeQuestion.mockResolvedValueOnce(
         makePracticeQuestion({
           id: 303,
@@ -1192,6 +1211,9 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
         />,
       );
       await screen.findByText("Select all orthogonal transformations.");
+      expect(document.querySelector('[data-hint-request="1"]')).toBeNull();
+      await act(async () => restoreHints(hintState));
+      await findReadyHintButton();
       fireEvent.keyDown(window, { key: "1" }); // select A
       const checkboxes = screen.getAllByRole("checkbox");
       checkboxes[1].focus();
@@ -1604,11 +1626,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     );
 
     await screen.findByText("Which matrix preserves Euclidean length?");
-    const hintBtn = await waitFor(() => {
-      const el = document.querySelector<HTMLButtonElement>('[data-hint-request="1"]');
-      expect(el).not.toBeNull();
-      return el!;
-    });
+    const hintBtn = await findReadyHintButton();
     hintBtn.focus();
     expect(document.activeElement).toBe(hintBtn);
 
@@ -1815,6 +1833,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     );
 
     await screen.findByText("State the defining property of an orthogonal matrix.");
+    await findReadyHintButton();
     const textarea = screen.getByRole("textbox");
     fireEvent.change(textarea, { target: { value: "Q^T Q = I" } });
 

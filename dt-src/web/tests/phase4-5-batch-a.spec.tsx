@@ -859,7 +859,13 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
   });
 
   it("AdaptivePlacementDialog header renders KaTeX on module_name and kc_name", async () => {
-    vi.spyOn(stemAtlasApi, "startStemPlacement").mockResolvedValue({
+    type Placement = Awaited<ReturnType<typeof stemAtlasApi.startStemPlacement>>;
+    let resolvePlacement!: (placement: Placement) => void;
+    const started = new Promise<Placement>((resolve) => {
+      resolvePlacement = resolve;
+    });
+    vi.spyOn(stemAtlasApi, "startStemPlacement").mockReturnValue(started);
+    const placement: Placement = {
       session_token: "tok_ap",
       path_id: "p_ap",
       subject_id: "h_math",
@@ -877,7 +883,7 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
         prompt: "判断 $A \\subseteq B$",
         options: { A: "成立", B: "不成立" },
       },
-    });
+    };
 
     render(
       <AdaptivePlacementDialog
@@ -890,7 +896,14 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
     );
 
     fireEvent.click(screen.getByTestId("stem-placement-start-btn"));
-    const dialog = await screen.findByTestId("stem-adaptive-placement-dialog");
+    // The dialog is already present at launch. Wait for the quiz itself.
+    const dialog = screen.getByTestId("stem-adaptive-placement-dialog");
+    expect(screen.queryByTestId("stem-placement-option-A")).toBeNull();
+    await act(async () => resolvePlacement(placement));
+    expect(await screen.findByTestId("stem-placement-option-A")).toBeEnabled();
+    for (const label of ["集合", "子集关系", "判断"]) {
+      expect(screen.getByText(label).querySelector(".katex")).toBeInTheDocument();
+    }
     expect(dialog.querySelectorAll(".katex").length).toBeGreaterThanOrEqual(3);
     expect(dialog.textContent).not.toContain("$A \\subseteq B$");
   });
