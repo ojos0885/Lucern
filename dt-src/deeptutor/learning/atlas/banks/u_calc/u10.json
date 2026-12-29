@@ -4924,7 +4924,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "为一，平移后面积保持不变",
-                "为 ${a}$，面积按平移长度放大"
+                "等于平移距离 {a}，面积随平移距离成倍放大"
               ],
               "sub_expected": "为一，平移后面积保持不变",
               "sub_checker": "check_closed_choice"

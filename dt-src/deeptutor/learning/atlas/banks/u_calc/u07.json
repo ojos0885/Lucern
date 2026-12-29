@@ -6250,10 +6250,10 @@
               "prompt_zh": "若在第一次积分时漏掉 $C_1$，会丢失最终解中的哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "丢掉由初始斜率确定的 ${b}x$",
+                "丢掉线性项 $C_1x={b}x$，初始斜率就会变为零",
                 "只丢掉由初始位置确定的常数一"
               ],
-              "sub_expected": "丢掉由初始斜率确定的 ${b}x$",
+              "sub_expected": "丢掉线性项 $C_1x={b}x$，初始斜率就会变为零",
               "sub_checker": "check_closed_choice"
             },
             {

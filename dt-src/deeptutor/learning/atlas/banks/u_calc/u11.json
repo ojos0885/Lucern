@@ -10895,7 +10895,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "为零，底面上的被积因子 $z$ 恒为零",
-                "为 ${h}$ 乘圆盘面积，底面与顶盖通量相等"
+                "为 $\\pi\\cdot {R2}\\cdot {h}$，底面与顶盖通量相等"
               ],
               "sub_expected": "为零，底面上的被积因子 $z$ 恒为零",
               "sub_checker": "check_closed_choice"

@@ -14958,7 +14958,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "为零，左右极限相加后抵消",
-                "为 ${c}$，只取右极限"
+                "取右极限 $f(0^+)={c}$，不必考虑左极限"
               ],
               "sub_expected": "为零，左右极限相加后抵消",
               "sub_checker": "check_closed_choice"

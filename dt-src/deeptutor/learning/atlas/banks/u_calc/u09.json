@@ -9465,10 +9465,10 @@
               "prompt_zh": "固定 $x$ 并在原点对隐方程求导，哪条关系能用来求 $z_y(0,0)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "${b}+{cp1}z_y(0,0)=0$",
-                "${b}-{cp1}z_y(0,0)=0$"
+                "$F_y+F_z z_y={b}+{cp1}z_y(0,0)=0$",
+                "$F_y-F_z z_y={b}-{cp1}z_y(0,0)=0$"
               ],
-              "sub_expected": "${b}+{cp1}z_y(0,0)=0$",
+              "sub_expected": "$F_y+F_z z_y={b}+{cp1}z_y(0,0)=0$",
               "sub_checker": "check_closed_choice"
             },
             {
