@@ -3099,7 +3099,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$4\\cdot {b}$，两侧各乘一次二",
-                "${b}/4$，两侧各除一次二"
+                "$\\frac{{b}}{4}$，两侧各除一次二"
               ],
               "sub_expected": "$4\\cdot {b}$，两侧各乘一次二",
               "sub_checker": "check_closed_choice"

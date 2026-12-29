@@ -2078,10 +2078,10 @@
               "prompt_zh": "这 $\\textstyle {k}$ 条零点约束 $p(1)=0, \\dots, p({k})=0$ 对应的系数矩阵由范德蒙德行组成，它的秩严格等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于 ${k}$，互异节点给出独立的求值条件",
-                "等于 ${k}-1$，常数列不参与计算秩"
+                "秩 $r={k}$，互异节点给出独立的求值条件",
+                "秩 $r={k}-1$，常数列不参与计算秩"
               ],
-              "sub_expected": "等于 ${k}$，互异节点给出独立的求值条件",
+              "sub_expected": "秩 $r={k}$，互异节点给出独立的求值条件",
               "sub_checker": "check_closed_choice"
             },
             {

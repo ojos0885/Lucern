@@ -7871,14 +7871,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以 ${k}$，行列式的缩放因子是多少？",
-              "prompt_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以 ${k}$，行列式的缩放因子是多少？",
+              "text_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以因子 $k={k}$，行列式的缩放因子是多少？",
+              "prompt_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以因子 $k={k}$，行列式的缩放因子是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "${k}$，只有一行提出公因子",
-                "${k}^n$，从每一行都提出公因子"
+                "$k={k}$，只有一行提出公因子",
+                "$k^n={k}^n$，从每一行都提出公因子"
               ],
-              "sub_expected": "${k}$，只有一行提出公因子",
+              "sub_expected": "$k={k}$，只有一行提出公因子",
               "sub_checker": "check_closed_choice"
             },
             {

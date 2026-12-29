@@ -7692,14 +7692,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
-              "prompt_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
+              "text_zh": "将 $A$ 第 1 行第 2 列的 $1$ 改为 $0$，所得对角阵记为 $B$。在 $B$ 中，特征值 $\\lambda={a}$ 的几何重数是多少？",
+              "prompt_zh": "将 $A$ 第 1 行第 2 列的 $1$ 改为 $0$，所得对角阵记为 $B$。在 $B$ 中，特征值 $\\lambda={a}$ 的几何重数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "变为二，${a}E-A$ 的秩降至一",
-                "仍为一，${a}E-A$ 的秩仍为二"
+                "为二，$r({a}E-B)=1$",
+                "仍为一，$r({a}E-B)=2$"
               ],
-              "sub_expected": "变为二，${a}E-A$ 的秩降至一",
+              "sub_expected": "为二，$r({a}E-B)=1$",
               "sub_checker": "check_closed_choice"
             },
             {
