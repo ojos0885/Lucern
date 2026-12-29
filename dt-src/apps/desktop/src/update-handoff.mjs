@@ -6,6 +6,41 @@ import {
   versionAbove, versionParts,
 } from './bundles.mjs';
 
+// Preflight can repair a database, so protect the backup before invoking it.
+// Keep the last journal until the worker is actually eligible to start.
+export async function prepareRuntimeTrial({ transaction, previousTransaction, preflight, persist }) {
+  if (transaction && preflight) {
+    await persist({ ...transaction, beforePreflight: previousTransaction ?? null });
+  }
+  const options = preflight ? await preflight() : {};
+  if (options && transaction) await persist(transaction);
+  return options;
+}
+
+// Called only after any required snapshot exchange has succeeded.
+export async function finishUpgradeRecovery(transaction, { transactionFile, activeFile, stagingFile, writeJSON }) {
+  if (!transaction.failed && Object.hasOwn(transaction, 'beforePreflight')) {
+    const prior = transaction.beforePreflight;
+    if (prior === null) await rm(transactionFile, { force: true });
+    else {
+      if (!prior || typeof prior !== 'object' || Array.isArray(prior) ||
+          prior.phase === 'testing' || Object.hasOwn(prior, 'beforePreflight')) {
+        throw new Error('Invalid preflight checkpoint');
+      }
+      await writeJSON(transactionFile, prior);
+    }
+    // Neither the running version nor the staging pointer changed.
+    return;
+  }
+  await writeJSON(activeFile, transaction.previous);
+  await writeJSON(transactionFile, {
+    ...transaction, phase: 'recovered', expectedRuntimeId: transaction.candidate.runtimeId,
+    actualRuntimeId: '', fallbackReason: transaction.failed ? 'runtime_rollback' : 'interrupted_upgrade',
+    quarantinedRuntimeId: transaction.candidate.runtimeId,
+  });
+  await rm(stagingFile, { force: true }).catch(() => {});
+}
+
 export function updateOutcome(transaction) {
   if (!transaction) return null;
   return {

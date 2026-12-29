@@ -176,6 +176,101 @@ test('recovered candidates cannot be staged again or silently selected after a r
   assert.equal(bootOutcome(transaction, candidate.runtimeId, previous.runtimeId).fallbackReason, 'staged_unavailable');
 });
 
+test('a database preflight cannot quarantine a runtime that has not started', async t => {
+  const { userRoot } = await fixture(t);
+  const { prepareRuntimeTrial, finishUpgradeRecovery } = await import('../src/update-handoff.mjs');
+  const transactionFile = path.join(userRoot, 'upgrade.json');
+  const stagingFile = path.join(userRoot, STAGING_RUNTIME_FILE);
+  const activeFile = path.join(userRoot, 'active.json');
+  const pointers = { transactionFile, stagingFile, activeFile, writeJSON: json };
+  const persist = value => json(transactionFile, value);
+  const readRecord = async file => JSON.parse(await readFile(file, 'utf8'));
+  const candidate = seal();
+  const previous = seal({ coreVersion: MIN_SHELL_VERSION, runtimeId: 'old' });
+  const knownFailure = { phase: 'recovered', candidate: { runtimeId: 'rejected' },
+    quarantinedRuntimeId: 'rejected', fallbackReason: 'runtime_rollback' };
+  const transaction = { phase: 'testing', candidate, previous, candidateSource: 'builtIn' };
+  await json(activeFile, previous);
+  await json(stagingFile, { manifest: candidate });
+  await persist(knownFailure);
+
+  const preflight = async () => {
+    const record = await readRecord(transactionFile);
+    assert.equal(record.phase, 'testing');
+    assert.equal(record.candidate.runtimeId, candidate.runtimeId);
+    throw new Error('database locked');
+  };
+  await assert.rejects(prepareRuntimeTrial({ transaction, previousTransaction: knownFailure,
+    preflight, persist }), /database locked/);
+  await finishUpgradeRecovery(await readRecord(transactionFile), pointers);
+  assert.deepEqual(await readRecord(transactionFile), knownFailure);
+  assert.deepEqual(await readRecord(activeFile), previous);
+  assert.deepEqual(await readRecord(stagingFile), { manifest: candidate });
+  assert.equal(resolveBootSelection({ builtIn: candidate, saved: previous,
+    transaction: await readRecord(transactionFile), publicKey }).manifest.runtimeId, candidate.runtimeId);
+
+  // A later launch really did enter testing. Reset only the failed candidate and its staging pointer.
+  const options = { preflightDone: true, readonlySchema: true };
+  assert.equal(await prepareRuntimeTrial({ transaction, previousTransaction: knownFailure, persist,
+    preflight: async () => options }), options);
+  assert.deepEqual(await readRecord(transactionFile), transaction);
+  await finishUpgradeRecovery({ ...await readRecord(transactionFile), failed: true }, pointers);
+  const failed = await readRecord(transactionFile);
+  assert.equal(failed.quarantinedRuntimeId, candidate.runtimeId);
+  assert.equal(failed.fallbackReason, 'runtime_rollback');
+  assert.deepEqual(await readRecord(activeFile), previous);
+  await assert.rejects(access(stagingFile), { code: 'ENOENT' });
+});
+
+test('cancelled first-install preflight restores an empty journal and keeps validation mandatory', async t => {
+  const { userRoot } = await fixture(t);
+  const { prepareRuntimeTrial, finishUpgradeRecovery } = await import('../src/update-handoff.mjs');
+  const transactionFile = path.join(userRoot, 'upgrade.json');
+  const pointers = { transactionFile, stagingFile: path.join(userRoot, STAGING_RUNTIME_FILE),
+    activeFile: path.join(userRoot, 'active.json'), writeJSON: json };
+  const transaction = { phase: 'testing', candidate: seal(), previous: null };
+  const persist = value => json(transactionFile, value);
+  const captured = async () => JSON.parse(await readFile(transactionFile, 'utf8'));
+  const cancelled = await prepareRuntimeTrial({ transaction, previousTransaction: null, persist,
+    preflight: async () => null });
+  assert.equal(cancelled, null);
+  await finishUpgradeRecovery(await captured(), pointers);
+  await assert.rejects(access(transactionFile), { code: 'ENOENT' });
+  await assert.rejects(access(pointers.activeFile), { code: 'ENOENT' });
+
+  const { validatePreflightReport } = await import('../src/runtime.mjs');
+  await assert.rejects(prepareRuntimeTrial({ transaction, previousTransaction: null, persist,
+    preflight: () => validatePreflightReport({ status: 'busy_or_inaccessible', complete: false }) }),
+  /SQLite preflight incomplete/);
+  await finishUpgradeRecovery(await captured(), pointers);
+  await assert.rejects(access(transactionFile), { code: 'ENOENT' });
+
+  // A clean-shutdown fast path still arms rollback before the worker starts.
+  assert.deepEqual(await prepareRuntimeTrial({ transaction, persist }), {});
+  assert.deepEqual(await captured(), transaction);
+  await finishUpgradeRecovery(await captured(), pointers);
+  assert.equal((await captured()).fallbackReason, 'interrupted_upgrade');
+  assert.equal((await captured()).quarantinedRuntimeId, transaction.candidate.runtimeId);
+});
+
+test('a failed trial write cannot turn an unfinished preflight into a runtime failure', async t => {
+  const { userRoot } = await fixture(t);
+  const { prepareRuntimeTrial, finishUpgradeRecovery } = await import('../src/update-handoff.mjs');
+  const transactionFile = path.join(userRoot, 'upgrade.json');
+  const transaction = { phase: 'testing', candidate: seal(), previous: null };
+  const previousTransaction = { phase: 'complete', actualRuntimeId: 'unchanged' };
+  const preflight = async () => ({ preflightDone: true });
+  const persist = async record => {
+    if (record === transaction) throw new Error('disk full');
+    await json(transactionFile, record);
+  };
+  await assert.rejects(prepareRuntimeTrial({ transaction, previousTransaction, preflight, persist }), /disk full/);
+  const checkpoint = JSON.parse(await readFile(transactionFile, 'utf8'));
+  await finishUpgradeRecovery(checkpoint, { transactionFile, writeJSON: json });
+  assert.deepEqual(JSON.parse(await readFile(transactionFile, 'utf8')), previousTransaction);
+  await assert.rejects(prepareRuntimeTrial({ preflight: async () => { throw new Error('locked'); } }), /locked/);
+});
+
 test('installer requires intact receipt, version, path and final file hash before launch', async t => {
   const options = await fixture(t);
   const name = 'Lucern-Windows-v1.2.9-Setup.exe';
