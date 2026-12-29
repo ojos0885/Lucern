@@ -2059,9 +2059,8 @@ def _up_u09_t09_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c = 4*a*a
         d = b*b
         h = (c+d-1)//d
-        i = (2*a+b-1)//b
         j = h-1
-        answers = (rf"${h}$", rf"${j}$", rf"${i}$", rf"${4*h}$")
+        answers = (rf"${h}$", rf"${j}$", rf"${(c+b-1)//b}$", rf"${4*h}$")
         return kc_spec(
             stem_zh=rf"独立抽检正态总体，已知标准差 $\sigma={a}$。对总体均值构造约 $95\%$ 的双侧置信区间，按题设固定取上侧临界值 $z=2$。要使区间半宽不超过 ${b}$，最少需要多少个样本？",
             stem_en=rf"For i.i.d. normal data with known $\sigma={a}$, use the prescribed critical value $z=2$ for an approximately $95\%$ two-sided mean interval. What is the smallest sample size for a margin of error at most ${b}$?",

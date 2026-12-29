@@ -4748,7 +4748,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$24$",
+            "text": "$3$",
             "is_correct": "false",
             "misconception_code": "up_power_beta_shift_dir"
           },
@@ -4854,7 +4854,7 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$24$",
+              "A": "$3$",
               "B": "$5$",
               "C": "$25$",
               "D": "$11$"

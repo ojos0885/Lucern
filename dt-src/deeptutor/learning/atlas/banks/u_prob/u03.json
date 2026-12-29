@@ -613,7 +613,7 @@
             "misconception_code": "up_sampling_replace_mix"
           },
           {
-            "text": "$2/5$",
+            "text": "$1/4$",
             "is_correct": "false",
             "misconception_code": "up_cond_vs_joint_swap"
           },
@@ -675,7 +675,7 @@
             "expected_answer": "$1/10$",
             "distractor_misconceptions": {
               "$4/25$": "up_sampling_replace_mix",
-              "$2/5$": "up_cond_vs_joint_swap",
+              "$1/4$": "up_cond_vs_joint_swap",
               "$3/10$": "up_discrete_marginal_row_col"
             },
             "hints": [
