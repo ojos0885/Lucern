@@ -60,7 +60,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "位置、路程与速度图像的读法（拓展）",
+              "title_zh": "位置、路程和速度图像（拓展）",
               "topic_ids": [
                 "j_phys.u01.t04"
               ],
@@ -109,7 +109,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "分段运动中的相遇和追及（拓展）",
+              "title_zh": "分段运动的相遇和追及（拓展）",
               "topic_ids": [
                 "j_phys.u01.t08"
               ],
@@ -127,7 +127,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "声音的产生、介质传播与声速规律",
+              "title_zh": "声音的产生、传播和声速",
               "topic_ids": [
                 "j_phys.u02.t01"
               ],
@@ -139,7 +139,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "声音的三特性：音调、响度与音色",
+              "title_zh": "音调、响度与音色",
               "topic_ids": [
                 "j_phys.u02.t02"
               ],
@@ -175,7 +175,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "回声测距与不同介质中的传播时间",
+              "title_zh": "回声测距与不同介质中的声速",
               "topic_ids": [
                 "j_phys.u02.t05"
               ],
@@ -188,7 +188,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "噪声危害控制与跨学科实践：制作隔音房间模型",
+              "title_zh": "跨学科实践·制作隔音房间模型",
               "topic_ids": [
                 "j_phys.u02.t06"
               ],
@@ -206,7 +206,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "温度计原理、摄氏温标与规范读数",
+              "title_zh": "温度计原理与摄氏温度读数",
               "topic_ids": [
                 "j_phys.u03.t01"
               ],
@@ -219,7 +219,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "熔化与凝固：晶体与非晶体图像对比",
+              "title_zh": "晶体与非晶体的熔化、凝固图像",
               "topic_ids": [
                 "j_phys.u03.t02"
               ],
@@ -231,7 +231,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "晶体熔化凝固条件与冰水混合物辨析",
+              "title_zh": "熔化、凝固条件与冰水混合物",
               "topic_ids": [
                 "j_phys.u03.t03"
               ],
@@ -243,7 +243,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "汽化之一：蒸发吸热致冷与快慢三因素",
+              "title_zh": "蒸发吸热与影响蒸发快慢的因素",
               "topic_ids": [
                 "j_phys.u03.t04"
               ],
@@ -255,7 +255,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "汽化之二：探究水沸腾前后温度变化",
+              "title_zh": "探究水沸腾前后的温度变化",
               "topic_ids": [
                 "j_phys.u03.t05"
               ],
@@ -292,7 +292,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "跨学科实践：自然水循环与厨房物态变化问题",
+              "title_zh": "跨学科实践·水循环与厨房现象",
               "topic_ids": [
                 "j_phys.u03.t08"
               ],
@@ -322,7 +322,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "探究光的反射定律与漫/镜面反射",
+              "title_zh": "反射定律、漫反射与镜面反射",
               "topic_ids": [
                 "j_phys.u04.t02"
               ],
@@ -372,7 +372,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "光的色散、色光三原色与不可见光",
+              "title_zh": "色散、色光三原色与不可见光",
               "topic_ids": [
                 "j_phys.u04.t06"
               ],
@@ -427,7 +427,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "物距变化、光屏调节与半镜遮挡（拓展）",
+              "title_zh": "物距、光屏与半镜遮挡（拓展）",
               "topic_ids": [
                 "j_phys.u04.t10"
               ],
@@ -451,7 +451,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "显微镜、望远镜与跨学科实践：制作望远镜",
+              "title_zh": "显微镜与望远镜（跨学科实践）",
               "topic_ids": [
                 "j_phys.u04.t12"
               ],
@@ -481,7 +481,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "托盘天平的调节、读数与误差分析",
+              "title_zh": "托盘天平的调节、读数与误差",
               "topic_ids": [
                 "j_phys.u05.t02"
               ],
@@ -518,7 +518,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "实验测量固体密度与顺序误差分析",
+              "title_zh": "实验·测固体密度与顺序误差",
               "topic_ids": [
                 "j_phys.u05.t05"
               ],
@@ -543,7 +543,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "空心物体、混合物和冰水互变（拓展）",
+              "title_zh": "空心物体与混合物密度（拓展）",
               "topic_ids": [
                 "j_phys.u05.t07"
               ],
@@ -579,7 +579,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "力的概念、作用效果与力的相互性",
+              "title_zh": "力的作用效果与相互性",
               "topic_ids": [
                 "j_phys.u06.t01"
               ],
@@ -603,7 +603,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "弹力、弹簧伸长规律与测力计测量",
+              "title_zh": "弹力、弹簧伸长与测力计",
               "topic_ids": [
                 "j_phys.u06.t03"
               ],
@@ -628,7 +628,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "伽利略斜面阻力实验与牛顿第一定律",
+              "title_zh": "伽利略斜面实验与牛顿第一定律",
               "topic_ids": [
                 "j_phys.u06.t05"
               ],
@@ -664,7 +664,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "摩擦力的产生、方向判别与静摩擦平衡求解",
+              "title_zh": "摩擦力的方向与静摩擦力的计算",
               "topic_ids": [
                 "j_phys.u06.t09"
               ],
@@ -689,7 +689,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "同一直线二力合成与运动状态变化判别",
+              "title_zh": "共线二力的合成与运动状态变化",
               "topic_ids": [
                 "j_phys.u06.t08"
               ],
@@ -720,7 +720,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "压力与固体压强 $p=F/S$ 及有效受力面积",
+              "title_zh": "压强 $p=F/S$ 与有效受力面积",
               "topic_ids": [
                 "j_phys.u07.t01"
               ],
@@ -732,7 +732,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "直柱体自重产生的压强与叠放问题",
+              "title_zh": "直柱体自重和叠放产生的压强",
               "topic_ids": [
                 "j_phys.u07.t02"
               ],
@@ -781,7 +781,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "大气压强、托里拆利与跨学科实践：简易活塞式抽水机",
+              "title_zh": "气压与活塞泵（跨学科实践）",
               "topic_ids": [
                 "j_phys.u07.t06"
               ],
@@ -812,7 +812,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "浮力产生原因、称重法与探究浮力因素",
+              "title_zh": "浮力的成因、称重法与影响因素",
               "topic_ids": [
                 "j_phys.u07.t08"
               ],
@@ -838,7 +838,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "物体浮沉条件（力判法与实心密度比法）",
+              "title_zh": "浮沉条件与密度法的适用范围",
               "topic_ids": [
                 "j_phys.u07.t10"
               ],
@@ -850,7 +850,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "浮沉应用：轮船、潜水艇、密度计与热气球",
+              "title_zh": "船、潜艇、密度计和热气球",
               "topic_ids": [
                 "j_phys.u07.t11"
               ],
@@ -862,7 +862,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "液面变化、压强与受力分析（拓展）",
+              "title_zh": "液面、压强与受力变化（拓展）",
               "topic_ids": [
                 "j_phys.u07.t12"
               ],
@@ -875,7 +875,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "浮力测密度与跨学科实践：制作微型密度计",
+              "title_zh": "自制密度计（跨学科实践）",
               "topic_ids": [
                 "j_phys.u07.t13"
               ],
@@ -917,7 +917,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "动能、重力势能和弹性势能的影响因素",
+              "title_zh": "动能、重力势能与弹性势能",
               "topic_ids": [
                 "j_phys.u08.t03"
               ],
@@ -984,7 +984,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "杠杆平衡综合与跨学科实践：制作简易杆秤",
+              "title_zh": "杆秤与杠杆综合（跨学科实践）",
               "topic_ids": [
                 "j_phys.u08.t08"
               ],
@@ -996,7 +996,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "定滑轮、动滑轮与滑轮组绕线及受力计算",
+              "title_zh": "滑轮、滑轮组的绕线与受力",
               "topic_ids": [
                 "j_phys.u08.t09"
               ],
@@ -1009,7 +1009,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "有用功、总功与滑轮组机械效率测定",
+              "title_zh": "测滑轮组的有用功、总功和效率",
               "topic_ids": [
                 "j_phys.u08.t10"
               ],
@@ -1022,7 +1022,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "斜面、杠杆与滑轮组的机械效率（拓展）",
+              "title_zh": "杠杆、滑轮与斜面效率（拓展）",
               "topic_ids": [
                 "j_phys.u08.t11"
               ],
@@ -1046,7 +1046,7 @@
           "sections": [
             {
               "section_id": "s03",
-              "title_zh": "实验探究：比较不同物质吸热能力与比热容概念",
+              "title_zh": "实验探究吸热能力与比热容",
               "topic_ids": [
                 "j_phys.u09.t03"
               ],
@@ -1071,7 +1071,7 @@
             },
             {
               "section_id": "s01",
-              "title_zh": "分子动理论初步、扩散现象与分子间作用力",
+              "title_zh": "分子动理论、扩散与分子间力",
               "topic_ids": [
                 "j_phys.u09.t01"
               ],
@@ -1083,7 +1083,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "内能、温度和热量，改变内能的两种途径",
+              "title_zh": "温度、热量与改变内能的方式",
               "topic_ids": [
                 "j_phys.u09.t02"
               ],
@@ -1095,7 +1095,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "无热损失时混合后的温度（拓展）",
+              "title_zh": "无热损失的混合温度（拓展）",
               "topic_ids": [
                 "j_phys.u09.t05"
               ],
@@ -1107,7 +1107,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "四冲程内燃机工作原理、冲程判别与转速换算",
+              "title_zh": "四冲程内燃机的冲程判别与转速",
               "topic_ids": [
                 "j_phys.u09.t06"
               ],
@@ -1132,7 +1132,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "能量转化守恒与跨学科实践：制作简易热机模型",
+              "title_zh": "热机与能量守恒（跨学科实践）",
               "topic_ids": [
                 "j_phys.u09.t08"
               ],
@@ -1150,7 +1150,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "两种电荷、电子转移、电路组成与电流方向",
+              "title_zh": "电荷、电子转移与电流方向",
               "topic_ids": [
                 "j_phys.u10.t01"
               ],
@@ -1162,7 +1162,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "从接线节点判断串、并联与开关作用",
+              "title_zh": "用节点判断串并联与开关作用",
               "topic_ids": [
                 "j_phys.u10.t02"
               ],
@@ -1224,7 +1224,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "电阻的决定因素、半导体与超导体",
+              "title_zh": "电阻、半导体与超导体",
               "topic_ids": [
                 "j_phys.u10.t07"
               ],
@@ -1236,7 +1236,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "滑动变阻器、电阻箱与跨学科实践：制作简易调光台灯",
+              "title_zh": "跨学科实践·用变阻器调光",
               "topic_ids": [
                 "j_phys.u10.t08"
               ],
@@ -1248,7 +1248,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "实验探究：电流与电压、电阻关系",
+              "title_zh": "实验探究电流与电压、电阻关系",
               "topic_ids": [
                 "j_phys.u10.t09"
               ],
@@ -1261,7 +1261,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "欧姆定律的适用条件和串、并联应用",
+              "title_zh": "欧姆定律的条件与串并联应用",
               "topic_ids": [
                 "j_phys.u10.t10"
               ],
@@ -1286,7 +1286,7 @@
             },
             {
               "section_id": "s12",
-              "title_zh": "动态电路与电表量程限制（拓展）",
+              "title_zh": "动态电路与量程限制（拓展）",
               "topic_ids": [
                 "j_phys.u10.t12"
               ],
@@ -1298,7 +1298,7 @@
             },
             {
               "section_id": "s13",
-              "title_zh": "串并联电路故障树诊断（断路 vs 短路）",
+              "title_zh": "串并联电路的断路与短路诊断",
               "topic_ids": [
                 "j_phys.u10.t13"
               ],
@@ -1316,7 +1316,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "电能、电功、电能表与跨学科实践：家庭节约用电建议",
+              "title_zh": "电能表与节电（跨学科实践）",
               "topic_ids": [
                 "j_phys.u11.t01"
               ],
@@ -1364,7 +1364,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "实验测量小灯泡电功率与缺表法测额功",
+              "title_zh": "实验·测灯泡功率（含缺表法）",
               "topic_ids": [
                 "j_phys.u11.t05"
               ],
@@ -1390,7 +1390,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "多挡位电热器高低挡切换与电热烧水效率",
+              "title_zh": "多挡电热器与加热效率",
               "topic_ids": [
                 "j_phys.u11.t07"
               ],
@@ -1427,7 +1427,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "安全用电与电流过大（故障分析题先学家庭电路的基本组成）",
+              "title_zh": "安全用电，故障题先学家庭电路",
               "topic_ids": [
                 "j_phys.u11.t11"
               ],
@@ -1439,7 +1439,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "家庭电路组成、试电笔与跨学科实践：为家庭电路做设计",
+              "title_zh": "跨学科实践·设计家庭电路图",
               "topic_ids": [
                 "j_phys.u11.t10"
               ],
@@ -1457,7 +1457,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "磁现象、磁场、磁感线模型与地磁场",
+              "title_zh": "磁场、磁感线和地磁场",
               "topic_ids": [
                 "j_phys.u12.t01"
               ],
@@ -1469,7 +1469,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "奥斯特实验与探究通电螺线管磁场方向",
+              "title_zh": "奥斯特实验与通电螺线管的磁场",
               "topic_ids": [
                 "j_phys.u12.t02"
               ],
@@ -1482,7 +1482,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "电磁铁磁性强弱与电磁继电器自动控制",
+              "title_zh": "电磁铁的磁性与继电器控制",
               "topic_ids": [
                 "j_phys.u12.t03"
               ],
@@ -1494,7 +1494,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "磁场对通电导体作用、直流电动机与跨学科实践：制作简易直流电动机",
+              "title_zh": "跨学科实践·制作直流电动机",
               "topic_ids": [
                 "j_phys.u12.t04"
               ],
@@ -1506,7 +1506,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "探究产生感应电流的条件与发电机",
+              "title_zh": "感应电流的产生条件与发电机",
               "topic_ids": [
                 "j_phys.u12.t05"
               ],
@@ -1519,7 +1519,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "电磁波、真空中的传播速度与通信",
+              "title_zh": "电磁波的真空传播速度与通信",
               "topic_ids": [
                 "j_phys.u12.t06"
               ],
@@ -1531,7 +1531,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "能源分类、核能与节约能源的方案",
+              "title_zh": "能源分类、核能与节能方案",
               "topic_ids": [
                 "j_phys.u12.t07"
               ],
