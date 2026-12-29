@@ -3069,10 +3069,10 @@
               "prompt_zh": "若再放宽为仅要求 $A$ 与 $B(t)$ 等价，则 $t$ 的取值范围是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t \\neq 0$（只要 $r(B(t)) = 2 = r(A)$ 即等价）",
-                "$t > 0$"
+                "$t\\ne0$，只要求两矩阵等秩",
+                "$t>0$，还须正负惯性指数相同"
               ],
-              "sub_expected": "$t \\neq 0$（只要 $r(B(t)) = 2 = r(A)$ 即等价）",
+              "sub_expected": "$t\\ne0$，只要求两矩阵等秩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3153,10 +3153,10 @@
                 "prompt_zh": "是否存在任何实数 $t$ 使 $A$ 与 $B(t) = \\operatorname{diag}(5, t, 0)$ 相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不存在。（$5$ 是 $B$ 的特征值却不是 $A$ 的特征值）",
-                  "当 $t = -3$ 时相似"
+                  "不存在，$B(t)$ 恒有特征值五而 $A$ 没有",
+                  "取 $t=-3$ 即可，只需三个特征值中两个相同"
                 ],
-                "sub_expected": "不存在。（$5$ 是 $B$ 的特征值却不是 $A$ 的特征值）",
+                "sub_expected": "不存在，$B(t)$ 恒有特征值五而 $A$ 没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3544,14 +3544,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $A, B$ 同为实对称矩阵的前提下，“特征值完全相同”是否足以保证相似？",
-                "prompt_zh": "在 $A, B$ 同为实对称矩阵的前提下，“特征值完全相同”是否足以保证相似？",
+                "text_zh": "两个同阶实对称矩阵的特征值按代数重数计完全相同，能否断定它们相似？",
+                "prompt_zh": "两个同阶实对称矩阵的特征值按代数重数计完全相同，能否断定它们相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足以保证。（实对称阵必可对角化，故同特征值 $\\Leftrightarrow$ 相似）",
-                  "依然不够"
+                  "能，两者都可正交相似于同一个实对角阵",
+                  "不能，实对称矩阵在重根处也可能缺少特征向量"
                 ],
-                "sub_expected": "足以保证。（实对称阵必可对角化，故同特征值 $\\Leftrightarrow$ 相似）",
+                "sub_expected": "能，两者都可正交相似于同一个实对角阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7528,14 +7528,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "秩 $1$ 矩阵 $A = \\alpha\\beta^T$（$\\alpha, \\beta \\neq 0$）何时不可对角化？",
-              "prompt_zh": "秩 $1$ 矩阵 $A = \\alpha\\beta^T$（$\\alpha, \\beta \\neq 0$）何时不可对角化？",
+              "text_zh": "实方阵 $A=\\alpha\\beta^T$ 的秩为一，它不可对角化的充要条件是什么？",
+              "prompt_zh": "实方阵 $A=\\alpha\\beta^T$ 的秩为一，它不可对角化的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当且仅当 $\\beta^T\\alpha = \\operatorname{tr}(A) = 0$ 时。（此时全部特征值都是 $0$ 但 $A \\neq O$，故必不可对角化；当 $\\beta^T\\alpha \\neq 0$ 时恒可对角化）",
-                "凡秩 $1$ 阵不可逆，故一律不可对角化"
+                "$\\beta^T\\alpha=0$，此时 $A^2=0$ 但 $A\\ne0$",
+                "$\\beta^T\\alpha\\ne0$，此时 $A$ 有一个非零特征值"
               ],
-              "sub_expected": "当且仅当 $\\beta^T\\alpha = \\operatorname{tr}(A) = 0$ 时。（此时全部特征值都是 $0$ 但 $A \\neq O$，故必不可对角化；当 $\\beta^T\\alpha \\neq 0$ 时恒可对角化）",
+              "sub_expected": "$\\beta^T\\alpha=0$，此时 $A^2=0$ 但 $A\\ne0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7571,14 +7571,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若同时问四阶非零秩 $1$ 阵 $M = u v^T$ 与交换乘积 $v^T u$ 的非零特征值关系，一般地 $AB$ 与 $BA$ 的非零特征值满足？",
-              "prompt_zh": "若同时问四阶非零秩 $1$ 阵 $M = u v^T$ 与交换乘积 $v^T u$ 的非零特征值关系，一般地 $AB$ 与 $BA$ 的非零特征值满足？",
+              "text_zh": "设 $A,B$ 为大小分别为 $m\\times n,n\\times m$ 的复矩阵。比较 $AB$ 和 $BA$ 的非零特征值，可得到什么一般结论？",
+              "prompt_zh": "设 $A,B$ 为大小分别为 $m\\times n,n\\times m$ 的复矩阵。比较 $AB$ 和 $BA$ 的非零特征值，可得到什么一般结论？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AB$ 与 $BA$ 具有完全相同的非零特征值（含代数重数。仅零特征值的重数随阶数差补齐）",
-                "$AB$ 与 $BA$ 的特征值完全无关"
+                "非零特征值相同，且对应的代数重数相同",
+                "只有 $m=n$ 才能保证非零特征值相同"
               ],
-              "sub_expected": "$AB$ 与 $BA$ 具有完全相同的非零特征值（含代数重数。仅零特征值的重数随阶数差补齐）",
+              "sub_expected": "非零特征值相同，且对应的代数重数相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7659,10 +7659,10 @@
                 "prompt_zh": "将特征值 $\\lambda = 0$ 代入矩阵多项式 $B = A^2 + 3A + 2E$ 时，常数项 $2E$ 贡献的特征值是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0^2 + 3(0) + 2 = 2$（绝不可丢掉单位阵 $2E$ 的 $+2$ 错以为零特征值仍映射到 $0$）",
-                  "$0$"
+                  "$0^2+3\\cdot0+2=2$",
+                  "$0^2+3\\cdot0=0$"
                 ],
-                "sub_expected": "$0^2 + 3(0) + 2 = 2$（绝不可丢掉单位阵 $2E$ 的 $+2$ 错以为零特征值仍映射到 $0$）",
+                "sub_expected": "$0^2+3\\cdot0+2=2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8502,14 +8502,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "能否直接用广义特征方程 $\\det(\\mu A - B) = 0$ 一步求得 $\\mu_1, \\mu_2$？",
-                "prompt_zh": "能否直接用广义特征方程 $\\det(\\mu A - B) = 0$ 一步求得 $\\mu_1, \\mu_2$？",
+                "text_zh": "若用广义特征方程 $\\det(\\mu A-B)=0$ 验算，同时合同对角化所得两个系数应满足哪条方程？",
+                "prompt_zh": "若用广义特征方程 $\\det(\\mu A-B)=0$ 验算，同时合同对角化所得两个系数应满足哪条方程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以。（验证 $4(\\mu-1)^2 - 4 = 4\\mu(\\mu-2)=0 \\Rightarrow \\mu = 2, 0$ 完全吻合）",
-                  "不可以"
+                  "$4(\\mu-1)^2-4=0$",
+                  "$4(\\mu-1)^2+4=0$"
                 ],
-                "sub_expected": "可以。（验证 $4(\\mu-1)^2 - 4 = 4\\mu(\\mu-2)=0 \\Rightarrow \\mu = 2, 0$ 完全吻合）",
+                "sub_expected": "$4(\\mu-1)^2-4=0$",
                 "sub_checker": "check_closed_choice"
               },
               {

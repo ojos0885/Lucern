@@ -2078,10 +2078,10 @@
               "prompt_zh": "这 $\\textstyle {k}$ 条零点约束 $p(1)=0, \\dots, p({k})=0$ 对应的系数矩阵由范德蒙德行组成，它的秩严格等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}$（互异节点保证 $\\textstyle {k}$ 行严格线性无关，每条独立齐次约束恰好使维数减 $1$）",
-                "$\\textstyle {k} - 1$"
+                "等于 ${k}$，互异节点给出独立的求值条件",
+                "等于 ${k}-1$，常数列不参与计算秩"
               ],
-              "sub_expected": "$\\textstyle {k}$（互异节点保证 $\\textstyle {k}$ 行严格线性无关，每条独立齐次约束恰好使维数减 $1$）",
+              "sub_expected": "等于 ${k}$，互异节点给出独立的求值条件",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2121,10 +2121,10 @@
               "prompt_zh": "如果把零点条件 $p(1) = 0$ 改成非齐次条件 $p(1) = 1$，所得集合还是子空间吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是。（不含零多项式 $p(x) \\equiv 0$）",
-                "仍是子空间"
+                "不是，零多项式不满足新条件",
+                "仍是，次数上界没有改变"
               ],
-              "sub_expected": "不是。（不含零多项式 $p(x) \\equiv 0$）",
+              "sub_expected": "不是，零多项式不满足新条件",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2244,14 +2244,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若在 $P_2[x]$（维数 $3$）中施加同样的三条独立约束，子空间维数将退化为？",
-                "prompt_zh": "若在 $P_2[x]$（维数 $3$）中施加同样的三条独立约束，子空间维数将退化为？",
+                "text_zh": "在次数不超过二的实多项式空间中施加三条独立的齐次线性约束，所得子空间维数为多少？",
+                "prompt_zh": "在次数不超过二的实多项式空间中施加三条独立的齐次线性约束，所得子空间维数为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3 - 3 = 0$（仅含零多项式 $p(x) \\equiv 0$）",
-                  "$1$"
+                  "$3-3=0$，仅含零多项式",
+                  "一，因为解集中有一个零多项式"
                 ],
-                "sub_expected": "$3 - 3 = 0$（仅含零多项式 $p(x) \\equiv 0$）",
+                "sub_expected": "$3-3=0$，仅含零多项式",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3303,10 +3303,10 @@
                 "prompt_zh": "次数不超过 $n$ 的实多项式空间 $P_n[x]$ 的维数是 $n$ 还是 $n + 1$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n + 1$（基为 $\\{1, x, x^2, \\dots, x^n\\}$，切勿漏掉常数基 $1$）",
-                  "$n$"
+                  "$n+1$，幂次从零数到 $n$",
+                  "$n$，幂次从一数到 $n$"
                 ],
-                "sub_expected": "$n + 1$（基为 $\\{1, x, x^2, \\dots, x^n\\}$，切勿漏掉常数基 $1$）",
+                "sub_expected": "$n+1$，幂次从零数到 $n$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3346,10 +3346,10 @@
                 "prompt_zh": "若将基序反写为 $\\{(x-1)^2, x-1, 1\\}$，坐标将变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(1, 2, 2)$（坐标强烈依赖基的排列顺序）",
-                  "不变"
+                  "$(1,2,2)$，坐标随基向量一起倒序",
+                  "$(2,2,1)$，坐标次序与基序无关"
                 ],
-                "sub_expected": "$(1, 2, 2)$（坐标强烈依赖基的排列顺序）",
+                "sub_expected": "$(1,2,2)$，坐标随基向量一起倒序",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3997,10 +3997,10 @@
                 "prompt_zh": "微分算子 $D: P_2[x] \\to P_2[x]$ 的核空间 $\\ker(D) = \\{p \\mid p' = 0\\}$ 的维数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$ 维（全体常数多项式 $\\operatorname{span}\\{1\\}$）",
-                  "$0$ 维"
+                  "一维，所有常数多项式都在核中",
+                  "零维，只有零多项式的导数为零"
                 ],
-                "sub_expected": "$1$ 维（全体常数多项式 $\\operatorname{span}\\{1\\}$）",
+                "sub_expected": "一维，所有常数多项式都在核中",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4040,10 +4040,10 @@
                 "prompt_zh": "依据秩-零度定理 $\\dim\\ker(D) + \\dim\\operatorname{Im}(D) = \\dim P_2[x] = 3$，像空间 $\\operatorname{Im}(D)$ 的维数是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$ 维（即 $P_1[x]$）",
-                  "$3$ 维"
+                  "二维，求导后最高次数降至一次",
+                  "三维，所有二次多项式都可作像"
                 ],
-                "sub_expected": "$2$ 维（即 $P_1[x]$）",
+                "sub_expected": "二维，求导后最高次数降至一次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4926,10 +4926,10 @@
               "prompt_zh": "该 $4\\times 4$ 微分算子矩阵 $A$ 满足 $A^4 = O$，它的全部四个特征值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0, 0, 0, 0$（因为任何三次多项式求导四次恒为零）",
+                "$0, 0, 0, 0$",
                 "$\\textstyle {k}, 2\\cdot {k}, 3\\cdot {k}, 0$"
               ],
-              "sub_expected": "$0, 0, 0, 0$（因为任何三次多项式求导四次恒为零）",
+              "sub_expected": "$0, 0, 0, 0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5053,10 +5053,10 @@
                 "prompt_zh": "该实旋转矩阵 $R_{\\pi/2}$ 有实数特征值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有实数特征值（特征方程 $\\lambda^2 + 1 = 0$，旋转 $90^\\circ$ 无任何实非零向量保持共线）",
-                  "有两个实特征值 $\\pm 1$"
+                  "没有，特征方程为 $\\lambda^2+1=0$",
+                  "有，特征方程为 $\\lambda^2-1=0$"
                 ],
-                "sub_expected": "没有实数特征值（特征方程 $\\lambda^2 + 1 = 0$，旋转 $90^\\circ$ 无任何实非零向量保持共线）",
+                "sub_expected": "没有，特征方程为 $\\lambda^2+1=0$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6108,10 +6108,10 @@
               "prompt_zh": "线性映射 $T: \\mathbb{R}^4 \\to \\mathbb{R}^3$ 有可能是单射（即 $\\ker(T) = \\{0\\}$）吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不可能。（因 $r(A) \\le 3$，必有 $\\dim\\ker(T) = 4 - r(A) \\ge 1$，从高维到低维的线性映射绝不可能是单射）",
-                "当行满秩时就是单射"
+                "不可能，核的维数至少为一",
+                "可能，秩为三就能使核的维数为零"
               ],
-              "sub_expected": "绝对不可能。（因 $r(A) \\le 3$，必有 $\\dim\\ker(T) = 4 - r(A) \\ge 1$，从高维到低维的线性映射绝不可能是单射）",
+              "sub_expected": "不可能，核的维数至少为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6235,10 +6235,10 @@
                 "prompt_zh": "方阵 $A$ 对应的线性变换满足直和分解 $\\mathbb{R}^n = \\ker(A) \\oplus \\operatorname{Im}(A)$ 的充要条件是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r(A^2) = r(A)$（例如一切实对称阵和幂等投影阵均满足，而幂零阵 $A^2=O, A\\neq O$ 不满足）",
-                  "所有方阵都自动满足"
+                  "$r(A^2)=r(A)$，即 $A$ 限制在像空间上是单射",
+                  "$r(A^2)\\le r(A)$，所有方阵都能如此直和分解"
                 ],
-                "sub_expected": "$r(A^2) = r(A)$（例如一切实对称阵和幂等投影阵均满足，而幂零阵 $A^2=O, A\\neq O$ 不满足）",
+                "sub_expected": "$r(A^2)=r(A)$，即 $A$ 限制在像空间上是单射",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7217,10 +7217,10 @@
               "prompt_zh": "同一线性变换 $T$ 在不同基下的矩阵 $A$ 与 $B$ 必满足什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必定相似（因此迹、行列式、秩、特征值都是线性变换自身的内在不变量）",
-                "必定相等"
+                "必定相似，换基对应可逆矩阵的相似变换",
+                "必定相等，换基不会改变矩阵的每个元素"
               ],
-              "sub_expected": "必定相似（因此迹、行列式、秩、特征值都是线性变换自身的内在不变量）",
+              "sub_expected": "必定相似，换基对应可逆矩阵的相似变换",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10589,14 +10589,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "矩阵 $A$ 的非零奇异值个数与矩阵的秩 $r(A)$ 有什么关系？",
-                "prompt_zh": "矩阵 $A$ 的非零奇异值个数与矩阵的秩 $r(A)$ 有什么关系？",
+                "text_zh": "对一般实矩阵，按重数计非零奇异值的个数与矩阵的秩有何关系？",
+                "prompt_zh": "对一般实矩阵，按重数计非零奇异值的个数与矩阵的秩有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格相等（非零奇异值个数 $= r(A^T A) = r(A)$）",
-                  "没有必然联系"
+                  "个数等于秩，因为 $r(A^TA)=r(A)$",
+                  "个数总等于列数，包括各列线性相关的情形"
                 ],
-                "sub_expected": "严格相等（非零奇异值个数 $= r(A^T A) = r(A)$）",
+                "sub_expected": "个数等于秩，因为 $r(A^TA)=r(A)$",
                 "sub_checker": "check_closed_choice"
               },
               {

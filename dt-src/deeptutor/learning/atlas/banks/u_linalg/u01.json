@@ -556,14 +556,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "交换矩阵两行后行列式如何变化？",
-              "prompt_zh": "交换矩阵两行后行列式如何变化？",
+              "text_zh": "交换方阵 $A$ 的两行得到 $B$，下列哪条恒等关系对任意这样的方阵都成立？",
+              "prompt_zh": "交换方阵 $A$ 的两行得到 $B$，下列哪条恒等关系对任意这样的方阵都成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "变号（乘 $-1$）",
-                "不变"
+                "$\\det B=-\\det A$，交换一对行使各项反号",
+                "$\\det B=\\det A$，只改变了行的排列顺序"
               ],
-              "sub_expected": "变号（乘 $-1$）",
+              "sub_expected": "$\\det B=-\\det A$，交换一对行使各项反号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -640,14 +640,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "四阶行列式共有多少个展开项？",
-                "prompt_zh": "四阶行列式共有多少个展开项？",
+                "text_zh": "四阶行列式按排列定义展开，计入值可能为零的项，共有多少项？",
+                "prompt_zh": "四阶行列式按排列定义展开，计入值可能为零的项，共有多少项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4! = 24$ 项（因此绝不能用只有 8 条对角线的萨吕法则）",
-                  "$8$ 项"
+                  "$4!=24$ 项，逐行选取不同的列",
+                  "$2\\cdot4=8$ 项，只按正反对角线选取"
                 ],
-                "sub_expected": "$4! = 24$ 项（因此绝不能用只有 8 条对角线的萨吕法则）",
+                "sub_expected": "$4!=24$ 项，逐行选取不同的列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1254,10 +1254,10 @@
               "prompt_zh": "将任意排列中任意两个不相邻的元素对换一次，排列的奇偶性会发生什么变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然改变一次奇偶性（一次对换可分解为奇数次相邻对换，因此行列式交换任意两行或两列必定变号）",
-                "奇偶性取决于两元素间隔距离的奇偶"
+                "奇偶性必定反转，两个位置序号相差 $d$ 的对换可用 $2d-1$ 次相邻对换实现",
+                "只有间隔为奇数才反转，对换只需 $d$ 次相邻对换"
               ],
-              "sub_expected": "必然改变一次奇偶性（一次对换可分解为奇数次相邻对换，因此行列式交换任意两行或两列必定变号）",
+              "sub_expected": "奇偶性必定反转，两个位置序号相差 $d$ 的对换可用 $2d-1$ 次相邻对换实现",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1297,10 +1297,10 @@
               "prompt_zh": "若展开项的行标不是自然序 $1,2,3,4$ 而是任意排列 $(i_1,i_2,i_3,i_4)$，则该项符号应由什么决定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(-1)^{\\tau(i_1 i_2 i_3 i_4) + \\tau(j_1 j_2 j_3 j_4)}$（行标逆序数与列标逆序数之和）",
-                "只看列标逆序数即可"
+                "$(-1)^{\\tau(i_1 i_2 i_3 i_4)+\\tau(j_1 j_2 j_3 j_4)}$",
+                "$(-1)^{\\tau(j_1 j_2 j_3 j_4)}$，行标如何排列都不影响"
               ],
-              "sub_expected": "$(-1)^{\\tau(i_1 i_2 i_3 i_4) + \\tau(j_1 j_2 j_3 j_4)}$（行标逆序数与列标逆序数之和）",
+              "sub_expected": "$(-1)^{\\tau(i_1 i_2 i_3 i_4)+\\tau(j_1 j_2 j_3 j_4)}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1994,10 +1994,10 @@
               "prompt_zh": "对排列 $(2,4,1,3)$ 任意作一次对换，新排列的奇偶性将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偶排列（任意对换必改变排列奇偶性）",
-                "保持奇排列"
+                "变为偶排列，原逆序数为三且一次对换改变奇偶性",
+                "仍为奇排列，原逆序数为三且一次对换保持奇偶性"
               ],
-              "sub_expected": "偶排列（任意对换必改变排列奇偶性）",
+              "sub_expected": "变为偶排列，原逆序数为三且一次对换改变奇偶性",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3218,10 +3218,10 @@
                 "prompt_zh": "同一行列式中 $x^2$ 项的系数等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-3$（来自 $(1,2,4,3)$ 贡献 $-1$ 与 $(2,1,3,4)$ 贡献 $-2$）",
-                  "$3$"
+                  "$-1-2=-3$",
+                  "$1+2=3$"
                 ],
-                "sub_expected": "$-3$（来自 $(1,2,4,3)$ 贡献 $-1$ 与 $(2,1,3,4)$ 贡献 $-2$）",
+                "sub_expected": "$-1-2=-3$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4716,10 +4716,10 @@
                 "prompt_zh": "若只看这两次行交换（$r_1\\leftrightarrow r_2$ 再 $r_2\\leftrightarrow r_3$），本质上是把三行做了一次轮换 $(1,2,3)\\to(2,3,1)$，轮换 $3$ 行的逆序数是偶数还是奇数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偶数（$2$ 次对换，故符号为 $+1$）",
-                  "奇数"
+                  "偶数，排列 $(2,3,1)$ 有两个逆序对",
+                  "奇数，一次三元素轮换只有一个逆序对"
                 ],
-                "sub_expected": "偶数（$2$ 次对换，故符号为 $+1$）",
+                "sub_expected": "偶数，排列 $(2,3,1)$ 有两个逆序对",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4759,10 +4759,10 @@
                 "prompt_zh": "上述变换用初等矩阵左乘记作 $B = P A$，则 $\\det(P)$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-6$（初等矩阵乘积的行列式正是综合缩放因子）",
-                  "$-24$"
+                  "$3\\cdot(-2)=-6$",
+                  "$3\\cdot(-2)\\cdot4=-24$"
                 ],
-                "sub_expected": "$-6$（初等矩阵乘积的行列式正是综合缩放因子）",
+                "sub_expected": "$3\\cdot(-2)=-6$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5291,10 +5291,10 @@
               "prompt_zh": "元素 $a_{21}$ 对应的代数余子式 $A_{21}$ 与余子式 $M_{21}$ 之间的符号系数 $(-1)^{2+1}$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（位置和 $2+1=3$ 为奇数）",
-                "$+1$"
+                "负一，行列下标之和为三",
+                "正一，只看行下标二的奇偶性"
               ],
-              "sub_expected": "$-1$（位置和 $2+1=3$ 为奇数）",
+              "sub_expected": "负一，行列下标之和为三",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5590,14 +5590,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "将第 2 行加到第 1 行（$r_1 + r_2$）会改变行列式的值吗？",
-              "prompt_zh": "将第 2 行加到第 1 行（$r_1 + r_2$）会改变行列式的值吗？",
+              "text_zh": "把第二行加到第一行得到新行列式，新旧行列式满足怎样的普遍关系？",
+              "prompt_zh": "把第二行加到第一行得到新行列式，新旧行列式满足怎样的普遍关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不改变行列式的值（倍加变换保行列式不变）",
-                "会使行列式加倍"
+                "数值相同，展开后增加的一项有两行相同",
+                "新值恒为旧值两倍，因为相加的两行都保留"
               ],
-              "sub_expected": "不改变行列式的值（倍加变换保行列式不变）",
+              "sub_expected": "数值相同，展开后增加的一项有两行相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7871,14 +7871,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于 $n$ 阶方阵，若只把第 1 行乘以 $\\textstyle {k}$ 而不动其余行，行列式乘以？",
-              "prompt_zh": "对于 $n$ 阶方阵，若只把第 1 行乘以 $\\textstyle {k}$ 而不动其余行，行列式乘以？",
+              "text_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以 ${k}$，行列式的缩放因子是多少？",
+              "prompt_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以 ${k}$，行列式的缩放因子是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}$ 的 $1$ 次方（仅单行提公因子）",
-                "$\\textstyle {k}^n$"
+                "${k}$，只有一行提出公因子",
+                "${k}^n$，从每一行都提出公因子"
               ],
-              "sub_expected": "$\\textstyle {k}$ 的 $1$ 次方（仅单行提公因子）",
+              "sub_expected": "${k}$，只有一行提出公因子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7918,10 +7918,10 @@
               "prompt_zh": "若再把第 2 行的 $5$ 倍加到第 3 行，行列式值会变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变（倍加初等变换不改变行列式）",
-                "乘以 $5$"
+                "行列式保持不变，第三行加上另一行的倍数",
+                "行列式变为五倍，第三行整体乘了五"
               ],
-              "sub_expected": "不变（倍加初等变换不改变行列式）",
+              "sub_expected": "行列式保持不变，第三行加上另一行的倍数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8002,10 +8002,10 @@
                 "prompt_zh": "若是 $3$ 阶方阵 $\\det(-2A^T)$，幂次系数 $(-2)^3$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-8$（奇阶保持负号）",
-                  "$+8$"
+                  "$-8$，负因子出现三次",
+                  "$8$，转置另给一个负号"
                 ],
-                "sub_expected": "$-8$（奇阶保持负号）",
+                "sub_expected": "$-8$，负因子出现三次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8700,10 +8700,10 @@
                 "prompt_zh": "若该 $4\\times 4$ 矩阵主对角元改为 $1$（全 $1$ 矩阵），行列式为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（所有行相同）",
-                  "$16$"
+                  "为零，四行完全相同",
+                  "为十六，取全部元素之和"
                 ],
-                "sub_expected": "$0$（所有行相同）",
+                "sub_expected": "为零，四行完全相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10415,14 +10415,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $M = \\begin{pmatrix} A_m & C \\\\ O & B_n \\end{pmatrix}$ 是主对角分块上三角阵，其行列式还需要乘 $(-1)^{mn}$ 吗？",
-              "prompt_zh": "若 $M = \\begin{pmatrix} A_m & C \\\\ O & B_n \\end{pmatrix}$ 是主对角分块上三角阵，其行列式还需要乘 $(-1)^{mn}$ 吗？",
+              "text_zh": "若改为主对角分块上三角阵 $\\begin{pmatrix}A_m&C\\\\ O&B_n\\end{pmatrix}$，哪条计算规则适用于任意正整数 $m,n$？",
+              "prompt_zh": "若改为主对角分块上三角阵 $\\begin{pmatrix}A_m&C\\\\ O&B_n\\end{pmatrix}$，哪条计算规则适用于任意正整数 $m,n$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要。直接等于 $\\det(A_m)\\det(B_n)$（与右上块 $C$ 无关）",
-                "也需要乘 $(-1)^{mn}$"
+                "直接取 $\\det(A_m)\\det(B_n)$，无需移动行块",
+                "必须额外乘 $(-1)^{mn}$，先交换两个行块"
               ],
-              "sub_expected": "不需要。直接等于 $\\det(A_m)\\det(B_n)$（与右上块 $C$ 无关）",
+              "sub_expected": "直接取 $\\det(A_m)\\det(B_n)$，无需移动行块",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10589,10 +10589,10 @@
                 "prompt_zh": "如果第 $2$ 行中任意两个底数相等（如 $x_2 = x_3 = 2$），该范德蒙德行列式立得？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（出现两列完全相同，连乘式含因子 $x_3 - x_2 = 0$）",
-                  "$1$"
+                  "为零，两个底数相等使对应的列相同",
+                  "为一，相等底数对应的差可以直接略去"
                 ],
-                "sub_expected": "$0$（出现两列完全相同，连乘式含因子 $x_3 - x_2 = 0$）",
+                "sub_expected": "为零，两个底数相等使对应的列相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11135,10 +11135,10 @@
               "prompt_zh": "构成 $D_1$ 时，应把右端常数列 $({b}, 1)^T$ 替换到系数行列式的哪一列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "替换第 $1$ 列（求 $x_j$ 替换第 $j$ 列）",
-                "替换第 $2$ 列"
+                "替换第一列，保留第二个未知量的系数列",
+                "替换第二列，保留第一个未知量的系数列"
               ],
-              "sub_expected": "替换第 $1$ 列（求 $x_j$ 替换第 $j$ 列）",
+              "sub_expected": "替换第一列，保留第二个未知量的系数列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11178,10 +11178,10 @@
               "prompt_zh": "若齐次方阵方程组 $Ax = 0$ 存在非零解，根据克拉默法则推论其系数行列式 $\\det(A)$ 必满足？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(A) = 0$（充要条件）",
+                "$\\det(A) = 0$",
                 "$\\det(A) \\neq 0$"
               ],
-              "sub_expected": "$\\det(A) = 0$（充要条件）",
+              "sub_expected": "$\\det(A) = 0$",
               "sub_checker": "check_closed_choice"
             },
             {

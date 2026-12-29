@@ -512,10 +512,10 @@
               "prompt_zh": "两实向量的标准欧氏内积 $[\\alpha, \\beta] = \\alpha^T \\beta$ 的结果类型是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实数（标量）",
-                "同维列向量"
+                "一个实数，结果为各对应分量乘积之和",
+                "一个列向量，结果逐项保留各分量乘积"
               ],
-              "sub_expected": "实数（标量）",
+              "sub_expected": "一个实数，结果为各对应分量乘积之和",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -678,14 +678,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若 $\\alpha^T\\beta = 0$，两非零向量满足什么几何关系？",
-                "prompt_zh": "若 $\\alpha^T\\beta = 0$，两非零向量满足什么几何关系？",
+                "text_zh": "两个非零实向量满足 $\\alpha^T\\beta=0$ 时，它们的夹角如何？",
+                "prompt_zh": "两个非零实向量满足 $\\alpha^T\\beta=0$ 时，它们的夹角如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互正交（夹角 $\\pi/2$）",
-                  "相互平行"
+                  "为直角，夹角余弦为零",
+                  "为平角，夹角正弦为零"
                 ],
-                "sub_expected": "相互正交（夹角 $\\pi/2$）",
+                "sub_expected": "为直角，夹角余弦为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3098,10 +3098,10 @@
               "prompt_zh": "在标准正交基（既正交又单位化）下，坐标公式的分母 $[\\beta_i, \\beta_i]$ 恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（此时对每个待展开向量都有 $c_i=[\\alpha,\\beta_i]$）",
-                "$2$"
+                "为一，$\\beta_i$ 的模长平方为一",
+                "为二，两个单位向量的模长相加"
               ],
-              "sub_expected": "$1$（此时对每个待展开向量都有 $c_i=[\\alpha,\\beta_i]$）",
+              "sub_expected": "为一，$\\beta_i$ 的模长平方为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5941,10 +5941,10 @@
                 "prompt_zh": "施密特规范正交化会改变原向量组所张成的子空间 $\\operatorname{span}\\{\\alpha_1,\\alpha_2,\\alpha_3\\}$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
-                  "会缩小子空间维数"
+                  "不改变，减去已保留方向的投影仍能恢复原向量",
+                  "会缩小，每减去一个投影就会少一个基向量"
                 ],
-                "sub_expected": "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
+                "sub_expected": "不改变，减去已保留方向的投影仍能恢复原向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11229,14 +11229,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "正规方程 $A^T A\\hat{x} = A^T b$ 有唯一最小二乘解的充要条件是什么？",
-              "prompt_zh": "正规方程 $A^T A\\hat{x} = A^T b$ 有唯一最小二乘解的充要条件是什么？",
+              "text_zh": "对任意实矩阵 $A$，正规方程 $A^TA\\hat x=A^Tb$ 有唯一解的充要条件是什么？",
+              "prompt_zh": "对任意实矩阵 $A$，正规方程 $A^TA\\hat x=A^Tb$ 有唯一解的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
-                "$A$ 必须是方阵"
+                "$A$ 列满秩，等价于 $A^TA$ 可逆",
+                "$A$ 行列数相同，等价于 $A$ 为方阵"
               ],
-              "sub_expected": "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+              "sub_expected": "$A$ 列满秩，等价于 $A^TA$ 可逆",
               "sub_checker": "check_closed_choice"
             },
             {

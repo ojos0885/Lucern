@@ -2342,14 +2342,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若再补充已知 $b = 1, c = 1$，能否利用行列式 $\\det(A) = {d1}x - bc = \\lambda_1\\lambda_2$ 检验一致性？",
-              "prompt_zh": "若再补充已知 $b = 1, c = 1$，能否利用行列式 $\\det(A) = {d1}x - bc = \\lambda_1\\lambda_2$ 检验一致性？",
+              "text_zh": "若额外提出 $b=c=1$，已知特征值给出了哪一条必须核对的行列式等式？",
+              "prompt_zh": "若额外提出 $b=c=1$，已知特征值给出了哪一条必须核对的行列式等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以（行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$）",
-                "不能"
+                "$\\det A=\\lambda_1\\lambda_2$，需检验附加条件与迹算出的 $x$ 是否相容",
+                "$\\det A=\\lambda_1+\\lambda_2$，只要满足迹的等式就一定相容"
               ],
-              "sub_expected": "可以（行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$）",
+              "sub_expected": "$\\det A=\\lambda_1\\lambda_2$，需检验附加条件与迹算出的 $x$ 是否相容",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3166,14 +3166,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果特征向量换成 $v = (2, 1, 1)^T$，第 1 行右侧应写为 $4\\times 1$ 还是 $4\\times 2$？",
-                "prompt_zh": "如果特征向量换成 $v = (2, 1, 1)^T$，第 1 行右侧应写为 $4\\times 1$ 还是 $4\\times 2$？",
+                "text_zh": "另取 $v=(2,1,1)^T$，要检验它能否为特征值四的特征向量，$Av=4v$ 第一行右端是多少？",
+                "prompt_zh": "另取 $v=(2,1,1)^T$，要检验它能否为特征值四的特征向量，$Av=4v$ 第一行右端是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4\\times 2 = 8$（必须乘该行对应分量 $v_1 = 2$）",
-                  "$4\\times 1 = 4$"
+                  "$4v_1=4\\cdot2=8$",
+                  "$4v_2=4\\cdot1=4$"
                 ],
-                "sub_expected": "$4\\times 2 = 8$（必须乘该行对应分量 $v_1 = 2$）",
+                "sub_expected": "$4v_1=4\\cdot2=8$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5668,14 +5668,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $P^{-1} A P = B$ 且 $v_A$ 是 $A$ 属于 $\\lambda$ 的特征向量，则 $B$ 属于 $\\lambda$ 的对应特征向量 $v_B$ 是？",
-              "prompt_zh": "若 $P^{-1} A P = B$ 且 $v_A$ 是 $A$ 属于 $\\lambda$ 的特征向量，则 $B$ 属于 $\\lambda$ 的对应特征向量 $v_B$ 是？",
+              "text_zh": "设 $B=P^{-1}AP$，$Av_A=\\lambda v_A$ 且 $v_A\\ne0$。哪一种构造对一般的可逆 $P$ 都能给出 $B$ 的对应特征向量？",
+              "prompt_zh": "设 $B=P^{-1}AP$，$Av_A=\\lambda v_A$ 且 $v_A\\ne0$。哪一种构造对一般的可逆 $P$ 都能给出 $B$ 的对应特征向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$v_B = P^{-1} v_A$（验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$）",
-                "$v_B = P v_A$"
+                "$P^{-1}v_A$，把 $P^{-1}$ 左乘到原特征关系",
+                "$Pv_A$，把 $P$ 左乘到原特征关系"
               ],
-              "sub_expected": "$v_B = P^{-1} v_A$（验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$）",
+              "sub_expected": "$P^{-1}v_A$，把 $P^{-1}$ 左乘到原特征关系",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5764,10 +5764,10 @@
               "prompt_zh": "仅仅满足“迹相等且行列式相等”，能否反推出两矩阵必然相似？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能。这只是必要条件，不充分（如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似）",
-                "必然相似"
+                "不能，迹与行列式相同的矩阵也可能有不同的几何重数",
+                "能，迹与行列式就能确定每个特征空间的维数"
               ],
-              "sub_expected": "不能。这只是必要条件，不充分（如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似）",
+              "sub_expected": "不能，迹与行列式相同的矩阵也可能有不同的几何重数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7696,10 +7696,10 @@
               "prompt_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3 - 1 = 2 = m_a$（可相似对角化）",
-                "仍为 $1$"
+                "变为二，${a}E-A$ 的秩降至一",
+                "仍为一，${a}E-A$ 的秩仍为二"
               ],
-              "sub_expected": "$3 - 1 = 2 = m_a$（可相似对角化）",
+              "sub_expected": "变为二，${a}E-A$ 的秩降至一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8987,10 +8987,10 @@
                 "prompt_zh": "若 $k = 0$，此时 $r(2E - A)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$（几何重数 $3-2=1 < 2$，不可对角化）",
-                  "$1$"
+                  "等于二，消元后的第三行仍有第二列主元",
+                  "等于一，消元后只剩第一列主元"
                 ],
-                "sub_expected": "$2$（几何重数 $3-2=1 < 2$，不可对角化）",
+                "sub_expected": "等于二，消元后的第三行仍有第二列主元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9160,14 +9160,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若交换 $\\Lambda$ 的两对角元顺序为 $\\operatorname{diag}({l2}, {l1})$，要保持 $A$ 不变，必须同步对 $P$ 做什么？",
-              "prompt_zh": "若交换 $\\Lambda$ 的两对角元顺序为 $\\operatorname{diag}({l2}, {l1})$，要保持 $A$ 不变，必须同步对 $P$ 做什么？",
+              "text_zh": "若交换 $\\Lambda$ 中两个不同特征值的顺序，并沿用 $P$ 中原来的两支特征向量，应怎样排列它们？",
+              "prompt_zh": "若交换 $\\Lambda$ 中两个不同特征值的顺序，并沿用 $P$ 中原来的两支特征向量，应怎样排列它们？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同步交换 $P$ 的第 1 列与第 2 列（列向量与特征值必须严格一一对齐）",
-                "不需要变动 $P$"
+                "交换 $P$ 的两列，使各列匹配新的特征值次序",
+                "保留 $P$ 的两列，只需调整特征值的顺序"
               ],
-              "sub_expected": "同步交换 $P$ 的第 1 列与第 2 列（列向量与特征值必须严格一一对齐）",
+              "sub_expected": "交换 $P$ 的两列，使各列匹配新的特征值次序",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11282,10 +11282,10 @@
                 "prompt_zh": "把 $q_1$ 替换为 $-q_1$（全体变号），所得新矩阵还是使 $Q^T A Q = \\operatorname{diag}(6, 1)$ 的正交矩阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的（正交阵各列均可独立乘 $\\pm 1$）",
-                  "不是"
+                  "是，变号后列间仍正交且该列的特征值不变",
+                  "否，变号后该列的特征值也要变号"
                 ],
-                "sub_expected": "是的（正交阵各列均可独立乘 $\\pm 1$）",
+                "sub_expected": "是，变号后列间仍正交且该列的特征值不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11471,14 +11471,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "重根内部施密特正交化所得向量 $\\beta_2 = \\xi_2 - \\frac{1}{2}\\xi_1 = (-\\frac{1}{2}, -\\frac{1}{2}, 1)^T$ 是否依然与单根特征向量 $(1,1,1)^T$ 正交？",
-              "prompt_zh": "重根内部施密特正交化所得向量 $\\beta_2 = \\xi_2 - \\frac{1}{2}\\xi_1 = (-\\frac{1}{2}, -\\frac{1}{2}, 1)^T$ 是否依然与单根特征向量 $(1,1,1)^T$ 正交？",
+              "text_zh": "取重根子空间中的向量 $(-1/2,-1/2,1)^T$，它是否仍与单根特征向量 $(1,1,1)^T$ 正交？",
+              "prompt_zh": "取重根子空间中的向量 $(-1/2,-1/2,1)^T$，它是否仍与单根特征向量 $(1,1,1)^T$ 正交？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然依然正交。（重根特征子空间中任意线性组合仍垂直于异根特征向量）",
-                "可能失去与 $(1,1,1)^T$ 的正交性"
+                "正交，三个分量之和等于零",
+                "不正交，三个分量都不为零"
               ],
-              "sub_expected": "必然依然正交。（重根特征子空间中任意线性组合仍垂直于异根特征向量）",
+              "sub_expected": "正交，三个分量之和等于零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12491,14 +12491,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于多项式矩阵 $f(A) = A^2 + 2A + 3E$，它对应的特征值是？",
-              "prompt_zh": "对于多项式矩阵 $f(A) = A^2 + 2A + 3E$，它对应的特征值是？",
+              "text_zh": "若 $Av=\\lambda_i v$ 且 $v\\ne0$，矩阵多项式 $A^2+2A+3E$ 沿向量 $v$ 的特征值是多少？",
+              "prompt_zh": "若 $Av=\\lambda_i v$ 且 $v\\ne0$，矩阵多项式 $A^2+2A+3E$ 沿向量 $v$ 的特征值是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$（切勿漏掉常数项 $3E$ 变成 $3$）",
+                "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
                 "$\\lambda_i^2 + 2\\lambda_i$"
               ],
-              "sub_expected": "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$（切勿漏掉常数项 $3E$ 变成 $3$）",
+              "sub_expected": "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12575,14 +12575,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若题目把 $A^*$ 换成 $A^T$，组成 $A^T + 2A^{-1}$，还能直接把特征值相加吗？",
-                "prompt_zh": "若题目把 $A^*$ 换成 $A^T$，组成 $A^T + 2A^{-1}$，还能直接把特征值相加吗？",
+                "text_zh": "对一般可逆矩阵 $A$，可否把 $A^T+2A^{-1}$ 的特征值一律写成 $\\lambda_i+2/\\lambda_i$？",
+                "prompt_zh": "对一般可逆矩阵 $A$，可否把 $A^T+2A^{-1}$ 的特征值一律写成 $\\lambda_i+2/\\lambda_i$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能。因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量（仅当 $A$ 为对称阵等特殊阵时才行）",
-                  "任何矩阵都可直接相加"
+                  "不能，转置保持特征值，却未必保留对应的特征向量",
+                  "可以，转置与原矩阵特征值相同就能逐个相加"
                 ],
-                "sub_expected": "一般不能。因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量（仅当 $A$ 为对称阵等特殊阵时才行）",
+                "sub_expected": "不能，转置保持特征值，却未必保留对应的特征向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12772,14 +12772,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $3$ 阶矩阵 $M$ 仅已知满足 $M^2 = M$（幂等阵），能断定它的三个特征值必是 $0, 1$ 吗？",
-              "prompt_zh": "若 $3$ 阶矩阵 $M$ 仅已知满足 $M^2 = M$（幂等阵），能断定它的三个特征值必是 $0, 1$ 吗？",
+              "text_zh": "仅有 $M^2=M$ 这个条件，对三阶矩阵 $M$ 的特征值及其重数能作何判断？",
+              "prompt_zh": "仅有 $M^2=M$ 这个条件，对三阶矩阵 $M$ 的特征值及其重数能作何判断？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件（如秩或迹）确定，不可盲猜。",
-                "必是两个 $1$ 一个 $0$"
+                "每个特征值都在 $\\{0,1\\}$ 中，两者出现的次数尚未确定",
+                "零必出现一次，一必出现两次"
               ],
-              "sub_expected": "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件（如秩或迹）确定，不可盲猜。",
+              "sub_expected": "每个特征值都在 $\\{0,1\\}$ 中，两者出现的次数尚未确定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14043,10 +14043,10 @@
                 "prompt_zh": "$P = \\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ 的逆矩阵 $P^{-1}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$（切勿忘了分母 $2$）",
+                  "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$",
                   "$\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$（切勿忘了分母 $2$）",
+                "sub_expected": "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$",
                 "sub_checker": "check_closed_choice"
               },
               {

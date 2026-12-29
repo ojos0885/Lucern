@@ -508,10 +508,10 @@
               "prompt_zh": "对于 $m\\times n$（非方阵）齐次方程组 $Ax = 0$，存在非零解的通用充要条件是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) < n$（系数矩阵的秩严格小于未知数个数 $n$）",
-                "$r(A) = m$"
+                "$r(A)<n$，列数减秩为正",
+                "$r(A)=m$，行向量组线性无关"
               ],
-              "sub_expected": "$r(A) < n$（系数矩阵的秩严格小于未知数个数 $n$）",
+              "sub_expected": "$r(A)<n$，列数减秩为正",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1600,10 +1600,10 @@
               "prompt_zh": "如果矩阵 $A$ 是 $3\\times 5$ 矩阵且 $r(A) = 2$，解空间维数是用行数 $3$ 减 $2$，还是用列数 $5$ 减 $2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "用列数（未知数个数）$5$ 减 $2$ 得 $3$（绝不是用行数 $m$ 减 $r$）",
-                "用行数 $3$ 减 $2$ 得 $1$"
+                "列数减秩，$5-2=3$",
+                "行数减秩，$3-2=1$"
               ],
-              "sub_expected": "用列数（未知数个数）$5$ 减 $2$ 得 $3$（绝不是用行数 $m$ 减 $r$）",
+              "sub_expected": "列数减秩，$5-2=3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1639,14 +1639,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "自由未知量在构造标准基础解系时通常依次赋值为什么向量？",
-              "prompt_zh": "自由未知量在构造标准基础解系时通常依次赋值为什么向量？",
+              "text_zh": "若齐次方程组有 $k>0$ 个自由未知量，构造基础解系时可依次给它们组成的列向量赋什么值？",
+              "prompt_zh": "若齐次方程组有 $k>0$ 个自由未知量，构造基础解系时可依次给它们组成的列向量赋什么值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$（自动保证线性无关）",
-                "全零向量"
+                "依次取 $k$ 维的各个标准单位向量",
+                "每次都取 $k$ 维零向量"
               ],
-              "sub_expected": "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$（自动保证线性无关）",
+              "sub_expected": "依次取 $k$ 维的各个标准单位向量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12012,10 +12012,10 @@
               "prompt_zh": "求两方程组 $Ax=0$ 与 $Bx=0$ 的公共解，与判断两方程组“同解”有什么区别？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$（解集交集）；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
-                "公共解与同解是同一概念"
+                "公共解取两解集的交集，同解要求两解集相等",
+                "有公共解就能说明两个方程组的解集相等"
               ],
-              "sub_expected": "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$（解集交集）；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
+              "sub_expected": "公共解取两解集的交集，同解要求两解集相等",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12182,10 +12182,10 @@
                 "prompt_zh": "这两个方程组是同解方程组吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是。（各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等）",
-                  "是的"
+                  "不同解，公共解空间维数比各自解空间维数小",
+                  "同解，只需两个方程组的解空间维数相等"
                 ],
-                "sub_expected": "不是。（各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等）",
+                "sub_expected": "不同解，公共解空间维数比各自解空间维数小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13245,14 +13245,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $B$ 改为 $\\begin{pmatrix}{a}&{b}\\\\{two_a}&{two_b}+1\\end{pmatrix}$，矩阵方程 $AX = B$ 还有解吗？",
-              "prompt_zh": "若 $B$ 改为 $\\begin{pmatrix}{a}&{b}\\\\{two_a}&{two_b}+1\\end{pmatrix}$，矩阵方程 $AX = B$ 还有解吗？",
+              "text_zh": "若仅把原矩阵 $B$ 的右下元素增加一，系数阵 $A$ 保持不变，方程 $AX=B$ 还有解吗？",
+              "prompt_zh": "若仅把原矩阵 $B$ 的右下元素增加一，系数阵 $A$ 保持不变，方程 $AX=B$ 还有解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "无解。（第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$）",
-                "仍有解"
+                "无解，第二列消元会产生 $0=1$",
+                "有解，第一列仍相容就能解出整个矩阵"
               ],
-              "sub_expected": "无解。（第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$）",
+              "sub_expected": "无解，第二列消元会产生 $0=1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13372,14 +13372,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "该奇异矩阵方程 $AX = B$ 共有几个解？",
-                "prompt_zh": "该奇异矩阵方程 $AX = B$ 共有几个解？",
+                "text_zh": "取消对 $x_{21},x_{22}$ 的指定后，矩阵方程 $AX=B$ 共有几个解？",
+                "prompt_zh": "取消对 $x_{21},x_{22}$ 的指定后，矩阵方程 $AX=B$ 共有几个解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无穷多个（$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数）",
-                  "仅有唯一解"
+                  "无穷多个，两列各含一个可任取的自由参数",
+                  "唯一一个，两列的第二个分量都只能取一"
                 ],
-                "sub_expected": "无穷多个（$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数）",
+                "sub_expected": "无穷多个，两列各含一个可任取的自由参数",
                 "sub_checker": "check_closed_choice"
               },
               {

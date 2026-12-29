@@ -1737,14 +1737,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "矩阵乘法满足结合律，先算 $(P_1 A)P_2$ 与先算 $P_1(A P_2)$ 结果相同吗？",
-              "prompt_zh": "矩阵乘法满足结合律，先算 $(P_1 A)P_2$ 与先算 $P_1(A P_2)$ 结果相同吗？",
+              "text_zh": "对三个同阶方阵，先算 $(P_1 A)P_2$ 和先算 $P_1(A P_2)$ 是否总得到同一矩阵？",
+              "prompt_zh": "对三个同阶方阵，先算 $(P_1 A)P_2$ 和先算 $P_1(A P_2)$ 是否总得到同一矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全相同（行变换与列变换互相独立可交换）",
-                "不相同"
+                "总是相同，只改变结合次序",
+                "未必相同，必须先有 $P_1P_2=P_2P_1$"
               ],
-              "sub_expected": "完全相同（行变换与列变换互相独立可交换）",
+              "sub_expected": "总是相同，只改变结合次序",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1825,10 +1825,10 @@
                 "prompt_zh": "右乘 $E_2 = \\operatorname{diag}(1, 2)$ 对应哪种变换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "将第 2 列乘以 $2$（若误当作第 2 行乘以 $2$ 则是左乘）",
+                  "将第 2 列乘以 $2$",
                   "将第 2 行乘以 $2$"
                 ],
-                "sub_expected": "将第 2 列乘以 $2$（若误当作第 2 行乘以 $2$ 则是左乘）",
+                "sub_expected": "将第 2 列乘以 $2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2133,10 +2133,10 @@
                 "prompt_zh": "倍加阵 $E_2 = \\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ 的逆矩阵是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$（非对角元取相反数）",
+                  "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$",
                   "$\\begin{pmatrix}1&1/2\\\\0&1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$（非对角元取相反数）",
+                "sub_expected": "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3931,10 +3931,10 @@
               "prompt_zh": "执行完 $r_3 - 2r_1$ 后，新第 3 行第 3 列元素保持为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$（因第 1 行第 3 列为 $0$）",
-                "$1$"
+                "$3-2\\cdot0=3$",
+                "$3-2\\cdot1=1$"
               ],
-              "sub_expected": "$3$（因第 1 行第 3 列为 $0$）",
+              "sub_expected": "$3-2\\cdot0=3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4054,14 +4054,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "行阶梯形矩阵是否唯一？",
-                "prompt_zh": "行阶梯形矩阵是否唯一？",
+                "text_zh": "给定矩阵经初等行变换得到的普通行阶梯形和最简行阶梯形，哪一种有唯一性保证？",
+                "prompt_zh": "给定矩阵经初等行变换得到的普通行阶梯形和最简行阶梯形，哪一种有唯一性保证？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不唯一（不同缩放倍数可得不同行阶梯形），但最简行阶梯形 RREF 唯一。",
-                  "唯一"
+                  "最简行阶梯形唯一，普通行阶梯形一般不唯一",
+                  "两者都唯一，改变主元的非零倍数会破坏阶梯形"
                 ],
-                "sub_expected": "不唯一（不同缩放倍数可得不同行阶梯形），但最简行阶梯形 RREF 唯一。",
+                "sub_expected": "最简行阶梯形唯一，普通行阶梯形一般不唯一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5011,10 +5011,10 @@
                 "prompt_zh": "两步变换对应左乘初等阵乘积 $E_2 E_1$，哪一个先施加的初等阵靠 $A$ 更近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E_1$（先做的在右边靠近 $A$，后做的 $E_2$ 在最左边）",
-                  "$E_2$"
+                  "$E_1$，先施加的变换紧邻 $A$",
+                  "$E_2$，先施加的变换写在最左侧"
                 ],
-                "sub_expected": "$E_1$（先做的在右边靠近 $A$，后做的 $E_2$ 在最左边）",
+                "sub_expected": "$E_1$，先施加的变换紧邻 $A$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5054,10 +5054,10 @@
                 "prompt_zh": "追踪矩阵 $P$ 的行列式 $\\det(P)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1$（一次换行乘 $-1$，倍加不改变行列式）",
-                  "$0$"
+                  "负一，换行引入一个负号，倍加保持行列式",
+                  "零，倍加后两个行向量必然成比例"
                 ],
-                "sub_expected": "$-1$（一次换行乘 $-1$，倍加不改变行列式）",
+                "sub_expected": "负一，换行引入一个负号，倍加保持行列式",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5627,10 +5627,10 @@
               "prompt_zh": "若解 $XA = B$ 时误用水平拼接 $[A\\mid B]$ 做行变换，算出的其实是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1} B$（那是 $AX = B$ 的解，不是 $XA = B$ 的解）",
-                "$B A^{-1}$"
+                "$A^{-1}B$，行变换相当于同时左乘",
+                "$BA^{-1}$，行变换相当于同时右乘"
               ],
-              "sub_expected": "$A^{-1} B$（那是 $AX = B$ 的解，不是 $XA = B$ 的解）",
+              "sub_expected": "$A^{-1}B$，行变换相当于同时左乘",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10148,10 +10148,10 @@
               "prompt_zh": "两个 $2\\times 3$ 矩阵 $A, B$ 等价（存在可逆 $P, Q$ 使 $PAQ = B$）的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) = r(B)$（同型且秩相等）",
-                "$A = B$"
+                "秩相等就能化为同一个等价标准形",
+                "必须逐个元素对应相同"
               ],
-              "sub_expected": "$r(A) = r(B)$（同型且秩相等）",
+              "sub_expected": "秩相等就能化为同一个等价标准形",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10232,10 +10232,10 @@
                 "prompt_zh": "任意两个 $n$ 阶可逆矩阵是否彼此等价？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的。它们都与 $E_n$ 等价（秩均为 $n$）",
-                  "不一定等价"
+                  "是，两个矩阵的秩都等于 $n$",
+                  "没有保证，还须两个矩阵的行列式相等"
                 ],
-                "sub_expected": "是的。它们都与 $E_n$ 等价（秩均为 $n$）",
+                "sub_expected": "是，两个矩阵的秩都等于 $n$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11758,14 +11758,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若 $\\alpha$ 改为复向量 $(1, i)^T$，则 $(\\alpha\\alpha^T)^2$ 的秩为？",
-                "prompt_zh": "若 $\\alpha$ 改为复向量 $(1, i)^T$，则 $(\\alpha\\alpha^T)^2$ 的秩为？",
+                "text_zh": "改在复数域取 $\\alpha=(1,i)^T$，这里 $T$ 表示普通转置。$(\\alpha\\alpha^T)^2$ 的秩为多少？",
+                "prompt_zh": "改在复数域取 $\\alpha=(1,i)^T$，这里 $T$ 表示普通转置。$(\\alpha\\alpha^T)^2$ 的秩为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省）",
-                  "$1$"
+                  "秩为零，$\\alpha^T\\alpha=1+i^2=0$",
+                  "秩为一，$\\alpha^T\\alpha=1+|i|^2=2$"
                 ],
-                "sub_expected": "$0$（因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省）",
+                "sub_expected": "秩为零，$\\alpha^T\\alpha=1+i^2=0$",
                 "sub_checker": "check_closed_choice"
               },
               {

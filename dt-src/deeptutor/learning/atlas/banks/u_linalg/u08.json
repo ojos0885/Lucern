@@ -678,10 +678,10 @@
                 "prompt_zh": "二次型的秩 $r(f)$ 在任意可逆线性替换 $x = Cy$ 下会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝不改变（合同变换严格保持秩与正负惯性指数不变）",
-                  "会改变"
+                  "不变，左右乘可逆矩阵都保持秩",
+                  "可能改变，只有正交替换才能保持秩"
                 ],
-                "sub_expected": "绝不改变（合同变换严格保持秩与正负惯性指数不变）",
+                "sub_expected": "不变，左右乘可逆矩阵都保持秩",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1335,10 +1335,10 @@
                 "prompt_zh": "三个交叉项 $-2x_1 x_2 + 6x_1 x_3 + 4x_2 x_3$ 在 $(1, -1, 2)$ 处的值之和为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + 12 - 8 = 6$（切勿漏乘非对角元的 $2$ 倍）",
+                  "$2 + 12 - 8 = 6$",
                   "$3$"
                 ],
-                "sub_expected": "$2 + 12 - 8 = 6$（切勿漏乘非对角元的 $2$ 倍）",
+                "sub_expected": "$2 + 12 - 8 = 6$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1605,10 +1605,10 @@
               "prompt_zh": "实矩阵 $B$ 与乘积 $B^T B$ 的秩恒满足什么精确关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(B^T B) = r(B)$（实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩）",
-                "$r(B^T B) = \\min\\{r(a_i)\\} = 1$"
+                "$r(B^TB)=r(B)$，两者的零空间相同",
+                "$r(B^TB)=r(B)^2$，矩阵相乘就把两个秩相乘"
               ],
-              "sub_expected": "$r(B^T B) = r(B)$（实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩）",
+              "sub_expected": "$r(B^TB)=r(B)$，两者的零空间相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1648,10 +1648,10 @@
               "prompt_zh": "何时该平方和二次型 $f(x) = x^T (B^T B) x$ 是严格正定的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当且仅当 $r(B) = n$（系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零）",
-                "只要平方项个数 $k \\ge n$ 就必然正定"
+                "当且仅当 $B$ 的列线性无关，即 $r(B)=n$",
+                "当且仅当平方项个数至少为 $n$，各项可任意相关"
               ],
-              "sub_expected": "当且仅当 $r(B) = n$（系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零）",
+              "sub_expected": "当且仅当 $B$ 的列线性无关，即 $r(B)=n$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1771,14 +1771,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若只看 $f(x)$ 是三个实平方项之和就直接断定 $f$ 为正定二次型，忽略了什么关键条件？",
-                "prompt_zh": "若只看 $f(x)$ 是三个实平方项之和就直接断定 $f$ 为正定二次型，忽略了什么关键条件？",
+                "text_zh": "若要由三个实平方项之和推出正定，除非负性外还要核实什么？",
+                "prompt_zh": "若要由三个实平方项之和推出正定，除非负性外还要核实什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提（需要 $Bx = 0$ 仅有零解，即 $r(B) = n$）",
-                  "没有任何遗漏"
+                  "三个线性形式的公共零点只有零向量",
+                  "三个线性形式中至少有一个不恒为零"
                 ],
-                "sub_expected": "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提（需要 $Bx = 0$ 仅有零解，即 $r(B) = n$）",
+                "sub_expected": "三个线性形式的公共零点只有零向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3094,14 +3094,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若未反解 $x = B^{-1}y$ 而直接错算 $B^T A B$，右下角会错得什么？",
-              "prompt_zh": "若未反解 $x = B^{-1}y$ 而直接错算 $B^T A B$，右下角会错得什么？",
+              "text_zh": "比较两种替换，直接计算 $B^TAB$ 时，其右下元素是多少？",
+              "prompt_zh": "比较两种替换，直接计算 $B^TAB$ 时，其右下元素是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4\\cdot {b}$（把分母 $1/4$ 错算成乘 $4$）",
-                "结果一样"
+                "$4\\cdot {b}$，两侧各乘一次二",
+                "${b}/4$，两侧各除一次二"
               ],
-              "sub_expected": "$4\\cdot {b}$（把分母 $1/4$ 错算成乘 $4$）",
+              "sub_expected": "$4\\cdot {b}$，两侧各乘一次二",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4771,10 +4771,10 @@
                 "prompt_zh": "由此还可立即判断该二次型的定性为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正定（全部特征值 $6 > 0,\\ 1 > 0$）",
-                  "不定"
+                  "正定，两个特征值都是正数",
+                  "不定，两个特征值异号"
                 ],
-                "sub_expected": "正定（全部特征值 $6 > 0,\\ 1 > 0$）",
+                "sub_expected": "正定，两个特征值都是正数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4905,10 +4905,10 @@
               "prompt_zh": "检验可逆线性替换 $y_1 = x_1 + {a}x_2,\\ y_2 = x_2$ 反解出的变换矩阵 $x = Cy$ 的行列式 $\\det(C)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 \\neq 0$（三角阵满秩可逆，保证合同变换合法）",
-                "$0$"
+                "为一，逆变换矩阵是单位上三角阵",
+                "为零，两条替换关系不独立"
               ],
-              "sub_expected": "$1 \\neq 0$（三角阵满秩可逆，保证合同变换合法）",
+              "sub_expected": "为一，逆变换矩阵是单位上三角阵",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5351,10 +5351,10 @@
               "prompt_zh": "检验 $C^T A C = \\Lambda$ 中，$C$ 的列对应的是 $x = Cy$ 还是 $y = Cx$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x = Cy$（从新坐标 $y$ 映射回原坐标 $x$）",
-                "$y = Cx$"
+                "按 $x=Cy$ 将新坐标还原到原坐标",
+                "按 $y=Cx$ 从原坐标求出新坐标"
               ],
-              "sub_expected": "$x = Cy$（从新坐标 $y$ 映射回原坐标 $x$）",
+              "sub_expected": "按 $x=Cy$ 将新坐标还原到原坐标",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6450,10 +6450,10 @@
               "prompt_zh": "垂直拼接 $\\begin{pmatrix}A\\\\E\\end{pmatrix}$ 追踪合同阵 $C$ 时，下方单位阵 $E$ 应该跟着做行变换还是列变换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只跟着做列变换（因为右乘 $C$ 对应列变换：$E \\to E C = C$，绝不能对下方 $E$ 也做行变换）",
-                "行变换和列变换都要跟着做"
+                "只做相同的列变换，单位阵右乘后得到 $C$",
+                "同时做配对行列变换，将 $C^TC$ 作为替换矩阵"
               ],
-              "sub_expected": "只跟着做列变换（因为右乘 $C$ 对应列变换：$E \\to E C = C$，绝不能对下方 $E$ 也做行变换）",
+              "sub_expected": "只做相同的列变换，单位阵右乘后得到 $C$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6626,10 +6626,10 @@
                 "prompt_zh": "如果只对 $A$ 做了 $r_2 - 2r_1$ 而忘了配对做 $c_2 - 2c_1$，矩阵还对称吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不再对称（得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换）",
-                  "依然对称"
+                  "不对称，上三角的二与下三角的零不同",
+                  "仍对称，单独行消元会同步改变对应列"
                 ],
-                "sub_expected": "不再对称（得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换）",
+                "sub_expected": "不对称，上三角的二与下三角的零不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7694,10 +7694,10 @@
               "prompt_zh": "在实数域上，能否通过实可逆缩放把 $-{c}y_3^2$ 里的负号也消成 $+z_3^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能。实数平方非负，实可逆变换绝不能改变正负号个数（复数域才可以全化为 $+1$）",
-                "可以通过令 $z_3 = \\sqrt{-{c}}y_3$ 消掉负号"
+                "不能，非零实数的平方为正，负系数仍为负",
+                "可以，取负的实缩放因子就能反转系数符号"
               ],
-              "sub_expected": "绝对不能。实数平方非负，实可逆变换绝不能改变正负号个数（复数域才可以全化为 $+1$）",
+              "sub_expected": "不能，非零实数的平方为正，负系数仍为负",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7733,14 +7733,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把该二次型在复数域下化规范形，其复规范形是什么？",
-              "prompt_zh": "若把该二次型在复数域下化规范形，其复规范形是什么？",
+              "text_zh": "若在复数域作可逆线性替换，以非零系数全为一作为规范形约定，本题应得到什么？",
+              "prompt_zh": "若在复数域作可逆线性替换，以非零系数全为一作为规范形约定，本题应得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$w_1^2 + w_2^2 + w_3^2$（复规范形只由秩 $r = 3$ 唯一决定）",
+                "$w_1^2 + w_2^2 + w_3^2$",
                 "仍为 $z_1^2 + z_2^2 - z_3^2$"
               ],
-              "sub_expected": "$w_1^2 + w_2^2 + w_3^2$（复规范形只由秩 $r = 3$ 唯一决定）",
+              "sub_expected": "$w_1^2 + w_2^2 + w_3^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7817,14 +7817,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "为什么不能把 $2z_1^2 - 3z_2^2 - 4z_3^2$ 称为“规范形”？",
-                "prompt_zh": "为什么不能把 $2z_1^2 - 3z_2^2 - 4z_3^2$ 称为“规范形”？",
+                "text_zh": "按实二次型的标准形和规范形区分，$2z_1^2-3z_2^2-4z_3^2$ 属于哪一种？",
+                "prompt_zh": "按实二次型的标准形和规范形区分，$2z_1^2-3z_2^2-4z_3^2$ 属于哪一种？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$（$2, -3, -4$ 只是普通标准形）",
-                  "可以称为规范形"
+                  "已是标准形，非零系数的绝对值还未化为一",
+                  "已是规范形，只要消去全部交叉项即可"
                 ],
-                "sub_expected": "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$（$2, -3, -4$ 只是普通标准形）",
+                "sub_expected": "已是标准形，非零系数的绝对值还未化为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12066,10 +12066,10 @@
               "prompt_zh": "二阶实对称矩阵负定的顺序主子式符号条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$（偶阶必须大于 $0$）",
+                "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$",
                 "$\\Delta_1 < 0$ 且 $\\Delta_2 < 0$"
               ],
-              "sub_expected": "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$（偶阶必须大于 $0$）",
+              "sub_expected": "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12189,14 +12189,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "判断实对称矩阵半正定的正确主子式充要条件是？",
-                "prompt_zh": "判断实对称矩阵半正定的正确主子式充要条件是？",
+                "text_zh": "对任意阶实对称矩阵，哪一条主子式判据与半正定等价？",
+                "prompt_zh": "对任意阶实对称矩阵，哪一条主子式判据与半正定等价？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有各阶主子式全部 $\\ge 0$（不仅仅是顺序主子式）",
-                  "只需全部顺序主子式 $\\ge 0$ 即可"
+                  "全部主子式非负，包括非顺序主子式",
+                  "仅要求每个顺序主子式非负"
                 ],
-                "sub_expected": "所有各阶主子式全部 $\\ge 0$（不仅仅是顺序主子式）",
+                "sub_expected": "全部主子式非负，包括非顺序主子式",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12236,10 +12236,10 @@
                 "prompt_zh": "该矩阵 $A$ 属于五类二次型中的哪一类？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半负定（$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$）",
-                  "半正定"
+                  "半负定，零空间非平凡且沿第二坐标轴取负值",
+                  "半正定，零空间非平凡且沿第二坐标轴取正值"
                 ],
-                "sub_expected": "半负定（$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$）",
+                "sub_expected": "半负定，零空间非平凡且沿第二坐标轴取负值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12857,10 +12857,10 @@
               "prompt_zh": "若约束球面改为 $x^2 + y^2 + z^2 = 4$（半径 $r = 2$），则最大值变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4\\lambda_{\\max} = 4({lmax})$（二次齐次性乘 $r^2 = 4$）",
-                "$2\\lambda_{\\max}$"
+                "$4\\lambda_{\\max}$，按半径平方放大",
+                "$2\\lambda_{\\max}$，按半径一次方放大"
               ],
-              "sub_expected": "$4\\lambda_{\\max} = 4({lmax})$（二次齐次性乘 $r^2 = 4$）",
+              "sub_expected": "$4\\lambda_{\\max}$，按半径平方放大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12980,14 +12980,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "正交旋转矩阵 $Q$ 的行列式应取 $+1$ 还是 $-1$ 才代表刚体纯旋转（无镜像翻转）？",
-                "prompt_zh": "正交旋转矩阵 $Q$ 的行列式应取 $+1$ 还是 $-1$ 才代表刚体纯旋转（无镜像翻转）？",
+                "text_zh": "在实平面或三维空间中，若正交矩阵 $Q$ 表示纯旋转，行列式应满足什么条件？",
+                "prompt_zh": "在实平面或三维空间中，若正交矩阵 $Q$ 表示纯旋转，行列式应满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\det(Q) = +1$（若算出 $-1$ 只需将其中一列变号即可）",
-                  "无所谓"
+                  "$\\det Q=1$，保持定向",
+                  "$\\det Q=-1$，反转定向"
                 ],
-                "sub_expected": "$\\det(Q) = +1$（若算出 $-1$ 只需将其中一列变号即可）",
+                "sub_expected": "$\\det Q=1$，保持定向",
                 "sub_checker": "check_closed_choice"
               },
               {
