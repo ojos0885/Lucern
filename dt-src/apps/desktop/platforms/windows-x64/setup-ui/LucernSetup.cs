@@ -808,7 +808,7 @@ namespace Lucern.Setup
                 }
             }
             catch { }
-            return "1.4.10";
+            return "1.4.11";
         }
 
         // Compute the 8-byte-aligned end of the PE section table.
