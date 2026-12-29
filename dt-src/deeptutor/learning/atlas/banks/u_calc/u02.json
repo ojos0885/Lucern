@@ -3445,7 +3445,7 @@
             2
           ]
         },
-        "constraint": "a * c != b and (a*c + b) != (a*c - b)*(c + 1)",
+        "constraint": "a * c != b",
         "derived": {
           "val": "Fraction(a * c - b, (c + 1)**2)",
           "w1": "Fraction(b - a * c, (c + 1)**2)",
@@ -9026,7 +9026,7 @@
             3
           ]
         },
-        "constraint": "a >= 2 and b >= 1 and b != a**2 and 2*b != a**2",
+        "constraint": "a >= 2 and b >= 1 and b != a**2",
         "derived": {
           "y1": "a",
           "y2": "2 * b + a**2",

@@ -9763,8 +9763,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "该结论在几何上意味着曲面 $F(x-{a}z, y-{b}z)=0$ 上每一点的法向量 $(z_x, z_y, -1)$ 都垂直于哪一常向量？",
-              "prompt_zh": "该结论在几何上意味着曲面 $F(x-{a}z, y-{b}z)=0$ 上每一点的法向量 $(z_x, z_y, -1)$ 都垂直于哪一常向量？",
+              "text_zh": "无论满足条件的 $F$ 如何选取，在能解出 $z$ 的点，曲面 $F(x-{a}z,y-{b}z)=0$ 的法向量 $(z_x,z_y,-1)$ 必与哪个固定向量垂直？",
+              "prompt_zh": "无论满足条件的 $F$ 如何选取，在能解出 $z$ 的点，曲面 $F(x-{a}z,y-{b}z)=0$ 的法向量 $(z_x,z_y,-1)$ 必与哪个固定向量垂直？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "柱面母线方向向量 $({a}, {b}, 1)$",
@@ -9776,8 +9776,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "恒定常数值为 $1$。",
-              "prompt_zh": "恒定常数值为 $1$。"
+              "text_zh": "令 $D={a}F'_1+{b}F'_2\\ne0$。由 $z_x=F'_1/D,\\ z_y=F'_2/D$ 得 $\\textstyle {a}z_x+{b}z_y=D/D=1$。",
+              "prompt_zh": "令 $D={a}F'_1+{b}F'_2\\ne0$。由 $z_x=F'_1/D,\\ z_y=F'_2/D$ 得 $\\textstyle {a}z_x+{b}z_y=D/D=1$。"
             }
           ]
         }
@@ -13378,7 +13378,7 @@
             4
           ]
         },
-        "constraint": "a != b and 6*a != 4*b",
+        "constraint": "a != b",
         "derived": {
           "gx": "2 * a",
           "gy": "b",

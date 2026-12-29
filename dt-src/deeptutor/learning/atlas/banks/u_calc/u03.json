@@ -818,7 +818,7 @@
             3
           ]
         },
-        "constraint": "n > k + 1 and k >= 2",
+        "constraint": "n > k and k >= 2",
         "derived": {
           "roots": "n - k",
           "w1": "n",

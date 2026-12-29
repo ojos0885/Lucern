@@ -8172,7 +8172,7 @@
             4
           ]
         },
-        "constraint": "d1 >= 1 and k >= 1 and d1 != 2 * k",
+        "constraint": "d1 >= 1 and k >= 1",
         "derived": {
           "d2": "d1 + 3 * k",
           "dist": "k",
@@ -12048,7 +12048,7 @@
             4
           ]
         },
-        "constraint": "a >= 2 and b >= 2 and a != b and a != b**2",
+        "constraint": "a >= 2 and b >= 2 and a != b",
         "derived": {
           "h_top": "a * b**2",
           "r_proj": "b",

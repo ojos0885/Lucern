@@ -428,7 +428,7 @@
             2
           ]
         },
-        "constraint": "y0 != b and y0 + b != k",
+        "constraint": "y0 != b",
         "derived": {
           "c_val": "y0 - b",
           "w1": "y0 + b",
@@ -2709,7 +2709,7 @@
             3
           ]
         },
-        "constraint": "a >= 1 and b >= 1 and a != b and (b * x1**2 - a * x1) != ((a + b) * x1 - a)",
+        "constraint": "a >= 1 and b >= 1 and a != b",
         "derived": {
           "c_const": "a + b",
           "ans": "(a + b) * x1**2 - a * x1",

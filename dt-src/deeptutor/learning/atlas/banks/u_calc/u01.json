@@ -428,7 +428,7 @@
             6
           ]
         },
-        "constraint": "(a - d) % c == 0 and a != d and d > 0",
+        "constraint": "c > 0 and a != d and d > 0",
         "derived": {
           "lb": "Fraction(a - d, c)",
           "w1_lb": "Fraction(a + d, c)",
@@ -735,7 +735,7 @@
             -1
           ]
         },
-        "constraint": "x0 < b and a*(b + x0) != (b - x0) and a*(b + x0) != a*(b - x0) and a*(b + x0) != a*(x0 - b)",
+        "constraint": "a > 1 and x0 < 0 and b > 0",
         "derived": {
           "ans": "a * (b - x0)",
           "w1": "a * (x0 - b)",
@@ -12881,7 +12881,7 @@
             4
           ]
         },
-        "constraint": "a * c + b != 0 and a * c != 2 * b and a * c - b != a + b",
+        "constraint": "a * c + b != 0 and a * c - b != a + b",
         "derived": {
           "rlim": "a * c + b",
           "w1": "a * c - b",
@@ -13004,8 +13004,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "左极限与右极限是否必然相等？",
-              "prompt_zh": "左极限与右极限是否必然相等？",
+              "text_zh": "对一般分段函数，左右两段分别有极限就能断定分界点处两个单侧极限相等吗？",
+              "prompt_zh": "对一般分段函数，左右两段分别有极限就能断定分界点处两个单侧极限相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不一定，须分别沿 $x<{c}$ 与 $x>{c}$ 独立计算",
