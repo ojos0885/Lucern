@@ -240,7 +240,7 @@ export function TrayMenu({
         id={triggerId}
         type="button"
         disabled={disabled}
-        aria-label={compact ? `${label}: ${value}` : undefined}
+        aria-label={value ? `${label}: ${value}` : label}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? id : undefined}

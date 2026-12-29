@@ -147,10 +147,6 @@ vi.mock("@/components/common/MarkdownRenderer", () => ({
   default: ({ content }: { content: string }) => <div>{content}</div>,
 }));
 
-vi.mock("@/shared/ui/InlineMathText", () => ({
-  InlineMathText: ({ text }: { text: string }) => <span>{text}</span>,
-}));
-
 function makePracticeQuestion(
   overrides?: Partial<PracticeQuestion["entry"]>,
 ): PracticeQuestion {
@@ -665,6 +661,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
                 { value: "0", latex: "0" },
                 { value: "5", latex: "5" },
                 { value: "-1", latex: "-1" },
+                { value: "half", latex: "\\frac{1}{2}" },
               ],
             },
           },
@@ -714,6 +711,13 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     const trigger1 = screen.getByTestId("math-blank-trigger-d11");
     fireEvent.keyDown(trigger1, { key: "ArrowDown" });
     expect(screen.getByTestId("math-blank-listbox-d11")).toBeVisible();
+    const names = ["0", "5", "-1", "1/2"];
+    names.forEach((name, index) => {
+      const choice = screen.getByTestId("math-blank-option-d11-" + index);
+      expect(choice).toHaveAccessibleName(name);
+      expect(choice).toHaveAttribute("aria-label", name);
+      expect(choice.querySelector(".katex")).not.toBeNull();
+    });
     fireEvent.keyDown(trigger1, { key: "2" });
     expect(screen.queryByTestId("math-blank-listbox-d11")).toBeNull();
 

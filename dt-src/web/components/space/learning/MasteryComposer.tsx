@@ -266,6 +266,9 @@ export function MasteryComposer({
         </>
       }
       compact={compact}
+      // This tutor already has a chapter. Keep explicit attachment and
+      // textbook picker actions without the empty-chat onboarding row.
+      hideTextbookEntry
       prefillInputRef={replyInputRef}
       focusInputRef={focusInputRef}
       openTextbookRef={openTextbookRef}

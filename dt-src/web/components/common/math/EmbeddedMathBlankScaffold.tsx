@@ -21,6 +21,7 @@ import {
   type MathBlankOption,
   type MathBlankSlot,
 } from "@/lib/embedded-math-blank";
+import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 import { isImeComposing } from "@/lib/ime";
 import { flashKeycapEcho } from "@/lib/keycap-echo";
 import {
@@ -410,6 +411,7 @@ function EmbeddedBlankDropdown({
                     id={`${listboxId}-opt-${optIdx}`}
                     type="button"
                     role="option"
+                    aria-label={stripMathDelimitersToPlainText(optionDisplayText(opt)) || opt.value}
                     aria-selected={isSelected}
                     data-testid={`math-blank-option-${slot.id}-${optIdx}`}
                     onMouseDown={(event) => {

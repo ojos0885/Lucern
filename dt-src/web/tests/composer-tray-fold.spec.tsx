@@ -105,6 +105,15 @@ it('leaves its own controls alone: pressing a menu opens the menu, not a drag', 
   expect(tray).not.toHaveAttribute('data-folded')
 })
 
+it('retains an explicit accessible name for the preferences icon as its text folds away', () => {
+  renderTray()
+  const trigger = screen.getByRole('button', { name: /Preferences/ })
+  expect(trigger.getAttribute('aria-label')).toMatch(/^Preferences/)
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse' }))
+  expect(trigger).toHaveAccessibleName(/Preferences/)
+  expect(trigger.getAttribute('aria-label')).not.toContain('undefined')
+})
+
 it('answers the arrow keys on its grip', () => {
   const { tray } = renderTray()
   fireEvent.keyDown(screen.getByRole('button', { name: 'Collapse' }), { key: 'ArrowUp' })
