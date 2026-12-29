@@ -12102,7 +12102,7 @@
           "neg_a": "-a"
         }
       },
-      "stem_zh_template": "设三次函数 $f(x) = x^3 - {b2}x$，通过一阶导数 $f'(x)$ 的符号划分单调区间，求 $f(x)$ 的单调递减区间（写作闭区间）。",
+      "stem_zh_template": "设三次函数 $f(x) = x^3 - {b2}x$，通过一阶导数 $f'(x)$ 的符号划分单调区间，求 $f(x)$ 的最大严格递减区间（长度为正，写作闭区间）。",
       "final_answer_template": "$[{neg_a}, {a}]$",
       "final_options": [
         {
@@ -12197,9 +12197,9 @@
           "step_index": 2,
           "kc_id": "u_calc.u03.t10.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "解不等式 $f'(x) \\le 0$，写出 $f(x)$ 的单调递减闭区间。",
+          "prompt_zh": "解不等式 $f'(x) \\le 0$，写出 $f(x)$ 的最大严格递减闭区间。",
           "action_zh": "$3(x + {a})(x - {a}) \\le 0 \\Rightarrow x \\in [{neg_a}, {a}]$。",
-          "why_zh": "连续函数在驻点处可并入单调闭区间。",
+          "why_zh": "两驻点之间导数为负，两侧区间上导数为正。函数连续，可把两驻点都纳入递减区间，但不能再向外延长。",
           "checker": "univ_stem.check_func_domain",
           "expected_answer": "$[{neg_a}, {a}]$",
           "distractor_misconceptions": {
@@ -12230,8 +12230,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "单调递减区间为 $[{neg_a}, {a}]$。",
-              "prompt_zh": "单调递减区间为 $[{neg_a}, {a}]$。"
+              "text_zh": "两驻点之间严格递减，越过任一端点就会出现递增段。因此最大严格递减区间为 $[{neg_a}, {a}]$。",
+              "prompt_zh": "两驻点之间严格递减，越过任一端点就会出现递增段。因此最大严格递减区间为 $[{neg_a}, {a}]$。"
             }
           ]
         }
@@ -12248,10 +12248,10 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $g(x) = x + \\frac{4}{x}$（$x > 0$），求 $g(x)$ 在 $(0, +\\infty)$ 内的单调递增区间（含驻点写作闭端点）。",
+        "stem_zh": "设 $g(x) = x + \\frac{4}{x}$（$x>0$），求 $g(x)$ 在正半轴上的最大严格递增区间（长度为正，含驻点）。",
         "expected_answer": "$[2, +\\infty)$",
         "final_answer": "$[2, +\\infty)$",
-        "action_zh": "$g'(x) = 1 - \\frac{4}{x^2} \\ge 0 \\ (x>0) \\Leftrightarrow x \\ge 2$，故单调递增区间为 $[2, +\\infty)$。",
+        "action_zh": "$g'(x) = 1 - \\frac{4}{x^2} \\ge 0 \\ (x>0) \\Leftrightarrow x \\ge 2$，故最大严格递增区间为 $[2, +\\infty)$。",
         "why_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "univ_stem.check_func_domain",
@@ -12324,7 +12324,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u03.t10.s1",
             "answer_type": "symbolic",
-            "prompt_zh": "解 $g'(x) \\ge 0$（$x>0$），写出单调递增区间。",
+            "prompt_zh": "解 $g'(x) \\ge 0$（$x>0$），写出最大严格递增区间。",
             "action_zh": "$x^2 \\ge 4$ 且 $x>0$ 得 $[2, +\\infty)$。",
             "why_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。",
             "checker": "univ_stem.check_func_domain",
