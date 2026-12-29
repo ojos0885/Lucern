@@ -1234,7 +1234,7 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "prob_bayes_rect_v1",
-        "default_params": {"preset":"rare_disease","prior":0.9,"tpr":99.0,"fpr":5.0}
+        "default_params": {"preset":"rare_disease","prior":1.0,"tpr":95.0,"fpr":1.0}
       },
       "template_quality": "dedicated_verified"
     },

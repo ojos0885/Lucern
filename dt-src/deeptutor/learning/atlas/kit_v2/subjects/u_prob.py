@@ -62,7 +62,7 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
   <details class="ve-notes"><summary>查看要点说明</summary>
   <ol class="ve-cap">
     <li>预设给出示例参数。D 表示患病、次品或垃圾邮件，+ 表示系统判为阳性。方形图中，宽表示先验概率，高表示条件概率。</li>
-    <li>以先验 1%、真阳率 99%、假阳率 5% 为例，真阳占总体的 0.99%，假阳占 4.95%。若区域窄于一个像素，请看图上方的面积读数。</li>
+    <li>先将真阳和假阳的面积相加，得到全部阳性占总体的比例。若区域窄于一个像素，请看图上方的面积读数。</li>
     <li>条形图中，只看判为阳性的样本。真阳占比 TP / (TP + FP) 就是后验概率。两种条件概率可以碰巧相等，不能随意交换条件和事件。</li>
   </ol>
   </details>
@@ -104,6 +104,9 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
         r"""
 const presets={rare_disease:[10,990,50],machine_defect:[50,950,30],spam_filter:[200,920,20]};
 const ids=['pb-prior','pb-tpr','pb-fpr'];
+// Returning to the lesson's example should agree with Reset.
+const startPreset=document.querySelector('#pb-preset button[aria-pressed="true"]');
+if(startPreset) presets[startPreset.getAttribute('data-val')]=ids.map(number);
 const pct=(p,n=1)=>fmt(p*100,n)+'%';
 function draw(){
   const [a,b,c]=ids.map(number);
@@ -165,7 +168,7 @@ bind('pb-reset',draw,(id,v)=>{
                 "summary": "How to read this",
                 ".ve-cap > li": [
                     "D denotes a disease, a defect, or spam. A plus sign means the system flags the case. Widths in the square show prior probabilities. Heights show conditional probabilities.",
-                    "With prior 1%, sensitivity 99% and false-positive rate 5%, true and false positives are 0.99% and 4.95% of all cases. The labels give exact areas even for regions narrower than one pixel.",
+                    "Add the true-positive and false-positive areas to find the fraction of the whole population that tests positive. The labels give exact areas even for regions narrower than one pixel.",
                     "In the bar, TP and FP have total area one after rescaling. The TP share gives the posterior. The two conditional probabilities can agree by coincidence. Reversing them in general is invalid.",
                 ],
             },
