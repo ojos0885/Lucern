@@ -11900,15 +11900,15 @@
           "sc": "长$L$的竖直直导线，考察两端",
           "ok": "$BLv$，向上端升势",
           "w1": "$BLv/2$，向上端升势",
-          "w2": "为零",
-          "w3": "$BLv$，向下端升势",
+          "w2": "$BLv$，向下端升势",
+          "w3": "外磁场恒定，动生电动势为零",
           "proof": "竖直跨度为全长。"
         },
         {
           "sc": "长$L$的杆与水平方向成30°，考察两端",
           "ok": "$BLv/2$，向上端升势",
           "w1": "为零",
-          "w2": "$BLv$，向下端升势",
+          "w2": "$BLv/2$，向下端升势",
           "w3": "$2BLv$，向上端升势",
           "proof": "竖直跨度为长度一半。"
         },
@@ -11916,7 +11916,7 @@
           "sc": "直径为$L$的金属圆环，考察沿环一周的总电动势",
           "ok": "为零",
           "w1": "大小为$BLv$，环流沿逆时针",
-          "w2": "大小为$2BLv$，环流沿顺时针",
+          "w2": "沿两段半圆的贡献同向，电动势大小为$2BLv$，环流沿顺时针",
           "w3": "大小为$\\pi BLv$，环流沿逆时针",
           "proof": "首尾重合。"
         },
@@ -11924,15 +11924,15 @@
           "sc": "长为$L$的水平金属棒，考察两端",
           "ok": "为零",
           "w1": "$BLv$，向左端升势",
-          "w2": "$2BLv$，向右端升势",
-          "w3": "$BLv$，向右端升势",
+          "w2": "正电荷所受磁力向右，右端比左端高$BLv$",
+          "w3": "未给导线电阻，无法确定两端的电动势",
           "proof": "两端等高。"
         },
         {
           "sc": "折形金属条两端高差$2L$，考察两端",
           "ok": "$2BLv$，向上端升势",
           "w1": "$BLv$，向上端升势",
-          "w2": "$BLv/2$，向上端升势",
+          "w2": "$2BLv$，向下端升势",
           "w3": "为零",
           "proof": "实际导线长度不起决定作用。"
         }
@@ -11956,9 +11956,9 @@
             "D": "只要平动速度垂直于磁场，不管导体朝向怎样，两端电动势都最大"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
+            "A": "formula_misapplied",
             "B": "domain_boundary_omitted",
-            "D": "hp_flux_area_proj_angle_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -12005,7 +12005,7 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
+            "A": "formula_misapplied",
             "B": "hp_vector_sign_unassigned",
             "C": "domain_boundary_omitted"
           },
@@ -12044,7 +12044,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -12255,7 +12255,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
