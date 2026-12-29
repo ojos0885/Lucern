@@ -2761,7 +2761,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "为一，三个对角元都是一",
-                  "为零，因为整个四阶行列式为零"
+                  "为零，因为该子式的最后一列有两个零元"
                 ],
                 "sub_expected": "为一，三个对角元都是一",
                 "sub_checker": "check_closed_choice"
@@ -2779,7 +2779,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t03.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "求四个向量组成的矩阵的秩。",
+            "prompt_zh": "在草稿上根据秩判断四个向量的线性相关性。本步填写矩阵的秩。",
             "action_zh": "$r(A) = 3$（最大无关组含 3 个向量，该四向量组线性相关）。",
             "why_zh": "切勿把“行列式为零”误以为秩必然掉到 $2$ 或 $1$。 四阶行列式为零只说明秩小于四。",
             "checker": "check_det_exact_symbolic",
@@ -13675,12 +13675,12 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若顺序颠倒误算成 $P_2 P_1$，其 $(1, 1)$ 元会错成多少？",
-                "prompt_zh": "若顺序颠倒误算成 $P_2 P_1$，其 $(1, 1)$ 元会错成多少？",
+                "text_zh": "若颠倒次序计算 $P_2P_1$，第一行和第一列的内积是哪一个？",
+                "prompt_zh": "若颠倒次序计算 $P_2P_1$，第一行和第一列的内积是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$1\\cdot1+0\\cdot 2=1$",
-                  "$1\\cdot1+1\\cdot2=3$"
+                  "$2\\cdot1+1\\cdot0=2$，应从第二行开始计算"
                 ],
                 "sub_expected": "$1\\cdot1+0\\cdot 2=1$",
                 "sub_checker": "check_closed_choice"
@@ -13718,14 +13718,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "从基 $III$ 回到基 $I$ 的反向过渡矩阵是？",
-                "prompt_zh": "从基 $III$ 回到基 $I$ 的反向过渡矩阵是？",
+                "text_zh": "撤销两次换基时，返回原基须按什么次序右乘两个逆阵？",
+                "prompt_zh": "撤销两次换基时，返回原基须按什么次序右乘两个逆阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P^{-1} = \\begin{pmatrix}1&-1\\\\-2&3\\end{pmatrix}$",
-                  "$\\begin{pmatrix}3&1\\\\2&1\\end{pmatrix}$"
+                  "先乘 $P_2^{-1}$ 再乘 $P_1^{-1}$，先撤销后做的换基",
+                  "先乘 $P_1^{-1}$ 再乘 $P_2^{-1}$，两次换基的先后不影响结果"
                 ],
-                "sub_expected": "$P^{-1} = \\begin{pmatrix}1&-1\\\\-2&3\\end{pmatrix}$",
+                "sub_expected": "先乘 $P_2^{-1}$ 再乘 $P_1^{-1}$，先撤销后做的换基",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13892,14 +13892,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若误把方向弄反算成 $PX$，第一分量会错得什么？",
-              "prompt_zh": "若误把方向弄反算成 $PX$，第一分量会错得什么？",
+              "text_zh": "若把坐标变换方向弄反，用 $PX$ 代替 $P^{-1}X$，为何本题第一分量会改变？",
+              "prompt_zh": "若把坐标变换方向弄反，用 $PX$ 代替 $P^{-1}X$，为何本题第一分量会改变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会错得 $\\textstyle {w1_1}$",
-                "仍得 $\\textstyle {y1}$"
+                "本题的二阶单位上三角阵右上角非零，求逆会改变它的符号，且第二分量不为零",
+                "因为求逆将两个对角元都变成负一"
               ],
-              "sub_expected": "会错得 $\\textstyle {w1_1}$",
+              "sub_expected": "本题的二阶单位上三角阵右上角非零，求逆会改变它的符号，且第二分量不为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13976,8 +13976,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果指定新基向量在旧基下的坐标，过渡矩阵应怎样排列？",
-                "prompt_zh": "如果指定新基向量在旧基下的坐标，过渡矩阵应怎样排列？",
+                "text_zh": "若将新基向量在旧基下的坐标排成过渡矩阵 $P$，使新基矩阵等于旧基矩阵右乘 $P$，哪种排列对所有基都适用？",
+                "prompt_zh": "若将新基向量在旧基下的坐标排成过渡矩阵 $P$，使新基矩阵等于旧基矩阵右乘 $P$，哪种排列对所有基都适用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "每个新基向量的旧坐标排成一行",

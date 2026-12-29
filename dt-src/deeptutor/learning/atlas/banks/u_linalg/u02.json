@@ -681,14 +681,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果方程写成 $2X + 3B = A$，将 $X$ 的每个元素求出来后，左上角元素 $x_{11}$ 等于？",
-                "prompt_zh": "如果方程写成 $2X + 3B = A$，将 $X$ 的每个元素求出来后，左上角元素 $x_{11}$ 等于？",
+                "text_zh": "由 $2X+3B=A$ 求未知矩阵时，取左上角元素检验，应满足哪条等式？",
+                "prompt_zh": "由 $2X+3B=A$ 求未知矩阵时，取左上角元素检验，应满足哪条等式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1/2$",
-                  "$-1$"
+                  "$2x_{11}+3=2$，每个矩阵取同一位置的元素",
+                  "$2x_{11}+6=2$，右端的行号应对应左端的列号"
                 ],
-                "sub_expected": "$-1/2$",
+                "sub_expected": "$2x_{11}+3=2$，每个矩阵取同一位置的元素",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -859,8 +859,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同一数乘对迹的作用是什么？",
-              "prompt_zh": "同一数乘对迹的作用是什么？",
+              "text_zh": "对任意给定阶数的方阵，哪条关于数乘与迹的恒等式成立？",
+              "prompt_zh": "对任意给定阶数的方阵，哪条关于数乘与迹的恒等式成立？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\operatorname{tr}(({k})A)=({k})^{{n}}\\operatorname{tr}(A)$",
@@ -4726,8 +4726,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "为什么单位阵 $E$ 与数量阵 $cE$ 可以与任意同阶方阵可交换？",
-                "prompt_zh": "为什么单位阵 $E$ 与数量阵 $cE$ 可以与任意同阶方阵可交换？",
+                "text_zh": "为什么数量矩阵 $cE$ 能和任意同阶方阵 $B$ 交换乘法次序？",
+                "prompt_zh": "为什么数量矩阵 $cE$ 能和任意同阶方阵 $B$ 交换乘法次序？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "因为 $cE$ 全部对角元相等，$cE\\cdot B = cB = B\\cdot cE$",
@@ -4995,14 +4995,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果原题改为 $\\det({k} A^{-1} B)$，结果应为？",
-              "prompt_zh": "如果原题改为 $\\det({k} A^{-1} B)$，结果应为？",
+              "text_zh": "若把乘积中的 $A^T$ 换成 $A^{-1}$，对行列式中对应的因子有什么影响？",
+              "prompt_zh": "若把乘积中的 $A^T$ 换成 $A^{-1}$，对行列式中对应的因子有什么影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}^3 \\cdot \\frac{{db}}{{da}}$",
-                "$\\textstyle {k}^3\\cdot {da}\\cdot {db}$"
+                "由原行列式改为它的倒数，题设给出的值大于一",
+                "保持原值，转置和求逆对行列式的作用相同"
               ],
-              "sub_expected": "$\\textstyle {k}^3 \\cdot \\frac{{db}}{{da}}$",
+              "sub_expected": "由原行列式改为它的倒数，题设给出的值大于一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10798,14 +10798,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果错把 $XA=B$ 当成 $A^{-1} B$ 左乘计算，右上角元素会错得什么？",
-              "prompt_zh": "如果错把 $XA=B$ 当成 $A^{-1} B$ 左乘计算，右上角元素会错得什么？",
+              "text_zh": "解 $XA=B$ 时，能否对所有题设参数都改用 $A^{-1}B$？",
+              "prompt_zh": "解 $XA=B$ 时，能否对所有题设参数都改用 $A^{-1}B$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {b} - 1$ 而非 $\\textstyle {b} - {a}$",
-                "结果一样"
+                "只有在两矩阵可交换时才得到同一结果。本题须比较 $B$ 的两个对角元是否相等",
+                "总能，因为两个矩阵都可逆就能交换"
               ],
-              "sub_expected": "$\\textstyle {b} - 1$ 而非 $\\textstyle {b} - {a}$",
+              "sub_expected": "只有在两矩阵可交换时才得到同一结果。本题须比较 $B$ 的两个对角元是否相等",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12468,8 +12468,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "那个子块的第二行对应转置前的哪一部分？",
-                "prompt_zh": "那个子块的第二行对应转置前的哪一部分？",
+                "text_zh": "子块 $B^T$ 的第二行对应原子块 $B$ 的哪一部分？",
+                "prompt_zh": "子块 $B^T$ 的第二行对应原子块 $B$ 的哪一部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$B$ 的第二行",
@@ -12689,8 +12689,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $a,d$ 为不同实数，$n\\ge2$，哪条恒等式可将 $b\\sum_{k=0}^{n-1}a^{n-1-k}d^k$ 化为闭式？",
-              "prompt_zh": "若 $a,d$ 为不同实数，$n\\ge2$，哪条恒等式可将 $b\\sum_{k=0}^{n-1}a^{n-1-k}d^k$ 化为闭式？",
+              "text_zh": "对任意不同实数 $a,d$、任意实数 $b$ 和所有整数 $n\\ge2$，下列哪个公式恒等于 $b\\sum_{k=0}^{n-1}a^{n-1-k}d^k$？",
+              "prompt_zh": "对任意不同实数 $a,d$、任意实数 $b$ 和所有整数 $n\\ge2$，下列哪个公式恒等于 $b\\sum_{k=0}^{n-1}a^{n-1-k}d^k$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$b(d^n-a^n)/(d-a)$",
@@ -13468,14 +13468,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "分块对角阵 $\\begin{pmatrix}A&O\\\\O&B\\end{pmatrix}$ 的伴随矩阵等于 $\\begin{pmatrix}A^*&O\\\\O&B^*\\end{pmatrix}$ 吗？",
-                "prompt_zh": "分块对角阵 $\\begin{pmatrix}A&O\\\\O&B\\end{pmatrix}$ 的伴随矩阵等于 $\\begin{pmatrix}A^*&O\\\\O&B^*\\end{pmatrix}$ 吗？",
+                "text_zh": "对本题两个可逆的对角块，整阵伴随可否直接由两个子块的伴随拼成？",
+                "prompt_zh": "对本题两个可逆的对角块，整阵伴随可否直接由两个子块的伴随拼成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于。正确结果是 $\\begin{pmatrix}|B|A^* & O \\\\ O & |A|B^*\\end{pmatrix}$",
-                  "相等"
+                  "不能。左上块还须乘 $\\det B$，右下块还须乘 $\\det A$",
+                  "可以，求每块的伴随时无需考虑另一块"
                 ],
-                "sub_expected": "不等于。正确结果是 $\\begin{pmatrix}|B|A^* & O \\\\ O & |A|B^*\\end{pmatrix}$",
+                "sub_expected": "不能。左上块还须乘 $\\det B$，右下块还须乘 $\\det A$",
                 "sub_checker": "check_closed_choice"
               },
               {

@@ -1620,7 +1620,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t02.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "解特征方程，求较大的特征值。",
+          "prompt_zh": "解特征方程，在草稿上用迹和行列式验算。本步填写较大的特征值。",
           "action_zh": "$\\textstyle {q}$。",
           "why_zh": "双验：$\\textstyle {p}+{q} = \\operatorname{tr}(A)$ 且 $\\textstyle {p}\\cdot {q} = \\det(A)$ 全部吻合。 解对角因子为零时要留意符号。",
           "checker": "check_eigen_trace_det",
@@ -1747,7 +1747,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t02.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "分解特征多项式，求最大特征值。",
+            "prompt_zh": "分解特征多项式，在草稿上用迹和行列式验算。本步填写最大特征值。",
             "action_zh": "分量和为零的平面对应特征值 $1$，全一向量对应 $4$。故特征多项式是 $(\\lambda-1)^2(\\lambda-4)$，最大根为 $4$。三根和为 $6$，积为 $4$。",
             "why_zh": "同一个重根对迹与行列式的贡献都要按代数重数计算。",
             "checker": "check_eigen_trace_det",
@@ -1767,8 +1767,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如何确认已知的两个无关特征向量不会被同一根的第三个无关向量补成基？",
-                "prompt_zh": "如何确认已知的两个无关特征向量不会被同一根的第三个无关向量补成基？",
+                "text_zh": "本题是三阶矩阵。若已找出同一特征值的两个线性无关特征向量，怎样确认该特征空间恰有两维？",
+                "prompt_zh": "本题是三阶矩阵。若已找出同一特征值的两个线性无关特征向量，怎样确认该特征空间恰有两维？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "再找一个不同特征值对应的非零向量",
@@ -2426,14 +2426,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若另一个三阶实矩阵的秩为一而迹为零，它的特征值如何分布？",
-                "prompt_zh": "若另一个三阶实矩阵的秩为一而迹为零，它的特征值如何分布？",
+                "text_zh": "三阶矩阵的零特征空间与哪个线性方程组的解空间相同？",
+                "prompt_zh": "三阶矩阵的零特征空间与哪个线性方程组的解空间相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍必有一个非零特征值",
-                  "三个根全为零，零的几何重数为二"
+                  "$Ax=x$，可直接把矩阵秩当作零特征空间的维数",
+                  "$Ax=0$，可用秩与零空间维数的关系计算"
                 ],
-                "sub_expected": "三个根全为零，零的几何重数为二",
+                "sub_expected": "$Ax=0$，可用秩与零空间维数的关系计算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2469,8 +2469,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若某三阶阵的一个二重根有两个线性无关的特征向量，另一根是实单根，能否在实数域对角化？",
-                "prompt_zh": "若某三阶阵的一个二重根有两个线性无关的特征向量，另一根是实单根，能否在实数域对角化？",
+                "text_zh": "若某三阶实矩阵的一个实二重根有两个线性无关的实特征向量，另一根是实单根，能否在实数域对角化？",
+                "prompt_zh": "若某三阶实矩阵的一个实二重根有两个线性无关的实特征向量，另一根是实单根，能否在实数域对角化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能，共可取三个线性无关的实特征向量",
@@ -3123,14 +3123,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "接下来利用第 1 行建立什么方程解 $a$？",
-                "prompt_zh": "接下来利用第 1 行建立什么方程解 $a$？",
+                "text_zh": "本题的特征向量三个分量都为一。怎样从矩阵中不含未知参数的行读取特征值？",
+                "prompt_zh": "本题的特征向量三个分量都为一。怎样从矩阵中不含未知参数的行读取特征值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + a + 1 = 4 \\cdot 1$",
-                  "$2 + a + 1 = 0$"
+                  "将该行三个元素求和，再与特征向量中对应的分量比较",
+                  "只需读取该行的对角元，其他元素不参与乘法"
                 ],
-                "sub_expected": "$2 + a + 1 = 4 \\cdot 1$",
+                "sub_expected": "将该行三个元素求和，再与特征向量中对应的分量比较",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7672,7 +7672,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t07.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "计算几何重数 $m_g({a}) = 3 - r({a}E - A)$。",
+          "prompt_zh": "计算几何重数 $m_g({a})=3-r({a}E-A)$，在草稿上据此判断能否相似对角化。本步填写几何重数。",
           "action_zh": "$3 - 2 = 1 < m_a = 2$（故 $A$ 不可相似对角化）。",
           "why_zh": "每个重特征值都必须满足 $m_g(\\lambda) = m_a(\\lambda)$ 才可相似对角化。",
           "checker": "check_diagonalizable",
@@ -7819,14 +7819,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "一个实三阶矩阵有一个实二重根和一个实单根，要能对角化，二重根需要几条独立特征向量？",
-                "prompt_zh": "一个实三阶矩阵有一个实二重根和一个实单根，要能对角化，二重根需要几条独立特征向量？",
+                "text_zh": "实矩阵有实重根，几何重数与对应代数重数的关系是什么？",
+                "prompt_zh": "实矩阵有实重根，几何重数与对应代数重数的关系是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条",
-                  "一条即可"
+                  "几何重数至少为一且不超过代数重数，可用零空间维数求得",
+                  "只要是重根，几何重数就一定比代数重数小"
                 ],
-                "sub_expected": "两条",
+                "sub_expected": "几何重数至少为一且不超过代数重数，可用零空间维数求得",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8856,14 +8856,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "第三个对角元与二重根不同，对差矩阵的秩贡献多少？",
-              "prompt_zh": "第三个对角元与二重根不同，对差矩阵的秩贡献多少？",
+              "text_zh": "对三阶实矩阵的实二重根，若可对角化，怎样从特征空间维数反求差矩阵的秩？",
+              "prompt_zh": "对三阶实矩阵的实二重根，若可对角化，怎样从特征空间维数反求差矩阵的秩？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "零，原矩阵是三角阵",
-                "一，第三行有独立主元"
+                "差矩阵的秩直接等于几何重数",
+                "用阶数减去所需的几何重数"
               ],
-              "sub_expected": "一，第三行有独立主元",
+              "sub_expected": "用阶数减去所需的几何重数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11748,14 +11748,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $A$ 不是实对称矩阵，能否只凭一个特征向量 $v_1$ 就用正交方程 $v_1^T v_2 = 0$ 求出另一特征向量？",
-              "prompt_zh": "若 $A$ 不是实对称矩阵，能否只凭一个特征向量 $v_1$ 就用正交方程 $v_1^T v_2 = 0$ 求出另一特征向量？",
+              "text_zh": "若只保留二阶实矩阵的特征值互异且为实数这一条件，还能保证可用 $v_1^Tv_2=0$ 求另一特征向量吗？",
+              "prompt_zh": "若只保留二阶实矩阵的特征值互异且为实数这一条件，还能保证可用 $v_1^Tv_2=0$ 求另一特征向量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能。非对称矩阵的异根特征向量一般并不正交。",
+                "不能保证。非对称矩阵的不同特征值对应的特征向量可能不正交",
                 "对任意矩阵都成立"
               ],
-              "sub_expected": "绝对不能。非对称矩阵的异根特征向量一般并不正交。",
+              "sub_expected": "不能保证。非对称矩阵的不同特征值对应的特征向量可能不正交",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12922,7 +12922,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t11.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $\\det(A+2E)$。",
+            "prompt_zh": "在草稿上列出三个特征值，按重数计入。本步填写 $\\det(A+2E)$。",
             "action_zh": "$3 \\times 4 \\times 4 = 48$。",
             "why_zh": "切勿漏乘重根（错算成 $3\\times 4 = 12$）。",
             "checker": "check_eigen_trace_det",

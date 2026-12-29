@@ -3045,7 +3045,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u09.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "求两阵相似时 $t$ 的值。",
+          "prompt_zh": "在草稿上比较相似、合同和等价的条件。本步只填使两阵相似的实数 $t$。",
           "action_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。",
           "why_zh": "两阵各有一个共同的非零特征值，余下的根在相似时要相等，在合同时只需同号，在等价时只需都非零。 相似矩阵的迹相等，要从迹中扣除已知对角元。 不能把非零特征值换成相反数。",
           "checker": "check_three_relations_invariants",
@@ -3524,7 +3524,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t03.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "求 $r(E-A)-r(E-B)$。",
+            "prompt_zh": "由秩差判断两阵是否相似。本步只填 $r(E-A)-r(E-B)$。",
             "action_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。",
             "why_zh": "若两阵相似，减去同一标量阵所得矩阵仍相似，秩不会不同。 两个差矩阵的秩应相减，不是相加。 两个原矩阵的迹均为四，迹不能给出差矩阵的秩差。",
             "checker": "check_three_relations_invariants",
@@ -7655,14 +7655,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "将特征值 $\\lambda = 0$ 代入矩阵多项式 $B = A^2 + 3A + 2E$ 时，常数项 $2E$ 贡献的特征值是？",
-                "prompt_zh": "将特征值 $\\lambda = 0$ 代入矩阵多项式 $B = A^2 + 3A + 2E$ 时，常数项 $2E$ 贡献的特征值是？",
+                "text_zh": "若 $Av=0$ 且 $v\\ne0$，计算 $(A^2+3A+2E)v$ 时，哪些项消失？",
+                "prompt_zh": "若 $Av=0$ 且 $v\\ne0$，计算 $(A^2+3A+2E)v$ 时，哪些项消失？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0^2+3\\cdot0+2=2$",
-                  "$0^2+3\\cdot0=0$"
+                  "含 $A$ 的两项都消失，单位阵项仍需保留",
+                  "只要 $Av=0$，所有项都为零"
                 ],
-                "sub_expected": "$0^2+3\\cdot0+2=2$",
+                "sub_expected": "含 $A$ 的两项都消失，单位阵项仍需保留",
                 "sub_checker": "check_closed_choice"
               },
               {
