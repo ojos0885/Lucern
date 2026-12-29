@@ -1918,11 +1918,11 @@
           "two_a": "2 * a",
           "ans": "Fraction(1, 2 * a)",
           "w1": "Fraction(1, a)",
-          "w2": "Fraction(1, 4 * a)",
+          "w2": "'实数范围内该积分不存在'",
           "w3": "Fraction(-1, 2 * a)"
         }
       },
-      "stem_zh_template": "计算 $\\int_{{lo}}^{{hi}}\\frac{dx}{x^2-{a2}}$。把结果写为 $k\\ln(3/2)$，求有理系数 $k$。",
+      "stem_zh_template": "计算 $\\int_{{lo}}^{{hi}}\\frac{dx}{x^2-{a2}}$。拆分后，对第一项 $1/(x-{a})$ 用 $u={a}-x$ 换元。把结果写为 $k\\ln(3/2)$，求有理系数 $k$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -1933,7 +1933,7 @@
         {
           "text": "{w1}",
           "is_correct": "false",
-          "misconception_code": "uc_integral_table_arctan_ln"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "text": "{w2}",
@@ -1943,7 +1943,7 @@
         {
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "coefficient_dropped"
+          "misconception_code": "uc_integral_table_arctan_ln"
         }
       ],
       "eedi_choices": [
@@ -1957,7 +1957,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "uc_integral_table_arctan_ln"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
@@ -1969,7 +1969,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "coefficient_dropped"
+          "misconception_code": "uc_integral_table_arctan_ln"
         }
       ],
       "steps": [
@@ -2017,22 +2017,22 @@
           "step_index": 2,
           "kc_id": "u_calc.u04.t02.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "根据通分结果确定拆分系数，分别积分并代入上下限，求 $k$。",
-          "action_zh": "两项的差需除以 $\\textstyle {two_a}$。上下端对应的比值分别为 $1/2$ 与 $1/3$，得到 $k={ans}$。",
-          "why_zh": "积分区间在正极点的右侧，两个一次因子都为正。对一般实区间则应保留原函数中对数的绝对值。",
+          "prompt_zh": "第一项换成 $u={a}-x$ 后，在负半轴上选取实原函数。合并两项并代入上下限，求 $k$。",
+          "action_zh": "第一项的原函数可取 $\\ln|{a}-x|$。两项之差除以 ${two_a}$，上下限对应的比值依次为 $1/2$ 与 $1/3$，故 $k={ans}$。",
+          "why_zh": "此时 $du=-dx$ 且 $x-{a}=-u$，第一项成为 $du/u$。在负半轴取 $\\ln|u|$，还原为 $\\ln(x-{a})$。",
           "checker": "univ_stem.check_antideriv_const",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
-            "{w1}": "uc_integral_table_arctan_ln",
+            "{w1}": "coefficient_dropped",
             "{w2}": "uc_antideriv_abs_ln_miss",
-            "{w3}": "coefficient_dropped"
+            "{w3}": "uc_integral_table_arctan_ln"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "把对数之差合并为商的对数，检查端点顺序。",
-              "prompt_zh": "把对数之差合并为商的对数，检查端点顺序。"
+              "text_zh": "先检查 $u$ 的符号。对数原函数要在代换后整段区间都有定义。",
+              "prompt_zh": "先检查 $u$ 的符号。对数原函数要在代换后整段区间都有定义。"
             },
             {
               "level": 2,
@@ -2050,8 +2050,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两项的差需除以 $\\textstyle {two_a}$。上下端对应的比值分别为 $1/2$ 与 $1/3$，得到 $k={ans}$。",
-              "prompt_zh": "两项的差需除以 $\\textstyle {two_a}$。上下端对应的比值分别为 $1/2$ 与 $1/3$，得到 $k={ans}$。"
+              "text_zh": "第一项的原函数可取 $\\ln|{a}-x|$。两项之差除以 ${two_a}$，上下限对应的比值依次为 $1/2$ 与 $1/3$，故 $k={ans}$。",
+              "prompt_zh": "第一项的原函数可取 $\\ln|{a}-x|$。两项之差除以 ${two_a}$，上下限对应的比值依次为 $1/2$ 与 $1/3$，故 $k={ans}$。"
             }
           ]
         }
@@ -2068,14 +2068,14 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "求定积分 $\\int_0^3 \\frac{dx}{x^2+9}$，写出精确值。",
+        "stem_zh": "设 $b=\\int_{-1}^{-e^3}du/u$。计算 $\\int_0^b dx/(x^2+9)$，写出精确值。",
         "expected_answer": "$\\frac{\\pi}{12}$",
         "final_answer": "$\\frac{\\pi}{12}$",
-        "action_zh": "令 $a = 3$，由 $\\int\\frac{dx}{x^2+a^2} = \\frac{1}{a}\\arctan\\frac{x}{a}+C$ 得 $\\left.\\frac{1}{3}\\arctan\\frac{x}{3}\\right|_0^3 = \\frac{1}{3}\\cdot\\frac{\\pi}{4} = \\frac{\\pi}{12}$。",
-        "why_zh": "令 $x=3\\tan t$，积分变为 $\\int_0^{\\pi/4}dt/3$。",
+        "action_zh": "$b=\\ln|-e^3|-\\ln|-1|=3$。新上限为 $b/3=1$，故积分为 $(\\arctan 1-\\arctan 0)/3=\\frac{\\pi}{12}$。",
+        "why_zh": "在负半轴上，$\\ln|u|=\\ln(-u)$ 的导数为 $1/u$。积分限从 $-1$ 到 $-e^3$，上下限倒置与被积函数为负相配，结果为正。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "univ_stem.check_antideriv_const",
-        "reference_solver": "sympy:integrate(1 / (x**2 + 9), (x, 0, 3))",
+        "reference_solver": "sympy:integrate(1 / (x**2 + 9), (x, 0, integrate(1/y, (y,-1,-exp(3)))))",
         "audit_status": "verified",
         "final_options": [
           {
@@ -2089,7 +2089,7 @@
             "misconception_code": "uc_integral_table_arctan_ln"
           },
           {
-            "text": "$\\frac{\\pi}{24}$",
+            "text": "实对数无定义，无法得到积分上限",
             "is_correct": "false",
             "misconception_code": "uc_antideriv_abs_ln_miss"
           },
@@ -2105,9 +2105,9 @@
             "step_index": 1,
             "kc_id": "u_calc.u04.t02.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "令 $x=3t$，将积分化为常数乘以 $\\int_0^1dt/(1+t^2)$，求这个常数。",
-            "action_zh": "$a = 3$，故前端系数为 $1/3$。",
-            "why_zh": "切勿漏开方误取 $a = 9$！",
+            "prompt_zh": "令 $x=3t$，将外层积分写为常数乘以 $\\int_0^{b/3}dt/(1+t^2)$。求这个常数。",
+            "action_zh": "提出分子与分母中的常数，得到 $3/9=1/3$。",
+            "why_zh": "分母变成 $9(1+t^2)$，微分变为 $3\\,dt$。",
             "checker": "univ_stem.check_antideriv_const",
             "expected_answer": "$1/3$",
             "distractor_misconceptions": {},
@@ -2121,21 +2121,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $x = 3$ 代入 $\\arctan(3/3) = \\arctan 1$ 等于？",
-                "prompt_zh": "对 $x = 3$ 代入 $\\arctan(3/3) = \\arctan 1$ 等于？",
+                "text_zh": "令 $x=3t$ 后，分子 $dx$ 和分母 $x^2+9$ 分别变成什么？",
+                "prompt_zh": "令 $x=3t$ 后，分子 $dx$ 和分母 $x^2+9$ 分别变成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi / 4$",
-                  "$\\pi / 2$"
+                  "$3\\,dt$ 与 $9(t^2+1)$",
+                  "$dt$ 与 $9(t^2+1)$"
                 ],
-                "sub_expected": "$\\pi / 4$",
+                "sub_expected": "$3\\,dt$ 与 $9(t^2+1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数为 $1/3$。",
-                "prompt_zh": "系数为 $1/3$。"
+                "text_zh": "提出分子与分母中的常数，得到 $3/9=1/3$。",
+                "prompt_zh": "提出分子与分母中的常数，得到 $3/9=1/3$。"
               }
             ]
           },
@@ -2144,41 +2144,41 @@
             "step_index": 2,
             "kc_id": "u_calc.u04.t02.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "沿用上一步的代换，在新变量对应的区间上完成积分，写出精确值。",
-            "action_zh": "$\\frac{1}{3}(\\frac{\\pi}{4} - 0) = \\frac{\\pi}{12}$。",
-            "why_zh": "令 $x=3\\tan t$，积分变为 $\\int_0^{\\pi/4}dt/3$。",
+            "prompt_zh": "先求负半轴上的定积分 $b$，再用反正切原函数计算题目所求的积分。",
+            "action_zh": "$b=\\ln|-e^3|-\\ln|-1|=3$。新上限为 $b/3=1$，故积分为 $(\\arctan 1-\\arctan 0)/3=\\frac{\\pi}{12}$。",
+            "why_zh": "在负半轴上，$\\ln|u|=\\ln(-u)$ 的导数为 $1/u$。积分限从 $-1$ 到 $-e^3$，上下限倒置与被积函数为负相配，结果为正。",
             "checker": "univ_stem.check_antideriv_const",
             "expected_answer": "$\\frac{\\pi}{12}$",
             "distractor_misconceptions": {
               "$\\frac{\\pi}{4}$": "uc_integral_table_arctan_ln",
-              "$\\frac{\\pi}{24}$": "uc_antideriv_abs_ln_miss",
-              "$\\frac{\\pi}{36}$": "coefficient_dropped"
+              "$\\frac{\\pi}{36}$": "coefficient_dropped",
+              "实对数无定义，无法得到积分上限": "uc_antideriv_abs_ln_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "识别反正切函数的导数，使用换元后的积分限，保留提出的常数。",
-                "prompt_zh": "识别反正切函数的导数，使用换元后的积分限，保留提出的常数。"
+                "text_zh": "两端都是负数，且上限比下限小。先选取在整条负半轴上有定义的对数原函数。",
+                "prompt_zh": "两端都是负数，且上限比下限小。先选取在整条负半轴上有定义的对数原函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若被积函数改为 $\\frac{1}{9 - x^2}$，不定积分结果与 $\\int\\frac{dx}{x^2-9}$ 相比符号如何？",
-                "prompt_zh": "若被积函数改为 $\\frac{1}{9 - x^2}$，不定积分结果与 $\\int\\frac{dx}{x^2-9}$ 相比符号如何？",
+                "text_zh": "在 $u<0$ 上，下列哪个实函数的导数等于 $1/u$？",
+                "prompt_zh": "在 $u<0$ 上，下列哪个实函数的导数等于 $1/u$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "差一负号：$\\frac{1}{6}\\ln\\left|\\frac{3+x}{3-x}\\right| + C$！",
-                  "完全相同"
+                  "$\\ln(-u)$",
+                  "$\\ln u$"
                 ],
-                "sub_expected": "差一负号：$\\frac{1}{6}\\ln\\left|\\frac{3+x}{3-x}\\right| + C$！",
+                "sub_expected": "$\\ln(-u)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "令 $x=3\\tan t$，积分变为 $\\int_0^{\\pi/4}dt/3$。 因此得到 $\\frac{\\pi}{12}$。",
-                "prompt_zh": "令 $x=3\\tan t$，积分变为 $\\int_0^{\\pi/4}dt/3$。 因此得到 $\\frac{\\pi}{12}$。"
+                "text_zh": "$b=\\ln|-e^3|-\\ln|-1|=3$。新上限为 $b/3=1$，故积分为 $(\\arctan 1-\\arctan 0)/3=\\frac{\\pi}{12}$。",
+                "prompt_zh": "$b=\\ln|-e^3|-\\ln|-1|=3$。新上限为 $b/3=1$，故积分为 $(\\arctan 1-\\arctan 0)/3=\\frac{\\pi}{12}$。"
               }
             ]
           }
@@ -11182,11 +11182,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "对含不可约二次分母的定积分 $\\int_0^1 \\frac{2x + 3}{x^2 + 1}\\,dx$ 拆分计算，求精确结果。",
+        "stem_zh": "设 $F^\\prime(x)=(2x+3)/(1+x^2)$，$F(0)=\\pi/2$。拆分积分求出满足条件的 $F$，据此计算 $F(1)-F(0)=\\int_0^1(2x+3)/(1+x^2)\\,dx$。最终只填写此差值。",
         "expected_answer": "$\\ln 2 + \\frac{3\\pi}{4}$",
         "final_answer": "$\\ln 2 + \\frac{3\\pi}{4}$",
-        "action_zh": "$\\int_0^1 \\frac{2x}{x^2+1}\\,dx + 3\\int_0^1 \\frac{dx}{x^2+1} = \\ln(x^2+1)\\Big|_0^1 + 3\\arctan x\\Big|_0^1 = \\ln 2 + \\frac{3\\pi}{4}$。",
-        "why_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。",
+        "action_zh": "$F(x)=\\ln(1+x^2)+3\\arctan x+\\pi/2$，故 $F(1)=\\ln 2+5\\pi/4$。减去 $F(0)$ 得 $\\ln 2+\\frac{3\\pi}{4}$。",
+        "why_zh": "给定点值确定原函数的常数。求定积分时，两端必须用同一个原函数，常数在相减时抵消。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "univ_stem.check_antideriv_const",
         "reference_solver": "sympy:integrate((2*x + 3)/(x**2 + 1), (x, 0, 1))",
@@ -11235,14 +11235,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "$\\arctan 1$ 等于多少？",
-                "prompt_zh": "$\\arctan 1$ 等于多少？",
+                "text_zh": "在第一项中令 $u=x^2+1$，代换后的积分式是哪一个？",
+                "prompt_zh": "在第一项中令 $u=x^2+1$，代换后的积分式是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{\\pi}{4}$",
-                  "$\\frac{\\pi}{2}$"
+                  "$\\int_1^2 du/u$",
+                  "$\\int_0^1 du/u$"
                 ],
-                "sub_expected": "$\\frac{\\pi}{4}$",
+                "sub_expected": "$\\int_1^2 du/u$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11258,9 +11258,9 @@
             "step_index": 2,
             "kc_id": "u_calc.u04.t09.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "积分剩下的常数分子项，再与上一步结果相加。",
-            "action_zh": "$\\ln 2 + \\frac{3\\pi}{4}$。",
-            "why_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。",
+            "prompt_zh": "求满足 $F(0)=\\pi/2$ 的原函数，用它算出 $F(1)$，最后填写 $F(1)-F(0)$。",
+            "action_zh": "$F(x)=\\ln(1+x^2)+3\\arctan x+\\pi/2$，故 $F(1)=\\ln 2+5\\pi/4$。减去 $F(0)$ 得 $\\ln 2+\\frac{3\\pi}{4}$。",
+            "why_zh": "给定点值确定原函数的常数。求定积分时，两端必须用同一个原函数，常数在相减时抵消。",
             "checker": "univ_stem.check_antideriv_const",
             "expected_answer": "$\\ln 2 + \\frac{3\\pi}{4}$",
             "distractor_misconceptions": {
@@ -11272,27 +11272,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "剩余一项可用反正切函数积分。分清这部分与含对数的那部分各自的系数。",
-                "prompt_zh": "剩余一项可用反正切函数积分。分清这部分与含对数的那部分各自的系数。"
+                "text_zh": "先凑对数的导数，再积分反正切项。用题给点值确定常数后，才可把上端的函数值与题给下端值相减。",
+                "prompt_zh": "先凑对数的导数，再积分反正切项。用题给点值确定常数后，才可把上端的函数值与题给下端值相减。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在实部分分式分解中，对不可约二次因式 $x^2+px+q$ 应如何预设一般分子？",
-                "prompt_zh": "在实部分分式分解中，对不可约二次因式 $x^2+px+q$ 应如何预设一般分子？",
+                "text_zh": "剩下的被积函数为 $3/(1+x^2)$。下面哪个函数求导后得到它？",
+                "prompt_zh": "剩下的被积函数为 $3/(1+x^2)$。下面哪个函数求导后得到它？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "设 $Ax+B$，允许 $A=0$",
-                  "只设常数，因为分母没有实根"
+                  "$3\\arctan x$",
+                  "$\\arctan(3x)$"
                 ],
-                "sub_expected": "设 $Ax+B$，允许 $A=0$",
+                "sub_expected": "$3\\arctan x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。 因此得到 $\\ln 2 + \\frac{3\\pi}{4}$。",
-                "prompt_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。 因此得到 $\\ln 2 + \\frac{3\\pi}{4}$。"
+                "text_zh": "$F(x)=\\ln(1+x^2)+3\\arctan x+\\pi/2$，故 $F(1)=\\ln 2+5\\pi/4$。减去 $F(0)$ 得 $\\ln 2+\\frac{3\\pi}{4}$。",
+                "prompt_zh": "$F(x)=\\ln(1+x^2)+3\\arctan x+\\pi/2$，故 $F(1)=\\ln 2+5\\pi/4$。减去 $F(0)$ 得 $\\ln 2+\\frac{3\\pi}{4}$。"
               }
             ]
           }

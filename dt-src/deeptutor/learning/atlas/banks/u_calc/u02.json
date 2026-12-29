@@ -6484,13 +6484,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正弦每求导一次相位应增加多少（把内层常系数单独提出）？",
+              "prompt_zh": "对任意二阶可导的 $F$，将 $F(3x-1)$ 的一、二阶导数分别写成 $cF^\\prime(3x-1)$ 和 $dF^{\\prime\\prime}(3x-1)$。求 $(c,d)$。",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pi/2$",
-                "$\\pi$"
+                "$(3,9)$",
+                "$(3,6)$"
               ],
-              "sub_expected": "$\\pi/2$",
+              "sub_expected": "$(3,9)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6747,7 +6747,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "正弦每求导一次相位应增加多少（把内层常系数单独提出）？",
+          "point_zh": "对任意二阶可导的 $F$，将 $F(3x-1)$ 的一、二阶导数分别写成 $cF^\\prime(3x-1)$ 和 $dF^{\\prime\\prime}(3x-1)$。求 $(c,d)$。",
           "required": true
         },
         {
