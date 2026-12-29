@@ -6950,7 +6950,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求电场力做的有符号功（单位为 J）。",
           "action_zh": "电场力功等于电荷量乘起点对终点的电势差。此次两者同号，$W={q}\\times {U}={W}$ J。",
-          "why_zh": "外加电场的横向分量沿 A 到 B 方向非负。把电荷量与实际运动方向的电势降相乘，本题两者同号，电场力做正功，电势能减少同样多。",
+          "why_zh": "从 A 到 B，除 A 点场强轴向分量为零，其余各点的分量均为正，电势沿途降低。正电荷所受电场力的轴向分量与位移同向，电场力做正功，电势能减少同样多。",
           "checker": "check_electric_field",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6959,7 +6959,8 @@
           "distractor_misconceptions": {
             "{w1}": "hp_efield_u_ed_proj_err",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{W}": "hp_ep_neg_charge_phi_err"
           },
           "hints": [
             {

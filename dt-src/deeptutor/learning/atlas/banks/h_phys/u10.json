@@ -6476,17 +6476,17 @@
           "step_index": 1,
           "kc_id": "h_phys.u10.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求开路电动势大小（单位为 V）。",
+          "prompt_zh": "流速保持均匀时，两电极间的开路电动势大小是多少（单位为 V）。",
           "action_zh": "$E = {B} \\times {d} \\times {v} = {E}\\text{ V}$。",
-          "why_zh": "只在开路平衡时，由单位电荷的横向受力平衡得到场强大小 $vB$，乘电极间距得开路电压。带载时要另算内压降。",
+          "why_zh": "开路稳定时，正电荷所受的横向电场力与磁场力平衡。液体各处流速相同，横向场强大小为 $vB$。沿两电极连线取实际间距，无须像绕端点转动的棒那样对不同位置的速率求平均。",
           "checker": "check_em_induction_rod",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
           "expected_answer": "{E}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_ampere_lhr_angle_err",
-            "{s1_w2}": "hp_ampere_lhr_angle_err",
+            "{s1_w1}": "formula_misapplied",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_internal_res_omitted"
           },
           "hints": [
@@ -6530,7 +6530,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_internal_res_omitted",
             "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_ampere_lhr_angle_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6618,8 +6618,8 @@
             "unit_suffix": "V",
             "expected_answer": "0.2",
             "distractor_misconceptions": {
-              "0.4": "hp_ampere_lhr_angle_err",
-              "0.1": "hp_ampere_lhr_angle_err"
+              "0.4": "formula_misapplied",
+              "0.1": "formula_misapplied"
             },
             "hints": [
               {
@@ -6662,7 +6662,7 @@
             "distractor_misconceptions": {
               "0.2": "hp_vector_sign_unassigned",
               "0": "hp_coulomb_field_dir_err",
-              "0.4": "hp_ampere_lhr_angle_err"
+              "0.4": "formula_misapplied"
             },
             "hints": [
               {
@@ -6704,7 +6704,7 @@
           {
             "key": "C",
             "text": "0.4 V",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -14592,7 +14592,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "formula_misapplied",
             "{s1_w2}": "hp_dim_homogeneity_exp_err",
-            "{s1_w3}": "hp_self_induct_flash_cond_err"
+            "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -14633,7 +14633,7 @@
           "unit_suffix": "s",
           "expected_answer": "{tau}",
           "distractor_misconceptions": {
-            "{w1}": "hp_self_induct_flash_cond_err",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_dim_homogeneity_exp_err",
             "{w3}": "formula_misapplied"
           },
@@ -14697,7 +14697,7 @@
             "unit_suffix": "J",
             "expected_answer": "16",
             "distractor_misconceptions": {
-              "8": "hp_self_induct_flash_cond_err",
+              "8": "formula_misapplied",
               "32": "formula_misapplied"
             },
             "hints": [
@@ -14739,7 +14739,7 @@
             "unit_suffix": "J",
             "expected_answer": "4",
             "distractor_misconceptions": {
-              "8": "hp_self_induct_flash_cond_err",
+              "8": "formula_misapplied",
               "12": "hp_energy_conserv_noncons",
               "2": "formula_misapplied"
             },
@@ -14773,7 +14773,7 @@
           {
             "key": "A",
             "text": "8 J",
-            "misconception_code": "hp_self_induct_flash_cond_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",

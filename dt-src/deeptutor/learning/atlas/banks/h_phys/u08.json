@@ -749,7 +749,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u08.t01.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求力在这段时间内的平均值（单位为 N）。",
+          "prompt_zh": "求这段时间内该力的平均值大小（单位为 N）。",
           "action_zh": "平均力 $\\bar{F} = \\frac{0 + {Fm}}{2} = {Favg}\\text{ N}$。",
           "why_zh": "线性变力的冲量可用平均值乘时间计算，在几何上恰等于 $F$-$t$ 图像与时间轴围成的面积。",
           "checker": "check_impulse_momentum",
@@ -760,7 +760,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_xt_vt_slope_area_mix",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "hp_xt_vt_slope_area_mix"
+            "{s1_w3}": "hp_xt_vt_slope_area_mix",
+            "-{Favg}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -803,7 +804,8 @@
           "distractor_misconceptions": {
             "{w1}": "hp_xt_vt_slope_area_mix",
             "{w2}": "formula_misapplied",
-            "{w3}": "hp_dim_homogeneity_exp_err"
+            "{w3}": "hp_dim_homogeneity_exp_err",
+            "-{I}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -892,7 +894,8 @@
             "expected_answer": "2",
             "distractor_misconceptions": {
               "4": "sign_inversion",
-              "2.5": "hp_xt_vt_slope_area_mix"
+              "2.5": "hp_xt_vt_slope_area_mix",
+              "-2": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -935,7 +938,8 @@
             "distractor_misconceptions": {
               "16": "sign_inversion",
               "12": "hp_xt_vt_slope_area_mix",
-              "10": "formula_misapplied"
+              "10": "formula_misapplied",
+              "-8": "hp_vector_sign_unassigned"
             },
             "hints": [
               {

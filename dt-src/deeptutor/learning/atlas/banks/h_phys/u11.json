@@ -2223,9 +2223,9 @@
           "step_index": 1,
           "kc_id": "h_phys.u11.t02.s4",
           "answer_type": "choice",
-          "prompt_zh": "正弦稳态下改变频率，理想电感与电容对交流的阻碍如何比较？",
-          "action_zh": "分别考察频率改变时线圈自感作用和电容充放电电流的变化。",
-          "why_zh": "电流变化越快，自感作用越显著，同样电压幅度下电容器充放电越频繁，电流幅度越大。",
+          "prompt_zh": "先单独考虑升频。正弦稳态下，电感量和电容量分别固定，提高频率时感抗和容抗大小怎样变化？",
+          "action_zh": "将频率提高一倍，分别比较电感和电容两端的电压幅值与电流幅值之比。",
+          "why_zh": "比较同一电感在相同电流幅值下所需的电压幅值，再比较同一电容在相同电压幅值下通过引线的电流幅值。频率升高，前者需要更大的电压，后者会有更大的电流。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2240,30 +2240,31 @@
           "distractor_misconceptions": {
             "A": "hp_ac_four_values_heat_charge",
             "C": "hp_cap_const_q_vs_u",
-            "D": "hp_self_induct_flash_cond_err"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较直流稳态。"
+              "prompt_zh": "分别考察电感和电容。先看一个周期变短后，同样幅度的变化需要多长时间。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "理想电容器内部有持续传导电流吗？",
+              "prompt_zh": "把理想电感中的正弦电流和电容器两端的正弦电压分别画出来。幅度不变，频率提高后，两条曲线的周期怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有",
-                "没有"
+                "变长",
+                "变短",
+                "不变"
               ],
-              "sub_expected": "没有",
+              "sub_expected": "变短",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "电流变化越快，自感作用越显著，同样电压幅度下电容器充放电越频繁，电流幅度越大。据此可得“频率升高时感抗增大，容抗减小”。"
+              "prompt_zh": "比较同一电感在相同电流幅值下所需的电压幅值，再比较同一电容在相同电压幅值下通过引线的电流幅值。频率升高，前者需要更大的电压，后者会有更大的电流。据此可得“频率升高时感抗增大，容抗减小”。"
             }
           ]
         },
@@ -2287,7 +2288,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_self_induct_flash_cond_err",
+            "A": "formula_misapplied",
             "B": "hp_cap_const_q_vs_u",
             "D": "domain_boundary_omitted"
           },
@@ -2295,7 +2296,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较同一频率下各元件的阻碍。"
+              "prompt_zh": "先辨认串入的元件。把题中的两个工作条件分别标在频率轴上，再比较电流。"
             },
             {
               "level": 2,
@@ -2322,7 +2323,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -2533,7 +2534,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
