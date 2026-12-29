@@ -21,16 +21,14 @@ function flushLayout() {
   });
 }
 
-function Harness({ streaming = true, completion = false, session = "s1", answer = true }: { streaming?: boolean; completion?: boolean; session?: string; answer?: boolean }) {
+function Harness({ streaming = true, session = "s1", answer = true }: { streaming?: boolean; session?: string; answer?: boolean }) {
   const { containerRef, endRef, handleScroll, shouldAutoScrollRef, isScrolledAway, scrollToBottom } = useChatAutoScroll({
     hasMessages: true,
     isStreaming: streaming,
     composerHeight: 0,
     messageCount: 2,
     lastMessageContent: "Reply",
-    focusCompletedAnswer: completion,
-    completionSessionId: session,
-    completionMessageId: "a1",
+    sessionId: session,
   });
   useLayoutEffect(() => { following = shouldAutoScrollRef; }, [shouldAutoScrollRef]);
   return <div data-testid="scroll" data-away={isScrolledAway ? "true" : "false"} onScroll={handleScroll} ref={containerRef}>
@@ -40,9 +38,6 @@ function Harness({ streaming = true, completion = false, session = "s1", answer 
 
 beforeEach(() => {
   height = 1000; top = 0; nextFrame = 0;
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    return { top: this.hasAttribute("data-chat-answer-text") ? 400 - top : 0 } as DOMRect;
-  });
   frames = new Map(); mutations = []; resizes = [];
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(200);
   vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(() => height);
@@ -71,36 +66,53 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-it("lands on the final prose after completion and preserves that line through late layout", () => {
-  const { rerender } = render(<Harness completion />); flushLayout();
+it("follows the last formula through completion and late layout without floating a jump button", () => {
+  const { rerender } = render(<Harness />); flushLayout();
   expect(top).toBe(800);
-  rerender(<Harness completion streaming={false} />); flushLayout();
-  expect(top).toBe(344);
+  rerender(<Harness streaming={false} />); flushLayout();
+  expect(top).toBe(800);
   height = 1800; flushLayout();
-  expect(top).toBe(344);
-  fireEvent.wheel(screen.getByTestId("scroll"), { deltaY: 40 });
-  top = 500; fireEvent.scroll(screen.getByTestId("scroll")); flushLayout();
-  expect(top).toBe(500);
+  expect(top).toBe(1600);
+  expect(following.current).toBe(true);
+  expect(screen.getByTestId("scroll")).toHaveAttribute("data-away", "false");
+});
+
+it("does not steal a small manual scrollbar adjustment when completion beats the scroll event", () => {
+  const { rerender } = render(<Harness />); flushLayout();
+  top = 765;
+  height = 1200;
+  rerender(<Harness streaming={false} />); flushLayout();
+  expect(top).toBe(765);
+  expect(following.current).toBe(false);
+  expect(screen.getByTestId("scroll")).toHaveAttribute("data-away", "true");
 });
 
 it("does not move a reader who already scrolled away before completion", () => {
-  const { rerender } = render(<Harness completion />); flushLayout();
+  const { rerender } = render(<Harness />); flushLayout();
   top = 100; fireEvent.scroll(screen.getByTestId("scroll"));
-  rerender(<Harness completion streaming={false} />); flushLayout();
+  rerender(<Harness streaming={false} />); flushLayout();
   expect(top).toBe(100);
 });
 
-it.each(["history", "session", "card", "no answer"])("does not focus an answer for %s", (scenario) => {
-  const { rerender } = render(<Harness completion streaming={scenario !== "history"} />); flushLayout();
-  rerender(<Harness completion={scenario !== "card"} streaming={false} session={scenario === "session" ? "s2" : "s1"} answer={scenario !== "no answer"} />); flushLayout();
+it.each(["history", "session", "no answer"])("does not focus an answer for %s", (scenario) => {
+  const { rerender } = render(<Harness streaming={scenario !== "history"} />); flushLayout();
+  rerender(<Harness streaming={false} session={scenario === "session" ? "s2" : "s1"} answer={scenario !== "no answer"} />); flushLayout();
   expect(top).toBe(800);
 });
 
+it("honors a small upward scroll event without wheel input through layout changes", () => {
+  const { rerender } = render(<Harness />); flushLayout();
+  top = 760; fireEvent.scroll(screen.getByTestId("scroll"));
+  rerender(<Harness streaming={false} />); height = 1600; flushLayout();
+  expect(following.current).toBe(false);
+  expect(top).toBe(760);
+});
+
 it("re-arms the live end for the next message after reading the completed answer", () => {
-  const { rerender } = render(<Harness completion />); flushLayout();
-  rerender(<Harness completion streaming={false} />); flushLayout();
+  const { rerender } = render(<Harness />); flushLayout();
+  rerender(<Harness streaming={false} />); flushLayout();
   fireEvent.click(screen.getByRole("button", { name: "Follow" }));
-  rerender(<Harness completion />); height = 1800; flushLayout();
+  rerender(<Harness />); height = 1800; flushLayout();
   expect(top).toBe(1600);
 });
 

@@ -1443,9 +1443,7 @@ export default function ChatWorkspace() {
     messageCount: state.messages.length,
     lastMessageContent: lastMessage?.content,
     lastEventCount: lastMessage?.events?.length,
-    completionSessionId: state.sessionId,
-    completionMessageId: lastMessage?.role === "assistant" ? String(lastMessage.id) : undefined,
-    focusCompletedAnswer: !hasPendingUserCard(lastMessage?.events) && !hasPendingAskUser(lastMessage?.events),
+    sessionId: state.sessionId,
   });
 
   // ─── Turn navigator ───

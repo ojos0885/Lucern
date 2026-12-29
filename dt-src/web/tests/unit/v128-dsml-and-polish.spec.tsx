@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+import { notifySnapshotSaved } from "@/features/lab/components/notify-snapshot-saved";
 import ToastViewport from "@/components/common/ToastViewport";
 import { TeachingMicrocard } from "@/components/chat/home/TeachingMicrocard";
 import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
@@ -139,6 +140,39 @@ describe("v1.2.8 whiteboard & reader polish regressions", () => {
         "在 xi 点满足导数等于平均变化率。",
       ),
     ).toBe("在 $\\xi$ 点满足导数等于平均变化率。");
+  });
+
+  it("renders Unicode calculus alongside explicit TeX in a misconception without rewriting code or citations", () => {
+    render(
+      <TeachingMicrocard
+        card={{
+          type: "misconception",
+          title: "比较 x² 与面积",
+          trap: "误以为 ∫₀ˣ 是一个常数。",
+          truth: "例如 x²/2 的导数是 $x$，见 [p.61]。",
+          example: "单位 cm²，代码 `x²`，地址 https://example.test/x²。",
+        }}
+        linkifyText={(text) => text.replace("[p.61]", "[p.61](#dt-locator-61)")}
+      />,
+    );
+    const card = screen.getByTestId("microcard-misconception");
+    const formulas = Array.from(card.querySelectorAll(".katex annotation"), (node) => node.textContent);
+    expect(formulas).toEqual(["x^{2}", "\\int_{0}^{x}", "\\frac{x^{2}}{2}", "x"]);
+    expect(card.querySelector(".katex-error")).toBeNull();
+    expect(card.querySelector('a[href="#dt-locator-61"]')).toHaveTextContent("p.61");
+    expect(card).toHaveTextContent("cm²");
+    expect(card).toHaveTextContent("https://example.test/x²");
+  });
+
+  it("keeps the lab snapshot confirmation and copy action away from the preset tabs", () => {
+    render(<ToastViewport />);
+    act(() => {
+      notifySnapshotSaved(((key: string) => key) as Parameters<typeof notifySnapshotSaved>[0], "snap-demo");
+    });
+    expect(document.querySelector('[data-toast-viewport="top-center"]')).toBeNull();
+    const stack = document.querySelector('[data-toast-viewport="true"]');
+    expect(stack).toHaveTextContent("lab.snapshot.savedToast");
+    expect(stack).toHaveTextContent("lab.snapshot.copyId");
   });
 
   it("linkifies multi-page [p.64,66] citations inside TeachingMicrocard misconception cards", () => {
