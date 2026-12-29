@@ -21,7 +21,11 @@ import pytest
 
 from deeptutor.runtime.disk_gc import gc_parse_cache, gc_sqlite_incremental_vacuum
 from deeptutor.runtime.memory_probe import _classify
-from deeptutor.runtime.power_lifecycle import handle_power_event, register_power_resume_hook, unregister_power_resume_hook
+from deeptutor.runtime.power_lifecycle import (
+    handle_power_event,
+    register_power_resume_hook,
+    unregister_power_resume_hook,
+)
 from deeptutor.runtime.resource_guard import (
     CRITICAL,
     GB,
@@ -53,9 +57,17 @@ from deeptutor.services.diagnostics.sqlite_preflight import (
     classify_sqlite_db,
     run_sqlite_preflight,
 )
-from deeptutor.services.llm.local_concurrency import local_background_slot, local_foreground_scope, resolve_local_num_ctx
+from deeptutor.services.llm.local_concurrency import (
+    local_background_slot,
+    local_foreground_scope,
+    resolve_local_num_ctx,
+)
 from deeptutor.services.rag.memory_governor import GovernedCache, RetrievalMemoryGovernor
-from deeptutor.services.storage.sqlite_conn import CLOUD_SYNC_PATHS_ENV, READONLY_SCHEMA_MODE_ENV, connect_sqlite
+from deeptutor.services.storage.sqlite_conn import (
+    CLOUD_SYNC_PATHS_ENV,
+    READONLY_SCHEMA_MODE_ENV,
+    connect_sqlite,
+)
 from deeptutor.services.storage.store_registry import NewerStoreSchemaError, SQLiteStoreRegistry
 
 
@@ -408,7 +420,9 @@ def test_c06_cloud_sync_multi_signal_detection_and_offline_wal_downgrade(
         assert conn.execute("PRAGMA synchronous").fetchone()[0] == 2  # FULL
 
 
-def test_c07_services_running_detects_tray_idle_runtime_lock_and_loopback_identity(tmp_path: Path) -> None:
+def test_c07_services_running_detects_tray_idle_runtime_lock_and_loopback_identity(
+    tmp_path: Path, backup_loopback_ports: dict[int, int]
+) -> None:
     """C-07: Desktop runtime lock blocks CLI restore even when idle with 0 active HTTP requests."""
     home = tmp_path / "workspace"
     (home / "data").mkdir(parents=True, exist_ok=True)
@@ -464,24 +478,23 @@ def test_c07_services_running_detects_tray_idle_runtime_lock_and_loopback_identi
         def log_message(self, *_args):
             pass
 
-    try:
-        httpd = socketserver.TCPServer(("127.0.0.1", 18809), _QuietHandler)
-        other_httpd = socketserver.TCPServer(("127.0.0.1", 18808), _OtherAppHandler)
-    except OSError:
-        pytest.skip("Port 18808/18809 busy on host")
-    t1 = threading.Thread(target=httpd.serve_forever, daemon=True)
-    t2 = threading.Thread(target=other_httpd.serve_forever, daemon=True)
-    t1.start()
-    t2.start()
-    try:
-        found_ports = services_running(home)
-        assert 18809 in found_ports
-        assert 18808 not in found_ports
-    finally:
-        httpd.shutdown()
-        httpd.server_close()
-        other_httpd.shutdown()
-        other_httpd.server_close()
+    with (
+        socketserver.TCPServer(("127.0.0.1", 0), _QuietHandler) as httpd,
+        socketserver.TCPServer(("127.0.0.1", 0), _OtherAppHandler) as other_httpd,
+    ):
+        backup_loopback_ports[18809] = httpd.server_address[1]
+        backup_loopback_ports[18808] = other_httpd.server_address[1]
+        t1 = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t2 = threading.Thread(target=other_httpd.serve_forever, daemon=True)
+        t1.start()
+        t2.start()
+        try:
+            assert services_running(home) == [18809]
+        finally:
+            httpd.shutdown()
+            other_httpd.shutdown()
+            t1.join(timeout=5)
+            t2.join(timeout=5)
 
 
 def test_c09_power_suspend_resume_resets_pool_renews_leases_and_fires_a4_hook(tmp_path: Path) -> None:

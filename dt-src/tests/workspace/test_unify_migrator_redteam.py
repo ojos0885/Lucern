@@ -1371,7 +1371,9 @@ def test_redteam_09_vector_pool_slot_offset_and_ivf_cutoff_reset(
     assert any(h.chunk_id == "c4" and h.doc_id == "doc_wsa" for h in hits_src)
 
 
-def test_redteam_10_backup_export_and_restore_preserves_workspaces_archive(isolated_home: Path) -> None:
+def test_redteam_10_backup_export_and_restore_preserves_workspaces_archive(
+    isolated_home: Path, backup_loopback_ports: dict[int, int]
+) -> None:
     """#10: backup export succeeds (no phantom ws_* rows), metadata['migration'] unused, restore --apply preserves user/workspaces_archive."""
     ws_data = _register_ws(isolated_home, WS_A_ID, display_name="Phys", subject_id="j_phys")
     marker = ws_data / "user" / "workspace" / "notebook" / "keep.json"
@@ -1408,18 +1410,23 @@ def test_redteam_10_backup_export_and_restore_preserves_workspaces_archive(isola
     # Mutate live workspace then restore --apply; archive must survive!
     note_file = isolated_home / "data" / "user" / "workspace" / "live_note.txt"
     note_file.write_text("before-backup-edit", encoding="utf-8")
-    assert (
-        backup_engine.cmd_restore(
-            SimpleNamespace(
-                home=str(isolated_home),
-                zip=str(archive_zip),
-                into=None,
-                apply=True,
-                force=True,
-            )
-        )
-        == 0
+    args = SimpleNamespace(
+        home=str(isolated_home), zip=str(archive_zip), into=None, apply=True, force=True
     )
+    # A live backend must block even a forced restore and leave the workspace untouched.
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as backend:
+        backend.bind(("127.0.0.1", 0))
+        backend.listen()
+        offline = backup_loopback_ports[8001]
+        backup_loopback_ports[8001] = backend.getsockname()[1]
+        assert backup_engine.services_running(isolated_home) == [8001]
+        assert backup_engine.cmd_restore(args) != 0
+        assert note_file.read_text(encoding="utf-8") == "before-backup-edit"
+        backup_loopback_ports[8001] = offline
+    assert backup_engine.cmd_restore(args) == 0
+    assert not note_file.exists()
     assert (archived_dirs[0] / WS_A_ID).is_dir()
 
 
