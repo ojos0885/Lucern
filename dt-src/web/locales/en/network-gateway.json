@@ -24,7 +24,7 @@
   "Local proxy address": "Local HTTP / mixed proxy address",
   "No local proxy found": "No system-configured local HTTP proxy was detected. Start your local proxy with an HTTP/mixed port, or enter the address manually (e.g. http://127.0.0.1:7897).",
   "Smart domestic direct": "Smart domestic direct routing",
-  "Smart domestic direct help": "Keep Chinese LLM APIs (DeepSeek, SiliconFlow, etc.) and Bilibili on fast direct routes while sending overseas models and YouTube through your proxy.",
+  "Smart domestic direct help": "Connect directly to Chinese services such as DeepSeek and SiliconFlow. Other services use the local proxy below. Leave it blank to keep your current connection.",
   "invalid_local_proxy_url": "Enter a valid local HTTP proxy address such as http://127.0.0.1:7897.",
   "Reload settings": "Reload settings"
 }

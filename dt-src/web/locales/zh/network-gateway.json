@@ -24,7 +24,7 @@
   "Local proxy address": "本机 HTTP / 混合代理地址",
   "No local proxy found": "未检测到系统配置的本机 HTTP 代理。请先开启本机代理并启用 HTTP/混合端口，或手动填入地址（如 http://127.0.0.1:7897）。",
   "Smart domestic direct": "智能国内直连分流",
-  "Smart domestic direct help": "DeepSeek、硅基流动、智谱、通义、B 站等国内服务自动走直连不绕代理，海外模型与 YouTube 自动走所选代理。",
+  "Smart domestic direct help": "DeepSeek、硅基流动等国内服务直连。其他服务使用下方的本机代理，留空时沿用现有连接。",
   "invalid_local_proxy_url": "请填写有效的本机 HTTP 代理地址（例如 http://127.0.0.1:7897）。",
   "Reload settings": "重新加载设置"
 }
