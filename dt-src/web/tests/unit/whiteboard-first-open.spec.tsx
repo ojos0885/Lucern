@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -20,7 +20,7 @@ vi.mock("@/features/whiteboard/components/CustomLectureHostModal", () => ({
     request: { question_text: string };
   }) => {
     if (!open) return null;
-    deferred.attempted();
+    deferred.attempted(request.question_text);
     if (deferred.pending) throw deferred.pending;
     return <div role="dialog">{request.question_text}<button onClick={onClose}>Close</button></div>;
   },
@@ -41,7 +41,12 @@ it("does not consume the first request during a suspended render", async () => {
   deferred.pending = new Promise<void>(resolve => { resume = resolve; });
   render(<StrictMode><CustomLectureHostLazy /></StrictMode>);
   act(() => start("Explain the limit"));
-  await waitFor(() => expect(deferred.attempted).toHaveBeenCalled());
+  // The module import and the suspended modal are different boundaries.
+  // Wait for the real import before releasing the deliberately pending render.
+  await act(async () => { await vi.dynamicImportSettled(); });
+  expect(deferred.attempted).toHaveBeenCalledWith("Explain the limit");
+  expect(screen.getByRole("status")).toHaveTextContent("whiteboard.customLecture.loading");
+  expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => {
     deferred.pending = null;
     resume();
@@ -57,6 +62,7 @@ it("accepts a click before the global host mounts and uses the latest question o
   start("Previous exercise");
   start("Current exercise");
   const view = render(<CustomLectureHostLazy />);
+  await act(async () => { await vi.dynamicImportSettled(); });
   const dialog = await screen.findByRole("dialog");
   expect(dialog).toHaveTextContent("Current exercise");
   expect(dialog).not.toHaveTextContent("Previous exercise");
