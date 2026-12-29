@@ -896,14 +896,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同一圆周上若求 $\\oint_L x^2\\,ds$，利用轮换对称性 $\\oint_L x^2\\,ds = \\oint_L y^2\\,ds = \\frac{1}{2}\\oint_L (x^2+y^2)\\,ds$ 得？",
-              "prompt_zh": "同一圆周上若求 $\\oint_L x^2\\,ds$，利用轮换对称性 $\\oint_L x^2\\,ds = \\oint_L y^2\\,ds = \\frac{1}{2}\\oint_L (x^2+y^2)\\,ds$ 得？",
+              "text_zh": "同一圆周上若求 $\\oint_L (x^2+4y^2)\\,ds$，利用轮换对称性，积分为多少？",
+              "prompt_zh": "同一圆周上若求 $\\oint_L (x^2+4y^2)\\,ds$，利用轮换对称性，积分为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pi {R}^3$",
-                "$2\\pi {R}^3$"
+                "$5\\pi {R}^3$",
+                "$4\\pi {R}^3$"
               ],
-              "sub_expected": "$\\pi {R}^3$",
+              "sub_expected": "$5\\pi {R}^3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3716,7 +3716,7 @@
           "misconception_code": "coefficient_dropped"
         },
         {
-          "text": "$({w2})\\pi$",
+          "text": "{w2}",
           "is_correct": "false",
           "misconception_code": "integral_bounds_not_updated"
         },
@@ -3741,8 +3741,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "$({w2})\\pi$",
-          "answer_value": "$({w2})\\pi$",
+          "text_zh": "{w2}",
+          "answer_value": "{w2}",
           "misconception_code": "integral_bounds_not_updated"
         },
         {
@@ -3804,7 +3804,7 @@
           "expected_answer": "$({ab})\\pi$",
           "distractor_misconceptions": {
             "$({w1})\\pi$": "coefficient_dropped",
-            "$({w2})\\pi$": "integral_bounds_not_updated",
+            "{w2}": "integral_bounds_not_updated",
             "$({w3})\\pi$": "uc_line_surf_orient_miss"
           },
           "hints": [
@@ -4017,7 +4017,7 @@
           "misconception_code": "uc_line_surf_orient_miss"
         },
         {
-          "text": "$({w3})\\pi$",
+          "text": "{w3}",
           "is_correct": "false",
           "misconception_code": "uc_line_int2_dir_sign_err"
         }
@@ -4043,8 +4043,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "$({w3})\\pi$",
-          "answer_value": "$({w3})\\pi$",
+          "text_zh": "{w3}",
+          "answer_value": "{w3}",
           "misconception_code": "uc_line_int2_dir_sign_err"
         }
       ],
@@ -4101,7 +4101,7 @@
           "distractor_misconceptions": {
             "{w1}": "uc_green_hole_orient_sign",
             "$({w2})\\pi$": "uc_line_surf_orient_miss",
-            "$({w3})\\pi$": "uc_line_int2_dir_sign_err"
+            "{w3}": "uc_line_int2_dir_sign_err"
           },
           "hints": [
             {
@@ -10772,7 +10772,7 @@
           "ans_c": "2 * R**2 * h",
           "w1": "3 * R**2 * h",
           "w2": "4 * R**2 * h",
-          "w3": "R**2 * h"
+          "w3": "2 * R * h"
         }
       },
       "stem_zh_template": "曲面 $\\Sigma$ 由圆柱侧面 $x^2+y^2={R2},\\ 0\\le z\\le {h}$ 和底面 $z=0,\\ x^2+y^2\\le{R2}$ 组成，取外侧。用补面法计算 $\\iint_\\Sigma(x\\,dy\\,dz+y\\,dz\\,dx+z\\,dx\\,dy)$。",
@@ -11859,7 +11859,7 @@
           "ans_c": "k * R**2",
           "w1": "-k * R**2",
           "w2": "2 * k * R**2",
-          "w3": "k"
+          "w3": "R**2"
         }
       },
       "stem_zh_template": "空间椭圆 $\\Gamma$ 为圆柱面 $x^2+y^2={R2}$ 与斜平面 $z=x+y+1$ 的交线，从 $z$ 轴正向俯视为逆时针方向。利用斯托克斯公式计算 $\\oint_\\Gamma(-{k}y\\,dx+z\\,dz)$。",

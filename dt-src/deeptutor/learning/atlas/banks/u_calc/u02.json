@@ -9151,14 +9151,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$({b}x^2)''$ 等于多少？",
-              "prompt_zh": "$({b}x^2)''$ 等于多少？",
+              "text_zh": "先保留变量 $x$，多项式 $\\textstyle {a}x+{b}x^2$ 的一阶导函数是哪一个？",
+              "prompt_zh": "先保留变量 $x$，多项式 $\\textstyle {a}x+{b}x^2$ 的一阶导函数是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot {b}$",
-                "{b}"
+                "$\\textstyle {a}+2\\cdot{b}x$",
+                "$\\textstyle {a}+{b}x$"
               ],
-              "sub_expected": "$2\\cdot {b}$",
+              "sub_expected": "$\\textstyle {a}+2\\cdot{b}x$",
               "sub_checker": "check_closed_choice"
             },
             {

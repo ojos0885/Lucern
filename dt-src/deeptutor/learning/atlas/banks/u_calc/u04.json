@@ -5685,7 +5685,7 @@
           "ans_c": "Fraction(r**2, 4)",
           "w1_c": "Fraction(r**2, 2)",
           "w2_c": "Fraction(r, 4)",
-          "w3_c": "r**2"
+          "w3_c": "Fraction(1,4)"
         }
       },
       "stem_zh_template": "利用三角换元求 $\\int_{{a}}^{{a}+{r}}\\sqrt{{r}^2-(x-{a})^2}\\,dx$ 的精确值。",

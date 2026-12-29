@@ -5509,7 +5509,7 @@
           "ok": "$1/2$",
           "w1": "$0$",
           "w2": "$1/\\sqrt2$",
-          "w3": "$1$",
+          "w3": "$-1/2$",
           "reason": "沿两轴取值为零，线性候选项为零。在 $y=x>0$ 处商为 $xy/(x^2+y^2)=1/2$，排除可微。"
         },
         {
@@ -10476,14 +10476,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同一方程组中 $\\frac{\\partial u}{\\partial y}$ 等于多少？",
-              "prompt_zh": "同一方程组中 $\\frac{\\partial u}{\\partial y}$ 等于多少？",
+              "text_zh": "先对 $y$ 求偏导作为对照。消元后 $(u_y,v_y)$ 依次是多少？",
+              "prompt_zh": "先对 $y$ 求偏导作为对照。消元后 $(u_y,v_y)$ 依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{b}}{{a}+{b}}$",
-                "$-\\frac{{b}}{{a}+{b}}$"
+                "$(\\frac{{b}}{{a}+{b}},-\\frac{{a}}{{a}+{b}})$",
+                "$(-\\frac{{b}}{{a}+{b}},\\frac{{a}}{{a}+{b}})$"
               ],
-              "sub_expected": "$\\frac{{b}}{{a}+{b}}$",
+              "sub_expected": "$(\\frac{{b}}{{a}+{b}},-\\frac{{a}}{{a}+{b}})$",
               "sub_checker": "check_closed_choice"
             },
             {

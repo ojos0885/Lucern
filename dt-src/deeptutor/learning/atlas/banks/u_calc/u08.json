@@ -11483,7 +11483,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$2\\pi\\sqrt{{R}^2+{h}^2}$",
-                "$2\\pi({R}+{h})$"
+                "$\\sqrt{{R}^2+{h}^2}$"
               ],
               "sub_expected": "$2\\pi\\sqrt{{R}^2+{h}^2}$",
               "sub_checker": "check_closed_choice"
