@@ -2316,7 +2316,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_ke_pe_factor_miss",
-            "C": "jp_mech_energy_conserv_fric",
+            "C": "domain_boundary_omitted",
             "D": "jp_work_zero_perp_miss"
           },
           "hints": [
@@ -2362,7 +2362,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -2387,17 +2387,17 @@
           {
             "key": "B",
             "text": "动能不变，机械能不变",
-            "misconception_code": "jp_ke_pe_factor_miss"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
             "text": "动能不变，重力势能减小",
-            "misconception_code": "jp_ke_pe_factor_miss"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "动能增大，机械能增大",
-            "misconception_code": "jp_ke_pe_factor_miss"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -2423,9 +2423,9 @@
               "D": "车速不变，水从水箱流出时车和剩余水的质量增大"
             },
             "distractor_misconceptions": {
-              "A": "jp_ke_pe_factor_miss",
-              "C": "jp_ke_pe_factor_miss",
-              "D": "jp_ke_pe_factor_miss"
+              "A": "domain_boundary_omitted",
+              "C": "jp_ctrl_var_uncontrolled",
+              "D": "jp_balance_scale_mass_err"
             },
             "hints": [
               {
@@ -2472,9 +2472,9 @@
               "D": "动能增大，机械能增大"
             },
             "distractor_misconceptions": {
-              "B": "jp_ke_pe_factor_miss",
-              "C": "jp_ke_pe_factor_miss",
-              "D": "jp_ke_pe_factor_miss"
+              "B": "jp_ctrl_var_uncontrolled",
+              "C": "domain_boundary_omitted",
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -2566,7 +2566,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -3032,8 +3032,8 @@
             "C": "只比较路程，不区分速度和高度"
           },
           "distractor_misconceptions": {
-            "B": "jp_ke_pe_factor_miss",
-            "C": "jp_ke_pe_factor_miss"
+            "B": "domain_boundary_omitted",
+            "C": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -3080,8 +3080,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_ke_pe_factor_miss",
-            "C": "jp_mech_energy_conserv_fric",
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "domain_boundary_omitted",
             "D": "jp_work_zero_perp_miss"
           },
           "hints": [
@@ -3125,13 +3125,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_ke_pe_factor_miss"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -3333,12 +3333,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_ke_pe_factor_miss"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -3417,8 +3417,8 @@
             "C": "动能增加多少，势能就减少多少，反过来也一样"
           },
           "distractor_misconceptions": {
-            "A": "jp_mech_energy_conserv_fric",
-            "B": "jp_mech_energy_conserv_fric"
+            "A": "jp_ke_pe_factor_miss",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
@@ -3465,7 +3465,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_mech_energy_conserv_fric",
+            "B": "domain_boundary_omitted",
             "C": "jp_ke_pe_factor_miss",
             "D": "jp_work_zero_perp_miss"
           },
@@ -3510,7 +3510,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -3612,9 +3612,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jp_mech_energy_conserv_fric",
-              "C": "jp_mech_energy_conserv_fric",
-              "D": "jp_mech_energy_conserv_fric"
+              "B": "jp_work_zero_perp_miss",
+              "C": "domain_boundary_omitted",
+              "D": "jp_ke_pe_factor_miss"
             },
             "hints": [
               {
@@ -3651,17 +3651,17 @@
           {
             "key": "B",
             "text": "乙，摩擦会提供额外动能",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "jp_work_zero_perp_miss"
           },
           {
             "key": "C",
             "text": "相同，只要下降高度相等就行",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "无法比较，因为滑块每次的初动能都为零",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "jp_ke_pe_factor_miss"
           }
         ],
         "concept_rubric": [
@@ -3718,7 +3718,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -3931,7 +3931,7 @@
           {
             "key": "A",
             "text": "空气阻力与重力平衡，人和伞的机械能就一定守恒",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "jp_inertia_force_miscon"
           },
           {
             "key": "B",
@@ -3941,12 +3941,12 @@
           {
             "key": "C",
             "text": "降落中重力不断做正功，所以人和伞的机械能增大",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "jp_work_zero_perp_miss"
           },
           {
             "key": "D",
             "text": "动能没有变化，减少的重力势能就直接消失了",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "jp_ke_pe_factor_miss"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4021,9 +4021,9 @@
               "D": "动能没有变化，减少的重力势能就直接消失了"
             },
             "distractor_misconceptions": {
-              "A": "jp_mech_energy_conserv_fric",
-              "C": "jp_mech_energy_conserv_fric",
-              "D": "jp_mech_energy_conserv_fric"
+              "A": "jp_inertia_force_miscon",
+              "C": "jp_work_zero_perp_miss",
+              "D": "jp_ke_pe_factor_miss"
             },
             "hints": [
               {
@@ -4205,7 +4205,7 @@
           "distractor_misconceptions": {
             "B": "jp_net_force_motion_dir_err",
             "C": "jp_ke_pe_factor_miss",
-            "D": "jp_mech_energy_conserv_fric"
+            "D": "jp_ke_pe_factor_miss"
           },
           "hints": [
             {
@@ -4254,7 +4254,7 @@
           "distractor_misconceptions": {
             "B": "jp_net_force_motion_dir_err",
             "C": "jp_ke_pe_factor_miss",
-            "D": "jp_mech_energy_conserv_fric"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4305,7 +4305,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -4508,7 +4508,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },

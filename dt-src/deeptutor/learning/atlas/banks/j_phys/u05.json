@@ -95,7 +95,7 @@
           "distractor_misconceptions": {
             "B": "jp_balance_scale_mass_err",
             "C": "jp_balance_scale_mass_err",
-            "D": "jp_formula_causal_reverse"
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -143,7 +143,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_balance_scale_mass_err",
-            "C": "jp_formula_causal_reverse",
+            "C": "jp_ctrl_var_uncontrolled",
             "D": "domain_boundary_omitted"
           },
           "hints": [
@@ -189,7 +189,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -422,7 +422,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
@@ -834,7 +834,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_gravity_dir_mass_mix",
-            "C": "jp_formula_causal_reverse"
+            "C": "jp_balance_scale_mass_err"
           },
           "hints": [
             {
@@ -1029,7 +1029,7 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
-              "C": "jp_formula_causal_reverse",
+              "C": "jp_balance_scale_mass_err",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -1072,7 +1072,7 @@
           {
             "key": "C",
             "text": "小于 64.2 g，因为冰的密度更小",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_balance_scale_mass_err"
           },
           {
             "key": "D",
@@ -2691,7 +2691,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
+            "B": "jp_ctrl_var_uncontrolled",
             "C": "formula_misapplied",
             "D": "jp_balance_scale_mass_err"
           },
@@ -2736,7 +2736,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -2790,7 +2790,7 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
+              "A": "domain_boundary_omitted",
               "B": "jp_balance_scale_mass_err"
             },
             "hints": [
@@ -2838,9 +2838,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
+              "B": "formula_misapplied",
               "C": "formula_misapplied",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -2877,7 +2877,7 @@
           {
             "key": "B",
             "text": "变为最初的三分之二",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -2887,7 +2887,7 @@
           {
             "key": "D",
             "text": "质量小了，密度一定更小",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "concept_rubric": [
@@ -2940,7 +2940,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
@@ -3685,8 +3685,8 @@
             "C": "不管质量是多少，横坐标能取得更大的那组密度就较大"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
-            "C": "jp_formula_causal_reverse"
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -3733,7 +3733,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
+            "B": "jp_density_mass_unit_mix",
             "C": "formula_misapplied",
             "D": "domain_boundary_omitted"
           },
@@ -3778,7 +3778,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_density_mass_unit_mix"
         },
         {
           "is_correct": false,
@@ -3881,7 +3881,7 @@
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "formula_misapplied",
-              "C": "jp_formula_causal_reverse",
+              "C": "jp_ctrl_var_uncontrolled",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -3924,7 +3924,7 @@
           {
             "key": "C",
             "text": "乙线更陡，乙密度更大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "D",
@@ -3970,7 +3970,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_density_mass_unit_mix"
         },
         {
           "key": "C",
@@ -4376,7 +4376,7 @@
           "unit_suffix": null,
           "expected_answer": "{v_ratio}",
           "distractor_misconceptions": {
-            "{s1_w1}": "jp_formula_causal_reverse",
+            "{s1_w1}": "formula_misapplied",
             "{s1_w2}": "domain_boundary_omitted",
             "{s1_w3}": "formula_misapplied"
           },
@@ -4419,7 +4419,7 @@
           "unit_suffix": null,
           "expected_answer": "{m_ratio}",
           "distractor_misconceptions": {
-            "{w1}": "jp_formula_causal_reverse",
+            "{w1}": "jp_ctrl_var_uncontrolled",
             "{w2}": "formula_misapplied",
             "{w3}": "domain_boundary_omitted"
           },
@@ -4460,7 +4460,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -4638,7 +4638,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
@@ -4829,7 +4829,7 @@
           {
             "key": "C",
             "text": "体积不变，质量读数增大会使密度减小，应先称干石块",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -4911,7 +4911,7 @@
             "distractor_misconceptions": {
               "A": "jp_density_exp_order_bias",
               "B": "domain_boundary_omitted",
-              "C": "jp_formula_causal_reverse"
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -5158,12 +5158,12 @@
           {
             "key": "B",
             "text": "2.7 g/cm³，带气泡时偏大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "约 2.45 g/cm³，带气泡时偏大",
-            "misconception_code": "jp_density_exp_order_bias"
+            "misconception_code": "jp_ruler_zero_offset_miss"
           },
           {
             "key": "D",
@@ -5241,8 +5241,8 @@
               "D": "1.08 g/cm³，带气泡时不变"
             },
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
-              "C": "jp_density_exp_order_bias",
+              "B": "formula_misapplied",
+              "C": "jp_ruler_zero_offset_miss",
               "D": "jp_ruler_zero_offset_miss"
             },
             "hints": [
@@ -5785,9 +5785,9 @@
             "D": "同样体积的水与石块必有相同质量和密度"
           },
           "distractor_misconceptions": {
-            "A": "jp_formula_causal_reverse",
-            "B": "jp_density_exp_order_bias",
-            "D": "jp_formula_causal_reverse"
+            "A": "jp_density_mass_unit_mix",
+            "B": "jp_ctrl_var_uncontrolled",
+            "D": "jp_density_mass_unit_mix"
           },
           "hints": [
             {
@@ -5835,7 +5835,7 @@
           },
           "distractor_misconceptions": {
             "A": "jp_density_exp_order_bias",
-            "B": "jp_formula_causal_reverse",
+            "B": "formula_misapplied",
             "C": "domain_boundary_omitted"
           },
           "hints": [
@@ -5875,7 +5875,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -5906,12 +5906,12 @@
           {
             "key": "B",
             "text": "补水质量偏小，密度偏小",
-            "misconception_code": "jp_density_exp_order_bias"
+            "misconception_code": "jp_balance_scale_mass_err"
           },
           {
             "key": "C",
             "text": "密度偏大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -5991,8 +5991,8 @@
               "D": "两次称量相减消除一切偏差"
             },
             "distractor_misconceptions": {
-              "B": "jp_density_exp_order_bias",
-              "C": "jp_formula_causal_reverse",
+              "B": "jp_balance_scale_mass_err",
+              "C": "formula_misapplied",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -6085,7 +6085,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6276,7 +6276,7 @@
           {
             "key": "B",
             "text": "测得密度偏小；应改用大号烧杯",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -6361,7 +6361,7 @@
               "D": "测得密度偏大，换用量程更大的量筒就能消除残留影响"
             },
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
+              "B": "formula_misapplied",
               "C": "jp_density_exp_order_bias",
               "D": "domain_boundary_omitted"
             },
@@ -6500,8 +6500,8 @@
             "D": "质量与体积要对应同一份液体，必要时先排除容器或残液造成的影响"
           },
           "distractor_misconceptions": {
-            "A": "jp_density_exp_order_bias",
-            "B": "jp_formula_causal_reverse",
+            "A": "jp_balance_scale_mass_err",
+            "B": "jp_ctrl_var_uncontrolled",
             "C": "domain_boundary_omitted"
           },
           "hints": [
@@ -6549,9 +6549,9 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "jp_formula_causal_reverse",
+            "A": "formula_misapplied",
             "C": "domain_boundary_omitted",
-            "D": "jp_density_exp_order_bias"
+            "D": "jp_balance_scale_mass_err"
           },
           "hints": [
             {
@@ -6590,7 +6590,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -6602,7 +6602,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_balance_scale_mass_err"
         }
       ],
       "unseen_transfer": {
@@ -6621,7 +6621,7 @@
           {
             "key": "B",
             "text": "甲把倒出前的质量作为分子，计算结果偏小，乙的质量差少算了残液，计算结果反而偏大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -6631,7 +6631,7 @@
           {
             "key": "D",
             "text": "两种方案都没能把杯壁上的酸奶转入量筒，两次都把残留部分计入质量而没计入体积，密度都偏大",
-            "misconception_code": "jp_density_exp_order_bias"
+            "misconception_code": "jp_balance_scale_mass_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -6706,9 +6706,9 @@
               "D": "两种方案都没能把杯壁上的酸奶转入量筒，两次都把残留部分计入质量而没计入体积，密度都偏大"
             },
             "distractor_misconceptions": {
-              "B": "jp_formula_causal_reverse",
+              "B": "formula_misapplied",
               "C": "domain_boundary_omitted",
-              "D": "jp_density_exp_order_bias"
+              "D": "jp_balance_scale_mass_err"
             },
             "hints": [
               {
@@ -6800,7 +6800,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6810,7 +6810,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_balance_scale_mass_err"
         }
       ]
     },
@@ -7365,7 +7365,7 @@
           {
             "key": "A",
             "text": "铝球的空心部分体积最大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -7406,9 +7406,9 @@
               "D": "铜密度最大，故铜的实心体积 $V_\\text{实}$ 最小"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
-              "B": "jp_formula_causal_reverse",
-              "C": "jp_formula_causal_reverse"
+              "A": "formula_misapplied",
+              "B": "jp_ctrl_var_uncontrolled",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
@@ -7455,7 +7455,7 @@
               "D": "三球空心体积相等"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
+              "A": "formula_misapplied",
               "B": "domain_boundary_omitted",
               "D": "domain_boundary_omitted"
             },
@@ -8038,7 +8038,7 @@
           {
             "key": "C",
             "text": "减小了原水体积的 $\\frac{1}{9}$，容器因水收缩而胀裂",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -8119,7 +8119,7 @@
             },
             "distractor_misconceptions": {
               "B": "domain_boundary_omitted",
-              "C": "jp_formula_causal_reverse",
+              "C": "formula_misapplied",
               "D": "jp_balance_scale_mass_err"
             },
             "hints": [
@@ -8317,7 +8317,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
+            "B": "formula_misapplied",
             "C": "jp_balance_scale_mass_err",
             "D": "jp_ctrl_var_uncontrolled"
           },
@@ -8362,7 +8362,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -8465,7 +8465,7 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
-              "B": "jp_formula_causal_reverse",
+              "B": "formula_misapplied",
               "D": "jp_balance_scale_mass_err"
             },
             "hints": [
@@ -8503,7 +8503,7 @@
           {
             "key": "B",
             "text": "甲增大，乙不变",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8570,7 +8570,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -8647,7 +8647,7 @@
             "D": "对同一份无损失的水，质量不变。要区分液态水在接近冰点时的反常膨胀和结冰时的体积变化"
           },
           "distractor_misconceptions": {
-            "A": "jp_formula_causal_reverse",
+            "A": "formula_misapplied",
             "B": "jp_balance_scale_mass_err",
             "C": "domain_boundary_omitted"
           },
@@ -8696,7 +8696,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
+            "B": "formula_misapplied",
             "C": "jp_balance_scale_mass_err",
             "D": "domain_boundary_omitted"
           },
@@ -8737,7 +8737,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -8768,7 +8768,7 @@
           {
             "key": "B",
             "text": "密度先减小后增大，在 $4^\\circ\\text{C}$ 时密度最小",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -8806,7 +8806,7 @@
             "distractor_misconceptions": {
               "A": "domain_boundary_omitted",
               "B": "domain_boundary_omitted",
-              "C": "jp_formula_causal_reverse"
+              "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -8854,7 +8854,7 @@
             },
             "distractor_misconceptions": {
               "A": "domain_boundary_omitted",
-              "B": "jp_formula_causal_reverse",
+              "B": "formula_misapplied",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -8947,7 +8947,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -9046,8 +9046,8 @@
           },
           "distractor_misconceptions": {
             "B": "domain_boundary_omitted",
-            "C": "jp_density_exp_order_bias",
-            "D": "jp_formula_causal_reverse"
+            "C": "jp_balance_scale_mass_err",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -9094,7 +9094,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "jp_formula_causal_reverse",
+            "A": "jp_density_mass_unit_mix",
             "C": "domain_boundary_omitted",
             "D": "jp_ctrl_var_uncontrolled"
           },
@@ -9129,7 +9129,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_density_mass_unit_mix"
         },
         {
           "is_correct": true,
@@ -9340,7 +9340,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_density_mass_unit_mix"
         },
         {
           "key": "B",

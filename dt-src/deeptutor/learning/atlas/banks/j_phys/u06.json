@@ -4388,7 +4388,7 @@
           {
             "key": "D",
             "text": "无论地点如何改变，重力与质量的比值都必须用地面的数值，所以重力不变",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_gravity_dir_mass_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4414,7 +4414,7 @@
               "D": "换到引力较小的地方，重力变小，物体所含物质的多少也按相同比例减少"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
+              "A": "jp_ctrl_var_uncontrolled",
               "B": "jp_gravity_dir_mass_mix",
               "D": "jp_balance_scale_mass_err"
             },
@@ -4465,7 +4465,7 @@
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
               "C": "jp_gravity_dir_mass_mix",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_gravity_dir_mass_mix"
             },
             "hints": [
               {

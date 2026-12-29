@@ -6610,8 +6610,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_liquid_depth_from_bottom",
-            "C": "jp_atm_torricelli_tilt_err",
-            "D": "jp_atm_torricelli_tilt_err"
+            "C": "jp_liquid_depth_from_bottom",
+            "D": "jp_liquid_pressure_area"
           },
           "hints": [
             {
@@ -6724,7 +6724,7 @@
           {
             "key": "B",
             "text": "不变，水银柱恒为 $760\\text{ mm}$",
-            "misconception_code": "jp_atm_torricelli_tilt_err"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
@@ -6761,7 +6761,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_atm_exist_suction_err",
-              "B": "jp_atm_torricelli_tilt_err",
+              "B": "jp_liquid_pressure_area",
               "C": "jp_pressure_gauge_u_conn"
             },
             "hints": [
@@ -6810,7 +6810,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_atm_exist_suction_err",
-              "B": "jp_atm_torricelli_tilt_err",
+              "B": "jp_ctrl_var_uncontrolled",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -7036,7 +7036,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_atm_torricelli_tilt_err",
+            "B": "jp_liquid_depth_from_bottom",
             "C": "domain_boundary_omitted",
             "D": "jp_atm_exist_suction_err"
           },
@@ -7081,7 +7081,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_atm_torricelli_tilt_err"
+          "misconception_code": "jp_liquid_depth_from_bottom"
         },
         {
           "is_correct": false,
@@ -7289,7 +7289,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_atm_torricelli_tilt_err"
+          "misconception_code": "jp_liquid_depth_from_bottom"
         },
         {
           "key": "C",
@@ -9547,7 +9547,7 @@
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
             "{bad_swap}": "jp_buoyancy_weighing_swap",
-            "{bad_zero}": "jp_buoyancy_sink_bottom_zero",
+            "{bad_zero}": "jp_buoyancy_v_disp_mix",
             "-{f_full_n}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
@@ -9629,8 +9629,8 @@
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
             "{bpartial}": "jp_buoyancy_weighing_swap",
-            "{g_n} N": "jp_buoyancy_sink_bottom_zero",
-            "{badd}": "jp_inertia_force_miscon",
+            "{g_n} N": "jp_buoyancy_v_disp_mix",
+            "{badd}": "formula_misapplied",
             "-{fpartial}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
@@ -9694,7 +9694,7 @@
             "checker": "physics.check_buoyancy_float_sink",
             "distractor_misconceptions": {
               "8 N": "jp_buoyancy_weighing_swap",
-              "0 N": "jp_buoyancy_sink_bottom_zero"
+              "0 N": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -9816,7 +9816,7 @@
           "is_correct": false,
           "text_zh": "{g_n} N",
           "answer_value": "{g_n} N",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "is_correct": true,
@@ -9828,7 +9828,7 @@
           "is_correct": false,
           "text_zh": "{badd}",
           "answer_value": "{badd}",
-          "misconception_code": "jp_inertia_force_miscon"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "reference_solver": "ast:str(round(g_num - (g_num - f1_num) * ratio_num, 4)) + ' N'",
@@ -9843,7 +9843,7 @@
         {
           "key": "B",
           "text": "{g_n} N",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "key": "C",
@@ -9853,7 +9853,7 @@
         {
           "key": "D",
           "text": "{badd}",
-          "misconception_code": "jp_inertia_force_miscon"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -10062,7 +10062,7 @@
           {
             "key": "C",
             "text": "完全没入盐水后浮力必等于铜块重力，故读数为零",
-            "misconception_code": "jp_buoyancy_sink_bottom_zero"
+            "misconception_code": "jp_buoyancy_weighing_swap"
           },
           {
             "key": "D",
@@ -10144,7 +10144,7 @@
             "distractor_misconceptions": {
               "A": "jp_buoyancy_weighing_swap",
               "B": "jp_ctrl_var_uncontrolled",
-              "C": "jp_buoyancy_sink_bottom_zero"
+              "C": "jp_buoyancy_weighing_swap"
             },
             "hints": [
               {
@@ -10305,7 +10305,7 @@
           "expected_answer": "{F_b}",
           "distractor_misconceptions": {
             "{w_fb_imm}": "jp_buoyancy_weighing_swap",
-            "{w_fb_G}": "jp_buoyancy_sink_bottom_zero",
+            "{w_fb_G}": "jp_buoyancy_weighing_swap",
             "-{F_b}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
@@ -10833,9 +10833,9 @@
               "D": "0 N，木块没有继续上升，说明水不再给它向上的浮力"
             },
             "distractor_misconceptions": {
-              "A": "jp_inertia_force_miscon",
+              "A": "jp_buoyancy_v_disp_mix",
               "C": "jp_inertia_force_miscon",
-              "D": "jp_buoyancy_sink_bottom_zero"
+              "D": "jp_float_sink_density_err"
             },
             "hints": [
               {
@@ -11510,7 +11510,7 @@
           {
             "key": "D",
             "text": "$0\\text{ N}$",
-            "misconception_code": "jp_buoyancy_sink_bottom_zero"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -11538,7 +11538,7 @@
             "distractor_misconceptions": {
               "A": "jp_buoyancy_v_disp_mix",
               "B": "jp_density_mass_unit_mix",
-              "C": "jp_buoyancy_sink_bottom_zero"
+              "C": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -11587,7 +11587,7 @@
             "distractor_misconceptions": {
               "A": "jp_buoyancy_v_disp_mix",
               "B": "jp_gravity_dir_mass_mix",
-              "D": "jp_buoyancy_sink_bottom_zero"
+              "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -12150,7 +12150,7 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_buoyancy_v_disp_mix",
-            "C": "jp_formula_causal_reverse",
+            "C": "formula_misapplied",
             "D": "jp_float_sink_density_err"
           },
           "hints": [
@@ -12283,7 +12283,7 @@
             "checker": "choice.exact_with_misconception",
             "distractor_misconceptions": {
               "A": "jp_buoyancy_v_disp_mix",
-              "C": "jp_formula_causal_reverse"
+              "C": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -12352,7 +12352,7 @@
           {
             "key": "C",
             "text": "$V_\\text{排盐} > V_\\text{排水}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "audit_status": "verified",
@@ -12376,7 +12376,7 @@
           "is_correct": false,
           "text_zh": "$V_\\text{排乙} > V_\\text{排甲}$",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -12400,7 +12400,7 @@
         {
           "key": "C",
           "text": "$V_\\text{排乙} > V_\\text{排甲}$",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -12856,7 +12856,7 @@
           "distractor_misconceptions": {
             "{w_full_sub}": "jp_buoyancy_v_disp_mix",
             "{w_diff}": "jp_float_sink_density_err",
-            "{w_zero}": "jp_buoyancy_sink_bottom_zero"
+            "{w_zero}": "jp_inertia_force_miscon"
           },
           "hints": [
             {
@@ -12907,7 +12907,7 @@
           "is_correct": false,
           "text_zh": "{w_zero} N",
           "answer_value": "D",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_inertia_force_miscon"
         }
       ],
       "unseen_transfer": {
@@ -13083,7 +13083,7 @@
         {
           "key": "D",
           "text": "{w_zero} N",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_inertia_force_miscon"
         }
       ]
     },
@@ -13207,7 +13207,7 @@
           "distractor_misconceptions": {
             "B": "jp_float_sink_density_err",
             "C": "jp_buoyancy_v_disp_mix",
-            "D": "jp_formula_causal_reverse"
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -13262,7 +13262,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -13468,7 +13468,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -13591,7 +13591,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_buoyancy_v_disp_mix",
-            "C": "jp_formula_causal_reverse",
+            "C": "jp_ctrl_var_uncontrolled",
             "D": "jp_float_sink_density_err"
           },
           "hints": [
@@ -13641,7 +13641,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -13848,7 +13848,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
@@ -13912,8 +13912,8 @@
             "D": "在密度大的液体中浸入更深，刻度上小下大且均匀分布"
           },
           "distractor_misconceptions": {
-            "B": "jp_hydrometer_scale_dir_err",
-            "C": "jp_hydrometer_scale_dir_err",
+            "B": "jp_buoyancy_v_disp_mix",
+            "C": "formula_misapplied",
             "D": "jp_float_sink_density_err"
           },
           "hints": [
@@ -14022,7 +14022,7 @@
           {
             "key": "A",
             "text": "上大下小、上密下疏，间距不同",
-            "misconception_code": "jp_hydrometer_scale_dir_err"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           },
           {
             "key": "B",
@@ -14032,12 +14032,12 @@
           {
             "key": "C",
             "text": "上小下大，相邻两个间距相等",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "上小下大、上密下疏，间距不同",
-            "misconception_code": "jp_hydrometer_scale_dir_err"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14063,8 +14063,8 @@
               "D": "两者都在 $1.0$ 下方，$0.8$ 的浸深为 $8\\text{ cm}$，$1.2$ 的浸深为 $8.33\\text{ cm}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_hydrometer_scale_dir_err",
-              "B": "jp_hydrometer_scale_dir_err",
+              "A": "jp_buoyancy_v_disp_mix",
+              "B": "formula_misapplied",
               "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
@@ -14112,9 +14112,9 @@
               "D": "上小下大、上密下疏，间距不同"
             },
             "distractor_misconceptions": {
-              "A": "jp_hydrometer_scale_dir_err",
-              "C": "jp_formula_causal_reverse",
-              "D": "jp_hydrometer_scale_dir_err"
+              "A": "jp_buoyancy_v_disp_mix",
+              "C": "formula_misapplied",
+              "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -15476,7 +15476,7 @@
           {
             "key": "B",
             "text": "示数增大，因水密度变大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_balance_scale_mass_err"
           },
           {
             "key": "C",
@@ -15513,7 +15513,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_balance_scale_mass_err",
               "C": "jp_balance_scale_mass_err"
             },
             "hints": [
@@ -15562,7 +15562,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_balance_scale_mass_err",
               "D": "jp_action_reaction_vs_balance"
             },
             "hints": [
@@ -16172,7 +16172,7 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_hydrometer_scale_dir_err",
-            "C": "jp_formula_causal_reverse"
+            "C": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -16654,7 +16654,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_hydrometer_scale_dir_err",
+            "B": "jp_buoyancy_v_disp_mix",
             "C": "jp_float_sink_density_err",
             "D": "jp_ctrl_var_uncontrolled"
           },
@@ -16703,7 +16703,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_hydrometer_scale_dir_err",
+            "B": "jp_buoyancy_v_disp_mix",
             "C": "jp_float_sink_density_err",
             "D": "jp_ctrl_var_uncontrolled"
           },
@@ -16744,7 +16744,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_hydrometer_scale_dir_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "is_correct": false,
@@ -16949,7 +16949,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_hydrometer_scale_dir_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "key": "C",

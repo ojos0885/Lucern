@@ -626,7 +626,7 @@
           {
             "key": "A",
             "text": "声音在真空中传播速度极慢",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -641,7 +641,7 @@
           {
             "key": "D",
             "text": "玻璃不能传声",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -716,9 +716,9 @@
               "D": "玻璃不能传声"
             },
             "distractor_misconceptions": {
-              "A": "jp_sound_vacuum_propagate",
+              "A": "domain_boundary_omitted",
               "B": "jp_sound_vibrate_stop_err",
-              "D": "jp_sound_vacuum_propagate"
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -901,7 +901,7 @@
           "expected_answer": "{t_air}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_sound_vacuum_propagate",
-            "{s1_w2}": "jp_ruler_zero_offset_miss",
+            "{s1_w2}": "domain_boundary_omitted",
             "{s1_w3}": "jp_echo_roundtrip_half_miss"
           },
           "hints": [
@@ -943,8 +943,8 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_iron}",
           "distractor_misconceptions": {
-            "{w1}": "jp_ruler_zero_offset_miss",
-            "{w2}": "jp_sound_vacuum_propagate",
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "jp_avg_speed_arith_mean",
             "{w3}": "formula_misapplied",
             "-{v_iron}": "formula_misapplied"
           },
@@ -985,13 +985,13 @@
           "is_correct": false,
           "text_zh": "{w1} m/s",
           "answer_value": "B",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} m/s",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "is_correct": false,
@@ -1163,12 +1163,12 @@
         {
           "key": "B",
           "text": "{w1} m/s",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w2} m/s",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "key": "D",

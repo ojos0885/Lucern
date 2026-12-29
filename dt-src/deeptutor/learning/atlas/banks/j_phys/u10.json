@@ -5510,7 +5510,7 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "jp_circuit_fault_open_short",
+            "A": "jp_ohm_local_mismatch",
             "B": "jp_short_open_state_mix",
             "C": "domain_boundary_omitted"
           },
@@ -5545,7 +5545,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "is_correct": false,
@@ -5582,7 +5582,7 @@
           {
             "key": "B",
             "text": "$L_1$ 断路，电压表接在断点两端仍应读零，$L_2$ 可以照常通电",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_series_parallel_id_err"
           },
           {
             "key": "C",
@@ -5618,9 +5618,9 @@
               "D": "有较大电流说明电路仍是通路，不存在干路断路，属于局部短路故障"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
-              "B": "jp_circuit_fault_open_short",
-              "C": "jp_short_open_state_mix"
+              "A": "jp_series_parallel_id_err",
+              "B": "jp_series_current_attenuate",
+              "C": "jp_series_parallel_id_err"
             },
             "hints": [
               {
@@ -5668,7 +5668,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_series_parallel_id_err",
-              "B": "jp_circuit_fault_open_short",
+              "B": "jp_series_parallel_id_err",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -5756,7 +5756,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "key": "B",
@@ -7250,7 +7250,7 @@
           "distractor_misconceptions": {
             "B": "jp_resistance_depend_ui",
             "C": "jp_ctrl_var_uncontrolled",
-            "D": "jp_formula_causal_reverse"
+            "D": "jp_ohm_local_mismatch"
           },
           "hints": [
             {
@@ -7406,7 +7406,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_resistance_depend_ui",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_ohm_local_mismatch",
               "C": "jp_resistance_depend_ui"
             },
             "hints": [
@@ -14514,7 +14514,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_series_parallel_id_err",
             "C": "jp_short_open_state_mix",
             "D": "domain_boundary_omitted"
           },
@@ -14563,7 +14563,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_short_open_state_mix",
             "C": "jp_series_parallel_id_err",
             "D": "domain_boundary_omitted"
           },
@@ -14604,7 +14604,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "is_correct": false,
@@ -14640,12 +14640,12 @@
           {
             "key": "C",
             "text": "$R_1$ 短路，电流绕过电阻后，表就直接测得电源电压",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_short_open_state_mix"
           },
           {
             "key": "D",
             "text": "电流表内部断路，电压表跨在 $R_1$ 两端可以接通电流表的断点",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "jp_series_parallel_id_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14671,9 +14671,9 @@
               "D": "正常通路，电阻分掉全部电压后电流表就没有示数"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_series_parallel_id_err",
               "B": "jp_short_open_state_mix",
-              "D": "domain_boundary_omitted"
+              "D": "jp_series_current_attenuate"
             },
             "hints": [
               {
@@ -14721,8 +14721,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_series_parallel_id_err",
-              "C": "jp_circuit_fault_open_short",
-              "D": "domain_boundary_omitted"
+              "C": "jp_short_open_state_mix",
+              "D": "jp_series_parallel_id_err"
             },
             "hints": [
               {
@@ -14809,7 +14809,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "key": "C",
@@ -14902,9 +14902,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_ohm_local_mismatch",
             "C": "jp_series_parallel_id_err",
-            "D": "jp_short_open_state_mix"
+            "D": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -14951,8 +14951,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
-            "C": "jp_short_open_state_mix",
+            "B": "jp_ohm_local_mismatch",
+            "C": "jp_series_parallel_id_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
@@ -14992,13 +14992,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_short_open_state_mix"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "is_correct": false,
@@ -15018,7 +15018,7 @@
           {
             "key": "A",
             "text": "电流全分给第二支路，亮度变大",
-            "misconception_code": "jp_series_parallel_id_err"
+            "misconception_code": "jp_power_series_parallel"
           },
           {
             "key": "B",
@@ -15033,7 +15033,7 @@
           {
             "key": "D",
             "text": "一条支路断开相当于短接电源，两灯全灭",
-            "misconception_code": "jp_short_open_state_mix"
+            "misconception_code": "jp_series_parallel_id_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -15059,9 +15059,9 @@
               "D": "干路断路，$A_1=0$ 说明干路断开，但 $A_2$ 与原来相同，另一支路仍正常"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_ohm_local_mismatch",
               "B": "jp_series_parallel_id_err",
-              "D": "jp_short_open_state_mix"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -15108,9 +15108,9 @@
               "D": "一条支路断开相当于短接电源，两灯全灭"
             },
             "distractor_misconceptions": {
-              "A": "jp_series_parallel_id_err",
+              "A": "jp_power_series_parallel",
               "C": "domain_boundary_omitted",
-              "D": "jp_short_open_state_mix"
+              "D": "jp_series_parallel_id_err"
             },
             "hints": [
               {
@@ -15197,12 +15197,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_short_open_state_mix"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "key": "D",
@@ -15290,7 +15290,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_series_parallel_id_err",
             "C": "jp_short_open_state_mix",
             "D": "domain_boundary_omitted"
           },
@@ -15339,7 +15339,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_series_current_attenuate",
             "C": "jp_short_open_state_mix",
             "D": "jp_series_parallel_id_err"
           },
@@ -15380,7 +15380,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_series_current_attenuate"
         },
         {
           "is_correct": false,
@@ -15406,7 +15406,7 @@
           {
             "key": "A",
             "text": "0 W，乙一定短路",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "B",
@@ -15421,7 +15421,7 @@
           {
             "key": "D",
             "text": "1.20 W，乙独占电源电压",
-            "misconception_code": "jp_series_parallel_id_err"
+            "misconception_code": "jp_power_series_parallel"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -15494,9 +15494,9 @@
               "D": "1.20 W，乙独占电源电压"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_ohm_local_mismatch",
               "C": "jp_ohm_local_mismatch",
-              "D": "jp_series_parallel_id_err"
+              "D": "jp_power_series_parallel"
             },
             "hints": [
               {
@@ -15583,7 +15583,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_series_current_attenuate"
         },
         {
           "key": "C",

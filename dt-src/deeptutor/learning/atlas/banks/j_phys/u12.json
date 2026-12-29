@@ -7018,7 +7018,7 @@
           "distractor_misconceptions": {
             "{w_mul}": "formula_misapplied",
             "{w_1000x}": "jp_si_area_vol_unit_err",
-            "{w_inv}": "jp_formula_causal_reverse"
+            "{w_inv}": "jp_em_wave_medium_comm_err"
           },
           "hints": [
             {
@@ -7069,7 +7069,7 @@
           "is_correct": false,
           "text_zh": "{w_inv} m",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_em_wave_medium_comm_err"
         }
       ],
       "unseen_transfer": {
@@ -7245,7 +7245,7 @@
         {
           "key": "D",
           "text": "{w_inv} m",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_em_wave_medium_comm_err"
         }
       ]
     },

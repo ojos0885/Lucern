@@ -8408,7 +8408,7 @@
             "C": "只看有没有肉眼可见的运动"
           },
           "distractor_misconceptions": {
-            "A": "jp_mech_energy_conserv_fric",
+            "A": "jp_heat_contain_temp_mix",
             "C": "jp_heat_contain_temp_mix"
           },
           "hints": [
@@ -8456,7 +8456,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_mech_energy_conserv_fric",
+            "B": "converse_confusion",
             "C": "domain_boundary_omitted",
             "D": "jp_heat_contain_temp_mix"
           },
@@ -8501,7 +8501,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
@@ -8555,8 +8555,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_mech_energy_conserv_fric",
-              "B": "jp_mech_energy_conserv_fric"
+              "A": "jp_heat_contain_temp_mix",
+              "B": "formula_misapplied"
             },
             "hints": [
               {
@@ -8603,8 +8603,8 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jp_heat_engine_eff_err",
-              "C": "jp_mech_energy_conserv_fric",
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
               "D": "jp_heat_contain_temp_mix"
             },
             "hints": [
@@ -8637,7 +8637,7 @@
           {
             "key": "A",
             "text": "能，灯耗电少就可以",
-            "misconception_code": "jp_heat_engine_eff_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -8647,7 +8647,7 @@
           {
             "key": "C",
             "text": "能，增加转速可凭空增加能量",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -8709,7 +8709,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "C",

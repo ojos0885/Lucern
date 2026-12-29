@@ -2734,7 +2734,7 @@
           "distractor_misconceptions": {
             "B": "formula_misapplied",
             "C": "jp_ctrl_var_uncontrolled",
-            "D": "jp_formula_causal_reverse"
+            "D": "jp_avg_speed_arith_mean"
           },
           "hints": [
             {
@@ -2785,7 +2785,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_avg_speed_arith_mean"
         }
       ],
       "unseen_transfer": {
@@ -2809,7 +2809,7 @@
           {
             "key": "C",
             "text": "甲更快，因为甲用时 4 s 更长",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_avg_speed_arith_mean"
           },
           {
             "key": "D",
@@ -2842,7 +2842,7 @@
             "distractor_misconceptions": {
               "B": "formula_misapplied",
               "C": "domain_boundary_omitted",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_avg_speed_arith_mean"
             },
             "hints": [
               {
@@ -2891,7 +2891,7 @@
             "distractor_misconceptions": {
               "A": "jp_ctrl_var_uncontrolled",
               "B": "formula_misapplied",
-              "C": "jp_formula_causal_reverse"
+              "C": "jp_avg_speed_arith_mean"
             },
             "hints": [
               {
@@ -2987,7 +2987,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_avg_speed_arith_mean"
         }
       ]
     },
@@ -3737,7 +3737,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_ctrl_var_uncontrolled",
-            "C": "jp_formula_causal_reverse",
+            "C": "jp_avg_speed_arith_mean",
             "D": "jp_st_vt_graph_mix"
           },
           "hints": [
@@ -3785,7 +3785,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
+            "B": "jp_avg_speed_arith_mean",
             "C": "jp_st_vt_graph_mix",
             "D": "domain_boundary_omitted"
           },
@@ -3826,7 +3826,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "is_correct": false,
@@ -3857,7 +3857,7 @@
           {
             "key": "B",
             "text": "甲各段平均速度逐段减小，乙每段的平均速度都在增大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_avg_speed_arith_mean"
           },
           {
             "key": "C",
@@ -3894,7 +3894,7 @@
             },
             "distractor_misconceptions": {
               "B": "jp_ctrl_var_uncontrolled",
-              "C": "jp_formula_causal_reverse",
+              "C": "domain_boundary_omitted",
               "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
@@ -3943,7 +3943,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_st_vt_graph_mix",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_avg_speed_arith_mean",
               "C": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
@@ -4032,7 +4032,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "key": "C",
