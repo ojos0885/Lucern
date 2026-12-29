@@ -945,7 +945,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_ruler_zero_offset_miss",
             "{w2}": "jp_sound_vacuum_propagate",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{v_iron}": "formula_misapplied"
           },
           "hints": [
             {

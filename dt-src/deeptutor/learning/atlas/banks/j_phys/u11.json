@@ -432,7 +432,8 @@
           "distractor_misconceptions": {
             "{w_no_dec}": "jp_reading_parallax_div_err",
             "{w_add}": "formula_misapplied",
-            "{w_div100}": "jp_si_area_vol_unit_err"
+            "{w_div100}": "jp_si_area_vol_unit_err",
+            "-{E_kWh}": "jp_reading_parallax_div_err"
           },
           "hints": [
             {
@@ -5645,7 +5646,8 @@
           "distractor_misconceptions": {
             "{w_dUdI}": "jp_ohm_local_mismatch",
             "{w_sumP}": "formula_misapplied",
-            "{w_p2_only}": "domain_boundary_omitted"
+            "{w_p2_only}": "domain_boundary_omitted",
+            "-{dP}": "jp_ohm_local_mismatch"
           },
           "hints": [
             {
@@ -7879,7 +7881,8 @@
           "expected_answer": "{Q_abs}",
           "distractor_misconceptions": {
             "{w_q_t2}": "jp_specific_heat_dt_err",
-            "{w_q_half}": "formula_misapplied"
+            "{w_q_half}": "formula_misapplied",
+            "-{Q_abs}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -10085,7 +10088,8 @@
           "distractor_misconceptions": {
             "{w_only_Q}": "jp_joule_non_pure_r_err",
             "{w_all_W}": "jp_mech_efficiency_err",
-            "{w_w_add}": "formula_misapplied"
+            "{w_w_add}": "formula_misapplied",
+            "-{W_mech}": "jp_joule_non_pure_r_err"
           },
           "hints": [
             {

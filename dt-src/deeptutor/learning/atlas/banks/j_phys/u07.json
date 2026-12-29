@@ -4034,7 +4034,8 @@
           "expected_answer": "{dh_cm}",
           "distractor_misconceptions": {
             "{h1_cm}": "jp_pressure_gauge_u_conn",
-            "{w_dh_sum}": "formula_misapplied"
+            "{w_dh_sum}": "formula_misapplied",
+            "-{dh_cm}": "jp_pressure_gauge_u_conn"
           },
           "hints": [
             {
@@ -4077,7 +4078,8 @@
           "distractor_misconceptions": {
             "{w_use_h1}": "jp_pressure_gauge_u_conn",
             "{w_use_sum}": "formula_misapplied",
-            "{w_no_conv}": "jp_si_area_vol_unit_err"
+            "{w_no_conv}": "jp_si_area_vol_unit_err",
+            "-{p_Pa}": "jp_pressure_gauge_u_conn"
           },
           "hints": [
             {
@@ -9545,7 +9547,8 @@
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
             "{bad_swap}": "jp_buoyancy_weighing_swap",
-            "{bad_zero}": "jp_buoyancy_sink_bottom_zero"
+            "{bad_zero}": "jp_buoyancy_sink_bottom_zero",
+            "-{f_full_n}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
             {
@@ -9627,7 +9630,8 @@
           "distractor_misconceptions": {
             "{bpartial}": "jp_buoyancy_weighing_swap",
             "{g_n} N": "jp_buoyancy_sink_bottom_zero",
-            "{badd}": "jp_inertia_force_miscon"
+            "{badd}": "jp_inertia_force_miscon",
+            "-{fpartial}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
             {
@@ -9768,7 +9772,8 @@
             "expected_answer": "7 N",
             "checker": "physics.check_buoyancy_float_sink",
             "distractor_misconceptions": {
-              "5 N": "jp_buoyancy_weighing_swap"
+              "5 N": "jp_buoyancy_weighing_swap",
+              "-7 N": "jp_buoyancy_weighing_swap"
             },
             "hints": [
               {
@@ -10300,7 +10305,8 @@
           "expected_answer": "{F_b}",
           "distractor_misconceptions": {
             "{w_fb_imm}": "jp_buoyancy_weighing_swap",
-            "{w_fb_G}": "jp_buoyancy_sink_bottom_zero"
+            "{w_fb_G}": "jp_buoyancy_sink_bottom_zero",
+            "-{F_b}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
             {
@@ -14638,7 +14644,8 @@
           "distractor_misconceptions": {
             "{w_zero}": "jp_ice_melt_level_err",
             "{w_bad_sub}": "formula_misapplied",
-            "{w_only_disp}": "jp_buoyancy_v_disp_mix"
+            "{w_only_disp}": "jp_buoyancy_v_disp_mix",
+            "-{dv}": "jp_ice_melt_level_err"
           },
           "hints": [
             {
@@ -15355,7 +15362,8 @@
           "expected_answer": "{dF}",
           "distractor_misconceptions": {
             "{G_N}": "jp_inertia_force_miscon",
-            "{w_dF_zero}": "jp_action_reaction_vs_balance"
+            "{w_dF_zero}": "jp_action_reaction_vs_balance",
+            "-{dF}": "jp_action_reaction_vs_balance"
           },
           "hints": [
             {

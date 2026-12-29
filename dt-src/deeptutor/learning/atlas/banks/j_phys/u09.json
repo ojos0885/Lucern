@@ -3964,7 +3964,8 @@
           "expected_answer": "{dt}",
           "distractor_misconceptions": {
             "{t_fin}": "jp_specific_heat_dt_err",
-            "{w_dt_sum}": "formula_misapplied"
+            "{w_dt_sum}": "formula_misapplied",
+            "-{dt}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -4007,7 +4008,8 @@
           "distractor_misconceptions": {
             "{w_use_tfin}": "jp_specific_heat_dt_err",
             "{w_use_t0}": "jp_specific_heat_dt_err",
-            "{w_kJ}": "jp_si_area_vol_unit_err"
+            "{w_kJ}": "jp_si_area_vol_unit_err",
+            "-{Q_J}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -4342,7 +4344,8 @@
           "distractor_misconceptions": {
             "{w_no_cap}": "jp_boil_pressure_temp_mix",
             "{w_only_dt}": "jp_specific_heat_dt_err",
-            "{w_no_bound}": "domain_boundary_omitted"
+            "{w_no_bound}": "domain_boundary_omitted",
+            "-{over}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -5635,7 +5638,8 @@
           "expected_answer": "{d_cold}",
           "distractor_misconceptions": {
             "{w_cold_end}": "jp_specific_heat_dt_err",
-            "{w_add_initial}": "formula_misapplied"
+            "{w_add_initial}": "formula_misapplied",
+            "-{d_cold}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -5678,7 +5682,8 @@
           "distractor_misconceptions": {
             "{w_ignore_cold}": "jp_specific_heat_dt_err",
             "{w_ignore_baseline}": "formula_misapplied",
-            "{w_diff}": "domain_boundary_omitted"
+            "{w_diff}": "domain_boundary_omitted",
+            "-{m_hot}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -7335,7 +7340,8 @@
           "expected_answer": "{Q_abs}",
           "distractor_misconceptions": {
             "{w_Q_t2}": "jp_specific_heat_dt_err",
-            "{w_Q_t0}": "jp_specific_heat_dt_err"
+            "{w_Q_t0}": "jp_specific_heat_dt_err",
+            "-{Q_abs}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {

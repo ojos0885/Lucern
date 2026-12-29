@@ -7853,7 +7853,7 @@
           "expected_answer": "{diff_uf}",
           "distractor_misconceptions": {
             "{s1_w1}": "formula_misapplied",
-            "{s1_w2}": "jp_ruler_zero_offset_miss",
+            "{s1_w2}": "jp_convex_lens_focal_err",
             "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [
@@ -7897,7 +7897,8 @@
           "distractor_misconceptions": {
             "{w1}": "formula_misapplied",
             "{w2}": "jp_convex_lens_focal_err",
-            "{w3}": "jp_lens_converge_diverge_err"
+            "{w3}": "jp_lens_converge_diverge_err",
+            "-{v_cm}": "jp_convex_lens_focal_err"
           },
           "hints": [
             {
@@ -12142,7 +12143,7 @@
           "expected_answer": "{diff_uf}",
           "distractor_misconceptions": {
             "{s1_w1}": "formula_misapplied",
-            "{s1_w2}": "jp_ruler_zero_offset_miss",
+            "{s1_w2}": "jp_convex_lens_focal_err",
             "{s1_w3}": "domain_boundary_omitted"
           },
           "hints": [

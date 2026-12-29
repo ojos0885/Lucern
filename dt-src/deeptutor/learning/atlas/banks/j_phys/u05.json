@@ -1575,7 +1575,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_balance_scale_mass_err",
             "{s1_w2}": "jp_reading_parallax_div_err",
-            "{s1_w3}": "jp_ruler_zero_offset_miss"
+            "{s1_w3}": "jp_ruler_zero_offset_miss",
+            "-{m_rider}": "jp_balance_scale_mass_err"
           },
           "hints": [
             {
@@ -1953,7 +1954,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_balance_nut_dir_swap",
             "{w2}": "jp_balance_scale_mass_err",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{m_obj}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4044,7 +4046,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_density_exp_order_bias",
             "{s1_w2}": "jp_density_exp_order_bias",
-            "{s1_w3}": "formula_misapplied"
+            "{s1_w3}": "formula_misapplied",
+            "-{m_liq}": "jp_density_exp_order_bias"
           },
           "hints": [
             {
@@ -4087,7 +4090,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_density_exp_order_bias",
             "{w2}": "jp_density_mass_unit_mix",
-            "{w3}": "domain_boundary_omitted"
+            "{w3}": "domain_boundary_omitted",
+            "-{rho_kgm3}": "jp_density_exp_order_bias"
           },
           "hints": [
             {
@@ -4749,7 +4753,8 @@
           "distractor_misconceptions": {
             "{w_v2}": "jp_density_exp_order_bias",
             "{w_sum}": "formula_misapplied",
-            "{w_sub}": "jp_ruler_zero_offset_miss"
+            "{w_sub}": "jp_ruler_zero_offset_miss",
+            "-{v_obj}": "jp_density_exp_order_bias"
           },
           "hints": [
             {
@@ -6156,7 +6161,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_density_exp_order_bias",
             "{s1_w2}": "domain_boundary_omitted",
-            "{s1_w3}": "formula_misapplied"
+            "{s1_w3}": "formula_misapplied",
+            "-{m_pour}": "jp_density_exp_order_bias"
           },
           "hints": [
             {
@@ -6199,7 +6205,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_density_exp_order_bias",
             "{w2}": "domain_boundary_omitted",
-            "{w3}": "jp_density_mass_unit_mix"
+            "{w3}": "jp_density_mass_unit_mix",
+            "-{rho_gcm3}": "jp_density_exp_order_bias"
           },
           "hints": [
             {
@@ -7292,7 +7299,8 @@
           "distractor_misconceptions": {
             "{w1}": "domain_boundary_omitted",
             "{w2}": "jp_ruler_zero_offset_miss",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{v_hole}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7954,7 +7962,8 @@
           "distractor_misconceptions": {
             "{w1}": "domain_boundary_omitted",
             "{w2}": "jp_ruler_zero_offset_miss",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{delta_v}": "formula_misapplied"
           },
           "hints": [
             {

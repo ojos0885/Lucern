@@ -2824,7 +2824,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u06.t03.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求该物块受到的重力，单位为 N，填数值。",
+          "prompt_zh": "求该物块所受重力的大小，单位为 N，填数值。",
           "action_zh": "两次示数相减消去零点偏差，$G=({r_val}-{z_val})\\,\\text{N}={g_true}\\,\\text{N}$。",
           "why_zh": "物块静止，只受重力和挂钩对它的拉力。这两个力大小相同。",
           "checker": "physics.check_instrument_reading",
@@ -2835,7 +2835,8 @@
           "distractor_misconceptions": {
             "{w_no_sub}": "jp_ruler_zero_offset_miss",
             "{w_add}": "formula_misapplied",
-            "{w_double}": "jp_spring_scale_two_ends"
+            "{w_double}": "jp_spring_scale_two_ends",
+            "-{g_true}": "jp_reading_parallax_div_err"
           },
           "hints": [
             {
@@ -4295,7 +4296,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u06.t04.s2",
           "answer_type": "numeric",
-          "prompt_zh": "铜块受到的重力是多少牛顿？填数值。",
+          "prompt_zh": "铜块受到的重力大小是多少牛顿？填数值。",
           "action_zh": "$G = {m_kg} \\times {g_val} = {G_N}\\text{ N}$",
           "why_zh": "在当地，每千克物体受到的重力由题给的 g 表示。把它与以千克计的质量相乘，所得的力用牛顿表示。",
           "checker": "physics.check_gravity_force",
@@ -4306,7 +4307,8 @@
           "distractor_misconceptions": {
             "{w_no_conv}": "jp_si_area_vol_unit_err",
             "{w_div}": "formula_misapplied",
-            "{w_mass}": "jp_gravity_dir_mass_mix"
+            "{w_mass}": "jp_gravity_dir_mass_mix",
+            "-{G_N}": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -4628,7 +4630,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u06.t04.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求该零件所受重力，单位为 N，填数值。",
+          "prompt_zh": "求该零件所受重力的大小，单位为 N，填数值。",
           "action_zh": "$G = mg = {m_kg} \\times 10 = {G_N}\\text{ N}$。",
           "why_zh": "重力与质量成正比，$G = mg = \\rho V g$，单位为牛顿（$\\text{N}$）。",
           "checker": "physics.check_gravity_force",
@@ -4639,7 +4641,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_density_mass_unit_mix",
             "{w2}": "jp_gravity_dir_mass_mix",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{G_N}": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -8196,7 +8199,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u06.t07.s3",
           "answer_type": "numeric",
-          "prompt_zh": "运动员、装备和伞的总重力是多少牛顿？",
+          "prompt_zh": "运动员、装备和伞的总重力大小是多少牛顿？",
           "action_zh": "总质量为 {person_kg} kg 加 10 kg，合 {mass_kg} kg。每千克重 10 N，总重力为 {G_N} N。",
           "why_zh": "人、装备与伞组成整体，每一部分的质量只计入一次。",
           "checker": "physics.check_gravity_force",
@@ -8207,7 +8210,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_gravity_dir_mass_mix",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "domain_boundary_omitted"
+            "{s1_w3}": "domain_boundary_omitted",
+            "-{G_N}": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -8574,7 +8578,8 @@
           "distractor_misconceptions": {
             "{F_same}": "jp_net_force_motion_dir_err",
             "{F1}": "domain_boundary_omitted",
-            "{w_zero}": "jp_action_reaction_vs_balance"
+            "{w_zero}": "jp_action_reaction_vs_balance",
+            "-{F_opp}": "jp_net_force_motion_dir_err"
           },
           "hints": [
             {
@@ -12445,7 +12450,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_inertia_force_miscon",
             "{w2}": "formula_misapplied",
-            "{w3}": "jp_static_fric_vs_push"
+            "{w3}": "jp_static_fric_vs_push",
+            "-{F_net}": "jp_net_force_motion_dir_err"
           },
           "hints": [
             {

@@ -1209,7 +1209,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "formula_misapplied",
             "{s1_w2}": "jp_ruler_zero_offset_miss",
-            "{s1_w3}": "jp_reading_parallax_div_err"
+            "{s1_w3}": "jp_reading_parallax_div_err",
+            "-{per_div}": "jp_reading_parallax_div_err"
           },
           "hints": [
             {

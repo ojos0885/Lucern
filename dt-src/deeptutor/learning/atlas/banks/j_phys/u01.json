@@ -451,7 +451,8 @@
           "expected_answer": "{len_cm}",
           "distractor_misconceptions": {
             "{w_cm_no_sub}": "jp_ruler_zero_offset_miss",
-            "{w_cm_int}": "jp_reading_parallax_div_err"
+            "{w_cm_int}": "jp_reading_parallax_div_err",
+            "-{len_cm}": "jp_ruler_zero_offset_miss"
           },
           "hints": [
             {
@@ -494,7 +495,8 @@
           "distractor_misconceptions": {
             "{w_no_sub}": "jp_ruler_zero_offset_miss",
             "{w_no_mm}": "jp_reading_parallax_div_err",
-            "{w_unit}": "jp_si_area_vol_unit_err"
+            "{w_unit}": "jp_si_area_vol_unit_err",
+            "-{len_mm}": "jp_ruler_zero_offset_miss"
           },
           "hints": [
             {
@@ -792,7 +794,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_ruler_zero_offset_miss",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "jp_si_area_vol_unit_err"
+            "{s1_w3}": "jp_si_area_vol_unit_err",
+            "-{L_cm}": "jp_ruler_zero_offset_miss"
           },
           "hints": [
             {
@@ -6276,7 +6279,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_ruler_zero_offset_miss",
             "{w2}": "jp_avg_speed_arith_mean",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{v2}": "jp_avg_speed_arith_mean"
           },
           "hints": [
             {
@@ -7865,7 +7869,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_rel_motion_same_dir_err",
             "{w2}": "formula_misapplied",
-            "{w3}": "jp_speed_unit_unconverted"
+            "{w3}": "jp_speed_unit_unconverted",
+            "-{L_train}": "jp_rel_motion_same_dir_err"
           },
           "hints": [
             {
@@ -8492,7 +8497,8 @@
           "expected_answer": "{v_rel}",
           "distractor_misconceptions": {
             "{v_sum}": "jp_rel_motion_same_dir_err",
-            "{v1}": "jp_rel_motion_ref_swap"
+            "{v1}": "jp_rel_motion_ref_swap",
+            "-{v_rel}": "jp_rel_motion_ref_swap"
           },
           "hints": [
             {
@@ -8535,7 +8541,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_rel_motion_same_dir_err",
             "{w2}": "jp_rel_motion_ref_swap",
-            "{w3}": "domain_boundary_omitted"
+            "{w3}": "domain_boundary_omitted",
+            "-{t}": "jp_rel_motion_ref_swap"
           },
           "hints": [
             {
@@ -8829,7 +8836,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_rel_motion_same_dir_err",
             "{s1_w2}": "jp_speed_unit_unconverted",
-            "{s1_w3}": "jp_rel_motion_ref_swap"
+            "{s1_w3}": "jp_rel_motion_ref_swap",
+            "-{v_rel}": "jp_rel_motion_ref_swap"
           },
           "hints": [
             {
@@ -8872,7 +8880,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_rel_motion_same_dir_err",
             "{w2}": "jp_rel_motion_ref_swap",
-            "{w3}": "jp_speed_unit_unconverted"
+            "{w3}": "jp_speed_unit_unconverted",
+            "-{t_s}": "jp_rel_motion_ref_swap"
           },
           "hints": [
             {

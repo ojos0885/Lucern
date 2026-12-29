@@ -4497,7 +4497,8 @@
           "distractor_misconceptions": {
             "{w_dry_wrong}": "jp_series_parallel_id_err",
             "{w_same}": "jp_meter_range_5x_read_err",
-            "{w_sum6}": "formula_misapplied"
+            "{w_sum6}": "formula_misapplied",
+            "-{I_2}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -6602,7 +6603,8 @@
           "distractor_misconceptions": {
             "{w_tot_wrong}": "jp_series_parallel_id_err",
             "{w_same}": "domain_boundary_omitted",
-            "{w_sum6}": "formula_misapplied"
+            "{w_sum6}": "formula_misapplied",
+            "-{U2}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -6891,7 +6893,8 @@
           "expected_answer": "{U3}",
           "distractor_misconceptions": {
             "{w_u3_add}": "formula_misapplied",
-            "{w_u3_u1}": "jp_series_parallel_id_err"
+            "{w_u3_u1}": "jp_series_parallel_id_err",
+            "-{U3}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -6934,7 +6937,8 @@
           "distractor_misconceptions": {
             "{w_u2_U12}": "jp_series_parallel_id_err",
             "{w_u2_sum}": "formula_misapplied",
-            "{w_u2_tot}": "domain_boundary_omitted"
+            "{w_u2_tot}": "domain_boundary_omitted",
+            "-{U2}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -10245,7 +10249,8 @@
           "expected_answer": "{U_slide}",
           "distractor_misconceptions": {
             "{U}": "jp_ohm_local_mismatch",
-            "{w_u_sum}": "formula_misapplied"
+            "{w_u_sum}": "formula_misapplied",
+            "-{U_slide}": "jp_ohm_local_mismatch"
           },
           "hints": [
             {
