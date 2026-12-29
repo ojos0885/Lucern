@@ -171,13 +171,18 @@ test('frontend recovery reconnects a live page and navigates only a stale page o
   assert.equal(events.length, 2);
 });
 
-test('handoff retries one late readiness probe on the same live backend only', async t => {
+function handoffRuntime() {
   const runtime = new SourceRuntime();
   runtime.config = { runtimeId: 'test-runtime' };
   runtime.state.phase = 'ready';
   runtime.settlement = { port: 41119, instance: 'local-test' };
   runtime.backend = { exitCode: null, signalCode: null };
   runtime.frontend = { exitCode: null, signalCode: null };
+  return runtime;
+}
+
+test('handoff retries one late readiness probe on the same live backend only', async t => {
+  const runtime = handoffRuntime();
   const challenges = [];
   const budgets = [];
   const timeout = AbortSignal.timeout;
@@ -201,10 +206,10 @@ test('handoff retries one late readiness probe on the same live backend only', a
   assert.equal((await runtime.runtimeHealth()).healthy, true);
   assert.equal(challenges.length, 2);
   assert.notEqual(challenges[0], challenges[1]);
-  // A busy desktop can take longer than a normal poll on the second probe.
-  // Only the handoff retry gets extra time, within the existing outer deadline.
-  assert.equal(budgets[0], 2500);
-  assert.ok(budgets[1] > budgets[0] && budgets[1] <= 8000);
+  // Measured a valid local response arriving 11.4s into startup. A fresh
+  // challenge must cover that stall and still finish inside the 22s IPC cap.
+  assert.deepEqual(budgets, [2500, 16000]);
+  assert.ok(budgets[0] + budgets[1] < 22000);
   mode = 'invalid';
   assert.equal((await runtime.runtimeHealth()).healthy, false);
   assert.equal(challenges.length, 3);
@@ -214,6 +219,52 @@ test('handoff retries one late readiness probe on the same live backend only', a
   mode = 'replaced';
   assert.equal((await runtime.runtimeHealth()).healthy, false);
   assert.equal(challenges.length, 6);
+});
+
+test('a cancelled handoff cannot retry or accept a late response from the same child', async t => {
+  const runtime = handoffRuntime();
+  let calls = 0;
+  const observed = [];
+  let cancel;
+  t.mock.method(globalThis, 'fetch', async (_url, { headers, signal }) => {
+    calls++;
+    cancel.abort();
+    observed.push(signal.aborted);
+    if (calls === 1) throw new DOMException('late', 'TimeoutError');
+    const proof = createHmac('sha256', 'local-test')
+      .update('lucern-health-v1:' + headers['x-lucern-health-challenge']).digest('hex');
+    return Response.json({ status: 'ready' }, { headers: { 'x-lucern-health-proof': proof } });
+  });
+  for (let i = 1; i <= 2; i++) {
+    cancel = new AbortController();
+    assert.equal((await runtime.runtimeHealth(cancel.signal)).healthy, false);
+    assert.equal(calls, i);
+  }
+  assert.equal((await runtime.runtimeHealth(cancel.signal)).healthy, false);
+  assert.equal(calls, 2);
+  assert.deepEqual(observed, [true, true]);
+});
+
+test('only a timed-out handoff gets the longer retry, never a monitor or maintenance check', async t => {
+  const runtime = handoffRuntime();
+  const budgets = [];
+  const timeout = AbortSignal.timeout;
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    budgets.push(ms);
+    return timeout.call(AbortSignal, ms);
+  });
+  let status = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (status) return new Response(null, { status });
+    throw new DOMException('timeout', 'TimeoutError');
+  });
+  assert.equal(await runtime.ownedBackendReady(), false);
+  assert.deepEqual(budgets.splice(0), [2500]);
+  assert.equal(await runtime.ownedBackendReady({ retryTimeoutMs: 7000 }), false);
+  assert.deepEqual(budgets.splice(0), [2500, 7000]);
+  status = 503;
+  assert.equal((await runtime.runtimeHealth()).healthy, false);
+  assert.deepEqual(budgets, [2500]);
 });
 
 test('an inconclusive first settlement probe does not cut off a busy owned backend', async t => {

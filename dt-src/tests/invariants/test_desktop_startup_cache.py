@@ -215,3 +215,29 @@ def test_desktop_release_gates_every_runtime_build_on_an_up_to_date_router_index
     for builder in builders:
         needs = builder.get("needs", [])
         assert "preflight" in ([needs] if isinstance(needs, str) else needs)
+
+
+def test_desktop_handoff_health_budget_and_cancellation_cover_all_supervisor_calls():
+    import re
+
+    source = Path(__file__).resolve().parents[2] / "apps/desktop/src"
+    modules = [path.read_text(encoding="utf-8") for path in source.rglob("*.mjs")]
+    calls = [
+        arguments
+        for module in modules
+        for arguments in re.findall(r"\.runtimeHealth\(([^)]*)\)", module)
+    ]
+    assert calls and all(".signal" in args for args in calls)
+
+    runtime = (source / "runtime.mjs").read_text(encoding="utf-8")
+    host = (source / "backup-host.mjs").read_text(encoding="utf-8")
+    probe = re.search(r"async ownedBackendReady\([^)]*timeoutMs\s*=\s*(\d+)", runtime)
+    rpc = re.search(r"Maintenance request timed out\..*?,\s*(\d+)\)", host)
+    assert probe and rpc
+    retries = [
+        int(budget)
+        for module in modules
+        for budget in re.findall(r"\.ownedBackendReady\(\{[^}]*retryTimeoutMs:\s*(\d+)", module)
+    ]
+    assert retries
+    assert int(probe[1]) + max(retries) < int(rpc[1])
