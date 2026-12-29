@@ -1851,10 +1851,10 @@
               "prompt_zh": "组间均方 $\\mathrm{MS}_A$ 与组内均方 $\\mathrm{MS}_E$ 分别用 $S_A, S_E$ 除以哪两个自由度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\mathrm{MS}_A = S_A / (r - 1)$，而 $\\mathrm{MS}_E = S_E / (n - r)$（绝不是 $r$ 与 $n$）",
-                "$r$ 与 $n - 1$"
+                "分别除以 $r-1$ 和 $n-r$",
+                "分别除以 $r$ 和 $n-1$"
               ],
-              "sub_expected": "$\\mathrm{MS}_A = S_A / (r - 1)$，而 $\\mathrm{MS}_E = S_E / (n - r)$（绝不是 $r$ 与 $n$）",
+              "sub_expected": "分别除以 $r-1$ 和 $n-r$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1974,14 +1974,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "每组内部离差平方和均为 $(1-2)^2+(2-2)^2+(3-2)^2 = 2$，三组汇总 $S_E$ 等于？",
-                "prompt_zh": "每组内部离差平方和均为 $(1-2)^2+(2-2)^2+(3-2)^2 = 2$，三组汇总 $S_E$ 等于？",
+                "text_zh": "若各组组内离差平方和都等于二，三组汇总后的 $S_E$ 是多少？",
+                "prompt_zh": "若各组组内离差平方和都等于二，三组汇总后的 $S_E$ 是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + 2 + 2 = 6$（验证 $S_T = 54 + 6 = 60$ 吻合）",
-                  "$2$"
+                  "三组相加得六",
+                  "三组平均得二"
                 ],
-                "sub_expected": "$2 + 2 + 2 = 6$（验证 $S_T = 54 + 6 = 60$ 吻合）",
+                "sub_expected": "三组相加得六",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2604,14 +2604,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算组间平方和 $S_A = \\sum_{i=1}^r n_i(\\bar{x}_i - \\bar{x})^2$ 时，每组偏差平方前必须乘以什么权重？",
-              "prompt_zh": "计算组间平方和 $S_A = \\sum_{i=1}^r n_i(\\bar{x}_i - \\bar{x})^2$ 时，每组偏差平方前必须乘以什么权重？",
+              "text_zh": "在单因素方差分析中，累加各组均值相对总均值的偏差平方时，应使用什么权重？",
+              "prompt_zh": "在单因素方差分析中，累加各组均值相对总均值的偏差平方时，应使用什么权重？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "该组各自的样本量 $n_i$（绝不能漏乘或乘平均样本量）",
-                "不用乘样本量"
+                "各组实际样本量 $n_i$",
+                "所有组统一取权重一"
               ],
-              "sub_expected": "该组各自的样本量 $n_i$（绝不能漏乘或乘平均样本量）",
+              "sub_expected": "各组实际样本量 $n_i$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2647,14 +2647,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "非平衡设计下，总自由度 $n - 1$ 依然分解为 $(r - 1) + (n - r)$ 吗？",
-              "prompt_zh": "非平衡设计下，总自由度 $n - 1$ 依然分解为 $(r - 1) + (n - r)$ 吗？",
+              "text_zh": "各组都有观测但样本量不相等，总样本量 $n=\\sum_i n_i$。单因素方差分析的自由度如何分解？",
+              "prompt_zh": "各组都有观测但样本量不相等，总样本量 $n=\\sum_i n_i$。单因素方差分析的自由度如何分解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "依然严格成立（其中总样本量 $n = \\sum n_i$）",
-                "不再成立"
+                "仍有 $n-1=(r-1)+(n-r)$，每组各估计一个均值",
+                "须改作 $n-1=(r-1)+(n-1)$，所有组共同只估计一个均值"
               ],
-              "sub_expected": "依然严格成立（其中总样本量 $n = \\sum n_i$）",
+              "sub_expected": "仍有 $n-1=(r-1)+(n-r)$，每组各估计一个均值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3314,14 +3314,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "ANOVA 表中总变异一行（Total）通常会不会在 $\\mathrm{MS}$ 和 $F$ 两列填数值？",
-              "prompt_zh": "ANOVA 表中总变异一行（Total）通常会不会在 $\\mathrm{MS}$ 和 $F$ 两列填数值？",
+              "text_zh": "单因素方差分析中，检验各总体均值相等的 $F$ 值通常填在哪一行，按什么比值算？",
+              "prompt_zh": "单因素方差分析中，检验各总体均值相等的 $F$ 值通常填在哪一行，按什么比值算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不填 $F$ 列（$\\mathrm{MS}_T = S_T/(n-1)$ 仅是总样本方差，不参与 $F$ 比值）",
-                "也填 $F$ 值"
+                "填在组间变异行，用组间均方除以误差均方",
+                "填在总变异行，用总平方和除以误差平方和"
               ],
-              "sub_expected": "不填 $F$ 列（$\\mathrm{MS}_T = S_T/(n-1)$ 仅是总样本方差，不参与 $F$ 比值）",
+              "sub_expected": "填在组间变异行，用组间均方除以误差均方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4102,14 +4102,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若改为每组合重复 $m = 2$ 次（共 $40$ 次试验）的等重复双因素方差分析，误差自由度将变为？",
-                "prompt_zh": "若改为每组合重复 $m = 2$ 次（共 $40$ 次试验）的等重复双因素方差分析，误差自由度将变为？",
+                "text_zh": "双因素模型含交互作用，二十个水平组合各有两次独立观测，纯误差有几个自由度？",
+                "prompt_zh": "双因素模型含交互作用，二十个水平组合各有两次独立观测，纯误差有几个自由度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$rs(m - 1) = 20(1) = 20$（而 $(r-1)(s-1) = 12$ 独立分配给交互作用 $S_{AB}$）",
-                  "$12$"
+                  "二十，每个组合内贡献一个自由度",
+                  "十二，取两个因素各自自由度的乘积"
                 ],
-                "sub_expected": "$rs(m - 1) = 20(1) = 20$（而 $(r-1)(s-1) = 12$ 独立分配给交互作用 $S_{AB}$）",
+                "sub_expected": "二十，每个组合内贡献一个自由度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6613,14 +6613,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果已知两个回归方程 $\\hat{y} = 2 + 0.5x$ 与 $\\hat{x} = 1 + 1.28y$，两条不同的回归线必相交于哪一个点？",
-              "prompt_zh": "如果已知两个回归方程 $\\hat{y} = 2 + 0.5x$ 与 $\\hat{x} = 1 + 1.28y$，两条不同的回归线必相交于哪一个点？",
+              "text_zh": "用同一批数据、含截距的最小二乘法拟合两条不同的回归线 $\\hat y=2+0.5x$ 与 $\\hat x=1+1.28y$，它们相交于何处？",
+              "prompt_zh": "用同一批数据、含截距的最小二乘法拟合两条不同的回归线 $\\hat y=2+0.5x$ 与 $\\hat x=1+1.28y$，它们相交于何处？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本重心 $(\\bar{x}, \\bar{y})$（联立两直线方程即可唯一反解出 $(\\bar{x}, \\bar{y})$）",
-                "坐标原点 $(0, 0)$"
+                "样本重心 $(\\bar x,\\bar y)$",
+                "坐标原点 $(0,0)$"
               ],
-              "sub_expected": "样本重心 $(\\bar{x}, \\bar{y})$（联立两直线方程即可唯一反解出 $(\\bar{x}, \\bar{y})$）",
+              "sub_expected": "样本重心 $(\\bar x,\\bar y)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6656,14 +6656,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "当自变量 $x$ 每增加 $1$ 个单位时，点预测值 $\\hat{y}$ 的平均变化量严格等于？",
-              "prompt_zh": "当自变量 $x$ 每增加 $1$ 个单位时，点预测值 $\\hat{y}$ 的平均变化量严格等于？",
+              "text_zh": "含截距的一元回归中，$x$ 增加一单位时，拟合值的变化量恒由哪个系数给出？",
+              "prompt_zh": "含截距的一元回归中，$x$ 增加一单位时，拟合值的变化量恒由哪个系数给出？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "斜率 $\\hat{\\beta}_1 = {b1}$（而截距 $\\hat{\\beta}_0$ 是 $x = 0$ 时的预测值，若 $0$ 远离观测区间则截距常无实际物理解释）",
-                "截距 $\\hat{\\beta}_0$"
+                "斜率 $\\hat\\beta_1$，表示单位自变量变化对应的拟合增量",
+                "截距 $\\hat\\beta_0$，表示自变量为零时的拟合值"
               ],
-              "sub_expected": "斜率 $\\hat{\\beta}_1 = {b1}$（而截距 $\\hat{\\beta}_0$ 是 $x = 0$ 时的预测值，若 $0$ 远离观测区间则截距常无实际物理解释）",
+              "sub_expected": "斜率 $\\hat\\beta_1$，表示单位自变量变化对应的拟合增量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6787,10 +6787,10 @@
                 "prompt_zh": "若改做「强制过原点无截距回归」$\\hat{y} = \\hat{\\beta}_1 x$，回归直线还一定经过样本重心 $(\\bar{x}, \\bar{y})$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定经过。（因为没有对截距求偏导的正规方程 $\\sum e_i = 0$）",
-                  "依然一定经过"
+                  "未必经过，无截距时残差总和未必为零",
+                  "一定经过，残差与自变量正交就能保证残差总和为零"
                 ],
-                "sub_expected": "不一定经过。（因为没有对截距求偏导的正规方程 $\\sum e_i = 0$）",
+                "sub_expected": "未必经过，无截距时残差总和未必为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6957,14 +6957,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "两个回归斜率 $\\hat{\\beta}_{1, y\\mid x}$ 与 $\\hat{\\beta}_{1, x\\mid y}$ 的正负号是否必然相同？",
-              "prompt_zh": "两个回归斜率 $\\hat{\\beta}_{1, y\\mid x}$ 与 $\\hat{\\beta}_{1, x\\mid y}$ 的正负号是否必然相同？",
+              "text_zh": "对同一份数据做含截距的双向一元最小二乘回归，假定两变量都不是常量，两个斜率的符号有何关系？",
+              "prompt_zh": "对同一份数据做含截距的双向一元最小二乘回归，假定两变量都不是常量，两个斜率的符号有何关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然相同。（两者分子都是 $L_{xy}$，与相关系数 $r$ 同号）",
-                "可能相反"
+                "符号一致或同时为零，两个分式共用交叉离差和",
+                "符号相反或同时为零，交换自变量和因变量后交叉离差和变号"
               ],
-              "sub_expected": "必然相同。（两者分子都是 $L_{xy}$，与相关系数 $r$ 同号）",
+              "sub_expected": "符号一致或同时为零，两个分式共用交叉离差和",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7818,10 +7818,10 @@
               "prompt_zh": "如果某观察性研究算出 $R^2 = 0.92$（极高拟合度），能否据此断定自变量 $x$ 是导致因变量 $y$ 变化的因果原因？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能。（高 $R^2$ 仅说明线性相关度强，相关绝不等于因果，可能存在混杂变量或虚假相关）",
-                "可以断定存在因果关系"
+                "不能，高拟合度仍可能来自共同影响因素",
+                "能，拟合度超过九成就能排除混杂因素"
               ],
-              "sub_expected": "绝对不能。（高 $R^2$ 仅说明线性相关度强，相关绝不等于因果，可能存在混杂变量或虚假相关）",
+              "sub_expected": "不能，高拟合度仍可能来自共同影响因素",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7861,10 +7861,10 @@
               "prompt_zh": "若已知该一元回归斜率 $\\hat{\\beta}_1 < 0$，则样本相关系数 $r$ 应取 $+\\sqrt{R^2}$ 还是 $-\\sqrt{R^2}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-\\sqrt{R^2}$（$r$ 的符号与回归斜率 $\\hat{\\beta}_1$ 严格一致）",
+                "$-\\sqrt{R^2}$",
                 "$+\\sqrt{R^2}$"
               ],
-              "sub_expected": "$-\\sqrt{R^2}$（$r$ 的符号与回归斜率 $\\hat{\\beta}_1$ 严格一致）",
+              "sub_expected": "$-\\sqrt{R^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8158,14 +8158,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在正态误差假设下，枢轴量 $\\frac{\\mathrm{SSE}}{\\sigma^2}$ 服从什么精确分布？",
-              "prompt_zh": "在正态误差假设下，枢轴量 $\\frac{\\mathrm{SSE}}{\\sigma^2}$ 服从什么精确分布？",
+              "text_zh": "若本题误差还服从正态分布，且 $\\sigma^2>0$，含截距的一元直线拟合中 $\\mathrm{SSE}/\\sigma^2$ 服从什么分布？",
+              "prompt_zh": "若本题误差还服从正态分布，且 $\\sigma^2>0$，含截距的一元直线拟合中 $\\mathrm{SSE}/\\sigma^2$ 服从什么分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\chi^2(n - 2)$（从而 $E(\\mathrm{SSE}) = (n-2)\\sigma^2$，严格证明除以 $n-2$ 无偏）",
+                "$\\chi^2(n - 2)$",
                 "$\\chi^2(n - 1)$"
               ],
-              "sub_expected": "$\\chi^2(n - 2)$（从而 $E(\\mathrm{SSE}) = (n-2)\\sigma^2$，严格证明除以 $n-2$ 无偏）",
+              "sub_expected": "$\\chi^2(n - 2)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8465,10 +8465,10 @@
               "prompt_zh": "对 $Q(\\beta_0, \\beta_1)$ 关于斜率 $\\beta_1$ 求偏导置零，导出的第二条残差正交恒等式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sum_{i=1}^n x_i e_i = 0$（残差向量与自变量向量严格正交）",
+                "$\\sum_{i=1}^n x_i e_i = 0$",
                 "$\\sum_{i=1}^n y_i e_i = 0$"
               ],
-              "sub_expected": "$\\sum_{i=1}^n x_i e_i = 0$（残差向量与自变量向量严格正交）",
+              "sub_expected": "$\\sum_{i=1}^n x_i e_i = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8905,10 +8905,10 @@
                 "prompt_zh": "若改检验非零斜率假设 $H_0: \\beta_1 = 1$（而非 $0$），检验统计量 $t$ 变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(3.0 - 1.0) / 0.75 = 8/3$（此时不能用回归表自带的 $F$ 值，必须手算 $t$）",
-                  "仍为 $4$"
+                  "$(3-1)/0.75=8/3$",
+                  "$3/0.75=4$"
                 ],
-                "sub_expected": "$(3.0 - 1.0) / 0.75 = 8/3$（此时不能用回归表自带的 $F$ 值，必须手算 $t$）",
+                "sub_expected": "$(3-1)/0.75=8/3$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10014,10 +10014,10 @@
                 "prompt_zh": "自由度应查 $t_{0.025}(8)$ 还是 $t_{0.025}(9)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t_{0.025}(8)\\approx 2.3060$（一元回归残差自由度为 $n - 2 = 8$）",
-                  "$t_{0.025}(9)\\approx 2.2622$"
+                  "$t_{0.025}(8)\\approx 2.3060$，扣除斜率和截距两个自由度",
+                  "$t_{0.025}(9)\\approx 2.2622$，只扣除斜率的一个自由度"
                 ],
-                "sub_expected": "$t_{0.025}(8)\\approx 2.3060$（一元回归残差自由度为 $n - 2 = 8$）",
+                "sub_expected": "$t_{0.025}(8)\\approx 2.3060$，扣除斜率和截距两个自由度",
                 "sub_checker": "check_closed_choice"
               },
               {

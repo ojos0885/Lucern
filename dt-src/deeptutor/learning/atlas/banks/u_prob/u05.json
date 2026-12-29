@@ -2153,10 +2153,10 @@
               "prompt_zh": "若把常数 $+5$ 放在方差 $D({a}X - {b}Y + 5)$ 中，它会被保留还是消去？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全消去（平移不改变方差）",
-                "加上 $25$"
+                "对方差的附加贡献为零，常数不产生波动",
+                "对方差的附加贡献为二十五，常数也要平方"
               ],
-              "sub_expected": "完全消去（平移不改变方差）",
+              "sub_expected": "对方差的附加贡献为零，常数不产生波动",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3655,10 +3655,10 @@
               "prompt_zh": "各指示变量 $I_1, \\dots, I_n$ 不独立，会影响用 $E(\\sum I_k) = \\sum E(I_k)$ 求期望吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "毫无影响。期望线性性完全不需要独立性（但求方差时必须计入两两负协方差）",
-                "不能直接相加，必须用独立性"
+                "不影响，有限求和下期望可直接相加",
+                "有影响，只有独立时才能将各项期望相加"
               ],
-              "sub_expected": "毫无影响。期望线性性完全不需要独立性（但求方差时必须计入两两负协方差）",
+              "sub_expected": "不影响，有限求和下期望可直接相加",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5556,10 +5556,10 @@
               "prompt_zh": "已知某随机变量 $E(X) = 3,\\ E(X^2) = 13$，那么它的方差 $D(X)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$13 - 3^2 = 4$（而非 $13 - 3 = 10$）",
+                "$13 - 3^2 = 4$",
                 "$13 - 3 = 10$"
               ],
-              "sub_expected": "$13 - 3^2 = 4$（而非 $13 - 3 = 10$）",
+              "sub_expected": "$13 - 3^2 = 4$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5595,14 +5595,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "方差恒满足非负性 $D(X) \\ge 0$，由此反过来可立得二阶矩不等式？",
-              "prompt_zh": "方差恒满足非负性 $D(X) \\ge 0$，由此反过来可立得二阶矩不等式？",
+              "text_zh": "假设 $X$ 的二阶矩有限，由方差的非负性可推出哪一个普遍不等式？",
+              "prompt_zh": "假设 $X$ 的二阶矩有限，由方差的非负性可推出哪一个普遍不等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(X^2) \\ge [E(X)]^2$（仅当 $X$ 几乎必然为常数时取等号）",
+                "$E(X^2) \\ge [E(X)]^2$",
                 "$E(X^2) \\le [E(X)]^2$"
               ],
-              "sub_expected": "$E(X^2) \\ge [E(X)]^2$（仅当 $X$ 几乎必然为常数时取等号）",
+              "sub_expected": "$E(X^2) \\ge [E(X)]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6656,10 +6656,10 @@
               "prompt_zh": "在 $D({a}X + {b})$ 中，加上的平移常数 $+{b}$ 对方差有何影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "毫无影响（直接消去。因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消）",
-                "方差增加 $\\textstyle {b}^2$"
+                "方差不变，均值也平移 ${b}$，中心化后常数相消",
+                "方差增加 ${b}^2$，中心化后常数仍保留"
               ],
-              "sub_expected": "毫无影响（直接消去。因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消）",
+              "sub_expected": "方差不变，均值也平移 ${b}$，中心化后常数相消",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6699,10 +6699,10 @@
               "prompt_zh": "相应地，标准差 $\\sigma(Y) = \\sqrt{D(Y)}$ 等于 $|{a}|\\sigma(X)$ 还是 $\\textstyle {a}^2\\sigma(X)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$|{a}|\\sigma(X)$（标准差是一次齐次，方差是二次齐次）",
+                "$|{a}|\\sigma(X)$",
                 "$\\textstyle {a}^2\\sigma(X)$"
               ],
-              "sub_expected": "$|{a}|\\sigma(X)$（标准差是一次齐次，方差是二次齐次）",
+              "sub_expected": "$|{a}|\\sigma(X)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6783,10 +6783,10 @@
                 "prompt_zh": "将 $X$ 整体缩小为 $\\frac{X}{2}$ 时，方差 $D(X/2)$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$（即 $(1/2)^2 D(X)$）",
-                  "$1/2$"
+                  "为四分之一，缩放系数要平方",
+                  "为二分之一，缩放系数只取绝对值"
                 ],
-                "sub_expected": "$1/4$（即 $(1/2)^2 D(X)$）",
+                "sub_expected": "为四分之一，缩放系数要平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7398,10 +7398,10 @@
               "prompt_zh": "对于 $Y = -{a}X + 9$，它与原变量 $X$ 的相关系数 $\\rho_{XY}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（因斜率 $-{a} < 0$，完全负线性相关）",
-                "$+1$"
+                "负一，斜率为负且是完全线性关系",
+                "正一，取方差的平方根后斜率符号消失"
               ],
-              "sub_expected": "$-1$（因斜率 $-{a} < 0$，完全负线性相关）",
+              "sub_expected": "负一，斜率为负且是完全线性关系",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8896,10 +8896,10 @@
               "prompt_zh": "若 $X, Y$ 同分布（$D(X) = D(Y)$）且独立正态，则 $X + Y$ 与 $X - Y$ 必定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立。（这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型）",
-                "一定相关"
+                "相互独立，和与差联合正态且协方差为零",
+                "一定相关，和与差中都含有同一个 $X$"
               ],
-              "sub_expected": "相互独立。（这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型）",
+              "sub_expected": "相互独立，和与差联合正态且协方差为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9023,10 +9023,10 @@
                 "prompt_zh": "若 $(X, Y)$ 联合服从二维正态且 $D(X) = D(Y)$，即使 $\\rho_{XY} = 0.8$，$X+Y$ 与 $X-Y$ 也相互独立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的。（只要联合正态且协方差为 $0$ 即独立）",
-                  "不独立"
+                  "独立，和与差的协方差为两个方差之差",
+                  "不独立，和与差的相关系数仍为 $0.8$"
                 ],
-                "sub_expected": "是的。（只要联合正态且协方差为 $0$ 即独立）",
+                "sub_expected": "独立，和与差的协方差为两个方差之差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9175,10 +9175,10 @@
               "prompt_zh": "在 $D(X - Y)$ 中，$D(Y)$ 前面的符号是加号还是减号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加号（$+D(Y)$。减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中）",
-                "减号（$-D(Y)$）"
+                "取加号，$Y$ 的系数平方为一",
+                "取减号，沿用 $Y$ 在差式中的负号"
               ],
-              "sub_expected": "加号（$+D(Y)$。减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中）",
+              "sub_expected": "取加号，$Y$ 的系数平方为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9479,10 +9479,10 @@
               "prompt_zh": "展开式中 $D(Y)$ 前面的系数是 $+9$ 还是 $-9$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+9$（$(-3)^2 = +9$，每个单变量方差前永远是正平方系数）",
-                "$-9$"
+                "$+9$，使用 $(-3)^2$",
+                "$-9$，使用 $-3^2$"
               ],
-              "sub_expected": "$+9$（$(-3)^2 = +9$，每个单变量方差前永远是正平方系数）",
+              "sub_expected": "$+9$，使用 $(-3)^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9825,10 +9825,10 @@
               "prompt_zh": "对比方差与标准差：样本量 $n$ 扩大到原来的 $4$ 倍时，$D(\\bar{X})$ 变为原来的 $1/4$，而标准误 $\\sqrt{D(\\bar{X})}$ 变为原来的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$（标准误按 $1/\\sqrt{n}$ 缩减）",
-                "$1/4$"
+                "为二分之一，标准误与样本量的平方根成反比",
+                "为四分之一，标准误与样本量成反比"
               ],
-              "sub_expected": "$1/2$（标准误按 $1/\\sqrt{n}$ 缩减）",
+              "sub_expected": "为二分之一，标准误与样本量的平方根成反比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9909,10 +9909,10 @@
                 "prompt_zh": "常数平移项 $+5$ 对方差 $D(2\\bar{X} + 5)$ 的贡献是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差）",
-                  "$+5$ 或 $+25$"
+                  "贡献为零，平移不改变观测值与均值之差",
+                  "贡献为五，平移使均值和方差增加同一个量"
                 ],
-                "sub_expected": "$0$（平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差）",
+                "sub_expected": "贡献为零，平移不改变观测值与均值之差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10705,10 +10705,10 @@
                 "prompt_zh": "如果把 $X$ 的区间改为 $U(0, 1)$（不再关于原点对称），$Y = X^2$ 与 $X$ 的相关系数还等于 $0$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于 $0$。（在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$）",
-                  "仍等于 $0$"
+                  "不为零，协方差为 $1/4-(1/2)(1/3)=1/12$",
+                  "仍为零，关于原点的奇函数在该区间积分为零"
                 ],
-                "sub_expected": "不等于 $0$。（在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$）",
+                "sub_expected": "不为零，协方差为 $1/4-(1/2)(1/3)=1/12$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10841,10 +10841,10 @@
               "prompt_zh": "若把变量 $X, Y$ 的计量单位从“米”换算成“厘米”（乘以 $+100$），相关系数 $\\rho_{XY}$ 会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全不变。（同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力）",
-                "放大 $10000$ 倍"
+                "不变，协方差和两个标准差的乘积按相同比例放大",
+                "放大一万倍，仅协方差随单位改变"
               ],
-              "sub_expected": "完全不变。（同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力）",
+              "sub_expected": "不变，协方差和两个标准差的乘积按相同比例放大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10933,10 +10933,10 @@
               "prompt_zh": "若 $a$ 与 $c$ 同时为负数（如 $U = -2X + 1,\\ V = -5Y + 3$），则 $\\rho_{UV}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+\\rho_{XY} = {rho}$（负负得正）",
-                "$-\\rho_{XY}$"
+                "$\\rho_{UV}=\\rho_{XY}$，两次反向的负号相消",
+                "$\\rho_{UV}=-\\rho_{XY}$，任一方向反转后都只记一个负号"
               ],
-              "sub_expected": "$+\\rho_{XY} = {rho}$（负负得正）",
+              "sub_expected": "$\\rho_{UV}=\\rho_{XY}$，两次反向的负号相消",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11017,10 +11017,10 @@
                 "prompt_zh": "分母 $\\sqrt{D(X)D(-3X+5)} = \\sqrt{4 \\times 36}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12$（恒正）",
-                  "$-12$"
+                  "为十二，标准差乘积为正",
+                  "为负十二，缩放系数为负"
                 ],
-                "sub_expected": "$12$（恒正）",
+                "sub_expected": "为十二，标准差乘积为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11060,10 +11060,10 @@
                 "prompt_zh": "如果把 $Y = -3X + 5$ 改成 $Y = 100X - 999$，相关系数为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+1$（与斜率大小无关，只看斜率正负）",
-                  "$100$"
+                  "正一，正斜率给出完全正相关",
+                  "一百，直接读取斜率"
                 ],
-                "sub_expected": "$+1$（与斜率大小无关，只看斜率正负）",
+                "sub_expected": "正一，正斜率给出完全正相关",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11682,10 +11682,10 @@
               "prompt_zh": "同理标准正态 $Z \\sim N(0, 1)$ 的四阶中心矩 $E(Z^4)$ 等于？（记住正态峰度常数）",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$（从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$）",
-                "$1$"
+                "等于三，四阶矩是二阶矩的三倍",
+                "等于一，四阶矩是二阶矩的平方"
               ],
-              "sub_expected": "$3$（从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$）",
+              "sub_expected": "等于三，四阶矩是二阶矩的三倍",
               "sub_checker": "check_closed_choice"
             },
             {

@@ -506,14 +506,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "使用四则运算保收敛（如 $X_n + Y_n \\xrightarrow{P} a + b,\\ X_n Y_n \\xrightarrow{P} ab$）时，需要要求 $X_n$ 与 $Y_n$ 相互独立吗？",
-              "prompt_zh": "使用四则运算保收敛（如 $X_n + Y_n \\xrightarrow{P} a + b,\\ X_n Y_n \\xrightarrow{P} ab$）时，需要要求 $X_n$ 与 $Y_n$ 相互独立吗？",
+              "text_zh": "若 $X_n,Y_n$ 分别依概率收敛到常数 $a,b$，要使和、积也依概率收敛到 $a+b,ab$，还须两者相互独立吗？",
+              "prompt_zh": "若 $X_n,Y_n$ 分别依概率收敛到常数 $a,b$，要使和、积也依概率收敛到 $a+b,ab$，还须两者相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要。（对任意联合分布序列均恒成立）",
-                "必须相互独立"
+                "不需要，加法和乘法作为二元函数处处连续",
+                "需要，缺少独立性时和与积都不再保证收敛"
               ],
-              "sub_expected": "不需要。（对任意联合分布序列均恒成立）",
+              "sub_expected": "不需要，加法和乘法作为二元函数处处连续",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -637,10 +637,10 @@
                 "prompt_zh": "依概率收敛 $X_n \\xrightarrow{P} a$ 与几乎必然收敛 $X_n \\xrightarrow{\\text{a.s.}} a$ 谁更强？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "几乎必然收敛更强（a.s. $\\Rightarrow$ 依概率收敛，反之一般不成立）",
-                  "两者完全等价"
+                  "几乎必然收敛能推出依概率收敛，逆向一般不成立",
+                  "依概率收敛也能反推几乎必然收敛，两者等价"
                 ],
-                "sub_expected": "几乎必然收敛更强（a.s. $\\Rightarrow$ 依概率收敛，反之一般不成立）",
+                "sub_expected": "几乎必然收敛能推出依概率收敛，逆向一般不成立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -676,14 +676,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若 $Y_n \\xrightarrow{P} 0$，还能直接把分母代 $0$ 吗？",
-                "prompt_zh": "若 $Y_n \\xrightarrow{P} 0$，还能直接把分母代 $0$ 吗？",
+                "text_zh": "若 $Y_n$ 依概率趋于零，可否仅靠商的收敛运算规则，将分母直接替换为零？",
+                "prompt_zh": "若 $Y_n$ 依概率趋于零，可否仅靠商的收敛运算规则，将分母直接替换为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能（$1/y$ 在 $y=0$ 处不连续）",
-                  "可以"
+                  "不可以，取倒数的函数在零点无定义",
+                  "可以，只要每个 $Y_n$ 几乎必然非零就能直接代入"
                 ],
-                "sub_expected": "绝对不能（$1/y$ 在 $y=0$ 处不连续）",
+                "sub_expected": "不可以，取倒数的函数在零点无定义",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2097,10 +2097,10 @@
               "prompt_zh": "辛钦大数定律要求总体具备什么矩条件即可保证 $\\bar{X} \\xrightarrow{P} \\mu$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可（不需要方差有限）",
-                "必须方差有限"
+                "独立同分布且绝对一阶矩有限就足够",
+                "即使独立同分布，也必须有有限的二阶矩"
               ],
-              "sub_expected": "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可（不需要方差有限）",
+              "sub_expected": "独立同分布且绝对一阶矩有限就足够",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4360,14 +4360,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若错把总标准差写成 $n\\sigma$（漏根号）或单人标准差 $\\sigma$，会犯什么致命尺度错误？",
-              "prompt_zh": "若错把总标准差写成 $n\\sigma$（漏根号）或单人标准差 $\\sigma$，会犯什么致命尺度错误？",
+              "text_zh": "设总和偏差固定且非零。若标准化分母依次取 $n\\sigma$ 和 $\\sigma$，所得值分别是用 $\\sqrt n\\,\\sigma$ 时的多少倍？",
+              "prompt_zh": "设总和偏差固定且非零。若标准化分母依次取 $n\\sigma$ 和 $\\sigma$，所得值分别是用 $\\sqrt n\\,\\sigma$ 时的多少倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "漏根号会把 $z$ 错缩 $\\sqrt{n}$ 倍；漏乘 $\\sqrt{n}$ 会把 $z$ 错放大 $\\sqrt{n}$ 倍。",
-                "两者结果相同"
+                "依次是 $1/\\sqrt n$ 倍和 $\\sqrt n$ 倍",
+                "依次是 $\\sqrt n$ 倍和 $1/\\sqrt n$ 倍"
               ],
-              "sub_expected": "漏根号会把 $z$ 错缩 $\\sqrt{n}$ 倍；漏乘 $\\sqrt{n}$ 会把 $z$ 错放大 $\\sqrt{n}$ 倍。",
+              "sub_expected": "依次是 $1/\\sqrt n$ 倍和 $\\sqrt n$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4534,10 +4534,10 @@
                 "prompt_zh": "若零件本身服从柯西分布（方差不存在），能否对其求和套用该中心极限定理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能。（林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$）",
-                  "同样可以套用"
+                  "不能，柯西分布没有有限方差，不能按该定理标准化",
+                  "可以，只要独立同分布就能按有限方差的公式标准化"
                 ],
-                "sub_expected": "绝对不能。（林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$）",
+                "sub_expected": "不能，柯西分布没有有限方差，不能按该定理标准化",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4725,14 +4725,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果把上界改成 $({mu} + 0.01)n$（即偏差是 $O(n)$ 而非 $O(\\sqrt{n})$），则标准化右侧 $0.01\\sqrt{n}/\\sigma \\to +\\infty$，极限为？",
-              "prompt_zh": "如果把上界改成 $({mu} + 0.01)n$（即偏差是 $O(n)$ 而非 $O(\\sqrt{n})$），则标准化右侧 $0.01\\sqrt{n}/\\sigma \\to +\\infty$，极限为？",
+              "text_zh": "记总体均值为 $\\mu$，将和的上界换成 $(\\mu+0.01)n$。当 $n\\to\\infty$ 时，和不超过这个上界的概率趋于多少？",
+              "prompt_zh": "记总体均值为 $\\mu$，将和的上界换成 $(\\mu+0.01)n$。当 $n\\to\\infty$ 时，和不超过这个上界的概率趋于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Phi(+\\infty) = 1$（这也正是大数定律告诉我们的结果）",
-                "$0.5$"
+                "趋于一，上界换成样本均值尺度后严格高于总体均值",
+                "趋于二分之一，上界换成样本均值尺度后恰等于总体均值"
               ],
-              "sub_expected": "$\\Phi(+\\infty) = 1$（这也正是大数定律告诉我们的结果）",
+              "sub_expected": "趋于一，上界换成样本均值尺度后严格高于总体均值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6591,14 +6591,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "样本比例 $\\hat{p}$ 的标准误 $\\sqrt{\\frac{p(1-p)}{n}}$ 与样本成功总数 $S_n$ 的标准差 $\\sqrt{np(1-p)}$ 之间差了一个什么因子？",
-              "prompt_zh": "样本比例 $\\hat{p}$ 的标准误 $\\sqrt{\\frac{p(1-p)}{n}}$ 与样本成功总数 $S_n$ 的标准差 $\\sqrt{np(1-p)}$ 之间差了一个什么因子？",
+              "text_zh": "对 $0<p<1$、$n>1$，成功总数 $S_n$ 的标准差是样本比例 $S_n/n$ 的标准误的几倍？",
+              "prompt_zh": "对 $0<p<1$、$n>1$，成功总数 $S_n$ 的标准差是样本比例 $S_n/n$ 的标准误的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "差了因子 $n$（$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同）",
-                "差了因子 $\\sqrt{n}$"
+                "$n$ 倍，标准差随缩放系数的绝对值变化",
+                "$\\sqrt n$ 倍，标准差随缩放系数的平方根变化"
               ],
-              "sub_expected": "差了因子 $n$（$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同）",
+              "sub_expected": "$n$ 倍，标准差随缩放系数的绝对值变化",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6638,10 +6638,10 @@
               "prompt_zh": "在总体比例 $p$ 未知但需要保守估算最大样本量 $n$ 时，$p(1-p)$ 在 $p \\in [0, 1]$ 上的最大值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/4 = 0.25$（在 $p = 1/2$ 时取到）",
-                "$1$"
+                "最大值为 $1/4$，在 $p=1/2$ 取得",
+                "最大值为一，在 $p=1$ 取得"
               ],
-              "sub_expected": "$1/4 = 0.25$（在 $p = 1/2$ 时取到）",
+              "sub_expected": "最大值为 $1/4$，在 $p=1/2$ 取得",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6892,10 +6892,10 @@
               "prompt_zh": "若题目改成严格不等式 $\\{X > {k}\\}$（不包含整数 $\\textstyle {k}$），修正后的连续积分下限应是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k} + 0.5$（向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外）",
+                "$\\textstyle {k} + 0.5$",
                 "$\\textstyle {k} - 0.5$"
               ],
-              "sub_expected": "$\\textstyle {k} + 0.5$（向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外）",
+              "sub_expected": "$\\textstyle {k} + 0.5$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6935,10 +6935,10 @@
               "prompt_zh": "同理对单点概率 $P(X = {k})$ 作连续性修正时，应近似为连续正态在哪一区间上的概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$（绝不是 $0$）",
+                "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$",
                 "$P(Y = {k}) = 0$"
               ],
-              "sub_expected": "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$（绝不是 $0$）",
+              "sub_expected": "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7019,10 +7019,10 @@
                 "prompt_zh": "右端点 $X \\le 55$（包含 $55$）修正后的上限 $U$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$55 + 0.5 = 55.5$（把 $55$ 的柱子 $[54.5, 55.5]$ 包进去）",
-                  "$54.5$"
+                  "取 $55.5$，包含五十五的整根柱子",
+                  "取 $54.5$，从五十五的左侧截断"
                 ],
-                "sub_expected": "$55 + 0.5 = 55.5$（把 $55$ 的柱子 $[54.5, 55.5]$ 包进去）",
+                "sub_expected": "取 $55.5$，包含五十五的整根柱子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7730,14 +7730,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果习惯性误套 $z_{0.025}\\approx 1.96$，会多算成 $\\lceil (1.96\\times 4)^2 \\rceil = 62$，原因在于？",
-                "prompt_zh": "如果习惯性误套 $z_{0.025}\\approx 1.96$，会多算成 $\\lceil (1.96\\times 4)^2 \\rceil = 62$，原因在于？",
+                "text_zh": "若在本题的样本量计算中用临界值 $1.96$ 得到六十二，实际采用的双侧等尾覆盖率约是多少？",
+                "prompt_zh": "若在本题的样本量计算中用临界值 $1.96$ 得到六十二，实际采用的双侧等尾覆盖率约是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把 $90\\%$ 双侧置信度误按 $95\\%$ 查表了。",
-                  "公式本身需要用 $1.96$"
+                  "约 $95\\%$，每侧尾概率为 $0.025$",
+                  "约 $90\\%$，每侧尾概率为 $0.05$"
                 ],
-                "sub_expected": "把 $90\\%$ 双侧置信度误按 $95\\%$ 查表了。",
+                "sub_expected": "约 $95\\%$，每侧尾概率为 $0.025$",
                 "sub_checker": "check_closed_choice"
               },
               {

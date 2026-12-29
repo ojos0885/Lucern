@@ -505,10 +505,10 @@
               "prompt_zh": "如果分布律下标改为从 $k = 0$ 开始（$k = 0, 1, 2, \\dots$），同样的求和 $\\sum_{k=0}^{\\infty} (1/{a})^k$ 将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$（从而 $c$ 变为 $\\frac{{a}-1}{{a}}$）",
+                "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$",
                 "仍为 $\\frac{1}{{a}-1}$"
               ],
-              "sub_expected": "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$（从而 $c$ 变为 $\\frac{{a}-1}{{a}}$）",
+              "sub_expected": "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1766,10 +1766,10 @@
                 "prompt_zh": "该柯西分布的数学期望 $E(X)$ 存在吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不存在。（$\\int_{-\\infty}^{+\\infty} \\frac{|x|}{\\pi(1+x^2)}dx = +\\infty$ 发散）",
-                  "存在且等于 $0$"
+                  "不存在，正负两侧的一阶矩积分都发散",
+                  "存在且等于零，对称截断就能保证期望存在"
                 ],
-                "sub_expected": "不存在。（$\\int_{-\\infty}^{+\\infty} \\frac{|x|}{\\pi(1+x^2)}dx = +\\infty$ 发散）",
+                "sub_expected": "不存在，正负两侧的一阶矩积分都发散",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3123,10 +3123,10 @@
                 "prompt_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0-0) = 0$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减去 $F(0-0) = 0$（保留 $X=0$ 的跳跃概率 $0.3$）",
-                  "减去 $F(0) = 0.3$"
+                  "减 $F(0^-)$，保留零点的跳跃概率",
+                  "减 $F(0)$，连零点的跳跃概率一起扣除"
                 ],
-                "sub_expected": "减去 $F(0-0) = 0$（保留 $X=0$ 的跳跃概率 $0.3$）",
+                "sub_expected": "减 $F(0^-)$，保留零点的跳跃概率",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3427,10 +3427,10 @@
                 "prompt_zh": "指数分布无记忆性表明，在已知已工作 $100$ 小时的条件下，剩余寿命分布与全新元件相比？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全相同（依然服从 $\\text{Exp}(\\lambda)$）",
-                  "寿命减半"
+                  "分布不变，剩余寿命仍服从原参数的指数分布",
+                  "分布改变，剩余寿命的均值降为原来的一半"
                 ],
-                "sub_expected": "完全相同（依然服从 $\\text{Exp}(\\lambda)$）",
+                "sub_expected": "分布不变，剩余寿命仍服从原参数的指数分布",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4435,14 +4435,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果仅凭直觉用期望 $np$ 四舍五入，是否总能得到正确的最可能次数？",
-              "prompt_zh": "如果仅凭直觉用期望 $np$ 四舍五入，是否总能得到正确的最可能次数？",
+              "text_zh": "对 $0<p<1$ 的二项分布，怎样准确判断最可能次数，包括是否出现两个并列众数？",
+              "prompt_zh": "对 $0<p<1$ 的二项分布，怎样准确判断最可能次数，包括是否出现两个并列众数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定。必须严格用判据 $(n+1)p$（含 $+1$）判定单峰或双峰。",
-                "总能得到正确结果"
+                "检查 $(n+1)p$ 的整数部分以及它是否为整数",
+                "把 $np$ 四舍五入到整数就总能确定唯一众数"
               ],
-              "sub_expected": "不一定。必须严格用判据 $(n+1)p$（含 $+1$）判定单峰或双峰。",
+              "sub_expected": "检查 $(n+1)p$ 的整数部分以及它是否为整数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4523,10 +4523,10 @@
                 "prompt_zh": "若二项分布的相邻概率之比恰为一，两项的差是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一，错将位置差当作概率差",
-                  "零，相邻两项概率相等"
+                  "一，相邻取值的间隔就等于相邻概率之差",
+                  "零，比值为一意味着两个正概率相等"
                 ],
-                "sub_expected": "零，相邻两项概率相等",
+                "sub_expected": "零，比值为一意味着两个正概率相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5508,10 +5508,10 @@
               "prompt_zh": "计算累积概率 $P(Y \\le 1)$ 时，必须累加哪几个单点取值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$k = 0$ 与 $k = 1$ 两项之和（$e^{-\\lambda} + \\lambda e^{-\\lambda}$，切勿漏掉 $k = 0$ 项）",
-                "只算 $k = 1$ 一项"
+                "累加 $Y=0$ 与 $Y=1$ 的两个概率",
+                "只计算 $Y=1$ 的单点概率"
               ],
-              "sub_expected": "$k = 0$ 与 $k = 1$ 两项之和（$e^{-\\lambda} + \\lambda e^{-\\lambda}$，切勿漏掉 $k = 0$ 项）",
+              "sub_expected": "累加 $Y=0$ 与 $Y=1$ 的两个概率",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6601,14 +6601,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "事件 $\\{X \\ge {m}\\}$ 与 $\\{X > {m}\\}$ 的尾部概率分别是？",
-              "prompt_zh": "事件 $\\{X \\ge {m}\\}$ 与 $\\{X > {m}\\}$ 的尾部概率分别是？",
+              "text_zh": "令 $q=1-p$，首次成功的试验序号为 $X$。对正整数 $m$，$P(X\\ge m)$ 与 $P(X>m)$ 依次是多少？",
+              "prompt_zh": "令 $q=1-p$，首次成功的试验序号为 $X$。对正整数 $m$，$P(X\\ge m)$ 与 $P(X>m)$ 依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$（差一次幂）",
-                "两者相等"
+                "依次为 $q^{m-1}$、$q^m$，前者少要求一次失败",
+                "依次为 $q^m$、$q^{m+1}$，前者要求前 $m$ 次都失败"
               ],
-              "sub_expected": "$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$（差一次幂）",
+              "sub_expected": "依次为 $q^{m-1}$、$q^m$，前者少要求一次失败",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6648,10 +6648,10 @@
               "prompt_zh": "如果某外文教材把几何分布定义为“首次成功前的失败次数”$Y = X - 1$（从 $0$ 起步），则 $E(Y)$ 与 $E(X)$ 差多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(X) = 1/p$，而 $E(Y) = (1-p)/p = E(X) - 1$（解题务必先看清从 $1$ 还是 $0$ 起步）",
-                "两者相等"
+                "$E(Y)=E(X)-1$，只去掉最后的成功当次",
+                "$E(Y)=E(X)$，两种计数在同一次试验结束"
               ],
-              "sub_expected": "$E(X) = 1/p$，而 $E(Y) = (1-p)/p = E(X) - 1$（解题务必先看清从 $1$ 还是 $0$ 起步）",
+              "sub_expected": "$E(Y)=E(X)-1$，只去掉最后的成功当次",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6732,10 +6732,10 @@
                 "prompt_zh": "区间 $2 < X \\le 4$ 具体包含哪些整数取值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$X = 3$ 与 $X = 4$（不含 $X = 2$）",
-                  "$X = 2, 3, 4$"
+                  "只含三和四，左端为开端点",
+                  "含二、三和四，两端都计入"
                 ],
-                "sub_expected": "$X = 3$ 与 $X = 4$（不含 $X = 2$）",
+                "sub_expected": "只含三和四，左端为开端点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7078,10 +7078,10 @@
                 "prompt_zh": "该超几何分布的数学期望 $E(X) = n\\frac{M}{N}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4 \\times \\frac{5}{10} = 2$（期望与二项分布相同，方差不同）",
-                  "$2.5$"
+                  "$4\\cdot5/10=2$，按抽取次数计算",
+                  "$5\\cdot5/10=2.5$，按总体中目标个数计算"
                 ],
-                "sub_expected": "$4 \\times \\frac{5}{10} = 2$（期望与二项分布相同，方差不同）",
+                "sub_expected": "$4\\cdot5/10=2$，按抽取次数计算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7642,14 +7642,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "连续型随机变量在单点处的概率 $P(X = 1/2)$ 等于？",
-              "prompt_zh": "连续型随机变量在单点处的概率 $P(X = 1/2)$ 等于？",
+              "text_zh": "对题设具有密度 $f$ 的连续型随机变量，如何计算 $P(X=1/2)$？",
+              "prompt_zh": "对题设具有密度 $f$ 的连续型随机变量，如何计算 $P(X=1/2)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（因此 $P(X > 1/2) = P(X \\ge 1/2)$）",
-                "$f(1/2)$"
+                "概率为零，单点上的密度积分为零",
+                "概率为 $f(1/2)$，等于该点的密度高度"
               ],
-              "sub_expected": "$0$（因此 $P(X > 1/2) = P(X \\ge 1/2)$）",
+              "sub_expected": "概率为零，单点上的密度积分为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7941,14 +7941,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于连续型随机变量，$P(X = {mid})$ 与密度函数值 $f({mid})$ 的关系是？",
-              "prompt_zh": "对于连续型随机变量，$P(X = {mid})$ 与密度函数值 $f({mid})$ 的关系是？",
+              "text_zh": "对题给密度 $f(x)=cx$，在支撑区间中点处，单点概率与密度高度各是多少？",
+              "prompt_zh": "对题给密度 $f(x)=cx$，在支撑区间中点处，单点概率与密度高度各是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X = {mid}) = 0$，绝不等于 $f({mid}) = \\frac{1}{{b}}$。（密度值甚至可以大于 $1$）",
-                "$P(X = {mid}) = f({mid})$"
+                "单点概率为零，密度高度为 $1/{b}$",
+                "单点概率与密度高度均为 $1/{b}$"
               ],
-              "sub_expected": "$P(X = {mid}) = 0$，绝不等于 $f({mid}) = \\frac{1}{{b}}$。（密度值甚至可以大于 $1$）",
+              "sub_expected": "单点概率为零，密度高度为 $1/{b}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8324,14 +8324,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "求中位数 $m$ 应解方程 $F(m) = ?$。",
-                "prompt_zh": "求中位数 $m$ 应解方程 $F(m) = ?$。",
+                "text_zh": "对本题的连续分布，中位数将概率平分，应满足哪条方程？",
+                "prompt_zh": "对本题的连续分布，中位数将概率平分，应满足哪条方程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(m) = 1/2$（中位数左右概率各占 $50\\%$）",
+                  "$F(m) = 1/2$",
                   "$F(m) = E(X)$"
                 ],
-                "sub_expected": "$F(m) = 1/2$（中位数左右概率各占 $50\\%$）",
+                "sub_expected": "$F(m) = 1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8503,14 +8503,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若需求区间概率 $P({a} - 2 < X < {mid})$（左端点超出了支撑域左界 $\\textstyle {a}$），实际有效截断区间是？",
-              "prompt_zh": "若需求区间概率 $P({a} - 2 < X < {mid})$（左端点超出了支撑域左界 $\\textstyle {a}$），实际有效截断区间是？",
+              "text_zh": "将所求区间的左端移到均匀分布下界左侧两个单位，右端保持不动。密度积分应从哪里开始计入有效长度？",
+              "prompt_zh": "将所求区间的左端移到均匀分布下界左侧两个单位，右端保持不动。密度积分应从哪里开始计入有效长度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$({a},\\ {mid})$（区间必须先与支撑域 $({a}, {b})$ 取交集。绝不能算出超过 $1$ 的概率）",
-                "$({a} - 2,\\ {mid})$"
+                "从原支撑区间的左端开始，左侧密度为零",
+                "从平移后的左端开始，左侧沿用区间内的常密度"
               ],
-              "sub_expected": "$({a},\\ {mid})$（区间必须先与支撑域 $({a}, {b})$ 取交集。绝不能算出超过 $1$ 的概率）",
+              "sub_expected": "从原支撑区间的左端开始，左侧密度为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10972,10 +10972,10 @@
               "prompt_zh": "若已知 $P(X \\le x_1) = 1 - \\Phi(1)$，利用对称性 $\\Phi(-z) = 1 - \\Phi(z)$，标准化值 $z_1$ 应取 $+1$ 还是 $-1$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（左侧小概率对应负的 $z$ 值）",
-                "$+1$"
+                "$-1$，左尾概率小于一半",
+                "$+1$，左尾概率大于一半"
               ],
-              "sub_expected": "$-1$（左侧小概率对应负的 $z$ 值）",
+              "sub_expected": "$-1$，左尾概率小于一半",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11286,10 +11286,10 @@
               "prompt_zh": "若要算双侧尾部概率 $P(|Z| > {z})$，其精确公式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$（两尾合计为单尾的 $2$ 倍）",
+                "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$",
                 "$1 - \\Phi({z})$"
               ],
-              "sub_expected": "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$（两尾合计为单尾的 $2$ 倍）",
+              "sub_expected": "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12052,10 +12052,10 @@
               "prompt_zh": "上侧 $\\alpha$ 分位数 $z_{\\alpha}$ 与对称下侧分位数 $z_{1 - \\alpha}$ 满足什么精确恒等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$z_{1 - \\alpha} = -z_{\\alpha}$（标准正态关于 $0$ 对称）",
+                "$z_{1 - \\alpha} = -z_{\\alpha}$",
                 "$z_{1 - \\alpha} = 1 - z_{\\alpha}$"
               ],
-              "sub_expected": "$z_{1 - \\alpha} = -z_{\\alpha}$（标准正态关于 $0$ 对称）",
+              "sub_expected": "$z_{1 - \\alpha} = -z_{\\alpha}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13915,10 +13915,10 @@
               "prompt_zh": "当 $y = {c}$ 时，$F_Y({c})$ 的精确取值等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（因为事件 $Y = \\min(X, {c}) \\le {c}$ 是必然事件）",
-                "$\\textstyle {w1}$"
+                "为一，上限处已包含全部赔偿额",
+                "为 ${c}/{b}$，只计连续部分的累计概率"
               ],
-              "sub_expected": "$1$（因为事件 $Y = \\min(X, {c}) \\le {c}$ 是必然事件）",
+              "sub_expected": "为一，上限处已包含全部赔偿额",
               "sub_checker": "check_closed_choice"
             },
             {

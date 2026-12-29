@@ -693,10 +693,10 @@
                 "prompt_zh": "用自然语言描述事件 $\\overline{A} \\cup \\overline{B}$ 是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$A, B$ 中至少有一个不发生（即不都发生）",
-                  "$A, B$ 都不发生"
+                  "至少有一个事件不发生，允许两个都不发生",
+                  "两个事件都不发生，排除只发生一个的情形"
                 ],
-                "sub_expected": "$A, B$ 中至少有一个不发生（即不都发生）",
+                "sub_expected": "至少有一个事件不发生，允许两个都不发生",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -870,14 +870,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "事件“$A, B$ 至少有一个发生”与“$A, B$ 恰有一个发生”的集合差集是什么？",
-              "prompt_zh": "事件“$A, B$ 至少有一个发生”与“$A, B$ 恰有一个发生”的集合差集是什么？",
+              "text_zh": "在 $A,B$ 至少有一个发生的情形中，去掉恰有一个发生的情形，还剩下什么？",
+              "prompt_zh": "在 $A,B$ 至少有一个发生的情形中，去掉恰有一个发生的情形，还剩下什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AB$（两者同时发生）",
-                "$\\overline{A}\\,\\overline{B}$"
+                "$A\\cap B$，两个事件都发生",
+                "$\\overline A\\cap\\overline B$，两个事件都不发生"
               ],
-              "sub_expected": "$AB$（两者同时发生）",
+              "sub_expected": "$A\\cap B$，两个事件都发生",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -966,10 +966,10 @@
               "prompt_zh": "自然语言“$A, B$ 至多有一个发生”对应的集合表达式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$（对立事件为“全发生”$AB$）",
+                "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$",
                 "$A\\overline{B} \\cup \\overline{A}B$"
               ],
-              "sub_expected": "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$（对立事件为“全发生”$AB$）",
+              "sub_expected": "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1050,10 +1050,10 @@
                 "prompt_zh": "“$A, B$ 至多有一个发生”是否包含“$A, B$ 都不发生”？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含。（$0$ 个发生满足“至多 $1$ 个”）",
-                  "不包含"
+                  "包含，零个也满足发生个数不超过一",
+                  "不包含，发生个数只能等于一"
                 ],
-                "sub_expected": "包含。（$0$ 个发生满足“至多 $1$ 个”）",
+                "sub_expected": "包含，零个也满足发生个数不超过一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1843,10 +1843,10 @@
                 "prompt_zh": "同时可知 $P(A - B)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（因 $A \\subset B$，$A - B = \\varnothing$）",
-                  "$0.4$"
+                  "为零，因为 $A\\subset B$ 使 $A-B$ 为空集",
+                  "为 $0.4$，用 $P(B)-P(A)$ 计算"
                 ],
-                "sub_expected": "$0$（因 $A \\subset B$，$A - B = \\varnothing$）",
+                "sub_expected": "为零，因为 $A\\subset B$ 使 $A-B$ 为空集",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2488,10 +2488,10 @@
               "prompt_zh": "当且仅当 $A, B$ 满足什么关系时，$P(A - B)$ 恰好等于 $P(A)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(AB) = 0$（如 $A, B$ 互斥）",
-                "$A, B$ 相互独立"
+                "$P(A\\cap B)=0$，从 $A$ 中扣除的部分概率为零",
+                "$P(A\\cap B)=P(A)P(B)$，两事件相互独立"
               ],
-              "sub_expected": "$P(AB) = 0$（如 $A, B$ 互斥）",
+              "sub_expected": "$P(A\\cap B)=0$，从 $A$ 中扣除的部分概率为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3144,10 +3144,10 @@
               "prompt_zh": "由此可见，当 $P(A) = {a},\\ P(B) = {b}$ 时，事件 $A$ 与 $B$ 有可能互不相容吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不可能。（若互斥则 $P(A\\cup B) = {a}+{b} > 1$ 违背规范性公理）",
-                "可能互斥"
+                "不可能，若互斥则并事件的概率会大于一",
+                "可以，只要两个边缘概率都没有超过一"
               ],
-              "sub_expected": "绝对不可能。（若互斥则 $P(A\\cup B) = {a}+{b} > 1$ 违背规范性公理）",
+              "sub_expected": "不可能，若互斥则并事件的概率会大于一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4658,14 +4658,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "当 $n = k$ 时，对立事件「至少有 $1$ 个盒子为空」的概率等于？",
-              "prompt_zh": "当 $n = k$ 时，对立事件「至少有 $1$ 个盒子为空」的概率等于？",
+              "text_zh": "将 $n$ 个有标号的球独立等可能投入 $n$ 个不同盒子。哪一公式对任意正整数 $n$ 都给出至少一盒为空的概率？可用 $n=2,3$ 分别检验。",
+              "prompt_zh": "将 $n$ 个有标号的球独立等可能投入 $n$ 个不同盒子。哪一公式对任意正整数 $n$ 都给出至少一盒为空的概率？可用 $n=2,3$ 分别检验。",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - \\frac{n!}{n^n}$（对立事件补集速算）",
-                "$\\frac{n!}{n^n}$"
+                "$1-n!/n^n$，从所有投放方式中去掉每盒恰有一球的方式",
+                "$n!/n^n$，直接统计每盒恰有一球的方式"
               ],
-              "sub_expected": "$1 - \\frac{n!}{n^n}$（对立事件补集速算）",
+              "sub_expected": "$1-n!/n^n$，从所有投放方式中去掉每盒恰有一球的方式",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6476,10 +6476,10 @@
               "prompt_zh": "若改为“甲等乙最多 $\\textstyle {w}$ 分钟，但乙不等待（即 $0 \\le Y - X \\le {w}$）”，会面概率变为刚才的一半吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是的。（对称地只保留对角线一侧的带状区域，概率为刚才的一半）",
-                "不变"
+                "减半，原对称带只保留一侧，对角线面积为零",
+                "不变，等待时长不变就会保留整个对称带"
               ],
-              "sub_expected": "是的。（对称地只保留对角线一侧的带状区域，概率为刚才的一半）",
+              "sub_expected": "减半，原对称带只保留一侧，对角线面积为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7936,14 +7936,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "下列关于条件概率对立公式的写法中，哪一个恒成立？（注意哪个位置可以取补）",
-              "prompt_zh": "下列关于条件概率对立公式的写法中，哪一个恒成立？（注意哪个位置可以取补）",
+              "text_zh": "假设 $0<P(C)<1$，关于条件概率的补事件，哪一式对任意事件 $A$ 都成立？",
+              "prompt_zh": "假设 $0<P(C)<1$，关于条件概率的补事件，哪一式对任意事件 $A$ 都成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$（对前面的目标事件取补，条件 $C$ 保持不变）",
+                "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$",
                 "$P(A \\mid \\overline{C}) = 1 - P(A \\mid C)$"
               ],
-              "sub_expected": "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$（对前面的目标事件取补，条件 $C$ 保持不变）",
+              "sub_expected": "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9351,10 +9351,10 @@
               "prompt_zh": "若转入的是白球（分支 $W_1$），乙箱红球数与总球数分别变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "红球数保持 $\\textstyle {r2}$，总球数变为 $\\textstyle {n2} + 1$（条件概率 $\\frac{{r2}}{{n2}+1}$）",
-                "总球数仍为 $\\textstyle {n2}$"
+                "红球数不变，总球数增加一",
+                "红球数和总球数都增加一"
               ],
-              "sub_expected": "红球数保持 $\\textstyle {r2}$，总球数变为 $\\textstyle {n2} + 1$（条件概率 $\\frac{{r2}}{{n2}+1}$）",
+              "sub_expected": "红球数不变，总球数增加一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10056,14 +10056,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为何绝不能把后验概率 $P(B_1 \\mid A)$ 错当成已知次品率 $P(A \\mid B_1) = {p1}$？",
-              "prompt_zh": "为何绝不能把后验概率 $P(B_1 \\mid A)$ 错当成已知次品率 $P(A \\mid B_1) = {p1}$？",
+              "text_zh": "已知抽到的产品为次品，所求的甲厂来源概率应以哪一组产品作为条件范围？",
+              "prompt_zh": "已知抽到的产品为次品，所求的甲厂来源概率应以哪一组产品作为条件范围？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两者条件与目标完全颠倒（逆向概率混淆）：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂”。",
-                "两者数值必然相等"
+                "所有次品，以 $P(A)$ 作分母",
+                "所有甲厂产品，以 $P(B_1)$ 作分母"
               ],
-              "sub_expected": "两者条件与目标完全颠倒（逆向概率混淆）：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂”。",
+              "sub_expected": "所有次品，以 $P(A)$ 作分母",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13508,14 +13508,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若误以为命中率 $1/3$ 射 $3$ 次就必然 $3\\times(1/3)=1$ 必中，犯了什么错？",
-                "prompt_zh": "若误以为命中率 $1/3$ 射 $3$ 次就必然 $3\\times(1/3)=1$ 必中，犯了什么错？",
+                "text_zh": "独立射击三次，每次命中率为 $1/3$，计算 $3\\cdot(1/3)$ 得到的是什么？",
+                "prompt_zh": "独立射击三次，每次命中率为 $1/3$，计算 $3\\cdot(1/3)$ 得到的是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "混淆了独立事件的并集概率与互斥事件加法（实际 $3$ 次至少中一次仅 $1-(2/3)^3 = 19/27$）",
-                  "没有错"
+                  "命中次数的期望，可用指示变量求和",
+                  "至少命中一次的概率，可将三次命中事件直接相加"
                 ],
-                "sub_expected": "混淆了独立事件的并集概率与互斥事件加法（实际 $3$ 次至少中一次仅 $1-(2/3)^3 = 19/27$）",
+                "sub_expected": "命中次数的期望，可用指示变量求和",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15109,10 +15109,10 @@
                 "prompt_zh": "若不限定哪方胜出，仅问“五局三胜制打满 5 局”的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只需前 4 局战成 $2:2$，概率为 $\\binom{4}{2}(1/2)^4 = 3/8$（第 5 局谁赢都行）",
-                  "$3/16$"
+                  "$3/8$，只要求前四局打平",
+                  "$3/16$，前四局打平后还要指定某方赢下第五局"
                 ],
-                "sub_expected": "只需前 4 局战成 $2:2$，概率为 $\\binom{4}{2}(1/2)^4 = 3/8$（第 5 局谁赢都行）",
+                "sub_expected": "$3/8$，只要求前四局打平",
                 "sub_checker": "check_closed_choice"
               },
               {

@@ -2095,14 +2095,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在不等距直方图中，决定某一组频率大小的是矩形的高度还是面积？",
-              "prompt_zh": "在不等距直方图中，决定某一组频率大小的是矩形的高度还是面积？",
+              "text_zh": "对不等组距、纵轴为频率密度的直方图，组频率应怎样读取？",
+              "prompt_zh": "对不等组距、纵轴为频率密度的直方图，组频率应怎样读取？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "面积（高度 $\\times$ 组宽。所有矩形面积总和恒等于 $1$）",
-                "高度"
+                "取矩形面积，即高度乘组宽",
+                "直接取高度，忽略组宽的影响"
               ],
-              "sub_expected": "面积（高度 $\\times$ 组宽。所有矩形面积总和恒等于 $1$）",
+              "sub_expected": "取矩形面积，即高度乘组宽",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2941,10 +2941,10 @@
                 "prompt_zh": "这 $10$ 个观测值的整体中位数 $\\mathrm{Median}$ 是第 $5$ 个数 $22$ 与第 $6$ 个数 $25$ 的平均，等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$23.5$（绝不是 $22.5$）",
-                  "$22.5$"
+                  "$(22+25)/2=23.5$",
+                  "$22+0.5=22.5$"
                 ],
-                "sub_expected": "$23.5$（绝不是 $22.5$）",
+                "sub_expected": "$(22+25)/2=23.5$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3129,14 +3129,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "箱线图上下两条须线（whiskers）的末端应画到哪里？",
-              "prompt_zh": "箱线图上下两条须线（whiskers）的末端应画到哪里？",
+              "text_zh": "按用 $1.5$ 倍四分位距设定内围栏 $[L,U]$ 的箱线图规则，两端须线延伸到哪里？",
+              "prompt_zh": "按用 $1.5$ 倍四分位距设定内围栏 $[L,U]$ 的箱线图规则，两端须线延伸到哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值（而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身）",
-                "总是直接连到包含离群点在内的全部样本最小值与最大值"
+                "各自延伸到围栏范围内最小和最大的实际观测值",
+                "总是延伸到两个围栏数值，即使那里没有观测值"
               ],
-              "sub_expected": "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值（而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身）",
+              "sub_expected": "各自延伸到围栏范围内最小和最大的实际观测值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3176,10 +3176,10 @@
               "prompt_zh": "箱线图矩形箱体内部的那条粗横线代表样本中位数还是样本均值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本中位数（箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$）",
-                "样本均值"
+                "表示中位数，将按大小排列的样本分成两半",
+                "表示算术均值，用观测值总和除以个数"
               ],
-              "sub_expected": "样本中位数（箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$）",
+              "sub_expected": "表示中位数，将按大小排列的样本分成两半",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7190,14 +7190,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若独立卡方相减 $X - Y$，它还服从卡方分布吗？",
-              "prompt_zh": "若独立卡方相减 $X - Y$，它还服从卡方分布吗？",
+              "text_zh": "两个相互独立且自由度为正的卡方变量相减，差还服从卡方分布吗？",
+              "prompt_zh": "两个相互独立且自由度为正的卡方变量相减，差还服从卡方分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从。（卡方仅取非负值，且可加性仅对加法成立）",
-                "服从 $\\chi^2(|{n1}-{n2}|)$"
+                "不服从，差有正概率取负值",
+                "仍服从，自由度取两个自由度之差的绝对值"
               ],
-              "sub_expected": "不服从。（卡方仅取非负值，且可加性仅对加法成立）",
+              "sub_expected": "不服从，差有正概率取负值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7321,10 +7321,10 @@
                 "prompt_zh": "若样本改为 $N(1, 4)$（均值非零），则 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - 1)^2$ 才服从 $\\chi^2(4)$，而 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - \\bar{X})^2$ 服从？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\chi^2(3)$（样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度）",
-                  "$\\chi^2(4)$"
+                  "$\\chi^2(3)$，残差和为零带来一个约束",
+                  "$\\chi^2(4)$，四个残差仍然相互独立"
                 ],
-                "sub_expected": "$\\chi^2(3)$（样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度）",
+                "sub_expected": "$\\chi^2(3)$，残差和为零带来一个约束",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7934,14 +7934,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "当自由度 $n$ 很大时（如 $n = 50$），由中心极限定理 $\\chi^2(n)$ 可近似为哪一正态分布？",
-              "prompt_zh": "当自由度 $n$ 很大时（如 $n = 50$），由中心极限定理 $\\chi^2(n)$ 可近似为哪一正态分布？",
+              "text_zh": "当自由度 $n$ 很大时，按中心极限定理近似 $\\chi^2(n)$，若正态分布的第二个参数表示方差，应如何写？",
+              "prompt_zh": "当自由度 $n$ 很大时，按中心极限定理近似 $\\chi^2(n)$，若正态分布的第二个参数表示方差，应如何写？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$N(n,\\ 2n)$（因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和）",
+                "$N(n,\\ 2n)$",
                 "$N(n,\\ n)$"
               ],
-              "sub_expected": "$N(n,\\ 2n)$（因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和）",
+              "sub_expected": "$N(n,\\ 2n)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9078,10 +9078,10 @@
               "prompt_zh": "此 $t({k})$ 分布在 $\\textstyle {k} \\ge 2$ 时的数学期望 $E(T)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在）",
-                "不存在"
+                "期望为零，绝对一阶矩有限且分布关于零对称",
+                "期望不存在，所有自由度的 $t$ 分布都没有期望"
               ],
-              "sub_expected": "$0$（关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在）",
+              "sub_expected": "期望为零，绝对一阶矩有限且分布关于零对称",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9778,10 +9778,10 @@
               "prompt_zh": "如果 $X \\sim F(3, 8)$，那么 $1/X$ 服从哪一个 $F$ 分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(8, 3)$（分子分母自由度必须对调）",
-                "仍服从 $F(3, 8)$"
+                "$F(8,3)$，自由度随分子分母一并对调",
+                "$F(3,8)$，取倒数不会改变自由度顺序"
               ],
-              "sub_expected": "$F(8, 3)$（分子分母自由度必须对调）",
+              "sub_expected": "$F(8,3)$，自由度随分子分母一并对调",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9817,14 +9817,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "利用 $T^2 \\sim F(1, {n})$，上 $\\alpha$ 分位数 $F_{\\alpha}(1, {n})$ 与 $t$ 分布双侧上 $\\alpha/2$ 分位数 $t_{\\alpha/2}({n})$ 满足什么精确关系？",
-              "prompt_zh": "利用 $T^2 \\sim F(1, {n})$，上 $\\alpha$ 分位数 $F_{\\alpha}(1, {n})$ 与 $t$ 分布双侧上 $\\alpha/2$ 分位数 $t_{\\alpha/2}({n})$ 满足什么精确关系？",
+              "text_zh": "设 $T\\sim t(n)$，$0<\\alpha<1$，分位数下标均表示上尾概率。由 $T^2\\sim F(1,n)$ 可推出哪一条恒等式？",
+              "prompt_zh": "设 $T\\sim t(n)$，$0<\\alpha<1$，分位数下标均表示上尾概率。由 $T^2\\sim F(1,n)$ 可推出哪一条恒等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$（切忌把下标 $\\alpha/2$ 写成 $\\alpha$）",
-                "$F_{\\alpha}(1, {n}) = [t_{\\alpha}({n})]^2$"
+                "$F_\\alpha(1,n)=[t_{\\alpha/2}(n)]^2$",
+                "$F_\\alpha(1,n)=[t_\\alpha(n)]^2$"
               ],
-              "sub_expected": "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$（切忌把下标 $\\alpha/2$ 写成 $\\alpha$）",
+              "sub_expected": "$F_\\alpha(1,n)=[t_{\\alpha/2}(n)]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10971,14 +10971,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "因为 $t(15)$ 关于 $0$ 轴对称，左尾面积 $0.025$ 的分位点必落在 $0$ 的左侧还是右侧？",
-                "prompt_zh": "因为 $t(15)$ 关于 $0$ 轴对称，左尾面积 $0.025$ 的分位点必落在 $0$ 的左侧还是右侧？",
+                "text_zh": "设 $t_\\alpha(15)$ 表示上尾概率为 $\\alpha$ 的分位点。左尾概率为 $0.025$ 的分位点如何表示？",
+                "prompt_zh": "设 $t_\\alpha(15)$ 表示上尾概率为 $\\alpha$ 的分位点。左尾概率为 $0.025$ 的分位点如何表示？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "左侧（负数 $-t_{0.025}(15)$）",
-                  "右侧（正数）"
+                  "$-t_{0.025}(15)$，位于零的左侧",
+                  "$t_{0.025}(15)$，位于零的右侧"
                 ],
-                "sub_expected": "左侧（负数 $-t_{0.025}(15)$）",
+                "sub_expected": "$-t_{0.025}(15)$，位于零的左侧",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12037,10 +12037,10 @@
               "prompt_zh": "因为 $\\bar{X} \\perp S^2$，将 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}} \\sim N(0,1)$ 除以 $\\sqrt{\\frac{(n-1)S^2/\\sigma^2}{n-1}}$ 消去未知 $\\sigma$ 得到的枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$ 精确服从？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t(n - 1)$（自由度为 $n - 1$，而非 $n$）",
+                "$t(n - 1)$",
                 "$t(n)$"
               ],
-              "sub_expected": "$t(n - 1)$（自由度为 $n - 1$，而非 $n$）",
+              "sub_expected": "$t(n - 1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13498,10 +13498,10 @@
               "prompt_zh": "随后拼装的双样本等方差 $t$ 枢轴量 $\\frac{(\\bar{X}-\\bar{Y}) - (\\mu_1-\\mu_2)}{S_w \\sqrt{\\frac{1}{n_1} + \\frac{1}{n_2}}}$ 精确服从？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t(n_1 + n_2 - 2)$（自由度为 $\\textstyle {df}$）",
+                "$t(n_1 + n_2 - 2)$",
                 "$t(n_1 + n_2)$"
               ],
-              "sub_expected": "$t(n_1 + n_2 - 2)$（自由度为 $\\textstyle {df}$）",
+              "sub_expected": "$t(n_1 + n_2 - 2)$",
               "sub_checker": "check_closed_choice"
             },
             {

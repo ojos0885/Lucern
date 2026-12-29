@@ -522,10 +522,10 @@
               "prompt_zh": "若题目改为不放回抽样，则第二次在第一次摸到红球条件下摸到红球的概率变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{r} - 1}{{r} + {b} - 1}$（总数与红球数均减 $1$）",
+                "$\\frac{{r} - 1}{{r} + {b} - 1}$",
                 "仍是 $\\frac{{r}}{{r} + {b}}$"
               ],
-              "sub_expected": "$\\frac{{r} - 1}{{r} + {b} - 1}$（总数与红球数均减 $1$）",
+              "sub_expected": "$\\frac{{r} - 1}{{r} + {b} - 1}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -848,10 +848,10 @@
               "prompt_zh": "四个单元格概率之和 $\\textstyle {a}+{b}+{c}+{d}$ 必须恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（联合分布律规范性）",
-                "不确定"
+                "为一，四个格子构成完整且互斥的划分",
+                "不确定，还需知道两个变量是否独立"
               ],
-              "sub_expected": "$1$（联合分布律规范性）",
+              "sub_expected": "为一，四个格子构成完整且互斥的划分",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2518,10 +2518,10 @@
                 "prompt_zh": "仅凭两个边缘分布 $P_X, P_Y$，能否唯一反推出联合分布表 $P_{XY}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能。（除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$）",
-                  "总能唯一反推"
+                  "一般不能，行和列的总和未必能确定各个单元格",
+                  "总能，将对应的两个边缘概率相乘即可"
                 ],
-                "sub_expected": "一般不能。（除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$）",
+                "sub_expected": "一般不能，行和列的总和未必能确定各个单元格",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3447,10 +3447,10 @@
               "prompt_zh": "在此矩形域联合密度 $f(x,y) = cxy$ 下，$X$ 与 $Y$ 相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立。（矩形支撑域 + 密度可因子分解为 $g(x)h(y)$）",
-                "不独立"
+                "独立，整个矩形上的密度可以分离成两个单变量因子，域外取零",
+                "不独立，密度中同时出现两个坐标就表示相依"
               ],
-              "sub_expected": "相互独立。（矩形支撑域 + 密度可因子分解为 $g(x)h(y)$）",
+              "sub_expected": "独立，整个矩形上的密度可以分离成两个单变量因子，域外取零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3702,14 +3702,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为何此处 $P(Y < X)$ 不等于 $1/2$？",
-              "prompt_zh": "为何此处 $P(Y < X)$ 不等于 $1/2$？",
+              "text_zh": "题给矩形中纵边长大于横边长，直线 $y=x$ 能否把均匀分布的概率平分？",
+              "prompt_zh": "题给矩形中纵边长大于横边长，直线 $y=x$ 能否把均匀分布的概率平分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩形不是正方形（$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积）",
-                "因为算错了积分限"
+                "不能，直线在上边界下方先到达右边，线下区域较小",
+                "能够，过左下角且斜率为一的直线必然是矩形对角线"
               ],
-              "sub_expected": "矩形不是正方形（$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积）",
+              "sub_expected": "不能，直线在上边界下方先到达右边，线下区域较小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4003,14 +4003,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把点落入小圆的概率误算成半径比 $\\textstyle {r}/{R} = {w1}$，犯了什么维度错觉？",
-              "prompt_zh": "若把点落入小圆的概率误算成半径比 $\\textstyle {r}/{R} = {w1}$，犯了什么维度错觉？",
+              "text_zh": "在大圆盘内均匀取点，落入其中一个较小同心圆盘的概率应按什么比例计算？",
+              "prompt_zh": "在大圆盘内均匀取点，落入其中一个较小同心圆盘的概率应按什么比例计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "把二维面积比错当成了一维长度比（二维几何概型必须按面积度量）",
-                "半径比与面积比等价"
+                "按面积之比，取半径比的平方",
+                "按径向长度之比，直接取半径比"
               ],
-              "sub_expected": "把二维面积比错当成了一维长度比（二维几何概型必须按面积度量）",
+              "sub_expected": "按面积之比，取半径比的平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4476,10 +4476,10 @@
                 "prompt_zh": "如果区域是整个单位圆盘 $x^2 + y^2 \\le 1$，则常数 $c$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$（即 $c = 2/\\pi$）",
-                  "$4$ 倍"
+                  "变为原来的四分之一，归一前的积分增至四倍",
+                  "变为原来的四倍，归一常数随角度范围同比增大"
                 ],
-                "sub_expected": "$1/4$（即 $c = 2/\\pi$）",
+                "sub_expected": "变为原来的四分之一，归一前的积分增至四倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5043,10 +5043,10 @@
               "prompt_zh": "同理对固定 $y \\in (0, {a})$ 水平切片求 $f_Y(y) = \\int_0^y \\frac{2}{{a}^2}\\,dx$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{2y}{{a}^2}$（随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减）",
+                "$\\frac{2y}{{a}^2}$",
                 "$\\frac{2({a}-y)}{{a}^2}$"
               ],
-              "sub_expected": "$\\frac{2y}{{a}^2}$（随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减）",
+              "sub_expected": "$\\frac{2y}{{a}^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6146,10 +6146,10 @@
               "prompt_zh": "若题目改成求 $P(X = 0 \\mid Y = 1)$，分母应改为哪一个边缘概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "列边缘 $P(Y = 1)$（谁在竖线后面作条件，就除以谁的边缘概率）",
-                "仍是行边缘 $P(X = 0)$"
+                "$P(Y=1)$，先限制到 $Y=1$ 所在的列",
+                "$P(X=0)$，先限制到 $X=0$ 所在的行"
               ],
-              "sub_expected": "列边缘 $P(Y = 1)$（谁在竖线后面作条件，就除以谁的边缘概率）",
+              "sub_expected": "$P(Y=1)$，先限制到 $Y=1$ 所在的列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7992,10 +7992,10 @@
               "prompt_zh": "给定 $X = {a}/2$ 时，$Y$ 的合法取值区间（支撑域）还是 $(0, {a})$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是。受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$（切忌下限错写 $0$）",
-                "仍是 $(0, {a})$"
+                "取 $({a}/2,{a})$，下界跟随已给定的横坐标",
+                "取 $(0,{a})$，仍沿用边缘密度的范围"
               ],
-              "sub_expected": "不是。受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$（切忌下限错写 $0$）",
+              "sub_expected": "取 $({a}/2,{a})$，下界跟随已给定的横坐标",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8119,10 +8119,10 @@
                 "prompt_zh": "该条件密度的自变量支撑区间是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0 < x < 1/2$（因为 $0 < x < y = 1/2$）",
+                  "$0 < x < 1/2$",
                   "$0 < x < 1$"
                 ],
-                "sub_expected": "$0 < x < 1/2$（因为 $0 < x < y = 1/2$）",
+                "sub_expected": "$0 < x < 1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9143,14 +9143,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由此可知该二维正态分布的 $\\sigma_1^2$ 等于 $\\frac{1}{{c1}}$ 还是 $\\frac{1}{{c1}(1 - \\rho^2)}$？",
-              "prompt_zh": "由此可知该二维正态分布的 $\\sigma_1^2$ 等于 $\\frac{1}{{c1}}$ 还是 $\\frac{1}{{c1}(1 - \\rho^2)}$？",
+              "text_zh": "若把精度矩阵左上元素记为 $A$，在 $|\\rho|<1$ 的一般二维正态分布中，方差 $\\sigma_1^2$ 应如何表示？",
+              "prompt_zh": "若把精度矩阵左上元素记为 $A$，在 $|\\rho|<1$ 的一般二维正态分布中，方差 $\\sigma_1^2$ 应如何表示？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{{c1}(1 - \\rho^2)}$（绝不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$）",
-                "$\\frac{1}{{c1}}$"
+                "$1/[A(1-\\rho^2)]$",
+                "$1/A$"
               ],
-              "sub_expected": "$\\frac{1}{{c1}(1 - \\rho^2)}$（绝不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$）",
+              "sub_expected": "$1/[A(1-\\rho^2)]$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10292,14 +10292,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "当 $|\\rho| \\to 1$ 时，条件方差趋于多少？",
-              "prompt_zh": "当 $|\\rho| \\to 1$ 时，条件方差趋于多少？",
+              "text_zh": "保持两个边缘方差不变，让二维正态分布的 $|\\rho|$ 从小于一的一侧趋于一，条件方差的极限是什么？",
+              "prompt_zh": "保持两个边缘方差不变，让二维正态分布的 $|\\rho|$ 从小于一的一侧趋于一，条件方差的极限是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（$Y$ 几乎完全被 $X$ 线性决定）",
-                "$\\textstyle {var2}$"
+                "为零，因子 $1-\\rho^2$ 趋于零",
+                "等于原边缘方差，相关程度不改变条件方差"
               ],
-              "sub_expected": "$0$（$Y$ 几乎完全被 $X$ 线性决定）",
+              "sub_expected": "为零，因子 $1-\\rho^2$ 趋于零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10419,14 +10419,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若已知 $X$ 与 $Y$ 不相关（$\\rho = 0$），则条件期望 $E(Y \\mid X = 5)$ 恒等于？",
-                "prompt_zh": "若已知 $X$ 与 $Y$ 不相关（$\\rho = 0$），则条件期望 $E(Y \\mid X = 5)$ 恒等于？",
+                "text_zh": "对二维联合正态分布，保持边缘分布不变并令 $\\rho=0$，按正态条件分布公式求 $E(Y\\mid X=5)$，应得多少？",
+                "prompt_zh": "对二维联合正态分布，保持边缘分布不变并令 $\\rho=0$，按正态条件分布公式求 $E(Y\\mid X=5)$，应得多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\mu_2 = 2$（在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立）",
-                  "$5$"
+                  "等于 $\\mu_2=2$，此时两变量独立",
+                  "等于五，直接取给定的观测值"
                 ],
-                "sub_expected": "$\\mu_2 = 2$（在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立）",
+                "sub_expected": "等于 $\\mu_2=2$，此时两变量独立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10945,14 +10945,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果改问 $y = 3$ 处的混合密度 $f_Y(3)$，型号一分支的密度值 $f_{Y\\mid 1}(3)$ 是多少？",
-              "prompt_zh": "如果改问 $y = 3$ 处的混合密度 $f_Y(3)$，型号一分支的密度值 $f_{Y\\mid 1}(3)$ 是多少？",
+              "text_zh": "在 $y=3$ 处对型号一的分布函数求导，所得密度是多少？",
+              "prompt_zh": "在 $y=3$ 处对型号一的分布函数求导，所得密度是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$。（因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$）",
-                "$1/2$"
+                "为零，三已超过该分支的寿命上界",
+                "为二分之一，沿用区间内部的密度"
               ],
-              "sub_expected": "$0$。（因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$）",
+              "sub_expected": "为零，三已超过该分支的寿命上界",
               "sub_checker": "check_closed_choice"
             },
             {

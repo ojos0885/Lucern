@@ -1068,14 +1068,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若改求该分布的极大似然估计 $\\hat{\\theta}_{\\text{MLE}}$，公式应为？",
-                "prompt_zh": "若改求该分布的极大似然估计 $\\hat{\\theta}_{\\text{MLE}}$，公式应为？",
+                "text_zh": "若给出来自该分布的全部独立样本且 $0<X_i<1$，参数的极大似然估计公式是什么？",
+                "prompt_zh": "若给出来自该分布的全部独立样本且 $0<X_i<1$，参数的极大似然估计公式是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-\\frac{n}{\\sum \\ln X_i}$（与矩估计 $\\frac{\\bar{X}}{1-\\bar{X}}$ 不同）",
+                  "$-\\frac{n}{\\sum \\ln X_i}$",
                   "$\\frac{\\bar{X}}{1-\\bar{X}}$"
                 ],
-                "sub_expected": "$-\\frac{n}{\\sum \\ln X_i}$（与矩估计 $\\frac{\\bar{X}}{1-\\bar{X}}$ 不同）",
+                "sub_expected": "$-\\frac{n}{\\sum \\ln X_i}$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1597,14 +1597,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对 $U(-\\theta, \\theta)$ 而言，样本二阶矩 $A_2 = \\frac{1}{n}\\sum X_i^2$ 与样本方差 $S^2$ 相比，矩估计按定义使用的是？",
-              "prompt_zh": "对 $U(-\\theta, \\theta)$ 而言，样本二阶矩 $A_2 = \\frac{1}{n}\\sum X_i^2$ 与样本方差 $S^2$ 相比，矩估计按定义使用的是？",
+              "text_zh": "用二阶原点矩匹配 $U(-\\theta,\\theta)$ 的总体矩时，样本侧应使用哪一统计量？",
+              "prompt_zh": "用二阶原点矩匹配 $U(-\\theta,\\theta)$ 的总体矩时，样本侧应使用哪一统计量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A_2 = \\frac{1}{n}\\sum X_i^2$（样本二阶原点矩，除以 $n$ 而非 $n-1$）",
-                "必须除以 $n-1$"
+                "$\\frac1n\\sum_i X_i^2$",
+                "$\\frac1{n-1}\\sum_i (X_i-\\bar X)^2$"
               ],
-              "sub_expected": "$A_2 = \\frac{1}{n}\\sum X_i^2$（样本二阶原点矩，除以 $n$ 而非 $n-1$）",
+              "sub_expected": "$\\frac1n\\sum_i X_i^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1728,10 +1728,10 @@
                 "prompt_zh": "此处均值 $\\mu = 0$ 已知，$A_2 = \\frac{1}{n}\\sum X_i^2$ 的期望 $E(A_2)$ 等于 $\\sigma^2$ 还是 $\\frac{n-1}{n}\\sigma^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恰好等于 $\\sigma^2$（均值已知时除以 $n$ 本身就严格无偏）",
-                  "$\\frac{n-1}{n}\\sigma^2$"
+                  "等于 $\\sigma^2$，每个 $X_i^2$ 的期望都是 $\\sigma^2$",
+                  "等于 $(n-1)\\sigma^2/n$，要扣去估计均值的一个自由度"
                 ],
-                "sub_expected": "恰好等于 $\\sigma^2$（均值已知时除以 $n$ 本身就严格无偏）",
+                "sub_expected": "等于 $\\sigma^2$，每个 $X_i^2$ 的期望都是 $\\sigma^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2296,14 +2296,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么这里方程右侧必须用 $B_2 = \\frac{1}{n}\\sum(X_i - \\bar{X})^2 = A_2 - A_1^2$，而不是样本方差 $S^2 = \\frac{1}{n-1}\\sum(X_i - \\bar{X})^2$？",
-              "prompt_zh": "为什么这里方程右侧必须用 $B_2 = \\frac{1}{n}\\sum(X_i - \\bar{X})^2 = A_2 - A_1^2$，而不是样本方差 $S^2 = \\frac{1}{n-1}\\sum(X_i - \\bar{X})^2$？",
+              "text_zh": "将一阶、二阶原点矩分别用 $A_1,A_2$ 匹配后，代入方差恒等式得到的样本表达式是哪一个？",
+              "prompt_zh": "将一阶、二阶原点矩分别用 $A_1,A_2$ 匹配后，代入方差恒等式得到的样本表达式是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩估计由 $E(X)=A_1,\\ E(X^2)=A_2$ 导出，相减得 $D(X) = A_2 - A_1^2 = B_2$（分母是 $n$，而非 $n-1$）",
-                "两者在矩估计中完全等价"
+                "$A_2-A_1^2$，即用 $n$ 作分母的中心矩",
+                "$n(A_2-A_1^2)/(n-1)$，即无偏样本方差"
               ],
-              "sub_expected": "矩估计由 $E(X)=A_1,\\ E(X^2)=A_2$ 导出，相减得 $D(X) = A_2 - A_1^2 = B_2$（分母是 $n$，而非 $n-1$）",
+              "sub_expected": "$A_2-A_1^2$，即用 $n$ 作分母的中心矩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2427,10 +2427,10 @@
                 "prompt_zh": "若题设只给 $A_1 = 6$ 与样本二阶原点矩 $A_2 = 48$，第一步必须先算什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先算 $B_2 = A_2 - A_1^2 = 48 - 36 = 12$（绝不可拿 $A_2 = 48$ 直接当 $D(X)$）",
-                  "直接拿 $A_2 = 48$ 当 $D(X)$"
+                  "先算 $48-6^2=12$，用二阶中心矩匹配方差",
+                  "取四十八，直接用二阶原点矩匹配方差"
                 ],
-                "sub_expected": "先算 $B_2 = A_2 - A_1^2 = 48 - 36 = 12$（绝不可拿 $A_2 = 48$ 直接当 $D(X)$）",
+                "sub_expected": "先算 $48-6^2=12$，用二阶中心矩匹配方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4891,10 +4891,10 @@
               "prompt_zh": "正态方差的极大似然估计 $\\hat{\\sigma}^2_{\\text{MLE}} = \\frac{1}{n}\\sum(X_i - \\bar{X})^2$ 是无偏估计吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有偏估计。（$E(\\hat{\\sigma}^2_{\\text{MLE}}) = \\frac{n-1}{n}\\sigma^2 < \\sigma^2$，略微低估，但渐近无偏且相合）",
-                "无偏估计"
+                "有偏，期望是 $(n-1)\\sigma^2/n$",
+                "无偏，期望是 $\\sigma^2$"
               ],
-              "sub_expected": "有偏估计。（$E(\\hat{\\sigma}^2_{\\text{MLE}}) = \\frac{n-1}{n}\\sigma^2 < \\sigma^2$，略微低估，但渐近无偏且相合）",
+              "sub_expected": "有偏，期望是 $(n-1)\\sigma^2/n$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5057,14 +5057,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "用对数似然求极值时，把似然乘积 $\\prod f(x_i;\\theta)$ 取对数化成？",
-                "prompt_zh": "用对数似然求极值时，把似然乘积 $\\prod f(x_i;\\theta)$ 取对数化成？",
+                "text_zh": "在似然函数各因子均为正的参数范围内，$\\prod_i f(x_i;\\theta)$ 取对数后是什么？",
+                "prompt_zh": "在似然函数各因子均为正的参数范围内，$\\prod_i f(x_i;\\theta)$ 取对数后是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "求和 $\\sum \\ln f(x_i;\\theta)$（极大方便求导）",
-                  "仍为乘积"
+                  "$\\sum_i\\ln f(x_i;\\theta)$",
+                  "$\\prod_i\\ln f(x_i;\\theta)$"
                 ],
-                "sub_expected": "求和 $\\sum \\ln f(x_i;\\theta)$（极大方便求导）",
+                "sub_expected": "$\\sum_i\\ln f(x_i;\\theta)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5757,14 +5757,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若把 $\\hat{\\mu}_{\\text{MLE}}$ 错算成 $\\ln\\left(\\frac{1}{n}\\sum x_i\\right)$，它比真实 $\\frac{1}{n}\\sum \\ln x_i$ 偏大还是偏小？",
-                "prompt_zh": "若把 $\\hat{\\mu}_{\\text{MLE}}$ 错算成 $\\ln\\left(\\frac{1}{n}\\sum x_i\\right)$，它比真实 $\\frac{1}{n}\\sum \\ln x_i$ 偏大还是偏小？",
+                "text_zh": "对本题四个不全相等的正数，$\\ln\\bar x$ 与 $\\frac1n\\sum_i\\ln x_i$ 的大小关系是什么？",
+                "prompt_zh": "对本题四个不全相等的正数，$\\ln\\bar x$ 与 $\\frac1n\\sum_i\\ln x_i$ 的大小关系是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格偏大。（由琴生不等式 $\\ln(\\bar{x}) \\ge \\overline{\\ln x}$）",
-                  "相等"
+                  "前者更大，对数函数严格凹且样本并不全相等",
+                  "两者相等，对数运算与算术平均可以交换"
                 ],
-                "sub_expected": "严格偏大。（由琴生不等式 $\\ln(\\bar{x}) \\ge \\overline{\\ln x}$）",
+                "sub_expected": "前者更大，对数函数严格凹且样本并不全相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9365,14 +9365,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "最优最小方差无偏线性组合 $c_1^* S_1^2 + c_2^* S_2^2$ 恰好就是哪一个熟知统计量？",
-              "prompt_zh": "最优最小方差无偏线性组合 $c_1^* S_1^2 + c_2^* S_2^2$ 恰好就是哪一个熟知统计量？",
+              "text_zh": "对两批任意样本量均大于一的独立正态样本，在等方差条件下，哪一条通式能使两个无偏样本方差的无偏线性组合方差最小？",
+              "prompt_zh": "对两批任意样本量均大于一的独立正态样本，在等方差条件下，哪一条通式能使两个无偏样本方差的无偏线性组合方差最小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$。（这从最优化角度解释了为何 $S_w^2$ 必须按自由度加权）",
-                "简单平均 $(S_1^2+S_2^2)/2$"
+                "按自由度加权，权重与 $n_i-1$ 成正比",
+                "一律等权，各自取二分之一"
               ],
-              "sub_expected": "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$。（这从最优化角度解释了为何 $S_w^2$ 必须按自由度加权）",
+              "sub_expected": "按自由度加权，权重与 $n_i-1$ 成正比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9412,10 +9412,10 @@
               "prompt_zh": "样本量越大的那一批，$S_i^2$ 的方差越小，因此分到的最优权重 $c_i$ 应该越大还是越小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "越大。（精度越高权重越大）",
-                "越小"
+                "权重越大，与自由度成正比",
+                "权重越小，与自由度成反比"
               ],
-              "sub_expected": "越大。（精度越高权重越大）",
+              "sub_expected": "权重越大，与自由度成正比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9850,14 +9850,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "这说明：即使 $\\hat{\\theta}$ 是 $\\theta$ 的无偏估计，非线性变换 $g(\\hat{\\theta})$（如 $\\hat{\\theta}^2$）一般还是 $g(\\theta)$ 的无偏估计吗？",
-                "prompt_zh": "这说明：即使 $\\hat{\\theta}$ 是 $\\theta$ 的无偏估计，非线性变换 $g(\\hat{\\theta})$（如 $\\hat{\\theta}^2$）一般还是 $g(\\theta)$ 的无偏估计吗？",
+                "text_zh": "若 $\\hat\\theta$ 无偏且方差有限，能否保证 $\\hat\\theta^2$ 对 $\\theta^2$ 也无偏？",
+                "prompt_zh": "若 $\\hat\\theta$ 无偏且方差有限，能否保证 $\\hat\\theta^2$ 对 $\\theta^2$ 也无偏？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不再无偏。（无偏性不具有非线性变换不变性，而 MLE 才具有功能不变性）",
-                  "必然仍然无偏"
+                  "不能保证，二次矩中还包含估计量的方差",
+                  "总能保证，无偏性在取平方之后保持"
                 ],
-                "sub_expected": "一般不再无偏。（无偏性不具有非线性变换不变性，而 MLE 才具有功能不变性）",
+                "sub_expected": "不能保证，二次矩中还包含估计量的方差",
                 "sub_checker": "check_closed_choice"
               },
               {
