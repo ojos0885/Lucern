@@ -356,7 +356,7 @@
       "verified_round": 0,
       "variants_count": 20,
       "unique_stems": 20,
-      "name_zh": "动量的矢量性与动能的标量性，$p^2=2mE_k$",
+      "name_zh": "动量和动能的矢量、标量辨析及定量关系",
       "problem_id": "bank_h_phys_u08_t01_s1",
       "atlas_kc_id": "h_phys.u08.t01.s1",
       "supports_unseen_transfer": true,
@@ -701,7 +701,7 @@
       "eedi_choices": [],
       "reference_solver": "ast:str(round(vm * (vv1 + vv2), 6)) + ' kg*m/s'",
       "audit_status": "verified",
-      "name_zh": "一维反弹动量变化量 $\\Delta p=m(v_2-v_1)$ 与二维矢量作图求 $\\Delta\\vec{p}$"
+      "name_zh": "反弹前后的动量变化与二维矢量作图"
     },
     {
       "sub_kc_id": "h_phys.u08.t01.s3",
@@ -749,7 +749,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u08.t01.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求力在这段时间内的平均值（单位为 N）。",
+          "prompt_zh": "求这段时间内该力的平均值大小（单位为 N）。",
           "action_zh": "平均力 $\\bar{F} = \\frac{0 + {Fm}}{2} = {Favg}\\text{ N}$。",
           "why_zh": "线性变力的冲量可用平均值乘时间计算，在几何上恰等于 $F$-$t$ 图像与时间轴围成的面积。",
           "checker": "check_impulse_momentum",
@@ -760,7 +760,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_xt_vt_slope_area_mix",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "hp_xt_vt_slope_area_mix"
+            "{s1_w3}": "hp_xt_vt_slope_area_mix",
+            "-{Favg}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -803,7 +804,8 @@
           "distractor_misconceptions": {
             "{w1}": "hp_xt_vt_slope_area_mix",
             "{w2}": "formula_misapplied",
-            "{w3}": "hp_dim_homogeneity_exp_err"
+            "{w3}": "hp_dim_homogeneity_exp_err",
+            "-{I}": "hp_vector_sign_unassigned"
           },
           "hints": [
             {
@@ -892,7 +894,8 @@
             "expected_answer": "2",
             "distractor_misconceptions": {
               "4": "sign_inversion",
-              "2.5": "hp_xt_vt_slope_area_mix"
+              "2.5": "hp_xt_vt_slope_area_mix",
+              "-2": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -935,7 +938,8 @@
             "distractor_misconceptions": {
               "16": "sign_inversion",
               "12": "hp_xt_vt_slope_area_mix",
-              "10": "formula_misapplied"
+              "10": "formula_misapplied",
+              "-8": "hp_vector_sign_unassigned"
             },
             "hints": [
               {
@@ -5896,7 +5900,7 @@
       "verified_round": 0,
       "variants_count": 300,
       "unique_stems": 50,
-      "name_zh": "等高平抛的加权射程 $m_1 x_0=m_1 x_1+m_2 x_2$ 与动能核验",
+      "name_zh": "等高平抛实验中用射程检验动量和动能",
       "problem_id": "bank_h_phys_u08_t05_s2",
       "atlas_kc_id": "h_phys.u08.t05.s2",
       "supports_unseen_transfer": true,
@@ -6996,7 +7000,7 @@
       "verified_round": 1,
       "variants_count": 105,
       "unique_stems": 50,
-      "name_zh": "一动碰一静弹性碰撞通式 $v_1'=\\frac{m_1-m_2}{m_1+m_2}v_0, v_2'=\\frac{2m_1}{m_1+m_2}v_0$ 计算",
+      "name_zh": "一个物体初静止时的弹性正碰与质量比",
       "problem_id": "bank_h_phys_u08_t06_s2",
       "atlas_kc_id": "h_phys.u08.t06.s2",
       "supports_unseen_transfer": true,
@@ -8065,7 +8069,7 @@
       ],
       "atlas_kc_id": "h_phys.u08.t07.s1",
       "problem_id": "bank_h_phys_u08_t07_s1",
-      "name_zh": "完全非弹性正碰的共速、最大动能损失与能量去向",
+      "name_zh": "完全非弹性碰撞的速度条件与动能变化",
       "template_quality": "dedicated_verified",
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
@@ -8377,7 +8381,7 @@
       "verified_round": 0,
       "variants_count": 300,
       "unique_stems": 50,
-      "name_zh": "滑块嵌入模型的共同速度与相对滑动距离",
+      "name_zh": "两物体的共同速度与共速前的相对运动距离",
       "problem_id": "bank_h_phys_u08_t07_s2",
       "atlas_kc_id": "h_phys.u08.t07.s2",
       "supports_unseen_transfer": true,

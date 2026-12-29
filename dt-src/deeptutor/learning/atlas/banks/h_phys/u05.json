@@ -1897,7 +1897,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "平均功率 $P=W/t$ 与瞬时功率 $P=Fv\\cos\\theta$ 区分及重物下落瞬时功率",
+      "name_zh": "平均功率、瞬时功率与重力的功率",
       "problem_id": "bank_h_phys_u05_t02_s1",
       "atlas_kc_id": "h_phys.u05.t02.s1",
       "supports_unseen_transfer": true,
@@ -3295,7 +3295,7 @@
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
       "variant_family": "pre",
-      "name_zh": "重力做功路径无关性、零势能面相对性与 $W_G=-\\Delta E_{pG}$",
+      "name_zh": "重力做功、势能零点与路径的关系",
       "audit_status": "verified",
       "final_options": [
         {
@@ -4680,7 +4680,7 @@
       "verified_round": 0,
       "variants_count": 300,
       "unique_stems": 50,
-      "name_zh": "单过程动能定理 $W_{\\text{总}}=\\frac{1}{2}mv_2^2-\\frac{1}{2}mv_1^2$ 求解速度/变力功",
+      "name_zh": "用动能定理计算速度与变力做功",
       "problem_id": "bank_h_phys_u05_t04_s2",
       "atlas_kc_id": "h_phys.u05.t04.s2",
       "supports_unseen_transfer": true,

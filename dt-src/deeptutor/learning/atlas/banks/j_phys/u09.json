@@ -8,7 +8,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t01",
-      "name_zh": "物质由大量分子原子构成、热运动剧烈程度与温度正相关及扩散现象（破除灰尘/烟雾误作扩散）",
+      "name_zh": "热运动、温度与分子扩散的证据",
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
@@ -1910,7 +1910,7 @@
       "verified_round": 0,
       "variants_count": 125,
       "unique_stems": 50,
-      "name_zh": "热传递方向（高温→低温，非内能大→内能小）与做功/热传递改变内能等效实例判别",
+      "name_zh": "自发热传递的方向及两种改变内能的途径",
       "problem_id": "bank_j_phys_u09_t02_s2",
       "atlas_kc_id": "j_phys.u09.t02.s2",
       "supports_unseen_transfer": true,
@@ -2718,7 +2718,7 @@
       "verified_round": 1,
       "variants_count": 125,
       "unique_stems": 50,
-      "name_zh": "探究不同物质吸热能力：控制质量相同、用相同规格电加热器（转换法：加热时间表征吸热量）",
+      "name_zh": "探究不同物质吸热能力的控制条件与测量",
       "problem_id": "bank_j_phys_u09_t03_s1",
       "atlas_kc_id": "j_phys.u09.t03.s1",
       "supports_unseen_transfer": true,
@@ -3106,7 +3106,7 @@
       "verified_round": 0,
       "variants_count": 300,
       "unique_stems": 50,
-      "name_zh": "两种比较法（同时间比升温慢者 $c$ 大 / 同升温比耗时多者 $c$ 大）及纠正“升温快比热容大”",
+      "name_zh": "如何用加热时间和温升比较比热容",
       "problem_id": "bank_j_phys_u09_t03_s2",
       "atlas_kc_id": "j_phys.u09.t03.s2",
       "supports_unseen_transfer": true,
@@ -3964,7 +3964,8 @@
           "expected_answer": "{dt}",
           "distractor_misconceptions": {
             "{t_fin}": "jp_specific_heat_dt_err",
-            "{w_dt_sum}": "formula_misapplied"
+            "{w_dt_sum}": "formula_misapplied",
+            "-{dt}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -4007,7 +4008,8 @@
           "distractor_misconceptions": {
             "{w_use_tfin}": "jp_specific_heat_dt_err",
             "{w_use_t0}": "jp_specific_heat_dt_err",
-            "{w_kJ}": "jp_si_area_vol_unit_err"
+            "{w_kJ}": "jp_si_area_vol_unit_err",
+            "-{Q_J}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -4209,7 +4211,7 @@
       "verified_round": 0,
       "variants_count": 63,
       "unique_stems": 22,
-      "name_zh": "吸放热公式 $Q=cm\\Delta t$ 标准计算与精准区分“升高了”（$\\Delta t$）vs“升高到”（$t_\\text{末}$）",
+      "name_zh": "用温度变化量计算热量，区分升高了与升高到",
       "problem_id": "bank_j_phys_u09_t04_s1",
       "atlas_kc_id": "j_phys.u09.t04.s1",
       "supports_unseen_transfer": true,
@@ -4342,7 +4344,8 @@
           "distractor_misconceptions": {
             "{w_no_cap}": "jp_boil_pressure_temp_mix",
             "{w_only_dt}": "jp_specific_heat_dt_err",
-            "{w_no_bound}": "domain_boundary_omitted"
+            "{w_no_bound}": "domain_boundary_omitted",
+            "-{over}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -5635,7 +5638,8 @@
           "expected_answer": "{d_cold}",
           "distractor_misconceptions": {
             "{w_cold_end}": "jp_specific_heat_dt_err",
-            "{w_add_initial}": "formula_misapplied"
+            "{w_add_initial}": "formula_misapplied",
+            "-{d_cold}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -5678,7 +5682,8 @@
           "distractor_misconceptions": {
             "{w_ignore_cold}": "jp_specific_heat_dt_err",
             "{w_ignore_baseline}": "formula_misapplied",
-            "{w_diff}": "domain_boundary_omitted"
+            "{w_diff}": "domain_boundary_omitted",
+            "-{m_hot}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -6267,7 +6272,7 @@
       "verified_round": 1,
       "variants_count": 136,
       "unique_stems": 50,
-      "name_zh": "四冲程汽油机吸气、压缩（机→内）、做功（内→机）、排气冲程气门开闭与活塞方向判别",
+      "name_zh": "四冲程汽油机的气门、活塞与能量转化",
       "atlas_kc_id": "j_phys.u09.t06.s1",
       "problem_id": "bank_j_phys_u09_t06_s1",
       "difficulty_b": 0.0,
@@ -6923,7 +6928,7 @@
       "verified_round": 0,
       "variants_count": 125,
       "unique_stems": 50,
-      "name_zh": "汽油机（火花塞点火）vs 柴油机（喷油嘴压燃）结构差异与多缸机输出功率计算",
+      "name_zh": "汽油机与柴油机的点火方式及多缸机功率",
       "problem_id": "bank_j_phys_u09_t06_s3",
       "atlas_kc_id": "j_phys.u09.t06.s3",
       "supports_unseen_transfer": true,
@@ -7335,7 +7340,8 @@
           "expected_answer": "{Q_abs}",
           "distractor_misconceptions": {
             "{w_Q_t2}": "jp_specific_heat_dt_err",
-            "{w_Q_t0}": "jp_specific_heat_dt_err"
+            "{w_Q_t0}": "jp_specific_heat_dt_err",
+            "-{Q_abs}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -8304,7 +8310,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "比较不同燃料热值实验装置设计（控制燃料质量与被加热水质量、测温差非加热时间）与热值测值偏小归因",
+      "name_zh": "比较燃料热值的控制条件与热损失误差",
       "problem_id": "bank_j_phys_u09_t07_s4",
       "atlas_kc_id": "j_phys.u09.t07.s4",
       "supports_unseen_transfer": true,
@@ -8402,7 +8408,7 @@
             "C": "只看有没有肉眼可见的运动"
           },
           "distractor_misconceptions": {
-            "A": "jp_mech_energy_conserv_fric",
+            "A": "jp_heat_contain_temp_mix",
             "C": "jp_heat_contain_temp_mix"
           },
           "hints": [
@@ -8450,7 +8456,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_mech_energy_conserv_fric",
+            "B": "converse_confusion",
             "C": "domain_boundary_omitted",
             "D": "jp_heat_contain_temp_mix"
           },
@@ -8495,7 +8501,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
@@ -8549,8 +8555,8 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_mech_energy_conserv_fric",
-              "B": "jp_mech_energy_conserv_fric"
+              "A": "jp_heat_contain_temp_mix",
+              "B": "formula_misapplied"
             },
             "hints": [
               {
@@ -8597,8 +8603,8 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jp_heat_engine_eff_err",
-              "C": "jp_mech_energy_conserv_fric",
+              "A": "domain_boundary_omitted",
+              "C": "domain_boundary_omitted",
               "D": "jp_heat_contain_temp_mix"
             },
             "hints": [
@@ -8631,7 +8637,7 @@
           {
             "key": "A",
             "text": "能，灯耗电少就可以",
-            "misconception_code": "jp_heat_engine_eff_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -8641,7 +8647,7 @@
           {
             "key": "C",
             "text": "能，增加转速可凭空增加能量",
-            "misconception_code": "jp_mech_energy_conserv_fric"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -8703,7 +8709,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_mech_energy_conserv_fric"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "C",

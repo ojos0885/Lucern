@@ -3206,7 +3206,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "平面多力正交分解列 $F_x=ma_x, F_y=ma_y$ 求瞬时加速度",
+      "name_zh": "多个力的正交分解与瞬时加速度",
       "problem_id": "bank_h_phys_u03_t03_s2",
       "atlas_kc_id": "h_phys.u03.t03.s2",
       "supports_unseen_transfer": true,
@@ -3547,19 +3547,19 @@
           "step_index": 1,
           "kc_id": "h_phys.u03.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "哪组单位都是国际单位制基本单位且足以表示通常的力学量？",
-          "action_zh": "把质量、长度、时间分别对应到国际单位制的基本单位，检查选项是否含派生单位。",
-          "why_zh": "质量、长度和时间的国际单位制基本单位分别为千克、米、秒。",
+          "prompt_zh": "为“时间、质量、长度、速率”四栏依次标注单位，全部只用国际单位制基本单位或其组合，哪组正确？",
+          "action_zh": "依次确定各量的国际单位制基本单位，再把最后一个量写成基本量的组合。",
+          "why_zh": "前三栏的基本单位由各栏对应的量决定。速率用路程除以时间表示，题目要求把专名导出单位也拆开。",
           "checker": "check_closed_choice",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "g、cm、s",
-            "B": "N、m、s",
-            "C": "kg、m、h",
-            "D": "kg、m、s"
+            "A": "s、g、cm、cm/s",
+            "B": "s、kg、m、N·s/kg",
+            "C": "h、kg、m、m/h",
+            "D": "s、kg、m、m/s"
           },
           "distractor_misconceptions": {
             "A": "hp_si_base_unit_mix",
@@ -3570,24 +3570,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "按量的种类核对。"
+              "prompt_zh": "将各空与表头对齐，再写出最后一栏所用的物理关系。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "牛顿是由其他单位组合出来的吗？",
+              "prompt_zh": "单位有专门的名称，能由此判断它是基本单位吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "不是"
+                "还需要查它对应的量",
+                "能据此确定"
               ],
-              "sub_expected": "是",
+              "sub_expected": "还需要查它对应的量",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "质量、长度和时间的国际单位制基本单位分别为千克、米、秒。据此可得“kg、m、s”。"
+              "prompt_zh": "前三栏的基本单位由各栏对应的量决定。速率用路程除以时间表示，题目要求把专名导出单位也拆开。据此可得“s、kg、m、m/s”。"
             }
           ]
         },
@@ -3683,7 +3683,7 @@
         "expected_answer": "0.0001",
         "final_answer": "0.0001",
         "action_zh": "0.0001。",
-        "why_zh": "面积有两个长度因子。1 cm 等于 0.01 m，故 1 cm² 等于 0.0001 m²。",
+        "why_zh": "每一条边的长度换成米时，数值要除以一百。面积含两个长度因子，换算倍率要平方，所以 1 cm² 等于 0.0001 m²。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -3743,7 +3743,7 @@
             "answer_type": "choice",
             "prompt_zh": "用 m² 表示时，数值是多少？",
             "action_zh": "将一平方厘米写成两个一厘米的乘积，把两个长度都换成米。",
-            "why_zh": "面积有两个长度因子。1 cm 等于 0.01 m，故 1 cm² 等于 0.0001 m²。",
+            "why_zh": "每一条边的长度换成米时，数值要除以一百。面积含两个长度因子，换算倍率要平方，所以 1 cm² 等于 0.0001 m²。",
             "checker": "check_si_dimensions",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -3781,7 +3781,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "面积有两个长度因子。1 cm 等于 0.01 m，故 1 cm² 等于 0.0001 m²。据此可得“0.0001”。"
+                "prompt_zh": "每一条边的长度换成米时，数值要除以一百。面积含两个长度因子，换算倍率要平方，所以 1 cm² 等于 0.0001 m²。据此可得“0.0001”。"
               }
             ]
           }
@@ -4002,7 +4002,7 @@
           "expected_answer": "A",
           "checker": "check_closed_choice",
           "distractor_misconceptions": {
-            "B": "hp_derived_unit_decomp_err",
+            "B": "formula_misapplied",
             "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -4049,9 +4049,9 @@
           "expected_answer": "{vexpr}",
           "checker": "check_si_dimensions",
           "distractor_misconceptions": {
-            "{vw1}": "hp_derived_unit_decomp_err",
+            "{vw1}": "formula_misapplied",
             "{vw2}": "hp_dim_homogeneity_exp_err",
-            "{vw3}": "hp_si_base_unit_mix"
+            "{vw3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4229,7 +4229,7 @@
           "is_correct": false,
           "text_zh": "{vw1}",
           "answer_value": "B",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -4241,7 +4241,7 @@
           "is_correct": false,
           "text_zh": "{vw3}",
           "answer_value": "D",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "audit_status": "verified",
@@ -4255,7 +4255,7 @@
         {
           "key": "B",
           "text": "{vw1}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -4265,7 +4265,7 @@
         {
           "key": "D",
           "text": "{vw3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "name_zh": "牛顿、焦耳、瓦、帕、特斯拉和韦伯的基本单位表示"
@@ -11022,7 +11022,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "水平传送带逆向冲入滑块（减速归零再反向加速）全过程时间与划痕",
+      "name_zh": "滑块逆向滑上传送带的运动分段与划痕长度",
       "problem_id": "bank_h_phys_u03_t09_s3",
       "atlas_kc_id": "h_phys.u03.t09.s3",
       "supports_unseen_transfer": true,

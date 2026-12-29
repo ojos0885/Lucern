@@ -77,7 +77,7 @@
           "legacy_v1_hint": "j_phys.m5.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "做功两要素与 $W=Fs$ 计算"
+          "concept_zh": "力恒定且与位移同向时，功等于力和位移大小的乘积"
         },
         {
           "source_kc_id": "h_phys.u05.t01.s2",
@@ -86,7 +86,7 @@
           "legacy_v1_hint": "h_math.m5.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "向量数量积与共起点夹角余弦"
+          "concept_zh": "恒力与位移的数量积给出功，夹角为钝角时功为负"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -213,7 +213,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t02",
-      "name_zh": "平均功率 $P=W/t$ 与瞬时功率 $P=Fv\\cos\\theta$ 区分及重物下落瞬时功率",
+      "name_zh": "平均功率、瞬时功率与重力的功率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -237,7 +237,7 @@
           "legacy_v1_hint": "j_phys.m5.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "功率 $P=W/t=Fv$ 物理意义"
+          "concept_zh": "功率表示做功快慢。平均功率用功除以用时，力的瞬时功率为力与速度的数量积"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -410,7 +410,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t03",
-      "name_zh": "重力做功路径无关性、零势能面相对性与 $W_G=-\\Delta E_{pG}$",
+      "name_zh": "重力做功、势能零点与路径的关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -592,7 +592,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t04",
-      "name_zh": "单过程动能定理 $W_{\\text{总}}=\\frac{1}{2}mv_2^2-\\frac{1}{2}mv_1^2$ 求解速度/变力功",
+      "name_zh": "用动能定理计算速度与变力做功",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,

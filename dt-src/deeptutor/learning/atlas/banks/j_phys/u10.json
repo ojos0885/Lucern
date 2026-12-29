@@ -362,7 +362,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "摩擦起电本质（电子转移非创造电荷）、电荷间相互作用与验电器带电性质判别",
+      "name_zh": "摩擦起电、电荷相互作用与验电器的判断范围",
       "problem_id": "bank_j_phys_u10_t01_s1",
       "atlas_kc_id": "j_phys.u10.t01.s1",
       "supports_unseen_transfer": true,
@@ -1526,7 +1526,7 @@
       "verified_round": 0,
       "variants_count": 125,
       "unique_stems": 50,
-      "name_zh": "串联（单路径、互影响）与并联（多支路、互不影响）本质辨别与去表法初阶",
+      "name_zh": "从节点和电流路径判断串并联与支路间的影响",
       "problem_id": "bank_j_phys_u10_t02_s1",
       "atlas_kc_id": "j_phys.u10.t02.s1",
       "supports_unseen_transfer": true,
@@ -2944,7 +2944,7 @@
       "verified_round": 1,
       "variants_count": 40,
       "unique_stems": 20,
-      "name_zh": "电流表双量程（$0\\text{–}0.6\\text{ A}$ 分度值 $0.02\\text{ A}$；$0\\text{–}3\\text{ A}$ 分度值 $0.1\\text{ A}$）精确读数",
+      "name_zh": "双量程电流表的分度值与读数",
       "problem_id": "bank_j_phys_u10_t03_s2",
       "atlas_kc_id": "j_phys.u10.t03.s2",
       "supports_unseen_transfer": true,
@@ -3273,7 +3273,7 @@
       "verified_round": 0,
       "variants_count": 115,
       "unique_stems": 50,
-      "name_zh": "电流表反偏、满偏、偏角过小故障诊断与误按另一量程 5 倍错读反算",
+      "name_zh": "电流表偏转异常与量程错读的分析",
       "problem_id": "bank_j_phys_u10_t03_s3",
       "atlas_kc_id": "j_phys.u10.t03.s3",
       "supports_unseen_transfer": true,
@@ -3992,7 +3992,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "破除“串联电流越流越小”前概念：探究串联 $I=I_1=I_2$ 与并联 $I=I_1+I_2$ 规律",
+      "name_zh": "用实验检验串联和并联电路的电流规律",
       "problem_id": "bank_j_phys_u10_t04_s1",
       "atlas_kc_id": "j_phys.u10.t04.s1",
       "supports_unseen_transfer": true,
@@ -4497,7 +4497,8 @@
           "distractor_misconceptions": {
             "{w_dry_wrong}": "jp_series_parallel_id_err",
             "{w_same}": "jp_meter_range_5x_read_err",
-            "{w_sum6}": "formula_misapplied"
+            "{w_sum6}": "formula_misapplied",
+            "-{I_2}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -4699,7 +4700,7 @@
       "verified_round": 1,
       "variants_count": 24,
       "unique_stems": 24,
-      "name_zh": "结合双电流表指针偏转角度相同但所选量程不同（$5:1$）求并联各支路电流",
+      "name_zh": "不同量程的电流表指针同偏时的支路电流",
       "problem_id": "bank_j_phys_u10_t04_s3",
       "atlas_kc_id": "j_phys.u10.t04.s3",
       "supports_unseen_transfer": true,
@@ -5397,7 +5398,7 @@
       "reference_solver": "ast:str(int(round(float(div_v) * int(ticks)))) if abs(float(div_v) * int(ticks) - round(float(div_v) * int(ticks))) < 1e-9 else str(round(float(div_v) * int(ticks), 2))",
       "proof_level": "sympy_proved",
       "audit_status": "verified",
-      "name_zh": "电压表双量程（$0\\text{–}3\\text{ V}$ 分度值 $0.1\\text{ V}$；$0\\text{–}15\\text{ V}$ 分度值 $0.5\\text{ V}$）读数与“去电源滑移法”判测量对象"
+      "name_zh": "双量程电压表的读数与测量对象"
     },
     {
       "sub_kc_id": "j_phys.u10.t05.s3",
@@ -5509,7 +5510,7 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "jp_circuit_fault_open_short",
+            "A": "jp_ohm_local_mismatch",
             "B": "jp_short_open_state_mix",
             "C": "domain_boundary_omitted"
           },
@@ -5544,7 +5545,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "is_correct": false,
@@ -5581,7 +5582,7 @@
           {
             "key": "B",
             "text": "$L_1$ 断路，电压表接在断点两端仍应读零，$L_2$ 可以照常通电",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_series_parallel_id_err"
           },
           {
             "key": "C",
@@ -5617,9 +5618,9 @@
               "D": "有较大电流说明电路仍是通路，不存在干路断路，属于局部短路故障"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
-              "B": "jp_circuit_fault_open_short",
-              "C": "jp_short_open_state_mix"
+              "A": "jp_series_parallel_id_err",
+              "B": "jp_series_current_attenuate",
+              "C": "jp_series_parallel_id_err"
             },
             "hints": [
               {
@@ -5667,7 +5668,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_series_parallel_id_err",
-              "B": "jp_circuit_fault_open_short",
+              "B": "jp_series_parallel_id_err",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -5746,7 +5747,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "电压表误串联在电路中（因内阻极大近似断路→灯不亮、电流表无示数、电压表近电源压）分析",
+      "name_zh": "电压表误串联的影响与断路故障辨析",
       "problem_id": "bank_j_phys_u10_t05_s3",
       "atlas_kc_id": "j_phys.u10.t05.s3",
       "supports_unseen_transfer": true,
@@ -5755,7 +5756,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "key": "B",
@@ -6602,7 +6603,8 @@
           "distractor_misconceptions": {
             "{w_tot_wrong}": "jp_series_parallel_id_err",
             "{w_same}": "domain_boundary_omitted",
-            "{w_sum6}": "formula_misapplied"
+            "{w_sum6}": "formula_misapplied",
+            "-{U2}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -6804,7 +6806,7 @@
       "verified_round": 1,
       "variants_count": 120,
       "unique_stems": 50,
-      "name_zh": "串联电路不拆线仅改接电压表一端导致正负反偏排错及两电压表同偏角量程差求解",
+      "name_zh": "改接电压表的极性与不同量程下的读数",
       "problem_id": "bank_j_phys_u10_t06_s2",
       "atlas_kc_id": "j_phys.u10.t06.s2",
       "supports_unseen_transfer": true,
@@ -6891,7 +6893,8 @@
           "expected_answer": "{U3}",
           "distractor_misconceptions": {
             "{w_u3_add}": "formula_misapplied",
-            "{w_u3_u1}": "jp_series_parallel_id_err"
+            "{w_u3_u1}": "jp_series_parallel_id_err",
+            "-{U3}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -6934,7 +6937,8 @@
           "distractor_misconceptions": {
             "{w_u2_U12}": "jp_series_parallel_id_err",
             "{w_u2_sum}": "formula_misapplied",
-            "{w_u2_tot}": "domain_boundary_omitted"
+            "{w_u2_tot}": "domain_boundary_omitted",
+            "-{U2}": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -7246,7 +7250,7 @@
           "distractor_misconceptions": {
             "B": "jp_resistance_depend_ui",
             "C": "jp_ctrl_var_uncontrolled",
-            "D": "jp_formula_causal_reverse"
+            "D": "jp_ohm_local_mismatch"
           },
           "hints": [
             {
@@ -7402,7 +7406,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_resistance_depend_ui",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_ohm_local_mismatch",
               "C": "jp_resistance_depend_ui"
             },
             "hints": [
@@ -8658,7 +8662,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "滑动变阻器改变接入电阻丝长度原理、“一上一下”接法及同上/同下错接后果",
+      "name_zh": "滑动变阻器接线与有效电阻丝长度",
       "problem_id": "bank_j_phys_u10_t08_s1",
       "atlas_kc_id": "j_phys.u10.t08.s1",
       "supports_unseen_transfer": true,
@@ -9043,7 +9047,7 @@
       ],
       "atlas_kc_id": "j_phys.u10.t08.s2",
       "problem_id": "bank_j_phys_u10_t08_s2",
-      "name_zh": "依据下方接线柱锁定有效电阻段并判断滑片左/右移阻值增减及闭合开关前滑片置最大阻值端",
+      "name_zh": "滑片位置、有效电阻和闭合开关前的调节",
       "template_quality": "dedicated_verified",
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
@@ -10245,7 +10249,8 @@
           "expected_answer": "{U_slide}",
           "distractor_misconceptions": {
             "{U}": "jp_ohm_local_mismatch",
-            "{w_u_sum}": "formula_misapplied"
+            "{w_u_sum}": "formula_misapplied",
+            "-{U_slide}": "jp_ohm_local_mismatch"
           },
           "hints": [
             {
@@ -10876,7 +10881,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "探究实验中将定值电阻换成小灯泡为何无法得出“电流与电压成正比”归因（灯丝阻值受温度影响）",
+      "name_zh": "用小灯泡探究电流与电压关系的条件",
       "problem_id": "bank_j_phys_u10_t09_s4",
       "atlas_kc_id": "j_phys.u10.t09.s4",
       "supports_unseen_transfer": true,
@@ -12613,7 +12618,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "定值电阻多次测量求平均值降误差 vs 小灯泡测电阻因温度改变禁止求平均对比",
+      "name_zh": "定值电阻与灯丝电阻的多次测量和数据处理",
       "problem_id": "bank_j_phys_u10_t11_s2",
       "atlas_kc_id": "j_phys.u10.t11.s2",
       "supports_unseen_transfer": true,
@@ -12998,7 +13003,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 20,
-      "name_zh": "伏安法实验故障（电压表误并滑变两端导致示数变化反向等）精准排查",
+      "name_zh": "用电表读数判断伏安法测电阻的接线问题",
       "problem_id": "bank_j_phys_u10_t11_s3",
       "atlas_kc_id": "j_phys.u10.t11.s3",
       "supports_unseen_transfer": true,
@@ -14509,7 +14514,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_series_parallel_id_err",
             "C": "jp_short_open_state_mix",
             "D": "domain_boundary_omitted"
           },
@@ -14558,7 +14563,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_short_open_state_mix",
             "C": "jp_series_parallel_id_err",
             "D": "domain_boundary_omitted"
           },
@@ -14599,7 +14604,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "is_correct": false,
@@ -14635,12 +14640,12 @@
           {
             "key": "C",
             "text": "$R_1$ 短路，电流绕过电阻后，表就直接测得电源电压",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_short_open_state_mix"
           },
           {
             "key": "D",
             "text": "电流表内部断路，电压表跨在 $R_1$ 两端可以接通电流表的断点",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "jp_series_parallel_id_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14666,9 +14671,9 @@
               "D": "正常通路，电阻分掉全部电压后电流表就没有示数"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_series_parallel_id_err",
               "B": "jp_short_open_state_mix",
-              "D": "domain_boundary_omitted"
+              "D": "jp_series_current_attenuate"
             },
             "hints": [
               {
@@ -14716,8 +14721,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_series_parallel_id_err",
-              "C": "jp_circuit_fault_open_short",
-              "D": "domain_boundary_omitted"
+              "C": "jp_short_open_state_mix",
+              "D": "jp_series_parallel_id_err"
             },
             "hints": [
               {
@@ -14790,7 +14795,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "串联电路断路（电流表 0，电压表跨断处近 $U$、跨完好处 0）与局部短路（电流表变大，电压表跨短处 0）特征树",
+      "name_zh": "串联电路的断路与局部短路对电表示数的影响",
       "problem_id": "bank_j_phys_u10_t13_s1",
       "atlas_kc_id": "j_phys.u10.t13.s1",
       "supports_unseen_transfer": true,
@@ -14804,7 +14809,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "key": "C",
@@ -14897,9 +14902,9 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_ohm_local_mismatch",
             "C": "jp_series_parallel_id_err",
-            "D": "jp_short_open_state_mix"
+            "D": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -14946,8 +14951,8 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
-            "C": "jp_short_open_state_mix",
+            "B": "jp_ohm_local_mismatch",
+            "C": "jp_series_parallel_id_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
@@ -14987,13 +14992,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_short_open_state_mix"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "is_correct": false,
@@ -15013,7 +15018,7 @@
           {
             "key": "A",
             "text": "电流全分给第二支路，亮度变大",
-            "misconception_code": "jp_series_parallel_id_err"
+            "misconception_code": "jp_power_series_parallel"
           },
           {
             "key": "B",
@@ -15028,7 +15033,7 @@
           {
             "key": "D",
             "text": "一条支路断开相当于短接电源，两灯全灭",
-            "misconception_code": "jp_short_open_state_mix"
+            "misconception_code": "jp_series_parallel_id_err"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -15054,9 +15059,9 @@
               "D": "干路断路，$A_1=0$ 说明干路断开，但 $A_2$ 与原来相同，另一支路仍正常"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_ohm_local_mismatch",
               "B": "jp_series_parallel_id_err",
-              "D": "jp_short_open_state_mix"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -15103,9 +15108,9 @@
               "D": "一条支路断开相当于短接电源，两灯全灭"
             },
             "distractor_misconceptions": {
-              "A": "jp_series_parallel_id_err",
+              "A": "jp_power_series_parallel",
               "C": "domain_boundary_omitted",
-              "D": "jp_short_open_state_mix"
+              "D": "jp_series_parallel_id_err"
             },
             "hints": [
               {
@@ -15192,12 +15197,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_short_open_state_mix"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "key": "D",
@@ -15285,7 +15290,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_series_parallel_id_err",
             "C": "jp_short_open_state_mix",
             "D": "domain_boundary_omitted"
           },
@@ -15334,7 +15339,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
+            "B": "jp_series_current_attenuate",
             "C": "jp_short_open_state_mix",
             "D": "jp_series_parallel_id_err"
           },
@@ -15375,7 +15380,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_series_current_attenuate"
         },
         {
           "is_correct": false,
@@ -15401,7 +15406,7 @@
           {
             "key": "A",
             "text": "0 W，乙一定短路",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "B",
@@ -15416,7 +15421,7 @@
           {
             "key": "D",
             "text": "1.20 W，乙独占电源电压",
-            "misconception_code": "jp_series_parallel_id_err"
+            "misconception_code": "jp_power_series_parallel"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -15489,9 +15494,9 @@
               "D": "1.20 W，乙独占电源电压"
             },
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_ohm_local_mismatch",
               "C": "jp_ohm_local_mismatch",
-              "D": "jp_series_parallel_id_err"
+              "D": "jp_power_series_parallel"
             },
             "hints": [
               {
@@ -15578,7 +15583,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_series_current_attenuate"
         },
         {
           "key": "C",

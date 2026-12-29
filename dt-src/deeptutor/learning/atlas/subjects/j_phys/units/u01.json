@@ -362,7 +362,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t03",
-      "name_zh": "$\\text{m/s}$ 与 $\\text{km/h}$ 精确换算（$1\\text{ m/s}=3.6\\text{ km/h}$）与三量知二求一",
+      "name_zh": "米每秒和千米每小时的换算与路程计算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -386,7 +386,7 @@
           "legacy_v1_hint": "j_math.m3.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "一元一次方程比例求解"
+          "concept_zh": "同一段运动用路程和时间列方程，求速度前统一单位"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -527,7 +527,7 @@
           "legacy_v1_hint": "j_math.m8.k1",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "平面直角坐标系读图"
+          "concept_zh": "按两轴刻度读时间和路程。路程图的斜率给速率，速率图的面积给路程"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -672,7 +672,7 @@
           "legacy_v1_hint": "j_math.m1.k7",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "有理数混合运算与比值"
+          "concept_zh": "汇总各段路程与时间，再用总路程除以总时间求全程平均速度"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -927,7 +927,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t07",
-      "name_zh": "列车完全过桥（$s=L_\\text{桥}+L_\\text{车}$）与完全在桥内（$s=L_\\text{桥}-L_\\text{车}$）模型辨析",
+      "name_zh": "列车完全通过桥隧和整车在桥隧内的路程",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,

@@ -392,7 +392,7 @@
       "verified_round": 2,
       "variants_count": 40,
       "unique_stems": 20,
-      "name_zh": "声音由物体振动产生（转换法：音叉弹乒乓球）与发声体识别",
+      "name_zh": "声源振动的证据与声音的传播时间",
       "problem_id": "bank_j_phys_u02_t01_s1",
       "atlas_kc_id": "j_phys.u02.t01.s1",
       "supports_unseen_transfer": true,
@@ -626,7 +626,7 @@
           {
             "key": "A",
             "text": "声音在真空中传播速度极慢",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -641,7 +641,7 @@
           {
             "key": "D",
             "text": "玻璃不能传声",
-            "misconception_code": "jp_sound_vacuum_propagate"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -716,9 +716,9 @@
               "D": "玻璃不能传声"
             },
             "distractor_misconceptions": {
-              "A": "jp_sound_vacuum_propagate",
+              "A": "domain_boundary_omitted",
               "B": "jp_sound_vibrate_stop_err",
-              "D": "jp_sound_vacuum_propagate"
+              "D": "jp_ctrl_var_uncontrolled"
             },
             "hints": [
               {
@@ -820,7 +820,7 @@
       "verified_round": 0,
       "variants_count": 45,
       "unique_stems": 45,
-      "name_zh": "声音传播需介质、真空不能传声（真空铃理想推理）",
+      "name_zh": "真空铃实验与声传播的条件",
       "problem_id": "bank_j_phys_u02_t01_s2",
       "atlas_kc_id": "j_phys.u02.t01.s2",
       "supports_unseen_transfer": true,
@@ -901,7 +901,7 @@
           "expected_answer": "{t_air}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_sound_vacuum_propagate",
-            "{s1_w2}": "jp_ruler_zero_offset_miss",
+            "{s1_w2}": "domain_boundary_omitted",
             "{s1_w3}": "jp_echo_roundtrip_half_miss"
           },
           "hints": [
@@ -943,9 +943,10 @@
           "unit_suffix": "m/s",
           "expected_answer": "{v_iron}",
           "distractor_misconceptions": {
-            "{w1}": "jp_ruler_zero_offset_miss",
-            "{w2}": "jp_sound_vacuum_propagate",
-            "{w3}": "formula_misapplied"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "jp_avg_speed_arith_mean",
+            "{w3}": "formula_misapplied",
+            "-{v_iron}": "formula_misapplied"
           },
           "hints": [
             {
@@ -984,13 +985,13 @@
           "is_correct": false,
           "text_zh": "{w1} m/s",
           "answer_value": "B",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2} m/s",
           "answer_value": "C",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "is_correct": false,
@@ -1162,12 +1163,12 @@
         {
           "key": "B",
           "text": "{w1} m/s",
-          "misconception_code": "jp_ruler_zero_offset_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w2} m/s",
-          "misconception_code": "jp_sound_vacuum_propagate"
+          "misconception_code": "jp_avg_speed_arith_mean"
         },
         {
           "key": "D",
@@ -3865,7 +3866,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "人耳听觉范围（$20\\text{–}20000\\text{ Hz}$）与超声波/次声波界定",
+      "name_zh": "人耳通常的听觉范围与超声、次声",
       "problem_id": "bank_j_phys_u02_t04_s1",
       "atlas_kc_id": "j_phys.u02.t04.s1",
       "supports_unseen_transfer": true,
@@ -4274,7 +4275,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "声传递信息（B超/声呐/探伤）vs 声传递能量（碎石/清洗）辨析",
+      "name_zh": "声波传递信息与能量的应用",
       "problem_id": "bank_j_phys_u02_t04_s2",
       "atlas_kc_id": "j_phys.u02.t04.s2",
       "supports_unseen_transfer": true,
@@ -6805,7 +6806,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "减弱噪声三途径（声源处、传播过程中、人耳处）精准归类",
+      "name_zh": "从声源、传播过程和人耳三个环节分析降噪",
       "problem_id": "bank_j_phys_u02_t06_s2",
       "atlas_kc_id": "j_phys.u02.t06.s2",
       "supports_unseen_transfer": true,

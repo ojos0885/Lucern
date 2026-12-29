@@ -31,7 +31,7 @@
           "legacy_v1_hint": "j_phys.m3.k7",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "牛顿第一定律惯性与二力平衡"
+          "concept_zh": "先分清同一物体的受力和相互作用力。同一辆车改变制动力，惯性不变"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -388,7 +388,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t03",
-      "name_zh": "平面多力正交分解列 $F_x=ma_x, F_y=ma_y$ 求瞬时加速度",
+      "name_zh": "多个力的正交分解与瞬时加速度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -737,7 +737,7 @@
           "legacy_v1_hint": "h_math.m4.k6",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "辅助角公式化一与三角最值"
+          "concept_zh": "用辅助角公式合并正弦项和余弦项，在允许的角度内比较极值"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -1429,7 +1429,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t09",
-      "name_zh": "水平传送带逆向冲入滑块（减速归零再反向加速）全过程时间与划痕",
+      "name_zh": "滑块逆向滑上传送带的运动分段与划痕长度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,

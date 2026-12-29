@@ -78,7 +78,7 @@
      "legacy_v1_hint": "j_phys.m6.k3",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "串并联电流电压规律"
+     "concept_zh": "串联各处电流相等，简单并联电路中干路电流等于各支路电流之和"
     },
     {
      "source_kc_id": "h_phys.u07.t01.s2",
@@ -87,7 +87,7 @@
      "legacy_v1_hint": "j_phys.m6.k3",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "串并联电流电压规律"
+     "concept_zh": "串联各段电压相加，并联各支路两端电压相等"
     },
     {
      "source_kc_id": "h_phys.u07.t01.s2",
@@ -96,7 +96,7 @@
      "legacy_v1_hint": "j_phys.m6.k4",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "欧姆定律 $I=U/R$ 同一性对应"
+     "concept_zh": "用同一状态下的电压和电流求欧姆电阻，再从材料、温度和几何条件解释阻值"
     },
     {
      "source_kc_id": "h_phys.u07.t01.s2",
@@ -369,7 +369,7 @@
    "subject_id": "h_phys",
    "unit_id": "h_phys.u07",
    "topic_id": "h_phys.u07.t03",
-   "name_zh": "灵敏电流计表头三参数（$I_g, R_g, U_g$）与串联分压/并联分流本质",
+   "name_zh": "灵敏电流计的表头参数与电表改装原理",
    "kp_type": "concept",
    "tier": "A",
    "est_minutes": 7,
@@ -413,7 +413,7 @@
    "subject_id": "h_phys",
    "unit_id": "h_phys.u07",
    "topic_id": "h_phys.u07.t03",
-   "name_zh": "改装电压表（串联 $R=\\frac{U}{I_g}-R_g$）与改装电流表（并联 $R=\\frac{I_g R_g}{I-I_g}$）计算",
+   "name_zh": "改装电压表、电流表的接法与附加电阻计算",
    "kp_type": "procedure",
    "tier": "A",
    "est_minutes": 9,
@@ -545,7 +545,7 @@
    "subject_id": "h_phys",
    "unit_id": "h_phys.u07",
    "topic_id": "h_phys.u07.t04",
-   "name_zh": "伏安法的精确偏差、近似分界 $\\sqrt{R_A R_V}$ 和试触的适用条件",
+   "name_zh": "伏安法的误差比较、接法分界与试触条件",
    "kp_type": "procedure",
    "tier": "A",
    "est_minutes": 7,
@@ -678,7 +678,7 @@
    "subject_id": "h_phys",
    "unit_id": "h_phys.u07",
    "topic_id": "h_phys.u07.t05",
-   "name_zh": "测量金属丝的电阻率 $\\rho=\\frac{\\pi d^2 U}{4IL}$，小电阻的接线依据",
+   "name_zh": "金属丝电阻率的测量与小电阻接法的选择",
    "kp_type": "concept",
    "tier": "B",
    "est_minutes": 7,
@@ -1018,7 +1018,7 @@
      "legacy_v1_hint": "j_phys.m7.k2",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "电功率 $P=UI$ 与串并联公式选择"
+     "concept_zh": "稳定直流中，用同一元件的端电压和电流求输入电功率"
     },
     {
      "source_kc_id": "h_phys.u07.t07.s1",
@@ -1027,7 +1027,7 @@
      "legacy_v1_hint": "j_phys.m7.k5",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "焦耳定律 $Q=I^2Rt$ 与纯电阻判别"
+     "concept_zh": "电流和电阻一定时，按焦耳定律计算电动机绕组发热量"
     },
     {
      "source_kc_id": "h_phys.u07.t07.s1",
@@ -1036,7 +1036,7 @@
      "legacy_v1_hint": "j_phys.m7.k5",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "焦耳定律 $Q=I^2Rt$ 与纯电阻判别"
+     "concept_zh": "纯电阻中电功全部转为内能，电动机还能输出机械能"
     }
    ],
    "legacy_v1_kc_ids": [],
@@ -1416,7 +1416,7 @@
      "legacy_v1_hint": "h_math.m1.k5",
      "relation": "hard_prereq",
      "status": "resolved_v2",
-     "concept_zh": "基本不等式一正二定三相等验证"
+     "concept_zh": "电动势恒定、内阻为正时，用基本不等式求输出功率上界，再检查负载能否取到等号"
     }
    ],
    "legacy_v1_kc_ids": [
@@ -1767,7 +1767,7 @@
    "subject_id": "h_phys",
    "unit_id": "h_phys.u07",
    "topic_id": "h_phys.u07.t11",
-   "name_zh": "惠斯通电桥的平衡条件 $R_1 R_4=R_2 R_3$ 及等效替代的前提",
+   "name_zh": "惠斯通电桥的接线、平衡条件与等效替代",
    "kp_type": "procedure",
    "tier": "C",
    "est_minutes": 9,

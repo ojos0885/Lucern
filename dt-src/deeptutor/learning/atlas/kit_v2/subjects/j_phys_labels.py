@@ -1,7 +1,6 @@
 """Bilingual labels for the middle school physics experiments, grouped by builder."""
 
-_FOUNDATIONS = {
-    # phys_mech_fbd_lever_v1
+_FOUNDATIONS: dict[str, str] = {
     "调整水平推力": "Set horizontal force",
     "调整动滑轮承重股数": "Change the number of supporting rope strands",
     "重置 Reset": "Reset",
@@ -32,7 +31,6 @@ _FOUNDATIONS = {
     "左图只研究平动，将各力平移到同一点示意。每次从静止开始，最大静摩擦力和滑动摩擦力均取 15 N。推力为零，水平力箭头消失。": "To study translation, draw the forces from one point. Start each trial from rest. Maximum static and sliding friction are both 15 N. Horizontal arrows disappear at zero push.",
     "中图中轻杆刚要由水平状态释放，竖直力到支点的垂距相同。比较两力，预测哪端下沉。": "The light bar starts horizontal. The vertical forces act at equal perpendicular distances from the pivot. Compare the forces to predict which end drops.",
     "绳长不变，张紧的承重段都竖直。动架升高 h，自由端下移 nh。若绳头系在动架上，该段也承重。": "The rope is taut and its length is fixed. All supporting sections are vertical. A rise of h lowers the free end by nh. Count a rope end attached to the moving block.",
-    # phys_hydro_buoyancy_v1
     "调节物块密度": "Adjust the density of the block",
     "调节左侧水中测点的深度": "Set the depth of the pressure probe at left",
     "液体压强自由液面深度与浮沉水槽": "Pressure below the surface and buoyancy tank",
@@ -54,7 +52,6 @@ _FOUNDATIONS = {
     "水压不含大气压。完全浸没时，方块中心与测点等深。改变深度后再静止，比较水压和排水量。": "Pressure excludes the atmosphere. For full immersion the centre follows the probe. Compare pressure and displacement at rest at different depths.",
     "漂浮或悬浮时，浮力与重力平衡。物块静止在支脚上时，还要计入向上的支持力。向上两力首尾相接表示相加。": "Buoyancy balances weight when the block floats or is neutrally buoyant. On the feet, the block also has an upward support force. Add the upward arrows tip to tail.",
     "改变的是物块密度，物块总体积保持不变。右侧刻度表示排开水的体积。底面若与槽底密合，不能直接套用本图的浮力模型。": "The block volume is fixed. Read the displaced volume on the right. The model requires water to reach the underside and does not apply to a sealed base.",
-    # phys_junior_circuit_em_v1
     "调节滑动变阻器": "Adjust the rheostat",
     "切换虚拟故障": "Select a simulated fault",
     "反接独立演示线圈的电源": "Reverse the separate coil supply",
@@ -79,7 +76,6 @@ _FOUNDATIONS = {
     "电压表跨接在定值电阻位置，电流表串在主回路。移动滑片时，观察两表读数的变化方向。": "The voltmeter spans the fixed resistor and the ammeter is in series. Move the slider. Do the readings change in the same direction?",
     "断路时电流为零，断点两端仍可有电压。短路旁路了定值电阻。若再把变阻器调至零，理想恒压电源模型失效，不能给出有限电流。": "Current is zero across an open circuit but there may be a voltage. Shorting bypasses the fixed resistor. Setting the rheostat to zero then invalidates the ideal source model. No finite current can be predicted.",
     "仅考虑线圈本身的磁场。右手四指沿电流环绕方向弯曲，拇指指向北极。把线圈两端交换，观察磁极的变化。": "Use only the field of the coil. Curl your right fingers with the current. Your thumb points to the north pole. Reverse the supply and observe the ends.",
-    # phys_j_motion_st_vt_graph_v1
     "选择运动学图像模式": "Select a motion graph",
     "滑动时间 t 观测频闪轨迹与图像": "Move the time slider to inspect the strobe trail and graphs",
     "调整初速度 v0": "Change initial speed v0",
@@ -107,7 +103,6 @@ _FOUNDATIONS = {
     "甲车每隔 1 s 留下一处标记。匀速时间距相等，减速时间距缩小。橙色是甲，蓝色是乙。": "A leaves a mark every second. Equal spacing indicates constant speed. Closer marks show slowing. A is orange and B is blue.",
     "右图阴影用矩形、三角形或梯形计面积，对应甲走过的路程。这里没有掉头。若允许反向运动，横轴下方的面积应记负来计算位移。": "Add the rectangular, triangular or trapezoidal shaded areas to find distance for A. It never reverses. If it did, areas below the axis would count as negative for displacement.",
     "追及时，乙在前方 10 m 处出发，其匀速速度比甲的初速度大 0.6 m/s。两车在平行车道上行驶，左图两线相交表示两车并排。": "B starts 10 m ahead at a constant speed 0.6 m/s above the initial speed of A. The cars use parallel lanes. Intersections on the position graph mean they are side by side.",
-    # phys_j_energy_work_pulley_v1
     "选择功与机械能装置模式": "Choose a device for the work and energy experiment",
     "切换承担物重的有效绳段数 n": "Change the number n of supporting rope segments",
     "调整重物重力大小": "Set the weight of the load",
@@ -138,7 +133,6 @@ _FOUNDATIONS = {
     "绳长不变。动架升高 h 时，自由端下移 nh，拉力等于物重与动架重之和除以 n。提升动架也要做功。": "The rope length is fixed. When the moving block rises h, the free end descends nh. Divide the combined weight by n to find the pull. Lifting the block also takes work.",
     "斜面长为高度的两倍。沿斜面向上匀速拉动时，输入功等于物体增加的重力势能和克服摩擦做的功之和。摩擦很大时未必省力。": "The slope length is twice the rise. At constant uphill speed, input work equals the gain in gravitational potential energy plus work against friction. With high friction the pull may exceed the weight.",
     "滚摆从静止开始下降，最低点为零势能面。指定减少的势能中有一部分转化为内能，其余转化为平动与转动动能。改变损耗比例，比较三项之和。": "The wheel starts at rest. Potential energy is zero at the bottom. Part of the decrease becomes internal energy and the rest goes into translation and rotation. Change the loss fraction and check the sum.",
-    # phys_j_em_motor_generator_v1
     "选择电磁转换与焦耳定律实验": "Select a motor, a generator or the heating test",
     "旋转矩形线圈角度 theta": "Rotate the rectangular coil through angle θ",
     "反转电源极性或发电机转向": "Reverse supply polarity or generator rotation",
@@ -172,7 +166,6 @@ _FOUNDATIONS = {
     "电动机采用单线圈、理想换向器和恒定电流大小的模型。在 90°、270° 换向瞬间按断流处理，已转动的线圈靠惯性越过该位置。": "An ideal commutator reverses the current in a single coil. Its magnitude is constant except at 90° and 270°, where the circuit opens briefly and inertia carries the coil through.",
     "发电机由外力匀速带动，正向为逆时针。回路闭合、总电阻不变，忽略自感。感应电流的磁场力阻碍转动。直流电动机与交流发电机要从能量流向和工作过程区分。": "The generator turns at constant speed, counterclockwise by default. The resistive circuit is closed and self-inductance is negligible. Magnetic forces oppose rotation. Follow the energy flow to distinguish motor and generator.",
     "焦耳热模式下两电阻串联，电流恒为 1 A，通电 10 s。比较等时间的电热量，不把柱高当成实际温度。": "In heating mode the series current is 1 A for 10 s. Bar height shows heat produced, not temperature.",
-    # phys_j_thermal_engine_v1
     "切换四冲程循环与热机效率分析": "Choose the four-stroke cycle or efficiency",
     "切换四冲程": "Select a stroke",
     "调节热机效率百分比": "Adjust the efficiency as a percentage",
@@ -203,6 +196,10 @@ _FOUNDATIONS = {
     "吸气时进气门开，活塞下行。压缩时两门关，活塞上行，混合气体内能增大。压缩末期点火。": "The intake valve opens as the piston moves down. Both valves close during compression. The piston rises, increasing the internal energy of the mixture. Ignition occurs near the end of compression.",
     "做功时两门关，高温燃气推动活塞下行，亮色表示高温燃气。排气时排气门开，活塞上行。": "Hot gases drive the piston down with both valves closed. Bright shading marks hot gas. The exhaust valve opens as the piston rises.",
     "每循环曲轴转两圈。若转速是 1200 r/min，每秒转 20 圈，单缸每秒做功 10 次。废气、散热、摩擦等使有用功小于燃料放热量。": "Two crankshaft turns make one cycle. At 1200 r/min the shaft turns 20 times per second and one cylinder delivers 10 power strokes per second. Exhaust gases, heat loss and friction reduce useful work.",
+    "选择电磁转换、焦耳热或串联分压实验": "Select a motor, a generator, Joule heating or voltage division",
+    "串联分压": "Voltage division",
+    "接入电阻:": "Rheostat:",
+    "改变变阻器接入的阻值": "Adjust rheostat resistance",
 }
 
 

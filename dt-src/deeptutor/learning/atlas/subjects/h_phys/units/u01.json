@@ -74,7 +74,7 @@
           "legacy_v1_hint": "j_phys.m1.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "速度定义与 km/h 和 m/s 换算"
+          "concept_zh": "先把速率和时间换成相配的单位。计算位移还要考虑运动方向"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -107,7 +107,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t01",
-      "name_zh": "一维矢量正方向声明与反向物理量负号赋值",
+      "name_zh": "一维运动的正方向和矢量分量的正负",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -133,7 +133,7 @@
           "legacy_v1_hint": "h_math.m5.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平面向量基本定理与正交分解"
+          "concept_zh": "在同一直线上选定基准方向，反向位移的系数为负"
         },
         {
           "source_kc_id": "h_phys.u01.t01.s3",
@@ -142,7 +142,7 @@
           "legacy_v1_hint": "h_math.m5.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平面向量基本定理与正交分解"
+          "concept_zh": "把各段位移按正负号相加，所得坐标变化可为零"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -199,7 +199,7 @@
           "legacy_v1_hint": "j_phys.m1.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "变速运动平均速度总路程除以总时间"
+          "concept_zh": "平均速度用位移除以总时间，平均速率用总路程除以总时间"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -275,7 +275,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t02",
-      "name_zh": "加速与减速的同向/反向判据（$a$ 减小仍可加速）",
+      "name_zh": "速度、加速度的方向与速率变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -407,7 +407,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t03",
-      "name_zh": "光电门挡光片宽度测瞬时速度与电源频率偏离误差",
+      "name_zh": "光电门测瞬时速度的近似条件与计时误差",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -495,7 +495,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t04",
-      "name_zh": "偶数段逐差法求加速度 $a=\\frac{(x_4+x_5+x_6)-(x_1+x_2+x_3)}{9T^2}$",
+      "name_zh": "匀变速直线运动中逐差法的配对和跨段时间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -698,7 +698,7 @@
           "legacy_v1_hint": "j_math.m4.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "根的判别式与韦达定理"
+          "concept_zh": "由位移反求时刻，先检查方程次数。二次方程可用判别式判断实根个数"
         },
         {
           "source_kc_id": "h_phys.u01.t05.s2",
@@ -707,7 +707,7 @@
           "legacy_v1_hint": "j_math.m4.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "根的判别式与韦达定理"
+          "concept_zh": "用根与系数的关系核对两次到达同一位置的时刻，再检查时间范围"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -740,7 +740,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t05",
-      "name_zh": "速度位移式 $v^2-v_0^2=2ax$ 在含反向减速中的矢量符号",
+      "name_zh": "匀变速直线运动的速度位移关系与反向时的符号",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1200,7 +1200,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t08",
-      "name_zh": "竖直上抛全程矢量法与上升下落时间速度对称性",
+      "name_zh": "竖直上抛的正方向与上升、下落的对称条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1272,7 +1272,7 @@
           "legacy_v1_hint": "j_math.m3.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "一次函数图像与斜率截距意义"
+          "concept_zh": "读图先看纵轴。位置图的斜率给速度，速度图的斜率给加速度"
         },
         {
           "source_kc_id": "h_phys.u01.t09.s1",
@@ -1281,7 +1281,7 @@
           "legacy_v1_hint": "h_math.m9.k1",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平均变化率与瞬时导数几何意义"
+          "concept_zh": "位置图的割线斜率给平均速度，切线斜率给瞬时速度"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -1314,7 +1314,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t09",
-      "name_zh": "$v$-$t$ 图像有向面积求总位移、路程与反向时刻判定",
+      "name_zh": "速度时间图中的反向时刻、位移与路程",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1360,7 +1360,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t09",
-      "name_zh": "$a$-$t$ 图像面积求 $\\Delta v$ 与图像间相互转化",
+      "name_zh": "加速度时间图的面积与运动图像转换",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1521,7 +1521,7 @@
           "legacy_v1_hint": "j_math.m4.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二次函数配方顶点与闭区间最值"
+          "concept_zh": "先写两物体的相对位置，比较有效时段内的间距，核对端点、相遇时刻和可能的顶点"
         }
       ],
       "legacy_v1_kc_ids": [],

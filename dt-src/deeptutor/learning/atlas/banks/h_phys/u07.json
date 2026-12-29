@@ -56,7 +56,7 @@
           "kc_id": "h_phys.u07.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "按电流方向的物理约定，实际电流的方向由哪种电荷的等效定向运动来表示？",
-          "action_zh": "把负电荷的定向移动折算为反方向的正电荷移动，再标电流方向。",
+          "action_zh": "区分载流子带电的正负和载流子通过截面的方向。",
           "why_zh": "负电荷逆向通过时对电流的贡献与正电荷正向通过相同。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -78,18 +78,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出电子漂移的箭头。"
+              "prompt_zh": "设想一根导管内有相反电性的两种载流子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "金属导体中，电子定向移动的方向与约定电流方向相同还是相反？",
+              "prompt_zh": "等量的正负电荷沿同一方向同时通过一个截面，它们对净电流的贡献怎样叠加？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "相反"
+                "彼此抵消",
+                "按两个大小相加"
               ],
-              "sub_expected": "相反",
+              "sub_expected": "彼此抵消",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1501,7 +1501,7 @@
           "action_zh": "$L={L0}+{n}\\times 0.02={L0}+{vernier_mm}={ans_mm}$ mm。",
           "why_zh": "主尺读出整毫米，游标部分用格数乘分度值，二者相加。",
           "checker": "check_instrument_reading",
-          "enforce_target_unit": false,
+          "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "mm",
           "expected_answer": "{ans_mm}",
@@ -2941,7 +2941,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "灵敏电流计表头三参数（$I_g, R_g, U_g$）与串联分压/并联分流本质",
+      "name_zh": "灵敏电流计的表头参数与电表改装原理",
       "problem_id": "bank_h_phys_u07_t03_s1",
       "atlas_kc_id": "h_phys.u07.t03.s1",
       "supports_unseen_transfer": true,
@@ -3255,7 +3255,7 @@
       "eedi_choices": [],
       "reference_solver": "ast:str(round(vU / 0.001 - 100, 6)) + ' Ω'",
       "audit_status": "verified",
-      "name_zh": "改装电压表（串联 $R=\\frac{U}{I_g}-R_g$）与改装电流表（并联 $R=\\frac{I_g R_g}{I-I_g}$）计算"
+      "name_zh": "改装电压表、电流表的接法与附加电阻计算"
     },
     {
       "sub_kc_id": "h_phys.u07.t03.s3",
@@ -4572,7 +4572,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "伏安法的精确偏差、近似分界 $\\sqrt{R_A R_V}$ 和试触的适用条件",
+      "name_zh": "伏安法的误差比较、接法分界与试触条件",
       "problem_id": "bank_h_phys_u07_t04_s2",
       "atlas_kc_id": "h_phys.u07.t04.s2",
       "supports_unseen_transfer": true,
@@ -5739,7 +5739,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "测量金属丝的电阻率 $\\rho=\\frac{\\pi d^2 U}{4IL}$，小电阻的接线依据",
+      "name_zh": "金属丝电阻率的测量与小电阻接法的选择",
       "problem_id": "bank_h_phys_u07_t05_s1",
       "atlas_kc_id": "h_phys.u07.t05.s1",
       "supports_unseen_transfer": true,
@@ -14287,7 +14287,7 @@
       "verified_round": 0,
       "variants_count": 23,
       "unique_stems": 23,
-      "name_zh": "惠斯通电桥的平衡条件 $R_1 R_4=R_2 R_3$ 及等效替代的前提",
+      "name_zh": "惠斯通电桥的接线、平衡条件与等效替代",
       "problem_id": "bank_h_phys_u07_t11_s2",
       "atlas_kc_id": "h_phys.u07.t11.s2",
       "supports_unseen_transfer": true,

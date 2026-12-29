@@ -3423,7 +3423,7 @@
           "answer_type": "choice",
           "prompt_zh": "金属中感应电荷的场恰好抵消其他场源的场，适用范围是什么？",
           "action_zh": "用可移动电荷停止定向移动的条件，限定两场相互抵消的空间范围。",
-          "why_zh": "静电平衡时材料内合场为零，外部和空腔另行分析。",
+          "why_zh": "若金属材料内部仍有非零合电场，可移动电荷就还会定向移动。空腔与导体外部要分别研究。",
           "checker": "check_electrostatic_cap",
           "expected_answer": "A",
           "options": {
@@ -3458,7 +3458,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "静电平衡时材料内合场为零，外部和空腔另行分析。据此可得“静电平衡时的金属材料内部”。"
+              "prompt_zh": "若金属材料内部仍有非零合电场，可移动电荷就还会定向移动。空腔与导体外部要分别研究。据此可得“静电平衡时的金属材料内部”。"
             }
           ],
           "step_index": 1,
@@ -4112,7 +4112,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "静电力做功的路径无关性与场线方向上的电势变化",
+      "name_zh": "静电力做功与路径的关系及沿场线的电势变化",
       "problem_id": "bank_h_phys_u06_t04_s1",
       "atlas_kc_id": "h_phys.u06.t04.s1",
       "supports_unseen_transfer": true,
@@ -4501,7 +4501,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "带符号电量代入 $E_p=q\\varphi$ 与 $W_{AB}=-\\Delta E_p$（负电荷高电势低势能）",
+      "name_zh": "电荷符号、电势能变化与静电力做功",
       "problem_id": "bank_h_phys_u06_t04_s2",
       "atlas_kc_id": "h_phys.u06.t04.s2",
       "supports_unseen_transfer": true,
@@ -6479,47 +6479,47 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "甲处切线水平",
-          "ok": "为零",
-          "w1": "为正",
-          "w2": "为负",
-          "w3": "不确定",
-          "proof": "该处斜率为零。"
+          "sc": "甲处电势为 5 V，切线水平",
+          "ok": "0 V/m，0 μN",
+          "w1": "−5 V/m，+10 μN",
+          "w2": "+5 V/m，−10 μN",
+          "w3": "0 V/m，+10 μN",
+          "proof": "该点电势非零，切线斜率却为零。这里只能判断横分量。"
         },
         {
-          "sc": "乙处的斜率为−2 V/m",
-          "ok": "为正",
-          "w1": "为负",
-          "w2": "不确定",
-          "w3": "为零",
-          "proof": "电势随位置减小。"
+          "sc": "乙处切线斜率为 −2 V/m",
+          "ok": "+2 V/m，−4 μN",
+          "w1": "−2 V/m，+4 μN",
+          "w2": "+2 V/m，+4 μN",
+          "w3": "+2 V/m，−1 μN",
+          "proof": "沿横轴正方向电势下降，负电荷的电场力有向左的分量。"
         },
         {
-          "sc": "丙处曲线的切线向右上倾斜",
-          "ok": "为负",
-          "w1": "不确定",
-          "w2": "为零",
-          "w3": "为正",
-          "proof": "斜率为正。"
+          "sc": "丙处曲线的切线向右上倾斜，沿切线读数，横坐标每增加 2 m，纵坐标增大 8 V",
+          "ok": "−4 V/m，+8 μN",
+          "w1": "+4 V/m，−8 μN",
+          "w2": "−8 V/m，+16 μN",
+          "w3": "−4 V/m，−8 μN",
+          "proof": "切线斜率为正，大小由 8 V 除以 2 m 求得。"
         },
         {
-          "sc": "丁处正好穿过零电势点且斜率为+3 V/m",
-          "ok": "为负",
-          "w1": "不确定",
-          "w2": "为零",
-          "w3": "为正",
-          "proof": "高度为零不代表水平。"
+          "sc": "丁处图线恰好经过零电势点，切线斜率为 +3 V/m",
+          "ok": "−3 V/m，+6 μN",
+          "w1": "+3 V/m，−6 μN",
+          "w2": "0 V/m，0 μN",
+          "w3": "−3 V/m，−6 μN",
+          "proof": "电势为零不代表斜率为零。"
         },
         {
-          "sc": "戊处电势为负且斜率也为负",
-          "ok": "为正",
-          "w1": "为负",
-          "w2": "不确定",
-          "w3": "为零",
-          "proof": "取斜率相反数。"
+          "sc": "戊处电势为 −4 V，切线斜率为 −1 V/m",
+          "ok": "+1 V/m，−2 μN",
+          "w1": "−1 V/m，+2 μN",
+          "w2": "+4 V/m，−8 μN",
+          "w3": "+1 V/m，+2 μN",
+          "proof": "斜率由切线方向决定，改变电势零点不会改变切线斜率。"
         }
       ],
-      "stem_zh_template": "沿横轴记录电势，正向向右。{sc}。电场的横分量如何？",
+      "stem_zh_template": "沿水平 x 轴记录电势，正向向右。把电荷量为 −2 μC 的试探电荷放在给定位置，不计其对原场的影响。{sc}。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -6546,18 +6546,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照正轴。"
+              "prompt_zh": "核对图的横轴、纵轴及各自的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电势沿正轴升高时横分量是正吗？",
+              "prompt_zh": "只改变电势零点，图上两点之间的电势差会随之改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正",
-                "负"
+                "保持原值",
+                "必定改变"
               ],
-              "sub_expected": "负",
+              "sub_expected": "保持原值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6575,9 +6575,9 @@
           "step_id": "s2",
           "kc_id": "h_phys.u06.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "电场的横分量如何？",
-          "action_zh": "沿横坐标增大的方向读电势图，按局部斜率的相反数判断场分量。",
-          "why_zh": "电场横分量与电势图的斜率反号。{proof}",
+          "prompt_zh": "原电场的横分量和该试探电荷所受电场力的横分量分别是多少？",
+          "action_zh": "根据切线求沿横轴的电势变化率，再将场强横分量与带符号的电荷量相乘。",
+          "why_zh": "场强横分量与图线斜率互为相反数。带负电的试探电荷所受电场力与原电场反向。{proof}",
           "checker": "check_electrostatic_cap",
           "expected_answer": "C",
           "options": {
@@ -6595,24 +6595,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看图线斜率。"
+              "prompt_zh": "把横坐标和电势分别列出来，分清图线高度与切线方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "图线上一点的纵坐标能单独决定该点的切线方向吗？",
+              "prompt_zh": "把试探电荷换成等量正电荷，原场在这一点产生的场强会变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "不会变",
+                "会反向"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不会变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "电场横分量与电势图的斜率反号。{proof}因此，{ok}。"
+              "prompt_zh": "场强横分量与图线斜率互为相反数。带负电的试探电荷所受电场力与原电场反向。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,
@@ -6819,7 +6819,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "判断沿该轴的场强分量。",
+          "point_zh": "核对横向场强分量与负电荷受力分量的符号。",
           "required": false
         }
       ],
@@ -6950,7 +6950,7 @@
           "answer_type": "numeric",
           "prompt_zh": "求电场力做的有符号功（单位为 J）。",
           "action_zh": "电场力功等于电荷量乘起点对终点的电势差。此次两者同号，$W={q}\\times {U}={W}$ J。",
-          "why_zh": "外加电场的横向分量沿 A 到 B 方向非负。把电荷量与实际运动方向的电势降相乘，本题两者同号，电场力做正功，电势能减少同样多。",
+          "why_zh": "从 A 到 B，除 A 点场强轴向分量为零，其余各点的分量均为正，电势沿途降低。正电荷所受电场力的轴向分量与位移同向，电场力做正功，电势能减少同样多。",
           "checker": "check_electric_field",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6959,7 +6959,8 @@
           "distractor_misconceptions": {
             "{w1}": "hp_efield_u_ed_proj_err",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{W}": "hp_ep_neg_charge_phi_err"
           },
           "hints": [
             {

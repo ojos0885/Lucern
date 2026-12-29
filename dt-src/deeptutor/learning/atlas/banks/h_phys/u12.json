@@ -2730,7 +2730,7 @@
           {
             "key": "B",
             "text": "273.15 K",
-            "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -2766,9 +2766,9 @@
               "D": "把开尔文读数加273.15得到摄氏读数"
             },
             "distractor_misconceptions": {
-              "B": "hp_gas_temp_celsius_vs_kelvin",
+              "B": "domain_boundary_omitted",
               "C": "formula_misapplied",
-              "D": "hp_gas_temp_celsius_vs_kelvin"
+              "D": "converse_confusion"
             },
             "hints": [
               {
@@ -2816,7 +2816,7 @@
             },
             "distractor_misconceptions": {
               "A": "sign_inversion",
-              "B": "hp_gas_temp_celsius_vs_kelvin",
+              "B": "formula_misapplied",
               "D": "hp_si_base_unit_mix"
             },
             "hints": [
@@ -4849,7 +4849,7 @@
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
       "variant_family": "pre",
-      "name_zh": "理想气体状态方程 $\\frac{p_1 V_1}{T_1}=\\frac{p_2 V_2}{T_2}$ 标准两态求解（含液柱移动判断）",
+      "name_zh": "一定量理想气体的两态计算与液柱移动",
       "audit_status": "verified",
       "final_options": [
         {
@@ -5773,7 +5773,7 @@
               }
             ],
             "quantity_kind": "temp_diff",
-            "enforce_target_unit": false,
+            "enforce_target_unit": true,
             "unit_suffix": "K"
           },
           {
@@ -7677,7 +7677,7 @@
           "distractor_misconceptions": {
             "A": "domain_boundary_omitted",
             "B": "converse_confusion",
-            "D": "hp_brownian_thermal_motion_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -7826,7 +7826,7 @@
             "distractor_misconceptions": {
               "A": "domain_boundary_omitted",
               "B": "converse_confusion",
-              "D": "hp_brownian_thermal_motion_err"
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8454,7 +8454,7 @@
           },
           "distractor_misconceptions": {
             "A": "domain_boundary_omitted",
-            "C": "hp_brownian_thermal_motion_err",
+            "C": "converse_confusion",
             "D": "hp_gas_temp_celsius_vs_kelvin"
           },
           "hints": [
@@ -8503,8 +8503,8 @@
           },
           "distractor_misconceptions": {
             "A": "domain_boundary_omitted",
-            "B": "hp_brownian_thermal_motion_err",
-            "D": "hp_gas_temp_celsius_vs_kelvin"
+            "B": "converse_confusion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -8547,7 +8547,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": true,
@@ -8559,7 +8559,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -8757,7 +8757,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hp_brownian_thermal_motion_err"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "C",
@@ -8767,7 +8767,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_gas_temp_celsius_vs_kelvin"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },

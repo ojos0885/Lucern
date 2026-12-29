@@ -8,7 +8,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t01",
-      "name_zh": "电能与电功关系、$\\text{kW}\\cdot\\text{h}$ 与 $\\text{J}$ 换算（$1\\text{ kW}\\cdot\\text{h}=3.6\\times 10^6\\text{ J}$）与电功 $W=UIt$ 计算",
+      "name_zh": "电能与电功的计算及千瓦时与焦耳的换算",
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
@@ -51,7 +51,7 @@
           "action_zh": "由 $P=UI$ 求出功率，换成千瓦再乘工作时长。$W=\\frac{220\\times {I_A}}{1000}\\times {t_h}\\,\\text{kW}\\cdot\\text{h}={W_kWh}\\,\\text{kW}\\cdot\\text{h}$。",
           "why_zh": "$1\\text{ kW} = 1000\\text{ W}$，$W = \\frac{220 \\times {I_A}}{1000} \\times {t_h} = {W_kWh}\\text{ kW}\\cdot\\text{h}$。",
           "checker": "physics.check_si_dimensions",
-          "enforce_target_unit": false,
+          "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kWh",
           "expected_answer": "{W_kWh}",
@@ -165,17 +165,17 @@
           {
             "key": "A",
             "text": "$3.6\\times 10^3\\text{ J}$",
-            "misconception_code": "jp_si_area_vol_unit_err"
+            "misconception_code": "jp_power_vs_work_mix"
           },
           {
             "key": "B",
             "text": "$6.0\\times 10^4\\text{ J}$",
-            "misconception_code": "jp_si_area_vol_unit_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "$1.0\\times 10^6\\text{ J}$",
-            "misconception_code": "jp_si_area_vol_unit_err"
+            "misconception_code": "jp_power_vs_work_mix"
           },
           {
             "key": "D",
@@ -206,7 +206,7 @@
               "D": "0.5 kW·h，把 $0.5\\text{ kW}$ 直接记为耗电量"
             },
             "distractor_misconceptions": {
-              "B": "jp_si_area_vol_unit_err",
+              "B": "jp_power_vs_work_mix",
               "C": "formula_misapplied",
               "D": "jp_power_vs_work_mix"
             },
@@ -255,9 +255,9 @@
               "D": "$3.6\\times 10^6\\text{ J}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_si_area_vol_unit_err",
-              "B": "jp_si_area_vol_unit_err",
-              "C": "jp_si_area_vol_unit_err"
+              "A": "jp_power_vs_work_mix",
+              "B": "formula_misapplied",
+              "C": "jp_power_vs_work_mix"
             },
             "hints": [
               {
@@ -432,7 +432,8 @@
           "distractor_misconceptions": {
             "{w_no_dec}": "jp_reading_parallax_div_err",
             "{w_add}": "formula_misapplied",
-            "{w_div100}": "jp_si_area_vol_unit_err"
+            "{w_div100}": "jp_si_area_vol_unit_err",
+            "-{E_kWh}": "jp_reading_parallax_div_err"
           },
           "hints": [
             {
@@ -2190,7 +2191,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_rated_actual_bright_err",
+            "B": "domain_boundary_omitted",
             "C": "jp_power_series_parallel",
             "D": "jp_ohm_local_mismatch"
           },
@@ -2235,7 +2236,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -2337,7 +2338,7 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_rated_actual_bright_err",
+              "A": "domain_boundary_omitted",
               "B": "jp_ohm_local_mismatch",
               "D": "jp_power_series_parallel"
             },
@@ -2371,7 +2372,7 @@
           {
             "key": "A",
             "text": "两灯都是 3 W，一样亮",
-            "misconception_code": "jp_rated_actual_bright_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -2439,7 +2440,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -2513,7 +2514,7 @@
             "D": "由铭牌看 $R_1>R_2$，两灯串联电流相等，故两灯一样亮，并联时两端电压相等，两灯也一样亮"
           },
           "distractor_misconceptions": {
-            "B": "jp_rated_actual_bright_err",
+            "B": "jp_ohm_local_mismatch",
             "C": "jp_power_series_parallel",
             "D": "jp_power_series_parallel"
           },
@@ -2557,7 +2558,7 @@
           "expected_answer": "{P1_act}",
           "distractor_misconceptions": {
             "{P2_act}": "jp_ohm_local_mismatch",
-            "{w_rated}": "jp_rated_actual_bright_err",
+            "{w_rated}": "jp_series_parallel_id_err",
             "{w_equal_voltage}": "jp_power_series_parallel"
           },
           "hints": [
@@ -2603,7 +2604,7 @@
           "is_correct": false,
           "text_zh": "{w_rated} W",
           "answer_value": "C",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "is_correct": false,
@@ -2628,7 +2629,7 @@
           {
             "key": "B",
             "text": "两种接法中甲比乙都是 2∶5，乙始终更亮",
-            "misconception_code": "jp_rated_actual_bright_err"
+            "misconception_code": "jp_series_parallel_id_err"
           },
           {
             "key": "C",
@@ -2713,7 +2714,7 @@
               "D": "串联时把整组的功率当作甲灯功率，得甲比乙为 7∶2，改成并联后乙更亮"
             },
             "distractor_misconceptions": {
-              "B": "jp_rated_actual_bright_err",
+              "B": "jp_series_parallel_id_err",
               "C": "jp_power_series_parallel",
               "D": "jp_ohm_local_mismatch"
             },
@@ -2780,7 +2781,7 @@
         {
           "key": "C",
           "text": "{w_rated} W",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "key": "D",
@@ -2891,7 +2892,7 @@
           "unit_suffix": "V",
           "expected_answer": "{U_ser_max}",
           "distractor_misconceptions": {
-            "{w_sum}": "jp_rated_actual_bright_err",
+            "{w_sum}": "jp_ohm_local_mismatch",
             "{w_use_larger}": "domain_boundary_omitted",
             "{w_min_U}": "jp_series_parallel_id_err"
           },
@@ -2932,7 +2933,7 @@
           "is_correct": false,
           "text_zh": "{w_sum} V",
           "answer_value": "B",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "is_correct": false,
@@ -2958,7 +2959,7 @@
           {
             "key": "A",
             "text": "$12\\text{ V}$，灯泡的额定电压均为 $6\\text{ V}$，串联时总电压等于两灯电压之和，故最大值为 $6+6=12\\text{ V}$，两灯都能在该状态正常发光",
-            "misconception_code": "jp_rated_actual_bright_err"
+            "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "B",
@@ -3048,7 +3049,7 @@
               "D": "$18\\text{ V}$，$R_1=12\\ \\Omega$，$R_2=6\\ \\Omega$，两灯中较大的额定电流为 $1\\text{ A}$，按它确定总电压上限 $1\\times(12+6)=18\\text{ V}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_rated_actual_bright_err",
+              "A": "jp_ohm_local_mismatch",
               "C": "jp_series_parallel_id_err",
               "D": "domain_boundary_omitted"
             },
@@ -3095,7 +3096,7 @@
       "verified_round": 0,
       "variants_count": 300,
       "unique_stems": 50,
-      "name_zh": "不同额定电压两灯串联安全最大总电压（受较小 $I_\\text{额}$ 限）与并联安全最大电压（受较小 $U_\\text{额}$ 限）",
+      "name_zh": "两灯串联、并联时的额定值限制与最大安全电压",
       "problem_id": "bank_j_phys_u11_t03_s3",
       "atlas_kc_id": "j_phys.u11.t03.s3",
       "supports_unseen_transfer": true,
@@ -3110,7 +3111,7 @@
         {
           "key": "B",
           "text": "{w_sum} V",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "key": "C",
@@ -3289,7 +3290,7 @@
           {
             "key": "B",
             "text": "$100\\text{ W}$，灯泡和灯丝电阻都没换，电功率保持为额定值",
-            "misconception_code": "jp_rated_actual_bright_err"
+            "misconception_code": "jp_ohm_local_mismatch"
           },
           {
             "key": "C",
@@ -3375,7 +3376,7 @@
             },
             "distractor_misconceptions": {
               "A": "formula_misapplied",
-              "B": "jp_rated_actual_bright_err",
+              "B": "jp_ohm_local_mismatch",
               "C": "formula_misapplied"
             },
             "hints": [
@@ -3549,7 +3550,7 @@
           "expected_answer": "{P_act}",
           "distractor_misconceptions": {
             "{w_linear}": "jp_resistance_depend_ui",
-            "{w_rated}": "jp_rated_actual_bright_err",
+            "{w_rated}": "jp_ohm_local_mismatch",
             "{w_inv}": "formula_misapplied"
           },
           "hints": [
@@ -3595,7 +3596,7 @@
           "is_correct": false,
           "text_zh": "{w_rated} W",
           "answer_value": "C",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "is_correct": false,
@@ -3770,7 +3771,7 @@
         {
           "key": "C",
           "text": "{w_rated} W",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_ohm_local_mismatch"
         },
         {
           "key": "D",
@@ -4121,7 +4122,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t05",
-      "name_zh": "测量小灯泡电功率电路连线、调滑变使 $U=U_\\text{额}$ 读 $I$ 算 $P_\\text{额}$ 与禁求多组电压功率平均",
+      "name_zh": "测量小灯泡电功率的电路、调节和数据处理",
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
@@ -4292,12 +4293,12 @@
           {
             "key": "C",
             "text": "取仿真中较亮时的读数，同一盏灯的额定功率应等于实测的最大功率，即 $3.0\\times0.32=0.96\\text{ W}$",
-            "misconception_code": "jp_rated_actual_bright_err"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
             "text": "同一盏灯的功率是确定的，两次计算结果不相等说明仪表出错，不能用这些数据确定额定功率",
-            "misconception_code": "jp_rated_actual_bright_err"
+            "misconception_code": "jp_ohm_local_mismatch"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4324,7 +4325,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_rheostat_slide_dir_err",
-              "C": "jp_rated_actual_bright_err",
+              "C": "jp_ohm_local_mismatch",
               "D": "jp_rheostat_slide_dir_err"
             },
             "hints": [
@@ -4373,8 +4374,8 @@
             },
             "distractor_misconceptions": {
               "B": "jp_ctrl_var_uncontrolled",
-              "C": "jp_rated_actual_bright_err",
-              "D": "jp_rated_actual_bright_err"
+              "C": "domain_boundary_omitted",
+              "D": "jp_ohm_local_mismatch"
             },
             "hints": [
               {
@@ -4510,7 +4511,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_ctrl_var_uncontrolled",
-            "C": "jp_rated_actual_bright_err"
+            "C": "converse_confusion"
           },
           "hints": [
             {
@@ -4882,7 +4883,7 @@
           "distractor_misconceptions": {
             "B": "jp_rheostat_slide_dir_err",
             "C": "domain_boundary_omitted",
-            "D": "jp_rated_actual_bright_err"
+            "D": "jp_series_parallel_id_err"
           },
           "hints": [
             {
@@ -4923,7 +4924,7 @@
           "unit_suffix": "Ω",
           "expected_answer": "{R_slide}",
           "distractor_misconceptions": {
-            "{w_low}": "jp_rated_actual_bright_err",
+            "{w_low}": "jp_series_parallel_id_err",
             "{w_Rtot}": "jp_ohm_local_mismatch",
             "{w_product}": "formula_misapplied"
           },
@@ -4964,7 +4965,7 @@
           "is_correct": false,
           "text_zh": "{w_low} Ω",
           "answer_value": "B",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "is_correct": false,
@@ -5142,7 +5143,7 @@
         {
           "key": "B",
           "text": "{w_low} Ω",
-          "misconception_code": "jp_rated_actual_bright_err"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "key": "C",
@@ -5645,7 +5646,8 @@
           "distractor_misconceptions": {
             "{w_dUdI}": "jp_ohm_local_mismatch",
             "{w_sumP}": "formula_misapplied",
-            "{w_p2_only}": "domain_boundary_omitted"
+            "{w_p2_only}": "domain_boundary_omitted",
+            "-{dP}": "jp_ohm_local_mismatch"
           },
           "hints": [
             {
@@ -7372,9 +7374,9 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
-              "B": "jp_short_open_state_mix",
-              "D": "domain_boundary_omitted"
+              "A": "jp_power_series_parallel",
+              "B": "jp_series_parallel_id_err",
+              "D": "jp_multi_gear_heater_swap"
             },
             "hints": [
               {
@@ -7406,12 +7408,12 @@
           {
             "key": "A",
             "text": "总功率为 440 W，只算乙支路",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_power_series_parallel"
           },
           {
             "key": "B",
             "text": "总功率为零，甲支路也停止加热",
-            "misconception_code": "jp_short_open_state_mix"
+            "misconception_code": "jp_series_parallel_id_err"
           },
           {
             "key": "C",
@@ -7421,7 +7423,7 @@
           {
             "key": "D",
             "text": "仍为 1540 W，高挡功率不变",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "jp_multi_gear_heater_swap"
           }
         ],
         "concept_rubric": [
@@ -7464,7 +7466,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "多挡位电热器（单刀/双刀/单双开关切换串联、单接、并联）高低挡判定通法（$U$ 恒定，$R$ 小为高温挡）",
+      "name_zh": "恒压供电的多挡电热器接法与功率判断",
       "problem_id": "bank_j_phys_u11_t07_s1",
       "atlas_kc_id": "j_phys.u11.t07.s1",
       "supports_unseen_transfer": true,
@@ -7879,7 +7881,8 @@
           "expected_answer": "{Q_abs}",
           "distractor_misconceptions": {
             "{w_q_t2}": "jp_specific_heat_dt_err",
-            "{w_q_half}": "formula_misapplied"
+            "{w_q_half}": "formula_misapplied",
+            "-{Q_abs}": "jp_specific_heat_dt_err"
           },
           "hints": [
             {
@@ -9953,7 +9956,7 @@
           "point_zh": "确定两者相等的条件。"
         }
       ],
-      "name_zh": "纯电阻（$W=Q$）与非纯电阻（电动机/充电电池：$W=UIt > Q=I^2Rt$，禁用 $U^2t/R$）严格划界",
+      "name_zh": "电功与焦耳热的关系及纯电阻公式的适用条件",
       "problem_id": "bank_j_phys_u11_t09_s1",
       "atlas_kc_id": "j_phys.u11.t09.s1",
       "template_quality": "dedicated_verified",
@@ -10085,7 +10088,8 @@
           "distractor_misconceptions": {
             "{w_only_Q}": "jp_joule_non_pure_r_err",
             "{w_all_W}": "jp_mech_efficiency_err",
-            "{w_w_add}": "formula_misapplied"
+            "{w_w_add}": "formula_misapplied",
+            "-{W_mech}": "jp_joule_non_pure_r_err"
           },
           "hints": [
             {
@@ -11189,7 +11193,7 @@
             "expected_answer": "C",
             "checker": "choice.exact_with_misconception",
             "distractor_misconceptions": {
-              "A": "jp_circuit_fault_open_short",
+              "A": "jp_house_circuit_safe_err",
               "B": "domain_boundary_omitted"
             },
             "hints": [
@@ -12160,7 +12164,15 @@
           "ok": "给定模型下是进户零线断路，负载侧的零线经灯丝连到火线，并不安全",
           "w1": "进户火线断路，零线经完好的灯丝使两个接点都达到火线电位",
           "w2": "火线与零线直接短路，两根进线紧接在一起使两端对地电位升高",
-          "w3": "灯丝烧断，进户火线和零线都完好，所以灯灭且两端都为火线电位"
+          "w3": "灯丝烧断，进户火线和零线都完好，所以灯灭且两端都为火线电位",
+          "help0_lead": "把灯座和插座画在同一对进线上，分别标出各点相对地的电位。",
+          "help0_question": "已知两点各自对地的电位，求两点间的电压应怎样组合这两个数？",
+          "help0_right": "按顺序相减",
+          "help0_other": "取绝对值后相加",
+          "help1_lead": "对比两种进线断开的假设，分别沿完好的灯丝追踪各端的连接。",
+          "help1_question": "模拟电路中，灯丝完整但电流为零，能仅凭灯灭认定两个接点都处在地电位吗？",
+          "help1_right": "不能",
+          "help1_other": "能"
         },
         {
           "sc": "照明灯和进户线路正常，只有灯开关或灯座有一处断路。开关置于接通位置，记录显示开关进线端为火线电位，出线端和灯座两端均近零电位",
@@ -12171,7 +12183,15 @@
           "ok": "开关触点未能导通，开关处断路",
           "w1": "进户零线断路",
           "w2": "开关已导通，断路只发生在灯座内",
-          "w3": "火线和零线短路"
+          "w3": "火线和零线短路",
+          "help0_lead": "把开关的进线端和出线端分开标记，检查它们与灯座两端的电位。",
+          "help0_question": "同一段理想导线上没有隔着元件的两点，对地电位应怎样比较？",
+          "help0_right": "相同",
+          "help0_other": "顺电流方向降低",
+          "help1_lead": "分别把假设的断点画在两个候选位置，比较开关两端的记录。",
+          "help1_question": "若一段仿真电路里的开关触点完好并已闭合，理想开关两端的电压有多大？",
+          "help1_right": "零",
+          "help1_other": "等于电源电压"
         },
         {
           "sc": "教学仿真图中，两个相同白炽灯 L₀ 和 L₁ 串联，供电电压等于一只灯的额定电压，校验灯 L₀ 完好。闭合后 L₀ 达到额定亮度，L₁ 不亮。只考虑 L₁ 正常、断路或短路",
@@ -12182,7 +12202,15 @@
           "ok": "在这个仿真图中 L₁ 被短路。若仅断路，则两灯都没有电流",
           "w1": "$L_1$ 完好，两灯串联时 $L_0$ 正常就能说明 $L_1$ 正常",
           "w2": "$L_1$ 断路，串联的 $L_0$ 仍能独自得到全部供电电压",
-          "w3": "进线断路，所以只有校验灯能靠近电源而发光"
+          "w3": "进线断路，所以只有校验灯能靠近电源而发光",
+          "help0_lead": "在仿真图上给两灯的电压分别命名。校验灯的亮度能提供什么信息？",
+          "help0_question": "两只完好的灯正常串联时，流过两个灯丝的电流如何比较？",
+          "help0_right": "相等",
+          "help0_other": "先流经的灯电流大",
+          "help1_lead": "把另一盏灯的三种状态逐一画出，核对校验灯是否还能达到记录中的亮度。",
+          "help1_question": "画电路等效图时，两个点之间若有理想导线直接连通，应怎样处理这两个点？",
+          "help1_right": "当作同一节点",
+          "help1_other": "只要相距较远就算两个节点"
         },
         {
           "sc": "双极开关完好并断开的台灯在接入时引起瞬时短路保护动作，台灯以外线路完好。只可能是台灯插头、开关前的电源线或开关后的灯座中一处两线短接",
@@ -12193,10 +12221,18 @@
           "ok": "短接在插头或开关之前的电源线上，现有记录不足以细分",
           "w1": "双极开关已断开，仍能由隔离的灯座短路直接引起这次故障",
           "w2": "台灯灯丝断路引起干路短路保护动作",
-          "w3": "仅凭所述信息就能排除开关前的电源线有故障，断定插头内短接"
+          "w3": "仅凭所述信息就能排除开关前的电源线有故障，断定插头内短接",
+          "help0_lead": "按双极开关当前的状态画图，区分靠电源的一侧和靠灯座的一侧。",
+          "help0_question": "仿真图上，一只完好的双极开关动作时，同时控制几组触点？",
+          "help0_right": "两组",
+          "help0_other": "一组",
+          "help1_lead": "逐个标出候选位置，看哪些假设会使保护装置出现记录中的反应。",
+          "help1_question": "在模型中，沿同一根理想导线移动标记点，途中没有元件或断点，标记点的电位怎样变化？",
+          "help1_right": "保持不变",
+          "help1_other": "随导线长度增加而降低"
         }
       ],
-      "stem_zh_template": "只分析教材示意图，市电检查和维修应由专业人员完成。采用单故障模型，电源侧的零线接地，正常开关控制火线。忽略测量对电路的影响及感应、漏电。{sc}。判断记录支持的结论。",
+      "stem_zh_template": "只分析题中提供的仿真记录，市电检查和维修应由专业人员完成。采用单故障模型，电源侧的零线接地，正常的单极照明开关控制火线。忽略测量对电路的影响及感应、漏电。{sc}。判断记录支持的结论。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -12204,8 +12240,8 @@
           "step_index": 1,
           "kc_id": "j_phys.u11.t11.s2",
           "answer_type": "choice",
-          "prompt_zh": "只分析图中记录，先判断哪条推理有依据？",
-          "action_zh": "按图找出开关状态下各检测点与电源的连接，逐项核对模拟记录。",
+          "prompt_zh": "对照仿真记录，先判断哪条推理有依据？",
+          "action_zh": "根据记录画出接线，区分开关的操作位置与触点是否真正导通。",
           "why_zh": "先画出开关的实际通断状态，再追踪每一个检测点和电源的关系。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -12219,26 +12255,26 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
-            "C": "jp_short_open_state_mix",
+            "B": "jp_house_circuit_safe_err",
+            "C": "jp_series_parallel_id_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "假定一处断开时，哪些节点仍连着电源？"
+              "prompt_zh": "{help0_lead}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "负载侧中性线断开后，能否断言它相对地电压为零？",
+              "prompt_zh": "{help0_question}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "{help0_right}",
+                "{help0_other}"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "{help0_right}",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12268,26 +12304,26 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_circuit_fault_open_short",
-            "C": "jp_short_open_state_mix",
+            "B": "jp_house_circuit_safe_err",
+            "C": "jp_series_parallel_id_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用每一处观测同时检验候选故障，保留符合全部现象的一项。"
+              "prompt_zh": "{help1_lead}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "灯已熄灭，能否由此直接证明所有接点无电？",
+              "prompt_zh": "{help1_question}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "{help1_other}",
+                "{help1_right}"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "{help1_right}",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12309,13 +12345,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_house_circuit_safe_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_short_open_state_mix"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "is_correct": false,
@@ -12340,12 +12376,12 @@
           {
             "key": "B",
             "text": "乙完好，处于低于额定电压的状态",
-            "misconception_code": "jp_circuit_fault_open_short"
+            "misconception_code": "jp_series_current_attenuate"
           },
           {
             "key": "C",
             "text": "只因两灯额定功率过大",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "jp_power_series_parallel"
           },
           {
             "key": "D",
@@ -12375,7 +12411,7 @@
               "C": "乙短路，电流流过灯丝而变暗"
             },
             "distractor_misconceptions": {
-              "B": "jp_circuit_fault_open_short",
+              "B": "jp_series_current_attenuate",
               "C": "jp_short_open_state_mix"
             },
             "hints": [
@@ -12424,8 +12460,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_short_open_state_mix",
-              "B": "jp_circuit_fault_open_short",
-              "C": "domain_boundary_omitted"
+              "B": "jp_series_current_attenuate",
+              "C": "jp_power_series_parallel"
             },
             "hints": [
               {
@@ -12467,21 +12503,21 @@
       "concept_rubric": [
         {
           "criterion_id": "c1",
-          "criterion_zh": "查明不同负载的公共连接",
-          "detail_zh": "查明不同负载的公共连接。",
+          "criterion_zh": "标出接线节点和开关状态",
+          "detail_zh": "标出接线节点和开关状态。",
           "weight": 1,
           "id": "c1",
           "required": true,
-          "point_zh": "查明不同负载的公共连接。"
+          "point_zh": "标出接线节点和开关状态。"
         },
         {
           "criterion_id": "c2",
-          "criterion_zh": "逐项检验断路假设",
-          "detail_zh": "逐项检验断路假设。",
+          "criterion_zh": "逐项检验题设允许的断路或短路假设",
+          "detail_zh": "逐项检验题设允许的断路或短路假设。",
           "weight": 1,
           "id": "c2",
           "required": true,
-          "point_zh": "逐项检验断路假设。"
+          "point_zh": "逐项检验题设允许的断路或短路假设。"
         },
         {
           "criterion_id": "c3",
@@ -12498,7 +12534,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 20,
-      "name_zh": "从给定的电压和亮暗记录分析中性线断路",
+      "name_zh": "根据电压、灯的亮暗与保护动作判断电路故障",
       "problem_id": "bank_j_phys_u11_t11_s2",
       "atlas_kc_id": "j_phys.u11.t11.s2",
       "supports_unseen_transfer": true,
@@ -12512,12 +12548,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_circuit_fault_open_short"
+          "misconception_code": "jp_house_circuit_safe_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_short_open_state_mix"
+          "misconception_code": "jp_series_parallel_id_err"
         },
         {
           "key": "D",

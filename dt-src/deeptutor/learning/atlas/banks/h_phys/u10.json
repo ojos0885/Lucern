@@ -753,7 +753,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "匀强磁场中的安培力 $F=BIL\\sin\\theta$ 与弯曲导线的有效长度",
+      "name_zh": "匀强磁场中导线的有效长度和安培力",
       "problem_id": "bank_h_phys_u10_t01_s2",
       "atlas_kc_id": "h_phys.u10.t01.s2",
       "supports_unseen_transfer": true,
@@ -1904,7 +1904,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "磁场力大小 $F_B=\\lvert q\\rvert vB\\sin\\theta$ 及正负电荷的方向判断",
+      "name_zh": "带电粒子所受磁场力的大小、方向与电性",
       "problem_id": "bank_h_phys_u10_t02_s1",
       "atlas_kc_id": "h_phys.u10.t02.s1",
       "supports_unseen_transfer": true,
@@ -2293,7 +2293,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "磁场力的瞬时功率为零及它对动量方向的影响",
+      "name_zh": "磁场力的瞬时功率与带电粒子的动量变化",
       "problem_id": "bank_h_phys_u10_t02_s2",
       "atlas_kc_id": "h_phys.u10.t02.s2",
       "supports_unseen_transfer": true,
@@ -3072,7 +3072,7 @@
       "verified_round": 1,
       "variants_count": 25,
       "unique_stems": 20,
-      "name_zh": "经典回旋半径 $R=mv_\\perp/(\\lvert q\\rvert B)$ 和周期 $T=2\\pi m/(\\lvert q\\rvert B)$",
+      "name_zh": "匀强磁场中的经典回旋半径与周期",
       "problem_id": "bank_h_phys_u10_t03_s1",
       "atlas_kc_id": "h_phys.u10.t03.s1",
       "supports_unseen_transfer": true,
@@ -3339,7 +3339,8 @@
             "distractor_misconceptions": {
               "24": "domain_boundary_omitted",
               "3": "formula_misapplied",
-              "8.48528": "hp_e_particle_parabola_err"
+              "8.48528": "hp_e_particle_parabola_err",
+              "6": "hp_mag_circle_center_geom_err"
             },
             "hints": [
               {
@@ -6001,7 +6002,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "速度选择器 $v=E/B$ 的通过条件和质谱仪的分选",
+      "name_zh": "正交场选速条件与质谱仪分选",
       "problem_id": "bank_h_phys_u10_t05_s1",
       "atlas_kc_id": "h_phys.u10.t05.s1",
       "supports_unseen_transfer": true,
@@ -6476,17 +6477,17 @@
           "step_index": 1,
           "kc_id": "h_phys.u10.t05.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求开路电动势大小（单位为 V）。",
+          "prompt_zh": "流速保持均匀时，两电极间的开路电动势大小是多少（单位为 V）。",
           "action_zh": "$E = {B} \\times {d} \\times {v} = {E}\\text{ V}$。",
-          "why_zh": "只在开路平衡时，由单位电荷的横向受力平衡得到场强大小 $vB$，乘电极间距得开路电压。带载时要另算内压降。",
+          "why_zh": "开路稳定时，正电荷所受的横向电场力与磁场力平衡。液体各处流速相同，横向场强大小为 $vB$。沿两电极连线取实际间距，无须像绕端点转动的棒那样对不同位置的速率求平均。",
           "checker": "check_em_induction_rod",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
           "expected_answer": "{E}",
           "distractor_misconceptions": {
-            "{s1_w1}": "hp_ampere_lhr_angle_err",
-            "{s1_w2}": "hp_ampere_lhr_angle_err",
+            "{s1_w1}": "formula_misapplied",
+            "{s1_w2}": "formula_misapplied",
             "{s1_w3}": "hp_internal_res_omitted"
           },
           "hints": [
@@ -6530,7 +6531,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_internal_res_omitted",
             "{w2}": "hp_circuit_series_parallel_eq_err",
-            "{w3}": "hp_ampere_lhr_angle_err"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6618,8 +6619,8 @@
             "unit_suffix": "V",
             "expected_answer": "0.2",
             "distractor_misconceptions": {
-              "0.4": "hp_ampere_lhr_angle_err",
-              "0.1": "hp_ampere_lhr_angle_err"
+              "0.4": "formula_misapplied",
+              "0.1": "formula_misapplied"
             },
             "hints": [
               {
@@ -6662,7 +6663,7 @@
             "distractor_misconceptions": {
               "0.2": "hp_vector_sign_unassigned",
               "0": "hp_coulomb_field_dir_err",
-              "0.4": "hp_ampere_lhr_angle_err"
+              "0.4": "formula_misapplied"
             },
             "hints": [
               {
@@ -6704,7 +6705,7 @@
           {
             "key": "C",
             "text": "0.4 V",
-            "misconception_code": "hp_ampere_lhr_angle_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -6780,7 +6781,9 @@
           "s1_w3": "round(10 / (n_coeff * 1e22 * 1.6e-19), 6)",
           "w1": "round((I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)), 4)",
           "w2": "round((2 * I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)) * 1000, 4)",
-          "w3": "round((0.5 * I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)) * 1000, 4)"
+          "w3": "round((0.5 * I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)) * 1000, 4)",
+          "s1_pair": "1 / (3200 * n_coeff)",
+          "s1_twice": "1 / (800 * n_coeff)"
         }
       },
       "stem_zh_template": "理想单一载流子模型中，霍尔片沿磁场方向厚 {d_mm} mm，载流子浓度 $n={n_coeff}\\times10^{22}$ m⁻³，电荷量绝对值按 $1.6\\times10^{-19}$ C 计算。板内电流 {I} A，垂直板面的匀强磁场 {B} T。通过霍尔系数的绝对值求横向霍尔电压的大小。",
@@ -6802,7 +6805,9 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_vector_sign_unassigned",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "hp_dim_homogeneity_exp_err"
+            "{s1_w3}": "hp_dim_homogeneity_exp_err",
+            "{s1_pair}": "formula_misapplied",
+            "{s1_twice}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6845,7 +6850,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_dim_homogeneity_exp_err",
             "{w2}": "formula_misapplied",
-            "{w3}": "hp_ampere_lhr_angle_err"
+            "{w3}": "hp_efield_u_ed_proj_err"
           },
           "hints": [
             {
@@ -6908,7 +6913,8 @@
             "expected_answer": "200",
             "distractor_misconceptions": {
               "0.2": "hp_dim_homogeneity_exp_err",
-              "100": "hp_ampere_lhr_angle_err"
+              "100": "hp_efield_u_ed_proj_err",
+              "400": "formula_misapplied"
             },
             "hints": [
               {
@@ -6951,7 +6957,9 @@
             "distractor_misconceptions": {
               "200": "hp_vector_sign_unassigned",
               "0": "hp_coulomb_field_dir_err",
-              "-0.2": "hp_dim_homogeneity_exp_err"
+              "-0.2": "hp_dim_homogeneity_exp_err",
+              "-100": "formula_misapplied",
+              "-400": "formula_misapplied"
             },
             "hints": [
               {
@@ -8818,7 +8826,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "单匝磁通量 $\\Phi=BS\\cos\\theta$、法线角和磁通链",
+      "name_zh": "单匝磁通量、正法线与多匝线圈的磁通链",
       "problem_id": "bank_h_phys_u10_t07_s1",
       "atlas_kc_id": "h_phys.u10.t07.s1",
       "supports_unseen_transfer": true,
@@ -10307,7 +10315,7 @@
       "verified_round": 0,
       "variants_count": 81,
       "unique_stems": 27,
-      "name_zh": "楞次定律与感应电流的方向，阻碍磁通量变化",
+      "name_zh": "磁通量的变化、楞次定律与感应电动势",
       "problem_id": "bank_h_phys_u10_t08_s2",
       "atlas_kc_id": "h_phys.u10.t08.s2",
       "supports_unseen_transfer": true,
@@ -10460,18 +10468,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查总磁通量变化率，再确认通路。"
+              "prompt_zh": "分别检查穿过回路的磁通变化和环绕一周的导电路径。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "没有持续电流就一定没有感应电动势吗？",
+              "prompt_zh": "磁感应强度保持恒定，改变线框的取向时，还需要检查哪一个几何量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定",
-                "不一定"
+                "线框在垂直于磁场的平面上的投影面积",
+                "制成线框的导线的截面积"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "线框在垂直于磁场的平面上的投影面积",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11078,7 +11086,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "右手定则判断动生电流与左手定则判断安培力",
+      "name_zh": "左右手定则与安培力、动生电流的方向",
       "problem_id": "bank_h_phys_u10_t08_s4",
       "atlas_kc_id": "h_phys.u10.t08.s4",
       "supports_unseen_transfer": true,
@@ -11892,15 +11900,15 @@
           "sc": "长$L$的竖直直导线，考察两端",
           "ok": "$BLv$，向上端升势",
           "w1": "$BLv/2$，向上端升势",
-          "w2": "为零",
-          "w3": "$BLv$，向下端升势",
+          "w2": "$BLv$，向下端升势",
+          "w3": "外磁场恒定，动生电动势为零",
           "proof": "竖直跨度为全长。"
         },
         {
           "sc": "长$L$的杆与水平方向成30°，考察两端",
           "ok": "$BLv/2$，向上端升势",
           "w1": "为零",
-          "w2": "$BLv$，向下端升势",
+          "w2": "$BLv/2$，向下端升势",
           "w3": "$2BLv$，向上端升势",
           "proof": "竖直跨度为长度一半。"
         },
@@ -11908,7 +11916,7 @@
           "sc": "直径为$L$的金属圆环，考察沿环一周的总电动势",
           "ok": "为零",
           "w1": "大小为$BLv$，环流沿逆时针",
-          "w2": "大小为$2BLv$，环流沿顺时针",
+          "w2": "沿两段半圆的贡献同向，电动势大小为$2BLv$，环流沿顺时针",
           "w3": "大小为$\\pi BLv$，环流沿逆时针",
           "proof": "首尾重合。"
         },
@@ -11916,15 +11924,15 @@
           "sc": "长为$L$的水平金属棒，考察两端",
           "ok": "为零",
           "w1": "$BLv$，向左端升势",
-          "w2": "$2BLv$，向右端升势",
-          "w3": "$BLv$，向右端升势",
+          "w2": "正电荷所受磁力向右，右端比左端高$BLv$",
+          "w3": "未给导线电阻，无法确定两端的电动势",
           "proof": "两端等高。"
         },
         {
           "sc": "折形金属条两端高差$2L$，考察两端",
           "ok": "$2BLv$，向上端升势",
           "w1": "$BLv$，向上端升势",
-          "w2": "$BLv/2$，向上端升势",
+          "w2": "$2BLv$，向下端升势",
           "w3": "为零",
           "proof": "实际导线长度不起决定作用。"
         }
@@ -11948,9 +11956,9 @@
             "D": "只要平动速度垂直于磁场，不管导体朝向怎样，两端电动势都最大"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
+            "A": "formula_misapplied",
             "B": "domain_boundary_omitted",
-            "D": "hp_flux_area_proj_angle_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -11997,7 +12005,7 @@
             "D": "{ok}"
           },
           "distractor_misconceptions": {
-            "A": "hp_ampere_lhr_angle_err",
+            "A": "formula_misapplied",
             "B": "hp_vector_sign_unassigned",
             "C": "domain_boundary_omitted"
           },
@@ -12036,7 +12044,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -12247,7 +12255,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_ampere_lhr_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -12622,7 +12630,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "直棒绕端点转动切割的电动势大小 $BL^2\\omega/2$",
+      "name_zh": "棒与圆盘转动切割时的速度分布和电动势",
       "problem_id": "bank_h_phys_u10_t09_s4",
       "atlas_kc_id": "h_phys.u10.t09.s4",
       "supports_unseen_transfer": true,
@@ -14217,7 +14225,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_circuit_series_parallel_eq_err",
-            "C": "hp_self_induct_flash_cond_err",
+            "C": "hp_lenz_induce_b_dir_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
@@ -14265,7 +14273,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_self_induct_flash_cond_err",
+            "A": "domain_boundary_omitted",
             "C": "hp_circuit_series_parallel_eq_err",
             "D": "hp_vector_sign_unassigned"
           },
@@ -14300,7 +14308,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -14511,7 +14519,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -14592,7 +14600,7 @@
           "distractor_misconceptions": {
             "{s1_w1}": "formula_misapplied",
             "{s1_w2}": "hp_dim_homogeneity_exp_err",
-            "{s1_w3}": "hp_self_induct_flash_cond_err"
+            "{s1_w3}": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
             {
@@ -14633,9 +14641,9 @@
           "unit_suffix": "s",
           "expected_answer": "{tau}",
           "distractor_misconceptions": {
-            "{w1}": "hp_self_induct_flash_cond_err",
+            "{w1}": "formula_misapplied",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "formula_misapplied"
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -14697,7 +14705,7 @@
             "unit_suffix": "J",
             "expected_answer": "16",
             "distractor_misconceptions": {
-              "8": "hp_self_induct_flash_cond_err",
+              "8": "formula_misapplied",
               "32": "formula_misapplied"
             },
             "hints": [
@@ -14739,8 +14747,8 @@
             "unit_suffix": "J",
             "expected_answer": "4",
             "distractor_misconceptions": {
-              "8": "hp_self_induct_flash_cond_err",
-              "12": "hp_energy_conserv_noncons",
+              "8": "formula_misapplied",
+              "12": "domain_boundary_omitted",
               "2": "formula_misapplied"
             },
             "hints": [
@@ -14773,7 +14781,7 @@
           {
             "key": "A",
             "text": "8 J",
-            "misconception_code": "hp_self_induct_flash_cond_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -14783,7 +14791,7 @@
           {
             "key": "C",
             "text": "12 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -16277,7 +16285,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "单杆接电容器的 $i=CBLa$ 与初始匹配和匀加速条件",
+      "name_zh": "导体棒与电容器电路的电流、初始条件和加速度",
       "problem_id": "bank_h_phys_u10_t13_s1",
       "atlas_kc_id": "h_phys.u10.t13.s1",
       "supports_unseen_transfer": true,

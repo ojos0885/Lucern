@@ -386,7 +386,7 @@
           "legacy_v1_hint": "j_math.m4.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二次函数解析式与开口对称轴"
+          "concept_zh": "取抛出点为原点，消去时间，用二次函数表示平抛轨迹"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -1177,7 +1177,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t08",
-      "name_zh": "汽车过凸形拱桥（失重与飞离临界 $\\sqrt{gR}$）及凹形桥（超重）",
+      "name_zh": "凸形桥顶与凹形桥底的支持力及脱离条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,

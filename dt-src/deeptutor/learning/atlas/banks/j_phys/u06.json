@@ -1176,7 +1176,7 @@
       "verified_round": 2,
       "variants_count": 125,
       "unique_stems": 50,
-      "name_zh": "“运动状态改变”（速度大小或方向任一变化）精准判别（匀速圆周/曲线运动）",
+      "name_zh": "速度大小或方向的变化与运动状态",
       "problem_id": "bank_j_phys_u06_t01_s3",
       "atlas_kc_id": "j_phys.u06.t01.s3",
       "supports_unseen_transfer": true,
@@ -2824,7 +2824,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u06.t03.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求该物块受到的重力，单位为 N，填数值。",
+          "prompt_zh": "求该物块所受重力的大小，单位为 N，填数值。",
           "action_zh": "两次示数相减消去零点偏差，$G=({r_val}-{z_val})\\,\\text{N}={g_true}\\,\\text{N}$。",
           "why_zh": "物块静止，只受重力和挂钩对它的拉力。这两个力大小相同。",
           "checker": "physics.check_instrument_reading",
@@ -2835,7 +2835,8 @@
           "distractor_misconceptions": {
             "{w_no_sub}": "jp_ruler_zero_offset_miss",
             "{w_add}": "formula_misapplied",
-            "{w_double}": "jp_spring_scale_two_ends"
+            "{w_double}": "jp_spring_scale_two_ends",
+            "-{g_true}": "jp_reading_parallax_div_err"
           },
           "hints": [
             {
@@ -3750,7 +3751,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "测力计两端各受 $F$ 拉力示数仍为 $F$ 及倒挂测力计外壳自重偏差计算",
+      "name_zh": "两端受拉时的测力计示数与倒挂偏差",
       "problem_id": "bank_j_phys_u06_t03_s4",
       "atlas_kc_id": "j_phys.u06.t03.s4",
       "supports_unseen_transfer": true,
@@ -4295,7 +4296,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u06.t04.s2",
           "answer_type": "numeric",
-          "prompt_zh": "铜块受到的重力是多少牛顿？填数值。",
+          "prompt_zh": "铜块受到的重力大小是多少牛顿？填数值。",
           "action_zh": "$G = {m_kg} \\times {g_val} = {G_N}\\text{ N}$",
           "why_zh": "在当地，每千克物体受到的重力由题给的 g 表示。把它与以千克计的质量相乘，所得的力用牛顿表示。",
           "checker": "physics.check_gravity_force",
@@ -4306,7 +4307,8 @@
           "distractor_misconceptions": {
             "{w_no_conv}": "jp_si_area_vol_unit_err",
             "{w_div}": "formula_misapplied",
-            "{w_mass}": "jp_gravity_dir_mass_mix"
+            "{w_mass}": "jp_gravity_dir_mass_mix",
+            "-{G_N}": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -4386,7 +4388,7 @@
           {
             "key": "D",
             "text": "无论地点如何改变，重力与质量的比值都必须用地面的数值，所以重力不变",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_gravity_dir_mass_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -4412,7 +4414,7 @@
               "D": "换到引力较小的地方，重力变小，物体所含物质的多少也按相同比例减少"
             },
             "distractor_misconceptions": {
-              "A": "jp_formula_causal_reverse",
+              "A": "jp_ctrl_var_uncontrolled",
               "B": "jp_gravity_dir_mass_mix",
               "D": "jp_balance_scale_mass_err"
             },
@@ -4463,7 +4465,7 @@
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
               "C": "jp_gravity_dir_mass_mix",
-              "D": "jp_formula_causal_reverse"
+              "D": "jp_gravity_dir_mass_mix"
             },
             "hints": [
               {
@@ -4508,7 +4510,7 @@
       "verified_round": 3,
       "variants_count": 24,
       "unique_stems": 24,
-      "name_zh": "重力大小 $G=mg$ 规范计算（$g=9.8\\text{或}10\\text{ N/kg}$）与因果表述（“重力与质量成正比”）",
+      "name_zh": "重力与质量的关系及不同地点的重力计算",
       "problem_id": "bank_j_phys_u06_t04_s2",
       "atlas_kc_id": "j_phys.u06.t04.s2",
       "supports_unseen_transfer": true,
@@ -4628,7 +4630,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u06.t04.s3",
           "answer_type": "numeric",
-          "prompt_zh": "求该零件所受重力，单位为 N，填数值。",
+          "prompt_zh": "求该零件所受重力的大小，单位为 N，填数值。",
           "action_zh": "$G = mg = {m_kg} \\times 10 = {G_N}\\text{ N}$。",
           "why_zh": "重力与质量成正比，$G = mg = \\rho V g$，单位为牛顿（$\\text{N}$）。",
           "checker": "physics.check_gravity_force",
@@ -4639,7 +4641,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_density_mass_unit_mix",
             "{w2}": "jp_gravity_dir_mass_mix",
-            "{w3}": "formula_misapplied"
+            "{w3}": "formula_misapplied",
+            "-{G_N}": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -7719,7 +7722,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "平衡状态（静止或匀速直线运动）与二力平衡四条件（同体、等大、反向、共线）探究",
+      "name_zh": "平衡状态与二力平衡条件的实验探究",
       "problem_id": "bank_j_phys_u06_t07_s1",
       "atlas_kc_id": "j_phys.u06.t07.s1",
       "supports_unseen_transfer": true,
@@ -8124,7 +8127,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "一对平衡力 vs 一对相互作用力四维度精准判别（关键看是否作用在同一物体）",
+      "name_zh": "根据作用对象区分平衡力和相互作用力",
       "problem_id": "bank_j_phys_u06_t07_s2",
       "atlas_kc_id": "j_phys.u06.t07.s2",
       "supports_unseen_transfer": true,
@@ -8196,7 +8199,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u06.t07.s3",
           "answer_type": "numeric",
-          "prompt_zh": "运动员、装备和伞的总重力是多少牛顿？",
+          "prompt_zh": "运动员、装备和伞的总重力大小是多少牛顿？",
           "action_zh": "总质量为 {person_kg} kg 加 10 kg，合 {mass_kg} kg。每千克重 10 N，总重力为 {G_N} N。",
           "why_zh": "人、装备与伞组成整体，每一部分的质量只计入一次。",
           "checker": "physics.check_gravity_force",
@@ -8207,7 +8210,8 @@
           "distractor_misconceptions": {
             "{s1_w1}": "jp_gravity_dir_mass_mix",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "domain_boundary_omitted"
+            "{s1_w3}": "domain_boundary_omitted",
+            "-{G_N}": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
@@ -8574,7 +8578,8 @@
           "distractor_misconceptions": {
             "{F_same}": "jp_net_force_motion_dir_err",
             "{F1}": "domain_boundary_omitted",
-            "{w_zero}": "jp_action_reaction_vs_balance"
+            "{w_zero}": "jp_action_reaction_vs_balance",
+            "-{F_opp}": "jp_net_force_motion_dir_err"
           },
           "hints": [
             {
@@ -10328,7 +10333,7 @@
           "misconception_code": "formula_misapplied"
         }
       ],
-      "name_zh": "静摩擦力由二力平衡反求（推箱未动 $f_\\text{静}=F_\\text{推}$、握瓶/爬杆 $f_\\text{静}=G$）"
+      "name_zh": "平衡时的静摩擦力与开始滑动后的摩擦力"
     },
     {
       "sub_kc_id": "j_phys.u06.t09.s3",
@@ -11929,7 +11934,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "实验改良装置：拉动下方长木板免匀速操作且测力计静止易读原因分析",
+      "name_zh": "抽动木板测滑动摩擦力的条件与读数",
       "problem_id": "bank_j_phys_u06_t10_s3",
       "atlas_kc_id": "j_phys.u06.t10.s3",
       "supports_unseen_transfer": true,
@@ -12314,7 +12319,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 20,
-      "name_zh": "木块侧放/切半探究接触面积影响时漏控制压力的错误方案纠偏",
+      "name_zh": "改变接触面积时如何保持压力不变",
       "problem_id": "bank_j_phys_u06_t10_s4",
       "atlas_kc_id": "j_phys.u06.t10.s4",
       "supports_unseen_transfer": true,
@@ -12445,7 +12450,8 @@
           "distractor_misconceptions": {
             "{w1}": "jp_inertia_force_miscon",
             "{w2}": "formula_misapplied",
-            "{w3}": "jp_static_fric_vs_push"
+            "{w3}": "jp_static_fric_vs_push",
+            "-{F_net}": "jp_net_force_motion_dir_err"
           },
           "hints": [
             {

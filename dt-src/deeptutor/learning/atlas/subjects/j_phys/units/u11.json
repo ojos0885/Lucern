@@ -6,7 +6,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t01",
-      "name_zh": "电能与电功关系、$\\text{kW}\\cdot\\text{h}$ 与 $\\text{J}$ 换算（$1\\text{ kW}\\cdot\\text{h}=3.6\\times 10^6\\text{ J}$）与电功 $W=UIt$ 计算",
+      "name_zh": "电能与电功的计算及千瓦时与焦耳的换算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -346,7 +346,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t03",
-      "name_zh": "不同额定电压两灯串联安全最大总电压（受较小 $I_\\text{额}$ 限）与并联安全最大电压（受较小 $U_\\text{额}$ 限）",
+      "name_zh": "两灯串联、并联时的额定值限制与最大安全电压",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -456,7 +456,7 @@
           "legacy_v1_hint": "j_math.m1.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "同底数幂乘方运算"
+          "concept_zh": "电阻不变时，电功率之比等于电压之比的平方"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -526,7 +526,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t05",
-      "name_zh": "测量小灯泡电功率电路连线、调滑变使 $U=U_\\text{额}$ 读 $I$ 算 $P_\\text{额}$ 与禁求多组电压功率平均",
+      "name_zh": "测量小灯泡电功率的电路、调节和数据处理",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -767,7 +767,7 @@
           "legacy_v1_hint": "j_math.m4.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二次函数电功率极值"
+          "concept_zh": "用电流作自变量，在允许范围内检查变阻器功率图像的顶点和端点（拓展）"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -880,7 +880,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t07",
-      "name_zh": "多挡位电热器（单刀/双刀/单双开关切换串联、单接、并联）高低挡判定通法（$U$ 恒定，$R$ 小为高温挡）",
+      "name_zh": "恒压供电的多挡电热器接法与功率判断",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
@@ -1188,7 +1188,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t09",
-      "name_zh": "纯电阻（$W=Q$）与非纯电阻（电动机/充电电池：$W=UIt > Q=I^2Rt$，禁用 $U^2t/R$）严格划界",
+      "name_zh": "电功与焦耳热的关系及纯电阻公式的适用条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1497,7 +1497,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t11",
-      "name_zh": "从给定的电压和亮暗记录分析中性线断路",
+      "name_zh": "根据电压、灯的亮暗与保护动作判断电路故障",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,

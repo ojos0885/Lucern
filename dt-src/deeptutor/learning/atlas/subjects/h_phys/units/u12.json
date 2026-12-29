@@ -378,7 +378,7 @@
           "legacy_v1_hint": "j_phys.m4.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "连通器原理与大气压强托里拆利"
+          "concept_zh": "比较静止连通液体的液面高度前，先核对密度和两侧液面上的气压"
         },
         {
           "source_kc_id": "h_phys.u12.t03.s2",
@@ -387,7 +387,7 @@
           "legacy_v1_hint": "j_phys.m4.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "连通器原理与大气压强托里拆利"
+          "concept_zh": "用托里拆利实验中汞柱的竖直高度差换算大气压强"
         },
         {
           "source_kc_id": "h_phys.u12.t03.s2",
@@ -396,7 +396,7 @@
           "legacy_v1_hint": "j_phys.m4.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "液体压强 $p=ρgh$ 与自由液面深度"
+          "concept_zh": "静止液柱上下两点的压强差取决于密度、重力加速度和竖直高度差"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -557,7 +557,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t04",
-      "name_zh": "理想气体状态方程 $\\frac{p_1 V_1}{T_1}=\\frac{p_2 V_2}{T_2}$ 标准两态求解（含液柱移动判断）",
+      "name_zh": "一定量理想气体的两态计算与液柱移动",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1105,7 +1105,7 @@
           "legacy_v1_hint": "j_phys.m2.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "分子动理论与内能改变方式"
+          "concept_zh": "热传递和做功都能改变内能。功若取外界对系统做的功，系统对外做正功时该项为负"
         },
         {
           "source_kc_id": "h_phys.u12.t08.s1",
@@ -1114,7 +1114,7 @@
           "legacy_v1_hint": "j_phys.m2.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "比热容概念与 $Q=cm\\Delta t$ 计算"
+          "concept_zh": "物态不变、比热容近似恒定时，用质量、比热容和温度变化量计算吸放热量"
         }
       ],
       "legacy_v1_kc_ids": [

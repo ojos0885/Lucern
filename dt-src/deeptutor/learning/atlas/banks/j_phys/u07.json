@@ -694,7 +694,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "固体压强 $p=F/S$ 计算、有效接触面积识别与 $\\text{cm}^2\\to\\text{m}^2$（$10^{-4}$）换算",
+      "name_zh": "受力面积、面积单位换算与平均压强",
       "problem_id": "bank_j_phys_u07_t01_s2",
       "atlas_kc_id": "j_phys.u07.t01.s2",
       "supports_unseen_transfer": true,
@@ -1409,7 +1409,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "均匀直柱体对水平面压强推导 $p=\\rho gh$ 适用前提（实心均匀直柱+水平放置）",
+      "name_zh": "均匀直柱体对水平面的压强及公式适用条件",
       "problem_id": "bank_j_phys_u07_t02_s1",
       "atlas_kc_id": "j_phys.u07.t02.s1",
       "supports_unseen_transfer": true,
@@ -3045,7 +3045,7 @@
       "verified_round": 1,
       "variants_count": 60,
       "unique_stems": 50,
-      "name_zh": "液体压强 $p=\\rho_\\text{液}gh$ 计算（深度向下量取、与容器底面积/液体重力无关）",
+      "name_zh": "密度均匀的静止液体中，深度与相对液面的压强差 $\\Delta p=\\rho gh$",
       "problem_id": "bank_j_phys_u07_t03_s2",
       "atlas_kc_id": "j_phys.u07.t03.s2",
       "supports_unseen_transfer": true,
@@ -4034,7 +4034,8 @@
           "expected_answer": "{dh_cm}",
           "distractor_misconceptions": {
             "{h1_cm}": "jp_pressure_gauge_u_conn",
-            "{w_dh_sum}": "formula_misapplied"
+            "{w_dh_sum}": "formula_misapplied",
+            "-{dh_cm}": "jp_pressure_gauge_u_conn"
           },
           "hints": [
             {
@@ -4077,7 +4078,8 @@
           "distractor_misconceptions": {
             "{w_use_h1}": "jp_pressure_gauge_u_conn",
             "{w_use_sum}": "formula_misapplied",
-            "{w_no_conv}": "jp_si_area_vol_unit_err"
+            "{w_no_conv}": "jp_si_area_vol_unit_err",
+            "-{p_Pa}": "jp_pressure_gauge_u_conn"
           },
           "hints": [
             {
@@ -4704,7 +4706,7 @@
           "misconception_code": "jp_pressure_gauge_u_conn"
         }
       ],
-      "name_zh": "控制变量探究液体压强与深度、方向（同深各向相等）、液体密度关系"
+      "name_zh": "静止液体压强与深度、方向和密度的实验探究"
     },
     {
       "sub_kc_id": "j_phys.u07.t04.s3",
@@ -6608,8 +6610,8 @@
           },
           "distractor_misconceptions": {
             "B": "jp_liquid_depth_from_bottom",
-            "C": "jp_atm_torricelli_tilt_err",
-            "D": "jp_atm_torricelli_tilt_err"
+            "C": "jp_liquid_depth_from_bottom",
+            "D": "jp_liquid_pressure_area"
           },
           "hints": [
             {
@@ -6722,7 +6724,7 @@
           {
             "key": "B",
             "text": "不变，水银柱恒为 $760\\text{ mm}$",
-            "misconception_code": "jp_atm_torricelli_tilt_err"
+            "misconception_code": "jp_ctrl_var_uncontrolled"
           },
           {
             "key": "C",
@@ -6759,7 +6761,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_atm_exist_suction_err",
-              "B": "jp_atm_torricelli_tilt_err",
+              "B": "jp_liquid_pressure_area",
               "C": "jp_pressure_gauge_u_conn"
             },
             "hints": [
@@ -6808,7 +6810,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_atm_exist_suction_err",
-              "B": "jp_atm_torricelli_tilt_err",
+              "B": "jp_ctrl_var_uncontrolled",
               "D": "domain_boundary_omitted"
             },
             "hints": [
@@ -7034,7 +7036,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_atm_torricelli_tilt_err",
+            "B": "jp_liquid_depth_from_bottom",
             "C": "domain_boundary_omitted",
             "D": "jp_atm_exist_suction_err"
           },
@@ -7079,7 +7081,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_atm_torricelli_tilt_err"
+          "misconception_code": "jp_liquid_depth_from_bottom"
         },
         {
           "is_correct": false,
@@ -7273,7 +7275,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "管内混入少量空气测值偏小、气压随海拔升高降低与自制气压计上山液柱上升分析",
+      "name_zh": "大气压测量中残留空气及海拔变化的影响",
       "problem_id": "bank_j_phys_u07_t06_s3",
       "atlas_kc_id": "j_phys.u07.t06.s3",
       "supports_unseen_transfer": true,
@@ -7287,7 +7289,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_atm_torricelli_tilt_err"
+          "misconception_code": "jp_liquid_depth_from_bottom"
         },
         {
           "key": "C",
@@ -9545,7 +9547,8 @@
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
             "{bad_swap}": "jp_buoyancy_weighing_swap",
-            "{bad_zero}": "jp_buoyancy_sink_bottom_zero"
+            "{bad_zero}": "jp_buoyancy_v_disp_mix",
+            "-{f_full_n}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
             {
@@ -9626,8 +9629,9 @@
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
             "{bpartial}": "jp_buoyancy_weighing_swap",
-            "{g_n} N": "jp_buoyancy_sink_bottom_zero",
-            "{badd}": "jp_inertia_force_miscon"
+            "{g_n} N": "jp_buoyancy_v_disp_mix",
+            "{badd}": "formula_misapplied",
+            "-{fpartial}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
             {
@@ -9690,7 +9694,7 @@
             "checker": "physics.check_buoyancy_float_sink",
             "distractor_misconceptions": {
               "8 N": "jp_buoyancy_weighing_swap",
-              "0 N": "jp_buoyancy_sink_bottom_zero"
+              "0 N": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -9768,7 +9772,8 @@
             "expected_answer": "7 N",
             "checker": "physics.check_buoyancy_float_sink",
             "distractor_misconceptions": {
-              "5 N": "jp_buoyancy_weighing_swap"
+              "5 N": "jp_buoyancy_weighing_swap",
+              "-7 N": "jp_buoyancy_weighing_swap"
             },
             "hints": [
               {
@@ -9811,7 +9816,7 @@
           "is_correct": false,
           "text_zh": "{g_n} N",
           "answer_value": "{g_n} N",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "is_correct": true,
@@ -9823,7 +9828,7 @@
           "is_correct": false,
           "text_zh": "{badd}",
           "answer_value": "{badd}",
-          "misconception_code": "jp_inertia_force_miscon"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "reference_solver": "ast:str(round(g_num - (g_num - f1_num) * ratio_num, 4)) + ' N'",
@@ -9838,7 +9843,7 @@
         {
           "key": "B",
           "text": "{g_n} N",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "key": "C",
@@ -9848,7 +9853,7 @@
         {
           "key": "D",
           "text": "{badd}",
-          "misconception_code": "jp_inertia_force_miscon"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -10057,7 +10062,7 @@
           {
             "key": "C",
             "text": "完全没入盐水后浮力必等于铜块重力，故读数为零",
-            "misconception_code": "jp_buoyancy_sink_bottom_zero"
+            "misconception_code": "jp_buoyancy_weighing_swap"
           },
           {
             "key": "D",
@@ -10139,7 +10144,7 @@
             "distractor_misconceptions": {
               "A": "jp_buoyancy_weighing_swap",
               "B": "jp_ctrl_var_uncontrolled",
-              "C": "jp_buoyancy_sink_bottom_zero"
+              "C": "jp_buoyancy_weighing_swap"
             },
             "hints": [
               {
@@ -10300,7 +10305,8 @@
           "expected_answer": "{F_b}",
           "distractor_misconceptions": {
             "{w_fb_imm}": "jp_buoyancy_weighing_swap",
-            "{w_fb_G}": "jp_buoyancy_sink_bottom_zero"
+            "{w_fb_G}": "jp_buoyancy_weighing_swap",
+            "-{F_b}": "jp_buoyancy_weighing_swap"
           },
           "hints": [
             {
@@ -10579,7 +10585,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t09",
-      "name_zh": "溢水杯验证阿基米德原理实验规范（液面齐溢水口、先测空桶防挂水误差）",
+      "name_zh": "用溢水杯检验阿基米德原理的实验条件与误差",
       "kp_type": "design",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
@@ -10827,9 +10833,9 @@
               "D": "0 N，木块没有继续上升，说明水不再给它向上的浮力"
             },
             "distractor_misconceptions": {
-              "A": "jp_inertia_force_miscon",
+              "A": "jp_buoyancy_v_disp_mix",
               "C": "jp_inertia_force_miscon",
-              "D": "jp_buoyancy_sink_bottom_zero"
+              "D": "jp_float_sink_density_err"
             },
             "hints": [
               {
@@ -11292,7 +11298,7 @@
       ],
       "atlas_kc_id": "j_phys.u07.t09.s2",
       "problem_id": "bank_j_phys_u07_t09_s2",
-      "name_zh": "阿基米德原理 $F_\\text{浮}=G_\\text{排}=\\rho_\\text{液}gV_\\text{排}$ 计算与 $V_\\text{排}\\le V_\\text{物}$ 精准区分",
+      "name_zh": "阿基米德原理与排液体积的确定",
       "template_quality": "dedicated_verified",
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
@@ -11504,7 +11510,7 @@
           {
             "key": "D",
             "text": "$0\\text{ N}$",
-            "misconception_code": "jp_buoyancy_sink_bottom_zero"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -11532,7 +11538,7 @@
             "distractor_misconceptions": {
               "A": "jp_buoyancy_v_disp_mix",
               "B": "jp_density_mass_unit_mix",
-              "C": "jp_buoyancy_sink_bottom_zero"
+              "C": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -11581,7 +11587,7 @@
             "distractor_misconceptions": {
               "A": "jp_buoyancy_v_disp_mix",
               "B": "jp_gravity_dir_mass_mix",
-              "D": "jp_buoyancy_sink_bottom_zero"
+              "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -12144,7 +12150,7 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_buoyancy_v_disp_mix",
-            "C": "jp_formula_causal_reverse",
+            "C": "formula_misapplied",
             "D": "jp_float_sink_density_err"
           },
           "hints": [
@@ -12277,7 +12283,7 @@
             "checker": "choice.exact_with_misconception",
             "distractor_misconceptions": {
               "A": "jp_buoyancy_v_disp_mix",
-              "C": "jp_formula_causal_reverse"
+              "C": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -12346,7 +12352,7 @@
           {
             "key": "C",
             "text": "$V_\\text{排盐} > V_\\text{排水}$",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "audit_status": "verified",
@@ -12370,7 +12376,7 @@
           "is_correct": false,
           "text_zh": "$V_\\text{排乙} > V_\\text{排甲}$",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -12394,7 +12400,7 @@
         {
           "key": "C",
           "text": "$V_\\text{排乙} > V_\\text{排甲}$",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -12850,7 +12856,7 @@
           "distractor_misconceptions": {
             "{w_full_sub}": "jp_buoyancy_v_disp_mix",
             "{w_diff}": "jp_float_sink_density_err",
-            "{w_zero}": "jp_buoyancy_sink_bottom_zero"
+            "{w_zero}": "jp_inertia_force_miscon"
           },
           "hints": [
             {
@@ -12901,7 +12907,7 @@
           "is_correct": false,
           "text_zh": "{w_zero} N",
           "answer_value": "D",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_inertia_force_miscon"
         }
       ],
       "unseen_transfer": {
@@ -13077,7 +13083,7 @@
         {
           "key": "D",
           "text": "{w_zero} N",
-          "misconception_code": "jp_buoyancy_sink_bottom_zero"
+          "misconception_code": "jp_inertia_force_miscon"
         }
       ]
     },
@@ -13201,7 +13207,7 @@
           "distractor_misconceptions": {
             "B": "jp_float_sink_density_err",
             "C": "jp_buoyancy_v_disp_mix",
-            "D": "jp_formula_causal_reverse"
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -13256,7 +13262,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -13438,7 +13444,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "轮船空心增 $V_\\text{排}$、排水量换算及从江河驶入大海浮力不变吃水变浅分析",
+      "name_zh": "轮船排水量与驶入海水后的浮力和吃水深度",
       "problem_id": "bank_j_phys_u07_t11_s1",
       "atlas_kc_id": "j_phys.u07.t11.s1",
       "supports_unseen_transfer": true,
@@ -13462,7 +13468,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -13585,7 +13591,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_buoyancy_v_disp_mix",
-            "C": "jp_formula_causal_reverse",
+            "C": "jp_ctrl_var_uncontrolled",
             "D": "jp_float_sink_density_err"
           },
           "hints": [
@@ -13635,7 +13641,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
@@ -13842,7 +13848,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "D",
@@ -13906,8 +13912,8 @@
             "D": "在密度大的液体中浸入更深，刻度上小下大且均匀分布"
           },
           "distractor_misconceptions": {
-            "B": "jp_hydrometer_scale_dir_err",
-            "C": "jp_hydrometer_scale_dir_err",
+            "B": "jp_buoyancy_v_disp_mix",
+            "C": "formula_misapplied",
             "D": "jp_float_sink_density_err"
           },
           "hints": [
@@ -14016,7 +14022,7 @@
           {
             "key": "A",
             "text": "上大下小、上密下疏，间距不同",
-            "misconception_code": "jp_hydrometer_scale_dir_err"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           },
           {
             "key": "B",
@@ -14026,12 +14032,12 @@
           {
             "key": "C",
             "text": "上小下大，相邻两个间距相等",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "上小下大、上密下疏，间距不同",
-            "misconception_code": "jp_hydrometer_scale_dir_err"
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14057,8 +14063,8 @@
               "D": "两者都在 $1.0$ 下方，$0.8$ 的浸深为 $8\\text{ cm}$，$1.2$ 的浸深为 $8.33\\text{ cm}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_hydrometer_scale_dir_err",
-              "B": "jp_hydrometer_scale_dir_err",
+              "A": "jp_buoyancy_v_disp_mix",
+              "B": "formula_misapplied",
               "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
@@ -14106,9 +14112,9 @@
               "D": "上小下大、上密下疏，间距不同"
             },
             "distractor_misconceptions": {
-              "A": "jp_hydrometer_scale_dir_err",
-              "C": "jp_formula_causal_reverse",
-              "D": "jp_hydrometer_scale_dir_err"
+              "A": "jp_buoyancy_v_disp_mix",
+              "C": "formula_misapplied",
+              "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
@@ -14513,7 +14519,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "容器内放入/捞出物体或剪断细线（沉底/上浮）引起液面变化 $\\Delta h=\\Delta V_\\text{排}/S_\\text{容}$ 与 $\\Delta p$ 计算",
+      "name_zh": "排开体积改变时的液面高度与液体压强",
       "problem_id": "bank_j_phys_u07_t12_s1",
       "atlas_kc_id": "j_phys.u07.t12.s1",
       "supports_unseen_transfer": true,
@@ -14638,7 +14644,8 @@
           "distractor_misconceptions": {
             "{w_zero}": "jp_ice_melt_level_err",
             "{w_bad_sub}": "formula_misapplied",
-            "{w_only_disp}": "jp_buoyancy_v_disp_mix"
+            "{w_only_disp}": "jp_buoyancy_v_disp_mix",
+            "-{dv}": "jp_ice_melt_level_err"
           },
           "hints": [
             {
@@ -14870,7 +14877,7 @@
       ],
       "atlas_kc_id": "j_phys.u07.t12.s2",
       "problem_id": "bank_j_phys_u07_t12_s2",
-      "name_zh": "冰块在纯水（不变）、盐水（上升）、含石块冰（下降）、含木块冰（不变）融化液面升降统一证明",
+      "name_zh": "浮冰熔化时的液面变化与盐水、冰中夹物的影响",
       "template_quality": "dedicated_verified",
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
@@ -15270,7 +15277,7 @@
       "verified_round": 2,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "漂浮物/叠放木块压铁块/底部注水阀门临界脱底压强-浮力联动压轴建模",
+      "name_zh": "物体刚要离开容器底时的受力与压强",
       "problem_id": "bank_j_phys_u07_t12_s3",
       "atlas_kc_id": "j_phys.u07.t12.s3",
       "supports_unseen_transfer": true,
@@ -15355,7 +15362,8 @@
           "expected_answer": "{dF}",
           "distractor_misconceptions": {
             "{G_N}": "jp_inertia_force_miscon",
-            "{w_dF_zero}": "jp_action_reaction_vs_balance"
+            "{w_dF_zero}": "jp_action_reaction_vs_balance",
+            "-{dF}": "jp_action_reaction_vs_balance"
           },
           "hints": [
             {
@@ -15468,7 +15476,7 @@
           {
             "key": "B",
             "text": "示数增大，因水密度变大",
-            "misconception_code": "jp_formula_causal_reverse"
+            "misconception_code": "jp_balance_scale_mass_err"
           },
           {
             "key": "C",
@@ -15505,7 +15513,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_balance_scale_mass_err",
               "C": "jp_balance_scale_mass_err"
             },
             "hints": [
@@ -15554,7 +15562,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_balance_scale_mass_err",
-              "B": "jp_formula_causal_reverse",
+              "B": "jp_balance_scale_mass_err",
               "D": "jp_action_reaction_vs_balance"
             },
             "hints": [
@@ -16164,7 +16172,7 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_hydrometer_scale_dir_err",
-            "C": "jp_formula_causal_reverse"
+            "C": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
@@ -16541,7 +16549,7 @@
           "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
-      "name_zh": "跨学科实践：用吸管+配重制作微型密度计（漂浮直立稳度配重与灵敏度增大选细吸管）"
+      "name_zh": "跨学科实践·自制密度计的稳定性与灵敏度"
     },
     {
       "sub_kc_id": "j_phys.u07.t13.s3",
@@ -16646,7 +16654,7 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_hydrometer_scale_dir_err",
+            "B": "jp_buoyancy_v_disp_mix",
             "C": "jp_float_sink_density_err",
             "D": "jp_ctrl_var_uncontrolled"
           },
@@ -16695,7 +16703,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_hydrometer_scale_dir_err",
+            "B": "jp_buoyancy_v_disp_mix",
             "C": "jp_float_sink_density_err",
             "D": "jp_ctrl_var_uncontrolled"
           },
@@ -16736,7 +16744,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_hydrometer_scale_dir_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "is_correct": false,
@@ -16941,7 +16949,7 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_hydrometer_scale_dir_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         },
         {
           "key": "C",

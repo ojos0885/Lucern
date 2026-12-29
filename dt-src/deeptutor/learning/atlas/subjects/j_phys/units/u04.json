@@ -155,7 +155,7 @@
           "legacy_v1_hint": "",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "互余角与垂线"
+          "concept_zh": "镜面垂直于法线，入射光线与镜面的夹角和入射角互余"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -462,7 +462,7 @@
           "legacy_v1_hint": "",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "轴对称性质"
+          "concept_zh": "在截面图上以镜面所在直线为对称轴，检查物点与像点"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -559,7 +559,7 @@
           "legacy_v1_hint": "j_math.m5.k5",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "相似三角形比例参考"
+          "concept_zh": "用法线两侧的等角和直角判相似，再对照光路求长度比"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -929,7 +929,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t07",
-      "name_zh": "凸透镜与凹透镜三条特殊光线规范作图（平行过焦、过心不变、过焦平行）",
+      "name_zh": "凸透镜与凹透镜的三条特殊光线和延长线作图",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1058,7 +1058,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t08",
-      "name_zh": "凸透镜五区间成像规律（$u>2f, u=2f, f<u<2f, u=f, u<f$）全参数判别",
+      "name_zh": "凸透镜成像的五种物距情形及焦点边界",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1187,7 +1187,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t09",
-      "name_zh": "照相机（$u>2f$）、投影仪（$f<u<2f$）、放大镜（$u<f$）成像对应与光屏/目视区别",
+      "name_zh": "照相机、投影仪和放大镜的物距与观察方法",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1254,7 +1254,7 @@
           "legacy_v1_hint": "j_math.m3.k6",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "不等式区间表示"
+          "concept_zh": "把成像条件分别写成对焦距的不等式，再取公共范围"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -1370,7 +1370,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t10",
-      "name_zh": "遮挡凸透镜一半/飞虫落镜面（成完整但变暗像）与蜡烛烧短像上移调正",
+      "name_zh": "遮挡透镜或物体、移动物点对成像的影响",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1457,7 +1457,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t11",
-      "name_zh": "人眼晶状体变焦成像原理（照相机模型：倒立缩小实像在视网膜）",
+      "name_zh": "人眼的变焦调节和视网膜成像",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1588,7 +1588,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t12",
-      "name_zh": "显微镜（物镜投影仪+目镜放大镜）与开普勒望远镜（物镜照相机+目镜放大镜）成像链",
+      "name_zh": "显微镜与开普勒望远镜的两次成像",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 6,

@@ -60,7 +60,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t01",
-      "name_zh": "弹力产生两条件（接触+弹性形变）与假设法判有无",
+      "name_zh": "弹力产生的条件与假设法",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -152,7 +152,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t02",
-      "name_zh": "胡克定律 $F=kx$ 中形变量 $x=\\lvert L-L_0 \\rvert$ 与 $F$-$L$ 图像原长截距",
+      "name_zh": "胡克定律的形变量与弹力随长度变化的图像",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -244,7 +244,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t02",
-      "name_zh": "弹簧串联($1/k=1/k_1+1/k_2$)、并联($k=k_1+k_2$)与截断劲度变化",
+      "name_zh": "弹簧串联、并联和截断后劲度系数的变化",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -446,7 +446,7 @@
           "legacy_v1_hint": "j_phys.m3.k6",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "摩擦力的方向与影响因素"
+          "concept_zh": "先判断接触面有无相对滑动，再由受力条件求静摩擦力并核对上限"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -525,7 +525,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t04",
-      "name_zh": "滑动摩擦力 $f=\\mu N$（$N$ 非必为 $mg$）斜拉/夹持模型求解",
+      "name_zh": "斜拉与夹持时的支持力和滑动摩擦力",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -750,7 +750,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t06",
-      "name_zh": "等效替代思想、平行四边形定则与二力合力范围 $\\lvert F_1-F_2 \\rvert\\le F\\le F_1+F_2$",
+      "name_zh": "两力合成的等效性、平行四边形定则与合力范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1113,7 +1113,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t08",
-      "name_zh": "斜面重力正交分解（$mg\\sin\\theta$ / $mg\\cos\\theta$ 极限角 $\\theta\\to 0$ 检验）",
+      "name_zh": "斜面上重力的正交分解及倾角极限",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1141,7 +1141,7 @@
           "legacy_v1_hint": "j_math.m7.k1",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "锐角正弦余弦正切比值定义"
+          "concept_zh": "用斜面与水平面的夹角确定重力沿斜面和垂直斜面的分量大小"
         },
         {
           "source_kc_id": "h_phys.u02.t08.s3",
@@ -1150,7 +1150,7 @@
           "legacy_v1_hint": "h_math.m5.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平面向量基本定理与正交分解"
+          "concept_zh": "沿斜面和垂直斜面选两个基向量，检查分量合成后能否还原重力"
         },
         {
           "source_kc_id": "h_phys.u02.t08.s3",
@@ -1159,7 +1159,7 @@
           "legacy_v1_hint": "h_math.m5.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "平面向量基本定理与正交分解"
+          "concept_zh": "选定两轴正向，再写重力的有符号坐标"
         },
         {
           "source_kc_id": "h_phys.u02.t08.s3",
@@ -1168,7 +1168,7 @@
           "legacy_v1_hint": "h_math.m4.k2",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "同角三角关系与象限正负判定"
+          "concept_zh": "斜面倾角从水平面量起。用同角关系核对两分量的平方和"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -1436,7 +1436,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t10",
-      "name_zh": "一恒力一方向定三力动态平衡图解法与极小外力垂直条件",
+      "name_zh": "三力平衡图解中拉力的极小值与方向约束",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
