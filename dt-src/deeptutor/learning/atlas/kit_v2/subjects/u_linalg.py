@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from ..shell import (
@@ -28,33 +30,35 @@ def _interactive(draw: str) -> str:
 const el = id => document.getElementById(id);
 const text = (id, value) => { el(id).textContent = value; };
 const set = (id, attrs) => {
-  for(const [k,v] of Object.entries(attrs)) el(id).setAttribute(k,v);
+  const node = typeof id==='string' ? el(id) : id;
+  for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
 };
 const numeric = id => Number(el(id).value);
 const fmt = (v,n=2) => (Math.abs(v)*Math.pow(10,n)<.5 ? 0 : v).toFixed(n);
-const sliders = Array.from(document.querySelectorAll('.ctrl-bar input'));
+const sliders = Array.from(document.querySelector('.ctrl-bar').querySelectorAll('input'));
+const initialValues = sliders.map(s=>s.value);
 const group = document.querySelector('.lk-seg');
-const initial = group.querySelector('button[aria-pressed="true"]').dataset.val;
+const initial = group.querySelector('button[aria-pressed="true"]').getAttribute('data-val');
 let mode = initial;
 function draw(){
-  for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.val===mode));
+  for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.getAttribute('data-val')===mode));
 """
         + draw
         + r"""
   for (const s of sliders){
-    const v=el(s.id+'v') || s.parentElement.querySelector('strong');
+    const v=el(s.id+'v') || s.parentNode.querySelector('strong');
     if(v) s.setAttribute('aria-valuetext',v.textContent);
     s.style.setProperty('--pct',100*(+s.value-s.min)/(s.max-s.min)+'%');
   }
 }
 group.addEventListener('click',e=>{
   const b=e.target.closest('button');
-  if(b){mode=b.dataset.val;draw();}
+  if(b){mode=b.getAttribute('data-val');draw();}
 });
 sliders.forEach(s=>s.addEventListener('input',draw));
 document.querySelector('[data-go="reset"]').addEventListener('click',()=>{
   mode=initial;
-  for(const s of sliders) s.value=s.defaultValue;
+  sliders.forEach((s,i)=>{s.value=initialValues[i];});
   draw();
 });
 draw();
@@ -62,136 +66,24 @@ draw();
     )
 
 
-# The registry passes the course-specific Chinese caption to the builder.
-# Match only authored captions. Never interpolate caller-provided text into JS.
-_LAB_HEADINGS = {
-    "用对角线法则计算右边的三阶行列式，再按第一行展开核对。两种算法中，含零元素的项分别有几个？": "Apply Sarrus' rule to the 3 by 3 determinant at right. Check by expanding along row one. How many terms in each calculation contain a zero factor?",
-    "把右侧矩阵补成四阶，在右下角填一，新行新列其余处填零。先沿新增的行展开，再用图中的三阶结果核对。": "Extend the right matrix to order four, with a one in the new corner and zeros elsewhere in the new row and column. Expand along the new row and compare.",
-    "在右图选取第一行第二列、第二行第一列、第三行第三列。把列号排成一行，逆序数如何决定这一项的符号？": "Select entries (1,2), (2,1) and (3,3) at right. How does the inversion count of the column indices determine the sign?",
-    "先读单位阵的列序，再用交换矩阵 B 对调两列。一次对换使逆序数的奇偶性和有向面积的符号怎样变化？": "Read the column order of the identity. Swap the columns with B. How do inversion parity and the sign of the oriented area change?",
-    "若按行选取的前两个列号为 1、3，剩下的列号是什么？从逆序数判断该项符号，再用第三行展开核查。": "The first two rows select columns 1 and 3. Which column remains? Predict the sign by counting inversions and check by expanding along row three.",
-    "从副对角阵出发，把两列交换成对角阵，核对符号因子。再想一想三阶完全倒序需要几次相邻对换。": "Exchange the columns of the anti-diagonal matrix and check the sign. How many adjacent swaps reverse three elements?",
-    "把第一行的 k 看成未知量，利用对应的代数余子式预言行列式的变化率，再拨动 k 验算。": "Treat k in row one as a variable. Predict the rate of change of the determinant from its cofactor, then move k to check.",
-    "先将两列设为成比例，再把右下角改为 2 并交换两行。比较换行与转置对读数的不同影响。": "Start with proportional columns. Change the lower right entry to 2 and swap rows. Compare the effect of a row swap with transposition.",
-    "固定第二行，分别以 (1, 0)、(0, 1) 和它们的和作为第一行。把观察结果与两行一起加倍时的面积倍率比较。": "Fix row two. Try (1, 0), (0, 1) and their sum as row one. Compare the area changes with doubling both rows.",
-    "先改底长 c，再让顶边水平滑移。分别记录每一步的面积倍率，检验复合初等变换的乘法规则。": "Vary the base length c, then slide the top edge horizontally. Record the area factor at each step and check how the factors compose.",
-    "保持中间元 c 等于一，求使右侧行列式为零的 k，再改变它检查定向何时反转。": "Keep the central entry c at 1. Which k makes the determinant at right vanish? Move k to find where orientation reverses.",
-    "把右图第二行的代数余子式与第一行对应元素相乘求和。从含两个相同行的行列式解释结果。": "Multiply the cofactors of row two by the corresponding entries of row one and sum. Explain the result using a determinant with repeated rows.",
-    "保持首末两行，把中间一行换成 (1, 1, 1)。用图中第二行的三个代数余子式求新行列式。": "Keep rows one and three. Replace row two by (1, 1, 1). Use the three cofactors shown for row two to compute the new determinant.",
-    "先将第二行三个代数余子式还原为余子式。将它们直接相加，等价于把第二行换成哪三个数？": "Recover the three minors from the cofactors of row two. Adding the minors is equivalent to replacing that row by which three entries?",
-    "在纸上比较二阶 A 与三阶 M 整体乘二后的行列式。再对调 A 的两个非对角元，检验转置不变性。": "On paper, double all entries of A and then of M. Compare the determinant factors. Swap the off-diagonal entries of A to check transposition.",
-    "从两列相同的例子出发，分别拆分第二列并合并两次读数。两列一起数乘会提取几个因子？": "Start with identical columns. Split the second into two summands and add the readings. How many factors come out when both columns are scaled?",
-    "把右列加到首列，核对行列式不变。各行的和相同时，新首列可以提出什么公因子？": "Add column two to column one and check the determinant. If both row sums coincide, what factor can you extract from the new column?",
-    "右图的非对角元只分布在中间行或中间列。用首末两行同时消去中间行的两个边元，再检验对角元之积。": "The off-diagonal entries at right lie in the middle row or column. Use the outer rows to clear both ends of row two, then check the diagonal product.",
-    "沿右图三对角阵的最后一行展开，找出与前两个顺序主子式的递推关系，核对行列式。": "Expand the tridiagonal determinant at right along the last row. Relate it to the first two leading principal minors.",
-    "用两行 (1, x) 表示二阶范德蒙德矩阵。先交换两个节点，再将它们调到重合，观察符号与可逆性。": "Use rows (1, x) for a Vandermonde matrix. Swap the two nodes and then let them coincide. Check the sign and invertibility.",
-    "在纸上令左下块 C 为零，推算乘积的左下块。再令右因子也为分块上三角阵，检验乘积的结构。": "Set C to zero in the block formula. Inspect the lower left product block. What happens if both factors are block upper triangular?",
-    "把右下角的二视为待补的元素，按第三行拆出含该元素的项，思考如何从三阶式恢复指定的二阶子式。": "Treat the lower right entry as unknown. Expand along row three. How can you recover a chosen minor of order two?",
-    "首列与第二列共线。分别取首列和 (1, 0) 作右端，比较两组解的个数，说明不能直接用克拉默法则。": "With collinear columns, try the first column and (1, 0) as right-hand sides. Compare solution counts. Why does Cramer's rule fail here?",
-    "求右端为 (2, 1) 时的第一未知量。先记下原行列式，再把首列换成右端，按正确的次序取比值。": "For right-hand side (2, 1), find the first variable. Record the determinant, replace the first column by the right-hand side and form the ratio in order.",
-    "固定前三个元素，改变右下角。临界位置处，右端取 (1, 1) 和 (1, 2) 时的相容性是否相同？": "Fix the other entries and vary the lower right one. At the singular value, compare consistency for (1, 1) and (1, 2).",
-    "把第二列看成两个插值节点的值。让它们逐渐靠近，何时一次插值的系数不再唯一？": "Read column two as interpolation nodes. Move them together. When do the coefficients of a linear interpolant cease to be unique?",
-    "将对角阵的第一列和第二列分别乘二，再观察两列同时乘二的效果。乘法如何逐项反映在矩阵元素上？": "Double each column of the diagonal matrix separately, then both together. Which entries scale at each step?",
-    "先把两列各乘一半，再逐项加回原矩阵的一半，比较图中的两列与初始状态。": "Halve each column, then add back half the original matrix entry by entry. Compare both columns with the initial ones.",
-    "把四个矩阵元同时翻倍，再与只将一列翻倍对照。行列式的变化倍率为什么不同？": "Double all four entries. Compare with doubling just one column. Why do the determinant factors differ?",
-    "先看反对称矩阵的两列。令两非对角元相同得到对称阵。实反对称阵的对角元为何只能为零？": "Inspect the two columns of a skew-symmetric matrix. Equalize the off-diagonal entries. Why must a real skew-symmetric matrix have zero diagonal?",
-    "把图中矩阵与它的转置分别作半和、半差。逐项输入两个结果，验证对称性和反对称性。": "Take the half-sum and half-difference of the displayed matrix and its transpose. Enter each result and test symmetry or skew-symmetry.",
-    "用两列的内积构造格拉姆矩阵，检验对称性与秩。另由转置怎样证明奇数阶实反对称阵行列式为零？": "Form the Gram matrix from column dot products and check symmetry and rank. In odd order, how does transposition force a skew-symmetric determinant to vanish?",
-    "若 A 是二行三列，X 必须有几行？由 AX 与 BZ 的可加性，能限定 B 与 Z 的哪些维度？": "If A has two rows and three columns, how many rows must X have? Which dimensions of B and Z are fixed by adding AX and BZ?",
-    "对照右上角的积，固定左方块行，逐个找出右因子第二块列的贡献。乘法次序能否交换？": "In the upper right block of the product, keep the left block row fixed. Trace both contributions from block column two. Can you reverse the factors?",
-    "把两列写成同一非零列向量的倍数，读出秩。再把外积平方，用中间的内积说明平方结果。": "Write both columns as multiples of a single nonzero vector. Read the rank, then square the outer product and identify its inner scalar.",
-    "用图中被压到原点的基向量构造一个非零右因子，使乘积为零。再讨论能否消去左因子。": "Use the basis vector mapped to zero to construct a nonzero right factor whose product with A vanishes. Can you cancel A?",
-    "先检查两种复合对第一基向量的作用，再只改变 b。A 与坐标交换矩阵可交换时，四个元素应满足哪些关系？": "Compare both compositions on the first basis vector. Vary b alone. What entry conditions let A commute with the coordinate swap?",
-    "左乘交换阵 B 换行，右乘 B 换列。即使两个积不同，它们的行列式是否相等？": "Left multiplication by B swaps rows. Right multiplication swaps columns. Even when the products differ, do their determinants agree?",
-    "先求 A 的平方，再输入 A² + A + 2E。常数项只改变哪些位置？": "Compute the square of A and then enter A² + A + 2I. Which entries does the constant term change?",
-    "将全一矩阵写成外积，先用行列式和非零元检查秩，再用内积计算连续乘方的倍率。": "Write the all-ones matrix as an outer product. Check the rank using its determinant and nonzero entries. Use an inner product to find the power factor.",
-    "拆成数量阵和严格上三角阵。后者的平方为零，二项展开的哪些项可以保留？": "Split the matrix into a scalar matrix and a strictly upper triangular one. The latter squares to zero here. Which binomial terms remain?",
-    "检查左右两块相同的行变换，取出右块再分别从左、右乘回原矩阵。": "Apply each row operation to both blocks. Check the right block by multiplying by the original matrix on each side.",
-    "用二阶求逆公式先在纸上写出候选逆，再逐步行化简，比较最后的右半块。": "Use the inverse formula for order two on paper, then reduce by rows. Compare your answer with the final right block.",
-    "将单位阵与其相反数分别输入，比较两个行列式，再输入它们的和。可逆矩阵之和一定可逆吗？": "Enter I, then −I. Compare their determinants. Now enter their sum. Must a sum of invertible matrices be invertible?",
-    "切换展开行，依次记录九个代数余子式。组装逆阵时要不要转置？用其中一行乘回检查。": "Change the expansion row to collect all nine cofactors. Do you transpose them in the inverse? Multiply back to check one row.",
-    "对比此秩一矩阵与零矩阵。分别按二阶公式写出经典伴随阵，其秩是否相同？": "Compare this rank-one matrix with zero. Use the adjugate formula for order two. Do the two adjugates have the same rank?",
-    "交换矩阵的逆等于自身。若先交换坐标再作用 A，恢复输入时先做哪个逆变换？": "The swap is its own inverse. If you swap coordinates before applying A, which inverse must be applied first to recover the input?",
-    "读出右半块，求原阵转置后再乘二所得矩阵的逆。把候选逆与新矩阵相乘验算。": "Read the right block. Find the inverse after transposing the original matrix and doubling it. Multiply back to verify.",
-    "由 A − E 的平方为零，把 A 的逆写成 A 的一次多项式，再检查两列是否复原。": "Use (A − I)² = 0 to write the inverse as a linear polynomial in A. Verify that both original basis columns are recovered.",
-    "左乘与右乘交换阵时，哪一种交换行？用这一点区分矩阵方程中未知量的位置。": "Compare multiplying by the swap matrix on the left and on the right. Which swaps rows? Relate this to the side of an unknown factor in an equation.",
-    "若系数阵位于未知矩阵左侧，可用拼接行变换。若在右侧，先转置时因子如何排序？": "Use augmented row operations if the coefficient matrix is on the left. If it is on the right, how does transposition reorder the factors?",
-    "观察左下块中的两个乘积。要提取公因子，应怎样辨别它出现在等式的左边还是右边？": "Inspect both products in the lower left block. What tells you whether a common factor can be taken out on the left or on the right?",
-    "用经典伴随恒等式把含伴随阵的系数化为数量阵。若原阵奇异，这一步还能除以行列式吗？": "Use the adjugate identity to simplify the coefficient matrix to a scalar matrix. Can you divide by the determinant when the original is singular?",
-    "分块矩阵乘法子块列分法与行分法相容条件": "Matching column and row partitions in block multiplication",
-    "分块乘法与块内外的转置": "Block multiplication and transposition within and across blocks",
-    "分块上三角矩阵高次幂计算": "Powers of a block upper triangular matrix",
-    "分块主/副对角 4 阶矩阵快速求逆与伴随计算": "Inverses and adjugates of 4 × 4 block diagonal and block antidiagonal matrices",
-    "分块上三角阵求逆的块方程": "Block equations for the inverse of a block upper triangular matrix",
-    "按列、按行与按内维分块计算乘积": "Matrix products by columns, rows or partitions of the inner dimension",
-    "实矩阵的平方和与乘积迹的循环性": "Sum of squared entries of a real matrix and cyclic invariance of trace",
-    "舒尔补消元法与分块行列式": "Elimination with a Schur complement and block determinants",
-    "行阶梯形的多样性与行最简形的唯一性": "Nonuniqueness of echelon forms and uniqueness of the reduced row echelon form",
-    "高斯消元中的主元选择与向下消元": "Choosing pivots and eliminating entries below them",
-    "主元归一、向上消元与回代的区别": "Normalizing pivots, clearing entries above them and back substitution",
-    "有理数矩阵的精确行最简形": "Exact reduced row echelon form over the rationals",
-    "左块记录当前消元结果，右块记录累计的左乘矩阵。反推上一步时先撤销哪一个变换？": "The left block shows the current matrix. The right block records the cumulative left multiplier. Which operation must you undo first to go back one step?",
-    "增广矩阵行变换与未知量的对应关系": "Row operations on an augmented matrix and the order of the unknowns",
-    "将 XA = B 转置，使系数阵位于左侧，再像图中求逆那样同步处理右端。最后如何还原 X？": "Transpose XA = B to put the coefficient matrix on the left. Apply each elimination step to the right side too, as in the inversion example. How do you recover X?",
-    "设想只换左半块的两列。为什么这能保留秩，却不能继续把右半块直接当作逆矩阵？": "Imagine swapping two columns in just the left half. Why does this preserve rank but invalidate the inverse read off from the right half?",
-    "检查左块是否为单位阵。若消元期间左半块出现全零行，对右侧求逆结果有何影响？": "Check whether the left block is the identity. If a zero row appears there during elimination, can the right block give an inverse?",
-    "把单位阵的两列看成两个不同右端。为什么同一次左乘可以同时解两个方程组？": "Treat the columns of the identity as two different right sides. Why can the same left multiplier solve both systems at once?",
-    "用非零子式判定矩阵的秩": "Determining rank from nonzero minors",
-    "行消元、秩与方程组解的个数": "Row elimination, rank and the number of solutions",
-    "初等行变换求长方阵和方阵的秩": "Finding the rank of square and rectangular matrices by row operations",
-    "把右下角当作参数，比较它等于二和偏离二时的秩。消元时哪一步必须先讨论分母为零？": "Vary the bottom right entry. Compare the ranks at two and away from two. At which step must you consider a zero denominator before dividing?",
-    "固定前三项，以秩为一反求右下角。验证行列式条件后，还须排除哪种矩阵？": "Hold the other three entries fixed and solve for the bottom right entry to obtain rank one. Which matrix must you rule out even if the determinant vanishes?",
-    "矩阵等价的判据与标准形": "A criterion for matrix equivalence and the rank normal form",
-    "两侧记录初等变换并验证等价标准形": "Tracking elementary operations on both sides to verify the rank normal form",
-    "用原主元列和行最简形构造满秩分解": "Full rank factorization from the original pivot columns and the reduced row echelon form",
-    "把右因子的第一块列看成若干列向量。乘积的这些列为什么都落在左矩阵的列空间中？": "Consider the vectors in the first block column of the right factor. Why do the corresponding product columns lie in the column space of the left factor?",
-    "把右上块写成水平拼接阵乘竖直拼接阵，再比较乘积秩与两个加项的秩和。": "Write the upper right block as a horizontal array times a vertical array. Compare its rank with the sum of the ranks of the two terms.",
-    "选右因子为左阵的转置。用块乘法写出乘积，观察右上与左下两块的转置关系，思考零空间判秩。": "Take the transpose of the left factor as the right factor. Expand the product by blocks. Relate the off-diagonal blocks by transposition and use the kernel to study rank.",
-    "在分块公式中令 C 及两个主对角块均为零，比较 B 取零或取非零对整个矩阵秩的影响。": "In the block formula, set C and the two diagonal blocks to zero. What happens to the rank of the entire matrix when B changes from zero to nonzero?",
-    "假设右图乘积的每一块都为零。右因子的列落入哪个核空间？据此给出两因子秩和的上界。": "Suppose every block of the product on the right is zero. Which kernel contains the columns of the right factor? Bound the sum of the ranks of the two factors.",
-    "在纸上将单位阵、仅左上元为一而其余为零的矩阵、零矩阵依次代入图中公式，求三个伴随阵的秩。": "Apply the displayed adjugate formula on paper to the identity, a matrix with just a one at the top left, and the zero matrix. Find the three adjugate ranks.",
-    "验证这个非对称矩阵的平方等于自身。再输入 E − A，核对两者的秩和与乘积。": "Verify that this nonsymmetric matrix is idempotent. Then enter I − A and check the sum of the two ranks and the product of the matrices.",
-    "方阵可逆的十个等价表述": "Ten equivalent conditions for invertibility of a square matrix",
-    "从非零齐次解推出方阵奇异": "Why a nonzero solution of a homogeneous square system implies singularity",
-    "长方阵的单侧满秩与左右逆": "Full row or column rank and one-sided inverses of rectangular matrices",
-    "从正定实对称阵出发，对比正交相似与一般合同。两个变化分别确定了哪些不变量？": "Start with a positive definite real symmetric matrix. What does orthogonal similarity preserve? What does general congruence preserve?",
-    "改变坐标前后记录特征值与惯性指数。在实对称的条件下，如何从相似得到正交相似？": "Record the eigenvalues and inertia before and after changing coordinates. For real symmetric matrices, how can you deduce orthogonal similarity from similarity?",
-    "将图中斜特征轴矩阵与其对角形比较。它们相似，但若合同于对称阵，原矩阵应具有什么性质？": "Compare the matrix with oblique eigenvectors to its diagonal form. They are similar. If the original matrix were congruent to a symmetric one, what symmetry would it have?",
-    "把两个对角元从正值逐个改成负值。何时秩相同而惯性指数不同？哪种矩阵关系被排除？": "Change the positive diagonal entries to negative ones, one at a time. When do you get equal ranks but different inertia? Which relation does this rule out?",
-    "比较二重根缺陷阵和二倍单位阵的特征线数。为什么重根相同还不够？": "Compare the eigenvector lines of the defective matrix with those of twice the identity. Why is a common double eigenvalue insufficient?",
-    "分别用正交与非正交方法得到两个对角形，比较秩、谱、惯性，判断三种矩阵关系。": "Diagonalize by an orthogonal and a nonorthogonal congruence. Compare rank, spectrum and inertia to decide equivalence, similarity and congruence.",
-    "把两个对角元都翻倍再比较惯性、秩和谱。原阵和新阵在哪些关系下仍是同一类？": "Double both diagonal entries and compare inertia, rank and spectrum. Under which relations do the two matrices still belong to the same class?",
-    "从二阶重根的例子找出同谱但不相似的一对矩阵。为什么一阶时无法构造？": "Find two 2 × 2 matrices with a repeated eigenvalue and identical spectra that are not similar. Why is this impossible in dimension one?",
-    "计算对称例子的正负惯性指数。把这种方法移到非对称阵时，哪一步不再有根据？": "Compute the positive and negative indices of inertia in the symmetric example. Which step would be unjustified for a nonsymmetric matrix?",
-    "分别输入 A 与它的经典伴随阵，再对照只转置或只数乘后的行列式。试说明整体相加时的区别。": "Enter A and its classical adjugate separately. Compare with the determinants after transposition and scalar multiplication. What changes under matrix addition?",
-    "两个格拉姆矩阵的半正定性、秩与非零谱": "Positive semidefiniteness, rank and nonzero spectrum of the two Gram matrices",
-    "格拉姆矩阵正定与行满秩、列满秩": "Positive definite Gram matrices and full row or column rank",
-    "写出左右两种乘积，用秩、迹和行列式检查它们的非零特征值。乘积本身是否相同？": "Write the two products in opposite orders. Use rank, trace and determinant to check their nonzero eigenvalues. Are the products identical?",
-    "用当前矩阵与其平方作一对可交换矩阵。沿同一组主轴，平方后的特征值如何变化？": "Use this matrix and its square as a commuting pair. Along their common principal axes, what happens to the eigenvalues after squaring?",
-    "先将此正定型合同化为单位型。第二个实对称型要用怎样的变换才能在保持单位型的同时对角化？": "First reduce the positive definite form to the identity by congruence. What change of basis will diagonalize the second real symmetric form while preserving the identity?",
-    "把原正定型作为内积。比较欧氏标准正交列和一般合同得到的列，哪一组对这个度量归一？": "Use the original positive definite form as an inner product. Compare a Euclidean orthonormal basis with the columns that reduce the form to the identity. Which set is normalized in this metric?"
-}
+@cache
+def _kit_english() -> dict[str, Any]:
+    """Read only packaged, authored labels. The template ID is a dictionary key."""
+    path = Path(__file__).resolve().parents[2] / "subjects" / "u_linalg" / "kit_en.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _bilingual_script(
-    script: str,
-    *,
-    lesson: dict[str, Any],
-    labels: list[str],
-    texts: dict[str, str | list[str]],
-    aria: dict[str, str],
-) -> str:
-    """Supply mathematical English where the shell translates after building.
-
-    The shell sets the document language before the first script runs. Leave
-    all controls in place so their values and listeners survive a mode change.
-    Only constant, author-written strings are supplied here.
-    """
+def _bilingual_script(script: str, template_id: str, lesson: dict[str, Any]) -> str:
+    """Set English copy before attaching controls without altering any sibling view."""
+    book = _kit_english()
+    view = book["templates"][template_id]
+    texts = view["texts"].copy()
     for key, selector in (("title_zh", "head title, .kit-head h1"), ("subtitle_zh", ".kit-sub")):
         caption = lesson.get(key)
-        if isinstance(caption, str) and caption in _LAB_HEADINGS:
-            texts[selector] = _LAB_HEADINGS[caption]
-    copy = json.dumps([labels, texts, aria], ensure_ascii=False).replace("<", "\\u003c")
+        if isinstance(caption, str) and caption in book["headings"]:
+            texts[selector] = book["headings"][caption]
+    messages = [view["labels"], texts, view["aria"]]
+    copy = json.dumps(messages, ensure_ascii=False).replace("<", "\\u003c")
     return (
         """(function(){
 var inEnglish = document.documentElement && document.documentElement.lang === 'en';
@@ -240,25 +132,15 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     ai, bi, ci, di = (int(round(x * 100)) for x in (a_v, b_v, c_v, d_v))
     det = (ai * di - bi * ci) / 10000
     seg_mode = _seg_group(
-        "lt-mode",
-        "选择线性变换与行列式视图",
-        [("2d_det", "2D 有向面积"), ("3d_cube", "3D 体积倍率"), ("ab_ba", "AB vs BA"), ("svd", "SVD 分解")],
-        mode,
+        "lt-mode", "选择线性变换与行列式视图",
+        [("2d_det", "2D 有向面积"), ("3d_cube", "3D 体积倍率"), ("ab_ba", "AB vs BA"), ("svd", "SVD 分解")], mode,
     )
     body = f"""<section class="ctrl-bar">
   <label>变换视图: {seg_mode}</label>
-  <label for="lt-a">a: <strong id="lt-av">{a_v:.2f}</strong>
-    <input class="lk-slider" id="lt-a" type="range" min="-250" max="250" value="{ai}" aria-label="调整矩阵元素 a">
-  </label>
-  <label for="lt-b">b: <strong id="lt-bv">{b_v:.2f}</strong>
-    <input class="lk-slider" id="lt-b" type="range" min="-250" max="250" value="{bi}" aria-label="调整矩阵元素 b">
-  </label>
-  <label for="lt-c">c: <strong id="lt-cv">{c_v:.2f}</strong>
-    <input class="lk-slider" id="lt-c" type="range" min="-250" max="250" value="{ci}" aria-label="调整矩阵元素 c">
-  </label>
-  <label for="lt-d">d: <strong id="lt-dv">{d_v:.2f}</strong>
-    <input class="lk-slider" id="lt-d" type="range" min="-250" max="250" value="{di}" aria-label="调整矩阵元素 d">
-  </label>
+  {_slider("lt-a", 'a', "lt-av", f"{a_v:.2f}", -250, 250, ai, "调整矩阵元素 a")}
+  {_slider("lt-b", 'b', "lt-bv", f"{b_v:.2f}", -250, 250, bi, "调整矩阵元素 b")}
+  {_slider("lt-c", 'c', "lt-cv", f"{c_v:.2f}", -250, 250, ci, "调整矩阵元素 c")}
+  {_slider("lt-d", 'd', "lt-dv", f"{d_v:.2f}", -250, 250, di, "调整矩阵元素 d")}
   <button type="button" id="lt-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -266,8 +148,7 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
   <div class="lk-kpi"><span>矩阵秩 r(A)</span><strong id="lt-k-r">—</strong></div>
   <div class="lk-kpi"><span>几何定向</span><strong id="lt-k-o">—</strong></div>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 408" role="img" aria-label="线性变换矩阵列空间、行列式有向面积与 SVD 分解图">
       <title>矩阵线性变换、有向面积 det(A) 与 SVD 几何图</title>
       <desc>展示单位正方形经矩阵 A 变换后的平行四边形面积与定向、AB与BA非交换性及奇异值分解椭圆</desc>
@@ -296,15 +177,13 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
         <text class="ts" id="lt-s1" x="507" y="272" text-anchor="middle">det(A) = ad − bc</text>
         <text class="ve-el" id="lt-s2" x="507" y="306" text-anchor="middle">det(2A) = 4 det(A)</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>两列是标准基的像。左图同一标尺下，有向面积乘以 det(A)。零矩阵把整个平面压成一点，秩一时像是一条直线。</figcaption>
   <ol class="ve-cap">
     <li>行列式为正时保持定向，为负时反转定向。小的非零行列式仍对应可逆矩阵。</li>
     <li>右侧小图单独等比缩放。三维视图取 M = diag(A,1)。交换矩阵 B 对调两个坐标，实线连接原点与 ABe₁，虚线连接原点与 BAe₁。</li>
     <li>SVD 视图画单位圆的像。两个正交因子都可能包含反射，半轴是奇异值，允许退化成线段或一点。</li>
-  </ol>
-</figure>
+  </ol></figure>
 <div class="readout">
   <span class="pill" id="lt-det">det(A) = {det:.4f}</span>
   <span class="pill" id="lt-det2">det(2A) = 4·det(A) = {4 * det:.4f}</span>
@@ -333,16 +212,12 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     text('lt-l'+i,(i===1?'Ae₁':'Ae₂')+' = ('+fmt(x)+', '+fmt(y)+')');
   }
   const g=el('lt-grid');
-  g.replaceChildren();
+  while(g.firstChild) g.removeChild(g.firstChild);
   for(let j=-2;j<=2;j++){
     for(const [x,y,h,k] of [[a,c,b,d],[b,d,a,c]]){
       const line=document.createElementNS(g.namespaceURI,'line');
-      line.setAttribute('x1',at(j*x-2*h,j*y-2*k)[0]);
-      line.setAttribute('y1',at(j*x-2*h,j*y-2*k)[1]);
-      line.setAttribute('x2',at(j*x+2*h,j*y+2*k)[0]);
-      line.setAttribute('y2',at(j*x+2*h,j*y+2*k)[1]);
-      line.setAttribute('stroke','var(--border-bright)');
-      line.setAttribute('opacity','.42');
+      const [x1,y1]=at(j*x-2*h,j*y-2*k), [x2,y2]=at(j*x+2*h,j*y+2*k);
+      set(line,{x1,y1,x2,y2,stroke:'var(--border-bright)',opacity:'.42'});
       g.appendChild(line);
     }
   }
@@ -396,48 +271,7 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
         title="矩阵线性变换、有向面积 det(A) 与 SVD 几何仪",
         subtitle="调节 2×2 矩阵元素观察网格变形、行列式正负定向与 kⁿ 倍率定律",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["View", "a", "b", "c", "d"],
-            texts={
-                'head title, .kit-head h1': "Linear maps, oriented area and the SVD",
-                '.kit-sub': "Change the entries of A and compare orientation, grid deformation and scaling by a scalar.",
-                '#lt-mode [data-val="2d_det"]': "Signed area",
-                '#lt-mode [data-val="3d_cube"]': "Volume scale",
-                '#lt-mode [data-val="svd"]': "SVD",
-                '#lt-reset': "Reset",
-                '.lk-kpi > span': [
-                    "Determinant det(A)",
-                    "Rank r(A)",
-                    "Orientation",
-                ],
-                'svg title': "A linear map, its determinant and the SVD",
-                'desc': "The image of the unit square shows area and orientation. Compare AB with BA or inspect the ellipse obtained from the unit circle.",
-                'text[x="42"][y="34"]': "Dashed unit square",
-                '#lt-l1': "Column 1",
-                '#lt-l2': "Column 2",
-                '#lt-rtitle': "Signed area",
-                'figcaption': "The columns are images of the standard basis vectors. On the common scale at left, signed area is multiplied by det(A). The zero matrix maps the plane to one point. A rank-one matrix maps it to a line.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "Positive determinant preserves orientation and negative determinant reverses it. Any nonzero determinant, however small, implies invertibility.",
-                    "The inset uses its own uniform scale. In 3D take M = diag(A, 1). Let B swap the two coordinates. Compare the solid image of the first basis vector under AB with the dashed image under BA.",
-                    "The SVD view maps the unit circle. Both orthogonal factors may include a reflection. The semiaxes are the singular values. The ellipse can collapse to a segment or a point.",
-                ],
-                '#lt-rank': "Rank r(A) = —",
-                '#lt-orient': "Orientation —",
-            },
-            aria={
-                '#lt-mode': "Choose a transformation or determinant view",
-                '#lt-a': "Change entry a",
-                '#lt-b': "Change entry b",
-                '#lt-c': "Change entry c",
-                '#lt-d': "Change entry d",
-                '#lt-reset': "Reset",
-                'svg.ve-svg': "Column space, oriented area and the singular value decomposition",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_transform_det_v1", params),
     )
 
 
@@ -450,9 +284,7 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   <button type="button" id="lg-prev" aria-label="上一步消元">上一步</button>
-  <label for="lg-step">步数: <strong id="lg-sv">{step}/5</strong>
-    <input id="lg-step" class="lk-slider" type="range" min="0" max="5" value="{step}" aria-label="选择高斯消元步骤">
-  </label>
+  {_slider("lg-step", '步数', "lg-sv", f"{step}/5", 0, 5, step, "选择高斯消元步骤")}
   <button type="button" id="lg-next" aria-label="下一步消元">下一步</button>
   <button type="button" id="lg-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -462,8 +294,7 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
   <span class="lk-kpi" id="lg-cols">主元与自由列</span>
   <span class="lk-kpi" id="lg-rank">秩 r(A) = 2</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="高斯消元 REF 到 RREF 步进矩阵图">
       <title>高斯消元与行最简形 RREF 步进器</title>
       <desc>括号矩阵排布、左乘初等阵连线、绿色主元列与琥珀色自由列底色标识</desc>
@@ -491,15 +322,13 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
         <text class="ve-el lk-halo" id="lg-stage" x="426" y="314" text-anchor="middle">当前操作</text>
         <text class="ts lk-halo" id="lg-pivinfo" x="426" y="350" text-anchor="middle">主元与自由列</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>这里把整个增广矩阵左乘同一个可逆矩阵，保持方程组的解集。若另作系数列变换，必须追踪变量替换并换回原变量。</figcaption>
   <ol class="ve-cap">
     <li>消元为行阶梯形后，左侧主元个数为 r(A)。若最后一列 b 出现主元，原方程组无解。</li>
     <li>把每个主元归一并消去该列其余数得到唯一行最简形。相容时，每个非主元系数列对应一个自由变量。</li>
     <li>对 [<i class="lk-var">A</i> | <i class="lk-var">E</i>] 只做行变换化至 [<i class="lk-var">E</i> | <i class="lk-var">A</i><sup>&minus;1</sup>]，左半区一旦出现全零行即说明 <i class="lk-var">A</i> 奇异不可逆。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = (
         "(function(){var sm=document.getElementById('lg-mode'),ss=document.getElementById('lg-step'),bp=document.getElementById('lg-prev'),"
         "bn=document.getElementById('lg-next'),sv=document.getElementById('lg-sv'),ek=document.getElementById('lg-ek'),"
@@ -553,46 +382,7 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
         title="高斯消元与行最简形 RREF 步进器",
         subtitle="单步追踪初等矩阵左乘、主元列/自由列识别与 [A|E]→[E|A⁻¹] 行求逆",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Step"],
-            texts={
-                'head title, .kit-head h1': "Gaussian elimination to reduced row echelon form",
-                '.kit-sub': "Track left multiplication by elementary matrices, pivot and free columns and row reduction of [A | E] to [E | A⁻¹].",
-                '#lg-mode [data-val="solve_ab"]': "Solve [A | b]",
-                '#lg-mode [data-val="inv_ae"]': "Invert [A | E]",
-                '#lg-prev': "Previous",
-                '#lg-next': "Next",
-                '#lg-reset': "Reset",
-                '#lg-step-r': "Step 2 / 5",
-                '#lg-op': "Operation",
-                '#lg-cols': "Pivot and free columns",
-                '#lg-rank': "Rank r(A) = 2",
-                'svg title': "Gaussian elimination to reduced row echelon form",
-                'desc': "Elementary matrices multiply on the left. In the linear system, green marks pivot columns and amber marks free columns.",
-                'text[x="111"][y="72"]': "Left factor Eₖ",
-                '#lg-guard': "Keep variable order",
-                '#lg-mtitle': "Reducing [A | b]",
-                '#lg-stage': "Operation",
-                '#lg-pivinfo': "Pivot and free columns",
-                'figcaption': "Multiplying the entire augmented matrix on the left by an invertible matrix preserves the solution set. Column operations on the coefficient block require tracking and undoing the change of variables.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "In echelon form, the number of pivots in the coefficient block equals r(A). A pivot in the last column b makes the system inconsistent.",
-                    "Scale pivots to one and clear the other entries in their columns to obtain the unique reduced echelon form. In a consistent system, every nonpivot coefficient column corresponds to a free variable.",
-                    "Use row operations on [A | E] to obtain [E | A⁻¹]. A zero row on the left means A is singular.",
-                ],
-            },
-            aria={
-                '#lg-mode': "Choose row reduction to solve a system or find an inverse",
-                '#lg-prev': "Previous operation",
-                '#lg-step': "Choose an elimination step",
-                '#lg-next': "Next operation",
-                '#lg-reset': "Reset",
-                'svg.ve-svg': "Row reduction from REF to RREF",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_gauss_rref_stepper_v1", params),
     )
 
 
@@ -606,15 +396,9 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
     seg_view = _seg_group("lf-view", "选择四基本子空间或三维张成视图", [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")], view)
     body = f"""<section class="ctrl-bar">
   {seg_view}
-  <label for="lf-m">行数 <i class="lk-var">m</i>: <strong id="lf-mv">{m_v}</strong>
-    <input id="lf-m" class="lk-slider" type="range" min="2" max="4" value="{m_v}" aria-label="调整矩阵行数 m">
-  </label>
-  <label for="lf-n">列数 <i class="lk-var">n</i>: <strong id="lf-nv">{n_v}</strong>
-    <input id="lf-n" class="lk-slider" type="range" min="2" max="4" value="{n_v}" aria-label="调整矩阵列数 n">
-  </label>
-  <label for="lf-r">目标秩 <i class="lk-var">r</i>: <strong id="lf-rv">{r_v}</strong>
-    <input id="lf-r" class="lk-slider" type="range" min="1" max="4" value="{r_v}" aria-label="调整矩阵秩 r">
-  </label>
+  {_slider("lf-m", '行数 <i class="lk-var">m</i>', "lf-mv", f"{m_v}", 2, 4, m_v, "调整矩阵行数 m")}
+  {_slider("lf-n", '列数 <i class="lk-var">n</i>', "lf-nv", f"{n_v}", 2, 4, n_v, "调整矩阵列数 n")}
+  {_slider("lf-r", '目标秩 <i class="lk-var">r</i>', "lf-rv", f"{r_v}", 1, 4, r_v, "调整矩阵秩 r")}
   <button type="button" id="lf-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar">
@@ -623,8 +407,7 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
   <span class="lk-kpi" id="lf-nullt">dim Null(Aᵀ) = {m_v - r_v}</span>
   <span class="lk-kpi" id="lf-orth">正交残差 e ⊥ Col(A)</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="Strang 四大基本子空间正交补与投影图">
       <title>Gilbert Strang 四大基本子空间对称图</title>
       <desc>输入 ℝⁿ 到输出 ℝᵐ 分解示意，色块中的数字表示维数，虚框表示零空间只有零向量</desc>
@@ -670,15 +453,13 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
       <g data-s="3">
         <text class="th lk-halo" id="lf-proj" x="320" y="366" text-anchor="middle">最小二乘: e = b - Ax̂ ⊥ Col(A)</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>行空间与核在输入空间互为正交补，列空间与左核在输出空间互为正交补。目标秩若超过行数或列数，则取二者的较小值。图框只作分组，维数请读标数。</figcaption>
   <ol class="ve-cap">
     <li>任意 <i class="lk-var">x</i> 可唯一分解为 <i class="lk-var">x<sub>r</sub></i> &isin; Row(<i class="lk-var">A</i>) 与 <i class="lk-var">x<sub>n</sub></i> &isin; Null(<i class="lk-var">A</i>)，其中 <i class="lk-var">Ax<sub>n</sub></i> = 0。</li>
     <li>方程 <i class="lk-var">Ax</i> = <i class="lk-var">b</i> 无解时，最小二乘解 <i class="lk-var">x&#770;</i> 使残差 <i class="lk-var">e</i> = <i class="lk-var">b</i> &minus; <i class="lk-var">Ax&#770;</i> 落入 Null(<i class="lk-var">A</i><sup>T</sup>)，满足正规方程 <i class="lk-var">A</i><sup>T</sup><i class="lk-var">Ax&#770;</i> = <i class="lk-var">A</i><sup>T</sup><i class="lk-var">b</i>。</li>
     <li>列满秩保证相容时解唯一，行满秩保证任意右端都有解。投影视图取前 r 个标准向量为列空间的基，取前三个坐标作斜投影图，少于三维时补零。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = (
         "(function(){var sv=document.getElementById('lf-view'),sm=document.getElementById('lf-m'),sn=document.getElementById('lf-n'),"
         "sr=document.getElementById('lf-r'),mv=document.getElementById('lf-mv'),nv=document.getElementById('lf-nv'),rv=document.getElementById('lf-rv'),"
@@ -724,40 +505,7 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
         title="Strang 四大基本子空间正交补与投影图",
         subtitle="调节矩阵维度 (m, n) 与秩 r，实时联动零空间、列空间维数与最小二乘残差",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Rows m", "Columns n", "Target rank r"],
-            texts={
-                'head title, .kit-head h1': "The four fundamental subspaces and orthogonal projection",
-                '.kit-sub': "Change the dimensions and rank to see how the column space, null space and least-squares residual are related.",
-                '#lf-view [data-val="strang"]': "Four spaces",
-                '#lf-view [data-val="span_3d"]': "3D projection",
-                '#lf-reset': "Reset",
-                '#lf-orth': "Residual e ⊥ Col(A)",
-                'svg title': "Four fundamental subspaces of a matrix",
-                'desc': "The boxes show the decompositions of the domain and codomain. Read the numerical dimensions. A dashed box denotes a trivial kernel.",
-                '#lf-in': "Domain",
-                '#lf-out': "Codomain",
-                '#lf-3d-lbl': "Column space example",
-                '#lf-proj': "Least squares · e = b − Ax̂ ⊥ Col(A)",
-                'figcaption': "The row space and kernel are orthogonal complements in the domain, as are the column space and left kernel in the codomain. Rank is capped at the smaller matrix dimension. Use the numbers to read dimensions, since the boxes only group the spaces.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "Every x splits uniquely as xᵣ + xₙ with xᵣ in Row(A) and xₙ in Null(A), so Axₙ = 0.",
-                    "Even in an inconsistent system, the least-squares residual b − Ax̂ lies in Null(Aᵀ), giving the normal equations AᵀAx̂ = Aᵀb.",
-                    "Full column rank gives uniqueness for consistent systems. Full row rank gives existence for every right side. The example spans the first r standard vectors and plots the first three coordinates in oblique projection, padding with zeros as needed.",
-                ],
-            },
-            aria={
-                '#lf-view': "Choose four spaces or a projection into three coordinates",
-                '#lf-m': "Change the row count",
-                '#lf-n': "Change the column count",
-                '#lf-r': "Change the target rank",
-                '#lf-reset': "Reset",
-                'svg.ve-svg': "The four fundamental subspaces and orthogonal projection",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_four_subspaces_v1", params),
     )
 
 
@@ -768,19 +516,13 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
     angle = _safe_int(params.get("angle"), 45, 0, 360)
     k_iter = _safe_int(params.get("k_iter"), 1, 1, 8)
     seg_preset = _seg_group(
-        "le-preset",
-        "选择二维矩阵特征结构预设",
-        [("sym_ortho", "对称阵正交轴"), ("oblique", "一般斜轴"), ("shear_defective", "Jordan 缺陷"), ("complex_rot", "复特征旋转")],
-        preset,
+        "le-preset", "选择二维矩阵特征结构预设",
+        [("sym_ortho", "对称阵正交轴"), ("oblique", "一般斜轴"), ("shear_defective", "Jordan 缺陷"), ("complex_rot", "复特征旋转")], preset,
     )
     body = f"""<section class="ctrl-bar">
   <label>矩阵类型: {seg_preset}</label>
-  <label for="le-ang">输入角 &theta;: <strong id="le-av">{angle}°</strong>
-    <input class="lk-slider" id="le-ang" type="range" min="0" max="360" value="{angle}" aria-label="旋转输入向量角度">
-  </label>
-  <label for="le-k">幂迭代 <i>k</i>: <strong id="le-kv">{k_iter}</strong>
-    <input class="lk-slider" id="le-k" type="range" min="1" max="8" value="{k_iter}" aria-label="调整幂迭代步数 k">
-  </label>
+  {_slider("le-ang", '输入角 &theta;', "le-av", f"{angle}°", 0, 360, angle, "旋转输入向量角度")}
+  {_slider("le-k", '幂迭代 <i>k</i>', "le-kv", f"{k_iter}", 1, 8, k_iter, "调整幂迭代步数 k")}
   <button type="button" id="le-play" class="tab-btn" aria-label="幂迭代步进加一">迭代步进 +1</button>
   <button type="button" id="le-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -789,8 +531,7 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
   <div class="lk-kpi"><span>夹角差 |∠(v, Av)|</span><strong id="le-k-d">—</strong></div>
   <div class="lk-kpi"><span>特征值谱</span><strong id="le-k-l">—</strong></div>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="特征方向对齐与幂迭代收敛轨迹图">
       <title>特征向量共线（不变直线）搜寻与幂迭代 Aᵏx₀ 轨迹</title>
       <desc>旋转输入单位向量 v 与输出 Av 共线以锁定特征值 λ，并观察归一化迭代可能收敛或旋转</desc>
@@ -831,15 +572,13 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
         <g id="le-traj"></g>
         <text class="ts" id="le-tmsg" x="505" y="316" text-anchor="middle">当前方向</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>特征向量 v 必须非零且 Av = λv。正、负特征值分别对应同向与反向，零特征值对应零像。实对称矩阵不同特征值的特征向量正交。</figcaption>
   <ol class="ve-cap">
     <li>左图以同一比例画 v 与 Av。夹角很小只代表接近共线，零像要另判。此处四个矩阵都可逆。</li>
     <li>这里的二阶 Jordan 块只有一条特征线。逆时针旋转 90° 的特征值为 ±i，实平面上没有特征线，旋转 180° 则每条过原点的直线都不变。</li>
     <li>右图每步归一化。对角化后若存在唯一的最大模特征值且初值在其特征子空间的分量非零，迭代方向才有相应保证。负主特征值会使朝向交替。</li>
-  </ol>
-</figure>
+  </ol></figure>
 <div class="readout">
   <span class="pill" id="le-type">类型: —</span>
   <span class="pill" id="le-ang-r">输入角 θ = {angle}°</span>
@@ -907,50 +646,7 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
         title="特征方向对齐与幂迭代方向轨迹仪",
         subtitle="旋转输入向量寻找 Av=λv 共线特征轴，对比正交、斜交、Jordan 缺陷与复旋转",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Matrix", "Input θ", "Power k"],
-            texts={
-                'head title, .kit-head h1': "Eigenvectors and power iteration",
-                '.kit-sub': "Rotate a unit vector to find Av = λv. Compare orthogonal and oblique eigenlines, a Jordan block and a quarter-turn.",
-                '#le-preset [data-val="sym_ortho"]': "Symmetric",
-                '#le-preset [data-val="oblique"]': "Oblique",
-                '#le-preset [data-val="shear_defective"]': "Jordan block",
-                '#le-preset [data-val="complex_rot"]': "Quarter-turn",
-                '#le-play': "Advance +1",
-                '#le-reset': "Reset",
-                '.lk-kpi > span': [
-                    "Structure",
-                    "Angle ∠(v, Av)",
-                    "Spectrum",
-                ],
-                'svg title': "Invariant lines and the directions of successive powers",
-                'desc': "Compare v with its image Av. Repeated normalization may yield alignment or continued rotation.",
-                '#le-snap': "Test for an eigenline",
-                'text[x="505"][y="92"]': "Normalized iterates",
-                '#le-tmsg': "Current direction",
-                'figcaption': "An eigenvector v is nonzero and satisfies Av = λv. Positive and negative eigenvalues preserve and reverse direction, respectively. A zero eigenvalue gives the zero image. Eigenvectors of a real symmetric matrix with distinct eigenvalues are orthogonal.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "The two vectors on the left share a scale. A small angle need not mean exact alignment. A zero image needs a separate test. All four matrices here are invertible.",
-                    "The Jordan block has a single eigenline. A quarter-turn has eigenvalues ±i and no real eigenline. A half-turn preserves every line through the origin.",
-                    "The right panel normalizes at each step. For a diagonalizable matrix, convergence to a dominant eigenline is guaranteed if the leading eigenvalue is unique in modulus and the starting vector has a nonzero component there. A negative leading eigenvalue alternates the orientation.",
-                ],
-                '#le-type': "Type —",
-                '#le-ang-r': "Input θ = 45°",
-                '#le-diff': "Angle ∠(v, Av) = —",
-                '#le-lams': "Spectrum —",
-            },
-            aria={
-                '#le-preset': "Choose a matrix with a particular eigenstructure",
-                '#le-ang': "Rotate the input vector",
-                '#le-k': "Change the iteration count",
-                '#le-play': "Advance by one iteration",
-                '#le-reset': "Reset",
-                'svg.ve-svg': "Eigenvector alignment and power iteration",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_eigen_power_iter_v1", params),
     )
 
 
@@ -963,15 +659,9 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
         tx_mode = "ortho"
     i11, i12, i22 = (int(round(v * 10)) for v in (a11, a12, a22))
     body = f"""<section class="ctrl-bar">
-  <label for="lq-a11"><i class="lk-var">a</i><sub>11</sub>: <strong id="lq-v11">{a11:.1f}</strong>
-    <input id="lq-a11" class="lk-slider" type="range" min="-30" max="30" value="{i11}" aria-label="调整二次型系数 a11">
-  </label>
-  <label for="lq-a12"><i class="lk-var">a</i><sub>12</sub> (交叉项半值): <strong id="lq-v12">{a12:.1f}</strong>
-    <input id="lq-a12" class="lk-slider" type="range" min="-25" max="25" value="{i12}" aria-label="调整矩阵非对角元 a12">
-  </label>
-  <label for="lq-a22"><i class="lk-var">a</i><sub>22</sub>: <strong id="lq-v22">{a22:.1f}</strong>
-    <input id="lq-a22" class="lk-slider" type="range" min="-30" max="30" value="{i22}" aria-label="调整二次型系数 a22">
-  </label>
+  {_slider("lq-a11", '<i class="lk-var">a</i><sub>11</sub>', "lq-v11", f"{a11:.1f}", -30, 30, i11, "调整二次型系数 a11")}
+  {_slider("lq-a12", '<i class="lk-var">a</i><sub>12</sub> (交叉项半值)', "lq-v12", f"{a12:.1f}", -25, 25, i12, "调整矩阵非对角元 a12")}
+  {_slider("lq-a22", '<i class="lk-var">a</i><sub>22</sub>', "lq-v22", f"{a22:.1f}", -30, 30, i22, "调整二次型系数 a22")}
   <div id="lq-tx" class="lk-seg" role="radiogroup" aria-label="变换类型">
     <button type="button" id="lq-ortho" value="ortho" data-val="ortho" aria-pressed="{'true' if tx_mode == 'ortho' else 'false'}" aria-label="正交旋转变换">正交旋转 x=Qy</button>
     <button type="button" id="lq-cong" value="congruence" data-val="congruence" aria-pressed="{'true' if tx_mode == 'congruence' else 'false'}" aria-label="一般合同变换">一般合同 x=Cy</button>
@@ -984,8 +674,7 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
   <span class="lk-kpi" id="lq-lams">特征值</span>
   <span class="lk-kpi" id="lq-inertia">惯性指数</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 600 450" role="img" aria-label="二次型等值曲线、主轴正交旋转与惯性指数图">
       <title>二次型主轴正交化与惯性指数分类</title>
       <desc>光滑二次型等高线族、旋转正交主轴与 (λ1, λ2) 惯性指数双色标尺</desc>
@@ -1013,15 +702,13 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
         <rect id="lq-lam1-b" x="470" y="324" width="60" height="16" rx="3" fill="var(--ok)" fill-opacity="0.65"/>
         <rect id="lq-lam2-b" x="470" y="352" width="25" height="16" rx="3" fill="var(--info)" fill-opacity="0.65"/>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>实对称矩阵的非对角元是交叉项系数的一半。左图等值线取绝对值 0.6、1、2，正定、秩一半正定或不定时取正值，负定或负半定时取负值。零型的零等值集是全平面。</figcaption>
   <ol class="ve-cap">
     <li>二阶实对称矩阵正定当且仅当两个顺序主子式均为正。行列式为零时仍须区分半正定、半负定和零型。</li>
     <li>右图画绝对值为 1 的同号等值线，两幅图各自等比缩放。先按特征向量作正交旋转 Q，条长显示原特征值相对大小，向左为负。</li>
     <li>合同模式将 Q 中每个非零特征值对应的列再除以该特征值绝对值的平方根。所得 C 可逆，系数变成 1、−1 或 0，正负惯性指数不变。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = _interactive(
         r"""
   const [aa,bb,dd]=['11','12','22'].map(k=>numeric('lq-a'+k));
@@ -1068,13 +755,13 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
     return path;
   }
   const degenerate=p+q===0, panel=el('lq-curves');
-  panel.replaceChildren();
+  while(panel.firstChild) panel.removeChild(panel.firstChild);
   if(!degenerate){
     const path=document.createElementNS(panel.namespaceURI,'path');
     path.setAttribute('d',curves(l1,l2,c,s,190,215,p*q?77:p+q===1?96:141,[.6,1,2]));
     path.setAttribute('stroke',p?'var(--accent)':'var(--info)');
     path.setAttribute('stroke-width','1.8');
-    path.setAttribute('fill','none');panel.append(path);
+    path.setAttribute('fill','none');panel.appendChild(path);
   }
   const orth=mode==='ortho',k1=orth?l1:Math.sign(l1),k2=orth?l2:Math.sign(l2);
   set('lq-canon',{d:curves(k1,k2,1,0,470,156,p*q?35:p+q===1?42:60,[1])});
@@ -1099,53 +786,12 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
         title="二次型主轴正交化与惯性指数分类器",
         subtitle="调节二次型矩阵元与非对角元 a₁₂，对比正交旋转保特征值与合同变换保惯性指数",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["a₁₁", "a₁₂", "a₂₂"],
-            texts={
-                'head title, .kit-head h1': "Principal axes and inertia of quadratic forms",
-                '.kit-sub': "Compare preservation of eigenvalues by orthogonal similarity with preservation of inertia by congruence.",
-                '#lq-ortho': "Rotation x=Qy",
-                '#lq-cong': "Congruence x=Cy",
-                '#lq-reset': "Reset",
-                '#lq-a12-r': "a₁₂ = 1.0",
-                '#lq-minors': "Leading minors Δ₁=2.0, Δ₂=3.00",
-                '#lq-lams': "Eigenvalues",
-                '#lq-inertia': "Inertia",
-                'svg title': "Principal axes and inertia",
-                'desc': "Level sets and principal axes, with bars showing signed eigenvalues",
-                '#lq-expr': "Quadratic form",
-                '#lq-def': "Classification",
-                '#lq-mtitle': "Rotation x = Qy",
-                '#lq-c1': "Diagonal form",
-                '#lq-c2': "Inertia",
-                'figcaption': "For a symmetric matrix the off-diagonal entry is half the cross coefficient. The left panel shows levels of magnitude 0.6, 1 and 2. Use negative levels for negative definite or rank-one negative semidefinite forms, and positive levels otherwise. For the zero form the entire plane is the zero level set.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "A real symmetric 2 by 2 matrix is positive definite exactly when both leading principal minors are positive. If its determinant vanishes, distinguish positive or negative semidefiniteness from the zero form.",
-                    "The right panel uses a level of magnitude 1 with the same sign. Each plot has its own uniform scale. Q rotates to eigenvector coordinates. The bars show relative eigenvalue magnitudes, with negative values extending left.",
-                    "For each nonzero eigenvalue, divide the corresponding column of Q by the square root of its absolute value. The resulting C is invertible. The new coefficients are 1, −1 or 0 and the inertia is unchanged.",
-                ],
-            },
-            aria={
-                '#lq-a11': "Adjust entry a₁₁",
-                '#lq-a12': "Adjust entry a₁₂",
-                '#lq-a22': "Adjust entry a₂₂",
-                '#lq-tx': "Change of variables",
-                '#lq-ortho': "Rotate the axes",
-                '#lq-cong': "Use a general congruence",
-                '#lq-reset': "Reset",
-                'svg.ve-svg': "Level sets, orthogonal axes and inertia of a quadratic form",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_quad_conic_axes_v1", params),
     )
 
 
 def _build_linalg_det_cofactor_volume(
-    params: dict[str, Any],
-    *,
-    doc_fn: Callable[..., str] = _doc,
+    params: dict[str, Any], *, doc_fn: Callable[..., str] = _doc,
 ) -> str:
     mode = str(params.get("mode", "shear")).strip()
     if mode not in ("volume", "shear", "cofactor"):
@@ -1167,8 +813,7 @@ def _build_linalg_det_cofactor_volume(
   <span class="pill lk-kpi" id="ldv-k3">定向: —</span>
   <span class="pill lk-kpi" id="ldv-k4">展开行 i —</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 600 450" role="img" aria-label="行列式有向面积、剪切不变性与按行余子式展开图">
       <title>行列式剪切等积变形与 3x3 拉普拉斯按行余子式展开</title>
       <desc>左侧展示剪切与缩放下平行四边形与单位高度棱柱投影的有向面积与符号翻转，右侧高亮 3x3 行列式按第 i 行展开余子式</desc>
@@ -1195,15 +840,13 @@ def _build_linalg_det_cofactor_volume(
         <text class="ts" id="ldv-exp3" x="474" y="266" text-anchor="middle">代数余子式</text>
         <text class="ts" id="ldv-exp4" x="474" y="308" text-anchor="middle">三项贡献</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>左侧用两列张成平行四边形。右侧是另一道三阶展开例题，行列式给出单位立方体的有向体积倍率。上方指标对应所选模式。</figcaption>
   <ol class="ve-cap">
     <li>剪切时左图两列为 (c, 0) 与 (k, 1)，顶边平移不改变高，行列式为 c。第三个模式保留这幅图作比较。</li>
     <li>体积模式把底面两列改为 (c, 0) 与 (1, k)，棱柱高为 1。行列式为 ck，负值表示反向，等于零时退化。</li>
     <li>右图逐行显示符号、代数余子式和各项乘积。展开结果与行号无关，任意异行的元素与这一行的代数余子式对应相乘再求和为零。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = _interactive(
         r"""
   const k=numeric('ldv-k')/100,c=numeric('ldv-c')/100,i=numeric('ldv-row')-1;
@@ -1219,13 +862,13 @@ def _build_linalg_det_cofactor_volume(
   el('ldv-shear-g').style.display=volume?'none':'inline';
   text('ldv-det-lbl',(volume?(inEnglish?'Signed volume ck =  ':'有向体积 ck = '):(inEnglish?'Signed area c =  ':'有向面积 c = '))+fmt(area,4));
   const M=[[2,k,0],[1,c,1],[0,1,2]],g=el('ldv-mat');
-  g.replaceChildren();
+  while(g.firstChild) g.removeChild(g.firstChild);
   set('ldv-rband',{y:84+34*i});
   M.forEach((row,h)=>row.forEach((v,j)=>{
     const t=document.createElementNS(g.namespaceURI,'text');
     t.setAttribute('class',h===i?'ve-el':'t');
     t.setAttribute('x',422+j*52);t.setAttribute('y',105+h*34);
-    t.setAttribute('text-anchor','middle');t.textContent=Number(v.toFixed(2));g.append(t);
+    t.setAttribute('text-anchor','middle');t.textContent=Number(v.toFixed(2));g.appendChild(t);
   }));
   const cof=M[i].map((v,j)=>{
     const [t,u]=M.filter((r,h)=>h!==i).map(row=>row.filter((x,k)=>k!==j));
@@ -1249,53 +892,12 @@ def _build_linalg_det_cofactor_volume(
         title="行列式有向面积/体积、剪切不变性与余子式展开",
         subtitle="直观感受剪切等积不变性、负行列式定向翻转与 3×3 拉普拉斯按行展开",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Shear k", "Scale c", "Row i"],
-            texts={
-                'head title, .kit-head h1': "Signed area, volume, shear and cofactors",
-                '.kit-sub': "Compare area under shear and orientation reversal with a 3 by 3 row expansion.",
-                '#ldv-mode [data-val="volume"]': "Signed volume",
-                '#ldv-mode [data-val="shear"]': "Shear",
-                '#ldv-mode [data-val="cofactor"]': "Row expansion",
-                '#ldv-reset': "Reset",
-                '#ldv-k2': "Volume scale |det| = —",
-                '#ldv-k3': "Orientation —",
-                '#ldv-k4': "Row i —",
-                'svg title': "Volume under shear and Laplace expansion",
-                'desc': "The left panel shows a parallelogram or a unit-height prism in projection. The right highlights a cofactor expansion along row i.",
-                '#ldv-det-lbl': "Signed area",
-                '#ldv-scale': "Dashed unit square",
-                'text[x="474"][y="62"]': "Row expansion",
-                '#ldv-exp1': "Signs",
-                '#ldv-exp2': "Determinant",
-                '#ldv-exp3': "Cofactors",
-                '#ldv-exp4': "Three products",
-                'figcaption': "Two columns span the parallelogram on the left. The independent example on the right has a determinant giving the signed volume scale of a unit cube. The top line follows the selected mode.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "Under shear, the left columns are (c, 0) and (k, 1). The top edge slides without changing the height, so the determinant stays c. Row expansion keeps this plot for comparison.",
-                    "In volume mode the base columns are (c, 0) and (1, k), and the prism height is 1. Its determinant ck reverses orientation when negative and gives zero volume when zero.",
-                    "Each row shows signs, cofactors and products. Every row gives the same determinant. Pairing the cofactors with the entries of a different row gives a sum of zero.",
-                ],
-            },
-            aria={
-                '#ldv-mode': "Select a geometry or expansion mode",
-                '#ldv-k': "Adjust the shear or height parameter k",
-                '#ldv-c': "Change the row scale c",
-                '#ldv-row': "Select a row for Laplace expansion",
-                '#ldv-reset': "Reset",
-                'svg.ve-svg': "Signed area, shear and row expansion",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_det_cofactor_volume_v1", params),
     )
 
 
 def _build_linalg_block_matrix_inverse(
-    params: dict[str, Any],
-    *,
-    doc_fn: Callable[..., str] = _doc,
+    params: dict[str, Any], *, doc_fn: Callable[..., str] = _doc,
 ) -> str:
     mode = str(params.get("mode", "anti_inv")).strip()
     if mode not in ("mul", "diag_inv", "anti_inv", "adj"):
@@ -1312,8 +914,7 @@ def _build_linalg_block_matrix_inverse(
   <span class="pill lk-kpi" id="lbm-k3">—</span>
   <span class="pill lk-kpi" id="lbm-k4">—</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="分块矩阵乘法、准对角求逆、副对角换位与伴随矩阵图解">
       <title>2×2 分块矩阵结构映射与副对角换位求逆可视化</title>
       <desc>展示分块矩阵子块 A,B,C,D 在乘法、求逆换位与伴随缩放下的结构对应线</desc>
@@ -1350,15 +951,13 @@ def _build_linalg_block_matrix_inverse(
         <text class="t lk-halo" fill="var(--text)" id="lbm-rt4" x="545" y="234" text-anchor="middle">0</text>
         <text class="ts" id="lbm-foot" x="320" y="346" text-anchor="middle">乘回核验</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>推导步进按行依次标出右图四个位置。乘法模式中，右图为左图矩阵右乘分块阵后的积，右因子第一行是 X、Y，第二行是 Z、W。</figcaption>
   <ol class="ve-cap">
     <li>左阵每个块列的宽度须等于右阵对应块行的高度。相乘时保留因子次序。</li>
     <li>两种求逆模式都取可逆方阵 A、B，阶数可以不同。主对角块原位取逆，副对角块取逆再交换位置。比较乘回后的对角项。</li>
     <li>伴随模式用标量组成的二阶矩阵 A，右图为经典伴随阵 A*。恒等式 AA* = det(A) E 对奇异阵也成立。一般分块阵不能直接套标量换位公式。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = (
         "(function(){" + _JS_SEG_HELPER +
         "var ss=document.getElementById('lbm-step'),sv=document.getElementById('lbm-sv'),"
@@ -1390,44 +989,12 @@ def _build_linalg_block_matrix_inverse(
         title="分块矩阵乘法、准对角/副对角求逆与伴随矩阵",
         subtitle="以连线箭头高亮副对角分块阵求逆换位法则与 AA*=|A|E 伴随恒等式",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Step"],
-            texts={
-                'head title, .kit-head h1': "Block multiplication, inverses and the adjugate",
-                '.kit-sub': "Compare the swap in an anti-diagonal inverse with the adjugate identity AA* = det(A) E.",
-                '#lbm-mode [data-val="mul"]': "Multiply",
-                '#lbm-mode [data-val="diag_inv"]': "Diagonal",
-                '#lbm-mode [data-val="anti_inv"]': "Anti-diagonal",
-                '#lbm-mode [data-val="adj"]': "Adjugate",
-                '#lbm-reset': "Reset",
-                'svg title': "Two by two block layouts and inverse matrices",
-                'desc': "Follow each block through a product, inversion or adjugate identity.",
-                '#lbm-mid': "Swap the off-diagonal blocks",
-                '#lbm-foot': "Multiply to check",
-                'figcaption': "The steps highlight the four positions in the right panel in row order. In multiplication mode, the right panel shows the product of the left matrix with the matrix whose rows are X, Y and Z, W.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "Each block-column width on the left must match the corresponding block-row height on the right. Preserve factor order.",
-                    "For both inverses, A and B are invertible square matrices, possibly of different sizes. Invert diagonal blocks in place. Invert and swap anti-diagonal blocks. Check the diagonal of the product.",
-                    "The adjugate example uses a 2 by 2 matrix A of scalars. The right panel shows the classical adjugate A*. Even singular matrices satisfy AA* = det(A) E. The scalar swapping formula does not extend to arbitrary blocks.",
-                ],
-            },
-            aria={
-                '#lbm-mode': "Choose a block operation or the adjugate",
-                '#lbm-step': "Highlight the next block",
-                '#lbm-reset': "Reset",
-                'svg.ve-svg': "Block multiplication, inversion and adjugates",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_block_matrix_inverse_v1", params),
     )
 
 
 def _build_linalg_gram_schmidt_proj(
-    params: dict[str, Any],
-    *,
-    doc_fn: Callable[..., str] = _doc,
+    params: dict[str, Any], *, doc_fn: Callable[..., str] = _doc,
 ) -> str:
     mode = str(params.get("mode", "gs")).strip()
     if mode not in ("gs", "lstsq"):
@@ -1449,8 +1016,7 @@ def _build_linalg_gram_schmidt_proj(
   <span class="pill lk-kpi" id="lgs-k3">—</span>
   <span class="pill lk-kpi" id="lgs-k4">—</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 600 450" role="img" aria-label="施密特正交化逐步减投影与最小二乘垂直投影图">
       <title>Gram-Schmidt 正交化直角锁定与最小二乘残差向量 e⊥Col(A)</title>
       <desc>展示从斜向量减去投影分量得到精确正交基及目标向量向列空间正交投影</desc>
@@ -1478,15 +1044,13 @@ def _build_linalg_gram_schmidt_proj(
         <text class="ts lk-halo" id="lgs-lproj" x="481" y="241" text-anchor="middle" style="fill:var(--warn)">投影</text>
         <text class="th lk-halo" id="lgs-tag" x="300" y="426" text-anchor="middle">正交投影</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>两种模式都向 α₁ = (19/11, 0) 张成的直线投影。正交化的第二列 α₂ = 1.5(cos θ, sin θ)。最小二乘模式取 A 仅含第一列，目标 b = (1.5 cos θ, bᵧ)，此时 θ 只控制横坐标。</figcaption>
   <ol class="ve-cap">
     <li>先求投影 p = kα₁，其中 k 是目标与 α₁ 的内积除以 α₁ 的模长平方。再相减取正交分量，最后检查单位化或法方程。</li>
     <li>正交化时，β₂ = α₂ − p。只有非零的正交向量才能归一，这里的角度范围排除了共线。虚线圆的半径为 1。</li>
     <li>最小二乘解为 k，残差 e = b − p 满足 Aᵀe = 0。当 bᵧ 为零时恰有精确解，这时不画残差方向。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = _interactive(
         r"""
   const th=numeric('lgs-theta'),st=numeric('lgs-step'),by=numeric('lgs-by')/100;
@@ -1522,36 +1086,5 @@ def _build_linalg_gram_schmidt_proj(
         title="施密特正交化过程与最小二乘正交投影",
         subtitle="分步呈现减去投影分量后内积归零的直角锁定，以及最小二乘残差 e ⊥ Col(A)",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Angle θ", "Step 1→3", "Target bᵧ"],
-            texts={
-                'head title, .kit-head h1': "Gram–Schmidt and least squares",
-                '.kit-sub': "Subtract a projection, then compare orthogonal vectors with a least-squares residual.",
-                '#lgs-mode [data-val="gs"]': "Gram–Schmidt",
-                '#lgs-mode [data-val="lstsq"]': "Least squares",
-                '#lgs-reset': "Reset",
-                'svg title': "Orthogonalization and the residual e ⊥ Col(A)",
-                'desc': "Remove the parallel component or project the target onto the column space.",
-                '#lgs-lb2': "Normal part",
-                '#lgs-lproj': "Projection",
-                '#lgs-tag': "Orthogonal projection",
-                'figcaption': "Both modes project onto the line spanned by α₁ = (19/11, 0). For Gram–Schmidt take α₂ = 1.5(cos θ, sin θ). For least squares, A has only the first column and b = (1.5 cos θ, bᵧ). Here θ controls only the horizontal coordinate.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
-                    "Compute p = kα₁ by dividing the inner product of the target and α₁ by the squared norm of α₁. Subtract p, then normalize or check the normal equations.",
-                    "For Gram–Schmidt, β₂ = α₂ − p. Normalize only nonzero vectors. The angle range excludes collinearity. The dashed circle has radius 1.",
-                    "The least-squares solution k gives e = b − p with Aᵀe = 0. There is an exact solution when bᵧ is zero, and the zero residual then has no direction.",
-                ],
-            },
-            aria={
-                '#lgs-mode': "Choose orthogonalization or least squares",
-                '#lgs-theta': "Change the angle parameter",
-                '#lgs-step': "Inspect projection, subtraction and normalization",
-                '#lgs-by': "Adjust the height of the target vector",
-                '#lgs-reset': "Reset",
-                'svg.ve-svg': "Gram–Schmidt and orthogonal projection",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_gram_schmidt_proj_v1", params),
     )
