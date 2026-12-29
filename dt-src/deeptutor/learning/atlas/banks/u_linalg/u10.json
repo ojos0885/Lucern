@@ -1999,7 +1999,7 @@
           "ans": "n + 1 - k",
           "w1": "n - k",
           "w2": "n + 1",
-          "w3": "k-(n+1)"
+          "w3": "'多项式有实系数，子空间一定无限维'"
         }
       },
       "stem_zh_template": "记 $P_{{n}}[x]$ 为次数不超过 {n} 的实多项式空间。求子空间 $S=\\{p\\in P_{{n}}[x]\\mid p(j)=0,\\ 1\\le j\\le {k},\\ j\\in\\mathbb Z\\}$ 的维数。",
@@ -2174,7 +2174,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$0$",
+            "text": "存在积分约束，子空间维数无限",
             "is_correct": "false",
             "misconception_code": "ul_subspace_zero_closure"
           }
@@ -2232,7 +2232,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_poly_space_dim_deg_off1",
               "$5$": "ul_rank_nullity_miss",
-              "$0$": "ul_subspace_zero_closure"
+              "存在积分约束，子空间维数无限": "ul_subspace_zero_closure"
             },
             "hints": [
               {
@@ -3791,7 +3791,7 @@
           "diff_add": "-b",
           "w1": "0",
           "w2": "b",
-          "w3": "-2*(a+b)"
+          "w3": "Fraction(2*a+b,a+b)"
         }
       },
       "stem_zh_template": "给定实数上的仿射映射 $T(x)={a}x+{b}$。先求 $T(0)$，再用 $T(1+1)-[T(1)+T(1)]$ 检验可加性，并求这个差的值。",
@@ -3956,7 +3956,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$4$",
+            "text": "$-4$",
             "is_correct": "false",
             "misconception_code": "ul_lin_map_affine_shift_trap"
           },
@@ -4022,7 +4022,7 @@
             "checker": "check_lin_map_and_svd_equiv",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
-              "$4$": "ul_lin_map_affine_shift_trap",
+              "$-4$": "ul_lin_map_affine_shift_trap",
               "$7$": "ul_subspace_zero_closure",
               "$6$": "ul_lin_space_axiom_or_union"
             },
@@ -4804,7 +4804,7 @@
           "m23": "3*k",
           "w1": "6*k",
           "w2": "k",
-          "w3": "4*k"
+          "w3": "'像空间降维，矩阵不存在第四列'"
         }
       },
       "stem_zh_template": "设数乘微分线性算子 $T: P_3[x] \\to P_3[x],\\ T(p) = {k} p'(x)$。在有序基 $\\{1, x, x^2, x^3\\}$ 下，将每个基向量的像 $T(1), T(x), T(x^2), T(x^3)$ 的坐标按列排列构成矩阵 $A$（$T(e_1,\\dots,e_4) = (e_1,\\dots,e_4)A$），求矩阵 $A$ 的 $(3, 4)$ 元 $a_{34}$。",
@@ -5897,7 +5897,7 @@
           "ker_d": 3,
           "w1": 1,
           "w2": 2,
-          "w3": 7,
+          "w3": "核含无穷多个向量，因而无限维",
           "im_reason": "第二行是第一行的两倍，第三行全零",
           "basis_cols": "一"
         },
@@ -5926,7 +5926,7 @@
           "ker_d": 2,
           "w1": 4,
           "w2": 1,
-          "w3": 7,
+          "w3": 14,
           "im_reason": "第三行等于前两行之和，前两行的左侧二阶子式为一",
           "basis_cols": "一、二"
         },
@@ -5955,7 +5955,7 @@
           "ker_d": 1,
           "w1": 3,
           "w2": 0,
-          "w3": 7,
+          "w3": 12,
           "im_reason": "前三列组成三阶单位阵",
           "basis_cols": "一、二、三"
         },
@@ -5984,7 +5984,7 @@
           "ker_d": 2,
           "w1": 4,
           "w2": 1,
-          "w3": 7,
+          "w3": 17,
           "im_reason": "第三行是第一行的两倍加上第二行，前两行非零且支撑位置不同",
           "basis_cols": "一、三"
         }
@@ -6161,7 +6161,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$3$",
+            "text": "核与像属于不同空间，不能作交",
             "is_correct": "false",
             "misconception_code": "ul_four_subspace_orth_pair_swap"
           }
@@ -6219,7 +6219,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_max_indep_pick_rref_rows",
               "$2$": "ul_rank_nullity_miss",
-              "$3$": "ul_four_subspace_orth_pair_swap"
+              "核与像属于不同空间，不能作交": "ul_four_subspace_orth_pair_swap"
             },
             "hints": [
               {

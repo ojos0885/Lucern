@@ -2946,7 +2946,7 @@
           "t_sim": "a + b",
           "w1": "a - b",
           "w2": "2*a",
-          "w3": "-(a+b)",
+          "w3": "'任一正数都能保证相似'",
           "smaller": "a-b"
         }
       },
@@ -3122,7 +3122,7 @@
             "misconception_code": "ul_equiv_implies_sim_converse"
           },
           {
-            "text": "$5$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "ul_quad_congruence_vs_sim"
           }
@@ -3180,7 +3180,7 @@
             "distractor_misconceptions": {
               "$-3$": "ul_sim_mat_order_inv",
               "$2$": "ul_equiv_implies_sim_converse",
-              "$5$": "ul_quad_congruence_vs_sim"
+              "$-5$": "ul_quad_congruence_vs_sim"
             },
             "hints": [
               {
@@ -3249,7 +3249,7 @@
           "t_ok": "b",
           "rk": "2",
           "w1": "a",
-          "w2": "-2*a",
+          "w2": "'所有实数都能使两阵相似'",
           "w3": "-b"
         }
       },
@@ -3469,7 +3469,7 @@
             "misconception_code": "ul_diag_geom_mult_miss"
           },
           {
-            "text": "$3$",
+            "text": "同谱必相似，无需比较秩",
             "is_correct": "false",
             "misconception_code": "ul_equiv_implies_sim_converse"
           },
@@ -3531,7 +3531,7 @@
             "expected_answer": "$1$",
             "distractor_misconceptions": {
               "$4$": "ul_diag_geom_mult_miss",
-              "$3$": "ul_equiv_implies_sim_converse",
+              "同谱必相似，无需比较秩": "ul_equiv_implies_sim_converse",
               "$-1$": "ul_sim_mat_order_inv"
             },
             "hints": [
@@ -6265,13 +6265,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将一个三阶矩阵的每一列都乘二，行列式放大为原来的几倍？",
+              "prompt_zh": "三阶方阵的每一列都乘二，按列的齐次性应提取哪些因子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "八倍",
-                "两倍"
+                "三列分别提取一个二",
+                "总共只提取一个二"
               ],
-              "sub_expected": "八倍",
+              "sub_expected": "三列分别提取一个二",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6577,7 +6577,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "将一个三阶矩阵的每一列都乘二，行列式放大为原来的几倍？",
+          "point_zh": "三阶方阵的每一列都乘二，按列的齐次性应提取哪些因子？",
           "required": true
         },
         {
@@ -7453,7 +7453,7 @@
           "ans": "(a + b + c)**3",
           "w1": "a + b + c",
           "w2": "(a + b + c)**2",
-          "w3": "3 * (a + b + c)"
+          "w3": "3*(a+b+c)**3"
         }
       },
       "stem_zh_template": "给定 $\\alpha=({a},{b},{c})^T$、$\\beta=(1,1,1)^T$，设 $A=\\alpha\\beta^T$。利用外积结构计算 $\\operatorname{tr}(A^3)$。",
@@ -7628,7 +7628,7 @@
             "misconception_code": "ul_eigen_char_sign"
           },
           {
-            "text": "$0$",
+            "text": "$1728$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -7686,7 +7686,7 @@
             "distractor_misconceptions": {
               "$12$": "ul_rank1_power_trace_err",
               "$24$": "ul_eigen_char_sign",
-              "$0$": "domain_boundary_omitted"
+              "$1728$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8208,7 +8208,7 @@
           "mu2": "Fraction(b2, a2)",
           "w1": "b1",
           "w2": "Fraction(b1, int(round(a1**0.5)))",
-          "w3": "b1 * a1"
+          "w3": "a1*a1*b1"
         }
       },
       "stem_zh_template": "给定正定阵 $A=\\operatorname{diag}({a1},{a2})$ 与实对称阵 $B=\\operatorname{diag}({b1},{b2})$。保持坐标顺序，取正对角阵 $C$ 使 $C^TAC=E_2$，求 $C^TBC$ 的第一行第一列元素。",
@@ -8432,7 +8432,7 @@
             "misconception_code": "ul_quad_congruence_vs_sim"
           },
           {
-            "text": "$1$",
+            "text": "第二个二次型不是正定的，不能同时对角化",
             "is_correct": "false",
             "misconception_code": "ul_symm_orthog_eigvec"
           }
@@ -8490,7 +8490,7 @@
             "distractor_misconceptions": {
               "$5$": "ul_quad_orthog_vs_congruence_eigen",
               "$4$": "ul_quad_congruence_vs_sim",
-              "$1$": "ul_symm_orthog_eigvec"
+              "第二个二次型不是正定的，不能同时对角化": "ul_symm_orthog_eigvec"
             },
             "hints": [
               {

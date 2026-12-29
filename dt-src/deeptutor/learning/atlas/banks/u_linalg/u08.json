@@ -429,7 +429,7 @@
           "half_b": "Fraction(b, 2)",
           "w1": "b",
           "w2": "2*b",
-          "w3": "Fraction(b,4)"
+          "w3": "'交叉项仅约束和，不能唯一确定'"
         }
       },
       "stem_zh_template": "已知实二次型 $f(x)={a}x_1^2+{b}x_1x_2+2x_2^2+4x_2x_3+3x_3^2=x^TAx$。限定 $A$ 为实对称矩阵，求 $a_{12}$。",
@@ -604,7 +604,7 @@
             "misconception_code": "ul_rank_minor_partial_check"
           },
           {
-            "text": "$0$",
+            "text": "对称矩阵奇异，所以秩不确定",
             "is_correct": "false",
             "misconception_code": "ul_mat_transpose_entry_err"
           }
@@ -662,7 +662,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_quad_form_offdiag_half",
               "$6$": "ul_rank_minor_partial_check",
-              "$0$": "ul_mat_transpose_entry_err"
+              "对称矩阵奇异，所以秩不确定": "ul_mat_transpose_entry_err"
             },
             "hints": [
               {
@@ -1129,7 +1129,7 @@
           "ans": "a + 4*b + 4*c",
           "w1": "a + 2*b + 4*c",
           "w2": "a + 4*b + 2*c",
-          "w3": "a + b + c"
+          "w3": "a-4*b-4*c"
         }
       },
       "stem_zh_template": "设 $A=\\begin{pmatrix}{a}&{b}\\\\{b}&{c}\\end{pmatrix}$，$f(x_1,x_2)=x^TAx$。展开二次型后计算 $f(1,2)$。",
@@ -1433,7 +1433,7 @@
           "ans": 2,
           "w1": 1,
           "w2": 3,
-          "w3": 17,
+          "w3": "缺少展开式，不能计算秩",
           "rank_reason": "前两列给出的二阶子式为 $1(-1)-2(1)=-3\\ne0$，矩阵又只有两行"
         },
         {
@@ -1456,7 +1456,7 @@
           "ans": 1,
           "w1": 2,
           "w2": 3,
-          "w3": 15,
+          "w3": 45,
           "rank_reason": "第二行是第一行的两倍，且第一行非零"
         },
         {
@@ -1479,7 +1479,7 @@
           "ans": 2,
           "w1": 3,
           "w2": 1,
-          "w3": 10,
+          "w3": "缺少展开式，不能计算秩",
           "rank_reason": "第三行是前两行之和，而前两行的前两列构成的子式为 $1$"
         },
         {
@@ -1502,7 +1502,7 @@
           "ans": 2,
           "w1": 3,
           "w2": 1,
-          "w3": 6,
+          "w3": "缺少展开式，不能计算秩",
           "rank_reason": "第三行是第一行减去第二行，前两行不成比例"
         },
         {
@@ -1525,7 +1525,7 @@
           "ans": 3,
           "w1": 2,
           "w2": 1,
-          "w3": 6,
+          "w3": "缺少展开式，不能计算秩",
           "rank_reason": "按第一行展开，三阶行列式为 $1-(-1)=2$，三个线性形式相互独立"
         }
       ],
@@ -1701,7 +1701,7 @@
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$18$",
+            "text": "未先做正交变换，正惯性指数不确定",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -1759,7 +1759,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_quad_form_offdiag_half",
               "$1$": "ul_rank_ineq_dir_err",
-              "$18$": "domain_boundary_omitted"
+              "未先做正交变换，正惯性指数不确定": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1829,7 +1829,7 @@
           "k_val": "a * b * b",
           "w1": "4 * a * b * b",
           "w2": "a * b",
-          "w3": "a + b"
+          "w3": "'任意实数都保证秩为一'"
         }
       },
       "stem_zh_template": "实二次型 $f(x_1,x_2)={a}x_1^2+{c12}x_1x_2+kx_2^2$ 的秩为一。求参数 $k$。",
@@ -1904,14 +1904,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "忘记平分交叉项系数，非对角元在行列式中的平方会变为正确值的几倍？",
-              "prompt_zh": "忘记平分交叉项系数，非对角元在行列式中的平方会变为正确值的几倍？",
+              "text_zh": "交叉项系数为 $2d$ 时，对称阵的两个相应非对角元该如何填写？",
+              "prompt_zh": "交叉项系数为 $2d$ 时，对称阵的两个相应非对角元该如何填写？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两倍",
-                "四倍"
+                "各填 $2d$",
+                "各填 $d$"
               ],
-              "sub_expected": "四倍",
+              "sub_expected": "各填 $d$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2004,7 +2004,7 @@
             "misconception_code": "ul_param_row_div_zero_branch"
           },
           {
-            "text": "$-1$",
+            "text": "正参数不能使此型降秩",
             "is_correct": "false",
             "misconception_code": "ul_rank_minor_partial_check"
           }
@@ -2062,7 +2062,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_quad_form_offdiag_half",
               "$-2$": "ul_param_row_div_zero_branch",
-              "$-1$": "ul_rank_minor_partial_check"
+              "正参数不能使此型降秩": "ul_rank_minor_partial_check"
             },
             "hints": [
               {
@@ -3816,7 +3816,7 @@
           "two_b": "2*b",
           "w1": "a + 2*b",
           "w2": "a - 2*b",
-          "w3": "3*a"
+          "w3": "'缺少变换矩阵，无法判断'"
         }
       },
       "stem_zh_template": "用正交变换 $x = Qy$ 将三元二次型 $f(x_1, x_2, x_3) = {a}x_1^2 + {a}x_2^2 + {a}x_3^2 + {two_b}x_1 x_2$ 化为标准形 $\\lambda_1 y_1^2 + \\lambda_2 y_2^2 + \\lambda_3 y_3^2$，求最大标准形系数 $\\lambda_{\\max}$。",
@@ -3991,7 +3991,7 @@
             "misconception_code": "ul_symm_orthog_eigvec"
           },
           {
-            "text": "$5$",
+            "text": "没有正交阵的具体形式，差值无法计算",
             "is_correct": "false",
             "misconception_code": "ul_orthog_vec_norm_not_unit"
           }
@@ -4049,7 +4049,7 @@
             "distractor_misconceptions": {
               "$6$": "ul_quad_form_offdiag_half",
               "$4$": "ul_symm_orthog_eigvec",
-              "$5$": "ul_orthog_vec_norm_not_unit"
+              "没有正交阵的具体形式，差值无法计算": "ul_orthog_vec_norm_not_unit"
             },
             "hints": [
               {
@@ -4122,7 +4122,7 @@
           "c_val": "l1 + l2 - a",
           "w1": "l1 * l2 - a",
           "w2": "l1 + l2 + a",
-          "w3": "l1 - l2"
+          "w3": "'未给交叉项系数，无法确定'"
         }
       },
       "stem_zh_template": "实二次型 $f(x_1,x_2)={a}x_1^2+2bx_1x_2+cx_2^2$ 经正交变换化为 $f={l1}y_1^2+{l2}y_2^2$。求参数 $c$。",
@@ -4336,7 +4336,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$1$",
+            "text": "标准形不能提供交叉项系数的信息",
             "is_correct": "false",
             "misconception_code": "ul_quad_form_offdiag_half"
           },
@@ -4402,7 +4402,7 @@
             "checker": "check_eigen_trace_det",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
-              "$1$": "ul_quad_form_offdiag_half",
+              "标准形不能提供交叉项系数的信息": "ul_quad_form_offdiag_half",
               "$4$": "ul_eigen_char_sign",
               "$-2$": "ul_quad_orthog_vs_congruence_eigen"
             },
@@ -4826,7 +4826,7 @@
           "d2": "b",
           "w1": "a*a + b",
           "w2": "b - a*a",
-          "w3": "a + b"
+          "w3": "4*a*a+b"
         }
       },
       "stem_zh_template": "实二次型 $f=x_1^2+{two_a}x_1x_2+{c2}x_2^2$。将所有含 $x_1$ 的项配方，记 $y_1=x_1+tx_2$、$y_2=x_2$。求 $f=y_1^2+d_2y_2^2$ 中的 $d_2$。",
@@ -5180,7 +5180,7 @@
           "detC": "1",
           "w1": "a",
           "w2": "1-a*b",
-          "w3": "-1"
+          "w3": "Fraction(-1,a*b)"
         }
       },
       "stem_zh_template": "对三元二次型配方后设替换 $y_1 = x_1 + {a}x_2,\\ y_2 = x_2 + {b}x_3,\\ y_3 = x_3$（即 $y = Bx$，其中 $B = \\begin{pmatrix}1&{a}&0\\\\0&1&{b}\\\\0&0&1\\end{pmatrix}$），先验证反解矩阵 $C = B^{-1}$ 可逆，并求 $\\det(C)$。",
@@ -5404,7 +5404,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$-3$",
+            "text": "不论怎样补充第三行，变换都奇异",
             "is_correct": "false",
             "misconception_code": "ul_quad_congruence_vs_sim"
           }
@@ -5462,7 +5462,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_lagrange_transform_singular",
               "$-1$": "ul_rank_nullity_miss",
-              "$-3$": "ul_quad_congruence_vs_sim"
+              "不论怎样补充第三行，变换都奇异": "ul_quad_congruence_vs_sim"
             },
             "hints": [
               {
@@ -6371,7 +6371,7 @@
           "d2": "b - a*a",
           "w1": "a",
           "w2": "0",
-          "w3": "-2*a"
+          "w3": "'发生合同变换时单位块不变'"
         }
       },
       "stem_zh_template": "对对称阵 $A = \\begin{pmatrix} 1 & {a} \\\\ {a} & {b} \\end{pmatrix}$ 用初等合同变换法垂直拼接 $\\begin{pmatrix} A \\\\ E \\end{pmatrix}$：先对 $A$ 同步做一对对称行列变换 $r_2 - {a}r_1$ 与 $c_2 - {a}c_1$ 将 $A$ 化为对角阵，同时仅对下方 $E$ 施加相应的列变换 $c_2 - {a}c_1$ 读出合同矩阵 $C$，求 $C$ 的 $(1, 2)$ 元。",
@@ -7632,7 +7632,7 @@
           "misconception_code": "ul_quad_canonical_vs_standard"
         },
         {
-          "text": "0",
+          "text": "变换不正交，所以不能确定惯性指数",
           "is_correct": "false",
           "misconception_code": "ul_lagrange_transform_singular"
         },
@@ -7657,8 +7657,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "0",
-          "answer_value": "0",
+          "text_zh": "变换不正交，所以不能确定惯性指数",
+          "answer_value": "变换不正交，所以不能确定惯性指数",
           "misconception_code": "ul_lagrange_transform_singular"
         },
         {
@@ -7720,7 +7720,7 @@
           "expected_answer": "1",
           "distractor_misconceptions": {
             "3": "ul_quad_canonical_vs_standard",
-            "0": "ul_lagrange_transform_singular",
+            "变换不正交，所以不能确定惯性指数": "ul_lagrange_transform_singular",
             "-1": "sign_inversion"
           },
           "hints": [
@@ -10479,7 +10479,7 @@
           "d2_at_2b": "3 * b * b",
           "w1": "0",
           "w2": "4*b",
-          "w3": "-b",
+          "w3": "'不存在这样的临界值'",
           "two_b": "2 * b"
         }
       },
@@ -10655,7 +10655,7 @@
             "misconception_code": "ul_pos_def_sylvester_err"
           },
           {
-            "text": "$4$",
+            "text": "任意正数都可以保证正定",
             "is_correct": "false",
             "misconception_code": "ul_det_cofactor_sign"
           }
@@ -10713,7 +10713,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_pos_def_diag_only_suff",
               "$1$": "ul_pos_def_sylvester_err",
-              "$4$": "ul_det_cofactor_sign"
+              "任意正数都可以保证正定": "ul_det_cofactor_sign"
             },
             "hints": [
               {
@@ -11985,7 +11985,7 @@
           "d2_neg": "a * b * b",
           "w1": "4*a*b*b",
           "w2": "0",
-          "w3": "-b * b",
+          "w3": "'首项系数为负，不再需要任何下界'",
           "ab": "a * b",
           "two_ab": "2 * a * b"
         }
@@ -12162,7 +12162,7 @@
             "misconception_code": "ul_neg_def_sylvester_sign_err"
           },
           {
-            "text": "$-4$",
+            "text": "矩阵不可逆，特征值之和没有定义",
             "is_correct": "false",
             "misconception_code": "ul_pos_def_diag_only_suff"
           }
@@ -12220,7 +12220,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_semidef_leading_minor_trap",
               "$4$": "ul_neg_def_sylvester_sign_err",
-              "$-4$": "ul_pos_def_diag_only_suff"
+              "矩阵不可逆，特征值之和没有定义": "ul_pos_def_diag_only_suff"
             },
             "hints": [
               {
@@ -12733,7 +12733,7 @@
           "lmin": "a - b",
           "detv": "a*a - b*b",
           "w1": "a*a - b*b",
-          "w2": "a",
+          "w2": "'单位球面上只有上确界，最大值取不到'",
           "w3": "a-b",
           "two_b": "2 * b"
         }
@@ -12910,7 +12910,7 @@
             "misconception_code": "ul_quad_form_offdiag_half"
           },
           {
-            "text": "$5$",
+            "text": "$\\sqrt{6}$",
             "is_correct": "false",
             "misconception_code": "ul_orthog_vec_norm_not_unit"
           }
@@ -12968,7 +12968,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_symm_orthog_eigvec",
               "$3$": "ul_quad_form_offdiag_half",
-              "$5$": "ul_orthog_vec_norm_not_unit"
+              "$\\sqrt{6}$": "ul_orthog_vec_norm_not_unit"
             },
             "hints": [
               {

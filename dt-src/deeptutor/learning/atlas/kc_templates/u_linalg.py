@@ -55,7 +55,7 @@ def _ul_m1_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         a = d*p
         b = k*a
         c = k*d
-        answers = (rf"${d}$", rf"${a}$", rf"${b}$", rf"${c}$")
+        answers = (rf"${d}$", rf"${a}$", rf"${-b}$", rf"${c}$")
         return kc_spec(
             stem_zh=rf"实矩阵 $A$ 的阶数为 ${n}$，且 $\det({k} A)={a}$。求 $\det A$。",
             stem_en=rf"A real matrix $A$ has order ${n}$ and $\det({k} A)={a}$. Find $\det A$.",
@@ -69,7 +69,7 @@ def _ul_m1_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     k = rng.choice([2, 3])
     d = rng.choice([2, 3, 5])
     ans = k ** n * d
-    d_vals = [k * d, k ** (n - 1) * d if n > 2 else d, (k * d) ** n]
+    d_vals = [k * d, fmt_frac(Fraction(d, k**n)), (k**n*d)**2]
     return kc_spec(stem_zh=f'设 $A$ 为 ${n}$ 阶方阵且 $\\det(A) = {d}$，则行列式 $\\det({k}A)$ 等于：', stem_en=f'Let $A$ be a ${n}\\times {n}$ matrix with $\\det(A)={d}$. Compute $\\det({k}A)$:', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${v}$' for v in d_vals], distractors_en=[f'${v}$' for v in d_vals], explanation_zh=f'${n}$ 阶方阵每行均乘 ${k}$，由行列式多线性性质得 $\\det({k}A) = {k}^{{{n}}}\\det(A) = {ans}$。', explanation_en=f'Scaling all ${n}$ rows by ${k}$ multiplies the determinant by ${k}^{{{n}}}$: ${ans}$.', misc_codes=('ul_det_scalar_power_drop', 'ul_det_perm_inv_sign', 'ul_det_cofactor_sign'))
 
 
@@ -79,7 +79,7 @@ def _ul_m1_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         b = rng.choice((4,5))
         c = a*b
         d = a+b
-        answers = (rf"$-{c}$", rf"${c}$", rf"$-{d}$", "$0$")
+        answers = (rf"$-{c}$", rf"${c}$", rf"$-{d}$", rf"${-a**3*b}$")
         return kc_spec(
             stem_zh=rf"$A$ 为三阶阵，$B$ 为一阶阵，$\det A={a},\det B={b}$。求分块阵 $\begin{{pmatrix}}0&A\\B&C\end{{pmatrix}}$ 的行列式。",
             stem_en=rf"$A$ has order three and $B$ has order one, with $\det A={a},\det B={b}$. Find the determinant of $\begin{{pmatrix}}0&A\\B&C\end{{pmatrix}}$.",
@@ -91,7 +91,7 @@ def _ul_m1_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         )
     a = rng.choice([2, 3])
     b = rng.choice([4, 5])
-    return kc_spec(stem_zh=f'已知分块上三角矩阵 $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$，其中 $\\det(A)={a},\\; \\det(B)={b}$，则 $\\det(M)$ 的值为：', stem_en=f'For block upper-triangular $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$ with $\\det(A)={a}, \\det(B)={b}$, find $\\det(M)$:', correct_zh=f'${a * b}$', correct_en=f'${a * b}$', distractors_zh=[f'${a + b}$', f'${-a * b}$', f'${a * a * b}$'], distractors_en=[f'${a + b}$', f'${-a * b}$', f'${a * a * b}$'], explanation_zh=f'拉普拉斯分块展开：分块上（下）三角矩阵的行列式等于主对角线各子块行列式之积：$\\det(A)\\det(B)={a}\\times {b}={a * b}$。', explanation_en=f'Determinant of a block triangular matrix is $\\det(A)\\det(B) = {a}\\cdot {b} = {a * b}$.', misc_codes=('ul_det_cofactor_sign', 'ul_det_scalar_power_drop', 'ul_det_perm_inv_sign'))
+    return kc_spec(stem_zh=f'已知分块上三角矩阵 $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$，其中 $\\det(A)={a},\\; \\det(B)={b}$，则 $\\det(M)$ 的值为：', stem_en=f'For block upper-triangular $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$ with $\\det(A)={a}, \\det(B)={b}$, find $\\det(M)$:', correct_zh=f'${a * b}$', correct_en=f'${a * b}$', distractors_zh=[f'${a + b}$', f'${-a * b}$', rf"${a*b*b}$"], distractors_en=[f'${a + b}$', f'${-a * b}$', rf"${a*b*b}$"], explanation_zh=f'拉普拉斯分块展开：分块上（下）三角矩阵的行列式等于主对角线各子块行列式之积：$\\det(A)\\det(B)={a}\\times {b}={a * b}$。', explanation_en=f'Determinant of a block triangular matrix is $\\det(A)\\det(B) = {a}\\cdot {b} = {a * b}$.', misc_codes=('ul_det_cofactor_sign', 'ul_det_scalar_power_drop', 'ul_det_perm_inv_sign'))
 
 
 def _ul_m1_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -99,8 +99,7 @@ def _ul_m1_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         k = rng.choice((2,3,4))
         a = 3*k+1
         b = 3*k
-        c = b-1
-        answers = (rf"${a}$", rf"${b}$", rf"${c}$", rf"$-{a}$")
+        answers = (rf"${a}$", rf"${b}$", rf"${3*(k+1)}$", rf"${1-b}$")
         return kc_spec(
             stem_zh=rf"齐次方程组的系数阵为 $\begin{{pmatrix}}a-1&{k}\\3&1\end{{pmatrix}}$。若解空间恰为一维，求 $a$。",
             stem_en=rf"For which $a$ does the matrix $\begin{{pmatrix}}a-1&{k}\\3&1\end{{pmatrix}}$ have nullity one?",
@@ -136,7 +135,7 @@ def _ul_m2_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         n = rng.choice((3,4))
         a = d**(n-1)
         b = d**n
-        answers = (rf"$\frac{{1}}{{{a}}}$", rf"${a}$", rf"$\frac{{1}}{{{b}}}$", rf"$\frac{{1}}{{{d}}}$")
+        answers = (rf"$\frac{{1}}{{{a}}}$", rf"${a}$", rf"$\frac{{1}}{{{b}}}$", f"${fmt_frac(Fraction(-1,a))}$")
         return kc_spec(
             stem_zh=rf"对 ${n}$ 阶实可逆矩阵 $A$，已知 $\det A={d}$，$A^*$ 表示经典伴随阵。求 $\det((A^*)^{{-1}})$。",
             stem_en=rf"Let $A$ be an invertible real matrix of order ${n}$ with $\det A={d}$. If $A^*$ denotes the adjugate, find $\det((A^*)^{{-1}})$.",
@@ -149,7 +148,7 @@ def _ul_m2_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     d = rng.choice([2, 3, 5])
     n = rng.choice([3, 4])
     ans = d ** (n - 1)
-    return kc_spec(stem_zh=f'设 $A$ 为 ${n}$ 阶可逆矩阵且 $\\det(A) = {d}$，则其伴随矩阵 $A^*$ 的行列式 $\\det(A^*)$ 等于：', stem_en=f'Let $A$ be a ${n}\\times {n}$ invertible matrix with $\\det(A)={d}$. Compute $\\det(A^*)$ (adjugate):', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${d ** n}$', f'${d}$', f'${fmt_frac(Fraction(1, d))}$'], distractors_en=[f'${d ** n}$', f'${d}$', f'${fmt_frac(Fraction(1, d))}$'], explanation_zh=f'由 $A A^* = |A|I$ 两边取行列式得 $|A||A^*| = |A|^{{{n}}} \\implies |A^*| = |A|^{{{n - 1}}} = {ans}$。', explanation_en=f'Taking determinants of $A\\,\\text{{adj}}(A) = \\det(A)I$ gives $\\det(A^*) = (\\det A)^{{{n}-1}} = {ans}$.', misc_codes=('ul_adjugate_trans_err', 'ul_det_scalar_power_drop', 'ul_matmul_dim_mismatch'))
+    return kc_spec(stem_zh=f'设 $A$ 为 ${n}$ 阶可逆矩阵且 $\\det(A) = {d}$，则其伴随矩阵 $A^*$ 的行列式 $\\det(A^*)$ 等于：', stem_en=f'Let $A$ be a ${n}\\times {n}$ invertible matrix with $\\det(A)={d}$. Compute $\\det(A^*)$ (adjugate):', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${d ** n}$', rf"${-d}$", f'${fmt_frac(Fraction(1, d))}$'], distractors_en=[f'${d ** n}$', rf"${-d}$", f'${fmt_frac(Fraction(1, d))}$'], explanation_zh=f'由 $A A^* = |A|I$ 两边取行列式得 $|A||A^*| = |A|^{{{n}}} \\implies |A^*| = |A|^{{{n - 1}}} = {ans}$。', explanation_en=f'Taking determinants of $A\\,\\text{{adj}}(A) = \\det(A)I$ gives $\\det(A^*) = (\\det A)^{{{n}-1}} = {ans}$.', misc_codes=('ul_adjugate_trans_err', 'ul_det_scalar_power_drop', 'ul_matmul_dim_mismatch'))
 
 
 def _ul_m2_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -194,7 +193,7 @@ def _ul_m3_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _ul_m3_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        answers = ("$3$", "$4$", "$7$", "$12$")
+        answers = ("$3$", "$4$", "$7$", r"$42$")
         return kc_spec(
             stem_zh=r"设 $A$ 为 $6\times4$ 列满秩矩阵，$B$ 为 $4\times7$ 矩阵且秩为三。求 $r(AB)$。",
             stem_en=r"$A$ has size $6\times4$ and full column rank. $B$ has size $4\times7$ and rank three. Find the rank of $AB$.",
@@ -218,7 +217,7 @@ def _ul_m3_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _ul_m4_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        answers = ("$4$", "$0$", "$3$", "$7$")
+        answers = ("$4$", "$0$", "$3$", r"$21$")
         return kc_spec(
             stem_zh="七个三维列向量组成的矩阵秩为三。使七个向量的线性组合为零的系数向量构成几维空间？",
             stem_en="Seven column vectors in three dimensions form a matrix of rank three. What is the dimension of the space of coefficient vectors giving the zero combination?",
@@ -333,7 +332,7 @@ def _ul_m7_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         d = a*b
         t = b-a+1
         h = b-a
-        answers = (rf"$-{d}$", rf"${d}$", rf"${h}$", rf"$-{a}$")
+        answers = (rf"$-{d}$", rf"${d}$", rf"${h}$", rf"${t}$")
         return kc_spec(
             stem_zh=rf"三阶方阵有两个特征值 $-{a},{b}$，且迹为 ${t}$。求行列式。",
             stem_en=rf"A matrix of order three has two eigenvalues $-{a},{b}$ and trace ${t}$. Find its determinant.",
@@ -382,7 +381,7 @@ def _ul_m7_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _ul_m8_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        answers = (r"$-\frac{1}{2}$", r"$\frac{1}{2}$", "$-1$", "$0$")
+        answers = (r"$-\frac{1}{2}$", r"$\frac{1}{2}$", "$-1$", r"$-\frac{1}{\sqrt{2}}$")
         return kc_spec(
             stem_zh="对 $u=(1,-1,0)$ 与 $v=(0,1,1)$，求夹角余弦。",
             stem_en="Find the cosine of the angle between $u=(1,-1,0)$ and $v=(0,1,1)$.",
@@ -416,7 +415,7 @@ def _ul_m8_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         b = a+4
         c = a+2
         d = a+b
-        answers = (rf"${c}$", rf"${a}$", rf"${b}$", rf"${d}$")
+        answers = (rf"${c}$", rf"${a}$", f"${fmt_frac(Fraction(a*a+b*b,2))}$", rf"${d}$")
         return kc_spec(
             stem_zh=rf"两次观测为 ${a},{b}$。用同一个实数 $x$ 等权拟合两次观测，最小二乘解是多少？",
             stem_en=rf"Fit a common real value $x$ to observations ${a},{b}$ with equal weights. What is the least-squares estimate?",
@@ -433,8 +432,7 @@ def _ul_m9_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((3,5,7))
         b = 2*a
-        c = 4*a
-        answers = (rf"$-{b}$", rf"$-{a}$", rf"${b}$", rf"$-{c}$")
+        answers = (rf"$-{b}$", rf"$-{a}$", rf"${2*a*a}$", f"${fmt_frac(Fraction(-a,2))}$")
         return kc_spec(
             stem_zh=rf"矩阵 $A=\begin{{pmatrix}}1&-{a}\\-{a}&2\end{{pmatrix}}$，二次型 $x^TAx$ 中 $x_1x_2$ 的系数是多少？",
             stem_en=rf"For $A=\begin{{pmatrix}}1&-{a}\\-{a}&2\end{{pmatrix}}$, find the coefficient of $x_1x_2$ in $x^TAx$.",
@@ -445,7 +443,7 @@ def _ul_m9_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             explanation_en=rf"The two off-diagonal entries each contribute once. Their sum is $-{b}$.",
         )
     c = rng.choice([4, 6, 8])
-    return kc_spec(stem_zh=f'二次型 $f(x_1, x_2) = x_1^2 + {c}x_1 x_2 + 2x_2^2$ 对应的实对称矩阵中，非对角元 $a_{{12}}$ 的值为：', stem_en=f'In the symmetric matrix for quadratic form $x_1^2 + {c}x_1 x_2 + 2x_2^2$, find off-diagonal entry $a_{{12}}$:', correct_zh=f'${c // 2}$', correct_en=f'${c // 2}$', distractors_zh=[f'${c}$', f'${-c // 2}$', f'${2 * c}$'], distractors_en=[f'${c}$', f'${-c // 2}$', f'${2 * c}$'], explanation_zh=f'交叉项系数 ${c}$ 由对称矩阵两个非对角元 $a_{{12}}+a_{{21}}=2a_{{12}}$ 分担，故 $a_{{12}} = {c}/2 = {c // 2}$。', explanation_en=f'Split cross-term ${c}$ equally between $a_{{12}}$ and $a_{{21}}$, giving $a_{{12}} = {c // 2}$.', misc_codes=('ul_quad_form_offdiag_half', 'ul_quad_congruence_vs_sim', 'ul_pos_def_sylvester_err'))
+    return kc_spec(stem_zh=f'二次型 $f(x_1, x_2) = x_1^2 + {c}x_1 x_2 + 2x_2^2$ 对应的实对称矩阵中，非对角元 $a_{{12}}$ 的值为：', stem_en=f'In the symmetric matrix for quadratic form $x_1^2 + {c}x_1 x_2 + 2x_2^2$, find off-diagonal entry $a_{{12}}$:', correct_zh=f'${c // 2}$', correct_en=f'${c // 2}$', distractors_zh=[f'${c}$', f"${fmt_frac(Fraction(-c,4))}$", rf"${-2*c}$"], distractors_en=[f'${c}$', f"${fmt_frac(Fraction(-c,4))}$", rf"${-2*c}$"], explanation_zh=f'交叉项系数 ${c}$ 由对称矩阵两个非对角元 $a_{{12}}+a_{{21}}=2a_{{12}}$ 分担，故 $a_{{12}} = {c}/2 = {c // 2}$。', explanation_en=f'Split cross-term ${c}$ equally between $a_{{12}}$ and $a_{{21}}$, giving $a_{{12}} = {c // 2}$.', misc_codes=('ul_quad_form_offdiag_half', 'ul_quad_congruence_vs_sim', 'ul_pos_def_sylvester_err'))
 
 
 def _ul_m9_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -1461,8 +1459,8 @@ def _ul_u07_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"A $3\times 3$ matrix $A$ has diagonal entries $1, 3, 5$ ($\mathrm{{tr}}(A)=9$) and two eigenvalues ${a}, {b}$. Find the third eigenvalue:"
         c_zh = rf"${l3}$"
         c_en = rf"${l3}$"
-        d_zh = [rf"${9 + a + b}$", rf"${-l3}$", rf"${a + b}$"]
-        d_en = [rf"${9 + a + b}$", rf"${-l3}$", rf"${a + b}$"]
+        d_zh = [rf"${9 + a + b}$", rf"${-l3}$", f"${fmt_frac(Fraction(15,a*b))}$"]
+        d_en = [rf"${9 + a + b}$", rf"${-l3}$", f"${fmt_frac(Fraction(15,a*b))}$"]
         ex_zh = rf"由特征值之和等于主对角线之和（迹）$\lambda_1 + \lambda_2 + \lambda_3 = \mathrm{{tr}}(A) = 9$，得 $\lambda_3 = 9 - {a} - {b} = {l3}$。"
         ex_en = rf"Since $\sum \lambda_i = \mathrm{{tr}}(A) = 9$, $\lambda_3 = 9 - {a} - {b} = {l3}$."
     return kc_spec(

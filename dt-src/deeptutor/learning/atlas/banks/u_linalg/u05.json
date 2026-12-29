@@ -429,7 +429,7 @@
           "lam": "a + b",
           "w1": "a - b",
           "w2": "-(a-b)",
-          "w3": "a"
+          "w3": "'只能得到零解，与参数无关'"
         }
       },
       "stem_zh_template": "含参齐次线性方程组 $\\begin{cases} ({a} - \\lambda)x_1 + {b}x_2 = 0 \\\\ {b}x_1 + ({a} - \\lambda)x_2 = 0 \\end{cases}$ 存在非零解，求使方程组有非零解的较大参数 $\\lambda$。",
@@ -674,14 +674,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "当三阶系数矩阵的秩恰为二，基础解系中有几个向量？",
-                "prompt_zh": "当三阶系数矩阵的秩恰为二，基础解系中有几个向量？",
+                "text_zh": "三个未知量组成的齐次系统有两个主元，哪些未知量可独立赋值？",
+                "prompt_zh": "三个未知量组成的齐次系统有两个主元，哪些未知量可独立赋值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个",
-                  "一个"
+                  "两个主元变量",
+                  "唯一的非主元变量"
                 ],
-                "sub_expected": "一个",
+                "sub_expected": "唯一的非主元变量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1521,7 +1521,7 @@
           "dim": "n - r",
           "w1": "r",
           "w2": "n",
-          "w3": "n + r"
+          "w3": "'方程个数未知，不能计算'"
         }
       },
       "stem_zh_template": "设 $A$ 为 $m\\times {n}$ 实矩阵且秩 $r(A) = {r}$。要检验给定向量组 $\\xi_1, \\dots, \\xi_s$ 为齐次方程组 $Ax = 0$ 的合法基础解系，除检验每个 $\\xi_i$ 满足 $A\\xi_i = 0$ 且它们线性无关外，还必须核验向量个数 $s$ 恰好等于多少？",
@@ -1691,7 +1691,7 @@
             "misconception_code": "ul_lin_indep_comb_err"
           },
           {
-            "text": "$3$",
+            "text": "自由变量固定后主变量仍可任取",
             "is_correct": "false",
             "misconception_code": "ul_free_var_unit_basis_err"
           },
@@ -1753,7 +1753,7 @@
             "expected_answer": "$-2$",
             "distractor_misconceptions": {
               "$2$": "ul_lin_indep_comb_err",
-              "$3$": "ul_free_var_unit_basis_err",
+              "自由变量固定后主变量仍可任取": "ul_free_var_unit_basis_err",
               "$0$": "ul_rank_nullity_miss"
             },
             "hints": [
@@ -7361,7 +7361,7 @@
           "ab": "a * b",
           "w1": "-a*b",
           "w2": "a",
-          "w3": "b"
+          "w3": "Fraction(-b,a)"
         }
       },
       "stem_zh_template": "给定含参非齐次线性方程组 $\\begin{cases} x_1 + {b}x_2 = {b} \\\\ {a}x_1 + k x_2 = {ab} \\end{cases}$，记系数矩阵为 $A$，求使方程组有无穷多解的参数 $k$。",
@@ -7536,7 +7536,7 @@
             "misconception_code": "ul_cramer_det_zero_case"
           },
           {
-            "text": "$-3$",
+            "text": "不存在无解的情形",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           }
@@ -7594,7 +7594,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_param_row_div_zero_branch",
               "$1$": "ul_cramer_det_zero_case",
-              "$-3$": "ul_det_perm_inv_sign"
+              "不存在无解的情形": "ul_det_perm_inv_sign"
             },
             "hints": [
               {
@@ -8058,7 +8058,7 @@
           "neg_a": "-a",
           "w1": "a",
           "w2": "-b",
-          "w3": "a+b"
+          "w3": "'不能从非齐次方程提取基础解系'"
         }
       },
       "stem_zh_template": "某非齐次线性方程组在无穷多解分支代回后，增广矩阵化为 RREF：$\\left(\\begin{array}{ccc|c} 1 & 0 & {a} & {b} \\\\ 0 & 1 & -1 & 2 \\\\ 0 & 0 & 0 & 0 \\end{array}\\right)$。取 $x_3$ 为自由未知量，写出对应齐次方程组 $Ax = 0$ 的标准基础解系向量 $\\xi = (v_1, 1, 1)^T$ 中的第一分量 $v_1$（注意移项变号）。",
@@ -11933,7 +11933,7 @@
           "ans": "b - a",
           "w1": "a + b",
           "w2": "a - b",
-          "w3": "-a*b"
+          "w3": "'两个解集只有零向量重合'"
         }
       },
       "stem_zh_template": "方程组 (I) 的通解为 $x = c_1(1, 0, 1)^T + c_2(0, 1, 1)^T$，方程组 (II) 由单个方程 $\\textstyle {a}x_1 + {b}x_2 = 0$ 给出。用通解代入法将 (I) 的通解代入 (II)，求两方程组非零公共解（令 $c_2 = -{a}$ 时）的第三分量 $x_3 = c_1 + c_2$。",
@@ -13185,7 +13185,7 @@
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "$5$",
+            "A": "$15$",
             "B": "$10$",
             "C": "$0$",
             "D": "$2$"

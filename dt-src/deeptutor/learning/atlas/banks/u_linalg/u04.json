@@ -1843,7 +1843,7 @@
         "derived": {
           "apb": "a + b",
           "t_val": "a + 2 * b",
-          "w1": "a + b",
+          "w1": "'表出方式不唯一，因此每个实数都可取'",
           "w2": "3*(a+b)",
           "w3": "-a-2*b"
         }
@@ -2015,7 +2015,7 @@
             "misconception_code": "ul_param_row_div_zero_branch"
           },
           {
-            "text": "$-2$",
+            "text": "不必排除任何实数",
             "is_correct": "false",
             "misconception_code": "ul_rank_ineq_dir_err"
           },
@@ -2077,7 +2077,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$0$": "ul_param_row_div_zero_branch",
-              "$-2$": "ul_rank_ineq_dir_err",
+              "不必排除任何实数": "ul_rank_ineq_dir_err",
               "$-1$": "ul_vec_rep_unique_vs_exist"
             },
             "hints": [
@@ -2554,7 +2554,7 @@
           "k_dep": "a + b",
           "w1": "a - b",
           "w2": "-(a+b)",
-          "w3": "0"
+          "w3": "'前两个向量无关，不存在这样的参数'"
         }
       },
       "stem_zh_template": "三维向量组 $\\alpha_1 = (1, 0, 1)^T,\\ \\alpha_2 = (0, 1, 1)^T,\\ \\alpha_3 = ({a}, {b}, k)^T$ 线性相关的充要条件是矩阵秩 $r(\\alpha_1, \\alpha_2, \\alpha_3) < 3$，求使其线性相关的参数 $k$。",
@@ -2729,7 +2729,7 @@
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$0$",
+            "text": "未给具体线性组合，无法求秩",
             "is_correct": "false",
             "misconception_code": "ul_matmul_dim_mismatch"
           }
@@ -2787,7 +2787,7 @@
             "distractor_misconceptions": {
               "$4$": "ul_lin_indep_comb_err",
               "$2$": "ul_rank_ineq_dir_err",
-              "$0$": "ul_matmul_dim_mismatch"
+              "未给具体线性组合，无法求秩": "ul_matmul_dim_mismatch"
             },
             "hints": [
               {
@@ -14469,7 +14469,7 @@
           "detc": "1 + a*b",
           "w1": "1 - a*b",
           "w2": "a * b",
-          "w3": "a + b"
+          "w3": "1-a-b"
         }
       },
       "stem_zh_template": "设抽象向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关，构造新向量组 $\\beta_1 = \\alpha_1 + {a}\\alpha_2,\\ \\beta_2 = \\alpha_2 + {b}\\alpha_3,\\ \\beta_3 = \\alpha_3 + \\alpha_1$。写成 $(\\beta_1, \\beta_2, \\beta_3) = (\\alpha_1, \\alpha_2, \\alpha_3) C$，求系数矩阵 $C$ 的行列式 $\\det(C)$，据此判断新向量组是否线性无关。",
@@ -14644,7 +14644,7 @@
             "misconception_code": "ul_det_cofactor_sign"
           },
           {
-            "text": "$4$",
+            "text": "原向量维数未知，不能确定系数行列式",
             "is_correct": "false",
             "misconception_code": "ul_lin_indep_comb_err"
           }
@@ -14702,7 +14702,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_det_perm_inv_sign",
               "$-2$": "ul_det_cofactor_sign",
-              "$4$": "ul_lin_indep_comb_err"
+              "原向量维数未知，不能确定系数行列式": "ul_lin_indep_comb_err"
             },
             "hints": [
               {

@@ -438,7 +438,7 @@
           "detv": "a*d - b*c",
           "w1": "a*d + b*c",
           "w2": "b*c - a*d",
-          "w3": "a*b - c*d"
+          "w3": "Fraction(b*c-a*d,a*d)"
         }
       },
       "stem_zh_template": "利用二阶行列式对角线法则计算 $\\det\\begin{pmatrix} {a} & {b} \\\\ {c} & {d} \\end{pmatrix}$。",
@@ -613,7 +613,7 @@
             "misconception_code": "sign_inversion"
           },
           {
-            "text": "$1$",
+            "text": "$11$",
             "is_correct": "false",
             "misconception_code": "ul_det_sarrus_4x4_overuse"
           }
@@ -671,7 +671,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_det_perm_inv_sign",
               "$-7$": "sign_inversion",
-              "$1$": "ul_det_sarrus_4x4_overuse"
+              "$11$": "ul_det_sarrus_4x4_overuse"
             },
             "hints": [
               {
@@ -1126,8 +1126,8 @@
           "tau": 4,
           "sgn": 1,
           "w1": 3,
-          "w2": 2,
-          "w3": 6,
+          "w2": 1,
+          "w3": 24,
           "inv1": 3,
           "inv2": 0,
           "inv3": 1
@@ -1141,8 +1141,8 @@
           "tau": 4,
           "sgn": 1,
           "w1": 2,
-          "w2": 3,
-          "w3": 6,
+          "w2": 1,
+          "w3": 24,
           "inv1": 2,
           "inv2": 2,
           "inv3": 0
@@ -1156,7 +1156,7 @@
           "tau": 5,
           "sgn": -1,
           "w1": 2,
-          "w2": 4,
+          "w2": -1,
           "w3": 6,
           "inv1": 3,
           "inv2": 2,
@@ -1171,7 +1171,7 @@
           "tau": 3,
           "sgn": -1,
           "w1": 2,
-          "w2": 6,
+          "w2": -1,
           "w3": 4,
           "inv1": 1,
           "inv2": 2,
@@ -1345,7 +1345,7 @@
             "misconception_code": "ul_perm_inv_nonadj_miss"
           },
           {
-            "text": "$-5$",
+            "text": "缺少矩阵元数值，无法判断符号",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           },
@@ -1407,7 +1407,7 @@
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
               "$1$": "ul_perm_inv_nonadj_miss",
-              "$-5$": "ul_det_perm_inv_sign",
+              "缺少矩阵元数值，无法判断符号": "ul_det_perm_inv_sign",
               "$5$": "domain_boundary_omitted"
             },
             "hints": [
@@ -1872,7 +1872,7 @@
           "val": "-a * b",
           "w1": "a * b",
           "w2": "-(a + b)",
-          "w3": "a + b"
+          "w3": "-24*a*b"
         }
       },
       "stem_zh_template": "在四阶行列式定义展开项 $(-1)^{\\tau(j_1 j_2 j_3 j_4)} a_{1 j_1} a_{2 j_2} a_{3 j_3} a_{4 j_4}$ 中，若列标排列为 $(2, 4, 1, 3)$，且 $a_{12}={a},\\ a_{24}={b},\\ a_{31}=1,\\ a_{43}=1$，计算该展开项的带符号数值。",
@@ -2042,7 +2042,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$3$",
+            "text": "两个候选都能使排列为偶排列",
             "is_correct": "false",
             "misconception_code": "ul_perm_inv_nonadj_miss"
           },
@@ -2104,7 +2104,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$5$": "ul_det_perm_inv_sign",
-              "$3$": "ul_perm_inv_nonadj_miss",
+              "两个候选都能使排列为偶排列": "ul_perm_inv_nonadj_miss",
               "$4$": "domain_boundary_omitted"
             },
             "hints": [
@@ -2969,7 +2969,7 @@
           "coeff": "-a * b * c",
           "w1": "a * b * c",
           "w2": "-b * c",
-          "w3": "a"
+          "w3": "24*a*b*c"
         }
       },
       "stem_zh_template": "设四阶多项式行列式 $f(x) = \\det\\begin{pmatrix} {a}x & 1 & 0 & 0 \\\\ 0 & x & 0 & 0 \\\\ 0 & 0 & x & {b} \\\\ 0 & 0 & {c} & x \\end{pmatrix}$，利用行列式定义（不同行不同列取元及逆序数定号）求 $x^2$ 项的系数。",
@@ -5514,7 +5514,7 @@
           "root": "a + b",
           "w1": "b-a",
           "w2": "-(a + b)",
-          "w3": "a",
+          "w3": "'只有一个实根，不能比较大小'",
           "lower": "a-b"
         }
       },
@@ -5690,7 +5690,7 @@
             "misconception_code": "ul_det_row_add_scale_err"
           },
           {
-            "text": "$-1$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -5748,7 +5748,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_det_cofactor_sign",
               "$1$": "ul_det_row_add_scale_err",
-              "$-1$": "domain_boundary_omitted"
+              "$-5$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5899,7 +5899,7 @@
             "A": "$10$",
             "B": "$-10$",
             "C": "$0$",
-            "D": "$8$"
+            "D": "$30$"
           },
           "distractor_misconceptions": {
             "C": "ul_det_sum_linear_split",
@@ -7216,7 +7216,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$1$",
+            "text": "$4$",
             "is_correct": "false",
             "misconception_code": "ul_det_other_row_cofactor_nonzero"
           },
@@ -7282,7 +7282,7 @@
             "checker": "check_det_exact_symbolic",
             "expected_answer": "$0$",
             "distractor_misconceptions": {
-              "$1$": "ul_det_other_row_cofactor_nonzero",
+              "$4$": "ul_det_other_row_cofactor_nonzero",
               "$-1$": "ul_det_cofactor_sign",
               "$10$": "ul_det_perm_inv_sign"
             },
@@ -8098,7 +8098,7 @@
           "ans": "(k + 1) * d",
           "w1": "k * d",
           "w2": "(k - 1) * d",
-          "w3": "2 * k * d"
+          "w3": "-(k**3+1)*d"
         }
       },
       "stem_zh_template": "设 $3$ 阶方阵 $A = (\\alpha_1, \\alpha_2, \\alpha_3)$ 满足 $\\det(A) = {d}$，利用列的线性分拆性质与倍加消元，求组合行列式 $\\det(\\alpha_1 + \\alpha_2,\\ \\alpha_2 + {k}\\alpha_3,\\ \\alpha_3 + \\alpha_1)$。",
@@ -8317,7 +8317,7 @@
             "misconception_code": "ul_det_sum_linear_split"
           },
           {
-            "text": "$-8$",
+            "text": "三个列向量都含两项，结果一定非零",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           },
@@ -8379,7 +8379,7 @@
             "expected_answer": "$0$",
             "distractor_misconceptions": {
               "$8$": "ul_det_sum_linear_split",
-              "$-8$": "ul_det_perm_inv_sign",
+              "三个列向量都含两项，结果一定非零": "ul_det_perm_inv_sign",
               "$4$": "ul_det_scalar_power_drop"
             },
             "hints": [
@@ -8450,7 +8450,7 @@
           "detv": "(a + 2*b) * (a - b)**2",
           "w1": "(a + 2*b) * (a - b)",
           "w2": "a**3 - b**3",
-          "w3": "(a + b) * (a - b)**2",
+          "w3": "(a+2*b)**3",
           "two_b": "2 * b"
         }
       },
@@ -8626,7 +8626,7 @@
             "misconception_code": "ul_det_row_add_scale_err"
           },
           {
-            "text": "$96$",
+            "text": "$81$",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           }
@@ -8684,7 +8684,7 @@
             "distractor_misconceptions": {
               "$24$": "ul_det_scalar_power_drop",
               "$16$": "ul_det_row_add_scale_err",
-              "$96$": "ul_det_perm_inv_sign"
+              "$81$": "ul_det_perm_inv_sign"
             },
             "hints": [
               {
@@ -10340,7 +10340,7 @@
           "ans": "((-1)**(m * n)) * da * db",
           "w1": "-((-1)**(m * n)) * da * db",
           "w2": "da + db",
-          "w3": "((-1)**(m*n))*da"
+          "w3": "(-1)**(m*n)*da**m*db**n"
         }
       },
       "stem_zh_template": "设 $A_m,B_n$ 分别是 $m={m}$ 阶和 $n={n}$ 阶方阵，且 $\\det(A_m)={da}$，$\\det(B_n)={db}$。求副对角分块矩阵 $M=\\begin{pmatrix}O&A_m\\\\B_n&O\\end{pmatrix}$ 的行列式。",
@@ -10515,7 +10515,7 @@
             "misconception_code": "ul_det_cofactor_sign"
           },
           {
-            "text": "$6$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "ul_det_block_antidiag_sign"
           }
@@ -10573,7 +10573,7 @@
             "distractor_misconceptions": {
               "$-12$": "ul_det_vandermonde_order_sign",
               "$24$": "ul_det_cofactor_sign",
-              "$6$": "ul_det_block_antidiag_sign"
+              "$1$": "ul_det_block_antidiag_sign"
             },
             "hints": [
               {
@@ -11056,7 +11056,7 @@
           "x1": "Fraction(2*b - 1, 2*a - 1)",
           "w1": "Fraction(2*a - 1, 2*b - 1)",
           "w2": "Fraction(2*b + 1, 2*a - 1)",
-          "w3": "Fraction(b, a)"
+          "w3": "Fraction(2*b-1,2*a+1)"
         }
       },
       "stem_zh_template": "线性方程组 $\\begin{cases} {a}x_1 + x_2 = {b} \\\\ x_1 + 2x_2 = 1 \\end{cases}$ 系数行列式 $D \\neq 0$，用克拉默法则 $x_1 = \\frac{D_1}{D}$ 求分量 $x_1$。",
@@ -11226,7 +11226,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$2$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "ul_cramer_det_zero_case"
           },
@@ -11288,7 +11288,7 @@
             "expected_answer": "$3$",
             "distractor_misconceptions": {
               "$-2$": "ul_det_perm_inv_sign",
-              "$2$": "ul_cramer_det_zero_case",
+              "$1$": "ul_cramer_det_zero_case",
               "$6$": "ul_cramer_col_replace_or_nonsq"
             },
             "hints": [

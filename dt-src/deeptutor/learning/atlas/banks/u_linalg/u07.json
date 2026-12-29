@@ -428,7 +428,7 @@
         "derived": {
           "lam": "a + b",
           "w1": "a - b",
-          "w2": "a * b",
+          "w2": "'向量没有单位化，不能作为特征向量'",
           "w3": "Fraction(a+b,2)",
           "total": "2*(a+b)"
         }
@@ -605,7 +605,7 @@
             "misconception_code": "ul_eigvec_zero_accepted"
           },
           {
-            "text": "$5$",
+            "text": "向量不是单位向量，无法求特征值",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -663,7 +663,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_matmul_dim_mismatch",
               "$6$": "ul_eigvec_zero_accepted",
-              "$5$": "domain_boundary_omitted"
+              "向量不是单位向量，无法求特征值": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1522,7 +1522,7 @@
           "detv": "p * q",
           "w1": "p",
           "w2": "-q",
-          "w3": "p * q"
+          "w3": "3*p*q"
         }
       },
       "stem_zh_template": "设上三角矩阵 $A = \\begin{pmatrix} {p} & 3 \\\\ 0 & {q} \\end{pmatrix}$，解特征方程 $|\\lambda E - A| = 0$ 并用迹 $\\sum\\lambda_i = \\operatorname{tr}(A)$ 与行列式 $\\prod\\lambda_i = \\det(A)$ 双重验算，写出矩阵 $A$ 的较大特征值。",
@@ -1697,7 +1697,7 @@
             "misconception_code": "ul_eigen_char_sign"
           },
           {
-            "text": "$2$",
+            "text": "$12$",
             "is_correct": "false",
             "misconception_code": "ul_det_cofactor_sign"
           }
@@ -1755,7 +1755,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_char_poly_det_expand_err",
               "$6$": "ul_eigen_char_sign",
-              "$2$": "ul_det_cofactor_sign"
+              "$12$": "ul_det_cofactor_sign"
             },
             "hints": [
               {
@@ -2224,7 +2224,7 @@
           "detv": "l1 * l2",
           "w1": "l1 * l2 - d1",
           "w2": "l1 + l2 + d1",
-          "w3": "d1 - (l1 + l2)"
+          "w3": "'非对角元未定，不能由特征值确定'"
         }
       },
       "stem_zh_template": "已知二阶实矩阵 $A = \\begin{pmatrix} {d1} & b \\\\ c & x \\end{pmatrix}$ 的两个特征值为 $\\lambda_1 = {l1},\\ \\lambda_2 = {l2}$，利用迹不变量 $\\operatorname{tr}(A) = \\lambda_1 + \\lambda_2$ 反求未知对角元 $x$。",
@@ -2921,7 +2921,7 @@
           "k_val": "a - b",
           "w1": "a + b",
           "w2": "b - a",
-          "w3": "a * b"
+          "w3": "Fraction(a+b,b)"
         }
       },
       "stem_zh_template": "已知矩阵 $A = \\begin{pmatrix} {a} & {b} \\\\ {b} & k \\end{pmatrix}$ 有特征向量 $v = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$。由定义 $Av = \\lambda v$ 先确定特征值 $\\lambda$，再反求矩阵未知元 $k$。",
@@ -3096,7 +3096,7 @@
             "misconception_code": "ul_eigvec_zero_accepted"
           },
           {
-            "text": "$-1$",
+            "text": "只给出一个特征向量，不能确定参数",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -3154,7 +3154,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_eigen_char_sign",
               "$4$": "ul_eigvec_zero_accepted",
-              "$-1$": "domain_boundary_omitted"
+              "只给出一个特征向量，不能确定参数": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5593,7 +5593,7 @@
           "x_val": "a + b - 1",
           "w1": "a + b + 1",
           "w2": "a * b",
-          "w3": "a - b"
+          "w3": "-(a*b+1)"
         }
       },
       "stem_zh_template": "设 $A=\\begin{pmatrix}{a}&1\\\\0&{b}\\end{pmatrix}$。存在实数 $x,y$ 使 $B=\\begin{pmatrix}1&y\\\\1&x\\end{pmatrix}$ 与 $A$ 相似。求 $x$ 的值，并用行列式与特征值检验这样的 $B$ 确实存在。",
@@ -7574,7 +7574,7 @@
           "gm": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "5"
+          "w3": "'不能对角化，所以几何重数不存在'"
         }
       },
       "stem_zh_template": "实矩阵 $A=\\begin{pmatrix}{a}&1&0\\\\0&{a}&0\\\\0&0&{b}\\end{pmatrix}$ 的特征值 $\\lambda={a}$ 是二重根。求它的几何重数，并据此判断 $A$ 能否相似对角化。",
@@ -7744,7 +7744,7 @@
             "misconception_code": "ul_diag_geom_mult_miss"
           },
           {
-            "text": "$-2$",
+            "text": "非对角阵的几何重数无法计算",
             "is_correct": "false",
             "misconception_code": "ul_rank_nullity_miss"
           },
@@ -7806,7 +7806,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$1$": "ul_diag_geom_mult_miss",
-              "$-2$": "ul_rank_nullity_miss",
+              "非对角阵的几何重数无法计算": "ul_rank_nullity_miss",
               "$0$": "ul_sim_mat_order_inv"
             },
             "hints": [
@@ -8956,7 +8956,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$5$",
+            "text": "所有实数都可以使下三角阵对角化",
             "is_correct": "false",
             "misconception_code": "ul_param_row_div_zero_branch"
           }
@@ -9014,7 +9014,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_diag_geom_mult_miss",
               "$-2$": "ul_rank_nullity_miss",
-              "$5$": "ul_param_row_div_zero_branch"
+              "所有实数都可以使下三角阵对角化": "ul_param_row_div_zero_branch"
             },
             "hints": [
               {
@@ -9085,7 +9085,7 @@
           "a11": "l2",
           "w1": "-l1",
           "w2": "l1 + l2",
-          "w3": "0"
+          "w3": "'缺少单位正交特征向量，不能还原'"
         }
       },
       "stem_zh_template": "已知矩阵 $A = P \\Lambda P^{-1}$ 相似于对角阵 $\\Lambda = \\begin{pmatrix} {l1} & 0 \\\\ 0 & {l2} \\end{pmatrix}$，其中特征向量过渡阵 $P = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$（列顺序与 $\\Lambda$ 对角元一一对应），计算还原矩阵 $A$ 的右上 $(1, 2)$ 元。",
@@ -11032,7 +11032,7 @@
           "c0": "Fraction(1, 3)",
           "w1": "Fraction(1, 2)",
           "w2": "1",
-          "w3": "Fraction(2, 3)",
+          "w3": "Fraction(1,9)",
           "ab": "a * b"
         }
       },
@@ -11351,7 +11351,7 @@
           "lam_single": "a + 3*b",
           "w1": "a + b",
           "w2": "a + 2*b",
-          "w3": "-a-3*b",
+          "w3": "'重根使正交对角化不可能'",
           "two_a": "2 * a",
           "traceA": "3*(a+b)"
         }
@@ -12697,7 +12697,7 @@
           "det_g": "(a + c) * (b + c)",
           "w1": "a * b + c",
           "w2": "(a - c) * (b - c)",
-          "w3": "a + b + 2*c"
+          "w3": "(a+b+2*c)**2"
         }
       },
       "stem_zh_template": "二阶实矩阵 $A$ 的两个特征值互异，且 $A^2+({s_sum})A+{p_prod}E=O$。求 $\\det(A+{c}E)$。",
@@ -12872,7 +12872,7 @@
             "misconception_code": "domain_boundary_omitted"
           },
           {
-            "text": "$24$",
+            "text": "$64$",
             "is_correct": "false",
             "misconception_code": "ul_eigen_char_sign"
           }
@@ -12930,7 +12930,7 @@
             "distractor_misconceptions": {
               "$36$": "ul_mat_poly_identity_drop",
               "$12$": "domain_boundary_omitted",
-              "$24$": "ul_eigen_char_sign"
+              "$64$": "ul_eigen_char_sign"
             },
             "hints": [
               {
@@ -14007,7 +14007,7 @@
             "misconception_code": "ul_mat_power_diag_order"
           },
           {
-            "text": "$1$",
+            "text": "过渡阵未正交化，不能使用对角化",
             "is_correct": "false",
             "misconception_code": "ul_matmul_hadamard_entrywise"
           },
@@ -14069,7 +14069,7 @@
             "expected_answer": "$8$",
             "distractor_misconceptions": {
               "$16$": "ul_mat_power_diag_order",
-              "$1$": "ul_matmul_hadamard_entrywise",
+              "过渡阵未正交化，不能使用对角化": "ul_matmul_hadamard_entrywise",
               "$4$": "ul_eigvec_col_lambda_misalign"
             },
             "hints": [

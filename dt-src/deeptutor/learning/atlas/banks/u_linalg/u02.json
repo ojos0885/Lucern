@@ -436,7 +436,7 @@
           "ans": "p * (a + 2) - q * (b + 1)",
           "w1": "p * a - q * b",
           "w2": "p * (a + 2) + q * (b + 1)",
-          "w3": "p * (a + b) - q * 3"
+          "w3": "-2*p**2*a-q**2*(b+2)"
         }
       },
       "stem_zh_template": "设 $A=\\begin{pmatrix}{a}&1\\\\0&2\\end{pmatrix}$，$B=\\begin{pmatrix}{b}&2\\\\-1&1\\end{pmatrix}$。求 $C={p}A-{q}B$ 的迹。",
@@ -606,7 +606,7 @@
             "misconception_code": "ul_mat_scalar_entry_partial"
           },
           {
-            "text": "$14$",
+            "text": "$7/2$",
             "is_correct": "false",
             "misconception_code": "ul_matmul_dim_mismatch"
           },
@@ -668,7 +668,7 @@
             "expected_answer": "$1$",
             "distractor_misconceptions": {
               "$2$": "ul_mat_scalar_entry_partial",
-              "$14$": "ul_matmul_dim_mismatch",
+              "$7/2$": "ul_matmul_dim_mismatch",
               "$-1$": "sign_inversion"
             },
             "hints": [
@@ -741,7 +741,7 @@
           "ans": "(k**n) * da",
           "w1": "k * da",
           "w2": "(k**(n - 1)) * da",
-          "w3": "-(k**n) * da"
+          "w3": "-k**(n+1)*da"
         }
       },
       "stem_zh_template": "设 $A$ 为 {n} 阶方阵且 $\\det(A)={da}$。求 $\\det(({k})A)$。",
@@ -4522,7 +4522,7 @@
         "constraint": "a >= 2 and b >= 1 and a != b",
         "derived": {
           "k_val": "b",
-          "w1": "Fraction(b,a)",
+          "w1": "'任意实数都满足交换律'",
           "w2": "a",
           "w3": "-b"
         }
@@ -4699,7 +4699,7 @@
             "misconception_code": "formula_misapplied"
           },
           {
-            "text": "$3$",
+            "text": "任意实数都能使上三角矩阵交换",
             "is_correct": "false",
             "misconception_code": "converse_confusion"
           }
@@ -4757,7 +4757,7 @@
             "distractor_misconceptions": {
               "$5$": "ul_matmul_commute_assume",
               "$2$": "formula_misapplied",
-              "$3$": "converse_confusion"
+              "任意实数都能使上三角矩阵交换": "converse_confusion"
             },
             "hints": [
               {
@@ -5052,7 +5052,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$48$",
+            "text": "$192$",
             "is_correct": "false",
             "misconception_code": "ul_det_sum_linear_split"
           }
@@ -5110,7 +5110,7 @@
             "distractor_misconceptions": {
               "$6$": "ul_det_scalar_power_drop",
               "$96$": "ul_det_perm_inv_sign",
-              "$48$": "ul_det_sum_linear_split"
+              "$192$": "ul_det_sum_linear_split"
             },
             "hints": [
               {
@@ -5577,7 +5577,7 @@
           "tr": "a + b",
           "a11_n": "(a + b)**(n - 1) * a",
           "w1": "(a + b)**n * a",
-          "w2": "a**n",
+          "w2": "'列向量不能自乘，矩阵幂无定义'",
           "w3": "(a + b)**(n - 1)"
         }
       },
@@ -7863,13 +7863,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "每个三阶代数余子式中要算几阶行列式？",
+              "prompt_zh": "计算三阶矩阵中位置 $(1,2)$ 的代数余子式时删去哪一行和哪一列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "二阶",
-                "三阶"
+                "第一行和第二列",
+                "第二行和第一列"
               ],
-              "sub_expected": "二阶",
+              "sub_expected": "第一行和第二列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8126,7 +8126,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "每个三阶代数余子式中要算几阶行列式？",
+          "point_zh": "计算三阶矩阵中位置 $(1,2)$ 的代数余子式时删去哪一行和哪一列？",
           "required": true
         },
         {
@@ -12265,7 +12265,7 @@
           "detv": "a**2 * b**2",
           "w1": "a * b",
           "w2": "a**2 + b**2",
-          "w3": "-(a**2 * b**2)",
+          "w3": "a**2*b**2+7",
           "detA": "a*a"
         }
       },
@@ -12441,7 +12441,7 @@
             "misconception_code": "ul_matmul_dim_mismatch"
           },
           {
-            "text": "$1$",
+            "text": "子块不是对称阵，无法转置",
             "is_correct": "false",
             "misconception_code": "ul_mat_transpose_entry_err"
           }
@@ -12499,7 +12499,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_inv_trans_order_keep",
               "$3$": "ul_matmul_dim_mismatch",
-              "$1$": "ul_mat_transpose_entry_err"
+              "子块不是对称阵，无法转置": "ul_mat_transpose_entry_err"
             },
             "hints": [
               {
@@ -12746,7 +12746,7 @@
             "misconception_code": "formula_misapplied"
           },
           {
-            "text": "$32$",
+            "text": "$6$",
             "is_correct": "false",
             "misconception_code": "ul_matmul_commute_assume"
           }
@@ -12804,7 +12804,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_matmul_dim_mismatch",
               "$16$": "formula_misapplied",
-              "$32$": "ul_matmul_commute_assume"
+              "$6$": "ul_matmul_commute_assume"
             },
             "hints": [
               {

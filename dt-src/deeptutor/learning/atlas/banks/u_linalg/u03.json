@@ -3808,7 +3808,7 @@
         "derived": {
           "piv2": "b - 2*a",
           "w1": "b + 2*a",
-          "w2": "b - a",
+          "w2": "Fraction(b,3)-2*a",
           "w3": "2*a - b"
         }
       },
@@ -3979,7 +3979,7 @@
             "misconception_code": "ul_rref_pivot_not_cleared"
           },
           {
-            "text": "$5$",
+            "text": "$42$",
             "is_correct": "false",
             "misconception_code": "ul_row_col_ops_mixed"
           },
@@ -4041,7 +4041,7 @@
             "expected_answer": "$6$",
             "distractor_misconceptions": {
               "$12$": "ul_rref_pivot_not_cleared",
-              "$5$": "ul_row_col_ops_mixed",
+              "$42$": "ul_row_col_ops_mixed",
               "$72$": "domain_boundary_omitted"
             },
             "hints": [
@@ -7399,13 +7399,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零矩阵没有正阶非零子式，秩如何约定？",
+              "prompt_zh": "若矩阵至少有一个非零元，最低能保证哪一阶非零子式存在？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一",
-                "零"
+                "二阶，任选两行两列",
+                "一阶，取该元素本身"
               ],
-              "sub_expected": "零",
+              "sub_expected": "一阶，取该元素本身",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7662,7 +7662,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "零矩阵没有正阶非零子式，秩如何约定？",
+          "point_zh": "若矩阵至少有一个非零元，最低能保证哪一阶非零子式存在？",
           "required": true
         },
         {
@@ -9325,7 +9325,7 @@
           "k_val": "a * b",
           "w1": "a + b",
           "w2": "0",
-          "w3": "-a * b",
+          "w3": "Fraction(b,a)",
           "two_a": "2 * a",
           "ab": "a * b"
         }
@@ -9497,7 +9497,7 @@
             "misconception_code": "ul_rank_minor_partial_check"
           },
           {
-            "text": "$0$",
+            "text": "行列式恒为零，所以任意实数都满足",
             "is_correct": "false",
             "misconception_code": "ul_param_row_div_zero_branch"
           },
@@ -9559,7 +9559,7 @@
             "expected_answer": "$6$",
             "distractor_misconceptions": {
               "$4$": "ul_rank_minor_partial_check",
-              "$0$": "ul_param_row_div_zero_branch",
+              "行列式恒为零，所以任意实数都满足": "ul_param_row_div_zero_branch",
               "$9$": "domain_boundary_omitted"
             },
             "hints": [
@@ -9572,14 +9572,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "当 $t = 7$ 时，该矩阵的秩 $r(A)$ 为？",
-                "prompt_zh": "当 $t = 7$ 时，该矩阵的秩 $r(A)$ 为？",
+                "text_zh": "代入 $t=7$，用第二行减去第一行的两倍，所得行向量是什么？",
+                "prompt_zh": "代入 $t=7$，用第二行减去第一行的两倍，所得行向量是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$3$"
+                  "$(0,0,1)$",
+                  "$(0,0,0)$"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "$(0,0,1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10024,7 +10024,7 @@
           "rk": "1",
           "w1": "2",
           "w2": "0",
-          "w3": "6",
+          "w3": "'等价变换不能得到单位子块'",
           "two_a": "2 * a",
           "two_b": "2 * b"
         }
@@ -10201,7 +10201,7 @@
             "misconception_code": "ul_elem_mat_left_right"
           },
           {
-            "text": "$-1$",
+            "text": "两个矩阵同阶，不能用秩判断等价",
             "is_correct": "false",
             "misconception_code": "ul_rank_minor_partial_check"
           }
@@ -10259,7 +10259,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_row_col_ops_mixed",
               "$2$": "ul_elem_mat_left_right",
-              "$-1$": "ul_rank_minor_partial_check"
+              "两个矩阵同阶，不能用秩判断等价": "ul_rank_minor_partial_check"
             },
             "hints": [
               {
@@ -11512,7 +11512,7 @@
         "derived": {
           "rk": "2",
           "w1": "1",
-          "w2": "4",
+          "w2": "'缺少参数值，不能确定秩'",
           "w3": "3"
         }
       },
