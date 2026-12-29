@@ -2861,12 +2861,12 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若独立元件的失效率为每年二次和三次，串联系统的方差和期望平方有何关系？",
-                "prompt_zh": "若独立元件的失效率为每年二次和三次，串联系统的方差和期望平方有何关系？",
+                "text_zh": "若两个元件的寿命相互独立，均服从指数分布，失效率分别为每年二和三，串联系统寿命的方差与期望的平方有何关系？",
+                "prompt_zh": "若两个元件的寿命相互独立，均服从指数分布，失效率分别为每年二和三，串联系统寿命的方差与期望的平方有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "方差与期望平方相等",
-                  "方差与期望的数值相等，都是五分之一"
+                  "方差是期望平方的两倍，因为系统包含两个元件"
                 ],
                 "sub_expected": "方差与期望平方相等",
                 "sub_checker": "check_closed_choice"
@@ -3514,14 +3514,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "由 $Z \\sim N(0, 25)$ 立即算得 $P(|X - Y| \\le 5)$ 等于？",
-                "prompt_zh": "由 $Z \\sim N(0, 25)$ 立即算得 $P(|X - Y| \\le 5)$ 等于？",
+                "text_zh": "若用标准化求 $P(|X-Y|\\le5)$，区间两端各应除以什么？",
+                "prompt_zh": "若用标准化求 $P(|X-Y|\\le5)$，区间两端各应除以什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\Phi(1) - 1 \\approx 0.6827$",
-                  "$2\\Phi(1/5) - 1$"
+                  "差的标准差，它是差的方差的算术平方根",
+                  "差的方差，不必再开方"
                 ],
-                "sub_expected": "$2\\Phi(1) - 1 \\approx 0.6827$",
+                "sub_expected": "差的标准差，它是差的方差的算术平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4968,14 +4968,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "差分布 $Z = X - Y$ 与和分布 $W = X + Y$ 相比，支撑域分别是？",
-                "prompt_zh": "差分布 $Z = X - Y$ 与和分布 $W = X + Y$ 相比，支撑域分别是？",
+                "text_zh": "若采用由卷积给出的连续密度，$Z=X-Y$ 与 $W=X+Y$ 的密度分别在哪些开区间上为正？",
+                "prompt_zh": "若采用由卷积给出的连续密度，$Z=X-Y$ 与 $W=X+Y$ 的密度分别在哪些开区间上为正？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$Z = X-Y$ 支撑在 $(-1, 1)$，而 $W = X+Y$ 支撑在 $(0, 2)$",
-                  "两者支撑域相同"
+                  "$Z$ 的密度在 $(-1,1)$ 上为正，$W$ 的密度在 $(0,2)$ 上为正",
+                  "两者的密度都只在 $(0,2)$ 上为正"
                 ],
-                "sub_expected": "$Z = X-Y$ 支撑在 $(-1, 1)$，而 $W = X+Y$ 支撑在 $(0, 2)$",
+                "sub_expected": "$Z$ 的密度在 $(-1,1)$ 上为正，$W$ 的密度在 $(0,2)$ 上为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7116,14 +7116,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由此可立即算得最小值 $N = \\min(X_1, \\dots, X_n)$ 满足 $P(N \\le 1/2)$ 等于？",
-              "prompt_zh": "由此可立即算得最小值 $N = \\min(X_1, \\dots, X_n)$ 满足 $P(N \\le 1/2)$ 等于？",
+              "text_zh": "若改取最小值 $N=\\min_i X_i$，计算 $P(N\\le1/2)$ 时，先求哪个事件的概率再取补？",
+              "prompt_zh": "若改取最小值 $N=\\min_i X_i$，计算 $P(N\\le1/2)$ 时，先求哪个事件的概率再取补？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - (1 - 1/2)^{n} = {w1}$",
-                "$(1/2)^{n}$"
+                "每个观测值都大于一半",
+                "至少有一个观测值大于一半"
               ],
-              "sub_expected": "$1 - (1 - 1/2)^{n} = {w1}$",
+              "sub_expected": "每个观测值都大于一半",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8304,8 +8304,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在分界点两侧分别积分，两个区间的概率之和是多少？",
-              "prompt_zh": "在分界点两侧分别积分，两个区间的概率之和是多少？",
+              "text_zh": "用 $z=1$ 将商变量的正半轴分成两段，怎样利用 $X,Y$ 的对称性核验两段的概率之和？",
+              "prompt_zh": "用 $z=1$ 将商变量的正半轴分成两段，怎样利用 $X,Y$ 的对称性核验两段的概率之和？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1/2$",
@@ -8388,8 +8388,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $x \\in [1/2, 1]$ 上，$y$ 的积分上限是 $1$ 还是 $\\frac{1}{2x}$？",
-                "prompt_zh": "在 $x \\in [1/2, 1]$ 上，$y$ 的积分上限是 $1$ 还是 $\\frac{1}{2x}$？",
+                "text_zh": "在 $1/2<x<1$ 时，竖直切片上 $y$ 的上限是 $1$ 还是 $1/(2x)$？",
+                "prompt_zh": "在 $1/2<x<1$ 时，竖直切片上 $y$ 的上限是 $1$ 还是 $1/(2x)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "取 $1/(2x)$，因为须满足 $xy\\le1/2$",

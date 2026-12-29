@@ -7185,8 +7185,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若预设显著性水平取 $\\alpha = 0.05$，当且仅当 $\\alpha_{\\min}$ 与 $0.05$ 满足什么关系时拒绝 $H_0$？",
-              "prompt_zh": "若预设显著性水平取 $\\alpha = 0.05$，当且仅当 $\\alpha_{\\min}$ 与 $0.05$ 满足什么关系时拒绝 $H_0$？",
+              "text_zh": "若预设显著性水平取 $0.05$，按题中约定，能拒绝的最小水平 $\\alpha_{\\min}$ 的未舍入值满足什么关系时拒绝 $H_0$？",
+              "prompt_zh": "若预设显著性水平取 $0.05$，按题中约定，能拒绝的最小水平 $\\alpha_{\\min}$ 的未舍入值满足什么关系时拒绝 $H_0$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\alpha_{\\min} \\le 0.05$",
@@ -7986,14 +7986,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "因为备择假设 $H_1: p > 0.1$ 是右尾单侧检验，在 $\\alpha = 0.05$ 下的临界值是 $1.645$ 还是 $1.96$？",
-                "prompt_zh": "因为备择假设 $H_1: p > 0.1$ 是右尾单侧检验，在 $\\alpha = 0.05$ 下的临界值是 $1.645$ 还是 $1.96$？",
+                "text_zh": "若采用标准正态近似并取显著性水平 $0.05$，题设右尾检验应使用哪个临界值的近似值？",
+                "prompt_zh": "若采用标准正态近似并取显著性水平 $0.05$，题设右尾检验应使用哪个临界值的近似值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "取 $1.645$，右尾面积为 $0.05$",
-                  "取 $1.96$，右尾面积为 $0.025$"
+                  "取 $1.645$，右尾面积约为 $0.05$",
+                  "取 $1.96$，右尾面积约为 $0.025$"
                 ],
-                "sub_expected": "取 $1.645$，右尾面积为 $0.05$",
+                "sub_expected": "取 $1.645$，右尾面积约为 $0.05$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8029,14 +8029,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若 $Z$ 没落入拒绝域，能否说“接受 $H_0$ 并证明了次品率确实等于 $10\\%$”？",
-                "prompt_zh": "若 $Z$ 没落入拒绝域，能否说“接受 $H_0$ 并证明了次品率确实等于 $10\\%$”？",
+                "text_zh": "若统计量没有落入拒绝域，能否就此认定次品率恰好等于 $10\\%$？",
+                "prompt_zh": "若统计量没有落入拒绝域，能否就此认定次品率恰好等于 $10\\%$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能。只能说“在当前样本下尚无足够证据拒绝 $H_0$”。",
-                  "可以证明 $H_0$ 为真"
+                  "不能，现有数据没有提供足够的拒绝证据，原假设还包含小于该值的情形",
+                  "能够，未拒绝就证明了边界值成立"
                 ],
-                "sub_expected": "绝对不能。只能说“在当前样本下尚无足够证据拒绝 $H_0$”。",
+                "sub_expected": "不能，现有数据没有提供足够的拒绝证据，原假设还包含小于该值的情形",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8733,14 +8733,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "分子 $(\\bar{x} - \\bar{y}) - \\delta_0$ 等于？",
-                "prompt_zh": "分子 $(\\bar{x} - \\bar{y}) - \\delta_0$ 等于？",
+                "text_zh": "本题要检验均值差等于非零值 $\\delta_0$。检验统计量的分子应该怎样构造？",
+                "prompt_zh": "本题要检验均值差等于非零值 $\\delta_0$。检验统计量的分子应该怎样构造？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(82 - 70) - 3 = 9$",
-                  "$12$"
+                  "样本均值差减去原假设指定的均值差",
+                  "只用样本均值差，忽略原假设指定的数值"
                 ],
-                "sub_expected": "$(82 - 70) - 3 = 9$",
+                "sub_expected": "样本均值差减去原假设指定的均值差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8926,8 +8926,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "双样本等方差 $t$ 检验的完整 5 步中，检验统计量的精确自由度是？",
-              "prompt_zh": "双样本等方差 $t$ 检验的完整 5 步中，检验统计量的精确自由度是？",
+              "text_zh": "在两总体均值相等的原假设下，合并方差双样本 $t$ 统计量的自由度是多少？",
+              "prompt_zh": "在两总体均值相等的原假设下，合并方差双样本 $t$ 统计量的自由度是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$n_1 + n_2 - 2$",
@@ -9096,14 +9096,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在本例中，若误取两个样本方差的算术平均，分母会怎样变化？",
-                "prompt_zh": "在本例中，若误取两个样本方差的算术平均，分母会怎样变化？",
+                "text_zh": "若交换两组的先后次序，同时按新的次序计算均值差，本题统计量怎样变化？",
+                "prompt_zh": "若交换两组的先后次序，同时按新的次序计算均值差，本题统计量怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大，绝对统计量随之减小",
-                  "缩小，绝对统计量随之增大"
+                  "数值完全不变，合并方差不变意味着均值差也不变",
+                  "仅符号改变，合并方差和标准误都不变"
                 ],
-                "sub_expected": "缩小，绝对统计量随之增大",
+                "sub_expected": "仅符号改变，合并方差和标准误都不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11055,7 +11055,7 @@
           "w3": "Fraction(s1sq, s2sq) * Fraction(s1sq, s2sq)"
         }
       },
-      "stem_zh_template": "双正态总体方差齐性检验：两独立样本 $n_1 = 9,\\ s_1^2 = {s1sq}$ 与 $n_2 = 13,\\ s_2^2 = {s2sq}$。检验双侧假设 $H_0: \\sigma_1^2 = \\sigma_2^2$ vs $H_1: \\sigma_1^2 \\neq \\sigma_2^2$，计算检验统计量 $F = s_1^2 / s_2^2$。",
+      "stem_zh_template": "双正态总体方差齐性检验：两独立样本 $n_1 = 9,\\ s_1^2 = {s1sq}$ 与 $n_2 = 13,\\ s_2^2 = {s2sq}$。两组方差都以各自的样本量减一为分母。检验双侧假设 $H_0: \\sigma_1^2 = \\sigma_2^2$ vs $H_1: \\sigma_1^2 \\neq \\sigma_2^2$，计算检验统计量 $F = s_1^2 / s_2^2$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -11250,11 +11250,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两个正态总体中分别独立抽样，第一组 $n_1=7,\\ s_1=6$，第二组 $n_2=10,\\ s_2=3$，给出的是样本标准差。检验 $H_0:\\sigma_1^2\\le\\sigma_2^2$ 对 $H_1:\\sigma_1^2>\\sigma_2^2$，求第一组方差除以第二组方差的 $F$ 统计量。",
+        "stem_zh": "两个正态总体中分别独立抽样，第一组 $n_1=7,\\ s_1=6$，第二组 $n_2=10,\\ s_2=3$，给出的是无偏样本方差的正平方根。检验 $H_0:\\sigma_1^2\\le\\sigma_2^2$ 对 $H_1:\\sigma_1^2>\\sigma_2^2$，求第一组方差除以第二组方差的 $F$ 统计量。",
         "expected_answer": "$4$",
         "final_answer": "$4$",
         "action_zh": "第二组方差作为分母，第一组样本方差为它的四倍，故 $F=4$。",
-        "why_zh": "与右尾临界值 $F_{0.05}(6, 9) \\approx 3.374$ 比较，$4 > 3.374$ 拒绝 $H_0$。",
+        "why_zh": "若另取显著性水平 $0.05$，右尾临界值 $F_{0.05}(6,9)\\approx3.374$。由于 $4>3.374$，在该水平下拒绝原假设。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_hypothesis_decision",
         "reference_solver": "sympy:Rational(6**2, 3**2)",
@@ -11303,8 +11303,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在原假设边界即两总体方差相等时，此统计量服从什么分布？",
-                "prompt_zh": "在原假设边界即两总体方差相等时，此统计量服从什么分布？",
+                "text_zh": "本题用 $n_i-1$ 作样本方差分母。在两总体方差相等的边界上，该统计量服从什么分布？",
+                "prompt_zh": "本题用 $n_i-1$ 作样本方差分母。在两总体方差相等的边界上，该统计量服从什么分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$F(6,9)$",
@@ -11328,7 +11328,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求方差比统计量。",
             "action_zh": "第二组方差作为分母，第一组样本方差为它的四倍，故 $F=4$。",
-            "why_zh": "与右尾临界值 $F_{0.05}(6, 9) \\approx 3.374$ 比较，$4 > 3.374$ 拒绝 $H_0$。",
+            "why_zh": "若另取显著性水平 $0.05$，右尾临界值 $F_{0.05}(6,9)\\approx3.374$。由于 $4>3.374$，在该水平下拒绝原假设。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$4$",
             "distractor_misconceptions": {
@@ -12853,7 +12853,7 @@
           {
             "text": "$126$",
             "is_correct": "false",
-            "misconception_code": "up_chi2_t_f_dof_err"
+            "misconception_code": "up_pval_reject_inverted"
           },
           {
             "text": "$1.4$",
@@ -12861,9 +12861,9 @@
             "misconception_code": "up_chi2_gof_dof_param_miss"
           },
           {
-            "text": "$3.6$",
+            "text": "$1.5$",
             "is_correct": "false",
-            "misconception_code": "up_pval_reject_inverted"
+            "misconception_code": "up_chi2_t_f_dof_err"
           }
         ],
         "steps": [
@@ -12917,9 +12917,9 @@
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$2.4$",
             "distractor_misconceptions": {
-              "$126$": "up_chi2_t_f_dof_err",
+              "$126$": "up_pval_reject_inverted",
               "$1.4$": "up_chi2_gof_dof_param_miss",
-              "$3.6$": "up_pval_reject_inverted"
+              "$1.5$": "up_chi2_t_f_dof_err"
             },
             "hints": [
               {
@@ -12931,8 +12931,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "检验自由度为？",
-                "prompt_zh": "检验自由度为？",
+                "text_zh": "在理论比例完全给定、没有待估参数的情况下，常规大样本检验的渐近卡方自由度是多少？",
+                "prompt_zh": "在理论比例完全给定、没有待估参数的情况下，常规大样本检验的渐近卡方自由度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$4 - 1 = 3$",
@@ -13187,8 +13187,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "拟合泊松分布时，若参数 $\\lambda$ 未知，用样本估计参数要扣除几个自由度？",
-                "prompt_zh": "拟合泊松分布时，若参数 $\\lambda$ 未知，用样本估计参数要扣除几个自由度？",
+                "text_zh": "本题用合并后的频数作分组极大似然估计，拟合泊松分布时应为估计未知参数扣除几个自由度？",
+                "prompt_zh": "本题用合并后的频数作分组极大似然估计，拟合泊松分布时应为估计未知参数扣除几个自由度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "扣一个，均值和方差由同一参数决定",
@@ -13230,14 +13230,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若已知理论参数 $\\lambda = 2$ 无需从样本估计（$r = 0$），同一合并后的自由度则是？",
-                "prompt_zh": "若已知理论参数 $\\lambda = 2$ 无需从样本估计（$r = 0$），同一合并后的自由度则是？",
+                "text_zh": "若不再从数据中估计泊松参数，而是事先给定正的参数值，合并方式不变，渐近自由度如何变化？",
+                "prompt_zh": "若不再从数据中估计泊松参数，而是事先给定正的参数值，合并方式不变，渐近自由度如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6 - 1 = 5$",
-                  "$4$"
+                  "增加一个，自由度不再因估计该参数而减少",
+                  "保持不变，只要假定泊松分布就要扣除一个参数"
                 ],
-                "sub_expected": "$6 - 1 = 5$",
+                "sub_expected": "增加一个，自由度不再因估计该参数而减少",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13361,8 +13361,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在按边际频率估计概率的二行二列表独立性检验中，第一行的两个期望频数之和必等于什么？",
-              "prompt_zh": "在按边际频率估计概率的二行二列表独立性检验中，第一行的两个期望频数之和必等于什么？",
+              "text_zh": "在题给二行二列表中，按边际频率拟合独立性模型，第一行两个期望频数的和等于什么？",
+              "prompt_zh": "在题给二行二列表中，按边际频率拟合独立性模型，第一行两个期望频数的和等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "第一行观测合计，两个列频率之和为一",
@@ -13709,14 +13709,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$2\\times 2$ 列联表捷径公式 $\\chi^2 = \\frac{n(ad - bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格求和 $\\sum \\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$ 结果一致吗？",
-              "prompt_zh": "$2\\times 2$ 列联表捷径公式 $\\chi^2 = \\frac{n(ad - bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格求和 $\\sum \\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$ 结果一致吗？",
+              "text_zh": "按行把四格记为 $a,b,c,d$，若所有行、列合计都为正且不作连续性修正，$\\frac{n(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格累加的皮尔逊统计量相等吗？",
+              "prompt_zh": "按行把四格记为 $a,b,c,d$，若所有行、列合计都为正且不作连续性修正，$\\frac{n(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格累加的皮尔逊统计量相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "代数上完全恒等。",
+                "完全相等，逐格求和后用边际合计化简即可得到该式",
                 "只是近似"
               ],
-              "sub_expected": "代数上完全恒等。",
+              "sub_expected": "完全相等，逐格求和后用边际合计化简即可得到该式",
               "sub_checker": "check_closed_choice"
             },
             {

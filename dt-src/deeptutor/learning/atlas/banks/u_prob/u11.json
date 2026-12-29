@@ -1847,8 +1847,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "组间均方 $\\mathrm{MS}_A$ 与组内均方 $\\mathrm{MS}_E$ 分别用 $S_A, S_E$ 除以哪两个自由度？",
-              "prompt_zh": "组间均方 $\\mathrm{MS}_A$ 与组内均方 $\\mathrm{MS}_E$ 分别用 $S_A, S_E$ 除以哪两个自由度？",
+              "text_zh": "以 $r$ 表示水平数、$n$ 表示总观测数。求组间和组内均方时，两个平方和应分别除以什么？",
+              "prompt_zh": "以 $r$ 表示水平数、$n$ 表示总观测数。求组间和组内均方时，两个平方和应分别除以什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "分别除以 $r-1$ 和 $n-r$",
@@ -3131,8 +3131,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若正态等方差模型下的右尾临界值为 $3.098$，一个取值为 $3.5$ 的检验统计量应如何判定？",
-                "prompt_zh": "若正态等方差模型下的右尾临界值为 $3.098$，一个取值为 $3.5$ 的检验统计量应如何判定？",
+                "text_zh": "假定各观测独立且正态等方差。若另一次检验的右尾临界值为 $3.098$，统计量为 $3.5$，应如何判断？",
+                "prompt_zh": "假定各观测独立且正态等方差。若另一次检验的右尾临界值为 $3.098$，统计量为 $3.5$，应如何判断？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "不拒绝，必须再查双侧临界值",
@@ -3199,7 +3199,7 @@
           "w3": "msa - mse"
         }
       },
-      "stem_zh_template": "残缺 ANOVA 表反推全表：已知组间自由度 $\\mathrm{df}_A = {dfa}$、组内自由度 $\\mathrm{df}_E = {dfe}$，总平方和 $S_T = {st}$、组内误差平方和 $S_E = {se}$。先补全 $S_A, \\mathrm{MS}_A, \\mathrm{MS}_E$，再写出最终缺失的 $F$ 值。",
+      "stem_zh_template": "单因素方差分析表中，已知组间自由度 $\\mathrm{df}_A = {dfa}$、组内自由度 $\\mathrm{df}_E = {dfe}$，总平方和 $S_T = {st}$、组内误差平方和 $S_E = {se}$。先补全 $S_A, \\mathrm{MS}_A, \\mathrm{MS}_E$，再写出最终缺失的 $F$ 值。",
       "final_answer_template": "{f_val}",
       "final_options": [
         {
@@ -3294,7 +3294,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u11.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "利用组内均方确定缺失的 $F$ 值。",
+          "prompt_zh": "先在草稿上补全组内均方。本步填写缺失的 $F$ 值。",
           "action_zh": "$\\frac{{msa}}{{mse}} = {f_val}$。",
           "why_zh": "正确的均方比乘回误差均方，应得到组间均方。",
           "checker": "check_anova_oneway",
@@ -3345,7 +3345,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "残缺 ANOVA 表中已知：组间 $S_A = 60,\\ \\mathrm{df}_A = 3$；总自由度 $\\mathrm{df}_T = 23$；检验统计量 $F = 4$。逆向补全残缺表，求总离差平方和 $S_T$。",
+        "stem_zh": "单因素方差分析表中已知组间 $S_A = 60,\\ \\mathrm{df}_A = 3$；总自由度 $\\mathrm{df}_T = 23$；检验统计量 $F = 4$。逆向补全残缺表，求总离差平方和 $S_T$。",
         "expected_answer": "$160$",
         "final_answer": "$160$",
         "action_zh": "$60 + 100 = 160$。",
@@ -3398,14 +3398,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "由此还原组内平方和 $S_E = \\mathrm{df}_E \\cdot \\mathrm{MS}_E$ 等于？",
-                "prompt_zh": "由此还原组内平方和 $S_E = \\mathrm{df}_E \\cdot \\mathrm{MS}_E$ 等于？",
+                "text_zh": "由总自由度和组间自由度如何还原组内自由度？",
+                "prompt_zh": "由总自由度和组间自由度如何还原组内自由度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$20 \\times 5 = 100$",
-                  "$23 \\times 5 = 115$"
+                  "总自由度减去组间自由度，两个来源的自由度之和为总自由度",
+                  "总自由度直接作为组内自由度，组间效应不占自由度"
                 ],
-                "sub_expected": "$20 \\times 5 = 100$",
+                "sub_expected": "总自由度减去组间自由度，两个来源的自由度之和为总自由度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3421,7 +3421,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u11.t03.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "汇总求出总离差平方和 $S_T = S_A + S_E$。",
+            "prompt_zh": "在草稿上补全表中其余各项。本步填写总离差平方和 $S_T=S_A+S_E$。",
             "action_zh": "$60 + 100 = 160$。",
             "why_zh": "顺便读出：实验共 $r = 4$ 个水平、总样本量 $n = 24$。",
             "checker": "check_anova_oneway",
@@ -3770,7 +3770,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u11.t03.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "计算组间均方，求 $F$ 并用合并方差检验核对。",
+            "prompt_zh": "在草稿上求组间均方，并用合并方差双样本检验复核。本步填写方差分析的 $F$ 统计量。",
             "action_zh": "总均值为 $12$，组间均方为 $40$，故 $F=40/10=4$。合并方差检验给 $t=(10-14)/\\sqrt{10(1/5+1/5)}=-2$，平方后相符。",
             "why_zh": "组间平方和为 $40$，组间自由度为一，用组间均方除以组内均方即可。",
             "checker": "check_anova_oneway",
@@ -3790,14 +3790,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "单因素 ANOVA 能否直接检验单侧备择假设 $H_1: \\mu_1 > \\mu_2$？",
-                "prompt_zh": "单因素 ANOVA 能否直接检验单侧备择假设 $H_1: \\mu_1 > \\mu_2$？",
+                "text_zh": "仅看这两组的方差分析 $F$ 值，能否判断观测到的均值差是否符合单侧备择 $\\mu_1>\\mu_2$ 所指定的方向？",
+                "prompt_zh": "仅看这两组的方差分析 $F$ 值，能否判断观测到的均值差是否符合单侧备择 $\\mu_1>\\mu_2$ 所指定的方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能。$F = t^2$ 丢失了 $\\bar{x}_1 - \\bar{x}_2$ 的正负号，做单侧检验必须回到带符号的 $t$ 检验。",
-                  "可以直接检验"
+                  "不能，平方会丢失均值差的正负号，需要另查方向",
+                  "可以，较大的 $F$ 值总表示第一组样本均值更大"
                 ],
-                "sub_expected": "不能。$F = t^2$ 丢失了 $\\bar{x}_1 - \\bar{x}_2$ 的正负号，做单侧检验必须回到带符号的 $t$ 检验。",
+                "sub_expected": "不能，平方会丢失均值差的正负号，需要另查方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6351,14 +6351,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同步计算 $x$ 对 $y$ 的回归斜率 $L_{xy} / L_{yy} = {w1}$，可见一般两者并不是互为倒数，它们的乘积恰好等于？",
-              "prompt_zh": "同步计算 $x$ 对 $y$ 的回归斜率 $L_{xy} / L_{yy} = {w1}$，可见一般两者并不是互为倒数，它们的乘积恰好等于？",
+              "text_zh": "用本题同一份数据分别拟合含截距的两个方向的最小二乘直线，两个斜率的乘积是什么？",
+              "prompt_zh": "用本题同一份数据分别拟合含截距的两个方向的最小二乘直线，两个斜率的乘积是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r^2 = R^2 = \\frac{{sxy}^2}{({sxx})({syy})} < 1$。",
-                "$1$"
+                "等于 $L_{xy}^2/(L_{xx}L_{yy})$，本题严格小于一",
+                "总是一，颠倒回归方向相当于把斜率取倒数"
               ],
-              "sub_expected": "$r^2 = R^2 = \\frac{{sxy}^2}{({sxx})({syy})} < 1$。",
+              "sub_expected": "等于 $L_{xy}^2/(L_{xx}L_{yy})$，本题严格小于一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6914,8 +6914,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "这两条不同的回归直线 $\\hat{y} = a + bx$ 与 $\\hat{x} = c + dy$ 必定相交于哪一个定点？",
-              "prompt_zh": "这两条不同的回归直线 $\\hat{y} = a + bx$ 与 $\\hat{x} = c + dy$ 必定相交于哪一个定点？",
+              "text_zh": "对同一份数据拟合两条方向相反、含截距的最小二乘回归直线。若两线不同且样本重心不在原点，它们一定相交在哪里？",
+              "prompt_zh": "对同一份数据拟合两条方向相反、含截距的最小二乘回归直线。若两线不同且样本重心不在原点，它们一定相交在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "样本重心点 $(\\bar{x}, \\bar{y})$。",
@@ -6957,14 +6957,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对同一份数据做含截距的双向一元最小二乘回归，假定两变量都不是常量，两个斜率的符号有何关系？",
-              "prompt_zh": "对同一份数据做含截距的双向一元最小二乘回归，假定两变量都不是常量，两个斜率的符号有何关系？",
+              "text_zh": "已知本题样本相关系数非零。用相同数据做含截距的双向一元最小二乘回归，两个斜率的符号有何关系？",
+              "prompt_zh": "已知本题样本相关系数非零。用相同数据做含截距的双向一元最小二乘回归，两个斜率的符号有何关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "符号一致或同时为零，两个分式共用交叉离差和",
-                "符号相反或同时为零，交换自变量和因变量后交叉离差和变号"
+                "符号相同，分子是同一个交叉离差和，分母都为正",
+                "符号相反，交换自变量和因变量会让交叉离差和变号"
               ],
-              "sub_expected": "符号一致或同时为零，两个分式共用交叉离差和",
+              "sub_expected": "符号相同，分子是同一个交叉离差和，分母都为正",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7341,8 +7341,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对于双曲线模型 $y = \\frac{1}{a + bx}$，最简单的线性化变量替换是？",
-                "prompt_zh": "对于双曲线模型 $y = \\frac{1}{a + bx}$，最简单的线性化变量替换是？",
+                "text_zh": "若改拟合 $y=1/(a+bx)$，其中 $a+bx>0$ 且 $b\\ne0$，怎样变换响应量才能对 $x$ 得到精确的直线关系？",
+                "prompt_zh": "若改拟合 $y=1/(a+bx)$，其中 $a+bx>0$ 且 $b\\ne0$，怎样变换响应量才能对 $x$ 得到精确的直线关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "令 $v = 1 / y$，化为 $v = a + bx$。",
@@ -7557,8 +7557,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在一元回归中，回归平方和 $\\mathrm{SSR}$ 还可用斜率直接表示为？",
-              "prompt_zh": "在一元回归中，回归平方和 $\\mathrm{SSR}$ 还可用斜率直接表示为？",
+              "text_zh": "对任意含截距、$L_{xx}>0$ 的一元最小二乘回归，哪个式子总能正确给出回归平方和？",
+              "prompt_zh": "对任意含截距、$L_{xx}>0$ 的一元最小二乘回归，哪个式子总能正确给出回归平方和？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\mathrm{SSR} = \\hat{\\beta}_1^2 L_{xx} = \\frac{L_{xy}^2}{L_{xx}}$",
@@ -8242,14 +8242,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "除以自由度 $n - 2 = 4$ 得误差方差无偏估计 $\\hat{\\sigma}^2$ 等于？",
-                "prompt_zh": "除以自由度 $n - 2 = 4$ 得误差方差无偏估计 $\\hat{\\sigma}^2$ 等于？",
+                "text_zh": "求误差方差估计时，残差平方和应除以哪个自由度？",
+                "prompt_zh": "求误差方差估计时，残差平方和应除以哪个自由度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12 / 4 = 3$",
-                  "$12 / 5 = 2.4$"
+                  "观测数减二，截距和斜率各占一个自由度",
+                  "观测数减一，只需扣除截距占用的自由度"
                 ],
-                "sub_expected": "$12 / 4 = 3$",
+                "sub_expected": "观测数减二，截距和斜率各占一个自由度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8461,8 +8461,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对 $Q(\\beta_0, \\beta_1)$ 关于斜率 $\\beta_1$ 求偏导置零，导出的第二条残差正交恒等式是？",
-              "prompt_zh": "对 $Q(\\beta_0, \\beta_1)$ 关于斜率 $\\beta_1$ 求偏导置零，导出的第二条残差正交恒等式是？",
+              "text_zh": "对残差平方和关于斜率求偏导并令其为零，哪条正交关系对任意一组含截距的最小二乘拟合都成立？",
+              "prompt_zh": "对残差平方和关于斜率求偏导并令其为零，哪条正交关系对任意一组含截距的最小二乘拟合都成立？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\sum_{i=1}^n x_i e_i = 0$",
@@ -8901,14 +8901,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若改检验非零斜率假设 $H_0: \\beta_1 = 1$（而非 $0$），检验统计量 $t$ 变为？",
-                "prompt_zh": "若改检验非零斜率假设 $H_0: \\beta_1 = 1$（而非 $0$），检验统计量 $t$ 变为？",
+                "text_zh": "若改检验 $H_0:\\beta_1=1$，用斜率估计值构造检验统计量时分子如何变化？",
+                "prompt_zh": "若改检验 $H_0:\\beta_1=1$，用斜率估计值构造检验统计量时分子如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(3-1)/0.75=8/3$",
-                  "$3/0.75=4$"
+                  "应减去一，将估计值与假设值比较",
+                  "直接用斜率估计值，零假设的具体数值不影响分子"
                 ],
-                "sub_expected": "$(3-1)/0.75=8/3$",
+                "sub_expected": "应减去一，将估计值与假设值比较",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9811,7 +9811,7 @@
           "w3": "8.0299"
         }
       ],
-      "stem_zh_template": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$。已知 $n={n}$，残差标准误 $s_e={se_e}$，$L_{xx}={lxx}$。在 $x_0-\\bar x={dx}$ 处，最小二乘拟合值为 $\\hat y_0={yhat}$。求该处条件均值的双侧 $95\\%$ 置信区间总宽度，保留四位小数。可用上尾分位数 $t_{0.025}({df})\\approx {tval}$。",
+      "stem_zh_template": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$，其中 $\\sigma>0$。已知 $n={n}$，残差标准误 $s_e={se_e}$，$L_{xx}={lxx}$。在 $x_0-\\bar x={dx}$ 处，最小二乘拟合值为 $\\hat y_0={yhat}$。求该处条件均值的双侧 $95\\%$ 置信区间总宽度，保留四位小数。可用上尾分位数 $t_{0.025}({df})\\approx {tval}$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9957,7 +9957,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$。已知 $n=10$，最小二乘斜率为 $2.5$，残差标准误 $s_e=4$，$L_{xx}=16$。用上尾分位数 $t_{0.025}(8)\\approx 2.3060$ 构造斜率的双侧 $95\\%$ 置信区间，端点保留三位小数。",
+        "stem_zh": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$，其中 $\\sigma>0$。已知 $n=10$，最小二乘斜率为 $2.5$，残差标准误 $s_e=4$，$L_{xx}=16$。用上尾分位数 $t_{0.025}(8)\\approx 2.3060$ 构造斜率的双侧 $95\\%$ 置信区间，端点保留三位小数。",
         "expected_answer": "$[0.194, 4.806]$",
         "final_answer": "$[0.194, 4.806]$",
         "action_zh": "由 $2.5\\pm2.3060\\cdot1$ 得 $[0.194,4.806]$。",
@@ -10273,7 +10273,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$，$L_{xx}>0$。已知 $n=16$，残差标准误 $s_e=4$。在 $x_0=\\bar x$ 处，求同模型下一个独立新观测值的双侧 $95\\%$ 预测区间半宽与该处条件均值的双侧 $95\\%$ 置信区间半宽之比，给出精确值。",
+        "stem_zh": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$，$\\sigma>0,\\ L_{xx}>0$。已知 $n=16$，残差标准误 $s_e=4$。在 $x_0=\\bar x$ 处，求同模型下一个独立新观测值的双侧 $95\\%$ 预测区间半宽与该处条件均值的双侧 $95\\%$ 置信区间半宽之比，给出精确值。",
         "expected_answer": "$\\sqrt{17}$",
         "final_answer": "$\\sqrt{17}$",
         "action_zh": "$\\sqrt{17}$。",
@@ -10369,14 +10369,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若在远离样本范围的 $x_0$（外推）处强行预测，预测区间会如何变化？",
-                "prompt_zh": "若在远离样本范围的 $x_0$（外推）处强行预测，预测区间会如何变化？",
+                "text_zh": "若保持样本、置信水平和模型不变，在离样本均值更远的横坐标处预测单个新观测值，区间宽度如何改变？",
+                "prompt_zh": "若保持样本、置信水平和模型不变，在离样本均值更远的横坐标处预测单个新观测值，区间宽度如何改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "随 $(x_0 - \\bar{x})^2 / L_{xx}$ 急剧扩张变宽，且线性假设在外推区可能完全失效。",
+                  "变宽，方差中含离差平方项。超出样本范围时还应检查线性模型是否适用",
                   "保持不变"
                 ],
-                "sub_expected": "随 $(x_0 - \\bar{x})^2 / L_{xx}$ 急剧扩张变宽，且线性假设在外推区可能完全失效。",
+                "sub_expected": "变宽，方差中含离差平方项。超出样本范围时还应检查线性模型是否适用",
                 "sub_checker": "check_closed_choice"
               },
               {

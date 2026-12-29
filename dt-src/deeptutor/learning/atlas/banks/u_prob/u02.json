@@ -628,14 +628,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若只计算正整数项之和，等于哪一项？",
-                "prompt_zh": "若只计算正整数项之和，等于哪一项？",
+                "text_zh": "在配出指数函数的幂级数时，若从 $k=1$ 起算 $\\sum 2^k/k!$，相对于从零开始的和应减去什么？",
+                "prompt_zh": "在配出指数函数的幂级数时，若从 $k=1$ 起算 $\\sum 2^k/k!$，相对于从零开始的和应减去什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$e^2-2$",
-                  "$e^2-1$"
+                  "减去二，零次项就是一次项",
+                  "减去一，零次幂与零的阶乘都为一"
                 ],
-                "sub_expected": "$e^2-1$",
+                "sub_expected": "减去一，零次幂与零的阶乘都为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3035,14 +3035,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同理单点概率 $P(X = 1)$ 等于？",
-              "prompt_zh": "同理单点概率 $P(X = 1)$ 等于？",
+              "text_zh": "求本题右端点的点概率 $P(X=1)$，应怎样取分布函数之差？",
+              "prompt_zh": "求本题右端点的点概率 $P(X=1)$，应怎样取分布函数之差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(1) - F(1-0) = 1 - {hv}$",
-                "$0$"
+                "用 $F(1)-F(1^-)$，取在该点的跳跃量",
+                "用 $F(1^+)-F(1)$，跳跃在该点右边才计入"
               ],
-              "sub_expected": "$F(1) - F(1-0) = 1 - {hv}$",
+              "sub_expected": "用 $F(1)-F(1^-)$，取在该点的跳跃量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3166,7 +3166,7 @@
                 "prompt_zh": "若区间改为 $(0,1]$，应使用哪个差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(1-0)-F(0)$",
+                  "$F(1^-)-F(0)$",
                   "$F(1)-F(0)$"
                 ],
                 "sub_expected": "$F(1)-F(0)$",
@@ -3339,8 +3339,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "指数分布的速率为 $\\lambda>0$，若 $s,t\\ge0$，则 $P(X>s+t\\mid X>s)$ 等于什么？",
-              "prompt_zh": "指数分布的速率为 $\\lambda>0$，若 $s,t\\ge0$，则 $P(X>s+t\\mid X>s)$ 等于什么？",
+              "text_zh": "设寿命服从速率为 $\\lambda>0$ 的指数分布。当 $s,t>0$ 时，$P(X>s+t\\mid X>s)$ 等于什么？",
+              "prompt_zh": "设寿命服从速率为 $\\lambda>0$ 的指数分布。当 $s,t>0$ 时，$P(X>s+t\\mid X>s)$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$e^{-\\lambda(s+t)}$",
@@ -5504,8 +5504,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算累积概率 $P(Y \\le 1)$ 时，必须累加哪几个单点取值？",
-              "prompt_zh": "计算累积概率 $P(Y \\le 1)$ 时，必须累加哪几个单点取值？",
+              "text_zh": "若用 $Y$ 表示服从泊松近似分布的次数，计算 $P(Y\\le1)$ 时要累加哪些取值的概率？",
+              "prompt_zh": "若用 $Y$ 表示服从泊松近似分布的次数，计算 $P(Y\\le1)$ 时要累加哪些取值的概率？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "累加 $Y=0$ 与 $Y=1$ 的两个概率",
@@ -6644,8 +6644,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果某外文教材把几何分布定义为“首次成功前的失败次数”$Y = X - 1$（从 $0$ 起步），则 $E(Y)$ 与 $E(X)$ 差多少？",
-              "prompt_zh": "如果某外文教材把几何分布定义为“首次成功前的失败次数”$Y = X - 1$（从 $0$ 起步），则 $E(Y)$ 与 $E(X)$ 差多少？",
+              "text_zh": "若改记首次成功前的失败次数 $Y=X-1$，从零开始计数，$E(Y)$ 与 $E(X)$ 有什么关系？",
+              "prompt_zh": "若改记首次成功前的失败次数 $Y=X-1$，从零开始计数，$E(Y)$ 与 $E(X)$ 有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$E(Y)=E(X)-1$，只去掉最后的成功当次",
@@ -8546,14 +8546,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "均匀分布 $U(0, 0.5)$ 的密度高度 $f(x) = 2 > 1$ 是否完全合法？",
-              "prompt_zh": "均匀分布 $U(0, 0.5)$ 的密度高度 $f(x) = 2 > 1$ 是否完全合法？",
+              "text_zh": "均匀分布 $U(0,0.5)$ 在支撑区间内的常密度为二，这是否合法？",
+              "prompt_zh": "均匀分布 $U(0,0.5)$ 在支撑区间内的常密度为二，这是否合法？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全合法。面积 $= 0.5 \\times 2 = 1$",
+                "合法，密度非负且总面积为 $0.5\\times2=1$",
                 "不合法，因为超过 $1$"
               ],
-              "sub_expected": "完全合法。面积 $= 0.5 \\times 2 = 1$",
+              "sub_expected": "合法，密度非负且总面积为 $0.5\\times2=1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8630,14 +8630,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若不截断而直接算 $(5 - 0) / (6 - 2) = 5/4$，立即暴露了什么致命错误？",
-                "prompt_zh": "若不截断而直接算 $(5 - 0) / (6 - 2) = 5/4$，立即暴露了什么致命错误？",
+                "text_zh": "若直接计算 $(5-0)/(6-2)=5/4$，怎样判断这个结果有误？",
+                "prompt_zh": "若直接计算 $(5-0)/(6-2)=5/4$，怎样判断这个结果有误？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "概率值 $5/4 > 1$ 严重违反概率规范性公理。",
+                  "结果超过了概率上界一，应先取所求区间与支撑区间的交集",
                   "没有错误"
                 ],
-                "sub_expected": "概率值 $5/4 > 1$ 严重违反概率规范性公理。",
+                "sub_expected": "结果超过了概率上界一，应先取所求区间与支撑区间的交集",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9136,7 +9136,7 @@
           "w3": "'还需要元件的最长使用寿命'"
         }
       },
-      "stem_zh_template": "某元件寿命 $X$ 服从均值为 {m} 年的指数分布。已知它已工作超过 {s} 年，剩余寿命超过 {t} 年的概率写作 $e^{-c}$。求 $c$。",
+      "stem_zh_template": "某元件寿命 $X$ 服从均值为 {m} 年的指数分布。已知元件能工作超过 {s} 年，从刚满 {s} 年时起再工作超过 {t} 年的条件概率写作 $e^{-c}$。求 $c$。",
       "final_answer_template": "{ans_str}",
       "final_options": [
         {
@@ -9282,7 +9282,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设备寿命以年计，服从速率 $0.2$ 的指数分布。已知设备已运行超过 10 年，求从此刻开始的期望剩余寿命。",
+        "stem_zh": "设备寿命以年计，服从速率 $0.2$ 的指数分布。已知设备寿命超过十年，求从运行满十年时算起的期望剩余寿命。",
         "expected_answer": "$5$",
         "final_answer": "$5$",
         "action_zh": "条件生存函数为 $e^{-0.2(10+t)}/e^{-2}=e^{-0.2t}$，其中 $t\\ge0$，故期望剩余寿命为 $1/0.2=5$ 年。",
@@ -10357,8 +10357,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "误用方差代替标准差作分母时，所得标准化值是原值的多少倍？",
-              "prompt_zh": "误用方差代替标准差作分母时，所得标准化值是原值的多少倍？",
+              "text_zh": "本题标准化时分子非零，标准差 $\\sigma>1$。若误以方差作分母，结果是正确值的多少倍？",
+              "prompt_zh": "本题标准化时分子非零，标准差 $\\sigma>1$。若误以方差作分母，结果是正确值的多少倍？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1/\\sigma$",
@@ -10400,8 +10400,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对标准正态变量，右尾概率 $P(Z>z_0)$ 可怎样表示？",
-              "prompt_zh": "对标准正态变量，右尾概率 $P(Z>z_0)$ 可怎样表示？",
+              "text_zh": "对本题的正数 $z_0$，标准正态变量的右尾概率 $P(Z>z_0)$ 可怎样表示？",
+              "prompt_zh": "对本题的正数 $z_0$，标准正态变量的右尾概率 $P(Z>z_0)$ 可怎样表示？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\Phi(z_0)$",
@@ -11011,14 +11011,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若改求方差，应怎样处理刚求出的标准差？",
-              "prompt_zh": "若改求方差，应怎样处理刚求出的标准差？",
+              "text_zh": "已知本题两标准化值之差以及两观测值之差，怎样由前者求回标准差？",
+              "prompt_zh": "已知本题两标准化值之差以及两观测值之差，怎样由前者求回标准差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "取平方根",
-                "平方"
+                "将观测值之差乘以相应标准化值之差",
+                "用观测值之差除以相应标准化值之差"
               ],
-              "sub_expected": "平方",
+              "sub_expected": "用观测值之差除以相应标准化值之差",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11409,8 +11409,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "正态分布中，离零等远的左右两尾面积有什么关系？",
-                "prompt_zh": "正态分布中，离零等远的左右两尾面积有什么关系？",
+                "text_zh": "对标准正态分布，离零等远的左右两尾面积有什么关系？",
+                "prompt_zh": "对标准正态分布，离零等远的左右两尾面积有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "相等",
@@ -13954,8 +13954,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "截断后在封顶值以下仍有连续部分，整体应属于哪一类？",
-              "prompt_zh": "截断后在封顶值以下仍有连续部分，整体应属于哪一类？",
+              "text_zh": "对损失额实施封顶赔偿后，上限以下仍有连续部分，上限处又有正的点概率，赔偿额的分布属于哪一类？",
+              "prompt_zh": "对损失额实施封顶赔偿后，上限以下仍有连续部分，上限处又有正的点概率，赔偿额的分布属于哪一类？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "纯离散型",

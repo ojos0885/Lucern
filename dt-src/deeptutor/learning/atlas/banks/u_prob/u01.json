@@ -1712,8 +1712,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由 $A \\subset B$ 还能直接推出对立事件概率大小关系是？",
-              "prompt_zh": "由 $A \\subset B$ 还能直接推出对立事件概率大小关系是？",
+              "text_zh": "已知 $A\\subseteq B$ 且本题 $P(A)<P(B)$，各自补集的概率如何比较？",
+              "prompt_zh": "已知 $A\\subseteq B$ 且本题 $P(A)<P(B)$，各自补集的概率如何比较？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$P(\\overline{B}) \\le P(\\overline{A})$",
@@ -1839,12 +1839,12 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "同时可知 $P(A - B)$ 等于多少？",
-                "prompt_zh": "同时可知 $P(A - B)$ 等于多少？",
+                "text_zh": "若把差事件的顺序对调，$P(A-B)$ 应如何确定？",
+                "prompt_zh": "若把差事件的顺序对调，$P(A-B)$ 应如何确定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "为零，因为 $A\\subset B$ 使 $A-B$ 为空集",
-                  "为 $0.4$，用 $P(B)-P(A)$ 计算"
+                  "仍按较大概率减去较小概率，差事件与先后顺序无关"
                 ],
                 "sub_expected": "为零，因为 $A\\subset B$ 使 $A-B$ 为空集",
                 "sub_checker": "check_closed_choice"
@@ -4615,8 +4615,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在三球三盒模型中，哪些是等可能的？",
-              "prompt_zh": "在三球三盒模型中，哪些是等可能的？",
+              "text_zh": "在题设的独立均匀投球模型中，把球按标号依次记录，哪些基本结果等可能？",
+              "prompt_zh": "在题设的独立均匀投球模型中，把球按标号依次记录，哪些基本结果等可能？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "三个盒子的球数分配方案",
@@ -4742,8 +4742,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "已知一个盒子为空，另两个盒子的占用数必须是多少？",
-                "prompt_zh": "已知一个盒子为空，另两个盒子的占用数必须是多少？",
+                "text_zh": "已知三个盒子中恰有一个为空，另两个盒子的球数分别是多少（不计次序）？",
+                "prompt_zh": "已知三个盒子中恰有一个为空，另两个盒子的球数分别是多少（不计次序）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "一和二",
@@ -7979,8 +7979,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "固定条件为 $C$，从两项和中应减掉什么？",
-              "prompt_zh": "固定条件为 $C$，从两项和中应减掉什么？",
+              "text_zh": "在条件 $C$ 下使用加法公式，哪一项总能扣除被重复计算的概率？",
+              "prompt_zh": "在条件 $C$ 下使用加法公式，哪一项总能扣除被重复计算的概率？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$P(AB)$",
@@ -8063,14 +8063,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "能否仅由 $P(A\\mid C)=0.6$ 推出 $P(A\\mid\\overline C)=0.4$？",
-                "prompt_zh": "能否仅由 $P(A\\mid C)=0.6$ 推出 $P(A\\mid\\overline C)=0.4$？",
+                "text_zh": "即使再假设 $0<P(C)<1$，能否仅由 $P(A\\mid C)=0.6$ 推出 $P(A\\mid\\overline C)=0.4$？",
+                "prompt_zh": "即使再假设 $0<P(C)<1$，能否仅由 $P(A\\mid C)=0.6$ 推出 $P(A\\mid\\overline C)=0.4$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "可以，两个条件互为对立事件",
-                  "不能，还要看补集的概率及其上的分布"
+                  "不能，题设未限定 $A$ 在条件 $\\overline C$ 下的发生情况"
                 ],
-                "sub_expected": "不能，还要看补集的概率及其上的分布",
+                "sub_expected": "不能，题设未限定 $A$ 在条件 $\\overline C$ 下的发生情况",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9517,8 +9517,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "想进一步求转入红球的后验概率，分母应取什么？",
-                "prompt_zh": "想进一步求转入红球的后验概率，分母应取什么？",
+                "text_zh": "若已知最终从乙袋摸出红球，求甲袋转入红球的后验概率时，分母应取什么？",
+                "prompt_zh": "若已知最终从乙袋摸出红球，求甲袋转入红球的后验概率时，分母应取什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "最终从乙袋摸到红球的总概率",
@@ -13381,8 +13381,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若三个系统必须全部同时工作（串联系统），系统正常的概率公式是？",
-              "prompt_zh": "若三个系统必须全部同时工作（串联系统），系统正常的概率公式是？",
+              "text_zh": "若把三个报警事件改成三个独立部件正常工作，要求串联系统正常，且各自正常概率分别为 $p_1,p_2,p_3$，应怎样计算？",
+              "prompt_zh": "若把三个报警事件改成三个独立部件正常工作，要求串联系统正常，且各自正常概率分别为 $p_1,p_2,p_3$，应怎样计算？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$p_1 p_2 p_3 = {d1}$",
@@ -15106,14 +15106,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若不限定哪方胜出，仅问“五局三胜制打满 5 局”的概率是多少？",
-                "prompt_zh": "若不限定哪方胜出，仅问“五局三胜制打满 5 局”的概率是多少？",
+                "text_zh": "若只要求打满五局，不限定最后谁获胜，前四局的胜负局数应满足什么条件？",
+                "prompt_zh": "若只要求打满五局，不限定最后谁获胜，前四局的胜负局数应满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3/8$，只要求前四局打平",
-                  "$3/16$，前四局打平后还要指定某方赢下第五局"
+                  "双方各胜两局，第四局后都还没达到三胜",
+                  "一方胜三局，另一方胜一局，双方还要再打一局"
                 ],
-                "sub_expected": "$3/8$，只要求前四局打平",
+                "sub_expected": "双方各胜两局，第四局后都还没达到三胜",
                 "sub_checker": "check_closed_choice"
               },
               {

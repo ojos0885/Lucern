@@ -1767,14 +1767,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果题干问的是标准差 $\\sigma$ 的矩估计而非方差 $\\sigma^2$，则结果变为？",
-                "prompt_zh": "如果题干问的是标准差 $\\sigma$ 的矩估计而非方差 $\\sigma^2$，则结果变为？",
+                "text_zh": "若要求标准差的矩估计，怎样处理这里得到的正的方差估计值？",
+                "prompt_zh": "若要求标准差的矩估计，怎样处理这里得到的正的方差估计值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{10}$",
-                  "$10$"
+                  "开正平方根，标准差是方差的非负平方根",
+                  "仍用方差估计值本身，均值已知就不必开方"
                 ],
-                "sub_expected": "$\\sqrt{10}$",
+                "sub_expected": "开正平方根，标准差是方差的非负平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2423,8 +2423,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若题设只给 $A_1 = 6$ 与样本二阶原点矩 $A_2 = 48$，第一步必须先算什么？",
-                "prompt_zh": "若题设只给 $A_1 = 6$ 与样本二阶原点矩 $A_2 = 48$，第一步必须先算什么？",
+                "text_zh": "若只给样本均值 $A_1=6$ 和二阶原点矩 $A_2=48$，用方差方程作矩估计应代入哪个量？",
+                "prompt_zh": "若只给样本均值 $A_1=6$ 和二阶原点矩 $A_2=48$，用方差方程作矩估计应代入哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "先算 $48-6^2=12$，用二阶中心矩匹配方差",
@@ -2466,8 +2466,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "当 $\\alpha = 1$ 时 Gamma 分布退化为哪一常见分布？",
-                "prompt_zh": "当 $\\alpha = 1$ 时 Gamma 分布退化为哪一常见分布？",
+                "text_zh": "当 $\\alpha=1$ 时，题中的 Gamma 分布是哪一个常见分布？",
+                "prompt_zh": "当 $\\alpha=1$ 时，题中的 Gamma 分布是哪一个常见分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "指数分布 $\\text{Exp}(\\lambda)$",
@@ -3039,8 +3039,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "本样本的二阶中心矩为正，若改用极大似然估计，率参数该由哪个量的倒数给出？",
-              "prompt_zh": "本样本的二阶中心矩为正，若改用极大似然估计，率参数该由哪个量的倒数给出？",
+              "text_zh": "若按题给的闭端点密度作极大似然估计，哪个量的倒数对所有最小值严格小于均值的样本都能给出率参数估计？",
+              "prompt_zh": "若按题给的闭端点密度作极大似然估计，哪个量的倒数对所有最小值严格小于均值的样本都能给出率参数估计？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不作平移的样本均值",
@@ -3166,14 +3166,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若题设误把 $B_2$ 当成 $A_2$ 代入 $\\frac{2\\theta}{3}$ 会出错吗？",
-                "prompt_zh": "若题设误把 $B_2$ 当成 $A_2$ 代入 $\\frac{2\\theta}{3}$ 会出错吗？",
+                "text_zh": "若用样本二阶中心矩代替二阶原点矩，再除以本题样本均值，所得比值会怎样变化？",
+                "prompt_zh": "若用样本二阶中心矩代替二阶原点矩，再除以本题样本均值，所得比值会怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会。此处的比值 $\\frac{2\\theta}{3}$ 是二阶原点矩 $E(X^2)$ 除以一阶矩，绝不是中心矩 $D(X)$。",
-                  "不会出错"
+                  "会变小，分子少了一个样本均值的平方，且样本均值为正",
+                  "不变，因混合分布中的零值使两个样本矩相等"
                 ],
-                "sub_expected": "会。此处的比值 $\\frac{2\\theta}{3}$ 是二阶原点矩 $E(X^2)$ 除以一阶矩，绝不是中心矩 $D(X)$。",
+                "sub_expected": "会变小，分子少了一个样本均值的平方，且样本均值为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4871,7 +4871,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u08.t05.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "由 $\\frac{\\partial \\ell}{\\partial \\mu} = 0$ 导出 $\\hat{\\mu}_{\\text{MLE}} = \\bar{x}$，计算这 $4$ 个样本的均值 $\\bar{x}$。",
+          "prompt_zh": "由均值的似然方程得到 $\\hat\\mu=\\bar x$。计算这四个观测值的样本均值。",
           "action_zh": "$\\frac{2({x1}) + 2({x2})}{4} = {m}$。",
           "why_zh": "对数似然 $\\ell(\\mu, \\sigma^2) = -\\frac{n}{2}\\ln(2\\pi) - \\frac{n}{2}\\ln(\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$，对 $\\mu$ 和 $\\sigma^2$ 求偏导置零。",
           "checker": "check_mle",
@@ -4930,14 +4930,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "根据 MLE 的不变性（功能不变原理），正态标准差 $\\sigma$ 的极大似然估计 $\\hat{\\sigma}_{\\text{MLE}}$ 等于？",
-              "prompt_zh": "根据 MLE 的不变性（功能不变原理），正态标准差 $\\sigma$ 的极大似然估计 $\\hat{\\sigma}_{\\text{MLE}}$ 等于？",
+              "text_zh": "记 $s$ 为无偏样本方差的正平方根。根据极大似然估计的不变性，怎样从方差的极大似然估计得到标准差的估计？",
+              "prompt_zh": "记 $s$ 为无偏样本方差的正平方根。根据极大似然估计的不变性，怎样从方差的极大似然估计得到标准差的估计？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sqrt{\\hat{\\sigma}^2_{\\text{MLE}}} = {d}$",
-                "样本标准差 $s$"
+                "对方差的极大似然估计直接开正平方根",
+                "先作无偏修正再开正平方根，得到 $s$"
               ],
-              "sub_expected": "$\\sqrt{\\hat{\\sigma}^2_{\\text{MLE}}} = {d}$",
+              "sub_expected": "对方差的极大似然估计直接开正平方根",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5587,14 +5587,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果对位移指数分布盲目对 $\\theta$ 求偏导 $\\frac{\\partial \\ell}{\\partial \\theta} = n\\lambda > 0$，会发生什么？",
-              "prompt_zh": "如果对位移指数分布盲目对 $\\theta$ 求偏导 $\\frac{\\partial \\ell}{\\partial \\theta} = n\\lambda > 0$，会发生什么？",
+              "text_zh": "固定 $\\lambda>0$，在似然为正的参数区间内部有 $\\partial\\ell/\\partial\\theta=n\\lambda$。求最大值时还应检查什么？",
+              "prompt_zh": "固定 $\\lambda>0$，在似然为正的参数区间内部有 $\\partial\\ell/\\partial\\theta=n\\lambda$。求最大值时还应检查什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "导数恒正永不为零。因为最大值不在内部驻点，而落在边界 $\\theta = x_{(1)}$ 上。",
-                "能解出正确的 $\\theta$"
+                "检查支撑集给出的参数边界，内部导数无法取零",
+                "只需令该导数为零就能得到内部极大值"
               ],
-              "sub_expected": "导数恒正永不为零。因为最大值不在内部驻点，而落在边界 $\\theta = x_{(1)}$ 上。",
+              "sub_expected": "检查支撑集给出的参数边界，内部导数无法取零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5630,14 +5630,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若需求平均超额寿命 $1/\\lambda$ 的极大似然估计，由 MLE 不变性立得？",
-              "prompt_zh": "若需求平均超额寿命 $1/\\lambda$ 的极大似然估计，由 MLE 不变性立得？",
+              "text_zh": "对正的超额寿命均值 $1/\\lambda$ 应用极大似然估计的不变性，应怎样处理率参数的极大似然估计？",
+              "prompt_zh": "对正的超额寿命均值 $1/\\lambda$ 应用极大似然估计的不变性，应怎样处理率参数的极大似然估计？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\bar{x} - x_{(1)} = {gap}$",
-                "$\\bar{x}$"
+                "取率参数估计的倒数，无需改变位置参数的可行域",
+                "将率参数估计直接作为平均超额寿命，二者单位相同"
               ],
-              "sub_expected": "$\\bar{x} - x_{(1)} = {gap}$",
+              "sub_expected": "取率参数估计的倒数，无需改变位置参数的可行域",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9062,8 +9062,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若三个观测独立同分布且有相同的有限正方差，哪种线性无偏估计方差最小？",
-              "prompt_zh": "若三个观测独立同分布且有相同的有限正方差，哪种线性无偏估计方差最小？",
+              "text_zh": "若三个观测独立同分布且有有限正方差，允许重新选取全部系数且总和为一，哪种线性估计的方差最小？",
+              "prompt_zh": "若三个观测独立同分布且有有限正方差，允许重新选取全部系数且总和为一，哪种线性估计的方差最小？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "三个观测等权平均",
@@ -9293,7 +9293,7 @@
           "w3": "Fraction(n2 - 1, n1 + n2 - 2)"
         }
       },
-      "stem_zh_template": "从同一正态总体 $N(\\mu, \\sigma^2)$ 抽取两批独立样本，样本量分别为 $n_1 = {n1},\\ n_2 = {n2}$，各自样本方差为 $S_1^2, S_2^2$（已知 $D(S_i^2) = \\frac{2\\sigma^4}{n_i - 1}$）。在所有无偏线性组合 $c_1 S_1^2 + c_2 S_2^2$（$c_1 + c_2 = 1$）中，求使总方差最小的最优权重 $c_1$。",
+      "stem_zh_template": "从同一正态总体 $N(\\mu, \\sigma^2)$（$\\sigma>0$）抽取两批独立样本，样本量分别为 $n_1 = {n1},\\ n_2 = {n2}$，各自样本方差为 $S_1^2, S_2^2$（已知 $D(S_i^2) = \\frac{2\\sigma^4}{n_i - 1}$）。在所有无偏线性组合 $c_1 S_1^2 + c_2 S_2^2$（$c_1 + c_2 = 1$）中，求使总方差最小的最优权重 $c_1$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9535,14 +9535,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若图省事取等权平均 $c = 1/2$，方差将是 $\\frac{2+6}{4} = 2$，说明了什么？",
-                "prompt_zh": "若图省事取等权平均 $c = 1/2$，方差将是 $\\frac{2+6}{4} = 2$，说明了什么？",
+                "text_zh": "在本题中取等权平均，方差为 $(2+6)/4=2$。与只用第一个估计量相比，这样组合的效果如何？",
+                "prompt_zh": "在本题中取等权平均，方差为 $(2+6)/4=2$。与只用第一个估计量相比，这样组合的效果如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等权组合仅等于 $\\hat{\\theta}_1$ 自身方差，白白浪费了第二组样本信息。",
-                  "等权一定最优"
+                  "方差没有减小，尚可通过调整两个权重来降低方差",
+                  "方差已减半，独立的两个估计量等权组合一定最优"
                 ],
-                "sub_expected": "等权组合仅等于 $\\hat{\\theta}_1$ 自身方差，白白浪费了第二组样本信息。",
+                "sub_expected": "方差没有减小，尚可通过调整两个权重来降低方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9811,7 +9811,7 @@
                 "prompt_zh": "对无偏样本方差取期望，得到哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总体均值的方差",
+                  "样本均值的方差",
                   "总体方差"
                 ],
                 "sub_expected": "总体方差",
@@ -10104,8 +10104,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对最大值乘以正常数后，方差乘以什么？",
-                "prompt_zh": "对最大值乘以正常数后，方差乘以什么？",
+                "text_zh": "将题中的样本最大值乘以大于一的常数，其方差乘以什么？",
+                "prompt_zh": "将题中的样本最大值乘以大于一的常数，其方差乘以什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "该常数的平方",

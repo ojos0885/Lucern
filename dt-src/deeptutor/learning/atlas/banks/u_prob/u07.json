@@ -2960,7 +2960,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u07.t03.s1",
             "answer_type": "symbolic",
-            "prompt_zh": "再用前半段中位数求四分位距。",
+            "prompt_zh": "在草稿上求前半段的中位数作为下四分位数。本步填写四分位距。",
             "action_zh": "$Q_1=17$，故 $\\mathrm{IQR}=30-17=13$。",
             "why_zh": "前后半段各有五个观测，各取相应的第三项。",
             "checker": "check_desc_stats",
@@ -7098,14 +7098,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $X_1, \\dots, X_n$ 独立服从非标准正态 $N(0, \\sigma^2)$（$\\sigma \\neq 1$），那么 $\\sum X_i^2$ 服从 $\\chi^2(n)$ 吗？",
-              "prompt_zh": "若 $X_1, \\dots, X_n$ 独立服从非标准正态 $N(0, \\sigma^2)$（$\\sigma \\neq 1$），那么 $\\sum X_i^2$ 服从 $\\chi^2(n)$ 吗？",
+              "text_zh": "设 $X_1,\\ldots,X_n$ 独立同服从 $N(0,\\sigma^2)$，且 $\\sigma>0$、$\\sigma\\ne1$。平方和 $\\sum_i X_i^2$ 直接服从 $\\chi^2(n)$ 吗？",
+              "prompt_zh": "设 $X_1,\\ldots,X_n$ 独立同服从 $N(0,\\sigma^2)$，且 $\\sigma>0$、$\\sigma\\ne1$。平方和 $\\sum_i X_i^2$ 直接服从 $\\chi^2(n)$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从。必须先标准化除以方差 $\\sigma^2$，即 $\\frac{1}{\\sigma^2}\\sum X_i^2 \\sim \\chi^2(n)$。",
+                "不服从，应将平方和除以 $\\sigma^2$，相当于先将各变量标准化再求平方和",
                 "直接服从 $\\chi^2(n)$"
               ],
-              "sub_expected": "不服从。必须先标准化除以方差 $\\sigma^2$，即 $\\frac{1}{\\sigma^2}\\sum X_i^2 \\sim \\chi^2(n)$。",
+              "sub_expected": "不服从，应将平方和除以 $\\sigma^2$，相当于先将各变量标准化再求平方和",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7317,8 +7317,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若样本改为 $N(1, 4)$（均值非零），则 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - 1)^2$ 才服从 $\\chi^2(4)$，而 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - \\bar{X})^2$ 服从？",
-                "prompt_zh": "若样本改为 $N(1, 4)$（均值非零），则 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - 1)^2$ 才服从 $\\chi^2(4)$，而 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - \\bar{X})^2$ 服从？",
+                "text_zh": "若改从 $N(1,4)$ 独立抽取四个观测，用样本均值替代已知均值中心化，$\\frac14\\sum_{i=1}^4(X_i-\\bar X)^2$ 服从什么分布？",
+                "prompt_zh": "若改从 $N(1,4)$ 独立抽取四个观测，用样本均值替代已知均值中心化，$\\frac14\\sum_{i=1}^4(X_i-\\bar X)^2$ 服从什么分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$\\chi^2(3)$，残差和为零带来一个约束",
@@ -8018,14 +8018,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "套用高阶矩通式 $n(n+2)(n+4)$ 在 $n = 2$ 时，三个因子分别是？",
-                "prompt_zh": "套用高阶矩通式 $n(n+2)(n+4)$ 在 $n = 2$ 时，三个因子分别是？",
+                "text_zh": "将二自由度卡方变量视为指数变量。用分部积分从二阶矩递推到三阶矩时，对 $x^3$ 求导得到什么？",
+                "prompt_zh": "将二自由度卡方变量视为指数变量。用分部积分从二阶矩递推到三阶矩时，对 $x^3$ 求导得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2,\\ 4,\\ 6$",
-                  "$2,\\ 3,\\ 4$"
+                  "$3x^2$，幂次降一，并乘原指数",
+                  "$2x^2$，把降低后的指数作为系数"
                 ],
-                "sub_expected": "$2,\\ 4,\\ 6$",
+                "sub_expected": "$3x^2$，幂次降一，并乘原指数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9105,7 +9105,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $X_1, X_2, X_3, X_4$ 独立同服从 $N(0, \\sigma^2)$，定正系数 $c$ 使得 $T = c \\cdot \\frac{X_1 + X_2}{\\sqrt{X_3^2 + X_4^2}} \\sim t(2)$。",
+        "stem_zh": "设 $X_1, X_2, X_3, X_4$ 独立同服从 $N(0, \\sigma^2)$，其中 $\\sigma>0$。定正系数 $c$ 使得 $T = c \\cdot \\frac{X_1 + X_2}{\\sqrt{X_3^2 + X_4^2}} \\sim t(2)$。",
         "expected_answer": "$1$",
         "final_answer": "$1$",
         "action_zh": "$c = 1$（即 $\\frac{X_1+X_2}{\\sqrt{X_3^2+X_4^2}}$ 自身直接服从 $t(2)$）。",
@@ -9817,8 +9817,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "设 $T\\sim t(n)$，$0<\\alpha<1$，分位数下标均表示上尾概率。由 $T^2\\sim F(1,n)$ 可推出哪一条恒等式？",
-              "prompt_zh": "设 $T\\sim t(n)$，$0<\\alpha<1$，分位数下标均表示上尾概率。由 $T^2\\sim F(1,n)$ 可推出哪一条恒等式？",
+              "text_zh": "设 $T\\sim t(n)$，分位数下标表示上尾概率。由 $T^2\\sim F(1,n)$ 可推出哪条对所有 $0<\\alpha<1$ 都成立的等式？",
+              "prompt_zh": "设 $T\\sim t(n)$，分位数下标表示上尾概率。由 $T^2\\sim F(1,n)$ 可推出哪条对所有 $0<\\alpha<1$ 都成立的等式？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$F_\\alpha(1,n)=[t_{\\alpha/2}(n)]^2$",
@@ -9944,8 +9944,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "改求 $F_{0.95}(1,10)$，用倒数关系应互换哪两项？",
-                "prompt_zh": "改求 $F_{0.95}(1,10)$，用倒数关系应互换哪两项？",
+                "text_zh": "按题给的上尾约定，若用倒数关系将 $F_{0.95}(1,10)$ 化为上尾概率 $0.05$ 的分位数的倒数，自由度次序如何改变？",
+                "prompt_zh": "按题给的上尾约定，若用倒数关系将 $F_{0.95}(1,10)$ 化为上尾概率 $0.05$ 的分位数的倒数，自由度次序如何改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "分子的自由度与分母的自由度",
@@ -10004,7 +10004,7 @@
           "w3": "1"
         }
       },
-      "stem_zh_template": "设 $k_1 = {k1}$ 个变量 $X_1, \\dots, X_{k_1}$ 与 $k_2 = {k2}$ 个变量 $Y_1, \\dots, Y_{k_2}$ 全部独立同服从 $N(0, \\sigma^2)$。构造比值统计量 $F = c \\cdot \\frac{\\sum_{i=1}^{k1} X_i^2}{\\sum_{j=1}^{k2} Y_j^2}$，定出正系数 $c$ 使得 $F \\sim F({k1}, {k2})$。",
+      "stem_zh_template": "设 $k_1 = {k1}$ 个变量 $X_1, \\dots, X_{k_1}$ 与 $k_2 = {k2}$ 个变量 $Y_1, \\dots, Y_{k_2}$ 全部独立同服从 $N(0, \\sigma^2)$，其中 $\\sigma>0$。构造比值统计量 $F = c \\cdot \\frac{\\sum_{i=1}^{k1} X_i^2}{\\sum_{j=1}^{k2} Y_j^2}$，定出正系数 $c$ 使得 $F \\sim F({k1}, {k2})$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10199,7 +10199,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $X_1, \\dots, X_6$ 独立同服从 $N(0, \\sigma^2)$，定正系数 $c$ 使得 $F = c \\cdot \\frac{(X_1 + X_2)^2}{X_3^2 + X_4^2 + X_5^2 + X_6^2} \\sim F(1, 4)$。",
+        "stem_zh": "设 $X_1, \\dots, X_6$ 独立同服从 $N(0, \\sigma^2)$，其中 $\\sigma>0$。定正系数 $c$ 使得 $F = c \\cdot \\frac{(X_1 + X_2)^2}{X_3^2 + X_4^2 + X_5^2 + X_6^2} \\sim F(1, 4)$。",
         "expected_answer": "$2$",
         "final_answer": "$2$",
         "action_zh": "分子除以 $2\\sigma^2$，分母除以 $4\\sigma^2$，故 $c=4/2=2$。",
@@ -10887,14 +10887,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同理卡方分布 $\\chi^2_{1-\\alpha}(n)$ 能否写成 $-\\chi^2_{\\alpha}(n)$ 或 $1/\\chi^2_{\\alpha}(n)$？",
-              "prompt_zh": "同理卡方分布 $\\chi^2_{1-\\alpha}(n)$ 能否写成 $-\\chi^2_{\\alpha}(n)$ 或 $1/\\chi^2_{\\alpha}(n)$？",
+              "text_zh": "对相同自由度 $n$，卡方分布的上尾分位数 $\\chi^2_{1-\\alpha}(n)$ 能否对所有 $0<\\alpha<1$ 都由 $\\chi^2_\\alpha(n)$ 取相反数或倒数得到？",
+              "prompt_zh": "对相同自由度 $n$，卡方分布的上尾分位数 $\\chi^2_{1-\\alpha}(n)$ 能否对所有 $0<\\alpha<1$ 都由 $\\chi^2_\\alpha(n)$ 取相反数或倒数得到？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "都不能。$\\chi^2$ 既不关于 $0$ 对称也没有倒数不变性，必须直接查表读 $\\chi^2_{1-\\alpha}(n)$。",
-                "可以取倒数"
+                "两种换算都不普遍成立，可用卡方分布函数的反函数求分位数",
+                "总能取倒数，因为卡方变量和它的倒数同分布"
               ],
-              "sub_expected": "都不能。$\\chi^2$ 既不关于 $0$ 对称也没有倒数不变性，必须直接查表读 $\\chi^2_{1-\\alpha}(n)$。",
+              "sub_expected": "两种换算都不普遍成立，可用卡方分布函数的反函数求分位数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12033,8 +12033,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "因为 $\\bar{X} \\perp S^2$，将 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}} \\sim N(0,1)$ 除以 $\\sqrt{\\frac{(n-1)S^2/\\sigma^2}{n-1}}$ 消去未知 $\\sigma$ 得到的枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$ 精确服从？",
-              "prompt_zh": "因为 $\\bar{X} \\perp S^2$，将 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}} \\sim N(0,1)$ 除以 $\\sqrt{\\frac{(n-1)S^2/\\sigma^2}{n-1}}$ 消去未知 $\\sigma$ 得到的枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$ 精确服从？",
+              "text_zh": "本题中 $\\bar X$ 与 $S^2$ 独立。把标准化的样本均值再除以 $S/\\sigma$，得到的 $\\sqrt n(\\bar X-\\mu)/S$ 精确服从什么分布？",
+              "prompt_zh": "本题中 $\\bar X$ 与 $S^2$ 独立。把标准化的样本均值再除以 $S/\\sigma$，得到的 $\\sqrt n(\\bar X-\\mu)/S$ 精确服从什么分布？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$t(n - 1)$",
@@ -12064,7 +12064,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "从均值为 $10$、方差未知的正态总体中独立抽取 $16$ 个观测，样本均值为 $12$，以方差分母 $15$ 计算的样本标准差为 $4$。求检验总体均值等于 $10$ 时的单样本 $t$ 统计量。",
+        "stem_zh": "从均值和方差均未知的正态总体中独立抽取 $16$ 个观测，样本均值为 $12$，以方差分母 $15$ 计算的样本标准差为 $4$。求检验总体均值等于 $10$ 时的单样本 $t$ 统计量。",
         "expected_answer": "$2$",
         "final_answer": "$2$",
         "action_zh": "$t=(12-10)/(4/\\sqrt{16})=2$。",
@@ -12121,7 +12121,7 @@
                 "prompt_zh": "用样本均值中心化后，十六个偏差有何线性约束？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总体均值已知就没有任何约束",
+                  "在原假设下，样本中心化的偏差可以彼此独立",
                   "十六个偏差的和必须等于零"
                 ],
                 "sub_expected": "十六个偏差的和必须等于零",
@@ -13142,8 +13142,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "比较两独立正态总体方差时，枢轴量 $(S_1^2/\\sigma_1^2)/(S_2^2/\\sigma_2^2)$ 服从什么精确分布？",
-              "prompt_zh": "比较两独立正态总体方差时，枢轴量 $(S_1^2/\\sigma_1^2)/(S_2^2/\\sigma_2^2)$ 服从什么精确分布？",
+              "text_zh": "以 $S_1^2,S_2^2$ 表示两组无偏样本方差。在题设条件下，$(S_1^2/\\sigma_1^2)/(S_2^2/\\sigma_2^2)$ 服从什么分布？",
+              "prompt_zh": "以 $S_1^2,S_2^2$ 表示两组无偏样本方差。在题设条件下，$(S_1^2/\\sigma_1^2)/(S_2^2/\\sigma_2^2)$ 服从什么分布？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$F(n_1-1,n_2-1)$，两组分别估计均值",
@@ -13312,14 +13312,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若改给样本标准差 $s_1=15,s_2=3$，应如何计算统计量？",
-                "prompt_zh": "若改给样本标准差 $s_1=15,s_2=3$，应如何计算统计量？",
+                "text_zh": "若改给正的样本标准差 $s_1\\ne s_2$，仍以第一组方差为分子，应该比较哪个比值？",
+                "prompt_zh": "若改给正的样本标准差 $s_1\\ne s_2$，仍以第一组方差为分子，应该比较哪个比值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(15/3)^2=25$，先将两个标准差平方",
-                  "$15/3=5$，标准差直接相比"
+                  "$(s_1/s_2)^2$，标准差平方才是方差",
+                  "$s_1/s_2$，标准差可直接相比"
                 ],
-                "sub_expected": "$(15/3)^2=25$，先将两个标准差平方",
+                "sub_expected": "$(s_1/s_2)^2$，标准差平方才是方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13494,8 +13494,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "随后拼装的双样本等方差 $t$ 枢轴量 $\\frac{(\\bar{X}-\\bar{Y}) - (\\mu_1-\\mu_2)}{S_w \\sqrt{\\frac{1}{n_1} + \\frac{1}{n_2}}}$ 精确服从？",
-              "prompt_zh": "随后拼装的双样本等方差 $t$ 枢轴量 $\\frac{(\\bar{X}-\\bar{Y}) - (\\mu_1-\\mu_2)}{S_w \\sqrt{\\frac{1}{n_1} + \\frac{1}{n_2}}}$ 精确服从？",
+              "text_zh": "记 $S_w$ 为合并方差估计的正平方根。题设下 $\\frac{(\\bar X-\\bar Y)-(\\mu_1-\\mu_2)}{S_w\\sqrt{1/n_1+1/n_2}}$ 精确服从什么分布？",
+              "prompt_zh": "记 $S_w$ 为合并方差估计的正平方根。题设下 $\\frac{(\\bar X-\\bar Y)-(\\mu_1-\\mu_2)}{S_w\\sqrt{1/n_1+1/n_2}}$ 精确服从什么分布？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$t(n_1 + n_2 - 2)$",
@@ -13621,8 +13621,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "由此处的 $t$ 统计量如何得到分子自由度为一、分母自由度不变的 $F$ 统计量？",
-                "prompt_zh": "由此处的 $t$ 统计量如何得到分子自由度为一、分母自由度不变的 $F$ 统计量？",
+                "text_zh": "在均值相等的原假设下，怎样由此处的 $t$ 统计量构造分子自由度为一、分母自由度不变的 $F$ 统计量？",
+                "prompt_zh": "在均值相等的原假设下，怎样由此处的 $t$ 统计量构造分子自由度为一、分母自由度不变的 $F$ 统计量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "取平方",
@@ -13685,7 +13685,7 @@
           "w3": "Fraction(d*d,2*m*m*sw2)"
         }
       },
-      "stem_zh_template": "两个等方差正态总体分别独立抽取 {m} 个样本，样本均值相差的绝对值为 $|\\bar x_1-\\bar x_2|={d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
+      "stem_zh_template": "两个等方差正态总体分别独立抽取 {m} 个观测，两个样本均值之差的绝对值为 $|\\bar x_1-\\bar x_2|={d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -13757,8 +13757,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "原假设成立时，检验所用的 $F$ 分布自由度为多少？以 $m$ 记每组样本量。",
-              "prompt_zh": "原假设成立时，检验所用的 $F$ 分布自由度为多少？以 $m$ 记每组样本量。",
+              "text_zh": "以 $m$ 表示每组观测数。原假设成立时，检验所用 $F$ 分布的自由度分别是多少？",
+              "prompt_zh": "以 $m$ 表示每组观测数。原假设成立时，检验所用 $F$ 分布的自由度分别是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$(2,2m)$",
@@ -13831,7 +13831,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "从三个等方差正态总体分别独立抽取 $5$ 个样本，三组均值为 $10,12,14$，组内均方为 $4$。在三个总体均值相等的假设下，以组间、组内两个均方构造 $F$ 统计量，求观测值。",
+        "stem_zh": "从三个等方差正态总体分别独立抽取 $5$ 个观测，三组均值为 $10,12,14$，组内均方为 $4$。在三个总体均值相等的假设下，以组间、组内两个均方构造 $F$ 统计量，求观测值。",
         "expected_answer": "$5$",
         "final_answer": "$5$",
         "action_zh": "$\\mathrm{MS}_A=40/2=20$，故 $F=20/4=5$。",

@@ -2653,14 +2653,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同理利用第一列边缘约束反求出的 $P(1,0)$ 等于？",
-              "prompt_zh": "同理利用第一列边缘约束反求出的 $P(1,0)$ 等于？",
+              "text_zh": "若改求 $P(1,0)$，应使用哪一条边缘约束扣去 $P(0,0)$？",
+              "prompt_zh": "若改求 $P(1,0)$，应使用哪一条边缘约束扣去 $P(0,0)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {mc0} - {a} = {p10}$",
-                "$\\textstyle {mr0} - {a}$"
+                "用第二个变量取零的概率，因为两格有相同的第二个坐标",
+                "用第一个变量取零的概率，因为两格有相同的第一个坐标"
               ],
-              "sub_expected": "$\\textstyle {mc0} - {a} = {p10}$",
+              "sub_expected": "用第二个变量取零的概率，因为两格有相同的第二个坐标",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3686,7 +3686,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t04.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "求事件 $Y<X$ 在矩形内所占的面积。",
+          "prompt_zh": "在草稿上画出 $Y<X$ 在题给矩形内的区域。本步填写该区域的面积。",
           "action_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
           "why_zh": "判定直线与哪两条边相交，可以避免直接把矩形面积平分。",
           "checker": "check_joint_pdf",
@@ -3872,14 +3872,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若将密度换成非均匀的 $f(x, y) = 2(x + y)$，还能直接用面积比算概率吗？",
-                "prompt_zh": "若将密度换成非均匀的 $f(x, y) = 2(x + y)$，还能直接用面积比算概率吗？",
+                "text_zh": "若在原三角形 $D$ 上把密度改为 $f(x,y)=2(x+y)$，域外取零，还能直接用面积比求本题概率吗？",
+                "prompt_zh": "若在原三角形 $D$ 上把密度改为 $f(x,y)=2(x+y)$，域外取零，还能直接用面积比求本题概率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能。必须老老实实对 $f(x, y)$ 在 $D \\cap G$ 上做二重积分",
+                  "不能，区域 $G$ 内密度小于原常密度二，应在 $D\\cap G$ 上对新密度积分",
                   "仍可用面积比"
                 ],
-                "sub_expected": "不能。必须老老实实对 $f(x, y)$ 在 $D \\cap G$ 上做二重积分",
+                "sub_expected": "不能，区域 $G$ 内密度小于原常密度二，应在 $D\\cap G$ 上对新密度积分",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4345,8 +4345,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为何曲线 $y = x^{k}$ 下方均匀投点时 $P(X < 1/2)$ 远小于 $1/2$？",
-              "prompt_zh": "为何曲线 $y = x^{k}$ 下方均匀投点时 $P(X < 1/2)$ 远小于 $1/2$？",
+              "text_zh": "为何在题设区域均匀取点时，$P(X<1/2)$ 严格小于 $1/2$？",
+              "prompt_zh": "为何在题设区域均匀取点时，$P(X<1/2)$ 严格小于 $1/2$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "因为 $x$ 越靠近 $1$，纵截面高度 $x^{k}$ 越大，大部分面积集中在右半边。",
@@ -4996,8 +4996,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "固定 $x$ 后，切片长度怎样随 $x$ 增大而变化？",
-              "prompt_zh": "固定 $x$ 后，切片长度怎样随 $x$ 增大而变化？",
+              "text_zh": "对 $0<x<{a}$，固定横坐标后，竖直切片的长度怎样随 $x$ 增大而变化？",
+              "prompt_zh": "对 $0<x<{a}$，固定横坐标后，竖直切片的长度怎样随 $x$ 增大而变化？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "线性增大",
@@ -5070,7 +5070,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $(X, Y)$ 的联合密度为 $f(x, y) = \\begin{cases} 6x, & 0 < x < y < 1 \\\\ 0, & \\text{其他} \\end{cases}$，求 $Y$ 的边缘密度 $f_Y(y)$ 在 $y = 1/2$ 处的取值 $f_Y(1/2)$。",
+        "stem_zh": "设 $(X, Y)$ 的联合密度为 $f(x, y) = \\begin{cases} 6x, & 0 < x < y < 1 \\\\ 0, & \\text{其他} \\end{cases}$，用联合密度的切片积分确定 $Y$ 在 $(0,1)$ 内的连续边缘密度，求该密度 $f_Y(y)$ 在 $y = 1/2$ 处的取值 $f_Y(1/2)$。",
         "expected_answer": "$3/4$",
         "final_answer": "$3/4$",
         "action_zh": "$3(1/2)^2 = 3/4$。",
@@ -6226,14 +6226,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "重归一后三个条件概率之和 $P(0\\mid 1)+P(1\\mid 1)+P(2\\mid 1)$ 必等于？",
-                "prompt_zh": "重归一后三个条件概率之和 $P(0\\mid 1)+P(1\\mid 1)+P(2\\mid 1)$ 必等于？",
+                "text_zh": "对题给的 $Y=1$ 这一列重新归一后，对应的三个条件概率之和必为多少？",
+                "prompt_zh": "对题给的 $Y=1$ 这一列重新归一后，对应的三个条件概率之和必为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$0.6$"
+                  "一，因为现在条件空间就是这一列",
+                  "仍为该列归一化前的概率总和"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "一，因为现在条件空间就是这一列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7988,8 +7988,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "给定 $X = {a}/2$ 时，$Y$ 的合法取值区间（支撑域）还是 $(0, {a})$ 吗？",
-              "prompt_zh": "给定 $X = {a}/2$ 时，$Y$ 的合法取值区间（支撑域）还是 $(0, {a})$ 吗？",
+              "text_zh": "给定 $X={a}/2$，用联合密度除以边缘密度时，条件密度为正的纵坐标区间是什么？",
+              "prompt_zh": "给定 $X={a}/2$，用联合密度除以边缘密度时，条件密度为正的纵坐标区间是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "取 $({a}/2,{a})$，下界跟随已给定的横坐标",
@@ -8115,14 +8115,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "该条件密度的自变量支撑区间是？",
-                "prompt_zh": "该条件密度的自变量支撑区间是？",
+                "text_zh": "题目已给出切片范围。求条件密度时，分母是按哪个变量积分得到的？",
+                "prompt_zh": "题目已给出切片范围。求条件密度时，分母是按哪个变量积分得到的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0 < x < 1/2$",
-                  "$0 < x < 1$"
+                  "固定 $y=1/2$，对 $x$ 积分求 $Y$ 的边缘密度",
+                  "固定 $x$，对 $y$ 积分求 $X$ 的边缘密度"
                 ],
-                "sub_expected": "$0 < x < 1/2$",
+                "sub_expected": "固定 $y=1/2$，对 $x$ 积分求 $Y$ 的边缘密度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9227,8 +9227,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "用标准化的交叉项反读相关系数时，交叉系数与相关系数的符号如何？",
-                "prompt_zh": "用标准化的交叉项反读相关系数时，交叉系数与相关系数的符号如何？",
+                "text_zh": "将指数写成负二分之一乘标准二次型后，括号内交叉项系数与相关系数的符号怎样对应？",
+                "prompt_zh": "将指数写成负二分之一乘标准二次型后，括号内交叉项系数与相关系数的符号怎样对应？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "非零时符号相同",
@@ -11687,14 +11687,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $N$ 改为二项分布 $B(10, 0.4)$（$E(N) = 4$）而 $E(X_i) = {mu}$ 不变，则 $E(S)$ 等于？",
-              "prompt_zh": "若 $N$ 改为二项分布 $B(10, 0.4)$（$E(N) = 4$）而 $E(X_i) = {mu}$ 不变，则 $E(S)$ 等于？",
+              "text_zh": "若顾客数改服从 $B(10,0.6)$，仍与各顾客的消费额独立，且 $E(X_i)={mu}$ 不变，营业额的期望怎样计算？",
+              "prompt_zh": "若顾客数改服从 $B(10,0.6)$，仍与各顾客的消费额独立，且 $E(X_i)={mu}$ 不变，营业额的期望怎样计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4({mu})$",
-                "$10({mu})$"
+                "$6\\times {mu}$，先求顾客数的期望",
+                "$10\\times {mu}$，把试验次数当成实际人数"
               ],
-              "sub_expected": "$4({mu})$",
+              "sub_expected": "$6\\times {mu}$，先求顾客数的期望",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11818,10 +11818,10 @@
                 "prompt_zh": "这里 $E[E(X\\mid\\Theta)]$ 的外层期望是对哪个随机变量求的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对条件随机变量 $\\Theta$ 求期望",
+                  "对随机参数 $\\Theta$ 的分布求期望",
                   "对 $X$ 求期望"
                 ],
-                "sub_expected": "对条件随机变量 $\\Theta$ 求期望",
+                "sub_expected": "对随机参数 $\\Theta$ 的分布求期望",
                 "sub_checker": "check_closed_choice"
               },
               {
