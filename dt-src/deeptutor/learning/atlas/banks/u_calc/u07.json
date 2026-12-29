@@ -4668,7 +4668,7 @@
           "answer_type": "choice",
           "prompt_zh": "设 $y(x)=3+\\int_0^x (x-t)y(t)\\,dt$ 且 $y$ 连续。求 $y'(0)$。",
           "action_zh": "在上端点评估核函数，并把它与参数偏导区别开。",
-          "why_zh": "令 $y(x)=3+\\int_0^x (x-t)y(t)\\,dt$，其中 $y$ 连续。上限项为零，积分内部求导给出 $y'(x)=\\int_0^x y(t)\\,dt$。因此导数初值为零，函数初值则由原式给出三。",
+          "why_zh": "令 $y(x)=3+\\int_0^x (x-t)y(t)\\,dt$，其中 $y$ 连续。上限项为零，积分内部求导给出 $y'(x)=\\int_0^x y(t)\\,dt$。因此导数初值为零，函数初值则由原式给出三。 在积分上限处代入 $t=x$，核函数中的 $x-t$ 恰好为零。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4697,10 +4697,10 @@
               "prompt_zh": "在 $t=x$ 处，$(x-t)y(t)$ 的值是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总等于上限处的函数值 $y(x)$（无需乘核）",
-                "恒为零"
+                "$y(x)$",
+                "$0$"
               ],
-              "sub_expected": "恒为零",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {

@@ -1056,12 +1056,12 @@ def _up_m9_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         correct_en="$\\alpha$: rejecting a true $H_0$; $\\beta$: failing to reject a false $H_0$",
         distractors_zh=[
             "$\\alpha$ 为 $H_0$ 为假却被接受；$\\beta$ 为 $H_0$ 为真却被拒绝",
-            "固定样本量 $n$ 时总能同时将 $\\alpha$ 和 $\\beta$ 降到零",
+            "样本量不变时，收紧拒绝域会同时降低弃真与存伪的概率",
             "显著性水平 $\\alpha$ 等于“接受备择假设时出错的绝对后验概率”",
         ],
         distractors_en=[
             "$\\alpha$: accepting false $H_0$; $\\beta$: rejecting true $H_0$",
-            "At fixed $n$, both $\\alpha$ and $\\beta$ can always shrink simultaneously to zero",
+            "At fixed sample size, narrowing the rejection region reduces both error probabilities",
             "$\\alpha$ is the posterior probability that $H_0$ is true",
         ],
         explanation_zh="第一类错误是“弃真”（$H_0$ 真而拒绝 $H_0$），概率不超过显著性水平 $\\alpha$；第二类错误是“存伪”（$H_0$ 假而未拒绝）。",

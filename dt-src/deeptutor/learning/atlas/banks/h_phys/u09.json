@@ -13563,7 +13563,7 @@
             "options": {
               "A": "4",
               "B": "8",
-              "C": "2",
+              "C": "6",
               "D": "0"
             },
             "expected_answer": "B",
@@ -13611,7 +13611,7 @@
           },
           {
             "key": "C",
-            "text": "2",
+            "text": "6",
             "misconception_code": "hp_optics_medium_ray_geom_err"
           },
           {

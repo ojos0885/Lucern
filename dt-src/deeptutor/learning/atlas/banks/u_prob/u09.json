@@ -1640,7 +1640,7 @@
           "w3": "[72.16, 87.84]"
         }
       ],
-      "stem_zh_template": "从标准差已知为 ${sd}$ 的正态总体中独立抽取 ${n}$ 个样本，样本均值为 ${xbar}$。求总体均值的双侧 $95\\%$ 等尾置信区间，端点保留两位小数。标准正态上尾概率 $0.025$ 对应的临界值取 $1.96$。",
+      "stem_zh_template": "从标准差已知为 $\\textstyle {sd}$ 的正态总体中独立抽取 $\\textstyle {n}$ 个样本，样本均值为 $\\textstyle {xbar}$。求总体均值的双侧 $95\\%$ 等尾置信区间，端点保留两位小数。标准正态上尾概率 $0.025$ 对应的临界值取 $1.96$。",
       "final_answer_template": "[{lo}, {hi}]",
       "final_options": [
         {
@@ -1737,7 +1737,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出总体均值的双侧 $95\\%$ 等尾置信区间 $[L,U]$。",
           "action_zh": "$[{lo}, {hi}]$。",
-          "why_zh": "以样本均值为中心，在两侧各加减相同的半宽。",
+          "why_zh": "以样本均值为中心，在两侧各加减相同的半宽。 固定其他条件时，宽度与 $1/\\sqrt{n}$ 成正比。",
           "checker": "check_ci_pivot",
           "expected_answer": "[{lo}, {hi}]",
           "distractor_misconceptions": {
@@ -1759,10 +1759,10 @@
               "prompt_zh": "如果把样本量 $n$ 扩大到原来的 $4$ 倍（保持置信度 $95\\%$ 不变），区间宽度将变为原来的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原来的 $1/2$（宽度与 $1/\\sqrt{n}$ 成正比）",
+                "原来的 $1/2$",
                 "原来的 $1/4$"
               ],
-              "sub_expected": "原来的 $1/2$（宽度与 $1/\\sqrt{n}$ 成正比）",
+              "sub_expected": "原来的 $1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1864,7 +1864,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求双侧等尾置信区间，两个端点均保留两位小数。",
             "action_zh": "$[28.36, 31.64]$。",
-            "why_zh": "置信度从 $95\\%$ 降到 $90\\%$，区间变窄（精度提高但置信水平降低）。",
+            "why_zh": "置信度从 $95\\%$ 降到 $90\\%$，区间变窄（精度提高但置信水平降低）。 单侧区间把全部尾概率留在同一端。",
             "checker": "check_ci_pivot",
             "expected_answer": "$[28.36, 31.64]$",
             "distractor_misconceptions": {
@@ -1886,10 +1886,10 @@
                 "prompt_zh": "若改求 $\\mu$ 的 $95\\%$ 单侧置信下限，分位数应查 $z_{0.05}\\approx 1.645$ 还是 $z_{0.025}\\approx 1.96$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_{0.05}\\approx 1.645$（单侧全部 $5\\%$ 放在一端）",
+                  "$z_{0.05}\\approx 1.645$",
                   "$z_{0.025}\\approx 1.96$"
                 ],
-                "sub_expected": "$z_{0.05}\\approx 1.645$（单侧全部 $5\\%$ 放在一端）",
+                "sub_expected": "$z_{0.05}\\approx 1.645$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1953,7 +1953,7 @@
           "w3": "47.04"
         }
       ],
-      "stem_zh_template": "从标准差已知为 ${sd}$ 的正态总体中独立抽取 ${n}$ 个观测。求总体均值的双侧 $95\\%$ 等尾置信区间的总宽度。标准正态上尾临界值 $z_{0.025}$ 取 $1.96$。",
+      "stem_zh_template": "从标准差已知为 $\\textstyle {sd}$ 的正态总体中独立抽取 $\\textstyle {n}$ 个观测。求总体均值的双侧 $95\\%$ 等尾置信区间的总宽度。标准正态上尾临界值 $z_{0.025}$ 取 $1.96$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2011,7 +2011,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先求对应的区间半宽。",
           "action_zh": "$1.96 \\times \\frac{{sd}}{\\sqrt{{n}}} = {w1}$。",
-          "why_zh": "区间的总宽度等于上下限之差 $U - L = 2E$，不要把半宽 $E$ 误答作总宽度。",
+          "why_zh": "区间的总宽度等于上下限之差 $U - L = 2E$，不要把半宽 $E$ 误答作总宽度。 置信度提高时，每侧的尾概率 $\\alpha/2$ 减小，需要把临界点向外移。",
           "checker": "check_ci_pivot",
           "expected_answer": "{w1}",
           "distractor_misconceptions": {},
@@ -2025,14 +2025,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "总宽度 $W = 2 z_{\\alpha/2} \\frac{\\sigma}{\\sqrt{n}}$ 中，为何置信度提高（$1-\\alpha$ 增大）会导致区间变宽？",
-              "prompt_zh": "总宽度 $W = 2 z_{\\alpha/2} \\frac{\\sigma}{\\sqrt{n}}$ 中，为何置信度提高（$1-\\alpha$ 增大）会导致区间变宽？",
+              "text_zh": "已知 $\\sigma$ 且样本量固定。提高双侧区间的置信度时，上侧临界值如何变化？",
+              "prompt_zh": "已知 $\\sigma$ 且样本量固定。提高双侧区间的置信度时，上侧临界值如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度（精度）与置信度之间权衡。",
-                "置信度提高会使区间变窄"
+                "$z_{\\alpha/2}$ 增大",
+                "$z_{\\alpha/2}$ 减小"
               ],
-              "sub_expected": "置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度（精度）与置信度之间权衡。",
+              "sub_expected": "$z_{\\alpha/2}$ 增大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3030,7 +3030,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求样本均值的估计标准误。",
           "action_zh": "$\\textstyle {s} / \\sqrt{{n}}$。",
-          "why_zh": "方差未知用 $s$ 替代 $\\sigma$ 增加了额外不确定性，枢轴量分布由 $N(0,1)$ 变成厚尾的 $t(n-1)$，因此临界值 $\\textstyle {tval} > 1.96$。",
+          "why_zh": "方差未知用 $s$ 替代 $\\sigma$ 增加了额外不确定性，枢轴量分布由 $N(0,1)$ 变成厚尾的 $t(n-1)$，因此临界值 $\\textstyle {tval} > 1.96$。 小样本中还要计入估计标准差的波动，用正态临界值会得到偏窄的区间。",
           "checker": "check_ci_pivot",
           "expected_answer": "({s}) / sqrt({n})",
           "distractor_misconceptions": {},
@@ -3048,10 +3048,10 @@
               "prompt_zh": "若在方差未知且小样本 $n = {n}$ 下错误套用 $z_{0.025}\\approx 1.96$，造出的区间比真实 $95\\%$ 置信区间更宽还是更窄？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偏窄。（真实覆盖率低于 $95\\%$，因为忽略了估计 $s$ 的抽样波动）",
+                "偏窄",
                 "偏宽"
               ],
-              "sub_expected": "偏窄。（真实覆盖率低于 $95\\%$，因为忽略了估计 $s$ 的抽样波动）",
+              "sub_expected": "偏窄",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3069,7 +3069,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出总体均值的双侧 $95\\%$ 等尾置信区间。",
           "action_zh": "$[{lo}, {hi}]$。",
-          "why_zh": "总体方差未知，正态样本的标准化均值采用自由度为样本量减一的学生分布。",
+          "why_zh": "总体方差未知，正态样本的标准化均值采用自由度为样本量减一的学生分布。 估计一个样本均值后，计算无偏样本方差的分母为 $n-1$。",
           "checker": "check_ci_pivot",
           "expected_answer": "[{lo}, {hi}]",
           "distractor_misconceptions": {
@@ -3091,10 +3091,10 @@
               "prompt_zh": "如果原始数据只给 $4$ 个数 $8, 10, 10, 12$，算 $s$ 时离差平方和除以 $4$ 还是 $3$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "除以 $n - 1 = 3$（无偏样本方差 $s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar{x})^2$）",
+                "除以 $n - 1 = 3$",
                 "除以 $n = 4$"
               ],
-              "sub_expected": "除以 $n - 1 = 3$（无偏样本方差 $s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar{x})^2$）",
+              "sub_expected": "除以 $n - 1 = 3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3761,10 +3761,10 @@
               "prompt_zh": "快捷公式 $\\sum(x_i - \\bar{x})^2 = \\sum x_i^2 - n\\bar{x}^2$ 中，切忌漏掉系数 $n$（错写成 $\\sum x_i^2 - \\bar{x}^2$）。若漏乘 $n$ 会导致 $s^2$ 严重？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严重偏大（甚至完全错误）",
+                "偏大",
                 "无影响"
               ],
-              "sub_expected": "严重偏大（甚至完全错误）",
+              "sub_expected": "偏大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4495,7 +4495,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "用卡方枢轴量求方差置信区间，端点保留三位小数。",
           "action_zh": "$[{lo}, {hi}]$。",
-          "why_zh": "取倒数会改变不等号方向。区间端点应从小到大排列。",
+          "why_zh": "取倒数会改变不等号方向。区间端点应从小到大排列。 已知总体均值时无需再估计均值，因此可多保留一个自由度。",
           "checker": "check_ci_pivot",
           "expected_answer": "[{lo}, {hi}]",
           "distractor_misconceptions": {
@@ -4517,10 +4517,10 @@
               "prompt_zh": "如果已知总体均值 $\\mu$（无需用 $\\bar{X}$ 估计），枢轴量应改为 $\\frac{\\sum(X_i - \\mu)^2}{\\sigma^2}$，此时卡方自由度是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n = {n}$（多出 $1$ 个自由度）",
+                "$n = {n}$",
                 "$n - 1 = {df}$"
               ],
-              "sub_expected": "$n = {n}$（多出 $1$ 个自由度）",
+              "sub_expected": "$n = {n}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4622,7 +4622,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出总体方差 $\\sigma^2$ 的 $95\\%$ 置信区间 $[L, U]$。",
             "action_zh": "$[50/20.4832,50/3.2470]\\approx[2.441,15.399]$。",
-            "why_zh": "两个临界值以外各有一半尾部概率。",
+            "why_zh": "两个临界值以外各有一半尾部概率。 求方差区间的上限时，分母应取数值较小的分位点。",
             "checker": "check_ci_pivot",
             "expected_answer": "$[2.441, 15.399]$",
             "distractor_misconceptions": {
@@ -4644,10 +4644,10 @@
                 "prompt_zh": "若改求 $\\sigma^2$ 的 $95\\%$ 单侧置信上限（即控制质量波动不超标），分母应查 $\\chi^2_{0.95}(10)$ 还是 $\\chi^2_{0.05}(10)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\chi^2_{0.95}(10)$（求上限须除左侧小分位数）",
+                  "$\\chi^2_{0.95}(10)$",
                   "$\\chi^2_{0.05}(10)$"
                 ],
-                "sub_expected": "$\\chi^2_{0.95}(10)$（求上限须除左侧小分位数）",
+                "sub_expected": "$\\chi^2_{0.95}(10)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4814,7 +4814,7 @@
           "kc_id": "u_prob.u09.t04.s3",
           "answer_type": "symbolic",
           "prompt_zh": "用未舍入的方差端点计算总体标准差区间。",
-          "action_zh": "将 $({dof})({s2})$ 分别除以 ${q_hi}$、${q_lo}$，对所得的商开方，区间约为 $[{lo},{hi}]$。",
+          "action_zh": "将 $({dof})({s2})$ 分别除以 $\\textstyle {q_hi}$、$\\textstyle {q_lo}$，对所得的商开方，区间约为 $[{lo},{hi}]$。",
           "why_zh": "开方不会颠倒端点次序。",
           "checker": "check_ci_pivot",
           "expected_answer": "[{lo}, {hi}]",
@@ -4846,8 +4846,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "将 $({dof})({s2})$ 分别除以 ${q_hi}$、${q_lo}$，对所得的商开方，区间约为 $[{lo},{hi}]$。",
-              "prompt_zh": "将 $({dof})({s2})$ 分别除以 ${q_hi}$、${q_lo}$，对所得的商开方，区间约为 $[{lo},{hi}]$。"
+              "text_zh": "将 $({dof})({s2})$ 分别除以 $\\textstyle {q_hi}$、$\\textstyle {q_lo}$，对所得的商开方，区间约为 $[{lo},{hi}]$。",
+              "prompt_zh": "将 $({dof})({s2})$ 分别除以 $\\textstyle {q_hi}$、$\\textstyle {q_lo}$，对所得的商开方，区间约为 $[{lo},{hi}]$。"
             }
           ]
         }
@@ -4942,7 +4942,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求标准差区间。",
             "action_zh": "$[\\sqrt{90/20.4832},\\sqrt{90/3.2470}]\\approx[2.096,5.265]$。",
-            "why_zh": "样本标准差不能直接代替样本方差进入卡方枢轴量。",
+            "why_zh": "样本标准差不能直接代替样本方差进入卡方枢轴量。 卡方枢轴量的精确分布依赖正态总体。重尾数据可能显著改变区间的覆盖率。",
             "checker": "check_ci_pivot",
             "expected_answer": "$[2.096, 5.265]$",
             "distractor_misconceptions": {
@@ -4964,10 +4964,10 @@
                 "prompt_zh": "若总体分布严重偏离正态（如重尾分布），基于卡方的方差与标准差置信区间仍然稳健吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不稳健。（卡方方差区间对总体正态性假设高度敏感，远不如大样本均值区间稳健）",
+                  "不稳健",
                   "同样非常稳健"
                 ],
-                "sub_expected": "不稳健。（卡方方差区间对总体正态性假设高度敏感，远不如大样本均值区间稳健）",
+                "sub_expected": "不稳健",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5434,7 +5434,7 @@
           "w3": "[0.1804, 0.2196]"
         }
       ],
-      "stem_zh_template": "独立抽检 ${n}$ 件产品，发现 ${x}$ 件次品。请按 Wald 正态近似构造次品率的双侧 $95\\%$ 置信区间，标准正态上尾临界值 $z_{0.025}$ 取 $1.96$，端点保留四位小数。",
+      "stem_zh_template": "独立抽检 $\\textstyle {n}$ 件产品，发现 $\\textstyle {x}$ 件次品。请按 Wald 正态近似构造次品率的双侧 $95\\%$ 置信区间，标准正态上尾临界值 $z_{0.025}$ 取 $1.96$，端点保留四位小数。",
       "final_answer_template": "[{lo}, {hi}]",
       "final_options": [
         {
@@ -5531,7 +5531,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "按题设的近似方法，写出双侧 $95\\%$ 置信区间。",
           "action_zh": "$[{lo}, {hi}]$。",
-          "why_zh": "得到的是近似置信区间，实际覆盖率未必等于名义置信水平。",
+          "why_zh": "得到的是近似置信区间，实际覆盖率未必等于名义置信水平。 总体比例为 $1/2$ 时，伯努利变量的方差最大。",
           "checker": "check_ci_pivot",
           "expected_answer": "[{lo}, {hi}]",
           "distractor_misconceptions": {
@@ -5553,10 +5553,10 @@
               "prompt_zh": "若需在毫无先验信息下规划保守样本量使 $95\\%$ 比率误差边际 $\\le 0.05$，应把 $\\hat{p}(1-\\hat{p})$ 代入其最大值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0.25$（即 $\\hat{p} = 0.5$，解得 $n \\ge \\lceil 1.96^2 \\times 0.25 / 0.05^2 \\rceil = 385$）",
+                "$0.25$",
                 "$1$"
               ],
-              "sub_expected": "$0.25$（即 $\\hat{p} = 0.5$，解得 $n \\ge \\lceil 1.96^2 \\times 0.25 / 0.05^2 \\rceil = 385$）",
+              "sub_expected": "$0.25$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5658,7 +5658,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出最小整数样本量 $n$。",
             "action_zh": "$385$。",
-            "why_zh": "验证 $n=385$ 时最大误差边际 $= 1.96\\times 0.5/\\sqrt{385} \\approx 0.04995 \\le 0.05$。",
+            "why_zh": "验证 $n=385$ 时最大误差边际 $= 1.96\\times 0.5/\\sqrt{385} \\approx 0.04995 \\le 0.05$。 样本量与允许误差的平方成反比。",
             "checker": "check_ci_pivot",
             "expected_answer": "$385$",
             "distractor_misconceptions": {
@@ -5680,10 +5680,10 @@
                 "prompt_zh": "若误差要求从 $\\pm 5\\%$ 收紧一半至 $\\pm 2.5\\%$，最小样本量约变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4$ 倍（约 $1537$ 人）",
+                  "$4$ 倍",
                   "$2$ 倍"
                 ],
-                "sub_expected": "$4$ 倍（约 $1537$ 人）",
+                "sub_expected": "$4$ 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6148,7 +6148,7 @@
           "w3": "[6.04, 9.96]"
         }
       ],
-      "stem_zh_template": "从两个正态总体独立抽样，方差已知，分别为 ${v1},{v2}$，样本量分别为 ${n1},{n2}$，样本均值差 $\\bar x-\\bar y={d}$。按标准正态上尾临界值 $z_{0.025}\\approx1.96$ 的表值 $1.96$ 计算，求 $\\mu_1-\\mu_2$ 的双侧 $95\\%$ 等尾置信区间，端点保留三位小数。",
+      "stem_zh_template": "从两个正态总体独立抽样，方差已知，分别为 $\\textstyle {v1},{v2}$，样本量分别为 $\\textstyle {n1},{n2}$，样本均值差 $\\bar x-\\bar y={d}$。按标准正态上尾临界值 $z_{0.025}\\approx1.96$ 的表值 $1.96$ 计算，求 $\\mu_1-\\mu_2$ 的双侧 $95\\%$ 等尾置信区间，端点保留三位小数。",
       "final_answer_template": "[{lo}, {hi}]",
       "final_options": [
         {
@@ -8049,7 +8049,7 @@
           "dof": 9
         }
       ],
-      "stem_zh_template": "对 ${n}$ 名受试者作前后测，假定各人的差值 $D_i=X_i-Y_i$ 独立同服从方差未知的正态分布。差值均值为 ${dbar}$，按方差分母 $n-1$ 计算的样本标准差为 ${sd_d}$。使用对应的标准学生分布上尾临界值 ${tval}$，求 $\\mu_D$ 的双侧 $95\\%$ 等尾置信区间，端点保留三位小数。",
+      "stem_zh_template": "对 $\\textstyle {n}$ 名受试者作前后测，假定各人的差值 $D_i=X_i-Y_i$ 独立同服从方差未知的正态分布。差值均值为 $\\textstyle {dbar}$，按方差分母 $n-1$ 计算的样本标准差为 $\\textstyle {sd_d}$。使用对应的标准学生分布上尾临界值 $\\textstyle {tval}$，求 $\\mu_D$ 的双侧 $95\\%$ 等尾置信区间，端点保留三位小数。",
       "final_answer_template": "[{lo}, {hi}]",
       "final_options": [
         {
@@ -8106,7 +8106,7 @@
           "kc_id": "u_prob.u09.t07.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求配对差值所用学生分布的自由度。",
-          "action_zh": "差值样本量为 ${n}$，故自由度为 ${n}-1={dof}$。",
+          "action_zh": "差值样本量为 $\\textstyle {n}$，故自由度为 $\\textstyle {n}-1={dof}$。",
           "why_zh": "每个人提供一个差值，差值的均值由样本估计。配对设计本身没有规定相关性的正负。",
           "checker": "check_ci_pivot",
           "expected_answer": "{dof}",
@@ -8134,8 +8134,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "差值样本量为 ${n}$，故自由度为 ${n}-1={dof}$。",
-              "prompt_zh": "差值样本量为 ${n}$，故自由度为 ${n}-1={dof}$。"
+              "text_zh": "差值样本量为 $\\textstyle {n}$，故自由度为 $\\textstyle {n}-1={dof}$。",
+              "prompt_zh": "差值样本量为 $\\textstyle {n}$，故自由度为 $\\textstyle {n}-1={dof}$。"
             }
           ]
         },
@@ -8536,7 +8536,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "先由 $\\mathrm{Cov}(X, Y) = \\rho \\sigma_X \\sigma_Y$ 算出协方差。",
             "action_zh": "$0.8 \\times 5 \\times 5 = 20$。",
-            "why_zh": "进而 $\\mathrm{Var}(X - Y) = 25 + 25 - 2(20) = 10$。",
+            "why_zh": "进而 $\\mathrm{Var}(X - Y) = 25 + 25 - 2(20) = 10$。 从 $50$ 降到 $10$，方差减少了原来的五分之四。",
             "checker": "check_ci_pivot",
             "expected_answer": "$20$",
             "distractor_misconceptions": {},
@@ -8554,10 +8554,10 @@
                 "prompt_zh": "由此算得配对差值方差 $\\mathrm{Var}(X - Y)$ 与独立对照方差 $50$ 分别为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$10$ 与 $50$（方差骤降 $80\\%$）",
+                  "$10$ 与 $50$",
                   "$30$ 与 $50$"
                 ],
-                "sub_expected": "$10$ 与 $50$（方差骤降 $80\\%$）",
+                "sub_expected": "$10$ 与 $50$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8693,7 +8693,7 @@
           "w3": "[1.073, 14.913]"
         }
       ],
-      "stem_zh_template": "两独立正态样本的容量为 ${n1},{n2}$，无偏样本方差为 ${s1sq},{s2sq}$。用上尾概率标记分位数，已知 $F_{0.025}({d1},{d2})\\approx{fu}$、$F_{0.025}({d2},{d1})\\approx{fus}$。求 $\\sigma_1^2/\\sigma_2^2$ 的双侧 $95\\%$ 等尾置信区间，端点保留三位小数。",
+      "stem_zh_template": "两独立正态样本的容量为 $\\textstyle {n1},{n2}$，无偏样本方差为 $\\textstyle {s1sq},{s2sq}$。用上尾概率标记分位数，已知 $F_{0.025}({d1},{d2})\\approx{fu}$、$F_{0.025}({d2},{d1})\\approx{fus}$。求 $\\sigma_1^2/\\sigma_2^2$ 的双侧 $95\\%$ 等尾置信区间，端点保留三位小数。",
       "final_answer_template": "[{lo}, {hi}]",
       "final_options": [
         {
@@ -8878,7 +8878,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求总体方差比置信区间的下限，保留三位小数。",
             "action_zh": "样本方差比除以上尾临界值，得 $3/3.5118\\approx0.854$。",
-            "why_zh": "切勿错除 $F_{0.025}(12, 8)\\approx 4.1997$。",
+            "why_zh": "切勿错除 $F_{0.025}(12, 8)\\approx 4.1997$。 上限用到交换自由度后的分位数。",
             "checker": "check_ci_pivot",
             "expected_answer": "$0.854$",
             "distractor_misconceptions": {},
@@ -8896,10 +8896,10 @@
                 "prompt_zh": "紧接着求上限 $U$ 时，应把 $3$ 乘以 $4.1997$ 还是 $3.5118$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘以 $F_{0.025}(12, 8)\\approx 4.1997$（交换自由度后的上分位数）",
+                  "乘以 $4.1997$",
                   "乘以 $3.5118$"
                 ],
-                "sub_expected": "乘以 $F_{0.025}(12, 8)\\approx 4.1997$（交换自由度后的上分位数）",
+                "sub_expected": "乘以 $4.1997$",
                 "sub_checker": "check_closed_choice"
               },
               {

@@ -492,7 +492,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $X_n^2$ 依概率收敛到的常数。",
           "action_zh": "$X_n^2 \\xrightarrow{P} {a}^2$。",
-          "why_zh": "连续映射定理（Slutsky/Mann-Wald）：若 $X_n \\xrightarrow{P} a$ 且 $g$ 在 $a$ 处连续，则 $g(X_n) \\xrightarrow{P} g(a)$（且不需要 $X_n$ 与 $Y_n$ 相互独立）。",
+          "why_zh": "连续映射定理（Slutsky/Mann-Wald）：若 $X_n \\xrightarrow{P} a$ 且 $g$ 在 $a$ 处连续，则 $g(X_n) \\xrightarrow{P} g(a)$（且不需要 $X_n$ 与 $Y_n$ 相互独立）。 依概率收敛的和与积可用连续映射处理，无需额外假设两列随机变量独立。",
           "checker": "check_chebyshev",
           "expected_answer": "({a})**2",
           "distractor_misconceptions": {},
@@ -510,10 +510,10 @@
               "prompt_zh": "使用四则运算保收敛（如 $X_n + Y_n \\xrightarrow{P} a + b,\\ X_n Y_n \\xrightarrow{P} ab$）时，需要要求 $X_n$ 与 $Y_n$ 相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要。（对任意联合分布序列均恒成立）",
+                "不需要",
                 "必须相互独立"
               ],
-              "sub_expected": "不需要。（对任意联合分布序列均恒成立）",
+              "sub_expected": "不需要",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -619,7 +619,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求分子依概率收敛到的常数。",
             "action_zh": "$\\sqrt{4} + 2^2 = 2 + 4 = 6$。",
-            "why_zh": "检查被开方数 $4 > 0$ 与分母 $2 \\neq 0$ 处连续。",
+            "why_zh": "检查被开方数 $4 > 0$ 与分母 $2 \\neq 0$ 处连续。 几乎必然收敛可以推出依概率收敛，反向一般推不出。",
             "checker": "check_chebyshev",
             "expected_answer": "$6$",
             "distractor_misconceptions": {},
@@ -637,10 +637,10 @@
                 "prompt_zh": "依概率收敛 $X_n \\xrightarrow{P} a$ 与几乎必然收敛 $X_n \\xrightarrow{\\text{a.s.}} a$ 谁更强？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "几乎必然收敛更强（a.s. $\\Rightarrow$ 依概率收敛，反之一般不成立）",
+                  "几乎必然收敛更强",
                   "两者完全等价"
                 ],
-                "sub_expected": "几乎必然收敛更强（a.s. $\\Rightarrow$ 依概率收敛，反之一般不成立）",
+                "sub_expected": "几乎必然收敛更强",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -658,7 +658,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "检查分母，再求整个比值的依概率极限。",
             "action_zh": "$6 / 2 = 3$。",
-            "why_zh": "分母极限非零，函数在极限点连续。",
+            "why_zh": "分母极限非零，函数在极限点连续。 倒数函数在零点没有定义，不能直接套用连续映射定理。",
             "checker": "check_chebyshev",
             "expected_answer": "$3$",
             "distractor_misconceptions": {
@@ -680,10 +680,10 @@
                 "prompt_zh": "若 $Y_n \\xrightarrow{P} 0$，还能直接把分母代 $0$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能（$1/y$ 在 $y=0$ 处不连续）",
+                  "不可以",
                   "可以"
                 ],
-                "sub_expected": "绝对不能（$1/y$ 在 $y=0$ 处不连续）",
+                "sub_expected": "不可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2026,7 +2026,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "用大数定律确定样本二阶原点矩的依概率极限。",
           "action_zh": "$\\textstyle {var} + {mu}^2 = {ans}$。",
-          "why_zh": "顺便推出样本方差 $S^2 = \\frac{n}{n-1}(A_2 - \\bar{X}^2) \\xrightarrow{P} E(X^2) - [E(X)]^2 = D(X)$（相合估计）。",
+          "why_zh": "顺便推出样本方差 $S^2 = \\frac{n}{n-1}(A_2 - \\bar{X}^2) \\xrightarrow{P} E(X^2) - [E(X)]^2 = D(X)$（相合估计）。 辛钦大数定律只要求独立同分布且一阶绝对矩有限。",
           "checker": "check_chebyshev",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -2044,14 +2044,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "辛钦大数定律要求总体具备什么矩条件即可保证 $\\bar{X} \\xrightarrow{P} \\mu$？",
-              "prompt_zh": "辛钦大数定律要求总体具备什么矩条件即可保证 $\\bar{X} \\xrightarrow{P} \\mu$？",
+              "text_zh": "在独立同分布的前提下，辛钦大数定律对总体矩的要求是什么？",
+              "prompt_zh": "在独立同分布的前提下，辛钦大数定律对总体矩的要求是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可（不需要方差有限）",
-                "必须方差有限"
+                "$E(|X_1|)<\\infty$ 即可",
+                "还需 $E(X_1^2)<\\infty$"
               ],
-              "sub_expected": "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可（不需要方差有限）",
+              "sub_expected": "$E(|X_1|)<\\infty$ 即可",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4239,7 +4239,7 @@
           "w3": "0.04550"
         }
       ],
-      "stem_zh_template": "某批次 ${n}$ 名乘客体重独立同分布，均值 ${mu}$ 千克、标准差 ${sd}$ 千克。用中心极限定理近似计算总体重超过 ${limit}$ 千克的概率，结果保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
+      "stem_zh_template": "某批次 $\\textstyle {n}$ 名乘客体重独立同分布，均值 $\\textstyle {mu}$ 千克、标准差 $\\textstyle {sd}$ 千克。用中心极限定理近似计算总体重超过 $\\textstyle {limit}$ 千克的概率，结果保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4297,7 +4297,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "对总重量的阈值进行标准化，给出标准化后的数值。",
           "action_zh": "$\\frac{{limit} - ({n})({mu})}{\\sqrt{{n}}({sd})} = {z_val}$。",
-          "why_zh": "求和型 CLT 核心尺度：总均值 $n\\mu$ 随 $n$ 增长，而总标准差 $\\sqrt{n}\\sigma$ 仅随 $\\sqrt{n}$ 增长（总方差 $n\\sigma^2$ 开方）。",
+          "why_zh": "求和型 CLT 核心尺度：总均值 $n\\mu$ 随 $n$ 增长，而总标准差 $\\sqrt{n}\\sigma$ 仅随 $\\sqrt{n}$ 增长（总方差 $n\\sigma^2$ 开方）。 正确分母是 $\\sqrt{n}\\sigma$。分母多乘或少乘 $\\sqrt{n}$，会使商按反方向变化。",
           "checker": "check_clt_scaling",
           "expected_answer": "{z_val}",
           "distractor_misconceptions": {},
@@ -4311,14 +4311,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若错把总标准差写成 $n\\sigma$（漏根号）或单人标准差 $\\sigma$，会犯什么致命尺度错误？",
-              "prompt_zh": "若错把总标准差写成 $n\\sigma$（漏根号）或单人标准差 $\\sigma$，会犯什么致命尺度错误？",
+              "text_zh": "标准化 $n$ 个独立同分布随机变量的和时，若把分母分别写成 $n\\sigma$ 和 $\\sigma$，得到的 $|z|$ 相对正确值怎样变化？",
+              "prompt_zh": "标准化 $n$ 个独立同分布随机变量的和时，若把分母分别写成 $n\\sigma$ 和 $\\sigma$，得到的 $|z|$ 相对正确值怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "漏根号会把 $z$ 错缩 $\\sqrt{n}$ 倍；漏乘 $\\sqrt{n}$ 会把 $z$ 错放大 $\\sqrt{n}$ 倍。",
-                "两者结果相同"
+                "依次缩小和放大 $\\sqrt{n}$ 倍",
+                "依次放大和缩小 $\\sqrt{n}$ 倍"
               ],
-              "sub_expected": "漏根号会把 $z$ 错缩 $\\sqrt{n}$ 倍；漏乘 $\\sqrt{n}$ 会把 $z$ 错放大 $\\sqrt{n}$ 倍。",
+              "sub_expected": "依次缩小和放大 $\\sqrt{n}$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4463,7 +4463,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "标准化后求总长度落在给定区间的近似概率。",
             "action_zh": "总均值为 $480$，标准化区间为 $[-2,2]$，故近似概率为 $2\\Phi(2)-1\\approx 0.9545$。",
-            "why_zh": "区间以总长度期望为中心，须同时去掉两侧尾部。",
+            "why_zh": "区间以总长度期望为中心，须同时去掉两侧尾部。 柯西分布不满足这里要求的有限方差条件。",
             "checker": "check_clt_scaling",
             "expected_answer": "$0.9545$",
             "distractor_misconceptions": {
@@ -4485,10 +4485,10 @@
                 "prompt_zh": "若零件本身服从柯西分布（方差不存在），能否对其求和套用该中心极限定理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能。（林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$）",
+                  "不能",
                   "同样可以套用"
                 ],
-                "sub_expected": "绝对不能。（林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$）",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4561,7 +4561,7 @@
           "w3": "0.8413"
         }
       ],
-      "stem_zh_template": "设 $X_1,X_2,\\ldots$ 独立同分布，均值 ${mu}$，标准差 ${sd}$。求 $\\lim_{n\\to\\infty} P\\!\\left(\\sum_{i=1}^n X_i\\le {mu}n+{c}\\sqrt{n}\\right)$，数值保留四位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
+      "stem_zh_template": "设 $X_1,X_2,\\ldots$ 独立同分布，均值 $\\textstyle {mu}$，标准差 $\\textstyle {sd}$。求 $\\lim_{n\\to\\infty} P\\!\\left(\\sum_{i=1}^n X_i\\le {mu}n+{c}\\sqrt{n}\\right)$，数值保留四位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4658,7 +4658,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求极限概率，保留四位小数。",
           "action_zh": "$\\Phi({z_val}) \\approx {ans}$。",
-          "why_zh": "标准化后的门槛为常数，标准正态分布函数在此连续，所以概率收敛到该点的分布函数值。",
+          "why_zh": "标准化后的门槛为常数，标准正态分布函数在此连续，所以概率收敛到该点的分布函数值。 标准化上界随 $\\sqrt{n}$ 增大并趋于正无穷，相应的累计概率趋于 $1$。",
           "checker": "check_clt_scaling",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -4680,10 +4680,10 @@
               "prompt_zh": "如果把上界改成 $({mu} + 0.01)n$（即偏差是 $O(n)$ 而非 $O(\\sqrt{n})$），则标准化右侧 $0.01\\sqrt{n}/\\sigma \\to +\\infty$，极限为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Phi(+\\infty) = 1$（这也正是大数定律告诉我们的结果）",
+                "$1$",
                 "$0.5$"
               ],
-              "sub_expected": "$\\Phi(+\\infty) = 1$（这也正是大数定律告诉我们的结果）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6470,7 +6470,7 @@
           "p0": 0.2
         }
       ],
-      "stem_zh_template": "某产品次品率为 ${p0}$，独立抽检 ${n}$ 件。直接用样本次品率 $\\hat{p}$ 的正态近似，不作连续性修正，估算 $\\hat{p}$ 超过 ${p_hi}$ 的概率，保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
+      "stem_zh_template": "某产品次品率为 $\\textstyle {p0}$，独立抽检 $\\textstyle {n}$ 件。直接用样本次品率 $\\hat{p}$ 的正态近似，不作连续性修正，估算 $\\hat{p}$ 超过 $\\textstyle {p_hi}$ 的概率，保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6528,7 +6528,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求给定次品率阈值对应的标准化数值。",
           "action_zh": "$z=({p_hi}-{p0})/\\sqrt{{p0}(1-{p0})/{n}}={z_val}$。",
-          "why_zh": "切勿忘记对 $\\frac{p(1-p)}{n}$ 开平方根，也切勿把分子漏乘 $1-p$。",
+          "why_zh": "切勿忘记对 $\\frac{p(1-p)}{n}$ 开平方根，也切勿把分子漏乘 $1-p$。 从总数到比例要除以 $n$，相应的标准误也除以 $n$，标准化结果不变。",
           "checker": "check_clt_scaling",
           "expected_answer": "{z_val}",
           "distractor_misconceptions": {},
@@ -6546,10 +6546,10 @@
               "prompt_zh": "样本比例 $\\hat{p}$ 的标准误 $\\sqrt{\\frac{p(1-p)}{n}}$ 与样本成功总数 $S_n$ 的标准差 $\\sqrt{np(1-p)}$ 之间差了一个什么因子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "差了因子 $n$（$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同）",
+                "差了因子 $n$",
                 "差了因子 $\\sqrt{n}$"
               ],
-              "sub_expected": "差了因子 $n$（$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同）",
+              "sub_expected": "差了因子 $n$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6567,7 +6567,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "估算右尾概率，保留五位小数。",
           "action_zh": "$1 - \\Phi({z_val}) \\approx {ans}$。",
-          "why_zh": "标准正态分布函数给出左侧面积，超出门槛需要取右尾。",
+          "why_zh": "标准正态分布函数给出左侧面积，超出门槛需要取右尾。 把 $p(1-p)$ 写成 $1/4-(p-1/2)^2$，可直接读出最大值。",
           "checker": "check_clt_scaling",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6589,10 +6589,10 @@
               "prompt_zh": "在总体比例 $p$ 未知但需要保守估算最大样本量 $n$ 时，$p(1-p)$ 在 $p \\in [0, 1]$ 上的最大值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/4 = 0.25$（在 $p = 1/2$ 时取到）",
+                "$1/4$",
                 "$1$"
               ],
-              "sub_expected": "$1/4 = 0.25$（在 $p = 1/2$ 时取到）",
+              "sub_expected": "$1/4$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6823,9 +6823,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t06.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "连续化时，用以整数为中心的单位宽度小柱代表相应概率。求下边界相对 ${k}$ 的有符号位移。",
+          "prompt_zh": "连续化时，用以整数为中心的单位宽度小柱代表相应概率。求下边界相对 $\\textstyle {k}$ 的有符号位移。",
           "action_zh": "从中心向左移动半个单位，位移为 $-0.5$。",
-          "why_zh": "包含端点时，应保留该端点的整根小柱。",
+          "why_zh": "包含端点时，应保留该端点的整根小柱。 严格大于整数 $\\textstyle {k}$ 时，要从这一根柱子的右边界开始计算面积。",
           "checker": "check_clt_scaling",
           "expected_answer": "$-0.5$",
           "distractor_misconceptions": {},
@@ -6843,10 +6843,10 @@
               "prompt_zh": "若题目改成严格不等式 $\\{X > {k}\\}$（不包含整数 $\\textstyle {k}$），修正后的连续积分下限应是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k} + 0.5$（向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外）",
+                "$\\textstyle {k} + 0.5$",
                 "$\\textstyle {k} - 0.5$"
               ],
-              "sub_expected": "$\\textstyle {k} + 0.5$（向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外）",
+              "sub_expected": "$\\textstyle {k} + 0.5$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6864,7 +6864,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出 $\\{X \\ge {k}\\}$ 连续性修正后的积分下限。",
           "action_zh": "$\\textstyle {k} - 0.5 = {ans}$。",
-          "why_zh": "切忌把含等号的 $\\ge$ 错加 $0.5$ 丢掉整个 $\\textstyle {k}$ 柱。",
+          "why_zh": "切忌把含等号的 $\\ge$ 错加 $0.5$ 丢掉整个 $\\textstyle {k}$ 柱。 用以该整数为中心、宽度为一的区间近似离散变量的单点概率。",
           "checker": "check_clt_scaling",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6886,10 +6886,10 @@
               "prompt_zh": "同理对单点概率 $P(X = {k})$ 作连续性修正时，应近似为连续正态在哪一区间上的概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$（绝不是 $0$）",
+                "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$",
                 "$P(Y = {k}) = 0$"
               ],
-              "sub_expected": "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$（绝不是 $0$）",
+              "sub_expected": "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6952,7 +6952,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出左端点 $X > 45$（不含 $45$）连续性修正后的下限 $L$。",
             "action_zh": "$45 + 0.5 = 45.5$（排除 $45$ 的柱子 $[44.5, 45.5]$）。",
-            "why_zh": "不含则内缩，含则外扩。",
+            "why_zh": "不含则内缩，含则外扩。 取到 $55$ 时，近似区间需要覆盖到柱子的右边界 $55.5$。",
             "checker": "check_clt_scaling",
             "expected_answer": "$45.5$",
             "distractor_misconceptions": {},
@@ -6970,10 +6970,10 @@
                 "prompt_zh": "右端点 $X \\le 55$（包含 $55$）修正后的上限 $U$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$55 + 0.5 = 55.5$（把 $55$ 的柱子 $[54.5, 55.5]$ 包进去）",
+                  "$55 + 0.5 = 55.5$",
                   "$54.5$"
                 ],
-                "sub_expected": "$55 + 0.5 = 55.5$（把 $55$ 的柱子 $[54.5, 55.5]$ 包进去）",
+                "sub_expected": "$55 + 0.5 = 55.5$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7482,7 +7482,7 @@
           "w3": 98
         }
       ],
-      "stem_zh_template": "独立同分布抽样，总体标准差为 ${sd}$。以正态近似规划样本量，使 $P(|\\bar X-\\mu|\\le {eps})$ 的近似值至少为 $0.95$。采用标准正态上尾概率 $0.025$ 对应的临界值 $1.96$，求这一规划下的最小正整数样本量。",
+      "stem_zh_template": "独立同分布抽样，总体标准差为 $\\textstyle {sd}$。以正态近似规划样本量，使 $P(|\\bar X-\\mu|\\le {eps})$ 的近似值至少为 $0.95$。采用标准正态上尾概率 $0.025$ 对应的临界值 $1.96$，求这一规划下的最小正整数样本量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7681,14 +7681,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果习惯性误套 $z_{0.025}\\approx 1.96$，会多算成 $\\lceil (1.96\\times 4)^2 \\rceil = 62$，原因在于？",
-                "prompt_zh": "如果习惯性误套 $z_{0.025}\\approx 1.96$，会多算成 $\\lceil (1.96\\times 4)^2 \\rceil = 62$，原因在于？",
+                "text_zh": "计算双侧区间的样本量时，若采用临界值 $1.96$，它实际对应哪个置信度？",
+                "prompt_zh": "计算双侧区间的样本量时，若采用临界值 $1.96$，它实际对应哪个置信度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把 $90\\%$ 双侧置信度误按 $95\\%$ 查表了。",
-                  "公式本身需要用 $1.96$"
+                  "使用了 $95\\%$ 双侧临界值",
+                  "使用了 $90\\%$ 双侧临界值"
                 ],
-                "sub_expected": "把 $90\\%$ 双侧置信度误按 $95\\%$ 查表了。",
+                "sub_expected": "使用了 $95\\%$ 双侧临界值",
                 "sub_checker": "check_closed_choice"
               },
               {

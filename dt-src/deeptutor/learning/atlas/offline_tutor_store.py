@@ -401,6 +401,10 @@ def _load_diagrams_v2_subject(subject_id: str) -> dict[str, list[dict[str, Any]]
 def _load_whiteboard_frames_subject(subject_id: str) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for row in _read_subject_shards("whiteboard_frames", subject_id):
+        if row.get("topic_id") == "u_calc.u03.t03":
+            chart = _load_calculus_guidance()["mvt_chart"]
+            if row.get("declarative_micro_chart") == chart["original"]:
+                row = {**row, "declarative_micro_chart": chart["corrected"]}
         single = str(row.get("sub_kc_id") or row.get("kp_id") or row.get("kc_id") or "").strip()
         if single:
             out[single] = row

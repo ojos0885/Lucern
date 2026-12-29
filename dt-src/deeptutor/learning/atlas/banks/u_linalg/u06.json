@@ -494,7 +494,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先计算 $\\alpha = ({a}, {a2}, {a3})^T$ 的欧氏范数 $\\|\\alpha\\| = \\sqrt{{a}^2 + ({a2})^2 + ({a3})^2}$。",
           "action_zh": "$\\|\\alpha\\| = \\sqrt{9\\cdot {a}^2} = 3\\cdot {a} = {norm_a}$。",
-          "why_zh": "向量范数等于各分量平方和的算术平方根（切勿忘记开根号）。",
+          "why_zh": "向量范数等于各分量平方和的算术平方根（切勿忘记开根号）。 内积的结果是一个标量，向量的维数不会传到结果里。",
           "checker": "check_gram_schmidt_step",
           "expected_answer": "{norm_a}",
           "distractor_misconceptions": {},
@@ -512,10 +512,10 @@
               "prompt_zh": "两实向量的标准欧氏内积 $[\\alpha, \\beta] = \\alpha^T \\beta$ 的结果类型是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实数（标量）",
+                "实数",
                 "同维列向量"
               ],
-              "sub_expected": "实数（标量）",
+              "sub_expected": "实数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -660,7 +660,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求夹角余弦并化简。",
             "action_zh": "$\\frac{2}{2\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$（即夹角 $\\pi/4$）。",
-            "why_zh": "有理化分母得 $\\sqrt{2}/2$。",
+            "why_zh": "有理化分母得 $\\sqrt{2}/2$。 两个非零向量的内积为零时，夹角是 $\\pi/2$。",
             "checker": "check_gram_schmidt_step",
             "expected_answer": "$\\frac{\\sqrt{2}}{2}$",
             "distractor_misconceptions": {
@@ -682,10 +682,10 @@
                 "prompt_zh": "若 $\\alpha^T\\beta = 0$，两非零向量满足什么几何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互正交（夹角 $\\pi/2$）",
+                  "相互正交",
                   "相互平行"
                 ],
-                "sub_expected": "相互正交（夹角 $\\pi/2$）",
+                "sub_expected": "相互正交",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2023,7 +2023,7 @@
           "kc_id": "u_linalg.u06.t02.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求线性函数的最大值。",
-          "action_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。",
+          "action_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\textstyle {norm_c}\\cdot{r}={maxv}$。",
           "why_zh": "内积的绝对值至多等于范数之积。要使带符号的内积最大，应让两个非零向量同向。",
           "checker": "check_gram_schmidt_step",
           "expected_answer": "{maxv}",
@@ -2055,8 +2055,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。",
-              "prompt_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。"
+              "text_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\textstyle {norm_c}\\cdot{r}={maxv}$。",
+              "prompt_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\textstyle {norm_c}\\cdot{r}={maxv}$。"
             }
           ]
         }
@@ -3080,7 +3080,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算 $\\alpha^T\\beta_1$。",
           "action_zh": "$[\\alpha, \\beta_1] = {a}(1) + {b}(1) = {dot1}$，且 $[\\beta_1, \\beta_1] = 1^2 + 1^2 = 2$。",
-          "why_zh": "非单位正交基下求坐标必须除以 $[\\beta_i, \\beta_i] = \\|\\beta_i\\|^2$，绝不能只算内积 $[\\alpha, \\beta_i]$。",
+          "why_zh": "非单位正交基下求坐标必须除以 $[\\beta_i, \\beta_i] = \\|\\beta_i\\|^2$，绝不能只算内积 $[\\alpha, \\beta_i]$。 若正交基向量已单位化，平方范数为 $1$，展开系数简化为 $c_i=[\\alpha,\\beta_i]$。",
           "checker": "check_gram_schmidt_step",
           "expected_answer": "{dot1}",
           "distractor_misconceptions": {},
@@ -3098,10 +3098,10 @@
               "prompt_zh": "在标准正交基（既正交又单位化）下，坐标公式的分母 $[\\beta_i, \\beta_i]$ 恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（此时对每个待展开向量都有 $c_i=[\\alpha,\\beta_i]$）",
+                "$1$",
                 "$2$"
               ],
-              "sub_expected": "$1$（此时对每个待展开向量都有 $c_i=[\\alpha,\\beta_i]$）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5919,7 +5919,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将所得 $\\beta_3$ 沿原方向单位化，写出 $\\eta_3$ 的坐标四元组。",
             "action_zh": "$(0, 0, 1, 0)$。",
-            "why_zh": "满足 $\\|\\eta_3\\|=1$ 且与 $\\beta_1, \\beta_2$ 两两正交。",
+            "why_zh": "满足 $\\|\\eta_3\\|=1$ 且与 $\\beta_1, \\beta_2$ 两两正交。 每次都只减去已有向量的线性组合，反向加回去也能还原原向量。",
             "checker": "check_matmul_dims",
             "expected_answer": "$(0, 0, 1, 0)$",
             "distractor_misconceptions": {
@@ -5941,10 +5941,10 @@
                 "prompt_zh": "施密特规范正交化会改变原向量组所张成的子空间 $\\operatorname{span}\\{\\alpha_1,\\alpha_2,\\alpha_3\\}$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
-                  "会缩小子空间维数"
+                  "张成的子空间不变",
+                  "张成的子空间变小"
                 ],
-                "sub_expected": "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
+                "sub_expected": "张成的子空间不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7333,26 +7333,26 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "三阶实正交矩阵的前两列为 $q_1=(1,2,1)^T/\\sqrt6,\\ q_2=(1,0,-1)^T/\\sqrt2$。不另行规定行列式的符号。第三列 $q_3$ 的全部可能取值是哪一项？",
-        "expected_answer": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
-        "final_answer": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
+        "expected_answer": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
+        "final_answer": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
         "action_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。",
         "why_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。",
         "final_options": [
           {
             "key": "A",
-            "text": "$\\frac1{\\sqrt3}(1,1,1)^T$",
+            "text": "$\\frac{1}{\\sqrt3}(1,1,1)^T$",
             "misconception_code": "ul_orthog_vec_norm_not_unit",
             "is_correct": "false"
           },
           {
             "key": "B",
-            "text": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
+            "text": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
             "misconception_code": "",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "$\\frac1{\\sqrt2}(0,1,-1)^T$",
+            "text": "$\\frac{1}{\\sqrt2}(0,1,-1)^T$",
             "misconception_code": "ul_rank_nullity_miss",
             "is_correct": "false"
           },
@@ -7446,9 +7446,9 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$\\frac1{\\sqrt3}(1,1,1)^T$",
-              "B": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
-              "C": "$\\frac1{\\sqrt2}(0,1,-1)^T$",
+              "A": "$\\frac{1}{\\sqrt3}(1,1,1)^T$",
+              "B": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
+              "C": "$\\frac{1}{\\sqrt2}(0,1,-1)^T$",
               "D": "$(1,-1,1)^T$"
             },
             "distractor_misconceptions": {
@@ -7477,7 +7477,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。 对应结论为“$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$”。"
+                "prompt_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。 对应结论为“$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$”。"
               }
             ]
           }
@@ -11211,7 +11211,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "代入第一行 $\\hat{x}_1 + \\hat{x}_2 = {a}$ 求出 $\\hat{x}_1$，写出最小二乘解元组 $(\\hat{x}_1, \\hat{x}_2)$。",
           "action_zh": "$\\hat{x}_1 = {a} - {x2} = {x1}$，故 $\\hat{x} = ({x1}, {x2})$。",
-          "why_zh": "上三角回代只需两步即可出解。",
+          "why_zh": "上三角回代只需两步即可出解。 列满秩时，任意非零 $x$ 都满足 $x^T A^T A x=\\|Ax\\|^2>0$。",
           "checker": "check_matmul_dims",
           "expected_answer": "({x1}, {x2})",
           "distractor_misconceptions": {
@@ -11233,10 +11233,10 @@
               "prompt_zh": "正规方程 $A^T A\\hat{x} = A^T b$ 有唯一最小二乘解的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+                "$A$ 列满秩",
                 "$A$ 必须是方阵"
               ],
-              "sub_expected": "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+              "sub_expected": "$A$ 列满秩",
               "sub_checker": "check_closed_choice"
             },
             {
