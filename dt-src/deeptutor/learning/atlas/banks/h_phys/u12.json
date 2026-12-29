@@ -5773,7 +5773,7 @@
               }
             ],
             "quantity_kind": "temp_diff",
-            "enforce_target_unit": false,
+            "enforce_target_unit": true,
             "unit_suffix": "K"
           },
           {

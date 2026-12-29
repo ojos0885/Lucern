@@ -1501,7 +1501,7 @@
           "action_zh": "$L={L0}+{n}\\times 0.02={L0}+{vernier_mm}={ans_mm}$ mm。",
           "why_zh": "主尺读出整毫米，游标部分用格数乘分度值，二者相加。",
           "checker": "check_instrument_reading",
-          "enforce_target_unit": false,
+          "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "mm",
           "expected_answer": "{ans_mm}",
