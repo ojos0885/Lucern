@@ -2218,7 +2218,7 @@
             3
           ]
         },
-        "constraint": "l1 < l2 and l1 + l2 != d1",
+        "constraint": "l1 < l2",
         "derived": {
           "d2": "l1 + l2 - d1",
           "detv": "l1 * l2",
@@ -5588,7 +5588,7 @@
             4
           ]
         },
-        "constraint": "a > b and a*b != a + b + 1",
+        "constraint": "a != b and a*b != a+b+1",
         "derived": {
           "x_val": "a + b - 1",
           "w1": "a + b + 1",
@@ -12690,7 +12690,7 @@
             2
           ]
         },
-        "constraint": "a < b and c >= 1 and a*b + c != a + b + 2*c and a*b + c != (a - c)*(b - c)",
+        "constraint": "a < b and c >= 1 and a*b + c != (a - c)*(b - c)",
         "derived": {
           "s_sum": "-(a + b)",
           "p_prod": "a * b",

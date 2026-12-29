@@ -1516,7 +1516,7 @@
             3
           ]
         },
-        "constraint": "n > r + 1 and n != 2*r",
+        "constraint": "n > r and n != 2*r",
         "derived": {
           "dim": "n - r",
           "w1": "r",

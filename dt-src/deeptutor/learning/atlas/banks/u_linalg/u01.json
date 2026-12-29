@@ -433,7 +433,7 @@
             5
           ]
         },
-        "constraint": "a*d != b*c and a*d != 2*b*c and b*c != 0 and a*d - b*c != a*b - c*d and b*c - a*d != a*b - c*d and a*d + b*c != a*b - c*d",
+        "constraint": "a*d != b*c and b*c != 0 and a*d > 1",
         "derived": {
           "detv": "a*d - b*c",
           "w1": "a*d + b*c",

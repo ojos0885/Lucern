@@ -1822,7 +1822,7 @@
             3
           ]
         },
-        "constraint": "a >= 1 and b >= 2 and a*b != a + b",
+        "constraint": "a >= 1 and b >= 2",
         "derived": {
           "c12": "2 * a * b",
           "half": "a * b",
@@ -3808,7 +3808,7 @@
             2
           ]
         },
-        "constraint": "a >= 2 and b >= 1 and a != b and a + 2*b != a*b and a + b != a*b and a - 2*b != a*b",
+        "constraint": "a >= 2 and b >= 1 and a != b",
         "derived": {
           "l1": "a + b",
           "l2": "a - b",
@@ -4117,7 +4117,7 @@
             2
           ]
         },
-        "constraint": "a > l2 and a < l1 and l1 + l2 - a != l1 - l2 and l1*l2 - a != l1 + l2 - a and l1*l2 - a != l1 - l2 and l1*l2 - a != l1 + l2 + a",
+        "constraint": "l2 < a < l1 and l1*l2 != l1 + l2 and l1*l2 - a != l1 + l2 + a",
         "derived": {
           "c_val": "l1 + l2 - a",
           "w1": "l1 * l2 - a",
