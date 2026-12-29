@@ -7966,7 +7966,17 @@ def test_senior_edition_combined_problems(edition):
         assert early["volume_id"] == later["volume_id"]
         assert early["position_index"] < later["position_index"]
         assert chapter in later["chapter_title_zh"]
-        assert re.search(model + "[^，。]*" + chapter, early["section_title_zh"])
+        label = early["section_title_zh"]
+        if task.startswith("u05.t07."):
+            # The two prerequisites share one section. Tie each chapter
+            # number directly to its model, including the order.
+            assert label.startswith("先修·")
+            pairs = label.removeprefix("先修·").split()
+            assert len(pairs) == 2
+            index = {"u05.t07.s1": 0, "u05.t07.s2": 1}[task]
+            assert pairs[index] == chapter.removeprefix("第") + model
+        else:
+            assert re.search(model + "[^，。]*" + chapter, label)
     photon = _edition_location(H, edition, "u13.t05.s4")
     metal = _edition_location(H, edition, "u13.t02.s1")
     assert photon["position_index"] < metal["position_index"]
@@ -8058,6 +8068,245 @@ def test_senior_mobile_edition_reading_order(edition):
     ]:
         title = _edition_topic_label(H, edition, topic)
         assert _leading_label(title, cue), (edition, topic, title)
+
+
+def _navigation_name(subject, code):
+    key = f"{subject}.u{code[:2]}.t{code[2:4]}.s{code[4:]}"
+    return get_atlas_registry().get_kc(key).name_zh
+
+
+@pytest.mark.parametrize(
+    "subject, codes",
+    [
+        (J, "01032 04082 05012 05032 06042 07122 08093 08111 09061 10032 11011 12062"),
+        (H, "02083 03032 05021 05042 06042 07031 07112 08012 08052 08062 09081 10012 10031 11072"),
+    ],
+)
+def test_physics_navigation_titles_avoid_unbreakable_equations(subject, codes):
+    # These labels intersected the learn button in the edition list. A
+    # short symbol is harmless. A whole equation can be wider than the
+    # remaining column. Recheck actual layout separately with the browser.
+    for code in codes.split():
+        title = _navigation_name(subject, code)
+        assert not re.search(r"\$[^$]{4,}\$", title), (code, title)
+
+
+@pytest.mark.parametrize(
+    "code,concept,spoiler",
+    [
+        ("02012", "传播", "真空不能"),
+        ("02042", "信息", "探伤"),
+        ("03021", "熔化", "熔化吸热"),
+        ("03052", "沸腾", "吸热温度不变"),
+        ("03073", "干冰", "先升华"),
+        ("04072", "凹透镜", "平行过焦"),
+        ("04102", "遮挡", "完整但变暗"),
+        ("04121", "显微镜", "物镜投影仪"),
+        ("05062", "挂壁", "偏大"),
+        ("06034", "测力计", "示数仍为"),
+        ("07042", "压强", "同深各向相等"),
+        ("07111", "排水量", "吃水变浅"),
+        ("07122", "浮冰", "下降|不变|上升"),
+        ("07132", "密度计", "细吸管"),
+        ("08091", "动滑轮", "省半力"),
+        ("09032", "比热容", "升温慢者"),
+        ("09061", "汽油机", "机→内|内→机"),
+        ("10032", "电流表", "0[.]02"),
+        ("10052", "电压表", "0[.]5"),
+        ("10053", "误串联", "灯不亮"),
+        ("10112", "多次测量", "禁止求平均"),
+        ("11071", "电热器", "小为高温挡"),
+        ("12041", "通电导体", "同反"),
+        ("12053", "感应电流", "同反"),
+    ],
+)
+def test_junior_navigation_identifies_the_task_without_giving_the_conclusion(
+    code, concept, spoiler
+):
+    title = _navigation_name(J, code)
+    assert concept in title and not re.search(spoiler, title), title
+
+
+def test_ice_transfer_has_three_distinct_displacement_calculations():
+    row = bank(J)[J + ".u07.t12.s2"]
+    title = _navigation_name(J, "07122")
+    assert "夹物" in title and "盐水" in title
+    # Constant density, no overflow or evaporation. Terms are in grams
+    # and cubic centimetres. Floating wood continues to displace its mass
+    # of water, a stone now displaces its own smaller volume.
+    ice, load, water, wood, rock = 180, 12, Fraction(1), Fraction(3, 5), Fraction(3)
+    assert wood < water < rock
+    pure = ice / water
+    before = (ice + load) / water
+    assert pure + load / water == before
+    assert pure + load / rock < before
+    assert pure > ice / Fraction(5, 4)
+    first, last = row["unseen_transfer"]["steps"]
+    assert "不变" in _response(first) and "下降" in _response(last)
+
+
+def test_household_fault_selection_keeps_open_short_and_underdetermined_cases():
+    kid = J + ".u11.t11.s2"
+    title = _navigation_name(J, "11112")
+    assert "故障" in title and "保护" in title and "中性线断路" not in title
+    source = bank(J)[kid]
+    observed = set()
+    for i, row, params in _cases(source):
+        if i < 0:
+            assert "完好" in _response(row["steps"][0])
+            assert "乙断路" in _response(row["steps"][1])
+            continue
+        stem = row["stem_zh_template"]
+        assert "仿真" in stem and "专业人员" in stem
+        if "两孔相对地均接近火线电位" in stem:
+            rule, reason, topics, keys = (
+                "进户零线断路",
+                "几乎没有电压",
+                ("对地", "灯灭"),
+                ("按顺序相减", "不能"),
+            )
+        elif "开关进线端为火线电位" in stem:
+            rule, reason, topics, keys = "开关处断路", "开关两端", ("导线", "触点"), ("相同", "零")
+        elif "校验灯" in stem:
+            rule, reason, topics, keys = (
+                "被短路",
+                "承担全部电压",
+                ("串联", "节点|连通"),
+                ("相等", "当作同一节点"),
+            )
+        else:
+            assert "双极开关" in stem and "保护动作" in stem
+            rule, reason, topics, keys = (
+                "不足以细分",
+                "隔离",
+                ("双极", "电位"),
+                ("两组", "保持不变"),
+            )
+        assert reason in _response(row["steps"][0])
+        assert rule in _response(row["steps"][1])
+        observed.add(rule)
+        for step, topic, key in zip(row["steps"], topics, keys, strict=True):
+            clue, question, worked = step["hints"]
+            assert re.search(topic, question["prompt_zh"])
+            assert question["sub_expected"] == key
+            assert len(set(question["sub_options"])) == 2 and key in question["sub_options"]
+            answer = _response(step)
+            assert answer in worked["prompt_zh"]
+            for prompt in (clue, question):
+                assert not any(t in prompt["prompt_zh"] for t in (answer, rule, "{help"))
+    assert len(observed) == 4
+
+
+@pytest.mark.parametrize(
+    "code,concept,spoiler",
+    [
+        ("01023", "速率", "仍可加速"),
+        ("01092", "路程", "有向面积求总位移、路程"),
+        ("02102", "平衡", "垂直条件"),
+        ("03093", "传送带", "再反向加速"),
+        ("04083", "支持力", "失重|超重"),
+        ("06042", "电势能", "高电势低势能"),
+        ("07031", "改装", "串联分压"),
+        ("07112", "电桥", "R_1 R_4"),
+        ("08011", "动量", "动量的矢量性"),
+        ("09041", "质点", "在平衡位置附近振动"),
+        ("10022", "功率", "功率为零"),
+        ("10082", "电动势", "阻碍磁通量变化"),
+    ],
+)
+def test_senior_navigation_identifies_the_task_without_giving_the_conclusion(
+    code, concept, spoiler
+):
+    title = _navigation_name(H, code)
+    assert concept in title and not re.search(spoiler, title), title
+
+
+def test_signed_emf_and_current_direction_are_both_reached_under_lenz():
+    kid = H + ".u10.t08.s2"
+    label = _navigation_name(H, "10082")
+    assert all(term in label for term in ("磁通量", "楞次", "电动势"))
+    lesson = bank(H)[kid]["steps"][1]["hints"][1]
+    assert all(term in lesson["prompt_zh"] for term in ("闭合", "向里", "减小"))
+    assert lesson["sub_expected"] == "顺时针"
+    # Normal towards reader, positive winding CCW. Flux per turn in Wb.
+    variants = [row["spec"] for row in records(H, "variants") if row["sub_kc_id"] == kid]
+    (signed,) = [
+        v["unseen_transfer"] for v in variants if "向外为正法线" in v["unseen_transfer"]["stem_zh"]
+    ]
+    flux, emf = signed["steps"]
+    change = Fraction(1, 10) * (Fraction(1, 5) - Fraction(-1, 5))
+    value = -20 * change / Fraction(2, 5)
+    assert value == -2
+    for step, correct in [(flux, change), (emf, value)]:
+        assert _grade(step, H, str(float(correct))).is_correct
+        assert not _grade(step, H, str(float(-correct))).is_correct
+
+
+@pytest.mark.parametrize("edition", ["huke_2019", "luke_2019", "pep_2019"])
+def test_mobile_edition_section_references_keep_both_links(edition):
+    if edition == "pep_2019":
+        first = _edition_location(H, edition, "u10.t07.s1")
+        assert first["volume_id"] == "selective_2"
+        assert first["chapter_id"] == "ch02" and first["section_id"] == "s01"
+        title = first["section_title_zh"]
+        assert title == "2.1-2.2磁通量·必修三13.2-13.3"
+    else:
+        first = _edition_location(H, edition, "u05.t07.s1")
+        assert first["volume_id"] == "compulsory_2"
+        assert first["chapter_id"] == ("ch03" if edition == "huke_2019" else "ch01")
+        assert first["section_id"] == "s07"
+        title = first["section_title_zh"]
+        assert title == "先修·2章速度投影 3章定轴转动"
+    # These three sections have just three KCs and each KC must carry
+    # both cross-references in the real edition locator.
+    for num in [2, 3]:
+        suffix = ("u10.t07.s" if edition == "pep_2019" else "u05.t07.s") + str(num)
+        assert _edition_location(H, edition, suffix)["section_title_zh"] == title
+
+
+# With a 183 CSS px column, the previous long prefix left the last
+# character at the ellipsis boundary on 42 sections in three editions.
+# Pin the chapter reference, scope and model independently of internal
+# chapter IDs. The Shanghai and Shandong chapter numbers can differ.
+@pytest.mark.parametrize(
+    "topic,shandong,shanghai,model",
+    [
+        ("0104", 2, 2, "小车测速与逐差法"),
+        ("0202", 3, 3, "胡克定律与弹簧组"),
+        ("0209", 4, 3, "绳、杆与滑轮约束"),
+        ("0309", 5, 4, "传送带与相对滑程"),
+        ("0310", 5, 4, "叠放物块滑动临界"),
+        ("0401", 2, 2, "分运动与绳杆约束"),
+        ("0601", 1, 1, "电荷守恒与库仑力"),
+        ("0602", 1, 2, "场强叠加与对称性"),
+        ("0703", 3, 3, "串并联与电表改装"),
+        ("0709", 4, 4, "电源输出与电容器"),
+        ("0903", 2, 2, "单摆与重力加速度"),
+        ("0911", 5, 4, "干涉、衍射与偏振"),
+        ("1001", 1, 1, "安培力与有效长度"),
+        ("1004", 1, 1, "有界磁场首次出界"),
+        ("1013", 2, 2, "双杆与电容器电路"),
+        ("1103", 3, 3, "非正弦波的有效值"),
+        ("1105", 3, 3, "理想变压器的功率"),
+        ("1206", 1, 2, "充放气与活塞联动"),
+        ("1302", 6, 6, "光电效应与遏止电压"),
+        ("1304", 4, 5, "粒子散射与原子核"),
+    ],
+)
+def test_senior_compact_chapter_coordinates(topic, shandong, shanghai, model):
+    for edition, chapter in [("luke_2019", shandong), ("huke_2019", shanghai)]:
+        title = _edition_topic_label(H, edition, topic)
+        scope = "综合" if topic == "1302" else "含拓展"
+        assert title == f"{chapter}章 {scope} · {model}", (edition, topic, title)
+
+
+def test_senior_compact_chapter_flux():
+    assert _edition_topic_label(H, "huke_2019", "0712") == "5章 含拓展 · 磁通量与电磁感应"
+
+
+def test_senior_compact_chapter_energy():
+    # These are two discrete links, not the entire interval 8.2–8.4.
+    assert _edition_topic_label(H, "pep_2019", "0503") == "§8.2、8.4 重力势能与弹性势能"
 
 
 @pytest.mark.parametrize(
