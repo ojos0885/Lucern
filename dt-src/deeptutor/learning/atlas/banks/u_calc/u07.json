@@ -12389,7 +12389,7 @@
         {
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "uc_antideriv_abs_ln_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text": "{w3}",
@@ -12414,7 +12414,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "uc_antideriv_abs_ln_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -12475,7 +12475,7 @@
           "expected_answer": "{r_sum}",
           "distractor_misconceptions": {
             "{w1}": "uc_ode_euler_sub",
-            "{w2}": "uc_antideriv_abs_ln_miss",
+            "{w2}": "formula_misapplied",
             "{w3}": "uc_ode_char_root_mult"
           },
           "hints": [
@@ -12542,7 +12542,7 @@
           {
             "text": "$2e^2$",
             "is_correct": "false",
-            "misconception_code": "uc_antideriv_abs_ln_miss"
+            "misconception_code": "formula_misapplied"
           },
           {
             "text": "$4e^2$",
@@ -12602,7 +12602,7 @@
             "expected_answer": "$3e^2$",
             "distractor_misconceptions": {
               "$e^2$": "uc_ode_euler_sub",
-              "$2e^2$": "uc_antideriv_abs_ln_miss",
+              "$2e^2$": "formula_misapplied",
               "$4e^2$": "uc_ode_char_root_mult"
             },
             "hints": [

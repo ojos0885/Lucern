@@ -3469,7 +3469,7 @@
         {
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text": "{w3}",
@@ -3494,7 +3494,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -3555,7 +3555,7 @@
           "expected_answer": "{val}",
           "distractor_misconceptions": {
             "{w1}": "uc_quotient_rule_sign_denom",
-            "{w2}": "trig_function_swap",
+            "{w2}": "formula_misapplied",
             "{w3}": "coefficient_dropped"
           },
           "hints": [
@@ -3627,7 +3627,7 @@
           {
             "text": "$-24$",
             "is_correct": "false",
-            "misconception_code": "trig_function_swap"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -3683,7 +3683,7 @@
             "distractor_misconceptions": {
               "$6$": "uc_quotient_rule_sign_denom",
               "$0$": "coefficient_dropped",
-              "$-24$": "trig_function_swap"
+              "$-24$": "formula_misapplied"
             },
             "hints": [
               {
@@ -5762,7 +5762,7 @@
         {
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5788,7 +5788,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "steps": [
@@ -5844,7 +5844,7 @@
           "distractor_misconceptions": {
             "{w1}": "uc_inv_func_deriv_var_swap",
             "{w2}": "chain_rule_missing_inner",
-            "{w3}": "trig_function_swap"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5915,7 +5915,7 @@
           {
             "text": "$-1/2$",
             "is_correct": "false",
-            "misconception_code": "trig_function_swap"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -5971,7 +5971,7 @@
             "distractor_misconceptions": {
               "$2$": "uc_inv_func_deriv_var_swap",
               "$1/(1+e)$": "chain_rule_missing_inner",
-              "$-1/2$": "trig_function_swap"
+              "$-1/2$": "formula_misapplied"
             },
             "hints": [
               {
