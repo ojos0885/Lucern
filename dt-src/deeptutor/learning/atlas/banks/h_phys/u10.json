@@ -3339,7 +3339,8 @@
             "distractor_misconceptions": {
               "24": "domain_boundary_omitted",
               "3": "formula_misapplied",
-              "8.48528": "hp_e_particle_parabola_err"
+              "8.48528": "hp_e_particle_parabola_err",
+              "6": "hp_mag_circle_center_geom_err"
             },
             "hints": [
               {
@@ -6780,7 +6781,9 @@
           "s1_w3": "round(10 / (n_coeff * 1e22 * 1.6e-19), 6)",
           "w1": "round((I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)), 4)",
           "w2": "round((2 * I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)) * 1000, 4)",
-          "w3": "round((0.5 * I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)) * 1000, 4)"
+          "w3": "round((0.5 * I * B / (n_coeff * 1e22 * 1.6e-19 * d_mm * 1e-3)) * 1000, 4)",
+          "s1_pair": "1 / (3200 * n_coeff)",
+          "s1_twice": "1 / (800 * n_coeff)"
         }
       },
       "stem_zh_template": "理想单一载流子模型中，霍尔片沿磁场方向厚 {d_mm} mm，载流子浓度 $n={n_coeff}\\times10^{22}$ m⁻³，电荷量绝对值按 $1.6\\times10^{-19}$ C 计算。板内电流 {I} A，垂直板面的匀强磁场 {B} T。通过霍尔系数的绝对值求横向霍尔电压的大小。",
@@ -6802,7 +6805,9 @@
           "distractor_misconceptions": {
             "{s1_w1}": "hp_vector_sign_unassigned",
             "{s1_w2}": "formula_misapplied",
-            "{s1_w3}": "hp_dim_homogeneity_exp_err"
+            "{s1_w3}": "hp_dim_homogeneity_exp_err",
+            "{s1_pair}": "formula_misapplied",
+            "{s1_twice}": "formula_misapplied"
           },
           "hints": [
             {
@@ -6845,7 +6850,7 @@
           "distractor_misconceptions": {
             "{w1}": "hp_dim_homogeneity_exp_err",
             "{w2}": "formula_misapplied",
-            "{w3}": "hp_ampere_lhr_angle_err"
+            "{w3}": "hp_efield_u_ed_proj_err"
           },
           "hints": [
             {
@@ -6908,7 +6913,8 @@
             "expected_answer": "200",
             "distractor_misconceptions": {
               "0.2": "hp_dim_homogeneity_exp_err",
-              "100": "hp_ampere_lhr_angle_err"
+              "100": "hp_efield_u_ed_proj_err",
+              "400": "formula_misapplied"
             },
             "hints": [
               {
@@ -6951,7 +6957,9 @@
             "distractor_misconceptions": {
               "200": "hp_vector_sign_unassigned",
               "0": "hp_coulomb_field_dir_err",
-              "-0.2": "hp_dim_homogeneity_exp_err"
+              "-0.2": "hp_dim_homogeneity_exp_err",
+              "-100": "formula_misapplied",
+              "-400": "formula_misapplied"
             },
             "hints": [
               {
