@@ -22,7 +22,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "声音的产生、介质传播与声速规律",
+              "title_zh": "声音的产生、传播与声速（铁管传声的时差题可学完第五章再做）",
               "topic_ids": [
                 "j_phys.u02.t01"
               ],
@@ -82,7 +82,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "回声测距与不同介质中的传播时间",
+              "title_zh": "回声测距与传播时间（行车回声与双脉冲测速题可学完第五章再做）",
               "topic_ids": [
                 "j_phys.u02.t05"
               ],
@@ -97,7 +97,7 @@
         },
         {
           "chapter_id": "ch03",
-          "title_zh": "第二章 光现象与第三章的折射",
+          "title_zh": "第二章 光现象（含第三章首节）",
           "sections": [
             {
               "section_id": "s06",
@@ -113,7 +113,7 @@
             },
             {
               "section_id": "s01",
-              "title_zh": "光的直线传播、光速与小孔成像",
+              "title_zh": "光的直线传播、光速与小孔成像（测距题先学第五章的速度）",
               "topic_ids": [
                 "j_phys.u04.t01"
               ],
@@ -125,7 +125,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "探究平面镜成像特点与对称作图",
+              "title_zh": "探究平面镜成像与对称作图（反推光路先学光的反射）",
               "topic_ids": [
                 "j_phys.u04.t04"
               ],
@@ -163,7 +163,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "折射光路和水中物体的视深",
+              "title_zh": "第三章 · 光的折射和水中物体的视深",
               "topic_ids": [
                 "j_phys.u04.t05"
               ],
@@ -177,7 +177,7 @@
         },
         {
           "chapter_id": "ch04",
-          "title_zh": "第三章 透镜及其应用",
+          "title_zh": "第三章 光的折射 透镜（续）",
           "sections": [
             {
               "section_id": "s01",
@@ -627,7 +627,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "摩擦力的产生、方向判别与静摩擦平衡求解",
+              "title_zh": "摩擦力的产生与方向（计算静摩擦力先学第八章的二力平衡）",
               "topic_ids": [
                 "j_phys.u06.t09"
               ],
@@ -1033,7 +1033,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "分子运动与内能（衔接八年级微观物质专题）",
+              "title_zh": "分子运动与内能（衔接八下第十章的分子模型）",
               "topic_ids": [
                 "j_phys.u09.t01"
               ],
@@ -1137,7 +1137,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "电荷、电路与电流方向（衔接八年级静电现象）",
+              "title_zh": "电荷、电路与电流方向（衔接八下第十章的静电现象）",
               "topic_ids": [
                 "j_phys.u10.t01"
               ],
@@ -1305,7 +1305,7 @@
       "chapters": [
         {
           "chapter_id": "ch15",
-          "title_zh": "电功、电热与家庭用电",
+          "title_zh": "第十五章 电功和电热（含家庭电路与安全用电）",
           "sections": [
             {
               "section_id": "s01",
@@ -1446,7 +1446,7 @@
         },
         {
           "chapter_id": "ch16",
-          "title_zh": "电磁转换、信息与能源",
+          "title_zh": "第十六至十八章 电和磁、电磁波与现代通信、能源与可持续发展",
           "sections": [
             {
               "section_id": "s01",
@@ -1512,7 +1512,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "电磁波、真空中的传播速度与通信",
+              "title_zh": "第十七章 · 电磁波、真空中的传播速度与通信",
               "topic_ids": [
                 "j_phys.u12.t06"
               ],
@@ -1524,7 +1524,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "能源分类、核能与节约能源的方案",
+              "title_zh": "第十八章 · 能源分类、核能与节约能源的方案",
               "topic_ids": [
                 "j_phys.u12.t07"
               ],
