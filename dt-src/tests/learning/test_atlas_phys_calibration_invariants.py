@@ -7615,6 +7615,158 @@ def test_loaded_generator_zero_emf_option_has_no_high_terminal():
     assert n == 8
 
 
+@pytest.mark.parametrize("subject,hard,soft", [(J, 16, 3), (H, 33, 7)])
+def test_subject_bridge_text_distinguishes_all_destinations(subject, hard, soft):
+    from deeptutor.learning.atlas.bridge_resolver import check_bridge_topology
+
+    reg = get_atlas_registry()
+    edges = []
+    for node in reg.iter_subject_kcs(subject):
+        source = node.atlas_kc_id
+        seen = {}
+        expected = {
+            (target, kind)
+            for items, kind in [
+                (node.prerequisite_ids, "hard_prereq"),
+                (node.soft_reference_ids, "soft_reference"),
+            ]
+            for target in items
+            if not target.startswith(subject + ".")
+        }
+        for link in node.cross_subject_bridges:
+            target = reg.get_kc(link.target_kc_id)
+            assert target.subject_id == link.target_subject != subject
+            assert link.source_kc_id == source and link.status == "resolved_v2"
+            # ThreeColPrerequisiteTree groups buttons by these two labels.
+            label = (reg.get_subject_or_none(target.subject_id).name_zh, link.concept_zh.strip())
+            assert label[1] and label not in seen, (source, label, seen, link.target_kc_id)
+            seen[label] = (link.target_kc_id, link.relation)
+            edges.append(link)
+        assert set(seen.values()) == expected, source
+    assert Counter(x.relation for x in edges) == {"hard_prereq": hard, "soft_reference": soft}
+    assert check_bridge_topology(edges, registry=reg)["ok"]
+
+
+def _relation(src, dst):
+    kc = get_atlas_registry().get_kc(src)
+    (item,) = [x for x in kc.cross_subject_bridges if x.target_kc_id == dst]
+    return item.concept_zh
+
+
+def test_motion_bridges_separate_average_speed_from_mean_velocity():
+    # Walk 30 m out in 6 s and 30 m back in 10 s.
+    lengths = (30, 30)
+    times = (6, 10)
+    speed = Fraction(sum(lengths), sum(times))
+    velocity = Fraction(lengths[0] - lengths[1], sum(times))
+    assert velocity == 0 and speed == Fraction(15, 4)
+    assert speed != (Fraction(30, 6) + Fraction(30, 10)) / 2
+    text = _relation(H + ".u01.t02.s1", J + ".u01.t05.s2")
+    assert re.search("平均速度.{0,3}位移.{0,4}总时间", text)
+    assert re.search("平均速率.{0,3}总路程.{0,4}总时间", text)
+    diagram = _relation(J + ".u01.t04.s2", "j_math.u04.t06.s2")
+    assert "斜率" in diagram and "面积" in diagram
+    junior = _relation(J + ".u01.t05.s2", "j_math.u01.t07.s2")
+    assert "总路程" in junior and "总时间" in junior
+
+
+def test_force_bridges_separate_inertia_work_rate_and_lever_arms():
+    lever = _relation(J + ".u08.t07.s2", "j_math.u01.t11.s2")
+    arm = _relation(J + ".u08.t05.s2", "j_math.u14.t01.s2")
+    assert "平衡" in lever and "效率" not in lever
+    assert "垂直" in arm and "作用线" in arm
+    mass = _relation(H + ".u03.t01.s1", J + ".u06.t07.s2")
+    assert "惯性不变" in mass
+    power = _relation(H + ".u05.t02.s1", J + ".u08.t02.s2")
+    assert "快慢" in power and "平均" in power and "瞬时" in power
+    # A nonzero force perpendicular to the instantaneous velocity has zero power.
+    assert sum(f * v for f, v in zip((0, 10), (3, 0), strict=True)) == 0
+    rate = _relation(H + ".u10.t08.s2", J + ".u12.t05.s1")
+    assert "磁通量变化" in rate and "阻碍" in rate
+
+
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_kc_titles_agree_in_the_bank_cards_and_primary_figures(subject):
+    reg = get_atlas_registry()
+    titles = {kc.atlas_kc_id: kc.name_zh for kc in reg.iter_subject_kcs(subject)}
+    assert titles == {key: r["name_zh"] for key, r in bank(subject).items()}
+    assert titles == {r["sub_kc_id"]: r["name_zh"] for r in records(subject, "feynman")}
+    for r in records(subject, "diagrams_v2"):
+        if r["source"] == "banks_main":
+            assert r["name_zh"] == titles[r["sub_kc_id"]]
+    if subject == H:
+        for row in records(H, "variants"):
+            assert row["spec"]["name_zh"] == titles[row["sub_kc_id"]]
+
+
+def test_beaker_mass_intercept_and_density_slope_have_different_units():
+    entry = bank(J)[J + ".u05.t04.s2"]
+    assert "质量" in entry["name_zh"] and "自重" not in entry["name_zh"]
+    cases = 0
+    for i, row, p in _cases(entry):
+        if i < 0:
+            continue
+        intercept, volume, total = (Fraction(str(p[k])) for k in ("m_cup", "V_cm3", "m_tot"))
+        assert 0 < intercept < total and volume > 0
+        mass, density = row["steps"]
+        rho = Fraction(_response(density))
+        assert mass["unit_suffix"] == "g" and density["unit_suffix"] == "kg/m^3"
+        assert Fraction(_response(mass)) == total - intercept
+        # Check the line in grams and cubic centimetres via the SI slope.
+        assert intercept + rho * volume / 1000 == total
+        assert total / volume != rho / 1000
+        cases += 1
+    assert cases == 33
+
+
+@pytest.mark.parametrize("index,accel_over_g", [(0, 0), (1, Fraction(1, 2)), (2, Fraction(-1, 2))])
+def test_static_friction_on_a_lift_tracks_acceleration_not_velocity(index, accel_over_g):
+    u = _senior_specs("u02.t04.s2")[index]["unseen_transfer"]
+    assert ("匀速下降", "向上加速", "向下加速")[index] in u["stem_zh"]
+    assert "相对工装" in u["stem_zh"]
+    # Choose an admissible signed acceleration in each of the three ranges.
+    weight = 10
+    friction = weight * (1 + accel_over_g)
+    step = u["steps"][-1]
+    label = (
+        "等于10 N" if friction == weight else "大于10 N" if friction > weight else "小于10 N且为正"
+    )
+    assert _response(step) == label and u["why_zh"] == step["why_zh"]
+    assert "向上为正" in step["why_zh"] and "向上加速度" not in step["why_zh"]
+    assert step["why_zh"] in step["hints"][2]["prompt_zh"]
+    for candidate in step["options"].values():
+        assert _grade(step, H, candidate).is_correct == (candidate == label)
+
+
+def test_damper_travel_closes_both_kinematic_and_energy_balances():
+    seen = Counter()
+    for family, spec in enumerate(_senior_specs("u08.t07.s2")):
+        for i, r, _ in _cases(spec):
+            if i < 0:
+                continue
+            m, v, M, force = _given_numbers(r)
+            # Accelerations and time to a common speed from the two free bodies.
+            end = v / (force / m + force / M)
+            common = v - force * end / m
+            assert common == force * end / M and m * v == (m + M) * common
+            d0 = (v + common) * end / 2
+            d1 = common * end / 2
+            travel = d0 - d1
+            loss = (m * v * v - (m + M) * common * common) / 2
+            assert 0 < travel < d0 and force * travel == loss
+            speed, displacement = r["steps"]
+            for step, value in ((speed, common), (displacement, travel)):
+                assert math.isclose(float(_response(step)), float(value), rel_tol=5e-6)
+                assert _grade(step, H, _response(step)).is_correct
+            if family == 1:
+                assert "缓冲器" in r["stem_zh_template"]
+                assert "压缩量" in displacement["prompt_zh"]
+                assert "压缩量" in displacement["why_zh"] and "动能" in displacement["why_zh"]
+                assert "嵌入" not in spec["name_zh"]
+            seen[family] += 1
+    assert seen == {0: 36, 1: 36, 2: 36}
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
