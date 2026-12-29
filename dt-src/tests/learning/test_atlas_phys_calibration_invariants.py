@@ -7076,6 +7076,96 @@ def test_wave_decay_and_tuning_retain_each_distractor_through_placement(suffix):
 
 
 @pytest.mark.parametrize(
+    "subject,n,wrong,extra,branches", [(J, 95, 574, 363, 201), (H, 115, 690, 429, 292)]
+)
+def test_boss_transfer_distractors_can_be_queried_at_each_of_the_three_kc_scopes(
+    subject,
+    n,
+    wrong,
+    extra,
+    branches,
+):
+    # Session state, the normalized transfer entry and the current step may name
+    # different members of one fusion. Exercise the real lookup at each member.
+    checked = Counter()
+    pairs = set()
+    for boss in records(subject, "boss"):
+        parent = boss["spec"]["sub_kc_id"]
+        raw = boss["spec"]["unseen_transfer"]
+        spec = _normalize_raw_transfer_entry(raw, atlas_kc_id=parent, subject_id=subject)
+        nested = spec.atlas_kc_id
+        assert parent != nested and {parent, nested} <= set(boss["fused_sub_kc_ids"])
+        checked["boss"] += 1
+        for step, row in zip(spec.steps, raw["steps"], strict=True):
+            assert step.kc_id == row["kc_id"] and step.step_id == row["step_id"]
+            assert step.distractor_misconceptions == row["distractor_misconceptions"]
+            assert step.distractor_misconceptions
+            right = _plain(_response(row))
+            assert right
+            for key, code in step.distractor_misconceptions.items():
+                wrong_text = (step.options or {}).get(key, key)
+                result = _grade(row, subject, wrong_text)
+                assert not result.is_correct and result.misconception_code == code
+                for kid in {parent, nested, step.kc_id}:
+                    prompt = _followup(kid, step.step_id, code)
+                    assert "？" in prompt and not re.search("答案是|应选[ABCD]|正确选项", prompt)
+                    if len(right) > 1:
+                        assert right not in prompt, (boss["boss_id"], kid, code, right, prompt)
+                checked["wrong"] += 1
+                if nested not in {parent, step.kc_id}:
+                    checked["extra"] += 1
+                    pairs.add((nested, code))
+    assert checked == Counter(boss=n, wrong=wrong, extra=extra)
+    assert len(pairs) == branches
+
+
+@pytest.mark.parametrize(
+    "subject,suffix,position,answer,topic,detail",
+    [
+        (J, "u04.boss03", 1, "60°", "折射角", "法线"),
+        (J, "u06.boss04", 2, "采用不同质量单位书写", "释放位置", "水平面"),
+        (J, "u07.boss05", 1, "水同时向两端流出", "水柱", "压强"),
+        (J, "u08.boss03", 2, "一定等高", "阻力", "势能"),
+        (J, "u09.boss05", 2, "25 ℃", "混合", "质量"),
+        (J, "u10.boss08", 1, "12 Ω", "对折", "路径"),
+        (J, "u11.boss07", 1, "120 J", "支路", "测量盒"),
+        (J, "u12.boss06", 1, "0.020 Hz", "重复", "赫兹"),
+        (H, "u05.boss08", 1, "4 m/s，向上", "滑块", "分量"),
+        (H, "u06.boss07", 1, "12 V", "断开", "电阻"),
+        (H, "u07.boss05", 1, "6 Ω", "直径", "面积"),
+        (H, "u09.boss08", 2, "条纹间距再减半", "两束光", "间隔"),
+        (H, "u10.boss02", 1, "0.40 N，0 N·m", "安培力", "力矩"),
+        (H, "u12.boss02", 1, "0.83 倍", "滴数", "厚度"),
+        (H, "u12.boss06", 2, "4.5 s，能", "位置记录", "时间间隔"),
+        (H, "u13.boss05", 2, "能，因为光子能量超过第一激发能", "电离", "匹配"),
+    ],
+)
+def test_transfer_question_at_embedded_member_uses_the_new_experiment(
+    subject,
+    suffix,
+    position,
+    answer,
+    topic,
+    detail,
+):
+    (boss,) = [r for r in records(subject, "boss") if r["boss_id"] == subject + "." + suffix]
+    row = boss["spec"]
+    raw = row["unseen_transfer"]
+    spec = _normalize_raw_transfer_entry(raw, atlas_kc_id=row["sub_kc_id"], subject_id=subject)
+    step = spec.steps[position - 1]
+    assert spec.atlas_kc_id not in {step.kc_id, row["sub_kc_id"]}
+    (code,) = [
+        c
+        for k, c in step.distractor_misconceptions.items()
+        if (step.options or {}).get(k, k) == answer
+    ]
+    outcome = _grade(raw["steps"][position - 1], subject, answer)
+    assert not outcome.is_correct and outcome.misconception_code == code
+    question = _followup(spec.atlas_kc_id, step.step_id, code)
+    assert topic in question and detail in question and not re.search(r"\d", question)
+
+
+@pytest.mark.parametrize(
     "subject,n,editions",
     [
         (
