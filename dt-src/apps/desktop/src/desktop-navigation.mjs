@@ -112,7 +112,9 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const controller = new AbortController();
   let invalidate;
   const invalidated = new Promise(resolve => { invalidate = resolve; });
-  const usable = () => !controller.signal.aborted && !signal.aborted && !contents.isDestroyed();
+  const queued = new Set();
+  let poisoned = false;
+  const usable = () => !poisoned && !controller.signal.aborted && !signal.aborted && !contents.isDestroyed();
   let observing = true;
   let pending = true;
   let domReady = false;
@@ -167,20 +169,27 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const admission = new Promise(resolve => { settle = resolve; });
   let readsTimer, settleReads;
   const reads = new Promise(resolve => { settleReads = resolve; });
+  function invalidatePreview() {
+    if (poisoned) return;
+    poisoned = true;
+    invalidate(false);
+    stopObserving();
+  }
   function finishReads(allowed) {
     if (!settleReads) return;
     clearTimeout(readsTimer);
     requests.onBeforeRequest(null);
+    requests.onErrorOccurred(null);
+    queued.clear();
     settleReads(allowed);
     settleReads = null;
   }
   function release(allowed) {
+    if (poisoned) allowed = false;
     if (!allowed && !controller.signal.aborted) {
-      // This is irreversible even if loadURL or an earlier frame already succeeded.
       controller.abort();
-      invalidate(false);
+      invalidatePreview();
       signal.removeEventListener('abort', cancel);
-      stopObserving();
       finishReads(false);
       if (navigating && !contents.isDestroyed()) contents.stop();
     }
@@ -195,13 +204,23 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   }
   function cancel() { release(false); }
   signal.addEventListener('abort', cancel, { once: true });
-  requests.onBeforeRequest({ urls: ['http://127.0.0.1/*', 'ws://127.0.0.1/*'] }, (details, done) => {
+  const filter = { urls: ['http://127.0.0.1/*', 'ws://127.0.0.1/*'] };
+  requests.onErrorOccurred(filter, details => {
+    // A renderer can abort fetch while its callback is still held. Invalidate
+    // the document but keep subsequent retries gated until backend admission.
+    if (queued.delete(details.id)) invalidatePreview();
+  });
+  requests.onBeforeRequest(filter, (details, done) => {
     const request = new URL(details.url);
     const origin = request.origin.replace(/^ws:/, 'http:');
     const serviceCall = origin === api || (origin === frontend && /^\/(?:api|ws|health)(?:\/|$)/.test(request.pathname));
     if (details.webContentsId !== contents.id || !serviceCall) return done({ cancel: false });
     const background = prioritizeChat && details.method === 'GET' && CHAT_BACKGROUND_READS.has(request.pathname);
-    void (background ? reads : admission).then(allowed => done({ cancel: !allowed || !usable() }));
+    if (pending || background) queued.add(details.id);
+    void (background ? reads : admission).then(allowed => {
+      queued.delete(details.id);
+      done({ cancel: !allowed || !usable() });
+    });
   });
   if (signal.aborted) cancel();
   const available = waitForFrontend(url, controller.signal);
@@ -279,15 +298,45 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
       if (!runtimeId || result?.runtimeId !== runtimeId || result.healthy !== true) {
         throw new Error('Desktop runtime health or identity mismatch');
       }
-      if (!reuse || reusable()) break;
+      if (reuse && !reusable()) continue;
+      stage = 'mount';
+      // Maximizing the hidden window can yield to a queued fetch cancellation.
+      // Recheck the preview at the last synchronous boundary before reveal.
+      const invalid = new Error('Desktop preview invalidated before reveal');
+      const check = () => {
+        assertCurrent();
+        if (reuse && !reusable()) throw invalid;
+      };
+      try {
+        await mount(check);
+        check();
+        return true;
+      } catch (error) {
+        if (error !== invalid) throw error;
+      }
     }
-    stage = 'mount';
-    await mount(assertCurrent);
-    assertCurrent();
-    return true;
   };
   try { return await Promise.race([handoff(), deadline]); }
   finally { expired = true; clearTimeout(timer); preload?.dispose(); }
+}
+
+// The attached launcher has already established the service identity. It still
+// needs a fresh document if the preview lost a request before admission.
+export async function paintAttachedDesktopPage(contents, entry, prepared, paint) {
+  const reuse = prepared?.usable();
+  prepared?.release(Boolean(reuse));
+  try {
+    if (reuse) {
+      const loaded = prepared.loaded.then(ok => ok && prepared.usable() ? paint() : null);
+      const result = await Promise.race([prepared.frame, prepared.invalidated, loaded]);
+      if (result !== null && prepared.usable()) return result;
+    }
+    prepared?.release(false);
+    if (!await safeLoadDesktopURL(contents, entry, { forceReload: Boolean(prepared) })) return false;
+    return await paint();
+  } finally {
+    prepared?.dispose();
+  }
 }
 
 export async function recoverFrontendPage({ content, origin, entry, current, inspect, navigate }) {

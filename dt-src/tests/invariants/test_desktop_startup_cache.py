@@ -241,3 +241,23 @@ def test_desktop_handoff_health_budget_and_cancellation_cover_all_supervisor_cal
     ]
     assert retries
     assert int(probe[1]) + max(retries) < int(rpc[1])
+
+
+def test_desktop_preview_consumers_cannot_reuse_loaded_without_admission():
+    """Both managed and attached Windows launches must share invalidation handling."""
+    import re
+
+    source = Path(__file__).resolve().parents[2] / "apps/desktop/src"
+    consumers = {}
+    for path in source.rglob("*"):
+        if path.suffix not in {".mjs", ".js", ".cjs"} or path.name == "desktop-navigation.mjs":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"\bprepareDesktopPage\s*\(", text):
+            consumers[path.name] = text
+
+    assert {"main.mjs", "attached.mjs"} <= consumers.keys()
+    for name, text in consumers.items():
+        assert re.search(r"\b(handoffDesktopPage|paintAttachedDesktopPage)\s*\(", text), name
+        raw_frame = r"\b(?:preload|prepared|preparedPage)\??\.(?:frame|loaded)\b"
+        assert not re.search(raw_frame, text), name
