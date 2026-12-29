@@ -115,6 +115,7 @@ def isolated_module_leases(tmp_path, monkeypatch):
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
 
+
 # ---------------------------------------------------------------------------
 # Multi-user legacy migration guard
 # ---------------------------------------------------------------------------

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from functools import cache
 import json
 from pathlib import Path
 from typing import Any

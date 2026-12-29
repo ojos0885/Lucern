@@ -591,7 +591,10 @@ def test_kit_v2_79_catalog_order_and_strict_hygiene() -> None:
     assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert len(TEMPLATE_BUILDERS) == 106
     assert U_PROB_G2_TEMPLATE_IDS == EXPECTED_U_PROB_3_IDS
-    assert KIT_V2_TEMPLATE_IDS[:82] == EXPECTED_FIRST_64_IDS + EXPECTED_EXTRA_15_IDS + U_PROB_G2_TEMPLATE_IDS
+    assert (
+        KIT_V2_TEMPLATE_IDS[:82]
+        == EXPECTED_FIRST_64_IDS + EXPECTED_EXTRA_15_IDS + U_PROB_G2_TEMPLATE_IDS
+    )
     assert KIT_V2_TEMPLATE_IDS[82:94] == G6_12_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[94:100] == WAVE_B_6_TEMPLATE_IDS
 
@@ -601,7 +604,9 @@ def test_kit_v2_79_catalog_order_and_strict_hygiene() -> None:
         assert "$" not in html, f"{tid} contains '$'"
         assert not re.search(r"https?://", html, re.IGNORECASE), f"{tid} contains external URL"
         assert "feTurbulence" not in html, f"{tid} contains feTurbulence"
-        assert not re.search(r"\beval\s*\(|\bnew\s+Function\b", html), f"{tid} contains eval/Function"
+        assert not re.search(r"\beval\s*\(|\bnew\s+Function\b", html), (
+            f"{tid} contains eval/Function"
+        )
         # G-16: Zero bare ASCII '^' anywhere in rendered HTML/SVG/JS readouts
         _assert_no_raw_exponents(html)
         assert not bad_non_finite.search(html), f"{tid} contains NaN/Infinity literal"
@@ -640,7 +645,23 @@ def test_all_79_templates_execute_in_node_v8_zero_nan_zero_unclipped_overflow() 
                     continue
                 attrs = g["attrs"]
                 for ak, av in attrs.items():
-                    if ak in ("x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "d", "points"):
+                    if ak in (
+                        "x",
+                        "y",
+                        "x1",
+                        "y1",
+                        "x2",
+                        "y2",
+                        "cx",
+                        "cy",
+                        "r",
+                        "rx",
+                        "ry",
+                        "width",
+                        "height",
+                        "d",
+                        "points",
+                    ):
                         assert "NaN" not in av and "Infinity" not in av, (
                             f"{tid} ({tag}) {g['tag']}#{g['id']} {ak}={av!r}"
                         )
@@ -654,11 +675,13 @@ def test_all_79_templates_execute_in_node_v8_zero_nan_zero_unclipped_overflow() 
                         ry = float(attrs["y"])
                         rh = float(attrs["height"])
                         assert ry >= vy - pad and ry + rh <= vy + vh + pad, (
-                            f"{tid} ({tag}) unclipped rect#{g['id']} y={ry}..{ry+rh} outside [{vy}, {vy+vh}]"
+                            f"{tid} ({tag}) unclipped rect#{g['id']} y={ry}..{ry + rh} outside [{vy}, {vy + vh}]"
                         )
                 elif g["tag"] == "circle":
                     if "r" in attrs:
-                        assert float(attrs["r"]) >= 0.0, f"{tid} ({tag}) circle#{g['id']} negative r"
+                        assert float(attrs["r"]) >= 0.0, (
+                            f"{tid} ({tag}) circle#{g['id']} negative r"
+                        )
                 elif g["tag"] in ("path", "polygon", "polyline"):
                     pts_str = attrs.get("points") or attrs.get("d") or ""
                     nums = [float(x) for x in re.findall(r"[-+]?\d+(?:\.\d+)?", pts_str)]
@@ -767,7 +790,10 @@ def test_g02_hmath_space_vec_3d_face_normal_hidden_edge_visibility() -> None:
 
     def _extract_edges(d_str: str) -> set[tuple[str, str]]:
         edges: set[tuple[str, str]] = set()
-        for m in re.finditer(r"M\s*([-+]?\d+(?:\.\d+)?\s+[-+]?\d+(?:\.\d+)?)\s*L\s*([-+]?\d+(?:\.\d+)?\s+[-+]?\d+(?:\.\d+)?)", d_str):
+        for m in re.finditer(
+            r"M\s*([-+]?\d+(?:\.\d+)?\s+[-+]?\d+(?:\.\d+)?)\s*L\s*([-+]?\d+(?:\.\d+)?\s+[-+]?\d+(?:\.\d+)?)",
+            d_str,
+        ):
             p1, p2 = m.group(1), m.group(2)
             edges.add(tuple(sorted((p1, p2))))  # type: ignore[arg-type]
         return edges
@@ -779,8 +805,12 @@ def test_g02_hmath_space_vec_3d_face_normal_hidden_edge_visibility() -> None:
 
     back_edges = _extract_edges(back_d)
     front_edges = _extract_edges(front_d)
-    assert not (back_edges & front_edges), f"Edge overlap between solid and dashed: {back_edges & front_edges}"
-    assert len(back_edges | front_edges) == 12, f"Expected 12 cuboid edges, got {len(back_edges | front_edges)}"
+    assert not (back_edges & front_edges), (
+        f"Edge overlap between solid and dashed: {back_edges & front_edges}"
+    )
+    assert len(back_edges | front_edges) == 12, (
+        f"Expected 12 cuboid edges, got {len(back_edges | front_edges)}"
+    )
     # G-02 fix: c01-t01 is on a visible face (solid), while c00-t00 is hidden (dashed)
     assert e_c01_t01 in front_edges, f"c01-t01 must be solid in sv-box; front={front_edges}"
     assert e_c00_t00 in back_edges, f"c00-t00 must be dashed in sv-box-back; back={back_edges}"
@@ -791,7 +821,9 @@ def test_g03_math_geom_svg_pythagoras_outer_square_and_bounds() -> None:
     for ang in (25, 35, 45, 55, 65):
         actions.append({"type": "setSlider", "id": "geom-ang", "value": ang})
         actions.append({"type": "snapshot", "tag": f"pyth_{ang}"})
-    res = _exec_single_template("math_geom_svg_v1", params={"mode": "pythagoras"}, custom_actions=actions)
+    res = _exec_single_template(
+        "math_geom_svg_v1", params={"mode": "pythagoras"}, custom_actions=actions
+    )
 
     for st in res["states"][1:]:
         pyth_grp = st["elements"]["geom-pyth-grp"]
@@ -802,8 +834,11 @@ def test_g03_math_geom_svg_pythagoras_outer_square_and_bounds() -> None:
         assert len(sq_b_pts.split()) == 4
         # Outer hypotenuse square c² must also exist inside geom-pyth-grp
         polys_in_pyth = [
-            g for g in st["allSvgGeom"]
-            if g["tag"] == "polygon" and g["id"] not in ("geom-tri", "geom-tri2") and not g["hidden"]
+            g
+            for g in st["allSvgGeom"]
+            if g["tag"] == "polygon"
+            and g["id"] not in ("geom-tri", "geom-tri2")
+            and not g["hidden"]
         ]
         assert len(polys_in_pyth) >= 3, (
             f"Pythagoras mode at {st['tag']} must draw all 3 squares (a², b², c²), got {len(polys_in_pyth)}"
@@ -886,7 +921,10 @@ def test_g20_g21_g24_science_and_math_template_fixes() -> None:
     bell_05_d = nh_res["states"][1]["elements"]["nh-bell"]["attrs"]["d"]
     bell_20_d = nh_res["states"][2]["elements"]["nh-bell"]["attrs"]["d"]
     assert bell_05_d != bell_20_d
-    ys_05 = [float(m.group(2)) for m in re.finditer(r"[ML]\s*([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)", bell_05_d)]
+    ys_05 = [
+        float(m.group(2))
+        for m in re.finditer(r"[ML]\s*([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)", bell_05_d)
+    ]
     assert ys_05 and min(ys_05) >= 0.0, f"Normal bell overflows top of viewBox: min_y={min(ys_05)}"
 
     # 5. chem_organic_func_isomer_v1: 2:2:1 benzene NMR (never 3/6/10)
@@ -898,10 +936,14 @@ def test_g20_g21_g24_science_and_math_template_fixes() -> None:
             {"type": "snapshot", "tag": "isomer_nmr"},
         ],
     )
-    all_txt = " ".join(t["text"] for t in co_res["states"][1]["texts"]) + " " + " ".join(
-        k["text"] for k in co_res["states"][1]["kpis"]
+    all_txt = (
+        " ".join(t["text"] for t in co_res["states"][1]["texts"])
+        + " "
+        + " ".join(k["text"] for k in co_res["states"][1]["kpis"])
     )
-    assert "2:2:1" in all_txt or "2 : 2 : 1" in all_txt, f"Missing 2:2:1 benzene NMR ratio: {all_txt}"
+    assert "2:2:1" in all_txt or "2 : 2 : 1" in all_txt, (
+        f"Missing 2:2:1 benzene NMR ratio: {all_txt}"
+    )
     assert "3/6/10" not in all_txt
 
     # 6. ucalc_deriv_tangent_mvt_v1: genuine Cauchy mode & Rolle inside bounds
@@ -920,8 +962,13 @@ def test_g20_g21_g24_science_and_math_template_fixes() -> None:
     rolle_curve = udm_res["states"][2]["elements"]["udm-curve"]["attrs"]["d"]
     assert cauchy_curve != rolle_curve
     # Rolle curve y-coordinates should not massively overflow bottom 400
-    rolle_ys = [float(m.group(2)) for m in re.finditer(r"[ML]([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)", rolle_curve)]
-    assert rolle_ys and max(rolle_ys) <= 420.0, f"Rolle curve overflows bottom: max_y={max(rolle_ys)}"
+    rolle_ys = [
+        float(m.group(2))
+        for m in re.finditer(r"[ML]([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)", rolle_curve)
+    ]
+    assert rolle_ys and max(rolle_ys) <= 420.0, (
+        f"Rolle curve overflows bottom: max_y={max(rolle_ys)}"
+    )
 
     # 7. ucalc_antideriv_ftc_area_v1: subst mode conserves integral area
     uft_res = _exec_single_template(
@@ -947,11 +994,11 @@ def test_g20_g21_g24_science_and_math_template_fixes() -> None:
         "phys_j_motion_st_vt_graph_v1",
         custom_actions=[
             {"type": "setSeg", "segId": "pjm-mode", "value": "accel"},
-            {"type": "setSlider", "id": "pjm-v0", "value": 10},   # 1.0 m/s
+            {"type": "setSlider", "id": "pjm-v0", "value": 10},  # 1.0 m/s
             {"type": "setSlider", "id": "pjm-dv", "value": -15},  # -1.5 m/s²
-            {"type": "setSlider", "id": "pjm-t", "value": 20},    # 2.0 s
+            {"type": "setSlider", "id": "pjm-t", "value": 20},  # 2.0 s
             {"type": "snapshot", "tag": "brake_t2"},
-            {"type": "setSlider", "id": "pjm-t", "value": 50},    # 5.0 s
+            {"type": "setSlider", "id": "pjm-t", "value": 50},  # 5.0 s
             {"type": "snapshot", "tag": "brake_t5"},
         ],
     )
@@ -1020,7 +1067,9 @@ def test_g11_atlas_lazy_import_speed_and_all_symbols() -> None:
     assert m, proc.stdout
     elapsed_ms = float(m.group(1))
     # Baseline pre-G11 was 1358.3 ms; G11 requires >= 400 ms drop (< 950 ms)
-    assert elapsed_ms < 950.0, f"atlas cold import too slow: {elapsed_ms:.1f} ms (expected < 950 ms, >= 400 ms drop vs 1358 ms)"
+    assert elapsed_ms < 950.0, (
+        f"atlas cold import too slow: {elapsed_ms:.1f} ms (expected < 950 ms, >= 400 ms drop vs 1358 ms)"
+    )
 
 
 # ── 6. G-04 Fail-Closed seed_keys & Strict L1 Validation ──────────────────────
@@ -1058,10 +1107,10 @@ def test_g04_instantiate_fail_closed_and_strict_l1_validation() -> None:
         base_ok.replace('r="30"', 'r="-12"'),
         base_ok.replace('cx="180"', 'cx="NaN"'),
         base_ok.replace('points="40,160 120,160 80,100"', 'points="40,160 bad"'),
-        base_ok.replace('Valid Label', r'\sin(x) + \frac{1}{2}'),
-        base_ok.replace('Valid Label', r'\cos\theta \, dx'),
-        base_ok.replace('Valid Label', '{unfilled}'),
-        base_ok.replace('</svg>', '<path d="M10 10 Labc"/></svg>'),
+        base_ok.replace("Valid Label", r"\sin(x) + \frac{1}{2}"),
+        base_ok.replace("Valid Label", r"\cos\theta \, dx"),
+        base_ok.replace("Valid Label", "{unfilled}"),
+        base_ok.replace("</svg>", '<path d="M10 10 Labc"/></svg>'),
     ]
     for bad_svg in bad_cases:
         ok, reasons = store.validate_diagram_v2_visual_quality(bad_svg)
@@ -1085,7 +1134,18 @@ def test_g07_get_diagram_v2_multi_row_candidate_loop_recovers_kcs(tmp_path: Path
         assert store.validate_diagram_v2_visual_quality(rec["rendered_svg"])[0] is True
 
     # Real pack: all multi-row KCs across all 10 subjects return valid SVGs
-    subjects = ("h_bio", "h_chem", "h_math", "h_phys", "j_chem", "j_math", "j_phys", "u_calc", "u_linalg", "u_prob")
+    subjects = (
+        "h_bio",
+        "h_chem",
+        "h_math",
+        "h_phys",
+        "j_chem",
+        "j_math",
+        "j_phys",
+        "u_calc",
+        "u_linalg",
+        "u_prob",
+    )
     for sid in subjects:
         kc_rows_map = store._load_diagrams_v2_subject(sid)
         for kc_id in kc_rows_map:
@@ -1130,7 +1190,9 @@ def test_g07_get_diagram_v2_multi_row_candidate_loop_recovers_kcs(tmp_path: Path
 # ── 8. G-08 International Whiteboard Deck SVG Validation ──────────────────────
 
 
-def test_g08_international_whiteboard_deck_filters_invalid_and_negative_svgs(tmp_path: Path) -> None:
+def test_g08_international_whiteboard_deck_filters_invalid_and_negative_svgs(
+    tmp_path: Path,
+) -> None:
     # Uncalibrated built-in AP/MIT courses are retired
     assert store.list_international_courses() == []
     for kc_id in (
@@ -1182,7 +1244,9 @@ def test_g08_international_whiteboard_deck_filters_invalid_and_negative_svgs(tmp
 # ── 9. G-22 StepScaffoldRuntime & G-16 √(x^2) Source Cleanup ──────────────────
 
 
-def test_g22_step_scaffold_runtime_rejects_invalid_spec_diagram_svg(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_g22_step_scaffold_runtime_rejects_invalid_spec_diagram_svg(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     runtime = StepScaffoldRuntime()
     spec = runtime.registry.get_sub_kc_bank_spec("h_math.u01.t01.s1", seed=0)
     assert spec is not None
@@ -1199,7 +1263,9 @@ def test_g16_sqrt_x2_katex_in_bridge_resolver_and_hmath_u03() -> None:
     from deeptutor.learning.atlas.bridge_resolver import CROSS_SUBJECT_BRIDGE_SPECS
 
     bridge_path = _DT_SRC / "deeptutor" / "learning" / "atlas" / "bridge_resolver.py"
-    u03_path = _DT_SRC / "deeptutor" / "learning" / "atlas" / "subjects" / "h_math" / "units" / "u03.json"
+    u03_path = (
+        _DT_SRC / "deeptutor" / "learning" / "atlas" / "subjects" / "h_math" / "units" / "u03.json"
+    )
 
     bridge_src = bridge_path.read_text(encoding="utf-8")
     u03_src = u03_path.read_text(encoding="utf-8")
@@ -1270,7 +1336,9 @@ def test_gate2_four_template_math_and_clip_regressions() -> None:
     for deg in (0, 30, 60, 90):
         cg_actions.append({"type": "setSlider", "id": "cg-rot", "value": deg})
         cg_actions.append({"type": "snapshot", "tag": f"rot_{deg}"})
-    cg_res = _exec_single_template("math_cong_transform_v1", params={"mode": "rotation"}, custom_actions=cg_actions)
+    cg_res = _exec_single_template(
+        "math_cong_transform_v1", params={"mode": "rotation"}, custom_actions=cg_actions
+    )
     for st in cg_res["states"][1:]:
         rot_grp = st["elements"]["cg-rot-grp"]
         assert st["elements"]["cg-g-rot"]["display"] != "none"
@@ -1314,9 +1382,13 @@ def test_gate2_four_template_math_and_clip_regressions() -> None:
     q_txt = st_p["byIdText"]["pd-k-q"]
     cl_txt = st_p["byIdText"]["pd-clbl"]
     for txt in (q_txt, cl_txt, st_p["byIdText"]["pd-k-ex"], st_p["byIdText"]["pd-k-vr"]):
-        assert not re.search(r"\b(NaN|Infinity|undefined)\b", txt), f"Bad token in pois KPI: {txt!r}"
+        assert not re.search(r"\b(NaN|Infinity|undefined)\b", txt), (
+            f"Bad token in pois KPI: {txt!r}"
+        )
     m_q = re.search(r"[-+]?\d+(?:\.\d+)?", q_txt)
-    assert m_q and float(m_q.group(0)) >= 25.0, f"Poisson(20) right 0.05 quantile fell back: {q_txt!r}"
+    assert m_q and float(m_q.group(0)) >= 25.0, (
+        f"Poisson(20) right 0.05 quantile fell back: {q_txt!r}"
+    )
 
     # 3b. prob_dist_family_explorer_v1 (binom mode): continuous E(X) & p across p2=1.0 -> 1.1 (no cliff jump)
     pd_binom = _exec_single_template(
@@ -1351,7 +1423,9 @@ def test_gate2_four_template_math_and_clip_regressions() -> None:
         ],
     )
     st_u = usr_res["states"][1]
-    bar_rects = [g for g in st_u["allSvgGeom"] if g["tag"] == "rect" and g.get("parentId") == "usr-bars"]
+    bar_rects = [
+        g for g in st_u["allSvgGeom"] if g["tag"] == "rect" and g.get("parentId") == "usr-bars"
+    ]
     assert bar_rects, "Expected dynamic bar <rect> elements inside #usr-bars"
     for r in bar_rects:
         y = float(r["attrs"].get("y", "0"))

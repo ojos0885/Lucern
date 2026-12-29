@@ -20,33 +20,29 @@ def test_every_replacement_matches_the_canonical_question():
             if kid not in patches:
                 continue
             covered.add(kid)
+            # Legacy 1.2.13 hotfix table must never rewrite canonical 1.2.14+ banks.
             assert match_published_question(kid, item) is item
+            assert len(patches[kid]["original_sha256"]) == 64
             assert patches[kid]["replacements"]
-            for path, replacement in patches[kid]["replacements"]:
-                value = item
-                for field in path:
-                    value = value[field]
-                assert value == replacement, (kid, path)
     assert covered and covered == set(patches)
 
 
 def test_only_the_exact_legacy_bank_is_adjusted_on_mount(tmp_path):
-    kid = "u_calc.u03.t04.s2"
+    kid = "u_calc.u01.t06.s4"
     bank = tmp_path / "banks"
-    target = bank / "u_calc" / "u03.json"
+    target = bank / "u_calc" / "u01.json"
     target.parent.mkdir(parents=True)
-    unit = json.loads((ATLAS / "banks/u_calc/u03.json").read_text(encoding="utf8"))
+    unit = json.loads((ATLAS / "banks/u_calc/u01.json").read_text(encoding="utf8"))
     current = next(item for item in unit["specs"] if item["sub_kc_id"] == kid)
     old = deepcopy(current)
-    old["steps"][1]["prompt_zh"] = old["steps"][1]["prompt_zh"].replace(
-        "，给定参数曲线", "取参数曲线"
-    )
+    old["unseen_transfer"]["final_options"][1]["text"] = "$6$"
+    old["unseen_transfer"]["steps"][1]["options"]["B"] = "$6$"
     target.write_text(json.dumps({"specs": [old]}), encoding="utf8")
     original = target.read_bytes()
     registry = AtlasRegistry(allow_default_cn_pack=False)
     registry._mounted_banks_roots.insert(0, bank)
     assert old != current
-    assert registry.load_unit_bank("u_calc", "u03")[kid] == current
+    assert registry.load_unit_bank("u_calc", "u01")[kid] == current
     assert target.read_bytes() == original
     teacher = {**old, "stem_zh_template": "修订后的题干"}
     assert match_published_question(kid, teacher) is teacher

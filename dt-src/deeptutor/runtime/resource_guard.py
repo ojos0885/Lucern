@@ -22,8 +22,8 @@ from deeptutor.runtime.memory_reclaim import (
 
 logger = logging.getLogger(__name__)
 
-GB = 1024 ** 3
-MB = 1024 ** 2
+GB = 1024**3
+MB = 1024**2
 
 NORMAL = "NORMAL"
 PRESSURE = "PRESSURE"
@@ -40,7 +40,9 @@ class MemoryCriticalError(RuntimeError):
     retry_after = 15
     code = "memory_critical"
 
-    def __init__(self, message: str = "System memory is critically low; retry background work shortly.") -> None:
+    def __init__(
+        self, message: str = "System memory is critically low; retry background work shortly."
+    ) -> None:
         super().__init__(message)
 
 
@@ -59,6 +61,7 @@ def _read_windows_memory() -> tuple[int | None, int | None, int | None]:
     if os.name != "nt":
         return None, None, None
     try:
+
         class _MEMORYSTATUSEX(ctypes.Structure):
             _fields_ = [
                 ("dwLength", ctypes.c_ulong),
@@ -347,7 +350,10 @@ class ResourceGuard:
                 if self._pending_level != target:
                     self._pending_level = target
                     self._pending_since = ts
-                elif self._pending_since is not None and (ts - self._pending_since) >= self.enter_hold_s:
+                elif (
+                    self._pending_since is not None
+                    and (ts - self._pending_since) >= self.enter_hold_s
+                ):
                     self._set_level_locked(target, sample=sample)
                 return self._level
 
@@ -357,7 +363,10 @@ class ResourceGuard:
                     if self._pending_level != PRESSURE:
                         self._pending_level = PRESSURE
                         self._pending_since = ts
-                    elif self._pending_since is not None and (ts - self._pending_since) >= self.exit_hold_s:
+                    elif (
+                        self._pending_since is not None
+                        and (ts - self._pending_since) >= self.exit_hold_s
+                    ):
                         self._set_level_locked(PRESSURE)
                 else:
                     self._pending_level = None
@@ -369,7 +378,10 @@ class ResourceGuard:
                     if self._pending_level != NORMAL:
                         self._pending_level = NORMAL
                         self._pending_since = ts
-                    elif self._pending_since is not None and (ts - self._pending_since) >= self.exit_hold_s:
+                    elif (
+                        self._pending_since is not None
+                        and (ts - self._pending_since) >= self.exit_hold_s
+                    ):
                         self._set_level_locked(NORMAL)
                 else:
                     self._pending_level = None
@@ -468,7 +480,9 @@ class ResourceGuard:
         if self.level == CRITICAL:
             raise MemoryCriticalError()
 
-    def wait_background_slot_sync(self, *, timeout: float | None = None, poll_interval: float = 0.25) -> bool:
+    def wait_background_slot_sync(
+        self, *, timeout: float | None = None, poll_interval: float = 0.25
+    ) -> bool:
         """Block a background worker thread cleanly while level != NORMAL."""
         deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
         with self._cond:
@@ -482,7 +496,9 @@ class ResourceGuard:
                     self._cond.wait(timeout=poll_interval)
             return True
 
-    async def wait_background_slot(self, *, timeout: float | None = None, poll_interval: float = 0.25) -> bool:
+    async def wait_background_slot(
+        self, *, timeout: float | None = None, poll_interval: float = 0.25
+    ) -> bool:
         """Suspend an async background task at a safe document/page boundary until NORMAL returns."""
         if self.level == NORMAL:
             return True
@@ -497,7 +513,9 @@ class ResourceGuard:
                 await asyncio.sleep(poll_interval)
         return True
 
-    def effective_ollama_num_ctx(self, requested: int | None = None, *, default: int = 16384) -> int:
+    def effective_ollama_num_ctx(
+        self, requested: int | None = None, *, default: int = 16384
+    ) -> int:
         if requested is not None and requested > 0:
             return int(requested)
         if self.level == CRITICAL:
@@ -564,8 +582,12 @@ class ResourceGuard:
             return {
                 "status": self._level.lower(),
                 "transitions": self._transitions,
-                "avail_phys_mb": round(sample.avail_phys_bytes / MB, 1) if sample and sample.avail_phys_bytes is not None else -1,
-                "avail_commit_mb": round(sample.avail_commit_bytes / MB, 1) if sample and sample.avail_commit_bytes is not None else -1,
+                "avail_phys_mb": round(sample.avail_phys_bytes / MB, 1)
+                if sample and sample.avail_phys_bytes is not None
+                else -1,
+                "avail_commit_mb": round(sample.avail_commit_bytes / MB, 1)
+                if sample and sample.avail_commit_bytes is not None
+                else -1,
                 "python_rss_mb": round(sample.python_rss_bytes / MB, 1) if sample else 0,
                 "background_paused": self._level != NORMAL,
             }

@@ -417,7 +417,9 @@ def render_visualizer_template(
             html = localize_kit_html(html, tid)
         except ImportError:
             pass
-    return html.replace('data-kit-id="kit-v2"', f'data-kit-id="{html_lib.escape(tid, quote=True)}"', 1)
+    return html.replace(
+        'data-kit-id="kit-v2"', f'data-kit-id="{html_lib.escape(tid, quote=True)}"', 1
+    )
 
 
 def has_geom_scene(scene_id: str) -> bool:

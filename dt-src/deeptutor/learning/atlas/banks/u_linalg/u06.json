@@ -7333,26 +7333,26 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "三阶实正交矩阵的前两列为 $q_1=(1,2,1)^T/\\sqrt6,\\ q_2=(1,0,-1)^T/\\sqrt2$。不另行规定行列式的符号。第三列 $q_3$ 的全部可能取值是哪一项？",
-        "expected_answer": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
-        "final_answer": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
+        "expected_answer": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
+        "final_answer": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
         "action_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。",
         "why_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。",
         "final_options": [
           {
             "key": "A",
-            "text": "$\\frac1{\\sqrt3}(1,1,1)^T$",
+            "text": "$\\frac{1}{\\sqrt3}(1,1,1)^T$",
             "misconception_code": "ul_orthog_vec_norm_not_unit",
             "is_correct": "false"
           },
           {
             "key": "B",
-            "text": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
+            "text": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
             "misconception_code": "",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "$\\frac1{\\sqrt2}(0,1,-1)^T$",
+            "text": "$\\frac{1}{\\sqrt2}(0,1,-1)^T$",
             "misconception_code": "ul_rank_nullity_miss",
             "is_correct": "false"
           },
@@ -7446,9 +7446,9 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$\\frac1{\\sqrt3}(1,1,1)^T$",
-              "B": "$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$",
-              "C": "$\\frac1{\\sqrt2}(0,1,-1)^T$",
+              "A": "$\\frac{1}{\\sqrt3}(1,1,1)^T$",
+              "B": "$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$",
+              "C": "$\\frac{1}{\\sqrt2}(0,1,-1)^T$",
               "D": "$(1,-1,1)^T$"
             },
             "distractor_misconceptions": {
@@ -7477,7 +7477,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。 对应结论为“$\\pm\\frac1{\\sqrt3}(1,-1,1)^T$”。"
+                "prompt_zh": "列三须满足首末坐标相等且 $x_1+2x_2+x_3=0$，故它是 $(1,-1,1)^T$ 的倍数。单位化后可取两种符号。 对应结论为“$\\pm\\frac{1}{\\sqrt3}(1,-1,1)^T$”。"
               }
             ]
           }

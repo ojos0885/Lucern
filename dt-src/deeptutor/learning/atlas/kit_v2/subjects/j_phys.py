@@ -24,7 +24,6 @@ from .j_phys_g6 import (
     _build_phys_optics_wave_bench as _build_phys_optics_wave_bench,
 )
 from .j_phys_g6 import _lab_document
-
 from .j_phys_labels import _FOUNDATIONS as _LAB_TERMS
 
 
@@ -97,7 +96,9 @@ def _build_phys_mech_fbd_lever(params: dict[str, Any]) -> str:
     <li>绳长不变，张紧的承重段都竖直。动架升高 h，自由端下移 nh。若绳头系在动架上，该段也承重。</li>
   </ol>
 </figure>"""
-    js = _PULLEY_RIG_JS + """
+    js = (
+        _PULLEY_RIG_JS
+        + """
 (function(){
   function el(k){return document.getElementById('ml-'+k);}
   function arrow(k,len){
@@ -118,16 +119,25 @@ def _build_phys_mech_fbd_lever(params: dict[str, Any]) -> str:
     el('count').textContent=labText('承重 ', 'Supports ')+n+labText(' 段', ' strands');
   }
   [document.getElementById('ml-n'),document.getElementById('ml-f')].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
-  document.getElementById('ml-reset').addEventListener('click',function(){el('f').value='""" + str(push_n) + """';el('n').value='""" + str(n_ropes) + """';upd();});
+  document.getElementById('ml-reset').addEventListener('click',function(){el('f').value='"""
+        + str(push_n)
+        + """';el('n').value='"""
+        + str(n_ropes)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="blueprint",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="摩擦、杠杆和滑轮组",
         subtitle="尝试 0 N、15 N 和 16 N，再沿绳子数一数有几段托住动架。",
         body_html=body,
         script_js=js,
     )
+
 
 # One continuous, inextensible rope. Alternating upper and lower sheaves
 # give exactly n supporting legs, including a tie on the block for odd n.
@@ -229,8 +239,8 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
       <g data-s="3">
         <path d="M435 113V330H554V113" fill="none" stroke="var(--text)" stroke-width="2.2"/>
         <rect id="hb-cup-fill" x="437" y="180" width="115" height="148" fill="url(#phb-g-info)"/>
-        {''.join(f'<path d="M535 {328-i*19}H554" stroke="var(--text-2)" stroke-width="1.4"/>' for i in range(11))}
-        {''.join(f'<text class="ts" x="565" y="{333-i*19}">{i*100}</text>' for i in [0,5,10])}
+        {"".join(f'<path d="M535 {328 - i * 19}H554" stroke="var(--text-2)" stroke-width="1.4"/>' for i in range(11))}
+        {"".join(f'<text class="ts" x="565" y="{333 - i * 19}">{i * 100}</text>' for i in [0, 5, 10])}
         <text class="th" x="515" y="89" text-anchor="middle">排水体积 / mL</text>
         <text id="hb-cup-lbl" class="t" x="495" y="365" text-anchor="middle">排水量</text>
         <text class="th" x="224" y="385" text-anchor="middle">水能流入物块底面</text>
@@ -244,7 +254,8 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
     <li>改变的是物块密度，物块总体积保持不变。右侧刻度表示排开水的体积。底面若与槽底密合，不能直接套用本图的浮力模型。</li>
   </ol>
 </figure>"""
-    js = """
+    js = (
+        """
 (function(){
   function el(k){return document.getElementById('hb-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -275,11 +286,19 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
   ['hb-h','hb-rho'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('hb-reset').addEventListener('click',function(){el('rho').value='""" + str(rho_obj) + """';el('h').value='""" + str(depth_cm) + """';upd();});
+  document.getElementById('hb-reset').addEventListener('click',function(){el('rho').value='"""
+        + str(rho_obj)
+        + """';el('h').value='"""
+        + str(depth_cm)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="水中压强与物体浮沉",
         subtitle="改变物体的密度和水中测点的位置，区分排水体积与液体深度。",
         body_html=body,
@@ -354,7 +373,7 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
         <text class="th" id="jc-amp-t" x="519" y="193" text-anchor="middle">0.30 A</text>
         <text class="ts" x="519" y="240" text-anchor="middle">线圈正面电流</text>
         <rect x="459" y="263" width="120" height="60" rx="12" fill="url(#jc-g-info)" stroke="var(--info)" stroke-width="1.4"/>
-        {''.join(f'<line id="jc-coil{i}" x1="{x}" x2="{x}" y1="320" y2="266" stroke="var(--info)" stroke-width="2" marker-end="url(#jc-ah-info)"/>' for i,x in enumerate([477,498,519,540,561]))}
+        {"".join(f'<line id="jc-coil{i}" x1="{x}" x2="{x}" y1="320" y2="266" stroke="var(--info)" stroke-width="2" marker-end="url(#jc-ah-info)"/>' for i, x in enumerate([477, 498, 519, 540, 561]))}
         <text id="jc-left" x="442" y="299" class="th" text-anchor="middle">N</text>
         <text id="jc-right" x="596" y="299" class="th" text-anchor="middle">S</text>
         <text id="jc-polar" class="ts" x="519" y="357" text-anchor="middle">右手判断磁极</text>
@@ -369,7 +388,9 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
   </ol>
 </figure>
 <div class="readout"><span class="pill" id="jc-out">正常串联</span></div>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(n){return document.getElementById('jc-'+n);}
   function txt(n,s){el(n).textContent=s;}
@@ -409,11 +430,19 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
   ['jc-r','jc-swap'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('jc-reset').addEventListener('click',function(){el('r').value='""" + str(r_rh) + """';el('swap').checked=false;_ss('jc-flt','""" + fault + """');upd();});
+  document.getElementById('jc-reset').addEventListener('click',function(){el('r').value='"""
+        + str(r_rh)
+        + """';el('swap').checked=false;_ss('jc-flt','"""
+        + fault
+        + """');upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="串联电路故障与通电线圈",
         subtitle="电源恒为 6 V，定值电阻为 10 Ω。移动滑片，观察两表读数。",
         body_html=body,
@@ -508,7 +537,9 @@ def _build_phys_j_motion_st_vt_graph(
     <li>追及时，乙在前方 10 m 处出发，其匀速速度比甲的初速度大 0.6 m/s。两车在平行车道上行驶，左图两线相交表示两车并排。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('pjm-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -562,11 +593,23 @@ def _build_phys_j_motion_st_vt_graph(
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
   document.getElementById('pjm-reset').addEventListener('click',function(){
-    _ss('pjm-mode','""" + mode + """');el('t').value='""" + str(ti) + """';el('v0').value='""" + str(v0i) + """';el('dv').value='""" + str(dvi) + """';upd();
+    _ss('pjm-mode','"""
+        + mode
+        + """');el('t').value='"""
+        + str(ti)
+        + """';el('v0').value='"""
+        + str(v0i)
+        + """';el('dv').value='"""
+        + str(dvi)
+        + """';upd();
   });upd();
 })();"""
+    )
     return _lab_document(
-        doc_fn, _LAB_TERMS, params, register="instrument",
+        doc_fn,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="小车的频闪记录和运动图像",
         subtitle="对照位置与速度两张图，在同一时刻读取甲车的运动状态。",
         body_html=body,
@@ -620,7 +663,7 @@ def _build_phys_j_energy_work_pulley(
         <rect id="pjp-bar1" x="438" y="130" width="36" height="166" rx="4" fill="var(--info)"/>
         <rect id="pjp-bar2" x="490" y="110" width="36" height="186" rx="4" fill="var(--accent)"/>
         <rect id="pjp-bar3" x="542" y="236" width="36" height="60" rx="4" fill="var(--text-2)"/>
-        {''.join(f'<text class="ts" id="pjp-val{i}" x="{456+i*52}" y="95" text-anchor="middle">0</text>' for i in range(3))}
+        {"".join(f'<text class="ts" id="pjp-val{i}" x="{456 + i * 52}" y="95" text-anchor="middle">0</text>' for i in range(3))}
         <text class="ts" id="pjp-bl1" x="456" y="318" text-anchor="middle">有用</text>
         <text class="ts" id="pjp-bl2" x="508" y="318" text-anchor="middle">总功</text>
         <text class="ts" id="pjp-bl3" x="560" y="318" text-anchor="middle">额外</text>
@@ -635,7 +678,10 @@ def _build_phys_j_energy_work_pulley(
     <li>滚摆从静止开始下降，最低点为零势能面。指定减少的势能中有一部分转化为内能，其余转化为平动与转动动能。改变损耗比例，比较三项之和。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + _PULLEY_RIG_JS + """
+    js = (
+        _JS_SEG_HELPER
+        + _PULLEY_RIG_JS
+        + """
 (function(){
   function el(k){return document.getElementById('pjp-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -697,12 +743,26 @@ def _build_phys_j_energy_work_pulley(
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
   document.getElementById('pjp-reset').addEventListener('click',function(){
-    _ss('pjp-mode','""" + mode + """');el('n').value='""" + str(n_v) + """';el('go').value='""" + str(g_obj) + """';
-    el('gp').value='""" + str(g_pul) + """';el('h').value='""" + str(hi) + """';upd();
+    _ss('pjp-mode','"""
+        + mode
+        + """');el('n').value='"""
+        + str(n_v)
+        + """';el('go').value='"""
+        + str(g_obj)
+        + """';
+    el('gp').value='"""
+        + str(g_pul)
+        + """';el('h').value='"""
+        + str(hi)
+        + """';upd();
   });upd();
 })();"""
+    )
     return _lab_document(
-        doc_fn, _LAB_TERMS, params, register="blueprint",
+        doc_fn,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="滑轮组、斜面与滚摆",
         subtitle="追踪输入功和能量去向。柱高按本次的总功或初始能量归一。",
         body_html=body,
@@ -790,9 +850,9 @@ def _build_phys_j_em_motor_generator(
         <rect x="355" y="201" width="180" height="42" fill="none" stroke="var(--accent)" stroke-width="3"/>
         <path id="pje-used" stroke="var(--accent)" stroke-width="20" opacity=".65"/>
         <path id="pje-tap" fill="none" stroke="var(--text)" stroke-width="3"/>
-        <g class="th" text-anchor="middle"><text x="193" y="271">R₀ = 10 Ω</text><text id="pje-rr" x="445" y="271">R₁ = 10 Ω</text>
-          <text id="pje-u0" x="193" y="296"></text><text id="pje-ur" x="445" y="296"></text>
-          <text id="pje-q0" x="190" y="367"></text><text id="pje-qr" x="450" y="367"></text></g>
+        <g class="th" text-anchor="middle"><text class="th" x="193" y="271">R₀ = 10 Ω</text><text class="th" id="pje-rr" x="445" y="271">R₁ = 10 Ω</text>
+          <text class="th" id="pje-u0" x="193" y="296"></text><text class="th" id="pje-ur" x="445" y="296"></text>
+          <text class="th" id="pje-q0" x="190" y="367"></text><text class="th" id="pje-qr" x="450" y="367"></text></g>
         <rect id="pje-bar0" x="60" y="306" height="18" fill="var(--info)"/><rect id="pje-barr" y="306" height="18" fill="var(--accent)"/>
       </g>
       <text class="th lk-halo" id="pje-top" x="320" y="30" text-anchor="middle">直流电动机 · 换向器</text>
@@ -805,7 +865,9 @@ def _build_phys_j_em_motor_generator(
     <li>焦耳热模式下两电阻串联，电流恒为 1 A，通电 10 s。比较等时间的电热量，不把柱高当成实际温度。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('pje-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -865,10 +927,22 @@ def _build_phys_j_em_motor_generator(
     if(!p||!Number.isInteger(p.r_rh)||p.r_rh<0||p.r_rh>20||p.fault!=='normal')return;
     _ss('pje-mode','divider');el('rh').value=p.r_rh;el('rh').dispatchEvent(new Event('input',{bubbles:true}));
   };
-  document.getElementById('pje-reset').addEventListener('click',function(){el('rh').value=10;_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
+  document.getElementById('pje-reset').addEventListener('click',function(){el('rh').value=10;_ss('pje-mode','"""
+        + mode
+        + """');el('theta').value='"""
+        + str(theta_v)
+        + """';el('rev').value='"""
+        + str(rev_v)
+        + """';el('r').value='"""
+        + str(r_v)
+        + """';upd();});upd();
 })();"""
+    )
     return _lab_document(
-        doc_fn, _LAB_TERMS, params, register="blueprint",
+        doc_fn,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="电动机、发电机与焦耳热",
         subtitle="改变转角，核对磁场、线圈电流和受力。切换到双瓶实验比较电热量。",
         body_html=body,
@@ -946,7 +1020,9 @@ def _build_phys_j_thermal_engine(params: dict[str, Any]) -> str:
     <li>每循环曲轴转两圈。若转速是 1200 r/min，每秒转 20 圈，单缸每秒做功 10 次。废气、散热、摩擦等使有用功小于燃料放热量。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('pte-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -977,11 +1053,21 @@ def _build_phys_j_thermal_engine(params: dict[str, Any]) -> str:
   ['pte-st','pte-eff'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('pte-reset').addEventListener('click',function(){_ss('pte-mode','""" + mode + """');el('st').value='""" + str(stroke) + """';el('eff').value='""" + str(eff_pct) + """';upd();});
+  document.getElementById('pte-reset').addEventListener('click',function(){_ss('pte-mode','"""
+        + mode
+        + """');el('st').value='"""
+        + str(stroke)
+        + """';el('eff').value='"""
+        + str(eff_pct)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="汽油机的四个冲程与效率",
         subtitle="观察气门、活塞和曲轴，再把燃料放热量分为有用功和其他能量。",
         body_html=body,

@@ -99,7 +99,9 @@ def _create_populated_wal_db(db_path: Path, *, rows: int = 800, leave_wal: bool 
         )
 
 
-def test_c01_core_state_v2_slim_snapshot_skips_heavy_media_and_captures_wal_and_external(tmp_path: Path) -> None:
+def test_c01_core_state_v2_slim_snapshot_skips_heavy_media_and_captures_wal_and_external(
+    tmp_path: Path,
+) -> None:
     """C-01: core-state-v2 snapshot captures WAL + external workspace DB + raw ciphertext configs while skipping giant PDFs."""
     user_root = tmp_path / "userRoot"
     runtime_home = user_root / "workspace"
@@ -154,10 +156,14 @@ def test_c01_core_state_v2_slim_snapshot_skips_heavy_media_and_captures_wal_and_
     manifest = json.loads((backup_dir / "backup-manifest.json").read_text(encoding="utf-8"))
     assert manifest["formatVersion"] == 2
     assert len(manifest["external_workspaces"]) == 1
-    assert not (backup_dir / "data" / "user" / "workspace" / "reading" / "textbook" / "raw.pdf").exists()
+    assert not (
+        backup_dir / "data" / "user" / "workspace" / "reading" / "textbook" / "raw.pdf"
+    ).exists()
     assert not (backup_dir / "data" / "parse_cache").exists()
     # Raw ciphertext preserved byte-for-byte
-    assert (backup_dir / "data" / "user" / "settings" / "model_catalog.json").read_text(encoding="utf-8") == ciphertext_payload
+    assert (backup_dir / "data" / "user" / "settings" / "model_catalog.json").read_text(
+        encoding="utf-8"
+    ) == ciphertext_payload
     # All 200 WAL rows captured into standalone DELETE-sealed snapshot DB
     snap_chat = backup_dir / "data" / "user" / "chat_history.db"
     with closing(sqlite3.connect(str(snap_chat))) as conn:
@@ -171,9 +177,18 @@ def test_c02_resource_guard_hysteresis_hot_kb_protection_and_local_llm_backpress
 
     # Verify memory_probe._classify accurately identifies supervisor, electron-*, extension
     assert _classify(99999, "node.exe", "node supervisor.mjs", root_pid=None) == "supervisor"
-    assert _classify(99998, "Lucern.exe", "Lucern.exe --type=renderer", root_pid=None) == "electron-renderer"
-    assert _classify(99997, "Lucern.exe", "Lucern.exe --type=gpu-process", root_pid=None) == "electron-gpu"
-    assert _classify(99996, "python.exe", "python -m deeptutor.extensions.lxp", root_pid=None) == "extension"
+    assert (
+        _classify(99998, "Lucern.exe", "Lucern.exe --type=renderer", root_pid=None)
+        == "electron-renderer"
+    )
+    assert (
+        _classify(99997, "Lucern.exe", "Lucern.exe --type=gpu-process", root_pid=None)
+        == "electron-gpu"
+    )
+    assert (
+        _classify(99996, "python.exe", "python -m deeptutor.extensions.lxp", root_pid=None)
+        == "extension"
+    )
 
     # Sole hot KB cache MUST survive PRESSURE half-sweep (Trap #4)
     gov = RetrievalMemoryGovernor(clock=lambda: now_box[0])
@@ -285,7 +300,9 @@ def test_c03_class_a_corruption_quarantine_and_tier2_rowid_bisect_recovery(tmp_p
     total_pages = len(raw) // page_size
     assert total_pages >= 20
     corrupt_offset = (total_pages // 2) * page_size
-    raw[corrupt_offset : corrupt_offset + page_size] = bytes((i * 73 + 17) % 256 for i in range(page_size))
+    raw[corrupt_offset : corrupt_offset + page_size] = bytes(
+        (i * 73 + 17) % 256 for i in range(page_size)
+    )
     db_path.write_bytes(bytes(raw))
 
     report = run_sqlite_preflight(home, user_root)
@@ -298,10 +315,14 @@ def test_c03_class_a_corruption_quarantine_and_tier2_rowid_bisect_recovery(tmp_p
     tier2 = incident["tier2"]
     assert tier2["ok"] is True
     salvaged_notes = tier2["table_counts"].get("notes", 0)
-    assert salvaged_notes >= int(1200 * 0.90), f"expected >=90% rows salvaged, got {salvaged_notes}/1200"
+    assert salvaged_notes >= int(1200 * 0.90), (
+        f"expected >=90% rows salvaged, got {salvaged_notes}/1200"
+    )
 
     # Applying recovered DB replaces original atomically and passes integrity_check
-    applied = apply_recovered_database(Path(incident["quarantined_path"]).parent, Path(tier2["path"]))
+    applied = apply_recovered_database(
+        Path(incident["quarantined_path"]).parent, Path(tier2["path"])
+    )
     assert applied["applied"] is True
     with closing(sqlite3.connect(str(db_path))) as conn:
         assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
@@ -322,7 +343,9 @@ def test_c04_class_b_silent_rebuild_and_requires_index_backup_promotion(tmp_path
     # 2. Pure derived reading_fts.sqlite3 (empty/annotations only) -> classified as B
     pure_fts = home / "data" / "user" / "workspace" / "reading" / "reading_fts.sqlite3"
     with closing(sqlite3.connect(str(pure_fts))) as conn, conn:
-        conn.execute("CREATE TABLE reading_annotations_meta (id INTEGER PRIMARY KEY, source_kind TEXT)")
+        conn.execute(
+            "CREATE TABLE reading_annotations_meta (id INTEGER PRIMARY KEY, source_kind TEXT)"
+        )
         conn.execute("INSERT INTO reading_annotations_meta VALUES (1, 'annotation')")
     assert classify_sqlite_db(pure_fts) == "B"
 
@@ -339,12 +362,16 @@ def test_c04_class_b_silent_rebuild_and_requires_index_backup_promotion(tmp_path
     assert not cache_db.exists()
 
 
-def test_c05_newer_schema_readonly_detection_and_423_middleware(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_c05_newer_schema_readonly_detection_and_423_middleware(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """C-05: Newer lucern_store_versions detected read-only (Trap #6) and triggers HTTP 423 Locked on writes."""
     db_path = tmp_path / "data" / "user" / "deterministic_sync.sqlite3"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(str(db_path))) as conn, conn:
-        conn.execute("CREATE TABLE lucern_store_versions (feature TEXT PRIMARY KEY, version INTEGER NOT NULL)")
+        conn.execute(
+            "CREATE TABLE lucern_store_versions (feature TEXT PRIMARY KEY, version INTEGER NOT NULL)"
+        )
         conn.execute("INSERT INTO lucern_store_versions VALUES ('deterministic_sync', 999)")
 
     SQLiteStoreRegistry.reset_all(runtime_home=False)
@@ -497,7 +524,9 @@ def test_c07_services_running_detects_tray_idle_runtime_lock_and_loopback_identi
             t2.join(timeout=5)
 
 
-def test_c09_power_suspend_resume_resets_pool_renews_leases_and_fires_a4_hook(tmp_path: Path) -> None:
+def test_c09_power_suspend_resume_resets_pool_renews_leases_and_fires_a4_hook(
+    tmp_path: Path,
+) -> None:
     """C-09: power-suspend/resume freezes guard, resets outbound pool, extends leases, and invokes A4 resume hook."""
     home = tmp_path / "workspace"
     (home / "data" / "user").mkdir(parents=True, exist_ok=True)
@@ -521,6 +550,7 @@ def test_c09_power_suspend_resume_resets_pool_renews_leases_and_fires_a4_hook(tm
 
     register_power_resume_hook(_hook)
     try:
+
         async def _run() -> None:
             reset_resource_guard()
             s_res = await handle_power_event(app, home, state="suspend", schedule_catchup=False)
@@ -548,7 +578,13 @@ def test_c09_local_ocr_jobs_checkpoint_persists_and_lists_remaining_pages(tmp_pa
     store = type("FakeStore", (), {"root": tmp_path / "reading"})()
     _persist_local_ocr_job(
         store,
-        {"material_id": "mat-1", "job_id": "job-1", "status": "paused", "revision": 2, "updated_at": time.time()},
+        {
+            "material_id": "mat-1",
+            "job_id": "job-1",
+            "status": "paused",
+            "revision": 2,
+            "updated_at": time.time(),
+        },
         targets=[1, 2, 3, 4, 5],
         completed_pages=[1, 2],
         dpi=150,
@@ -599,7 +635,9 @@ def test_c11_disk_gc_parse_cache_and_incremental_vacuum_shrinks_real_sqlite(tmp_
     assert vac_res["after_bytes"] < size_full
 
 
-def test_a1_diagnostics_bundle_ingests_a2_preflight_and_resource_guard_providers(tmp_path: Path) -> None:
+def test_a1_diagnostics_bundle_ingests_a2_preflight_and_resource_guard_providers(
+    tmp_path: Path,
+) -> None:
     """A1 <-> A2 contract: registered A2 providers pass DiagnosticsBundleBuilder._summary() zero-PII gate cleanly."""
     data_root = tmp_path / "workspace" / "data"
     data_root.mkdir(parents=True, exist_ok=True)
@@ -618,4 +656,9 @@ def test_a1_diagnostics_bundle_ingests_a2_preflight_and_resource_guard_providers
     assert "cloud_drive_warning" in providers
     assert "resource_guard_stats" in providers
     assert providers["sqlite_preflight_summary"]["status"] in {"healthy", "warning", "safe_mode"}
-    assert providers["resource_guard_stats"]["status"] in {"normal", "pressure", "critical", "suspended"}
+    assert providers["resource_guard_stats"]["status"] in {
+        "normal",
+        "pressure",
+        "critical",
+        "suspended",
+    }

@@ -260,8 +260,12 @@ def _write_workspaces_catalog(
     cat_path = home / "data" / "user" / ".runtime" / "workspaces.sqlite3"
     cat_path.parent.mkdir(parents=True, exist_ok=True)
     with open_sqlite(cat_path) as conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS workspaces (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
-        conn.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS workspaces (id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+        )
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
         conn.execute("DELETE FROM workspaces")
         for row in rows:
             conn.execute(
@@ -359,7 +363,9 @@ def _ws_data_root(home: Path, ws_id: str) -> Path:
 
 def _register_ws(home: Path, ws_id: str, *, display_name: str, subject_id: str) -> Path:
     cat_path = home / "data" / "user" / ".runtime" / "workspaces.sqlite3"
-    rec = _ws_record(home, ws_id, kind="workspace", display_name=display_name, subject_id=subject_id)
+    rec = _ws_record(
+        home, ws_id, kind="workspace", display_name=display_name, subject_id=subject_id
+    )
     with open_sqlite(cat_path) as conn:
         conn.execute(
             "INSERT OR REPLACE INTO workspaces (id, payload) VALUES (?, ?)",
@@ -367,9 +373,7 @@ def _register_ws(home: Path, ws_id: str, *, display_name: str, subject_id: str) 
         )
     ws_data = _ws_data_root(home, ws_id)
     _init_full_chat_db(ws_data / "user" / "chat_history.db")
-    _init_mastery_db(
-        ws_data / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
-    )
+    _init_mastery_db(ws_data / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3")
     return ws_data
 
 
@@ -470,9 +474,7 @@ def test_redteam_01_int_pk_collision_natural_key_dedup_and_fsrs_replay(isolated_
         assert set(cats) == {"Physics", "Calculus"}
         assert cats["Physics"] == 1 and cats["Calculus"] != 1
 
-        entries = conn.execute(
-            "SELECT id, origin_ref FROM notebook_entries ORDER BY id"
-        ).fetchall()
+        entries = conn.execute("SELECT id, origin_ref FROM notebook_entries ORDER BY id").fetchall()
         assert len(entries) == 2
         assert entries[0] == (1, "shared_ref")
         new_entry_id = entries[1][0]
@@ -491,7 +493,9 @@ def test_redteam_01_int_pk_collision_natural_key_dedup_and_fsrs_replay(isolated_
         assert state[2] is not None and state[2] > 0
 
 
-def test_redteam_02_notebook_triggers_bypass_and_atomic_rollback_restore(isolated_home: Path) -> None:
+def test_redteam_02_notebook_triggers_bypass_and_atomic_rollback_restore(
+    isolated_home: Path,
+) -> None:
     """#2: Bypass all 4 notebook_entries triggers during valid merge & restore them on rollback."""
     ws_a_data = _register_ws(isolated_home, WS_A_ID, display_name="Math", subject_id="h_math")
     def_db = isolated_home / "data" / "user" / "chat_history.db"
@@ -752,19 +756,22 @@ def test_redteam_03_undeclared_fk_coverage_and_remapping(isolated_home: Path) ->
     assert _run_migrator("--home", str(isolated_home), "--apply") == 0
 
     with read_database(def_db) as conn:
-        new_msg_id = conn.execute(
-            "SELECT id FROM messages WHERE session_id = 's_w'"
-        ).fetchone()[0]
+        new_msg_id = conn.execute("SELECT id FROM messages WHERE session_id = 's_w'").fetchone()[0]
         assert new_msg_id != 1
-        assert conn.execute(
-            "SELECT summary_up_to_msg_id FROM sessions WHERE id = 's_w'"
-        ).fetchone()[0] == new_msg_id
-        assert conn.execute(
-            "SELECT assistant_message_id FROM turns WHERE id = 'turn_w'"
-        ).fetchone()[0] == new_msg_id
-        assert conn.execute(
-            "SELECT assistant_message_id FROM practice_turn_reference_solutions WHERE turn_id = 'turn_w'"
-        ).fetchone()[0] == new_msg_id
+        assert (
+            conn.execute("SELECT summary_up_to_msg_id FROM sessions WHERE id = 's_w'").fetchone()[0]
+            == new_msg_id
+        )
+        assert (
+            conn.execute("SELECT assistant_message_id FROM turns WHERE id = 'turn_w'").fetchone()[0]
+            == new_msg_id
+        )
+        assert (
+            conn.execute(
+                "SELECT assistant_message_id FROM practice_turn_reference_solutions WHERE turn_id = 'turn_w'"
+            ).fetchone()[0]
+            == new_msg_id
+        )
 
         new_entry_id = conn.execute(
             "SELECT id FROM notebook_entries WHERE origin_ref = 'w_ref'"
@@ -775,13 +782,19 @@ def test_redteam_03_undeclared_fk_coverage_and_remapping(isolated_home: Path) ->
                 "SELECT queued_entry_ids_json FROM practice_chapter_checkpoints WHERE checkpoint_id = 'chk_1'"
             ).fetchone()[0]
         ) == [new_entry_id]
-        assert conn.execute(
-            "SELECT entry_id FROM practice_closed_book_retests WHERE retest_id = 'ret_1'"
-        ).fetchone()[0] == new_entry_id
+        assert (
+            conn.execute(
+                "SELECT entry_id FROM practice_closed_book_retests WHERE retest_id = 'ret_1'"
+            ).fetchone()[0]
+            == new_entry_id
+        )
         # memory_claims_index.entry_id is TEXT, must remain '1'
-        assert conn.execute(
-            "SELECT entry_id FROM memory_claims_index WHERE claim_id = 'cl_old'"
-        ).fetchone()[0] == "1"
+        assert (
+            conn.execute(
+                "SELECT entry_id FROM memory_claims_index WHERE claim_id = 'cl_old'"
+            ).fetchone()[0]
+            == "1"
+        )
 
 
 def test_redteam_04_25_table_workspace_id_canonical_and_claim_cascade(isolated_home: Path) -> None:
@@ -885,9 +898,12 @@ def test_redteam_04_25_table_workspace_id_canonical_and_claim_cascade(isolated_h
     assert _run_migrator("--home", str(isolated_home), "--apply") == 0
 
     with read_database(def_db) as conn:
-        assert conn.execute(
-            "SELECT workspace_id FROM turn_submissions WHERE client_submission_id = 'sub_1'"
-        ).fetchone()[0] == ""
+        assert (
+            conn.execute(
+                "SELECT workspace_id FROM turn_submissions WHERE client_submission_id = 'sub_1'"
+            ).fetchone()[0]
+            == ""
+        )
         assert conn.execute(
             "SELECT workspace_id, user_id FROM cognitive_evidence_log WHERE event_id = 'ev_c1'"
         ).fetchone() == ("default", uid)
@@ -904,7 +920,9 @@ def test_redteam_04_25_table_workspace_id_canonical_and_claim_cascade(isolated_h
         assert outbox_row == (expected_new_claim_id, "default", uid)
 
 
-def test_redteam_05_stem_atlas_skip_kc_collapse_and_practice_kc_preserved(isolated_home: Path) -> None:
+def test_redteam_05_stem_atlas_skip_kc_collapse_and_practice_kc_preserved(
+    isolated_home: Path,
+) -> None:
     """#5: Skip stem_atlas_v1/v2 edges & legacy_kc_id aliases, collapse 0-ev mastery_path kc_*, keep practice/allowlisted KCs."""
     ws_data = _register_ws(isolated_home, WS_A_ID, display_name="JMath", subject_id="j_math")
     def_db = isolated_home / "data" / "user" / "chat_history.db"
@@ -922,21 +940,94 @@ def test_redteam_05_stem_atlas_skip_kc_collapse_and_practice_kc_preserved(isolat
             "INSERT INTO cognitive_kcs (kc_id, workspace_id, user_id, canonical_slug, display_name, domain_tag, origin_kind, created_at, updated_at) "
             "VALUES (?, ?, 'local', ?, ?, ?, ?, ?, ?)",
             [
-                ("j_math.u01.t01.s1", WS_A_ID, "j_math.u01.t01.s1", "一次方程", "stem_atlas:j_math", "bootstrap", now, now),
-                ("j_math.u01.t01.s2", WS_A_ID, "j_math.u01.t01.s2", "二次方程", "stem_atlas:j_math", "bootstrap", now, now),
-                ("old.atlas.ev_ref", WS_A_ID, "old.atlas.ev_ref", "Old Ref KC", "stem_atlas:j_math", "bootstrap", now, now),
-                ("kc_dup123456789", WS_A_ID, "kc_dup123456789", "一次方程", "", "mastery_path", now, now),
-                ("kc_prac98765432", WS_A_ID, "kc_prac98765432", "Custom Practice KC", "", "practice", now, now),
+                (
+                    "j_math.u01.t01.s1",
+                    WS_A_ID,
+                    "j_math.u01.t01.s1",
+                    "一次方程",
+                    "stem_atlas:j_math",
+                    "bootstrap",
+                    now,
+                    now,
+                ),
+                (
+                    "j_math.u01.t01.s2",
+                    WS_A_ID,
+                    "j_math.u01.t01.s2",
+                    "二次方程",
+                    "stem_atlas:j_math",
+                    "bootstrap",
+                    now,
+                    now,
+                ),
+                (
+                    "old.atlas.ev_ref",
+                    WS_A_ID,
+                    "old.atlas.ev_ref",
+                    "Old Ref KC",
+                    "stem_atlas:j_math",
+                    "bootstrap",
+                    now,
+                    now,
+                ),
+                (
+                    "kc_dup123456789",
+                    WS_A_ID,
+                    "kc_dup123456789",
+                    "一次方程",
+                    "",
+                    "mastery_path",
+                    now,
+                    now,
+                ),
+                (
+                    "kc_prac98765432",
+                    WS_A_ID,
+                    "kc_prac98765432",
+                    "Custom Practice KC",
+                    "",
+                    "practice",
+                    now,
+                    now,
+                ),
             ],
         )
         conn.executemany(
             "INSERT INTO kc_graph_edges (user_id, edge_id, workspace_id, src_kc_id, dst_kc_id, edge_type, source_path_id, created_at) "
             "VALUES ('local', ?, ?, ?, ?, 'prerequisite_of', ?, ?)",
             [
-                ("edge_v1", WS_A_ID, "j_math.u01.t01.s1", "j_math.u01.t01.s2", "stem_atlas_v1", now),
-                ("edge_v2", WS_A_ID, "j_math.u01.t01.s2", "j_math.u01.t01.s1", "stem_atlas_v2", now),
-                ("edge_collapsed", WS_A_ID, "kc_dup123456789", "kc_prac98765432", "stem_j_math_p1", now),
-                ("edge_surviving", WS_A_ID, "old.atlas.ev_ref", "kc_prac98765432", "stem_j_math_p1", now),
+                (
+                    "edge_v1",
+                    WS_A_ID,
+                    "j_math.u01.t01.s1",
+                    "j_math.u01.t01.s2",
+                    "stem_atlas_v1",
+                    now,
+                ),
+                (
+                    "edge_v2",
+                    WS_A_ID,
+                    "j_math.u01.t01.s2",
+                    "j_math.u01.t01.s1",
+                    "stem_atlas_v2",
+                    now,
+                ),
+                (
+                    "edge_collapsed",
+                    WS_A_ID,
+                    "kc_dup123456789",
+                    "kc_prac98765432",
+                    "stem_j_math_p1",
+                    now,
+                ),
+                (
+                    "edge_surviving",
+                    WS_A_ID,
+                    "old.atlas.ev_ref",
+                    "kc_prac98765432",
+                    "stem_j_math_p1",
+                    now,
+                ),
             ],
         )
         conn.execute(
@@ -966,7 +1057,9 @@ def test_redteam_05_stem_atlas_skip_kc_collapse_and_practice_kc_preserved(isolat
         assert "kc_prac98765432" in kcs  # practice KC preserved
         assert "old.atlas.ev_ref" in kcs  # referenced by evidence -> preserved
 
-        edges = conn.execute("SELECT edge_id, src_kc_id, dst_kc_id, source_path_id FROM kc_graph_edges").fetchall()
+        edges = conn.execute(
+            "SELECT edge_id, src_kc_id, dst_kc_id, source_path_id FROM kc_graph_edges"
+        ).fetchall()
         edge_ids = {r[0] for r in edges}
         assert "edge_v1" not in edge_ids and "edge_v2" not in edge_ids
         assert "edge_collapsed" not in edge_ids
@@ -975,9 +1068,12 @@ def test_redteam_05_stem_atlas_skip_kc_collapse_and_practice_kc_preserved(isolat
         assert not conn.execute(
             "SELECT 1 FROM kc_aliases WHERE alias_kind = 'legacy_kc_id'"
         ).fetchall()
-        assert conn.execute(
-            "SELECT kc_id FROM kc_objective_links WHERE objective_id = 'obj_1'"
-        ).fetchone()[0] == "j_math.u01.t01.s1"
+        assert (
+            conn.execute(
+                "SELECT kc_id FROM kc_objective_links WHERE objective_id = 'obj_1'"
+            ).fetchone()[0]
+            == "j_math.u01.t01.s1"
+        )
 
 
 def test_redteam_06_sync_seq_reindexing_and_tombstone_max_merge(isolated_home: Path) -> None:
@@ -1040,12 +1136,16 @@ def test_redteam_06_sync_seq_reindexing_and_tombstone_max_merge(isolated_home: P
         assert tombstones == {"k1": 150.0, "k2": 200.0, "k3": 300.0}
         tomb_seqs = [
             r[0]
-            for r in conn.execute("SELECT sync_seq FROM sync_card_tombstones ORDER BY sync_seq ASC").fetchall()
+            for r in conn.execute(
+                "SELECT sync_seq FROM sync_card_tombstones ORDER BY sync_seq ASC"
+            ).fetchall()
         ]
         assert len(tomb_seqs) == 3 and len(set(tomb_seqs)) == 3
 
 
-def test_redteam_07_cognition_deterministic_replay_and_manual_bitemporal_edges(isolated_home: Path) -> None:
+def test_redteam_07_cognition_deterministic_replay_and_manual_bitemporal_edges(
+    isolated_home: Path,
+) -> None:
     """#7: learner_kc_state matches deterministic rebuild_kc_projections() & manual source_event_id IS NULL edges survive."""
     ws_data = _register_ws(isolated_home, WS_A_ID, display_name="Chem", subject_id="h_chem")
     def_db = isolated_home / "data" / "user" / "chat_history.db"
@@ -1144,16 +1244,12 @@ def test_redteam_08_mastery_sqlite_12_table_split_brain_merge(isolated_home: Pat
     def_mastery = (
         isolated_home / "data" / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
     )
-    src_mastery = (
-        ws_data / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
-    )
+    src_mastery = ws_data / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
     def_chat = isolated_home / "data" / "user" / "chat_history.db"
     src_chat = ws_data / "user" / "chat_history.db"
     now = 1_700_000_000.0
 
-    def _state(
-        kps: list[dict[str, Any]], rev: int, mastery_levels: dict[str, float]
-    ) -> str:
+    def _state(kps: list[dict[str, Any]], rev: int, mastery_levels: dict[str, float]) -> str:
         return json.dumps(
             {
                 "book_id": "placeholder",
@@ -1261,27 +1357,42 @@ def test_redteam_08_mastery_sqlite_12_table_split_brain_merge(isolated_home: Pat
         assert kps["kp_1"] == pytest.approx(0.9)
         assert kps["kp_2"] == pytest.approx(0.8)
 
-        assert conn.execute(
-            "SELECT path_id FROM mastery_path_sessions WHERE session_id = 'sess_def'"
-        ).fetchone()[0] == "path_wsa"
+        assert (
+            conn.execute(
+                "SELECT path_id FROM mastery_path_sessions WHERE session_id = 'sess_def'"
+            ).fetchone()[0]
+            == "path_wsa"
+        )
         meta = conn.execute(
             "SELECT goal, description FROM mastery_topic_meta WHERE path_id = 'path_wsa'"
         ).fetchone()
         assert meta[0] == "Ace Math" and meta[1] == "def desc"
-        assert conn.execute(
-            "SELECT COUNT(*) FROM mastery_learning_evidence WHERE path_id = 'path_wsa'"
-        ).fetchone()[0] == 4
-        assert conn.execute(
-            "SELECT path_id FROM mastery_topic_sources WHERE source_id = 'src_1'"
-        ).fetchone()[0] == "path_wsa"
+        assert (
+            conn.execute(
+                "SELECT COUNT(*) FROM mastery_learning_evidence WHERE path_id = 'path_wsa'"
+            ).fetchone()[0]
+            == 4
+        )
+        assert (
+            conn.execute(
+                "SELECT path_id FROM mastery_topic_sources WHERE source_id = 'src_1'"
+            ).fetchone()[0]
+            == "path_wsa"
+        )
 
     with read_database(def_chat) as conn:
-        assert conn.execute(
-            "SELECT mastery_path_id FROM notebook_entries WHERE origin_ref = 'ref_d'"
-        ).fetchone()[0] == "path_wsa"
-        assert conn.execute(
-            "SELECT path_id FROM cognitive_evidence_log WHERE event_id = 'ev_m1'"
-        ).fetchone()[0] == "path_wsa"
+        assert (
+            conn.execute(
+                "SELECT mastery_path_id FROM notebook_entries WHERE origin_ref = 'ref_d'"
+            ).fetchone()[0]
+            == "path_wsa"
+        )
+        assert (
+            conn.execute(
+                "SELECT path_id FROM cognitive_evidence_log WHERE event_id = 'ev_m1'"
+            ).fetchone()[0]
+            == "path_wsa"
+        )
 
 
 def test_redteam_09_vector_pool_slot_offset_and_ivf_cutoff_reset(
@@ -1302,12 +1413,8 @@ def test_redteam_09_vector_pool_slot_offset_and_ivf_cutoff_reset(
     )
     def_pool_dir = def_slab.directory
 
-    def_vecs = np.array(
-        [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], dtype=np.float32
-    )
-    src_vecs = np.array(
-        [[0, 0, 0, 1], [0.707, 0.707, 0, 0]], dtype=np.float32
-    )
+    def_vecs = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], dtype=np.float32)
+    src_vecs = np.array([[0, 0, 0, 1], [0.707, 0.707, 0, 0]], dtype=np.float32)
     def_slab.append(
         kb_id="kb1",
         doc_id="doc_def",
@@ -1348,7 +1455,9 @@ def test_redteam_09_vector_pool_slot_offset_and_ivf_cutoff_reset(
         assert slots == [1, 2, 3, 4, 5]
         first_rows = [
             (r[0], r[1])
-            for r in conn.execute("SELECT first_slot, first_row FROM extents ORDER BY first_slot").fetchall()
+            for r in conn.execute(
+                "SELECT first_slot, first_row FROM extents ORDER BY first_slot"
+            ).fetchall()
         ]
         assert first_rows == [(1, 0), (4, 0)]
 
@@ -1534,7 +1643,11 @@ def test_redteam_11_security_uri_aliases_idempotent_rollback_and_orphan_prune(
             "SELECT content FROM messages WHERE session_id = 'active_sid_1'"
         ).fetchone()[0]
         assert f"dt_workspace={WS_A_ID}" not in rewritten
-        assert "dt_workspace=&" in rewritten or "dt_workspace=)" in rewritten or "dt_workspace= " in rewritten
+        assert (
+            "dt_workspace=&" in rewritten
+            or "dt_workspace=)" in rewritten
+            or "dt_workspace= " in rewritten
+        )
         assert f"dt_workspace={GEN_WS_ID}" in rewritten
         assert f"/files/workspace-items/{GEN_WS_ID}/{wsi_id}" in rewritten
 
@@ -1569,7 +1682,9 @@ def test_redteam_11_security_uri_aliases_idempotent_rollback_and_orphan_prune(
 
     # 3-col lucern_store_versions compatibility + newer-schema abort check
     with open_sqlite(def_db) as conn:
-        ver_cols = {r[1] for r in conn.execute("PRAGMA table_info(lucern_store_versions)").fetchall()}
+        ver_cols = {
+            r[1] for r in conn.execute("PRAGMA table_info(lucern_store_versions)").fetchall()
+        }
         if "updated_at" not in ver_cols:
             conn.execute("ALTER TABLE lucern_store_versions ADD COLUMN updated_at REAL")
         conn.execute(
@@ -1580,7 +1695,12 @@ def test_redteam_11_security_uri_aliases_idempotent_rollback_and_orphan_prune(
     # Idempotent second --apply
     assert _run_migrator("--home", str(isolated_home), "--apply") == 0
     with read_database(def_db) as conn:
-        assert conn.execute("SELECT COUNT(*) FROM messages WHERE session_id = 'active_sid_1'").fetchone()[0] == 1
+        assert (
+            conn.execute(
+                "SELECT COUNT(*) FROM messages WHERE session_id = 'active_sid_1'"
+            ).fetchone()[0]
+            == 1
+        )
 
     # Prune orphan outputs only when explicitly requested
     assert orphan_turn.is_dir() and active_turn.is_dir()
@@ -1590,12 +1710,14 @@ def test_redteam_11_security_uri_aliases_idempotent_rollback_and_orphan_prune(
 
     # Rollback restores default DB & workspace catalog & moves WS_A back
     archive_ts = sorted(
-        p.name for p in (isolated_home / "data" / "user" / "workspaces_archive").iterdir() if p.is_dir() and (p / "manifest.json").is_file()
+        p.name
+        for p in (isolated_home / "data" / "user" / "workspaces_archive").iterdir()
+        if p.is_dir() and (p / "manifest.json").is_file()
     )[0]
     manifest = json.loads(
-        (isolated_home / "data" / "user" / "workspaces_archive" / archive_ts / "manifest.json").read_text(
-            encoding="utf-8"
-        )
+        (
+            isolated_home / "data" / "user" / "workspaces_archive" / archive_ts / "manifest.json"
+        ).read_text(encoding="utf-8")
     )
     pre_chat_entry = next(
         e for e in manifest["default_pre_merge"] if e["rel"] == "user/chat_history.db"
@@ -1604,7 +1726,10 @@ def test_redteam_11_security_uri_aliases_idempotent_rollback_and_orphan_prune(
     assert _sha256(def_db) == pre_chat_entry["sha256"]
     assert pre_def_sha  # initial DB existed before migration
     with read_database(def_db) as conn:
-        assert conn.execute("SELECT COUNT(*) FROM sessions WHERE id = 'active_sid_1'").fetchone()[0] == 0
+        assert (
+            conn.execute("SELECT COUNT(*) FROM sessions WHERE id = 'active_sid_1'").fetchone()[0]
+            == 0
+        )
     assert (isolated_home / "data" / "user" / "workspaces" / WS_A_ID).is_dir()
 
     # Path traversal rejection check: symlink inside workspace attachments escaping root must be rejected
@@ -1698,7 +1823,9 @@ def test_single_workspace_stop_and_fast_path(
     assert svc.is_single_workspace_mode() is True
     ws_rows = [r for r in svc.list_workspaces() if r.get("kind") == "workspace"]
     assert ws_rows == []
-    ws_dirs = {p.name for p in (isolated_home / "data" / "user" / "workspaces").iterdir() if p.is_dir()}
+    ws_dirs = {
+        p.name for p in (isolated_home / "data" / "user" / "workspaces").iterdir() if p.is_dir()
+    }
     assert ws_dirs <= {SYS_WS_ID, GEN_WS_ID, svc._builtin_id("system"), svc._builtin_id("general")}
 
     monkeypatch.setenv("LUCERN_LEGACY_SUBJECT_WORKSPACES", "1")
@@ -1739,7 +1866,9 @@ def test_sqlite_preflight_path_key_exclusions_bbolt_and_class_a_fingerprint(
         )
 
     # 2. Non-SQLite Go bbolt v2 cache.db under network-gateway/runtime + backup/ & workspaces_archive/
-    bbolt_db = isolated_home / "data" / "user" / "settings" / "network-gateway" / "runtime" / "cache.db"
+    bbolt_db = (
+        isolated_home / "data" / "user" / "settings" / "network-gateway" / "runtime" / "cache.db"
+    )
     bbolt_db.parent.mkdir(parents=True, exist_ok=True)
     bbolt_header = b"\x00\x00\x00\x00\xed\xda\x0c\xed\x02\x00\x00\x00" + (b"\x00" * 4084)
     bbolt_db.write_bytes(bbolt_header)
@@ -1754,7 +1883,9 @@ def test_sqlite_preflight_path_key_exclusions_bbolt_and_class_a_fingerprint(
     with open_sqlite(fts_db) as conn:
         conn.execute("CREATE TABLE fts_collection_documents (doc_id TEXT PRIMARY KEY)")
         conn.execute("INSERT INTO fts_collection_documents VALUES ('doc_1')")
-        conn.execute("CREATE TABLE lucern_store_versions (feature TEXT PRIMARY KEY, version INTEGER NOT NULL)")
+        conn.execute(
+            "CREATE TABLE lucern_store_versions (feature TEXT PRIMARY KEY, version INTEGER NOT NULL)"
+        )
         conn.execute("INSERT INTO lucern_store_versions VALUES ('doc_fts', 1)")
 
     # Mark clean shutdown so Class A fingerprint cache activates
@@ -1787,9 +1918,7 @@ def test_placement_sessions_and_assessment_attempts_survive_apply(isolated_home:
     def_mastery = (
         isolated_home / "data" / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
     )
-    src_mastery = (
-        ws_data / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
-    )
+    src_mastery = ws_data / "user" / "workspace" / "learning" / "mastery" / "mastery.sqlite3"
     def_chat = isolated_home / "data" / "user" / "chat_history.db"
     src_chat = ws_data / "user" / "chat_history.db"
     now = 1_700_000_000.0
@@ -1801,7 +1930,13 @@ def test_placement_sessions_and_assessment_attempts_survive_apply(isolated_home:
                 "atlas_subject_id": "h_math",
                 "version": rev,
                 "mastery_levels": {kp_id: prob},
-                "modules": [{"module_id": "m1", "title": "M1", "knowledge_points": [{"id": kp_id, "name": kp_id}]}],
+                "modules": [
+                    {
+                        "module_id": "m1",
+                        "title": "M1",
+                        "knowledge_points": [{"id": kp_id, "name": kp_id}],
+                    }
+                ],
             },
             ensure_ascii=False,
         )

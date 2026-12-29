@@ -563,7 +563,9 @@ def _overlay_kc_states_on_summary(summary: dict, kc_states: dict, *, path_id: st
             from deeptutor.services.practice.chapter_checkpoint import list_module_checkpoint_badges
             from deeptutor.services.session import get_sqlite_session_store
 
-            badges = list_module_checkpoint_badges(Path(get_sqlite_session_store().db_path), path_id)
+            badges = list_module_checkpoint_badges(
+                Path(get_sqlite_session_store().db_path), path_id
+            )
         except Exception:  # noqa: BLE001
             badges = {}
     for module in summary.get("modules", []):
@@ -582,9 +584,8 @@ def _overlay_kc_states_on_summary(summary: dict, kc_states: dict, *, path_id: st
             kc_ov = kc_states.get(objective_kcs.get((path_id, objective_id), objective_id))
             if not kc_ov:
                 continue
-            has_evidence = (
-                int(kc_ov.get("verified_attempts") or 0) > 0
-                or bool(kc_ov.get("pending_confirmation"))
+            has_evidence = int(kc_ov.get("verified_attempts") or 0) > 0 or bool(
+                kc_ov.get("pending_confirmation")
             )
             if not has_evidence:
                 continue
@@ -598,9 +599,7 @@ def _overlay_kc_states_on_summary(summary: dict, kc_states: dict, *, path_id: st
                 kp["retention_state"] = "decay_warning"
             elif bool(kc_ov.get("pending_confirmation")):
                 kp["retention_state"] = "pending_confirmation"
-            elif bool(kc_ov.get("decaying")) or (
-                kp.get("status") == "mastered" and live_m < 0.72
-            ):
+            elif bool(kc_ov.get("decaying")) or (kp.get("status") == "mastered" and live_m < 0.72):
                 kp["retention_state"] = "decaying"
             elif live_m >= 0.85 or kp.get("status") == "mastered":
                 kp["retention_state"] = "verified"
@@ -852,9 +851,7 @@ def _find_existing_atlas_path_across_workspaces(
             if existing_prog.book_id in seen_book_ids:
                 continue
             seen_book_ids.add(existing_prog.book_id)
-            matches.append(
-                (existing_prog, ws_id, ws_name, _dedup_rank_for_progress(existing_prog))
-            )
+            matches.append((existing_prog, ws_id, ws_name, _dedup_rank_for_progress(existing_prog)))
 
     cur_ws_id, cur_ws_name = _current_workspace_identity()
     _scan(LearningStore(), cur_ws_id, cur_ws_name)
@@ -942,9 +939,7 @@ async def list_topics():
         by_path_id: dict[str, dict] = {}
         ordered_ids: list[str] = []
 
-        def _collect(
-            target_store: LearningStore, *, ws_id: str = "", ws_name: str = ""
-        ) -> None:
+        def _collect(target_store: LearningStore, *, ws_id: str = "", ws_name: str = "") -> None:
             snapshots = target_store.list_topic_snapshots(status="active")
             if allowed_ids is not None:
                 snapshots = [
@@ -1012,9 +1007,7 @@ async def list_topic_index():
         subj_by_path_id: dict[str, str] = {}
         ordered_ids: list[str] = []
 
-        def _collect(
-            target_store: LearningStore, *, ws_id: str = "", ws_name: str = ""
-        ) -> None:
+        def _collect(target_store: LearningStore, *, ws_id: str = "", ws_name: str = "") -> None:
             for progress, topic, _session_count, _interaction in target_store.list_topic_snapshots(
                 status="active"
             ):
@@ -1970,9 +1963,7 @@ def get_progress_board(book_id: str):
         for index, kp in enumerate(module["knowledge_points"]):
             kc_ov = kc_states.get(kp["id"])
             eff_mastery = (
-                kp["live_mastery"]
-                if kp.get("live_mastery") is not None
-                else kp["mastery"]
+                kp["live_mastery"] if kp.get("live_mastery") is not None else kp["mastery"]
             )
             eff_due = (
                 kc_ov["next_review_at"]
@@ -2479,11 +2470,7 @@ _SKIP_MARKERS = ("idk", "don't know", "do not know", "no idea", "skip", "不知�
 
 def _extract_stop_line_tokens(text: str) -> set[str]:
     lowered = text.lower()
-    latin = {
-        tok
-        for tok in re.findall(r"[a-z0-9_]{3,}", lowered)
-        if tok not in _STOP_WORDS
-    }
+    latin = {tok for tok in re.findall(r"[a-z0-9_]{3,}", lowered) if tok not in _STOP_WORDS}
     cjk_runs = re.findall(r"[\u4e00-\u9fff]{2,}", lowered)
     cjk: set[str] = set()
     for run in cjk_runs:
@@ -2888,7 +2875,9 @@ async def start_stem_placement(body: StemPlacementStartRequest) -> dict[str, obj
         start_placement_session,
     )
 
-    eff_unfolded_tiers = list(body.active_unfolded_tiers) if body.active_unfolded_tiers is not None else None
+    eff_unfolded_tiers = (
+        list(body.active_unfolded_tiers) if body.active_unfolded_tiers is not None else None
+    )
     eff_folded_kc_ids = list(body.folded_kc_ids) if body.folded_kc_ids is not None else None
     if target_book_id and (eff_unfolded_tiers is None or eff_folded_kc_ids is None):
         existing_prog = _load_existing_placement_progress(target_book_id)
@@ -3070,10 +3059,14 @@ async def commit_stem_placement(body: StemPlacementCommitRequest) -> dict[str, o
                         )
                 target_book_id = existing_prog.book_id
 
-        eff_unfolded_tiers = list(body.active_unfolded_tiers) if body.active_unfolded_tiers is not None else None
+        eff_unfolded_tiers = (
+            list(body.active_unfolded_tiers) if body.active_unfolded_tiers is not None else None
+        )
         eff_folded_kc_ids = list(body.folded_kc_ids) if body.folded_kc_ids is not None else None
         if target_book_id and (eff_unfolded_tiers is None or eff_folded_kc_ids is None):
-            existing_prog = await asyncio.to_thread(_load_existing_placement_progress, target_book_id)
+            existing_prog = await asyncio.to_thread(
+                _load_existing_placement_progress, target_book_id
+            )
             if existing_prog is not None:
                 if eff_unfolded_tiers is None:
                     eff_unfolded_tiers = list(
@@ -3100,9 +3093,7 @@ async def commit_stem_placement(body: StemPlacementCommitRequest) -> dict[str, o
     target_ws_id = ""
     target_ws_name = ""
     if not target_book_id and subject_id:
-        matched = await asyncio.to_thread(
-            _find_existing_atlas_path_across_workspaces, subject_id
-        )
+        matched = await asyncio.to_thread(_find_existing_atlas_path_across_workspaces, subject_id)
         if matched is not None:
             existing_prog, target_ws_id, target_ws_name = matched
             target_book_id = existing_prog.book_id
@@ -3156,7 +3147,10 @@ async def commit_stem_placement(body: StemPlacementCommitRequest) -> dict[str, o
                         if body.active_unfolded_tiers is None:
                             tiers = {
                                 str(t).strip().upper()
-                                for t in (getattr(existing_prog, "active_unfolded_tiers", None) or ("A", "B", "C"))
+                                for t in (
+                                    getattr(existing_prog, "active_unfolded_tiers", None)
+                                    or ("A", "B", "C")
+                                )
                                 if str(t).strip()
                             }
                             if tiers:
@@ -3714,7 +3708,9 @@ async def get_stem_subject_outline_endpoint(
                                 "unit_id": topic.unit_id or unit.unit_id,
                                 "title_zh": topic.title_zh,
                                 "textbook_section": topic.textbook_section,
-                                "est_minutes": int(topic.est_minutes or sum(s["est_minutes"] for s in sub_kcs)),
+                                "est_minutes": int(
+                                    topic.est_minutes or sum(s["est_minutes"] for s in sub_kcs)
+                                ),
                                 "tier": topic.tier,
                                 "sub_kcs": sub_kcs,
                             }
@@ -3740,9 +3736,9 @@ async def get_stem_subject_outline_endpoint(
                 for kc in kcs:
                     kcs_by_mod.setdefault(kc.module_id, []).append(kc)
                 for mod in sorted(subj.modules, key=lambda m: int(m.order)):
-                    mod_kcs = [kc_by_id[kid] for kid in mod.kc_ids if kid in kc_by_id] or kcs_by_mod.get(
-                        mod.module_id, []
-                    )
+                    mod_kcs = [
+                        kc_by_id[kid] for kid in mod.kc_ids if kid in kc_by_id
+                    ] or kcs_by_mod.get(mod.module_id, [])
                     sub_kcs = [_sub_kc_payload(kc) for kc in mod_kcs]
                     est_mins = sum(int(s["est_minutes"]) for s in sub_kcs)
                     units_out.append(
@@ -3753,7 +3749,9 @@ async def get_stem_subject_outline_endpoint(
                             "semester_order": 1,
                             "order": int(mod.order or 1),
                             "name_zh": mod.name_zh,
-                            "core_literacy_goals_zh": [mod.objective_zh] if mod.objective_zh else [],
+                            "core_literacy_goals_zh": [mod.objective_zh]
+                            if mod.objective_zh
+                            else [],
                             "recommended_hours": round(est_mins / 60.0, 2),
                             "mandatory_experiments": [],
                             "prereq_units": [],
@@ -3813,9 +3811,7 @@ async def get_stem_subject_outline_endpoint(
             total_units = len(subj.modules)
             total_topics = len(subj.modules)
             total_sub_kcs = len(kc_by_id)
-            total_hours = round(
-                sum(max(1, int(kc.est_minutes or 6)) for kc in kcs) / 60.0, 2
-            )
+            total_hours = round(sum(max(1, int(kc.est_minutes or 6)) for kc in kcs) / 60.0, 2)
         return {
             "subject_id": subj.subject_id,
             "name_zh": subj.name_zh,
@@ -3826,12 +3822,8 @@ async def get_stem_subject_outline_endpoint(
                 if v2_plan is not None
                 else discipline_from_subject(subj.subject_id)
             ),
-            "schema_version": (
-                v2_plan.schema_version if v2_plan is not None else "stem_atlas_v2"
-            ),
-            "curriculum_spine_zh": (
-                v2_plan.curriculum_spine_zh if v2_plan is not None else ""
-            ),
+            "schema_version": (v2_plan.schema_version if v2_plan is not None else "stem_atlas_v2"),
+            "curriculum_spine_zh": (v2_plan.curriculum_spine_zh if v2_plan is not None else ""),
             "total_units": total_units,
             "total_topics": total_topics,
             "total_sub_kcs": total_sub_kcs,
@@ -3942,9 +3934,7 @@ def _project_edition_outline_sync(
                 enriched: list[dict[str, object]] = []
                 for kid in sec.get("sub_kc_ids") or []:
                     kc = kc_by_id.get(kid)
-                    raw_s, ui_s, m_tier = state_by_kc.get(
-                        kid, ("unseen", "unseen", "unseen")
-                    )
+                    raw_s, ui_s, m_tier = state_by_kc.get(kid, ("unseen", "unseen", "unseen"))
                     state_summary[ui_s] += 1
                     if raw_s == "decaying" and first_decaying is None:
                         first_decaying = kid
@@ -4214,11 +4204,17 @@ async def get_whiteboard_frames_endpoint(
 
     if ai_live:
         deck = await compile_ai_whiteboard_deck(
-            clean_kp, path_id=path_id, progress=progress, language=language,
+            clean_kp,
+            path_id=path_id,
+            progress=progress,
+            language=language,
         )
     else:
         deck = await asyncio.to_thread(
-            compile_whiteboard_deck, clean_kp, path_id=path_id, progress=progress,
+            compile_whiteboard_deck,
+            clean_kp,
+            path_id=path_id,
+            progress=progress,
         )
     if deck.path_id != path_id or deck.kp_id != clean_kp:
         raise HTTPException(status_code=409, detail="Reload the whiteboard lesson.")
@@ -4240,7 +4236,10 @@ async def grade_whiteboard_quick_check_endpoint(
     body: mastery_responses.QuickCheckGradeRequest,
 ):
     """Grade an inline whiteboard Quick Check with zero FSRS or verified_mastered mutation."""
-    from deeptutor.services.practice.quick_check_grader import WhiteboardReloadRequired, grade_quick_check
+    from deeptutor.services.practice.quick_check_grader import (
+        WhiteboardReloadRequired,
+        grade_quick_check,
+    )
 
     _validate_book_id(path_id)
     store = LearningStore()
@@ -4298,7 +4297,9 @@ def _resolve_knowledge_map_raw_state(
     if (
         kc_id in (progress.delayed_recall_verified_kps or ())
         or ep_tier == "mastered_fresh"
-        or (int(st.get("verified_attempts") or 0) >= 2 and float(st.get("p_mastery") or 0.0) >= 0.85)
+        or (
+            int(st.get("verified_attempts") or 0) >= 2 and float(st.get("p_mastery") or 0.0) >= 0.85
+        )
         or float((progress.mastery_levels or {}).get(kc_id, 0.0) or 0.0) >= 0.85
     ):
         return ("verified", "verified", fam_prog)
@@ -4333,7 +4334,13 @@ def _resolve_knowledge_map_raw_state(
         or kc_id in (progress.placement_test_outs or {})
         or bool((progress.quick_check_passed_ids or {}).get(kc_id))
     ):
-        return ("familiar", "learning", max(fam_prog, 0.25 if kc_id in (progress.learner_mastery_overrides or {}) else fam_prog))
+        return (
+            "familiar",
+            "learning",
+            max(
+                fam_prog, 0.25 if kc_id in (progress.learner_mastery_overrides or {}) else fam_prog
+            ),
+        )
 
     return ("unseen", "unseen", 0.0)
 
@@ -4342,7 +4349,6 @@ def _load_fire_refreshed_kps(*, now: float) -> set[str]:
     try:
         from deeptutor.services.session import get_sqlite_session_store
         from deeptutor.services.storage.sqlite_conn import open_sqlite
-        import sqlite3
 
         db_path = Path(get_sqlite_session_store().db_path)
         if not db_path.is_file():
@@ -4356,7 +4362,9 @@ def _load_fire_refreshed_kps(*, now: float) -> set[str]:
                 return set()
             cols = {
                 row[1]
-                for row in conn.execute("PRAGMA table_info(practice_implicit_credit_events)").fetchall()
+                for row in conn.execute(
+                    "PRAGMA table_info(practice_implicit_credit_events)"
+                ).fetchall()
             }
             if "revoked_at" in cols:
                 rows = conn.execute(
@@ -4374,7 +4382,9 @@ def _load_fire_refreshed_kps(*, now: float) -> set[str]:
         return set()
 
 
-def _compute_sugiyama_layers(unit_specs: list[tuple[str, int, list[str]]]) -> dict[str, tuple[int, int]]:
+def _compute_sugiyama_layers(
+    unit_specs: list[tuple[str, int, list[str]]],
+) -> dict[str, tuple[int, int]]:
     """Compute (layer, column_hint) per unit_id via topological longest-path layering."""
     from collections import deque
 
@@ -4442,7 +4452,9 @@ def build_knowledge_map_for_path(
 
     subj_id = str(progress.atlas_subject_id or "").strip()
     is_atlas_v2 = bool(
-        subj_id and subj_id != "general" and (reg.get_v2_plan(subj_id) is not None or reg.get_subject_or_none(subj_id) is not None)
+        subj_id
+        and subj_id != "general"
+        and (reg.get_v2_plan(subj_id) is not None or reg.get_subject_or_none(subj_id) is not None)
     )
 
     state_summary = {"verified": 0, "learning": 0, "review_due": 0, "unseen": 0}
@@ -4473,7 +4485,13 @@ def build_knowledge_map_for_path(
                 layer_idx, col_hint = layers.get(unit.unit_id, (idx - 1, 0))
                 for pu in unit.prereq_units or ():
                     if pu in layers:
-                        star_edges.append({"from_unit_id": pu, "to_unit_id": unit.unit_id, "edge_kind": "hard_prereq"})
+                        star_edges.append(
+                            {
+                                "from_unit_id": pu,
+                                "to_unit_id": unit.unit_id,
+                                "edge_kind": "hard_prereq",
+                            }
+                        )
                 unit_seg = {"verified": 0, "learning": 0, "review_due": 0, "unseen": 0}
                 topics_out: list[dict[str, object]] = []
                 unit_topic_ids = {t.topic_id for t in unit.topics}
@@ -4487,7 +4505,9 @@ def build_knowledge_map_for_path(
                         kc = kc_by_id.get(kid)
                         if kc is None:
                             continue
-                        raw_s, ui_s, fam_p = _resolve_knowledge_map_raw_state(kid, progress, live_kc, now=ref_now)
+                        raw_s, ui_s, fam_p = _resolve_knowledge_map_raw_state(
+                            kid, progress, live_kc, now=ref_now
+                        )
                         total_kcs += 1
                         if raw_s == "verified":
                             verified_count += 1
@@ -4529,7 +4549,9 @@ def build_knowledge_map_for_path(
                                         )
                                     )
 
-                        for bi, (tgt_subj_id, tgt_kc_id, br_rel, br_concept_zh) in enumerate(raw_bridges):
+                        for bi, (tgt_subj_id, tgt_kc_id, br_rel, br_concept_zh) in enumerate(
+                            raw_bridges
+                        ):
                             dedup_key = (tgt_subj_id, tgt_kc_id or tgt_subj_id)
                             if dedup_key in seen_kc_targets:
                                 continue
@@ -4546,20 +4568,28 @@ def build_knowledge_map_for_path(
                                 sk_s = (skel.get("subjects") or {}).get(tgt_subj_id) or {}
                                 sk_c = (skel.get("concepts") or {}).get(tgt_kc_id or "") or {}
                                 sk_subj_name = str(sk_s.get("name_zh") or tgt_subj_id)
-                                sk_kc_name = str(sk_c.get("name_zh") or br_concept_zh or tgt_kc_id or tgt_subj_id)
+                                sk_kc_name = str(
+                                    sk_c.get("name_zh") or br_concept_zh or tgt_kc_id or tgt_subj_id
+                                )
                                 if not tgt_installed:
                                     for p in _load_bundled_catalog().get("packs") or ():
-                                        if isinstance(p, dict) and p.get("subject_id") == tgt_subj_id:
+                                        if (
+                                            isinstance(p, dict)
+                                            and p.get("subject_id") == tgt_subj_id
+                                        ):
                                             tgt_pack_size = int(p.get("size_bytes") or 0)
                                             break
                             b_dict: dict[str, object] = {
                                 "bridge_id": b_id,
                                 "source_kc_id": kid,
                                 "target_subject_id": tgt_subj_id,
-                                "target_subject_name_zh": tgt_subj.name_zh if tgt_subj else sk_subj_name,
+                                "target_subject_name_zh": tgt_subj.name_zh
+                                if tgt_subj
+                                else sk_subj_name,
                                 "target_kc_id": tgt_kc_id or tgt_subj_id,
                                 "target_kc_name_zh": tgt_kc.name_zh if tgt_kc else sk_kc_name,
-                                "relation_zh": br_concept_zh or ("前置跨科桥" if br_rel == "hard_prereq" else "跨科拓展"),
+                                "relation_zh": br_concept_zh
+                                or ("前置跨科桥" if br_rel == "hard_prereq" else "跨科拓展"),
                                 "target_pack_installed": tgt_installed,
                                 "target_pack_size_bytes": tgt_pack_size,
                             }
@@ -4590,16 +4620,42 @@ def build_knowledge_map_for_path(
                             }
                         )
                         if raw_s == "decaying" and first_decaying is None:
-                            first_decaying = {"unit_id": unit.unit_id, "topic_id": topic.topic_id, "sub_kc_id": kid, "reason_zh": "临近遗忘预警，建议优先巩固"}
+                            first_decaying = {
+                                "unit_id": unit.unit_id,
+                                "topic_id": topic.topic_id,
+                                "sub_kc_id": kid,
+                                "reason_zh": "临近遗忘预警，建议优先巩固",
+                            }
                         elif raw_s in {"practicing", "familiar"} and first_active is None:
-                            first_active = {"unit_id": unit.unit_id, "topic_id": topic.topic_id, "sub_kc_id": kid, "reason_zh": "当前正在学习的课题节点"}
+                            first_active = {
+                                "unit_id": unit.unit_id,
+                                "topic_id": topic.topic_id,
+                                "sub_kc_id": kid,
+                                "reason_zh": "当前正在学习的课题节点",
+                            }
                         elif raw_s == "unseen" and first_unseen is None:
-                            first_unseen = {"unit_id": unit.unit_id, "topic_id": topic.topic_id, "sub_kc_id": kid, "reason_zh": "下一处待解锁新课节点"}
+                            first_unseen = {
+                                "unit_id": unit.unit_id,
+                                "topic_id": topic.topic_id,
+                                "sub_kc_id": kid,
+                                "reason_zh": "下一处待解锁新课节点",
+                            }
 
-                    prereq_tids = [prev_topic_id] if (prev_topic_id and prev_topic_id in unit_topic_ids) else []
-                    t_badge: Literal["prereq_first", "current_focus", "next_unlock", "completed"] = (
-                        "completed" if topic_all_verified
-                        else ("prereq_first" if topic_has_decay else ("current_focus" if topic_has_focus else "next_unlock"))
+                    prereq_tids = (
+                        [prev_topic_id]
+                        if (prev_topic_id and prev_topic_id in unit_topic_ids)
+                        else []
+                    )
+                    t_badge: Literal[
+                        "prereq_first", "current_focus", "next_unlock", "completed"
+                    ] = (
+                        "completed"
+                        if topic_all_verified
+                        else (
+                            "prereq_first"
+                            if topic_has_decay
+                            else ("current_focus" if topic_has_focus else "next_unlock")
+                        )
                     )
                     topics_out.append(
                         {
@@ -4607,7 +4663,9 @@ def build_knowledge_map_for_path(
                             "unit_id": unit.unit_id,
                             "title_zh": topic.title_zh,
                             "textbook_section": topic.textbook_section,
-                            "est_minutes": int(topic.est_minutes or sum(s["est_minutes"] for s in sub_kcs_out)),  # type: ignore[arg-type]
+                            "est_minutes": int(
+                                topic.est_minutes or sum(s["est_minutes"] for s in sub_kcs_out)
+                            ),  # type: ignore[arg-type]
                             "prereq_topic_ids": prereq_tids,
                             "prereq_badge": t_badge,
                             "sub_kcs": sub_kcs_out,
@@ -4640,7 +4698,9 @@ def build_knowledge_map_for_path(
                     kc = kc_by_id.get(kid)
                     if kc is None:
                         continue
-                    raw_s, ui_s, fam_p = _resolve_knowledge_map_raw_state(kid, progress, live_kc, now=ref_now)
+                    raw_s, ui_s, fam_p = _resolve_knowledge_map_raw_state(
+                        kid, progress, live_kc, now=ref_now
+                    )
                     total_kcs += 1
                     if raw_s == "verified":
                         verified_count += 1
@@ -4659,14 +4719,26 @@ def build_knowledge_map_for_path(
                             "prerequisite_ids": list(kc.prerequisite_ids or ()),
                             "priority_consolidate": raw_s == "decaying",
                             "fire_implicitly_refreshed": kid in fire_kps,
-                            "whiteboard_ready": offline_tutor_store.get_feynman_card(kid) is not None,
+                            "whiteboard_ready": offline_tutor_store.get_feynman_card(kid)
+                            is not None,
                             "cross_subject_bridges": [],
                         }
                     )
                     if raw_s == "unseen" and first_unseen is None:
-                        first_unseen = {"unit_id": mod.module_id, "topic_id": f"{mod.module_id}.t01", "sub_kc_id": kid, "reason_zh": "下一处待解锁新课节点"}
+                        first_unseen = {
+                            "unit_id": mod.module_id,
+                            "topic_id": f"{mod.module_id}.t01",
+                            "sub_kc_id": kid,
+                            "reason_zh": "下一处待解锁新课节点",
+                        }
                 if idx > 1:
-                    star_edges.append({"from_unit_id": mods[idx - 2].module_id, "to_unit_id": mod.module_id, "edge_kind": "hard_prereq"})
+                    star_edges.append(
+                        {
+                            "from_unit_id": mods[idx - 2].module_id,
+                            "to_unit_id": mod.module_id,
+                            "edge_kind": "hard_prereq",
+                        }
+                    )
                 units_out.append(
                     {
                         "unit_id": mod.module_id,
@@ -4721,7 +4793,9 @@ def build_knowledge_map_for_path(
             has_dec = False
             for kp in mod.knowledge_points:
                 kid = kp.atlas_kc_id or kp.id
-                raw_s, ui_s, fam_p = _resolve_knowledge_map_raw_state(kid, progress, live_kc, now=ref_now)
+                raw_s, ui_s, fam_p = _resolve_knowledge_map_raw_state(
+                    kid, progress, live_kc, now=ref_now
+                )
                 total_kcs += 1
                 if raw_s == "verified":
                     verified_count += 1
@@ -4751,16 +4825,40 @@ def build_knowledge_map_for_path(
                     }
                 )
                 if raw_s == "decaying" and first_decaying is None:
-                    first_decaying = {"unit_id": mod.id, "topic_id": topic_id, "sub_kc_id": kid, "reason_zh": "临近遗忘预警，建议优先巩固"}
+                    first_decaying = {
+                        "unit_id": mod.id,
+                        "topic_id": topic_id,
+                        "sub_kc_id": kid,
+                        "reason_zh": "临近遗忘预警，建议优先巩固",
+                    }
                 elif raw_s in {"practicing", "familiar"} and first_active is None:
-                    first_active = {"unit_id": mod.id, "topic_id": topic_id, "sub_kc_id": kid, "reason_zh": "当前正在学习的章节要点"}
+                    first_active = {
+                        "unit_id": mod.id,
+                        "topic_id": topic_id,
+                        "sub_kc_id": kid,
+                        "reason_zh": "当前正在学习的章节要点",
+                    }
                 elif raw_s == "unseen" and first_unseen is None:
-                    first_unseen = {"unit_id": mod.id, "topic_id": topic_id, "sub_kc_id": kid, "reason_zh": "下一处待学习的教材要点"}
+                    first_unseen = {
+                        "unit_id": mod.id,
+                        "topic_id": topic_id,
+                        "sub_kc_id": kid,
+                        "reason_zh": "下一处待学习的教材要点",
+                    }
             if idx > 1:
-                star_edges.append({"from_unit_id": mods[idx - 2].id, "to_unit_id": mod.id, "edge_kind": "hard_prereq"})
+                star_edges.append(
+                    {
+                        "from_unit_id": mods[idx - 2].id,
+                        "to_unit_id": mod.id,
+                        "edge_kind": "hard_prereq",
+                    }
+                )
             t_badge = (
-                "completed" if all_ver
-                else ("prereq_first" if has_dec else ("current_focus" if has_act else "next_unlock"))
+                "completed"
+                if all_ver
+                else (
+                    "prereq_first" if has_dec else ("current_focus" if has_act else "next_unlock")
+                )
             )
             units_out.append(
                 {
@@ -4769,7 +4867,9 @@ def build_knowledge_map_for_path(
                     "layer": idx - 1,
                     "column_hint": 0,
                     "name_zh": mod.name or mod.id,
-                    "core_literacy_goals_zh": [mod.objective] if mod.objective else [mod.name or mod.id],
+                    "core_literacy_goals_zh": [mod.objective]
+                    if mod.objective
+                    else [mod.name or mod.id],
                     "mandatory_experiments": [],
                     "prereq_units": [mods[idx - 2].id] if idx > 1 else [],
                     "successor_units": [mods[idx].id] if idx < len(mods) else [],

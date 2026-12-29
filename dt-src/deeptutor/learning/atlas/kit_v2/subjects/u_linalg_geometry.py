@@ -32,14 +32,14 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
   {_slider("lq-a12", '<i class="lk-var">a</i><sub>12</sub> (交叉项半值)', "lq-v12", f"{a12:.1f}", -25, 25, i12, "调整矩阵非对角元 a12")}
   {_slider("lq-a22", '<i class="lk-var">a</i><sub>22</sub>', "lq-v22", f"{a22:.1f}", -30, 30, i22, "调整二次型系数 a22")}
   <div id="lq-tx" class="lk-seg" role="radiogroup" aria-label="变换类型">
-    <button type="button" id="lq-ortho" value="ortho" data-val="ortho" aria-pressed="{'true' if tx_mode == 'ortho' else 'false'}" aria-label="正交旋转变换">正交旋转 x=Qy</button>
-    <button type="button" id="lq-cong" value="congruence" data-val="congruence" aria-pressed="{'true' if tx_mode == 'congruence' else 'false'}" aria-label="一般合同变换">一般合同 x=Cy</button>
+    <button type="button" id="lq-ortho" value="ortho" data-val="ortho" aria-pressed="{"true" if tx_mode == "ortho" else "false"}" aria-label="正交旋转变换">正交旋转 x=Qy</button>
+    <button type="button" id="lq-cong" value="congruence" data-val="congruence" aria-pressed="{"true" if tx_mode == "congruence" else "false"}" aria-label="一般合同变换">一般合同 x=Cy</button>
   </div>
   <button type="button" id="lq-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar">
   <span class="lk-kpi" id="lq-a12-r">矩阵元 a₁₂ (交叉项/2) = {a12:.1f}</span>
-  <span class="lk-kpi" id="lq-minors">顺序主子式 Δ₁={a11:.1f}, Δ₂={a11*a22-a12*a12:.2f}</span>
+  <span class="lk-kpi" id="lq-minors">顺序主子式 Δ₁={a11:.1f}, Δ₂={a11 * a22 - a12 * a12:.2f}</span>
   <span class="lk-kpi" id="lq-lams">特征值</span>
   <span class="lk-kpi" id="lq-inertia">惯性指数</span>
 </div>
@@ -160,7 +160,9 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
 
 
 def _build_linalg_det_cofactor_volume(
-    params: dict[str, Any], *, doc_fn: Callable[..., str] = _doc,
+    params: dict[str, Any],
+    *,
+    doc_fn: Callable[..., str] = _doc,
 ) -> str:
     mode = str(params.get("mode", "shear")).strip()
     if mode not in ("volume", "shear", "cofactor"):
@@ -266,7 +268,9 @@ def _build_linalg_det_cofactor_volume(
 
 
 def _build_linalg_block_matrix_inverse(
-    params: dict[str, Any], *, doc_fn: Callable[..., str] = _doc,
+    params: dict[str, Any],
+    *,
+    doc_fn: Callable[..., str] = _doc,
 ) -> str:
     mode = str(params.get("mode", "anti_inv")).strip()
     if mode not in ("mul", "diag_inv", "anti_inv", "adj"):
@@ -328,8 +332,9 @@ def _build_linalg_block_matrix_inverse(
     <li>伴随模式用标量组成的二阶矩阵 A，右图为经典伴随阵 A*。恒等式 AA* = det(A) E 对奇异阵也成立。一般分块阵不能直接套标量换位公式。</li>
   </ol></figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var ss=document.getElementById('lbm-step'),sv=document.getElementById('lbm-sv'),"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + "var ss=document.getElementById('lbm-step'),sv=document.getElementById('lbm-sv'),"
         "lt1=document.getElementById('lbm-lt1'),lt2=document.getElementById('lbm-lt2'),lt3=document.getElementById('lbm-lt3'),lt4=document.getElementById('lbm-lt4'),"
         "rt1=document.getElementById('lbm-rt1'),rt2=document.getElementById('lbm-rt2'),rt3=document.getElementById('lbm-rt3'),rt4=document.getElementById('lbm-rt4'),"
         "a1=document.getElementById('lbm-arc1'),a2=document.getElementById('lbm-arc2'),mdTxt=document.getElementById('lbm-mid'),ft=document.getElementById('lbm-foot'),"
@@ -363,7 +368,9 @@ def _build_linalg_block_matrix_inverse(
 
 
 def _build_linalg_gram_schmidt_proj(
-    params: dict[str, Any], *, doc_fn: Callable[..., str] = _doc,
+    params: dict[str, Any],
+    *,
+    doc_fn: Callable[..., str] = _doc,
 ) -> str:
     mode = str(params.get("mode", "gs")).strip()
     if mode not in ("gs", "lstsq"):

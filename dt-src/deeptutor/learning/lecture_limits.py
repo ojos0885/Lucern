@@ -124,9 +124,7 @@ if m >= 0 and p >= n and a.is_real is True and a.is_finite is True:
         print({prefix!r} + repr(out))"""
 
 
-def derivation(
-    cv: dict[str, Any], en: bool, *, defer_value: bool = False
-) -> tuple[str, str]:
+def derivation(cv: dict[str, Any], en: bool, *, defer_value: bool = False) -> tuple[str, str]:
     """Explain the order of the numerator, including integration if present."""
     p, n = cv["numerator_order"], cv["denominator_power"]
     term, value = cv["numerator_term_latex"], cv["value_latex"]

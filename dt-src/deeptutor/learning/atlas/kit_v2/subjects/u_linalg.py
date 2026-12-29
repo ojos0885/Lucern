@@ -36,15 +36,22 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     ai, bi, ci, di = (int(round(x * 100)) for x in (a_v, b_v, c_v, d_v))
     det = (ai * di - bi * ci) / 10000
     seg_mode = _seg_group(
-        "lt-mode", "选择线性变换与行列式视图",
-        [("2d_det", "2D 有向面积"), ("3d_cube", "3D 体积倍率"), ("ab_ba", "AB vs BA"), ("svd", "SVD 分解")], mode,
+        "lt-mode",
+        "选择线性变换与行列式视图",
+        [
+            ("2d_det", "2D 有向面积"),
+            ("3d_cube", "3D 体积倍率"),
+            ("ab_ba", "AB vs BA"),
+            ("svd", "SVD 分解"),
+        ],
+        mode,
     )
     body = f"""<section class="ctrl-bar">
   <label>变换视图: {seg_mode}</label>
-  {_slider("lt-a", 'a', "lt-av", f"{a_v:.2f}", -250, 250, ai, "调整矩阵元素 a")}
-  {_slider("lt-b", 'b', "lt-bv", f"{b_v:.2f}", -250, 250, bi, "调整矩阵元素 b")}
-  {_slider("lt-c", 'c', "lt-cv", f"{c_v:.2f}", -250, 250, ci, "调整矩阵元素 c")}
-  {_slider("lt-d", 'd', "lt-dv", f"{d_v:.2f}", -250, 250, di, "调整矩阵元素 d")}
+  {_slider("lt-a", "a", "lt-av", f"{a_v:.2f}", -250, 250, ai, "调整矩阵元素 a")}
+  {_slider("lt-b", "b", "lt-bv", f"{b_v:.2f}", -250, 250, bi, "调整矩阵元素 b")}
+  {_slider("lt-c", "c", "lt-cv", f"{c_v:.2f}", -250, 250, ci, "调整矩阵元素 c")}
+  {_slider("lt-d", "d", "lt-dv", f"{d_v:.2f}", -250, 250, di, "调整矩阵元素 d")}
   <button type="button" id="lt-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -184,11 +191,16 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
     if mode not in ("solve_ab", "inv_ae"):
         mode = "solve_ab"
     step = _safe_int(params.get("step"), 2, 0, 5)
-    seg_mode = _seg_group("lg-mode", "选择增广矩阵求解或初等行变换求逆", [("solve_ab", "[A|b] 行消元"), ("inv_ae", "[A|E]→[E|A⁻¹] 行求逆")], mode)
+    seg_mode = _seg_group(
+        "lg-mode",
+        "选择增广矩阵求解或初等行变换求逆",
+        [("solve_ab", "[A|b] 行消元"), ("inv_ae", "[A|E]→[E|A⁻¹] 行求逆")],
+        mode,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   <button type="button" id="lg-prev" aria-label="上一步消元">上一步</button>
-  {_slider("lg-step", '步数', "lg-sv", f"{step}/5", 0, 5, step, "选择高斯消元步骤")}
+  {_slider("lg-step", "步数", "lg-sv", f"{step}/5", 0, 5, step, "选择高斯消元步骤")}
   <button type="button" id="lg-next" aria-label="下一步消元">下一步</button>
   <button type="button" id="lg-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -297,7 +309,12 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
     m_v = _safe_int(params.get("m"), 3, 2, 4)
     n_v = _safe_int(params.get("n"), 3, 2, 4)
     r_v = _safe_int(params.get("r"), 2, 1, min(4, m_v, n_v))
-    seg_view = _seg_group("lf-view", "选择四基本子空间或三维张成视图", [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")], view)
+    seg_view = _seg_group(
+        "lf-view",
+        "选择四基本子空间或三维张成视图",
+        [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")],
+        view,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_view}
   {_slider("lf-m", '行数 <i class="lk-var">m</i>', "lf-mv", f"{m_v}", 2, 4, m_v, "调整矩阵行数 m")}
@@ -375,7 +392,9 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
         "zd=document.getElementById('lf-zero-dot'),zl=document.getElementById('lf-zero-lbl'),gs=document.getElementById('lf-g-strang'),g3=document.getElementById('lf-g-3d'),"
         "s3p=document.getElementById('lf-3d-span'),v32=document.getElementById('lf-3d-v2'),v33=document.getElementById('lf-3d-v3'),l3d=document.getElementById('lf-3d-lbl'),"
         "pj=document.getElementById('lf-proj'),o1=document.getElementById('lf-rowcol'),o2=document.getElementById('lf-null'),"
-        "o3=document.getElementById('lf-nullt'),o4=document.getElementById('lf-orth'),btn=document.getElementById('lf-reset'),vw='" + view + "';"
+        "o3=document.getElementById('lf-nullt'),o4=document.getElementById('lf-orth'),btn=document.getElementById('lf-reset'),vw='"
+        + view
+        + "';"
         "function sup(d){return ({1:'¹',2:'²',3:'³',4:'⁴'})[d]||String(d);}"
         "function upd(){var m=sm?+sm.value:3,n=sn?+sn.value:3,rRaw=sr?+sr.value:2;"
         "var r=Math.max(1,Math.min(rRaw,m,n));"
@@ -420,13 +439,20 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
     angle = _safe_int(params.get("angle"), 45, 0, 360)
     k_iter = _safe_int(params.get("k_iter"), 1, 1, 8)
     seg_preset = _seg_group(
-        "le-preset", "选择二维矩阵特征结构预设",
-        [("sym_ortho", "对称阵正交轴"), ("oblique", "一般斜轴"), ("shear_defective", "Jordan 缺陷"), ("complex_rot", "复特征旋转")], preset,
+        "le-preset",
+        "选择二维矩阵特征结构预设",
+        [
+            ("sym_ortho", "对称阵正交轴"),
+            ("oblique", "一般斜轴"),
+            ("shear_defective", "Jordan 缺陷"),
+            ("complex_rot", "复特征旋转"),
+        ],
+        preset,
     )
     body = f"""<section class="ctrl-bar">
   <label>矩阵类型: {seg_preset}</label>
-  {_slider("le-ang", '输入角 &theta;', "le-av", f"{angle}°", 0, 360, angle, "旋转输入向量角度")}
-  {_slider("le-k", '幂迭代 <i>k</i>', "le-kv", f"{k_iter}", 1, 8, k_iter, "调整幂迭代步数 k")}
+  {_slider("le-ang", "输入角 &theta;", "le-av", f"{angle}°", 0, 360, angle, "旋转输入向量角度")}
+  {_slider("le-k", "幂迭代 <i>k</i>", "le-kv", f"{k_iter}", 1, 8, k_iter, "调整幂迭代步数 k")}
   <button type="button" id="le-play" class="tab-btn" aria-label="幂迭代步进加一">迭代步进 +1</button>
   <button type="button" id="le-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>

@@ -98,9 +98,7 @@ def test_g2_82_catalog_order_and_79_split_equivalence() -> None:
 
 
 def test_kit_v2_subject_files_under_1100_lines() -> None:
-    subject_files = sorted(
-        p for p in _SUBJECTS_CODE_DIR.glob("*.py") if p.name != "__init__.py"
-    )
+    subject_files = sorted(p for p in _SUBJECTS_CODE_DIR.glob("*.py") if p.name != "__init__.py")
     assert len(subject_files) >= 14
     for py_file in subject_files:
         line_count = len(py_file.read_text(encoding="utf-8").splitlines())
@@ -183,9 +181,7 @@ def test_param_schemas_completeness_and_pure_stdlib_ast() -> None:
         "deeptutor.config",
         "electron",
     )
-    py_targets = [
-        p for p in _KIT_V2_DIR.rglob("*.py") if "__pycache__" not in p.parts
-    ]
+    py_targets = [p for p in _KIT_V2_DIR.rglob("*.py") if "__pycache__" not in p.parts]
     assert len(py_targets) >= 18
     for py_file in py_targets:
         tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
@@ -214,7 +210,9 @@ def test_validate_params_strict_c03_traps_and_aliases() -> None:
     assert validate_params_strict("prob_bayes_rect_v1", {"prior": 0.01})
     assert validate_params_strict("prob_bayes_rect_v1", {"tpr": 0.99})
     assert validate_params_strict("prob_bayes_rect_v1", {"fpr": 0.05})
-    assert validate_params_strict("prob_bayes_rect_v1", {"prior": 5.0, "tpr": 95.0, "fpr": 3.0}) == []
+    assert (
+        validate_params_strict("prob_bayes_rect_v1", {"prior": 5.0, "tpr": 95.0, "fpr": 3.0}) == []
+    )
 
     assert validate_params_strict("phys_hydro_buoyancy_v1", {"rho_obj": 2.5})
     assert validate_params_strict("phys_hydro_buoyancy_v1", {"rho_obj": 1.2}) == []
@@ -278,7 +276,9 @@ def _pick_non_decorative_alt_params(tid: str) -> dict[str, Any]:
                 alt[name] = cand
         elif sp.kind == "float":
             lo, hi = float(sp.min_val), float(sp.max_val)  # type: ignore[arg-type]
-            cand = round(hi if abs(hi - float(sp.default)) >= abs(float(sp.default) - lo) else lo, 3)
+            cand = round(
+                hi if abs(hi - float(sp.default)) >= abs(float(sp.default) - lo) else lo, 3
+            )
             if abs(cand - float(sp.default)) < 1e-6:
                 cand = round((lo + hi) / 2.0, 3)
             alt[name] = cand
@@ -330,7 +330,23 @@ def test_all_82_templates_node_v8_dom_sensitivity_including_hmath_mu() -> None:
                 assert not bad_tok.search(txt["text"]), f"{tid} ({label}) text NaN/Inf: {txt}"
             for geom in st["allSvgGeom"]:
                 for ak, av in geom["attrs"].items():
-                    if ak in ("x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "d", "points"):
+                    if ak in (
+                        "x",
+                        "y",
+                        "x1",
+                        "y1",
+                        "x2",
+                        "y2",
+                        "cx",
+                        "cy",
+                        "r",
+                        "rx",
+                        "ry",
+                        "width",
+                        "height",
+                        "d",
+                        "points",
+                    ):
                         assert "NaN" not in av and "Infinity" not in av, (
                             f"{tid} ({label}) {geom['tag']}#{geom['id']} {ak}={av!r}"
                         )
@@ -352,10 +368,14 @@ def test_3368_kc_default_params_ratchet_and_validate_v2_atlas() -> None:
     bound_kcs = 0
     nonempty_dp = 0
     default_intentional_cnt = 0
-    topic_groups: dict[tuple[str, str, str], list[tuple[str, tuple[tuple[str, Any], ...]]]] = defaultdict(list)
+    topic_groups: dict[tuple[str, str, str], list[tuple[str, tuple[tuple[str, Any], ...]]]] = (
+        defaultdict(list)
+    )
 
     for uf in sorted(_ATLAS_SUBJECTS_DATA_DIR.glob("*/units/u*.json")):
-        assert uf.stat().st_size < 60 * 1024, f"Unit shard exceeds 60 KiB: {uf} ({uf.stat().st_size} B)"
+        assert uf.stat().st_size < 60 * 1024, (
+            f"Unit shard exceeds 60 KiB: {uf} ({uf.stat().st_size} B)"
+        )
         data = json.loads(uf.read_text(encoding="utf-8"))
         unit_id = str(data.get("unit_id") or "")
         for kc in data.get("sub_kcs", []):
@@ -366,12 +386,16 @@ def test_3368_kc_default_params_ratchet_and_validate_v2_atlas() -> None:
             tid = str(vb.get("template_id") or "")
             assert tid in PARAM_SCHEMAS, (kc.get("sub_kc_id"), tid)
             dp = vb.get("default_params")
-            assert isinstance(dp, dict) and len(dp) > 0, f"Empty default_params on {kc.get('sub_kc_id')}"
+            assert isinstance(dp, dict) and len(dp) > 0, (
+                f"Empty default_params on {kc.get('sub_kc_id')}"
+            )
             nonempty_dp += 1
             if vb.get("param_profile") == "default_intentional":
                 default_intentional_cnt += 1
             dec = DECORATIVE_KEYS.get(tid, frozenset())
-            assert any(k not in dec for k in dp), f"Decorative-only default_params on {kc.get('sub_kc_id')}: {dp}"
+            assert any(k not in dec for k in dp), (
+                f"Decorative-only default_params on {kc.get('sub_kc_id')}: {dp}"
+            )
             topic_id = str(kc.get("topic_id") or "")
             topic_groups[(unit_id, topic_id, tid)].append(
                 (str(kc.get("sub_kc_id") or ""), _effective_dp_key(tid, dp))
@@ -390,7 +414,9 @@ def test_3368_kc_default_params_ratchet_and_validate_v2_atlas() -> None:
         for idx in range(len(entries_sorted) - 1):
             if entries_sorted[idx][1] == entries_sorted[idx + 1][1]:
                 adjacent_dups.append((entries_sorted[idx][0], entries_sorted[idx + 1][0], tid))
-    assert adjacent_dups == [], f"Adjacent same-topic duplicate default_params: {adjacent_dups[:10]}"
+    assert adjacent_dups == [], (
+        f"Adjacent same-topic duplicate default_params: {adjacent_dups[:10]}"
+    )
 
     report = validate_v2_atlas()
     assert report["kcs"] == 3992
@@ -406,13 +432,71 @@ def test_u_prob_g2_3_labs_mathematical_invariants() -> None:
         pytest.skip("node executable not available for u_prob_g2 math invariant checks")
 
     raw_cases = [
-        ("pev_bal", "prob_expectation_variance_balance_v1", {"mode": "discrete_balance", "mu": 1.2, "sigma": 1.5, "skew": 0.4}),
-        ("pmm_unif_biased", "prob_mle_mom_estimator_v1", {"mode": "mom_vs_mle", "dist": "uniform", "theta_true": 3.5, "n_sample": 25, "bias": "biased"}),
-        ("pmm_unif_unbiased", "prob_mle_mom_estimator_v1", {"mode": "mom_vs_mle", "dist": "uniform", "theta_true": 3.5, "n_sample": 25, "bias": "unbiased"}),
-        ("pmm_norm_unbiased", "prob_mle_mom_estimator_v1", {"mode": "consistency", "dist": "normal", "theta_true": 2.0, "n_sample": 20, "bias": "unbiased"}),
-        ("pmm_norm_biased", "prob_mle_mom_estimator_v1", {"mode": "consistency", "dist": "normal", "theta_true": 2.0, "n_sample": 20, "bias": "biased"}),
-        ("par_ols", "prob_anova_regression_ols_v1", {"mode": "r2_decomp", "preset": "linear_clean", "noise": 0.6}),
-        ("par_anova", "prob_anova_regression_ols_v1", {"mode": "anova_1way", "preset": "linear_clean", "group_gap": 1.5, "noise": 0.5, "alpha_pct": 5}),
+        (
+            "pev_bal",
+            "prob_expectation_variance_balance_v1",
+            {"mode": "discrete_balance", "mu": 1.2, "sigma": 1.5, "skew": 0.4},
+        ),
+        (
+            "pmm_unif_biased",
+            "prob_mle_mom_estimator_v1",
+            {
+                "mode": "mom_vs_mle",
+                "dist": "uniform",
+                "theta_true": 3.5,
+                "n_sample": 25,
+                "bias": "biased",
+            },
+        ),
+        (
+            "pmm_unif_unbiased",
+            "prob_mle_mom_estimator_v1",
+            {
+                "mode": "mom_vs_mle",
+                "dist": "uniform",
+                "theta_true": 3.5,
+                "n_sample": 25,
+                "bias": "unbiased",
+            },
+        ),
+        (
+            "pmm_norm_unbiased",
+            "prob_mle_mom_estimator_v1",
+            {
+                "mode": "consistency",
+                "dist": "normal",
+                "theta_true": 2.0,
+                "n_sample": 20,
+                "bias": "unbiased",
+            },
+        ),
+        (
+            "pmm_norm_biased",
+            "prob_mle_mom_estimator_v1",
+            {
+                "mode": "consistency",
+                "dist": "normal",
+                "theta_true": 2.0,
+                "n_sample": 20,
+                "bias": "biased",
+            },
+        ),
+        (
+            "par_ols",
+            "prob_anova_regression_ols_v1",
+            {"mode": "r2_decomp", "preset": "linear_clean", "noise": 0.6},
+        ),
+        (
+            "par_anova",
+            "prob_anova_regression_ols_v1",
+            {
+                "mode": "anova_1way",
+                "preset": "linear_clean",
+                "group_gap": 1.5,
+                "noise": 0.5,
+                "alpha_pct": 5,
+            },
+        ),
     ]
     payload = []
     for cid, tid, p in raw_cases:
@@ -508,8 +592,7 @@ def test_runtime_kc_id_lang_and_step_scaffold_lab_param_overrides_scaling() -> N
     ]
     assert len(same_tpl_kcs) >= 2
     rendered_variants = {
-        reg.render_visualizer_template("math_geom_svg_v1", kc_id=kid)
-        for kid in same_tpl_kcs[:6]
+        reg.render_visualizer_template("math_geom_svg_v1", kc_id=kid) for kid in same_tpl_kcs[:6]
     }
     assert len(rendered_variants) >= 2
 
@@ -589,8 +672,12 @@ def test_same_layer_conflicting_primary_and_alias_keys() -> None:
     assert errs and any("conflicting" in e or "distance" in e for e in errs), errs
 
     # Insertion-order independent: primary key 'd' always wins over alias 'distance'
-    clean_a, scaled_a = clamp_and_validate_params("math_circle_tangent_v1", {"d": 6.0, "distance": 9.0})
-    clean_b, scaled_b = clamp_and_validate_params("math_circle_tangent_v1", {"distance": 9.0, "d": 6.0})
+    clean_a, scaled_a = clamp_and_validate_params(
+        "math_circle_tangent_v1", {"d": 6.0, "distance": 9.0}
+    )
+    clean_b, scaled_b = clamp_and_validate_params(
+        "math_circle_tangent_v1", {"distance": 9.0, "d": 6.0}
+    )
     assert clean_a["d"] == 6.0 and "distance" not in clean_a and scaled_a is False
     assert clean_b["d"] == 6.0 and "distance" not in clean_b and scaled_b is False
 

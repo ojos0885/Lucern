@@ -503,8 +503,8 @@ function draw(){
   const label=u?(adj?(inEnglish?'Corrected (n+1)/n·max=':'纠偏 (n+1)/n·max=')+fmt(corrected,5):'max(Xᵢ)='+fmt(mle,5)):
               exp?(adj?'(n−1)/ΣXᵢ='+fmt(corrected,5):'n/ΣXᵢ='+fmt(mle,5)):
               adj?'S²='+fmt(ss/(n-1),5)+' (n-1)':'Sn²='+fmt(ss/n,5)+' (n)';
-  text('pmm-k1','θ̂_MLE = '+fmt(mle,5));
-  text('pmm-k2','θ̂_MoM = '+fmt(mom,5)+(u&&mom<mle?(inEnglish?' infeasible':' 不可行'):''));
+  text('pmm-k1','θ̂ (MLE) = '+fmt(mle,5));
+  text('pmm-k2','θ̂ (MoM) = '+fmt(mom,5)+(u&&mom<mle?(inEnglish?' infeasible':' 不可行'):''));
   text('pmm-k3',!ok?(inEnglish?'L = 0, no slope':'L = 0，斜率无定义'):score===null?(inEnglish?'No two-sided derivative':'边界无双侧导数'):'ℓ′ = '+fmt(score,5));
   text('pmm-k4',label);
   text('pmm-sample','S² = '+fmt(ss/(n-1),5)+(inEnglish?'    df = ':'    自由度 ')+(n-1));

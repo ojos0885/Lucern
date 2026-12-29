@@ -5719,7 +5719,13 @@ def test_open_vessel_excess_heat_goes_to_vaporization():
         excess[amount] += 1
         for value in [str(amount), f"{amount} ℃", f"{amount} K"]:
             assert _grade(last, J, value).is_correct
-        for value in ["100", str(delta), f"{float(amount)+273.15} K", f"{amount} J", str(-amount)]:
+        for value in [
+            "100",
+            str(delta),
+            f"{float(amount) + 273.15} K",
+            f"{amount} J",
+            str(-amount),
+        ]:
             assert not _grade(last, J, value).is_correct
         assert _grade(last, J, "0").misconception_code == "domain_boundary_omitted"
     assert excess == Counter({10: 4, 20: 4, 30: 4, 40: 2})
@@ -5731,7 +5737,7 @@ def test_observation_window_changes_the_comparison():
     t, a, b = _given_numbers(row)
     diff = (b - a) / t
     assert "同一起跑线同时起跑" in row["stem_zh_template"]
-    assert f"乙多跑 {b-a} m" in _final(row) and f"比甲大 {diff} m/s" in _final(row)
+    assert f"乙多跑 {b - a} m" in _final(row) and f"比甲大 {diff} m/s" in _final(row)
     row = cases[1][0]
     u, v = _given_numbers(row)
     ratio = (100 / u) / (100 / v)
@@ -5744,7 +5750,7 @@ def test_observation_window_changes_the_comparison():
     stopped, moving = horizontal
     assert "累计路程" in stopped["stem_zh_template"] and "速度恒为零" in _final(stopped)
     a, b, v = _given_numbers(moving)
-    assert "矩形面积" in _final(moving) and f"{v*(b-a)} m" in _final(moving)
+    assert "矩形面积" in _final(moving) and f"{v * (b - a)} m" in _final(moving)
 
 
 def test_sliding_block_second_force_is_not_the_net_force():
@@ -5754,7 +5760,7 @@ def test_sliding_block_second_force_is_not_the_net_force():
     friction = p1
     assert p2 > friction
     assert f"摩擦力仍为 {friction} N" in _final(row)
-    assert f"合力为 {p2-friction} N，方向向右" in _final(row)
+    assert f"合力为 {p2 - friction} N，方向向右" in _final(row)
     assert row["steps"][1]["hints"][1]["sub_expected"] not in _final(row)
     for case in _boss_cases(J, "u06.boss04"):
         first, second, _ = _values(case)
@@ -5785,8 +5791,8 @@ def test_equal_volume_oil_and_water_do_not_have_equal_mass():
     (row,) = [r for r, _ in _bank_cases(J, "u09.t03.s1") if "0.90" in r["stem_zh_template"]]
     v, r1, r2 = map(Fraction, re.findall(r"([\d.]+)\\text\{ (?:mL|g/cm)", row["stem_zh_template"]))
     first, second = _values(row)
-    assert f"水为 {v*r1} g" in first and f"油为 {v*r2} g" in first
-    assert f"移去 {v*(r1-r2)} g 水" in second and "比较温升" in second
+    assert f"水为 {v * r1} g" in first and f"油为 {v * r2} g" in first
+    assert f"移去 {v * (r1 - r2)} g 水" in second and "比较温升" in second
 
 
 def test_nuclear_source_and_thermal_collector_are_different_systems():
@@ -6037,16 +6043,16 @@ def test_ac_quantity_must_determine_the_measurement():
         elif "超限" in s:
             limit, c = map(int, re.search(r"上限为 (\d+) V.*有效值为 (\d+)√2 V", s).groups())
             assert c * math.sqrt(2) < limit < 2 * c
-            assert out == f"峰值{2*c}V，超限"
+            assert out == f"峰值{2 * c}V，超限"
             found.add("peak")
         elif "极板" in s:
             period, t, plus, minus = map(int, re.findall(r"(\d+) (?:ms|mC)", s))
             assert 4 * t == 3 * period and plus == 2 * minus
-            assert out == f"有向平均值{(plus-minus)/t:g}A，净流入{plus-minus}mC"
+            assert out == f"有向平均值{(plus - minus) / t:g}A，净流入{plus - minus}mC"
             found.add("charge")
         else:
             turns, rate = map(float, re.search(r"(\d+) 匝.*为 ([-.\d]+) Wb/s", s).groups())
-            assert out == f"瞬时值，{-turns*rate:+g}V"
+            assert out == f"瞬时值，{-turns * rate:+g}V"
             found.add("instant")
     assert found == {"rms", "heat", "peak", "charge", "instant"}
 
@@ -7775,7 +7781,7 @@ def test_damper_travel_closes_both_kinematic_and_energy_balances():
 def _check_conversion_step(subject, step, unit, other_unit, multiplier):
     assert step["answer_type"] == "numeric" and step["unit_suffix"] == unit
     value = _response(step)
-    other = f"{Decimal(value)*Decimal(multiplier):f} {other_unit}"
+    other = f"{Decimal(value) * Decimal(multiplier):f} {other_unit}"
     assert _grade(step, subject, value).is_correct
     assert _grade(step, subject, f"{value} {unit}").is_correct
     # Check that the comparator actually recognizes the same measurement
@@ -7829,7 +7835,7 @@ def test_vernier_both_unit_fields_require_the_requested_scale(family):
                 pair = (resolution, 15 + 7 * resolution)
             for step, v in zip(row["steps"], pair, strict=True):
                 assert Decimal(_response(step)) == v
-                assert _grade(step, H, f"{v/10:f} cm").is_correct
+                assert _grade(step, H, f"{v / 10:f} cm").is_correct
                 assert not _grade(step, H, f"{v:f} cm").is_correct
             total += 1
             continue

@@ -12,10 +12,7 @@ from typing import Any
 def _js_str(val: str) -> str:
     """Encode a Python string as a safe JS string literal inside <script>."""
     return (
-        json.dumps(str(val))
-        .replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
+        json.dumps(str(val)).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     )
 
 
@@ -394,7 +391,7 @@ _VE_CAP_RE = re.compile(r'<ol\s+class="ve-cap">[\s\S]*?</ol>')
 _HEAD_TITLE_RE = re.compile(r"<title>[^<]*</title>")
 _HEADER_H1_RE = re.compile(r'(<header\s+class="kit-head">\s*<h1>)[^<]*(</h1>)')
 _HEADER_SUB_RE = re.compile(r'(<p\s+class="kit-sub">)[^<]*(</p>)')
-_SVG_TITLE_RE = re.compile(r'(<svg\b[^>]*>\s*<title>)[^<]*(</title>)')
+_SVG_TITLE_RE = re.compile(r"(<svg\b[^>]*>\s*<title>)[^<]*(</title>)")
 
 
 def _defs_4layer(uid: str) -> str:
@@ -561,7 +558,9 @@ def _doc(
     wrapped_body = body_html
     if '<details class="ve-notes"' not in wrapped_body:
         wrapped_body = _VE_CAP_RE.sub(
-            lambda m: f'<details class="ve-notes"><summary>查看要点说明</summary>{m.group(0)}</details>',
+            lambda m: (
+                f'<details class="ve-notes"><summary>查看要点说明</summary>{m.group(0)}</details>'
+            ),
             wrapped_body,
             count=1,
         )
