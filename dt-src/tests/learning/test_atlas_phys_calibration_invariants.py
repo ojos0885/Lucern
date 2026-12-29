@@ -4663,8 +4663,12 @@ def test_inductance_and_frequency_changes_use_separate_controls():
     assert "频率加倍" in stem and "同一频率" in stem
     assert "感抗和容抗的频率趋势" in answer
     assert "感抗加倍" in raw["proof"] and "容抗减半" in raw["proof"]
-    q = _wrong_choice(step, "变化得越快的电流引起的自感电动势越弱", "hp_self_induct_flash_cond_err")
+    q = _wrong_choice(step, "变化得越快的电流引起的自感电动势越弱", "formula_misapplied")
     assert "电感量" in q and "频率加倍" in q
+    assert "电流幅值" in q and "变化率" in q and "灯" not in q
+    # A saved attempt may still carry the obsolete switch-off tag.
+    saved = _followup(step["kc_id"], step["step_id"], "hp_self_induct_flash_cond_err")
+    assert "电感量" in saved and "频率加倍" in saved and "自感电动势" in saved
 
 
 def test_rms_experiment_holds_resistance_and_time_and_measures_positive_heat():
@@ -6070,6 +6074,339 @@ def test_equal_and_unequal_rod_emfs_are_both_reachable():
         assert load == tuple(e * resistance / (resistance + inner) for e in (eps, rot))
         equal[eps == rot] += 1
     assert equal == {True: 4, False: 4}
+
+
+# These inputs are not the authored distractors. They exercise fallback
+# classification and then retrieve the actual KC-specific offline question.
+@pytest.mark.parametrize(
+    "kid,origin,step_no,wrong,topic,context",
+    [
+        ("j_phys.u01.t01.s2", "bank", 1, "0.84", "整厘米", "端点"),
+        ("j_phys.u01.t01.s3", "bank", 1, "0", "木块", "停表"),
+        ("j_phys.u01.t01.s3", "bank", 1, "0.8", "表盘", "小盘"),
+        ("j_phys.u01.t03.s2", "bank", 2, "0", "每秒", "路程"),
+        ("j_phys.u01.t04.s2", "bank", 2, "0", "纵坐标", "速度图"),
+        ("j_phys.u01.t06.s2", "bank", 1, "54", "计时", "路程"),
+        ("j_phys.u01.t07.s2", "bank", 2, "0", "车头", "桥面"),
+        ("j_phys.u02.t01.s3", "bank", 1, "0", "声源", "空气"),
+        ("j_phys.u02.t05.s2", "bank", 1, "0", "障碍物", "单程"),
+        ("j_phys.u02.t05.s3", "bank", 2, "0", "鸣笛", "折返"),
+        ("j_phys.u03.t01.s4", "bank", 2, "0", "标定", "起点"),
+        ("j_phys.u04.t01.s3", "bank", 1, "0", "声音", "时间差"),
+        ("j_phys.u04.t03.s3", "bank", 2, "0", "法线", "反射"),
+        ("j_phys.u05.t01.s2", "bank", 1, "0", "净质量", "换算"),
+        ("j_phys.u05.t02.s2", "bank", 1, "0.24", "游码", "宽度"),
+        ("j_phys.u05.t03.s3", "bank", 2, "0", "质量", "体积"),
+        ("j_phys.u05.t04.s2", "bank", 2, "0", "斜率", "坐标"),
+        ("j_phys.u05.t04.s3", "bank", 2, "0", "密度", "体积"),
+        ("j_phys.u05.t05.s1", "bank", 2, "3", "量筒", "立方厘米"),
+        ("j_phys.u05.t05.s2", "bank", 2, "0", "量筒", "密度"),
+        ("j_phys.u05.t06.s1", "bank", 2, "0", "密度", "称量"),
+        ("j_phys.u05.t07.s1", "bank", 1, "0", "铜料", "外形体积"),
+        ("j_phys.u05.t07.s2", "bank", 2, "0", "空腔", "注满"),
+        ("j_phys.u05.t07.s3", "bank", 2, "0", "熔化", "密度"),
+        ("j_phys.u06.t03.s2", "bank", 2, "0.44", "空钩", "分度值"),
+        ("j_phys.u06.t04.s3", "bank", 1, "0", "重力", "质量"),
+        ("j_phys.u09.t07.s3", "bank", 1, "0", "牵引力", "有用功"),
+        ("j_phys.u10.t04.s3", "bank", 1, "0", "干路", "量程"),
+        ("j_phys.u10.t06.s2", "bank", 1, "0", "两灯", "指针"),
+        ("j_phys.u10.t08.s3", "bank", 2, "206.4", "电阻箱", "倍率"),
+        ("j_phys.u11.t01.s2", "bank", 2, "17.28", "铭牌", "读数"),
+        ("j_phys.u11.t03.s3", "bank", 2, "0", "串联", "电压"),
+        ("j_phys.u11.t04.s1", "bank", 1, "0", "铭牌", "发热丝"),
+        ("h_phys.u04.t04.s2", "context_transfer", 2, "0", "半径", "线速度"),
+        ("h_phys.u06.t06.s2", "bank", 2, "0", "电势差", "做的功"),
+        ("h_phys.u08.t01.s3", "bank", 1, "0", "有向面积", "恒力"),
+        ("h_phys.u10.t05.s3", "bank", 1, "0", "电极", "流速"),
+        ("h_phys.u10.t06.s2", "context_transfer", 2, "-12", "磁场力", "速度"),
+        ("h_phys.u10.t10.s2", "bank", 2, "0.8", "单匝", "磁通链"),
+        ("h_phys.u10.t11.s3", "bank", 2, "0", "衰减", "储能"),
+        ("h_phys.u10.t12.s2", "unseen", 1, "0", "平动", "回路电流"),
+        ("h_phys.u10.t13.s2", "conceptual_trap_exam_twist", 2, "-1", "两根横杆", "电势"),
+        ("h_phys.u11.t08.s2", "bank", 1, "-10", "电源", "节点"),
+        ("h_phys.u11.t08.s2", "context_transfer", 2, "0", "输入电阻", "干路电流"),
+        ("h_phys.u13.t01.s3", "bank", 2, "0", "光子", "波长"),
+    ],
+)
+def test_unlisted_numbers_get_a_question_about_the_same_physical_process(
+    kid,
+    origin,
+    step_no,
+    wrong,
+    topic,
+    context,
+):
+    subject = kid.split(".")[0]
+    spec = bank(subject)[kid]
+    if origin == "bank":
+        _, row, _ = next(_cases(spec))
+    else:
+        if origin != "unseen":
+            (spec,) = [
+                r["spec"]
+                for r in records(subject, "variants")
+                if r["sub_kc_id"] == kid and r["variant_family"] == origin
+            ]
+        row = spec["unseen_transfer"]
+    step = row["steps"][step_no - 1]
+    assert step["kc_id"] == kid and step["answer_type"] == "numeric"
+    assert wrong not in step["distractor_misconceptions"]
+    result = _grade(step, subject, wrong)
+    assert not result.is_correct and result.misconception_code
+    code = result.misconception_code
+    followup = _followup(kid, step["step_id"], code)
+    assert topic in followup and context in followup and "？" in followup
+    assert not re.search(r"答案是|应得|直接填|正确选项|[0-9]", followup)
+    assert _grade(step, subject, _response(step)).is_correct
+
+
+def _check_reversed_measurement(step, subject, code):
+    raw = _response(step)
+    number = Fraction(raw.split()[0])
+    assert number > 0 and "−" not in raw
+    opposite = "-" + raw
+    dm = step["distractor_misconceptions"]
+    assert dm[opposite] == code
+    assert len([x for x in dm if Fraction(x.split()[0]) == -number]) == 1
+    # The mapping may improve the question, but must not turn a grader
+    # false positive into an apparent pass by intercepting a special value.
+    assert not _grade({**step, "distractor_misconceptions": {}}, subject, opposite).is_correct
+    result = _grade(step, subject, opposite)
+    assert not result.is_correct and result.misconception_code == code
+    tip = _followup(step["kc_id"], step["step_id"], code)
+    assert "？" in tip and not re.search(r"答案是|应选|[0-9]", tip)
+    assert _grade(step, subject, raw).is_correct
+
+
+@pytest.mark.parametrize(
+    "suffix,transfer,steps,code",
+    [
+        ("u01.t01.s2", False, [1, 2], "jp_ruler_zero_offset_miss"),
+        ("u01.t01.s3", False, [1], "jp_ruler_zero_offset_miss"),
+        ("u01.t07.s2", False, [2], "jp_rel_motion_same_dir_err"),
+        ("u01.t08.s1", False, [1, 2], "jp_rel_motion_ref_swap"),
+        ("u01.t08.s2", False, [1, 2], "jp_rel_motion_ref_swap"),
+        ("u03.t01.s4", False, [1], "jp_reading_parallax_div_err"),
+        ("u06.t03.s2", False, [2], "jp_reading_parallax_div_err"),
+        ("u11.t01.s2", False, [2], "jp_reading_parallax_div_err"),
+        ("u04.t07.s2", False, [1, 2], "jp_convex_lens_focal_err"),
+        ("u04.t10.s3", False, [1], "jp_convex_lens_focal_err"),
+        ("u01.t06.s2", False, [2], "jp_avg_speed_arith_mean"),
+        ("u05.t02.s2", False, [1], "jp_balance_scale_mass_err"),
+        ("u05.t04.s2", False, [1, 2], "jp_density_exp_order_bias"),
+        ("u05.t05.s1", False, [2], "jp_density_exp_order_bias"),
+        ("u05.t06.s1", False, [1, 2], "jp_density_exp_order_bias"),
+        ("u02.t01.s3", False, [2], "formula_misapplied"),
+        ("u05.t02.s3", False, [2], "formula_misapplied"),
+        ("u05.t07.s1", False, [2], "formula_misapplied"),
+        ("u05.t07.s3", False, [2], "formula_misapplied"),
+        ("u06.t04.s2", False, [2], "jp_gravity_dir_mass_mix"),
+        ("u06.t04.s3", False, [2], "jp_gravity_dir_mass_mix"),
+        ("u06.t07.s3", False, [1], "jp_gravity_dir_mass_mix"),
+        ("u06.t08.s1", False, [2], "jp_net_force_motion_dir_err"),
+        ("u06.t11.s1", False, [2], "jp_net_force_motion_dir_err"),
+        ("u07.t04.s1", False, [1, 2], "jp_pressure_gauge_u_conn"),
+        ("u07.t08.s2", False, [1, 3], "jp_buoyancy_weighing_swap"),
+        ("u07.t08.s2", True, [3], "jp_buoyancy_weighing_swap"),
+        ("u07.t08.s4", False, [1], "jp_buoyancy_weighing_swap"),
+        ("u07.t12.s2", False, [2], "jp_ice_melt_level_err"),
+        ("u07.t12.s4", False, [1], "jp_action_reaction_vs_balance"),
+        ("u09.t04.s1", False, [1, 2], "jp_specific_heat_dt_err"),
+        ("u09.t04.s2", False, [2], "jp_specific_heat_dt_err"),
+        ("u09.t05.s3", False, [1, 2], "jp_specific_heat_dt_err"),
+        ("u09.t07.s2", False, [1], "jp_specific_heat_dt_err"),
+        ("u11.t07.s3", False, [1], "jp_specific_heat_dt_err"),
+        ("u10.t04.s3", False, [2], "jp_series_parallel_id_err"),
+        ("u10.t06.s2", False, [2], "jp_series_parallel_id_err"),
+        ("u10.t06.s3", False, [1, 2], "jp_series_parallel_id_err"),
+        ("u10.t09.s3", False, [1], "jp_ohm_local_mismatch"),
+        ("u11.t06.s1", False, [2], "jp_ohm_local_mismatch"),
+        ("u11.t09.s2", False, [2], "jp_joule_non_pure_r_err"),
+    ],
+)
+def test_reversed_difference_and_magnitude_use_the_measurement_or_force_model(
+    suffix, transfer, steps, code
+):
+    spec = bank(J)[f"{J}.{suffix}"]
+    cases = [spec["unseen_transfer"]] if transfer else [row for row, _ in _bank_cases(J, suffix)]
+    assert cases
+    for row in cases:
+        for n in steps:
+            t = row["steps"][n - 1]
+            _check_reversed_measurement(t, J, code)
+            if code == "jp_gravity_dir_mass_mix":
+                assert "重力" in t["prompt_zh"] and "大小" in t["prompt_zh"]
+            if code == "jp_convex_lens_focal_err":
+                assert "刻度尺" not in _followup(t["kc_id"], t["step_id"], code)
+
+
+def test_thin_lens_sign_and_screen_position_are_consistent():
+    for suffix in ("u04.t07.s2", "u04.t10.s3"):
+        for row, p in _bank_cases(J, suffix):
+            u, f = Fraction(p["u_cm"]), Fraction(p["f_cm"])
+            gap, distance = _numbers(row)
+            assert u > f > 0 and gap == u - f
+            # The similar triangles on either side of the optical centre
+            # give the same magnification as those based at the focus.
+            v = distance if suffix == "u04.t07.s2" else distance - u
+            assert v > f and v / u == (v - f) / f
+            if u == 2 * f:
+                assert v == u
+            else:
+                assert (v - 2 * f) * (u - 2 * f) < 0
+            first = row["steps"][0]
+            rejected = _grade(first, J, str(f - u))
+            assert (
+                not rejected.is_correct
+                and rejected.misconception_code == "jp_convex_lens_focal_err"
+            )
+            assert "焦" in _followup(first["kc_id"], "s1", rejected.misconception_code)
+
+
+def test_electric_work_reversing_path_and_charge_are_independent():
+    seen = Counter()
+    for row, p in _senior_rows("u06.t06.s2"):
+        stem = row["stem_zh_template"].replace("−", "-")
+        backwards = "从 B 移到 A" in stem
+        assert ("-" + str(p["q"]) + " C" in stem) == backwards
+        seen[backwards] += 1
+        length = Fraction(str(p["x0"]))
+        # Integrate the linear field by two exact midpoint rectangles.
+        left, right = Fraction(p["Em"], 4), Fraction(3 * p["Em"], 4)
+        drop = (left + right) * length / 2
+        signed_q = -p["q"] if backwards else p["q"]
+        directed_drop = -drop if backwards else drop
+        potential, work = _numbers(row)
+        assert potential == drop and work == signed_q * directed_drop > 0
+        assert signed_q * (-directed_drop) == -work
+        last = row["steps"][-1]
+        _check_reversed_measurement(last, H, "hp_ep_neg_charge_phi_err")
+        assert "电势" in last["why_zh"] and "分量" in last["why_zh"]
+    assert set(seen) == {True, False}
+    # The first transfer reverses only the sign of the charge. The last
+    # has zero signed area over the whole path but not over the first half.
+    original, reverse, axis = _senior_specs("u06.t06.s2")
+    assert _numbers(original["unseen_transfer"]) == [12 - (-3), -2 * 15]
+    assert _numbers(reverse["unseen_transfer"]) == [20 * 2 - 10 * 3, -4 * 10]
+    assert _numbers(axis["unseen_transfer"]) == [0, 3 * (-6) * 2 / 2]
+
+
+def test_force_time_integral_uses_one_force_and_preserves_signed_parts():
+    for row, p in _senior_rows("u08.t01.s3"):
+        mean, impulse = _numbers(row)
+        t, f = p["t"], p["Fm"]
+        # Equal-area rectangle over the given duration.
+        assert 2 * impulse == f * t and mean * t == impulse > 0
+        for step in row["steps"]:
+            _check_reversed_measurement(step, H, "hp_vector_sign_unassigned")
+    reversal, plateau, pulse = [s["unseen_transfer"] for s in _senior_specs("u08.t01.s3")]
+    # F decreases by 2 N each second and crosses zero at t = 3 s.
+    positive = 6 * 3 / 2
+    negative = -2 * 1 / 2
+    assert _numbers(reversal) == [(positive + negative) / 4, positive + negative]
+    assert not _grade(reversal["steps"][-1], H, str(int(positive - negative))).is_correct
+    assert _numbers(plateau) == [8 * 2 / 2, 8 * 2 / 2 + 8 * 3]
+    assert _numbers(pulse) == [9 / Fraction("0.6"), 18 / Fraction("0.6")]
+    for row in (reversal, plateau, pulse):
+        for step in row["steps"]:
+            _check_reversed_measurement(step, H, "hp_vector_sign_unassigned")
+
+
+def test_uniform_flow_open_circuit_and_loaded_readings_are_distinct():
+    for row, p in _senior_rows("u10.t05.s3"):
+        b, d, v, r, load = (Fraction(str(p[k])) for k in ("B", "d", "v", "r", "R"))
+        emf, terminal = _numbers(row)
+        assert {"V"} == {step["unit_suffix"] for step in row["steps"]}
+        # Sum the transverse field on four equal strips. A rotating rod
+        # with the same end speed has a linear profile and a different emf.
+        flat = sum(b * v * (d / 4) for _ in range(4))
+        rod = sum(b * v * Fraction(2 * j + 1, 8) * (d / 4) for j in range(4))
+        assert emf == flat == 2 * rod > 0
+        assert r > 0 and load > 0
+        _six_significant(terminal, (emf / r) / (1 / r + 1 / load))
+        current = terminal / load
+        assert abs(float(emf - current * r - terminal)) < 1e-5 * float(emf)
+        assert 0 < terminal < emf
+        first, last = row["steps"]
+        for candidate in (rod, 2 * flat):
+            wrong = _grade(first, H, format(float(candidate), ".12g"))
+            assert not wrong.is_correct and wrong.misconception_code == "formula_misapplied"
+            query = _followup(first["kc_id"], first["step_id"], wrong.misconception_code)
+            assert "流速" in query and "间距" in query
+        assert "流速相同" in first["why_zh"]
+        missed = _grade(last, H, _response(first))
+        assert not missed.is_correct and missed.misconception_code == "hp_internal_res_omitted"
+    flow, loaded, tube = [s["unseen_transfer"] for s in _senior_specs("u10.t05.s3")]
+    assert _numbers(flow) == [Fraction(1, 5), -Fraction(1, 5)]
+    i, r = _numbers(loaded)
+    assert i * 6 == Fraction("0.45") and i * (6 + r) == Fraction("0.6")
+    v, q = _numbers(tube)
+    assert v * Fraction("0.4") * Fraction("0.2") == Fraction("0.24")
+    assert q == v * Fraction("3.14") * Fraction("0.1") ** 2
+
+
+def test_rl_current_time_scale_is_twice_the_magnetic_energy_time_scale():
+    for row, p in _senior_rows("u10.t11.s3"):
+        inductance = Fraction(str(p["L"]))
+        r, i = p["R"], p["I0"]
+        energy, tau = _numbers(row)
+        assert inductance == r * tau and tau > 0
+        assert 2 * energy == inductance * i * i
+        # Integrating the decaying resistor power gives the initial energy.
+        rate = 2 * r / inductance
+        assert i * i * r / rate == energy
+        assert math.exp(float(-rate * tau)) == pytest.approx(math.exp(-2))
+        wrong = _grade(row["steps"][1], H, format(float(1 / rate), ".12g"))
+        assert not wrong.is_correct and wrong.misconception_code == "formula_misapplied"
+        tip = _followup(row["steps"][1]["kc_id"], "s2", wrong.misconception_code)
+        assert "磁能" in tip and "电流" in tip and "灯" not in tip
+    original, wire, halving = [s["unseen_transfer"] for s in _senior_specs("u10.t11.s3")]
+    assert _numbers(original) == [16, 16 / 2**2]
+    assert _numbers(wire) == [Fraction("0.6") / (1 + 2), 9 * 2 / (1 + 2)]
+    current, released = _numbers(halving)
+    assert current == Fraction(5, 2**2)
+    assert released + Fraction("0.8") * current**2 / 2 == 10
+
+
+def test_reactance_question_distinguishes_the_probe_from_the_actual_change():
+    for row, _ in _senior_rows("u11.t02.s4"):
+        probe, application = row["steps"]
+        assert re.search(r"提高频率|频率调高", probe["prompt_zh"])
+        assert "固定" in probe["prompt_zh"]
+        assert "感抗增大，容抗减小" in _response(probe)
+        for t in (probe, application):
+            assert "hp_self_induct_flash_cond_err" not in t["distractor_misconceptions"].values()
+        assert "变短" == probe["hints"][1]["sub_expected"]
+    seen = set()
+    for stem, row, step in _contexts("u11.t02.s4"):
+        coil = "串联电感" in stem
+        half = "频率减半" in stem
+        assert half or ("电感量加倍" if coil else "电容量加倍") in stem
+        assert "回到题设" in step["prompt_zh"]
+        # R = 3 and initial |X| = 4, total voltage fixed at 5 V rms.
+        ratio = Fraction(1, 2) if half else 2
+        x = 4 * ratio if coil else 4 / ratio
+        watts = Fraction(25 * 3) / (9 + x**2)
+        assert _response(step) == ("增大" if watts > 3 else "减小")
+        seen.add((coil, half))
+    assert seen == {(True, True), (True, False), (False, True), (False, False)}
+
+
+def test_actual_switch_off_compares_lamp_power_to_its_previous_value():
+    ratios = set()
+    for spec in _senior_specs("u10.t11.s2"):
+        transfer = spec["unseen_transfer"]
+        first, last = transfer["steps"]
+        current = Fraction(re.search(r"同向电流为([\d.]+) A", transfer["stem_zh"])[1])
+        lamp_before = Fraction(re.search(r"正向([\d.]+) A", transfer["stem_zh"])[1])
+        assert lamp_before == 1
+        tip = _wrong_choice(first, "必须保持灯原有电流", "hp_self_induct_flash_cond_err")
+        assert "灯" in tip and "瞬时功率" in tip and "线圈电流" in tip
+        after = Fraction(_plain(_response(last)).removesuffix("A"))
+        assert after == -current
+        ratios.add((after / lamp_before) ** 2)
+        assert (abs(after) > lamp_before) == (current > lamp_before)
+    assert ratios == {Fraction(1, 4), 1, 4}
 
 
 @pytest.mark.parametrize(
