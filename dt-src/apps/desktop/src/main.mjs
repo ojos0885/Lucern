@@ -39,7 +39,7 @@ import { RangeDownloadError } from './range-downloader.mjs';
 import { afterDesktopContentPaint } from './content-ready.mjs';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
-import { resolveLanguage, translate } from './i18n.mjs';
+import { resolveLanguage, startupProblem, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
 import {
   STORE_UPDATES_URI,
@@ -216,12 +216,14 @@ function coreVersion() {
 
 /** What the shell page shows, already in the user's language. */
 function snapshot() {
-  const failed = state.phase === 'error';
+  const copy = state.phase === 'error' ? startupProblem(ui.language, state) : {
+    title: state.phase === 'stopped' ? t('stoppedTitle') : '',
+    message: state.step ? t(state.step) : '',
+    detail: '',
+  };
   return {
     phase: state.phase, theme: ui.theme, language: ui.language,
-    title: failed ? t('errorTitle') : state.phase === 'stopped' ? t('stoppedTitle') : '',
-    message: failed ? t('errorBody') : state.step ? t(state.step) : '',
-    detail: failed ? state.message ?? '' : '',
+    ...copy,
     tagline: t('tagline'), retry: t('retry'), logs: t('logs'),
     edition: `${EDITION.full} v${coreVersion()}`,
   };
@@ -861,6 +863,8 @@ function backupForUpgrade(installed) {
 // Include cold interpreter startup, file scanning and possible SQLite repair.
 const SQLITE_PREFLIGHT_TIMEOUT_MS = 120_000;
 
+class StartupDataCheckError extends Error {}
+
 async function runStartupSqlitePreflight(installed) {
   const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
   try {
@@ -880,7 +884,7 @@ async function runStartupSqlitePreflight(installed) {
     // Never log child arguments, database paths, report bodies or stderr.
     const reason = error?.killed ? 'timeout' : error instanceof SyntaxError ? 'invalid JSON'
       : Number.isInteger(error?.code) ? 'process exit ' + error.code : 'incomplete';
-    throw new Error('SQLite preflight failed (' + reason + '). Please retry startup.', { cause: error });
+    throw new StartupDataCheckError('SQLite preflight failed (' + reason + '). Please retry startup.', { cause: error });
   }
 }
 
@@ -1190,7 +1194,8 @@ async function boot(confirmedManifest) {
       } catch (recoveryError) { await logStartupFailure(recoveryError); }
     }
     if (!autoRollbackBoot) {
-      status({ phase: 'error', step: null, message: redactText(error.message) });
+      const step = error instanceof StartupDataCheckError ? 'dataCheckFailed' : null;
+      status({ phase: 'error', step, message: redactText(error.message) });
       await stopWorker();
     }
   } finally {

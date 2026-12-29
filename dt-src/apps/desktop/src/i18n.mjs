@@ -26,6 +26,8 @@ const en = {
   trayNewPopout: "New Pop-out Window",
   openInPopout: "Open in Secondary Window",
   tagline: 'A quiet light for deep minds',
+  dataCheckFailed: 'Lucern could not finish checking your study data',
+  dataCheckHelp: 'If another app is using your study data, close it and try again. If the problem continues, check the logs.',
   errorTitle: "Lucern couldn't start",
   errorBody: 'Something went wrong while preparing or starting Lucern. Click Try Again, or check the error details below and open the logs to troubleshoot (such as disk space, folder permissions, or security software).',
   stoppedTitle: 'Lucern has stopped',
@@ -101,6 +103,8 @@ const zh = {
   trayNewPopout: "新建副屏窗口",
   openInPopout: "在副屏窗口中打开",
   tagline: '案头一盏灯，照见真凭实据',
+  dataCheckFailed: '本地学习数据检查未完成',
+  dataCheckHelp: '请稍后重试。如果其他程序也在使用学习数据，请先关闭该程序。若仍无法启动，请查看日志。',
   errorTitle: 'Lucern 未能启动',
   errorBody: '准备或启动本地环境时出现问题。请先点击「重试」；若持续失败，请查看下方错误详情或点击「查看日志」排查（如磁盘空间、目录权限或安全软件拦截）。',
   stoppedTitle: 'Lucern 已停止',
@@ -163,4 +167,19 @@ export function resolveLanguage(value) {
 export function translate(language, key, values = {}) {
   const text = MESSAGES[resolveLanguage(language)][key] ?? en[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+}
+
+export function startupProblem(language, { step, message }) {
+  if (step === 'dataCheckFailed') {
+    return {
+      title: translate(language, step),
+      message: translate(language, 'dataCheckHelp'),
+      detail: '',
+    };
+  }
+  return {
+    title: translate(language, 'errorTitle'),
+    message: translate(language, 'errorBody'),
+    detail: message ?? '',
+  };
 }
