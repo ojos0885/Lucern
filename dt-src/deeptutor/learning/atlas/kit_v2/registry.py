@@ -242,8 +242,8 @@ _TEMPLATE_SPECS: dict[str, tuple[str, str]] = {
     "prob_bayes_rect_v1": ("u_prob", "_build_prob_bayes_rect"),
     "prob_dist_family_explorer_v1": ("u_prob", "_build_prob_dist_family_explorer"),
     "prob_2d_slice_marginal_v1": ("u_prob", "_build_prob_2d_slice_marginal"),
-    "prob_clt_sampling_sim_v1": ("u_prob", "_build_prob_clt_sampling_sim"),
-    "prob_ci_ht_duality_power_v1": ("u_prob", "_build_prob_ci_ht_duality_power"),
+    "prob_clt_sampling_sim_v1": ("u_prob_inference", "_build_prob_clt_sampling_sim"),
+    "prob_ci_ht_duality_power_v1": ("u_prob_inference", "_build_prob_ci_ht_duality_power"),
     # Extra 15: 6 University Calculus
     "ucalc_deriv_tangent_mvt_v1": ("u_calc_b", "_build_ucalc_deriv_tangent_mvt"),
     "ucalc_antideriv_ftc_area_v1": ("u_calc_b", "_build_ucalc_antideriv_ftc_area"),

@@ -82,3 +82,36 @@ def test_mixed_topics_keep_a_visible_experiment_and_use_only_existing_step_indic
                     examined += 1
                     mixed += bool(collapsed)
     assert examined >= 3900 and mixed > 0
+
+
+def test_stacked_labs_offer_notes_before_the_diagram_and_keep_panels_in_bounds():
+    import re
+
+    from deeptutor.learning.atlas.html_templates import (
+        KIT_V2_TEMPLATE_IDS,
+        render_visualizer_template,
+    )
+
+    stacked = set()
+    for name in KIT_V2_TEMPLATE_IDS:
+        html = render_visualizer_template(name, {})
+        body = html.split("<body", 1)[1].split("<script", 1)[0]
+        for figure in re.findall(r"<figure\b.*?</figure>", body, re.DOTALL):
+            bounds = re.search(r'data-zoom-view="0 0 (\d+) (\d+)"', figure)
+            if not bounds:
+                continue
+            stacked.add(name)
+            assert figure.index("<summary>") < figure.index('class="frame"')
+            assert ".frame.lk-expanded>.ve-svg[data-zoom-view]" in html
+            width, height = map(int, bounds.groups())
+            panels = re.findall(
+                r'<g [^>]*data-zoom-shift="translate\((-?\d+) (\d+)\)"[^>]*>\s*'
+                r'<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"',
+                figure,
+            )
+            assert panels
+            for values in panels:
+                dx, dy, x, y, w, h = map(int, values)
+                assert 0 <= x + dx < x + dx + w <= width
+                assert 0 <= y + dy < y + dy + h <= height
+    assert "prob_bayes_rect_v1" in stacked

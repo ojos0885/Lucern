@@ -1743,7 +1743,7 @@ export function WhiteboardSubtitleBar({
   return (
     <div
       data-testid="wb-subtitle-bar"
-      className="wb-subtitle-glass flex min-h-[46px] shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] px-3.5 py-1.5"
+      className="wb-subtitle-glass flex min-h-[46px] shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 border-t border-[var(--border)] px-3.5 py-1.5"
     >
       <div className="flex min-w-0 flex-[1_1_28rem] items-center gap-2.5">
         <button
@@ -1787,7 +1787,7 @@ export function WhiteboardSubtitleBar({
               <p
                 data-testid="wb-subtitle-caption"
                 title={captionPlainTitle}
-                className="min-w-min overflow-x-clip overflow-y-visible whitespace-normal py-1 text-[13px] leading-[26px] text-[var(--foreground)] [overflow-wrap:anywhere]"
+                className="min-w-min overflow-visible whitespace-normal py-1 text-[13px] leading-[26px] text-[var(--foreground)] [overflow-wrap:anywhere]"
               >
                 <InlineMathText text={captionText} inlineDisplayMath />
               </p>
@@ -1907,7 +1907,7 @@ export function WhiteboardSubtitleBar({
             usingWebSpeechFallback ? (
               <span
                 data-testid="wb-web-speech-fallback-hint"
-                className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[var(--muted-foreground)]"
+                className="inline-flex max-w-full flex-wrap items-center gap-1 text-[12px] text-[var(--muted-foreground)]"
               >
                 <Volume2 size={12} aria-hidden="true" />
                 {unifiedNavEnabled ? (

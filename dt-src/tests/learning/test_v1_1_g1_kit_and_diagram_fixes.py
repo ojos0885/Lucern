@@ -217,15 +217,36 @@ function makeNode(raw, parent) {
       }
     },
     removeAttribute(k) { delete this.attrs[k]; },
+    cloneNode(deep = false) {
+      const copy = makeNode({tag: this._tag, attrs: this.attrs, text: this._text}, null);
+      copy.style.cssText = this.style.cssText;
+      if (deep) {
+        for (const child of this.children) copy.appendChild(child.cloneNode(true));
+      }
+      return copy;
+    },
+    replaceWith(child) {
+      const parent = this.parentNode;
+      if (!parent || child === this) return;
+      if (child.parentNode) child.parentNode.removeChild(child);
+      const i = parent.children.indexOf(this);
+      parent.children[i] = child;
+      child.parentNode = child.parentElement = parent;
+      this.parentNode = this.parentElement = null;
+      // Resets can swap an entire SVG group. Lookups must point to the new descendants.
+      let root = parent;
+      while (root.parentNode) root = root.parentNode;
+      root.reindex?.();
+    },
     appendChild(child) {
-      child.parentNode = this;
+      child.parentNode = child.parentElement = this;
       this.children.push(child);
       return child;
     },
     removeChild(child) {
       const idx = this.children.indexOf(child);
       if (idx >= 0) this.children.splice(idx, 1);
-      child.parentNode = null;
+      child.parentNode = child.parentElement = null;
       return child;
     },
     addEventListener(type, fn) {
@@ -299,7 +320,8 @@ function collectById(root) {
 
 function runTemplateCase(item) {
   const tree = makeNode(item.dom, null);
-  const byId = collectById(tree);
+  let byId = collectById(tree);
+  tree.reindex = () => { byId = collectById(tree); };
   const postedMessages = [];
   const docListeners = {};
   const winListeners = {};

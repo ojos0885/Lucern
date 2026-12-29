@@ -430,14 +430,18 @@ def test_u_prob_g2_3_labs_mathematical_invariants() -> None:
     # 2) U(0, theta): MLE max(X_i) vs MoM 2*Xbar, and debiased ((n+1)/n)*max(X_i) > max(X_i)
     st_u_b = by_id["pmm_unif_biased"]["states"][0]
     st_u_u = by_id["pmm_unif_unbiased"]["states"][0]
-    mle_m = re.search(r"θ̂_MLE\s*=\s*([-+]?\d+\.\d+)", st_u_b["kpis"][0]["text"])
-    mom_m = re.search(r"θ̂_MoM\s*=\s*([-+]?\d+\.\d+)", st_u_b["kpis"][1]["text"])
+    mle_m = re.search(r"θ̂ \(MLE\)\s*=\s*([-+]?\d+\.\d+)", st_u_b["kpis"][0]["text"])
+    mom_m = re.search(r"θ̂ \(MoM\)\s*=\s*([-+]?\d+\.\d+)", st_u_b["kpis"][1]["text"])
     deb_m = re.search(r"纠偏\s*\(n\+1\)/n·max=([-+]?\d+\.\d+)", st_u_u["kpis"][3]["text"])
     assert mle_m and mom_m and deb_m
     mle_v = float(mle_m.group(1))
     mom_v = float(mom_m.group(1))
     deb_v = float(deb_m.group(1))
     assert mle_v != mom_v
+    assert 0 < mle_v <= 3.5
+    mean_label = re.search(r"X̄ = (\d+\.\d+)", st_u_b["byIdText"]["pmm-sub"])
+    assert mean_label
+    assert mom_v == pytest.approx(2 * float(mean_label.group(1)), abs=2e-5)
     assert abs(deb_v - (26.0 / 25.0) * mle_v) < 0.03
 
     # 3) n-1 Bessel correction: S^2 (unbiased) > S_n^2 (biased) by factor n/(n-1)
@@ -636,49 +640,86 @@ def test_sibling_sub_kcs_node_v8_dom_uniqueness() -> None:
 
 
 def test_distribution_presets_show_only_defined_quantities():
+    from math import erfc, sqrt
+
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
 
     result = _exec_single_template(
         "prob_expectation_variance_balance_v1",
-        {"mu": 0.0, "sigma": 1.0},
+        {"mu": 0.0, "sigma": 1.0, "mode": "discrete_balance", "preset": "symmetric"},
         custom_actions=[
             {"type": "setSeg", "segId": "pev-preset", "value": "cauchy_diverge"},
-            {"type": "setSlider", "id": "pev-k", "value": 10},
             {"type": "snapshot", "tag": "cauchy"},
             {"type": "setSlider", "id": "pev-sigma", "value": 20},
             {"type": "snapshot", "tag": "cauchy_scaled"},
+            {"type": "setSeg", "segId": "pev-preset", "value": "symmetric"},
             {"type": "setSeg", "segId": "pev-mode", "value": "chebyshev"},
             {"type": "setSlider", "id": "pev-k", "value": 20},
             {"type": "snapshot", "tag": "normal"},
+            {"type": "setSeg", "segId": "pev-mode", "value": "covariance"},
             {"type": "setSeg", "segId": "pev-preset", "value": "quadratic_uncorr"},
             {"type": "snapshot", "tag": "quadratic"},
+            {"type": "click", "id": "pev-reset"},
+            {"type": "snapshot", "tag": "restored"},
         ],
     )
     states = {s["tag"]: s for s in result["states"]}
-    for label in ("cauchy", "cauchy_scaled"):
+    for label, radius in (("cauchy", 6), ("cauchy_scaled", 12)):
         text = states[label]["byIdText"]
         assert "不存在" in text["pev-k1"] and "不存在" in text["pev-k2"]
-        assert "0.500" in text["pev-k3"]
-        assert "1/k" not in text["pev-k4"]
-        assert states[label]["elements"]["pev-beam"]["display"] == "none"
-    a, b = (
-        states[k]["elements"]["pev-cauchy-p"]["attrs"]["d"] for k in ("cauchy", "cauchy_scaled")
-    )
-    assert a and b and a != b
-    assert states["normal"]["elements"]["pev-cauchy-p"]["display"] == "none"
-    assert "0.046" in states["normal"]["byIdText"]["pev-k3"]
-    assert "0.250" in states["normal"]["byIdText"]["pev-k4"]
-    # X ~ N(0,4), Y = X², hence Cov(X,Y) = 0 but Var(Y) = 32.
-    values = states["quadratic"]["byIdText"]
-    assert "32.00" in values["pev-k2"]
-    assert "0.00" in values["pev-k3"]
-    assert "36.00" in values["pev-k4"]
+        assert "方差界不适用" in text["pev-k3"] and "无定义" in text["pev-k4"]
+        assert text["pev-kv"] == "—"
+        assert text["pev-foot"] == f"x ∈ [{-radius:.2f}, {radius:.2f}]"
+        assert states[label]["elements"]["pev-g-bal"]["display"] == "none"
+        assert states[label]["elements"]["pev-cauchy"]["display"] == "inline"
 
-    points = [
-        (float(el["attrs"]["cx"]), float(el["attrs"]["cy"]))
-        for el in states["quadratic"]["allSvgGeom"]
-        if el["parentId"] == "pev-pts"
+    # The plotted interval is ±6 scale units. Doubling the scale changes the
+    # horizontal labels but leaves the standardized Cauchy curve invariant.
+    paths = [
+        states[k]["elements"]["pev-cauchy-p"]["attrs"]["d"] for k in ("cauchy", "cauchy_scaled")
     ]
-    assert len(points) == 36 and all(44 < x < 400 and 48 < y < 300 for x, y in points)
-    ratios = [(282 - y) / (x - 222) ** 2 for x, y in points if abs(x - 222) > 40]
-    assert min(ratios) > 0 and max(ratios) / min(ratios) < 1.02
+    assert paths[0] == paths[1]
+    samples = re.findall(r"L(\d+\.\d+) (\d+\.\d+)", paths[0])
+    assert len(samples) > 100
+    for x, y in samples:
+        z = (float(x) - 230) / 30
+        assert float(y) == pytest.approx(290 - 200 / (1 + z * z), abs=0.001)
+
+    normal = states["normal"]
+    assert normal["elements"]["pev-cauchy"]["display"] == "none"
+    assert normal["elements"]["pev-g-cheb"]["display"] == "inline"
+    tail = erfc(2 / sqrt(2))
+    assert normal["byIdText"]["pev-k3"] == f"P(|X−μ|≥kσ) ≈ {tail:.5f} ≤ {1 / 4:.5f}"
+
+    # The u05 lesson uses a symmetric five-point distribution. Both displayed
+    # coordinates are standardized, with the second a function of the first.
+    quad = states["quadratic"]
+    assert quad["elements"]["pev-g-cov"]["display"] == "inline"
+    assert "Cov = 0.0000" in quad["byIdText"]["pev-k4"]
+    assert "Var(X+Y) = 8.0000" in quad["byIdText"]["pev-k4"]
+    assert "Var(X−Y) = 8.0000" in quad["byIdText"]["pev-difference"]
+    points = [
+        el["attrs"] for el in quad["allSvgGeom"] if el["parentId"] == "pev-pts" and not el["hidden"]
+    ]
+    assert len(points) == 5
+    weights = [float(el["data-p"]) for el in points]
+    assert weights == pytest.approx([0.1, 0.2, 0.4, 0.2, 0.1])
+    assert [float(el["r"]) ** 2 / 256 for el in points] == pytest.approx(weights)
+    xs = [float(el["cx"]) - 222 for el in points]
+    ys = [174 - float(el["cy"]) for el in points]
+    assert max(map(abs, xs + ys)) == pytest.approx(94)
+    assert xs == sorted(xs) and len(set(xs)) == 5
+
+    def mean(values):
+        return sum(p * v for p, v in zip(weights, values, strict=True))
+
+    scale = sqrt(mean([x * x for x in xs]))
+    u, v = [x / scale for x in xs], [y / scale for y in ys]
+    assert mean(u) == pytest.approx(0) and mean(v) == pytest.approx(0)
+    assert mean([y * y for y in v]) == pytest.approx(1)
+    assert mean([x * y for x, y in zip(u, v, strict=True)]) == pytest.approx(0)
+    sd = sqrt(mean([(x * x - 1) ** 2 for x in u]))
+    assert v == pytest.approx([(x * x - 1) / sd for x in u])
+    restored = states["restored"]
+    assert restored["kpis"] == states["initial"]["kpis"]
+    assert restored["allSvgGeom"] == states["initial"]["allSvgGeom"]
