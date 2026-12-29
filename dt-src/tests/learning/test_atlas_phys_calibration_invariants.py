@@ -6493,7 +6493,7 @@ def test_all_retained_misconception_codes_route_from_each_indexed_step(subject):
             False,
             3,
             "j_phys.u08.t02.s1",
-            "jp_mech_energy_conserv_fric",
+            "jp_ke_pe_factor_miss",
             "动能",
             "势能",
         ),
@@ -6529,7 +6529,7 @@ def test_all_retained_misconception_codes_route_from_each_indexed_step(subject):
             False,
             1,
             "j_phys.u11.t05.s3",
-            "jp_short_open_state_mix",
+            "jp_rheostat_slide_dir_err",
             "接线柱",
             "电阻丝",
         ),
@@ -6823,6 +6823,256 @@ def test_voltmeter_lead_path_selects_the_segment_but_not_total_ring_heat():
         a, heat1, t1 = results[True]
         b, heat2, t2 = results[False]
         assert t1 == t2 and (a + b) * t1 == change and heat1 == heat2
+
+
+@pytest.mark.parametrize("subject,counts", [(J, (45, 41, 42)), (H, (47, 186, 46))])
+def test_template_fallback_errors_have_model_questions_at_their_v2_kc(subject, counts):
+    from deeptutor.services.practice.step_scaffold_runtime import (
+        _build_fallback_spec_from_kc_template,
+    )
+
+    registry = get_atlas_registry()
+    coverage = Counter()
+    legacy = [kid for kid in KC_TEMPLATE_REGISTRY if kid.startswith(subject + ".m")]
+    for requested in [*bank(subject), *legacy]:
+        if requested in legacy:
+            # A v1 id has no tree of its own. Resolve it as the diagnostic renderer does.
+            target = registry.resolve_v2_kc_ids(requested)[0]
+            source = "legacy"
+        else:
+            source = "dedicated" if requested in KC_TEMPLATE_REGISTRY else "via_legacy"
+            target = requested
+        kc = registry.get_kc(target)
+        template = next(
+            (key for key in (requested, *kc.legacy_v1_kc_ids) if key in KC_TEMPLATE_REGISTRY), None
+        )
+        for mode in ("L1", "L2"):
+            for seed in range(20):
+                spec = _build_fallback_spec_from_kc_template(
+                    atlas_kc_id=requested, kc=kc, mode=mode, seed=seed
+                )
+                if not template:
+                    assert spec is None
+                    coverage["bank_only"] += 1
+                    continue
+                assert spec and spec.atlas_kc_id == requested
+                (step,) = spec.steps
+                choices = step.options
+                assert choices[step.expected_answer] == spec.final_answer
+                assert len(step.distractor_misconceptions) == 3
+                assert step.hints and step.hints[0].prompt_zh
+                clean = _plain(spec.final_answer).replace(r"\cdot", "·")
+                if len(clean) > 1:
+                    assert clean not in _plain(step.hints[0].prompt_zh).replace(r"\cdot", "·"), (
+                        target,
+                        template,
+                        mode,
+                        seed,
+                    )
+                for key, code in step.distractor_misconceptions.items():
+                    assert key != step.expected_answer and key in choices
+                    query = _followup(target, step.step_id, code)
+                    expected = _plain(spec.final_answer)
+                    if len(expected) > 1:
+                        assert expected not in query, (target, template, mode, seed, code)
+                    coverage[source] += 1
+    assert tuple(coverage[x] for x in ("dedicated", "via_legacy", "legacy")) == tuple(
+        n * 2 * 20 * 3 for n in counts
+    )
+    assert coverage["bank_only"] == (len(bank(subject)) - sum(counts[:2])) * 2 * 20
+
+
+@pytest.mark.parametrize(
+    "kid,code,left,right",
+    [
+        ("j_phys.u08.t02.s1", "jp_mech_energy_conserv_fric", "动能", "势能"),
+        ("j_phys.u11.t05.s3", "jp_short_open_state_mix", "接线柱", "电阻丝"),
+    ],
+)
+def test_saved_misconceptions_keep_their_original_context(kid, code, left, right):
+    # Previously recorded errors still link to the original subject-specific question.
+    for step in bank(J)[kid]["steps"]:
+        text = _followup(kid, step["step_id"], code)
+        assert left in text and right in text and "？" in text
+
+
+def _check_wrong_turn(spec, mode, number, forbidden, required, *, entry=None):
+    entry = entry or spec.atlas_kc_id
+    registry = get_atlas_registry()
+    target = spec.steps[number - 1]
+    options = target.options or {}
+    right = options.get(target.expected_answer, target.expected_answer)
+    reached = set()
+    for key, code in target.distractor_misconceptions.items():
+        # L2 can move the learner back a step on an error. Isolate each submission.
+        runtime = StepScaffoldRuntime(registry=registry)
+        sid = f"feedback-{spec.problem_id}-{number}-{key}"
+        view = runtime.start_session(
+            atlas_kc_id=entry, mode=mode, language="zh", seed=0, session_id=sid, problem_spec=spec
+        )
+
+        # The start response assigns fresh letters. Select by visible text first.
+        def displayed_answer(step, raw, position):
+            if not step.options:
+                return raw
+            body = step.options[raw]
+            shown = view["steps"][position]["options"]
+            (letter,) = [x for x, text in shown.items() if _plain(text) == _plain(body)]
+            return letter
+
+        for pos, step in enumerate(spec.steps[: number - 1]):
+            progress = runtime.submit_step(
+                session_id=sid,
+                step_id=step.step_id,
+                answer=displayed_answer(step, step.expected_answer, pos),
+                confidence="certain",
+            )
+            assert progress["is_correct"]
+        outcome = runtime.submit_step(
+            session_id=sid,
+            step_id=target.step_id,
+            answer=displayed_answer(target, key, number - 1),
+            confidence="certain",
+        )
+        assert not outcome["is_correct"] and outcome["misconception_code"] == code
+        assert not outcome["session_completed"] and not outcome["verified_attempts_incremented"]
+        bridge = outcome["feedback_zh"]
+        assert bridge and bridge == outcome["bridge_zh"]
+        assert forbidden not in _plain(bridge), (spec.problem_id, number, key, bridge)
+        for kid in {entry, spec.atlas_kc_id, target.kc_id}:
+            q = _followup(kid, target.step_id, code)
+            assert "？" in q and _plain(right) not in q
+            for term in required:
+                if term in q:
+                    reached.add(term)
+    assert set(required) == reached, (spec.problem_id, number, required, reached)
+
+
+@pytest.mark.parametrize(
+    "suffix,transfer,number,forbidden,required",
+    [
+        ("u02.t01.s2", True, 2, "真空不能传声", ("抽气", "传声")),
+        ("u05.t05.s4", True, 2, "挂壁", ("水滴", "补到同一刻线")),
+        ("u05.boss06", True, 1, "挂壁", ("沉坠", "量筒")),
+        ("u07.t06.s2", True, 2, "760", ("山脚", "气压")),
+        ("u07.t08.s2", False, 3, "沉底", ("拉力", "排开水")),
+        ("u07.boss07", True, 2, "挂壁", ("溢水口", "收集量")),
+        ("u07.t11.s3", True, 2, "上小下大", ("截面积", "间隔")),
+        ("u08.t03.s1", True, 2, "动能减小", ("水", "研究对象")),
+        ("u08.boss02", False, 3, "机械能必减小", ("势能", "提升")),
+        ("u10.t13.s2", False, 1, "示数变大必是", ("电阻", "通路")),
+        ("u10.t13.s3", True, 2, "有示数处断路", ("分到的", "电压")),
+        ("u11.t01.s1", True, 2, r"3.6\times10^6", ("小时", "瓦")),
+        ("u11.t03.s1", False, 2, "40W", ("额定", "照明条件")),
+        ("u11.boss05", False, 1, "单灯", ("接线柱", "电阻丝")),
+        ("u11.t11.s2", False, 1, "有示数处断路", ("零线", "火线")),
+    ],
+)
+def test_junior_feedback_does_not_supply_the_result_or_switch_models(
+    suffix, transfer, number, forbidden, required
+):
+    ref = J + "." + suffix
+    if ".boss" in ref:
+        (row,) = [r for r in records(J, "boss") if r["boss_id"] == ref]
+        raw = row["spec"]
+        primary = _materialize_variant_row_spec(raw["sub_kc_id"], row, seed=0, variant_index=0)
+    else:
+        raw = bank(J)[ref]
+        primary = get_atlas_registry().get_sub_kc_bank_spec(ref, seed=0)
+    if transfer:
+        spec = _normalize_raw_transfer_entry(
+            raw["unseen_transfer"], atlas_kc_id=raw["sub_kc_id"], subject_id=J
+        )
+    else:
+        spec = primary
+    _check_wrong_turn(
+        spec, "L2" if transfer else "L1", number, forbidden, required, entry=raw["sub_kc_id"]
+    )
+
+
+@pytest.mark.parametrize(
+    "suffix,variant,transfer,number,forbidden,required",
+    [
+        ("u01.t04.s2", 2, True, 1, "0.1", ("计数点", "普通点")),
+        ("u03.t04.s2", 0, False, 2, r"\cdot", ("基本单位", "前缀")),
+        ("u03.t04.s2", 1, False, 2, r"\cdot", ("定义式", "质量")),
+        ("u03.t04.s2", 2, False, 2, r"\cdot", ("时间", "物理量")),
+        ("u07.t02.s2", 1, True, 1, "0.05", ("分度值", "游标")),
+        ("u07.t02.s3", 2, True, 1, "0.01", ("整圈", "长度")),
+        ("u09.t05.s4", 0, False, 2, "质点只在", ("正延迟", "相位")),
+        ("u10.t11.s2", 0, False, 1, "闪亮", ("电流", "闭合回路")),
+        ("u10.t11.s2", 1, False, 2, "闪亮", ("闭合回路", "功率")),
+        ("u10.t11.s3", 0, False, 2, "闪亮", ("电流", "磁能")),
+        ("u10.t11.s3", 2, True, 2, "机械能才守恒", ("转化量", "电流")),
+        ("u11.t02.s3", 0, False, 1, "BS", ("匝数", "正法线")),
+        ("u11.t07.s2", 0, False, 2, "电容器", ("周期", "开平方")),
+        ("u12.t03.s1", 2, True, 2, "273.15", ("温度", "终点")),
+        ("u12.boss01", 0, False, 1, "液体分子", ("颗粒", "流动")),
+        ("u12.boss06", 0, False, 1, "液体分子", ("观察窗", "晶粒")),
+        ("u12.boss06", 0, False, 2, "液体分子", ("微粒", "碰撞")),
+        ("u12.boss06", 0, True, 2, "液体分子", ("烟粒", "曝光")),
+        ("u12.boss07", 0, False, 2, "液体分子", ("熔化", "共存")),
+    ],
+)
+def test_senior_feedback_uses_the_experimental_conditions_and_avoids_spoilers(
+    suffix,
+    variant,
+    transfer,
+    number,
+    forbidden,
+    required,
+):
+    ref = H + "." + suffix
+    if ".boss" in ref:
+        (record,) = [r for r in records(H, "boss") if r["boss_id"] == ref]
+    elif variant:
+        family = ("context_transfer", "conceptual_trap_exam_twist")[variant - 1]
+        (record,) = [
+            r
+            for r in records(H, "variants")
+            if r["sub_kc_id"] == ref and r["variant_family"] == family
+        ]
+    else:
+        record = None
+    raw = record["spec"] if record else bank(H)[ref]
+    if transfer:
+        spec = _normalize_raw_transfer_entry(
+            raw["unseen_transfer"], atlas_kc_id=raw["sub_kc_id"], subject_id=H
+        )
+    elif record:
+        spec = _materialize_variant_row_spec(
+            raw["sub_kc_id"], record, seed=0, variant_index=max(0, variant - 1)
+        )
+    else:
+        spec = get_atlas_registry().get_sub_kc_bank_spec(ref, seed=0)
+    _check_wrong_turn(
+        spec, "L2" if transfer else "L1", number, forbidden, required, entry=raw["sub_kc_id"]
+    )
+
+
+@pytest.mark.parametrize("suffix", ["u09.t05.s4", "u10.t11.s3", "u11.t07.s2"])
+def test_wave_decay_and_tuning_retain_each_distractor_through_placement(suffix):
+    kid = H + "." + suffix
+    registry = get_atlas_registry()
+    for seed in range(20):
+        step = registry.get_sub_kc_bank_spec(kid, seed=seed).steps[-1]
+        item = registry.render_diagnostic_item("diag." + kid, seed=seed)
+        assert (
+            len(step.distractor_misconceptions)
+            == len(set(step.distractor_misconceptions.values()))
+            == 3
+        )
+        for key, code in step.distractor_misconceptions.items():
+            # The placement renderer appends the unit to numeric choices.
+            if step.options:
+                wrong = step.options[key]
+            else:
+                assert suffix == "u10.t11.s3"
+                wrong = f"{key} s"
+            assert wrong in item.options.values()
+            assert _grade_placement_response(item, wrong) == (False, code), (kid, seed, wrong)
+            question = _followup(kid, step.step_id, code)
+            assert "？" in question
 
 
 @pytest.mark.parametrize(
@@ -7233,6 +7483,10 @@ def test_real_placement_and_shared_fallback_twenty_seeds(subject):
             if kid not in KC_TEMPLATE_REGISTRY:
                 assert fallback["zh"] == diag.prompt_zh
                 assert fallback["correct"] == diag.options[diag.correct_answer]
+                # A repeated distractor tag is silently replaced during the shuffle.
+                # Compare by displayed text even after the answer letters have moved.
+                rendered = {diag.options[x]: c for x, c in diag.distractor_misconceptions.items()}
+                assert len(rendered) == 3 and rendered == dict(fallback["distractors"]), (kid, seed)
             for key, text in diag.options.items():
                 target = key == diag.correct_answer
                 code = "" if target else diag.distractor_misconceptions[key]
