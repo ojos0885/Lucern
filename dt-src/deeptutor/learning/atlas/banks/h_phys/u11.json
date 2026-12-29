@@ -1901,8 +1901,8 @@
           "unit_suffix": null,
           "expected_answer": "B*S",
           "distractor_misconceptions": {
-            "N*B*S": "hp_faraday_turns_n_drop",
-            "2*B*S": "hp_flux_area_proj_angle_err",
+            "N*B*S": "domain_boundary_omitted",
+            "2*B*S": "hp_vector_sign_unassigned",
             "B*S/2": "hp_ac_neutral_plane_max_mix"
           },
           "hints": [
@@ -7695,7 +7695,7 @@
           },
           "distractor_misconceptions": {
             "A": "formula_misapplied",
-            "B": "formula_misapplied",
+            "B": "domain_boundary_omitted",
             "D": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -7739,7 +7739,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7949,7 +7949,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",

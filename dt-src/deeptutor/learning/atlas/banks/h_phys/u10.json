@@ -14217,7 +14217,7 @@
           },
           "distractor_misconceptions": {
             "B": "hp_circuit_series_parallel_eq_err",
-            "C": "hp_self_induct_flash_cond_err",
+            "C": "hp_lenz_induce_b_dir_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
@@ -14265,7 +14265,7 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "A": "hp_self_induct_flash_cond_err",
+            "A": "domain_boundary_omitted",
             "C": "hp_circuit_series_parallel_eq_err",
             "D": "hp_vector_sign_unassigned"
           },
@@ -14300,7 +14300,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -14511,7 +14511,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hp_self_induct_flash_cond_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -14635,7 +14635,7 @@
           "distractor_misconceptions": {
             "{w1}": "formula_misapplied",
             "{w2}": "hp_dim_homogeneity_exp_err",
-            "{w3}": "formula_misapplied"
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -14740,7 +14740,7 @@
             "expected_answer": "4",
             "distractor_misconceptions": {
               "8": "formula_misapplied",
-              "12": "hp_energy_conserv_noncons",
+              "12": "domain_boundary_omitted",
               "2": "formula_misapplied"
             },
             "hints": [
@@ -14783,7 +14783,7 @@
           {
             "key": "C",
             "text": "12 J",
-            "misconception_code": "hp_energy_conserv_noncons"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",

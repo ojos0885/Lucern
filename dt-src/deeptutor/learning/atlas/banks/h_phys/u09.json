@@ -6226,7 +6226,7 @@
           "distractor_misconceptions": {
             "A": "hp_wave_multi_sol_dir_err",
             "B": "formula_misapplied",
-            "D": "hp_wave_multi_sol_dir_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -6281,7 +6281,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "unseen_transfer": {
@@ -6489,7 +6489,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hp_wave_multi_sol_dir_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },

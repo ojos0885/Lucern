@@ -4002,7 +4002,7 @@
           "expected_answer": "A",
           "checker": "check_closed_choice",
           "distractor_misconceptions": {
-            "B": "hp_derived_unit_decomp_err",
+            "B": "formula_misapplied",
             "C": "hp_dim_homogeneity_exp_err"
           },
           "hints": [
@@ -4049,9 +4049,9 @@
           "expected_answer": "{vexpr}",
           "checker": "check_si_dimensions",
           "distractor_misconceptions": {
-            "{vw1}": "hp_derived_unit_decomp_err",
+            "{vw1}": "formula_misapplied",
             "{vw2}": "hp_dim_homogeneity_exp_err",
-            "{vw3}": "hp_si_base_unit_mix"
+            "{vw3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -4229,7 +4229,7 @@
           "is_correct": false,
           "text_zh": "{vw1}",
           "answer_value": "B",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -4241,7 +4241,7 @@
           "is_correct": false,
           "text_zh": "{vw3}",
           "answer_value": "D",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "audit_status": "verified",
@@ -4255,7 +4255,7 @@
         {
           "key": "B",
           "text": "{vw1}",
-          "misconception_code": "hp_derived_unit_decomp_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -4265,7 +4265,7 @@
         {
           "key": "D",
           "text": "{vw3}",
-          "misconception_code": "hp_si_base_unit_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "name_zh": "牛顿、焦耳、瓦、帕、特斯拉和韦伯的基本单位表示"

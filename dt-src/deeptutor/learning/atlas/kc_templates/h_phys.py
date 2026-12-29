@@ -67,7 +67,7 @@ def _hp_m1_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"${a}\,\mathrm{{m/s^2}}$",
             distractors_en=[rf"${a*t}\,\mathrm{{m/s^2}}$", rf"${2*a}\,\mathrm{{m/s^2}}$", rf"${a*t*t}\,\mathrm{{m/s^2}}$"],
             explanation_en=rf"Each mean speed equals the speed at the midpoint of its interval. The midpoints are {t} s apart, giving $a=({second}-{first})/{t}^2={a}\,\mathrm{{m/s^2}}$.",
-            misc_codes=('hp_kinematics_avg_v_err', 'formula_misapplied', 'hp_derived_unit_decomp_err'),
+            misc_codes=('hp_kinematics_avg_v_err', 'formula_misapplied', 'hp_dim_homogeneity_exp_err'),
             steps_zh=(
                 '第1步，分别求两段的平均速度。',
                 '第2步，在时间轴上标出各自的中点时刻。',
@@ -84,7 +84,7 @@ def _hp_m1_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         distractors_en=[f'${v0 * t + a * t * t}\\text{{ m}}$', f'${v0 * t}\\text{{ m}}$', f'${v0 * t + a * t}\\text{{ m}}$'],
         explanation_zh=solution_zh,
         explanation_en=f'$x = v_0 t + \\frac{{1}}{{2}}at^2 = {v0}({t}) + \\frac{{1}}{{2}}({a})({t}^2) = {x_val:g}\\text{{ m}}$.',
-        misc_codes=('hp_kinematics_avg_v_err', 'domain_boundary_omitted', 'hp_derived_unit_decomp_err'),
+        misc_codes=('hp_kinematics_avg_v_err', 'domain_boundary_omitted', 'hp_dim_homogeneity_exp_err'),
         steps_zh=(
             '第1步，以初速度方向为正，先求末速度。',
             '第2步，将运动图像分成一个矩形和一个三角形。',
@@ -169,7 +169,7 @@ def _hp_m1_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         distractors_en=[f'${2 * h}\\text{{ m}}$, ${10 * t}\\text{{ m/s}}$', f'${h}\\text{{ m}}$, ${5 * t}\\text{{ m/s}}$', f'${10 * t}\\text{{ m}}$, ${h}\\text{{ m/s}}$'],
         explanation_zh=solution_zh,
         explanation_en=f'$h = \\frac{{1}}{{2}}gt^2 = {h}\\text{{ m}}$ and $v = gt = {10 * t}\\text{{ m/s}}$.',
-        misc_codes=('formula_misapplied', 'hp_kinematics_avg_v_err', 'hp_derived_unit_decomp_err'),
+        misc_codes=('formula_misapplied', 'hp_kinematics_avg_v_err', 'hp_dim_homogeneity_exp_err'),
         steps_zh=(
             '第1步，将下落方向规定为正，从静止出发。',
             '第2步，先求触地前一瞬的速率，再求全程平均速率。',
@@ -499,7 +499,7 @@ def _hp_m3_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=r"$1\,\mathrm{kg}\,\mathrm{m}^2\,\mathrm{s}^{-3}$",
             distractors_en=[r"$1\,\mathrm{kg}\,\mathrm{m}^2\,\mathrm{s}^{-2}$", r"$1\,\mathrm{kg}\,\mathrm{m}\,\mathrm{s}^{-2}$", r"$1\,\mathrm{kg}\,\mathrm{m}\,\mathrm{s}^{-1}$"],
             explanation_en=r"Power is energy per time, with energy in force times length. Dividing one joule by one second gives the time exponent −3.",
-            misc_codes=('hp_derived_unit_decomp_err', 'hp_si_base_unit_mix', 'hp_dim_homogeneity_exp_err'),
+            misc_codes=('formula_misapplied', 'domain_boundary_omitted', 'hp_dim_homogeneity_exp_err'),
             steps_zh=(
                 '第1步，先确定铭牌上给出的是能量还是功率。',
                 '第2步，将能量用基本单位表示。',
@@ -516,7 +516,7 @@ def _hp_m3_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         distractors_en=['$1\\text{ N} = 1\\text{ kg}\\cdot\\text{m}/\\text{s}$, $1\\text{ J} = 1\\text{ kg}\\cdot\\text{m}/\\text{s}^2$', '$1\\text{ N} = 1\\text{ kg}\\cdot\\text{m}^2/\\text{s}^2$, $1\\text{ J} = 1\\text{ kg}\\cdot\\text{m}/\\text{s}^2$', 'Both Newton and Joule are SI base units'],
         explanation_zh=solution_zh,
         explanation_en='From $F=ma$ and $W=Fs$ for a constant force along the displacement, $\\text{N}=\\text{kg}\\cdot\\text{m}/\\text{s}^2$ and $\\text{J}=\\text{kg}\\cdot\\text{m}^2/\\text{s}^2$.',
-        misc_codes=('hp_derived_unit_decomp_err', 'hp_dim_homogeneity_exp_err', 'hp_si_base_unit_mix'),
+        misc_codes=('formula_misapplied', 'hp_dim_homogeneity_exp_err', 'domain_boundary_omitted'),
         steps_zh=(
             '第1步，写出质量、长度、时间的基本单位。',
             '第2步，从力和加速度的关系求牛顿的单位组成。',
@@ -2652,7 +2652,7 @@ def _hp_u03_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 r"$\text{kg}\cdot\text{m}/\text{s}$",
                 r"$\text{g}\cdot\text{cm}/\text{s}^2$",
             ],
-            misc_codes=('hp_derived_unit_decomp_err', 'hp_dim_homogeneity_exp_err', 'hp_si_base_unit_mix'),
+            misc_codes=('hp_dim_homogeneity_exp_err', 'formula_misapplied', 'domain_boundary_omitted'),
             explanation_zh=r"在国际单位制（SI）中力学基本单位仅为 $\text{kg}, \text{m}, \text{s}$；由 $F=ma$ 得 $1\text{ N} = 1\text{ kg}\cdot\text{m}/\text{s}^2$，由沿位移方向的恒力做功 $W=Fs$ 得 $1\text{ J} = 1\text{ kg}\cdot\text{m}^2/\text{s}^2$。",
             explanation_en=rf"Using SI mechanical base units $\text{{kg}}, \text{{m}}, \text{{s}}$, $1\text{{ {unit_sym}}} = 1{decomp}$.",
             steps_zh=(
@@ -2678,7 +2678,7 @@ def _hp_u03_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "Speed (m/s), Mass (g), Time (s)",
                 "Length (cm), Mass (kg), Energy (J)",
             ],
-            misc_codes=('hp_si_base_unit_mix', 'hp_derived_unit_decomp_err', 'hp_dim_homogeneity_exp_err'),
+            misc_codes=('domain_boundary_omitted', 'formula_misapplied', 'hp_dim_homogeneity_exp_err'),
             explanation_zh="国际单位制（SI）7 个基本单位含力学 3 个基本单位：长度米（$\\text{m}$）、质量千克（$\\text{kg}$，非克 $\\text{g}$）、时间秒（$\\text{s}$）；力（$\\text{N}$）和速度（$\\text{m/s}$）均为导出单位。",
             explanation_en="The 3 SI mechanical base units are m (length), kg (mass), and s (time); N and m/s are derived.",
             steps_zh=(
@@ -2702,7 +2702,7 @@ def _hp_u03_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "g, m, s, V",
             "kg, m/s, A, J",
         ],
-        misc_codes=('hp_si_base_unit_mix', 'hp_derived_unit_decomp_err', 'hp_dim_homogeneity_exp_err'),
+        misc_codes=('domain_boundary_omitted', 'formula_misapplied', 'hp_dim_homogeneity_exp_err'),
         explanation_zh="SI 7 个基本单位为：米 $\\text{m}$、千克 $\\text{kg}$、秒 $\\text{s}$、安培 $\\text{A}$、开尔文 $\\text{K}$、摩尔 $\\text{mol}$、坎德拉 $\\text{cd}$；$\\text{N}, \\text{J}, \\text{V}$ 均属导出单位。",
         explanation_en="SI base units are m, kg, s, A, K, mol, cd; N, J, V are derived.",
         steps_zh=(
