@@ -3288,7 +3288,7 @@
         {
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "up_binom_add_diff_p"
+          "misconception_code": "sign_inversion"
         },
         {
           "text": "{w3}",
@@ -3313,7 +3313,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "up_binom_add_diff_p"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
@@ -3374,7 +3374,7 @@
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
             "{w1}": "up_var_scale_no_square",
-            "{w2}": "up_binom_add_diff_p",
+            "{w2}": "sign_inversion",
             "{w3}": "up_normal_add_sd_not_var"
           },
           "hints": [
@@ -3441,7 +3441,7 @@
           {
             "text": "$1$",
             "is_correct": "false",
-            "misconception_code": "up_binom_add_diff_p"
+            "misconception_code": "sign_inversion"
           },
           {
             "text": "$7/2$",
@@ -3501,7 +3501,7 @@
             "expected_answer": "$5$",
             "distractor_misconceptions": {
               "$7$": "up_normal_add_sd_not_var",
-              "$1$": "up_binom_add_diff_p",
+              "$1$": "sign_inversion",
               "$7/2$": "up_var_scale_no_square"
             },
             "hints": [
@@ -6998,7 +6998,7 @@
           "ans": "Fraction(1, 2**n)",
           "w1": "1 - Fraction(1, 2**n)",
           "w2": "Fraction(1, 2)",
-          "w3": "Fraction(1,2**(n+1))"
+          "w3": "Fraction(n, 2)"
         }
       },
       "stem_zh_template": "$X_1,\\ldots,X_n$ 独立同服从 $U(0,1)$，其中 $n={n}$。记 $M=\\max_i X_i$，求 $P(M\\le 1/2)$。",
@@ -7020,7 +7020,7 @@
           "misconception_code": "up_pmf_pdf_norm_const"
         },
         {
-          "text": "{w3}",
+          "text": "$e^{-{w3}}$",
           "is_correct": "false",
           "misconception_code": "up_exp_memoryless_err"
         }
@@ -7046,8 +7046,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "{w3}",
-          "answer_value": "{w3}",
+          "text_zh": "$e^{-{w3}}$",
+          "answer_value": "$e^{-{w3}}$",
           "misconception_code": "up_exp_memoryless_err"
         }
       ],
@@ -7098,13 +7098,13 @@
           "answer_type": "symbolic",
           "prompt_zh": "用单个观测的概率求最大值不超过给定阈值的概率。",
           "action_zh": "$\\frac{1}{2^{n}} = {ans}$。",
-          "why_zh": "在 $0<x<1$ 上，最大值的分布函数是 $x^{n}$，求导得密度 $f_M(x)={n}x^{{n}-1}$。",
+          "why_zh": "最大值的分布函数是单个分布函数的第 {n} 次幂，在 $0<x<1$ 上求导得 $f_M(x)={n}x^{{n}-1}$。从补变量 $1-X_i$ 看，题设条件等价于每个补变量至少为一半。它们也都是均匀变量，不能套用单位率指数变量的生存概率。",
           "checker": "check_order_stats",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
             "{w1}": "up_max_min_cdf_power",
             "{w2}": "up_pmf_pdf_norm_const",
-            "{w3}": "up_exp_memoryless_err"
+            "$e^{-{w3}}$": "up_exp_memoryless_err"
           },
           "hints": [
             {
@@ -7173,7 +7173,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "最大值没有密度，数学期望也不存在",
+            "text": "均匀分布不具有无记忆性，所以最大值没有密度，数学期望也不存在",
             "is_correct": "false",
             "misconception_code": "up_exp_memoryless_err"
           }
@@ -7225,13 +7225,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "由密度求最大值的期望。",
             "action_zh": "$3/4$。",
-            "why_zh": "对三个独立均匀观测，最大值密度为 $3x^2$。将它与 $x$ 相乘后在单位区间上积分，得到最大值的期望。",
+            "why_zh": "这里不需要无记忆性。三个独立均匀观测的最大值在单位区间内，几乎处处的密度为 $3x^2$。将它与 $x$ 相乘后在单位区间上积分，就得到有限的期望。",
             "checker": "check_order_stats",
             "expected_answer": "$3/4$",
             "distractor_misconceptions": {
               "$1/2$": "up_max_min_cdf_power",
               "$1/4$": "up_pmf_pdf_norm_const",
-              "最大值没有密度，数学期望也不存在": "up_exp_memoryless_err"
+              "均匀分布不具有无记忆性，所以最大值没有密度，数学期望也不存在": "up_exp_memoryless_err"
             },
             "hints": [
               {
