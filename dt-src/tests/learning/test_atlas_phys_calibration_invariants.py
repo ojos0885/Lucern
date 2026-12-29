@@ -7876,6 +7876,103 @@ def test_isobaric_interval_step_has_kelvin_target_without_offset():
     assert math.isclose(float(_response(volume)), 2 * (1 + 20 / 293.15), rel_tol=1e-10)
 
 
+def _edition_location(subject, edition, suffix):
+    kid = f"{subject}.{suffix}"
+    loc = locate_sub_kc_in_edition(subject, kid, edition)
+    assert loc and loc["edition_id"] == edition and kid.rsplit(".", 1)[0] in loc["topic_ids"]
+    assert loc["section_title_zh"] in loc["coordinate_label_zh"]
+    return loc
+
+
+def test_suke_revised_grade_eight_light_and_matter_links():
+    def loc(suffix):
+        return _edition_location(J, "suke_2024", suffix)
+
+    ray = loc("u04.t05.s1")
+    lens = loc("u04.t07.s1")
+    assert "第三章" in ray["section_title_zh"] and "折射" in ray["section_title_zh"]
+    assert "第三章" in lens["chapter_title_zh"]
+    assert "折射" in lens["chapter_title_zh"] and "透镜" in lens["chapter_title_zh"]
+    assert ray["position_index"] < lens["position_index"]
+    # The later composite topics also include internal energy or circuits.
+    # Point back to the introduction in G8B without moving all this material.
+    for suffix, intro in [("u09.t01.s1", "分子"), ("u10.t01.s1", "静电")]:
+        where = loc(suffix)
+        assert "九年级上" in where["volume_title_zh"]
+        assert intro in where["section_title_zh"]
+        assert re.search(r"八(?:年级)?下.*第十章", where["section_title_zh"])
+
+
+def test_suke_revised_electricity_communication_and_energy():
+    coords = [
+        _edition_location(J, "suke_2024", suffix)
+        for suffix in (
+            "u11.t08.s1",
+            "u11.t11.s1",
+            "u12.t01.s1",
+            "u12.t05.s1",
+            "u12.t06.s1",
+            "u12.t07.s1",
+        )
+    ]
+    assert {loc["volume_title_zh"] for loc in coords} == {"九年级下册"}
+    assert all(a["position_index"] < b["position_index"] for a, b in zip(coords, coords[1:]))
+    for item in coords[:2]:
+        assert re.search("第十五章.*电功和电热", item["chapter_title_zh"])
+    for item in coords[2:4]:
+        assert re.search("第十六.*电和磁", item["chapter_title_zh"])
+        assert "电磁转换" not in item["chapter_title_zh"]
+    assert "第十七章" in coords[-2]["section_title_zh"] and "通信" in coords[-2]["section_title_zh"]
+    assert "第十八章" in coords[-1]["section_title_zh"] and "能源" in coords[-1]["section_title_zh"]
+
+
+# The publisher's order can put a laboratory observation before the model
+# used in a combined problem.  Keep the two paths distinct.  The reading
+# cue must name what to review for the actual problem, not just say “later”.
+@pytest.mark.parametrize(
+    "edition,task,dependency,model,review",
+    [
+        ("pep_2024", "u11.t11.s2", "u11.t10.s3", "故障", "家庭电路"),
+        ("suke_2024", "u02.t01.s3", "u01.t03.s2", "时差", "第五章"),
+        ("suke_2024", "u02.t05.s3", "u01.t08.s1", "行车", "第五章"),
+        ("suke_2024", "u02.t05.s4", "u01.t05.s1", "双脉冲", "第五章"),
+        ("suke_2024", "u04.t01.s3", "u01.t03.s2", "测距", "第五章"),
+        ("suke_2024", "u04.t04.s3", "u04.t03.s1", "光路", "反射"),
+        ("suke_2024", "u06.t09.s2", "u06.t07.s3", "静摩擦", "二力平衡"),
+    ],
+)
+def test_junior_edition_combined_problems(edition, task, dependency, model, review):
+    assert J + "." + dependency in get_atlas_registry().get_kc(J + "." + task).prerequisite_ids
+    earlier = _edition_location(J, edition, task)
+    later = _edition_location(J, edition, dependency)
+    assert earlier["position_index"] < later["position_index"]
+    title = earlier["section_title_zh"]
+    assert model in title and review in title and ("先学" in title or "学完" in title)
+
+
+@pytest.mark.parametrize("edition", ["luke_2019", "huke_2019"])
+def test_senior_edition_combined_problems(edition):
+    # A ring sliding towards the vertical under a fixed pulley and two
+    # spheres fixed to a pivoted rod require different kinematic relations.
+    registry = get_atlas_registry()
+    for task, dependency, model, chapter in [
+        ("u05.t04.s4", "u04.t08.s2", "竖直圆周", "第3章"),
+        ("u05.t07.s1", "u04.t01.s4", "速度投影", "第2章"),
+        ("u05.t07.s2", "u04.t04.s2", "定轴转动", "第3章"),
+    ]:
+        assert H + "." + dependency in registry.get_kc(H + "." + task).prerequisite_ids
+        early = _edition_location(H, edition, task)
+        later = _edition_location(H, edition, dependency)
+        assert early["volume_id"] == later["volume_id"]
+        assert early["position_index"] < later["position_index"]
+        assert chapter in later["chapter_title_zh"]
+        assert re.search(model + "[^，。]*" + chapter, early["section_title_zh"])
+    photon = _edition_location(H, edition, "u13.t05.s4")
+    metal = _edition_location(H, edition, "u13.t02.s1")
+    assert photon["position_index"] < metal["position_index"]
+    assert "光电效应" in photon["section_title_zh"] and "光电效应" in metal["section_title_zh"]
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
