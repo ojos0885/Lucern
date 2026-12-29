@@ -6994,31 +6994,31 @@
       "variant_pool": [
         {
           "z0": 1.6449,
-          "ans": "0.05",
-          "w1": "0.10",
-          "w2": "0.95",
+          "ans": "0.0500",
+          "w1": "0.1000",
+          "w2": "0.9500",
           "w3": "0.4500"
         },
         {
           "z0": 1.96,
-          "ans": "0.025",
-          "w1": "0.05",
-          "w2": "0.975",
-          "w3": "0.0125"
+          "ans": "0.0250",
+          "w1": "0.0500",
+          "w2": "0.9750",
+          "w3": "0.4750"
         },
         {
           "z0": 2.3263,
-          "ans": "0.01",
-          "w1": "0.02",
-          "w2": "0.99",
-          "w3": "0.005"
+          "ans": "0.0100",
+          "w1": "0.0200",
+          "w2": "0.9900",
+          "w3": "0.4900"
         },
         {
           "z0": 1.2816,
-          "ans": "0.10",
-          "w1": "0.20",
-          "w2": "0.90",
-          "w3": "0.1755"
+          "ans": "0.1000",
+          "w1": "0.2000",
+          "w2": "0.9000",
+          "w3": "0.4000"
         }
       ],
       "stem_zh_template": "在均值的右尾 $Z$ 检验中，$H_0:\\mu\\le\\mu_0$，$H_1:\\mu>\\mu_0$，观测值为 $z_0={z0}$。在原假设边界上统计量服从标准正态分布，均值越小右尾概率越小。采用 $p\\le\\alpha$ 时拒绝的约定，求能拒绝的最小显著性水平，保留四位小数。",
@@ -7232,7 +7232,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$0.0455$",
+            "text": "$0.04550$",
             "is_correct": "false",
             "misconception_code": "up_one_vs_two_tail_crit"
           },
@@ -7242,7 +7242,7 @@
             "misconception_code": "up_upper_vs_lower_quantile"
           },
           {
-            "text": "$0.0114$",
+            "text": "$0.47725$",
             "is_correct": "false",
             "misconception_code": "up_pval_reject_inverted"
           }
@@ -7298,9 +7298,9 @@
             "checker": "check_hypothesis_decision",
             "expected_answer": "$0.02275$",
             "distractor_misconceptions": {
-              "$0.0455$": "up_one_vs_two_tail_crit",
+              "$0.04550$": "up_one_vs_two_tail_crit",
               "$0.97725$": "up_upper_vs_lower_quantile",
-              "$0.0114$": "up_pval_reject_inverted"
+              "$0.47725$": "up_pval_reject_inverted"
             },
             "hints": [
               {
@@ -8824,8 +8824,8 @@
           "sw2": 12,
           "ans": "3",
           "w1": "6",
-          "w2": "1.5",
-          "w3": "3/5"
+          "w2": "$\\frac{3 \\sqrt{30}}{5}$",
+          "w3": "$\\frac{\\sqrt{3}}{2}$"
         },
         {
           "n1": 8,
@@ -8837,8 +8837,8 @@
           "sw2": 16,
           "ans": "3",
           "w1": "6",
-          "w2": "1.5",
-          "w3": "0.375"
+          "w2": "$\\frac{6 \\sqrt{14}}{7}$",
+          "w3": "$\\frac{3}{4}$"
         },
         {
           "n1": 10,
@@ -8850,8 +8850,8 @@
           "sw2": 20,
           "ans": "2",
           "w1": "4",
-          "w2": "1",
-          "w3": "4.4721"
+          "w2": "$\\frac{2 \\sqrt{10}}{3}$",
+          "w3": "$\\frac{\\sqrt{5}}{5}$"
         }
       ],
       "stem_zh_template": "从方差相同但未知的两个正态总体分别独立抽样，样本方差用各自样本量减一作分母。第一组 $n_1={n1},\\ \\bar x={xbar},\\ s_1^2={s1sq}$，第二组 $n_2={n2},\\ \\bar y={ybar},\\ s_2^2={s2sq}$。检验总体均值相等，按第一组减第二组的次序求合并方差 $t$ 统计量。",
@@ -9021,12 +9021,12 @@
             "misconception_code": "up_ci_pooled_var_sw_err"
           },
           {
-            "text": "$2.517$",
+            "text": "$2.205$",
             "is_correct": "false",
             "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
-            "text": "$1.031$",
+            "text": "$0.614$",
             "is_correct": "false",
             "misconception_code": "up_ci_known_vs_unknown_s"
           }
@@ -9078,13 +9078,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "求双样本检验统计量，保留三位小数。",
             "action_zh": "$\\frac{4}{\\sqrt{79/21}} \\approx 2.062$（查 $t_{0.025}(14)\\approx 2.145$，双侧 $5\\%$ 下暂不拒绝 $H_0$）。",
-            "why_zh": "若错用算术平均 $9$ 算出 $2.309 > 2.145$ 就会直接做出截然相反的错误决策。",
+            "why_zh": "用自由度加权得到合并方差。若误取算术平均数 $9$，算出的统计量约为 $2.309$。在双侧 $5\\%$ 水平，这个错值超过临界值，导致错误拒绝。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$2.062$",
             "distractor_misconceptions": {
               "$2.309$": "up_ci_pooled_var_sw_err",
-              "$2.517$": "up_chi2_t_f_dof_err",
-              "$1.031$": "up_ci_known_vs_unknown_s"
+              "$2.205$": "up_chi2_t_f_dof_err",
+              "$0.614$": "up_ci_known_vs_unknown_s"
             },
             "hints": [
               {
@@ -9142,8 +9142,8 @@
           "pbar": 0.5,
           "ans": "2.8284",
           "w1": "2.8868",
-          "w2": "2",
-          "w3": "4"
+          "w2": "2.0000",
+          "w3": "4.0000"
         },
         {
           "n1": 200,
@@ -9151,7 +9151,7 @@
           "n2": 200,
           "x2": 90,
           "pbar": 0.5,
-          "ans": "2",
+          "ans": "2.0000",
           "w1": "2.0101",
           "w2": "1.4142",
           "w3": "2.8284"
@@ -9164,8 +9164,8 @@
           "pbar": 0.2,
           "ans": "3.5355",
           "w1": "3.6515",
-          "w2": "2.5",
-          "w3": "5"
+          "w2": "2.5000",
+          "w3": "5.0000"
         }
       ],
       "stem_zh_template": "A、B 两组均为独立伯努利试验，两组相互独立。A 组 {n1} 次中成功 {x1} 次，B 组 {n2} 次中成功 {x2} 次。在 $H_0:p_1=p_2$ 下用合并比率求两比例得分检验的 $Z$ 统计量，按 A 组减 B 组，不作连续性修正，保留四位小数。",
@@ -9330,12 +9330,12 @@
             "misconception_code": ""
           },
           {
-            "text": "$2.357$",
+            "text": "$2.346$",
             "is_correct": "false",
             "misconception_code": "up_ci_pooled_var_sw_err"
           },
           {
-            "text": "$1.633$",
+            "text": "$1.691$",
             "is_correct": "false",
             "misconception_code": "up_clt_sqrt_n_scale_err"
           },
@@ -9396,8 +9396,8 @@
             "checker": "check_hypothesis_decision",
             "expected_answer": "$2.309$",
             "distractor_misconceptions": {
-              "$2.357$": "up_ci_pooled_var_sw_err",
-              "$1.633$": "up_clt_sqrt_n_scale_err",
+              "$2.346$": "up_ci_pooled_var_sw_err",
+              "$1.691$": "up_clt_sqrt_n_scale_err",
               "$4.619$": "up_de_moivre_npq_sqrt"
             },
             "hints": [

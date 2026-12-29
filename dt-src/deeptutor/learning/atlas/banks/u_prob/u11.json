@@ -9782,7 +9782,7 @@
           "ans": "6.5224",
           "w1": "3.2612",
           "w2": "11.2971",
-          "w3": "2.9169"
+          "w3": "6.3983"
         },
         {
           "n": 18,
@@ -9795,7 +9795,7 @@
           "ans": "8.9940",
           "w1": "4.4970",
           "w2": "15.5781",
-          "w3": "2.9980"
+          "w3": "8.9512"
         },
         {
           "n": 10,
@@ -9808,7 +9808,7 @@
           "ans": "8.1855",
           "w1": "4.0928",
           "w2": "16.0760",
-          "w3": "4.3753"
+          "w3": "8.0299"
         }
       ],
       "stem_zh_template": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$。已知 $n={n}$，残差标准误 $s_e={se_e}$，$L_{xx}={lxx}$。在 $x_0-\\bar x={dx}$ 处，最小二乘拟合值为 $\\hat y_0={yhat}$。求该处条件均值的双侧 $95\\%$ 置信区间总宽度，保留四位小数。可用上尾分位数 $t_{0.025}({df})\\approx {tval}$。",
@@ -9973,7 +9973,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$[0.54, 4.46]$",
+            "text": "$[0.640, 4.360]$",
             "is_correct": "false",
             "misconception_code": "up_ci_one_sided_alpha_half"
           },
@@ -9983,7 +9983,7 @@
             "misconception_code": "up_reg_resid_dof_n2"
           },
           {
-            "text": "$[1.924, 3.076]$",
+            "text": "$[-0.417, 5.417]$",
             "is_correct": "false",
             "misconception_code": "up_reg_pred_vs_conf_band"
           }
@@ -10039,9 +10039,9 @@
             "checker": "check_ols_regression",
             "expected_answer": "$[0.194, 4.806]$",
             "distractor_misconceptions": {
-              "$[0.54, 4.46]$": "up_ci_one_sided_alpha_half",
+              "$[0.640, 4.360]$": "up_ci_one_sided_alpha_half",
               "$[0.238, 4.762]$": "up_reg_resid_dof_n2",
-              "$[1.924, 3.076]$": "up_reg_pred_vs_conf_band"
+              "$[-0.417, 5.417]$": "up_reg_pred_vs_conf_band"
             },
             "hints": [
               {
