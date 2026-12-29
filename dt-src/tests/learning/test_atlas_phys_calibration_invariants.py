@@ -7347,6 +7347,118 @@ check().catch(err=>{console.error(err);process.exitCode=1})
     assert int(result.stdout) == len(cases)
 
 
+def test_non_ohmic_winding_is_not_the_resistive_example():
+    kid = "j_phys.u11.t09.s2"
+    registry = get_atlas_registry()
+    example = registry.get_sub_kc_bank_spec(kid, seed=0)
+    first, second = example.steps
+    # A running machine takes UI. Only the winding's I²r is Joule heat.
+    total = 24 * 2 * 30
+    heat = 2**2 * 1 * 30
+    assert float(first.expected_answer) == total
+    assert float(second.expected_answer) == total - heat
+    spurious = 24**2 * 30 // 1
+    assert (
+        spurious > total
+        and first.distractor_misconceptions[str(spurious)] == "jp_ohm_local_mismatch"
+    )
+    page, values = _replay_error_for_lab(J, "u11.t09.s2", "L1", 0, 1)
+    assert "线圈" in page and "实际电流" in page and "并联" in page
+    assert values["r_rh"] == 15 and str(spurious) not in page
+
+
+def test_hall_carrier_and_voltage_errors_are_not_orbit_geometry():
+    from deeptutor.services.practice.misconceptions import get_misconception_meta
+
+    geom = "hp_mag_circle_center_geom_err"
+    amount = Counter()
+    for family, spec in enumerate(_senior_specs("u10.t05.s4")):
+        for i, row, p in _cases(spec):
+            if i < 0:
+                # Reversing B, inferring n from a measured voltage, then a two-change comparison.
+                expected = ((200, -200), (Fraction(1, 4000), 25 * 10**21), (12, 6))[family]
+            else:
+                n = Fraction(str(p["n_coeff"])) * 10**22
+                charge = Fraction("1.6e-19")
+                current = Fraction(str(p["I"]))
+                thickness = Fraction(str(p["d_mm"])) / 1000
+                field = Fraction(str(p["B"]))
+                # With arbitrary fixed width, I=nqvwd and E_y=vB.
+                width = Fraction(1, 50)
+                drift = current / (n * charge * width * thickness)
+                voltage = drift * field * width
+                coefficient = voltage * thickness / (current * field)
+                expected = (coefficient, voltage * 1000)
+                rounded = {1: "0.000313", 2: "0.000156", Fraction(5, 2): "0.000125"}
+                old = rounded[Fraction(str(p["n_coeff"]))]
+                previous = _grade(row["steps"][0], H, old)
+                assert (
+                    not previous.is_correct and previous.misconception_code == "formula_misapplied"
+                )
+                amount["legacy"] += 1
+            for index, (target, step) in enumerate(zip(expected, row["steps"], strict=True)):
+                assert (
+                    Fraction(_response(step)) == target
+                    and _grade(step, H, _response(step)).is_correct
+                )
+                for ratio in (Fraction(1, 2), 2):
+                    wrong = format(float(target * ratio), ".12g")
+                    rejected = _grade(step, H, wrong)
+                    assert not rejected.is_correct and rejected.misconception_code != geom
+                    assert rejected.misconception_code == step["distractor_misconceptions"][wrong]
+                    q = _followup(step["kc_id"], step["step_id"], rejected.misconception_code)
+                    assert any(t in q for t in ("载流子", "厚度", "板面")) and "圆心" not in q
+                    bridge = get_misconception_meta(rejected.misconception_code)["bridge_zh"]
+                    assert not any(n in bridge for n in ("安培力", "圆心角", "弦切角"))
+                    half_span = ratio == Fraction(1, 2) and (
+                        (i >= 0 and index == 1) or (i < 0 and family in (0, 1) and index == 0)
+                    )
+                    unchanged_after_resize = (family, i, index, ratio) == (2, -1, 1, 2)
+                    if half_span or unchanged_after_resize:
+                        assert rejected.misconception_code == "hp_efield_u_ed_proj_err"
+                        assert "投影" in bridge and "中线" in q
+                        amount["projection"] += 1
+                    amount["wrong"] += 1
+    assert amount == {"legacy": 108, "wrong": 444, "projection": 111}
+    twist = _senior_specs("u10.t05.s4")[2]["unseen_transfer"]
+    (option,) = [o for o in twist["final_options"] if o["text"] == "12 mV"]
+    assert option["misconception_code"] == "hp_efield_u_ed_proj_err"
+
+
+@pytest.mark.parametrize(
+    "family,step_number,value",
+    [
+        (0, 2, 6),
+        (1, 1, 32),
+        (1, 2, 16),
+        (2, 2, 6),
+        (2, 2, 24),
+    ],
+)
+def test_transfer_orbit_diameter_errors_activate_geometry(family, step_number, value):
+    spec = _senior_specs("u10.t03.s2")[family]
+    raw = spec["unseen_transfer"]
+    step = raw["steps"][step_number - 1]
+    # Identical acceleration voltage gives m/q proportional to radius squared.
+    # Doubling only the larger radius by mistake quadruples both inferred ratios.
+    if family == 1:
+        assert Fraction(_response(step)) * 4 == value
+    else:
+        assert Fraction(_response(step)) == 12 and value in (6, 24)
+    result = _grade(step, H, str(value))
+    assert not result.is_correct and result.misconception_code == "hp_mag_circle_center_geom_err"
+    follow = _followup(step["kc_id"], step["step_id"], result.misconception_code)
+    assert "直径" in follow and "半径" in follow
+    k = spec["sub_kc_id"]
+    normalized = _normalize_raw_transfer_entry(raw, atlas_kc_id=k, subject_id=H)
+    page, _ = _render_step_visualizer(get_atlas_registry().get_kc(k), normalized)
+    assert 'data-kit-id="phys_mag_boundary_circle_v1"' in page
+    saved = re.search(r'data-counterexample-presets="([^"]+)"', page)
+    assert saved and json.loads(html.unescape(saved[1]))[result.misconception_code]["values"] == {
+        "R_m": 2.6
+    }
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
