@@ -1,6 +1,7 @@
 "use client";
 
-import { createElement, useState } from "react";
+import { IconImage } from "@/components/common/IconImage";
+import { createElement } from "react";
 import {
   Cherry,
   Cloud,
@@ -113,23 +114,9 @@ export function UserAvatar({
   suppressTitle = false,
 }: UserAvatarProps) {
   const { t } = useTranslation();
-  const [imageBroken, setImageBroken] = useState(false);
-  // A re-upload changes the marker version; give the new URL a fresh chance.
-  // Render-time reset (instead of an effect) per react.dev's "adjusting
-  // state when a prop changes" guidance.
-  const imageKey = `${userId ?? ""}:${avatar}`;
-  const [lastImageKey, setLastImageKey] = useState(imageKey);
-  if (imageKey !== lastImageKey) {
-    setLastImageKey(imageKey);
-    setImageBroken(false);
-  }
-
   const isAdmin = role === "admin";
   const showBadge = isAdmin && size >= 40;
   const descriptor = parseAvatarMarker(avatar);
-  const isImage =
-    descriptor.kind === "image" && Boolean(userId) && !imageBroken;
-
   // A stored marker can name an icon/color this build doesn't know (an older
   // client, or a hand-set marker). Validate against the known sets and fall
   // back to the deterministic avatar so it never renders blank
@@ -154,21 +141,26 @@ export function UserAvatar({
       }
     : undefined;
   const adminLabel = t("Administrator");
-  const localImgSrc =
-    !isImage && descriptor.kind === "local-image" && !imageBroken
-      ? getLocalScholarAvatarImage()
-      : null;
-  const watercolorSrc =
-    !isImage && !localImgSrc && descriptor.kind === "watercolor"
-      ? watercolorAvatarSrc(descriptor.preset)
-      : null;
-  const isSeal = !isImage && !localImgSrc && !watercolorSrc && descriptor.kind === "seal";
-  const sealColor = isSeal ? SEAL_COLORS[descriptor.color] ?? SEAL_COLORS.cinnabar : null;
-  const sealGlyph = isSeal ? extractSealMonogram(username) : "";
-  const storybookSrc =
-    !isImage && !localImgSrc && !watercolorSrc && !isSeal && descriptor.kind === "storybook"
-      ? resolveStorybookAvatarSrc(descriptor.preset)
-      : null;
+  const accountId = userId?.trim();
+  let src: string | null = null;
+  switch (descriptor.kind) {
+    case "image":
+      if (accountId) src = avatarImageUrl(accountId, avatar.trim());
+      break;
+    case "local-image":
+      src = getLocalScholarAvatarImage();
+      break;
+    case "watercolor":
+      src = watercolorAvatarSrc(descriptor.preset);
+      break;
+    case "storybook":
+      src = resolveStorybookAvatarSrc(descriptor.preset);
+      break;
+  }
+  const lazy = descriptor.kind === "watercolor" || descriptor.kind === "storybook";
+  const bordered = descriptor.kind === "watercolor" || descriptor.kind === "local-image";
+  const sealColor =
+    descriptor.kind === "seal" ? SEAL_COLORS[descriptor.color] ?? SEAL_COLORS.cinnabar : null;
 
   return (
     <span
@@ -177,45 +169,7 @@ export function UserAvatar({
       title={suppressTitle ? undefined : isAdmin ? `${username} — ${adminLabel}` : username}
       aria-label={isAdmin ? `${username} (${adminLabel})` : username}
     >
-      {isImage ? (
-        /* Dynamic backend URL with cookie auth; next/image cannot optimize it. */
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={avatarImageUrl(userId as string, avatar)}
-          alt=""
-          aria-hidden="true"
-          width={size}
-          height={size}
-          onError={() => setImageBroken(true)}
-          className="h-full w-full rounded-full object-cover"
-          style={ringStyle}
-        />
-      ) : localImgSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={localImgSrc}
-          alt=""
-          aria-hidden="true"
-          width={size}
-          height={size}
-          onError={() => setImageBroken(true)}
-          className="h-full w-full rounded-full object-cover ring-1 ring-inset ring-[var(--border)]"
-          style={ringStyle}
-        />
-      ) : watercolorSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={watercolorSrc}
-          alt=""
-          aria-hidden="true"
-          width={size}
-          height={size}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full rounded-full object-cover ring-1 ring-inset ring-[var(--border)]"
-          style={ringStyle}
-        />
-      ) : isSeal && sealColor ? (
+      {sealColor ? (
         <span
           className="relative flex h-full w-full items-center justify-center rounded-full font-serif font-semibold text-white select-none"
           style={{
@@ -229,31 +183,31 @@ export function UserAvatar({
             aria-hidden="true"
             className="pointer-events-none absolute inset-[3px] rounded-full border border-white/40"
           />
-          <span>{sealGlyph}</span>
+          <span>{extractSealMonogram(username)}</span>
         </span>
-      ) : storybookSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={storybookSrc}
-          alt=""
-          aria-hidden="true"
+      ) : (
+        <IconImage
+          src={src}
           width={size}
           height={size}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full rounded-full object-cover"
+          loading={lazy ? "lazy" : undefined}
+          decoding={lazy ? "async" : undefined}
+          className={bordered
+            ? "h-full w-full rounded-full object-cover ring-1 ring-inset ring-[var(--border)]"
+            : "h-full w-full rounded-full object-cover"}
           style={ringStyle}
+          fallback={
+            <span
+              className="flex h-full w-full items-center justify-center rounded-full text-white"
+              style={{ backgroundColor: AVATAR_COLORS[colorName], ...ringStyle }}
+            >
+              {createElement(AVATAR_ICONS[iconName] ?? Sparkles, {
+                size: Math.round(size * 0.55),
+                strokeWidth: 1.8,
+              })}
+            </span>
+          }
         />
-      ) : (
-        <span
-          className="flex h-full w-full items-center justify-center rounded-full text-white"
-          style={{ backgroundColor: AVATAR_COLORS[colorName], ...ringStyle }}
-        >
-          {createElement(AVATAR_ICONS[iconName] ?? Sparkles, {
-            size: Math.round(size * 0.55),
-            strokeWidth: 1.8,
-          })}
-        </span>
       )}
       {showBadge && (
         <span

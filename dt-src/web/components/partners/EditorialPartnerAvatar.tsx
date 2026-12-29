@@ -28,7 +28,7 @@ export function EditorialPartnerAvatar({
   const isDelight = mood === 'delight'
   const isAlert = mood === 'alert'
   const isSigh = mood === 'sigh'
-  const artSrc = partnerMoodAvatarAsset(variant, mood)
+  const artSrc = partnerMoodAvatarAsset(variant, mood)?.trim()
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
   if (artSrc && failedSrc !== artSrc) {

@@ -7,6 +7,7 @@
  * it is with wherever it shows.
  */
 
+import { IconImage } from "@/components/common/IconImage";
 import { Bot, MessagesSquare, UsersRound } from "lucide-react";
 import { agentGlyph } from "@/components/agents/agent-icons";
 import PartnerAvatar from "@/components/partners/PartnerAvatar";
@@ -43,20 +44,14 @@ export default function ResponderFace({
     const glyph = { Icon: agentGlyph(kind) ?? Bot };
     return <glyph.Icon size={size} className="shrink-0" />;
   }
-  const ditoSrc = assistantAvatarAsset("dito");
-  if (ditoSrc) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={ditoSrc}
-        alt=""
-        aria-hidden="true"
-        width={size + 2}
-        height={size + 2}
-        className="shrink-0 rounded-full object-cover"
-        style={{ width: size + 2, height: size + 2 }}
-      />
-    );
-  }
-  return <MessagesSquare size={size} strokeWidth={1.8} className="shrink-0" />;
+  return (
+    <IconImage
+      src={assistantAvatarAsset("dito")}
+      fallback={<MessagesSquare size={size} strokeWidth={1.8} className="shrink-0" />}
+      width={size + 2}
+      height={size + 2}
+      className="shrink-0 rounded-full object-cover"
+      style={{ width: size + 2, height: size + 2 }}
+    />
+  );
 }
