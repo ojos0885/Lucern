@@ -157,3 +157,45 @@ def test_desktop_step_help_matches_current_course_with_both_cache_formats(monkey
     method = data["u_calc.u03.t05.s2"]["step_branch_index"]["s2"]
     assert "未定式" in method["why_this_step_zh"] and "内层导数" in method["why_this_step_zh"]
     assert "1/2" not in str(method)
+
+
+def test_published_step_repairs_preserve_newer_prompts_and_both_cache_formats(monkeypatch):
+    from copy import deepcopy
+
+    from deeptutor.learning.atlas import offline_tutor_store as store
+
+    data = json.loads((ATLAS / "tutor_steps_1_2_13.json").read_text(encoding="utf8"))
+    assert sum("append" in patch for patch in data.values()) == 6
+    for key, patch in data.items():
+        expected = _trees(key.split(".")[0])[key]
+        released = deepcopy(expected)
+        released["step_branches"] = deepcopy(patch["steps"])
+        released["step_branch_index"] = {b["step_id"]: dict(b) for b in released["step_branches"]}
+        for item in released["misconception_socratic_branches"]:
+            code = item["code"]
+            if code in patch.get("questions", {}):
+                item["socratic_zh"] = patch["questions"][code][0]
+                released["misconception_index"][code] = dict(item)
+        snapshot = deepcopy(released)
+        for raw in (released, json.dumps(released).encode()):
+            cache = {key: raw}
+            monkeypatch.setattr(store, "_load_trees_subject", lambda _sid, index=cache: index)
+            assert store.get_tutor_tree(key) == expected, key
+            for step in expected["step_branches"]:
+                assert store.get_step_branch(key, step["step_id"]) == step
+            assert released == snapshot
+        revised = deepcopy(released)
+        first = revised["step_branches"][0]
+        first["why_this_step_zh"] = "新版课程已经修订的提示"
+        cache[key] = revised
+        assert store.get_tutor_tree(key) == revised
+        revised["step_branch_index"][first["step_id"]] = dict(first)
+        assert store.get_tutor_tree(key) == revised
+        if "questions" in patch:
+            assert "反解" not in str(expected["misconception_index"])
+            edited = deepcopy(released)
+            item = edited["misconception_socratic_branches"][0]
+            item["socratic_zh"] = "能从例子中推出什么？"
+            edited["misconception_index"][item["code"]] = dict(item)
+            cache[key] = edited
+            assert store.get_misconception_branch(key, item["code"]) == item
